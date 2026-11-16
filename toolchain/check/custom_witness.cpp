@@ -581,16 +581,24 @@ static auto IsCoreInterfaceInFile(const SemIR::File& sem_ir,
 // `MakeSubobjectDestroyOpBody`), which runs no member destructors.
 // Returns true if `interface_id` in `sem_ir` is `Core.DestroyImpl`, the
 // declared-destructor interface since upstream 05a7ecbd3 (W-354), which is not
-// a `CoreInterface` kind: the custom witness serves `SubobjectDestroy` only.
-static auto IsCoreDestroyImplInFile(Context& context, const SemIR::File& sem_ir,
+// a `CoreInterface` kind (the custom witness serves `SubobjectDestroy` only),
+// so unlike `IsCoreInterfaceInFile` there is no per-interface tag to read.
+// The name is compared as a string through the IR's OWN identifier store: a
+// `NameId` is an index into its compilation unit's `SharedValueStores`, so the
+// check unit's `CoreIdentifierCache` id means nothing in an imported IR.
+static auto IsCoreDestroyImplInFile(const SemIR::File& sem_ir,
                                     SemIR::InterfaceId interface_id) -> bool {
   if (!interface_id.has_value()) {
     return false;
   }
   const auto& interface = sem_ir.interfaces().Get(interface_id);
-  return sem_ir.name_scopes().IsCorePackage(interface.parent_scope_id) &&
-         interface.name_id ==
-             context.core_identifiers().AddNameId(CoreIdentifier::DestroyImpl);
+  if (!sem_ir.name_scopes().IsCorePackage(interface.parent_scope_id)) {
+    return false;
+  }
+  auto identifier_id = interface.name_id.AsIdentifierId();
+  return identifier_id.has_value() &&
+         sem_ir.identifiers().Get(identifier_id) ==
+             CoreIdentifier::DestroyImpl.name();
 }
 
 static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
@@ -599,8 +607,13 @@ static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
   // materialized here from imports (whose classes are deduplicated into this
   // file's class store, so `class_id` identity holds for them too).
   for (auto [_, impl] : context.impls().enumerate()) {
-    if (!IsCoreDestroyImplInFile(context, context.sem_ir(),
+    if (!IsCoreDestroyImplInFile(context.sem_ir(),
                                  impl.interface.interface_id)) {
+      continue;
+    }
+    if (context.insts().GetImportSource(impl.first_decl_id()).has_value()) {
+      // Materialized from an import; classified by its defining file below
+      // (W-354: the prelude's blanket `no_op` impl is skipped there).
       continue;
     }
     auto impl_self_const_id = context.constant_values().Get(impl.self_id);
@@ -642,7 +655,7 @@ static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
     }
     const auto& import_sem_ir = *import_ir.sem_ir;
     for (auto [_, impl] : import_sem_ir.impls().enumerate()) {
-      if (!IsCoreDestroyImplInFile(context, import_sem_ir,
+      if (!IsCoreDestroyImplInFile(import_sem_ir,
                                    impl.interface.interface_id)) {
         continue;
       }

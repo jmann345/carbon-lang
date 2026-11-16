@@ -354,7 +354,7 @@ final impl forall [T: Destroy & OptionalStorage & Ordered]
 impl forall [T: Copy & Destroy] DefaultOptionalStorage(T) as DestroyImpl {
   fn Op(ref self) {
     if (self.has_value) {
-      SelfDestruct(self.value unsafe as T);
+      SelfDestruct(ref (self.value unsafe as T));
     }
   }
 }

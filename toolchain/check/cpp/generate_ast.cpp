@@ -281,8 +281,12 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(LookupResult lookup)
         auto function_id = context_->insts()
                                .GetAs<SemIR::FunctionDecl>(member_decl_id)
                                .function_id;
+        // The scope's specific, as for a single function (upstream 54728e47f
+        // requires it for a member of a parameterized class, which then takes
+        // upstream's per-member export TODO).
         if (auto* member_decl = GetOrExportFunctionToCpp(
-                *context_, SemIR::LocId(member_decl_id), function_id)) {
+                *context_, SemIR::LocId(member_decl_id), function_id,
+                lookup.specific_id)) {
           member_decls.push_back(member_decl);
         }
       }

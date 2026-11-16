@@ -292,22 +292,21 @@ static auto PerformIndex(Context& context, SemIR::LocId loc_id,
       context.types().Is<SemIR::IntLiteralType>(index_type_id)) {
     if (auto target_type_id = LiteralSubscriptTargetType(
             context, node_id, operand_type_id, index_type_id)) {
-      index_inst_id =
-          ConvertToValueOfType(context, SemIR::LocId(index_inst_id),
-                               index_inst_id, *target_type_id);
+      index_inst_id = ConvertToValueOfType(context, SemIR::LocId(index_inst_id),
+                                           index_inst_id, *target_type_id);
     }
   }
   // Per the design, prefer `IndirectIndexWith` if the type implements it,
   // otherwise fall back to `IndexWith`.
   // TODO: Use `IndexWith.Ref` when the operand is a durable reference.
-  auto elem_id = PerformIndexOperator(
-      context, loc_id, CoreIdentifier::IndirectIndexWith,
-      CoreIdentifier::Ref, operand_inst_id, index_inst_id,
-      /*diagnose=*/false);
+  auto elem_id =
+      PerformIndexOperator(context, loc_id, CoreIdentifier::IndirectIndexWith,
+                           CoreIdentifier::Ref, operand_inst_id, index_inst_id,
+                           /*diagnose=*/false);
   if (elem_id == SemIR::ErrorInst::InstId) {
-    elem_id = PerformIndexOperator(
-        context, loc_id, CoreIdentifier::IndexWith, CoreIdentifier::At,
-        operand_inst_id, index_inst_id, /*diagnose=*/true);
+    elem_id = PerformIndexOperator(context, loc_id, CoreIdentifier::IndexWith,
+                                   CoreIdentifier::At, operand_inst_id,
+                                   index_inst_id, /*diagnose=*/true);
   }
   return elem_id;
 }

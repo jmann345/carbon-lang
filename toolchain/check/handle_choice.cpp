@@ -736,12 +736,13 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
       if (!RequireCompleteType(
               context, param_type_id,
               SemIR::LocId(name_component.params_loc_id), [&](auto& builder) {
-                CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInChoicePayload,
+                CARBON_DIAGNOSTIC_CONTEXT(
+                    IncompleteTypeInChoicePayload,
                     "choice alternative payload has incomplete type {0}",
                     InstIdAsType);
                 builder.Attach(name_component.params_loc_id,
-                                IncompleteTypeInChoicePayload,
-                                context.types().GetTypeInstId(param_type_id));
+                               IncompleteTypeInChoicePayload,
+                               context.types().GetTypeInstId(param_type_id));
               })) {
         // The incomplete-type diagnostic was already produced; don't
         // misclassify incompleteness as non-triviality.

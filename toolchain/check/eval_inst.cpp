@@ -38,8 +38,8 @@ namespace Carbon::Check {
 // during monomorphization: the `RequireCompleteType` hook and the
 // `CustomLayoutType` (choice payload region) hook.
 CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInMonomorphization,
-                  "{0} evaluates to incomplete type {1}", InstIdAsType,
-                  InstIdAsType);
+                          "{0} evaluates to incomplete type {1}", InstIdAsType,
+                          InstIdAsType);
 
 // Performs an access into an aggregate, retrieving the specified element.
 static auto PerformAggregateAccess(Context& context, SemIR::Inst inst)
@@ -297,14 +297,13 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
     {
       Diagnostics::ContextScope diagnostic_context(
           &context.emitter(), [&](auto& builder) {
-            builder.Attach(
-                inst_id, IncompleteTypeInMonomorphization,
-                context.struct_type_fields()
-                    .Get(context.insts()
-                             .GetAs<SemIR::CustomLayoutType>(inst_id)
-                             .fields_id)[i]
-                    .type_inst_id,
-                field.type_inst_id);
+            builder.Attach(inst_id, IncompleteTypeInMonomorphization,
+                           context.struct_type_fields()
+                               .Get(context.insts()
+                                        .GetAs<SemIR::CustomLayoutType>(inst_id)
+                                        .fields_id)[i]
+                               .type_inst_id,
+                           field.type_inst_id);
           });
       if (!TryToCompleteType(context, tuple_type_id, SemIR::LocId(inst_id),
                              /*diagnose=*/true)) {

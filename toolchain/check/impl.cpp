@@ -918,11 +918,11 @@ static auto LookupRequireInterfaces(Context& context, SemIR::LocId loc_id,
         req.self_facet.EvaluateIdentifiedWitnesses(context, loc_id);
     auto req_interface =
         req.interface.EvaluateIdentifiedWitnesses(context, loc_id);
-    auto result = LookupImplWitness(
-        context, loc_id, req_self_facet,
-        GetInterfaceType(context, req_interface.interface_id,
-                         req_interface.specific_id)
-            .AsConstantId());
+    auto result =
+        LookupImplWitness(context, loc_id, req_self_facet,
+                          GetInterfaceType(context, req_interface.interface_id,
+                                           req_interface.specific_id)
+                              .AsConstantId());
     if (!result.has_value() || result.has_error_value()) {
       return result;
     }

@@ -91,9 +91,8 @@ auto NoteReturnForm(DiagnosticBuilder& diag, const SemIR::Function& function)
                           "return form declared here");
   // A deduced return form is located where its type was deduced from, which
   // is this `returned var`, so point at the function declaration instead.
-  diag.Attach(function.has_deduced_return_type()
-                  ? function.latest_decl_id()
-                  : function.return_form_inst_id,
+  diag.Attach(function.has_deduced_return_type() ? function.latest_decl_id()
+                                                 : function.return_form_inst_id,
               ReturnFormHereNote);
 }
 

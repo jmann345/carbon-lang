@@ -245,7 +245,7 @@ static auto DiagnoseOverloadMarkerMismatch(Context& context,
       "`overload` must appear on every declaration of `{0}` or on none",
       SemIR::NameId);
   CARBON_DIAGNOSTIC_LABEL(OverloadMarkerPrevious, Info,
-                    "previous declaration of `{0}` here", SemIR::NameId);
+                          "previous declaration of `{0}` here", SemIR::NameId);
   context.emitter()
       .Build(node_id, OverloadMarkerMismatch, name_id)
       .Attach(prev_loc_id, OverloadMarkerPrevious, name_id)
@@ -428,7 +428,7 @@ static auto TryMergeIntoOverloadSet(
                       "declared in the API file of its library",
                       SemIR::NameId);
     CARBON_DIAGNOSTIC_LABEL(OverloadSetDeclaredHere, Info,
-                      "overload set declared here");
+                            "overload set declared here");
     context.emitter()
         .Build(node_id, OverloadSetFrozen, name_context.name_id)
         .Attach(SemIR::LocId(first_member_decl_id), OverloadSetDeclaredHere)

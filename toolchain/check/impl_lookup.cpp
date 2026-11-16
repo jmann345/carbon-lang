@@ -1060,8 +1060,8 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
            .Get(required_identified_id)
            .structural_requirements()
            .empty()) {
-    switch (CheckStructuralRequirements(context, loc_id,
-                                        required_identified_id, diagnose)) {
+    switch (CheckStructuralRequirements(context, loc_id, required_identified_id,
+                                        diagnose)) {
       case StructuralCheckResult::Satisfied:
         break;
       case StructuralCheckResult::Unsatisfied:

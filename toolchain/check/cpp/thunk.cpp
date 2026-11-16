@@ -396,8 +396,8 @@ auto IsCppThunkFenceRequired(Context& context, const clang::FunctionDecl* decl)
       context, decl->getType()->castAs<clang::FunctionProtoType>(), decl);
 }
 
-auto IsCppThunkRequired(Context& context, const CppCalleeFunctionInfo& callee_info)
-    -> bool {
+auto IsCppThunkRequired(Context& context,
+                        const CppCalleeFunctionInfo& callee_info) -> bool {
   auto* decl = cast<clang::FunctionDecl>(callee_info.decl);
 
   // Fork (EH-B, D-UA-7 component 3): with C++ exceptions enabled, every
@@ -916,8 +916,8 @@ static auto WrapInBoundaryDiagnostic(CppContext& cpp_context, clang::Sema& sema,
 static auto BuildThunkBody(CppContext& cpp_context, clang::Sema& sema,
                            clang::SourceLocation clang_loc,
                            clang::FunctionDecl* thunk_function_decl,
-                           CppCalleeFunctionInfo callee_info, bool fence_required)
-    -> clang::StmtResult {
+                           CppCalleeFunctionInfo callee_info,
+                           bool fence_required) -> clang::StmtResult {
   // TODO: Consider building a CompoundStmt holding our created statement to
   // make our result more closely resemble a real C++ function.
   clang::ExprResult call =
@@ -1098,7 +1098,7 @@ auto BuildCppCatchingThunk(Context& context,
   CARBON_CHECK(callee_function_decl);
 
   CppCalleeFunctionInfo callee_info(context, callee_function_decl,
-                                 clang_decl_key.signature_id);
+                                    clang_decl_key.signature_id);
 
   // A reference-returning callee would need its referent's ADDRESS stored
   // through the out-parameter, not a placement-new copy; that shape is not

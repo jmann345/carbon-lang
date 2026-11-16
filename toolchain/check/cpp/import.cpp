@@ -1328,8 +1328,9 @@ static auto SliceElementSatisfiesBound(Context& context, SemIR::LocId loc_id,
                                        SemIR::InstId element_type_inst_id)
     -> bool {
   auto slice_inst_id = LookupNameInCore(context, loc_id, CoreIdentifier::Slice);
-  auto generic_class_type = context.types().TryGetAs<SemIR::ParameterizedClassType>(
-      context.insts().Get(slice_inst_id).type_id());
+  auto generic_class_type =
+      context.types().TryGetAs<SemIR::ParameterizedClassType>(
+          context.insts().Get(slice_inst_id).type_id());
   if (!generic_class_type) {
     return false;
   }

@@ -1380,9 +1380,9 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
     }
   }
 
-  return context.identified_facet_types().Add(
-      {key, partially_identified, extends, impls, rewrites, equivalents,
-       structural});
+  return context.identified_facet_types().Add({key, partially_identified,
+                                               extends, impls, rewrites,
+                                               equivalents, structural});
 }
 
 auto TryToIdentifyFacetType(Context& context, SemIR::LocId loc_id,

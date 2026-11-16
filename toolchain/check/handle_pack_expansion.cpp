@@ -436,8 +436,8 @@ auto HandleParseNode(Context& context, Parse::PackExpansionExprId node_id)
   // diagnosed), so the element type can be incomplete here.
   if (!RequireCompleteType(context, pack_type_id, node_id, [&](auto& builder) {
         CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInPackExpansion,
-                          "forming a pack of incomplete type {0}",
-                          SemIR::TypeId);
+                                  "forming a pack of incomplete type {0}",
+                                  SemIR::TypeId);
         builder.Attach(node_id, IncompleteTypeInPackExpansion, result_type_id);
       })) {
     context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);

@@ -509,6 +509,72 @@ auto CheckUnit::CheckRequiredDefinitions() -> bool {
   }
   context_.definitions_required_by_decl().clear();
 
+  // Fork (OV-2): every member of an `overload fn` set declared in the API
+  // file must be defined by the API file or this implementation file
+  // (fork/overload/plan.md §1.B.7). Checked once, in the first resolution
+  // cycle (57bf903ef), since it does not depend on the cycles, with this
+  // function's diagnostic. The marker's contract is that a marked-signature
+  // typo across the two files is diagnosed, rather than silently declaring a
+  // member that is never defined and fails only at link time. The member's
+  // local function, if this file loaded it, is found through the constant of
+  // its API declaration (a `StructValue` of the function's type); a member
+  // this file never loaded has no definition here.
+  if (!overload_set_definitions_checked_) {
+    overload_set_definitions_checked_ = true;
+    if (const auto* api_ir =
+            context_.import_irs().Get(SemIR::ImportIRId::ApiForImpl).sem_ir) {
+      const auto& api_constant_values =
+          context_
+              .import_ir_constant_values()[SemIR::ImportIRId::ApiForImpl.index];
+      for (const auto& api_overload_set : api_ir->overload_sets().values()) {
+        // The API file's store also holds every set the API file loaded from an
+        // import, localized whole with placeholder member declarations that
+        // carry no definition. Those are another library's members, declared
+        // and defined there; only a set the API file declares is checked. A set
+        // is localized whole, so the first member decides for the set.
+        if (api_ir->insts()
+                .GetImportSource(api_overload_set.member_decl_ids.front())
+                .has_value()) {
+          continue;
+        }
+        for (auto api_member_decl_id : api_overload_set.member_decl_ids) {
+          const auto& api_function = api_ir->functions().Get(
+              api_ir->insts()
+                  .GetAs<SemIR::FunctionDecl>(api_member_decl_id)
+                  .function_id);
+          if (api_function.definition_id.has_value() ||
+              api_function.is_extern) {
+            continue;
+          }
+          auto local_const_id = api_constant_values.Get(api_member_decl_id);
+          if (local_const_id == SemIR::ErrorInst::ConstantId) {
+            // The member could not be localized; that was diagnosed already.
+            continue;
+          }
+          bool has_definition = false;
+          // `None` when this file never loaded the member.
+          if (local_const_id.has_value() && local_const_id.is_constant()) {
+            auto local_inst = context_.insts().Get(
+                context_.constant_values().GetInstId(local_const_id));
+            if (auto function_type =
+                    context_.types().TryGetAs<SemIR::FunctionType>(
+                        local_inst.type_id())) {
+              has_definition = context_.functions()
+                                   .Get(function_type->function_id)
+                                   .definition_id.has_value();
+            }
+          }
+          if (!has_definition) {
+            emitter_.Emit(
+                SemIR::LocId(context_.import_ir_insts().Add(SemIR::ImportIRInst(
+                    SemIR::ImportIRId::ApiForImpl, api_member_decl_id))),
+                MissingDefinitionInImpl);
+          }
+        }
+      }
+    }
+  }
+
   auto new_resolution_occurred = false;
   for (auto [loc, specific_id] :
        GrowingRange(context_.definitions_required_by_use())) {
@@ -639,71 +705,6 @@ auto CheckUnit::FinishRun() -> void {
   //
   // We chose 10 loops to make progress without significantly slowing down debug
   // unit tests.
-  // Fork (OV-2): every member of an `overload fn` set declared in the API
-  // file must be defined by the API file or this implementation file
-  // (fork/overload/plan.md §1.B.7). Checked once, before the resolution
-  // cycles below (57bf903ef), since it does not depend on them; the
-  // diagnostic is `CheckRequiredDefinitions`'s. The marker's contract is
-  // that a marked-signature typo across the
-  // two files is diagnosed, rather than silently declaring a member that is
-  // never defined and fails only at link time. The member's local function,
-  // if this file loaded it, is found through the constant of its API
-  // declaration (a `StructValue` of the function's type); a member this file
-  // never loaded has no definition here.
-  CARBON_DIAGNOSTIC(MissingDefinitionInImpl, Error,
-                    "no definition found for declaration in impl file");
-  if (const auto* api_ir =
-          context_.import_irs().Get(SemIR::ImportIRId::ApiForImpl).sem_ir) {
-    const auto& api_constant_values =
-        context_
-            .import_ir_constant_values()[SemIR::ImportIRId::ApiForImpl.index];
-    for (const auto& api_overload_set : api_ir->overload_sets().values()) {
-      // The API file's store also holds every set the API file loaded from an
-      // import, localized whole with placeholder member declarations that
-      // carry no definition. Those are another library's members, declared
-      // and defined there; only a set the API file declares is checked. A set
-      // is localized whole, so the first member decides for the set.
-      if (api_ir->insts()
-              .GetImportSource(api_overload_set.member_decl_ids.front())
-              .has_value()) {
-        continue;
-      }
-      for (auto api_member_decl_id : api_overload_set.member_decl_ids) {
-        const auto& api_function = api_ir->functions().Get(
-            api_ir->insts()
-                .GetAs<SemIR::FunctionDecl>(api_member_decl_id)
-                .function_id);
-        if (api_function.definition_id.has_value() || api_function.is_extern) {
-          continue;
-        }
-        auto local_const_id = api_constant_values.Get(api_member_decl_id);
-        if (local_const_id == SemIR::ErrorInst::ConstantId) {
-          // The member could not be localized; that was diagnosed already.
-          continue;
-        }
-        bool has_definition = false;
-        // `None` when this file never loaded the member.
-        if (local_const_id.has_value() && local_const_id.is_constant()) {
-          auto local_inst = context_.insts().Get(
-              context_.constant_values().GetInstId(local_const_id));
-          if (auto function_type =
-                  context_.types().TryGetAs<SemIR::FunctionType>(
-                      local_inst.type_id())) {
-            has_definition = context_.functions()
-                                 .Get(function_type->function_id)
-                                 .definition_id.has_value();
-          }
-        }
-        if (!has_definition) {
-          emitter_.Emit(
-              SemIR::LocId(context_.import_ir_insts().Add(SemIR::ImportIRInst(
-                  SemIR::ImportIRId::ApiForImpl, api_member_decl_id))),
-              MissingDefinitionInImpl);
-        }
-      }
-    }
-  }
-
   constexpr auto max_resolution_check_cycles = 10;
   auto num_resolution_check_cycles = 0;
 

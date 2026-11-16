@@ -229,13 +229,12 @@ auto HandleParseNode(Context& context, Parse::StructPatternId node_id) -> bool {
                       context.struct_type_fields().AddCanonical(fields)));
 
     context.node_stack().Push(
-        node_id,
-        AddInst<SemIR::StructPattern>(
-            context, node_id,
-            {.type_id = type_id,
-             .elements_id = refs_id,
-             .has_trailing_discard =
-                 SemIR::BoolValue::From(has_trailing_discard)}));
+        node_id, AddInst<SemIR::StructPattern>(
+                     context, node_id,
+                     {.type_id = type_id,
+                      .elements_id = refs_id,
+                      .has_trailing_discard =
+                          SemIR::BoolValue::From(has_trailing_discard)}));
   }
 
   context.struct_type_fields_stack().PopArray();

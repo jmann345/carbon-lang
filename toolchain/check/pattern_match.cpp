@@ -2029,7 +2029,6 @@ auto MatchContext::DoMatchCaseTuplePreWork(SemIR::TuplePattern tuple_pattern,
   }
 }
 
-
 auto MatchContext::DoMatchCaseStructPreWork(SemIR::StructPattern struct_pattern,
                                             SemIR::InstId scrutinee_id,
                                             WorkItem entry, bool is_test_pass)

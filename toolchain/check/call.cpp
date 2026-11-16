@@ -287,11 +287,12 @@ static auto RequireBuiltinCallPointeeComplete(
   auto pointee_type_id =
       context.types().GetTypeIdForTypeInstId(pointer_type->pointee_id);
   RequireCompleteType(context, pointee_type_id, loc_id, [&](auto& builder) {
-    CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInBuiltinCall,
+    CARBON_DIAGNOSTIC_CONTEXT(
+        IncompleteTypeInBuiltinCall,
         "pointee type {0} is incomplete in call to builtin function {1}",
         SemIR::TypeId, std::string);
     builder.Attach(loc_id, IncompleteTypeInBuiltinCall, pointee_type_id,
-                    builtin_name.str());
+                   builtin_name.str());
   });
 }
 
@@ -385,7 +386,7 @@ static auto GroupPackArguments(
                       "least {1} argument{1:s}",
                       Diagnostics::IntAsSelect, Diagnostics::IntAsSelect);
     CARBON_DIAGNOSTIC_LABEL(InCallToVariadicFunction, Info,
-                      "calling function declared here");
+                            "calling function declared here");
     context.emitter()
         .Build(loc_id, CallArgCountTooFewForPack, arg_ids.size(),
                num_before + num_after)
@@ -912,19 +913,20 @@ static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
   CARBON_DIAGNOSTIC(OverloadNoMatch, Error,
                     "no member of overload set `{0}` accepts this call",
                     SemIR::NameId);
-  CARBON_DIAGNOSTIC_LABEL(OverloadCandidateRejected, Info,
-                    "candidate {0:=0:takes a different number of arguments"
-                    "|=1:has a parameter its argument cannot implicitly "
-                    "convert to"
-                    "|=2:has generic parameters that could not be deduced"
-                    "|=3:is not an instance method, but the call provides a "
-                    "receiver}",
-                    Diagnostics::IntAsSelect);
+  CARBON_DIAGNOSTIC_LABEL(
+      OverloadCandidateRejected, Info,
+      "candidate {0:=0:takes a different number of arguments"
+      "|=1:has a parameter its argument cannot implicitly "
+      "convert to"
+      "|=2:has generic parameters that could not be deduced"
+      "|=3:is not an instance method, but the call provides a "
+      "receiver}",
+      Diagnostics::IntAsSelect);
   auto builder = context.emitter().Build(loc_id, OverloadNoMatch, name_id);
   for (auto [member_decl_id, reason] :
        llvm::zip_equal(member_decl_ids, reject_reasons)) {
     builder.Attach(SemIR::LocId(member_decl_id), OverloadCandidateRejected,
-                 static_cast<int>(reason));
+                   static_cast<int>(reason));
   }
   builder.Emit();
   return SemIR::ErrorInst::InstId;

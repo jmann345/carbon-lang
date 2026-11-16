@@ -596,9 +596,8 @@ static auto IsCoreDestroyImplInFile(const SemIR::File& sem_ir,
     return false;
   }
   auto identifier_id = interface.name_id.AsIdentifierId();
-  return identifier_id.has_value() &&
-         sem_ir.identifiers().Get(identifier_id) ==
-             CoreIdentifier::DestroyImpl.name();
+  return identifier_id.has_value() && sem_ir.identifiers().Get(identifier_id) ==
+                                          CoreIdentifier::DestroyImpl.name();
 }
 
 static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,

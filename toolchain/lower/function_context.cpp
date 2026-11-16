@@ -455,12 +455,11 @@ auto FunctionContext::InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
 }
 
 auto FunctionContext::InitializeStorage(SemIR::InstId init_id) -> void {
-  InitializeStorage(
-      GetTypeIdOfInst(init_id),
-      SemIR::FindStorageArgForInitializerInSpecific(
-          sem_ir(), init_id, specific_sem_ir(), specific_id_)
-          .second,
-      init_id);
+  InitializeStorage(GetTypeIdOfInst(init_id),
+                    SemIR::FindStorageArgForInitializerInSpecific(
+                        sem_ir(), init_id, specific_sem_ir(), specific_id_)
+                        .second,
+                    init_id);
 }
 
 auto FunctionContext::GetTypeIdOfInst(SemIR::InstId inst_id) -> TypeInFile {

@@ -350,7 +350,7 @@ static auto CallCppWithIndexTemplateArg(Context& context, SemIR::LocId loc_id,
   SemIR::InstId template_arg_ids[] = {
       MakeIntLiteral(context, node_id, context.ints().Add(index))};
   auto fn_id = PerformCppOverloadResolution(
-      context, loc_id,
+      context, loc_id, callee_id,
       context.cpp_overload_sets().Get(overload->cpp_overload_set_id),
       template_arg_ids, overload->self_id, arg_ids);
   auto fn_callee = SemIR::GetCallee(context.sem_ir(), fn_id);

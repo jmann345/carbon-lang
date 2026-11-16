@@ -379,7 +379,7 @@ auto FindStorageArgForInitializerInSpecific(const File& sem_ir, InstId init_id,
         return {ir, init.dest_id};
       }
       case CARBON_KIND(PackSegmentInit init): {
-        return init.dest_id;
+        return {ir, init.dest_id};
       }
       case CARBON_KIND(InPlaceInit init): {
         return {ir, init.dest_id};

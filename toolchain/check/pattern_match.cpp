@@ -2029,31 +2029,6 @@ auto MatchContext::DoMatchCaseTuplePreWork(SemIR::TuplePattern tuple_pattern,
   }
 }
 
-auto MatchContext::DoPreWork(State state, SemIR::StructPattern struct_pattern,
-                             SemIR::InstId scrutinee_id, WorkItem entry)
-    -> void {
-  if (std::holds_alternative<MatchCaseState*>(state)) {
-    DoMatchCaseStructPreWork(struct_pattern, scrutinee_id, entry,
-                             /*is_test_pass=*/true);
-    return;
-  }
-  if (auto** local_state = std::get_if<LocalState*>(&state);
-      local_state && (*local_state)->in_match_case_bind) {
-    DoMatchCaseStructPreWork(struct_pattern, scrutinee_id, entry,
-                             /*is_test_pass=*/false);
-    return;
-  }
-  // Unreachable: the `StructPatternStart` gate (handle_pattern_list.cpp)
-  // admits struct patterns in `match` `case` position only, and every
-  // match-arm bind path that could otherwise reach a struct subtree under
-  // plain `LocalState` is rerouted or gated on
-  // `MatchCasePatternHasStructPattern` — the tuple and choice-payload bind
-  // fast paths (`EmitCaseArmTestAndBind`, handle_match.cpp) and the `var`
-  // entries above. A fatal keeps any future gate-lifter honest (contrast
-  // the reachable-by-design TODO the expression-pattern `LocalState`
-  // keeps).
-  CARBON_FATAL("Found StructPattern outside match case pattern matching");
-}
 
 auto MatchContext::DoMatchCaseStructPreWork(SemIR::StructPattern struct_pattern,
                                             SemIR::InstId scrutinee_id,
@@ -2222,6 +2197,19 @@ auto MatchContext::DoPostWork(State /*state*/,
 auto MatchContext::DoPreWork(State state, SemIR::StructPattern struct_pattern,
                              SemIR::InstId scrutinee_id, WorkItem entry)
     -> void {
+  // Fork (W-077): the `match` lanes walk the scrutinee's own struct type
+  // (`DoMatchCaseStructPreWork`); the `let`/`var` lane below is upstream's.
+  if (std::holds_alternative<MatchCaseState*>(state)) {
+    DoMatchCaseStructPreWork(struct_pattern, scrutinee_id, entry,
+                             /*is_test_pass=*/true);
+    return;
+  }
+  if (auto** local_state = std::get_if<LocalState*>(&state);
+      local_state && (*local_state)->in_match_case_bind) {
+    DoMatchCaseStructPreWork(struct_pattern, scrutinee_id, entry,
+                             /*is_test_pass=*/false);
+    return;
+  }
   if (struct_pattern.type_id == SemIR::ErrorInst::TypeId) {
     return;
   }
@@ -2840,7 +2828,7 @@ auto MatchCasePatternMatch(Context& context, SemIR::InstId pattern_id,
                            Parse::NodeId case_node_id) -> SemIR::InstId {
   MatchCaseState state = {.case_node_id = case_node_id,
                           .root_pattern_id = pattern_id};
-  MatchContext match(context);
+  MatchContext match(context, SemIR::LocId(pattern_id));
   auto cond_ids = match.MatchWithConditions(
       &state, {.pattern_id = pattern_id,
                .work = MatchContext::PreWork{.scrutinee_id = scrutinee_id}});
@@ -2850,7 +2838,7 @@ auto MatchCasePatternMatch(Context& context, SemIR::InstId pattern_id,
 auto MatchCaseBindPatternMatch(Context& context, SemIR::InstId pattern_id,
                                SemIR::InstId scrutinee_id) -> void {
   LocalState state = {.in_match_case_bind = true};
-  MatchContext match(context);
+  MatchContext match(context, SemIR::LocId(pattern_id));
   match.Match(&state,
               {.pattern_id = pattern_id,
                .work = MatchContext::PreWork{.scrutinee_id = scrutinee_id}});

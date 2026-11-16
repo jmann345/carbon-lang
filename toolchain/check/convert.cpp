@@ -1625,7 +1625,8 @@ static auto ConvertStructToUnion(Context& context, SemIR::StructType src_type,
   auto literal =
       GetAggregateLiteralElements<SemIR::StructLiteral>(context, value_id);
   if (!literal.has_value()) {
-    value_id = MaterializeIfInitializer(context, value_id);
+    value_id = MaterializeIfInitializer(context, SemIR::LocId(value_id),
+                                        value_id);
   }
 
   ConversionTarget::Kind inner_kind =

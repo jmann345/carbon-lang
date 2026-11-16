@@ -283,6 +283,7 @@ auto HandleParseNode(Context& context,
   // records it on the `StructPattern` (`has_trailing_discard`); the element
   // region the preceding comma (or the start) opened stays pending and empty.
   context.node_stack().Push(node_id);
+  return true;
 }
 
 auto HandleParseNode(Context& context, Parse::PatternListCommaId /*node_id*/)

@@ -3844,8 +3844,8 @@ auto TryEvalPackIterationsForSpecific(Context& context, SemIR::LocId loc_id,
   specific.pack_iteration_block_id = value_block_id;
   specific.pack_iteration_count = count;
 
-  llvm::SaveAndRestore access_context(context.access_context());
-  SetAccessContext(context, generic);
+  CheckedSaveAndRestore access_context(context.access_context(),
+                                       FindAccessContext(context, generic));
   EvalContext eval_context(&context, loc_id, specific_id);
   for (auto index : llvm::seq(count)) {
     eval_context.set_pack_index(index);

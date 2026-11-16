@@ -5245,56 +5245,6 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
-                                SemIR::CustomLayoutType inst) -> ResolveResult {
-  // A native custom-layout type: the payload region of a payload-carrying
-  // choice, or the object representation of a native `union` (every field at
-  // offset zero). (Custom layouts of imported C++ classes are
-  // rebuilt from the Clang AST instead of resolving through here.) The
-  // resolution mirrors `StructType`, plus a copy of the layout block, which
-  // contains only sizes and offsets — no cross-file ids.
-  CARBON_CHECK(inst.type_id == SemIR::TypeType::TypeId);
-  auto orig_fields = resolver.import_struct_type_fields().Get(inst.fields_id);
-  llvm::SmallVector<SemIR::TypeInstId> field_type_inst_ids;
-  field_type_inst_ids.reserve(orig_fields.size());
-  for (auto field : orig_fields) {
-    field_type_inst_ids.push_back(
-        GetLocalTypeInstId(resolver, field.type_inst_id));
-  }
-  if (resolver.HasNewWork()) {
-    return ResolveResult::Retry();
-  }
-
-  llvm::SmallVector<SemIR::StructTypeField> new_fields;
-  new_fields.reserve(orig_fields.size());
-  for (auto [orig_field, field_type_inst_id] :
-       llvm::zip_equal(orig_fields, field_type_inst_ids)) {
-    auto name_id = GetLocalNameId(resolver, orig_field.name_id);
-    new_fields.push_back(
-        {.name_id = name_id, .type_inst_id = field_type_inst_id});
-  }
-
-  llvm::SmallVector<SemIR::ObjectSize> layout(
-      resolver.import_ir().custom_layouts().Get(inst.layout_id).begin(),
-      resolver.import_ir().custom_layouts().Get(inst.layout_id).end());
-
-  // Both blocks must be canonical: the constant store deduplicates by the raw
-  // block ids, and one imported constant is resolved once per *requesting*
-  // inst id — the generic's eval-block instruction and the canonical constant
-  // instruction of the same exported constant resolve separately. Fresh
-  // (non-canonical) blocks would mint a distinct local constant per request,
-  // and `RebuildGenericEvalBlock`'s per-entry map — keyed by the constant inst
-  // id — would then miss the payload-region entry when rebuilding the object
-  // representation `StructType` that refers to it (the `StructType` resolver's
-  // `AddCanonical` precedent).
-  return ResolveResult::Deduplicated<SemIR::CustomLayoutType>(
-      resolver,
-      {.type_id = SemIR::TypeType::TypeId,
-       .fields_id =
-           resolver.local_struct_type_fields().AddCanonical(new_fields),
-       .layout_id = resolver.local_ir().custom_layouts().AddCanonical(layout)});
-}
-
-static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::StructType inst) -> ResolveResult {
   CARBON_CHECK(inst.type_id == SemIR::TypeType::TypeId);
   auto field_type_inst_ids =

@@ -22,7 +22,7 @@
 library "[[@TEST_NAME]]";
 
 class P {
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(unused ref self) {}
   }
 }

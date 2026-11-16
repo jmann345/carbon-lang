@@ -16,6 +16,7 @@
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/generic.h"
+#include "toolchain/check/identified_facet_type.h"
 #include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
@@ -36,7 +37,7 @@ namespace Carbon::Check {
 // The completion context attached by the eval hooks that complete types
 // during monomorphization: the `RequireCompleteType` hook and the
 // `CustomLayoutType` (choice payload region) hook.
-CARBON_DIAGNOSTIC(IncompleteTypeInMonomorphization, Context,
+CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInMonomorphization,
                   "{0} evaluates to incomplete type {1}", InstIdAsType,
                   InstIdAsType);
 
@@ -69,40 +70,14 @@ auto EvalConstantInst(Context& /*context*/, SemIR::ArrayInit inst)
 
 auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
                       SemIR::ArrayType inst) -> ConstantEvalResult {
-  auto bound_inst = context.insts().Get(inst.bound_id);
-  auto int_bound = bound_inst.TryAs<SemIR::IntValue>();
-  if (!int_bound) {
-    CARBON_CHECK(context.constant_values().Get(inst.bound_id).is_symbolic(),
-                 "Unexpected inst {0} for template constant int", bound_inst);
-    return ConstantEvalResult::NewSamePhase(inst);
-  }
-
   auto orig_inst = context.insts().GetAs<SemIR::ArrayType>(inst_id);
   auto error_loc =
       context.insts().GetCanonicalLocId(orig_inst.bound_id).has_value()
           ? orig_inst.bound_id
           : inst_id;
-
-  // TODO: We should check that the size of the resulting array type
-  // fits in 64 bits, not just that the bound does. Should we use a
-  // 32-bit limit for 32-bit targets?
-  const auto& bound_val = context.ints().Get(int_bound->int_id);
-  if (context.types().IsSignedInt(int_bound->type_id) &&
-      bound_val.isNegative()) {
-    CARBON_DIAGNOSTIC(ArrayBoundNegative, Error,
-                      "array bound of {0} is negative", TypedInt);
-    context.emitter().Emit(error_loc, ArrayBoundNegative,
-                           {.type = int_bound->type_id, .value = bound_val});
-    return ConstantEvalResult::Error;
-  }
-  if (bound_val.getActiveBits() > 64) {
-    CARBON_DIAGNOSTIC(ArrayBoundTooLarge, Error,
-                      "array bound of {0} is too large", TypedInt);
-    context.emitter().Emit(error_loc, ArrayBoundTooLarge,
-                           {.type = int_bound->type_id, .value = bound_val});
-    return ConstantEvalResult::Error;
-  }
-  return ConstantEvalResult::NewSamePhase(inst);
+  return ValidateArrayType(context, SemIR::LocId(error_loc), inst)
+             ? ConstantEvalResult::NewSamePhase(inst)
+             : ConstantEvalResult::Error;
 }
 
 auto EvalConstantInst(Context& context, SemIR::AsCompatible inst)
@@ -322,7 +297,7 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
     {
       Diagnostics::ContextScope diagnostic_context(
           &context.emitter(), [&](auto& builder) {
-            builder.Context(
+            builder.Attach(
                 inst_id, IncompleteTypeInMonomorphization,
                 context.struct_type_fields()
                     .Get(context.insts()
@@ -451,6 +426,15 @@ auto EvalConstantInst(Context& /*context*/, SemIR::FunctionDecl inst)
       .type_id = inst.type_id, .elements_id = SemIR::InstBlockId::Empty});
 }
 
+auto EvalConstantInst(Context& context, SemIR::ImplSelfWitness inst)
+    -> ConstantEvalResult {
+  // Canonicalize the self in the same way as LookupImplWitness.
+  inst.period_self = context.constant_values().GetInstId(
+      GetCanonicalQuerySelfForLookupImplWitness(
+          context, context.constant_values().Get(inst.period_self), nullptr));
+  return ConstantEvalResult::NewSamePhase(inst);
+}
+
 auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
                       SemIR::LookupImplWitness inst) -> ConstantEvalResult {
   // Canonicalize the query self to reduce the number of unique witness
@@ -490,15 +474,15 @@ static auto TryFindValueInRewriteConstraints(
     return SemIR::ConstantId::None;
   }
 
-  // The `ImplWitnessAccess` is accessing a value, by index, for this `self
-  // impls interface` combination.
-  auto access_interface =
-      context.specific_interfaces().Get(specific_interface_id);
+  auto access_identified_facet_type_id = TryToIdentifyFacetType(
+      context, loc_id, context.constant_values().Get(search_facet),
+      access_self_type_id, true);
+  if (!access_identified_facet_type_id.has_value()) {
+    return SemIR::ConstantId::None;
+  }
+  const auto& access_identified =
+      context.identified_facet_types().Get(access_identified_facet_type_id);
 
-  auto access_self_declared_facet_type_id =
-      context.types()
-          .GetAs<SemIR::FacetType>(access_self_type_id)
-          .declared_facet_type_id;
   // TODO: We could consider something better than linear search here, such as a
   // map. However that would probably require heap allocations which may be
   // worse overall since the number of rewrite constraints is generally low. If
@@ -506,14 +490,14 @@ static auto TryFindValueInRewriteConstraints(
   // grouped together, as in ResolveFacetTypeRewriteConstraints(), and limited
   // to just the `ImplWitnessAccess` entries, then a binary search may work
   // here.
-  for (const auto& rewrite : context.declared_facet_types()
-                                 .Get(access_self_declared_facet_type_id)
-                                 .rewrite_constraints) {
-    // Look at each rewrite constraint in the self facet's type. If the LHS is
-    // an `ImplWitnessAccess` into the same interface that `inst` is indexing
-    // into, then we can use its RHS as the value.
+  //
+  // Look at each rewrite constraint available in the identified facet type of
+  // the `search_facet`. If we find a rewrite into `specific_interface_id`, we
+  // can evaluate to the RHS of that rewrite.
+  for (auto rewrite : access_identified.rewrites()) {
     auto rewrite_lhs_access =
-        context.insts().TryGetAs<SemIR::ImplWitnessAccess>(rewrite.lhs_id);
+        context.constant_values().TryGetInstAs<SemIR::ImplWitnessAccess>(
+            rewrite.lhs.RawValue());
     if (!rewrite_lhs_access) {
       continue;
     }
@@ -521,19 +505,8 @@ static auto TryFindValueInRewriteConstraints(
       continue;
     }
 
-    // Witnesses come from impl lookup, and the operands are from
-    // IdentifiedFacetTypes, so `.Self` is replaced. However rewrite constraints
-    // are not part of an IdentifiedFacetType, so they are not replaced. We have
-    // to do the same replacement in the rewrite's LHS witness in order to
-    // compare it with the access witness.
-    //
-    // However we don't substitute the witness directly as that would
-    // re-evaluate it and cause us to do an impl lookup. Instead we substitute
-    // and compare its operands.
-    auto rewrite_lhs_witness = context.insts().GetAs<SemIR::LookupImplWitness>(
+    auto rewrite_lhs_witness = context.insts().GetAs<SemIR::IdentifiedWitness>(
         rewrite_lhs_access->witness_id);
-
-    auto self_const_id = context.constant_values().Get(search_facet);
 
     // The LHS of a rewrite can be an arbitrary type. For example:
     // ```
@@ -583,12 +556,21 @@ static auto TryFindValueInRewriteConstraints(
         break;
       }
       auto rewrite_lhs_witness =
-          context.insts().GetAs<SemIR::LookupImplWitness>(
+          context.insts().GetAs<SemIR::IdentifiedWitness>(
               rewrite_lhs_access->witness_id);
-      auto qualifier_witness = context.insts().GetAs<SemIR::LookupImplWitness>(
-          rewrite_lhs_access->witness_id);
-      if (rewrite_lhs_witness.query_specific_interface_id !=
-          qualifier_witness.query_specific_interface_id) {
+      auto qualifier_witness =
+          context.insts().GetAs<SemIR::IdentifiedWitness>(qualifier.witness_id);
+
+      auto rewrite_lhs_interface = EvaluateIdentifiedWitnesses(
+          context, loc_id,
+          context.specific_interfaces().Get(
+              rewrite_lhs_witness.query_specific_interface_id));
+      auto qualifier_interface = EvaluateIdentifiedWitnesses(
+          context, loc_id,
+          context.specific_interfaces().Get(
+              qualifier_witness.query_specific_interface_id));
+
+      if (rewrite_lhs_interface != qualifier_interface) {
         mismatching_qualifier = true;
         break;
       }
@@ -597,28 +579,19 @@ static auto TryFindValueInRewriteConstraints(
     if (mismatching_qualifier) {
       continue;
     }
-    if (!IsPeriodSelf(context, rewrite_lhs_self)) {
-      continue;
-    }
 
-    auto rewrite_lhs_interface =
-        SubstPeriodSelf(context, loc_id,
-                        context.specific_interfaces().Get(
-                            rewrite_lhs_witness.query_specific_interface_id),
-                        self_const_id);
+    auto rewrite_lhs_interface = EvaluateIdentifiedWitnesses(
+        context, loc_id,
+        context.specific_interfaces().Get(
+            rewrite_lhs_witness.query_specific_interface_id));
 
-    if (rewrite_lhs_interface != access_interface) {
+    if (rewrite_lhs_interface !=
+        context.specific_interfaces().Get(specific_interface_id)) {
       // This rewrite is into a different interface than the access query.
       continue;
     }
 
-    // The `ImplWitnessAccess` evaluates to the RHS from the witness self facet
-    // value's type. Any `.Self` references in the RHS are also replaced with
-    // the self type of the access.
-    auto rewrite_rhs = SubstPeriodSelf(
-        context, loc_id, context.constant_values().Get(rewrite.rhs_id),
-        self_const_id);
-    return rewrite_rhs;
+    return rewrite.rhs.EvaluateIdentifiedWitnesses(context, loc_id);
   }
 
   return SemIR::ConstantId::None;
@@ -643,6 +616,13 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
         if (element.has_value() &&
             element != SemIR::InstId::ImplWitnessTablePlaceholder) {
           LoadImportRef(context, element);
+          // The constant values in the witness table may depend on the ImplDecl
+          // specific definition, which we must ensure is resolved before
+          // accessing them.
+          if (witness.specific_id.has_value()) {
+            ResolveSpecificDefinition(context, SemIR::LocId(inst_id),
+                                      witness.specific_id);
+          }
           return ConstantEvalResult::Existing(GetConstantValueInSpecific(
               context.sem_ir(), witness.specific_id, element));
         }
@@ -800,11 +780,14 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
   if (complete_type_id.is_concrete()) {
     Diagnostics::ContextScope diagnostic_context(
         &context.emitter(), [&](auto& builder) {
-          builder.Context(inst_id, IncompleteTypeInMonomorphization,
-                          context.insts()
-                              .GetAs<SemIR::RequireCompleteType>(inst_id)
-                              .complete_type_inst_id,
-                          inst.complete_type_inst_id);
+          CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInMonomorphization,
+                                    "{0} evaluates to incomplete type {1}",
+                                    InstIdAsType, InstIdAsType);
+          builder.Attach(inst_id, IncompleteTypeInMonomorphization,
+                         context.insts()
+                             .GetAs<SemIR::RequireCompleteType>(inst_id)
+                             .complete_type_inst_id,
+                         inst.complete_type_inst_id);
         });
     // We use TryToCompleteType() instead of RequireCompleteType() because we
     // are currently evaluating a RequireCompleteType instruction, and calling
@@ -1046,13 +1029,6 @@ auto EvalConstantInst(Context& context, SemIR::PackElement inst)
       context.constant_values().Get(inst.index_id).is_concrete()) {
     return ConstantEvalResult::NotConstant;
   }
-  return ConstantEvalResult::NewSamePhase(inst);
-}
-
-auto EvalConstantInst(Context& context, SemIR::RequireSpecificDefinition inst)
-    -> ConstantEvalResult {
-  // This can return false, we just need to try it.
-  ResolveSpecificDefinition(context, SemIR::LocId::None, inst.specific_id);
   return ConstantEvalResult::NewSamePhase(inst);
 }
 

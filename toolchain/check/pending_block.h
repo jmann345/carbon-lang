@@ -88,6 +88,15 @@ class PendingBlock {
     AddPendingCleanups();
   }
 
+  // Consume the pending instructions and return them as an inst block.
+  // Pending cleanups must be empty when this is called.
+  auto TakeAsInstBlock() -> SemIR::InstBlockId {
+    CARBON_CHECK(cleanups_.empty());
+    auto inst_block = context_->inst_blocks().Add(insts_);
+    insts_.clear();
+    return inst_block;
+  }
+
   // Replace the instruction at target_id with the instructions in this block.
   // The new value for target_id should be value_id. Returns the InstId that
   // should be used to refer to the result from now on. value_id must dominate

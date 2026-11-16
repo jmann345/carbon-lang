@@ -351,10 +351,10 @@ final impl forall [T: Destroy & OptionalStorage & Ordered]
 // `MaybeUnformed(T*)` declares no `Destroy`, so `Optional(T*)` stays trivially
 // destructible and a union may hold one. `OptionalStorage.Type` is `Destroy`
 // so that a checked generic can destroy an `Optional(T)` it creates.
-impl forall [T: Copy & Destroy] DefaultOptionalStorage(T) as Destroy {
+impl forall [T: Copy & Destroy] DefaultOptionalStorage(T) as DestroyImpl {
   fn Op(ref self) {
     if (self.has_value) {
-      (self.value unsafe as T).(Destroy.SelfDestruct)();
+      SelfDestruct(self.value unsafe as T);
     }
   }
 }

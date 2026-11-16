@@ -270,11 +270,10 @@ class FunctionContext {
   auto StoreObject(TypeInFile type, llvm::Value* value, llvm::Value* addr)
       -> void;
 
-  // Emits a copy of an object representation of type `type` from the object
-  // at `source_addr` to the object at `dest_addr`, as a memcpy of the
-  // object's alloc size.
-  auto CopyObject(TypeInFile type, llvm::Value* source_addr,
-                  llvm::Value* dest_addr) -> void;
+  // Emits an object representation copy for type `type` from `source` to
+  // `dest`, which must be pointers to `type` objects.
+  auto CopyObject(TypeInFile type, llvm::Value* source, llvm::Value* dest)
+      -> void;
 
   // Emits a value copy for type `type` from `source_id` to `dest_id`.
   // `source_id` must produce a value representation for `type`, and
@@ -317,6 +316,9 @@ class FunctionContext {
   // When fingerprinting for a specific of a template, adds the given
   // instruction.
   auto AddInstToCurrentFingerprint(SemIR::InstId inst_id) -> void;
+
+  // When fingerprinting for a specific, adds the global.
+  auto AddGlobalToCurrentFingerprint(llvm::Value* global) -> void;
 
   // Emits the final function fingerprints. Only called when function lowering
   // is complete.
@@ -401,11 +403,10 @@ class FunctionContext {
     // Sets the instruction we are currently emitting.
     auto SetCurrentInstId(SemIR::InstId inst_id) -> void { inst_id_ = inst_id; }
 
-   private:
     auto InsertHelper(llvm::Instruction* inst, const llvm::Twine& name,
-                      llvm::BasicBlock::iterator insert_pt) const
-        -> void override;
+                      llvm::BasicBlock::iterator insert_pt) const -> void;
 
+   private:
     // The instruction namer.
     const SemIR::InstNamer* inst_namer_;
 
@@ -427,16 +428,6 @@ class FunctionContext {
   auto CopyValueReprToObject(TypeInFile type, llvm::Value* value,
                              llvm::Value* dest_addr) -> void;
 
-  // Serves a reference to a file-scope `let` binding whose bound value is a
-  // runtime value (W-069): `inst_id` is either such a binding of the current
-  // file (or its bound value), or an imported instruction whose canonical
-  // defining instruction is one. Returns null if `inst_id` is no such
-  // reference.
-  auto TryEmitGlobalLetValue(SemIR::InstId inst_id) -> llvm::Value*;
-
-  // When fingerprinting for a specific, adds the global.
-  auto AddGlobalToCurrentFingerprint(llvm::Value* global) -> void;
-
   // Context for lowering in the file that contains this function's
   // instructions.
   FileContext* file_context_;
@@ -455,11 +446,6 @@ class FunctionContext {
 
   // The specific id, if the function is a specific.
   SemIR::SpecificId specific_id_;
-
-  // Whether the function being lowered is this file's `__global_init`, in
-  // which case `LowerInst` hooks `FileContext::EmitGlobalLetStores` after
-  // each instruction (W-069).
-  bool is_global_ctor_ = false;
 
   // Builder for creating code in this function. The insertion point is held at
   // the location of the current SemIR instruction.

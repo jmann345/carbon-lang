@@ -59,7 +59,7 @@ import Cpp library "atomic.h";
 var destroy_count: i32 = 0;
 class Tracked {
   var x: i32;
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(unused ref self) { destroy_count = 1; }
   }
 }
@@ -108,7 +108,7 @@ class Guarded {
   adapt i32;
 }
 
-impl Guarded as Core.Destroy {
+impl Guarded as Core.DestroyImpl {
   fn Op(unused ref self) { adapter_destroy_count = 1; }
 }
 
@@ -149,7 +149,7 @@ library "[[@TEST_NAME]]";
 var lib_destroy_count: i32 = 0;
 class Remote {
   var x: i32;
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(unused ref self) { lib_destroy_count = 1; }
   }
 }

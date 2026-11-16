@@ -48,9 +48,16 @@ inline auto IsInitializerCategory(ExprCategory cat) -> bool {
 // template's specific, a splice in the initializer is resolved to the
 // instruction it splices in that specific.
 auto FindStorageArgForInitializer(const File& sem_ir, InstId init_id,
-                                  bool allow_transitive = true,
-                                  SpecificId specific_id = SpecificId::None)
-    -> InstId;
+                                  bool allow_transitive = true) -> InstId;
+
+// Same as `FindStorageArgForInitializer`, but also takes a `SpecificId` and
+// corresponding `File`. Returns the inst ID of the storage to initialize and
+// the `File` of that inst.
+auto FindStorageArgForInitializerInSpecific(const File& sem_ir, InstId init_id,
+                                            const File& specific_sem_ir,
+                                            SpecificId specific_id,
+                                            bool allow_transitive = true)
+    -> std::pair<const File*, InstId>;
 
 // Information about the form of an expression.
 struct FormInfo {

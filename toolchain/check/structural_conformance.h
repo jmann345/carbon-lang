@@ -6,6 +6,7 @@
 #define CARBON_TOOLCHAIN_CHECK_STRUCTURAL_CONFORMANCE_H_
 
 #include "toolchain/check/context.h"
+#include "toolchain/check/identified_facet_type.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/sem_ir/ids.h"
 
@@ -42,7 +43,7 @@ enum class StructuralCheckResult : uint8_t {
 // emitted; with `diagnose` true only an incomplete self type is diagnosed
 // (the unsatisfied case is the caller's conversion error, D-SC-9).
 auto CheckStructuralRequirements(Context& context, SemIR::LocId loc_id,
-                                 SemIR::IdentifiedFacetTypeId identified_id,
+                                 IdentifiedFacetTypeId identified_id,
                                  bool diagnose) -> StructuralCheckResult;
 
 // Explain mode (D-SC-9): re-runs the structural check of `query_self_const_id`

@@ -19,7 +19,7 @@ library "[[@TEST_NAME]]";
 
 class Boxy {
   var n: i32;
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(unused ref self) {}
   }
 }
@@ -79,7 +79,7 @@ library "[[@TEST_NAME]]";
 
 class Boxy {
   var n: i32;
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(unused ref self) {}
   }
 }

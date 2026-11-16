@@ -214,7 +214,7 @@ library "[[@TEST_NAME]]";
 //@dump-sem-ir-begin
 class D {
   var n: i32;
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(unused ref self) {}
   }
 }

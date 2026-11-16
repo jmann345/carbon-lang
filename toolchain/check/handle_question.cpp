@@ -363,9 +363,9 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
       {.interface_name = CoreIdentifier::Try,
        .op_name = CoreIdentifier::Branch},
       operand_id, /*diagnose=*/true, [&](auto& builder) {
-        CARBON_DIAGNOSTIC(QuestionOperandNotTry, Context,
+        CARBON_DIAGNOSTIC_CONTEXT(QuestionOperandNotTry,
                           "operand of `?` does not implement `Core.Try`");
-        builder.Context(node_id, QuestionOperandNotTry);
+        builder.Attach(node_id, QuestionOperandNotTry);
       });
   if (branch_call_id == SemIR::ErrorInst::InstId) {
     context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
@@ -430,12 +430,12 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
           if (!catching_callee_id.has_value()) {
             return;
           }
-          CARBON_DIAGNOSTIC(QuestionCppCatchingImportNote, Context,
+          CARBON_DIAGNOSTIC_CONTEXT(QuestionCppCatchingImportNote,
                             "operand of `?` is a call to potentially-throwing "
                             "C++ function `{0}`; a thrown exception propagates "
                             "as `Cpp.Exception`",
                             SemIR::NameId);
-          builder.Context(node_id, QuestionCppCatchingImportNote,
+          builder.Attach(node_id, QuestionCppCatchingImportNote,
                           context.functions().Get(catching_callee_id).name_id);
         });
     auto bound_from_break_id = PerformCompoundMemberAccess(

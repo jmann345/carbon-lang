@@ -237,7 +237,7 @@ class Outer {
 library "[[@TEST_NAME]]";
 
 class C {
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(ref self);
   }
 }

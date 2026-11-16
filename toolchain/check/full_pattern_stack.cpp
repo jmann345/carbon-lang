@@ -14,8 +14,7 @@ auto FullPatternStack::StartPatternInitializer() -> void {
   // too, whose evaluation must not see the bindings. Its `var` patterns get
   // on-demand storage in the bind pass, so no `VarInfo` is recorded for
   // them and `PopFullPattern`'s consumption check compares an empty frame.
-  CARBON_CHECK(kind_stack_.back() == Kind::ClassScopeVarDecl ||
-               kind_stack_.back() == Kind::NameBindingDecl ||
+  CARBON_CHECK(IsAnyNameBindingDeclKind(kind_stack_.back()) ||
                kind_stack_.back() == Kind::MatchCaseArm);
   for (auto& [name_id, inst_id] : bind_name_stack_.PeekArray()) {
     CARBON_CHECK(

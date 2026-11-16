@@ -7,6 +7,7 @@
 #include "common/pretty_stack_trace_function.h"
 #include "common/vlog.h"
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/diagnostics/renderer.h"
 #include "toolchain/sem_ir/diagnostic_loc_converter.h"
 #include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/file.h"
@@ -28,16 +29,12 @@ FunctionContext::FunctionContext(
       specific_file_context_(&specific_file_context),
       specific_sem_ir_function_id_(specific_sem_ir_function_id),
       specific_id_(specific_id),
-      builder_(file_context.llvm_context(), llvm::ConstantFolder(),
+      builder_(file_context.llvm_module(), llvm::ConstantFolder(),
                Inserter(file_context.inst_namer())),
       di_subprogram_(di_subprogram),
       vlog_stream_(vlog_stream),
       function_fingerprint_(function_fingerprint) {
   function_->setSubprogram(di_subprogram_);
-  is_global_ctor_ =
-      &file_context == &specific_file_context &&
-      specific_sem_ir_function_id_.has_value() &&
-      specific_sem_ir_function_id_ == file_context.sem_ir().global_ctor_id();
 }
 
 auto FunctionContext::GetBlock(SemIR::InstBlockId block_id)
@@ -91,13 +88,13 @@ auto FunctionContext::LowerBlockContents(SemIR::InstBlockId block_id) -> void {
         &file_context_->context().tree_and_subtrees_getters(), &sem_ir());
     auto converted = converter.Convert(SemIR::LocId(inst_id_for_stack_trace),
                                        /*token_only=*/false);
-    converted.loc.FormatLocation(output);
+    output << Diagnostics::FormatLocation(converted.loc) << ": ";
     // TODO: Format SemIR for the instruction we were lowering?
     output << "Lowering "
            << sem_ir().insts().Get(inst_id_for_stack_trace).kind().ir_name()
            << "\n";
     // Crash output has a tab indent; try to indent slightly past that.
-    converted.loc.FormatSnippet(output, /*indent=*/10);
+    Diagnostics::PrintSnippet(output, converted.loc, /*indent=*/10);
   });
 
   for (auto inst_id : sem_ir().inst_blocks().Get(block_id)) {
@@ -257,14 +254,6 @@ auto FunctionContext::LowerInst(SemIR::InstId inst_id) -> void {
   }
 
   builder_.getInserter().SetCurrentInstId(SemIR::InstId::None);
-
-  if (is_global_ctor_) {
-    // If this instruction computed the initializer of one or more promoted
-    // file-scope `let` bindings, store their bound values into the backing
-    // globals now, so later initializers in the ctor (and everything that
-    // runs after it) observe the stored values (W-069).
-    file_context_->EmitGlobalLetStores(*this, inst_id);
-  }
 }
 
 auto FunctionContext::GetBlockArg(SemIR::InstBlockId block_id, TypeInFile type)
@@ -313,15 +302,6 @@ auto FunctionContext::GetValue(SemIR::InstId inst_id, bool require_value)
   auto [const_ir, const_id] = GetConstantValueInSpecific(
       specific_sem_ir(), specific_id_, sem_ir(), inst_id, pack_index_);
   CARBON_CHECK(const_ir == &sem_ir() || const_ir == &specific_sem_ir());
-  if (!const_id.is_concrete()) {
-    // A file-scope `let` bound to a runtime value has no constant and no
-    // `VarStorage` (W-069). Serve the reference from the promoted backing
-    // global — or fail loudly for the shapes the promotion pre-pass declined
-    // — before the missing-value check below.
-    if (auto* value = TryEmitGlobalLetValue(inst_id)) {
-      return value;
-    }
-  }
   if (require_value) {
     CARBON_CHECK(const_id.is_concrete(),
                  "Missing value: {0} {1} in {2} has non-concrete value {3}",
@@ -339,73 +319,6 @@ auto FunctionContext::GetValue(SemIR::InstId inst_id, bool require_value)
       const_id, const_ir == &sem_ir() ? inst_id : SemIR::InstId::None);
   AddGlobalToCurrentFingerprint(global);
   return global;
-}
-
-auto FunctionContext::TryEmitGlobalLetValue(SemIR::InstId inst_id)
-    -> llvm::Value* {
-  const SemIR::File* let_ir = &sem_ir();
-  FileContext* let_context = file_context_;
-  const auto* binding = file_context_->LookupGlobalLetBinding(inst_id);
-  if (!binding) {
-    // A cross-file reference hands us the importer's instruction. Resolve it
-    // to the defining file's binding with `GetCanonicalFileAndInstId`, which
-    // chases import chains and peeks through `export` re-exports, so an
-    // A-defines / B-re-exports / main-imports-B chain lands on A's binding
-    // and mangles against A's IR.
-    if (!sem_ir().insts().GetImportSource(inst_id).has_value()) {
-      return nullptr;
-    }
-    auto [canonical_ir, canonical_inst_id] =
-        SemIR::GetCanonicalFileAndInstId(&sem_ir(), inst_id);
-    if (canonical_ir == &sem_ir()) {
-      return nullptr;
-    }
-    let_context = &GetFileContext(canonical_ir);
-    binding = let_context->LookupGlobalLetBinding(canonical_inst_id);
-    if (!binding) {
-      return nullptr;
-    }
-    let_ir = canonical_ir;
-  }
-
-  switch (binding->disposition) {
-    case GlobalLetBinding::Disposition::NoStorage: {
-      // The type's value representation is empty: no storage was minted;
-      // produce the empty value.
-      return llvm::Constant::getNullValue(
-          GetType({.file = let_ir, .type_id = binding->type_id}));
-    }
-    case GlobalLetBinding::Disposition::Promote: {
-      auto* global = let_context->GetOrCreateGlobalLetVariable(*binding);
-      // Include the global in the fingerprint so specifics reading different
-      // promoted bindings are never coalesced.
-      AddGlobalToCurrentFingerprint(global);
-      return LoadObject({.file = let_ir, .type_id = binding->type_id}, global);
-    }
-    case GlobalLetBinding::Disposition::PromoteObject: {
-      auto* global = let_context->GetOrCreateGlobalLetVariable(*binding);
-      // Include the global in the fingerprint so specifics reading different
-      // promoted bindings are never coalesced.
-      AddGlobalToCurrentFingerprint(global);
-      // The type's value representation is a pointer to the object: the
-      // backing global holds the object representation, so its address IS
-      // the value representation — the same shape `AcquireValue`'s pointer
-      // arm produces (handle_expr_category.cpp) and `FileContext::
-      // GetConstant`'s pointer-value-rep arm serves for constants. No
-      // language-level address is exposed: SemIR is untouched, so no
-      // address-of or mutation path exists for the binding.
-      return global;
-    }
-    case GlobalLetBinding::Disposition::Declined: {
-      CARBON_FATAL(
-          "semantics TODO: lowering a reference to the file-scope `let` "
-          "binding {0}, which the promotion pre-pass declined (a "
-          "non-object-copy or custom value representation, or an unmappable "
-          "initializer shape), is not supported yet (W-069)",
-          let_ir->insts().Get(binding->binding_id));
-    }
-  }
-  CARBON_FATAL("Unknown disposition");
 }
 
 auto FunctionContext::GetValueServesConstantValueRep(SemIR::InstId inst_id)
@@ -544,8 +457,9 @@ auto FunctionContext::InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
 auto FunctionContext::InitializeStorage(SemIR::InstId init_id) -> void {
   InitializeStorage(
       GetTypeIdOfInst(init_id),
-      SemIR::FindStorageArgForInitializer(
-          sem_ir(), init_id, /*allow_transitive=*/true, specific_id_),
+      SemIR::FindStorageArgForInitializerInSpecific(
+          sem_ir(), init_id, specific_sem_ir(), specific_id_)
+          .second,
       init_id);
 }
 
@@ -656,21 +570,21 @@ auto FunctionContext::CopyValue(TypeInFile type, SemIR::InstId source_id,
   }
 }
 
-auto FunctionContext::CopyObject(TypeInFile type, SemIR::InstId source_id,
-                                 SemIR::InstId dest_id) -> void {
-  CopyObject(type, GetValue(source_id), GetValue(dest_id));
-}
-
-auto FunctionContext::CopyObject(TypeInFile type, llvm::Value* source_addr,
-                                 llvm::Value* dest_addr) -> void {
+auto FunctionContext::CopyObject(TypeInFile type, llvm::Value* source,
+                                 llvm::Value* dest) -> void {
   const auto& layout = llvm_module().getDataLayout();
   auto* llvm_type = GetType(type);
   auto align = GetAlignment(type);
 
   // TODO: Attach !tbaa.struct metadata indicating which portions of the
   // type we actually need to copy and which are padding.
-  builder().CreateMemCpy(dest_addr, align, source_addr, align,
+  builder().CreateMemCpy(dest, align, source, align,
                          layout.getTypeAllocSize(llvm_type));
+}
+
+auto FunctionContext::CopyObject(TypeInFile type, SemIR::InstId source_id,
+                                 SemIR::InstId dest_id) -> void {
+  CopyObject(type, GetValue(source_id), GetValue(dest_id));
 }
 
 auto FunctionContext::CopyValueReprToObject(TypeInFile type, llvm::Value* value,

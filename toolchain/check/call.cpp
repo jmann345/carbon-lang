@@ -93,16 +93,17 @@ static auto ResolveCalleeInCall(Context& context, SemIR::LocId loc_id,
                       " expecting {2} argument{2:s}",
                       Diagnostics::IntAsSelect, Diagnostics::IntAsSelect,
                       Diagnostics::IntAsSelect);
-    CARBON_DIAGNOSTIC(InCallToEntity, Note,
-                      "calling {0:=0:function|=1:generic class|=2:generic "
-                      "interface|=3:generic constraint}"
-                      " declared here",
-                      Diagnostics::IntAsSelect);
+    CARBON_DIAGNOSTIC_LABEL(
+        InCallToEntity, Info,
+        "calling {0:=0:function|=1:generic class|=2:generic "
+        "interface|=3:generic constraint}"
+        " declared here",
+        Diagnostics::IntAsSelect);
     context.emitter()
         .Build(loc_id, CallArgCountMismatch, arg_ids.size(),
                static_cast<int>(entity_kind_for_diagnostic), expected_args_size)
-        .Note(entity.latest_decl_id(), InCallToEntity,
-              static_cast<int>(entity_kind_for_diagnostic))
+        .Attach(entity.latest_decl_id(), InCallToEntity,
+                static_cast<int>(entity_kind_for_diagnostic))
         .Emit();
     return std::nullopt;
   }
@@ -204,23 +205,21 @@ static auto BuildCalleeSpecificFunction(
     // This is an associated function in an interface; the callee is the
     // specific function in the impl that corresponds to the specific function
     // we deduced.
-    callee_id =
-        GetOrAddInst(context, SemIR::LocId(generic_callee_id),
-                     SemIR::SpecificImplFunction{
-                         .type_id = GetSingletonType(
-                             context, SemIR::SpecificFunctionType::TypeInstId),
-                         .callee_id = generic_callee_id,
-                         .specific_id = callee_specific_id});
+    callee_id = GetOrAddInst<SemIR::SpecificImplFunction>(
+        context, SemIR::LocId(generic_callee_id),
+        {.type_id =
+             GetSingletonType(context, SemIR::SpecificFunctionType::TypeInstId),
+         .callee_id = generic_callee_id,
+         .specific_id = callee_specific_id});
   } else {
     // This is a regular generic function. The callee is the specific function
     // we deduced.
-    callee_id =
-        GetOrAddInst(context, SemIR::LocId(generic_callee_id),
-                     SemIR::SpecificFunction{
-                         .type_id = GetSingletonType(
-                             context, SemIR::SpecificFunctionType::TypeInstId),
-                         .callee_id = generic_callee_id,
-                         .specific_id = callee_specific_id});
+    callee_id = GetOrAddInst<SemIR::SpecificFunction>(
+        context, SemIR::LocId(generic_callee_id),
+        {.type_id =
+             GetSingletonType(context, SemIR::SpecificFunctionType::TypeInstId),
+         .callee_id = generic_callee_id,
+         .specific_id = callee_specific_id});
   }
 
   // Add the `self` argument back if there was one.
@@ -288,11 +287,10 @@ static auto RequireBuiltinCallPointeeComplete(
   auto pointee_type_id =
       context.types().GetTypeIdForTypeInstId(pointer_type->pointee_id);
   RequireCompleteType(context, pointee_type_id, loc_id, [&](auto& builder) {
-    CARBON_DIAGNOSTIC(
-        IncompleteTypeInBuiltinCall, Context,
+    CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInBuiltinCall,
         "pointee type {0} is incomplete in call to builtin function {1}",
         SemIR::TypeId, std::string);
-    builder.Context(loc_id, IncompleteTypeInBuiltinCall, pointee_type_id,
+    builder.Attach(loc_id, IncompleteTypeInBuiltinCall, pointee_type_id,
                     builtin_name.str());
   });
 }
@@ -386,12 +384,12 @@ static auto GroupPackArguments(
                       "{0} argument{0:s} passed to function expecting at "
                       "least {1} argument{1:s}",
                       Diagnostics::IntAsSelect, Diagnostics::IntAsSelect);
-    CARBON_DIAGNOSTIC(InCallToVariadicFunction, Note,
+    CARBON_DIAGNOSTIC_LABEL(InCallToVariadicFunction, Info,
                       "calling function declared here");
     context.emitter()
         .Build(loc_id, CallArgCountTooFewForPack, arg_ids.size(),
                num_before + num_after)
-        .Note(function.latest_decl_id(), InCallToVariadicFunction)
+        .Attach(function.latest_decl_id(), InCallToVariadicFunction)
         .Emit();
     return false;
   }
@@ -475,6 +473,30 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
   }
 
   auto& callee = context.functions().Get(callee_function.function_id);
+
+  // We can't call a function before its return type is known. This happens for
+  // a function with a deduced return type that is called from within its own
+  // body, or from the body of a class member function that precedes it. Within
+  // a generic function's body, after its return type is deduced, it can still
+  // only be called with its own generic parameters as arguments. And when a
+  // generic function is instantiated, the instantiation can't call the same
+  // specific before reaching the point where its return type is deduced.
+  if (!ResolveReturnTypeInSpecific(context, loc_id, callee,
+                                   *callee_specific_id)) {
+    CARBON_DIAGNOSTIC(CallBeforeReturnTypeDeduced, Error,
+                      "call to `{0}` before its return type is known",
+                      SemIR::NameId);
+    CARBON_DIAGNOSTIC_LABEL(
+        ReturnTypeDeducedFromDefinition, Info,
+        "return type of `{0}` is deduced from its definition", SemIR::NameId);
+    context.emitter()
+        .Build(loc_id, CallBeforeReturnTypeDeduced, callee.name_id)
+        .Attach(callee.latest_decl_id(), ReturnTypeDeducedFromDefinition,
+                callee.name_id)
+        .Emit();
+    return SemIR::ErrorInst::InstId;
+  }
+
   auto return_type_id =
       callee.GetDeclaredReturnType(context.sem_ir(), *callee_specific_id);
   if (!return_type_id.has_value()) {
@@ -485,9 +507,9 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
   if (callee.return_pattern_id.has_value()) {
     Diagnostics::AnnotationScope annotate_diagnostics(
         &context.emitter(), [&](auto& builder) {
-          CARBON_DIAGNOSTIC(IncompleteReturnTypeHere, Note,
-                            "return type declared here");
-          builder.Note(callee.return_pattern_id, IncompleteReturnTypeHere);
+          CARBON_DIAGNOSTIC_LABEL(IncompleteReturnTypeHere, Info,
+                                  "return type declared here");
+          builder.Attach(callee.return_pattern_id, IncompleteReturnTypeHere);
         });
     auto arg_type_id = CheckFunctionReturnPatternType(
         context, loc_id, callee.return_pattern_id, *callee_specific_id);
@@ -506,8 +528,8 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
   }
   // Convert the arguments to match the parameters.
   auto converted_args_id =
-      ConvertCallArgs(context, callee_function.self_id, arg_ids, return_arg_id,
-                      callee, *callee_specific_id, is_desugared);
+      ConvertCallArgs(context, loc_id, callee_function.self_id, arg_ids,
+                      return_arg_id, callee, *callee_specific_id, is_desugared);
   if (callee.special_function_kind ==
       SemIR::Function::SpecialFunctionKind::Builtin) {
     RequireBuiltinCallPointeeComplete(context, loc_id, callee, return_type_id,
@@ -890,7 +912,7 @@ static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
   CARBON_DIAGNOSTIC(OverloadNoMatch, Error,
                     "no member of overload set `{0}` accepts this call",
                     SemIR::NameId);
-  CARBON_DIAGNOSTIC(OverloadCandidateRejected, Note,
+  CARBON_DIAGNOSTIC_LABEL(OverloadCandidateRejected, Info,
                     "candidate {0:=0:takes a different number of arguments"
                     "|=1:has a parameter its argument cannot implicitly "
                     "convert to"
@@ -901,7 +923,7 @@ static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
   auto builder = context.emitter().Build(loc_id, OverloadNoMatch, name_id);
   for (auto [member_decl_id, reason] :
        llvm::zip_equal(member_decl_ids, reject_reasons)) {
-    builder.Note(SemIR::LocId(member_decl_id), OverloadCandidateRejected,
+    builder.Attach(SemIR::LocId(member_decl_id), OverloadCandidateRejected,
                  static_cast<int>(reason));
   }
   builder.Emit();
@@ -914,7 +936,7 @@ static auto IsCppTemplateCallPerformable(Context& context,
                                          SemIR::InstId callee_id,
                                          llvm::ArrayRef<SemIR::InstId> arg_ids)
     -> bool {
-  CARBON_CHECK(OperandDependence(context, callee_id) <
+  CARBON_CHECK(OperandDependence(context.sem_ir(), callee_id) <
                SemIR::ConstantDependence::Template);
 
   for (auto arg_id : arg_ids) {
@@ -972,9 +994,9 @@ static auto PerformCallToNonFunction(Context& context, SemIR::LocId loc_id,
                                             requirement_type.function_id);
       return SemIR::ErrorInst::InstId;
     }
-    case CARBON_KIND(SemIR::GenericClassType generic_class): {
-      return PerformCallToGenericClass(context, loc_id, generic_class.class_id,
-                                       generic_class.enclosing_specific_id,
+    case CARBON_KIND(SemIR::ParameterizedClassType param_class): {
+      return PerformCallToGenericClass(context, loc_id, param_class.class_id,
+                                       param_class.enclosing_specific_id,
                                        arg_ids);
     }
     case CARBON_KIND(SemIR::GenericInterfaceType generic_interface): {
@@ -1024,12 +1046,12 @@ static auto PerformCallToCppFunctionPointer(
 // non-template-dependent).
 static auto IsCallPerformable(Context& context, SemIR::InstId callee_id,
                               llvm::ArrayRef<SemIR::InstId> arg_ids) -> bool {
-  if (OperandDependence(context, callee_id) ==
+  if (OperandDependence(context.sem_ir(), callee_id) ==
       SemIR::ConstantDependence::Template) {
     return false;
   }
   for (auto arg_id : arg_ids) {
-    if (OperandDependence(context, arg_id) ==
+    if (OperandDependence(context.sem_ir(), arg_id) ==
         SemIR::ConstantDependence::Template) {
       return false;
     }
@@ -1095,7 +1117,7 @@ static auto PerformCallHelper(Context& context, SemIR::LocId loc_id,
     }
 
     case CARBON_KIND(SemIR::CalleeCppOverloadSet overload): {
-      return PerformCallToCppFunction(context, loc_id,
+      return PerformCallToCppFunction(context, loc_id, callee_id,
                                       overload.cpp_overload_set_id,
                                       overload.self_id, arg_ids, is_desugared);
     }
@@ -1114,12 +1136,12 @@ static auto PerformCallHelper(Context& context, SemIR::LocId loc_id,
 static auto IsCheckedSymbolicCppArg(Context& context, SemIR::InstId arg_id)
     -> bool {
   auto type_id = context.insts().Get(arg_id).type_id();
-  if (OperandDependence(context, type_id) ==
+  if (OperandDependence(context.sem_ir(), type_id) ==
       SemIR::ConstantDependence::Checked) {
     return true;
   }
   return context.types().Is<SemIR::FacetType>(type_id) &&
-         OperandDependence(context, arg_id) ==
+         OperandDependence(context.sem_ir(), arg_id) ==
              SemIR::ConstantDependence::Checked;
 }
 

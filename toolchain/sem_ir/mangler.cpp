@@ -123,7 +123,6 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
           case SemIR::FloatLiteralType::Kind:
           case SemIR::IntLiteralType::Kind:
           case SemIR::NamespaceType::Kind:
-          case SemIR::RequireSpecificDefinitionType::Kind:
           case SemIR::SpecificFunctionType::Kind:
           case SemIR::VtableType::Kind:
           case SemIR::WitnessType::Kind: {
@@ -213,21 +212,25 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
 
   os << "_C";
 
-  MangleNameId(os, function.name_id);
-  if (function.overload_index >= 0) {
-    // Members of an `overload fn` set share a name; distinguish them by their
-    // position in the set (D-OV-5). The index is declaration order in the api
-    // file and is mirrored on import, so it is the same in every file that
-    // reaches the member; no fingerprint is involved. A set declared in this
-    // file must agree with the stored index.
-    if (function.overload_set_id.has_value()) {
-      CARBON_CHECK(
-          SemIR::GetOverloadMemberIndex(
-              sem_ir(), sem_ir().overload_sets().Get(function.overload_set_id),
-              function_id) == function.overload_index,
-          "Overload member index disagrees with its set");
+  if (function.name_id.has_value()) {
+    MangleNameId(os, function.name_id);
+    if (function.overload_index >= 0) {
+      // Members of an `overload fn` set share a name; distinguish them by
+      // their position in the set (D-OV-5). The index is declaration order in
+      // the api file and is mirrored on import, so it is the same in every
+      // file that reaches the member; no fingerprint is involved. A set
+      // declared in this file must agree with the stored index.
+      if (function.overload_set_id.has_value()) {
+        CARBON_CHECK(SemIR::GetOverloadMemberIndex(
+                         sem_ir(),
+                         sem_ir().overload_sets().Get(function.overload_set_id),
+                         function_id) == function.overload_index,
+                     "Overload member index disagrees with its set");
+      }
+      os << ":overload" << function.overload_index;
     }
-    os << ":overload" << function.overload_index;
+  } else {
+    os << "fn";
   }
   char separator = '.';
 
@@ -292,7 +295,8 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
   MangleInverseQualifiedNameScope(os, function.parent_scope_id,
                                   SemIR::SpecificId::None, separator);
 
-  if (sem_ir().name_scopes().IsPrivateToLibrary(function.name_id,
+  if (!function.name_id.has_value() ||
+      sem_ir().name_scopes().IsPrivateToLibrary(function.name_id,
                                                 function.parent_scope_id)) {
     os << ".";
     MangleFingerprint(os, &sem_ir(), function.first_decl_id());
@@ -341,59 +345,40 @@ auto Mangler::MangleSpecificId(llvm::raw_ostream& os,
 }
 
 auto Mangler::MangleGlobalVariable(SemIR::InstId pattern_id) -> std::string {
-  // Use the name of the first binding in the variable as its mangled name.
-  auto var_name_id =
-      SemIR::GetFirstBindingNameFromPatternId(sem_ir(), pattern_id);
-  if (!var_name_id.has_value()) {
-    return std::string();
-  }
-
   if (const auto* clang_decl = sem_ir().clang_decls().Lookup(pattern_id)) {
     CARBON_CHECK(!clang_decl->is_imported, "Mangling a C++ variable");
   }
 
-  RawStringOstream os;
-  os << "_C";
-
-  auto var_name = sem_ir().entity_names().Get(var_name_id);
-  MangleNameId(os, var_name.name_id);
-  MangleInverseQualifiedNameScope(os, var_name.parent_scope_id);
-
-  if (sem_ir().name_scopes().IsPrivateToLibrary(var_name.name_id,
-                                                var_name.parent_scope_id)) {
-    os << ".";
-    MangleFingerprint(os, &sem_ir(), pattern_id);
-  }
-  return os.TakeStr();
+  // Use the name of the first binding in the variable as its mangled name.
+  auto var_name_id =
+      SemIR::GetFirstBindingNameFromPatternId(sem_ir(), pattern_id);
+  return MangleGlobalBinding(var_name_id, pattern_id);
 }
 
-auto Mangler::MangleGlobalLetBinding(SemIR::InstId binding_inst_id)
+auto Mangler::MangleGlobalBinding(SemIR::EntityNameId entity_name_id,
+                                  SemIR::InstId fingerprint_inst_id)
     -> std::string {
-  auto binding = insts().GetAs<SemIR::AnyBinding>(binding_inst_id);
-  if (!binding.entity_name_id.has_value()) {
+  if (!entity_name_id.has_value()) {
     return std::string();
   }
-  auto let_name = sem_ir().entity_names().Get(binding.entity_name_id);
-  if (!let_name.name_id.AsIdentifierId().has_value()) {
-    // A binding without an identifier name can't be referenced from another
-    // file.
+
+  const auto& entity_name = sem_ir().entity_names().Get(entity_name_id);
+  if (!entity_name.name_id.has_value() ||
+      entity_name.name_id == SemIR::NameId::Underscore ||
+      !entity_name.parent_scope_id.has_value()) {
     return std::string();
   }
 
   RawStringOstream os;
   os << "_C";
 
-  MangleNameId(os, let_name.name_id);
-  MangleInverseQualifiedNameScope(os, let_name.parent_scope_id);
+  MangleNameId(os, entity_name.name_id);
+  MangleInverseQualifiedNameScope(os, entity_name.parent_scope_id);
 
-  if (sem_ir().name_scopes().IsPrivateToLibrary(let_name.name_id,
-                                                let_name.parent_scope_id)) {
+  if (sem_ir().name_scopes().IsPrivateToLibrary(entity_name.name_id,
+                                                entity_name.parent_scope_id)) {
     os << ".";
-    // Fingerprint the binding instruction itself: unlike `VarStorage`, an
-    // `AnyBinding` carries no pattern instruction, and the defining and
-    // importing sides must feed the same fingerprint input or the two sides
-    // silently mint different symbols.
-    MangleFingerprint(os, &sem_ir(), binding_inst_id);
+    MangleFingerprint(os, &sem_ir(), fingerprint_inst_id);
   }
   return os.TakeStr();
 }

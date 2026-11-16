@@ -104,7 +104,7 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionStartId node_id)
       class_decl_id, SemIR::NameId::None, class_info.parent_scope_id);
   class_decl.class_id = context.classes().Add(class_info);
   if (class_info.has_parameters()) {
-    class_decl.type_id = GetGenericClassType(
+    class_decl.type_id = GetParameterizedClassType(
         context, class_decl.class_id, context.scope_stack().PeekSpecificId());
   }
 
@@ -290,19 +290,18 @@ static auto MakeDiscriminantLiteral(
   }
 }
 
-// Builds a `let` binding for an alternative without parameters as a member of
-// the resulting class for the Choice definition. If the alternative was `Alt`
-// then the binding will be like:
+// Builds a binding for an alternative without parameters as a member of the
+// resulting class for the Choice definition. If the alternative was `Alt` then
+// the binding will be like:
 // ```
-//   let Alt: ChoiceType = <ChoiceType with Alt selected>;
+//   alias Alt = <ChoiceType with Alt selected>;
 // ```
 // When the choice carries a payload region, the conversion fills the payload
 // field of the constant with an uninitialized value; see the
-// `NameId::ChoicePayload` case in `ConvertStructToStructOrClass`.
-static auto MakeLetBinding(Context& context, const ChoiceInfo& choice_info,
-                           int alternative_index,
-                           const Context::ChoiceDeferredBinding& binding)
-    -> void {
+// `NameId::ChoicePayload` case in `ConvertStructToStructOrClass` (fork, B1/B2).
+static auto MakeBinding(Context& context, const ChoiceInfo& choice_info,
+                        int alternative_index,
+                        const Context::ChoiceDeferredBinding& binding) -> void {
   auto discriminant_value_id = ConvertToValueOfType(
       context, binding.node_id,
       MakeDiscriminantLiteral(context, choice_info, binding.node_id,
@@ -311,28 +310,29 @@ static auto MakeLetBinding(Context& context, const ChoiceInfo& choice_info,
 
   auto self_value_id = ConvertToValueOfType(
       context, binding.node_id,
-      AddInst(context, binding.node_id,
-              SemIR::StructLiteral{
-                  .type_id = choice_info.self_struct_type_id,
-                  .elements_id =
-                      [&] {
-                        context.inst_block_stack().Push();
-                        context.inst_block_stack().AddInstId(
-                            discriminant_value_id);
-                        return context.inst_block_stack().Pop();
-                      }(),
-              }),
+      AddInst<SemIR::StructLiteral>(
+          context, binding.node_id,
+          {
+              .type_id = choice_info.self_struct_type_id,
+              .elements_id =
+                  [&] {
+                    context.inst_block_stack().Push();
+                    context.inst_block_stack().AddInstId(discriminant_value_id);
+                    return context.inst_block_stack().Pop();
+                  }(),
+          }),
       choice_info.self_type_id);
 
   auto entity_name_id = context.entity_names().Add(
       {.name_id = binding.name_component.name_id,
        .parent_scope_id = choice_info.name_scope_id});
-  auto bind_name_id = AddInst(context, binding.node_id,
-                              SemIR::WrapperBinding{
-                                  .type_id = choice_info.self_type_id,
-                                  .entity_name_id = entity_name_id,
-                                  .value_id = self_value_id,
-                              });
+  auto bind_name_id =
+      AddInst<SemIR::AliasBinding>(context, binding.node_id,
+                                   {
+                                       .type_id = choice_info.self_type_id,
+                                       .entity_name_id = entity_name_id,
+                                       .value_id = self_value_id,
+                                   });
   context.name_scopes()
       .Get(choice_info.name_scope_id)
       .AddRequired({.name_id = binding.name_component.name_id,
@@ -736,11 +736,10 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
       if (!RequireCompleteType(
               context, param_type_id,
               SemIR::LocId(name_component.params_loc_id), [&](auto& builder) {
-                CARBON_DIAGNOSTIC(
-                    IncompleteTypeInChoicePayload, Context,
+                CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInChoicePayload,
                     "choice alternative payload has incomplete type {0}",
                     InstIdAsType);
-                builder.Context(name_component.params_loc_id,
+                builder.Attach(name_component.params_loc_id,
                                 IncompleteTypeInChoicePayload,
                                 context.types().GetTypeInstId(param_type_id));
               })) {
@@ -841,12 +840,11 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
 
   auto fields_id =
       context.struct_type_fields().AddCanonical(struct_type_fields);
-  auto choice_witness_id = AddInst(
+  auto choice_witness_id = AddInst<SemIR::CompleteTypeWitness>(
       context, node_id,
-      SemIR::CompleteTypeWitness{
-          .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
-          .object_repr_type_inst_id = context.types().GetTypeInstId(
-              GetStructType(context, fields_id))});
+      {.type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+       .object_repr_type_inst_id =
+           context.types().GetTypeInstId(GetStructType(context, fields_id))});
   auto& class_info = context.classes().Get(class_id);
   class_info.complete_type_witness_id = choice_witness_id;
 
@@ -885,7 +883,7 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
       // `FinishGenericDefinition`, so we can't use it as a complete type yet.
       // But this also potentially adds things to the generic definition, so we
       // can't call `FinishGenericDefinition` before this call, either.
-      MakeLetBinding(context, choice_info, i, deferred_binding);
+      MakeBinding(context, choice_info, i, deferred_binding);
       choice_alternatives.push_back(
           {.name_id = deferred_binding.name_component.name_id,
            .index = static_cast<int32_t>(i)});

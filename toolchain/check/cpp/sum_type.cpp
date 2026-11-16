@@ -211,18 +211,18 @@ auto DiagnoseCppSumTypeNotMapped(Context& context, SemIR::LocId loc_id,
   }
   CARBON_DIAGNOSTIC(CppSumTypeNotMapped, Error,
                     "C++ type `{0}` has no Carbon sum type", std::string);
-  CARBON_DIAGNOSTIC(CppSumTypeTooManyAlternatives, Note,
+  CARBON_DIAGNOSTIC_LABEL(CppSumTypeTooManyAlternatives, Info,
                     "`std::variant` with {0} alternatives; at most {1} have a "
                     "Carbon sum type",
                     int, int);
-  CARBON_DIAGNOSTIC(CppSumTypeNotTriviallyCopyable, Note,
+  CARBON_DIAGNOSTIC_LABEL(CppSumTypeNotTriviallyCopyable, Info,
                     "`{0}` is not trivially copyable and trivially "
                     "destructible",
                     std::string);
-  CARBON_DIAGNOSTIC(CppSumTypeQualifiedAlternative, Note,
+  CARBON_DIAGNOSTIC_LABEL(CppSumTypeQualifiedAlternative, Info,
                     "alternative {0} has qualified or reference type `{1}`",
                     int, std::string);
-  CARBON_DIAGNOSTIC(CppSumTypeAlternativeNotAdmitted, Note,
+  CARBON_DIAGNOSTIC_LABEL(CppSumTypeAlternativeNotAdmitted, Info,
                     "alternative {0} has type `{1}`, which is not a choice "
                     "payload type in 0.1",
                     int, std::string);
@@ -230,19 +230,19 @@ auto DiagnoseCppSumTypeNotMapped(Context& context, SemIR::LocId loc_id,
   auto builder = context.emitter().Build(loc_id, CppSumTypeNotMapped, spelling);
   switch (sum_type.reason) {
     case CppSumType::TooManyAlternatives:
-      builder.Note(loc_id, CppSumTypeTooManyAlternatives,
+      builder.Attach(loc_id, CppSumTypeTooManyAlternatives,
                    sum_type.num_alternatives, MaxVariantAlternatives);
       break;
     case CppSumType::NotTriviallyCopyable:
-      builder.Note(loc_id, CppSumTypeNotTriviallyCopyable, spelling);
+      builder.Attach(loc_id, CppSumTypeNotTriviallyCopyable, spelling);
       break;
     case CppSumType::QualifiedAlternative:
-      builder.Note(loc_id, CppSumTypeQualifiedAlternative,
+      builder.Attach(loc_id, CppSumTypeQualifiedAlternative,
                    sum_type.bad_alternative,
                    GetCppTypeSpelling(context, sum_type.bad_alternative_type));
       break;
     case CppSumType::AlternativeNotAdmitted:
-      builder.Note(loc_id, CppSumTypeAlternativeNotAdmitted,
+      builder.Attach(loc_id, CppSumTypeAlternativeNotAdmitted,
                    sum_type.bad_alternative,
                    GetCppTypeSpelling(context, sum_type.bad_alternative_type));
       break;

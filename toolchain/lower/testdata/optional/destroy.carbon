@@ -25,7 +25,7 @@ class Tracked {
   impl as Core.Copy {
     fn Op(self) -> Self { return {.n = self.n}; }
   }
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(unused ref self) {}
   }
 }

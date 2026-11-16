@@ -755,6 +755,27 @@ CARBON_PARSE_STATE(RequirementOperatorFinish)
 //   (state done)
 CARBON_PARSE_STATE(WhereFinish)
 
+// Handles a `where` assignment decl after the introducer.
+//
+// where <identifier> = <...>
+//       ^~~~~~~~~~~~~~
+//   1. Expr
+//   2. WhereAssignmentDecl
+//
+// where <???> ;
+//       ^~~~~~~
+//   (state done)
+CARBON_PARSE_STATE(WhereAssignment)
+
+// Handles the end of a `where` assignment decl.
+//
+// where <...> ;
+//             ^
+// where <???> ;
+//       ^~~~~~~
+//   (state done)
+CARBON_PARSE_STATE(WhereAssignmentDecl)
+
 // Handles the `;` for an expression statement, which is different from most
 // keyword statements.
 //
@@ -770,7 +791,7 @@ CARBON_PARSE_STATE(ExprStatementFinish)
 // friend <identifier> ;
 //        ^~~~~~~~~~~~~~
 // friend <???> ;
-//        ^~~~~
+//        ^~~~~~~
 //   (state done)
 CARBON_PARSE_STATE(FriendDecl)
 
@@ -823,13 +844,19 @@ CARBON_PARSE_STATE(LambdaAfterImplicitParams)
 //
 // fn <...> -> <...>
 //          ^
-//   1. FunctionReturnTypeFinish  (Reused)
+//   1. ReturnTypeOrFormExpr  (Reused)
+//   2. FunctionReturnTypeFinish
+//   3. LambdaBody
+//
+// fn <...> ->? <...>
+//          ^
+//   1. FunctionReturnFormFinish
 //   2. LambdaBody
 //
 // fn <...> => <...>
 //          ^
 //   1. Expr
-//   2. LambdaBodyFinish
+//   2. LambdaTerseBodyFinish
 //
 // fn <...> { <...> }
 //          ^
@@ -847,17 +874,22 @@ CARBON_PARSE_STATE(LambdaAfterParams)
 // fn <...> -> <...> => <...>
 //                   ^
 //   1. Expr
-//   2. LambdaBodyFinish
+//   2. LambdaTerseBodyFinish
 CARBON_PARSE_STATE(LambdaBody)
 
 // Finishes a lambda expression.
 //
 // fn <...> }
 //           ^
+//   (state done)
+CARBON_PARSE_STATE(LambdaBodyFinish)
+
+// Finishes a lambda expression with a terse body.
+//
 // fn <...> => expr
 //                 ^
 //   (state done)
-CARBON_PARSE_STATE(LambdaBodyFinish)
+CARBON_PARSE_STATE(LambdaTerseBodyFinish)
 
 // Handles processing of a function's syntax after `)`, primarily the
 // possibility a `->` return type is there. Always enqueues signature finish
@@ -866,6 +898,10 @@ CARBON_PARSE_STATE(LambdaBodyFinish)
 // fn F(<...>) -> <...>
 //             ^~
 //   1. Expr
+//
+// fn F(...) -> ...
+//           ^~
+//   1. ReturnTypeOrFormExpr
 //   2. FunctionReturnTypeFinish
 //   3. FunctionSignatureFinish
 //
@@ -879,6 +915,23 @@ CARBON_PARSE_STATE(LambdaBodyFinish)
 //            ^
 //   1. FunctionSignatureFinish
 CARBON_PARSE_STATE(FunctionAfterParams)
+
+// Handles the expression following a `->` in a function or lambda, which may
+// begin with `val`, `ref`, or `var` to specify a primitive return form.
+//
+// -> val expr ...
+//    ^~~
+// -> ref expr ...
+//    ^~~
+// -> var expr ...
+//    ^~~
+//   1. Expr
+//   2. PrimitiveFormFinish
+//
+// -> expr ...
+//    ^
+//   1. Expr
+CARBON_PARSE_STATE(ReturnTypeOrFormExpr)
 
 // Finishes a function return type.
 //
@@ -1008,7 +1061,7 @@ CARBON_PARSE_STATE(Package)
 // alias <...>
 //      ^
 //   1. DeclNameAndParams
-//   2. AliasInitializer
+//   2. AliasAfterName
 CARBON_PARSE_STATE(Alias)
 
 // Handles `alias` after the name.
@@ -1361,7 +1414,7 @@ CARBON_PARSE_STATE(ParenExprFinish)
 // ^
 //   1. UnusedPattern
 //
-//  [identifier|self] [:|:!|:?]
+//  [identifier|self] [:|:?]
 // ^
 //  template <...>
 // ^
@@ -1388,21 +1441,33 @@ CARBON_PARSE_STATE(ExprPattern)
 // TODO: treat `ref` as a unary pattern operator in order to avoid ambiguity
 // with `ref` in expression patterns. See issue #6342.
 //
-// [ref] name: <...>
-// ^~~~~~~~~~~
-// [ref] self: <...>
-// ^~~~~~~~~~~
-// [ref] _: <...>
-// ^~~~~~~~
+// name: <...>        (not contextually a generic parameter)
+// ^~~~~
+// _: <...>           (not contextually a generic parameter)
+// ^~
+// ref name: <...>    (not contextually a generic parameter)
+// ^~~~~~~~~
+// ref _: <...>       (not contextually a generic parameter)
+// ^~~~~~
+// runtime [ref] name: <...>
+// ^~~~~~~~~~~~~~~~~~~
+// runtime [ref] _: <...>
+// ^~~~~~~~~~~~~~~~
+// [runtime] [ref] self: <...>
+// ^~~~~~~~~~~~~~~~~~~~~
 //   1. Expr
 //   2. BindingPatternFinishAsRegular
 //
-// [template] name:! <...>
-// ^~~~~~~~~~~~~~~~~
-// [template] self:! <...>
-// ^~~~~~~~~~~~~~~~~
-// [template] _:! <...>
-// ^~~~~~~~~~~~~~
+// name: <...>        (contextually a generic parameter)
+// ^~~~~
+// _: <...>           (contextually a generic parameter)
+// ^~
+// template/generic name: <...>
+// ^~~~~~~~~~~~~~~~~~~~~~
+// template/generic _: <...>
+// ^~~~~~~~~~~~~~~~~~~
+// template/generic self: <...>
+// ^~~~~~~~~~~~~~~~~~~~~~
 //   1. Expr
 //   2. BindingPatternFinishAsGeneric
 //
@@ -1414,6 +1479,10 @@ CARBON_PARSE_STATE(ExprPattern)
 // ^~~
 //   1. Expr
 //   2. BindingPatternFinishAsForm
+//
+// [ref] self         (not followed by `:` or `:?`)
+// ^~~~~~~~~~
+//   1. (state done)
 //
 //  <???>
 // ^

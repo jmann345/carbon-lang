@@ -20,7 +20,7 @@ class C {
   impl as Core.Copy {
     fn Op(self) -> Self { return {.n = self.n}; }
   }
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(ref self) { Sink(self.n); }
   }
 }
@@ -43,7 +43,7 @@ class C {
   impl as Core.Copy {
     fn Op(self) -> Self { return {.n = self.n}; }
   }
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(ref self) { Sink(self.n); }
   }
 }
@@ -70,7 +70,7 @@ class C {
   impl as Core.Copy {
     fn Op(self) -> Self { return {.n = self.n}; }
   }
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(ref self) { Sink(self.n); }
   }
 }

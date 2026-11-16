@@ -123,9 +123,9 @@ class Tag {
 }
 
 // The upstream user-impl shape (lower/testdata/var/destroy_control_flow.carbon
-// `impl as Core.Destroy { fn Op(self); }`), with a defined no-op body so the
+// `impl as Core.DestroyImpl { fn Op(self); }`), with a defined no-op body so the
 // golden can prove it is never called on the propagation path.
-impl Tag as Core.Destroy {
+impl Tag as Core.DestroyImpl {
   // CHECK:STDERR: adapter_payload.carbon:[[@LINE+4]]:9: warning: binding `self` unused [UnusedBinding]
   // CHECK:STDERR:   fn Op(self) {}
   // CHECK:STDERR:         ^~~~

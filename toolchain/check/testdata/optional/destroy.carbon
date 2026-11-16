@@ -25,7 +25,7 @@ class Tracked {
   impl as Core.Copy {
     fn Op(unused self) -> Self { return {}; }
   }
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(unused ref self) {}
   }
 }
@@ -69,7 +69,7 @@ class S {
   impl as Core.Copy {
     fn Op(unused self) -> Self { return {}; }
   }
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(unused ref self) {}
   }
   fn Next(self) -> Core.Optional(Self);

@@ -15,6 +15,7 @@
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
+#include "toolchain/check/identified_facet_type.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
@@ -34,7 +35,6 @@
 #include "toolchain/sem_ir/constant.h"
 #include "toolchain/sem_ir/cpp_overload_set.h"
 #include "toolchain/sem_ir/function.h"
-#include "toolchain/sem_ir/identified_facet_type.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/name_scope.h"
 #include "toolchain/sem_ir/named_constraint.h"
@@ -113,11 +113,11 @@ static auto RequirementTargetIsComplete(
     -> StructuralCheckResult {
   if (mode.diagnose) {
     if (!RequireCompleteType(context, self_type_id, loc_id, [&](auto& builder) {
-          CARBON_DIAGNOSTIC(StructuralRequirementIncompleteType, Context,
+          CARBON_DIAGNOSTIC_CONTEXT(StructuralRequirementIncompleteType,
                             "incomplete type {0} cannot satisfy template "
                             "constraint `{1}`",
                             SemIR::TypeId, SemIR::NameId);
-          builder.Context(loc_id, StructuralRequirementIncompleteType,
+          builder.Attach(loc_id, StructuralRequirementIncompleteType,
                           self_type_id, constraint.name_id);
         })) {
       return StructuralCheckResult::Error;
@@ -301,7 +301,7 @@ static auto ImportSingleCppOverloadCandidate(
 // member with compile-time parameters of its own.
 static auto GetComparisonSpecifics(
     Context& context, SemIR::LocId loc_id,
-    const SemIR::IdentifiedFacetType::StructuralRequirement& requirement,
+    const IdentifiedFacetType::StructuralRequirement& requirement,
     const SemIR::NamedConstraint& constraint,
     const SemIR::Function& requirement_fn, const SemIR::Function& member_fn,
     SemIR::SpecificId member_enclosing_specific_id)
@@ -335,9 +335,9 @@ static auto GetComparisonSpecifics(
 
 auto NoteStructuralRequirementHere(DiagnosticBuilder& builder,
                                    SemIR::InstId requirement_decl_id) -> void {
-  CARBON_DIAGNOSTIC(StructuralRequirementHere, Note,
+  CARBON_DIAGNOSTIC_LABEL(StructuralRequirementHere, Info,
                     "requirement declared here");
-  builder.Note(requirement_decl_id, StructuralRequirementHere);
+  builder.Attach(requirement_decl_id, StructuralRequirementHere);
 }
 
 // Explain mode: notes for one unsatisfied requirement of a concrete self. The
@@ -353,20 +353,20 @@ static auto NoteMemberFailure(Context& context, DiagnosticBuilder& builder,
                               SemIR::InstId requirement_decl_id) -> void {
   switch (info.failure) {
     case MemberFailure::Missing: {
-      CARBON_DIAGNOSTIC(StructuralMemberMissing, Note,
+      CARBON_DIAGNOSTIC_LABEL(StructuralMemberMissing, Info,
                         "type {0} has no member named `{1}` required by "
                         "template constraint `{2}`",
                         SemIR::TypeId, SemIR::NameId, SemIR::NameId);
-      builder.Note(loc_id, StructuralMemberMissing, self_type_id,
+      builder.Attach(loc_id, StructuralMemberMissing, self_type_id,
                    requirement_fn.name_id, constraint.name_id);
       break;
     }
     case MemberFailure::Mismatch: {
-      CARBON_DIAGNOSTIC(StructuralMemberMismatch, Note,
+      CARBON_DIAGNOSTIC_LABEL(StructuralMemberMismatch, Info,
                         "member `{1}` of type {0} does not match the signature "
                         "required by template constraint `{2}`",
                         SemIR::TypeId, SemIR::NameId, SemIR::NameId);
-      builder.Note(info.member_decl_id.has_value()
+      builder.Attach(info.member_decl_id.has_value()
                        ? SemIR::LocId(info.member_decl_id)
                        : loc_id,
                    StructuralMemberMismatch, self_type_id,
@@ -374,25 +374,24 @@ static auto NoteMemberFailure(Context& context, DiagnosticBuilder& builder,
       break;
     }
     case MemberFailure::Inaccessible: {
-      CARBON_DIAGNOSTIC(
-          StructuralMemberInaccessible, Note,
+      CARBON_DIAGNOSTIC_LABEL(StructuralMemberInaccessible, Info,
           "member `{1}` of type {0} is {2:private|protected} here "
           "and cannot satisfy template constraint `{3}`",
           SemIR::TypeId, SemIR::NameId, Diagnostics::BoolAsSelect,
           SemIR::NameId);
-      builder.Note(loc_id, StructuralMemberInaccessible, self_type_id,
+      builder.Attach(loc_id, StructuralMemberInaccessible, self_type_id,
                    requirement_fn.name_id,
                    info.access_kind == SemIR::AccessKind::Private,
                    constraint.name_id);
       break;
     }
     case MemberFailure::IsRequirement: {
-      CARBON_DIAGNOSTIC(StructuralMemberIsRequirement, Note,
+      CARBON_DIAGNOSTIC_LABEL(StructuralMemberIsRequirement, Info,
                         "name `{1}` in type {0} refers to a requirement of "
                         "template constraint `{2}`, not to a member of the "
                         "type",
                         SemIR::TypeId, SemIR::NameId, SemIR::NameId);
-      builder.Note(
+      builder.Attach(
           loc_id, StructuralMemberIsRequirement, self_type_id,
           requirement_fn.name_id,
           context.named_constraints().Get(info.found_constraint_id).name_id);
@@ -406,7 +405,7 @@ static auto NoteMemberFailure(Context& context, DiagnosticBuilder& builder,
 // Returns the failure, or `nullopt` when satisfied.
 static auto CheckRequirementFunction(
     Context& context, SemIR::LocId loc_id,
-    const SemIR::IdentifiedFacetType::StructuralRequirement& requirement,
+    const IdentifiedFacetType::StructuralRequirement& requirement,
     const SemIR::NamedConstraint& constraint, SemIR::TypeId self_type_id,
     const SemIR::Function& requirement_fn) -> std::optional<MemberFailureInfo> {
   MemberLookupInfo info;
@@ -536,12 +535,12 @@ static auto CheckRequirementFunction(
 
 // Both modes of the check (see `ReportMode`).
 static auto CheckRequirements(Context& context, SemIR::LocId loc_id,
-                              SemIR::IdentifiedFacetTypeId identified_id,
+                              IdentifiedFacetTypeId identified_id,
                               ReportMode mode) -> StructuralCheckResult {
   // The identified facet type store can grow during the check (member lookup
   // can identify facet types, as the impl lookup behind an `alias` of an
   // interface member does), so copy the requirements.
-  llvm::SmallVector<SemIR::IdentifiedFacetType::StructuralRequirement>
+  llvm::SmallVector<IdentifiedFacetType::StructuralRequirement>
       requirements(context.identified_facet_types()
                        .Get(identified_id)
                        .structural_requirements());
@@ -585,11 +584,11 @@ static auto CheckRequirements(Context& context, SemIR::LocId loc_id,
         continue;
       }
       if (mode.explain) {
-        CARBON_DIAGNOSTIC(StructuralRequirementNeedsConcreteType, Note,
+        CARBON_DIAGNOSTIC_LABEL(StructuralRequirementNeedsConcreteType, Info,
                           "template constraint `{0}` can only be satisfied by "
                           "a concrete type; {1} is a checked generic binding",
                           SemIR::NameId, InstIdAsConstant);
-        mode.explain->Note(loc_id, StructuralRequirementNeedsConcreteType,
+        mode.explain->Attach(loc_id, StructuralRequirementNeedsConcreteType,
                            constraint.name_id,
                            context.constant_values().GetInstId(self));
       }
@@ -658,7 +657,7 @@ static auto CheckRequirements(Context& context, SemIR::LocId loc_id,
 }
 
 auto CheckStructuralRequirements(Context& context, SemIR::LocId loc_id,
-                                 SemIR::IdentifiedFacetTypeId identified_id,
+                                 IdentifiedFacetTypeId identified_id,
                                  bool diagnose) -> StructuralCheckResult {
   return CheckRequirements(context, loc_id, identified_id,
                            {.diagnose = diagnose, .explain = nullptr});
@@ -672,7 +671,7 @@ auto NoteStructuralConformanceFailure(Context& context, SemIR::LocId loc_id,
   // this is a cache lookup; an unidentified facet type was diagnosed there.
   auto identified_id =
       TryToIdentifyFacetType(context, loc_id, query_self_const_id,
-                             context.types().GetTypeInstId(facet_type_id),
+                             facet_type_id,
                              /*allow_partially_identified=*/false);
   if (!identified_id.has_value()) {
     return;
@@ -715,7 +714,7 @@ auto SpecificDefersStructuralChecks(Context& context,
     auto identified_id = TryToIdentifyFacetType(
         context, SemIR::LocId(arg_id),
         GetCanonicalQuerySelfForLookupImplWitness(context, arg_const_id),
-        context.types().GetTypeInstId(context.insts().Get(arg_id).type_id()),
+        context.insts().Get(arg_id).type_id(),
         /*allow_partially_identified=*/false);
     bool satisfied =
         identified_id.has_value() &&

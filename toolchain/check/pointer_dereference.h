@@ -31,10 +31,6 @@ auto PerformPointerDereference(Context& context, SemIR::LocId loc_id,
                                SemIR::InstId base_id,
                                PointerDereferenceKind kind) -> SemIR::InstId;
 
-// Creates SemIR to take the address of `operand_id`, `&operand`.
-auto PerformAddrOf(Context& context, SemIR::LocId loc_id,
-                   SemIR::InstId operand_id) -> SemIR::InstId;
-
 }  // namespace Carbon::Check
 
 #endif  // CARBON_TOOLCHAIN_CHECK_POINTER_DEREFERENCE_H_

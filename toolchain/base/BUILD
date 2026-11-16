@@ -72,7 +72,9 @@ cc_library(
         "@llvm-project//clang:basic",
         "@llvm-project//clang:driver",
         "@llvm-project//clang:frontend",
+        "@llvm-project//llvm:MC",
         "@llvm-project//llvm:Support",
+        "@llvm-project//llvm:TargetParser",
     ],
 )
 
@@ -234,6 +236,29 @@ cc_library(
         ":value_store_types",
         "//common:check",
         "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "stable_stack",
+    hdrs = [
+        "stable_stack.h",
+    ],
+    deps = [
+        ":mem_usage",
+        "//common:check",
+        "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_test(
+    name = "stable_stack_test",
+    size = "small",
+    srcs = ["stable_stack_test.cpp"],
+    deps = [
+        ":stable_stack",
+        "//testing/base:gtest_main",
+        "@googletest//:gtest",
     ],
 )
 

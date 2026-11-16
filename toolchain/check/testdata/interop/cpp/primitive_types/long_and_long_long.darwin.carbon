@@ -1514,7 +1514,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Cpp.long: type = class_type @Long64 [concrete]
 // CHECK:STDOUT:   %pattern_type.ada: type = pattern_type %Cpp.long [concrete]
-// CHECK:STDOUT:   %a.patt: %pattern_type.ada = value_binding_pattern a [concrete]
+// CHECK:STDOUT:   %a.patt.45a: %pattern_type.ada = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.3c9: type = facet_type <@ImplicitAs, @ImplicitAs(%Cpp.long)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.157: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.68f [concrete]
@@ -1525,7 +1525,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert [concrete]
 // CHECK:STDOUT:   %int_1.33f: %Cpp.long = int_value 1 [concrete]
-// CHECK:STDOUT:   %b.patt: %pattern_type.ada = value_binding_pattern b [concrete]
+// CHECK:STDOUT:   %b.patt.ba9: %pattern_type.ada = value_binding_pattern b [concrete]
 // CHECK:STDOUT:   %EqWith.type.006: type = facet_type <@EqWith, @EqWith(%Cpp.long)> [concrete]
 // CHECK:STDOUT:   %EqWith.impl_witness.b53: <witness> = impl_witness imports.%EqWith.impl_witness_table.c27 [concrete]
 // CHECK:STDOUT:   %EqWith.facet.225: %EqWith.type.006 = facet_value %Cpp.long, (%EqWith.impl_witness.b53) [concrete]
@@ -1589,7 +1589,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %a: %Cpp.long = wrapper_binding a, %.loc8_21.2
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %a.patt: %pattern_type.ada = value_binding_pattern a [concrete = constants.%a.patt]
+// CHECK:STDOUT:     %a.patt: %pattern_type.ada = value_binding_pattern a [concrete = constants.%a.patt.45a]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %int_1.loc9: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem0.loc9: %.7d4 = impl_witness_access constants.%ImplicitAs.impl_witness.157, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert]
@@ -1603,7 +1603,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %b: %Cpp.long = wrapper_binding b, %.loc9_21.2
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %b.patt: %pattern_type.ada = value_binding_pattern b [concrete = constants.%b.patt]
+// CHECK:STDOUT:     %b.patt: %pattern_type.ada = value_binding_pattern b [concrete = constants.%b.patt.ba9]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %a.ref.loc10: %Cpp.long = name_ref a, %a
 // CHECK:STDOUT:   %b.ref.loc10: %Cpp.long = name_ref b, %b
@@ -1650,7 +1650,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %ImplicitAs.type.e56: type = facet_type <@ImplicitAs, @ImplicitAs(%i64)> [concrete]
 // CHECK:STDOUT:   %Cpp.long: type = class_type @Long64 [concrete]
 // CHECK:STDOUT:   %pattern_type.ada: type = pattern_type %Cpp.long [concrete]
-// CHECK:STDOUT:   %a.patt: %pattern_type.ada = value_binding_pattern a [concrete]
+// CHECK:STDOUT:   %a.patt.45a: %pattern_type.ada = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.3c9: type = facet_type <@ImplicitAs, @ImplicitAs(%Cpp.long)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.157: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.68f [concrete]
 // CHECK:STDOUT:   %ImplicitAs.facet.ee1: %ImplicitAs.type.3c9 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.157) [concrete]
@@ -1881,7 +1881,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %a: %Cpp.long = wrapper_binding a, %.loc9_21.2
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %a.patt: %pattern_type.ada = value_binding_pattern a [concrete = constants.%a.patt]
+// CHECK:STDOUT:     %a.patt: %pattern_type.ada = value_binding_pattern a [concrete = constants.%a.patt.45a]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %a.ref.loc10: %Cpp.long = name_ref a, %a
 // CHECK:STDOUT:   %b.ref.loc10: %i64 = name_ref b, %b
@@ -2126,7 +2126,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %ImplicitAs.type.e56: type = facet_type <@ImplicitAs, @ImplicitAs(%i64)> [concrete]
 // CHECK:STDOUT:   %Cpp.long: type = class_type @Long64 [concrete]
 // CHECK:STDOUT:   %pattern_type.ada: type = pattern_type %Cpp.long [concrete]
-// CHECK:STDOUT:   %a.patt: %pattern_type.ada = value_binding_pattern a [concrete]
+// CHECK:STDOUT:   %a.patt.45a: %pattern_type.ada = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.3c9: type = facet_type <@ImplicitAs, @ImplicitAs(%Cpp.long)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.157: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.68f [concrete]
 // CHECK:STDOUT:   %ImplicitAs.facet.ee1: %ImplicitAs.type.3c9 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.157) [concrete]
@@ -2275,7 +2275,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %bound_method.420b98.2: <bound method> = bound_method %int_1.5b8, %T.as_type.as.EqWith.impl.NotEqual.specific_fn.672322.2 [concrete]
 // CHECK:STDOUT:   %OrderedWith.impl_witness.2de: <witness> = impl_witness imports.%OrderedWith.impl_witness_table.27a, @T.as_type.as.OrderedWith.impl.804(%ImplicitAs.facet.ee1) [concrete]
 // CHECK:STDOUT:   %OrderedWith.facet.230: %OrderedWith.type.b27 = facet_value Core.IntLiteral, (%OrderedWith.impl_witness.2de) [concrete]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.5f4: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%Cpp.long, %OrderedWith.facet.230) [concrete]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.5f4d: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%Cpp.long, %OrderedWith.facet.230) [concrete]
 // CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type.57f: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%Cpp.long, %OrderedWith.facet.230) [concrete]
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type.517: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%Cpp.long, %OrderedWith.facet.230) [concrete]
 // CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type.258: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%Cpp.long, %OrderedWith.facet.230) [concrete]
@@ -2302,7 +2302,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %T.as_type.as.OrderedWith.impl.Greater.bound.ab042e.2: <bound method> = bound_method %int_1.5b8, %T.as_type.as.OrderedWith.impl.Greater.d2135f.1 [concrete]
 // CHECK:STDOUT:   %T.as_type.as.OrderedWith.impl.Greater.specific_fn.74a733.2: <specific function> = specific_function %T.as_type.as.OrderedWith.impl.Greater.d2135f.1, @T.as_type.as.OrderedWith.impl.Greater.4(%ImplicitAs.facet.ee1) [concrete]
 // CHECK:STDOUT:   %bound_method.e6476b.2: <bound method> = bound_method %int_1.5b8, %T.as_type.as.OrderedWith.impl.Greater.specific_fn.74a733.2 [concrete]
-// CHECK:STDOUT:   %.906: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type.5f4, %OrderedWith.facet.230 [concrete]
+// CHECK:STDOUT:   %.906: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type.5f4d, %OrderedWith.facet.230 [concrete]
 // CHECK:STDOUT:   %T.as_type.as.OrderedWith.impl.Less.bound.621d39.1: <bound method> = bound_method %int_1.5b8, %T.as_type.as.OrderedWith.impl.Less.b8de4c.2 [concrete]
 // CHECK:STDOUT:   %T.as_type.as.OrderedWith.impl.Less.specific_fn.58f79a.1: <specific function> = specific_function %T.as_type.as.OrderedWith.impl.Less.b8de4c.2, @T.as_type.as.OrderedWith.impl.Less.3(%ImplicitAs.facet.ee1) [concrete]
 // CHECK:STDOUT:   %bound_method.c40960.1: <bound method> = bound_method %int_1.5b8, %T.as_type.as.OrderedWith.impl.Less.specific_fn.58f79a.1 [concrete]
@@ -2347,8 +2347,8 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %Core.import_ref.af7: @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.Less.type.2 (%T.as_type.as.OrderedWith.impl.Less.type.e0107f.1) = import_ref Core//prelude/types/cpp/int, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.Less.2 (constants.%T.as_type.as.OrderedWith.impl.Less.474415.1)]
 // CHECK:STDOUT:   %Core.import_ref.d066: @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.type.2 (%T.as_type.as.OrderedWith.impl.LessOrEquivalent.type.78e5ec.1) = import_ref Core//prelude/types/cpp/int, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.2 (constants.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.11fbc3.1)]
 // CHECK:STDOUT:   %Core.import_ref.a55: @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.Greater.type.2 (%T.as_type.as.OrderedWith.impl.Greater.type.b33f56.1) = import_ref Core//prelude/types/cpp/int, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.Greater.2 (constants.%T.as_type.as.OrderedWith.impl.Greater.d3f113.1)]
-// CHECK:STDOUT:   %Core.import_ref.1cf: @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.type.2 (%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.type.f321ee.1) = import_ref Core//prelude/types/cpp/int, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.2 (constants.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.e4c7ad.1)]
-// CHECK:STDOUT:   %OrderedWith.impl_witness_table.27a = impl_witness_table (%Core.import_ref.af7, %Core.import_ref.d066, %Core.import_ref.a55, %Core.import_ref.1cf), @T.as_type.as.OrderedWith.impl.804 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.1cfa: @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.type.2 (%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.type.f321ee.1) = import_ref Core//prelude/types/cpp/int, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.2 (constants.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.e4c7ad.1)]
+// CHECK:STDOUT:   %OrderedWith.impl_witness_table.27a = impl_witness_table (%Core.import_ref.af7, %Core.import_ref.d066, %Core.import_ref.a55, %Core.import_ref.1cfa), @T.as_type.as.OrderedWith.impl.804 [concrete]
 // CHECK:STDOUT:   %Core.Less.bb5: @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.Less.type.1 (%T.as_type.as.OrderedWith.impl.Less.type.e0107f.2) = import_ref Core//prelude/types/cpp/int, Less, loaded [symbolic = @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.Less.1 (constants.%T.as_type.as.OrderedWith.impl.Less.474415.2)]
 // CHECK:STDOUT:   %Core.LessOrEquivalent.d62: @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.type.1 (%T.as_type.as.OrderedWith.impl.LessOrEquivalent.type.78e5ec.2) = import_ref Core//prelude/types/cpp/int, LessOrEquivalent, loaded [symbolic = @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.1 (constants.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.11fbc3.2)]
 // CHECK:STDOUT:   %Core.Greater.c22: @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.Greater.type.1 (%T.as_type.as.OrderedWith.impl.Greater.type.b33f56.2) = import_ref Core//prelude/types/cpp/int, Greater, loaded [symbolic = @T.as_type.as.OrderedWith.impl.804.%T.as_type.as.OrderedWith.impl.Greater.1 (constants.%T.as_type.as.OrderedWith.impl.Greater.d3f113.2)]
@@ -2379,7 +2379,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %a: %Cpp.long = wrapper_binding a, %.loc9_21.2
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %a.patt: %pattern_type.ada = value_binding_pattern a [concrete = constants.%a.patt]
+// CHECK:STDOUT:     %a.patt: %pattern_type.ada = value_binding_pattern a [concrete = constants.%a.patt.45a]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %b.ref.loc10: %i64 = name_ref b, %b
 // CHECK:STDOUT:   %a.ref.loc10: %Cpp.long = name_ref a, %a
@@ -2841,8 +2841,8 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %Core.import_ref.e41: @Cpp.long.as.BitOrAssignWith.impl.%Cpp.long.as.BitOrAssignWith.impl.Op.type.2 (%Cpp.long.as.BitOrAssignWith.impl.Op.type.035048.1) = import_ref Core//prelude/types/cpp/int, loc{{\d+_\d+}}, loaded [symbolic = @Cpp.long.as.BitOrAssignWith.impl.%Cpp.long.as.BitOrAssignWith.impl.Op.2 (constants.%Cpp.long.as.BitOrAssignWith.impl.Op.c04b02.1)]
 // CHECK:STDOUT:   %BitOrAssignWith.impl_witness_table.ab8 = impl_witness_table (%Core.import_ref.e41), @Cpp.long.as.BitOrAssignWith.impl [concrete]
 // CHECK:STDOUT:   %Core.Op.56f: @Cpp.long.as.BitOrAssignWith.impl.%Cpp.long.as.BitOrAssignWith.impl.Op.type.1 (%Cpp.long.as.BitOrAssignWith.impl.Op.type.035048.2) = import_ref Core//prelude/types/cpp/int, Op, loaded [symbolic = @Cpp.long.as.BitOrAssignWith.impl.%Cpp.long.as.BitOrAssignWith.impl.Op.1 (constants.%Cpp.long.as.BitOrAssignWith.impl.Op.c04b02.2)]
-// CHECK:STDOUT:   %Core.import_ref.36c1: @Cpp.long.as.BitXorAssignWith.impl.%Cpp.long.as.BitXorAssignWith.impl.Op.type.2 (%Cpp.long.as.BitXorAssignWith.impl.Op.type.01a7c8.1) = import_ref Core//prelude/types/cpp/int, loc{{\d+_\d+}}, loaded [symbolic = @Cpp.long.as.BitXorAssignWith.impl.%Cpp.long.as.BitXorAssignWith.impl.Op.2 (constants.%Cpp.long.as.BitXorAssignWith.impl.Op.8644ea.1)]
-// CHECK:STDOUT:   %BitXorAssignWith.impl_witness_table.f38 = impl_witness_table (%Core.import_ref.36c1), @Cpp.long.as.BitXorAssignWith.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.36c: @Cpp.long.as.BitXorAssignWith.impl.%Cpp.long.as.BitXorAssignWith.impl.Op.type.2 (%Cpp.long.as.BitXorAssignWith.impl.Op.type.01a7c8.1) = import_ref Core//prelude/types/cpp/int, loc{{\d+_\d+}}, loaded [symbolic = @Cpp.long.as.BitXorAssignWith.impl.%Cpp.long.as.BitXorAssignWith.impl.Op.2 (constants.%Cpp.long.as.BitXorAssignWith.impl.Op.8644ea.1)]
+// CHECK:STDOUT:   %BitXorAssignWith.impl_witness_table.f38 = impl_witness_table (%Core.import_ref.36c), @Cpp.long.as.BitXorAssignWith.impl [concrete]
 // CHECK:STDOUT:   %Core.Op.310: @Cpp.long.as.BitXorAssignWith.impl.%Cpp.long.as.BitXorAssignWith.impl.Op.type.1 (%Cpp.long.as.BitXorAssignWith.impl.Op.type.01a7c8.2) = import_ref Core//prelude/types/cpp/int, Op, loaded [symbolic = @Cpp.long.as.BitXorAssignWith.impl.%Cpp.long.as.BitXorAssignWith.impl.Op.1 (constants.%Cpp.long.as.BitXorAssignWith.impl.Op.8644ea.2)]
 // CHECK:STDOUT:   %Core.import_ref.160: @Cpp.long.as.LeftShiftAssignWith.impl.%Cpp.long.as.LeftShiftAssignWith.impl.Op.type.2 (%Cpp.long.as.LeftShiftAssignWith.impl.Op.type.837768.1) = import_ref Core//prelude/types/cpp/int, loc{{\d+_\d+}}, loaded [symbolic = @Cpp.long.as.LeftShiftAssignWith.impl.%Cpp.long.as.LeftShiftAssignWith.impl.Op.2 (constants.%Cpp.long.as.LeftShiftAssignWith.impl.Op.f10195.1)]
 // CHECK:STDOUT:   %LeftShiftAssignWith.impl_witness_table.6ad = impl_witness_table (%Core.import_ref.160), @Cpp.long.as.LeftShiftAssignWith.impl [concrete]

@@ -25,12 +25,18 @@ int may_throw_int();
 // thunk is ever selected: `?` sees a plain `i32` operand (fail_catching.carbon
 // holds the other arms; this one needs its own file-wide `EXTRA-ARGS`).
 fn F() -> Core.Result(i32, Cpp.Exception) {
-  // CHECK:STDERR: fail_none_mode.carbon:[[@LINE+7]]:50: error: operand of `?` does not implement `Core.Try` [QuestionOperandNotTry]
-  // CHECK:STDERR:   return Core.Result(i32, Cpp.Exception).Success(Cpp.may_throw_int()?);
-  // CHECK:STDERR:                                                  ^~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_none_mode.carbon:[[@LINE+4]]:50: note: type `i32` does not implement interface `Core.Try` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   return Core.Result(i32, Cpp.Exception).Success(Cpp.may_throw_int()?);
-  // CHECK:STDERR:                                                  ^~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_none_mode.carbon:[[@LINE+13]]:50
+  // CHECK:STDERR: ->     │   return Core.Result(i32, Cpp.Exception).Success(Cpp.may_throw_int()?);
+  // CHECK:STDERR:        ·                                                  ┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                                                  ┗━━┫ error: operand of `?` does
+  // CHECK:STDERR:        ·                                                  │  ┃        not implement
+  // CHECK:STDERR:        ·                                                  │  ┃        `Core.Try`
+  // CHECK:STDERR:        ·                                                  │  ┃        [QuestionOperandNotTry]
+  // CHECK:STDERR:        ·                                                  ╰────┤ type `i32` does not
+  // CHECK:STDERR:        ·                                                       │ implement interface
+  // CHECK:STDERR:        ·                                                       │ `Core.Try`
+  // CHECK:STDERR:        ·                                                       │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Core.Result(i32, Cpp.Exception).Success(Cpp.may_throw_int()?);
 }

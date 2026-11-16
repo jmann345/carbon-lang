@@ -12,9 +12,11 @@
 // expression parsing still diagnoses "expected expression" (fork/b1/plan.md
 // §2.3).
 fn BareQuestion() {
-  // CHECK:STDERR: fail_question.carbon:[[@LINE+4]]:3: error: expected expression [ExpectedExpr]
-  // CHECK:STDERR:   ?;
-  // CHECK:STDERR:   ^
+  // CHECK:STDERR:        ╭─┤ fail_question.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   ?;
+  // CHECK:STDERR:        ·   ┳
+  // CHECK:STDERR:        ·   ┗━━┫ error: expected expression [ExpectedExpr]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ?;
 }
@@ -22,13 +24,17 @@ fn BareQuestion() {
 // A `?` as the right operand of an infix operator likewise has no complete
 // suffix expression to its left.
 fn NoOperandAfterInfix(n: i32) {
-  // CHECK:STDERR: fail_question.carbon:[[@LINE+8]]:7: error: expected expression [ExpectedExpr]
-  // CHECK:STDERR:   n + ?;
-  // CHECK:STDERR:       ^
+  // CHECK:STDERR:        ╭─┤ fail_question.carbon:[[@LINE+12]]:6
+  // CHECK:STDERR: ->     │   n + ?;
+  // CHECK:STDERR:        ·      ┳
+  // CHECK:STDERR:        ·      ┗━━┫ error: expected expression [ExpectedExpr]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_question.carbon:[[@LINE+4]]:7: error: expected `;` after expression statement [ExpectedExprSemi]
-  // CHECK:STDERR:   n + ?;
-  // CHECK:STDERR:       ^
+  // CHECK:STDERR:        ╭─┤ fail_question.carbon:[[@LINE+6]]:6
+  // CHECK:STDERR: ->     │   n + ?;
+  // CHECK:STDERR:        ·      ┳
+  // CHECK:STDERR:        ·      ┗━━┫ error: expected `;` after expression statement [ExpectedExprSemi]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   n + ?;
 }
@@ -38,9 +44,11 @@ fn NoOperandAfterInfix(n: i32) {
 // control never re-enters the expression postfix loop, and `?` is not in the
 // trailing-operator table.
 fn StarThenQuestion() {
-  // CHECK:STDERR: fail_question.carbon:[[@LINE+4]]:7: error: expected `;` after expression statement [ExpectedExprSemi]
-  // CHECK:STDERR:   i32*?;
-  // CHECK:STDERR:       ^
+  // CHECK:STDERR:        ╭─┤ fail_question.carbon:[[@LINE+6]]:7
+  // CHECK:STDERR: ->     │   i32*?;
+  // CHECK:STDERR:        ·       ┳
+  // CHECK:STDERR:        ·       ┗━━┫ error: expected `;` after expression statement [ExpectedExprSemi]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   i32*?;
 }

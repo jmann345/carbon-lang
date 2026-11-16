@@ -62,6 +62,16 @@ library "[[@TEST_NAME]]";
 import Cpp library "decl_value_param_type.h";
 
 fn F(p: Cpp.ForwardDeclaredClass*) {
+  // CHECK:STDERR:        ╭─┤ fail_import_decl_value_param_type.carbon:[[@LINE+29]]:3
+  // CHECK:STDERR: ->     │   Cpp.foo_decl_param1(*p);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━┳━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `Unsupported: fenced thunk for potentially-throwing C++ function could not be built`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·              ╰──┤ in thunk for C++ function used here [InCppThunk]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_import_decl_value_param_type.carbon:[[@LINE+19]]:23
   // CHECK:STDERR: ->     │   Cpp.foo_decl_param1(*p);
   // CHECK:STDERR:        ·                       ┳━
@@ -82,6 +92,16 @@ fn F(p: Cpp.ForwardDeclaredClass*) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Cpp.foo_decl_param1(*p);
+  // CHECK:STDERR:        ╭─┤ fail_import_decl_value_param_type.carbon:[[@LINE+29]]:3
+  // CHECK:STDERR: ->     │   Cpp.foo_decl_param2(*p);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━┳━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `Unsupported: fenced thunk for potentially-throwing C++ function could not be built`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·              ╰──┤ in thunk for C++ function used here [InCppThunk]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_import_decl_value_param_type.carbon:[[@LINE+19]]:23
   // CHECK:STDERR: ->     │   Cpp.foo_decl_param2(*p);
   // CHECK:STDERR:        ·                       ┳━
@@ -169,6 +189,16 @@ import Cpp library "non_copyable_param_type.h";
 
 fn F(c: Cpp.NonCopyableClass) {
   //@dump-sem-ir-begin
+  // CHECK:STDERR:        ╭─┤ fail_import_non_copyable_param_type.carbon:[[@LINE+10]]:3
+  // CHECK:STDERR: ->     │   Cpp.foo_non_copyable_param(c);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `Unsupported: fenced thunk for potentially-throwing C++ function could not be built`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·                 ╰──┤ in thunk for C++ function used here [InCppThunk]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   Cpp.foo_non_copyable_param(c);
   //@dump-sem-ir-end
 }
@@ -184,7 +214,7 @@ struct MoveOnlyClass {
 };
 
 // CHECK:STDERR:        ╷ ╭── included from: fail_pass_move_only_param_value.carbon [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./move_only_param_type.h:[[@LINE+68]]:6
+// CHECK:STDERR:        ├─┤ ./move_only_param_type.h:[[@LINE+22]]:6
 // CHECK:STDERR:        │   MoveOnlyClass(MoveOnlyClass&&);
 // CHECK:STDERR:        ·   ┬
 // CHECK:STDERR:        ·   ╰──┤ copy constructor is implicitly deleted because 'MoveOnlyClass' has a
@@ -204,52 +234,6 @@ struct MoveOnlyClass {
 // CHECK:STDERR:        │   Cpp.foo_move_only_param(c);
 // CHECK:STDERR:        ·   ─────────────┬────────────
 // CHECK:STDERR:        ·                ╰──┤ in thunk for C++ function used here [InCppThunk]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╷ ╭── included from: fail_pass_move_only_param_ref.carbon [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./move_only_param_type.h:[[@LINE+45]]:6
-// CHECK:STDERR:        │   MoveOnlyClass(MoveOnlyClass&&);
-// CHECK:STDERR:        ·   ┬
-// CHECK:STDERR:        ·   ╰──┤ copy constructor is implicitly deleted because 'MoveOnlyClass' has a
-// CHECK:STDERR:        ·      │ user-declared move constructor
-// CHECK:STDERR:        ·      │ [CppInteropParseNote]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ auto foo_move_only_param(MoveOnlyClass) -> void;
-// CHECK:STDERR:        ·      ━━━━━━━━━┳━━━━━━━━━              ┬
-// CHECK:STDERR:        ·               ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┫ error: call to implicitly-deleted
-// CHECK:STDERR:        ·                                       │  ┃        copy constructor of
-// CHECK:STDERR:        ·                                       │  ┃        'MoveOnlyClass'
-// CHECK:STDERR:        ·                                       │  ┃        [CppInteropParseError]
-// CHECK:STDERR:        ·                                       ╰────┤ passing argument to parameter here
-// CHECK:STDERR:        ·                                            │ [CppInteropParseNote]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ fail_pass_move_only_param_ref.carbon
-// CHECK:STDERR:        │   Cpp.foo_move_only_param(c);
-// CHECK:STDERR:        ·   ─────────────┬────────────
-// CHECK:STDERR:        ·                ╰──┤ in thunk for C++ function used here [InCppThunk]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╷ ╭── included from: fail_todo_pass_move_only_param_ref_by_move.carbon [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./move_only_param_type.h:[[@LINE+22]]:6
-// CHECK:STDERR:        │   MoveOnlyClass(MoveOnlyClass&&);
-// CHECK:STDERR:        ·   ┬
-// CHECK:STDERR:        ·   ╰──┤ copy constructor is implicitly deleted because 'MoveOnlyClass' has a
-// CHECK:STDERR:        ·      │ user-declared move constructor
-// CHECK:STDERR:        ·      │ [CppInteropParseNote]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ auto foo_move_only_param(MoveOnlyClass) -> void;
-// CHECK:STDERR:        ·      ━━━━━━━━━┳━━━━━━━━━              ┬
-// CHECK:STDERR:        ·               ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┫ error: call to implicitly-deleted
-// CHECK:STDERR:        ·                                       │  ┃        copy constructor of
-// CHECK:STDERR:        ·                                       │  ┃        'MoveOnlyClass'
-// CHECK:STDERR:        ·                                       │  ┃        [CppInteropParseError]
-// CHECK:STDERR:        ·                                       ╰────┤ passing argument to parameter here
-// CHECK:STDERR:        ·                                            │ [CppInteropParseNote]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ fail_todo_pass_move_only_param_ref_by_move.carbon
-// CHECK:STDERR:        │   Cpp.foo_move_only_param(Cpp.move_move_only(ref c));
-// CHECK:STDERR:        ·   ─────────────────────────┬────────────────────────
-// CHECK:STDERR:        ·                            ╰──┤ in thunk for C++ function used here [InCppThunk]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 auto foo_move_only_param(MoveOnlyClass) -> void;
@@ -275,6 +259,39 @@ library "[[@TEST_NAME]]";
 import Cpp library "move_only_param_type.h";
 
 fn F(c: Cpp.MoveOnlyClass) {
+  // CHECK:STDERR:        ╭─┤ fail_pass_move_only_param_value.carbon:[[@LINE+33]]:3
+  // CHECK:STDERR: ->     │   Cpp.foo_move_only_param(c);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━┳━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `Unsupported: fenced thunk for potentially-throwing C++ function could not be built`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·                ╰──┤ in thunk for C++ function used here [InCppThunk]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╷ ╭── included from: fail_pass_move_only_param_ref.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./move_only_param_type.h:29:6
+  // CHECK:STDERR:        │   MoveOnlyClass(MoveOnlyClass&&);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ copy constructor is implicitly deleted because 'MoveOnlyClass' has a
+  // CHECK:STDERR:        ·      │ user-declared move constructor
+  // CHECK:STDERR:        ·      │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │ auto foo_move_only_param(MoveOnlyClass) -> void;
+  // CHECK:STDERR:        ·      ━━━━━━━━━┳━━━━━━━━━              ┬
+  // CHECK:STDERR:        ·               ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┫ error: call to implicitly-deleted
+  // CHECK:STDERR:        ·                                       │  ┃        copy constructor of
+  // CHECK:STDERR:        ·                                       │  ┃        'MoveOnlyClass'
+  // CHECK:STDERR:        ·                                       │  ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ·                                       ╰────┤ passing argument to parameter here
+  // CHECK:STDERR:        ·                                            │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ fail_pass_move_only_param_ref.carbon
+  // CHECK:STDERR:        │   Cpp.foo_move_only_param(c);
+  // CHECK:STDERR:        ·   ─────────────┬────────────
+  // CHECK:STDERR:        ·                ╰──┤ in thunk for C++ function used here [InCppThunk]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   Cpp.foo_move_only_param(c);
 }
 
@@ -285,6 +302,39 @@ library "[[@TEST_NAME]]";
 import Cpp library "move_only_param_type.h";
 
 fn F(ref c: Cpp.MoveOnlyClass) {
+  // CHECK:STDERR:        ╭─┤ fail_pass_move_only_param_ref.carbon:[[@LINE+33]]:3
+  // CHECK:STDERR: ->     │   Cpp.foo_move_only_param(c);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━┳━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `Unsupported: fenced thunk for potentially-throwing C++ function could not be built`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·                ╰──┤ in thunk for C++ function used here [InCppThunk]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╷ ╭── included from: fail_todo_pass_move_only_param_ref_by_move.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./move_only_param_type.h:29:6
+  // CHECK:STDERR:        │   MoveOnlyClass(MoveOnlyClass&&);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ copy constructor is implicitly deleted because 'MoveOnlyClass' has a
+  // CHECK:STDERR:        ·      │ user-declared move constructor
+  // CHECK:STDERR:        ·      │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │ auto foo_move_only_param(MoveOnlyClass) -> void;
+  // CHECK:STDERR:        ·      ━━━━━━━━━┳━━━━━━━━━              ┬
+  // CHECK:STDERR:        ·               ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┫ error: call to implicitly-deleted
+  // CHECK:STDERR:        ·                                       │  ┃        copy constructor of
+  // CHECK:STDERR:        ·                                       │  ┃        'MoveOnlyClass'
+  // CHECK:STDERR:        ·                                       │  ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ·                                       ╰────┤ passing argument to parameter here
+  // CHECK:STDERR:        ·                                            │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ fail_todo_pass_move_only_param_ref_by_move.carbon
+  // CHECK:STDERR:        │   Cpp.foo_move_only_param(Cpp.move_move_only(ref c));
+  // CHECK:STDERR:        ·   ─────────────────────────┬────────────────────────
+  // CHECK:STDERR:        ·                            ╰──┤ in thunk for C++ function used here [InCppThunk]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   Cpp.foo_move_only_param(c);
 }
 
@@ -295,6 +345,16 @@ library "[[@TEST_NAME]]";
 import Cpp library "move_only_param_type.h";
 
 fn F(ref c: Cpp.MoveOnlyClass) {
+  // CHECK:STDERR:        ╭─┤ fail_todo_pass_move_only_param_ref_by_move.carbon:[[@LINE+10]]:3
+  // CHECK:STDERR: ->     │   Cpp.foo_move_only_param(Cpp.move_move_only(ref c));
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `Unsupported: fenced thunk for potentially-throwing C++ function could not be built`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·                            ╰──┤ in thunk for C++ function used here [InCppThunk]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   Cpp.foo_move_only_param(Cpp.move_move_only(ref c));
 }
 
@@ -575,6 +635,16 @@ library "[[@TEST_NAME]]";
 import Cpp library "decl_value_return_type.h";
 
 fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_import_decl_value_return_type.carbon:[[@LINE+28]]:3
+  // CHECK:STDERR: ->     │   Cpp.foo_decl_value_return();
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `Unsupported: fenced thunk for potentially-throwing C++ function could not be built`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·                ╰──┤ in thunk for C++ function used here [InCppThunk]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_import_decl_value_return_type.carbon:[[@LINE+18]]:3
   // CHECK:STDERR: ->     │   Cpp.foo_decl_value_return();
   // CHECK:STDERR:        ·   ━━━━━━━┳━━━━━━━━━━━━━━━━━━━
@@ -730,7 +800,7 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: %NonCopyableClass) {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %Cpp.ref.loc8: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %Cpp.ref.loc18: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_non_copyable_param.ref: %foo_non_copyable_param.cpp_overload_set.type = name_ref foo_non_copyable_param, imports.%foo_non_copyable_param.cpp_overload_set.value [concrete = constants.%foo_non_copyable_param.cpp_overload_set.value]
 // CHECK:STDOUT:   %c.ref: %NonCopyableClass = name_ref c, %c
 // CHECK:STDOUT:   %foo_non_copyable_param.call: init %empty_tuple.type = call imports.%foo_non_copyable_param.decl(%c.ref)
@@ -1114,8 +1184,8 @@ fn F() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %StaticMethodClass.bar.cpp_overload_set.type: type = cpp_overload_set_type @StaticMethodClass.bar.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %StaticMethodClass.bar.cpp_overload_set.value: %StaticMethodClass.bar.cpp_overload_set.type = cpp_overload_set_value @StaticMethodClass.bar.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %StaticMethodClass.bar.type: type = fn_type @StaticMethodClass.bar [concrete]
-// CHECK:STDOUT:   %StaticMethodClass.bar: %StaticMethodClass.bar.type = struct_value () [concrete]
+// CHECK:STDOUT:   %bar__carbon_thunk.type: type = fn_type @bar__carbon_thunk [concrete]
+// CHECK:STDOUT:   %bar__carbon_thunk: %bar__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %foo_static_method_param.cpp_overload_set.type: type = cpp_overload_set_type @foo_static_method_param.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_static_method_param.cpp_overload_set.value: %foo_static_method_param.cpp_overload_set.type = cpp_overload_set_value @foo_static_method_param.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %ptr.d55: type = ptr_type %StaticMethodClass [concrete]
@@ -1131,7 +1201,7 @@ fn F() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %StaticMethodClass.decl: type = class_decl @StaticMethodClass [concrete = constants.%StaticMethodClass] {} {}
 // CHECK:STDOUT:   %StaticMethodClass.bar.cpp_overload_set.value: %StaticMethodClass.bar.cpp_overload_set.type = cpp_overload_set_value @StaticMethodClass.bar.cpp_overload_set [concrete = constants.%StaticMethodClass.bar.cpp_overload_set.value]
-// CHECK:STDOUT:   %StaticMethodClass.bar.decl: %StaticMethodClass.bar.type = fn_decl @StaticMethodClass.bar [concrete = constants.%StaticMethodClass.bar] {} {}
+// CHECK:STDOUT:   %bar__carbon_thunk.decl: %bar__carbon_thunk.type = fn_decl @bar__carbon_thunk [concrete = constants.%bar__carbon_thunk] {} {}
 // CHECK:STDOUT:   %foo_static_method_param.cpp_overload_set.value: %foo_static_method_param.cpp_overload_set.type = cpp_overload_set_value @foo_static_method_param.cpp_overload_set [concrete = constants.%foo_static_method_param.cpp_overload_set.value]
 // CHECK:STDOUT:   %foo_static_method_param__carbon_thunk.decl: %foo_static_method_param__carbon_thunk.type = fn_decl @foo_static_method_param__carbon_thunk [concrete = constants.%foo_static_method_param__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
@@ -1145,7 +1215,7 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref.loc8: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %StaticMethodClass.ref.loc8: type = name_ref StaticMethodClass, imports.%StaticMethodClass.decl [concrete = constants.%StaticMethodClass]
 // CHECK:STDOUT:   %bar.ref: %StaticMethodClass.bar.cpp_overload_set.type = name_ref bar, imports.%StaticMethodClass.bar.cpp_overload_set.value [concrete = constants.%StaticMethodClass.bar.cpp_overload_set.value]
-// CHECK:STDOUT:   %StaticMethodClass.bar.call: init %empty_tuple.type = call imports.%StaticMethodClass.bar.decl()
+// CHECK:STDOUT:   %bar__carbon_thunk.call: init %empty_tuple.type = call imports.%bar__carbon_thunk.decl()
 // CHECK:STDOUT:   %Cpp.ref.loc9: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_static_method_param.ref: %foo_static_method_param.cpp_overload_set.type = name_ref foo_static_method_param, imports.%foo_static_method_param.cpp_overload_set.value [concrete = constants.%foo_static_method_param.cpp_overload_set.value]
 // CHECK:STDOUT:   %c.ref: %StaticMethodClass = name_ref c, %c
@@ -1168,8 +1238,8 @@ fn F() {
 // CHECK:STDOUT:   %foo_static_method_param__carbon_thunk: %foo_static_method_param__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %StaticMethodClass.bar.cpp_overload_set.type: type = cpp_overload_set_type @StaticMethodClass.bar.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %StaticMethodClass.bar.cpp_overload_set.value: %StaticMethodClass.bar.cpp_overload_set.type = cpp_overload_set_value @StaticMethodClass.bar.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %StaticMethodClass.bar.type: type = fn_type @StaticMethodClass.bar [concrete]
-// CHECK:STDOUT:   %StaticMethodClass.bar: %StaticMethodClass.bar.type = struct_value () [concrete]
+// CHECK:STDOUT:   %bar__carbon_thunk.type: type = fn_type @bar__carbon_thunk [concrete]
+// CHECK:STDOUT:   %bar__carbon_thunk: %bar__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1186,7 +1256,7 @@ fn F() {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %StaticMethodClass.bar.cpp_overload_set.value: %StaticMethodClass.bar.cpp_overload_set.type = cpp_overload_set_value @StaticMethodClass.bar.cpp_overload_set [concrete = constants.%StaticMethodClass.bar.cpp_overload_set.value]
-// CHECK:STDOUT:   %StaticMethodClass.bar.decl: %StaticMethodClass.bar.type = fn_decl @StaticMethodClass.bar [concrete = constants.%StaticMethodClass.bar] {} {}
+// CHECK:STDOUT:   %bar__carbon_thunk.decl: %bar__carbon_thunk.type = fn_decl @bar__carbon_thunk [concrete = constants.%bar__carbon_thunk] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: %StaticMethodClass) {
@@ -1200,7 +1270,7 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref.loc9: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %StaticMethodClass.ref.loc9: type = name_ref StaticMethodClass, imports.%StaticMethodClass.decl [concrete = constants.%StaticMethodClass]
 // CHECK:STDOUT:   %bar.ref: %StaticMethodClass.bar.cpp_overload_set.type = name_ref bar, imports.%StaticMethodClass.bar.cpp_overload_set.value [concrete = constants.%StaticMethodClass.bar.cpp_overload_set.value]
-// CHECK:STDOUT:   %StaticMethodClass.bar.call: init %empty_tuple.type = call imports.%StaticMethodClass.bar.decl()
+// CHECK:STDOUT:   %bar__carbon_thunk.call: init %empty_tuple.type = call imports.%bar__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1213,8 +1283,8 @@ fn F() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %foo_decl_pointer_param.cpp_overload_set.type: type = cpp_overload_set_type @foo_decl_pointer_param.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_decl_pointer_param.cpp_overload_set.value: %foo_decl_pointer_param.cpp_overload_set.type = cpp_overload_set_value @foo_decl_pointer_param.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %foo_decl_pointer_param.type: type = fn_type @foo_decl_pointer_param [concrete]
-// CHECK:STDOUT:   %foo_decl_pointer_param: %foo_decl_pointer_param.type = struct_value () [concrete]
+// CHECK:STDOUT:   %foo_decl_pointer_param__carbon_thunk.type: type = fn_type @foo_decl_pointer_param__carbon_thunk [concrete]
+// CHECK:STDOUT:   %foo_decl_pointer_param__carbon_thunk: %foo_decl_pointer_param__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1225,7 +1295,7 @@ fn F() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %DeclPointerParamClass.decl: type = class_decl @DeclPointerParamClass [concrete = constants.%DeclPointerParamClass] {} {}
 // CHECK:STDOUT:   %foo_decl_pointer_param.cpp_overload_set.value: %foo_decl_pointer_param.cpp_overload_set.type = cpp_overload_set_value @foo_decl_pointer_param.cpp_overload_set [concrete = constants.%foo_decl_pointer_param.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_decl_pointer_param.decl: %foo_decl_pointer_param.type = fn_decl @foo_decl_pointer_param [concrete = constants.%foo_decl_pointer_param] {
+// CHECK:STDOUT:   %foo_decl_pointer_param__carbon_thunk.decl: %foo_decl_pointer_param__carbon_thunk.type = fn_decl @foo_decl_pointer_param__carbon_thunk [concrete = constants.%foo_decl_pointer_param__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -1237,7 +1307,7 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref.loc8: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_decl_pointer_param.ref: %foo_decl_pointer_param.cpp_overload_set.type = name_ref foo_decl_pointer_param, imports.%foo_decl_pointer_param.cpp_overload_set.value [concrete = constants.%foo_decl_pointer_param.cpp_overload_set.value]
 // CHECK:STDOUT:   %c.ref: %ptr = name_ref c, %c
-// CHECK:STDOUT:   %foo_decl_pointer_param.call: init %empty_tuple.type = call imports.%foo_decl_pointer_param.decl(%c.ref)
+// CHECK:STDOUT:   %foo_decl_pointer_param__carbon_thunk.call: init %empty_tuple.type = call imports.%foo_decl_pointer_param__carbon_thunk.decl(%c.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1250,8 +1320,8 @@ fn F() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %foo_def_pointer_param.cpp_overload_set.type: type = cpp_overload_set_type @foo_def_pointer_param.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_def_pointer_param.cpp_overload_set.value: %foo_def_pointer_param.cpp_overload_set.type = cpp_overload_set_value @foo_def_pointer_param.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %foo_def_pointer_param.type: type = fn_type @foo_def_pointer_param [concrete]
-// CHECK:STDOUT:   %foo_def_pointer_param: %foo_def_pointer_param.type = struct_value () [concrete]
+// CHECK:STDOUT:   %foo_def_pointer_param__carbon_thunk.type: type = fn_type @foo_def_pointer_param__carbon_thunk [concrete]
+// CHECK:STDOUT:   %foo_def_pointer_param__carbon_thunk: %foo_def_pointer_param__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1262,7 +1332,7 @@ fn F() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %DefPointerParamClass.decl: type = class_decl @DefPointerParamClass [concrete = constants.%DefPointerParamClass] {} {}
 // CHECK:STDOUT:   %foo_def_pointer_param.cpp_overload_set.value: %foo_def_pointer_param.cpp_overload_set.type = cpp_overload_set_value @foo_def_pointer_param.cpp_overload_set [concrete = constants.%foo_def_pointer_param.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_def_pointer_param.decl: %foo_def_pointer_param.type = fn_decl @foo_def_pointer_param [concrete = constants.%foo_def_pointer_param] {
+// CHECK:STDOUT:   %foo_def_pointer_param__carbon_thunk.decl: %foo_def_pointer_param__carbon_thunk.type = fn_decl @foo_def_pointer_param__carbon_thunk [concrete = constants.%foo_def_pointer_param__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -1274,7 +1344,7 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref.loc8: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_def_pointer_param.ref: %foo_def_pointer_param.cpp_overload_set.type = name_ref foo_def_pointer_param, imports.%foo_def_pointer_param.cpp_overload_set.value [concrete = constants.%foo_def_pointer_param.cpp_overload_set.value]
 // CHECK:STDOUT:   %c.ref: %ptr = name_ref c, %c
-// CHECK:STDOUT:   %foo_def_pointer_param.call: init %empty_tuple.type = call imports.%foo_def_pointer_param.decl(%c.ref)
+// CHECK:STDOUT:   %foo_def_pointer_param__carbon_thunk.call: init %empty_tuple.type = call imports.%foo_def_pointer_param__carbon_thunk.decl(%c.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1343,8 +1413,8 @@ fn F() {
 // CHECK:STDOUT:   %foo_decl_pointer_return.cpp_overload_set.value: %foo_decl_pointer_return.cpp_overload_set.type = cpp_overload_set_value @foo_decl_pointer_return.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %DeclPointerReturnClass: type = class_type @DeclPointerReturnClass [concrete]
 // CHECK:STDOUT:   %ptr: type = ptr_type %DeclPointerReturnClass [concrete]
-// CHECK:STDOUT:   %foo_decl_pointer_return.type: type = fn_type @foo_decl_pointer_return [concrete]
-// CHECK:STDOUT:   %foo_decl_pointer_return: %foo_decl_pointer_return.type = struct_value () [concrete]
+// CHECK:STDOUT:   %foo_decl_pointer_return__carbon_thunk.type: type = fn_type @foo_decl_pointer_return__carbon_thunk [concrete]
+// CHECK:STDOUT:   %foo_decl_pointer_return__carbon_thunk: %foo_decl_pointer_return__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1353,7 +1423,7 @@ fn F() {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %foo_decl_pointer_return.cpp_overload_set.value: %foo_decl_pointer_return.cpp_overload_set.type = cpp_overload_set_value @foo_decl_pointer_return.cpp_overload_set [concrete = constants.%foo_decl_pointer_return.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_decl_pointer_return.decl: %foo_decl_pointer_return.type = fn_decl @foo_decl_pointer_return [concrete = constants.%foo_decl_pointer_return] {
+// CHECK:STDOUT:   %foo_decl_pointer_return__carbon_thunk.decl: %foo_decl_pointer_return__carbon_thunk.type = fn_decl @foo_decl_pointer_return__carbon_thunk [concrete = constants.%foo_decl_pointer_return__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -1364,7 +1434,7 @@ fn F() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_decl_pointer_return.ref: %foo_decl_pointer_return.cpp_overload_set.type = name_ref foo_decl_pointer_return, imports.%foo_decl_pointer_return.cpp_overload_set.value [concrete = constants.%foo_decl_pointer_return.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_decl_pointer_return.call: init %ptr = call imports.%foo_decl_pointer_return.decl()
+// CHECK:STDOUT:   %foo_decl_pointer_return__carbon_thunk.call: init %ptr = call imports.%foo_decl_pointer_return__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1376,8 +1446,8 @@ fn F() {
 // CHECK:STDOUT:   %foo_def_pointer_return.cpp_overload_set.value: %foo_def_pointer_return.cpp_overload_set.type = cpp_overload_set_value @foo_def_pointer_return.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %DefPointerReturnClass: type = class_type @DefPointerReturnClass [concrete]
 // CHECK:STDOUT:   %ptr: type = ptr_type %DefPointerReturnClass [concrete]
-// CHECK:STDOUT:   %foo_def_pointer_return.type: type = fn_type @foo_def_pointer_return [concrete]
-// CHECK:STDOUT:   %foo_def_pointer_return: %foo_def_pointer_return.type = struct_value () [concrete]
+// CHECK:STDOUT:   %foo_def_pointer_return__carbon_thunk.type: type = fn_type @foo_def_pointer_return__carbon_thunk [concrete]
+// CHECK:STDOUT:   %foo_def_pointer_return__carbon_thunk: %foo_def_pointer_return__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1386,7 +1456,7 @@ fn F() {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %foo_def_pointer_return.cpp_overload_set.value: %foo_def_pointer_return.cpp_overload_set.type = cpp_overload_set_value @foo_def_pointer_return.cpp_overload_set [concrete = constants.%foo_def_pointer_return.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_def_pointer_return.decl: %foo_def_pointer_return.type = fn_decl @foo_def_pointer_return [concrete = constants.%foo_def_pointer_return] {
+// CHECK:STDOUT:   %foo_def_pointer_return__carbon_thunk.decl: %foo_def_pointer_return__carbon_thunk.type = fn_decl @foo_def_pointer_return__carbon_thunk [concrete = constants.%foo_def_pointer_return__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -1397,7 +1467,7 @@ fn F() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_def_pointer_return.ref: %foo_def_pointer_return.cpp_overload_set.type = name_ref foo_def_pointer_return, imports.%foo_def_pointer_return.cpp_overload_set.value [concrete = constants.%foo_def_pointer_return.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_def_pointer_return.call: init %ptr = call imports.%foo_def_pointer_return.decl()
+// CHECK:STDOUT:   %foo_def_pointer_return__carbon_thunk.call: init %ptr = call imports.%foo_def_pointer_return__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

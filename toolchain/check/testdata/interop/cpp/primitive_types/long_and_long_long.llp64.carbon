@@ -1642,7 +1642,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Cpp.long: type = class_type @Long32 [concrete]
 // CHECK:STDOUT:   %pattern_type.25e: type = pattern_type %Cpp.long [concrete]
-// CHECK:STDOUT:   %a.patt: %pattern_type.25e = value_binding_pattern a [concrete]
+// CHECK:STDOUT:   %a.patt.b93: %pattern_type.25e = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.797: type = facet_type <@ImplicitAs, @ImplicitAs(%Cpp.long)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.39e: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.763 [concrete]
@@ -1653,7 +1653,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert [concrete]
 // CHECK:STDOUT:   %int_1.9ce: %Cpp.long = int_value 1 [concrete]
-// CHECK:STDOUT:   %b.patt: %pattern_type.25e = value_binding_pattern b [concrete]
+// CHECK:STDOUT:   %b.patt.21b: %pattern_type.25e = value_binding_pattern b [concrete]
 // CHECK:STDOUT:   %EqWith.type.6df: type = facet_type <@EqWith, @EqWith(%Cpp.long)> [concrete]
 // CHECK:STDOUT:   %EqWith.impl_witness.31c: <witness> = impl_witness imports.%EqWith.impl_witness_table.b9a [concrete]
 // CHECK:STDOUT:   %EqWith.facet.2ee: %EqWith.type.6df = facet_value %Cpp.long, (%EqWith.impl_witness.31c) [concrete]
@@ -1717,7 +1717,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %a: %Cpp.long = wrapper_binding a, %.loc8_21.2
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %a.patt: %pattern_type.25e = value_binding_pattern a [concrete = constants.%a.patt]
+// CHECK:STDOUT:     %a.patt: %pattern_type.25e = value_binding_pattern a [concrete = constants.%a.patt.b93]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %int_1.loc9: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem0.loc9: %.cdd = impl_witness_access constants.%ImplicitAs.impl_witness.39e, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert]
@@ -1731,7 +1731,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %b: %Cpp.long = wrapper_binding b, %.loc9_21.2
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %b.patt: %pattern_type.25e = value_binding_pattern b [concrete = constants.%b.patt]
+// CHECK:STDOUT:     %b.patt: %pattern_type.25e = value_binding_pattern b [concrete = constants.%b.patt.21b]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %a.ref.loc10: %Cpp.long = name_ref a, %a
 // CHECK:STDOUT:   %b.ref.loc10: %Cpp.long = name_ref b, %b
@@ -1775,7 +1775,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %Cpp.long: type = class_type @Long32 [concrete]
 // CHECK:STDOUT:   %pattern_type.25e: type = pattern_type %Cpp.long [concrete]
-// CHECK:STDOUT:   %a.patt: %pattern_type.25e = value_binding_pattern a [concrete]
+// CHECK:STDOUT:   %a.patt.b93: %pattern_type.25e = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.797: type = facet_type <@ImplicitAs, @ImplicitAs(%Cpp.long)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.39e: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.763 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.facet.c54: %ImplicitAs.type.797 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.39e) [concrete]
@@ -1966,7 +1966,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %a: %Cpp.long = wrapper_binding a, %.loc9_21.2
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %a.patt: %pattern_type.25e = value_binding_pattern a [concrete = constants.%a.patt]
+// CHECK:STDOUT:     %a.patt: %pattern_type.25e = value_binding_pattern a [concrete = constants.%a.patt.b93]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %a.ref.loc10: %Cpp.long = name_ref a, %a
 // CHECK:STDOUT:   %b.ref.loc10: %i32 = name_ref b, %b
@@ -2232,7 +2232,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %Cpp.long: type = class_type @Long32 [concrete]
 // CHECK:STDOUT:   %pattern_type.25e: type = pattern_type %Cpp.long [concrete]
-// CHECK:STDOUT:   %a.patt: %pattern_type.25e = value_binding_pattern a [concrete]
+// CHECK:STDOUT:   %a.patt.b93: %pattern_type.25e = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.797: type = facet_type <@ImplicitAs, @ImplicitAs(%Cpp.long)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.39e: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.763 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.facet.c54: %ImplicitAs.type.797 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.39e) [concrete]
@@ -2445,7 +2445,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %a: %Cpp.long = wrapper_binding a, %.loc9_21.2
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %a.patt: %pattern_type.25e = value_binding_pattern a [concrete = constants.%a.patt]
+// CHECK:STDOUT:     %a.patt: %pattern_type.25e = value_binding_pattern a [concrete = constants.%a.patt.b93]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %b.ref.loc10: %i32 = name_ref b, %b
 // CHECK:STDOUT:   %a.ref.loc10: %Cpp.long = name_ref a, %a

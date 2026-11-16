@@ -28,7 +28,7 @@ fn F() {
   //@dump-sem-ir-end
 }
 
-// CHECK:STDOUT: --- noexcept_no_fence.carbon
+// CHECK:STDOUT: --- noexcept_no_fence.carbon = $noexcept_no_fence
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

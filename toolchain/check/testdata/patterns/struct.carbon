@@ -135,14 +135,21 @@ let {a: i32, .b = c: bool} = {.b = true, .a = 1};
 library "[[@TEST_NAME]]";
 
 //@dump-sem-ir-begin
-// CHECK:STDERR:        ╭─┤ fail_todo_underscore.carbon:[[@LINE+7]]:19
+// CHECK:STDERR:        ╭─┤ fail_todo_underscore.carbon:[[@LINE+7]]:24
 // CHECK:STDERR: ->     │ let {.a = x: i32, _} = {.a = 1, .b = ()};
-// CHECK:STDERR:        ·                   ┳
-// CHECK:STDERR:        ·                   ┗━━┫ error: semantics TODO: `Struct pattern underscore field`
-// CHECK:STDERR:        ·                      ┃        [SemanticsTodo]
+// CHECK:STDERR:        ·                        ━━━━┳━━━━━━━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: struct `{.a: i32}` has no field named `b`
+// CHECK:STDERR:        ·                               ┃        [StructInitUnexpectedFieldInLiteral]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let {.a = x: i32, _} = {.a = 1, .b = ()};
+// CHECK:STDERR:        ╭─┤ fail_todo_underscore.carbon:[[@LINE+7]]:25
+// CHECK:STDERR: ->     │ let {.a = y: i32, _,} = {.a = 1, .b = ()};
+// CHECK:STDERR:        ·                         ━━━┳━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: struct `{.a: i32}` has no field named `b`
+// CHECK:STDERR:        ·                               ┃        [StructInitUnexpectedFieldInLiteral]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 let {.a = y: i32, _,} = {.a = 1, .b = ()};
 //@dump-sem-ir-end
 
@@ -326,13 +333,13 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %empty_struct_type [concrete]
-// CHECK:STDOUT:   %.931: %pattern_type = struct_pattern () [concrete]
+// CHECK:STDOUT:   %.39f: %pattern_type = struct_pattern (), false [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %.loc5: %pattern_type = struct_pattern () [concrete = constants.%.931]
+// CHECK:STDOUT:     %.loc5: %pattern_type = struct_pattern (), false [concrete = constants.%.39f]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -354,7 +361,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %b.patt: %pattern_type.cb1 = value_binding_pattern b [concrete]
 // CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: %empty_tuple.type} [concrete]
 // CHECK:STDOUT:   %pattern_type.e85: type = pattern_type %struct_type.a [concrete]
-// CHECK:STDOUT:   %.140: %pattern_type.e85 = struct_pattern (%b.patt) [concrete]
+// CHECK:STDOUT:   %.d78: %pattern_type.e85 = struct_pattern (%b.patt), false [concrete]
 // CHECK:STDOUT:   %struct: %struct_type.a = struct_value (%empty_tuple) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -366,7 +373,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %b: %empty_tuple.type = wrapper_binding b, @__global_init.%.loc5_16.2
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %b.patt: %pattern_type.cb1 = value_binding_pattern b [concrete = constants.%b.patt]
-// CHECK:STDOUT:     %.loc5_16: %pattern_type.e85 = struct_pattern (%b.patt) [concrete = constants.%.140]
+// CHECK:STDOUT:     %.loc5_16: %pattern_type.e85 = struct_pattern (%b.patt), false [concrete = constants.%.d78]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -394,7 +401,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %d.patt: %pattern_type.831 = value_binding_pattern d [concrete]
 // CHECK:STDOUT:   %struct_type.a.c.11f: type = struct_type {.a: %i32, .c: bool} [concrete]
 // CHECK:STDOUT:   %pattern_type.e6b: type = pattern_type %struct_type.a.c.11f [concrete]
-// CHECK:STDOUT:   %.d0e: %pattern_type.e6b = struct_pattern (%b.patt, %d.patt) [concrete]
+// CHECK:STDOUT:   %.8cb: %pattern_type.e6b = struct_pattern (%b.patt, %d.patt), false [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
 // CHECK:STDOUT:   %struct_type.a.c.bbc: type = struct_type {.a: Core.IntLiteral, .c: bool} [concrete]
@@ -429,7 +436,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %b.patt: %pattern_type.d94 = value_binding_pattern b [concrete = constants.%b.patt]
 // CHECK:STDOUT:     %d.patt: %pattern_type.831 = value_binding_pattern d [concrete = constants.%d.patt]
-// CHECK:STDOUT:     %.loc5_31: %pattern_type.e6b = struct_pattern (%b.patt, %d.patt) [concrete = constants.%.d0e]
+// CHECK:STDOUT:     %.loc5_31: %pattern_type.e6b = struct_pattern (%b.patt, %d.patt), false [concrete = constants.%.8cb]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -462,7 +469,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %a.patt: %pattern_type.cb1 = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: %empty_tuple.type} [concrete]
 // CHECK:STDOUT:   %pattern_type.e85: type = pattern_type %struct_type.a [concrete]
-// CHECK:STDOUT:   %.e73: %pattern_type.e85 = struct_pattern (%a.patt) [concrete]
+// CHECK:STDOUT:   %.89c: %pattern_type.e85 = struct_pattern (%a.patt), false [concrete]
 // CHECK:STDOUT:   %struct: %struct_type.a = struct_value (%empty_tuple) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -474,7 +481,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %a: %empty_tuple.type = wrapper_binding a, @__global_init.%.loc5_11.2
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.cb1 = value_binding_pattern a [concrete = constants.%a.patt]
-// CHECK:STDOUT:     %.loc5_11: %pattern_type.e85 = struct_pattern (%a.patt) [concrete = constants.%.e73]
+// CHECK:STDOUT:     %.loc5_11: %pattern_type.e85 = struct_pattern (%a.patt), false [concrete = constants.%.89c]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -502,7 +509,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %b.patt: %pattern_type.831 = value_binding_pattern b [concrete]
 // CHECK:STDOUT:   %struct_type.a.b.214: type = struct_type {.a: %i32, .b: bool} [concrete]
 // CHECK:STDOUT:   %pattern_type.269: type = pattern_type %struct_type.a.b.214 [concrete]
-// CHECK:STDOUT:   %.4eb: %pattern_type.269 = struct_pattern (%a.patt, %b.patt) [concrete]
+// CHECK:STDOUT:   %.4a1: %pattern_type.269 = struct_pattern (%a.patt, %b.patt), false [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
 // CHECK:STDOUT:   %struct_type.a.b.f6e: type = struct_type {.a: Core.IntLiteral, .b: bool} [concrete]
@@ -537,7 +544,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.d94 = value_binding_pattern a [concrete = constants.%a.patt]
 // CHECK:STDOUT:     %b.patt: %pattern_type.831 = value_binding_pattern b [concrete = constants.%b.patt]
-// CHECK:STDOUT:     %.loc5_21: %pattern_type.269 = struct_pattern (%a.patt, %b.patt) [concrete = constants.%.4eb]
+// CHECK:STDOUT:     %.loc5_21: %pattern_type.269 = struct_pattern (%a.patt, %b.patt), false [concrete = constants.%.4a1]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -571,7 +578,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %c.patt: %pattern_type.cb1 = value_binding_pattern c [concrete]
 // CHECK:STDOUT:   %struct_type.a.c: type = struct_type {.a: %empty_tuple.type, .c: %empty_tuple.type} [concrete]
 // CHECK:STDOUT:   %pattern_type.f10: type = pattern_type %struct_type.a.c [concrete]
-// CHECK:STDOUT:   %.fcd: %pattern_type.f10 = struct_pattern (%b.patt, %c.patt) [concrete]
+// CHECK:STDOUT:   %.f22: %pattern_type.f10 = struct_pattern (%b.patt, %c.patt), false [concrete]
 // CHECK:STDOUT:   %struct: %struct_type.a.c = struct_value (%empty_tuple, %empty_tuple) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -589,7 +596,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %b.patt: %pattern_type.cb1 = value_binding_pattern b [concrete = constants.%b.patt]
 // CHECK:STDOUT:     %c.patt: %pattern_type.cb1 = value_binding_pattern c [concrete = constants.%c.patt]
-// CHECK:STDOUT:     %.loc5_23: %pattern_type.f10 = struct_pattern (%b.patt, %c.patt) [concrete = constants.%.fcd]
+// CHECK:STDOUT:     %.loc5_23: %pattern_type.f10 = struct_pattern (%b.patt, %c.patt), false [concrete = constants.%.f22]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -624,10 +631,10 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %n.patt: %pattern_type.831 = value_binding_pattern n [concrete]
 // CHECK:STDOUT:   %struct_type.i.j.e5d: type = struct_type {.i: %f32.3bc, .j: bool} [concrete]
 // CHECK:STDOUT:   %pattern_type.0af: type = pattern_type %struct_type.i.j.e5d [concrete]
-// CHECK:STDOUT:   %.5ed: %pattern_type.0af = struct_pattern (%m.patt, %n.patt) [concrete]
+// CHECK:STDOUT:   %.a6e: %pattern_type.0af = struct_pattern (%m.patt, %n.patt), false [concrete]
 // CHECK:STDOUT:   %struct_type.a.b.5f4: type = struct_type {.a: %i32, .b: %struct_type.i.j.e5d} [concrete]
 // CHECK:STDOUT:   %pattern_type.04b: type = pattern_type %struct_type.a.b.5f4 [concrete]
-// CHECK:STDOUT:   %.cc7: %pattern_type.04b = struct_pattern (%x.patt, %.5ed) [concrete]
+// CHECK:STDOUT:   %.b68: %pattern_type.04b = struct_pattern (%x.patt, %.a6e), false [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %float.cce: Core.FloatLiteral = float_literal_value 20e-1 [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
@@ -684,8 +691,8 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:     %x.patt: %pattern_type.d94 = value_binding_pattern x [concrete = constants.%x.patt]
 // CHECK:STDOUT:     %m.patt: %pattern_type.239 = value_binding_pattern m [concrete = constants.%m.patt]
 // CHECK:STDOUT:     %n.patt: %pattern_type.831 = value_binding_pattern n [concrete = constants.%n.patt]
-// CHECK:STDOUT:     %.loc5_50: %pattern_type.0af = struct_pattern (%m.patt, %n.patt) [concrete = constants.%.5ed]
-// CHECK:STDOUT:     %.loc5_51: %pattern_type.04b = struct_pattern (%x.patt, %.loc5_50) [concrete = constants.%.cc7]
+// CHECK:STDOUT:     %.loc5_50: %pattern_type.0af = struct_pattern (%m.patt, %n.patt), false [concrete = constants.%.a6e]
+// CHECK:STDOUT:     %.loc5_51: %pattern_type.04b = struct_pattern (%x.patt, %.loc5_50), false [concrete = constants.%.b68]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -735,7 +742,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %x.patt: %pattern_type.d94 = value_binding_pattern x [concrete]
 // CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
 // CHECK:STDOUT:   %y.patt: %pattern_type.831 = value_binding_pattern y [concrete]
-// CHECK:STDOUT:   %.e3b: %pattern_type.269 = struct_pattern (%x.patt, %y.patt) [concrete]
+// CHECK:STDOUT:   %.6e9: %pattern_type.269 = struct_pattern (%x.patt, %y.patt), false [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -744,7 +751,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.d94 = value_binding_pattern x [concrete = constants.%x.patt]
 // CHECK:STDOUT:     %y.patt: %pattern_type.831 = value_binding_pattern y [concrete = constants.%y.patt]
-// CHECK:STDOUT:     %.loc7_31: %pattern_type.269 = struct_pattern (%x.patt, %y.patt) [concrete = constants.%.e3b]
+// CHECK:STDOUT:     %.loc7_31: %pattern_type.269 = struct_pattern (%x.patt, %y.patt), false [concrete = constants.%.6e9]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -777,7 +784,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %a.patt: %pattern_type.d94 = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
 // CHECK:STDOUT:   %b.patt: %pattern_type.831 = value_binding_pattern b [concrete]
-// CHECK:STDOUT:   %.4eb: %pattern_type.269 = struct_pattern (%a.patt, %b.patt) [concrete]
+// CHECK:STDOUT:   %.4a1: %pattern_type.269 = struct_pattern (%a.patt, %b.patt), false [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -786,7 +793,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.d94 = value_binding_pattern a [concrete = constants.%a.patt]
 // CHECK:STDOUT:     %b.patt: %pattern_type.831 = value_binding_pattern b [concrete = constants.%b.patt]
-// CHECK:STDOUT:     %.loc7_21: %pattern_type.269 = struct_pattern (%a.patt, %b.patt) [concrete = constants.%.4eb]
+// CHECK:STDOUT:     %.loc7_21: %pattern_type.269 = struct_pattern (%a.patt, %b.patt), false [concrete = constants.%.4a1]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -819,7 +826,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
 // CHECK:STDOUT:   %x.patt: %pattern_type.d94 = value_binding_pattern x [concrete]
 // CHECK:STDOUT:   %y.patt: %pattern_type.831 = value_binding_pattern y [concrete]
-// CHECK:STDOUT:   %.e3b: %pattern_type.269 = struct_pattern (%x.patt, %y.patt) [concrete]
+// CHECK:STDOUT:   %.6e9: %pattern_type.269 = struct_pattern (%x.patt, %y.patt), false [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -828,7 +835,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.d94 = value_binding_pattern x [concrete = constants.%x.patt]
 // CHECK:STDOUT:     %y.patt: %pattern_type.831 = value_binding_pattern y [concrete = constants.%y.patt]
-// CHECK:STDOUT:     %.loc7_31: %pattern_type.269 = struct_pattern (%x.patt, %y.patt) [concrete = constants.%.e3b]
+// CHECK:STDOUT:     %.loc7_31: %pattern_type.269 = struct_pattern (%x.patt, %y.patt), false [concrete = constants.%.6e9]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -859,7 +866,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type.d94 = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %b.patt: %pattern_type.831 = value_binding_pattern b [concrete]
-// CHECK:STDOUT:   %.4eb: %pattern_type.269 = struct_pattern (%a.patt, %b.patt) [concrete]
+// CHECK:STDOUT:   %.4a1: %pattern_type.269 = struct_pattern (%a.patt, %b.patt), false [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -868,7 +875,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.d94 = value_binding_pattern a [concrete = constants.%a.patt]
 // CHECK:STDOUT:     %b.patt: %pattern_type.831 = value_binding_pattern b [concrete = constants.%b.patt]
-// CHECK:STDOUT:     %.loc7_21: %pattern_type.269 = struct_pattern (%a.patt, %b.patt) [concrete = constants.%.4eb]
+// CHECK:STDOUT:     %.loc7_21: %pattern_type.269 = struct_pattern (%a.patt, %b.patt), false [concrete = constants.%.4a1]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -897,7 +904,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %d.patt: %pattern_type.831 = value_binding_pattern d [concrete]
 // CHECK:STDOUT:   %struct_type.a.c: type = struct_type {.a: %i32, .c: bool} [concrete]
 // CHECK:STDOUT:   %pattern_type.e6b: type = pattern_type %struct_type.a.c [concrete]
-// CHECK:STDOUT:   %.d0e: %pattern_type.e6b = struct_pattern (%b.patt, %d.patt) [concrete]
+// CHECK:STDOUT:   %.8cb: %pattern_type.e6b = struct_pattern (%b.patt, %d.patt), false [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %struct_type.c.a: type = struct_type {.c: bool, .a: Core.IntLiteral} [concrete]
@@ -932,7 +939,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %b.patt: %pattern_type.d94 = value_binding_pattern b [concrete = constants.%b.patt]
 // CHECK:STDOUT:     %d.patt: %pattern_type.831 = value_binding_pattern d [concrete = constants.%d.patt]
-// CHECK:STDOUT:     %.loc5_31: %pattern_type.e6b = struct_pattern (%b.patt, %d.patt) [concrete = constants.%.d0e]
+// CHECK:STDOUT:     %.loc5_31: %pattern_type.e6b = struct_pattern (%b.patt, %d.patt), false [concrete = constants.%.8cb]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -967,7 +974,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %b.patt: %pattern_type.831 = value_binding_pattern b [concrete]
 // CHECK:STDOUT:   %struct_type.a.b: type = struct_type {.a: %i32, .b: bool} [concrete]
 // CHECK:STDOUT:   %pattern_type.269: type = pattern_type %struct_type.a.b [concrete]
-// CHECK:STDOUT:   %.4eb: %pattern_type.269 = struct_pattern (%a.patt, %b.patt) [concrete]
+// CHECK:STDOUT:   %.4a1: %pattern_type.269 = struct_pattern (%a.patt, %b.patt), false [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %struct_type.b.a: type = struct_type {.b: bool, .a: Core.IntLiteral} [concrete]
@@ -1002,7 +1009,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.d94 = value_binding_pattern a [concrete = constants.%a.patt]
 // CHECK:STDOUT:     %b.patt: %pattern_type.831 = value_binding_pattern b [concrete = constants.%b.patt]
-// CHECK:STDOUT:     %.loc5_21: %pattern_type.269 = struct_pattern (%a.patt, %b.patt) [concrete = constants.%.4eb]
+// CHECK:STDOUT:     %.loc5_21: %pattern_type.269 = struct_pattern (%a.patt, %b.patt), false [concrete = constants.%.4a1]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1037,7 +1044,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %c.patt: %pattern_type.831 = value_binding_pattern c [concrete]
 // CHECK:STDOUT:   %struct_type.a.b: type = struct_type {.a: %i32, .b: bool} [concrete]
 // CHECK:STDOUT:   %pattern_type.269: type = pattern_type %struct_type.a.b [concrete]
-// CHECK:STDOUT:   %.3b7: %pattern_type.269 = struct_pattern (%a.patt, %c.patt) [concrete]
+// CHECK:STDOUT:   %.e17: %pattern_type.269 = struct_pattern (%a.patt, %c.patt), false [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %struct_type.b.a: type = struct_type {.b: bool, .a: Core.IntLiteral} [concrete]
@@ -1072,7 +1079,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.d94 = value_binding_pattern a [concrete = constants.%a.patt]
 // CHECK:STDOUT:     %c.patt: %pattern_type.831 = value_binding_pattern c [concrete = constants.%c.patt]
-// CHECK:STDOUT:     %.loc5_26: %pattern_type.269 = struct_pattern (%a.patt, %c.patt) [concrete = constants.%.3b7]
+// CHECK:STDOUT:     %.loc5_26: %pattern_type.269 = struct_pattern (%a.patt, %c.patt), false [concrete = constants.%.e17]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1097,6 +1104,46 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_todo_underscore.carbon = $fail_todo_underscore
 // CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %x.patt: %pattern_type.d94 = value_binding_pattern x [concrete]
+// CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: %i32} [concrete]
+// CHECK:STDOUT:   %pattern_type.243: type = pattern_type %struct_type.a [concrete]
+// CHECK:STDOUT:   %.5f0: %pattern_type.243 = struct_pattern (%x.patt), true [concrete]
+// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete]
+// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
+// CHECK:STDOUT:   %struct_type.a.b: type = struct_type {.a: Core.IntLiteral, .b: %empty_tuple.type} [concrete]
+// CHECK:STDOUT:   %struct: %struct_type.a.b = struct_value (%int_1, %empty_tuple) [concrete]
+// CHECK:STDOUT:   %y.patt: %pattern_type.d94 = value_binding_pattern y [concrete]
+// CHECK:STDOUT:   %.595: %pattern_type.243 = struct_pattern (%y.patt), true [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %x.patt: %pattern_type.d94 = value_binding_pattern x [concrete = constants.%x.patt]
+// CHECK:STDOUT:     %.loc12: %pattern_type.243 = struct_pattern (%x.patt), true [concrete = constants.%.5f0]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %y.patt: %pattern_type.d94 = value_binding_pattern y [concrete = constants.%y.patt]
+// CHECK:STDOUT:     %.loc20: %pattern_type.243 = struct_pattern (%y.patt), true [concrete = constants.%.595]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @__global_init() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %int_1.loc12: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
+// CHECK:STDOUT:   %.loc12_39: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc12_40: %struct_type.a.b = struct_literal (%int_1.loc12, %.loc12_39) [concrete = constants.%struct]
+// CHECK:STDOUT:   %int_1.loc20: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
+// CHECK:STDOUT:   %.loc20_40: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc20_41: %struct_type.a.b = struct_literal (%int_1.loc20, %.loc20_40) [concrete = constants.%struct]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_no_matching_field.carbon = $fail_no_matching_field
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1107,7 +1154,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %x.patt: %pattern_type.cb1 = value_binding_pattern x [concrete]
 // CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: %empty_tuple.type} [concrete]
 // CHECK:STDOUT:   %pattern_type.e85: type = pattern_type %struct_type.a [concrete]
-// CHECK:STDOUT:   %.298: %pattern_type.e85 = struct_pattern (%x.patt) [concrete]
+// CHECK:STDOUT:   %.12e: %pattern_type.e85 = struct_pattern (%x.patt), false [concrete]
 // CHECK:STDOUT:   %struct_type.b: type = struct_type {.b: %empty_tuple.type} [concrete]
 // CHECK:STDOUT:   %struct: %struct_type.b = struct_value (%empty_tuple) [concrete]
 // CHECK:STDOUT: }
@@ -1115,7 +1162,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.cb1 = value_binding_pattern x [concrete = constants.%x.patt]
-// CHECK:STDOUT:     %.loc12: %pattern_type.e85 = struct_pattern (%x.patt) [concrete = constants.%.298]
+// CHECK:STDOUT:     %.loc12: %pattern_type.e85 = struct_pattern (%x.patt), false [concrete = constants.%.12e]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1136,13 +1183,13 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %x.patt: %pattern_type.cb1 = value_binding_pattern x [concrete]
 // CHECK:STDOUT:   %struct_type.c: type = struct_type {.c: %empty_tuple.type} [concrete]
 // CHECK:STDOUT:   %pattern_type.810: type = pattern_type %struct_type.c [concrete]
-// CHECK:STDOUT:   %.9cb: %pattern_type.810 = struct_pattern (%x.patt) [concrete]
+// CHECK:STDOUT:   %.603: %pattern_type.810 = struct_pattern (%x.patt), false [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.cb1 = value_binding_pattern x [concrete = constants.%x.patt]
-// CHECK:STDOUT:     %.loc14: %pattern_type.810 = struct_pattern (%x.patt) [concrete = constants.%.9cb]
+// CHECK:STDOUT:     %.loc14: %pattern_type.810 = struct_pattern (%x.patt), false [concrete = constants.%.603]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1163,7 +1210,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %x.patt: %pattern_type.cb1 = value_binding_pattern x [concrete]
 // CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: %empty_tuple.type} [concrete]
 // CHECK:STDOUT:   %pattern_type.e85: type = pattern_type %struct_type.a [concrete]
-// CHECK:STDOUT:   %.298: %pattern_type.e85 = struct_pattern (%x.patt) [concrete]
+// CHECK:STDOUT:   %.12e: %pattern_type.e85 = struct_pattern (%x.patt), false [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
 // CHECK:STDOUT:   %struct_type.a.b: type = struct_type {.a: %empty_tuple.type, .b: bool} [concrete]
 // CHECK:STDOUT:   %struct: %struct_type.a.b = struct_value (%empty_tuple, %true) [concrete]
@@ -1172,7 +1219,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.cb1 = value_binding_pattern x [concrete = constants.%x.patt]
-// CHECK:STDOUT:     %.loc12: %pattern_type.e85 = struct_pattern (%x.patt) [concrete = constants.%.298]
+// CHECK:STDOUT:     %.loc12: %pattern_type.e85 = struct_pattern (%x.patt), false [concrete = constants.%.12e]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1275,15 +1322,15 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %x.patt: %pattern_type.cb1 = ref_binding_pattern x [concrete]
 // CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: %empty_tuple.type} [concrete]
 // CHECK:STDOUT:   %pattern_type.e85: type = pattern_type %struct_type.a [concrete]
-// CHECK:STDOUT:   %.f83: %pattern_type.e85 = struct_pattern (%x.patt) [concrete]
-// CHECK:STDOUT:   %.var_patt: %pattern_type.e85 = var_pattern %.f83 [concrete]
+// CHECK:STDOUT:   %.684: %pattern_type.e85 = struct_pattern (%x.patt), false [concrete]
+// CHECK:STDOUT:   %.var_patt: %pattern_type.e85 = var_pattern %.684 [concrete]
 // CHECK:STDOUT:   %DefaultOrUnformed.type: type = facet_type <@DefaultOrUnformed> [concrete]
 // CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as.DefaultOrUnformed.impl.Op.type.5f6: type = fn_type @T.as.DefaultOrUnformed.impl.Op, @T.as.DefaultOrUnformed.impl(%T.67d) [symbolic]
 // CHECK:STDOUT:   %T.as.DefaultOrUnformed.impl.Op.5c0: %T.as.DefaultOrUnformed.impl.Op.type.5f6 = struct_value () [symbolic]
 // CHECK:STDOUT:   %DefaultOrUnformed.impl_witness.037: <witness> = impl_witness imports.%DefaultOrUnformed.impl_witness_table.856, @T.as.DefaultOrUnformed.impl(%struct_type.a) [concrete]
 // CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value %struct_type.a, (%DefaultOrUnformed.impl_witness.037) [concrete]
-// CHECK:STDOUT:   %.616: ref %empty_tuple.type = struct_access @C.%.var, element0 [concrete]
+// CHECK:STDOUT:   %.173: ref %empty_tuple.type = struct_access @C.%.var, element0 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1297,10 +1344,10 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:     %.loc6_24.2: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc6_24.3: type = converted %.loc6_24.2, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %x: ref %empty_tuple.type = wrapper_binding x, @__global_init.%.loc6_10 [concrete = constants.%.616]
+// CHECK:STDOUT:   %x: ref %empty_tuple.type = wrapper_binding x, @__global_init.%.loc6_10 [concrete = constants.%.173]
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.cb1 = ref_binding_pattern x [concrete = constants.%x.patt]
-// CHECK:STDOUT:     %.loc6_25: %pattern_type.e85 = struct_pattern (%x.patt) [concrete = constants.%.f83]
+// CHECK:STDOUT:     %.loc6_25: %pattern_type.e85 = struct_pattern (%x.patt), false [concrete = constants.%.684]
 // CHECK:STDOUT:     %.var_patt: %pattern_type.e85 = var_pattern %.loc6_25 [concrete = constants.%.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
@@ -1320,7 +1367,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %T.as.DefaultOrUnformed.impl.Op.call: init %struct_type.a = call %T.as.DefaultOrUnformed.impl.Op.specific_fn()
 // CHECK:STDOUT:   assign @C.%.var, %T.as.DefaultOrUnformed.impl.Op.call
-// CHECK:STDOUT:   %.loc6_10: ref %empty_tuple.type = struct_access @C.%.var, element0 [concrete = constants.%.616]
+// CHECK:STDOUT:   %.loc6_10: ref %empty_tuple.type = struct_access @C.%.var, element0 [concrete = constants.%.173]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1335,7 +1382,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %x.patt: %pattern_type.cb1 = value_binding_pattern x [concrete]
 // CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: %empty_tuple.type} [concrete]
 // CHECK:STDOUT:   %pattern_type.e85: type = pattern_type %struct_type.a [concrete]
-// CHECK:STDOUT:   %.972: %pattern_type.e85 = struct_pattern (%x.patt) [concrete]
+// CHECK:STDOUT:   %.c07: %pattern_type.e85 = struct_pattern (%x.patt), false [concrete]
 // CHECK:STDOUT:   %struct: %struct_type.a = struct_value (%empty_tuple) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1347,7 +1394,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %x: %empty_tuple.type = wrapper_binding x, @__global_init.%.loc5_18.2
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.cb1 = value_binding_pattern x [concrete = constants.%x.patt]
-// CHECK:STDOUT:     %.loc5_18: %pattern_type.e85 = struct_pattern (%x.patt) [concrete = constants.%.972]
+// CHECK:STDOUT:     %.loc5_18: %pattern_type.e85 = struct_pattern (%x.patt), false [concrete = constants.%.c07]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   complete_type_witness = %complete_type
@@ -1378,7 +1425,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %x.patt: %pattern_type.cb1 = value_binding_pattern x [concrete]
 // CHECK:STDOUT:   %struct_type.a.715: type = struct_type {.a: %empty_tuple.type} [concrete]
 // CHECK:STDOUT:   %pattern_type.e85: type = pattern_type %struct_type.a.715 [concrete]
-// CHECK:STDOUT:   %.298: %pattern_type.e85 = struct_pattern (%x.patt) [concrete]
+// CHECK:STDOUT:   %.12e: %pattern_type.e85 = struct_pattern (%x.patt), false [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %struct_type.a.225: type = struct_type {.a: %empty_struct_type} [concrete]
@@ -1388,7 +1435,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.cb1 = value_binding_pattern x [concrete = constants.%x.patt]
-// CHECK:STDOUT:     %.loc15: %pattern_type.e85 = struct_pattern (%x.patt) [concrete = constants.%.298]
+// CHECK:STDOUT:     %.loc15: %pattern_type.e85 = struct_pattern (%x.patt), false [concrete = constants.%.12e]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1410,7 +1457,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT:   %x.patt: %pattern_type.cb1 = value_binding_pattern x [concrete]
 // CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: %empty_tuple.type} [concrete]
 // CHECK:STDOUT:   %pattern_type.e85: type = pattern_type %struct_type.a [concrete]
-// CHECK:STDOUT:   %.298: %pattern_type.e85 = struct_pattern (%x.patt) [concrete]
+// CHECK:STDOUT:   %.12e: %pattern_type.e85 = struct_pattern (%x.patt), false [concrete]
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (%empty_tuple.type, %empty_tuple.type) [concrete]
 // CHECK:STDOUT:   %tuple: %tuple.type = tuple_value (%empty_tuple, %empty_tuple) [concrete]
 // CHECK:STDOUT: }
@@ -1418,7 +1465,7 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.cb1 = value_binding_pattern x [concrete = constants.%x.patt]
-// CHECK:STDOUT:     %.loc15: %pattern_type.e85 = struct_pattern (%x.patt) [concrete = constants.%.298]
+// CHECK:STDOUT:     %.loc15: %pattern_type.e85 = struct_pattern (%x.patt), false [concrete = constants.%.12e]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

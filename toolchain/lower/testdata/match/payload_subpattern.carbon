@@ -35,7 +35,6 @@ fn Consume(r: IntResult) -> i32 {
 // CHECK:STDOUT: source_filename = "payload_subpattern.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @IntResult.val = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
-// CHECK:STDOUT: @IntResult.val.loc22_1.13 = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CSuccess.IntResult.Main(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !13 {
@@ -95,10 +94,10 @@ fn Consume(r: IntResult) -> i32 {
 // CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc28, label %match.case.then.loc28, label %match.done, !dbg !30
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc28:                            ; preds = %match.case.else.loc27
-// CHECK:STDOUT:   ret i32 -1, !dbg !32
+// CHECK:STDOUT:   ret i32 -1, !dbg !31
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc27
-// CHECK:STDOUT:   ret i32 -2, !dbg !34
+// CHECK:STDOUT:   ret i32 -2, !dbg !33
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -121,14 +120,14 @@ fn Consume(r: IntResult) -> i32 {
 // CHECK:STDOUT: !15 = !DILocation(line: 19, column: 1, scope: !13)
 // CHECK:STDOUT: !16 = !DILocation(line: 20, column: 22, scope: !13)
 // CHECK:STDOUT: !17 = !{!14}
-// CHECK:STDOUT: !18 = distinct !DISubprogram(name: "Consume", linkageName: "_CConsume.Main", scope: null, file: !4, line: 24, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !35)
+// CHECK:STDOUT: !18 = distinct !DISubprogram(name: "Consume", linkageName: "_CConsume.Main", scope: null, file: !4, line: 24, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !34)
 // CHECK:STDOUT: !19 = !DILocalVariable(arg: 1, scope: !18, type: !8)
 // CHECK:STDOUT: !24 = !DILocation(line: 26, column: 5, scope: !18)
 // CHECK:STDOUT: !25 = !DILocation(line: 26, column: 28, scope: !18)
 // CHECK:STDOUT: !26 = !DILocation(line: 27, column: 5, scope: !18)
 // CHECK:STDOUT: !29 = !DILocation(line: 27, column: 36, scope: !18)
 // CHECK:STDOUT: !30 = !DILocation(line: 28, column: 5, scope: !18)
-// CHECK:STDOUT: !32 = !DILocation(line: 28, column: 24, scope: !18)
-// CHECK:STDOUT: !34 = !DILocation(line: 30, column: 3, scope: !18)
-// CHECK:STDOUT: !35 = !{!19}
+// CHECK:STDOUT: !31 = !DILocation(line: 28, column: 24, scope: !18)
+// CHECK:STDOUT: !33 = !DILocation(line: 30, column: 3, scope: !18)
+// CHECK:STDOUT: !34 = !{!19}
 // CHECK:STDOUT:

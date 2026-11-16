@@ -184,21 +184,6 @@ fn PassToTemplate[template F: type](f: F) { f(42); }
 alias id_fn = fn (x: i32) -> i32 { return x; };
 
 fn TestAsTemplateArgument() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_as_non_constant_template_argument.carbon:[[@LINE+15]]:3
-  // CHECK:STDERR:        │ fn PassToTemplate[template F: type](f: F) { f(42); }
-  // CHECK:STDERR:        ·                                             ┬────
-  // CHECK:STDERR:        ·                                             ╰──┤ value of type
-  // CHECK:STDERR:        ·                                                │ `<type of function expression>`
-  // CHECK:STDERR:        ·                                                │ is not callable
-  // CHECK:STDERR:        ·                                                │ [CallToNonCallable]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   PassToTemplate(id_fn);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: unable to monomorphize specific
-  // CHECK:STDERR:        ·      ┃        `PassToTemplate(<type of function expression>)`
-  // CHECK:STDERR:        ·      ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   PassToTemplate(id_fn);
 }
 

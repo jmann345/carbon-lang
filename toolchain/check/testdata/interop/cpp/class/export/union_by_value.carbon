@@ -41,7 +41,7 @@ fn F(w: Wide) -> i32 {
   //@dump-sem-ir-end
 }
 
-// CHECK:STDOUT: --- by_value_param.carbon
+// CHECK:STDOUT: --- by_value_param.carbon = $by_value_param
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

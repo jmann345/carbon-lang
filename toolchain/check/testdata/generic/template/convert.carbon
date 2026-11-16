@@ -2451,7 +2451,7 @@ fn Run() {
 // CHECK:STDOUT:   %.loc17_23.5: @MakeA.%.loc17_23.4 (%.308) = splice_inst %.loc17_23.3 [template = %.loc17_23.5 (constants.%.151)]
 // CHECK:STDOUT:   %struct_type.field: type = struct_type {.field: @MakeA.%.loc17_23.4 (%.308)} [template = %struct_type.field (constants.%struct_type.field.8e0)]
 // CHECK:STDOUT:   %struct: @MakeA.%struct_type.field (%struct_type.field.8e0) = struct_value (%.loc17_23.5) [template = %struct (constants.%struct)]
-// CHECK:STDOUT:   %.loc18_4.4: %tuple.type = initialize_action %.loc17_23.2, constants.%B, constants.%.f4aa6f.2, constants.%inst.splice_block.426619.1, true [template]
+// CHECK:STDOUT:   %.loc18_4.4: %tuple.type = initialize_action %.loc17_23.2, constants.%B, <unexpected>.inst{{[0-9A-F]+}}.loc18_4, constants.%inst.splice_block.426619.1, true [template]
 // CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc18_4.4, element0 [template]
 // CHECK:STDOUT:   %.loc18_4.5: %B = splice_inst %tuple.elem0 [template = %.loc18_4.5 (constants.%.7e2)]
 // CHECK:STDOUT:   %A.val: %A = struct_value (%.loc18_4.5) [template = %A.val (constants.%A.val)]

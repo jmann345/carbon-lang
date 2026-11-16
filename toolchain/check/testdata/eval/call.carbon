@@ -169,6 +169,27 @@ fn H() {
   //@dump-sem-ir-end
 }
 
+
+// --- symbolic_eval_fn_class_literal_with_field_default.carbon
+
+library "[[@TEST_NAME]]";
+
+class C {
+  var a: i32;
+  var b: i32 = 5;
+}
+
+eval fn F(_: i32) -> type { return C; }
+
+fn G(generic X: i32) -> i32 {
+  var v: F(X) = {.a = 1};
+  return v.b;
+}
+
+fn H() -> i32 {
+  return G(3);
+}
+
 // CHECK:STDOUT: --- dependent_call_type.carbon = $dependent_call_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -768,24 +789,3 @@ fn H() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_7.2(%self.param: ref %C) = "no_op";
 // CHECK:STDOUT:
-
-// --- symbolic_eval_fn_class_literal_with_field_default.carbon
-
-library "[[@TEST_NAME]]";
-
-class C {
-  var a: i32;
-  var b: i32 = 5;
-}
-
-eval fn F(_: i32) -> type { return C; }
-
-fn G(generic X: i32) -> i32 {
-  var v: F(X) = {.a = 1};
-  return v.b;
-}
-
-fn H() -> i32 {
-  return G(3);
-}
-

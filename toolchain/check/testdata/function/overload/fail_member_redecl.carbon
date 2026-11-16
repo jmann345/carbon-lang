@@ -22,12 +22,17 @@ library "[[@TEST_NAME]]";
 overload fn F(a: i32);
 
 // Same types means the same member; the binding name differs.
-// CHECK:STDERR: fail_name_differs.carbon:[[@LINE+7]]:22: error: redeclaration differs at parameter 1 [RedeclParamDiffers]
-// CHECK:STDERR: overload fn F(unused b: i32) {}
-// CHECK:STDERR:                      ^~~~~~
-// CHECK:STDERR: fail_name_differs.carbon:[[@LINE-6]]:15: note: previous declaration's corresponding parameter here [RedeclParamPrevious]
-// CHECK:STDERR: overload fn F(a: i32);
-// CHECK:STDERR:               ^~~~~~
+// CHECK:STDERR:        ╭─┤ fail_name_differs.carbon:[[@LINE+12]]:22
+// CHECK:STDERR:        │ overload fn F(a: i32);
+// CHECK:STDERR:        ·               ───┬──
+// CHECK:STDERR:        ·                  ╰──┤ previous declaration's corresponding parameter here
+// CHECK:STDERR:        ·                     │ [RedeclParamPrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ overload fn F(unused b: i32) {}
+// CHECK:STDERR:        ·                      ━━━┳━━
+// CHECK:STDERR:        ·                         ┗━━┫ error: redeclaration differs at parameter 1
+// CHECK:STDERR:        ·                            ┃        [RedeclParamDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 overload fn F(unused b: i32) {}
 
@@ -38,12 +43,17 @@ library "[[@TEST_NAME]]";
 overload fn F(x: i32) -> i32;
 
 // No overloading on return type.
-// CHECK:STDERR: fail_return_type.carbon:[[@LINE+7]]:1: error: function redeclaration differs because return type is `bool` [FunctionRedeclReturnTypeDiffers]
-// CHECK:STDERR: overload fn F(x: i32) -> bool;
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_return_type.carbon:[[@LINE-6]]:1: note: previously declared with return type `i32` [FunctionRedeclReturnTypePrevious]
-// CHECK:STDERR: overload fn F(x: i32) -> i32;
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_return_type.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ overload fn F(x: i32) -> i32;
+// CHECK:STDERR:        · ──────────────┬──────────────
+// CHECK:STDERR:        ·               ╰──┤ previously declared with return type `i32`
+// CHECK:STDERR:        ·                  │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ overload fn F(x: i32) -> bool;
+// CHECK:STDERR:        · ━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·         ┗━━┫ error: function redeclaration differs because return type is `bool`
+// CHECK:STDERR:        ·            ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 overload fn F(x: i32) -> bool;
 
@@ -53,12 +63,15 @@ library "[[@TEST_NAME]]";
 
 overload fn F(unused x: i32) -> i32 { return 1; }
 
-// CHECK:STDERR: fail_redefinition.carbon:[[@LINE+7]]:1: error: redefinition of `fn F` [RedeclRedef]
-// CHECK:STDERR: overload fn F(unused x: i32) -> i32 { return 2; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_redefinition.carbon:[[@LINE-5]]:1: note: previously defined here [RedeclPrevDef]
-// CHECK:STDERR: overload fn F(unused x: i32) -> i32 { return 1; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_redefinition.carbon:[[@LINE+10]]:1
+// CHECK:STDERR:        │ overload fn F(unused x: i32) -> i32 { return 1; }
+// CHECK:STDERR:        · ──────────────────┬──────────────────
+// CHECK:STDERR:        ·                   ╰──┤ previously defined here [RedeclPrevDef]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ overload fn F(unused x: i32) -> i32 { return 2; }
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                   ┗━━┫ error: redefinition of `fn F` [RedeclRedef]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 overload fn F(unused x: i32) -> i32 { return 2; }
 
@@ -68,11 +81,14 @@ library "[[@TEST_NAME]]";
 
 overload fn F(x: i32) -> i32;
 
-// CHECK:STDERR: fail_redundant.carbon:[[@LINE+7]]:1: error: redeclaration of `fn F` is redundant [RedeclRedundant]
-// CHECK:STDERR: overload fn F(x: i32) -> i32;
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_redundant.carbon:[[@LINE-5]]:1: note: previously declared here [RedeclPrevDecl]
-// CHECK:STDERR: overload fn F(x: i32) -> i32;
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_redundant.carbon:[[@LINE+10]]:1
+// CHECK:STDERR:        │ overload fn F(x: i32) -> i32;
+// CHECK:STDERR:        · ──────────────┬──────────────
+// CHECK:STDERR:        ·               ╰──┤ previously declared here [RedeclPrevDecl]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ overload fn F(x: i32) -> i32;
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·               ┗━━┫ error: redeclaration of `fn F` is redundant [RedeclRedundant]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 overload fn F(x: i32) -> i32;

@@ -10,11 +10,12 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/main_run/fail_mismatch_return_auto.carbon
 
-// CHECK:STDERR:        ╭─┤ fail_mismatch_return_auto.carbon:[[@LINE+8]]:1
+// CHECK:STDERR:        ╭─┤ fail_mismatch_return_auto.carbon:[[@LINE+9]]:1
 // CHECK:STDERR: ->     │ fn Run() -> auto {
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: invalid return type for `Main.Run` function; expected `fn (...)` or
-// CHECK:STDERR:        ·    ┃        `fn (...) -> i32`
+// CHECK:STDERR:        · ┗━━┫ error: invalid return type for `Main.Run` function; expected `fn (...)`,
+// CHECK:STDERR:        ·    ┃        `fn (...) -> i32`, `fn (...) -> Core.Result((), E)`, or
+// CHECK:STDERR:        ·    ┃        `fn (...) -> Core.Result(i32, E)`
 // CHECK:STDERR:        ·    ┃        [InvalidMainRunReturnType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:

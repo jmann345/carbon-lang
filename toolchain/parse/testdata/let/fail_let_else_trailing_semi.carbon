@@ -14,9 +14,12 @@
 // today.
 
 fn F(y: i32) -> i32 {
-  // CHECK:STDERR: fail_let_else_trailing_semi.carbon:[[@LINE+4]]:36: error: expected expression [ExpectedExpr]
-  // CHECK:STDERR:   let x: i32 = y else { return 0; };
-  // CHECK:STDERR:                                    ^
+  // CHECK:STDERR:        ╭─┤ fail_let_else_trailing_semi.carbon:[[@LINE+7]]:36
+  // CHECK:STDERR: ->     │   let x: i32 = y else { return 0; };
+  // CHECK:STDERR:        ·                                    ┳
+  // CHECK:STDERR:        ·                                    ┗━━┫ error: expected expression
+  // CHECK:STDERR:        ·                                       ┃        [ExpectedExpr]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let x: i32 = y else { return 0; };
   return x;

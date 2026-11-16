@@ -70,41 +70,57 @@ template constraint HasN {
 }
 
 fn AliasOfSelf() {
-  // CHECK:STDERR: fail_self_dependent_name.carbon:[[@LINE+7]]:27: error: cannot implicitly convert expression of type `Core.IntLiteral` to `Self*` [ConversionFailure]
-  // CHECK:STDERR:   let unused y: HasN.A* = 1;
-  // CHECK:STDERR:                           ^
-  // CHECK:STDERR: fail_self_dependent_name.carbon:[[@LINE+4]]:27: note: type `Core.IntLiteral` does not implement interface `Core.ImplicitAs(Self*)` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   let unused y: HasN.A* = 1;
-  // CHECK:STDERR:                           ^
+  // CHECK:STDERR:        ╭─┤ fail_self_dependent_name.carbon:[[@LINE+11]]:27
+  // CHECK:STDERR: ->     │   let unused y: HasN.A* = 1;
+  // CHECK:STDERR:        ·                           ┳
+  // CHECK:STDERR:        ·                           ┗━━┫ error: cannot implicitly convert expression of
+  // CHECK:STDERR:        ·                           │  ┃        type `Core.IntLiteral` to `Self*`
+  // CHECK:STDERR:        ·                           │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                           ╰────┤ type `Core.IntLiteral` does not implement
+  // CHECK:STDERR:        ·                                │ interface `Core.ImplicitAs(Self*)`
+  // CHECK:STDERR:        ·                                │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused y: HasN.A* = 1;
 }
 
 fn NestedClassAs() {
-  // CHECK:STDERR: fail_self_dependent_name.carbon:[[@LINE+14]]:24: error: cannot convert expression of type `Core.IntLiteral` to `Inner` with `as` [ConversionFailure]
-  // CHECK:STDERR:   let unused x: bool = 1 as HasN.Inner;
-  // CHECK:STDERR:                        ^~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_self_dependent_name.carbon:[[@LINE+11]]:24: note: type `Core.IntLiteral` does not implement interface `Core.As(Inner)` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   let unused x: bool = 1 as HasN.Inner;
-  // CHECK:STDERR:                        ^~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_self_dependent_name.carbon:[[@LINE+22]]:24
+  // CHECK:STDERR: ->     │   let unused x: bool = 1 as HasN.Inner;
+  // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                        ┗━━┫ error: cannot convert expression of type
+  // CHECK:STDERR:        ·                        │  ┃        `Core.IntLiteral` to `Inner` with `as`
+  // CHECK:STDERR:        ·                        │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                        ╰────┤ type `Core.IntLiteral` does not implement
+  // CHECK:STDERR:        ·                             │ interface `Core.As(Inner)`
+  // CHECK:STDERR:        ·                             │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_self_dependent_name.carbon:[[@LINE+7]]:24: error: cannot implicitly convert expression of type `Inner` to `bool` [ConversionFailure]
-  // CHECK:STDERR:   let unused x: bool = 1 as HasN.Inner;
-  // CHECK:STDERR:                        ^~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_self_dependent_name.carbon:[[@LINE+4]]:24: note: type `Inner` does not implement interface `Core.ImplicitAs(bool)` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   let unused x: bool = 1 as HasN.Inner;
-  // CHECK:STDERR:                        ^~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_self_dependent_name.carbon:[[@LINE+11]]:24
+  // CHECK:STDERR: ->     │   let unused x: bool = 1 as HasN.Inner;
+  // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                        ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·                        │  ┃        `Inner` to `bool`
+  // CHECK:STDERR:        ·                        │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                        ╰────┤ type `Inner` does not implement interface
+  // CHECK:STDERR:        ·                             │ `Core.ImplicitAs(bool)`
+  // CHECK:STDERR:        ·                             │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused x: bool = 1 as HasN.Inner;
 }
 
 fn NestedClassPointer() {
-  // CHECK:STDERR: fail_self_dependent_name.carbon:[[@LINE+7]]:31: error: cannot implicitly convert expression of type `Core.IntLiteral` to `Inner*` [ConversionFailure]
-  // CHECK:STDERR:   let unused y: HasN.Inner* = 1;
-  // CHECK:STDERR:                               ^
-  // CHECK:STDERR: fail_self_dependent_name.carbon:[[@LINE+4]]:31: note: type `Core.IntLiteral` does not implement interface `Core.ImplicitAs(Inner*)` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   let unused y: HasN.Inner* = 1;
-  // CHECK:STDERR:                               ^
+  // CHECK:STDERR:        ╭─┤ fail_self_dependent_name.carbon:[[@LINE+11]]:31
+  // CHECK:STDERR: ->     │   let unused y: HasN.Inner* = 1;
+  // CHECK:STDERR:        ·                               ┳
+  // CHECK:STDERR:        ·                               ┗━━┫ error: cannot implicitly convert expression
+  // CHECK:STDERR:        ·                               │  ┃        of type `Core.IntLiteral` to `Inner*`
+  // CHECK:STDERR:        ·                               │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                               ╰────┤ type `Core.IntLiteral` does not implement
+  // CHECK:STDERR:        ·                                    │ interface `Core.ImplicitAs(Inner*)`
+  // CHECK:STDERR:        ·                                    │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused y: HasN.Inner* = 1;
 }
@@ -141,24 +157,34 @@ library "[[@TEST_NAME]]";
 // `-> A`, is accepted (`Get2`).
 template constraint HasNM {
   fn N() -> i32;
-  // CHECK:STDERR: fail_todo_self_member_in_signature.carbon:[[@LINE+7]]:18: error: member access into facet of incomplete type `HasNM` [IncompleteTypeInMemberAccessOfFacet]
-  // CHECK:STDERR:   fn M(p: typeof(Self.N)*) -> i32;
-  // CHECK:STDERR:                  ^~~~
-  // CHECK:STDERR: fail_todo_self_member_in_signature.carbon:[[@LINE-5]]:1: note: constraint is currently being defined [NamedConstraintIncompleteWithinDefinition]
-  // CHECK:STDERR: template constraint HasNM {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_self_member_in_signature.carbon:[[@LINE+12]]:18
+  // CHECK:STDERR:        │ template constraint HasNM {
+  // CHECK:STDERR:        · ─────────────┬─────────────
+  // CHECK:STDERR:        ·              ╰──┤ constraint is currently being defined
+  // CHECK:STDERR:        ·                 │ [NamedConstraintIncompleteWithinDefinition]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn M(p: typeof(Self.N)*) -> i32;
+  // CHECK:STDERR:        ·                  ┳━━━
+  // CHECK:STDERR:        ·                  ┗━━┫ error: member access into facet of incomplete type `HasNM`
+  // CHECK:STDERR:        ·                     ┃        [IncompleteTypeInMemberAccessOfFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn M(p: typeof(Self.N)*) -> i32;
 }
 
 template constraint HasA {
   alias A = i32;
-  // CHECK:STDERR: fail_todo_self_member_in_signature.carbon:[[@LINE+7]]:19: error: member access into facet of incomplete type `HasA` [IncompleteTypeInMemberAccessOfFacet]
-  // CHECK:STDERR:   fn Get(self) -> Self.A;
-  // CHECK:STDERR:                   ^~~~
-  // CHECK:STDERR: fail_todo_self_member_in_signature.carbon:[[@LINE-5]]:1: note: constraint is currently being defined [NamedConstraintIncompleteWithinDefinition]
-  // CHECK:STDERR: template constraint HasA {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_self_member_in_signature.carbon:[[@LINE+12]]:19
+  // CHECK:STDERR:        │ template constraint HasA {
+  // CHECK:STDERR:        · ─────────────┬────────────
+  // CHECK:STDERR:        ·              ╰──┤ constraint is currently being defined
+  // CHECK:STDERR:        ·                 │ [NamedConstraintIncompleteWithinDefinition]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Get(self) -> Self.A;
+  // CHECK:STDERR:        ·                   ┳━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: member access into facet of incomplete type `HasA`
+  // CHECK:STDERR:        ·                      ┃        [IncompleteTypeInMemberAccessOfFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn Get(self) -> Self.A;
   fn Get2(self) -> A;
@@ -196,12 +222,18 @@ class Box(T: J) {
 }
 
 template constraint HasWrap {
-  // CHECK:STDERR: fail_todo_self_facet_in_signature.carbon:[[@LINE+7]]:20: error: cannot convert type `Self` that implements `HasWrap` into type implementing `J` [ConversionFailureFacetToFacet]
-  // CHECK:STDERR:   fn Wrap(self) -> Box(Self);
-  // CHECK:STDERR:                    ^~~~~~~~~
-  // CHECK:STDERR: fail_todo_self_facet_in_signature.carbon:[[@LINE-8]]:11: note: initializing generic parameter `T` declared here [InitializingGenericParam]
-  // CHECK:STDERR: class Box(T: J) {
-  // CHECK:STDERR:           ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_self_facet_in_signature.carbon:[[@LINE+13]]:20
+  // CHECK:STDERR:        │ class Box(T: J) {
+  // CHECK:STDERR:        ·           ──┬─
+  // CHECK:STDERR:        ·             ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Wrap(self) -> Box(Self);
+  // CHECK:STDERR:        ·                    ┳━━━━━━━━
+  // CHECK:STDERR:        ·                    ┗━━┫ error: cannot convert type `Self` that implements
+  // CHECK:STDERR:        ·                       ┃        `HasWrap` into type implementing `J`
+  // CHECK:STDERR:        ·                       ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn Wrap(self) -> Box(Self);
 }
@@ -211,31 +243,51 @@ interface HasElem {
 }
 
 template constraint HasGet {
-  // CHECK:STDERR: fail_todo_self_facet_in_signature.carbon:[[@LINE+4]]:19: error: cannot convert type `Self` that implements `HasGet` into type implementing `HasElem` [ConversionFailureFacetToFacet]
-  // CHECK:STDERR:   fn Get(self) -> Self.(HasElem.Elem);
-  // CHECK:STDERR:                   ^~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_self_facet_in_signature.carbon:[[@LINE+8]]:19
+  // CHECK:STDERR: ->     │   fn Get(self) -> Self.(HasElem.Elem);
+  // CHECK:STDERR:        ·                   ┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: cannot convert type `Self` that implements
+  // CHECK:STDERR:        ·                      ┃        `HasGet` into type implementing `HasElem`
+  // CHECK:STDERR:        ·                      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn Get(self) -> Self.(HasElem.Elem);
 }
 
 template constraint HasAll {
-  // CHECK:STDERR: fail_todo_self_facet_in_signature.carbon:[[@LINE+7]]:19: error: cannot convert type `Self` that implements `HasAll` into type implementing `Core.Destroy & Core.Copy` [ConversionFailureFacetToFacet]
-  // CHECK:STDERR:   fn All(self) -> Core.Slice(Self);
-  // CHECK:STDERR:                   ^~~~~~~~~~~~~~~~
-  // CHECK:STDERR: {{.*}}/prelude/types/slice.carbon:24:13: note: initializing generic parameter `T` declared here [InitializingGenericParam]
-  // CHECK:STDERR: class Slice(T: Copy & Destroy) {
-  // CHECK:STDERR:             ^~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_self_facet_in_signature.carbon:[[@LINE+15]]:19
+  // CHECK:STDERR: ->     │   fn All(self) -> Core.Slice(Self);
+  // CHECK:STDERR:        ·                   ┳━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: cannot convert type `Self` that implements
+  // CHECK:STDERR:        ·                      ┃        `HasAll` into type implementing
+  // CHECK:STDERR:        ·                      ┃        `Core.Copy & Core.Destroy`
+  // CHECK:STDERR:        ·                      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/slice.carbon
+  // CHECK:STDERR:        │ class Slice(T: Copy & Destroy) {
+  // CHECK:STDERR:        ·             ────────┬────────
+  // CHECK:STDERR:        ·                     ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                        │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn All(self) -> Core.Slice(Self);
 }
 
 template constraint HasNext {
-  // CHECK:STDERR: fail_todo_self_facet_in_signature.carbon:[[@LINE+7]]:20: error: cannot convert type `Self` that implements `HasNext` into type implementing `Core.OptionalStorage` [ConversionFailureFacetToFacet]
-  // CHECK:STDERR:   fn Next(self) -> Core.Optional(Self);
-  // CHECK:STDERR:                    ^~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: {{.*}}/prelude/types/optional.carbon:30:16: note: initializing generic parameter `T` declared here [InitializingGenericParam]
-  // CHECK:STDERR: class Optional(T: OptionalStorage) {
-  // CHECK:STDERR:                ^~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_self_facet_in_signature.carbon:[[@LINE+15]]:20
+  // CHECK:STDERR: ->     │   fn Next(self) -> Core.Optional(Self);
+  // CHECK:STDERR:        ·                    ┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                    ┗━━┫ error: cannot convert type `Self` that implements
+  // CHECK:STDERR:        ·                       ┃        `HasNext` into type implementing
+  // CHECK:STDERR:        ·                       ┃        `Core.OptionalStorage`
+  // CHECK:STDERR:        ·                       ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/optional.carbon
+  // CHECK:STDERR:        │ class Optional(T: OptionalStorage) {
+  // CHECK:STDERR:        ·                ─────────┬────────
+  // CHECK:STDERR:        ·                         ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                            │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn Next(self) -> Core.Optional(Self);
 }
@@ -258,7 +310,35 @@ class S {
   impl as Core.DestroyImpl {
     fn Op(unused ref self) {}
   }
+  // CHECK:STDERR:        ╭─┤ fail_todo_self_facet_in_signature.carbon:[[@LINE+14]]:19
+  // CHECK:STDERR: ->     │   fn All(self) -> Core.Slice(Self);
+  // CHECK:STDERR:        ·                   ┳━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: cannot convert type `Self` into type implementing
+  // CHECK:STDERR:        ·                      ┃        `Core.Copy & Core.Destroy`
+  // CHECK:STDERR:        ·                      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/slice.carbon
+  // CHECK:STDERR:        │ class Slice(T: Copy & Destroy) {
+  // CHECK:STDERR:        ·             ────────┬────────
+  // CHECK:STDERR:        ·                     ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                        │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn All(self) -> Core.Slice(Self);
+  // CHECK:STDERR:        ╭─┤ fail_todo_self_facet_in_signature.carbon:[[@LINE+14]]:20
+  // CHECK:STDERR: ->     │   fn Next(self) -> Core.Optional(Self);
+  // CHECK:STDERR:        ·                    ┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                    ┗━━┫ error: cannot convert type `Self` into type implementing
+  // CHECK:STDERR:        ·                       ┃        `Core.OptionalStorage`
+  // CHECK:STDERR:        ·                       ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/optional.carbon
+  // CHECK:STDERR:        │ class Optional(T: OptionalStorage) {
+  // CHECK:STDERR:        ·                ─────────┬────────
+  // CHECK:STDERR:        ·                         ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                            │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn Next(self) -> Core.Optional(Self);
 }
 
@@ -348,7 +428,35 @@ class S {
   impl as Core.DestroyImpl {
     fn Op(unused ref self) {}
   }
+  // CHECK:STDERR:        ╭─┤ self_facet_in_signature_required.carbon:[[@LINE+14]]:19
+  // CHECK:STDERR: ->     │   fn All(self) -> Core.Slice(Self);
+  // CHECK:STDERR:        ·                   ┳━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: cannot convert type `Self` into type implementing
+  // CHECK:STDERR:        ·                      ┃        `Core.Copy & Core.Destroy`
+  // CHECK:STDERR:        ·                      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/slice.carbon
+  // CHECK:STDERR:        │ class Slice(T: Copy & Destroy) {
+  // CHECK:STDERR:        ·             ────────┬────────
+  // CHECK:STDERR:        ·                     ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                        │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn All(self) -> Core.Slice(Self);
+  // CHECK:STDERR:        ╭─┤ self_facet_in_signature_required.carbon:[[@LINE+14]]:20
+  // CHECK:STDERR: ->     │   fn Next(self) -> Core.Optional(Self);
+  // CHECK:STDERR:        ·                    ┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                    ┗━━┫ error: cannot convert type `Self` into type implementing
+  // CHECK:STDERR:        ·                       ┃        `Core.OptionalStorage`
+  // CHECK:STDERR:        ·                       ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/optional.carbon
+  // CHECK:STDERR:        │ class Optional(T: OptionalStorage) {
+  // CHECK:STDERR:        ·                ─────────┬────────
+  // CHECK:STDERR:        ·                         ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                            │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn Next(self) -> Core.Optional(Self);
 }
 
@@ -390,22 +498,32 @@ class C {
 
 fn CallN[template T: HasNM](unused x: T) -> i32 { return T.N(); }
 
-// CHECK:STDERR: fail_todo_unqualified_requirement_in_signature.carbon:[[@LINE+13]]:31: error: cannot convert type `C` into type implementing `HasNM` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn Test(c: C) -> i32 { return CallN(c); }
-// CHECK:STDERR:                               ^~~~~~~~
-// CHECK:STDERR: fail_todo_unqualified_requirement_in_signature.carbon:[[@LINE-8]]:3: note: member `M` of type `C` does not match the signature required by template constraint `HasNM` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn M(unused p: typeof(N)*) -> i32 { return 2; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_todo_unqualified_requirement_in_signature.carbon:[[@LINE-16]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn M(p: typeof(N)*) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_todo_unqualified_requirement_in_signature.carbon:[[@LINE-11]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallN[template T: HasNM](unused x: T) -> i32 { return T.N(); }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_unqualified_requirement_in_signature.carbon:[[@LINE+23]]:31
+// CHECK:STDERR:        │   fn M(p: typeof(N)*) -> i32;
+// CHECK:STDERR:        ·   ─────────────┬─────────────
+// CHECK:STDERR:        ·                ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn M(unused p: typeof(N)*) -> i32 { return 2; }
+// CHECK:STDERR:        ·   ┬──────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `M` of type `C` does not match the signature required by template
+// CHECK:STDERR:        ·      │ constraint `HasNM`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallN[template T: HasNM](unused x: T) -> i32 { return T.N(); }
+// CHECK:STDERR:        · ────────────────────────┬────────────────────────
+// CHECK:STDERR:        ·                         ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                            │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn Test(c: C) -> i32 { return CallN(c); }
+// CHECK:STDERR:        ·                               ┳━━━━━━━
+// CHECK:STDERR:        ·                               ┗━━┫ error: cannot convert type `C` into type
+// CHECK:STDERR:        ·                                  ┃        implementing `HasNM`
+// CHECK:STDERR:        ·                                  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Test(c: C) -> i32 { return CallN(c); }
 
-// CHECK:STDOUT: --- decl.carbon
+// CHECK:STDOUT: --- decl.carbon = $decl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -416,13 +534,13 @@ fn Test(c: C) -> i32 { return CallN(c); }
 // CHECK:STDOUT:   %self.param_patt: %pattern_type.9c6 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %self.patt: %pattern_type.9c6 = wrapper_binding_pattern self, %self.param_patt [symbolic]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
-// CHECK:STDOUT:   %Int.type: type = generic_class_type @Int [concrete]
+// CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
 // CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %.795: Core.Form = init_form %i32 [concrete]
-// CHECK:STDOUT:   %pattern_type.6b6: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %return.param_patt.a9a: %pattern_type.6b6 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.e1b: %pattern_type.6b6 = return_slot_pattern %return.param_patt.a9a, %i32 [concrete]
+// CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %HasGet.WithSelf.Get.type: type = fn_type @HasGet.WithSelf.Get, @HasGet.WithSelf(%Self) [symbolic]
 // CHECK:STDOUT:   %HasGet.WithSelf.Get: %HasGet.WithSelf.Get.type = struct_value () [symbolic]
 // CHECK:STDOUT:   %.9e4: Core.Form = init_form %Self.as_type [symbolic]
@@ -458,11 +576,11 @@ fn Test(c: C) -> i32 { return CallN(c); }
 // CHECK:STDOUT:   %HasGet.WithSelf.Get.decl: @HasGet.WithSelf.%HasGet.WithSelf.Get.type (%HasGet.WithSelf.Get.type) = fn_decl @HasGet.WithSelf.Get [symbolic = @HasGet.WithSelf.%HasGet.WithSelf.Get (constants.%HasGet.WithSelf.Get)] {
 // CHECK:STDOUT:     %self.param_patt.loc9_10.1: @HasGet.WithSelf.Get.%pattern_type (%pattern_type.9c6) = value_param_pattern [symbolic = %self.param_patt.loc9_10.2 (constants.%self.param_patt)]
 // CHECK:STDOUT:     %self.patt.loc9_10.1: @HasGet.WithSelf.Get.%pattern_type (%pattern_type.9c6) = wrapper_binding_pattern self, %self.param_patt.loc9_10.1 [symbolic = %self.patt.loc9_10.2 (constants.%self.patt)]
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.6b6 = out_param_pattern [concrete = constants.%return.param_patt.a9a]
-// CHECK:STDOUT:     %return.patt: %pattern_type.6b6 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.e1b]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
+// CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc9_19: Core.Form = init_form %i32 [concrete = constants.%.795]
+// CHECK:STDOUT:     %.loc9_19: Core.Form = init_form %i32 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %self.param: @HasGet.WithSelf.Get.%Self.as_type.loc9_10.1 (%Self.as_type) = value_param call_param0
 // CHECK:STDOUT:     %.loc9_10.1: type = splice_block %.loc9_10.2 [symbolic = %Self.as_type.loc9_10.1 (constants.%Self.as_type)] {
 // CHECK:STDOUT:       %Self.ref: %HasGet.type = name_ref Self, @HasGet.%Self [symbolic = %Self (constants.%Self)]
@@ -533,7 +651,7 @@ fn Test(c: C) -> i32 { return CallN(c); }
 // CHECK:STDOUT:   %return.patt.loc10_13.2 => constants.%return.patt.c85
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- forward.carbon
+// CHECK:STDOUT: --- forward.carbon = $forward
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -609,7 +727,7 @@ fn Test(c: C) -> i32 { return CallN(c); }
 // CHECK:STDOUT:   %self.patt.loc8_12.2 => constants.%self.patt
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- compose.carbon
+// CHECK:STDOUT: --- compose.carbon = $compose
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -620,13 +738,13 @@ fn Test(c: C) -> i32 { return CallN(c); }
 // CHECK:STDOUT:   %self.param_patt.491: %pattern_type.9c6 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %self.patt.118: %pattern_type.9c6 = wrapper_binding_pattern self, %self.param_patt.491 [symbolic]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
-// CHECK:STDOUT:   %Int.type: type = generic_class_type @Int [concrete]
+// CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
 // CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %.795: Core.Form = init_form %i32 [concrete]
-// CHECK:STDOUT:   %pattern_type.6b6: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %return.param_patt: %pattern_type.6b6 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt: %pattern_type.6b6 = return_slot_pattern %return.param_patt, %i32 [concrete]
+// CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete]
 // CHECK:STDOUT:   %Both.WithSelf.Get.type: type = fn_type @Both.WithSelf.Get, @Both.WithSelf(%Self.d87) [symbolic]
 // CHECK:STDOUT:   %Both.WithSelf.Get: %Both.WithSelf.Get.type = struct_value () [symbolic]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
@@ -660,11 +778,11 @@ fn Test(c: C) -> i32 { return CallN(c); }
 // CHECK:STDOUT:   %Both.WithSelf.Get.decl: @Both.WithSelf.%Both.WithSelf.Get.type (%Both.WithSelf.Get.type) = fn_decl @Both.WithSelf.Get [symbolic = @Both.WithSelf.%Both.WithSelf.Get (constants.%Both.WithSelf.Get)] {
 // CHECK:STDOUT:     %self.param_patt.loc6_10.1: @Both.WithSelf.Get.%pattern_type (%pattern_type.9c6) = value_param_pattern [symbolic = %self.param_patt.loc6_10.2 (constants.%self.param_patt.491)]
 // CHECK:STDOUT:     %self.patt.loc6_10.1: @Both.WithSelf.Get.%pattern_type (%pattern_type.9c6) = wrapper_binding_pattern self, %self.param_patt.loc6_10.1 [symbolic = %self.patt.loc6_10.2 (constants.%self.patt.118)]
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.6b6 = out_param_pattern [concrete = constants.%return.param_patt]
-// CHECK:STDOUT:     %return.patt: %pattern_type.6b6 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt]
+// CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc6_19: Core.Form = init_form %i32 [concrete = constants.%.795]
+// CHECK:STDOUT:     %.loc6_19: Core.Form = init_form %i32 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %self.param: @Both.WithSelf.Get.%Self.as_type.loc6_10.1 (%Self.as_type.138) = value_param call_param0
 // CHECK:STDOUT:     %.loc6_10.1: type = splice_block %.loc6_10.2 [symbolic = %Self.as_type.loc6_10.1 (constants.%Self.as_type.138)] {
 // CHECK:STDOUT:       %Self.ref: %Both.type = name_ref Self, @Both.%Self [symbolic = %Self (constants.%Self.d87)]
@@ -723,7 +841,7 @@ fn Test(c: C) -> i32 { return CallN(c); }
 // CHECK:STDOUT:   %Self.as_type.loc7_11.2 => constants.%Self.as_type.138
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- generic.carbon
+// CHECK:STDOUT: --- generic.carbon = $generic
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -790,8 +908,9 @@ fn Test(c: C) -> i32 { return CallN(c); }
 // CHECK:STDOUT:       %return.param_patt.loc6_19.1: @Has.WithSelf.Get.%pattern_type.loc6_19 (%pattern_type.51d) = out_param_pattern [symbolic = %return.param_patt.loc6_19.2 (constants.%return.param_patt)]
 // CHECK:STDOUT:       %return.patt.loc6_16.1: @Has.WithSelf.Get.%pattern_type.loc6_19 (%pattern_type.51d) = return_slot_pattern %return.param_patt.loc6_19.1, %T.ref [symbolic = %return.patt.loc6_16.2 (constants.%return.patt)]
 // CHECK:STDOUT:     } {
-// CHECK:STDOUT:       %T.ref: type = name_ref T, @Has.%T.loc5_26.2 [symbolic = %T (constants.%T)]
-// CHECK:STDOUT:       %.loc6_19.2: Core.Form = init_form %T.ref [symbolic = %.loc6_19.1 (constants.%.184)]
+// CHECK:STDOUT:       %.loc6_19.2: type = specific_constant @Has.%T.loc5_26.2, @Has(constants.%T) [symbolic = %T (constants.%T)]
+// CHECK:STDOUT:       %T.ref: type = name_ref T, %.loc6_19.2 [symbolic = %T (constants.%T)]
+// CHECK:STDOUT:       %.loc6_19.3: Core.Form = init_form %T.ref [symbolic = %.loc6_19.1 (constants.%.184)]
 // CHECK:STDOUT:       %self.param: @Has.WithSelf.Get.%Self.as_type.loc6_10.1 (%Self.as_type) = value_param call_param0
 // CHECK:STDOUT:       %.loc6_10.1: type = splice_block %.loc6_10.3 [symbolic = %Self.as_type.loc6_10.1 (constants.%Self.as_type)] {
 // CHECK:STDOUT:         %.loc6_10.2: @Has.WithSelf.Get.%Has.type (%Has.type.d68) = specific_constant @Has.%Self.loc5_34.1, @Has(constants.%T) [symbolic = %Self (constants.%Self)]

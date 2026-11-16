@@ -29,7 +29,7 @@ fn F() {
   //@dump-sem-ir-end
 }
 
-// CHECK:STDOUT: --- auto_resolves_none.carbon
+// CHECK:STDOUT: --- auto_resolves_none.carbon = $auto_resolves_none
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

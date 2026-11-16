@@ -16,9 +16,12 @@
 // --- fail_abstract.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_abstract.carbon:[[@LINE+4]]:1: error: `abstract` not allowed on `union` declaration [ModifierNotAllowedOnDeclaration]
-// CHECK:STDERR: abstract union A {
-// CHECK:STDERR: ^~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_abstract.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ abstract union A {
+// CHECK:STDERR:        · ━━━━┳━━━
+// CHECK:STDERR:        ·     ┗━━┫ error: `abstract` not allowed on `union` declaration
+// CHECK:STDERR:        ·        ┃        [ModifierNotAllowedOnDeclaration]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 abstract union A {
   var a: i32;
@@ -27,9 +30,12 @@ abstract union A {
 // --- fail_base.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_base.carbon:[[@LINE+4]]:1: error: `base` not allowed on `union` declaration [ModifierNotAllowedOnDeclaration]
-// CHECK:STDERR: base union B {
-// CHECK:STDERR: ^~~~
+// CHECK:STDERR:        ╭─┤ fail_base.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ base union B {
+// CHECK:STDERR:        · ━━┳━
+// CHECK:STDERR:        ·   ┗━━┫ error: `base` not allowed on `union` declaration
+// CHECK:STDERR:        ·      ┃        [ModifierNotAllowedOnDeclaration]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 base union B {
   var a: i32;
@@ -40,16 +46,22 @@ library "[[@TEST_NAME]]";
 
 union V {
   var a: i32;
-  // CHECK:STDERR: fail_virtual_method.carbon:[[@LINE+11]]:3: error: `virtual` not allowed; requires `abstract` or `base` class scope [ModifierVirtualNotAllowed]
-  // CHECK:STDERR:   virtual fn F(self) {}
-  // CHECK:STDERR:   ^~~~~~~
-  // CHECK:STDERR: fail_virtual_method.carbon:[[@LINE-5]]:1: note: containing definition here [ModifierNotInContext]
-  // CHECK:STDERR: union V {
-  // CHECK:STDERR: ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_virtual_method.carbon:[[@LINE+17]]:3
+  // CHECK:STDERR:        │ union V {
+  // CHECK:STDERR:        · ────┬────
+  // CHECK:STDERR:        ·     ╰──┤ containing definition here [ModifierNotInContext]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   virtual fn F(self) {}
+  // CHECK:STDERR:        ·   ━━┳━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: `virtual` not allowed; requires `abstract` or `base` class scope
+  // CHECK:STDERR:        ·        ┃        [ModifierVirtualNotAllowed]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_virtual_method.carbon:[[@LINE+4]]:16: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   virtual fn F(self) {}
-  // CHECK:STDERR:                ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_virtual_method.carbon:[[@LINE+6]]:16
+  // CHECK:STDERR: ->     │   virtual fn F(self) {}
+  // CHECK:STDERR:        ·                ━━┳━
+  // CHECK:STDERR:        ·                  ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   virtual fn F(self) {}
 }
@@ -59,12 +71,16 @@ library "[[@TEST_NAME]]";
 
 class C;
 
-// CHECK:STDERR: fail_class_then_union.carbon:[[@LINE+7]]:7: error: duplicate name `C` being declared in the same scope [NameDeclDuplicate]
-// CHECK:STDERR: union C {
-// CHECK:STDERR:       ^
-// CHECK:STDERR: fail_class_then_union.carbon:[[@LINE-5]]:1: note: name is previously declared here [NameDeclPrevious]
-// CHECK:STDERR: class C;
-// CHECK:STDERR: ^~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_class_then_union.carbon:[[@LINE+11]]:7
+// CHECK:STDERR:        │ class C;
+// CHECK:STDERR:        · ────┬───
+// CHECK:STDERR:        ·     ╰──┤ name is previously declared here [NameDeclPrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ union C {
+// CHECK:STDERR:        ·       ┳
+// CHECK:STDERR:        ·       ┗━━┫ error: duplicate name `C` being declared in the same scope
+// CHECK:STDERR:        ·          ┃        [NameDeclDuplicate]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 union C {
   var a: i32;
@@ -77,12 +93,15 @@ union D {
   var a: i32;
 }
 
-// CHECK:STDERR: fail_redefinition.carbon:[[@LINE+7]]:1: error: redefinition of `union D` [RedeclRedef]
-// CHECK:STDERR: union D {
-// CHECK:STDERR: ^~~~~~~~~
-// CHECK:STDERR: fail_redefinition.carbon:[[@LINE-7]]:1: note: previously defined here [RedeclPrevDef]
-// CHECK:STDERR: union D {
-// CHECK:STDERR: ^~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_redefinition.carbon:[[@LINE+10]]:1
+// CHECK:STDERR:        │ union D {
+// CHECK:STDERR:        · ────┬────
+// CHECK:STDERR:        ·     ╰──┤ previously defined here [RedeclPrevDef]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ union D {
+// CHECK:STDERR:        · ━━━━┳━━━━
+// CHECK:STDERR:        ·     ┗━━┫ error: redefinition of `union D` [RedeclRedef]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 union D {
   var a: i32;

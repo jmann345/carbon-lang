@@ -286,7 +286,7 @@ class AdaptNoDestroy {
 fn Make() -> AdaptNoDestroy;
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_no_destroy.carbon:[[@LINE+18]]:3
+  // CHECK:STDERR:        ╭─┤ fail_no_destroy.carbon:[[@LINE+34]]:3
   // CHECK:STDERR: ->     │   var _: AdaptNoDestroy = Make();
   // CHECK:STDERR:        ·   ┳
   // CHECK:STDERR:        ·   ┗━━┫ error: attempt to use a deleted function [CppInteropParseError]
@@ -302,6 +302,22 @@ fn F() {
   // CHECK:STDERR:        · ───────────────────┬───────────────────
   // CHECK:STDERR:        ·                    ╰──┤ while deducing parameters of generic declared here
   // CHECK:STDERR:        ·                       │ [DeductionGenericHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_no_destroy.carbon:[[@LINE+16]]:3
+  // CHECK:STDERR: ->     │   var _: AdaptNoDestroy = Make();
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.DeletedDestructor` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
+  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
+  // CHECK:STDERR:        · ───────────────────┬───────────────────
+  // CHECK:STDERR:        ·                    ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                    │  │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·                    ╰────┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                         │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var _: AdaptNoDestroy = Make();

@@ -62,6 +62,16 @@ library "[[@TEST_NAME]]";
 import Cpp library "decl_value_param_type.h";
 
 fn F(p: Cpp.ForwardDeclaredUnion*) {
+  // CHECK:STDERR:        ╭─┤ fail_import_decl_value_param_type.carbon:[[@LINE+29]]:3
+  // CHECK:STDERR: ->     │   Cpp.foo1(*p);
+  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `Unsupported: fenced thunk for potentially-throwing C++ function could not be built`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·         ╰──┤ in thunk for C++ function used here [InCppThunk]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_import_decl_value_param_type.carbon:[[@LINE+19]]:12
   // CHECK:STDERR: ->     │   Cpp.foo1(*p);
   // CHECK:STDERR:        ·            ┳━
@@ -82,6 +92,16 @@ fn F(p: Cpp.ForwardDeclaredUnion*) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Cpp.foo1(*p);
+  // CHECK:STDERR:        ╭─┤ fail_import_decl_value_param_type.carbon:[[@LINE+29]]:3
+  // CHECK:STDERR: ->     │   Cpp.foo2(*p);
+  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `Unsupported: fenced thunk for potentially-throwing C++ function could not be built`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·         ╰──┤ in thunk for C++ function used here [InCppThunk]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_import_decl_value_param_type.carbon:[[@LINE+19]]:12
   // CHECK:STDERR: ->     │   Cpp.foo2(*p);
   // CHECK:STDERR:        ·            ┳━
@@ -402,6 +422,16 @@ library "[[@TEST_NAME]]";
 import Cpp library "decl_value_return_type.h";
 
 fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_import_decl_value_return_type.carbon:[[@LINE+28]]:3
+  // CHECK:STDERR: ->     │   Cpp.foo_decl_value_return();
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `Unsupported: fenced thunk for potentially-throwing C++ function could not be built`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·                ╰──┤ in thunk for C++ function used here [InCppThunk]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_import_decl_value_return_type.carbon:[[@LINE+18]]:3
   // CHECK:STDERR: ->     │   Cpp.foo_decl_value_return();
   // CHECK:STDERR:        ·   ━━━━━━━┳━━━━━━━━━━━━━━━━━━━
@@ -852,8 +882,8 @@ fn F() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %StaticMethodUnion.bar.cpp_overload_set.type: type = cpp_overload_set_type @StaticMethodUnion.bar.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %StaticMethodUnion.bar.cpp_overload_set.value: %StaticMethodUnion.bar.cpp_overload_set.type = cpp_overload_set_value @StaticMethodUnion.bar.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %StaticMethodUnion.bar.type: type = fn_type @StaticMethodUnion.bar [concrete]
-// CHECK:STDOUT:   %StaticMethodUnion.bar: %StaticMethodUnion.bar.type = struct_value () [concrete]
+// CHECK:STDOUT:   %bar__carbon_thunk.type: type = fn_type @bar__carbon_thunk [concrete]
+// CHECK:STDOUT:   %bar__carbon_thunk: %bar__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %foo_static_method.cpp_overload_set.type: type = cpp_overload_set_type @foo_static_method.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_static_method.cpp_overload_set.value: %foo_static_method.cpp_overload_set.type = cpp_overload_set_value @foo_static_method.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %ptr.9f6: type = ptr_type %StaticMethodUnion [concrete]
@@ -869,7 +899,7 @@ fn F() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %StaticMethodUnion.decl: type = class_decl @StaticMethodUnion [concrete = constants.%StaticMethodUnion] {} {}
 // CHECK:STDOUT:   %StaticMethodUnion.bar.cpp_overload_set.value: %StaticMethodUnion.bar.cpp_overload_set.type = cpp_overload_set_value @StaticMethodUnion.bar.cpp_overload_set [concrete = constants.%StaticMethodUnion.bar.cpp_overload_set.value]
-// CHECK:STDOUT:   %StaticMethodUnion.bar.decl: %StaticMethodUnion.bar.type = fn_decl @StaticMethodUnion.bar [concrete = constants.%StaticMethodUnion.bar] {} {}
+// CHECK:STDOUT:   %bar__carbon_thunk.decl: %bar__carbon_thunk.type = fn_decl @bar__carbon_thunk [concrete = constants.%bar__carbon_thunk] {} {}
 // CHECK:STDOUT:   %foo_static_method.cpp_overload_set.value: %foo_static_method.cpp_overload_set.type = cpp_overload_set_value @foo_static_method.cpp_overload_set [concrete = constants.%foo_static_method.cpp_overload_set.value]
 // CHECK:STDOUT:   %foo_static_method__carbon_thunk.decl: %foo_static_method__carbon_thunk.type = fn_decl @foo_static_method__carbon_thunk [concrete = constants.%foo_static_method__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
@@ -883,7 +913,7 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref.loc8: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %StaticMethodUnion.ref.loc8: type = name_ref StaticMethodUnion, imports.%StaticMethodUnion.decl [concrete = constants.%StaticMethodUnion]
 // CHECK:STDOUT:   %bar.ref: %StaticMethodUnion.bar.cpp_overload_set.type = name_ref bar, imports.%StaticMethodUnion.bar.cpp_overload_set.value [concrete = constants.%StaticMethodUnion.bar.cpp_overload_set.value]
-// CHECK:STDOUT:   %StaticMethodUnion.bar.call: init %empty_tuple.type = call imports.%StaticMethodUnion.bar.decl()
+// CHECK:STDOUT:   %bar__carbon_thunk.call: init %empty_tuple.type = call imports.%bar__carbon_thunk.decl()
 // CHECK:STDOUT:   %Cpp.ref.loc9: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_static_method.ref: %foo_static_method.cpp_overload_set.type = name_ref foo_static_method, imports.%foo_static_method.cpp_overload_set.value [concrete = constants.%foo_static_method.cpp_overload_set.value]
 // CHECK:STDOUT:   %u.ref: %StaticMethodUnion = name_ref u, %u
@@ -906,8 +936,8 @@ fn F() {
 // CHECK:STDOUT:   %foo_static_method__carbon_thunk: %foo_static_method__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %StaticMethodUnion.bar.cpp_overload_set.type: type = cpp_overload_set_type @StaticMethodUnion.bar.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %StaticMethodUnion.bar.cpp_overload_set.value: %StaticMethodUnion.bar.cpp_overload_set.type = cpp_overload_set_value @StaticMethodUnion.bar.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %StaticMethodUnion.bar.type: type = fn_type @StaticMethodUnion.bar [concrete]
-// CHECK:STDOUT:   %StaticMethodUnion.bar: %StaticMethodUnion.bar.type = struct_value () [concrete]
+// CHECK:STDOUT:   %bar__carbon_thunk.type: type = fn_type @bar__carbon_thunk [concrete]
+// CHECK:STDOUT:   %bar__carbon_thunk: %bar__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -924,7 +954,7 @@ fn F() {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %StaticMethodUnion.bar.cpp_overload_set.value: %StaticMethodUnion.bar.cpp_overload_set.type = cpp_overload_set_value @StaticMethodUnion.bar.cpp_overload_set [concrete = constants.%StaticMethodUnion.bar.cpp_overload_set.value]
-// CHECK:STDOUT:   %StaticMethodUnion.bar.decl: %StaticMethodUnion.bar.type = fn_decl @StaticMethodUnion.bar [concrete = constants.%StaticMethodUnion.bar] {} {}
+// CHECK:STDOUT:   %bar__carbon_thunk.decl: %bar__carbon_thunk.type = fn_decl @bar__carbon_thunk [concrete = constants.%bar__carbon_thunk] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%u.param: %StaticMethodUnion) {
@@ -938,7 +968,7 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref.loc9: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %StaticMethodUnion.ref.loc9: type = name_ref StaticMethodUnion, imports.%StaticMethodUnion.decl [concrete = constants.%StaticMethodUnion]
 // CHECK:STDOUT:   %bar.ref: %StaticMethodUnion.bar.cpp_overload_set.type = name_ref bar, imports.%StaticMethodUnion.bar.cpp_overload_set.value [concrete = constants.%StaticMethodUnion.bar.cpp_overload_set.value]
-// CHECK:STDOUT:   %StaticMethodUnion.bar.call: init %empty_tuple.type = call imports.%StaticMethodUnion.bar.decl()
+// CHECK:STDOUT:   %bar__carbon_thunk.call: init %empty_tuple.type = call imports.%bar__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -951,8 +981,8 @@ fn F() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %foo_decl_pointer_param.cpp_overload_set.type: type = cpp_overload_set_type @foo_decl_pointer_param.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_decl_pointer_param.cpp_overload_set.value: %foo_decl_pointer_param.cpp_overload_set.type = cpp_overload_set_value @foo_decl_pointer_param.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %foo_decl_pointer_param.type: type = fn_type @foo_decl_pointer_param [concrete]
-// CHECK:STDOUT:   %foo_decl_pointer_param: %foo_decl_pointer_param.type = struct_value () [concrete]
+// CHECK:STDOUT:   %foo_decl_pointer_param__carbon_thunk.type: type = fn_type @foo_decl_pointer_param__carbon_thunk [concrete]
+// CHECK:STDOUT:   %foo_decl_pointer_param__carbon_thunk: %foo_decl_pointer_param__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -963,7 +993,7 @@ fn F() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %DeclPointerParamUnion.decl: type = class_decl @DeclPointerParamUnion [concrete = constants.%DeclPointerParamUnion] {} {}
 // CHECK:STDOUT:   %foo_decl_pointer_param.cpp_overload_set.value: %foo_decl_pointer_param.cpp_overload_set.type = cpp_overload_set_value @foo_decl_pointer_param.cpp_overload_set [concrete = constants.%foo_decl_pointer_param.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_decl_pointer_param.decl: %foo_decl_pointer_param.type = fn_decl @foo_decl_pointer_param [concrete = constants.%foo_decl_pointer_param] {
+// CHECK:STDOUT:   %foo_decl_pointer_param__carbon_thunk.decl: %foo_decl_pointer_param__carbon_thunk.type = fn_decl @foo_decl_pointer_param__carbon_thunk [concrete = constants.%foo_decl_pointer_param__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -975,7 +1005,7 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref.loc8: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_decl_pointer_param.ref: %foo_decl_pointer_param.cpp_overload_set.type = name_ref foo_decl_pointer_param, imports.%foo_decl_pointer_param.cpp_overload_set.value [concrete = constants.%foo_decl_pointer_param.cpp_overload_set.value]
 // CHECK:STDOUT:   %u.ref: %ptr = name_ref u, %u
-// CHECK:STDOUT:   %foo_decl_pointer_param.call: init %empty_tuple.type = call imports.%foo_decl_pointer_param.decl(%u.ref)
+// CHECK:STDOUT:   %foo_decl_pointer_param__carbon_thunk.call: init %empty_tuple.type = call imports.%foo_decl_pointer_param__carbon_thunk.decl(%u.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -988,8 +1018,8 @@ fn F() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %foo_def_pointer_param.cpp_overload_set.type: type = cpp_overload_set_type @foo_def_pointer_param.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_def_pointer_param.cpp_overload_set.value: %foo_def_pointer_param.cpp_overload_set.type = cpp_overload_set_value @foo_def_pointer_param.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %foo_def_pointer_param.type: type = fn_type @foo_def_pointer_param [concrete]
-// CHECK:STDOUT:   %foo_def_pointer_param: %foo_def_pointer_param.type = struct_value () [concrete]
+// CHECK:STDOUT:   %foo_def_pointer_param__carbon_thunk.type: type = fn_type @foo_def_pointer_param__carbon_thunk [concrete]
+// CHECK:STDOUT:   %foo_def_pointer_param__carbon_thunk: %foo_def_pointer_param__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1000,7 +1030,7 @@ fn F() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %DefPointerParamUnion.decl: type = class_decl @DefPointerParamUnion [concrete = constants.%DefPointerParamUnion] {} {}
 // CHECK:STDOUT:   %foo_def_pointer_param.cpp_overload_set.value: %foo_def_pointer_param.cpp_overload_set.type = cpp_overload_set_value @foo_def_pointer_param.cpp_overload_set [concrete = constants.%foo_def_pointer_param.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_def_pointer_param.decl: %foo_def_pointer_param.type = fn_decl @foo_def_pointer_param [concrete = constants.%foo_def_pointer_param] {
+// CHECK:STDOUT:   %foo_def_pointer_param__carbon_thunk.decl: %foo_def_pointer_param__carbon_thunk.type = fn_decl @foo_def_pointer_param__carbon_thunk [concrete = constants.%foo_def_pointer_param__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -1012,7 +1042,7 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref.loc8: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_def_pointer_param.ref: %foo_def_pointer_param.cpp_overload_set.type = name_ref foo_def_pointer_param, imports.%foo_def_pointer_param.cpp_overload_set.value [concrete = constants.%foo_def_pointer_param.cpp_overload_set.value]
 // CHECK:STDOUT:   %u.ref: %ptr = name_ref u, %u
-// CHECK:STDOUT:   %foo_def_pointer_param.call: init %empty_tuple.type = call imports.%foo_def_pointer_param.decl(%u.ref)
+// CHECK:STDOUT:   %foo_def_pointer_param__carbon_thunk.call: init %empty_tuple.type = call imports.%foo_def_pointer_param__carbon_thunk.decl(%u.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1081,8 +1111,8 @@ fn F() {
 // CHECK:STDOUT:   %foo_decl_pointer_return.cpp_overload_set.value: %foo_decl_pointer_return.cpp_overload_set.type = cpp_overload_set_value @foo_decl_pointer_return.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %DeclPointerReturnUnion: type = class_type @DeclPointerReturnUnion [concrete]
 // CHECK:STDOUT:   %ptr: type = ptr_type %DeclPointerReturnUnion [concrete]
-// CHECK:STDOUT:   %foo_decl_pointer_return.type: type = fn_type @foo_decl_pointer_return [concrete]
-// CHECK:STDOUT:   %foo_decl_pointer_return: %foo_decl_pointer_return.type = struct_value () [concrete]
+// CHECK:STDOUT:   %foo_decl_pointer_return__carbon_thunk.type: type = fn_type @foo_decl_pointer_return__carbon_thunk [concrete]
+// CHECK:STDOUT:   %foo_decl_pointer_return__carbon_thunk: %foo_decl_pointer_return__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1091,7 +1121,7 @@ fn F() {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %foo_decl_pointer_return.cpp_overload_set.value: %foo_decl_pointer_return.cpp_overload_set.type = cpp_overload_set_value @foo_decl_pointer_return.cpp_overload_set [concrete = constants.%foo_decl_pointer_return.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_decl_pointer_return.decl: %foo_decl_pointer_return.type = fn_decl @foo_decl_pointer_return [concrete = constants.%foo_decl_pointer_return] {
+// CHECK:STDOUT:   %foo_decl_pointer_return__carbon_thunk.decl: %foo_decl_pointer_return__carbon_thunk.type = fn_decl @foo_decl_pointer_return__carbon_thunk [concrete = constants.%foo_decl_pointer_return__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -1102,7 +1132,7 @@ fn F() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_decl_pointer_return.ref: %foo_decl_pointer_return.cpp_overload_set.type = name_ref foo_decl_pointer_return, imports.%foo_decl_pointer_return.cpp_overload_set.value [concrete = constants.%foo_decl_pointer_return.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_decl_pointer_return.call: init %ptr = call imports.%foo_decl_pointer_return.decl()
+// CHECK:STDOUT:   %foo_decl_pointer_return__carbon_thunk.call: init %ptr = call imports.%foo_decl_pointer_return__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1114,8 +1144,8 @@ fn F() {
 // CHECK:STDOUT:   %foo_def_pointer_return.cpp_overload_set.value: %foo_def_pointer_return.cpp_overload_set.type = cpp_overload_set_value @foo_def_pointer_return.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %DefPointerReturnUnion: type = class_type @DefPointerReturnUnion [concrete]
 // CHECK:STDOUT:   %ptr: type = ptr_type %DefPointerReturnUnion [concrete]
-// CHECK:STDOUT:   %foo_def_pointer_return.type: type = fn_type @foo_def_pointer_return [concrete]
-// CHECK:STDOUT:   %foo_def_pointer_return: %foo_def_pointer_return.type = struct_value () [concrete]
+// CHECK:STDOUT:   %foo_def_pointer_return__carbon_thunk.type: type = fn_type @foo_def_pointer_return__carbon_thunk [concrete]
+// CHECK:STDOUT:   %foo_def_pointer_return__carbon_thunk: %foo_def_pointer_return__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1124,7 +1154,7 @@ fn F() {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %foo_def_pointer_return.cpp_overload_set.value: %foo_def_pointer_return.cpp_overload_set.type = cpp_overload_set_value @foo_def_pointer_return.cpp_overload_set [concrete = constants.%foo_def_pointer_return.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_def_pointer_return.decl: %foo_def_pointer_return.type = fn_decl @foo_def_pointer_return [concrete = constants.%foo_def_pointer_return] {
+// CHECK:STDOUT:   %foo_def_pointer_return__carbon_thunk.decl: %foo_def_pointer_return__carbon_thunk.type = fn_decl @foo_def_pointer_return__carbon_thunk [concrete = constants.%foo_def_pointer_return__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -1135,7 +1165,7 @@ fn F() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_def_pointer_return.ref: %foo_def_pointer_return.cpp_overload_set.type = name_ref foo_def_pointer_return, imports.%foo_def_pointer_return.cpp_overload_set.value [concrete = constants.%foo_def_pointer_return.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_def_pointer_return.call: init %ptr = call imports.%foo_def_pointer_return.decl()
+// CHECK:STDOUT:   %foo_def_pointer_return__carbon_thunk.call: init %ptr = call imports.%foo_def_pointer_return__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

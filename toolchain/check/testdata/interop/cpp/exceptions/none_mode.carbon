@@ -29,7 +29,7 @@ fn F() {
   //@dump-sem-ir-end
 }
 
-// CHECK:STDOUT: --- none_mode.carbon
+// CHECK:STDOUT: --- none_mode.carbon = $none_mode
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

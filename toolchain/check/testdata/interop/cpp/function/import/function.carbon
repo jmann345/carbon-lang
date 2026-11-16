@@ -163,17 +163,13 @@ fn F() {
 // --- static.h
 
 // TODO: Promote this warning to an error by default.
-// CHECK:STDERR:        ╭─┤ ./static.h:[[@LINE+13]]:13
+// CHECK:STDERR:        ╭─┤ ./static.h:[[@LINE+9]]:13
 // CHECK:STDERR: ->     │ static auto static_foo() -> void;
 // CHECK:STDERR:        ·             ┳
 // CHECK:STDERR:        ·             ┗━━┫ warning: function 'static_foo' has internal linkage but is not
-// CHECK:STDERR:        ·                ┃          defined
-// CHECK:STDERR:        ·                ┃          [CppInteropParseWarning]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ todo_fail_import_static.carbon
-// CHECK:STDERR:        │   Cpp.static_foo();
-// CHECK:STDERR:        ·                  ┬
-// CHECK:STDERR:        ·                  ╰──┤ used here [CppInteropParseNote]
+// CHECK:STDERR:        ·             │  ┃          defined
+// CHECK:STDERR:        ·             │  ┃          [CppInteropParseWarning]
+// CHECK:STDERR:        ·             ╰────┤ used here [CppInteropParseNote]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 static auto static_foo() -> void;
@@ -227,8 +223,8 @@ fn G() -> i32 {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %global_foo.cpp_overload_set.type: type = cpp_overload_set_type @global_foo.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %global_foo.cpp_overload_set.value: %global_foo.cpp_overload_set.type = cpp_overload_set_value @global_foo.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %global_foo.type: type = fn_type @global_foo [concrete]
-// CHECK:STDOUT:   %global_foo: %global_foo.type = struct_value () [concrete]
+// CHECK:STDOUT:   %global_foo__carbon_thunk.type: type = fn_type @global_foo__carbon_thunk [concrete]
+// CHECK:STDOUT:   %global_foo__carbon_thunk: %global_foo__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -237,14 +233,14 @@ fn G() -> i32 {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %global_foo.cpp_overload_set.value: %global_foo.cpp_overload_set.type = cpp_overload_set_value @global_foo.cpp_overload_set [concrete = constants.%global_foo.cpp_overload_set.value]
-// CHECK:STDOUT:   %global_foo.decl: %global_foo.type = fn_decl @global_foo [concrete = constants.%global_foo] {} {}
+// CHECK:STDOUT:   %global_foo__carbon_thunk.decl: %global_foo__carbon_thunk.type = fn_decl @global_foo__carbon_thunk [concrete = constants.%global_foo__carbon_thunk] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MyF() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %global_foo.ref: %global_foo.cpp_overload_set.type = name_ref global_foo, imports.%global_foo.cpp_overload_set.value [concrete = constants.%global_foo.cpp_overload_set.value]
-// CHECK:STDOUT:   %global_foo.call: init %empty_tuple.type = call imports.%global_foo.decl()
+// CHECK:STDOUT:   %global_foo__carbon_thunk.call: init %empty_tuple.type = call imports.%global_foo__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -255,8 +251,8 @@ fn G() -> i32 {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %base.cpp_overload_set.type: type = cpp_overload_set_type @base.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %base.cpp_overload_set.value: %base.cpp_overload_set.type = cpp_overload_set_value @base.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %base.type: type = fn_type @base [concrete]
-// CHECK:STDOUT:   %base: %base.type = struct_value () [concrete]
+// CHECK:STDOUT:   %base__carbon_thunk.type: type = fn_type @base__carbon_thunk [concrete]
+// CHECK:STDOUT:   %base__carbon_thunk: %base__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -265,14 +261,14 @@ fn G() -> i32 {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %base.cpp_overload_set.value: %base.cpp_overload_set.type = cpp_overload_set_value @base.cpp_overload_set [concrete = constants.%base.cpp_overload_set.value]
-// CHECK:STDOUT:   %base.decl: %base.type = fn_decl @base [concrete = constants.%base] {} {}
+// CHECK:STDOUT:   %base__carbon_thunk.decl: %base__carbon_thunk.type = fn_decl @base__carbon_thunk [concrete = constants.%base__carbon_thunk] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MyF() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %base.ref: %base.cpp_overload_set.type = name_ref r#base, imports.%base.cpp_overload_set.value [concrete = constants.%base.cpp_overload_set.value]
-// CHECK:STDOUT:   %base.call: init %empty_tuple.type = call imports.%base.decl()
+// CHECK:STDOUT:   %base__carbon_thunk.call: init %empty_tuple.type = call imports.%base__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -283,8 +279,8 @@ fn G() -> i32 {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %overloaded_foo.cpp_overload_set.type: type = cpp_overload_set_type @overloaded_foo.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %overloaded_foo.cpp_overload_set.value: %overloaded_foo.cpp_overload_set.type = cpp_overload_set_value @overloaded_foo.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %overloaded_foo.type: type = fn_type @overloaded_foo [concrete]
-// CHECK:STDOUT:   %overloaded_foo: %overloaded_foo.type = struct_value () [concrete]
+// CHECK:STDOUT:   %overloaded_foo__carbon_thunk.type: type = fn_type @overloaded_foo__carbon_thunk [concrete]
+// CHECK:STDOUT:   %overloaded_foo__carbon_thunk: %overloaded_foo__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -293,14 +289,14 @@ fn G() -> i32 {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %overloaded_foo.cpp_overload_set.value: %overloaded_foo.cpp_overload_set.type = cpp_overload_set_value @overloaded_foo.cpp_overload_set [concrete = constants.%overloaded_foo.cpp_overload_set.value]
-// CHECK:STDOUT:   %overloaded_foo.decl: %overloaded_foo.type = fn_decl @overloaded_foo [concrete = constants.%overloaded_foo] {} {}
+// CHECK:STDOUT:   %overloaded_foo__carbon_thunk.decl: %overloaded_foo__carbon_thunk.type = fn_decl @overloaded_foo__carbon_thunk [concrete = constants.%overloaded_foo__carbon_thunk] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %overloaded_foo.ref: %overloaded_foo.cpp_overload_set.type = name_ref overloaded_foo, imports.%overloaded_foo.cpp_overload_set.value [concrete = constants.%overloaded_foo.cpp_overload_set.value]
-// CHECK:STDOUT:   %overloaded_foo.call: init %empty_tuple.type = call imports.%overloaded_foo.decl()
+// CHECK:STDOUT:   %overloaded_foo__carbon_thunk.call: init %empty_tuple.type = call imports.%overloaded_foo__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -336,8 +332,8 @@ fn G() -> i32 {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %static_foo.cpp_overload_set.type: type = cpp_overload_set_type @static_foo.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %static_foo.cpp_overload_set.value: %static_foo.cpp_overload_set.type = cpp_overload_set_value @static_foo.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %static_foo.type: type = fn_type @static_foo [concrete]
-// CHECK:STDOUT:   %static_foo: %static_foo.type = struct_value () [concrete]
+// CHECK:STDOUT:   %static_foo__carbon_thunk.type: type = fn_type @static_foo__carbon_thunk [concrete]
+// CHECK:STDOUT:   %static_foo__carbon_thunk: %static_foo__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -346,14 +342,14 @@ fn G() -> i32 {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %static_foo.cpp_overload_set.value: %static_foo.cpp_overload_set.type = cpp_overload_set_value @static_foo.cpp_overload_set [concrete = constants.%static_foo.cpp_overload_set.value]
-// CHECK:STDOUT:   %static_foo.decl: %static_foo.type = fn_decl @static_foo [concrete = constants.%static_foo] {} {}
+// CHECK:STDOUT:   %static_foo__carbon_thunk.decl: %static_foo__carbon_thunk.type = fn_decl @static_foo__carbon_thunk [concrete = constants.%static_foo__carbon_thunk] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %static_foo.ref: %static_foo.cpp_overload_set.type = name_ref static_foo, imports.%static_foo.cpp_overload_set.value [concrete = constants.%static_foo.cpp_overload_set.value]
-// CHECK:STDOUT:   %static_foo.call: init %empty_tuple.type = call imports.%static_foo.decl()
+// CHECK:STDOUT:   %static_foo__carbon_thunk.call: init %empty_tuple.type = call imports.%static_foo__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -381,12 +377,12 @@ fn G() -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.As.impl.Convert.94f, @Core.IntLiteral.as.As.impl.Convert(%int_32) [concrete]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.As.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
-// CHECK:STDOUT:   %template_foo.type: type = fn_type @template_foo [concrete]
-// CHECK:STDOUT:   %template_foo: %template_foo.type = struct_value () [concrete]
+// CHECK:STDOUT:   %template_foo__carbon_thunk.type: type = fn_type @template_foo__carbon_thunk [concrete]
+// CHECK:STDOUT:   %template_foo__carbon_thunk: %template_foo__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %template_bar.cpp_overload_set.type: type = cpp_overload_set_type @template_bar.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %template_bar.cpp_overload_set.value: %template_bar.cpp_overload_set.type = cpp_overload_set_value @template_bar.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %template_bar.type: type = fn_type @template_bar [concrete]
-// CHECK:STDOUT:   %template_bar: %template_bar.type = struct_value () [concrete]
+// CHECK:STDOUT:   %template_bar__carbon_thunk.type: type = fn_type @template_bar__carbon_thunk [concrete]
+// CHECK:STDOUT:   %template_bar__carbon_thunk: %template_bar__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -398,13 +394,13 @@ fn G() -> i32 {
 // CHECK:STDOUT:   %template_foo.cpp_overload_set.value: %template_foo.cpp_overload_set.type = cpp_overload_set_value @template_foo.cpp_overload_set [concrete = constants.%template_foo.cpp_overload_set.value]
 // CHECK:STDOUT:   %Core.import_ref.9e0: @Core.IntLiteral.as.As.impl.%Core.IntLiteral.as.As.impl.Convert.type (%Core.IntLiteral.as.As.impl.Convert.type.396) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.As.impl.%Core.IntLiteral.as.As.impl.Convert (constants.%Core.IntLiteral.as.As.impl.Convert.84a)]
 // CHECK:STDOUT:   %As.impl_witness_table.1c2 = impl_witness_table (%Core.import_ref.9e0), @Core.IntLiteral.as.As.impl [concrete]
-// CHECK:STDOUT:   %template_foo.decl: %template_foo.type = fn_decl @template_foo [concrete = constants.%template_foo] {
+// CHECK:STDOUT:   %template_foo__carbon_thunk.decl: %template_foo__carbon_thunk.type = fn_decl @template_foo__carbon_thunk [concrete = constants.%template_foo__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %template_bar.cpp_overload_set.value: %template_bar.cpp_overload_set.type = cpp_overload_set_value @template_bar.cpp_overload_set [concrete = constants.%template_bar.cpp_overload_set.value]
-// CHECK:STDOUT:   %template_bar.decl: %template_bar.type = fn_decl @template_bar [concrete = constants.%template_bar] {
+// CHECK:STDOUT:   %template_bar__carbon_thunk.decl: %template_bar__carbon_thunk.type = fn_decl @template_bar__carbon_thunk [concrete = constants.%template_bar__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -424,7 +420,7 @@ fn G() -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.call: init %i32 = call %bound_method.loc8_22.2(%int_1) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc8_22.1: %i32 = value_of_initializer %Core.IntLiteral.as.As.impl.Convert.call [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc8_22.2: %i32 = converted %int_1, %.loc8_22.1 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %template_foo.call: init %empty_tuple.type = call imports.%template_foo.decl(%.loc8_22.2)
+// CHECK:STDOUT:   %template_foo__carbon_thunk.call: init %empty_tuple.type = call imports.%template_foo__carbon_thunk.decl(%.loc8_22.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -441,7 +437,7 @@ fn G() -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.call: init %i32 = call %bound_method.loc14_29.2(%int_1) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc14_29.1: %i32 = value_of_initializer %Core.IntLiteral.as.As.impl.Convert.call [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc14_29.2: %i32 = converted %int_1, %.loc14_29.1 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %template_bar.call: init %i32 = call imports.%template_bar.decl(%.loc14_29.2)
-// CHECK:STDOUT:   return %template_bar.call
+// CHECK:STDOUT:   %template_bar__carbon_thunk.call: init %i32 = call imports.%template_bar__carbon_thunk.decl(%.loc14_29.2)
+// CHECK:STDOUT:   return %template_bar__carbon_thunk.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

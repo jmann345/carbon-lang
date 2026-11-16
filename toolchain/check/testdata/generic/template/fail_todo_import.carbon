@@ -162,9 +162,14 @@ fn ConstrainedByConcreteRequire[T: RequiresFieldBoxConcretely](unused t: T) {}
 // --- fail_todo_import_function.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -175,9 +180,14 @@ fn Use() -> () {
 // --- fail_todo_import_class.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_class.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_class.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -197,9 +207,14 @@ fn Use() -> () {
 // --- fail_todo_import_function_declaration.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_declaration.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_declaration.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -210,9 +225,14 @@ fn Use(h: Holder) -> () {
 // --- fail_todo_import_class_declaration.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_class_declaration.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_class_declaration.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -221,9 +241,14 @@ fn Use(unused p: Pick(Holder, ())) {}
 // --- fail_todo_import_class_field_type.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_class_field_type.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_class_field_type.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -232,9 +257,14 @@ fn Use(unused b: FieldBox(Holder)) {}
 // --- fail_todo_import_class_method_declaration.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_class_method_declaration.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_class_method_declaration.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -245,9 +275,14 @@ fn Use(b: MethodBox(Holder)) -> () {
 // --- fail_todo_import_interface_declaration.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_interface_declaration.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_interface_declaration.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -256,9 +291,14 @@ fn Use(unused x: PickI(Holder, ())) {}
 // --- fail_todo_import_constraint_declaration.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_constraint_declaration.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_constraint_declaration.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -267,9 +307,14 @@ fn Use[V: PickC(Holder, ())](unused v: V) {}
 // --- fail_todo_import_interface_member_declaration.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_interface_member_declaration.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_interface_member_declaration.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -278,9 +323,14 @@ fn Use(unused x: WithMethod(Holder)) {}
 // --- fail_todo_import_nested_class_field_type.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_nested_class_field_type.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_nested_class_field_type.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -289,9 +339,14 @@ fn Use(unused o: Outer(Holder)*) {}
 // --- fail_todo_import_nested_class_method_declaration.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_nested_class_method_declaration.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_nested_class_method_declaration.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -300,9 +355,14 @@ fn Use(unused o: OuterMethod(Holder)*) {}
 // --- fail_todo_import_function_constrained_by_template_interface.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_constrained_by_template_interface.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_constrained_by_template_interface.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -313,9 +373,14 @@ fn Use(k: K) {
 // --- fail_todo_import_function_parameter_of_template_interface_type.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_parameter_of_template_interface_type.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_parameter_of_template_interface_type.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -326,24 +391,36 @@ fn Use() {
 // --- fail_todo_import_impl_constrained_by_template_interface.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_impl_constrained_by_template_interface.carbon:[[@LINE+8]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_todo_import_impl_constrained_by_template_interface.carbon:[[@LINE+5]]:1: in import [InImport]
-// CHECK:STDERR: lib.carbon:64:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn NeedsMarker[T: Marker](unused t: T) {}
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_impl_constrained_by_template_interface.carbon:[[@LINE+15]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ lib.carbon
+// CHECK:STDERR:        │ fn NeedsMarker[T: Marker](unused t: T) {}
+// CHECK:STDERR:        · ────────────────────┬───────────────────
+// CHECK:STDERR:        ·                     ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                        │ [DeductionGenericHere]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
 fn Use(k: K) {
-  // CHECK:STDERR: fail_todo_import_impl_constrained_by_template_interface.carbon:[[@LINE+8]]:3: error: cannot convert type `K` into type implementing `Marker` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   NeedsMarker(k);
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_todo_import_impl_constrained_by_template_interface.carbon:[[@LINE-6]]:1: in import [InImport]
-  // CHECK:STDERR: lib.carbon:64:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn NeedsMarker[T: Marker](unused t: T) {}
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_import_impl_constrained_by_template_interface.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR: ->     │   NeedsMarker(k);
+  // CHECK:STDERR:        ·   ━━━━━━━┳━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `K` into type implementing `Marker`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ lib.carbon
+  // CHECK:STDERR:        │ fn NeedsMarker[T: Marker](unused t: T) {}
+  // CHECK:STDERR:        · ────────────────────┬───────────────────
+  // CHECK:STDERR:        ·                     ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                        │ [DeductionGenericHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   NeedsMarker(k);
 }
@@ -351,9 +428,14 @@ fn Use(k: K) {
 // --- fail_todo_import_function_declaration_names_class_template.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_declaration_names_class_template.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_declaration_names_class_template.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -364,9 +446,14 @@ fn Use() {
 // --- fail_todo_import_function_definition_names_class_template.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_definition_names_class_template.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_definition_names_class_template.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -377,9 +464,14 @@ fn Use(h: Holder) {
 // --- fail_todo_import_function_definition_calls_function_template.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_definition_calls_function_template.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_definition_calls_function_template.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -390,9 +482,14 @@ fn Use(h: Holder, p: ()*) {
 // --- fail_todo_import_function_definition_calls_function_template_definition.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_definition_calls_function_template_definition.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_definition_calls_function_template_definition.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -403,9 +500,14 @@ fn Use(h: Holder) {
 // --- fail_todo_import_impl_method_calls_function_template.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_impl_method_calls_function_template.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_impl_method_calls_function_template.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -416,9 +518,14 @@ fn Use(h: Holder, p: ()*) {
 // --- fail_todo_import_class_field_names_class_template.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_class_field_names_class_template.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_class_field_names_class_template.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -427,9 +534,14 @@ fn Use(unused f: FieldBoxField(())*) {}
 // --- fail_todo_import_function_declaration_names_class_template_in_class_argument.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_declaration_names_class_template_in_class_argument.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_declaration_names_class_template_in_class_argument.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -440,9 +552,14 @@ fn Use() {
 // --- fail_todo_import_function_declaration_names_class_template_in_tuple.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_declaration_names_class_template_in_tuple.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_declaration_names_class_template_in_tuple.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -453,9 +570,14 @@ fn Use() {
 // --- fail_todo_import_function_constrained_by_interface_of_class_template.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_constrained_by_interface_of_class_template.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_constrained_by_interface_of_class_template.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -466,9 +588,14 @@ fn Use() {
 // --- fail_todo_import_function_declaration_names_impl_of_template_interface.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_declaration_names_impl_of_template_interface.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_declaration_names_impl_of_template_interface.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -479,9 +606,14 @@ fn Use() {
 // --- fail_todo_import_function_declaration_names_class_template_in_struct.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_declaration_names_class_template_in_struct.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_declaration_names_class_template_in_struct.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -492,9 +624,14 @@ fn Use() {
 // --- fail_todo_import_function_constrained_by_rewrite_to_class_template.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_constrained_by_rewrite_to_class_template.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_constrained_by_rewrite_to_class_template.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -505,13 +642,23 @@ fn Use() {
 // --- fail_todo_import_two_uses_name_class_template.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_two_uses_name_class_template.carbon:[[@LINE+8]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_two_uses_name_class_template.carbon:[[@LINE+18]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR: fail_todo_import_two_uses_name_class_template.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_two_uses_name_class_template.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -522,9 +669,14 @@ fn Use(p: ((), FieldBox(Holder)*)*) {
 // --- fail_todo_import_interface_requires_class_template.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_interface_requires_class_template.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_interface_requires_class_template.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -535,9 +687,14 @@ fn Use() {
 // --- fail_todo_import_constraint_requires_class_template.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_constraint_requires_class_template.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_constraint_requires_class_template.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -548,9 +705,14 @@ fn Use() {
 // --- fail_todo_import_function_constrained_by_interface_requiring_class_template.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_constrained_by_interface_requiring_class_template.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_constrained_by_interface_requiring_class_template.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -561,9 +723,14 @@ fn Use() {
 // --- fail_todo_import_function_constrained_by_constraint_requiring_class_template.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_function_constrained_by_constraint_requiring_class_template.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_function_constrained_by_constraint_requiring_class_template.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 
@@ -574,13 +741,23 @@ fn Use() {
 // --- fail_todo_import_two_uses_name_interface_requiring_class_template.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_import_two_uses_name_interface_requiring_class_template.carbon:[[@LINE+8]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_two_uses_name_interface_requiring_class_template.carbon:[[@LINE+18]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR: fail_todo_import_two_uses_name_interface_requiring_class_template.carbon:[[@LINE+4]]:1: error: semantics TODO: `using a generic from another library whose definition is resolved for each instantiation, such as a template` [SemanticsTodo]
-// CHECK:STDERR: import library "lib";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_import_two_uses_name_interface_requiring_class_template.carbon:[[@LINE+9]]:1
+// CHECK:STDERR: ->     │ import library "lib";
+// CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `using a generic from another library whose definition is resolved for each instantiation, such as a template`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
 

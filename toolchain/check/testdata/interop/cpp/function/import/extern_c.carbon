@@ -76,8 +76,8 @@ fn MyF(a: Cpp.X, b: Cpp.X) -> Cpp.X {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %foo_c_fn.cpp_overload_set.type: type = cpp_overload_set_type @foo_c_fn.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_c_fn.cpp_overload_set.value: %foo_c_fn.cpp_overload_set.type = cpp_overload_set_value @foo_c_fn.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %foo_c_fn.type: type = fn_type @foo_c_fn [concrete]
-// CHECK:STDOUT:   %foo_c_fn: %foo_c_fn.type = struct_value () [concrete]
+// CHECK:STDOUT:   %foo_c_fn__carbon_thunk.type: type = fn_type @foo_c_fn__carbon_thunk [concrete]
+// CHECK:STDOUT:   %foo_c_fn__carbon_thunk: %foo_c_fn__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -86,14 +86,14 @@ fn MyF(a: Cpp.X, b: Cpp.X) -> Cpp.X {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %foo_c_fn.cpp_overload_set.value: %foo_c_fn.cpp_overload_set.type = cpp_overload_set_value @foo_c_fn.cpp_overload_set [concrete = constants.%foo_c_fn.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_c_fn.decl: %foo_c_fn.type = fn_decl @foo_c_fn [concrete = constants.%foo_c_fn] {} {}
+// CHECK:STDOUT:   %foo_c_fn__carbon_thunk.decl: %foo_c_fn__carbon_thunk.type = fn_decl @foo_c_fn__carbon_thunk [concrete = constants.%foo_c_fn__carbon_thunk] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MyF() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_c_fn.ref: %foo_c_fn.cpp_overload_set.type = name_ref foo_c_fn, imports.%foo_c_fn.cpp_overload_set.value [concrete = constants.%foo_c_fn.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_c_fn.call: init %empty_tuple.type = call imports.%foo_c_fn.decl()
+// CHECK:STDOUT:   %foo_c_fn__carbon_thunk.call: init %empty_tuple.type = call imports.%foo_c_fn__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -104,13 +104,13 @@ fn MyF(a: Cpp.X, b: Cpp.X) -> Cpp.X {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %foo_c_overloaded.cpp_overload_set.type: type = cpp_overload_set_type @foo_c_overloaded.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_c_overloaded.cpp_overload_set.value: %foo_c_overloaded.cpp_overload_set.type = cpp_overload_set_value @foo_c_overloaded.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %foo_c_overloaded.type.7eb664.1: type = fn_type @foo_c_overloaded.1 [concrete]
-// CHECK:STDOUT:   %foo_c_overloaded.fee3ce.1: %foo_c_overloaded.type.7eb664.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %foo_c_overloaded__carbon_thunk.type.572b04.1: type = fn_type @foo_c_overloaded__carbon_thunk.1 [concrete]
+// CHECK:STDOUT:   %foo_c_overloaded__carbon_thunk.859cba.1: %foo_c_overloaded__carbon_thunk.type.572b04.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %int_5.64b: Core.IntLiteral = int_value 5 [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %foo_c_overloaded.type.7eb664.2: type = fn_type @foo_c_overloaded.2 [concrete]
-// CHECK:STDOUT:   %foo_c_overloaded.fee3ce.2: %foo_c_overloaded.type.7eb664.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %foo_c_overloaded__carbon_thunk.type.572b04.2: type = fn_type @foo_c_overloaded__carbon_thunk.2 [concrete]
+// CHECK:STDOUT:   %foo_c_overloaded__carbon_thunk.859cba.2: %foo_c_overloaded__carbon_thunk.type.572b04.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.6b0: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%To) [symbolic]
@@ -133,8 +133,8 @@ fn MyF(a: Cpp.X, b: Cpp.X) -> Cpp.X {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %foo_c_overloaded.cpp_overload_set.value: %foo_c_overloaded.cpp_overload_set.type = cpp_overload_set_value @foo_c_overloaded.cpp_overload_set [concrete = constants.%foo_c_overloaded.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_c_overloaded.decl.9ccf4c.1: %foo_c_overloaded.type.7eb664.1 = fn_decl @foo_c_overloaded.1 [concrete = constants.%foo_c_overloaded.fee3ce.1] {} {}
-// CHECK:STDOUT:   %foo_c_overloaded.decl.9ccf4c.2: %foo_c_overloaded.type.7eb664.2 = fn_decl @foo_c_overloaded.2 [concrete = constants.%foo_c_overloaded.fee3ce.2] {
+// CHECK:STDOUT:   %foo_c_overloaded__carbon_thunk.decl.8b94f5.1: %foo_c_overloaded__carbon_thunk.type.572b04.1 = fn_decl @foo_c_overloaded__carbon_thunk.1 [concrete = constants.%foo_c_overloaded__carbon_thunk.859cba.1] {} {}
+// CHECK:STDOUT:   %foo_c_overloaded__carbon_thunk.decl.8b94f5.2: %foo_c_overloaded__carbon_thunk.type.572b04.2 = fn_decl @foo_c_overloaded__carbon_thunk.2 [concrete = constants.%foo_c_overloaded__carbon_thunk.859cba.2] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -147,7 +147,7 @@ fn MyF(a: Cpp.X, b: Cpp.X) -> Cpp.X {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref.loc11: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_c_overloaded.ref.loc11: %foo_c_overloaded.cpp_overload_set.type = name_ref foo_c_overloaded, imports.%foo_c_overloaded.cpp_overload_set.value [concrete = constants.%foo_c_overloaded.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_c_overloaded.call.loc11: init %empty_tuple.type = call imports.%foo_c_overloaded.decl.9ccf4c.1()
+// CHECK:STDOUT:   %foo_c_overloaded__carbon_thunk.call.loc11: init %empty_tuple.type = call imports.%foo_c_overloaded__carbon_thunk.decl.8b94f5.1()
 // CHECK:STDOUT:   %Cpp.ref.loc12: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_c_overloaded.ref.loc12: %foo_c_overloaded.cpp_overload_set.type = name_ref foo_c_overloaded, imports.%foo_c_overloaded.cpp_overload_set.value [concrete = constants.%foo_c_overloaded.cpp_overload_set.value]
 // CHECK:STDOUT:   %int_5: Core.IntLiteral = int_value 5 [concrete = constants.%int_5.64b]
@@ -158,7 +158,7 @@ fn MyF(a: Cpp.X, b: Cpp.X) -> Cpp.X {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc12_24.2(%int_5) [concrete = constants.%int_5.708]
 // CHECK:STDOUT:   %.loc12_24.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_5.708]
 // CHECK:STDOUT:   %.loc12_24.2: %i32 = converted %int_5, %.loc12_24.1 [concrete = constants.%int_5.708]
-// CHECK:STDOUT:   %foo_c_overloaded.call.loc12: init %empty_tuple.type = call imports.%foo_c_overloaded.decl.9ccf4c.2(%.loc12_24.2)
+// CHECK:STDOUT:   %foo_c_overloaded__carbon_thunk.call.loc12: init %empty_tuple.type = call imports.%foo_c_overloaded__carbon_thunk.decl.8b94f5.2(%.loc12_24.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -104,13 +104,13 @@ let v2: () = Test.v;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Test.v: %empty_tuple.type = import_ref Test//def, v, loaded
+// CHECK:STDOUT:   %Test.v: %empty_tuple.type = import_ref Test//def, v, loaded [concrete = constants.%empty_tuple]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   package: <namespace> = namespace [concrete] {
 // CHECK:STDOUT:     .v [private] = imports.%Test.v
-// CHECK:STDOUT:     .v2 = @__global_init.%v2
+// CHECK:STDOUT:     .v2 = %v2
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Test.import = import Test
 // CHECK:STDOUT:   %default.import = import <none>
@@ -118,6 +118,7 @@ let v2: () = Test.v;
 // CHECK:STDOUT:     %.loc4_10.2: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc4_10.3: type = converted %.loc4_10.2, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %v2: %empty_tuple.type = wrapper_binding v2, @__global_init.%v.ref
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %v2.patt: %pattern_type = value_binding_pattern v2 [concrete = constants.%v2.patt]
 // CHECK:STDOUT:   }
@@ -125,9 +126,7 @@ let v2: () = Test.v;
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @__global_init() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %v.global_ref: %empty_tuple.type = global_ref imports.%Test.v
-// CHECK:STDOUT:   %v.ref: %empty_tuple.type = name_ref v, %v.global_ref
-// CHECK:STDOUT:   %v2: %empty_tuple.type = wrapper_binding v2, %v.ref
+// CHECK:STDOUT:   %v.ref: %empty_tuple.type = name_ref v, imports.%Test.v [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

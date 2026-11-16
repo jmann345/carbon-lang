@@ -37,16 +37,12 @@ fn MyF() {
 // --- without_definition.h
 
 // TODO: Promote this warning to an error by default.
-// CHECK:STDERR:        ╭─┤ ./without_definition.h:[[@LINE+12]]:13
+// CHECK:STDERR:        ╭─┤ ./without_definition.h:[[@LINE+8]]:13
 // CHECK:STDERR: ->     │ inline void inline_without_def();
 // CHECK:STDERR:        ·             ┳
 // CHECK:STDERR:        ·             ┗━━┫ warning: inline function 'inline_without_def' is not defined
-// CHECK:STDERR:        ·                ┃          [CppInteropParseWarning]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ todo_fail_import_without_definition.carbon
-// CHECK:STDERR:        │   Cpp.inline_without_def();
-// CHECK:STDERR:        ·                          ┬
-// CHECK:STDERR:        ·                          ╰──┤ used here [CppInteropParseNote]
+// CHECK:STDERR:        ·             │  ┃          [CppInteropParseWarning]
+// CHECK:STDERR:        ·             ╰────┤ used here [CppInteropParseNote]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 inline void inline_without_def();
@@ -97,8 +93,8 @@ fn MyF() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %inline_with_def.cpp_overload_set.type: type = cpp_overload_set_type @inline_with_def.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %inline_with_def.cpp_overload_set.value: %inline_with_def.cpp_overload_set.type = cpp_overload_set_value @inline_with_def.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %inline_with_def.type: type = fn_type @inline_with_def [concrete]
-// CHECK:STDOUT:   %inline_with_def: %inline_with_def.type = struct_value () [concrete]
+// CHECK:STDOUT:   %inline_with_def__carbon_thunk.type: type = fn_type @inline_with_def__carbon_thunk [concrete]
+// CHECK:STDOUT:   %inline_with_def__carbon_thunk: %inline_with_def__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -107,14 +103,14 @@ fn MyF() {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inline_with_def.cpp_overload_set.value: %inline_with_def.cpp_overload_set.type = cpp_overload_set_value @inline_with_def.cpp_overload_set [concrete = constants.%inline_with_def.cpp_overload_set.value]
-// CHECK:STDOUT:   %inline_with_def.decl: %inline_with_def.type = fn_decl @inline_with_def [concrete = constants.%inline_with_def] {} {}
+// CHECK:STDOUT:   %inline_with_def__carbon_thunk.decl: %inline_with_def__carbon_thunk.type = fn_decl @inline_with_def__carbon_thunk [concrete = constants.%inline_with_def__carbon_thunk] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MyF() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %inline_with_def.ref: %inline_with_def.cpp_overload_set.type = name_ref inline_with_def, imports.%inline_with_def.cpp_overload_set.value [concrete = constants.%inline_with_def.cpp_overload_set.value]
-// CHECK:STDOUT:   %inline_with_def.call: init %empty_tuple.type = call imports.%inline_with_def.decl()
+// CHECK:STDOUT:   %inline_with_def__carbon_thunk.call: init %empty_tuple.type = call imports.%inline_with_def__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -125,8 +121,8 @@ fn MyF() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %inline_without_def.cpp_overload_set.type: type = cpp_overload_set_type @inline_without_def.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %inline_without_def.cpp_overload_set.value: %inline_without_def.cpp_overload_set.type = cpp_overload_set_value @inline_without_def.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %inline_without_def.type: type = fn_type @inline_without_def [concrete]
-// CHECK:STDOUT:   %inline_without_def: %inline_without_def.type = struct_value () [concrete]
+// CHECK:STDOUT:   %inline_without_def__carbon_thunk.type: type = fn_type @inline_without_def__carbon_thunk [concrete]
+// CHECK:STDOUT:   %inline_without_def__carbon_thunk: %inline_without_def__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -135,17 +131,17 @@ fn MyF() {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inline_without_def.cpp_overload_set.value: %inline_without_def.cpp_overload_set.type = cpp_overload_set_value @inline_without_def.cpp_overload_set [concrete = constants.%inline_without_def.cpp_overload_set.value]
-// CHECK:STDOUT:   %inline_without_def.decl: %inline_without_def.type = fn_decl @inline_without_def [concrete = constants.%inline_without_def] {} {}
+// CHECK:STDOUT:   %inline_without_def__carbon_thunk.decl: %inline_without_def__carbon_thunk.type = fn_decl @inline_without_def__carbon_thunk [concrete = constants.%inline_without_def__carbon_thunk] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MyF() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref.loc8: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %inline_without_def.ref.loc8: %inline_without_def.cpp_overload_set.type = name_ref inline_without_def, imports.%inline_without_def.cpp_overload_set.value [concrete = constants.%inline_without_def.cpp_overload_set.value]
-// CHECK:STDOUT:   %inline_without_def.call.loc8: init %empty_tuple.type = call imports.%inline_without_def.decl()
+// CHECK:STDOUT:   %inline_without_def__carbon_thunk.call.loc8: init %empty_tuple.type = call imports.%inline_without_def__carbon_thunk.decl()
 // CHECK:STDOUT:   %Cpp.ref.loc11: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %inline_without_def.ref.loc11: %inline_without_def.cpp_overload_set.type = name_ref inline_without_def, imports.%inline_without_def.cpp_overload_set.value [concrete = constants.%inline_without_def.cpp_overload_set.value]
-// CHECK:STDOUT:   %inline_without_def.call.loc11: init %empty_tuple.type = call imports.%inline_without_def.decl()
+// CHECK:STDOUT:   %inline_without_def__carbon_thunk.call.loc11: init %empty_tuple.type = call imports.%inline_without_def__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -162,8 +158,8 @@ fn MyF() {
 // CHECK:STDOUT:   %WithoutThunk.cpp_overload_set.type: type = cpp_overload_set_type @WithoutThunk.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %WithoutThunk.cpp_overload_set.value: %WithoutThunk.cpp_overload_set.type = cpp_overload_set_value @WithoutThunk.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
-// CHECK:STDOUT:   %WithoutThunk.type: type = fn_type @WithoutThunk [concrete]
-// CHECK:STDOUT:   %WithoutThunk: %WithoutThunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %WithoutThunk__carbon_thunk.type: type = fn_type @WithoutThunk__carbon_thunk [concrete]
+// CHECK:STDOUT:   %WithoutThunk__carbon_thunk: %WithoutThunk__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.6b0: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%To) [symbolic]
@@ -244,7 +240,7 @@ fn MyF() {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %WithoutThunk.cpp_overload_set.value: %WithoutThunk.cpp_overload_set.type = cpp_overload_set_value @WithoutThunk.cpp_overload_set [concrete = constants.%WithoutThunk.cpp_overload_set.value]
-// CHECK:STDOUT:   %WithoutThunk.decl: %WithoutThunk.type = fn_decl @WithoutThunk [concrete = constants.%WithoutThunk] {
+// CHECK:STDOUT:   %WithoutThunk__carbon_thunk.decl: %WithoutThunk__carbon_thunk.type = fn_decl @WithoutThunk__carbon_thunk [concrete = constants.%WithoutThunk__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -287,9 +283,9 @@ fn MyF() {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13: init %i32 = call %bound_method.loc13_41.2(%int_1.loc13) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc13_41.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc13_41.2: %i32 = converted %int_1.loc13, %.loc13_41.1 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %WithoutThunk.call: init %i32 = call imports.%WithoutThunk.decl(%.loc13_41.2)
-// CHECK:STDOUT:   %.loc13_42.1: %i32 = value_of_initializer %WithoutThunk.call
-// CHECK:STDOUT:   %.loc13_42.2: %i32 = converted %WithoutThunk.call, %.loc13_42.1
+// CHECK:STDOUT:   %WithoutThunk__carbon_thunk.call: init %i32 = call imports.%WithoutThunk__carbon_thunk.decl(%.loc13_41.2)
+// CHECK:STDOUT:   %.loc13_42.1: %i32 = value_of_initializer %WithoutThunk__carbon_thunk.call
+// CHECK:STDOUT:   %.loc13_42.2: %i32 = converted %WithoutThunk__carbon_thunk.call, %.loc13_42.1
 // CHECK:STDOUT:   %i32.loc13: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   %r1: %i32 = wrapper_binding r1, %.loc13_42.2
 // CHECK:STDOUT:   name_binding_decl {

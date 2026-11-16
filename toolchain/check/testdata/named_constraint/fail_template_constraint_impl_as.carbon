@@ -22,16 +22,20 @@ template constraint HasGet {
 }
 
 class C {
-  // CHECK:STDERR: fail_impl_as.carbon:[[@LINE+4]]:10: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   fn Get(self) -> i32 { return 1; }
-  // CHECK:STDERR:          ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_impl_as.carbon:[[@LINE+6]]:10
+  // CHECK:STDERR: ->     │   fn Get(self) -> i32 { return 1; }
+  // CHECK:STDERR:        ·          ━━┳━
+  // CHECK:STDERR:        ·            ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn Get(self) -> i32 { return 1; }
 }
 
-// CHECK:STDERR: fail_impl_as.carbon:[[@LINE+4]]:1: error: impl as 0 interfaces, expected 1 [ImplOfNotOneInterface]
-// CHECK:STDERR: impl C as HasGet {}
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_impl_as.carbon:[[@LINE+6]]:1
+// CHECK:STDERR: ->     │ impl C as HasGet {}
+// CHECK:STDERR:        · ━━━━━━━━━┳━━━━━━━━
+// CHECK:STDERR:        ·          ┗━━┫ error: impl as 0 interfaces, expected 1 [ImplOfNotOneInterface]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl C as HasGet {}
 

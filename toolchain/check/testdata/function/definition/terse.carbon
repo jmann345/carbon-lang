@@ -90,11 +90,12 @@ fn Run() => ();
 // --- fail_main_run_bool.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR:        ╭─┤ fail_main_run_bool.carbon:[[@LINE+8]]:1
+// CHECK:STDERR:        ╭─┤ fail_main_run_bool.carbon:[[@LINE+9]]:1
 // CHECK:STDERR: ->     │ fn Run() => true;
 // CHECK:STDERR:        · ┳━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: invalid return type for `Main.Run` function; expected `fn (...)` or
-// CHECK:STDERR:        ·    ┃        `fn (...) -> i32`
+// CHECK:STDERR:        · ┗━━┫ error: invalid return type for `Main.Run` function; expected `fn (...)`,
+// CHECK:STDERR:        ·    ┃        `fn (...) -> i32`, `fn (...) -> Core.Result((), E)`, or
+// CHECK:STDERR:        ·    ┃        `fn (...) -> Core.Result(i32, E)`
 // CHECK:STDERR:        ·    ┃        [InvalidMainRunReturnType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -189,7 +190,7 @@ fn DerefIncomplete(p: Incomplete*) => *p;
 
 fn GenericDerefIncomplete[template T: type](p: T*) => *p;
 fn CallGenericDerefIncomplete(p: Incomplete*) {
-  // CHECK:STDERR:        ╭─┤ fail_incomplete_return.carbon:[[@LINE+54]]:3
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_return.carbon:[[@LINE+55]]:3
   // CHECK:STDERR:        │ class Incomplete;
   // CHECK:STDERR:        · ────────┬────────
   // CHECK:STDERR:        ·         ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
@@ -208,16 +209,17 @@ fn CallGenericDerefIncomplete(p: Incomplete*) {
   // CHECK:STDERR:        ·      ┃        [ResolvingSpecificHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_incomplete_return.carbon:[[@LINE+35]]:3
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_return.carbon:[[@LINE+36]]:3
   // CHECK:STDERR:        │ fn GenericDerefIncomplete[template T: type](p: T*) => *p;
   // CHECK:STDERR:        ·                                                       ┬─
-  // CHECK:STDERR:        ·                                                       ╰──┤ cannot access member
-  // CHECK:STDERR:        ·                                                          │ of interface
-  // CHECK:STDERR:        ·                                                          │ `Core.Copy` in type
-  // CHECK:STDERR:        ·                                                          │ `Incomplete` that
-  // CHECK:STDERR:        ·                                                          │ does not implement
-  // CHECK:STDERR:        ·                                                          │ that interface
-  // CHECK:STDERR:        ·                                                          │ [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ·                                                       ╰──┤ cannot copy value of
+  // CHECK:STDERR:        ·                                                       │  │ type `Incomplete`
+  // CHECK:STDERR:        ·                                                       │  │ [CopyOfUncopyableType]
+  // CHECK:STDERR:        ·                                                       ╰────┤ type `Incomplete`
+  // CHECK:STDERR:        ·                                                            │ does not implement
+  // CHECK:STDERR:        ·                                                            │ interface
+  // CHECK:STDERR:        ·                                                            │ `Core.Copy`
+  // CHECK:STDERR:        ·                                                            │ [MissingImplInMemberAccessInContext]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   GenericDerefIncomplete(p);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━

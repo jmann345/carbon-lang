@@ -27,12 +27,17 @@ library "[[@TEST_NAME]]";
 
 // D4: `?` is unavailable in auto-return functions.
 fn NoReturnType(x: i32) {
-  // CHECK:STDERR: fail_no_declared_return_type.carbon:[[@LINE+7]]:3: error: `?` requires the enclosing function to have a declared return type that implements `Core.Try` [QuestionNoDeclaredReturnType]
-  // CHECK:STDERR:   x?;
-  // CHECK:STDERR:   ^~
-  // CHECK:STDERR: fail_no_declared_return_type.carbon:[[@LINE-4]]:1: note: there was no return type provided [ReturnTypeOmittedNote]
-  // CHECK:STDERR: fn NoReturnType(x: i32) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_no_declared_return_type.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn NoReturnType(x: i32) {
+  // CHECK:STDERR:        · ────────────┬────────────
+  // CHECK:STDERR:        ·             ╰──┤ there was no return type provided [ReturnTypeOmittedNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   x?;
+  // CHECK:STDERR:        ·   ┳━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `?` requires the enclosing function to have a declared return type
+  // CHECK:STDERR:        ·      ┃        that implements `Core.Try`
+  // CHECK:STDERR:        ·      ┃        [QuestionNoDeclaredReturnType]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   x?;
 }
@@ -43,9 +48,12 @@ library "[[@TEST_NAME]]";
 fn Get() -> i32 { return 1; }
 
 // D4: file scope and global initializers have no function scope.
-// CHECK:STDERR: fail_file_scope.carbon:[[@LINE+4]]:14: error: `?` can only be used inside a function body [QuestionOutsideFunction]
-// CHECK:STDERR: var g: i32 = Get()?;
-// CHECK:STDERR:              ^~~~~~
+// CHECK:STDERR:        ╭─┤ fail_file_scope.carbon:[[@LINE+7]]:14
+// CHECK:STDERR: ->     │ var g: i32 = Get()?;
+// CHECK:STDERR:        ·              ━━━┳━━
+// CHECK:STDERR:        ·                 ┗━━┫ error: `?` can only be used inside a function body
+// CHECK:STDERR:        ·                    ┃        [QuestionOutsideFunction]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var g: i32 = Get()?;
 
@@ -57,12 +65,18 @@ library "[[@TEST_NAME]]";
 // return-type-here note — not a facet-conversion cascade at the `FromBreak`
 // access.
 fn Passthrough(x: i32) -> i32 {
-  // CHECK:STDERR: fail_non_try_return_type.carbon:[[@LINE+7]]:10: error: return type `i32` of the enclosing function does not implement `Core.Try` [QuestionReturnTypeNotTry]
-  // CHECK:STDERR:   return x? + 1;
-  // CHECK:STDERR:          ^~
-  // CHECK:STDERR: fail_non_try_return_type.carbon:[[@LINE-4]]:27: note: return type of function is `i32` [ReturnTypeHereNote]
-  // CHECK:STDERR: fn Passthrough(x: i32) -> i32 {
-  // CHECK:STDERR:                           ^~~
+  // CHECK:STDERR:        ╭─┤ fail_non_try_return_type.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │ fn Passthrough(x: i32) -> i32 {
+  // CHECK:STDERR:        ·                           ─┬─
+  // CHECK:STDERR:        ·                            ╰──┤ return type of function is `i32`
+  // CHECK:STDERR:        ·                               │ [ReturnTypeHereNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return x? + 1;
+  // CHECK:STDERR:        ·          ┳━
+  // CHECK:STDERR:        ·          ┗━━┫ error: return type `i32` of the enclosing function does not
+  // CHECK:STDERR:        ·             ┃        implement `Core.Try`
+  // CHECK:STDERR:        ·             ┃        [QuestionReturnTypeNotTry]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return x? + 1;
 }
@@ -73,12 +87,17 @@ library "[[@TEST_NAME]]";
 // The desugar returns through the `InitForm` path only; `ref` (and other
 // non-initializing) return forms are rejected up front.
 fn RefReturn(p: i32*) -> ref i32 {
-  // CHECK:STDERR: fail_ref_return_form.carbon:[[@LINE+7]]:3: error: `?` cannot be used in a function whose return uses a `ref` form or a symbolic form [QuestionNonInitReturnForm]
-  // CHECK:STDERR:   (*p)?;
-  // CHECK:STDERR:   ^~~~~
-  // CHECK:STDERR: fail_ref_return_form.carbon:[[@LINE-4]]:26: note: return form declared here [ReturnFormHereNote]
-  // CHECK:STDERR: fn RefReturn(p: i32*) -> ref i32 {
-  // CHECK:STDERR:                          ^~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_ref_return_form.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn RefReturn(p: i32*) -> ref i32 {
+  // CHECK:STDERR:        ·                          ───┬───
+  // CHECK:STDERR:        ·                             ╰──┤ return form declared here [ReturnFormHereNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   (*p)?;
+  // CHECK:STDERR:        ·   ┳━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `?` cannot be used in a function whose return uses a `ref` form or
+  // CHECK:STDERR:        ·      ┃        a symbolic form
+  // CHECK:STDERR:        ·      ┃        [QuestionNonInitReturnForm]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   (*p)?;
   return *p;
@@ -94,12 +113,17 @@ library "[[@TEST_NAME]]";
 // mid-desugar by return.cpp's "can only `return var;`" message.
 fn WithReturnedVar(x: i32) -> i32 {
   returned var r: i32 = 0;
-  // CHECK:STDERR: fail_returned_var_scope.carbon:[[@LINE+7]]:3: error: `?` cannot be used in the scope of a `returned var`; `?` returns through an initializing expression [QuestionInReturnedVarScope]
-  // CHECK:STDERR:   x?;
-  // CHECK:STDERR:   ^~
-  // CHECK:STDERR: fail_returned_var_scope.carbon:[[@LINE-4]]:16: note: `returned var` was declared here [ReturnedVarHere]
-  // CHECK:STDERR:   returned var r: i32 = 0;
-  // CHECK:STDERR:                ^~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_returned_var_scope.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │   returned var r: i32 = 0;
+  // CHECK:STDERR:        ·                ───┬──
+  // CHECK:STDERR:        ·                   ╰──┤ `returned var` was declared here [ReturnedVarHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   x?;
+  // CHECK:STDERR:        ·   ┳━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `?` cannot be used in the scope of a `returned var`; `?` returns
+  // CHECK:STDERR:        ·      ┃        through an initializing expression
+  // CHECK:STDERR:        ·      ┃        [QuestionInReturnedVarScope]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   x?;
   return var;

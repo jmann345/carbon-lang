@@ -342,15 +342,15 @@ auto F(T* _Nonnull t) -> void {
     // CHECK:STDERR:        ·                ╰──┤ constrained by private inheritance here
     // CHECK:STDERR:        ·                   │ [CppInteropParseNote]
     // CHECK:STDERR:        ┆
+    // CHECK:STDERR:        │ auto F(T* _Nonnull t) -> void {
+    // CHECK:STDERR:        ·      ┬
+    // CHECK:STDERR:        ·      ╰──┤ in instantiation of function template specialization
+    // CHECK:STDERR:        ·         │ 'F<Carbon::Main::C<int>>' requested here
+    // CHECK:STDERR:        ·         │ [CppInteropParseNote]
+    // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     t->X();
     // CHECK:STDERR:        ·        ┳
     // CHECK:STDERR:        ·        ┗━━┫ error: 'X' is a private member of 'A' [CppInteropParseError]
-    // CHECK:STDERR:        ┆
-    // CHECK:STDERR:        │     Cpp.F(&d);
-    // CHECK:STDERR:        ·             ┬
-    // CHECK:STDERR:        ·             ╰──┤ in instantiation of function template specialization
-    // CHECK:STDERR:        ·                │ 'F<Carbon::Main::C<int>>' requested here
-    // CHECK:STDERR:        ·                │ [CppInteropParseNote]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     t->X();

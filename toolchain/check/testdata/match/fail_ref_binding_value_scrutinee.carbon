@@ -17,18 +17,28 @@
 // located at the scrutinee expression the bind pass converts.
 
 fn F(x: i32) -> i32 {
-  // CHECK:STDERR: fail_ref_binding_value_scrutinee.carbon:[[@LINE+4]]:10: error: cannot bind durable reference to non-reference value of type `i32` [ConversionFailureNonRefToRef]
-  // CHECK:STDERR:   match (x) {
-  // CHECK:STDERR:          ^
+  // CHECK:STDERR:        ╭─┤ fail_ref_binding_value_scrutinee.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR: ->     │   match (x) {
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot bind durable reference to non-reference value of
+  // CHECK:STDERR:        ·             ┃        type `i32`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailureNonRefToRef]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (x) {
     case ref a: i32 => { return a; }
-    // CHECK:STDERR: fail_ref_binding_value_scrutinee.carbon:[[@LINE+7]]:5: error: `default` arm never matches; every value of the scrutinee is matched by prior arms [MatchDefaultNeverMatches]
-    // CHECK:STDERR:     default => { return 0; }
-    // CHECK:STDERR:     ^~~~~~~
-    // CHECK:STDERR: fail_ref_binding_value_scrutinee.carbon:[[@LINE-4]]:5: note: every value is matched by this prior arm [MatchDefaultNeverMatchesPriorArm]
-    // CHECK:STDERR:     case ref a: i32 => { return a; }
-    // CHECK:STDERR:     ^~~~
+    // CHECK:STDERR:        ╭─┤ fail_ref_binding_value_scrutinee.carbon:[[@LINE+13]]:5
+    // CHECK:STDERR:        │     case ref a: i32 => { return a; }
+    // CHECK:STDERR:        ·     ──┬─
+    // CHECK:STDERR:        ·       ╰──┤ every value is matched by this prior arm
+    // CHECK:STDERR:        ·          │ [MatchDefaultNeverMatchesPriorArm]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     default => { return 0; }
+    // CHECK:STDERR:        ·     ┳━━━━━━
+    // CHECK:STDERR:        ·     ┗━━┫ error: `default` arm never matches; every value of the scrutinee is
+    // CHECK:STDERR:        ·        ┃        matched by prior arms
+    // CHECK:STDERR:        ·        ┃        [MatchDefaultNeverMatches]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     default => { return 0; }
   }

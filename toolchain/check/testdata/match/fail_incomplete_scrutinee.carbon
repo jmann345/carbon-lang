@@ -13,12 +13,16 @@
 class C;
 
 fn F(p: C*) {
-  // CHECK:STDERR: fail_incomplete_scrutinee.carbon:[[@LINE+7]]:10: error: matching on value of incomplete type `C` [IncompleteTypeInMatchScrutinee]
-  // CHECK:STDERR:   match (*p) {
-  // CHECK:STDERR:          ^~
-  // CHECK:STDERR: fail_incomplete_scrutinee.carbon:[[@LINE-6]]:1: note: class was forward declared here [ClassForwardDeclaredHere]
-  // CHECK:STDERR: class C;
-  // CHECK:STDERR: ^~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_scrutinee.carbon:[[@LINE+11]]:10
+  // CHECK:STDERR:        │ class C;
+  // CHECK:STDERR:        · ────┬───
+  // CHECK:STDERR:        ·     ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   match (*p) {
+  // CHECK:STDERR:        ·          ━┳
+  // CHECK:STDERR:        ·           ┗━━┫ error: matching on value of incomplete type `C`
+  // CHECK:STDERR:        ·              ┃        [IncompleteTypeInMatchScrutinee]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (*p) {
     default => { return; }

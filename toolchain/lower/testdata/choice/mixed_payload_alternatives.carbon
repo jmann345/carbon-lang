@@ -40,12 +40,11 @@ let some: MaybeInt = MakeSome(42);
 // CHECK:STDOUT: ; ModuleID = 'mixed_payload_alternatives.carbon'
 // CHECK:STDOUT: source_filename = "mixed_payload_alternatives.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @MaybeInt.val.173 = internal constant <{ <{ i2, [7 x i8] }>, [8 x i8] }> <{ <{ i2, [7 x i8] }> <{ i2 1, [7 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>
-// CHECK:STDOUT: @_Cmissing.Main = global <{ <{ i2, [7 x i8] }>, [8 x i8] }> zeroinitializer
+// CHECK:STDOUT: @MaybeInt.val.fa7 = internal constant <{ <{ i2, [7 x i8] }>, [8 x i8] }> <{ <{ i2, [7 x i8] }> <{ i2 1, [7 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>
+// CHECK:STDOUT: @_Cmissing.Main = constant <{ <{ i2, [7 x i8] }>, [8 x i8] }> <{ <{ i2, [7 x i8] }> <{ i2 1, [7 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>
+// CHECK:STDOUT: @MaybeInt.val.d84.loc20_17.6 = internal constant <{ <{ i2, [7 x i8] }>, [8 x i8] }> zeroinitializer
 // CHECK:STDOUT: @_Cnone.Main = global <{ <{ i2, [7 x i8] }>, [8 x i8] }> zeroinitializer
 // CHECK:STDOUT: @_Csome.Main = global <{ <{ i2, [7 x i8] }>, [8 x i8] }> zeroinitializer
-// CHECK:STDOUT: @MaybeInt.val.4b9.loc20_17.6 = internal constant <{ <{ i2, [7 x i8] }>, [8 x i8] }> zeroinitializer
-// CHECK:STDOUT: @MaybeInt.val.173.loc22_10.12 = internal constant <{ <{ i2, [7 x i8] }>, [8 x i8] }> <{ <{ i2, [7 x i8] }> <{ i2 1, [7 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -53,7 +52,7 @@ let some: MaybeInt = MakeSome(42);
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc20_17.1.discriminant = getelementptr inbounds nuw <{ <{ i2, [7 x i8] }>, [8 x i8] }>, ptr %return, i32 0, i32 0, !dbg !14
 // CHECK:STDOUT:   %.loc20_17.4.payload = getelementptr inbounds nuw <{ <{ i2, [7 x i8] }>, [8 x i8] }>, ptr %return, i32 0, i32 1, !dbg !14
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @MaybeInt.val.4b9.loc20_17.6, i64 16, i1 false), !dbg !14
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @MaybeInt.val.d84.loc20_17.6, i64 16, i1 false), !dbg !14
 // CHECK:STDOUT:   ret void, !dbg !14
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -89,16 +88,15 @@ let some: MaybeInt = MakeSome(42);
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !35 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc36.temp = alloca <{ <{ i2, [7 x i8] }>, [8 x i8] }>, align 8, !dbg !37
-// CHECK:STDOUT:   %.loc37_33.temp = alloca <{ <{ i2, [7 x i8] }>, [8 x i8] }>, align 8, !dbg !38
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 @_Cmissing.Main, ptr align 8 @MaybeInt.val.173.loc22_10.12, i64 16, i1 false)
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc36.temp), !dbg !37
-// CHECK:STDOUT:   call void @_CMakeNone.Main(ptr %.loc36.temp), !dbg !37
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 @_Cnone.Main, ptr align 8 %.loc36.temp, i64 16, i1 false)
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc37_33.temp), !dbg !38
-// CHECK:STDOUT:   call void @_CMakeSome.Main(ptr %.loc37_33.temp, i64 42), !dbg !38
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 @_Csome.Main, ptr align 8 %.loc37_33.temp, i64 16, i1 false)
-// CHECK:STDOUT:   ret void, !dbg !39
+// CHECK:STDOUT:   %.loc36_31.1.temp = alloca <{ <{ i2, [7 x i8] }>, [8 x i8] }>, align 8, !dbg !36
+// CHECK:STDOUT:   %.loc37_33.1.temp = alloca <{ <{ i2, [7 x i8] }>, [8 x i8] }>, align 8, !dbg !38
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc36_31.1.temp), !dbg !36
+// CHECK:STDOUT:   call void @_CMakeNone.Main(ptr %.loc36_31.1.temp), !dbg !36
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 @_Cnone.Main, ptr align 8 %.loc36_31.1.temp, i64 16, i1 false), !dbg !37
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc37_33.1.temp), !dbg !38
+// CHECK:STDOUT:   call void @_CMakeSome.Main(ptr %.loc37_33.1.temp, i64 42), !dbg !38
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 @_Csome.Main, ptr align 8 %.loc37_33.1.temp, i64 16, i1 false), !dbg !39
+// CHECK:STDOUT:   ret void, !dbg !40
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -140,7 +138,9 @@ let some: MaybeInt = MakeSome(42);
 // CHECK:STDOUT: !33 = !{null}
 // CHECK:STDOUT: !34 = !DISubroutineType(types: !33)
 // CHECK:STDOUT: !35 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !4, type: !34, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !37 = !DILocation(line: 36, column: 22, scope: !35)
+// CHECK:STDOUT: !36 = !DILocation(line: 36, column: 22, scope: !35)
+// CHECK:STDOUT: !37 = !DILocation(line: 36, column: 5, scope: !35)
 // CHECK:STDOUT: !38 = !DILocation(line: 37, column: 22, scope: !35)
-// CHECK:STDOUT: !39 = !DILocation(line: 0, scope: !35)
+// CHECK:STDOUT: !39 = !DILocation(line: 37, column: 5, scope: !35)
+// CHECK:STDOUT: !40 = !DILocation(line: 0, scope: !35)
 // CHECK:STDOUT:

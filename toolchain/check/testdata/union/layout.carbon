@@ -36,41 +36,41 @@ union Ptr {
 }
 //@dump-sem-ir-end
 
-// CHECK:STDOUT: --- layout.carbon
+// CHECK:STDOUT: --- layout.carbon = $layout
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Wide: type = class_type @Wide [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %Wide.elem.9fb: type = unbound_element_type %Wide, %i32 [concrete]
+// CHECK:STDOUT:   %Wide.elem.98a: type = unbound_element_type %Wide, %i32 [concrete]
 // CHECK:STDOUT:   %int_64: Core.IntLiteral = int_value 64 [concrete]
 // CHECK:STDOUT:   %i64: type = class_type @Int, @Int(%int_64) [concrete]
-// CHECK:STDOUT:   %Wide.elem.98e: type = unbound_element_type %Wide, %i64 [concrete]
-// CHECK:STDOUT:   %.54e: type = custom_layout_type {size=8, align=8, .lo@0: %i32, .both@0: %i64} [concrete]
-// CHECK:STDOUT:   %complete_type.a47: <witness> = complete_type_witness %.54e [concrete]
+// CHECK:STDOUT:   %Wide.elem.185: type = unbound_element_type %Wide, %i64 [concrete]
+// CHECK:STDOUT:   %.277: type = custom_layout_type {size=8, align=8, .lo@0: %i32, .both@0: %i64} [concrete]
+// CHECK:STDOUT:   %complete_type.b41: <witness> = complete_type_witness %.277 [concrete]
 // CHECK:STDOUT:   %Odd: type = class_type @Odd [concrete]
 // CHECK:STDOUT:   %int_8: Core.IntLiteral = int_value 8 [concrete]
 // CHECK:STDOUT:   %i8: type = class_type @Int, @Int(%int_8) [concrete]
-// CHECK:STDOUT:   %Odd.elem.808: type = unbound_element_type %Odd, %i8 [concrete]
+// CHECK:STDOUT:   %Odd.elem.5ab: type = unbound_element_type %Odd, %i8 [concrete]
 // CHECK:STDOUT:   %int_16: Core.IntLiteral = int_value 16 [concrete]
 // CHECK:STDOUT:   %i16: type = class_type @Int, @Int(%int_16) [concrete]
-// CHECK:STDOUT:   %Odd.elem.2b6: type = unbound_element_type %Odd, %i16 [concrete]
+// CHECK:STDOUT:   %Odd.elem.293: type = unbound_element_type %Odd, %i16 [concrete]
 // CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete]
-// CHECK:STDOUT:   %array_type: type = array_type %int_3, %i8 [concrete]
-// CHECK:STDOUT:   %Odd.elem.b4a: type = unbound_element_type %Odd, %array_type [concrete]
-// CHECK:STDOUT:   %.1bb: type = custom_layout_type {size=4, align=2, .a@0: %i8, .b@0: %i16, .c@0: %array_type} [concrete]
-// CHECK:STDOUT:   %complete_type.310: <witness> = complete_type_witness %.1bb [concrete]
+// CHECK:STDOUT:   %Array.ba8: type = class_type @Array, @Array(%i8, %int_3) [concrete]
+// CHECK:STDOUT:   %Odd.elem.9b3: type = unbound_element_type %Odd, %Array.ba8 [concrete]
+// CHECK:STDOUT:   %.e95: type = custom_layout_type {size=4, align=2, .a@0: %i8, .b@0: %i16, .c@0: %Array.ba8} [concrete]
+// CHECK:STDOUT:   %complete_type.4b1: <witness> = complete_type_witness %.e95 [concrete]
 // CHECK:STDOUT:   %OneByte: type = class_type @OneByte [concrete]
 // CHECK:STDOUT:   %OneByte.elem: type = unbound_element_type %OneByte, bool [concrete]
 // CHECK:STDOUT:   %.b2d: type = custom_layout_type {size=1, align=1, .b@0: bool} [concrete]
 // CHECK:STDOUT:   %complete_type.17b: <witness> = complete_type_witness %.b2d [concrete]
 // CHECK:STDOUT:   %Ptr: type = class_type @Ptr [concrete]
-// CHECK:STDOUT:   %ptr.d08: type = ptr_type %i32 [concrete]
-// CHECK:STDOUT:   %Ptr.elem.b01: type = unbound_element_type %Ptr, %ptr.d08 [concrete]
-// CHECK:STDOUT:   %Ptr.elem.98a: type = unbound_element_type %Ptr, %i64 [concrete]
-// CHECK:STDOUT:   %.982: type = custom_layout_type {size=8, align=8, .p@0: %ptr.d08, .n@0: %i64} [concrete]
-// CHECK:STDOUT:   %complete_type.7d0: <witness> = complete_type_witness %.982 [concrete]
+// CHECK:STDOUT:   %ptr.a17: type = ptr_type %i32 [concrete]
+// CHECK:STDOUT:   %Ptr.elem.01b: type = unbound_element_type %Ptr, %ptr.a17 [concrete]
+// CHECK:STDOUT:   %Ptr.elem.a91: type = unbound_element_type %Ptr, %i64 [concrete]
+// CHECK:STDOUT:   %.3c1: type = custom_layout_type {size=8, align=8, .p@0: %ptr.a17, .n@0: %i64} [concrete]
+// CHECK:STDOUT:   %complete_type.111: <witness> = complete_type_witness %.3c1 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -81,14 +81,14 @@ union Ptr {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Wide {
-// CHECK:STDOUT:   %field_decl.loc19: %Wide.elem.9fb = field_decl lo, element0, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc19: %Wide.elem.98a = field_decl lo, element0, %i32 in [concrete] {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc20: %Wide.elem.98e = field_decl both, element1, %i64 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc20: %Wide.elem.185 = field_decl both, element1, %i64 in [concrete] {
 // CHECK:STDOUT:     %i64: type = type_literal constants.%i64 [concrete = constants.%i64]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc21: type = custom_layout_type {size=8, align=8, .lo@0: %i32, .both@0: %i64} [concrete = constants.%.54e]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %.loc21 [concrete = constants.%complete_type.a47]
+// CHECK:STDOUT:   %.loc21: type = custom_layout_type {size=8, align=8, .lo@0: %i32, .both@0: %i64} [concrete = constants.%.277]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %.loc21 [concrete = constants.%complete_type.b41]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -98,19 +98,19 @@ union Ptr {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Odd {
-// CHECK:STDOUT:   %field_decl.loc24: %Odd.elem.808 = field_decl a, element0, %i8.loc24 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc24: %Odd.elem.5ab = field_decl a, element0, %i8.loc24 in [concrete] {
 // CHECK:STDOUT:     %i8.loc24: type = type_literal constants.%i8 [concrete = constants.%i8]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc25: %Odd.elem.2b6 = field_decl b, element1, %i16 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc25: %Odd.elem.293 = field_decl b, element1, %i16 in [concrete] {
 // CHECK:STDOUT:     %i16: type = type_literal constants.%i16 [concrete = constants.%i16]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc26: %Odd.elem.b4a = field_decl c, element2, %array_type in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc26: %Odd.elem.9b3 = field_decl c, element2, %Array in [concrete] {
 // CHECK:STDOUT:     %i8.loc26: type = type_literal constants.%i8 [concrete = constants.%i8]
 // CHECK:STDOUT:     %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3]
-// CHECK:STDOUT:     %array_type: type = array_type %int_3, %i8.loc26 [concrete = constants.%array_type]
+// CHECK:STDOUT:     %Array: type = class_type @Array, @Array(constants.%i8, constants.%int_3) [concrete = constants.%Array.ba8]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc27: type = custom_layout_type {size=4, align=2, .a@0: %i8, .b@0: %i16, .c@0: %array_type} [concrete = constants.%.1bb]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %.loc27 [concrete = constants.%complete_type.310]
+// CHECK:STDOUT:   %.loc27: type = custom_layout_type {size=4, align=2, .a@0: %i8, .b@0: %i16, .c@0: %Array.ba8} [concrete = constants.%.e95]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %.loc27 [concrete = constants.%complete_type.4b1]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -134,15 +134,15 @@ union Ptr {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Ptr {
-// CHECK:STDOUT:   %field_decl.loc34: %Ptr.elem.b01 = field_decl p, element0, %ptr in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc34: %Ptr.elem.01b = field_decl p, element0, %ptr in [concrete] {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %ptr: type = ptr_type %i32 [concrete = constants.%ptr.d08]
+// CHECK:STDOUT:     %ptr: type = ptr_type %i32 [concrete = constants.%ptr.a17]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc35: %Ptr.elem.98a = field_decl n, element1, %i64 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc35: %Ptr.elem.a91 = field_decl n, element1, %i64 in [concrete] {
 // CHECK:STDOUT:     %i64: type = type_literal constants.%i64 [concrete = constants.%i64]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc36: type = custom_layout_type {size=8, align=8, .p@0: %ptr.d08, .n@0: %i64} [concrete = constants.%.982]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %.loc36 [concrete = constants.%complete_type.7d0]
+// CHECK:STDOUT:   %.loc36: type = custom_layout_type {size=8, align=8, .p@0: %ptr.a17, .n@0: %i64} [concrete = constants.%.3c1]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %.loc36 [concrete = constants.%complete_type.111]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:

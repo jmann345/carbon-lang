@@ -642,7 +642,10 @@ auto CheckUnit::FinishRun() -> void {
   // Fork (OV-2): every member of an `overload fn` set declared in the API
   // file must be defined by the API file or this implementation file
   // (fork/overload/plan.md §1.B.7). Checked once, before the resolution
-  // cycles below (57bf903ef), since it does not depend on them: the marker's contract is that a marked-signature typo across the
+  // cycles below (57bf903ef), since it does not depend on them. The
+  // diagnostic is `CheckRequiredDefinitions`'s.
+  CARBON_DIAGNOSTIC(MissingDefinitionInImpl, Error,
+                    "no definition found for declaration in impl file");: the marker's contract is that a marked-signature typo across the
   // two files is diagnosed, rather than silently declaring a member that is
   // never defined and fails only at link time. The member's local function,
   // if this file loaded it, is found through the constant of its API

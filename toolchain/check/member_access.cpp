@@ -424,8 +424,9 @@ static auto LookupMemberNameInTypeScopesImpl(
                context.insts().Get(result.scope_result.target_inst_id()));
 
   // If the named entity has a constant value that depends on its specific,
-  // store the specific too. A `WrapperBinding` member — such as a choice's
-  // payload-free alternative constant — is itself not a constant (it binds a
+  // store the specific too. A `WrapperBinding` member (the match lane's; a
+  // choice's payload-free alternative was one until upstream d50576ca1 made it
+  // an `AliasBinding`, UA-3) is itself not a constant (it binds a
   // value-category result), but the value it binds can be a symbolic constant
   // of the scope's generic; the specific applies to that bound value. Without
   // capturing it here the specific would be lost: consumers of the `NameRef`

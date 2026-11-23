@@ -354,9 +354,17 @@ fn Test(c: C, s: S) -> i32 {
   return CallWrap(c) + CallWrap(c) + CallGet(c) + CallAll(s) + CallNext(s);
 }
 
-// --- self_facet_in_signature_required.carbon
+// --- fail_todo_self_facet_in_signature_required.carbon
 library "[[@TEST_NAME]]";
 
+// UA-3 (W-401; fork/upstream/ua3-plan.md D-UA3-13, R-5): since upstream
+// 05a7ecbd3 `Core.Destroy` is `SubobjectDestroy & DestroyImpl`; the class's
+// declared `DestroyImpl` answers its half, but the `SubobjectDestroy` half is
+// a synthesized witness that needs the complete class, so `Core.Slice(Self)`
+// and `Core.Optional(Self)` inside the definition no longer form ("cannot
+// convert type `Self` into type implementing `Core.OptionalStorage`"). The
+// out-of-line form after the class checks. The paragraph below is the
+// pre-advance record.
 // The workaround for `fail_todo_self_facet_in_signature`: a constraint that
 // requires, with `require impls`, the facet type that `Self` must satisfy can
 // name it in a signature (fill round 8, round 7's review 1 finding MAJOR-1).
@@ -428,7 +436,7 @@ class S {
   impl as Core.DestroyImpl {
     fn Op(unused ref self) {}
   }
-  // CHECK:STDERR:        ╭─┤ self_facet_in_signature_required.carbon:[[@LINE+14]]:19
+  // CHECK:STDERR:        ╭─┤ fail_todo_self_facet_in_signature_required.carbon:[[@LINE+14]]:19
   // CHECK:STDERR: ->     │   fn All(self) -> Core.Slice(Self);
   // CHECK:STDERR:        ·                   ┳━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                   ┗━━┫ error: cannot convert type `Self` into type implementing
@@ -443,7 +451,7 @@ class S {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn All(self) -> Core.Slice(Self);
-  // CHECK:STDERR:        ╭─┤ self_facet_in_signature_required.carbon:[[@LINE+14]]:20
+  // CHECK:STDERR:        ╭─┤ fail_todo_self_facet_in_signature_required.carbon:[[@LINE+14]]:20
   // CHECK:STDERR: ->     │   fn Next(self) -> Core.Optional(Self);
   // CHECK:STDERR:        ·                    ┳━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                    ┗━━┫ error: cannot convert type `Self` into type implementing

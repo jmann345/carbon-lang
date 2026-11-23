@@ -256,7 +256,8 @@ static auto CanDestroyArray(Context& context, SemIR::LocId loc_id,
 
 // Returns true if `class_type` should impl `Destroy`. `query_is_symbolic` is
 // whether the QUERY constant is symbolic — the same
-// `query_self_const_id.is_symbolic()` fact `LookupDestroyWitness` branches on
+// `query_self_const_id.is_symbolic()` fact `LookupSubobjectDestroyWitness`
+// branches on
 // to defer witness BUILDING, threaded down from the `CanDestroyType` entry so
 // that yes/no and build/defer key on one predicate (fork/b2/plan.md §2.2).
 static auto CanDestroyClass(Context& context, SemIR::LocId loc_id,
@@ -289,7 +290,8 @@ static auto CanDestroyClass(Context& context, SemIR::LocId loc_id,
   // the repr is the dependent-layout sentinel (or a partially substituted
   // `CustomLayoutType`), which is exactly the walk that fails. The answer is
   // `NonTrivial`, never `Trivial`: it is only ever consumed as a yes/no —
-  // `LookupDestroyWitness` declines to BUILD a witness for symbolic selves,
+  // `LookupSubobjectDestroyWitness` declines to BUILD a witness for symbolic
+  // selves,
   // and each concrete monomorphization re-derives the real format from its
   // concrete fields (the S1 admitted-exception adapter shape — a payload
   // adapter with a user `Core.Destroy` impl — makes the concrete choice
@@ -924,7 +926,8 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
       case CARBON_KIND(SemIR::ClassType class_type): {
         const auto& class_info = context.classes().Get(class_type.class_id);
         // A C++-owned class is destroyed by its imported C++ destructor
-        // (`BuildDestroyWitness` in cpp/impl_lookup.cpp); never assume
+        // (`BuildCppSubobjectDestroyWitness` in cpp/impl_lookup.cpp); never
+        // assume
         // triviality for it.
         if (context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
           return false;
@@ -1023,7 +1026,7 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
   return true;
 }
 
-// Calls `self.<field>.(Destroy.SelfDestruct)` for a field in a `StructType`.
+// Calls `SelfDestruct(ref self.<field>)` for a field in a `StructType`.
 static auto DestroyStructFields(
     Context& context, SemIR::LocId loc_id, SemIR::InstId callee_self_param_id,
     llvm::ArrayRef<SemIR::StructTypeField> struct_fields) -> void {
@@ -1057,7 +1060,7 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
             GetSingletonType(context, SemIR::IntLiteralType::TypeInstId);
 
         // TODO: Significantly reduce how much SemIR we output by replacing O(N)
-        // calls to `Destroy.SelfDestruct` loop over the array that calls the
+        // calls to `SelfDestruct` loop over the array that calls the
         // method in its body.
         //
         // Add an `impl` for `Core.Destroy` on `Core.Array` containing a loop,
@@ -1473,7 +1476,7 @@ auto BuildPrimitiveCopyWitness(
 // Returns the custom witness to use for copying a choice type or a native
 // `union`, or nullopt for every other self so that classes, tuples, and
 // primitives keep their landed behavior. See `LookupCustomWitness`. Mirrors
-// `LookupDestroyWitness` below.
+// `LookupSubobjectDestroyWitness` below.
 //
 // Unions (docs/design/unions.md, "Initialization and assignment"): because
 // every field is trivially copyable, "every union is itself trivially
@@ -1530,7 +1533,8 @@ static auto LookupChoiceCopyWitness(
   if (!build_witness || query_self_const_id.is_symbolic()) {
     // The choice can be copied, but we shouldn't make a witness right now: a
     // symbolic self defers building to each concrete monomorphization — the
-    // same posture as `LookupDestroyWitness` and `CanDestroyClass`'s choice
+    // same posture as `LookupSubobjectDestroyWitness` and `CanDestroyClass`'s
+    // choice
     // clause, justified by the same SF-6 per-specific payload guarantee.
     return SemIR::InstId::None;
   }

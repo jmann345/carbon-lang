@@ -461,25 +461,24 @@ fn Use() -> i32 {
   return Box(i32).Get() + Box(bool).Get() + Box2(bool).Get() + Box2(i32).Get(5);
 }
 
-// --- fail_todo_generic_member_default.carbon
+// --- generic_member_default.carbon
 
 library "[[@TEST_NAME]]";
 
-// TODO(UA-3, W-360): a generic member's defaulted non-generic parameter is
-// supplied to deduction by upstream 503f09037, which this trunk predates.
-// Until then deduction against a short argument list deduces nothing, so the
-// set rejects the member with the deduction reason exactly where the plain
-// call of the same generic function fails to deduce.
+// UA-3 (W-360; fork/upstream/ua3-plan.md D-UA3-9, R-1): upstream 503f09037
+// supplies a generic member's defaulted non-generic parameter to deduction, so
+// the short call `G(true)` deduces `T` and selects the generic member where
+// trunk's deduction (which deduced nothing against a short argument list)
+// rejected it with the deduction reason.
 overload fn G[T: type](unused x: T, y: i32 = 2) -> i32 { return y; }
 
 fn P[T: type](unused x: T, y: i32 = 2) -> i32 { return y; }
 
 fn Use() -> i32 { return G(true, 5) + G(true) + P(true); }
 
-// Until then a later member that accepts the short call is selected with no
-// diagnostic: `F(true)` calls `F(b: bool)` today, and will call the generic
-// member once deduction appends its default. UA-3's refill of this split shows
-// that change, which the decision log records before the golden moves.
+// The selection change UA-3 recorded before this golden moved (D-UA3-9):
+// `F(true)` called the later member `F(b: bool)` before the advance and calls
+// the generic member once deduction appends its default, the first match.
 overload fn F[T: type](unused x: T, y: i32 = 2) -> i32 { return y; }
 overload fn F(unused b: bool) -> i32 { return -1; }
 
@@ -1694,7 +1693,7 @@ fn Use() -> i32 { return F(1) + F(1, 5); }
 // CHECK:STDOUT:   return %F.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_todo_generic_member_default.carbon = $fail_todo_generic_member_default
+// CHECK:STDOUT: --- generic_member_default.carbon = $generic_member_default
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -1705,13 +1704,13 @@ fn Use() -> i32 { return F(1) + F(1, 5); }
 // CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
-// CHECK:STDOUT:   %F.type.eb3ec9.1: type = fn_type @F.loc19 [concrete]
+// CHECK:STDOUT:   %F.type.eb3ec9.1: type = fn_type @F.loc18 [concrete]
 // CHECK:STDOUT:   %F.7088cc.1: %F.type.eb3ec9.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %F.overload_set.type: type = overload_set_type @F.overload_set [concrete]
 // CHECK:STDOUT:   %F.overload_set.value: %F.overload_set.type = overload_set_value @F.overload_set [concrete]
 // CHECK:STDOUT:   %UseLater.type: type = fn_type @UseLater [concrete]
 // CHECK:STDOUT:   %UseLater: %UseLater.type = struct_value () [concrete]
-// CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F.7088cc.1, @F.loc19(bool) [concrete]
+// CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F.7088cc.1, @F.loc18(bool) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1720,7 +1719,7 @@ fn Use() -> i32 { return F(1) + F(1, 5); }
 // CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc23: Core.Form = init_form %i32 [concrete = constants.%.0b3]
+// CHECK:STDOUT:     %.loc22: Core.Form = init_form %i32 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %return.param: ref %i32 = out_param call_param0
 // CHECK:STDOUT:     %return: ref %i32 = return_slot %return.param
 // CHECK:STDOUT:   }
@@ -1728,11 +1727,11 @@ fn Use() -> i32 { return F(1) + F(1, 5); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @UseLater() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %F.ref.loc23_31: %F.overload_set.type = name_ref F, file.%F.overload_set.value [concrete = constants.%F.overload_set.value]
+// CHECK:STDOUT:   %F.ref.loc22_31: %F.overload_set.type = name_ref F, file.%F.overload_set.value [concrete = constants.%F.overload_set.value]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete = constants.%true]
-// CHECK:STDOUT:   %F.ref.loc23_37: %F.type.eb3ec9.1 = name_ref F, file.%F.decl.loc19 [concrete = constants.%F.7088cc.1]
-// CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F.ref.loc23_37, @F.loc19(bool) [concrete = constants.%F.specific_fn]
-// CHECK:STDOUT:   %F.call: init %i32 = call %F.specific_fn(%true, @F.loc19.%.loc19_46.2)
+// CHECK:STDOUT:   %F.ref.loc22_37: %F.type.eb3ec9.1 = name_ref F, file.%F.decl.loc18 [concrete = constants.%F.7088cc.1]
+// CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F.ref.loc22_37, @F.loc18(bool) [concrete = constants.%F.specific_fn]
+// CHECK:STDOUT:   %F.call: init %i32 = call %F.specific_fn(%true, @F.loc18.%.loc18_46.2)
 // CHECK:STDOUT:   return %F.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

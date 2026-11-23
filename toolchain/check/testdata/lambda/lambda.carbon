@@ -175,10 +175,14 @@ fn TestAsTemplateArgument() {
   PassToTemplate(id_fn);
 }
 
-// --- fail_todo_as_non_constant_template_argument.carbon
+// --- as_non_constant_template_argument.carbon
 library "[[@TEST_NAME]]";
 
-// TODO: This should work even when `f` is not constant.
+// Fork (TP-1; UA-3 R-4): upstream's TODO here reads "This should work even
+// when `f` is not constant", and upstream 7a3608bab still rejects the call; the
+// fork performs `f(42)` as a `CallAction` in each specific of `PassToTemplate`
+// (fork/templates/plan.md), so the split passes. Watched as a convergence
+// candidate (fork/upstream/ua3-plan.md review fold A-m1).
 fn PassToTemplate[template F: type](f: F) { f(42); }
 
 alias id_fn = fn (x: i32) -> i32 { return x; };

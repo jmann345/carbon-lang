@@ -57,14 +57,19 @@ fn HoldGeneric[T: Core.Copy & Core.Destroy](a: T) -> bool {
 }
 //@dump-sem-ir-end
 
-// --- incomplete_self_signature.carbon
+// --- fail_todo_incomplete_self_signature.carbon
 library "[[@TEST_NAME]]";
 
 // Item 10 (FO-1, D-FO1-1): a class with its own `Copy` and `Destroy` impls
 // names `Core.Optional(Self)` in a method's signature inside its definition.
 // Forming `Core.Optional(S)` looks up `DefaultOptionalStorage(S)`'s `Destroy`
-// while `S` is incomplete; the class's own `Destroy` impl answers that lookup
-// without completing `S`.
+// while `S` is incomplete; the class's own `Destroy` impl answered that lookup
+// without completing `S` until UA-3 (W-401; fork/upstream/ua3-plan.md
+// D-UA3-13, R-5): since upstream 05a7ecbd3 `Core.Destroy` is `SubobjectDestroy
+// & DestroyImpl`, the declared `DestroyImpl` answers its half only and the
+// `SubobjectDestroy` half is a synthesized witness that needs the complete
+// class. The out-of-line form `fn Next(s: S) -> Core.Optional(S)` after the
+// class checks.
 class S {
   impl as Core.Copy {
     fn Op(unused self) -> Self { return {}; }
@@ -72,7 +77,7 @@ class S {
   impl as Core.DestroyImpl {
     fn Op(unused ref self) {}
   }
-  // CHECK:STDERR:        ╭─┤ incomplete_self_signature.carbon:[[@LINE+14]]:20
+  // CHECK:STDERR:        ╭─┤ fail_todo_incomplete_self_signature.carbon:[[@LINE+14]]:20
   // CHECK:STDERR: ->     │   fn Next(self) -> Core.Optional(Self);
   // CHECK:STDERR:        ·                    ┳━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                    ┗━━┫ error: cannot convert type `Self` into type implementing

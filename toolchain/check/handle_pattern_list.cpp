@@ -277,10 +277,20 @@ auto HandleParseNode(Context& context,
 
 auto HandleParseNode(Context& context,
                      Parse::PatternListUnderscoreFieldId node_id) -> bool {
-  // Fork (W-077, W-372): the `_` field discard is not an element. It is left
-  // on the node stack for the enclosing struct pattern's end handler, which
-  // records it on the `StructPattern` (`has_trailing_discard`); the element
-  // region the preceding comma (or the start) opened stays pending and empty.
+  // Fork (W-077, W-372): in the refutable contexts (a `match` arm's pattern,
+  // a pattern condition, `let`-`else`: `FullPatternStack::Kind::MatchCaseArm`)
+  // the `_` field discard is not an element. It is left on the node stack for
+  // the enclosing struct pattern's end handler, which records it on the
+  // `StructPattern` (`has_trailing_discard`) for the match pre-work that walks
+  // the scrutinee's own type; the element region the preceding comma (or the
+  // start) opened stays pending and empty. Every other lane (`let`, `var`,
+  // parameters, class-scope `let`) is upstream's conversion-first lane, which
+  // converts the initializer to the pattern's own struct type and would read
+  // no discard, so it keeps upstream's TODO (W-079; UA-3 review fold A-M2).
+  if (!context.full_pattern_stack().CurrentKindIs(
+          FullPatternStack::Kind::MatchCaseArm)) {
+    return context.TODO(node_id, "Struct pattern underscore field");
+  }
   context.node_stack().Push(node_id);
   return true;
 }

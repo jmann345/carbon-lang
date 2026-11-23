@@ -135,21 +135,14 @@ let {a: i32, .b = c: bool} = {.b = true, .a = 1};
 library "[[@TEST_NAME]]";
 
 //@dump-sem-ir-begin
-// CHECK:STDERR:        ╭─┤ fail_todo_underscore.carbon:[[@LINE+7]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_underscore.carbon:[[@LINE+7]]:19
 // CHECK:STDERR: ->     │ let {.a = x: i32, _} = {.a = 1, .b = ()};
-// CHECK:STDERR:        ·                        ━━━━┳━━━━━━━━━━━━
-// CHECK:STDERR:        ·                            ┗━━┫ error: struct `{.a: i32}` has no field named `b`
-// CHECK:STDERR:        ·                               ┃        [StructInitUnexpectedFieldInLiteral]
+// CHECK:STDERR:        ·                   ┳
+// CHECK:STDERR:        ·                   ┗━━┫ error: semantics TODO: `Struct pattern underscore field`
+// CHECK:STDERR:        ·                      ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let {.a = x: i32, _} = {.a = 1, .b = ()};
-// CHECK:STDERR:        ╭─┤ fail_todo_underscore.carbon:[[@LINE+7]]:25
-// CHECK:STDERR: ->     │ let {.a = y: i32, _,} = {.a = 1, .b = ()};
-// CHECK:STDERR:        ·                         ━━━┳━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                            ┗━━┫ error: struct `{.a: i32}` has no field named `b`
-// CHECK:STDERR:        ·                               ┃        [StructInitUnexpectedFieldInLiteral]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 let {.a = y: i32, _,} = {.a = 1, .b = ()};
 //@dump-sem-ir-end
 
@@ -1103,46 +1096,6 @@ let {.a = x: ()} = ((), ());
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_todo_underscore.carbon = $fail_todo_underscore
-// CHECK:STDOUT:
-// CHECK:STDOUT: constants {
-// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
-// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
-// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
-// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %x.patt: %pattern_type.d94 = value_binding_pattern x [concrete]
-// CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: %i32} [concrete]
-// CHECK:STDOUT:   %pattern_type.243: type = pattern_type %struct_type.a [concrete]
-// CHECK:STDOUT:   %.5f0: %pattern_type.243 = struct_pattern (%x.patt), true [concrete]
-// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete]
-// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
-// CHECK:STDOUT:   %struct_type.a.b: type = struct_type {.a: Core.IntLiteral, .b: %empty_tuple.type} [concrete]
-// CHECK:STDOUT:   %struct: %struct_type.a.b = struct_value (%int_1, %empty_tuple) [concrete]
-// CHECK:STDOUT:   %y.patt: %pattern_type.d94 = value_binding_pattern y [concrete]
-// CHECK:STDOUT:   %.595: %pattern_type.243 = struct_pattern (%y.patt), true [concrete]
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: file {
-// CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %x.patt: %pattern_type.d94 = value_binding_pattern x [concrete = constants.%x.patt]
-// CHECK:STDOUT:     %.loc12: %pattern_type.243 = struct_pattern (%x.patt), true [concrete = constants.%.5f0]
-// CHECK:STDOUT:   }
-// CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %y.patt: %pattern_type.d94 = value_binding_pattern y [concrete = constants.%y.patt]
-// CHECK:STDOUT:     %.loc20: %pattern_type.243 = struct_pattern (%y.patt), true [concrete = constants.%.595]
-// CHECK:STDOUT:   }
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @__global_init() {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %int_1.loc12: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
-// CHECK:STDOUT:   %.loc12_39: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc12_40: %struct_type.a.b = struct_literal (%int_1.loc12, %.loc12_39) [concrete = constants.%struct]
-// CHECK:STDOUT:   %int_1.loc20: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
-// CHECK:STDOUT:   %.loc20_40: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc20_41: %struct_type.a.b = struct_literal (%int_1.loc20, %.loc20_40) [concrete = constants.%struct]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_no_matching_field.carbon = $fail_no_matching_field
 // CHECK:STDOUT:

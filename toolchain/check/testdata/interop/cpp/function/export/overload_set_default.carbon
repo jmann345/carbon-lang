@@ -58,14 +58,16 @@ inline int CallOne() { return Carbon::F(1); }
 fn Use() -> i32 { return F(1) + Cpp.CallOne(); }
 //@dump-sem-ir-end
 
-// --- fail_cpp_omitted.carbon
+// --- cpp_omitted.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// No other member is viable for one argument in C++, so Clang rejects the
-// call that Carbon accepts.
+// UA-3 (W-361; fork/upstream/ua3-plan.md D-UA3-9, R-2; R30 (c)): each exported
+// member's C++ declaration carries its defaults since upstream 9799a2326,
+// c7de72757 and 8fdc8ebc3, so `Carbon::F(1)` selects `F(int, int = 2)` as
+// Carbon does; before the advance Clang rejected the one-argument call.
 overload fn F(x: i32, y: i32 = 2) -> i32 { return x * 10 + y; }
 overload fn F(unused b: bool, unused c: bool) -> i32 { return -1; }
 

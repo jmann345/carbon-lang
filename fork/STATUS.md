@@ -18,7 +18,7 @@ Last updated: 2026-11-30
 | Integration branch (`trunk`) | `cb7821735` (2026-11-23) |
 | Upstream merge-base | `c1e83b0b7` (2026-10-05) |
 | Upstream `trunk` tip (observed) | `89dedca86` (2026-11-26; 235 commits ahead) |
-| Authoritative CI gate | Google Cloud Build (`fork/ci/cloudbuild.yaml`, pending owner setup) |
+| Authoritative CI gate | GitHub-hosted `.github/workflows/fork_ci.yaml` (free/unlimited 16 GB RAM on public repositories; upstream workflows disabled with `gh workflow disable`; optional GCP backup in `fork/ci/`) |
 | Last hosted scoreboard (`scoreboard.json`) | `131 PASS / 0 FAIL / 19 SKIP` (2026-10-06, stale) |
 | Last container-measured scoreboard | `226 PASS / 0 FAIL / 15 SKIP` over 241 programs, 51/56 bullets (unverified by Bazel/libc++/LLVM assertions) |
 | Gap-analysis table (`fork/gap-analysis.md`) | **37 DONE / 17 PARTIAL / 2 MISSING / 0 DESIGN-ONLY** |
@@ -30,24 +30,24 @@ never edit overlapping files concurrently.
 
 | PR / Branch | Scope / Lane | Touched Subsystems (Lock) | State |
 | --- | --- | --- | --- |
-| `dev/ci-and-governance-reset` | Cloud Build CI + lean governance reset | `fork/ci/`, `AGENTS.md`, `fork/*.md`, `docs/design/` (4 link fixes) | Open (PR pending) |
+| `dev/ci-and-governance-reset` | GitHub-hosted `fork_ci.yaml` + GCP fallback + lean governance reset | `.github/workflows/fork_*.yaml`, `fork/ci/`, `AGENTS.md`, `fork/*.md`, `docs/design/` (4 link fixes) | Open (PR 72) |
 | `claude/carbon-fork-0-1-ua3` | Superseded by full sync to `89dedca86` | `fork/upstream/ua3-plan.md` | Superseded — do not merge |
 | PR 53 (`claude/carbon-fork-0-1-safe`) | Stale SAFE-1/2/3 docs (`bound` removed upstream in `bd116f5e8`) | `docs/design/safety/` | Closing — fresh doc after upstream sync |
 
 ## Prioritized Next Actions
 
-1.  **Bring up Google Cloud Build CI (Owner + PR 72):** Complete the 5-minute
-    setup in [fork/ci/README.md](/fork/ci/README.md) and run
-    `fork/ci/cloudbuild.yaml` against `trunk` to establish an authoritative
-    Bazel
-    -   libc++ + LLVM-assertions + gtest + conformance baseline across the 20
-        November PRs.
+1.  **Re-enable GitHub-hosted Actions and silence upstream noise (Owner + PR
+    72):** Re-enable GitHub Actions on `jmann345/carbon-lang`, disable all 15
+    noisy upstream workflows with `gh workflow disable` (leaving only
+    `fork_ci.yaml` active), merge PR 72, and run `Fork CI` (`gate`) against
+    `trunk` to establish an authoritative Bazel, libc++, LLVM-assertions, gtest,
+    and conformance baseline across the 20 November PRs.
 2.  **Upstream Sync to `89dedca86` (Phase 1):** Advance directly from
     `c1e83b0b7` to current upstream `trunk` (`89dedca86` or newer). Replace
     overlapping fork implementations with upstream's (`StructPattern`
     `c6b54b57e`, `AddrOfAction` `dbf02ad10`, `GlobalRef` `d50576ca1`, `Destroy`/`SubobjectDestroy`
     `05a7ecbd3`, `OperandDependence` `4286832b4`, `Core.Array` `947c1eb52`).
-    Retire `fork/tools/carbonbuild/` once Cloud Build CI is proven green.
+    Retire `fork/tools/carbonbuild/` once `Fork CI` is proven green.
 3.  **Exporting Carbon operator overloads to C++ (`W-054`, MISSING):** Design a
     clean export mechanism that does not leak into Carbon's own Clang Sema
     lookup (solving why `OX-1` parked).

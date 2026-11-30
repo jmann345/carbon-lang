@@ -2,7 +2,9 @@
 # Exceptions. See /LICENSE for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-# Authoritative PR verification gate on Google Cloud Build.
+# Optional backup CI gate on Google Cloud Build (defaulting to the 2,500
+# free build-minutes/month e2-standard-2 pool; primary CI is GitHub-hosted
+# .github/workflows/fork_ci.yaml).
 # Runs:
 #   1. prek (--all-files)
 #   2. bazel test //toolchain/... (file_test + C++ unit tests + libc++ + LLVM assertions)
@@ -43,6 +45,7 @@ steps:
         build --action_env=BAZEL_REMOTE_CACHE_KEY=github-action-ubuntu-22.04
         build --noremote_upload_local_results
         build --jobs=32
+        build --local_ram_resources=6144
         build --nostamp
         build --verbose_failures
         test --test_output=errors
@@ -138,5 +141,4 @@ steps:
 
 timeout: '2700s'
 options:
-  machineType: 'E2_HIGHCPU_8'
   logging: CLOUD_LOGGING_ONLY

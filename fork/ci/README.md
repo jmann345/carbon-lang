@@ -4,46 +4,49 @@ Exceptions. See /LICENSE for license information.
 SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -->
 
-# Google Cloud Build CI Setup
+# Google Cloud Build CI Fallback
 
-This directory replaces disabled GitHub Actions with **Google Cloud Build** as
-the fork's authoritative Bazel verification gate, funded by the owner's monthly
+Primary CI for this fork is GitHub-hosted `.github/workflows/fork_ci.yaml`
+(free, unlimited 4 vCPU / 16 GB RAM runners on public repositories). This
+directory provides an **optional Google Cloud Build backup** funded by Cloud
+Build's 2,500 free `e2-standard-2` build-minutes/month and the owner's monthly
 Google Developer Program Cloud credits ($10/month with Google AI Pro).
 
-## Why Cloud Build works well here
-
--   Upstream Carbon's public read-only Bazel remote cache lives in Google Cloud
-    Storage (`https://storage.googleapis.com/carbon-builds-github-v1`), giving
-    Cloud Build intra-GCP download speeds.
--   `fork/ci/Dockerfile` pre-bakes Ubuntu 22.04, LLVM 21.1.8 (at
-    `/home/runner/llvm` to match upstream's `github-action-ubuntu-22.04` Bazel
-    cache key), Bazelisk, `uv`, and Node 20.
--   `E2_HIGHCPU_8` costs $0.016/build-minute (~$0.08 to $0.16 per PR gate run),
-    so $10/month covers roughly 60 to 125 full Bazel + conformance runs.
-
-## One-time owner setup (about 5 minutes)
+## Cost & Billing Guardrails (Read First)
 
 <!-- google-doc-style-ignore -->
 
-1.  **Claim monthly credits and set a budget alert:**
-    -   Sign into Google AI Studio (`https://aistudio.google.com`) with your
-        Google AI Pro account and claim the Google Developer Program Cloud
-        credits on your GCP billing account.
-    -   In GCP Console → **Billing → Budgets & alerts**, create a monthly budget
-        of **$8** with email alerts at 50%, 80%, and 100%.
+-   **GCP budget alerts do NOT automatically stop spending.** To guarantee $0
+    extra card charges:
+    -   Use a **Prepay billing account** (from Google AI Studio) with
+        **Auto-Reload turned OFF** (or Monthly Auto-Charge Limit set to `$0`),
+        so builds stop cleanly when monthly credits hit `$0`.
+    -   If using a postpaid GCP billing account instead, wire GCP's standard
+        Budget Pub/Sub kill Cloud Function at `$8.50` to unlink billing
+        automatically.
+-   **Free-tier default:** `fork/ci/cloudbuild.yaml` uses the default
+    `e2-standard-2` pool (2,500 free build-minutes/month, 8 GB RAM with
+    `--local_ram_resources=6144`). `E2_HIGHCPU_8` ($0.0156/min) and
+    `E2_HIGHCPU_32` ($0.062/min) are billed from minute 1 and should be reserved
+    for heavy one-off runs (such as LLVM rolls).
+-   **Remote cache:** Upstream's public read-only GCS Bazel cache
+    (`https://storage.googleapis.com/carbon-builds-github-v1`) runs at intra-GCP
+    speeds; `fork/ci/Dockerfile` installs LLVM 21.1.8 at `/home/runner/llvm` to
+    match upstream's `github-action-ubuntu-22.04` cache key.
 
-2.  **Create a GCP project and enable APIs:**
+## Optional Setup (Only If Needed as Backup)
+
+1.  **Claim monthly credits and disable auto-reload:**
+    -   Sign into Google AI Studio (`https://aistudio.google.com`) with your
+        Google AI Pro account, claim the Google Developer Program Cloud credits,
+        and confirm Prepay **Auto-Reload is OFF**.
+2.  **Enable APIs and build the builder image once:**
 
     ```bash
-    export PROJECT_ID="carbon-fork-ci"   # or your existing project ID
+    export PROJECT_ID="carbon-fork-ci"
     gcloud config set project "$PROJECT_ID"
     gcloud services enable cloudbuild.googleapis.com artifactregistry.googleapis.com
-    ```
 
-3.  **Create the Artifact Registry repository and build the builder image
-    once:**
-
-    ```bash
     gcloud artifacts repositories create carbon-ci \
       --repository-format=docker \
       --location=us-central1 \
@@ -52,31 +55,16 @@ Google Developer Program Cloud credits ($10/month with Google AI Pro).
     gcloud builds submit --config=fork/ci/cloudbuild-image.yaml .
     ```
 
-4.  **Connect GitHub PR triggers (Cloud Build GitHub App):**
-    -   In GCP Console → **Cloud Build → Triggers → Connect repository (2nd
-        gen)**, authorize the Google Cloud Build GitHub App on
-        `jmann345/carbon-lang`.
-    -   Create one PR trigger:
-        -   **Event:** Pull request (targeting `^trunk$`)
-        -   **Configuration:** Cloud Build configuration file →
-            `fork/ci/cloudbuild.yaml`
-        -   **Comment control:** Require approval for external PRs (your own
-            account PRs trigger automatically).
-    -   Every PR against `trunk` will now receive an authoritative Cloud Build
-        check running `prek`, `bazel test //toolchain/...`,
-        `fork/conformance/runner.py`, and diff-scoped `clangd-tidy`.
+3.  **Run an on-demand build or golden autoupdate:**
 
-5.  **(Optional) On-demand golden autoupdate:**
-    -   Create a GCS bucket (`gs://<your-bucket>`) with a 7-day lifecycle rule,
-        then run:
+    ```bash
+    # Free-tier e2-standard-2 gate run:
+    gcloud builds submit --config=fork/ci/cloudbuild.yaml .
 
-        ```bash
-        gcloud builds submit \
-        --config=fork/ci/cloudbuild-autoupdate.yaml \
-        --substitutions=_PATCH_BUCKET=<your-bucket> .
-        ```
-
-    -   Download `autoupdate.patch` from the build artifacts URL and apply it
-        with `git apply` — never hand-edit golden `CHECK` lines.
+    # On-demand golden autoupdate (emits autoupdate.patch into GCS):
+    gcloud builds submit \
+      --config=fork/ci/cloudbuild-autoupdate.yaml \
+      --substitutions=_PATCH_BUCKET=<your-bucket> .
+    ```
 
 <!-- google-doc-style-resume -->

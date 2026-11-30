@@ -33,8 +33,8 @@ For active fork design decisions (`F-001` through `F-021`), see
     ends with what you measured, what you did not measure, and what is open.
 -   **Verification**: Always run relevant checks. Never claim a result you did
     not measure. Never use the owner's machine for heavy C++/LLVM/Bazel builds;
-    use Google Cloud Build ([fork/ci/README.md](/fork/ci/README.md)) for Bazel
-    CI.
+    use GitHub-hosted CI (`.github/workflows/fork_ci.yaml`, with optional GCP
+    Cloud Build fallback in [fork/ci/README.md](/fork/ci/README.md)).
 -   **Pre-push lint**: Run `uvx prek run --all-files` and
     `python3 -B fork/conformance/runner.py --self-test` before every push.
 

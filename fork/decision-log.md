@@ -19,8 +19,9 @@ deliberations are archived in git history at commit `cb7821735`.
     on a staging branch; when upstream and fork implementations overlap, replace
     the fork's code with upstream's (`fork/rulebook.md` R1).
 -   **F-005 (2026-07-19, superseded 2026-11-30):** Heavy Bazel/LLVM CI moved off
-    the owner's PC to Google Cloud Build (`fork/ci/cloudbuild.yaml`). Never run
-    heavy builds on the owner's machine.
+    the owner's PC to GitHub-hosted `Fork CI` (`.github/workflows/fork_ci.yaml`,
+    with optional Google Cloud Build fallback in `fork/ci/`). Never run heavy
+    builds on the owner's machine.
 -   **DR-0 (2026-10-21):** Direction drifts from upstream Carbon are not
     permitted. Fork spellings realign to upstream's recorded direction.
 

@@ -1,0 +1,222 @@
+# Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+# Exceptions. See /LICENSE for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# Single authoritative CI workflow for jmann345/carbon-lang on GitHub-hosted
+# runners (free and unlimited for public repositories, 4 vCPU / 16 GB RAM).
+#
+# Design principles (zero noise, zero inbox spam, zero owner-PC usage):
+#   - Triggers ONLY on non-draft pull requests against `trunk` and manual
+#     `workflow_dispatch`. Never triggers on `push` or `schedule`.
+#   - Never runs `git push` from CI (uploads scoreboard/autoupdate artifacts
+#     instead, eliminating branch-push race failures).
+#   - Skips heavy Bazel/conformance/clangd-tidy jobs automatically on
+#     docs-only PRs so they finish green in ~2 minutes.
+
+name: 'Fork CI'
+
+on:
+  pull_request:
+    branches: [trunk]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description:
+          'gate (full CI) | autoupdate (generate golden patch artifact)'
+        required: true
+        default: 'gate'
+        type: choice
+        options: [gate, autoupdate]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: fork-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: 'Lint & Self-Test'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.mode == 'gate') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.draft ==
+      false)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    outputs:
+      has_code: ${{ steps.changes.outputs.code }}
+      has_cpp: ${{ steps.changes.outputs.cpp }}
+      cpp_files: ${{ steps.changes.outputs.cpp_files }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect changed areas
+        id: changes
+        uses: dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36 # v3.0.2
+        with:
+          list-files: 'shell'
+          filters: |
+            code:
+              - 'toolchain/**'
+              - 'core/**'
+              - 'common/**'
+              - 'testing/**'
+              - 'bazel/**'
+              - 'cmake/**'
+              - 'examples/**'
+              - 'scripts/**'
+              - 'MODULE.bazel'
+              - 'MODULE.bazel.lock'
+              - 'fork/conformance/**'
+            cpp:
+              - added|modified: '{**/*.cpp,**/*.h}'
+              - '!**/*.tpl.h'
+              - '!fork/conformance/programs/**'
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        with:
+          enable-cache: true
+          version: '0.11.15'
+
+      - name: Run conformance runner self-test
+        run: python3 -B fork/conformance/runner.py --self-test
+
+      - name: Run prek on changed files (plus repo-wide check-links)
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          BASE="${{ github.event.pull_request.base.sha }}"
+          uvx prek run --from-ref "$BASE" --to-ref HEAD
+          uvx prek run check-links --all-files
+
+  toolchain-gate:
+    name: 'Bazel Test & Conformance'
+    needs: [lint]
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.mode == 'gate') ||
+      (github.event_name == 'pull_request' && needs.lint.outputs.has_code ==
+      'true')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Build setup (upstream public read-only GCS remote cache)
+        uses: ./.github/actions/build-setup-common
+        with:
+          matrix_runner: 'ubuntu-22.04'
+          remote_cache_upload: '--noremote_upload_local_results'
+
+      - name: Run full prek (--all-files)
+        run: |
+          set -euo pipefail
+          mv user.bazelrc "$RUNNER_TEMP/user.bazelrc"
+          uvx prek run --all-files
+          mv "$RUNNER_TEMP/user.bazelrc" user.bazelrc
+
+      - name:
+          Test //toolchain/... (file_test + C++ unit tests + libc++ + LLVM
+          assertions)
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: |
+          set -euo pipefail
+          ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
+            test //toolchain/...
+
+      - name: Build toolchain tarball & run conformance suite
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: |
+          set -euo pipefail
+          ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
+            build -c opt //toolchain/install:carbon_toolchain_tar
+          DEST="$RUNNER_TEMP/conformance-toolchain"
+          rm -rf "$DEST" && mkdir -p "$DEST"
+          tar xf bazel-bin/toolchain/install/carbon_toolchain-*.tar -C "$DEST"
+          CARBON=$(echo "$DEST"/carbon_toolchain-*/bin/carbon)
+          "$CARBON" version
+          python3 -B fork/conformance/runner.py \
+            --toolchain "$CARBON" \
+            --out "$RUNNER_TEMP/conformance-out"
+          python3 - "$RUNNER_TEMP/conformance-out/scoreboard.json" <<'PYEOF'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          totals = d['totals']
+          fails = sum(
+              totals.get(k, 0)
+              for k in ('COMPILE-FAIL', 'LINK-FAIL', 'RUN-FAIL',
+                        'OUTPUT-MISMATCH', 'DIFF-MISMATCH'))
+          print('CONFORMANCE TOTALS:', totals)
+          if fails:
+              raise SystemExit(f'{fails} conformance failure(s)')
+          PYEOF
+
+      - name: Upload conformance scoreboard artifact
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: conformance-scoreboard
+          path: ${{ runner.temp }}/conformance-out/scoreboard.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Run clangd-tidy on changed C++ files
+        if: needs.lint.outputs.has_cpp == 'true'
+        env:
+          FILTER_FILES: ${{ needs.lint.outputs.cpp_files }}
+        run: |
+          set -euo pipefail
+          ./scripts/create_compdb.py
+          uvx --with clangd-tidy==1.1.0.post2 clangd-tidy -p . -j 4 $FILTER_FILES
+
+  autoupdate:
+    name: 'Autoupdate Goldens (Patch Artifact)'
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'autoupdate'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Build setup (upstream public read-only GCS remote cache)
+        uses: ./.github/actions/build-setup-common
+        with:
+          matrix_runner: 'ubuntu-22.04'
+          remote_cache_upload: '--noremote_upload_local_results'
+
+      - name: Run autoupdate_testdata.py and emit patch
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: |
+          set -euo pipefail
+          python3 ./toolchain/autoupdate_testdata.py 2>&1 \
+            | tee "$RUNNER_TEMP/autoupdate.log"
+          if grep -qE 'Stack dump:|CHECK failure|CARBON_FATAL' \
+              "$RUNNER_TEMP/autoupdate.log"; then
+            echo "::error::a test crashed during autoupdate; refusing to emit partial patch"
+            exit 1
+          fi
+          git diff -- ':(glob)toolchain/**/testdata/**' \
+            > "$RUNNER_TEMP/autoupdate.patch"
+          echo "Patch lines: $(wc -l < "$RUNNER_TEMP/autoupdate.patch")"
+
+      - name: Upload golden autoupdate patch
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: autoupdate-patch
+          path: ${{ runner.temp }}/autoupdate.patch
+          retention-days: 7

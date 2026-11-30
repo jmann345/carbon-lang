@@ -30,11 +30,12 @@ lanes with real Bazel CI gates and lightweight cross-agent PR reviews.
     programs (with `.diff.cpp` C++17 oracles where applicable), and run `uvx
     prek run --all-files` plus `python3 -B fork/conformance/runner.py
     --self-test` before pushing.
-3.  **CI verification:** Let Google Cloud Build (`fork/ci/cloudbuild.yaml`) run
-    the full gate (`prek`, `bazel test //toolchain/...`, conformance suite,
-    diff-scoped `clangd-tidy`). If goldens need updating, run
-    `fork/ci/cloudbuild-autoupdate.yaml` and apply the patch — never hand-edit
-    `CHECK` lines.
+3.  **CI verification:** Mark the PR ready for review (Draft PRs do not trigger
+    CI) so GitHub-hosted `Fork CI` (`.github/workflows/fork_ci.yaml`) runs the
+    gate (`prek`, `bazel test //toolchain/...`, conformance suite, diff-scoped
+    `clangd-tidy`). If goldens need updating, dispatch `Fork CI` with
+    `mode=autoupdate`, download `autoupdate.patch`, and apply it — never
+    hand-edit `CHECK` lines.
 4.  **Cross-agent adversarial review (PR comment):** Mark the PR ready for
     review. The peer agent (never the PR author) reviews the diff and posts a
     structured PR comment:
@@ -54,8 +55,8 @@ lanes with real Bazel CI gates and lightweight cross-agent PR reviews.
     with new commits (never force-pushing or rewriting history) and replies with
     `[Author]`. If the PR has not converged after **2 fix rounds**, stop and tag
     the owner with a 5-line decision summary.
-6.  **Merge:** Once Cloud Build CI is green AND the peer's latest review comment
-    is `verdict=PASS`, merge into `trunk` with a merge commit (never squash) and
+6.  **Merge:** Once `Fork CI` is green AND the peer's latest review comment is
+    `verdict=PASS`, merge into `trunk` with a merge commit (never squash) and
     update [fork/STATUS.md](/fork/STATUS.md).
 
 ## Human-in-the-loop rule

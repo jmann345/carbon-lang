@@ -20,18 +20,18 @@ R33) is archived in git history at `cb7821735`.
     version and adopt upstream's. Never race upstream on subsystems it is
     actively rewriting.
 -   **R2. Real CI gate required to merge.** No PR merges to `trunk` without
-    green authoritative CI (`fork/ci/cloudbuild.yaml`: `prek --all-files`,
+    green authoritative CI (`.github/workflows/fork_ci.yaml`: `prek`,
     `bazel test //toolchain/...` with libc++ and LLVM assertions,
     `fork/conformance/runner.py` with 0 failures and zero regressions, and
     diff-scoped `clangd-tidy`). Never self-approve a degraded local build as
     mergeable.
 -   **R3. Anti-Goodhart (strict test integrity).** Never hand-edit golden
     `CHECK` lines in `toolchain/**/testdata/**` — change source lines only and
-    regenerate goldens through `toolchain/autoupdate_testdata.py`
-    (`fork/ci/cloudbuild-autoupdate.yaml`). Never weaken, delete, or `SKIP` a
-    previously passing test to make CI green. Never special-case test inputs in
-    compiler code. Derive expected outputs from the spec or differential C++17
-    oracles (`.diff.cpp`), never by copying the implementation's output.
+    regenerate goldens through `Fork CI` (`mode=autoupdate`, downloading the
+    patch artifact). Never weaken, delete, or `SKIP` a previously passing test
+    to make CI green. Never special-case test inputs in compiler code. Derive
+    expected outputs from the spec or differential C++17 oracles (`.diff.cpp`),
+    never by copying the implementation's output.
 -   **R4. Small, orthogonal PRs with real unit tests.** Target at most ~400
     changed C++ lines per PR. Do not stack multi-PR queues. Add C++ `*_test.cpp`
     unit tests for new compiler data structures and invariants alongside golden
@@ -56,11 +56,14 @@ R33) is archived in git history at `cb7821735`.
     [fork/STATUS.md](/fork/STATUS.md) to confirm no active PR owns the files you
     need. Open a Draft PR listing `Touches:` paths immediately to claim your
     lane.
--   **R9. Never use the owner's machine for builds; never edit `.github/`.**
-    Heavy C++/LLVM/Bazel builds run exclusively on Google Cloud Build
-    ([fork/ci/README.md](/fork/ci/README.md)). Only lightweight checks (`uvx
-    prek run`, `fork/conformance/runner.py --self-test`, git operations) run
-    locally. Keep `.github/` clean to avoid upstream merge conflicts.
+-   **R9. Never use the owner's machine for builds; never edit upstream
+    `.github/` files.** Heavy C++/LLVM/Bazel builds run exclusively on
+    GitHub-hosted `Fork CI` (`.github/workflows/fork_ci.yaml`) or the optional
+    Google Cloud Build fallback ([fork/ci/README.md](/fork/ci/README.md)). Only
+    lightweight checks (`uvx prek run`, `fork/conformance/runner.py
+    --self-test`, git operations) run locally. Never touch upstream workflow
+    files under `.github/` — silence them with `gh workflow disable` so upstream
+    merges stay conflict-free.
 -   **R10. Measure honestly; no model names.** Every count, SHA, and `file:line`
     must be exact and directly observed. End every status report and PR summary
     with what was measured, what was not measured, and what remains open. Do not

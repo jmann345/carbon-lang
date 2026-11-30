@@ -22,6 +22,7 @@ Last updated: 2026-11-30
 | Last hosted scoreboard (`scoreboard.json`) | `131 PASS / 0 FAIL / 19 SKIP` (2026-10-06, stale) |
 | Last container-measured scoreboard | `226 PASS / 0 FAIL / 15 SKIP` over 241 programs, 51/56 bullets (unverified by Bazel/libc++/LLVM assertions) |
 | Gap-analysis table (`fork/gap-analysis.md`) | **37 DONE / 17 PARTIAL / 2 MISSING / 0 DESIGN-ONLY** |
+| Last biweekly owner digest | Not yet sent (next cycle: 2026-12-01) |
 
 ## Active Lanes & File Locks
 
@@ -30,18 +31,17 @@ never edit overlapping files concurrently.
 
 | PR / Branch | Scope / Lane | Touched Subsystems (Lock) | State |
 | --- | --- | --- | --- |
-| `dev/ci-and-governance-reset` | GitHub-hosted `fork_ci.yaml` + GCP fallback + lean governance reset | `.github/workflows/fork_*.yaml`, `fork/ci/`, `AGENTS.md`, `fork/*.md`, `docs/design/` (4 link fixes) | Open (PR 72) |
+| `dev/ci-and-governance-reset` | GitHub-hosted `fork_ci.yaml` + oracle integrity guard + lean governance reset + `dominance_test_helpers.h` upstream fix | `.github/workflows/fork_*.yaml`, `fork/ci/`, `fork/conformance/runner.py`, `AGENTS.md`, `fork/*.md`, `docs/design/` (4 link fixes), `toolchain/sem_ir/dominance_test_helpers.h` | Open (PR 72) |
 | `claude/carbon-fork-0-1-ua3` | Superseded by full sync to `89dedca86` | `fork/upstream/ua3-plan.md` | Superseded — do not merge |
-| PR 53 (`claude/carbon-fork-0-1-safe`) | Stale SAFE-1/2/3 docs (`bound` removed upstream in `bd116f5e8`) | `docs/design/safety/` | Closing — fresh doc after upstream sync |
 
 ## Prioritized Next Actions
 
-1.  **Re-enable GitHub-hosted Actions and silence upstream noise (Owner + PR
-    72):** Re-enable GitHub Actions on `jmann345/carbon-lang`, disable all 15
-    noisy upstream workflows with `gh workflow disable` (leaving only
-    `fork_ci.yaml` active), merge PR 72, and run `Fork CI` (`gate`) against
-    `trunk` to establish an authoritative Bazel, libc++, LLVM-assertions, gtest,
-    and conformance baseline across the 20 November PRs.
+1.  **Land PR 72 and lock the fresh authoritative scoreboard:** Actions is
+    re-enabled and all 22 legacy/upstream workflows are disabled by way of
+    `gh workflow disable` (only `fork_ci.yaml` is active; PR 53 is closed).
+    Merge PR 72 once `Fork CI` and peer review pass, run `Fork CI` (`gate` and
+    `deep-verify`) on `trunk`, and commit the fresh `scoreboard.json` so the
+    monotonic ratchet enforces the real ~226-PASS floor.
 2.  **Upstream Sync to `89dedca86` (Phase 1):** Advance directly from
     `c1e83b0b7` to current upstream `trunk` (`89dedca86` or newer). Replace
     overlapping fork implementations with upstream's (`StructPattern`

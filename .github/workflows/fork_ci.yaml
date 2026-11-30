@@ -113,6 +113,9 @@ jobs:
 
       - name: Run prek on changed files (plus repo-wide check-links)
         if: github.event_name == 'pull_request'
+        env:
+          # Bazel-backed hooks run in full inside toolchain-gate (with build-setup-common).
+          SKIP: fix-cc-deps,check-build-graph,check-bazel-mod-deps,forbid-llvm-googletest
         run: |
           set -euo pipefail
           BASE="${{ github.event.pull_request.base.sha }}"

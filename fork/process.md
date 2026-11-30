@@ -76,3 +76,27 @@ owner can veto after the fact without blocking day-to-day engineering.
 Sync `upstream/trunk` roughly every 2 weeks in small, clean PRs rather than
 letting 200-commit merge walls accumulate. When upstream and fork work overlap,
 replace the fork's version with upstream's (rulebook R1).
+
+## Biweekly Owner Digest & Introspection
+
+On the **1st and 15th** of each month, the first agent to pick up the task
+produces a concise biweekly progress email for the owner (check the
+`Last biweekly owner digest` row in [fork/STATUS.md](/fork/STATUS.md) and open
+PRs/issues first so no duplicate digest is ever sent):
+
+1.  **Content:** Fetch `origin` and `upstream`, then report (a) what Google
+    completed upstream since the last digest, (b) what our agents completed on
+    the fork, (c) honest scoreboard/milestone status and top 1–3 risks, and (d)
+    a short **Introspection** section noting 1–3 concrete engineering or process
+    lessons from the past two weeks.
+2.  **Audience & review pass:** Write in plain English for a disconnected but
+    technically sharp systems/Rust engineer (add brief concept refreshers where
+    needed; avoid Carbon internal jargon, ticket IDs, and fluff). Before
+    sending, run an explicit clarity/conciseness review pass (ideally with a
+    fresh reviewer pass) to cut padding and verify every claim against git/CI.
+3.  **Permanent update:** Open a small PR updating
+    [fork/LESSONS.md](/fork/LESSONS.md) (and
+    [fork/rulebook.md](/fork/rulebook.md) only if truly needed) with the
+    distilled introspection takeaways — pruning stale lines so every doc stays
+    under its line cap — and update the `Last biweekly owner digest` date in
+    [fork/STATUS.md](/fork/STATUS.md).

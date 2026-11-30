@@ -6,9 +6,12 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 # UA-3 plan: upstream advance, cut c1e83b0b7 → 7a3608bab (196 conflicting files)
 
-**Status:** rev 2 (2026-11-23; reviews A and B folded, 18 findings, see "Review
-fold record (rev 2, 2026-11-23)" before the Sign-off; NOT signed off, the
-re-review decides). Rev 1 (2026-11-17; measured 2026-11-16) was written by the
+**Status:** rev 3, 2026-11-30 -- SIGNED OFF FOR IMPLEMENTATION (the focused
+re-review of rev 2 returned APPROVE-WITH-AMENDMENTS with two MAJORs and ten
+MINORs; every finding is folded, see "Review fold record (rev 3, 2026-11-30)"
+and the Sign-off table). Rev 2 (2026-11-23) folded reviews A and B, 18 findings
+("Review fold record (rev 2, 2026-11-23)"). Rev 1 (2026-11-17; measured
+2026-11-16) was written by the
 planner after the four audits (toolchain/check; lower, sem_ir, parse, lex, base,
 diagnostics, driver, core; goldens and conformance; docs, records, utils,
 .github) and after the prototype merge was built, filled, gated and measured by
@@ -37,7 +40,9 @@ weekly check of 2026-11-23 (6bde6699d and db7d28397, on trunk since cb7821735)
 re-anchored the register's quotes and L counts to upstream's tip of that day,
 0072b2812, 21 commits past 7a3608bab (W-355's method: the register's anchor runs
 ahead of the cut; D-UA3-15 reads the anchor from the latest weekly entry;
-amended 2026-11-23, review fold: B-B1 / A-m3).
+amended 2026-11-23, review fold: B-B1 / A-m3). On 2026-11-30 trunk is still
+cb7821735 and upstream's tip is 89dedca86, 38 commits past 7a3608bab (amended
+2026-11-30, review fold: RR1-m1).
 
 **The non-regression bar.** Trunk a9892d4bb's container-measured record (PR
 71's landing, fork/ORCHESTRATION.md's Scoreboard paragraph): gate 2047 of
@@ -53,7 +58,11 @@ are TP-2's own SKIP withdrawals (D-TP2-2), present at a9892d4bb and absent at
 actions item 6, "In UA-3's gate"), W-378 (kept or dropped), W-355's
 re-anchoring of the register after the cut moves, and the audit tasks item 6
 names (57bf903ef, 4abb6100e, c7de72757 and 9799a2326, 05a7ecbd3's
-string.carbon:154 site, 4286832b4, c0b2cc592, 54728e47f, e67b6db91). Not
+string.carbon:154 site, 4286832b4, c0b2cc592, 54728e47f, e67b6db91); and, found
+at the rev 3 fold, W-126 (the declared-owner field leak, discharged by upstream
+05a7ecbd3 at the merge: §0.6, D-UA3-5) and W-403 (filed: value return forms
+meeting fork mechanisms, K-17) (amended 2026-11-30, review fold: RR1-m4 /
+RR1-m9). Not
 UA-3's: PR 53 (SAFE-1, held at 2407efa74 under R33 (c); it takes UA-3's trunk
 afterwards by a merge commit — R32 (e): a held PR is amended by a new commit
 on its branch, never by rewriting it — where W-395 and the C++ boundary
@@ -79,10 +88,13 @@ verification and discharge; hand-off notes; Appendix A the texts verbatim
 (commit messages, the decision-log entry, ORCHESTRATION, ledger notes, the PR
 text, LAND-1's texts with `<...>` placeholders, and A.12 the register and plan
 lines the records commit edits); Appendix B the 123 goldens, one row each;
-Appendix C the prototype's artefacts and rev 2's re-measurement (label
-ua3-fixer); the review fold record (rev 2, 2026-11-23) before the Sign-off.
-Risks are K-1 to K-16 (rev 1 called them R-1 to R-14, colliding with the
-commits R-1 to R-5; renamed 2026-11-23, review fold: B-m7).
+Appendix C the prototype's artefacts and the two re-measurements (labels
+ua3-fixer for rev 2 and ua3-fixer1 for rev 3); Appendix D the hand-written
+testdata lines of the two re-measurements, verbatim; the review fold records
+(rev 2, 2026-11-23, and rev 3, 2026-11-30) before the Sign-off.
+Risks are K-1 to K-17 (rev 1 called them R-1 to R-14, colliding with the
+commits R-1 to R-5; renamed 2026-11-23, review fold: B-m7; K-17 added
+2026-11-30, review fold: RR1-m9).
 
 ## §0 Audit: what the merge is made of
 
@@ -105,11 +117,14 @@ commits R-1 to R-5; renamed 2026-11-23, review fold: B-m7).
 | Test manifest | gen_ninja.py's `file_test manifest: N test files` in the build logs | 2047 at a9892d4bb (label tp2-base), **2114** on the prototype (`+67`: upstream's new test files minus its one deleted golden; .carbon files under toolchain/*/testdata: 2074 → 2143) |
 | LLVM pin | `MODULE.bazel` | 6ec87e7ec4b3 at the cut and at a9892d4bb; **c744694c6ae1** at 7a3608bab (9a4d4b332 then a567040d7); the arbiter's second LLVM build (ARB-4) is at that pin |
 
-The clone is shallow for upstream history (no merge base is found for
-701863aa5 and 7a3608bab without `--merge-base=c1e83b0b7`); every dry run
-passes it. The upstream remote `upstream` was fetched at the audits' start
-(2026-11-16 17:12 UTC) and the tip was unchanged at the prototype's merge
-(21:52 UTC).
+The clone is shallow for upstream history and every dry run passes
+`--merge-base=c1e83b0b7`. Rev 1 wrote that no merge base is found without the
+option, which does not hold: `git merge-base cb7821735 7a3608bab` prints
+c1e83b0b7, and the dry run at cb7821735 writes the same tree eac60b2d3 with and
+without the option (measured 2026-11-30; the option stays as a guard for a
+shallower clone; amended 2026-11-30, review fold: RR1-m8). The upstream remote
+`upstream` was fetched at the audits' start (2026-11-16 17:12 UTC) and the tip
+was unchanged at the prototype's merge (21:52 UTC).
 
 ### §0.2 The 197 commits by subsystem, and the take-list
 
@@ -244,7 +259,7 @@ is PR 53's. Each named commit, the item it discharges and what UA-3 does:
 | c0b2cc592 | item 6's audit task | Two parse conflicts, class A beside UN-1's `UnionContext` and VA-1's `...` statement (§2.12) |
 | 54728e47f, 72abc7a46 | item 6's audit task; register row H4.4 | export.cpp's moved class-export functions taken; ST-1's D-ST-12 null check re-inserted in the moved `ExportClassToCpp`; OV-3's `generate_ast.cpp` passes `lookup.specific_id` (§2.6) |
 | 54f37b35b | the 2026-11-02 entry's touchpoint: "OV-3's overload thunks take the same mapping at UA-3" | export.cpp merges clean and upstream's `SetCppClassMemberAccess` sits on `BuildCppToCarbonThunkDecl`'s path (export.cpp:1504-1507 on the prototype, "Map Carbon access to C++ access"), which every exported Carbon method takes, OV-3's per-member thunks included, so the mapping is upstream's with nothing re-expressed; no overload export golden declares a `private` member (grep over check and lower interop/cpp/function/export/overload_set*.carbon: none), so the fill shows no access change and a pin split for a private overload member is a follow-on, not UA-3's (added 2026-11-23, review fold: B-m4) |
-| 2e2125585 | the 2026-11-02 entry's touchpoint: "gap row 45 is updated after the merge" | upstream retires class.cpp's `generic class deriving from C++ virtual class` TODO (trunk class.cpp:554; its pin export/override.carbon's `fail_todo_generic` split refills to upstream's narrower TODO "generic class overriding methods from a C++ virtual class", generate_ast.cpp:568 at the tip, measured on the prototype's fill); gap row 45 (Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping, PARTIAL) is re-cited in D with that split and TODO text beside its base.carbon cites (§0.6, A.11) (added 2026-11-23, review fold: B-m4) |
+| 2e2125585 | the 2026-11-02 entry's touchpoint: "gap row 45 is updated after the merge" | upstream retires class.cpp's `generic class deriving from C++ virtual class` TODO (trunk class.cpp:554; its pin export/override.carbon's `fail_todo_generic` split refills to upstream's narrower TODO "generic class overriding methods from a C++ virtual class", toolchain/check/cpp/generate_ast.cpp:584-585 at 7a3608bab and :659-660 in the merged tree — the weekly entry's :568 was its line at 68569d234, that week's tip; measured on the prototype's fill); the gap row the entry calls "row 45" (Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping, PARTIAL; fork/gap-analysis.md:47 at trunk cb7821735, so row 47 below, as rows 80 and 81 are that file's lines) is re-cited in D with that split and TODO text beside its base.carbon cites (§0.6, A.12) (added 2026-11-23, review fold: B-m4; the line and the row corrected 2026-11-30, review fold: RR1-m7) |
 | e67b6db91, 92534a0e0, d0badecd2, 68569d234, 2c9739799, c608c35e1 | item 6's audit task | Fill churn only (no fork tool parses textual SemIR or diagnostic text); the fork's 23 Note/Context declarations and 27 call sites converted to `LABEL`/`CONTEXT` + `Attach` (§2.11, D-UA3-11); the two checkers read the rendered form (D-UA3-14) |
 | 62f1cc6a3, ae5d1efd1, fb7eff130, ac31fd198, b1de0e037, 9fb428d71, 4a8993af2, 230227264, 04f456ddd, 559602b9e, 73c247f1e, 30318f87f, be0f11be9 | silent breaks (§0.4) | The renames, the moved types and the changed signatures applied at every fork site; the `where` region discarded into the enclosing generic (§2.7) |
 | 947c1eb52 | 10-26 entry's "absorb" | handle_index.cpp: `TryGetAsArrayType` inside TP-1's `PerformIndex`; custom_witness.cpp: `CanDestroyArray` and the array-adapter arm beside OP-2's; slice.carbon imports prelude/types/array; mixed_constant_init.carbon's INCLUDE-FILE (§2.2, §2.14) |
@@ -309,7 +324,7 @@ a9892d4bb).
 | toolchain/check/node_stack.h | 1 | A | the fork's `PatternConditionInitializer`/`Introducer` solo-node cases beside upstream-touched lines | the fork's two cases |
 | toolchain/check/pattern_match.cpp | 4 | B | includes; `LocalState`: upstream's `in_global_init` vs W-077's `in_match_case_bind`; `LocalState* _` vs the fork's `local_state` with `UseGlobalInit(context_)` and on-demand `VarStorage`; the `StructPattern` pre-work comment | all includes; both fields; upstream's `in_global_init` instead of `UseGlobalInit` with the fork's on-demand `VarStorage` under `in_match_case_bind`; one `DoPreWork(StructPattern)` body with the `MatchContext` `loc_id`; the three `LocalPatternMatch` callers in refutable_binding.cpp pass `loc_id` |
 | toolchain/check/pending_block.h | 1 | A | upstream's `AddInstId`/`TakeAsInstBlock` (4a8993af2) vs the fork's documented `AddInstId` and `insts()` accessor | upstream's members and the fork's accessor (its caller `CloneStorageAccessChain` survives under W-258) |
-| toolchain/check/return.cpp | 2 | B | upstream's static `LABEL`/`Attach` notes plus the deduced-return machinery (`NoteReturnTypeIsDeduced`, `ConvertReturnExpr`, `BuildPendingReturn`, `CompletePendingReturns`) vs the fork's exported `NoteNoReturnTypeProvided`/`NoteReturnType`/`NoteReturnForm`/`NoteReturnedVar` (return.h; EH-A's handle_question.cpp); hunk 2 upstream inlines `ReturnFormHereNote` with a deduced-form location | upstream's machinery; the fork's exported helpers rewritten on `LABEL`/`Attach`, `NoteReturnForm` taking upstream's deduced-form location, so handle_question.cpp:238 and return.h:27 compile |
+| toolchain/check/return.cpp | 2 | B | upstream's static `LABEL`/`Attach` notes plus the deduced-return machinery (`NoteReturnTypeIsDeduced`, `ConvertReturnExpr`, `BuildPendingReturn`, `CompletePendingReturns`) vs the fork's exported `NoteNoReturnTypeProvided`/`NoteReturnType`/`NoteReturnForm`/`NoteReturnedVar` (return.h; EH-A's handle_question.cpp); hunk 2 upstream inlines `ReturnFormHereNote` with a deduced-form location | upstream's machinery; the fork's exported helpers rewritten on `LABEL`/`Attach`, `NoteReturnForm` taking upstream's deduced-form location, so handle_question.cpp:238 and return.h:27 compile; upstream's static `NoteReturnTypeIsDeduced` is exported through return.h beside them for the `?` pre-flight's pending-deduction guard (§0.4 item 25, §2.10; amended 2026-11-30, review fold: RR1-M1) |
 | toolchain/check/type_completion.cpp | 3 | B | `BuildInfoForInst`'s requires list (`ParameterizedClassType` vs `OverloadSetType`, `StructuralRequirementType`); `IdentifyFacetType` outputs: `Check::IdentifiedFacetType` with `equivalents` vs SC-1's `structural` vector (D-SC-15); the `Add({...})` initializer | the renamed list plus the two fork types; upstream's `Check::` types with `equivalents` and the fork's structural vector as the seventh constructor argument (`StructuralRequirement` moved into check/identified_facet_type.h) |
 | toolchain/diagnostics/kind.def | 6 | B | upstream's note/context model (c608c35e1, 2c9739799, d0badecd2: labels and contexts declare no kind; about 110 note/context kinds deleted; `CppInteropParseNote` becomes a `CppInteropStrayNote` warning plus a label) vs the fork's kinds (EH-B/CT-1 `Cpp*`, VA-1, TP-1, the `IncompleteTypeIn*` contexts, W-077's `StructPattern*`, EH-A's `Question*`), the fork sides also carrying 17 cut lines upstream deleted | upstream's side of every hunk; the cut lines dropped; the fork's Error/Warning kinds re-added (hunk 1 the six `Cpp*`, hunk 2 the three pack-call kinds, hunk 3 `TemplateMemberLookupAmbiguous`, hunk 4 `ChoicePayloadNotTrivialInSpecific`, hunk 5 `StructPatternDiscardWithoutFields` and `StructPatternNameDuplicate`, hunk 6 the six `Question*`); the fork's 20 Note and 7 Context kinds removed as their declarations become `LABEL`/`CONTEXT`; 18 kinds no longer declared removed after the conversion (coverage_test and prek's check-toolchain-diagnostics arbitrate; 502 kinds on the prototype) |
 | toolchain/driver/compile_options.cpp | 1 | A | 0546b48a7's `codegen_options->GetClangArgs()` block vs EH-B's `switch (cpp_exceptions)` appending `-f[no-]exceptions` last | upstream's block, then the fork's switch appended to `all_clang_args` after `append(clang_args...)` |
@@ -388,7 +403,9 @@ product.
     class.cpp:120, cpp/import.cpp:1331, decl_name_stack.cpp:492); renamed.
 3.  **ae5d1efd1's rename:** `CalleeFunctionInfo` at cpp/import.cpp:2148 and
     thunk.cpp:832/:1123 (`WrapInBoundaryDiagnostic`, `BuildCppCatchingThunk`);
-    renamed `CppCalleeFunctionInfo` (grep for the bare name: 0 after).
+    renamed `CppCalleeFunctionInfo` (grep for the bare name: 0 in code after;
+    upstream's own two comments at cpp/thunk.h:26 and :31 keep it and are not
+    edited — amended 2026-11-30, review fold: RR1-m2).
 4.  **4286832b4:** `OperandDependence`/`OperandDependenceInSpecific` take
     `const SemIR::File&`; nine fork lines after TP-2 (call.cpp 2, convert.cpp
     4, handle_index.cpp 2, pointer_dereference.cpp 1) plus action.cpp's
@@ -591,6 +608,51 @@ product.
     outside the match lane stays W-079's residue, pinned by let/
     struct_pattern.carbon's new split `fail_todo_underscore_param` (§2.3,
     D-UA3-6, §0.6).
+25. **Found by the re-review, not by either gate: `?` in a function whose
+    return type is still being deduced aborts** (added 2026-11-30, review
+    fold: RR1-M1). Upstream's deduced return types (bf5d2a2ac's `-> auto`,
+    3af25cc1b, b766aa4d1's terse `=>` bodies) leave a function with no return
+    information from its declaration to the end of its body or its first
+    `returned var` (`Function::has_pending_deduced_return_type`), and
+    `Function::GetDeclaredReturnType` CHECK-fails in that state
+    (sem_ir/function.cpp:192-194); upstream's own readers guard on it
+    (return.cpp:280, :340, :364, :411). EH-A's `?` pre-flight
+    (handle_question.cpp:201-202; fork-only, clean-merged, and only made to
+    compile by rev 2's §2.10) calls `GetCurrentFunctionForReturn` and then
+    `GetDeclaredReturnType` unguarded. Measured: `fn F() -> auto { let v: i32 =
+    G()?; ... }`, `fn F() => G()?;` and a terse method `fn M(self) => G()?;`
+    abort on the prototype's install, and those three plus six more (`?` after
+    an earlier `return` of an `-> auto` function, in a match arm of one, in a
+    generic `-> auto` function, in a terse method of a generic class and of a
+    union, in a template's terse body) on the rev 2 re-measurement's tree
+    (label ua3-fixer1 at 6e26f9a38), each with `CHECK failure at
+    toolchain/sem_ir/function.cpp:194: !has_pending_deduced_return_type():
+    Querying return type of function before it is deduced`, exit 134, stack
+    `Checking PostfixOperatorQuestion`; on tp2-base all nine are a clean
+    ``semantics TODO: `HandleAutoTypeLiteral` `` or `HandleTerseBodyArrow` with
+    exit 1. No golden covered the shape, so two green gates hid a regression
+    R33 (a) would have landed. EH-A's D4 ("`?` needs a declared return type")
+    already intends a diagnostic here; the merge reached upstream's CHECK first.
+    Resolution in M (class B, D4 expressed on upstream's state): the pre-flight
+    reads no return information while the deduction is pending and emits
+    `QuestionNoDeclaredReturnType` with upstream's label "return type of
+    function is deduced", which return.cpp exports through return.h beside its
+    four siblings (§2.10); three splits (`fail_deduced_return_type`,
+    `fail_terse_body`, `fail_terse_method`) are added to
+    operators/fail_question_preflight.carbon in M as source only and filled by
+    F (Appendix D.3). Once a `returned var` has deduced the type the function
+    has return information and `?` is checked against it as against a declared
+    type (the probe q_rv_run compiles, runs and prints 1, 13 and -1). The rev 3
+    re-measurement (§0.5): the nine shapes print the D4 error and exit 1,
+    `gate.sh --filter question` reads 16 passed, 0 failed, and the whole gate
+    2115 passed, 0 failed. The fork's extra callers of the enclosing-function
+    return queries over upstream's (a `grep -rn` of `GetDeclaredReturnType`,
+    `GetDeclaredReturnForm` and `GetCurrentFunctionForReturn` over both trees)
+    are handle_question.cpp's four lines and nothing else that runs during a
+    body's check: cpp/thunk.cpp's
+    three are callee-side, check/function.cpp's one is a comment, and
+    lower/type.cpp's runs after deduction. The other crossings of the window's
+    return forms with fork handlers are §8.1 step 9's widened sweep (K-15).
 
 ### §0.5 The prototype's measured lines (label ua3-proto; verbatim)
 
@@ -654,16 +716,22 @@ the first error line, 1 (X11) compiles where an error was expected
 text under the renderer's prefix. Greps on the prototype (§8.2): `EST_
 BasicNoexcept` 4 with awk 1; `__clang_call_terminate` in 40 lower goldens
 (floor 35); `is_choice` 6; `OperandDependence(context,` 0; `GenericClassType`
-0; bare `CalleeFunctionInfo` 0; `MangleGlobalLetBinding`,
-`TryEmitGlobalLetValue`,
+0; bare `CalleeFunctionInfo` 0 in code (2 lines in upstream's own comments,
+cpp/thunk.h:26 and :31); `MangleGlobalLetBinding`,
 `PerformAddrOf`, `struct_pattern_names_stack`, `builder.Note(`, `.Context(`,
 `SemIR::IdentifiedFacetType`, `RequireSpecificDefinition`,
 `SubstImplSelfWitnesses`, `MakeLetBinding`, `BuildCarbonDestroyWitness`,
-`CoreInterface::Destroy` all 0; the .github guard 5; check.cpp:437-439
+`CoreInterface::Destroy` all 0, and `TryEmitGlobalLetValue` 0 in code (1 line in
+a fork golden's comment, lower/testdata/let/global_runtime.carbon:122, re-worded
+in M: §2.13; the two "in code" counts corrected 2026-11-30, review fold:
+RR1-m2); the .github guard 5; check.cpp:437-439
 `reserve`/`emplace_back` (W-378). lower/slice/buf.carbon: 3 `free` before and
 after (D-UA3-5's pin; rev 1 wrote "(R-3)", an ambiguous cite, corrected
 2026-11-23, review fold: B-m7). generic/template/pointer.carbon: 1
-`addr_of_action` before and after.
+`addr_of_action` before and after. lower/slice/buf_field.carbon: 2 `call void
+@free` lines at trunk and 3 after the fill, the third in the `declared_owner`
+module (W-126's break condition, §0.6; measured 2026-11-30, review fold:
+RR1-m4).
 
 **Rev 2's re-measurement (label ua3-fixer, 2026-11-23; verbatim).** The
 fixer's detached worktree /home/user/carbon-ua3-fixer at the prototype's HEAD
@@ -721,10 +789,100 @@ in a union body exit 0 (tp2-base: no `DestroyImpl`); no crash line in any
 shape on any install. The manual-fix list after pass 1 names one entry,
 union/friend.carbon's `friend_class` (the `u8` line), none after pass 4. The
 amendments are one commit on the fixer's worktree (its diff against
-95df37622, 13 files, is Appendix C's amendments.patch); the worktree and the
+95df37622, 14 files, is Appendix C's amendments.patch; rev 2 wrote 13 here,
+corrected 2026-11-30, review fold: RR1-m8); the worktree and the
 label are removed when the fold is committed.
 
 <!-- google-doc-style-resume -->
+
+**Rev 3's re-measurement (label ua3-fixer1, 2026-11-30; verbatim).** The
+fixer's detached worktree /home/user/carbon-ua3-fixer1 at 6e26f9a38 (the rev 2
+re-measurement's commit, still in the object store), every line from
+/home/user/arb/carbonbuild's own scripts at the tip pin. First the tree as rev
+2 left it (its build and gate, the probes of §0.4 item 25, RR1-M2's
+stale-manifest sequence), then the re-review fold's amendments as one commit
+8219d142a (11 files, +231 −141 over 6e26f9a38: the pending-deduction guard in
+handle_question.cpp with return.cpp's exported note, three splits in
+operators/fail_question_preflight.carbon, the comment re-wordings of §2.13,
+and prek's clang-format on five silent-fix files the prototype left
+unformatted; Appendix C), then mutant M5 and, under a second label
+ua3-fixer1-up, pure upstream 7a3608bab as an oracle (review fold: RR1-M1 /
+RR1-M2 / RR1-m1 / RR1-m10):
+
+<!-- google-doc-style-ignore -->
+
+```text
+gen_ninja.py: LLVM 24.0.0git: LLVM_SRC=/home/user/llvm-project-c744694 LLVM_BUILD=/home/user/llvm-build-c744694 LLVM_OVERLAY=/home/user/arb/deps/llvm-overlay-c744694/utils/bazel/llvm-project-overlay
+gen_ninja.py: file_test manifest: 2115 test files
+gen_ninja.py: source patches (...): 0001-check-unit-infos-in-place.diff landed (toolchain/check/check.cpp)
+=== build.sh done status=0 2026-11-30T06:36:03Z          [6e26f9a38, the tree as rev 2 left it; 435 steps]
+installed 2106 copied, 133 generated, 36 symlinked files under /home/user/arb/install/ua3-fixer1/lib/carbon
+GATE ua3-fixer1: 2115 passed, 0 failed                    [6e26f9a38]
+GATE ua3-fixer1: 51 passed, 1 failed (1 per-test FAILED line(s) counted; binary exit 1)   [--filter testdata/let/ after `git mv` of let/struct_pattern.carbon and NO build.sh: FAILED on the old path, the new path never run]
+AUTOUPDATE ua3-fixer1: 0 file(s) changed by this run; 1 pre-existing local change(s) untouched (binary exit 0)   [the same stale binary: the renamed file is not in its manifest]
+=== build.sh done status=0 2026-11-30T06:38:56Z          [after the rename: 2 steps, the manifest object and the file_test link; the manifest line still 2115]
+AUTOUPDATE ua3-fixer1: 1 file(s) changed by this run; 0 pre-existing local change(s) untouched (binary exit 0)   [the renamed file's two TIP lines]
+GATE ua3-fixer1: 52 passed, 0 failed                      [--filter testdata/let/; the rename then reverted]
+=== build.sh done status=0 2026-11-30T06:42:31Z          [the amendments: 22 steps]
+GATE ua3-fixer1: 2113 passed, 2 failed (2 per-test FAILED line(s) counted; binary exit 1)   [before the refill: operators/fail_question_preflight.carbon, lower slice/buf_field.carbon; 0 crash lines]
+AUTOUPDATE ua3-fixer1: 2 file(s) changed by this run; 9 pre-existing local change(s) untouched (binary exit 0)   [pass 1: those two files]
+AUTOUPDATE ua3-fixer1: 1 file(s) changed by this run; 10 pre-existing local change(s) untouched (binary exit 0)  [pass 2: fail_question_preflight.carbon's line offsets]
+AUTOUPDATE ua3-fixer1: 0 file(s) changed by this run; 11 pre-existing local change(s) untouched (binary exit 0)  [pass 3, the fixpoint]
+GATE ua3-fixer1: 16 passed, 0 failed                      [--filter question]
+GATE ua3-fixer1: 2115 passed, 0 failed
+Ran 2115 tests in 13456 ms wall time, 51042 ms across threads
+gate ua3-fixer1: source patches ...: 0001-check-unit-infos-in-place.diff landed toolchain/check/check.cpp
+CONFORMANCE ua3-fixer1: PASS 226 / FAIL 0 / SKIP 15 over 241 programs; bullets 51 PASS, 0 FAIL, 5 SKIP, 0 NOT-WRITTEN (of 56 in the gap-analysis table) (runner exit 0)
+GATE ua3-fixer1: 0 passed, 0 failed (NO GTEST SUMMARY; 0 per-test FAILED line(s) counted; binary exit 134)   [mutant M5, the guard removed, --filter question: CHECK failure at toolchain/sem_ir/function.cpp:194]
+check_samples: 19 program blocks, 70 fixtures (compiled), 2 W2 hits (1 allowlisted, 1 qualified); 15 errors
+check_faq: 13 reproducers run, 2 errors
+checked 108 silence checks, 0 failed     [D's register edits simulated on trunk's table at 0072b2812 with cut 7a3608bab: 96 rows plus T13.1 to T13.12]
+checked 294 quotes, 0 failed             [trunk's table at 0072b2812]
+checked 108 silence checks, 1 failed     [the same at upstream's head 89dedca86: H11.10 got 3; check_quotes there: 17 failed]
+gen_ninja.py: file_test manifest: 1768 test files         [label ua3-fixer1-up: pure upstream 7a3608bab]
+gen_ninja.py: source patches (...): 0001-check-unit-infos-in-place.diff applied (toolchain/check/check.cpp)
+=== build.sh done status=0 2026-11-30T06:54:46Z          [428 steps]
+KeyError: 'support_hdrs'                                  [install.py on the upstream build: the fork-only install target]
+oracle install: 30 prelude files, 2 core library files   [the scratch install of §8.1's oracle recipe; a hello program compiles, links and prints 42]
+```
+
+<!-- google-doc-style-resume -->
+
+Probes on /home/user/arb/install/ua3-fixer1/bin/carbon after the amendments
+(`compile --phase=check` unless a run is named). The nine `?` shapes of §0.4
+item 25 exit 1 with ``error: `?` requires the enclosing function to have a
+declared return type that implements `Core.Try` `` and the label "return type
+of function is deduced" (exit 134 before the amendments); `?` after a
+`returned var` of an `-> auto` function exits 0, and compiled and run prints 1,
+13 and -1; `?` in a fn expression's body, block or terse, is "`?` cannot be used
+inside a pattern, a `case` guard, or a binding's type expression" as before.
+The crossing sweep of §8.1 step 9 (31 one-file probes: `-> auto` and `=>`
+against `match`, `overload` sets, packs, templates, `let`-`else`, a pattern
+condition, structural conformance, `Main.Run`, choices, unions, `Core.Optional`
+and `Core.Result`; fn expressions against match, packs and templates): 21 exit
+0 and 10 exit 1 with a diagnostic, at check and compiled to an object alike, no
+crash line. The union-body sweep and the W-372 probes read as rev 2's (§0.5's
+block above). The value return forms (K-17, W-403): `fn Run() -> val
+Core.Result((), i32)` returning `.Failure(7)` compiles, lowers as `define ptr
+@main()` and exits with the low byte of an address (224, 208, 80, 144 and 96 on
+five runs) and no message, where the init-form twin prints "`Main.Run` returned
+`.Failure` of type `i32`" and exits 1; `fn Run() -> ref i32` lowers the same way
+on tp2-base, on upstream's nightly and on the oracle; `match (Pass(s))` over
+`fn Pass(s: Sig) -> val Sig` stops at `CHECK failure at
+toolchain/lower/aggregate.cpp:78`; `Pass(b).n` over `fn Pass(b: Box) -> val Box`
+fails the LLVM verifier ("Function return type does not match operand type of
+return inst!", lower.cpp:47) on the merged tree AND on the oracle, so the form
+is unfinished upstream; `-> val` of `i32`, a struct, a tuple and
+`Core.Optional(i32)` lower. W-126's probe (an owner with its own declared
+destructor holding a `Tracked` field and a `Core.Optional(Tracked)` field,
+printing the live count inside and after the owner's scope): `3 7 2` on
+tp2-base, `3 7 0` on ua3-proto and ua3-fixer1 — the owner's `Op` prints 7 and
+then both fields are destroyed. The oracle (pure upstream 7a3608bab): item
+10's in-class `fn Next(self) -> Core.Optional(Self);` is rejected ("cannot
+convert type `Self` into type implementing `Core.OptionalStorage`") for a plain
+class, with a `Copy` impl, with `Copy` and `DestroyImpl` impls, and in the
+golden's own order (the impls first), which tp2-base accepts — D-UA3-13's
+premise by measurement.
 
 ### §0.6 Ledger items and gap rows the advance moves
 
@@ -738,17 +896,20 @@ label are removed when the fold is committed.
 | W-363 | none | OPEN: tip call.cpp:73 still has the CHECK; the note re-cites the tip's line | the ledger note |
 | W-372 | c6b54b57e, 5ae3dcaa9, d50576ca1 | DISCHARGED: upstream's layer taken whole; the fork's `_` discard re-expressed on `PatternListUnderscoreField` for the refutable contexts only; let/fail_todo_struct_pattern.carbon renamed let/struct_pattern.carbon with its splits' `fail_todo_` dropped (R-3, a rename, not a deletion); the `_` outside the match lane keeps upstream's TODO (amended 2026-11-23, review fold: A-M2 / A-M4 / B-M1) | match/struct_pattern.carbon's fill (the `_` splits keep their behavior); patterns/struct.carbon's `fail_todo_underscore` keeps upstream's TODO and name; let/struct_pattern.carbon's four splits pass and its `fail_todo_underscore_param` pins the TODO |
 | W-079 (W-077's residue: the `let`/`var`/parameter lane) | c6b54b57e, d50576ca1 | DISCHARGED for the lane (upstream's conversion-first layer checks `let`, `var`, parameter and class-scope struct patterns; the four W-077 pins pass); its `_` clause stays OPEN as the residue: the `_` field outside the refutable contexts is upstream's TODO (added 2026-11-23, review fold: A-M2 / B-M1) | let/struct_pattern.carbon (the renamed pins plus `fail_todo_underscore_param`), patterns/struct.carbon's `fail_todo_underscore`; the ledger note (A.7) |
+| W-126 (W-108's residue, with W-197 folded into it; found at the rev 3 fold) | 05a7ecbd3 | DISCHARGED: its break condition fired — `SelfDestruct` calls the declared `DestroyImpl.Op` and then the synthesized `SubobjectDestroy.Op`, so an owner that declares its own destructor has its fields destroyed after its `Op` runs. lower/testdata/slice/buf_field.carbon's `declared_owner` module reaches `call void @free` through `_COp.OwnerWithOp.Main:DestroyImpl.Core`, then `_COp.<hash>:core.SubobjectDestroy.Core`, then `Buf`'s declared `Op` (2 such lines at trunk, 3 after the fill); the probe prints `3 7 2` on tp2-base and `3 7 0` on the merged installs (§0.5). The limits docs/design/slices.md:396-409, optional.md:421-424 and :573-575 and strings.md:374-376 state are lifted (P). Rev 2 did not carry the item (added 2026-11-30, review fold: RR1-m4) | buf_field.carbon's fill (check and lower; their comments re-worded in M, §2.13), the probe's two lines, the ledger note (A.7), the W-126 clauses of gap rows 43, 79, 80 and 81 (A.12) |
 | W-378 | 92534a0e0 | KEPT (still DISCHARGED; upstream did not fix it): GATE reads `landed` | the gate line |
 | W-394 | dbf02ad10 | DISCHARGED: upstream's `AddrOfAction` inst and handler; TP-1's `PerformAddrOf` deleted; TP-1's two stringify cases KEPT (D-TP-23's rendering of every action kind, upstream renders none); register row H10.1 ALIGNED (amended 2026-11-23, review fold: A-M3) | pointer.carbon's fill; generic/template/index.carbon:332 and :337 still print `D(&p.n)` and `D(&p.m)` |
 | W-069 (DISCHARGED) | d50576ca1, 19f1bf94d | a dated "superseded by upstream PR 8061" note; the pins stay | the lower/let goldens' fill |
 | W-125 (open) | 05a7ecbd3 | unchanged in substance: the `is_choice` clause now sits in `MakeSubobjectDestroyOpBody`'s `ClassType` arm after upstream's array arm; a dated note | `is_choice` 6 |
 | W-355 | the cut moves; the weekly check of 2026-11-23 re-anchored the register to 0072b2812 | check_greps.sh's default cut becomes 7a3608bab; the seven L rows' expected counts are MEASURED at D as `git log 7a3608bab..<anchor> -- <paths> \| wc -l`, `<anchor>` being the tip the latest weekly entry anchored (today 0072b2812: H4.5 1, H8.5 0, H8.7 0, H10.4 0, H10.8 1, H11.4 0, H11.10 1); check_quotes.sh runs at `<anchor>` (amended 2026-11-23, review fold: B-B1 / A-m3) | the two scripts' lines at the records commit, both "0 failed" at `<anchor>` |
 | W-037 | 1b0a5709e, b766aa4d1 | note only: fn expressions and terse bodies arrive; the lambda split `fail_todo_as_non_constant_template_argument` passes and is renamed (R-4) because TP-1 performs `f(42)` as a `CallAction` in the specific — upstream 7a3608bab still rejects the split ("value of type ... is not callable"), so this is a convergence candidate, recorded in the register (amended 2026-11-23, review fold: A-m1) | lambda.carbon's fill; the probe's LLVM IR (`_CPassToTemplate...` calling the enclosed fn) |
-| gap row 45 (Type system: C++ interop — bi-directional inheritance ..., PARTIAL) | 2e2125585 | re-cited: export/override.carbon's `fail_todo_generic` now pins upstream's narrower TODO "generic class overriding methods from a C++ virtual class" (generate_ast.cpp:568) in place of class.cpp's "generic class deriving from C++ virtual class" (added 2026-11-23, review fold: B-m4) | the row's text (A.11) |
+| gap row 47 (Type system: C++ interop — bi-directional inheritance ..., PARTIAL; the 2026-11-02 weekly entry's "row 45") | 2e2125585 | re-cited: export/override.carbon's `fail_todo_generic` now pins upstream's narrower TODO "generic class overriding methods from a C++ virtual class" (cpp/generate_ast.cpp:659-660 in the merged tree, :584-585 at 7a3608bab) in place of class.cpp's "generic class deriving from C++ virtual class" (added 2026-11-23, review fold: B-m4; the row and the line corrected 2026-11-30, review fold: RR1-m7) | the row's text (A.12) |
 | W-401 (new) | 05a7ecbd3 | FILED: OP-2 item 10 re-opened for the `SubobjectDestroy` half (D-UA3-13); the two splits `fail_todo_` | the two splits' fill |
 | W-402 (new) | b7ea32c3a | FILED: the fork's repository guard in check_dependent_pr.yaml dropped with upstream's whole file; the owner's call when Actions returns (D-UA3-16) | the five-hit grep |
-| gap row 81 (Stdlib: Slices, DONE) | 05a7ecbd3 | the evidence's "the class's declared `Destroy` impl over the synthesized witness, D-SL-16" re-cited to upstream's `SelfDestruct` calling the declared `DestroyImpl.Op` (W-354) | the row's text |
-| gap row 80 (Stdlib: Optional, DONE) | 05a7ecbd3 | the evidence's custom_witness.cpp adapter arm cite re-read (it survives); a W-401 note appended for item 10 | the row's text |
+| W-403 (new) | 1c69fe344 and the return-form series (§0.2 item 4) | FILED: value return forms (`-> val T`) meet fork mechanisms with no pin (K-17): a `Result`-returning `Main.Run` declared `-> val` (or `-> ref`, the older twin) is accepted and lowers as `define ptr @main()`, losing D10's exit code and message; `match` over a call returning `-> val` a choice stops at lower/aggregate.cpp:78; upstream itself fails the LLVM verifier on a field of a `-> val` class result. Owed upstream; no fork clause in M (added 2026-11-30, review fold: RR1-m9) | the probes' lines (§0.5), the ledger note (A.7) |
+| gap row 81 (Stdlib: Slices, DONE) | 05a7ecbd3 | the evidence's "the class's declared `Destroy` impl over the synthesized witness, D-SL-16" re-cited to upstream's `SelfDestruct` calling the declared `DestroyImpl.Op` (W-354); its "`declared_owner` split has no `free` — W-126 for the declared owner" clause re-cited to the freed field (W-126 discharged; RR1-m4) | the row's text (A.12) |
+| gap row 80 (Stdlib: Optional, DONE) | 05a7ecbd3 | the evidence's custom_witness.cpp adapter arm cite re-read (it survives); a W-401 note appended for item 10; its "a class with its own `Destroy` does not destroy an Optional field (W-126)" limit put in the past tense (RR1-m4) | the row's text (A.12) |
+| gap rows 43 (Type system: User-defined types) and 79 (Stdlib: String and string-literal types), both DONE | 05a7ecbd3 | their W-126 limit clauses (an owner with its own destructor not destroying its fields; a `Core.StringBuf` field of one) put in the past tense with the discharge (added 2026-11-30, review fold: RR1-m4) | the rows' text (A.12) |
 | gap row 70 (matching, PARTIAL) | none | its match goldens refilled; no text change | the fill |
 | the gap header's first sentence | the landing | A.8's form with the landing's figures | the records commit |
 
@@ -801,7 +962,11 @@ unfiled; no W-4xx but W-400 appears anywhere (the prototype's fork/ and this
 worktree's fork/ included). **W-401 and W-402 are the next free ids** and
 are filed by this plan's records commit (§0.6); the implementer repeats the
 scan before the records commit (§8.3) and takes the next free ids if the
-scan has moved.
+scan has moved. Re-scanned 2026-11-30 over every local and origin branch:
+trunk cb7821735 names W-401 and W-402 (reserved by rev 1) and W-403 only as
+"the next free id" (the 2026-11-23 weekly entry); no branch files an id above
+W-402. Rev 3 files **W-403** (§0.6, K-17), so W-404 is the next free (added
+2026-11-30, review fold: RR1-m9).
 
 ## §1 Design: the decisions, each with its break condition
 
@@ -891,13 +1056,35 @@ it.
     once through it before the sync and then re-ran the arbiter's build.sh,
     which regenerated the same build.ninja: "ninja: no work to do"; amended
     2026-11-23, review fold: B-M2). A landing precondition (D-UA3-17, §8.4):
-    the arbiter of record's `grep -c libCIR` non-zero and `diff -r
+    the arbiter of record's `grep -c libCIR` non-zero and `diff -rq
     /home/user/arb/carbonbuild /home/user/carbon-trunk/fork/tools/carbonbuild`
-    clean, or each difference named in the landing's record (measured
-    2026-11-23: gen_ninja.py identical; build.sh differs by the record's
-    four-line license header; absl_link_order.py, bzl_eval.py and deps.sh
-    differ and env.sh exists only in the instance — the arbiter's owner
-    syncs them before L; none of them changes a measured line). The prelude
+    showing only the expected-difference classes the record's README names
+    (license headers, the prek hooks' formatter output, the hand edits to the
+    markdown notes, and the generated `env.sh` and `__pycache__` the instance
+    holds), any other difference being named in the landing's record. Measured
+    2026-11-30: 20 lines — 18 differing files (build.sh, deps.sh and
+    get_clang.sh, which differ in comment lines only; absl_link_order.py,
+    bzl_eval.py, install.py, paths.py and runfiles.py, each AST-equal to the
+    record's once the license assignment is ignored; the six `deps_smoke/*.cpp`
+    and src-patches/0001, by license headers and formatting; NOTES-A.md,
+    NOTES-B.md and REVIEW-1.md) plus `env.sh` and `__pycache__` in the instance
+    only; gen_ninja.py, bazel_graph.py and paths.sh are byte-identical. Every
+    one is a README class, so nothing is synced: rev 2 listed four of the 18
+    and wrote "the arbiter's owner syncs them before L", which contradicts the
+    README, where these differences are kept by design (amended 2026-11-30,
+    review fold: RR1-m5). After L the arbiter's DEFAULT pin is stale: paths.sh
+    defaults to the old LLVM pin "until UA-3 lands" (README, "The LLVM
+    build"), so a default-configured build of the landed trunk fails on §0.4
+    item 18's three lines. The follow-up ARB-7 (the default-pin flip:
+    paths.sh's three `LLVM_*` defaults and their comment, the README's
+    sentence and layout table, in fork/tools/carbonbuild by a records commit
+    on trunk right after L, synced into the running instance in the same
+    step; ARB-6, the third LLVM build for the next advance, is a different
+    task) is named in D's ORCHESTRATION text (A.6). Until it lands every
+    arbiter command on the landed trunk carries the three variables, and
+    after it a pre-landing tree (PR 53's branch before it takes the new
+    trunk) is built with the three variables at their old values (added
+    2026-11-30, review fold: RR1-m5). The prelude
     at the tip and W-378's fix in the tree: the GATE line must read `landed`,
     never `applied`. Break condition: the gen_ninja line names
     /home/user/llvm-project (the old pin), or the GATE line reads `applied`
@@ -940,7 +1127,24 @@ it.
     `_CSelfDestruct` in a lower golden, or a new STDERR line in the pins —
     fixed at the root, never by editing a golden. Mutant M1 (measured on the
     prototype as fix 4's pre-state): the `NameId` comparison instead of the
-    string → 27 union/export splits red.
+    string → 27 union/export splits red. A behavior change this decision
+    records before the golden moves (added 2026-11-30, review fold: RR1-m4,
+    found while folding it): W-126 is discharged by the same upstream change.
+    Before the advance an owner that declared its own destructor ran that `Op`
+    and the `Destroy` interface's placeholder `SubobjectDestroy`, so its
+    fields were never destroyed (a `Core.Buf`, `Core.StringBuf` or
+    `Core.Optional` field of such an owner leaked); under 05a7ecbd3
+    `SelfDestruct` calls the declared `DestroyImpl.Op` and then the synthesized
+    `SubobjectDestroy.Op`, whose walk destroys the fields. Pins:
+    lower/testdata/slice/buf_field.carbon's `call void @free` count 2 → 3, the
+    third in the `declared_owner` module, reached after
+    `_COp.OwnerWithOp.Main:DestroyImpl.Core`; the probe of §0.5 (`3 7 2` →
+    `3 7 0`). The two buf_field.carbon goldens' comments, which predict the
+    leak, are re-worded in M (§2.13, Appendix D.5); P lifts the limit in the
+    three design pages that state it (§2.15); D discharges the item and
+    re-cites four gap rows (§0.6). No conformance program pinned the leak (226
+    PASS before and after). Break condition of the record: the `declared_owner`
+    module without a `free`, or a field destroyed before the owner's `Op` runs.
 -   **D-UA3-6 — W-372: struct patterns under c6b54b57e, 5ae3dcaa9, d50576ca1
     (class B).** Upstream's check layer (`struct_type_fields_stack`,
     `PopStructFieldNameNodes`, `DiagnoseDuplicateNames(StructKind::
@@ -997,8 +1201,10 @@ it.
     `PerformAction(AddrOfAction)` are deleted from pointer_dereference.{cpp,h};
     `PerformPointerDereference` keeps the fork's `PointerDereferenceKind` form
     with its `DerefOfType` note converted. TP-1's two `StringifyInst` cases
-    for the inst (stringify.cpp:766 `IsPrefixAction`/`PushPostfix` and :914
-    the case) are KEPT, marked Fork (D-TP-23, W-394): rev 1 decided to delete
+    for the inst (stringify.cpp:787 `IsPrefixAction`/`PushPostfix` and :935
+    the case in the merged tree; rev 2's :766 and :914 are trunk's lines,
+    corrected 2026-11-30, review fold: RR1-m8) are KEPT, marked Fork (D-TP-23,
+    W-394): rev 1 decided to delete
     them as "a second spelling of upstream's inst (R32 (d))", which misread
     the rule — upstream designs no stringification for ANY action kind
     (7a3608bab's stringify.cpp:355-372 falls back to `<cannot stringify
@@ -1111,7 +1317,13 @@ it.
     into the enclosing generic (probe: deduce_class_args.carbon). generate_
     ast.cpp: `lookup.specific_id` (probe: overload_set.carbon). handle_name.
     cpp: the pack-name check inside `HandleNameAsExpr` (probe:
-    global_runtime.carbon, VA-1's goldens). Break condition for each: its
+    global_runtime.carbon, VA-1's goldens). handle_question.cpp with
+    return.{h,cpp}: EH-A's D4 on upstream's pending-deduction state — no return
+    information is read while a deduced return type is pending, and the
+    diagnostic carries upstream's exported "return type of function is deduced"
+    label (probe: operators/fail_question_preflight.carbon's three new splits
+    and the nine shapes of §0.4 item 25; mutant M5; added 2026-11-30, review
+    fold: RR1-M1). Break condition for each: its
     probe's fill changing structurally or diagnosing, fixed at the root.
 -   **D-UA3-13 — OP-2 item 10 re-opened (W-401; class C for the
     `SubobjectDestroy` half).** D-FO1-1 declined the custom witness for a
@@ -1129,7 +1341,13 @@ it.
     the measured diagnostic; the out-of-line form (`fn Next(s: S) ->
     Core.Optional(S)` after the class) checks on the prototype and is the
     workaround the comments cite; no conformance program uses the in-class
-    form (the prototype's 226 are the base's 226). W-401 is filed, owner the
+    form (the prototype's 226 are the base's 226). Pure upstream 7a3608bab,
+    built by the arbiter as an oracle (§8.1), rejects the in-class form itself
+    with the same diagnostic — for a plain class, with a `Copy` impl, with
+    `Copy` and `DestroyImpl` impls, and in the golden's own order — so item 10
+    was a fork extension that upstream's `Destroy` split closes, not a
+    regression against upstream's design (measured 2026-11-30, review fold:
+    RR1-m10). W-401 is filed, owner the
     next optional or destroy workstream, with the break condition "upstream
     lands `require impls` in the witness table, or a one-clause
     re-expression passes both splits with no new deferral mechanism". Break
@@ -1148,7 +1366,11 @@ it.
     from a list of initializers`): 947c1eb52's `Core.Array` accepts the
     bound, so commit P amends templates.md's bullet with a dated note citing
     947c1eb52 and the checker's expectation for X11 becomes "compiles"
-    (DD-1's rule: the page and the checker move together). Both are
+    (DD-1's rule: the page and the checker move together). P also carries
+    §2.15's dated notes in the four fork-only design pages the advance leaves
+    behind (functions_overloading.md, slices.md, optional.md, strings.md: the
+    declared destructor's spelling and W-126's lifted limit; amended
+    2026-11-30, review fold: RR1-m4). Both are
     predicted (not prototyped); the falsifier is each checker printing 0
     errors on the merged install. Break condition: a checker error that is
     not the renderer's wrap and not X11 — a toolchain regression, root-caused.
@@ -1156,8 +1378,9 @@ it.
     2026-11-23, review fold: B-B1 / A-m3). W-355's method anchors the
     register to the weekly check's tip, not to the cut. D reads `<anchor>`,
     the tip the latest weekly entry in fork/decision-log.md anchored
-    (0072b2812 by the 2026-11-23 entry; the entry's heading and its "W-355
-    re-anchored" paragraph name it), and: changes check_greps.sh's default
+    (0072b2812 by the 2026-11-23 entry: its paragraph that begins `_W-355 at
+    0072b2812._` names it and its heading carries no sha — corrected
+    2026-11-30, review fold: RR1-m1), and: changes check_greps.sh's default
     `cut=${4:-c1e83b0b7}` and its comment to 7a3608bab; writes each of the
     seven L rows (H4.5, H8.5, H8.7, H10.4, H10.8, H11.4, H11.10) with the
     expected count MEASURED as `git -C <repository> log --oneline
@@ -1167,8 +1390,15 @@ it.
     and `<anchor>` (A.9) — never 0 by assertion; leaves rg1-quotes.tsv as the
     weekly check left it (its lines are anchored at `<anchor>`); runs both
     scripts at `<anchor>` (`check_quotes.sh <wt> <anchor> rg1-quotes.tsv` and
-    `check_greps.sh <wt> <anchor> rg1-checks.tsv`), expecting "checked 294
-    quotes, 0 failed" and "checked 96 silence checks, 0 failed"; H10.1's row
+    `check_greps.sh <wt> <anchor> rg1-checks.tsv`), expecting "0 failed" from
+    both, the counts being the tables' own: the quotes table's rows (294
+    today) and the checks table's rows plus the twelve watch rows D adds (96 +
+    12 = 108 today). Rev 2 wrote "checked 96 silence checks", the count before
+    D's own rows; simulated 2026-11-30 on trunk's table at 0072b2812 with cut
+    7a3608bab: "checked 108 silence checks, 0 failed", and one failure, T13.2,
+    while that row still carried rev 2's unfilled placeholder (its measured
+    value is 1 at 7a3608bab, 0072b2812 and 89dedca86; review fold: RR1-m1);
+    H10.1's row
     reads ALIGNED (W-394 discharged; its expected count stays 5, upstream's
     `AddrOfAction` now the fork's; the fork's two stringify cases are a T13.9
     watch, D-UA3-7); DR-0's entry (vi) reads ALIGNED for the lane and the
@@ -1186,7 +1416,19 @@ it.
     for check_quotes at 0072b2812 on the pre-weekly table). Break condition:
     either script printing a failure at `<anchor>` after D — re-measure, never
     re-anchor to a wanted number; a weekly records commit landing between M
-    and D — T re-made, the step re-measured (D-UA3-1).
+    and D — T re-made, the step re-measured (D-UA3-1); a weekly records commit
+    landing between D and L — its re-anchored L rows, counted from the old
+    cut, conflict with D's seven rows in the land merge, which then takes the
+    weekly's rg1-quotes.tsv, writes each of the seven L rows with the count
+    MEASURED as `git log --oneline 7a3608bab..<its anchor> -- <paths> | wc -l`
+    (the anchor that weekly entry names) under D's "#" line re-dated to that
+    anchor, re-measures T13.2,
+    T13.10 and T13.11 there, and re-runs both scripts at that anchor ("0
+    failed"). D-LAND-19's own run at upstream's head of the landing day comes
+    after it, and its FAIL rows go to W-355's notes as LAND-1 says: at
+    89dedca86 on 2026-11-30, 17 commits past the anchor, the simulated tables
+    read 1 and 17 failed, which is the anchor's age and not a UA-3 defect
+    (added 2026-11-30, review fold: RR1-m1).
 -   **D-UA3-16 — .github.** check_dependent_pr.yaml takes upstream's whole
     file (the fork does not maintain .github; the file is `X`); the fork's
     six-line `if: github.repository == 'carbon-language/carbon-lang'` guard
@@ -1206,8 +1448,10 @@ it.
     A.11's texts). Landing preconditions (added 2026-11-23, review fold:
     B-M2): the arbiter of record carries ARB-5 (`grep -c libCIR
     /home/user/arb/carbonbuild/gen_ninja.py` non-zero, as it does since
-    2026-11-23) and `diff -r` against fork/tools/carbonbuild at trunk is
-    clean or its differences are named in the landing's record; the
+    2026-11-23) and `diff -rq` against fork/tools/carbonbuild at trunk shows
+    only the README's expected-difference classes (D-UA3-4's measured list of
+    20 lines; amended 2026-11-30, review fold: RR1-m5), any other difference
+    being named in the landing's record; the
     reviews' final §8.1 re-run and the land tree's build, gate and
     conformance come from /home/user/arb/carbonbuild only; A.2 and A.10 say
     which script measured each line. Shrink line (rewritten 2026-11-23,
@@ -1220,7 +1464,9 @@ it.
     failure). What CAN shrink is C-2 and P: if they do not fit the review and
     fix budget, the PR carries T + M + F + R-1 to R-5 (+ fix commits) + D,
     with D-UA3-14 re-filed as an open item carrying the two checkers'
-    measured error counts, and C-2/P follow as their own PR. Break
+    measured error counts and the five design pages' owed notes (W-126's
+    ledger note then names that item where it names commit P; RR1-m4), and
+    C-2/P follow as their own PR. Break
     condition: a fourth fix round needed — the orchestrator rules.
 -   **D-UA3-18 — What UA-3 does NOT take: nothing.** Every upstream change in
     the window is taken; the fork keeps only what upstream has not designed
@@ -1246,12 +1492,18 @@ it.
     upstream implemented the discard — take it, retire the fork's clause),
     T13.9 `AddrOfAction` in upstream's stringify.cpp (expected 0; non-zero
     means upstream stringifies actions — take it, retire D-TP-23's cases),
-    T13.10 `friend_scopes_stack` in upstream's handle_class.cpp (expected 3:
-    the push, the append, the pop; a change is re-mirrored in
-    handle_union.cpp), and the convergence candidate lambda.carbon's
+    T13.10 `friend_scopes_stack` in upstream's handle_class.cpp (expected 5,
+    the row's line count at the tip: the push, the append, two peeks and the
+    pop — rev 2 wrote 3 here and 5 in A.9, corrected 2026-11-30, review fold:
+    RR1-m1; a change is re-mirrored in handle_union.cpp), and the convergence
+    candidate lambda.carbon's
     `fail_todo_as_non_constant_template_argument` (expected 1 split header
     at the tip; 0 means upstream made it pass and the fork's R-4 rename is
-    upstream's). Break condition: none (the list is the register's; a
+    upstream's). Rev 3 adds T13.12, `NoteReturnTypeIsDeduced` in upstream's
+    return.h (expected 0: the fork exports upstream's static note for `?`,
+    §2.10; non-zero means upstream exported it itself — drop the fork's
+    declaration; review fold: RR1-M1). Break condition: none (the list is the
+    register's; a
     reviewer naming an upstream change the merge left untaken is a finding
     against M).
 
@@ -1404,9 +1656,12 @@ witness's `Op`).
     custom_witness.h:61 (the same, and `Destroy.Op` → `SubobjectDestroy.Op`);
     member_access.cpp:427 (a choice's payload-free alternative is an
     `AliasBinding` since d50576ca1; the `WrapperBinding` arm is the match
-    lane's). §8.2 greps the retired names over comments too (expected 0; the
-    rev 2 re-measurement reads 1, a `BuildDestroyWitness`-free line that
-    matches the pattern's `Destroy\.SelfDestruct` nowhere — re-check at M).
+    lane's). §8.2 greps the retired names over comments too; the expected
+    result is ONE line, upstream's own comment at toolchain/check/operator.h:50
+    ("Builds `<object>.(Destroy.SelfDestruct)()`, ..."), which is upstream's
+    text and is not edited; the fork's nine comment hits are gone. Rev 2's
+    parenthesis here was garbled and its §8.2 said "empty" (rewritten
+    2026-11-30, review fold: RR1-m2).
 
 ### §2.3 Struct patterns (D-UA3-6, W-372)
 
@@ -1495,10 +1750,12 @@ struct_pattern.carbon to let/struct_pattern.carbon (`git mv`), drops the
 `let_in_match_arm_body`), rewrites its header ("the `let`/`var`/parameter lane
 is upstream's, c6b54b57e; the two fork-only shapes pinned nowhere upstream; the
 `_` field outside the match lane is W-079's residue") and adds the split
-`fail_todo_underscore_param` (`fn F({x: i32, _});`); autoupdate refills the
-file in the same commit (its CHECK lines, the TIP lines' path) — the rev 2
-re-measurement's text is the reference (Appendix C) (amended 2026-11-23,
-review fold: A-M4 / B-M1 / A-M2).
+`fail_todo_underscore_param` (`fn F({x: i32, _});`); then build.sh, because
+the rename changes the manifest compiled into file_test (§8.1 step 3), and
+autoupdate refills the file in the same commit (its CHECK lines, the TIP
+lines' path) — the rev 2 re-measurement's text is the reference (Appendix
+D.2) (amended 2026-11-23, review fold: A-M4 / B-M1 / A-M2; the build step
+added 2026-11-30, review fold: RR1-M2).
 
 ### §2.4 `AddrOfAction` (D-UA3-7, W-394)
 
@@ -1513,7 +1770,8 @@ fork's `PerformAction(AddrOfAction)`; convert the moved `DerefOfType` note to
 pointer_dereference.h: drop the two declarations. typed_insts.h hunk 1:
 upstream's struct (`ActionExprCategory(ExprCategory::Dependent)`).
 stringify.cpp: KEEP the fork's two `AddrOfAction` cases as the prototype has
-them (`IsPrefixAction`/`PushPostfix` at :766 and the `case` at :914), each
+them (`IsPrefixAction`/`PushPostfix` at :787 and the `case` at :935; rev 2's
+:766 and :914 are trunk's lines, review fold: RR1-m8), each
 marked Fork with D-TP-23 and W-394 (D-UA3-7; rev 1's deletion reversed
 2026-11-23, review fold: A-M3); the fill re-measures generic/template/
 pointer.carbon (one `addr_of_action`) and index.carbon:332/:337 (`D(&p.n)`,
@@ -1801,6 +2059,61 @@ deduced-form location (hunk 2 calls it), so return.h:27 and
 handle_question.cpp:238 compile; handle_question.cpp's `QuestionOperandNotTry`
 and `QuestionCppCatchingImportNote` contexts/notes converted.
 
+The pre-flight's pending-deduction guard (added 2026-11-30, review fold:
+RR1-M1; §0.4 item 25; the rev 3 re-measurement's text). return.cpp: upstream's
+`static auto NoteReturnTypeIsDeduced(...)` loses `static`, gains `-> void` and
+the comment "Fork (EH-A; UA-3): exported through return.h for `?`
+(handle_question.cpp)."; return.h declares it after `NoteReturnType` under
+upstream's two comment lines. handle_question.cpp's `CheckQuestionPreflight`
+replaces its unguarded `GetDeclaredReturnType` call and the diagnostic's one
+note by:
+
+<!-- google-doc-style-ignore -->
+
+```cpp
+  const auto& function = GetCurrentFunctionForReturn(context);
+  // Fork (EH-A, D4; UA-3 review fold RR1-M1): a return type that is still
+  // being deduced (`-> auto` or a terse `=>` body) is not a declared one, and
+  // the function's return information must not be queried while the deduction
+  // is pending (`GetDeclaredReturnType` CHECK-fails), as return.cpp's own
+  // guards do.
+  bool return_type_is_pending = function.has_pending_deduced_return_type();
+  auto return_type_id = return_type_is_pending
+                            ? SemIR::TypeId::None
+                            : function.GetDeclaredReturnType(context.sem_ir());
+  // D4: no auto-return functions — `?` needs a declared return type to
+  // rebuild through `FromBreak`.
+  if (!return_type_id.has_value()) {
+    CARBON_DIAGNOSTIC(QuestionNoDeclaredReturnType, Error,
+                      "`?` requires the enclosing function to have a declared "
+                      "return type that implements `Core.Try`");
+    auto diag = context.emitter().Build(node_id, QuestionNoDeclaredReturnType);
+    if (return_type_is_pending) {
+      NoteReturnTypeIsDeduced(diag, function);
+    } else {
+      NoteNoReturnTypeProvided(diag, function);
+    }
+    diag.Emit();
+    return {.return_type_id = SemIR::TypeId::None};
+  }
+```
+
+<!-- google-doc-style-resume -->
+
+Nothing after that early return reads return information while it is pending
+(`GetDeclaredReturnForm` is reached only with a type). The rule keys on the
+PENDING state, as upstream's guards do, and not on `-> auto` as such: once a
+`returned var` has deduced the type, `?` is checked against it (§0.4 item 25).
+The three splits of Appendix D.3 go into
+operators/fail_question_preflight.carbon before `fail_file_scope`, source
+only. prek's clang-format, run on every touched non-testdata file (§1.1),
+also rewrites the two `CARBON_DIAGNOSTIC_CONTEXT` blocks of
+handle_question.cpp and four other silent-fix files the prototype left
+unformatted (handle_match.cpp, refutable_binding.cpp,
+structural_conformance.cpp and .h): format only, measured on the
+re-measurement, and none is among the 73 conflicting sources, so K-1's diff is
+unaffected.
+
 ### §2.11 kind.def and the diagnostics conversion (D-UA3-11)
 
 kind.def: upstream's side of each of the six hunks; drop the 17 cut lines on
@@ -1870,6 +2183,19 @@ x2, var/param) take upstream's text. lower/testdata/array/mixed_constant_
 init.carbon: `// INCLUDE-FILE: toolchain/testing/min_prelude/int.carbon` →
 `min_prelude/array.carbon` (947c1eb52; upstream's array goldens' choice).
 
+Three fork goldens also have comment lines re-worded in M (non-CHECK lines; the
+texts are Appendix D.5; added 2026-11-30, review fold: RR1-m2 / RR1-m4).
+lower/testdata/let/global_runtime.carbon:121-122 names the retired
+`TryEmitGlobalLetValue` (W-069), the one line §8.2's D-UA3-8 grep would
+otherwise hit, and now names upstream's `GlobalRef` lowering. The two
+slice/buf_field.carbon goldens (check and lower, both already among the 16
+re-spelled) carry `synthesized_owner` comments that name pre-advance symbols
+and `declared_owner` comments that predict the owner's `Buf` field leaks, the
+opposite of what the fill shows (W-126, D-UA3-5); both blocks state the record
+after M. The lower twin's re-wording changes its comment's line count by one,
+so its debug-location CHECK lines move in the fill (on the rev 3
+re-measurement the file fails the gate before the refill and passes after).
+
 ### §2.14 Goldens (D-UA3-3; Appendix B)
 
 By directory (Appendix B's rows; rev 1's 77/42 corrected 2026-11-23, review
@@ -1885,7 +2211,9 @@ hand merge: `git checkout 7a3608bab -- toolchain/check/testdata/eval/
 call.carbon`, then append the fork's split `// --- symbolic_eval_fn_class_
 literal_with_field_default.carbon` (its 20 source lines, from `git show
 a9892d4bb:<path>`) at the end with no CHECK lines. The other hand-written
-testdata in M: union/friend.carbon's source (§2.7) and the §2.13 lines.
+testdata in M: union/friend.carbon's source (§2.7), the three splits of
+operators/fail_question_preflight.carbon (§2.10; RR1-M1) and the §2.13 lines;
+Appendix D gives each verbatim.
 Nothing else is touched by hand; the fill moves 320 of the 354 fork-added
 goldens (`git diff --name-only --diff-filter=A c1e83b0b7 a9892d4bb` over
 toolchain/*/testdata; rev 1 wrote 352) and 106 of the 133 fork-modified ones
@@ -1908,23 +2236,51 @@ docs/design: assignment.md, classes.md, generics/details.md,
 pattern_matching.md (its :419-420 take 5ae3dcaa9's `,`? grammar),
 variadics.md auto-merge with the fork's dated amendments intact; p008110,
 expressions/indexing.md and values.md arrive clean (W-395's realignment is
-PR 53's; strings.md:225 and :359 are not edited). Two fork design pages the
-advance leaves behind are edited by P (added 2026-11-23, review fold: B-m5):
+PR 53's; strings.md:225 and :359 are not edited). Five fork design pages the
+advance leaves behind are edited by P (two added 2026-11-23, review fold:
+B-m5; three more 2026-11-30, review fold: RR1-m4):
 docs/design/functions_overloading.md:310 and :394 say destructors are `impl
-as Core.Destroy` bodies — each gains a dated note "(UA-3, 2026-11-NN: since
+as Core.Destroy` bodies — each gains a dated note "(UA-3, `<date>`: since
 upstream 05a7ecbd3 the declared destructor interface is `Core.DestroyImpl`
 and `Core.Destroy` is the constraint `SubobjectDestroy & DestroyImpl`; the
-gate (xiii) rule is unchanged)"; docs/design/templates.md:593-595 says the
+gate (xiii) rule is unchanged)", the date from `date -u +%F` at P (rev 2
+hard-coded `2026-11-NN`; review fold: RR1-m8); docs/design/templates.md:593-595
+says the
 X11 limitation is "pinned by `fail_todo_init_template_dependent_bound.carbon`
 in toolchain/check/testdata/array/init_dependent_bound.carbon", a split
 upstream renamed `init_template_dependent_bound.carbon` when 947c1eb52 lifted
 the limitation — D-UA3-14's note rewrites the bullet to say the program
-compiles since 947c1eb52 and names upstream's split.
+compiles since 947c1eb52 and names upstream's split. The other three are
+fork-only pages (absent from upstream 7a3608bab) that show the spellings M
+itself retires and state W-126's limit, which the merge lifts (D-UA3-5):
+docs/design/slices.md:163 (`impl as Destroy;  // frees the block` in `Buf`'s
+sketch, buf.carbon:58's line), :247-249 ("the toolchain's destroy lookup
+selects a class's own declared `Destroy` impl over the synthesized
+destructor", D-SL-16's rule, dropped), :396-409 (the 0.1 limit "A `Core.Buf`
+stored in a field of a class that declares its own `impl as Destroy`, or in a
+choice payload, is not freed", which narrows to choice payloads alone, W-125,
+as W-126's break condition says; its :400 names `Destroy.SelfDestruct`, a free
+function since 05a7ecbd3) and :448-449; docs/design/optional.md:159 (`...
+DefaultOptionalStorage(T) as Destroy;`, the prelude line optional.carbon:354
+that M re-spells), :421-424 and :573-575 (W-126's limit, "an Optional field
+of such a class keeps its value": lifted); docs/design/strings.md:73 and :110
+(`impl as Destroy`, string.carbon:154's line) and :374-376 (W-126's
+`Core.StringBuf` field limit: lifted). Each spelling site gains the dated
+note above, extended by "and `SelfDestruct` runs the declared `Op` and then
+destroys the fields"; each of the three limit bullets is put in the past
+tense with "W-126, discharged at UA-3 (`<date>`): upstream 05a7ecbd3 destroys
+the fields after the declared `Op`", in the page's own dated-amendment form
+and never as a silent rewrite of a dated design text. P re-runs the four
+checkers after these edits (DD-1's rule); a compiled sample that spells the
+old interface is re-spelled, not annotated (none of the 70 fixtures fails on
+it today: the 15 errors of §0.5 are the renderer's 14 and X11).
 
 ### §2.16 Records (the commit D; texts in Appendix A)
 
-fork/decision-log.md: the entry "Upstream advance 2026-11: cut c1e83b0b7 →
-7a3608bab (2026-11-NN)" directly above "Upstream reconciliation 2026-10
+fork/decision-log.md: the entry "Upstream advance `<yyyy-mm>`: cut c1e83b0b7 →
+7a3608bab (`<date>`)" — the month and the date from `date -u` at D; rev 2 fixed
+`2026-11` in six texts, and D will be dated later than November (review fold:
+RR1-m8) — directly above "Upstream reconciliation 2026-10
 (UA-2)" (the upstream entries newest first, as the weekly entries are), in
 UA-1's entry's form (A.5); "resolved by UA-3" lines appended to the six
 weekly entries (A.8). fork/ORCHESTRATION.md: the header's first clause, a
@@ -1933,52 +2289,67 @@ Scoreboard paragraph (A.6). fork/inventory/work-items.json: the discharges
 and notes of §0.6 (A.7; the ledger has no status field, so each discharged
 item's TITLE gains the prefix W-378 uses, "(DISCHARGED at UA-3, <date>)",
 and the status words of rev 1's A.7 are not written anywhere — corrected
-2026-11-23, review fold: B-m7); W-079's note; W-401 and W-402 filed.
+2026-11-23, review fold: B-m7); W-079's note; W-126 discharged (RR1-m4);
+W-401, W-402 and W-403 filed (RR1-m9).
 fork/gap-analysis.md: the header's first sentence (A.11's A.8 form), rows 80
-and 81, and row 45 (B-m4; A.12). fork/register: rg1-checks.tsv's seven L
+and 81, row 47 (the C++ inheritance bullet, the weekly entry's "row 45";
+B-m4, RR1-m7) and the W-126 clauses of rows 43, 79, 80 and 81 (RR1-m4), every
+text in A.12. fork/register: rg1-checks.tsv's seven L
 rows with their MEASURED counts at `<anchor>` under a "#" comment line naming
 the cut and the anchor (D-UA3-15), check_greps.sh's default cut and comment,
 rg1-plan.md's H10.1 row ALIGNED, DR-0's (vi) ALIGNED for the lane and the
-match-lane `_`, the D-RG-16 and D-RG-18 notes, the ten new T13 watch rows and
-the convergence-candidate row (D-UA3-18), each text verbatim in A.12.
+match-lane `_`, the D-RG-16 and D-RG-18 notes, the eleven new T13 watch rows
+(T13.1 to T13.10 and, added at rev 3, T13.12) and the convergence-candidate
+row T13.11 (D-UA3-18), each text verbatim in A.9 and A.12.
 fork/upstream/plan.md: a pointer note under its Status ("UA-3, the advance to
 7a3608bab: fork/upstream/ua3-plan.md"). fork/slices/plan.md, fork/w077/
-plan.md, fork/templates/plan.md, fork/followon/fo1-plan.md, fork/eh/plan.md
-and fork/unions/plan.md: a dated "UA-3" line where their decisions moved
+plan.md, fork/templates/plan.md, fork/followon/fo1-plan.md, fork/eh/plan.md,
+fork/unions/plan.md and, since rev 3, fork/optional2/plan.md (D-OP2-12's
+W-126 clause; RR1-m4): a dated "UA-3" line where their decisions moved
 (D-SL-16/D-SL-19 dropped, W-077's `_` on upstream's node for the match lane,
 TP-1's `&` on upstream's action with D-TP-23's rendering kept, D-FO1-1's
 reach narrowed to the `DestroyImpl` half, EH-A's D10 epilogue in upstream's
-`ReturnKind` arm, UN-1's union handlers collecting friend scopes), the texts
-in A.12 (added 2026-11-23, review fold: B-m7 / A-M1).
+`ReturnKind` arm and its D4 pre-flight on upstream's pending-deduction state,
+UN-1's union handlers collecting friend scopes), the texts
+in A.12 (added 2026-11-23, review fold: B-m7 / A-M1; D4's line 2026-11-30,
+review fold: RR1-M1).
 
 ## §3 Commit structure (one PR, base trunk; R29 (b))
 
 1.  **P0, the plan** (this commit and its revisions): fork/upstream/
     ua3-plan.md only.
-2.  **T, the base**: `git merge --no-ff trunk` at a9892d4bb into the branch
-    ("UA-3 (T): merge trunk a9892d4bb into claude/carbon-fork-0-1-ua3 before
-    M", A.1); no conflict (the branch holds only P0). If trunk has moved, T
-    takes the new trunk and D-UA3-1's break condition applies.
+2.  **T, the base**: `git merge --no-ff trunk` into the branch at trunk's sha
+    of the day, `<T's trunk sha>` (cb7821735 since 2026-11-23; "UA-3 (T): merge
+    trunk `<T's trunk sha>` into claude/carbon-fork-0-1-ua3 before M", A.1); no
+    conflict (the branch holds only P0). Trunk having moved past the
+    prototype's a9892d4bb is the normal case under D-UA3-1, not a break; rev 2
+    still named a9892d4bb here and in four verbatim texts and called a moved
+    trunk a break condition (corrected 2026-11-30, review fold: RR1-m8).
 3.  **M, the merge**: `git merge --no-ff --no-commit 7a3608bab`; every
     textual resolution of §0.3 (Appendix B for the goldens, D-UA3-3's checkout
-    commands), every silent fix of §0.4 (items 1-20, 23 and 24: the union
-    handlers' friend-scope push and pop, the `_` handler's lane gate), the
-    comment re-wordings of §2.2 item 6, the prelude edits and the 22
-    non-CHECK source edits of §2.13, the new golden union/friend.carbon
+    commands), every silent fix of §0.4 (items 1-20 and 23 to 25: the union
+    handlers' friend-scope push and pop, the `_` handler's lane gate, the `?`
+    pre-flight's pending-deduction guard), the
+    comment re-wordings of §2.2 item 6, the prelude edits, the 22
+    non-CHECK source edits and the three goldens' comment re-wordings of
+    §2.13, the new golden union/friend.carbon and the three new splits of
+    operators/fail_question_preflight.carbon
     (source only, no CHECK lines), the §2.15 files, prek on every touched
     non-testdata file to a fixpoint (clang-format's changes are M's), the
     §8.2 greps, then the build, then `git add -- <paths>` by explicit path
     and `git commit -F` with A.2's message (the §0.3 table's class summary as
     its body, UA-1's commit 1 form). M is meant to build and to pass the gate
     but for the goldens the fill rewrites: the prototype's five fix commits
-    and the rev 2 re-measurement's amendments are folded into it (their
+    and the two re-measurements' amendments are folded into it (their
     content is §0.4's), so no C-n commit is planned between M and F; the gate
     before F is expected at about 1666 passed / 449 failed of 2115 (the
     prototype's 448 plus union/friend.carbon, the failing set being the
     fill's), with NO crash line. A build error or a crash at M is a defect of
     the resolution (R17): fixed in M before it is committed (M is not yet a
     PR commit; once committed, by a fix commit, never an amend) (amended
-    2026-11-23, review fold: A-M1 / A-M2 / A-m2).
+    2026-11-23, review fold: A-M1 / A-M2 / A-m2; 2026-11-30, review fold:
+    RR1-M1 / RR1-m2 / RR1-m4 — the five goldens the rev 3 amendments touch are
+    already among the fill's 448, so the expected counts do not move).
 4.  **F, the fill**: §8.1's command form with `autoupdate.sh` to the fixpoint
     (pass 1 about 448 files, pass 2 about 28 location-only files, pass 3 none;
     R26), then `git add -- <the changed goldens>` (the paths from the autoupdate
@@ -2001,8 +2372,10 @@ in A.12 (added 2026-11-23, review fold: B-m7 / A-M1).
     R-3 (W-372, W-079) RENAMES check/testdata/let/fail_todo_struct_pattern.
     carbon to let/struct_pattern.carbon (`git mv`), drops its four splits'
     `fail_todo_` prefix, rewrites its header as §2.3 says and adds the split
-    `fail_todo_underscore_param` (`fn F({x: i32, _});`), autoupdate
-    refilling the file in the same commit; it deletes nothing, because the
+    `fail_todo_underscore_param` (`fn F({x: i32, _});`), then build.sh (a
+    renamed file changes the manifest compiled into file_test), then
+    autoupdate refilling the file, all in the same commit; it deletes
+    nothing, because the
     parameter and let-in-match-arm-body shapes are pinned nowhere upstream
     (a passing fork pin is never deleted: D-UA3-2, R16 (b)); R-4 (W-037's
     note) renames lambda.carbon's `fail_todo_as_non_constant_template_
@@ -2023,17 +2396,37 @@ in A.12 (added 2026-11-23, review fold: B-m7 / A-M1).
     split header's line offsets, a renamed file's TIP lines) is part of the
     same R-n commit, from autoupdate. The rev 2 re-measurement made all five
     in this form on the prototype's tree: gate 2115 passed, 0 failed (§0.5).
+    A renamed FILE needs build.sh before autoupdate or the gate (added
+    2026-11-30, review fold: RR1-M2): gen_ninja.py generates the file_test
+    manifest at build time and it is compiled into bin/file_test, so the
+    count stays 2115 while the contents change with the path. Measured on the
+    rev 3 re-measurement with the built binary and let/struct_pattern.carbon
+    renamed: `gate.sh --filter testdata/let/` reads "51 passed, 1 failed"
+    (FAILED on the old path, the new one never run) and `autoupdate.sh` "0
+    file(s) changed", so the new path's TIP lines and a new split's CHECK
+    lines cannot be written by autoupdate and an implementer is one step from
+    writing them by hand (R16); after build.sh (two steps: the manifest
+    object and the file_test link) autoupdate changes the one file and the
+    gate reads "52 passed, 0 failed". Of the five, only R-3 renames a file;
+    R-1, R-2, R-4 and R-5 rename splits inside a file, which the manifest
+    does not list (measured: a split renamed in union/friend.carbon fails the
+    gate, is refilled by autoupdate and passes, on one binary). Rev 2's fixer
+    did not meet this because its first build already had the rename in the
+    tree.
 6.  **C-2, the checkers** and **P, the page**: C-2 teaches
     fork/designdocs/check_samples.py and fork/evaluator/check_faq.py the
     rendered diagnostic form (D-UA3-14) with one self-check case each; P
     amends docs/design/templates.md's bullet at :590-596 with a dated note
     (947c1eb52; the X11 sample now compiles) and the checker's expectation
-    for X11. Both predicted; the falsifier is 0 errors from each checker on
-    the merged install.
+    for X11, and adds §2.15's dated notes to functions_overloading.md,
+    slices.md, optional.md and strings.md (the destructor's spelling and
+    W-126's lifted limit; review fold: RR1-m4). Both predicted; the falsifier
+    is 0 errors from each checker on the merged install.
 7.  **Two implementation reviews** of the branch (fidelity; mechanics), then
     **fix commits**, at most three rounds, each with its fill and gate.
 8.  **D, the records**: §2.16's texts (A.5 to A.9, A.11's rows), the ledger
-    (A.7), W-401 and W-402 filed, prek to a fixpoint, R31's counts before and
+    (A.7), W-126 discharged, W-401, W-402 and W-403 filed, prek to a fixpoint,
+    R31's counts before and
     after on each markdown file (`r31.py`), `json.load` of the ledger,
     `runner.py --self-test`, the model-identifier grep of the branch's diff
     (0 hits), the id re-scan repeated.
@@ -2058,8 +2451,8 @@ FAILED, and a red gate is not merged (R33 (c)); R-5's two `fail_todo_`
 renames require W-401 filed in D in the same PR. The shrink line applies to
 C-2 and P only: if they do not fit the review and fix budget, the PR carries
 T + M + F + R-1 to R-5 (+ the fix commits) + D, D re-files D-UA3-14 as OPEN
-with the two checkers' measured error counts, and C-2/P follow as their own
-PR with that item.
+with the two checkers' measured error counts and the five design pages' owed
+notes (§2.15), and C-2/P follow as their own PR with that item.
 
 ## §4 Testdata expectations (R16: no hand-written goldens)
 
@@ -2069,7 +2462,10 @@ PR with that item.
     "+65 −1 = 2111" undercounted upstream's non-golden test files); M adds
     union/friend.carbon → the manifest reads **2115** after M (the rev 2
     re-measurement's build log) and stays 2115 after R-3, which renames and
-    deletes nothing. Expected gate lines: before F "1666 passed, 449 failed"
+    deletes nothing (the count stays; the manifest's contents change with the
+    path, so R-3 runs build.sh before autoupdate and the gate: §8.1 step 3,
+    review fold: RR1-M2). Expected gate lines: before F "1666 passed, 449
+    failed"
     (the prototype's 448 plus union/friend.carbon; a crash line is a
     defect), after F "2109 passed, 6 failed" (the six files of §0.5), after
     R-5 "2115 passed, 0 failed" (measured on the re-measurement: `GATE
@@ -2158,7 +2554,17 @@ PR with that item.
     scope"; patterns/struct.carbon's `fail_todo_underscore` and
     let/struct_pattern.carbon's `fail_todo_underscore_param` print
     ``semantics TODO: `Struct pattern underscore field` `` and nothing else
-    (measured on the re-measurement's fill).
+    (measured on the re-measurement's fill). Added 2026-11-30 (review fold:
+    RR1-M1 / RR1-m4), measured on the rev 3 re-measurement's fill:
+    operators/fail_question_preflight.carbon's three new splits
+    (`fail_deduced_return_type`, `fail_terse_body`, `fail_terse_method`) print
+    ``error: `?` requires the enclosing function to have a declared return type
+    that implements `Core.Try` `` `[QuestionNoDeclaredReturnType]` with the
+    label "return type of function is deduced" `[ReturnTypeIsDeducedNote]` and
+    nothing else; lower/testdata/slice/buf_field.carbon has exactly 3 `call
+    void @free` lines, one of them in the `declared_owner` module, after
+    `_COp.OwnerWithOp.Main:DestroyImpl.Core` in `_CSelfDestruct` (2 lines and
+    none in that module at trunk; W-126).
 -   **The manual-fix list** (upstream's autoupdate prints "Problems that
     require manual fixes:" per split whose `fail_` prefix no longer matches):
     expected exactly the ten entries of §0.5; each becomes R-1 to R-5. The
@@ -2175,7 +2581,8 @@ PR with that item.
     programs; bullets 51 PASS, 0 FAIL, 5 SKIP, 0 NOT-WRITTEN`, run twice,
     scoreboard generated 2026-11-16T22:53:04Z; its SKIP set is tp2-base's 13
     plus exactly the two TP-2 paths; the rev 2 re-measurement's line is the
-    same with the label ua3-fixer, §0.5).
+    same with the label ua3-fixer and the rev 3 re-measurement's with
+    ua3-fixer1, §0.5).
 -   **Programs whose source the advance changes:** the five re-spelled
     `impl as Core.DestroyImpl` programs (stdlib/optional_compare_in_place,
     optional_compare_payload, optional_destroy_diff, optional_destroys_value,
@@ -2196,7 +2603,8 @@ PR with that item.
 
 -   Conflicting sources resolved by hand: 73 (34 A, 33 B, 5 C, 1 X), two of
     them `git rm`; silent-fix sites outside the hunks in 16 more files
-    (§0.4); the prelude (4 files) and 22 non-CHECK golden/program lines.
+    (§0.4); the prelude (4 files), 22 non-CHECK golden/program lines and,
+    since rev 3, five re-worded comment blocks in three goldens (§2.13).
 -   M against a9892d4bb: 2149 files, +180960 −146866 (upstream's own window
     included); non-testdata 696 files, +32241 −9292.
 -   The fork's carried delta over upstream, sources only (`git diff
@@ -2226,7 +2634,10 @@ PR with that item.
     (eleven lines mirroring handle_class.cpp) and the two kept stringify
     cases (rev 2: +11 lines, −0 deleted, one new golden of 60 source lines,
     one golden renamed with a 5-line split added; the comment re-wordings
-    change no code; review fold A-M1 / A-M2 / A-M3 / A-m2).
+    change no code; review fold A-M1 / A-M2 / A-M3 / A-m2); and the `?`
+    pre-flight's pending-deduction guard with return.cpp's exported note
+    (rev 3: about 20 source lines in handle_question.cpp and return.{h,cpp},
+    three splits of 25 source lines; review fold RR1-M1).
 -   Per-mechanism cost (the conflicting files each owns): overloads 6
     (call.cpp, check_unit.cpp, handle_function.cpp, file.cpp, function.h,
     mangler.cpp), unions 6, variadics 7, templates 9 (action, convert,
@@ -2240,23 +2651,28 @@ PR with that item.
     W-069 4; the diagnostics conversion touches 15 files across every
     mechanism.
 -   Records: the decision-log entry, six weekly notes, ORCHESTRATION's four
-    regions, 15 ledger items (two new; W-079 added at rev 2), three gap rows
-    (45 added at rev 2) and the header, the register's tsv (seven measured L
-    rows, eleven watch rows) and script, rg1-plan.md's rows, six plans' dated
-    lines, fork/upstream/plan.md's pointer, templates.md's bullet and
-    functions_overloading.md's two notes (rev 2), the two checkers.
+    regions, 18 ledger items (three new: W-401, W-402 and W-403; W-079 added
+    at rev 2 and W-126 at rev 3; rev 2 wrote 15 where its A.7 listed 16,
+    corrected 2026-11-30, review fold: RR1-m8), five gap rows (47, 80 and 81,
+    and for W-126 also 43 and 79) and the header, the register's tsv (seven
+    measured L rows, twelve watch rows) and script, rg1-plan.md's rows, seven
+    plans' dated lines, fork/upstream/plan.md's pointer, templates.md's
+    bullet, functions_overloading.md's two notes (rev 2) and the notes in
+    slices.md, optional.md and strings.md (rev 3, RR1-m4), the two checkers.
 
 ## §7 Risks and rejected alternatives (each with its falsifier)
 
-Risks are K-1 to K-16 (rev 1 named them R-1 to R-14, colliding with the
+Risks are K-1 to K-17 (rev 1 named them R-1 to R-14, colliding with the
 commits R-1 to R-5; renamed 2026-11-23, review fold: B-m7; K-4 and K-14
-rewritten, K-15 and K-16 added by the fold). Ranking: K-1 (a resolution the
+rewritten, K-15 and K-16 added by the fold; K-15 widened and K-17 added
+2026-11-30, review fold: RR1-M1 / RR1-m9). Ranking: K-1 (a resolution the
 prototype did not need and the product does, because M is redone by hand) >
-K-2 (the 22 upstream-only goldens and the fill's manual-fix list differing
-from the prototype's) > K-15 (another window-added class-body feature inside
-a union body, the A-M1 class) > K-14 (the register's anchor moving between M
-and D) > K-3 (the arbiter: the pin, the archives, `applied`) > K-5 (D-UA3-13's
-decision) > the rest.
+K-15 (another window-added feature meeting a fork handler no golden crosses
+it with: two instances found by review, none by a gate) > K-2 (the 22
+upstream-only goldens and the fill's manual-fix list differing from the
+prototype's) > K-14 (the register's anchor moving between M and D, or between
+D and L) > K-3 (the arbiter: the pin, the archives, `applied`) > K-5
+(D-UA3-13's decision) > the rest.
 
 -   **K-1 The merge redone by hand diverges from the prototype.** Falsifier:
     the build log's first error, a crash line in the gate, or a gate before
@@ -2267,8 +2683,13 @@ decision) > the rest.
     rev 2 amendments of Appendix C's amendments.patch — the union handlers'
     friend-scope push and pop, the `_` handler's lane gate, the comment
     re-wordings — and nothing else; amended 2026-11-23, review fold: A-M1 /
-    A-M2 / A-M3). Mitigation: resolutions.tsv, the patch and
-    amendments.patch are the reference; the §8.2 greps before the build.
+    A-M2 / A-M3; rev 3's amendments, the `?` guard and return.cpp's export,
+    lie outside the 73, in the silent-fix files of §2.10). Mitigation:
+    resolutions.tsv, the patch and the amendment patches are the reference
+    while the session scratchpad lives; §2.2, §2.3, §2.7, §2.10 and Appendix D
+    carry every hand-written line of the two re-measurements and are
+    sufficient without them (Appendix C; review fold: RR1-m10); the §8.2
+    greps before the build.
 -   **K-2 Fill churn beyond the explained set.** Falsifier: a pass-1 file not
     among the prototype's 448 (fill-paths.txt) plus union/friend.carbon, a
     23rd upstream-only golden, a manual-fix entry beyond the ten, a pass-2
@@ -2310,7 +2731,9 @@ decision) > the rest.
     (§4; rev 1 also listed patterns/struct.carbon's `fail_todo_underscore`,
     which was the dead discard, A-M2, not an upstream diagnostic);
     disposition: upstream-intended → adopt by refill with the record; a
-    COMPILE-FAIL in conformance → fork-side fix.
+    COMPILE-FAIL in conformance → fork-side fix. Whether a new diagnostic is
+    upstream's own is read from the oracle of §8.1 where upstream has the
+    construct (added 2026-11-30, review fold: RR1-m10).
 -   **K-12 The checkers' fix (C-2) misreads a rendered diagnostic.**
     Falsifier: a checker error on the merged install that is not X11;
     the self-check cases.
@@ -2324,7 +2747,8 @@ decision) > the rest.
     assertion. Falsifier: either script printing a failure at `<anchor>`
     after D; `git log 7a3608bab..<anchor> -- <paths> | wc -l` differing from
     a row's count. Disposition: D-UA3-15 (re-measure; T re-made onto the
-    moved trunk, D-UA3-1).
+    moved trunk, D-UA3-1; a weekly commit between D and L is resolved in the
+    land merge by D-UA3-15's rule, added 2026-11-30, review fold: RR1-m1).
 -   **K-15 Another window-added class-body feature misbehaves inside a union
     body** (added 2026-11-23, review fold: A-M1): 5fed32a9a's `friend` was
     one (item 23); the re-measurement probed d50576ca1's class-scope `let`
@@ -2335,7 +2759,46 @@ decision) > the rest.
     step 9's sweep printing a crash line, or a union golden's fill diagnosing
     where the class twin does not. Disposition: the union handler mirrors the
     class handler (class B, UN-1's rule), a pin split in union/friend.carbon
-    or union/basic.carbon.
+    or union/basic.carbon. Widened 2026-11-30 (review fold: RR1-M1): the
+    class is any window-added feature reaching a fork handler that no golden
+    crosses it with, and its second instance was outside union bodies — the
+    window's deduced return forms (bf5d2a2ac, 3af25cc1b, b766aa4d1) against
+    EH-A's `?` pre-flight (item 25), found by crossing the window's function
+    forms with the fork's handlers, again by review and not by a gate. The
+    sweep of §8.1 step 9 therefore crosses each window-added function form
+    (`-> auto`, a terse `=>` body, `-> val T`, fn expressions) with each fork
+    handler (`?`, `match`, `let`-`else` and pattern conditions, `overload`
+    sets, packs, templates, structural conformance, `Main.Run`, unions,
+    choices, `Core.Optional`, `Core.Result`): 31 probes on the rev 3
+    re-measurement, no crash line at check or in lowering (§0.5), the `-> val`
+    rows being K-17's. Falsifier: a crash line in that sweep outside K-17's
+    two recorded ones. Disposition: the fork handler takes upstream's guard
+    (class B), with a pin split beside the handler's other pre-flight pins;
+    the oracle (§8.1) says whether a crash is upstream's own.
+-   **K-17 Value return forms (`-> val T`) meet fork mechanisms with no pin**
+    (added 2026-11-30, review fold: RR1-m9). The window adds the spelling
+    (tp2-base rejects `val` at parse); three shapes are measured (§0.5). A
+    `Result`-returning `Main.Run` declared `-> val` is accepted, lowers as
+    `define ptr @main()` and exits with the low byte of an address and no
+    message, where D10's init-form entry point exits 1 with "`Main.Run`
+    returned `.Failure`": `IsValidEntryPointReturnType` (handle_function.cpp:729
+    in the merged tree) reads the type and never the form, and lower/type.cpp
+    special-cases the `Result` entry point in its `InitForm` arm only
+    (:362-377). The hole is upstream's and older than the merge: `fn Run() ->
+    ref i32` lowers as `define ptr @main()` on tp2-base, on upstream's nightly
+    and on the oracle. `match` over a call returning `-> val` a choice stops
+    at `CHECK failure at toolchain/lower/aggregate.cpp:78`, and a field of a
+    `-> val` class result fails the LLVM verifier on the merged tree and on
+    pure upstream 7a3608bab alike, so the form is unfinished upstream. `?`
+    under `-> val` prints EH-A's "`ref` form or a symbolic form" message, which
+    is correct in substance. No golden or conformance program uses a value
+    return form with a fork mechanism. Falsifier: one that does; a crash line
+    in the sweep's `-> val` rows other than these two. Disposition: W-403,
+    owed upstream; the fork-side option it names (one clause in
+    `ValidateForEntryPoint` rejecting a non-init return form on a
+    `Result`-returning `Run`) is not taken in M — the `-> ref` twin has the
+    same hole on trunk before the advance and upstream has not finished the
+    form (R17: a design choice for the entry point, not a merge resolution).
 -   **K-16 The `_` lane gate misclassifies a refutable context** (added
     2026-11-23, review fold: A-M2): a pattern condition or a `let`-`else`
     with a struct pattern ending in `_` would print the TODO instead of
@@ -2410,9 +2873,16 @@ Check `pgrep -fa 'ninja -C|file_test|runner.py'` first; run a build with
     comparison of every changed file (non-CHECK lines identical before and
     after: `grep -vE '^\s*//\s*CHECK'` on both versions, `0 of N differ`);
     commit F; `gate.sh` → "2109 passed, 6 failed" (the six files).
-3.  R-1 to R-5; `gate.sh` → "2115 passed, 0 failed" (R-3 renames, so the
-    manifest is unchanged and no rebuild is needed between F and this gate;
-    amended 2026-11-23, review fold: A-M4 / B-M1).
+3.  R-1 to R-5, each a commit; `gate.sh` → "2115 passed, 0 failed" after
+    R-5. R-3 is `git mv` plus the source edits, THEN `build.sh` (the log's
+    manifest line still reads 2115 and file_test is relinked: two steps),
+    then `autoupdate.sh` to the fixpoint, then the gate, then the commit. Rev
+    2 wrote here that R-3 renames and so "the manifest is unchanged and no
+    rebuild is needed", which is false as measured: the count is unchanged,
+    the contents are not, and the stale binary gives a red gate ("51 passed, 1
+    failed" over testdata/let/) and an empty autoupdate (§3 item 5; rewritten
+    2026-11-30, review fold: RR1-M2). R-1, R-2, R-4 and R-5 rename splits and
+    need autoupdate only.
 4.  `CACHE_HOME=/home/user/arb/cache-ua3-impl conformance.sh --background`;
     wait for /home/user/arb/conformance/ua3-impl/.done; the CONFORMANCE line
     must read "PASS 226 / FAIL 0 / SKIP 15 over 241 programs; bullets 51
@@ -2424,8 +2894,10 @@ Check `pgrep -fa 'ninja -C|file_test|runner.py'` first; run a build with
     294 quotes, 0 failed"; `bash fork/register/check_greps.sh
     /home/user/carbon-ua3 <anchor> fork/register/rg1-checks.tsv` (no fourth
     argument; after D its default is 7a3608bab, and before D the measured L
-    counts are written into the rows first) → "checked 96 silence checks, 0
-    failed"; the seven L counts themselves by `git -C /home/user/carbon-ua3
+    counts are written into the rows first) → "checked `<c>` silence checks, 0
+    failed", `<c>` being the table's rows once D's twelve are added (108 on
+    today's table; rev 2 wrote 96, the count before them — review fold:
+    RR1-m1); the seven L counts themselves by `git -C /home/user/carbon-ua3
     log --oneline 7a3608bab..<anchor> -- <paths> | wc -l` per row, written
     into rg1-checks.tsv as measured. `python3 -I fork/conformance/runner.py
     --self-test` → OK. `python3 -I fork/designdocs/check_samples.py
@@ -2443,7 +2915,12 @@ Check `pgrep -fa 'ninja -C|file_test|runner.py'` first; run a build with
     red with the CHECK at pattern_match.cpp; M4 (D-UA3-7's kept stringify
     cases; measured on the re-measurement, Appendix C) `--filter
     generic/template/index` red with `<cannot stringify` in place of
-    `D(&p.n)`. The mutant commits are never committed; the worktree is
+    `D(&p.n)`; M5 (the `?` pre-flight's pending-deduction guard removed;
+    measured on the rev 3 re-measurement, §0.5) `--filter question` aborts with
+    `CHECK failure at toolchain/sem_ir/function.cpp:194` and no gtest summary
+    (binary exit 134) on fail_question_preflight.carbon's three new splits
+    (added 2026-11-30, review fold: RR1-M1). The mutant commits are never
+    committed; the worktree is
     restored by `git checkout -- <path>`.
 7.  After the reviews' fixes: steps 1-5 again on the branch tip; the
     autoupdate line "0 file(s) changed" is the R26 fixpoint proof.
@@ -2463,14 +2940,51 @@ Check `pgrep -fa 'ninja -C|file_test|runner.py'` first; run a build with
     a difference from them is a K-15 finding). The W-372 probes beside them:
     `let {.a = x: i32, _} = ...`, `var {.a = x: i32, _,} = ...` and `fn
     F({x: i32, _});` print the TODO; `match`, `if (let ...)` and `let ...
-    else` with a trailing `_` exit 0.
+    else` with a trailing `_` exit 0. Widened 2026-11-30 (review fold: RR1-M1
+    / RR1-m9) from union bodies to each window-added FUNCTION FORM crossed
+    with each fork handler, the class that hid item 25. The forms: `-> auto`,
+    a terse `=>` body, `-> val T`, a fn expression (block and terse). The
+    handlers: `?` (item 25's nine shapes: the D4 error, exit 1; `?` after a
+    `returned var` of an `-> auto` function: exit 0), `match` in and over such
+    a function, `let`-`else` and a pattern condition, an `overload` set's
+    members, a pack parameter, a template and its call, a structural
+    requirement, `Main.Run` (`-> auto` and `=>` returning `Core.Result`: the
+    D10 message and exit 1), a union method, a choice, `Core.Optional`,
+    `Core.Result`. Each probe runs at `--phase=check` and again compiled to an
+    object (`compile --output=<file>`), since two of the recorded crashes are
+    in lowering; the criterion is NO crash line outside K-17's two (`match`
+    over a `-> val` choice at lower/aggregate.cpp:78; a field of a `-> val`
+    class result at the LLVM verifier, lower.cpp:47, which pure upstream
+    prints too) and the outcomes of §0.5's rev 3 paragraph (31 crossing
+    probes: 21 exit 0, 10 a diagnostic). A new crash line is a K-15 finding;
+    run the same probe on the oracle below to say whether it is upstream's.
 
 Not run, and why: clang-tidy (no binary in the container); the hosted gate
 (Actions disabled since 2026-10-08; owed when it returns, R33 (b)); Bazel
 (never installed; the three bazel-backed prek hooks and forbid-llvm-googletest
-skipped, the hosted gate their authority); the owner's machine (R28);
-upstream's own toolchain at 7a3608bab (none exists; the nightly 2026.10.12
-predates 05a7ecbd3 and is an oracle only, R30).
+skipped, the hosted gate their authority); the owner's machine (R28).
+
+**The upstream oracle (R30: an oracle only, never a gate; rewritten
+2026-11-30, review fold: RR1-m10).** Rev 2 wrote that no upstream toolchain at
+7a3608bab exists in the container. One can be had from the arbiter of record,
+and the rev 3 re-measurement made it (label ua3-fixer1-up, removed with the
+fold). A detached worktree at 7a3608bab builds with §8.1's command form
+(status 0, manifest 1768 test files, the source-patch word `applied`:
+upstream lacks W-378's fix and gen_ninja.py compiles the patched copy).
+install.py then stops on the fork-only `support_hdrs` install target
+(`KeyError: 'support_hdrs'`), so the install is made by hand under the
+implementer's scratch: a copy of a merged install's tree
+(/home/user/arb/install/`<label>`), its lib/carbon/carbon-busybox replaced by
+the upstream build's bin/carbon-busybox, its lib/carbon/core replaced by
+upstream's core/ `.carbon` files with core/prelude_manifest.txt
+(prelude.carbon, then `prelude/**/*.carbon` sorted) and
+core/core_library_manifest.txt (the other `core/**/*.carbon`) regenerated as
+package-relative paths, one per line (30 and 2 files at 7a3608bab). A hello
+program compiles, links and prints through it. Its uses: to say whether a
+K-11, K-15 or K-17 finding is upstream's own behavior or the merge's (item
+10's in-class form and the `-> val` verifier failure are upstream's:
+D-UA3-13, K-17), never to arbitrate a fork golden. The nightly 2026.10.12
+predates 05a7ecbd3 and stays an oracle for pre-window behavior only.
 
 ### §8.2 Verification greps (before the build, at D, and at the landing)
 
@@ -2482,7 +2996,10 @@ B-m3) and the rev 2 re-measurement's for the amended files.
 
 -   `grep -rn 'OperandDependence(context,' toolchain` → empty; `grep -rn
     GenericClassType toolchain` → empty; `grep -rn CalleeFunctionInfo
-    toolchain | grep -v CppCalleeFunctionInfo` → empty.
+    toolchain | grep -v CppCalleeFunctionInfo` → 2 lines, upstream's own
+    comments at toolchain/check/cpp/thunk.h:26 and :31 (upstream's text, not
+    to be edited; rev 2 wrote "empty", corrected 2026-11-30, review fold:
+    RR1-m2).
 -   `grep -rn 'builder.Note(\|\.Context(' toolchain/check` → empty; `grep -rn
     'CARBON_DIAGNOSTIC(.*, Note,\|CARBON_DIAGNOSTIC(.*, Context,' toolchain`
     → empty.
@@ -2491,13 +3008,16 @@ B-m3) and the rev 2 re-measurement's for the amended files.
     identified_facet_type.*` → no such file.
 -   D-UA3-5: `grep -rn 'CoreInterface::Destroy\b\|BuildCarbonDestroyWitness\|
     MakeDestroySelfDestructFunction\|LookupDestroyWitness' toolchain/check`
-    → empty (code AND comments: the comment-inclusive form `grep -rn
+    → empty (code); the comment-inclusive form `grep -rn
     'LookupDestroyWitness\|BuildDestroyWitness\b\|Destroy\.SelfDestruct\|
     MangleGlobalLetBinding\|PerformAddrOf\|struct_pattern_names_stack\|
     MakeLetBinding\|SubstImplSelfWitnesses' toolchain --exclude-dir=testdata`
-    → empty, the retired names gone from prose too; the prototype read 9
-    hits in custom_witness.cpp/.h, the re-measurement's re-wording leaves 0
-    of those; added 2026-11-23, review fold: A-m2); `grep -c
+    → 1 line, upstream's own comment at toolchain/check/operator.h:50
+    (`Destroy.SelfDestruct`; upstream's text, not to be edited), the fork's
+    retired names gone from prose too: the prototype read 9 hits in
+    custom_witness.cpp/.h, the re-measurement's re-wording leaves 0 of those
+    (added 2026-11-23, review fold: A-m2; rev 2's "empty" corrected
+    2026-11-30, review fold: RR1-m2); `grep -c
     IsCoreDestroyImplInFile toolchain/check/custom_witness.cpp` → 3; `grep -c
     is_choice toolchain/check/custom_witness.cpp` → 6; `grep -n
     'as DestroyImpl' core/prelude/types/buf.carbon core/prelude/types/
@@ -2520,11 +3040,22 @@ B-m3) and the rev 2 re-measurement's for the amended files.
     → 1.
 -   §0.4 item 23: `grep -c friend_scopes_stack toolchain/check/
     handle_union.cpp` → 4 (the push, the two peeks, the pop; 0 on the
-    prototype) and `toolchain/check/handle_class.cpp` → 5 (upstream's, the
-    T13.10 row counts its three distinct sites at the tip) (added 2026-11-23,
-    review fold: A-M1).
+    prototype) and `toolchain/check/handle_class.cpp` → 5 (upstream's five
+    lines, the count the T13.10 row expects: the push, the append, two peeks,
+    the pop) (added 2026-11-23, review fold: A-M1; the row's count aligned
+    2026-11-30, review fold: RR1-m1).
+-   §0.4 item 25 (added 2026-11-30, review fold: RR1-M1): `grep -c
+    has_pending_deduced_return_type toolchain/check/handle_question.cpp` → 1;
+    `grep -c NoteReturnTypeIsDeduced toolchain/check/return.h
+    toolchain/check/return.cpp toolchain/check/handle_question.cpp` → 1, 2, 1;
+    `grep -c '^static auto NoteReturnTypeIsDeduced' toolchain/check/return.cpp`
+    → 0.
 -   D-UA3-8: `grep -rn 'GlobalLet\|TryEmitGlobalLetValue\|
-    MangleGlobalLetBinding\|is_global_ctor_' toolchain` → empty; `grep -c
+    MangleGlobalLetBinding\|is_global_ctor_' toolchain` → empty, testdata
+    included: the one hit rev 2 overlooked, a comment at
+    lower/testdata/let/global_runtime.carbon:122 naming `TryEmitGlobalLetValue`
+    (1 on the prototype), is re-worded in M (§2.13; 0 on the rev 3
+    re-measurement; review fold: RR1-m2); `grep -c
     GetOrCreateGlobalBinding toolchain/lower/file_context.cpp` → non-zero.
 -   D-UA-7 on the rename: `grep -c EST_BasicNoexcept toolchain/check/cpp/
     thunk.cpp` → 4 and `awk '/^static auto CreateThunkFunctionDecl/,/^}/'
@@ -2534,7 +3065,9 @@ B-m3) and the rev 2 re-measurement's for the amended files.
 -   D-UA3-12: `grep -c overload_set_definitions_checked_ toolchain/check/
     check_unit.cpp toolchain/check/check_unit.h` → 2, 1; `grep -c
     DiscardGenericDeclIntoEnclosingGeneric toolchain/check/handle_where.cpp` →
-    1; `grep -c 'lookup.specific_id' toolchain/check/cpp/generate_ast.cpp` →
+    2 (the call and the fork comment §2.7 quotes, which names the function;
+    rev 2 wrote 1, corrected 2026-11-30, review fold: RR1-m2); `grep -c
+    'lookup.specific_id' toolchain/check/cpp/generate_ast.cpp` →
     3; `grep -c trailing_default_count toolchain/check/function.cpp` → 4
     (rev 1 wrote 3); `grep -c TryEvalPackIterationsForSpecific toolchain/check/
     generic.cpp` → 1 call; `grep -n 'D-ST-12' toolchain/check/cpp/export.cpp`
@@ -2551,7 +3084,10 @@ B-m3) and the rev 2 re-measurement's for the amended files.
     TODO: `Struct pattern underscore field`' toolchain/check/testdata/
     patterns/struct.carbon toolchain/check/testdata/let/struct_pattern.carbon`
     → 1, 1 (A-M2); `grep -c 'error:' toolchain/check/testdata/union/
-    friend.carbon` → 2 (the two `fail_` splits; A-M1).
+    friend.carbon` → 2 (the two `fail_` splits; A-M1); `grep -c
+    ReturnTypeIsDeducedNote toolchain/check/testdata/operators/
+    fail_question_preflight.carbon` → 3 (RR1-M1); `grep -c 'call void @free'
+    toolchain/lower/testdata/slice/buf_field.carbon` → 3 (W-126; RR1-m4).
 -   Records: `grep -rn 'model-id-pattern' ...` is the harness's
     model-identifier grep of the branch's diff → 0 hits; `python3 -I
     <scratch>/sv1-fixer5/bin/r31.py <file>` before and after each markdown
@@ -2560,9 +3096,10 @@ B-m3) and the rev 2 re-measurement's for the amended files.
 
 ### §8.3 Discharge (the records commit D; texts in Appendix A)
 
--   The decision-log entry "Upstream advance 2026-11: cut c1e83b0b7 →
-    7a3608bab (2026-11-NN)" in UA-1's entry's form, placed directly above
-    "Upstream reconciliation 2026-10 (UA-2)" (A.5).
+-   The decision-log entry "Upstream advance `<yyyy-mm>`: cut c1e83b0b7 →
+    7a3608bab (`<date>`)" in UA-1's entry's form, placed directly above
+    "Upstream reconciliation 2026-10 (UA-2)" (A.5); the month and the date
+    are D's own, from `date -u` (review fold: RR1-m8).
 -   ORCHESTRATION: the header's first clause, the dated paragraph before the
     last one, the Branches row for `claude/carbon-fork-0-1-ua3`, Next actions
     item 6 rewritten (the "In UA-3's gate" paragraph becomes the discharges
@@ -2570,18 +3107,24 @@ B-m3) and the rev 2 re-measurement's for the amended files.
 -   The ledger (A.7): W-354, W-356, W-360, W-361, W-362, W-372, W-394 and
     W-079 (its lane) DISCHARGED with evidence, each by the title prefix
     "(DISCHARGED at UA-3, <date>)" in W-378's form (the schema has no status
-    field); W-363 re-noted; W-378, W-069, W-125, W-037, W-355 noted; W-401
-    and W-402 filed; the id re-scan repeated first (the 2026-11-23 weekly
-    check found W-401 and W-402 reserved by rev 1 and W-403 the next free)
-    (amended 2026-11-23, review fold: B-m7 / B-M1).
--   The gap analysis: rows 80, 81 and 45 re-cited (A.12), the header's first
-    sentence at the landing (A.11).
+    field); W-126 DISCHARGED the same way (its break condition fired;
+    RR1-m4); W-363 re-noted; W-378, W-069, W-125, W-037, W-355 noted; W-401,
+    W-402 and W-403 filed; the id re-scan repeated first (the 2026-11-23
+    weekly check found W-401 and W-402 reserved by rev 1 and W-403 the next
+    free; rev 3 takes W-403, §0.8)
+    (amended 2026-11-23, review fold: B-m7 / B-M1; 2026-11-30, review fold:
+    RR1-m4 / RR1-m9).
+-   The gap analysis: rows 80, 81 and 47 re-cited and the W-126 clauses of
+    rows 43, 79, 80 and 81 put in the past tense (A.12; rows are the file's
+    lines at trunk cb7821735, each named by its bullet in A.12), the header's
+    first sentence at the landing (A.11).
 -   The register: rg1-checks.tsv (the seven L rows with their counts MEASURED
     at `<anchor>`, under a "#" line naming UA-3, the cut 7a3608bab and
     `<anchor>`; D-UA3-15), check_greps.sh's default and comment,
     rg1-plan.md's H10.1 ALIGNED, DR-0's (vi) ALIGNED for the lane and the
-    match-lane `_`, the D-RG-16 and D-RG-18 notes, the ten watch rows of
-    D-UA3-18 as T13.1 to T13.10 with silence checks (each a `git grep -c` of
+    match-lane `_`, the D-RG-16 and D-RG-18 notes, the eleven watch rows of
+    D-UA3-18 as T13.1 to T13.10 and T13.12 with silence checks (each a `git
+    grep -c` of
     the clause's distinctive text over upstream's tree at the tip, expected
     0, 1 or the measured count the row states) and the convergence-candidate
     row for lambda.carbon's split; every text in A.9 and A.12 (amended
@@ -2589,8 +3132,10 @@ B-m3) and the rev 2 re-measurement's for the amended files.
 -   The six weekly entries' "resolved by UA-3" lines (A.8);
     fork/upstream/plan.md's pointer; the plans' dated lines (§2.16, A.12).
 -   The weekly Routine needs no edit (D-UA-13): its next firing measures
-    from the new cut; after the landing it reports 0 commits since the cut
-    and re-anchors the register at whatever tip it reads.
+    from the new cut and re-anchors the register at whatever tip it reads.
+    Rev 2 added "after the landing it reports 0 commits since the cut",
+    which cannot be: the anchor is already 21 commits past 7a3608bab and
+    upstream's tip 38 (dropped 2026-11-30, review fold: RR1-m1).
 
 ### §8.4 The landing (LAND-1, D-LAND-6)
 
@@ -2598,9 +3143,11 @@ The orchestrator opens the PR (A.10) with base trunk; the implementer of the
 landing follows D-LAND-6's twelve steps in /home/user/carbon-trunk
 (amended 2026-11-23, review fold: B-M2 / B-m6): preconditions — the arbiter
 of record /home/user/arb/carbonbuild carries ARB-5 (`grep -c libCIR
-gen_ninja.py` non-zero) and `diff -r` against trunk's fork/tools/carbonbuild
-is clean or each difference is named in the landing's record (R33 (a)'s
-amendment: the record and the running instance synchronised); the land tree
+gen_ninja.py` non-zero) and `diff -rq` against trunk's fork/tools/carbonbuild
+shows only the README's expected-difference classes (D-UA3-4's measured 20
+lines; anything else is named in the landing's record — R33 (a)'s
+amendment: the record and the running instance synchronised; RR1-m5); the
+land tree
 is built, gated and run only by that arbiter, never by a scratch copy. Then:
 step 1 the head and base checks; step 2 the dry run of the PR's head onto the
 pushed trunk (expected: no conflict beyond the records regions LAND-1's rules
@@ -2617,14 +3164,31 @@ fork` — plus `runner.py --self-test`; step 9 the records texts (A.11: the
 Branches row, the dated paragraph and header, the Landed paragraph in this
 plan, the decision-log sentence, the PR description's Landed line, the gap
 header's first sentence, the Scoreboard paragraph) with prek, R31's counts,
-`json.load`, the model-identifier grep and the gap-row check `python3 -I
-$F/bin/rowcheck.py <trunk before> H WORKTREE <rows>` over rows 80, 81 and 45
-plus the header (0 missing); step 10 the review; step 11 phase 1, `git push
+`json.load`, the model-identifier grep and the gap-row check. LAND-1 names
+its tool as `$F/bin/rowcheck.py`, which no longer exists (`$F` was
+scratchpad/land1/fixer, gone since the 2026-11-09 reset; nothing named
+rowcheck.py is under the scratchpad or fork/), so the rule is given here and
+the lander re-creates the check under its own scratch (corrected 2026-11-30,
+review fold: RR1-m6): against `<trunk before>`, every row of
+fork/gap-analysis.md's table, keyed by its first cell, has the same cells in
+the worktree, except the rows this plan rewrites — "Type system: C++ interop —
+bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping",
+"Stdlib: Optional", "Stdlib: Slices", "Type system: User-defined types
+(classes)", "Stdlib: String and string-literal types" — and the header's
+first sentence, which are reported and not failed; the lander quotes its
+check's "0 missing" line; step 10 the review; step 11 phase 1, `git push
 origin trunk` and `git push origin trunk:claude/carbon-fork-0-1-7mwfb7` (the
 mirror; fast-forwards) and `pull_request_read` for `merged: true`,
 `merged_at` and `merge_commit_sha`; step 12 phase 2, the two values filled,
 prek, the records commit ("records written <date> <hh:mm> UTC, committed
-<now> UTC") pushed to trunk and the mirror. After the landing: the arbiter's
+<now> UTC") pushed to trunk and the mirror. A weekly records commit that
+landed on trunk after D is resolved in step 3 by D-UA3-15's rule (its
+rg1-quotes.tsv; the seven L rows re-measured from the cut 7a3608bab to that
+weekly's anchor; both scripts "0 failed" at that anchor), and D-LAND-19's run
+at upstream's head of the landing day then appends its FAIL rows to W-355's
+notes as LAND-1 says (RR1-m1). After the landing: ARB-7 flips the arbiter's
+default pin (D-UA3-4; until then every arbiter command on trunk carries the
+three variables; RR1-m5), the arbiter's
 old-pin LLVM build is no longer needed for trunk (ARB-4's note), PR 53's
 branch takes the new trunk by a merge commit (item 14; R32 (e): a held PR is
 amended by a new commit on its branch, never rewritten), and the next weekly
@@ -2641,20 +3205,30 @@ check runs at the new cut and re-anchors the register at its own tip
     reference for every resolution: its resolutions.tsv (one row per path),
     resolution-vs-upstream.patch (the fork's delta over 7a3608bab at its
     HEAD, sources only), msg-merge.txt and msg-fix1..5.txt (what each fix
-    found), gate-prefill2-failed.txt (449 paths: the 448 files the fill
-    rewrites plus basics/dump_prelude.carbon, which failed in that gate and
-    passed after the fill untouched — gate-prefill-failed.txt and au1.out are
+    found), gate-prefill2-failed.txt (449 lines: the 448 failing paths,
+    which are the files the fill rewrites, plus basics/dump_prelude.carbon,
+    scraped from gate5.out's slowest-test timing line — that test did not
+    fail: gate5.out has 448 FAILED lines and none for it; rev 2 called it a
+    failure, corrected 2026-11-30, review fold: RR1-m3 — gate-prefill-failed.txt
+    and au1.out are
     the DISCARDED pre-fix-4 run, 454 files and a 41-entry manual-fix list;
     au2.out's lines 8-17 are the ten entries; corrected 2026-11-23, review
     fold: B-m2), fill-paths.txt and pass2-files.txt, all under the scratchpad
-    path §0.5 names; and the rev 2 re-measurement's amendments.patch under
+    path §0.5 names; the rev 2 re-measurement's amendments.patch under
     scratchpad/ua3/fixer/ (Appendix C), the reference for §0.4 items 23 and
-    24, A-m2's comments and the R-n texts. Do not copy either tree; redo the
-    merge from §2 and compare your delta against the patch plus
-    amendments.patch (K-1's falsifier). First `git -C /home/user/carbon-lang
+    24, A-m2's comments and the R-n texts; and the rev 3 re-measurement's
+    amendments-rev3.patch under scratchpad/ua3/fixer1/ (item 25's guard, the
+    three `?` splits, the comment re-wordings of §2.13). The patches live in a
+    session scratchpad and their commits (6e26f9a38, 8219d142a) in an
+    unreferenced part of the object store: when they are gone, §2.2, §2.3,
+    §2.7, §2.10 and Appendix D carry every hand-written line and are
+    sufficient (review fold: RR1-m10). Do not copy either tree; redo the
+    merge from §2 and compare your delta against the patch plus the two
+    amendment patches (K-1's falsifier). First `git -C /home/user/carbon-lang
     fetch -q upstream trunk` and confirm the tip is STILL 7a3608bab for this
-    plan whatever upstream/trunk reads (0072b2812 and moving: merge the sha,
-    not the ref); read trunk (`git -C /home/user/carbon-lang log -1
+    plan whatever upstream/trunk reads (89dedca86 on 2026-11-30 and moving:
+    merge the sha, not the ref); read
+    trunk (`git -C /home/user/carbon-lang log -1
     origin/trunk`; cb7821735 on 2026-11-23) for T — trunk having moved past
     the prototype's a9892d4bb by records and fork/tools commits is the
     expected case (D-UA3-1), and the dry run against it must read the same
@@ -2704,8 +3278,13 @@ check runs at the new cut and re-anchors the register at its own tip
     under the once-flag. (f) `SelfDestruct` takes a `ref` argument:
     `SelfDestruct(ref (self.value unsafe as T))`. (g) slice.carbon must import
     prelude/types/array or every test fails on `Core.Array`. (h) Never "fix"
-    a golden by editing CHECK lines (R16): the 22 non-CHECK edits of §2.13
-    and the eval/call.carbon split are the only hand edits under testdata.
+    a golden by editing CHECK lines (R16). The only hand edits under
+    testdata, all of non-CHECK lines: the 22 edits and the three goldens'
+    comment re-wordings of §2.13, the eval/call.carbon split,
+    union/friend.carbon's source, the three new splits of
+    operators/fail_question_preflight.carbon and, in the R-n commits, the
+    renames with their comments (rev 2's list omitted union/friend.carbon;
+    corrected 2026-11-30, review fold: RR1-m8).
     (i) R17: a resolution needing a paragraph is a class-C deletion with a
     residue, not a clever merge. (j) The gate before the fill counts the
     fill's files as failures; a CRASH line (`Stack dump`, `CHECK failure`,
@@ -2719,14 +3298,35 @@ check runs at the new cut and re-anchors the register at its own tip
     ``no field named `b` `` for a `_` is the dead-discard symptom. (m) A new
     fork golden needs its INCLUDE-FILE's types only (`u8` needs
     `Core.UInt`, absent from min_prelude/int.carbon: the re-measurement's one
-    manual-fix entry). (added 2026-11-23, review fold: A-M1 / A-M2)
+    manual-fix entry). (added 2026-11-23, review fold: A-M1 / A-M2) (n) A
+    renamed or added golden FILE needs build.sh before autoupdate or the
+    gate: the manifest is compiled into file_test and its count, 2115, does
+    not show the change (§3 item 5; M's union/friend.carbon is covered by M's
+    own build, R-3 needs its own). The symptom of the stale binary is a
+    FAILED line on the OLD path and "0 file(s) changed" from autoupdate — not
+    a reason to write a CHECK or TIP line by hand. (o) Upstream's deduced
+    return types leave a function with no return information while the
+    deduction is pending: fork code that reads the enclosing function's
+    return type or form during a body's check guards on
+    `has_pending_deduced_return_type()` first (§0.4 item 25); the symptom is
+    `CHECK failure at toolchain/sem_ir/function.cpp:194`. (p) A weekly check
+    can land on trunk between D and L as well as between M and D; the land
+    merge then re-measures the seven L rows at that weekly's anchor
+    (D-UA3-15). (q) prek's clang-format also rewrites five silent-fix files
+    the prototype left unformatted (§2.10): format-only hunks there are not a
+    divergence. (added 2026-11-30, review fold: RR1-M2 / RR1-M1 / RR1-m1)
 5.  **The reviews and the fix budget.** After F and R-1 to R-5 (and C-2, P),
     hand the orchestrator: the branch's commits, the measured lines of §8.1
     verbatim with the script that produced each, the `diff` of your delta
     against the prototype's patch plus amendments.patch over the 73 sources
     and handle_union.cpp, the manual-fix list, the 22 upstream-only goldens'
-    list compared with §4's, the union-body sweep's outputs, and the
-    register scripts' lines at `<anchor>`. Fix rounds: at most three, each a
+    list compared with §4's, the outputs of §8.1 step 9's sweep (union bodies
+    and the function-form crossings, at check and in lowering), and the
+    register scripts' lines at `<anchor>`. The implementation reviews also
+    read what the rev 3 fold added beyond the re-review's own text, which no
+    plan review saw (Sign-off): W-126's discharge and its records (D-UA3-5,
+    §2.13, §2.15, A.7, A.12), T13.12, ARB-7, gap row 47 and Appendix D.
+    Fix rounds: at most three, each a
     commit with its fill (autoupdate to the fixpoint) and gate.
 6.  **What this plan could not measure, and why.** (1) The product's own
     build: the prototype was built from the audits' resolutions, the product
@@ -2737,11 +3337,14 @@ check runs at the new cut and re-anchors the register at its own tip
     M4 measured). (5) The landing's dry run against a moved trunk: trunk is
     cb7821735 now and moves weekly by records commits; T takes the trunk of
     the day (D-UA3-1; the 194-path set re-verified at cb7821735). (6)
-    Upstream's own behavior at 7a3608bab for item 10: no upstream toolchain
-    at the tip exists in the container; §0.4 item 22's reasoning is from
-    upstream's custom_witness.cpp (`TryToCompleteType` at :315, returning
-    `NoDestroy` for any incomplete type, review A's reading) and the
-    prototype's probe. (7) The hosted gate and clang-tidy (not available).
+    Rev 2's item here, upstream's own behavior at 7a3608bab for item 10, is
+    now measured: the arbiter builds pure upstream at the tip pin and a
+    scratch install of it serves as an oracle (§8.1; R30, an oracle only),
+    which rejects the in-class form as §0.4 item 22 reasoned from upstream's
+    custom_witness.cpp (D-UA3-13; review fold: RR1-m10). What the oracle
+    cannot say is anything about a fork mechanism upstream lacks (`?`,
+    `match`, unions): for those the sweep of §8.1 step 9 and the class twin
+    are the evidence. (7) The hosted gate and clang-tidy (not available).
     (8) The product's register step: `<anchor>` is read at D time; the
     counts this plan quotes are 2026-11-23's at 0072b2812 (D-UA3-15).
     Everything else is measured (amended 2026-11-23, review fold: A-M3 /
@@ -2751,19 +3354,31 @@ check runs at the new cut and re-anchors the register at its own tip
 
 The fields: `<date>` from `date -u +%F`; `<sha>`s from `git rev-parse
 --short`; the measured lines copied from the arbiter's logs; `<N>` the PR
-number the orchestrator assigns.
+number the orchestrator assigns. Added 2026-11-30 (review fold: RR1-m8 /
+RR1-m1): `<yyyy-mm>` from `date -u +%Y-%m` at D (rev 2 hard-coded `2026-11`);
+`<T's trunk sha>` trunk's sha when T is made (rev 2 hard-coded a9892d4bb);
+`<q>` and `<c>` the counts the two register scripts print at `<anchor>`, which
+are the tables' rows (294 and, with D's twelve watch rows, 108 on 2026-11-30's
+tables).
 
 ### A.1 T, the base merge
+
+`<T's trunk sha>` is trunk's sha when T is made (D-UA3-1); rev 2 wrote
+a9892d4bb, the prototype's base, here and in A.5 and A.10 (corrected
+2026-11-30, review fold: RR1-m8).
 
 <!-- google-doc-style-ignore -->
 
 ```text
-UA-3 (T): merge trunk a9892d4bb into claude/carbon-fork-0-1-ua3 before M
+UA-3 (T): merge trunk <T's trunk sha> into claude/carbon-fork-0-1-ua3 before M
 
-Trunk a9892d4bb holds TP-2's landing (PR 71, W-374 discharged: trunk's
-IsCallPerformable is upstream's) and its records. The branch holds only
-fork/upstream/ua3-plan.md, so nothing conflicts; M's base is this trunk,
-as the prototype's was (fork/upstream/ua3-plan.md D-UA3-1).
+Trunk <T's trunk sha> holds TP-2's landing (PR 71, W-374 discharged:
+trunk's IsCallPerformable is upstream's) and the records and fork/tools
+commits since a9892d4bb, the prototype's base (<ARB-5 and the weekly
+checks landed since>). The branch holds only fork/upstream/ua3-plan.md,
+so nothing conflicts; M's base is this trunk (fork/upstream/ua3-plan.md
+D-UA3-1), and the dry run against it reads the prototype's <194>
+conflicting paths.
 
 <trailers>
 ```
@@ -2830,12 +3445,18 @@ Class X: .github/workflows/check_dependent_pr.yaml takes upstream's file
 Goldens: <107> take upstream's source, <13> keep the fork's,
 eval/call.carbon is hand-merged (upstream's file plus the fork's appended
 split); check/testdata/union/friend.carbon added (source only; the pin of
-the union friend-scope fix below); 21 fork goldens and programs and the
+the union friend-scope fix below); three splits added to
+operators/fail_question_preflight.carbon (source only; the pins of the `?`
+guard below); 21 fork goldens and programs and the
 prelude's three declared destructors re-spelled `impl as Core.DestroyImpl`
 and optional.carbon's SelfDestruct call (05a7ecbd3);
 mixed_constant_init.carbon's INCLUDE-FILE to min_prelude/array.carbon
-(947c1eb52); slice.carbon imports prelude/types/array. CHECK lines are the
-fill commit's (R16).
+(947c1eb52); slice.carbon imports prelude/types/array. Comments re-worded
+to the record in lower let/global_runtime.carbon (the retired W-069
+function's name) and in the two slice/buf_field.carbon goldens (W-126:
+since 05a7ecbd3 an owner with its own declared destructor has its fields
+destroyed after its Op, so the declared_owner module reaches `free`).
+CHECK lines are the fill commit's (R16).
 
 Silent fixes: Note/Context diagnostics converted to LABEL/CONTEXT +
 Attach in <11> files and kind.def reduced to upstream's model plus the
@@ -2847,9 +3468,13 @@ discarded into the enclosing generic; generate_ast passes the specific;
 VA-1's pack-name check inside HandleNameAsExpr; handle_union.cpp pushes
 and pops friend_scopes_stack as handle_class.cpp does (5fed32a9a's friend
 handler reaches a union body: a crash without it); the `_` handler returns
-upstream's TODO outside the refutable contexts; comments naming the
-retired destroy builders and the WrapperBinding alternative re-worded;
-W-378's in-place UnitAndImports construction kept.
+upstream's TODO outside the refutable contexts; EH-A's `?` pre-flight reads
+no return information while a deduced return type is pending and emits D4's
+diagnostic with upstream's "return type of function is deduced" label,
+which return.cpp exports (bf5d2a2ac's `-> auto` and b766aa4d1's terse
+bodies reach `?`: an abort at sem_ir/function.cpp without it); comments
+naming the retired destroy builders and the WrapperBinding alternative
+re-worded; W-378's in-place UnitAndImports construction kept.
 
 Container-measured on this tree at the tip LLVM pin by
 /home/user/arb/carbonbuild's scripts (ARB-4 and ARB-5; build.sh,
@@ -2899,9 +3524,10 @@ splits' prefix dropped, the new fail_todo_underscore_param split and the
 header (W-372, W-079; nothing deleted); for R-4 TP-1's CallAction
 performing f(42) in the specific, where upstream 7a3608bab still rejects
 the split (a convergence candidate); for R-5 the W-401 diagnostic and the
-out-of-line workaround.> No CHECK line is written by hand<; autoupdate's
-refill after the rename: <files or none>>. Gate after: <g> passed, <f>
-failed.
+out-of-line workaround.> No CHECK line is written by hand<; for R-3,
+build.sh re-run after the `git mv` (the file_test manifest is compiled
+in), then autoupdate><; autoupdate's refill after the rename: <files or
+none>>. Gate after: <g> passed, <f> failed.
 
 <trailers>
 ```
@@ -2920,14 +3546,21 @@ rendered self-check case each. Errors after: 0 and 0 (X11 by P).
 ```
 
 ```text
-UA-3 (P): templates.md's dependent-bound bullet re-pinned (947c1eb52)
+UA-3 (P): the design pages the advance leaves behind (947c1eb52, 05a7ecbd3)
 
 docs/design/templates.md:590-596 pinned `cannot initialize array with
 dependent bound from a list of initializers`; upstream 947c1eb52's
 Core.Array accepts the bound, so the bullet gains a dated note and
 check_samples.py's X11 expectation becomes "compiles" (DD-1's rule: the
-page and the checker move together). R31 counts unchanged but for the
-note's lines.
+page and the checker move together). Upstream 05a7ecbd3 makes the declared
+destructor interface Core.DestroyImpl and has SelfDestruct destroy an
+owner's fields after its declared Op: functions_overloading.md, slices.md,
+optional.md and strings.md gain dated notes at the sites that spell a
+destructor `impl as Destroy` or `impl as Core.Destroy`, and the three
+limit bullets that cite W-126 (a field of a class with its own destructor
+is not destroyed) are put in the past tense; slices.md's limit narrows to
+choice payloads (W-125). R31 counts unchanged but for the notes' lines;
+the four checkers after: <e1>, <e2>, <e3>, <e4> errors.
 
 <trailers>
 ```
@@ -2939,7 +3572,7 @@ note's lines.
 <!-- google-doc-style-ignore -->
 
 ```markdown
-### Upstream advance 2026-11: cut c1e83b0b7 → 7a3608bab (<date>)
+### Upstream advance <yyyy-mm>: cut c1e83b0b7 → 7a3608bab (<date>)
 
 The fork's upstream cut advances from c1e83b0b78b6bf648661f4c448c01f11d74af115
 (2026-10-05, "Use the plain identifier for Carbon names in C++", PR 7897,
@@ -2949,9 +3582,11 @@ from 2.9.0 to 2.9.1 in /website in the bundler group across 1 directory",
 PR 8132), in ONE staged merge PR per fork/upstream/ua3-plan.md rev <n>
 (F-002's flow, built and measured by the container arbiter before it lands;
 D-UA3-1). Landed on claude/carbon-fork-0-1-ua3, cut from trunk 701863aa5 and
-merged with trunk a9892d4bb (PR 71, TP-2) before the merge: <P0 sha> the
+merged with trunk <T's trunk sha> (PR 71's TP-2 and the records since)
+before the merge: <P0 sha> the
 plan; <T sha> the base merge; <M sha> the merge commit (§3 M: every
-resolution of §2, the prototype's five compile and gate fixes folded in);
+resolution of §2, the prototype's five compile and gate fixes and the two
+re-measurements' amendments folded in);
 <F sha> the fill; <R-1..R-5 shas> the retirements' separable halves; <C-2
 sha>, <P sha>; <fix shas>; <D sha> the records. §0.1 numbers, as measured
 and as they reproduced at the merge: 197 upstream commits since the cut
@@ -2979,7 +3614,10 @@ fired; HasUserDestroyImpl, HasClassKeyedImpl, IsTriviallyDestructible and
 HasNonTrivialUserCopyImpl keyed on Core.DestroyImpl by identifier string
 through each IR's own store; the prelude's three declared destructors and
 optional.carbon's SelfDestruct call on upstream's spellings; 21 goldens and
-programs re-spelled); D-UA3-7 handle_operator.cpp with
+programs re-spelled; W-126 discharged by the same change — an owner with its
+own declared destructor has its fields destroyed after its Op, the
+declared_owner module of lower slice/buf_field.carbon reaching `free`);
+D-UA3-7 handle_operator.cpp with
 pointer_dereference.{h,cpp} against dbf02ad10 (W-394: upstream's
 AddrOfAction, TP-1's PerformAddrOf deleted; D-TP-23's two stringify cases
 kept under watch row T13.9, since upstream renders no action); D-UA3-8
@@ -2991,11 +3629,14 @@ repository guard in it is lost (W-402). Goldens (D-UA3-3): 107 took
 upstream's source, 13 the fork's, eval/call.carbon hand-merged, one fork
 golden added (union/friend.carbon, the pin of the union friend-scope fix),
 CHECK lines by the fill only (the fill's non-CHECK diff empty: 0 of <n1>
-files differ). The silent class (§0.4): <the 24 items by one clause each;
+files differ). The silent class (§0.4): <the 25 items by one clause each;
 items 23 (friend in a union body crashed: the union handlers now collect
 friend scopes as the class handlers do) and 24 (the `_` discard was dead
 outside the match lane: upstream's TODO kept there) were review A's
-findings on rev 1, measured on the prototype's install>. Deviations from
+findings on rev 1, measured on the prototype's install, and item 25 (`?` in
+a function whose return type is still being deduced aborted: the pre-flight
+now guards on the pending deduction and emits D4's diagnostic) the
+re-review's on rev 2>. Deviations from
 the plan as written: <each, or none>.
 
 FILL STATISTICS (container autoupdate at the tip LLVM pin, files per pass):
@@ -3014,7 +3655,7 @@ compiled by every program).
 DIVERGENCE-RISK REGISTER REVIEW (W-355's method; the register's anchor is
 the latest weekly check's tip, <anchor> = <sha> from the entry of <weekly
 date>, <k> commits past the cut 7a3608bab): check_quotes at <anchor>
-"checked 294 quotes, 0 failed"; check_greps at <anchor> "checked 96 silence
+"checked <q> quotes, 0 failed"; check_greps at <anchor> "checked <c> silence
 checks, 0 failed" with the new default cut 7a3608bab, the seven L rows
 (H4.5, H8.5, H8.7, H10.4, H10.8, H11.4, H11.10) carrying the MEASURED counts
 `git log 7a3608bab..<anchor>` gives over their paths (<the seven counts>;
@@ -3024,13 +3665,14 @@ T13.9); DR-0's entry (vi) DRIFT → ALIGNED for upstream's lane and the
 match-lane `_` (W-372 discharged; the non-match `_` is W-079's residue,
 upstream's TODO); D-RG-16's block notes W-354's discharge; D-RG-18 (W-356)
 discharged by the probe's run; every other NONE and ALIGNED entry HOLDS;
-UA-1's T12 watch rows still 0 at the tip; ten new watch rows T13.1 to
-T13.10 for the clauses this merge adds inside or beside upstream functions
-(has_trailing_discard, the PatternListUnderscoreField discard,
+UA-1's T12 watch rows still 0 at the tip; eleven new watch rows T13.1 to
+T13.10 and T13.12 for the clauses this merge adds inside or beside upstream
+functions (has_trailing_discard, the PatternListUnderscoreField discard,
 overload_set_definitions_checked_, IsCoreDestroyImplInFile, the
 EntryPointInt32 epilogue, the `where` region's discard, PendingBlock's
 `auto insts() const`, upstream's underscore TODO, AddrOfAction in
-upstream's stringify.cpp, friend_scopes_stack in handle_class.cpp) and one
+upstream's stringify.cpp, friend_scopes_stack in handle_class.cpp, and
+return.h's exported NoteReturnTypeIsDeduced) and one
 convergence-candidate row (lambda.carbon's
 fail_todo_as_non_constant_template_argument: upstream still rejects it, the
 fork's TP-1 passes it). V-3a convergences recorded: lower/var/import.carbon's
@@ -3047,18 +3689,25 @@ fork when Actions returns (the owner's call). W-079: its let/var/parameter
 lane discharged by upstream's layer; its `_` clause (the discard outside
 the refutable contexts) stays open as the residue, pinned by
 let/struct_pattern.carbon's fail_todo_underscore_param and upstream's
-fail_todo_underscore. W-363 stays open (tip call.cpp:73). The K-11 class
+fail_todo_underscore. W-403: value return forms (`-> val T`) meet fork
+mechanisms with no pin — a Result-returning Main.Run declared `-> val` (or
+`-> ref`, the older twin) lowers as `define ptr @main()` and loses D10's
+exit code and message, and `match` over a `-> val` choice stops in
+lowering; owed upstream, where a field of a `-> val` class result fails the
+LLVM verifier too. W-363 stays open (tip call.cpp:73). The K-11 class
 produced no new item: interop/cpp/impls/destroy.carbon's fail_no_destroy
 changed its diagnostic for a recorded reason (patterns/struct.carbon's
 fail_todo_underscore keeps upstream's TODO).
 
-REVIEW FOLD. Plan: <the reviews of rev 1 and their folds>. Implementation:
+REVIEW FOLD. Plan: <the reviews A and B of rev 1 and the focused re-review
+of rev 2, with their folds>. Implementation:
 <the two reviews and their folds>. Fill-caught misses (R28 (d)): <each fix
 round's root cause and why review did not see it, or none>.
 
 _V-3a divergence-risk register entries (reviewed at each upstream merge):_
 this entry retires three fork mechanisms (W-354's yield and keying, W-394's
-PerformAddrOf, W-069's lane a1), renames one golden (W-372's let pin, kept
+PerformAddrOf, W-069's lane a1), records one limit upstream lifted (W-126),
+renames one golden (W-372's let pin, kept
 as the pin of two shapes upstream does not cover), re-expresses the rest on
 upstream's structures (D-UA3-12), and adds the T13 watch rows and one
 convergence-candidate row. Veto-able.
@@ -3074,7 +3723,8 @@ convergence-candidate row. Veto-able.
 [header, the new first clause before the current "Last updated:" text]
 Last updated: <date> (UA-3 LANDED: the upstream cut advanced from c1e83b0b7
 to 7a3608bab by PR <N>'s merge <L sha> under R33 and LAND-1; W-354, W-356,
-W-360 to W-362, W-372 and W-394 discharged, W-401 and W-402 filed; <landed>
+W-360 to W-362, W-372, W-394 and W-126 discharged, W-401 to W-403 filed;
+<landed>
 PRs landed, 1 held; see the paragraph dated <date> (<hh:mm> UTC) below; the
 earlier <prev> text follows).
 
@@ -3086,12 +3736,17 @@ and LAND-1's D-LAND-6), GitHub merged_at <merged_at>; the cut is 7a3608bab
 the register at the tip it reads); container-measured at the tip LLVM pin
 (R33 (b)): gate <g> of <g>, conformance <p>/<f>/<s> over 241, <b>/56
 bullets, gap tally <tally>; id re-scans: <rescan>; <landed> PRs landed,
-<held> held. Next: PR 53's branch takes this trunk by a merge commit (item
-14, W-395; R32 (e)); the next weekly check at the new cut; ARB-4's old-pin
-LLVM build no longer needed for trunk.
+<held> held. Next: ARB-7, the arbiter's default LLVM pin (paths.sh's three
+LLVM_* defaults and the README's sentence move to the c744694 values in
+fork/tools/carbonbuild by a records commit, synced into the running
+instance; until it lands every arbiter command on trunk carries the three
+variables, and after it a pre-landing tree is built with the old values);
+PR 53's branch takes this trunk by a merge commit (item 14, W-395; R32
+(e)); the next weekly check at the new cut; ARB-4's old-pin LLVM build no
+longer needed for trunk.
 
 [the Branches row, replacing none (a new row before `trunk`'s)]
-| `claude/carbon-fork-0-1-ua3` | LANDED as PR <N> by merge <L sha> (<date>, LAND-1, R33; GitHub merged_at <merged_at>, merge_commit_sha <api sha>) — UA-3: the upstream advance c1e83b0b7 → 7a3608bab (197 commits; 194 conflicts resolved, 34 A / 33 B / 5 C / 1 X and 121 goldens); W-354, W-356, W-360, W-361, W-362, W-372, W-394 discharged, W-401 and W-402 filed; land-time commits <land-time shas>; container-measured (R33 (b)): gate <g> of <g>, conformance <p>/<f>/<s> over 241, <b>/56 bullets; moved to follow-ons: W-401 to the next optional/destroy workstream, W-402 to the owner; R21's hosted gate owed when Actions returns (R33 (b)). |
+| `claude/carbon-fork-0-1-ua3` | LANDED as PR <N> by merge <L sha> (<date>, LAND-1, R33; GitHub merged_at <merged_at>, merge_commit_sha <api sha>) — UA-3: the upstream advance c1e83b0b7 → 7a3608bab (197 commits; 194 conflicts resolved, 34 A / 33 B / 5 C / 1 X and 121 goldens); W-354, W-356, W-360, W-361, W-362, W-372, W-394, W-126 discharged, W-401, W-402 and W-403 filed; land-time commits <land-time shas>; container-measured (R33 (b)): gate <g> of <g>, conformance <p>/<f>/<s> over 241, <b>/56 bullets; moved to follow-ons: W-401 to the next optional/destroy workstream, W-402 to the owner, W-403 owed upstream, ARB-7 (the arbiter's default pin) to the arbiter; R21's hosted gate owed when Actions returns (R33 (b)). |
 
 [Next actions item 6: the paragraph beginning "In UA-3's gate, because they
 need the advance:" is replaced by]
@@ -3105,6 +3760,9 @@ PatternListUnderscoreField for the match lane, upstream's TODO elsewhere;
 let/fail_todo_struct_pattern.carbon renamed let/struct_pattern.carbon) and
 W-394 (upstream's AddrOfAction; D-TP-23's rendering kept) are discharged,
 and W-079's let/var/parameter lane with them (its `_` clause the residue);
+W-126 is discharged by upstream (05a7ecbd3 destroys an owner's fields after
+its declared destructor); EH-A's `?` is guarded for upstream's deduced
+return types; W-403 (value return forms meeting fork mechanisms) is filed;
 W-363 stays open (tip call.cpp:73); W-069's lane a1 is superseded by
 upstream's GlobalRef (d50576ca1); W-378's fix is kept (upstream did not fix
 it); W-401 (OP-2 item 10's SubobjectDestroy half) and W-402 (the
@@ -3166,9 +3824,13 @@ W-037: <date>, UA-3: 1b0a5709e's fn expressions and b766aa4d1's terse bodies arr
 
 W-355: <date>, UA-3: the cut moved to 7a3608bab; check_greps.sh's default cut is 7a3608bab; the register's anchor stays the latest weekly check's tip (<anchor>, the <weekly date> entry), ahead of the cut, as this item's method says; the seven L rows (H4.5, H8.5, H8.7, H10.4, H10.8, H11.4, H11.10) carry the counts measured as `git log 7a3608bab..<anchor>` over their paths (<the seven counts>); both scripts print 0 failed at <anchor> at the records commit.
 
+W-126 (title prefix "UA-3 (DISCHARGED at UA-3, <date>): "): Discharged <date> by UA-3 (fork/upstream/ua3-plan.md D-UA3-5): this item's break condition fired at the merge of upstream 7a3608bab (05a7ecbd3). `Core.Destroy` is the constraint `SubobjectDestroy & DestroyImpl` and `SelfDestruct` calls the declared `DestroyImpl.Op` and then the synthesized `SubobjectDestroy.Op`, so an owner that declares its own destructor has its fields destroyed after its `Op` runs. lower/testdata/slice/buf_field.carbon's `declared_owner` module reaches `call void @free` from `_COp.<hash>:core.SubobjectDestroy.Core` after `_COp.OwnerWithOp.Main:DestroyImpl.Core` (3 `call void @free` lines in the golden, 2 before the advance); a probe with a `Tracked` field and a `Core.Optional(Tracked)` field in such an owner prints 3 7 2 on trunk's toolchain before the advance (two objects outlive the owner) and 3 7 0 on the merged one. The limits in docs/design/slices.md (narrowed to choice payloads, W-125), optional.md and strings.md were put in the past tense by commit P (<sha>), and the W-126 clauses of the gap rows "Type system: User-defined types (classes)", "Stdlib: String and string-literal types", "Stdlib: Optional" and "Stdlib: Slices" by this records commit. W-197's folded note (an Optional field of a class with its own `Destroy` keeps its value) is discharged with it.
+
 W-401 (new; title: "UA-3 residue (D-UA3-13; OP-2 item 10, D-FO1-1 re-opened by upstream 05a7ecbd3): `Core.Optional(Self)` or `Core.Slice(Self)` in a method's signature inside a class with its own `Copy` and `DestroyImpl` impls fails to form -- `Core.Destroy` is `SubobjectDestroy & DestroyImpl` and the `SubobjectDestroy` half is a synthesized witness that needs the complete class"): evidence the two fail_todo_ splits (named_constraint/template_constraint.carbon fail_todo_self_facet_in_signature_required, optional/destroy.carbon fail_todo_incomplete_self_signature), the diagnostic `cannot convert type `Self` into type implementing `Core.OptionalStorage``, upstream core/prelude/destroy.carbon's TODO at 7a3608bab ("rename to `Destroy` when `require impls` adds a witness table entry"), fork/followon/fo1-plan.md D-FO1-1; notes: filed <date> by UA-3; the out-of-line form `fn Next(s: S) -> Core.Optional(S)` after the class checks; no conformance program uses the in-class form; owner the next optional or destroy workstream; break condition: upstream lands `require impls` in the witness table, or a one-clause re-expression (an existing deferral path) passes both splits.
 
 W-402 (new; title: "UA-3 residue (D-UA3-16): the fork's repository guard in .github/workflows/check_dependent_pr.yaml was dropped when the advance took upstream's whole file (b7ea32c3a); the PR dependency check would run unguarded on the fork when Actions returns"): evidence the five remaining guards (auto_label_prs, gh_pages_ci, gh_pages_deploy x2, nightly_release), UA-1's §2.8 and §8.4 six-guard rule; notes: filed <date> by UA-3; the fork does not maintain .github, so the decision is the owner's (re-add the guard, or accept the check); owner: the owner; break condition: Actions returns.
+
+W-403 (new; title: "UA-3 residue (K-17): value return forms (`-> val T`, upstream 1c69fe344 and the return-form series) meet fork mechanisms with no pin -- a `Result`-returning `Main.Run` declared `-> val` (or `-> ref`) is accepted and lowers as `define ptr @main()`, losing D10's exit code and message; `match` over a call returning `-> val` a choice stops at a CHECK in lower/aggregate.cpp; upstream itself fails the LLVM verifier on a field of a `-> val` class result"): evidence the probes of fork/upstream/ua3-plan.md §0.5 (`fn Run() -> val Core.Result((), i32)` returning `.Failure(7)` exits with the low byte of an address and no message where the init form exits 1 with "`Main.Run` returned `.Failure`"; `fn Run() -> ref i32` is `define ptr @main()` on trunk before the advance, on upstream's nightly 2026.10.12 and on pure upstream 7a3608bab; `match (Pass(s))` over `fn Pass(s: Sig) -> val Sig` is `CHECK failure at toolchain/lower/aggregate.cpp:78`; `Pass(b).n` over `-> val Box` is "Function return type does not match operand type of return inst!" on the merged tree and on pure upstream), toolchain/check/handle_function.cpp `IsValidEntryPointReturnType` (reads the type, never the form), toolchain/lower/type.cpp's `InitForm` arm (the only one that special-cases the `Result` entry point); notes: filed <date> by UA-3; owed upstream (the entry-point hole predates the advance for `-> ref`; the value form is unfinished upstream); the fork-side option is one clause in `ValidateForEntryPoint` rejecting a non-init return form on a `Result`-returning `Run`, with a `fail_` pin beside main_run/; no golden or conformance program uses a value return form with a fork mechanism; owner: the next EH or lowering workstream; break condition: upstream finishes value returns of non-copy types, or a program needs `-> val` on `Main.Run`.
 ```
 
 <!-- google-doc-style-resume -->
@@ -3178,7 +3840,7 @@ W-402 (new; title: "UA-3 residue (D-UA3-16): the fork's repository guard in .git
 <!-- google-doc-style-ignore -->
 
 ```text
-_Resolved by UA-3 (<date>):_ the advance to 7a3608bab landed as PR <N> by merge <L sha> (the entry "Upstream advance 2026-11: cut c1e83b0b7 → 7a3608bab"); this entry's deferred set and conflict list are taken whole, its audit tasks answered in fork/upstream/ua3-plan.md §0.2.
+_Resolved by UA-3 (<date>):_ the advance to 7a3608bab landed as PR <N> by merge <L sha> (the entry "Upstream advance <yyyy-mm>: cut c1e83b0b7 → 7a3608bab"); this entry's deferred set and conflict list are taken whole, its audit tasks answered in fork/upstream/ua3-plan.md §0.2.
 ```
 
 <!-- google-doc-style-resume -->
@@ -3201,7 +3863,7 @@ H11.10	L	-	-	toolchain/check/testdata/interop/cpp/template/var_template.carbon t
 [new watch rows, after T12.7]
 # UA-3 (<date>): fork clauses inside or beside upstream functions added by the advance (fork/upstream/ua3-plan.md D-UA3-18); each expected as written at the tip, re-read by the weekly checks.
 T13.1	G	-	has_trailing_discard	toolchain/sem_ir/typed_insts.h toolchain/check/handle_pattern_list.cpp	0
-T13.2	G	-	PatternListUnderscoreField	toolchain/check/handle_pattern_list.cpp	<upstream's own count at the tip, measured>
+T13.2	G	-	PatternListUnderscoreField	toolchain/check/handle_pattern_list.cpp	1
 T13.3	G	-	overload_set_definitions_checked_	toolchain/check/check_unit.h	0
 T13.4	G	-	IsCoreDestroyImplInFile	toolchain/check/custom_witness.cpp	0
 T13.5	G	-	EmitEntryPointResultEpilogue	toolchain/lower/handle.cpp	0
@@ -3215,9 +3877,11 @@ T13.9	G	-	AddrOfAction	toolchain/sem_ir/stringify.cpp	0
 T13.10	G	-	friend_scopes_stack	toolchain/check/handle_class.cpp	5
 # Convergence candidate (UA-3 R-4): upstream's split still fails at the tip; the fork's TP-1 passes it. 0 means upstream made it pass too: the fork's rename is upstream's.
 T13.11	G	-F	// --- fail_todo_as_non_constant_template_argument.carbon	toolchain/check/testdata/lambda/lambda.carbon	1
+# T13.12: the fork exports upstream's static NoteReturnTypeIsDeduced through return.h for `?` (ua3-plan.md §0.4 item 25); non-zero means upstream exported it itself: drop the fork's declaration.
+T13.12	G	-	NoteReturnTypeIsDeduced	toolchain/check/return.h	0
 
 [check_greps.sh]
-# <cut-sha> defaults to 7a3608bab, the fork's cut since UA-3 (2026-11); after an advance, pass the advance's base.
+# <cut-sha> defaults to 7a3608bab, the fork's cut since UA-3 (<yyyy-mm>); after an advance, pass the advance's base.
 repo=$1; tip=$2; tsv=$3; cut=${4:-7a3608bab}; n=0; bad=0
 ```
 
@@ -3225,15 +3889,22 @@ repo=$1; tip=$2; tsv=$3; cut=${4:-7a3608bab}; n=0; bad=0
 
 T13.2's expected count is upstream's own use of the node name in that file
 (the handler's TODO at the tip), measured at the records commit, so the row
-watches a change, not a presence. T13.7's pattern is the fork accessor's
+watches a change, not a presence: 1 at 7a3608bab, 0072b2812 and 89dedca86.
+Rev 2 left a placeholder in the row, with which the table simulated at
+0072b2812 read "checked 107 silence checks, 1 failed"; with the value and
+T13.12 it reads "checked 108 silence checks, 0 failed" (2026-11-30, review
+fold: RR1-m1). T13.7's pattern is the fork accessor's
 distinctive text with `-F`: rev 1's literal `insts()` reads 2 at the tip
 (upstream's `context_->insts().Get...` at pending_block.h:103 and :144), so
 the row as rev 1 wrote it would have failed at D (corrected 2026-11-23,
 review fold: B-m3). T13.8 to T13.11 added 2026-11-23 (review fold: A-M2 /
 A-M3 / A-M1 / A-m1); T13.10's 5 and T13.11's 1 are the tip's counts
 measured 2026-11-23 (`git grep -c friend_scopes_stack 7a3608bab --
-toolchain/check/handle_class.cpp` → 5; the split header once). The L rows'
-seven counts are 2026-11-23's at 0072b2812 and are re-measured at D.
+toolchain/check/handle_class.cpp` → 5; the split header once). T13.12 added
+2026-11-30 (review fold: RR1-M1): 0 at 7a3608bab, 0072b2812 and 89dedca86.
+The check_greps.sh comment's month is D's (`date -u +%Y-%m`; RR1-m8). The L
+rows' seven counts are 2026-11-23's at 0072b2812 (unchanged on 2026-11-30,
+the anchor not having moved) and are re-measured at D.
 
 ### A.10 The PR text
 
@@ -3246,8 +3917,8 @@ W-372, W-394)`. Base: trunk. Body:
 The fork's third upstream advance (ORCHESTRATION item 6; F-002's staging
 merge, built and measured by the container arbiter at the tip's LLVM pin
 before it lands): upstream trunk 7a3608bab (2026-11-14, PR 8132), 197
-commits past the cut c1e83b0b7, merged into trunk a9892d4bb in one merge
-commit resolving 194 conflicting paths (73 sources and records: 34 kept
+commits past the cut c1e83b0b7, merged into trunk <T's trunk sha> in one
+merge commit resolving 194 conflicting paths (73 sources and records: 34 kept
 both sides, 33 re-expressed the fork's mechanism inside upstream's
 refactor, 5 took upstream's mechanism and retired the fork's, 1 took
 upstream's workflow file; 121 goldens: 107 upstream's source, 13 the
@@ -3267,29 +3938,36 @@ W-363 stays open), the diagnostics model (2c9739799: every fork note and
 context on `LABEL`/`CONTEXT` + `Attach`), the LLVM roll (a567040d7), and
 everything else in the window. One fork mechanism is narrowed and filed:
 OP-2 item 10's in-class `Core.Optional(Self)` (W-401, two `fail_todo_`
-splits).
+splits; pure upstream rejects the form too). One limit is lifted by
+upstream: a class with its own declared destructor now has its fields
+destroyed after it (W-126 discharged). EH-A's `?` is guarded for
+upstream's deduced return types (`-> auto`, terse bodies), and value
+return forms (`-> val T`) with fork mechanisms are filed as W-403.
 
-Plan: fork/upstream/ua3-plan.md (rev <n>, two adversarial reviews,
-<folds>). Commits: <T> base merge of trunk a9892d4bb, <M> merge, <F> fill
+Plan: fork/upstream/ua3-plan.md (rev <n>, two adversarial reviews and a
+focused re-review, <folds>). Commits: <T> base merge of trunk <T's trunk
+sha>, <M> merge, <F> fill
 (<n1> files, pass 2 <n2>, fixpoint), <R-1..R-5> retriages, <C-2>, <P>,
 <fixes>, <D> records. Container-measured at the tip LLVM pin by
 /home/user/arb/carbonbuild (ARB-4, ARB-5; R33 (b)): gate <g> of <g> (after
 the fill and retriages; <g0>/<g1> before the fill, no crash), conformance
 <p>/<f>/<s> over 241, <b>/56 bullets, byte for byte trunk's; register
-scripts 294 quotes and 96 silence checks, 0 failed at the register's anchor
+scripts <q> quotes and <c> silence checks, 0 failed at the register's anchor
 <anchor> (the latest weekly check's tip; check_greps.sh's default cut is
 now 7a3608bab and the seven L rows carry measured counts); both sample
 checkers, the evaluator's and check_faq.py 0 errors; mutants: M1 (the NameId
 keying) 27 union/export splits red and M2b (the `_` recorded in every
 lane) the false `no field named b` (both measured on the prototype), M4
 (the stringify cases deleted) index.carbon's `D(&p.n)` → `<cannot
-stringify ...>` (measured on rev 2's re-measurement), <M2, M3>. Records:
-W-354, W-356, W-360, W-361, W-362, W-372, W-394 and W-079's lane
-DISCHARGED, W-401 and W-402 filed, the decision-log entry "Upstream advance
-2026-11", the six weekly entries' notes, register rows measured at the
-anchor, H10.1 and DR-0 (vi) ALIGNED, gap rows 45, 80 and 81, ORCHESTRATION.
-Not run: clang-tidy (no binary), the hosted gate (Actions disabled, owed),
-Bazel, upstream's own toolchain at the tip.
+stringify ...>` (measured on rev 2's re-measurement), M5 (the `?` guard
+removed) the abort at sem_ir/function.cpp:194 (measured on rev 3's),
+<M2, M3>. Records: W-354, W-356, W-360, W-361, W-362, W-372, W-394, W-126
+and W-079's lane DISCHARGED, W-401, W-402 and W-403 filed, the decision-log
+entry "Upstream advance <yyyy-mm>", the six weekly entries' notes, register
+rows measured at the anchor, H10.1 and DR-0 (vi) ALIGNED, gap rows 43, 47,
+79, 80 and 81, ORCHESTRATION. Not run: clang-tidy (no binary), the hosted
+gate (Actions disabled, owed), Bazel. Pure upstream 7a3608bab was built by
+the arbiter as an oracle only (R30).
 
 Lands by LAND-1's D-LAND-6 (fork/land/land1-plan.md) when correct (R33);
 PR 53's branch takes the new trunk by a merge commit afterwards (W-395;
@@ -3311,8 +3989,9 @@ unless a landing before this one moves it); `<spec>` "fork/upstream/
 ua3-plan.md §8.4 and Appendix A.11"; `<land-time shas>` M-L and F-L when
 trunk moved, else "none"; `<landed>` the header's count after this landing
 (21 when PR 71's is the last before it); `<rescan>` the id re-scan's
-sentence (W-401 and W-402 UA-3's, W-381 to W-385 and W-386 to W-393
-reserved, no W-4xx above W-402).
+sentence (W-401 to W-403 UA-3's, W-381 to W-385 and W-386 to W-393
+reserved, no W-4xx above W-403; W-403 added 2026-11-30, review fold:
+RR1-m9).
 
 <!-- google-doc-style-ignore -->
 
@@ -3357,19 +4036,21 @@ under R33, fork/upstream/ua3-plan.md §8.4 and Appendix A.11; land-time
 commits <land-time shas>; container-measured at the tip LLVM pin (R33
 (b)): gate <g> of <g>, conformance <p> PASS, <f> FAIL, <s> SKIP over 241,
 <b> of 56 bullets; id re-scans: <rescan>; moved to follow-ons: W-401 to
-the next optional or destroy workstream, W-402 to the owner.
+the next optional or destroy workstream, W-402 to the owner, W-403 owed
+upstream, ARB-7 (the arbiter's default LLVM pin) to the arbiter.
 
 [A.6 the decision-log sentence, the last paragraph of A.5's entry]
 _Landed (<date>, LAND-1, R33):_ merged into trunk as PR <N> by <merge sha>
 (GitHub merged_at <merged_at>); container-measured (R33 (b)): gate <g> of
 <g>, conformance <p>/<f>/<s> over 241; id re-scans: <rescan>; moved to
-follow-ons: W-401, W-402.
+follow-ons: W-401, W-402, W-403, ARB-7.
 
 [A.7 the PR description's Landed line (the orchestrator's)]
 **Landed** on trunk <date> by merge <merge sha> (LAND-1, R33; GitHub
 merged_at <merged_at>): container-measured gate <g> of <g>, conformance
-<p>/<f>/<s> over 241, <b>/56 bullets; moved to follow-ons: W-401, W-402.
-Record: fork/ORCHESTRATION.md's paragraph dated <date> (<hh:mm> UTC).
+<p>/<f>/<s> over 241, <b>/56 bullets; moved to follow-ons: W-401, W-402,
+W-403, ARB-7. Record: fork/ORCHESTRATION.md's paragraph dated <date>
+(<hh:mm> UTC).
 
 [A.8 the gap header's first sentence]
 **<t1> DONE / <t2> PARTIAL / <t3> MISSING / <t4> DESIGN-ONLY** across 56
@@ -3403,11 +4084,17 @@ UA-3 (<date>, PR <N>): the break condition fired at 05a7ecbd3 — `SelfDestruct`
 [fork/register/rg1-plan.md, D-RG-18's paragraph, after "filed by R1."]
 UA-3 (<date>, PR <N>): W-356 discharged — refget.carbon on the merged install exits 1 with "value expression passed to reference parameter" for both operands and no CHECK failure; tp2-base's install (trunk before the advance) exits 1 the same way, so the stop was already gone on trunk a9892d4bb, not UA-3's fix (ua3-plan.md D-UA3-15).
 
-[fork/gap-analysis.md, row 45 (Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping), appended inside the evidence cell]
-Re-cited at UA-3 (<date>, PR <N>, against upstream 7a3608bab): export/override.carbon's `fail_todo_generic` now pins upstream 2e2125585's narrower TODO `generic class overriding methods from a C++ virtual class` (cpp/generate_ast.cpp:568) in place of class.cpp's `generic class deriving from C++ virtual class`; the base.carbon cites are unchanged.
+[fork/gap-analysis.md, row 47, the bullet "Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping" (the 2026-11-02 weekly entry's "row 45"), appended inside the evidence cell]
+Re-cited at UA-3 (<date>, PR <N>, against upstream 7a3608bab): export/override.carbon's `fail_todo_generic` now pins upstream 2e2125585's narrower TODO `generic class overriding methods from a C++ virtual class` (cpp/generate_ast.cpp:<the TODO's lines in the merged tree, measured at D; :659-660 on the re-measurement, :584-585 at 7a3608bab>) in place of class.cpp's `generic class deriving from C++ virtual class`; the base.carbon cites are unchanged.
+
+[fork/gap-analysis.md, rows 43 ("Type system: User-defined types (classes)"), 79 ("Stdlib: String and string-literal types"), 80 ("Stdlib: Optional") and 81 ("Stdlib: Slices"): one sentence appended directly after each row's clause that cites W-126 as an open limit]
+W-126 discharged at UA-3 (<date>, PR <N>): since upstream 05a7ecbd3 `SelfDestruct` calls the declared `DestroyImpl.Op` and then the synthesized `SubobjectDestroy.Op`, so a class that declares its own destructor destroys its fields after it (lower/testdata/slice/buf_field.carbon's `declared_owner` module reaches `call void @free`); the limit stated before this sentence held until that landing.
 
 [fork/slices/plan.md, after the Landed note "Declared `Destroy` impls win destroy lookup (D-SL-16) and `HasUserDestroyImpl` is class-keyed (D-SL-19)"]
-_UA-3 (<date>):_ the break condition fired — upstream 05a7ecbd3's `SelfDestruct` calls the declared `DestroyImpl.Op` — so D-SL-16's yield and D-SL-19's class keying are dropped; `HasUserDestroyImpl` keys on a user `impl as Core.DestroyImpl` by identifier string across IRs (fork/upstream/ua3-plan.md D-UA3-5; W-354 discharged); lower/slice/buf.carbon keeps exactly three `free`.
+_UA-3 (<date>):_ the break condition fired — upstream 05a7ecbd3's `SelfDestruct` calls the declared `DestroyImpl.Op` — so D-SL-16's yield and D-SL-19's class keying are dropped; `HasUserDestroyImpl` keys on a user `impl as Core.DestroyImpl` by identifier string across IRs (fork/upstream/ua3-plan.md D-UA3-5; W-354 discharged); lower/slice/buf.carbon keeps exactly three `free`; and W-126 is discharged by the same upstream change: an owner with its own declared destructor has its fields destroyed after its `Op` (lower/slice/buf_field.carbon's `declared_owner` module reaches `free`).
+
+[fork/optional2/plan.md, after D-OP2-12's paragraph]
+_UA-3 (<date>):_ W-126 (with W-197 folded into it) is discharged by upstream 05a7ecbd3: a class with its own `DestroyImpl` destroys its fields after its `Op`, an Optional field included, so M-9's `Outer` no longer keeps its value (fork/upstream/ua3-plan.md D-UA3-5).
 
 [fork/w077/plan.md, after the `has_trailing_discard` field's paragraph]
 _UA-3 (<date>):_ the `_` discard rides on upstream's `PatternListUnderscoreField` node (5ae3dcaa9) for the refutable contexts (`FullPatternStack::Kind::MatchCaseArm`); upstream's `let`/`var` layer (c6b54b57e) is the fork's for the other lanes, where `_` keeps upstream's TODO (W-079's residue); `has_trailing_discard` stays on upstream's `SemIR::StructPattern`, marked Fork (fork/upstream/ua3-plan.md D-UA3-6; W-372 discharged).
@@ -3419,7 +4106,7 @@ _UA-3 (<date>):_ `&` defers through upstream's own `AddrOfAction` (dbf02ad10, `E
 _UA-3 (<date>):_ narrowed to the `DestroyImpl` half of `Core.Destroy` (upstream 05a7ecbd3: `Destroy` is `SubobjectDestroy & DestroyImpl`, and the `SubobjectDestroy` half is a synthesized witness that needs the complete class), so `Core.Optional(Self)` inside the class's definition no longer forms; the two splits are `fail_todo_` and W-401 carries the question (fork/upstream/ua3-plan.md D-UA3-13).
 
 [fork/eh/plan.md, after D10's paragraph]
-_UA-3 (<date>):_ the D10 epilogue lives in the `ReturnKind::EntryPointInt32` arm of upstream's `ReturnExpr` handler (lower/handle.cpp; 9fd28f730), before upstream's FATAL; `entry_point_result_type_id` stays beside `return_kind` (fork/upstream/ua3-plan.md D-UA3-12).
+_UA-3 (<date>):_ the D10 epilogue lives in the `ReturnKind::EntryPointInt32` arm of upstream's `ReturnExpr` handler (lower/handle.cpp; 9fd28f730), before upstream's FATAL; `entry_point_result_type_id` stays beside `return_kind` (fork/upstream/ua3-plan.md D-UA3-12). D4 under upstream's deduced return types (bf5d2a2ac, b766aa4d1): the `?` pre-flight reads no return information while a `-> auto` or terse-body deduction is pending and emits `QuestionNoDeclaredReturnType` with upstream's "return type of function is deduced" label; after a `returned var` has deduced the type, `?` is checked against it; pinned by three splits of operators/fail_question_preflight.carbon (ua3-plan.md §0.4 item 25). A `Result`-returning `Main.Run` with a `-> val` or `-> ref` return form is not rejected and loses the D10 epilogue (W-403).
 
 [fork/unions/plan.md, after item 9 ("Modifiers on the declaration")]
 _UA-3 (<date>):_ `friend` in a union body (upstream 5fed32a9a) follows the class rules; `UnionDefinitionStart` pushes `friend_scopes_stack` and `UnionDefinition` moves it into the class's `friend_scopes`, as the class handlers do (the prototype aborted without it); pinned by check/testdata/union/friend.carbon (fork/upstream/ua3-plan.md §0.4 item 23).
@@ -3584,9 +4271,13 @@ are commits.txt (`git log --oneline 701863aa5..HEAD`, 219 lines),
 resolutions.tsv (197 rows: path, class, choice), resolution-vs-upstream.patch
 (759 files, 17.5 MB), msg-merge.txt, msg-fix1.txt to msg-fix5.txt,
 msg-fill.txt, gate-prefill-failed.txt (454 paths: the DISCARDED pre-fix-4
-gate at cf61d095e), gate-prefill2-failed.txt (449 paths: the 448 the fill
-rewrote plus basics/dump_prelude.carbon, which failed in that gate and
-passed after the fill untouched), gate-postfill-failed.txt (the 6),
+gate at cf61d095e), gate-prefill2-failed.txt (449 lines: the 448 failing
+paths, which are the files the fill rewrote, plus basics/dump_prelude.carbon,
+scraped from gate5.out's slowest-test timing line at its line 7 — the test
+did not fail in that gate: gate5.out has 448 FAILED lines and none for it, and
+`comm` of the list against fill-paths.txt leaves that one path; rev 2 recorded
+a failure that did not happen, corrected 2026-11-30, review fold: RR1-m3),
+gate-postfill-failed.txt (the 6),
 fill-paths.txt (the 448), pass2-files.txt, pass2-delta.diff, au1.out to
 au7.out (the autoupdate logs: au1.out is the discarded 454-file pass with a
 41-entry manual-fix list; au2.out's lines 8-17 are the ten entries of §0.5;
@@ -3602,7 +4293,9 @@ composition lists, probe/item10*.carbon and their outputs, appendixB.md).
 The four audits' outputs are under scratchpad/ua3/reader1/ to reader4/
 (reader 3's golden-matrix.tsv and golden-src.tsv are Appendix B's source).
 Review A's probes are under scratchpad/ua3/reviewA/probe/ (union_friend,
-class_let_discard, lambda_template).
+class_let_discard, lambda_template); the re-review's evidence is under
+scratchpad/ua3/rr1/ (probe/ with its run.sh, runl.sh and runx.sh, reg/, bin/),
+which the rev 3 re-measurement re-ran.
 
 **Rev 2's re-measurement (label ua3-fixer, 2026-11-23; the worktree and the
 label removed when the fold was committed).** Under scratchpad/ua3/fixer/:
@@ -3630,6 +4323,53 @@ probe-summary.txt), dryrun.txt and mt-cb7821735.txt with their path lists
 rg1-quotes-weekly.tsv (the 2026-11-23 weekly's tables, read before they
 reached trunk). The prek XDG cache used for the fold is deleted.
 
+**Rev 3's re-measurement (labels ua3-fixer1 and ua3-fixer1-up, 2026-11-30;
+both worktrees and both labels removed when the fold was committed).** Under
+scratchpad/ua3/fixer1/: amendments-rev3.patch (`git diff 6e26f9a38 8219d142a`,
+the fixer's one commit on a detached worktree at the rev 2 re-measurement's
+commit: 11 files, +231 −141 — handle_question.cpp's pending-deduction guard,
+return.{h,cpp}'s exported note, the three splits of
+operators/fail_question_preflight.carbon, the comment re-wordings in lower
+let/global_runtime.carbon and the two slice/buf_field.carbon goldens, their
+CHECK lines autoupdate's, and clang-format's hunks in handle_match.cpp,
+refutable_binding.cpp and structural_conformance.{cpp,h}; msg-amend.txt its
+message), amendments-all.patch (`git diff 95df37622 8219d142a`: both
+re-measurements over the prototype's HEAD, 25 files, +487 −306), bin/edits.py
+(the exact source edits), build1.out, install1.out and gate1.out (6e26f9a38
+as rev 2 left it: status 0, manifest 2115, `2115 passed, 0 failed`),
+gate-stale.out and au-stale.out (RR1-M2: one golden renamed with no build.sh,
+"51 passed, 1 failed" and "0 file(s) changed"), build-mv.out, au-mv.out and
+gate-mv.out (the same after build.sh: two steps, 1 file, "52 passed, 0
+failed"), gate-split1.out, au-split.out and gate-split2.out (a split renamed
+inside a golden: no rebuild needed), build2.out and install2.out (the
+amendments), gate2.out (2113/2 before the refill), au1.out to au3.out (2, 1
+and 0 files), gate-question.out (16/0), gate3.out (`GATE ua3-fixer1: 2115
+passed, 0 failed`), conf-launch.out and
+/home/user/arb/logs/conformance-ua3-fixer1.log (the CONFORMANCE line of
+§0.5), build-m5.out and gate-m5.out (mutant M5), chk-samples.out,
+chk-samples-static.out, chk-eval.out and chk-faq.out (the four checkers: 15,
+0, 0 and 2 errors before C-2), probe/ (the `?` probes with their before and
+after outputs `q-*.out`, the crossing sweep's sweep-check.out and
+sweep-lower.out, sweep-union.out, val/ and run/ for K-17, w126/ for W-126's
+probe, `item10_golden*.carbon` and `oracle-*.out` for the oracle), reg/ (the
+register simulation: trunk's two tables, t13-rev3.rows, d-checks-rev3.tsv,
+check_greps_d.sh), build-up.out and install-up.out (pure upstream 7a3608bab:
+status 0, manifest 1768, then install.py's KeyError), bin/oracle_install.sh
+(the scratch install of §8.1's oracle), fold/ (this fold's exact-replacement
+scripts) and ua3-plan.rev2.md. The prek XDG cache used for the fold is
+deleted.
+
+**Reachability (review fold: RR1-m10).** The two re-measurement commits,
+6e26f9a38 and 8219d142a, are reachable from no ref once the fixers' detached
+worktrees are removed: they stay in the shared object store only until a
+`git gc` prunes them, and both amendment patches live in a session scratchpad
+that a reboot can clear. Neither is relied on. §2.2 item 6, §2.3, §2.7 and
+§2.10 quote every source change of the two re-measurements, and Appendix D
+every hand-written testdata line; with those the plan is sufficient without
+the commits or the patches, and K-1's falsifier is then read against these
+texts. While the objects last, `git -C /home/user/carbon-lang show 8219d142a`
+and `git diff 95df37622 8219d142a` reproduce the patches.
+
 The prototype's commits: 08be343f7 the merge (the audits' resolutions);
 696579ae4 fix 1 (`MissingDefinitionInImpl` declared at the moved OV-2 check;
 superseded by fix 5); 111b09e0e fix 2 (nine sites from the keep-going build,
@@ -3641,6 +4381,260 @@ string, the local loop skipping imports; mixed_constant_init's min_prelude);
 in `CheckRequiredDefinitions`; clang-format on 19 files). Every one of
 their source changes is folded into this plan's M; their messages are the
 fastest reading of why each resolution has the form it has.
+
+## Appendix D: the re-measurements' hand-written testdata lines, verbatim
+
+Added 2026-11-30 (review fold: RR1-m10; the blocks are generated from the rev
+3 re-measurement's tree at 8219d142a with every CHECK line stripped). These
+are the non-CHECK lines an implementer writes by hand under testdata beyond
+§2.13's 22 edits and §2.14's eval/call.carbon split; every CHECK line and
+every TIP line of these files is autoupdate's (R16). A `...` line marks
+unchanged lines between two hunks of one file.
+
+### D.1 check/testdata/union/friend.carbon (M; §2.7, §0.4 item 23)
+
+The whole file after the license header, the `INCLUDE-FILE:
+toolchain/testing/testdata/min_prelude/int.carbon` line, `AUTOUPDATE` and the
+TIP lines:
+
+<!-- google-doc-style-ignore -->
+
+```carbon
+// Fork (UN-1, UA-3): `friend` in a union body (upstream 5fed32a9a) follows the
+// class rules (docs/design/unions.md, "Union members"; fork/unions/plan.md
+// item 9): the union's friend scopes are collected as a class's are, so the
+// `friend` handler's `AppendToTop` has an array to append to
+// (fork/upstream/ua3-plan.md §0.4 item 23, review fold A-M1).
+
+// --- friend_class.carbon
+library "[[@TEST_NAME]]";
+
+class Friend;
+
+union U {
+  private var word: i32;
+  var other: i32;
+  friend Friend;
+}
+
+class Friend {
+  fn F(u: U) -> i32 {
+    return u.word;
+  }
+}
+
+// --- fail_non_friend.carbon
+library "[[@TEST_NAME]]";
+
+union U {
+  private var word: i32;
+  var other: i32;
+}
+
+fn F(u: U) -> i32 {
+  return u.word;
+}
+
+// --- fail_friend_var.carbon
+library "[[@TEST_NAME]]";
+
+var v: i32;
+
+union U {
+  private var word: i32;
+  friend v;
+}
+```
+
+<!-- google-doc-style-resume -->
+
+### D.2 check/testdata/let/struct_pattern.carbon (R-3; §2.3)
+
+The header that replaces let/fail_todo_struct_pattern.carbon's, and the fifth
+split; the four renamed splits keep trunk's bodies:
+
+<!-- google-doc-style-ignore -->
+
+```carbon
+// The `let`/`var`/parameter lane of struct patterns is upstream's (c6b54b57e,
+// taken at UA-3; W-077's slice boundary and W-079's residue until then): the
+// initializer is converted to the pattern's own struct type. The four shapes
+// W-077 pinned as the surviving `struct pattern start` TODO now check, two of
+// them (a parameter list, a `let` inside a match ARM BODY whose innermost
+// full-pattern is the `let`'s `NameBindingDecl` and not the arm's
+// `MatchCaseArm`) pinned nowhere upstream. The `_` field is the match lane's
+// only (W-077's discard walks the scrutinee's own type); in this lane it keeps
+// upstream's TODO (W-079's remaining clause), pinned by the last split
+// (fork/upstream/ua3-plan.md D-UA3-6, R-3; review folds A-M2, A-M4, B-M1).
+
+// ... (the four splits `let`, `var`, `param` and `let_in_match_arm_body`: trunk's
+// bodies under the split names without `fail_todo_`) ...
+
+// --- fail_todo_underscore_param.carbon
+library "[[@TEST_NAME]]";
+
+// Upstream's `Struct pattern underscore field` TODO outside the match lane
+// (W-079): the parameter lane converts to the pattern's own type and reads no
+// discard.
+fn F({x: i32, _});
+```
+
+<!-- google-doc-style-resume -->
+
+### D.3 operators/fail_question_preflight.carbon (M; §2.10, §0.4 item 25)
+
+The three splits inserted before `fail_file_scope`:
+
+<!-- google-doc-style-ignore -->
+
+```carbon
+// --- fail_deduced_return_type.carbon
+library "[[@TEST_NAME]]";
+
+// D4 on upstream's deduced return types (UA-3): while `-> auto` is still being
+// deduced the function has no declared return type, so `?` is rejected before
+// the function's return information is queried.
+fn AutoReturn(x: i32) -> auto {
+  x?;
+  return x;
+}
+
+// --- fail_terse_body.carbon
+library "[[@TEST_NAME]]";
+
+// A terse `=>` body deduces its return type from the expression, which is the
+// `?` itself here.
+fn TerseBody(x: i32) => x?;
+
+// --- fail_terse_method.carbon
+library "[[@TEST_NAME]]";
+
+class C {
+  fn TerseMethod(unused self: Self, x: i32) => x?;
+}
+```
+
+<!-- google-doc-style-resume -->
+
+### D.4 The retriages' split names and comments (R-1, R-2, R-4, R-5; §3 item 5)
+
+The lines each retriage adds in place of the ones it removes (the split
+header, then the comment):
+
+<!-- google-doc-style-ignore -->
+
+```carbon
+// ===== R-1: toolchain/check/testdata/function/overload/default_values.carbon
+// --- generic_member_default.carbon
+...
+// UA-3 (W-360; fork/upstream/ua3-plan.md D-UA3-9, R-1): upstream 503f09037
+// supplies a generic member's defaulted non-generic parameter to deduction, so
+// the short call `G(true)` deduces `T` and selects the generic member where
+// trunk's deduction (which deduced nothing against a short argument list)
+// rejected it with the deduction reason.
+...
+// The selection change UA-3 recorded before this golden moved (D-UA3-9):
+// `F(true)` called the later member `F(b: bool)` before the advance and calls
+// the generic member once deduction appends its default, the first match.
+...
+
+// ===== R-2: toolchain/check/testdata/interop/cpp/function/export/overload_set_default.carbon
+// --- cpp_omitted.carbon
+...
+// UA-3 (W-361; fork/upstream/ua3-plan.md D-UA3-9, R-2; R30 (c)): each exported
+// member's C++ declaration carries its defaults since upstream 9799a2326,
+// c7de72757 and 8fdc8ebc3, so `Carbon::F(1)` selects `F(int, int = 2)` as
+// Carbon does; before the advance Clang rejected the one-argument call.
+
+// ===== R-4: toolchain/check/testdata/lambda/lambda.carbon
+// --- as_non_constant_template_argument.carbon
+...
+// Fork (TP-1; UA-3 R-4): upstream's TODO here reads "This should work even
+// when `f` is not constant", and upstream 7a3608bab still rejects the call; the
+// fork performs `f(42)` as a `CallAction` in each specific of `PassToTemplate`
+// (fork/templates/plan.md), so the split passes. Watched as a convergence
+// candidate (fork/upstream/ua3-plan.md review fold A-m1).
+
+// ===== R-5: toolchain/check/testdata/named_constraint/template_constraint.carbon
+// --- fail_todo_self_facet_in_signature_required.carbon
+...
+// UA-3 (W-401; fork/upstream/ua3-plan.md D-UA3-13, R-5): since upstream
+// 05a7ecbd3 `Core.Destroy` is `SubobjectDestroy & DestroyImpl`; the class's
+// declared `DestroyImpl` answers its half, but the `SubobjectDestroy` half is
+// a synthesized witness that needs the complete class, so `Core.Slice(Self)`
+// and `Core.Optional(Self)` inside the definition no longer form ("cannot
+// convert type `Self` into type implementing `Core.OptionalStorage`"). The
+// out-of-line form after the class checks. The paragraph below is the
+// pre-advance record.
+...
+
+// ===== R-5: toolchain/check/testdata/optional/destroy.carbon
+// --- fail_todo_incomplete_self_signature.carbon
+...
+// while `S` is incomplete; the class's own `Destroy` impl answered that lookup
+// without completing `S` until UA-3 (W-401; fork/upstream/ua3-plan.md
+// D-UA3-13, R-5): since upstream 05a7ecbd3 `Core.Destroy` is `SubobjectDestroy
+// & DestroyImpl`, the declared `DestroyImpl` answers its half only and the
+// `SubobjectDestroy` half is a synthesized witness that needs the complete
+// class. The out-of-line form `fn Next(s: S) -> Core.Optional(S)` after the
+// class checks.
+...
+```
+
+<!-- google-doc-style-resume -->
+
+### D.5 The comment re-wordings in three fork goldens (M; §2.13)
+
+lower/testdata/let/global_runtime.carbon's line 122 (line 121 above it, ending
+"ExportDecl arm, reached", is unchanged), and the `synthesized_owner` and
+`declared_owner` comment blocks of the two slice/buf_field.carbon goldens:
+
+<!-- google-doc-style-ignore -->
+
+```carbon
+// ===== toolchain/lower/testdata/let/global_runtime.carbon
+// via upstream's `GlobalRef` lowering since UA-3 — first pinned at W69a) must
+
+// ===== toolchain/lower/testdata/slice/buf_field.carbon
+// `Owner` declares no `DestroyImpl` impl. At `F`'s exit `Core.SelfDestruct`
+// (`_CSelfDestruct.Core.<hash>`) is called on `%o.var`; its synthesized
+// `_COp.<hash>:core.SubobjectDestroy.Core` (upstream's field walk, PR 7840)
+// calls `Buf(i32)`'s `_CSelfDestruct.Core.<hash>` on the field, which calls
+// the declared `_COp.Buf...:DestroyImpl.Core...` whose body is `call void
+// @free`. So `free` IS reached in this module (W-108, discharged at UA-2 for
+// the aggregate-without-impl shapes; the symbol names are UA-3's, upstream
+// 05a7ecbd3).
+...
+// `OwnerWithOp` declares its own `DestroyImpl` impl. Since upstream 05a7ecbd3
+// (taken at UA-3) `Core.SelfDestruct` calls the declared
+// `_COp.OwnerWithOp.Main:DestroyImpl.Core` (`ret void`) first and then the
+// synthesized `_COp.<hash>:core.SubobjectDestroy.Core`, whose field walk
+// reaches `Buf(i32)`'s declared `Op` and its `call void @free`: the block
+// `malloc`ed by `Make` is freed, and W-126 (the leak that stayed for owners
+// with a user-declared impl) is discharged. Before UA-3 the `Destroy`
+// interface's `final` placeholder `SubobjectDestroy` walked nothing and this
+// module had no `free`.
+...
+
+// ===== toolchain/check/testdata/slice/buf_field.carbon
+// `Owner` declares no `DestroyImpl` impl, so destroy lookup builds the
+// synthesized `SubobjectDestroy` witness: `CanDestroyClass` answers
+// `NonTrivial` (the field walk finds `Buf(i32)`'s declared witness) and
+// upstream's `MakeSubobjectDestroyOpBody` (PR 7840) calls `SelfDestruct` on
+// the field. At the end of `F`: the `Core.SelfDestruct` call on `o`; in
+// `generated`, `Owner`'s `SubobjectDestroy` body with a `class_element_access`
+// of `b` and a `SelfDestruct` call bound to it.
+...
+// `OwnerWithOp` declares its own `DestroyImpl` impl. Since upstream 05a7ecbd3
+// (taken at UA-3) `Core.Destroy` is `SubobjectDestroy & DestroyImpl` and
+// `Core.SelfDestruct` calls the declared `DestroyImpl.Op` and then the
+// synthesized `SubobjectDestroy.Op`. At the end of `G`: the `Core.SelfDestruct`
+// call on `o`; in `generated`, `OwnerWithOp`'s `SubobjectDestroy` body with
+// the field walk and a `SelfDestruct` call on `b` (W-126 discharged; before
+// UA-3 the declared impl was selected whole, D-SL-16, and no field was walked).
+```
+
+<!-- google-doc-style-resume -->
 
 ## Review fold record (rev 2, 2026-11-23)
 
@@ -3691,12 +4685,112 @@ scripts differ, env.sh instance-only); the re-measurement's lines of §0.5
 and Appendix C; the prototype-install probes for A-M1 and A-M2; the
 class-twin outputs of the union-body sweep on tp2-base and the prototype.
 
+## Review fold record (rev 3, 2026-11-30)
+
+The focused re-review of rev 2 (f5a833549), round 1, returned
+APPROVE-WITH-AMENDMENTS: every BLOCKER and MAJOR of reviews A and B is
+RESOLVED, and it adds two MAJORs and ten MINORs, five of the MINORs being
+incomplete MINOR folds of rev 2. Every finding is folded; none is rejected.
+The fixer reproduced each measurement finding on its own detached worktree
+(label ua3-fixer1 at 6e26f9a38, then the amendments as 8219d142a; a second
+label ua3-fixer1-up for pure upstream; §0.5's rev 3 block, Appendix C), so
+rev 3 quotes measured code and lines: the `?` abort and its guard, the
+stale-manifest sequence, the register simulation with D's rows, the four
+greps, the arbiter's `diff -rq`, the value-return probes and the upstream
+oracle. The re-review's summary, verbatim:
+
+<!-- google-doc-style-ignore -->
+
+```text
+Re-review round 1 of fork/upstream/ua3-plan.md rev 2 (f5a833549). Every previous BLOCKER and MAJOR is RESOLVED; two new MAJORs and ten MINORs remain (five of them incomplete MINOR folds).
+
+Own measurements (worktree /home/user/carbon-ua3-rr1 at the fixer's re-measurement commit 6e26f9a38 = prototype 95df37622 + amendments.patch, byte-identical diff; label ua3-rr1; every line from /home/user/arb/carbonbuild at the tip pin): gen_ninja names /home/user/llvm-project-c744694, 249 LLVM archives, manifest 2115, `=== build.sh done status=0 2026-11-30T05:56:13Z`; `GATE ua3-rr1: 2115 passed, 0 failed`, 0 crash lines, source patch `landed`; `CONFORMANCE ua3-rr1: PASS 226 / FAIL 0 / SKIP 15 over 241 programs; bullets 51 PASS, 0 FAIL, 5 SKIP` (delta against tp2-base exactly W-396 and W-397); checkers 15 / 0 / 0 / 2 errors before C-2 as the plan says; dry run at cb7821735 tree eac60b2d3, 194 paths, Appendix B's 123 rows recounted 69/50/3/1; the 107 theirs goldens lose no fork source line.
+
+Trace of the folds:
+- A-M1 RESOLVED: union_friend probe on ua3-proto `CHECK failure at common/array_stack.h:71`, exit 134; on ua3-rr1 exit 0; union/friend.carbon passes; extra shapes (two friends, friend of a generic class, a union nested in a class, where the prototype silently attributed the friend to the enclosing class) crash-free; handle_union.cpp mirrors handle_class.cpp.
+- A-M2 RESOLVED: prototype prints `no field named b` for let/var and accepts `fn F({x: i32, _});`; ua3-rr1 prints upstream's TODO for let, var, param, class-scope let, tuple-nested, match-arm-body let and for; match, nested match, var-in-match, `if (let` and `let ... else` exit 0; fail_todo_underscore's CHECK lines equal upstream's; W-372/W-079 records rewritten, no stale claim left.
+- A-M3 RESOLVED: the two stringify cases kept; mutant M4 re-run: `--filter generic/template` 19 passed, 1 failed, `D(<cannot stringify inst430003BB: {kind: AddrOfAction ...`; restored.
+- A-M4 and B-M1 RESOLVED: R-3 renames to let/struct_pattern.carbon (five splits), nothing deleted, W-079 noted; but see RR1-M2.
+- B-B1 RESOLVED: D's register edits simulated on trunk's tables: at anchor 0072b2812 every row passes with the measured L counts 1, 0, 0, 0, 1, 0, 1 (only T13.2's placeholder fails; its measured value is 1); quotes 294, 0 failed at the anchor.
+- B-M2 RESOLVED: the arbiter of record built and linked the merged tree (libCIR 2 in both copies, gen_ninja.py byte-identical); preconditions in D-UA3-4, D-UA3-17, section 8.4.
+- B-M3 RESOLVED: D-UA3-17 and section 3 agree.
+- MINOR folds: A-m1, A-m3, B-m1, B-m7 hold; A-m2, B-m2, B-m3, B-m4, B-m5, B-m6 are folded with residues (RR1-m2 to RR1-m7).
+
+New: RR1-M1, a second merge-introduced crash of the A-M1 class (the `?` operator under a pending deduced return type), found by crossing the window's return forms with fork handlers; RR1-M2, the fold's claim that R-3 needs no rebuild is false as measured. Pure upstream 7a3608bab was also built by the arbiter (status 0, manifest 1768) as an oracle: item 10's in-class `Core.Optional(Self)` is rejected by upstream itself, so D-UA3-13 holds by measurement.
+
+Clean-up done: the worktree, /home/user/arb/build|install|conformance/ua3-rr1 and cache-ua3-rr1 removed; ua3-proto and /home/user/carbon-ua3 untouched. Evidence under /tmp/claude-0/-home-user-carbon-lang/b7af0e83-599b-5459-ba66-18f10d8e737b/scratchpad/ua3/rr1/ (probe/, reg/, gate1.out, gate-m4.out, gate-stale.out, au-stale.out, build*.out).
+```
+
+<!-- google-doc-style-resume -->
+
+| Finding | Severity | Disposition | Where folded |
+| --- | --- | --- | --- |
+| RR1-M1 `?` in a function whose return type is still being deduced aborts (bf5d2a2ac, 3af25cc1b, b766aa4d1 vs EH-A) | MAJOR | FOLDED; reproduced (exit 134, `CHECK failure at toolchain/sem_ir/function.cpp:194`: three shapes on ua3-proto, nine on 6e26f9a38); the guard measured (D4's error with upstream's label, exit 1; `--filter question` 16 passed, 0 failed; gate 2115 of 2115; mutant M5); upstream's label taken by exporting `NoteReturnTypeIsDeduced`; three splits; the sweep widened to function forms crossed with fork handlers (31 probes, no crash) | §0.3 return.cpp row, §0.4 item 25, §0.5, D-UA3-12, D-UA3-18 (T13.12), §2.10, §2.14, §2.16, §3 item 3, §4, §6, K-15, §8.1 steps 6 and 9, §8.2, hand-off 4 (o) and (q), A.2, A.5, A.6, A.9, A.10, A.12, D.3 |
+| RR1-M2 R-3's rename needs a rebuild; §8.1 step 3's "no rebuild is needed" is false | MAJOR | FOLDED; reproduced with the stale binary ("51 passed, 1 failed", "0 file(s) changed"), then after build.sh (two steps; 1 file; "52 passed, 0 failed"); the sequence rewritten; a split rename measured to need no rebuild | §0.5, §2.3, §3 item 5, §4 gate count, §8.1 step 3, hand-off 4 (n), A.4 |
+| RR1-m1 register step: 96 against the table plus D's rows; T13.10 3 against 5; "0 commits since the cut"; the anchor's source; no rule for a weekly commit between D and L | MINOR | FOLDED; simulated on trunk's table at 0072b2812: 108 checks, 0 failed with T13.12 (107, 1 failed with rev 2's placeholder); T13.2 is 1 and T13.10 is 5 at three tips; the `_W-355 at <sha>._` paragraph cited; the D-to-L rule written with D-LAND-19's run (1 and 17 failed at upstream's head today, the anchor's age) | header, D-UA3-15, D-UA3-18, K-14, §8.1 step 5, §8.2, §8.3, §8.4, hand-off 4 (p), Appendix A intro, A.5, A.9, A.10 |
+| RR1-m2 §8.2 carries four expected values neither tree reproduces | MINOR | FOLDED; reproduced 2, 1, 1 and 2; the upstream-owned hits named as not to be edited; the third fixed at the root (the golden's comment re-worded in M, so the grep is empty with testdata included) | §0.4 item 3, §0.5, §2.2 item 6, §2.13, §8.2, D.5 |
+| RR1-m3 B-m2's fold records a failure that did not happen: basics/dump_prelude.carbon | MINOR | FOLDED; reproduced (gate5.out: 448 FAILED lines, none for it; the 449th path is the timing line's) | hand-off 1, Appendix C |
+| RR1-m4 three more fork-only design pages keep the destructor spellings M retires | MINOR | FOLDED and extended: the three pages join P; writing their notes the fixer found that the same pages state W-126's limit, which the merge LIFTS (W-126's own break condition: `3 7 2` on tp2-base, `3 7 0` merged; buf_field.carbon 2 to 3 `free`), so W-126 is discharged and its records added | Items, §0.5, §0.6 (W-126; gap rows 43, 79, 80, 81), D-UA3-5, D-UA3-14, §2.13, §2.15, §2.16, §4, §6, §8.2, §8.3, A.2, A.4, A.5, A.6, A.7, A.10, A.12, D.5 |
+| RR1-m5 the `diff -r` precondition's list is incomplete and misreads the record's rule; nobody is assigned the arbiter's default pin after L | MINOR | FOLDED; reproduced (20 lines: 18 files and two instance-only entries, each a README class); "syncs them before L" withdrawn; ARB-7 named for the default-pin flip | D-UA3-4, D-UA3-17, §8.4, A.6, A.11 |
+| RR1-m6 B-m6's fold names a tool that no longer exists: `$F/bin/rowcheck.py` | MINOR | FOLDED; confirmed (nothing named rowcheck.py under the scratchpad or fork/); the rule given in its place, the rows named by their bullets | §8.4 |
+| RR1-m7 B-m4's fold cites a line that is in neither tree: generate_ast.cpp:568 | MINOR | FOLDED; measured :584-585 at 7a3608bab, :659-660 in the merged tree, :568 at 68569d234 (the weekly's tip); the gap row is the file's line 47, not 45 | §0.2 table, §0.6, §2.16, §8.3, A.10, A.12 |
+| RR1-m8 stale texts: T's base sha, the hard-coded month, small counts | MINOR | FOLDED: `<T's trunk sha>` and `<yyyy-mm>` placeholders; 14 files; 18 ledger items; hand-off 4 (h) completed; stringify.cpp:787 and :935; the merge-base sentence | §0.1, §0.5, D-UA3-7, §2.4, §2.15, §2.16, §3 item 2, §6, §8.3, hand-off 4 (h), Appendix A intro, A.1, A.5, A.8, A.9, A.10 |
+| RR1-m9 value return forms (`-> val T`) meet fork mechanisms with no pin, risk row or item | MINOR | FOLDED; reproduced (the exit status is an address's low byte, 0 only by chance; aggregate.cpp:78; the LLVM verifier on pure upstream too); K-17 and W-403 (owed upstream; no fork clause in M); `-> val` in the sweep | Items, §0.5, §0.6, §0.8, K-17, §8.1 step 9, A.5, A.6, A.7, A.10, A.11, A.12 |
+| RR1-m10 an upstream toolchain at the tip can be had as an oracle; the re-measurement's commit is unreferenced | MINOR | FOLDED; reproduced (status 0, manifest 1768, `applied`, install.py's KeyError, the scratch install; item 10 rejected by upstream in four shapes); the second alternative taken: the plan states which sections suffice without the commits, and Appendix D makes that true | D-UA3-13, §8.1 (the oracle), K-1, hand-off 1 and 6, Appendix C, Appendix D, A.10 |
+
+Fold-time findings beyond the re-review's own text, each folded under the
+finding it was met with and none seen by a plan reviewer (the Sign-off names
+them for the implementation reviews). With RR1-m4: W-126 is discharged by
+upstream at this merge, and rev 2 carried neither the item nor its three
+design-page limits, four gap-row clauses and two goldens' comments. With
+RR1-m7: the gap row the weekly entry calls "row 45" is fork/gap-analysis.md's
+line 47; rows 80 and 81 are that file's lines. With RR1-M1: a twelfth watch
+row, T13.12, for return.h's exported note; five silent-fix files the
+prototype left without clang-format; and `?` after a `returned var` of an
+`-> auto` function keeps working, which the rule's keying on the pending
+state preserves. With RR1-M2: a split rename needs no rebuild; only a file
+rename does. With RR1-m1: D-LAND-19's run at upstream's head of the landing
+day fails rows by the anchor's age, which is W-355's and not UA-3's. With
+RR1-m9: the `-> val` entry point's exit status is the low byte of an address,
+so the re-review's "exit 0" was one draw. With RR1-m5: the default-pin flip
+is named ARB-7. With RR1-m10: of the re-review's two alternatives (keep
+6e26f9a38 reachable by a kept worktree, or state which sections suffice) the
+second is taken, because the fixers' worktrees are removed with their folds.
+
+Fold-time measurements not in rev 2 (all on 2026-11-30): the build, gate and
+conformance of 6e26f9a38 and of 8219d142a by /home/user/arb/carbonbuild at
+the tip pin; the nine `?` shapes before and after; the 31-probe crossing
+sweep at check and in lowering; mutant M5; the stale-manifest sequence and
+its repair; the register tables simulated with twelve added rows at
+0072b2812 and at 89dedca86; T13.2, T13.8 to T13.12 at 7a3608bab, 0072b2812
+and 89dedca86; the four disputed greps; gate5.out's FAILED lines; the
+arbiter's `diff -rq` and the AST comparison of its Python files; the TODO's
+line at three upstream tips and in the merged tree; `git merge-base` and the
+dry run at cb7821735 with and without `--merge-base`; the id re-scan over
+every branch; W-126's probe on tp2-base, ua3-proto and ua3-fixer1; the
+value-return probes on ua3-fixer1, tp2-base, the nightly and the oracle; the
+oracle's build, its install recipe and item 10's four shapes on it.
+
 ## Sign-off
 
--   Correctness review (rev 1): APPROVE-WITH-AMENDMENTS (review A; four
-    MAJORs, three MINORs), folded into rev 2.
--   Strictness review (rev 1): REJECT (review B; one BLOCKER, three MAJORs,
-    seven MINORs), folded into rev 2.
--   Re-reviews of rev 2: pending.
--   Coordinator sign-off for implementation: pending (R29 (c): two
-    adversarial reviews, the fold, re-reviews to sign-off).
+Every review of this plan, with its verdict and counts:
+
+| Review | Of | Verdict | BLOCKER | MAJOR | MINOR | Folded in |
+| --- | --- | --- | --- | --- | --- | --- |
+| Review A (merge correctness, fork-mechanism fidelity, R32) | rev 1 (0646e5063) | APPROVE-WITH-AMENDMENTS | 0 | 4 | 3 | rev 2, all 7 folded |
+| Review B (mechanics, records, verification) | rev 1 (0646e5063) | REJECT | 1 | 3 | 7 | rev 2, all 11 folded |
+| Focused re-review, round 1 (RR1) | rev 2 (f5a833549) | APPROVE-WITH-AMENDMENTS; every BLOCKER and MAJOR of A and B RESOLVED | 0 | 2 | 10 | rev 3, all 12 folded, none rejected |
+
+**Coordinator sign-off for implementation: SIGNED OFF at rev 3 (2026-11-30)**
+under R29 (c): two adversarial reviews, their fold, and a focused re-review
+whose verdict is not REJECT and whose twelve amendments are folded and, where
+they are measurable, measured (label ua3-fixer1: gate 2115 passed, 0 failed;
+conformance 226 / 0 / 15 over 241, 51 of 56 bullets). 30 findings over the
+three reviews: 1 BLOCKER, 9 MAJORs, 20 MINORs, all folded. What no plan
+reviewer has read is the rev 3 fold's own extension beyond the re-review's
+text (W-126's discharge with its records, T13.12, ARB-7, gap row 47, Appendix
+D): it is measured, recorded in the fold record above, and handed to the two
+implementation reviews by hand-off note 5. Break condition of the sign-off: a
+finding against those extensions, or a crash line in §8.1 step 9's sweep on
+the product — then a fix commit inside D-UA3-17's budget, never a reopened
+plan.

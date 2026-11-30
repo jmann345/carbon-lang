@@ -1149,6 +1149,4 @@ d, e, f, g, i, j and k stay OPEN for SC-B2 and SC-B3.
     and
     [F-009](/fork/decision-log.md),
     and the option paper
-    [fork/design-sprint/structural-conformance.md](/fork/design-sprint/structural-conformance.md);
-    the SC-1 implementation plan
-    [fork/structural/plan.md](/fork/structural/plan.md)
+    [fork/design-sprint/structural-conformance.md](/fork/design-sprint/structural-conformance.md)

@@ -1,0 +1,142 @@
+# Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+# Exceptions. See /LICENSE for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# Authoritative PR verification gate on Google Cloud Build.
+# Runs:
+#   1. prek (--all-files)
+#   2. bazel test //toolchain/... (file_test + C++ unit tests + libc++ + LLVM assertions)
+#   3. fork/conformance/runner.py against a freshly built -c opt toolchain tarball
+#   4. clangd-tidy on changed C++ files (when any .cpp/.h files changed vs trunk)
+#
+# Reads upstream's public GCS Bazel remote cache read-only (intra-GCP speed).
+
+substitutions:
+  _REGION: 'us-central1'
+  _AR_REPO: 'carbon-ci'
+  _IMAGE_TAG: 'llvm21'
+  _RUN_CONFORMANCE: 'true'
+  _RUN_CLANGD_TIDY: 'true'
+  _BASE_BRANCH: 'trunk'
+
+steps:
+  - id: 'prek'
+    name: '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/builder:${_IMAGE_TAG}'
+    entrypoint: 'bash'
+    args:
+      - '-ceu'
+      - |
+        git config --global --add safe.directory /workspace
+        uvx prek run --all-files
+
+  - id: 'configure-bazel'
+    name: '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/builder:${_IMAGE_TAG}'
+    entrypoint: 'bash'
+    args:
+      - '-ceu'
+      - |
+        cat > user.bazelrc <<'EOF'
+        build --disk_cache=
+        build --remote_cache=https://storage.googleapis.com/carbon-builds-github-v1
+        build --remote_download_outputs=minimal
+        build --skip_incompatible_explicit_targets
+        build --action_env=BAZEL_REMOTE_CACHE_KEY=github-action-ubuntu-22.04
+        build --noremote_upload_local_results
+        build --jobs=32
+        build --nostamp
+        build --verbose_failures
+        test --test_output=errors
+        EOF
+        ./scripts/run_bazel.py --attempts=5 --retry-all-errors \
+          mod --lockfile_mode=off deps
+        ./scripts/run_bazel.py --attempts=5 --retry-all-errors \
+          cquery --lockfile_mode=off //... | wc -l
+
+  - id: 'bazel-test-toolchain'
+    name: '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/builder:${_IMAGE_TAG}'
+    entrypoint: 'bash'
+    env:
+      - 'BAZEL_USE_CPP_ONLY_TOOLCHAIN=1'
+    args:
+      - '-ceu'
+      - |
+        ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
+          test //toolchain/...
+
+  - id: 'conformance-suite'
+    name: '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/builder:${_IMAGE_TAG}'
+    entrypoint: 'bash'
+    env:
+      - 'BAZEL_USE_CPP_ONLY_TOOLCHAIN=1'
+    args:
+      - '-ceu'
+      - |
+        if [ "${_RUN_CONFORMANCE}" != "true" ]; then
+          echo "Skipping conformance suite (_RUN_CONFORMANCE=${_RUN_CONFORMANCE})."
+          exit 0
+        fi
+        ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
+          build -c opt //toolchain/install:carbon_toolchain_tar
+        DEST="/tmp/conformance-toolchain"
+        rm -rf "$DEST" && mkdir -p "$DEST"
+        tar xf bazel-bin/toolchain/install/carbon_toolchain-*.tar -C "$DEST"
+        CARBON="$(echo "$DEST"/carbon_toolchain-*/bin/carbon)"
+        "$CARBON" version
+        python3 -B fork/conformance/runner.py \
+          --toolchain "$CARBON" \
+          --out /tmp/conformance-out
+        python3 - <<'PYEOF'
+        import json
+        d = json.load(open("/tmp/conformance-out/scoreboard.json"))
+        totals = d["totals"]
+        fails = sum(
+            totals.get(k, 0)
+            for k in (
+                "COMPILE-FAIL",
+                "LINK-FAIL",
+                "RUN-FAIL",
+                "OUTPUT-MISMATCH",
+                "DIFF-MISMATCH",
+            )
+        )
+        print("CONFORMANCE TOTALS:", totals)
+        if fails:
+            raise SystemExit(f"{fails} conformance failure(s)")
+        PYEOF
+
+  - id: 'clangd-tidy'
+    name: '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/builder:${_IMAGE_TAG}'
+    entrypoint: 'bash'
+    args:
+      - '-ceu'
+      - |
+        if [ "${_RUN_CLANGD_TIDY}" != "true" ]; then
+          echo "Skipping clangd-tidy (_RUN_CLANGD_TIDY=${_RUN_CLANGD_TIDY})."
+          exit 0
+        fi
+        git config --global --add safe.directory /workspace
+        if ! git rev-parse --verify "origin/${_BASE_BRANCH}" >/dev/null 2>&1; then
+          git fetch --depth=50 origin "${_BASE_BRANCH}" || true
+        fi
+        if ! git rev-parse --verify "origin/${_BASE_BRANCH}" >/dev/null 2>&1; then
+          echo "Base branch origin/${_BASE_BRANCH} unavailable; skipping diff-scoped clangd-tidy."
+          exit 0
+        fi
+        mapfile -t CPP_FILES < <(
+          git diff --name-only --diff-filter=AM "origin/${_BASE_BRANCH}...HEAD" \
+            | grep -E '\.(cpp|h)$' \
+            | grep -v '\.tpl\.h$' \
+            | grep -v '^fork/conformance/programs/' || true
+        )
+        if [ "${#CPP_FILES[@]}" -eq 0 ]; then
+          echo "No C++ files changed relative to origin/${_BASE_BRANCH}; skipping clangd-tidy."
+          exit 0
+        fi
+        echo "Running clangd-tidy on ${#CPP_FILES[@]} changed file(s)..."
+        ./scripts/create_compdb.py
+        uvx --with clangd-tidy==1.1.0.post2 clangd-tidy -p . -j 8 "${CPP_FILES[@]}"
+
+timeout: '2700s'
+options:
+  machineType: 'E2_HIGHCPU_8'
+  logging: CLOUD_LOGGING_ONLY

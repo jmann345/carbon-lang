@@ -1,0 +1,65 @@
+<!--
+Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+Exceptions. See /LICENSE for license information.
+SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+-->
+
+# Fork Status
+
+Keep this file under 150 lines. Replace stale entries in place; never turn this
+file into an append-only journal (git log holds history).
+
+Last updated: 2026-11-30
+
+## Baseline & Upstream Sync
+
+| Field | Value |
+| --- | --- |
+| Integration branch (`trunk`) | `cb7821735` (2026-11-23) |
+| Upstream merge-base | `c1e83b0b7` (2026-10-05) |
+| Upstream `trunk` tip (observed) | `89dedca86` (2026-11-26; 235 commits ahead) |
+| Authoritative CI gate | Google Cloud Build (`fork/ci/cloudbuild.yaml`, pending owner setup) |
+| Last hosted scoreboard (`scoreboard.json`) | `131 PASS / 0 FAIL / 19 SKIP` (2026-10-06, stale) |
+| Last container-measured scoreboard | `226 PASS / 0 FAIL / 15 SKIP` over 241 programs, 51/56 bullets (unverified by Bazel/libc++/LLVM assertions) |
+| Gap-analysis table (`fork/gap-analysis.md`) | **37 DONE / 17 PARTIAL / 2 MISSING / 0 DESIGN-ONLY** |
+
+## Active Lanes & File Locks
+
+Before starting work, claim a lane in a Draft PR and add a row here so agents
+never edit overlapping files concurrently.
+
+| PR / Branch | Scope / Lane | Touched Subsystems (Lock) | State |
+| --- | --- | --- | --- |
+| `dev/ci-and-governance-reset` | Cloud Build CI + lean governance reset | `fork/ci/`, `AGENTS.md`, `fork/*.md`, `docs/design/` (4 link fixes) | Open (PR pending) |
+| `claude/carbon-fork-0-1-ua3` | Superseded by full sync to `89dedca86` | `fork/upstream/ua3-plan.md` | Superseded — do not merge |
+| PR 53 (`claude/carbon-fork-0-1-safe`) | Stale SAFE-1/2/3 docs (`bound` removed upstream in `bd116f5e8`) | `docs/design/safety/` | Closing — fresh doc after upstream sync |
+
+## Prioritized Next Actions
+
+1.  **Bring up Google Cloud Build CI (Owner + PR 72):** Complete the 5-minute
+    setup in [fork/ci/README.md](/fork/ci/README.md) and run
+    `fork/ci/cloudbuild.yaml` against `trunk` to establish an authoritative
+    Bazel
+    -   libc++ + LLVM-assertions + gtest + conformance baseline across the 20
+        November PRs.
+2.  **Upstream Sync to `89dedca86` (Phase 1):** Advance directly from
+    `c1e83b0b7` to current upstream `trunk` (`89dedca86` or newer). Replace
+    overlapping fork implementations with upstream's (`StructPattern`
+    `c6b54b57e`, `AddrOfAction` `dbf02ad10`, `GlobalRef` `d50576ca1`, `Destroy`/`SubobjectDestroy`
+    `05a7ecbd3`, `OperandDependence` `4286832b4`, `Core.Array` `947c1eb52`).
+    Retire `fork/tools/carbonbuild/` once Cloud Build CI is proven green.
+3.  **Exporting Carbon operator overloads to C++ (`W-054`, MISSING):** Design a
+    clean export mechanism that does not leak into Carbon's own Clang Sema
+    lookup (solving why `OX-1` parked).
+4.  **C++ interop & generics gaps (PARTIAL bullets):** Divide into disjoint
+    parallel lanes after upstream sync:
+    -   Lane A: C++ interop gaps (assignment operator import, multiple/virtual
+        inheritance export, open overload sets / ADL `swap`, C++20 concept
+        export, non-type generic export).
+    -   Lane B: Generics & variadics depth (cross-library templates `W-250`,
+        multi-pack / class-pack variadics `W-013`, `template constraint`
+        requirements) and a concise post-`bound` safe-Carbon design document.
+5.  **Cross-platform verification & shallow-bullet hardening:** Replace
+    single-test proxies (such as Linux-only `project/run_exit_code.carbon` for
+    Windows/macOS installs) with real multi-platform build verification and C++
+    unit tests.

@@ -1,1 +1,0 @@
-2026-09-25T19:36Z w078b gate (R8 lift, post-fixpoint)

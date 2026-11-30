@@ -119,7 +119,7 @@ import library "export_name";
 
 // Main imports B and reads `x` through B's `ExportDecl`: the canonical
 // resolution (SemIR::GetCanonicalFileAndInstId's ExportDecl arm, reached
-// via TryEmitGlobalLetValue — implemented at W69a, first pinned here) must
+// via upstream's `GlobalRef` lowering since UA-3 — first pinned at W69a) must
 // land on A's defining binding — ONE `_Cx.Main` external symbol, the same
 // name the defining file owns, never a symbol mangled against B's IR.
 fn UseExportName() -> i32 { return x; }

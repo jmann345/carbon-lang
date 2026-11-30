@@ -186,11 +186,11 @@ auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
   if (!RequireCompleteType(
           context, scrutinee_type_id, SemIR::LocId(node_id),
           [&](auto& builder) {
-            CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInMatchScrutinee,
-                              "matching on value of incomplete type {0}",
-                              TypeOfInstId);
+            CARBON_DIAGNOSTIC_CONTEXT(
+                IncompleteTypeInMatchScrutinee,
+                "matching on value of incomplete type {0}", TypeOfInstId);
             builder.Attach(scrutinee_id, IncompleteTypeInMatchScrutinee,
-                            scrutinee_id);
+                           scrutinee_id);
           })) {
     // The incomplete-type error was diagnosed above; abort checking the
     // form, the same way the scrutinee-shape TODO below does.
@@ -617,7 +617,7 @@ auto EmitRefutableBindingBind(Context& context, Parse::NodeId node_id,
         !MatchCasePatternHasVarPattern(context, pattern_id) &&
         !MatchCasePatternHasStructPattern(context, pattern_id)) {
       LocalPatternMatch(context, SemIR::LocId(pattern_id), pattern_id,
-                      scrutinee_id);
+                        scrutinee_id);
     } else {
       MatchCaseBindPatternMatch(context, pattern_id, scrutinee_id);
     }

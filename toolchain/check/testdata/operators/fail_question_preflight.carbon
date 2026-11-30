@@ -42,6 +42,68 @@ fn NoReturnType(x: i32) {
   x?;
 }
 
+// --- fail_deduced_return_type.carbon
+library "[[@TEST_NAME]]";
+
+// D4 on upstream's deduced return types (UA-3): while `-> auto` is still being
+// deduced the function has no declared return type, so `?` is rejected before
+// the function's return information is queried.
+fn AutoReturn(x: i32) -> auto {
+  // CHECK:STDERR:        ╭─┤ fail_deduced_return_type.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn AutoReturn(x: i32) -> auto {
+  // CHECK:STDERR:        · ───────────────┬───────────────
+  // CHECK:STDERR:        ·                ╰──┤ return type of function is deduced [ReturnTypeIsDeducedNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   x?;
+  // CHECK:STDERR:        ·   ┳━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `?` requires the enclosing function to have a declared return type
+  // CHECK:STDERR:        ·      ┃        that implements `Core.Try`
+  // CHECK:STDERR:        ·      ┃        [QuestionNoDeclaredReturnType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  x?;
+  return x;
+}
+
+// --- fail_terse_body.carbon
+library "[[@TEST_NAME]]";
+
+// A terse `=>` body deduces its return type from the expression, which is the
+// `?` itself here.
+// CHECK:STDERR:        ╭─┤ fail_terse_body.carbon:[[@LINE+11]]:25
+// CHECK:STDERR: ->     │ fn TerseBody(x: i32) => x?;
+// CHECK:STDERR:        · ───────────┬─────────── ┳━
+// CHECK:STDERR:        ·            │            ┗━━┫ error: `?` requires the enclosing function to have
+// CHECK:STDERR:        ·            │               ┃        a declared return type that implements
+// CHECK:STDERR:        ·            │               ┃        `Core.Try`
+// CHECK:STDERR:        ·            │               ┃        [QuestionNoDeclaredReturnType]
+// CHECK:STDERR:        ·            ╰─────────────────┤ return type of function is deduced
+// CHECK:STDERR:        ·                              │ [ReturnTypeIsDeducedNote]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn TerseBody(x: i32) => x?;
+
+// --- fail_terse_method.carbon
+library "[[@TEST_NAME]]";
+
+class C {
+  // CHECK:STDERR:        ╭─┤ fail_terse_method.carbon:[[@LINE+14]]:48
+  // CHECK:STDERR: ->     │   fn TerseMethod(unused self: Self, x: i32) => x?;
+  // CHECK:STDERR:        ·   ──────────────────────┬───────────────────── ┳━
+  // CHECK:STDERR:        ·                         │                      ┗━━┫ error: `?` requires the
+  // CHECK:STDERR:        ·                         │                         ┃        enclosing function to
+  // CHECK:STDERR:        ·                         │                         ┃        have a declared
+  // CHECK:STDERR:        ·                         │                         ┃        return type that
+  // CHECK:STDERR:        ·                         │                         ┃        implements `Core.Try`
+  // CHECK:STDERR:        ·                         │                         ┃        [QuestionNoDeclaredReturnType]
+  // CHECK:STDERR:        ·                         ╰───────────────────────────┤ return type of function is
+  // CHECK:STDERR:        ·                                                     │ deduced
+  // CHECK:STDERR:        ·                                                     │ [ReturnTypeIsDeducedNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn TerseMethod(unused self: Self, x: i32) => x?;
+}
+
 // --- fail_file_scope.carbon
 library "[[@TEST_NAME]]";
 

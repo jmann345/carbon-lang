@@ -76,8 +76,9 @@ auto NoteReturnType(DiagnosticBuilder& diag, const SemIR::Function& function)
 
 // Produces a note that the return type of the given function is deduced, for a
 // function whose return type has not been deduced yet.
-static auto NoteReturnTypeIsDeduced(DiagnosticBuilder& diag,
-                                    const SemIR::Function& function) {
+// Fork (EH-A; UA-3): exported through return.h for `?` (handle_question.cpp).
+auto NoteReturnTypeIsDeduced(DiagnosticBuilder& diag,
+                             const SemIR::Function& function) -> void {
   CARBON_DIAGNOSTIC_LABEL(ReturnTypeIsDeducedNote, Info,
                           "return type of function is deduced");
   diag.Attach(function.latest_decl_id(), ReturnTypeIsDeducedNote);

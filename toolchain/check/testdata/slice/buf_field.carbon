@@ -22,13 +22,13 @@
 
 library "[[@TEST_NAME]]";
 
-// `Owner` declares no `Destroy` impl, so destroy lookup builds the
-// synthesized witness: `CanDestroyClass` answers `NonTrivial` (the field walk
-// finds `Buf(i32)`'s declared witness) and upstream's
-// `MakeSubobjectDestroyOpBody` (PR 7840) calls `self.b.(Destroy.SelfDestruct)`
-// for the field. Predicted at the end of `F`: the `Destroy.SelfDestruct`
-// witness call on `o`; in `generated`, `Owner`'s `SubobjectDestroy` body with a
-// `class_element_access` of `b` and a `SelfDestruct` call bound to it.
+// `Owner` declares no `DestroyImpl` impl, so destroy lookup builds the
+// synthesized `SubobjectDestroy` witness: `CanDestroyClass` answers
+// `NonTrivial` (the field walk finds `Buf(i32)`'s declared witness) and
+// upstream's `MakeSubobjectDestroyOpBody` (PR 7840) calls `SelfDestruct` on
+// the field. At the end of `F`: the `Core.SelfDestruct` call on `o`; in
+// `generated`, `Owner`'s `SubobjectDestroy` body with a `class_element_access`
+// of `b` and a `SelfDestruct` call bound to it.
 class Owner {
   var b: Core.Buf(i32);
 }
@@ -44,13 +44,13 @@ fn F(n: i64) -> i32 {
 
 library "[[@TEST_NAME]]";
 
-// `OwnerWithOp` declares its own `Destroy` impl, so destroy lookup selects it
-// (D-SL-16) and its `SubobjectDestroy` is the interface's `final` placeholder
-// (upstream PR 7773's stated limit: no support for objects with non-trivial
-// destruction). Predicted at the end of `G`: the declared-impl destroy
-// sequence on `o` (the interface's `SelfDestruct` bound through the impl
-// witness); no synthesized `SubobjectDestroy` body for `OwnerWithOp`, so no
-// field walk and no `SelfDestruct` call on `b`.
+// `OwnerWithOp` declares its own `DestroyImpl` impl. Since upstream 05a7ecbd3
+// (taken at UA-3) `Core.Destroy` is `SubobjectDestroy & DestroyImpl` and
+// `Core.SelfDestruct` calls the declared `DestroyImpl.Op` and then the
+// synthesized `SubobjectDestroy.Op`. At the end of `G`: the `Core.SelfDestruct`
+// call on `o`; in `generated`, `OwnerWithOp`'s `SubobjectDestroy` body with
+// the field walk and a `SelfDestruct` call on `b` (W-126 discharged; before
+// UA-3 the declared impl was selected whole, D-SL-16, and no field was walked).
 class OwnerWithOp {
   var b: Core.Buf(i32);
 

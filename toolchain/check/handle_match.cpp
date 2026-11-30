@@ -720,10 +720,11 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
       for (const auto& prior_arm : match_context.useful_arms) {
         if (UsefulnessKeySubsumes(prior_arm.key, *key)) {
           CARBON_DIAGNOSTIC_LABEL(MatchCaseNeverMatchesPriorArm, Info,
-                            "pattern is fully covered by this prior arm");
+                                  "pattern is fully covered by this prior arm");
           context.emitter()
               .Build(introducer_node_id, MatchCaseNeverMatches)
-              .Attach(prior_arm.introducer_node_id, MatchCaseNeverMatchesPriorArm)
+              .Attach(prior_arm.introducer_node_id,
+                      MatchCaseNeverMatchesPriorArm)
               .Emit();
           diagnosed = true;
           break;
@@ -755,14 +756,15 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
           // prior-arm reshuffles. For a bool scrutinee the same note reads
           // "all alternatives of `bool`", licensed by the design's
           // bool-as-choice rule.
-          CARBON_DIAGNOSTIC_LABEL(MatchCaseNeverMatchesFullCoverage, Info,
-                            "all alternatives of {0} are matched by prior "
-                            "arms",
-                            SemIR::TypeId);
+          CARBON_DIAGNOSTIC_LABEL(
+              MatchCaseNeverMatchesFullCoverage, Info,
+              "all alternatives of {0} are matched by prior "
+              "arms",
+              SemIR::TypeId);
           context.emitter()
               .Build(introducer_node_id, MatchCaseNeverMatches)
               .Attach(scrutinee_id, MatchCaseNeverMatchesFullCoverage,
-                    unqualified_type_id)
+                      unqualified_type_id)
               .Emit();
           diagnosed = true;
         }
@@ -1091,10 +1093,11 @@ static auto DiagnoseDeadDefault(Context& context,
   for (const auto& prior_arm : match_context.useful_arms) {
     if (UsefulnessKeySubsumes(prior_arm.key, default_key_node)) {
       CARBON_DIAGNOSTIC_LABEL(MatchDefaultNeverMatchesPriorArm, Info,
-                        "every value is matched by this prior arm");
+                              "every value is matched by this prior arm");
       context.emitter()
           .Build(introducer_node_id, MatchDefaultNeverMatches)
-          .Attach(prior_arm.introducer_node_id, MatchDefaultNeverMatchesPriorArm)
+          .Attach(prior_arm.introducer_node_id,
+                  MatchDefaultNeverMatchesPriorArm)
           .Emit();
       return;
     }
@@ -1121,13 +1124,13 @@ static auto DiagnoseDeadDefault(Context& context,
     if (UnguardedArmsCoverWholeDomain(context, unqualified_type_id,
                                       match_context)) {
       CARBON_DIAGNOSTIC_LABEL(MatchDefaultNeverMatchesFullCoverage, Info,
-                        "all alternatives of {0} are matched by prior "
-                        "arms",
-                        SemIR::TypeId);
+                              "all alternatives of {0} are matched by prior "
+                              "arms",
+                              SemIR::TypeId);
       context.emitter()
           .Build(introducer_node_id, MatchDefaultNeverMatches)
           .Attach(scrutinee_id, MatchDefaultNeverMatchesFullCoverage,
-                unqualified_type_id)
+                  unqualified_type_id)
           .Emit();
     }
   }

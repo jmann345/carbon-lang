@@ -20,13 +20,14 @@
 
 library "[[@TEST_NAME]]";
 
-// `Owner` declares no `Destroy` impl. Predicted: at `F`'s exit a call to
-// `Owner`'s synthesized `_CSelfDestruct.<hash>:core.Destroy.Core` on
-// `%o.var`; its `_CSubobjectDestroy.<hash>:core.Destroy.Core` (upstream's
-// field walk, PR 7840) calls `Buf(i32)`'s `_CSelfDestruct.Destroy.Core.<hash>`
-// on the field, which calls the declared `_COp.Buf...:Destroy.Core...` whose
-// body is `call void @free`. So `free` IS reached in this module — if the fill
-// agrees, W-108 is discharged for the aggregate-without-impl shapes.
+// `Owner` declares no `DestroyImpl` impl. At `F`'s exit `Core.SelfDestruct`
+// (`_CSelfDestruct.Core.<hash>`) is called on `%o.var`; its synthesized
+// `_COp.<hash>:core.SubobjectDestroy.Core` (upstream's field walk, PR 7840)
+// calls `Buf(i32)`'s `_CSelfDestruct.Core.<hash>` on the field, which calls
+// the declared `_COp.Buf...:DestroyImpl.Core...` whose body is `call void
+// @free`. So `free` IS reached in this module (W-108, discharged at UA-2 for
+// the aggregate-without-impl shapes; the symbol names are UA-3's, upstream
+// 05a7ecbd3).
 class Owner {
   var b: Core.Buf(i32);
 }
@@ -40,15 +41,15 @@ fn F(n: i64) -> i32 {
 
 library "[[@TEST_NAME]]";
 
-// `OwnerWithOp` declares its own `Destroy` impl (D-SL-16 selects it).
-// Predicted: at `G`'s exit a call to `_CSelfDestruct.Destroy.Core.<hash>` (the
-// interface's `final` `SelfDestruct` specialized to `OwnerWithOp`) on
-// `%o.var`, which calls the declared `_COp.OwnerWithOp...:Destroy.Core...`
-// (`ret void`) and the interface's `final` placeholder
-// `_CSubobjectDestroy.Destroy.Core.<hash>` (`ret void`, upstream PR 7773's
-// stated limit). So NO `free` in this module and no `_COp.Buf...` define:
-// the block `malloc`ed by `Make` leaks — the W-108 limit that stays for owners
-// with a user-declared impl.
+// `OwnerWithOp` declares its own `DestroyImpl` impl. Since upstream 05a7ecbd3
+// (taken at UA-3) `Core.SelfDestruct` calls the declared
+// `_COp.OwnerWithOp.Main:DestroyImpl.Core` (`ret void`) first and then the
+// synthesized `_COp.<hash>:core.SubobjectDestroy.Core`, whose field walk
+// reaches `Buf(i32)`'s declared `Op` and its `call void @free`: the block
+// `malloc`ed by `Make` is freed, and W-126 (the leak that stayed for owners
+// with a user-declared impl) is discharged. Before UA-3 the `Destroy`
+// interface's `final` placeholder `SubobjectDestroy` walked nothing and this
+// module had no `free`.
 class OwnerWithOp {
   var b: Core.Buf(i32);
 
@@ -80,10 +81,10 @@ fn G(n: i64) -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %o.var = alloca { { ptr, i64 } }, align 8, !dbg !18
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %o.var), !dbg !18
-// CHECK:STDOUT:   %.loc16_48.1.b = getelementptr inbounds nuw { { ptr, i64 } }, ptr %o.var, i32 0, i32 0, !dbg !20
-// CHECK:STDOUT:   call void @_CMake.Buf.Core.2fee1b7178adff69(ptr %.loc16_48.1.b, i64 %n, i32 7), !dbg !21
-// CHECK:STDOUT:   %.loc17_11.1.b = getelementptr inbounds nuw { { ptr, i64 } }, ptr %o.var, i32 0, i32 0, !dbg !25
-// CHECK:STDOUT:   %Buf.Get.call = call i32 @_CGet.Buf.Core.2fee1b7178adff69(ptr %.loc17_11.1.b, i64 0), !dbg !25
+// CHECK:STDOUT:   %.loc17_48.1.b = getelementptr inbounds nuw { { ptr, i64 } }, ptr %o.var, i32 0, i32 0, !dbg !20
+// CHECK:STDOUT:   call void @_CMake.Buf.Core.2fee1b7178adff69(ptr %.loc17_48.1.b, i64 %n, i32 7), !dbg !21
+// CHECK:STDOUT:   %.loc18_11.1.b = getelementptr inbounds nuw { { ptr, i64 } }, ptr %o.var, i32 0, i32 0, !dbg !25
+// CHECK:STDOUT:   %Buf.Get.call = call i32 @_CGet.Buf.Core.2fee1b7178adff69(ptr %.loc18_11.1.b, i64 0), !dbg !25
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.5346fe18eab0451d(ptr %o.var), !dbg !18
 // CHECK:STDOUT:   ret i32 %Buf.Get.call, !dbg !28
 // CHECK:STDOUT: }
@@ -91,36 +92,36 @@ fn G(n: i64) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.0f76165e3856263b:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !30 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc16_3.1.size = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 1, !dbg !32
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.7e9df21fc3951ad1(ptr %.loc16_3.1.size), !dbg !32
-// CHECK:STDOUT:   %.loc16_3.4.ptr = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 0, !dbg !32
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4f29d15a20894e9b(ptr %.loc16_3.4.ptr), !dbg !32
+// CHECK:STDOUT:   %.loc17_3.1.size = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 1, !dbg !32
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.7e9df21fc3951ad1(ptr %.loc17_3.1.size), !dbg !32
+// CHECK:STDOUT:   %.loc17_3.4.ptr = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 0, !dbg !32
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4f29d15a20894e9b(ptr %.loc17_3.4.ptr), !dbg !32
 // CHECK:STDOUT:   ret void, !dbg !32
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.e30dd10acfd3c46c:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !36 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc16_3.1.size = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 1, !dbg !38
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.7e9df21fc3951ad1(ptr %.loc16_3.1.size), !dbg !38
-// CHECK:STDOUT:   %.loc16_3.4.ptr = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 0, !dbg !38
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4f29d15a20894e9b(ptr %.loc16_3.4.ptr), !dbg !38
+// CHECK:STDOUT:   %.loc17_3.1.size = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 1, !dbg !38
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.7e9df21fc3951ad1(ptr %.loc17_3.1.size), !dbg !38
+// CHECK:STDOUT:   %.loc17_3.4.ptr = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 0, !dbg !38
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4f29d15a20894e9b(ptr %.loc17_3.4.ptr), !dbg !38
 // CHECK:STDOUT:   ret void, !dbg !38
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.5b128541135a2fa5:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !40 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc16_3.1.b = getelementptr inbounds nuw { { ptr, i64 } }, ptr %self, i32 0, i32 0, !dbg !42
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4681a5103d968f8b(ptr %.loc16_3.1.b), !dbg !42
+// CHECK:STDOUT:   %.loc17_3.1.b = getelementptr inbounds nuw { { ptr, i64 } }, ptr %self, i32 0, i32 0, !dbg !42
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4681a5103d968f8b(ptr %.loc17_3.1.b), !dbg !42
 // CHECK:STDOUT:   ret void, !dbg !42
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.a97b2b12de121bed:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !44 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc16_3.1.b = getelementptr inbounds nuw { { ptr, i64 } }, ptr %self, i32 0, i32 0, !dbg !46
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4681a5103d968f8b(ptr %.loc16_3.1.b), !dbg !46
+// CHECK:STDOUT:   %.loc17_3.1.b = getelementptr inbounds nuw { { ptr, i64 } }, ptr %self, i32 0, i32 0, !dbg !46
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4681a5103d968f8b(ptr %.loc17_3.1.b), !dbg !46
 // CHECK:STDOUT:   ret void, !dbg !46
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -375,35 +376,35 @@ fn G(n: i64) -> i32 {
 // CHECK:STDOUT: !10 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !11 = !{null, !10}
 // CHECK:STDOUT: !12 = !DISubroutineType(types: !11)
-// CHECK:STDOUT: !13 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !4, line: 15, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !29)
+// CHECK:STDOUT: !13 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !4, line: 16, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !29)
 // CHECK:STDOUT: !14 = !DILocalVariable(arg: 1, scope: !13, type: !7)
-// CHECK:STDOUT: !18 = !DILocation(line: 16, column: 3, scope: !13)
-// CHECK:STDOUT: !20 = !DILocation(line: 16, column: 18, scope: !13)
-// CHECK:STDOUT: !21 = !DILocation(line: 16, column: 24, scope: !13)
+// CHECK:STDOUT: !18 = !DILocation(line: 17, column: 3, scope: !13)
+// CHECK:STDOUT: !20 = !DILocation(line: 17, column: 18, scope: !13)
+// CHECK:STDOUT: !21 = !DILocation(line: 17, column: 24, scope: !13)
 // CHECK:STDOUT: !22 = !{!10, !7, !6}
 // CHECK:STDOUT: !23 = !DISubroutineType(types: !22)
-// CHECK:STDOUT: !25 = !DILocation(line: 17, column: 10, scope: !13)
+// CHECK:STDOUT: !25 = !DILocation(line: 18, column: 10, scope: !13)
 // CHECK:STDOUT: !26 = !{!6, !10, !7}
 // CHECK:STDOUT: !27 = !DISubroutineType(types: !26)
-// CHECK:STDOUT: !28 = !DILocation(line: 17, column: 3, scope: !13)
+// CHECK:STDOUT: !28 = !DILocation(line: 18, column: 3, scope: !13)
 // CHECK:STDOUT: !29 = !{!14}
-// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0f76165e3856263b:core.SubobjectDestroy.Core", scope: null, file: !4, line: 16, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !35)
+// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0f76165e3856263b:core.SubobjectDestroy.Core", scope: null, file: !4, line: 17, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !35)
 // CHECK:STDOUT: !31 = !DILocalVariable(arg: 1, scope: !30, type: !10)
-// CHECK:STDOUT: !32 = !DILocation(line: 16, column: 3, scope: !30)
+// CHECK:STDOUT: !32 = !DILocation(line: 17, column: 3, scope: !30)
 // CHECK:STDOUT: !33 = !{null, !7}
 // CHECK:STDOUT: !34 = !DISubroutineType(types: !33)
 // CHECK:STDOUT: !35 = !{!31}
-// CHECK:STDOUT: !36 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e30dd10acfd3c46c:core.SubobjectDestroy.Core", scope: null, file: !4, line: 16, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !39)
+// CHECK:STDOUT: !36 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e30dd10acfd3c46c:core.SubobjectDestroy.Core", scope: null, file: !4, line: 17, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !39)
 // CHECK:STDOUT: !37 = !DILocalVariable(arg: 1, scope: !36, type: !10)
-// CHECK:STDOUT: !38 = !DILocation(line: 16, column: 3, scope: !36)
+// CHECK:STDOUT: !38 = !DILocation(line: 17, column: 3, scope: !36)
 // CHECK:STDOUT: !39 = !{!37}
-// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Op", linkageName: "_COp.5b128541135a2fa5:core.SubobjectDestroy.Core", scope: null, file: !4, line: 16, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !43)
+// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Op", linkageName: "_COp.5b128541135a2fa5:core.SubobjectDestroy.Core", scope: null, file: !4, line: 17, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !43)
 // CHECK:STDOUT: !41 = !DILocalVariable(arg: 1, scope: !40, type: !10)
-// CHECK:STDOUT: !42 = !DILocation(line: 16, column: 3, scope: !40)
+// CHECK:STDOUT: !42 = !DILocation(line: 17, column: 3, scope: !40)
 // CHECK:STDOUT: !43 = !{!41}
-// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "Op", linkageName: "_COp.a97b2b12de121bed:core.SubobjectDestroy.Core", scope: null, file: !4, line: 16, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !47)
+// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "Op", linkageName: "_COp.a97b2b12de121bed:core.SubobjectDestroy.Core", scope: null, file: !4, line: 17, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !47)
 // CHECK:STDOUT: !45 = !DILocalVariable(arg: 1, scope: !44, type: !10)
-// CHECK:STDOUT: !46 = !DILocation(line: 16, column: 3, scope: !44)
+// CHECK:STDOUT: !46 = !DILocation(line: 17, column: 3, scope: !44)
 // CHECK:STDOUT: !47 = !{!45}
 // CHECK:STDOUT: !48 = !DIFile(filename: "{{.*}}/prelude/types/buf.carbon", directory: "")
 // CHECK:STDOUT: !49 = distinct !DISubprogram(name: "Op", linkageName: "_COp.7b0d96b60c10e511:core.SubobjectDestroy.Core", scope: null, file: !48, line: 45, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !52)

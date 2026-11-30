@@ -23,6 +23,11 @@ auto NoteNoReturnTypeProvided(DiagnosticBuilder& diag,
 auto NoteReturnType(DiagnosticBuilder& diag, const SemIR::Function& function)
     -> void;
 
+// Produces a note that the return type of the given function is deduced, for a
+// function whose return type has not been deduced yet.
+auto NoteReturnTypeIsDeduced(DiagnosticBuilder& diag,
+                             const SemIR::Function& function) -> void;
+
 // Produces a note pointing at the given function's declared return form.
 auto NoteReturnForm(DiagnosticBuilder& diag, const SemIR::Function& function)
     -> void;

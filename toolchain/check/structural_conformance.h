@@ -6,8 +6,8 @@
 #define CARBON_TOOLCHAIN_CHECK_STRUCTURAL_CONFORMANCE_H_
 
 #include "toolchain/check/context.h"
-#include "toolchain/check/identified_facet_type.h"
 #include "toolchain/check/diagnostic_helpers.h"
+#include "toolchain/check/identified_facet_type.h"
 #include "toolchain/sem_ir/ids.h"
 
 // Fork (SC-1, fork/structural/plan.md, fork decision F-010 B1): structural

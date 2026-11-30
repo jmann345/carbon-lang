@@ -510,8 +510,8 @@ auto CheckUnit::CheckRequiredDefinitions() -> bool {
   context_.definitions_required_by_decl().clear();
 
   // Fork (OV-2): every member of an `overload fn` set declared in the API
-  // file must be defined by the API file or this implementation file
-  // (fork/overload/plan.md §1.B.7). Checked once, in the first resolution
+  // file must be defined by the API file or this implementation file.
+  // Checked once, in the first resolution
   // cycle (57bf903ef), since it does not depend on the cycles, with this
   // function's diagnostic. The marker's contract is that a marked-signature
   // typo across the two files is diagnosed, rather than silently declaring a

@@ -2196,7 +2196,7 @@ auto MatchContext::DoPostWork(State /*state*/,
 auto MatchContext::DoPreWork(State state, SemIR::StructPattern struct_pattern,
                              SemIR::InstId scrutinee_id, WorkItem entry)
     -> void {
-  // Fork (W-077): the `match` lanes walk the scrutinee's own struct type
+  // The `match` lanes walk the scrutinee's own struct type
   // (`DoMatchCaseStructPreWork`); the `let`/`var` lane below is upstream's.
   if (std::holds_alternative<MatchCaseState*>(state)) {
     DoMatchCaseStructPreWork(struct_pattern, scrutinee_id, entry,

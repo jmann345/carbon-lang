@@ -2472,7 +2472,7 @@ struct StructPattern {
   // types of the elements.
   TypeId type_id;
   InstBlockId elements_id;
-  // Fork (W-077, W-372): whether the pattern ends with the `_` field discard
+  // Whether the pattern ends with the `_` field discard
   // (docs/design/pattern_matching.md, "Struct patterns"). The discard is not
   // an element: it only licenses unmentioned scrutinee fields.
   BoolValue has_trailing_discard;

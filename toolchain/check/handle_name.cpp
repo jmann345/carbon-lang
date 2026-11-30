@@ -96,7 +96,7 @@ static auto GetIdentifierAsNameId(
 static auto HandleNameAsExpr(Context& context, Parse::NodeId node_id,
                              SemIR::NameId name_id) -> SemIR::InstId {
   auto result = LookupUnqualifiedName(context, node_id, name_id);
-  // Fork (VA-1, D-VA-11): the design gives a pack's name without `each` no
+  // The design gives a pack's name without `each` no
   // meaning yet, and leaves it open for operations on the whole sequence
   // (proposals/p002240-variadics.md, "Omit each-names").
   if (context.pack_binding_arities().Contains(

@@ -167,7 +167,7 @@ auto HandleParseNode(Context& context, Parse::TuplePatternId node_id) -> bool {
 }
 
 auto HandleParseNode(Context& context, Parse::StructPatternId node_id) -> bool {
-  // Fork (W-077, W-372): a trailing `_` field discard, left on the stack by
+  // A trailing `_` field discard, left on the stack by
   // `PatternListUnderscoreField`, licenses unmentioned scrutinee fields
   // (docs/design/pattern_matching.md, "Struct patterns"); it is not an
   // element. The pending region is the empty one the preceding comma (or the
@@ -211,7 +211,7 @@ auto HandleParseNode(Context& context, Parse::StructPatternId node_id) -> bool {
     context.emitter().Emit(node_id, FieldWithStructPattern);
     context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
   } else if (has_trailing_discard && fields.empty()) {
-    // Fork (W-077): bare `{_}` is forbidden by the grammar's `_` production,
+    // Bare `{_}` is forbidden by the grammar's `_` production,
     // which requires at least one preceding field
     // (docs/design/pattern_matching.md, "Struct patterns").
     CARBON_DIAGNOSTIC(StructPatternDiscardWithoutFields, Error,
@@ -277,7 +277,7 @@ auto HandleParseNode(Context& context,
 
 auto HandleParseNode(Context& context,
                      Parse::PatternListUnderscoreFieldId node_id) -> bool {
-  // Fork (W-077, W-372): in the refutable contexts (a `match` arm's pattern,
+  // In the refutable contexts (a `match` arm's pattern,
   // a pattern condition, `let`-`else`: `FullPatternStack::Kind::MatchCaseArm`)
   // the `_` field discard is not an element. It is left on the node stack for
   // the enclosing struct pattern's end handler, which records it on the
@@ -286,7 +286,7 @@ auto HandleParseNode(Context& context,
   // start) opened stays pending and empty. Every other lane (`let`, `var`,
   // parameters, class-scope `let`) is upstream's conversion-first lane, which
   // converts the initializer to the pattern's own struct type and would read
-  // no discard, so it keeps upstream's TODO (W-079; UA-3 review fold A-M2).
+  // no discard, so it keeps upstream's TODO.
   if (!context.full_pattern_stack().CurrentKindIs(
           FullPatternStack::Kind::MatchCaseArm)) {
     return context.TODO(node_id, "Struct pattern underscore field");
@@ -297,7 +297,7 @@ auto HandleParseNode(Context& context,
 
 auto HandleParseNode(Context& context, Parse::PatternListCommaId /*node_id*/)
     -> bool {
-  // Fork (W-372): a trailing comma after a struct pattern's `_` field
+  // A trailing comma after a struct pattern's `_` field
   // (upstream 5ae3dcaa9) moves no element; the discard stays on the stack.
   if (context.node_stack().PeekIs(
           Parse::NodeKind::PatternListUnderscoreField)) {

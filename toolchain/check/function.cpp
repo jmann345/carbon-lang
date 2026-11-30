@@ -788,7 +788,7 @@ static auto CheckDefaults(Context& context, SemIR::Function& function)
     // A count of the number of patterns on this level that have defaults.
     int32_t default_count = 0;
 
-    // Fork (OV-4, W-362): a count of the patterns at the end of this level
+    // A count of the patterns at the end of this level
     // that have defaults, after its last pattern without one.
     int32_t trailing_default_count = 0;
   };
@@ -890,7 +890,7 @@ static auto CheckDefaults(Context& context, SemIR::Function& function)
     }
 
     // Extract the count from the level we just completed, overwriting any
-    // nested level value extracted previously. Fork (OV-4, W-362): a level
+    // nested level value extracted previously. A level
     // with a diagnosed missing default counts only its trailing defaults, so
     // that a caller's arity check never admits a call that omits an argument
     // for a parameter with no default value.

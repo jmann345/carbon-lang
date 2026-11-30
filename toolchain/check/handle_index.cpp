@@ -260,7 +260,7 @@ static auto PerformIndex(Context& context, SemIR::LocId loc_id,
     return elem_id;
   }
 
-  // Fork (DR-1 D-DR-7, composed with TP-1): whether a template-dependent
+  // Whether a template-dependent
   // operand implements `IndirectIndexWith(I)`, and so which interface
   // subscripting uses, is known only per specific. An impl lookup that
   // depends on a template parameter is resolved at monomorphization, where

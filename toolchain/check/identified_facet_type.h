@@ -159,9 +159,9 @@ struct IdentifiedFacetType {
         -> bool = default;
   };
   // A requirement that `self_facet_value` structurally satisfies the member
-  // requirements of the `template constraint` named by `constraint` (fork
-  // decision F-010 / SC-1, D-SC-15). Satisfaction is a boolean check, not a
-  // witness (D-SC-4), so these do not contribute to the witness order.
+  // requirements of the `template constraint` named by `constraint`.
+  // Satisfaction is a boolean check, not a witness, so these do not
+  // contribute to the witness order.
   struct StructuralRequirement {
     SemIR::ConstantId self_facet_value;
     SemIR::SpecificNamedConstraint constraint;
@@ -189,7 +189,7 @@ struct IdentifiedFacetType {
 
   // The structural requirements from `template constraint`s mentioned by the
   // facet type, directly or through named constraints, in the order they were
-  // identified. Deduplicated (fork, SC-1 D-SC-15).
+  // identified. Deduplicated.
   auto structural_requirements() const
       -> llvm::ArrayRef<StructuralRequirement> {
     return structural_requirements_;
@@ -254,7 +254,7 @@ struct IdentifiedFacetType {
   // requirements.
   llvm::SmallVector<Equivalent> equivalents_;
 
-  // Structural requirements of template constraints (fork, SC-1 D-SC-15).
+  // Structural requirements of template constraints.
   // Deduplicated, in identification order.
   llvm::SmallVector<StructuralRequirement> structural_requirements_;
 };

@@ -216,7 +216,7 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
     MangleNameId(os, function.name_id);
     if (function.overload_index >= 0) {
       // Members of an `overload fn` set share a name; distinguish them by
-      // their position in the set (D-OV-5). The index is declaration order in
+      // their position in the set. The index is declaration order in
       // the api file and is mirrored on import, so it is the same in every
       // file that reaches the member; no fingerprint is involved. A set
       // declared in this file must agree with the stored index.

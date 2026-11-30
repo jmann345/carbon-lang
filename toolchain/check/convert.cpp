@@ -3213,7 +3213,7 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
         num_storage_args + 1, SemIR::InstType::TypeInstId);
     auto action_type_id = GetTupleType(context, action_type_elements_id);
 
-    // Fork (TP-1 D-TP-3, W-258): the action carries its own copy of the
+    // The action carries its own copy of the
     // instructions that compute `target.storage_id` from the pending storage
     // access block, so that each specific can place them where the
     // initialization needs them (in place of a storage argument of the
@@ -3440,7 +3440,7 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
 
   const auto& target_bundle = context.bundles().Get(action.target_id);
   PendingBlock target_block(&context);
-  // Fork (TP-1 D-TP-3, W-258): the storage is either an instruction in the
+  // The storage is either an instruction in the
   // template's body or, when the action carries `storage_access_block_id`,
   // the `InstValue` of a copy of the instructions that compute it, which this
   // specific places where the initialization needs them.

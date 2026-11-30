@@ -582,7 +582,7 @@ static auto IsCoreInterfaceInFile(const SemIR::File& sem_ir,
 // class is still a placeholder (D-UA-9's clauses in
 // `MakeSubobjectDestroyOpBody`), which runs no member destructors.
 // Returns true if `interface_id` in `sem_ir` is `Core.DestroyImpl`, the
-// declared-destructor interface since upstream 05a7ecbd3 (W-354), which is not
+// declared-destructor interface since upstream 05a7ecbd3, which is not
 // a `CoreInterface` kind (the custom witness serves `SubobjectDestroy` only),
 // so unlike `IsCoreInterfaceInFile` there is no per-interface tag to read.
 // The name is compared as a string through the IR's OWN identifier store: a
@@ -614,7 +614,7 @@ static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
     }
     if (context.insts().GetImportSource(impl.first_decl_id()).has_value()) {
       // Materialized from an import; classified by its defining file below
-      // (W-354: the prelude's blanket `no_op` impl is skipped there).
+      // (the prelude's blanket `no_op` impl is skipped there).
       continue;
     }
     auto impl_self_const_id = context.constant_values().Get(impl.self_id);
@@ -632,7 +632,7 @@ static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
     if (impl_self_const_id.is_symbolic()) {
       // A blanket impl covers every class, except the prelude's own `impl
       // forall [T: SubobjectDestroy] T as DestroyImpl`, whose `Op` is a
-      // `no_op` (W-354).
+      // `no_op`.
       if (context.sem_ir().package_id() == PackageNameId::Core) {
         continue;
       }
@@ -672,7 +672,7 @@ static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
       if (!self_class_type) {
         if (impl_self_const_id.is_symbolic()) {
           // A blanket impl covers every class, except the prelude's `no_op`
-          // default (W-354).
+          // default.
           if (import_sem_ir.package_id() == PackageNameId::Core) {
             continue;
           }

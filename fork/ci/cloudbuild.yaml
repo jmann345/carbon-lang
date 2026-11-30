@@ -29,6 +29,8 @@ steps:
       - '-ceu'
       - |
         git config --global --add safe.directory /workspace
+        python3 -B fork/conformance/runner.py --self-test
+        python3 -B fork/ci/check_oracle_integrity.py --self-test
         uvx prek run --all-files
 
   - id: 'configure-bazel'
@@ -64,7 +66,13 @@ steps:
       - '-ceu'
       - |
         ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
-          test //toolchain/...
+          test \
+          //toolchain/... \
+          //core/... \
+          //common/... \
+          //examples/... \
+          //integration_tests/... \
+          //testing/...
 
   - id: 'conformance-suite'
     name: '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/builder:${_IMAGE_TAG}'
@@ -87,25 +95,12 @@ steps:
         "$CARBON" version
         python3 -B fork/conformance/runner.py \
           --toolchain "$CARBON" \
+          --extra-compile-arg=--verify-llvm-ir \
           --out /tmp/conformance-out
-        python3 - <<'PYEOF'
-        import json
-        d = json.load(open("/tmp/conformance-out/scoreboard.json"))
-        totals = d["totals"]
-        fails = sum(
-            totals.get(k, 0)
-            for k in (
-                "COMPILE-FAIL",
-                "LINK-FAIL",
-                "RUN-FAIL",
-                "OUTPUT-MISMATCH",
-                "DIFF-MISMATCH",
-            )
-        )
-        print("CONFORMANCE TOTALS:", totals)
-        if fails:
-            raise SystemExit(f"{fails} conformance failure(s)")
-        PYEOF
+        python3 -B fork/ci/check_oracle_integrity.py \
+          --compare-scoreboard \
+            fork/conformance/out/scoreboard.json \
+            /tmp/conformance-out/scoreboard.json
 
   - id: 'clangd-tidy'
     name: '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/builder:${_IMAGE_TAG}'

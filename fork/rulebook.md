@@ -21,17 +21,26 @@ R33) is archived in git history at `cb7821735`.
     actively rewriting.
 -   **R2. Real CI gate required to merge.** No PR merges to `trunk` without
     green authoritative CI (`.github/workflows/fork_ci.yaml`: `prek`,
-    `bazel test //toolchain/...` with libc++ and LLVM assertions,
-    `fork/conformance/runner.py` with 0 failures and zero regressions, and
-    diff-scoped `clangd-tidy`). Never self-approve a degraded local build as
-    mergeable.
--   **R3. Anti-Goodhart (strict test integrity).** Never hand-edit golden
-    `CHECK` lines in `toolchain/**/testdata/**` — change source lines only and
-    regenerate goldens through `Fork CI` (`mode=autoupdate`, downloading the
-    patch artifact). Never weaken, delete, or `SKIP` a previously passing test
-    to make CI green. Never special-case test inputs in compiler code. Derive
-    expected outputs from the spec or differential C++17 oracles (`.diff.cpp`),
-    never by copying the implementation's output.
+    `check_oracle_integrity.py`, full Bazel tests across `//toolchain/...`,
+    `//core/...`, `//common/...`, `//examples/...`, `//integration_tests/...`,
+    and `//testing/...` with libc++ and LLVM assertions, monotonic conformance
+    non-regression with `--verify-llvm-ir`, and diff-scoped `clangd-tidy`). Run
+    `deep-verify` (`--config=asan`, `-c opt`, `--optimize=speed`, `macos-26`)
+    before upstream syncs and major milestones. Never self-approve a degraded
+    local build as mergeable.
+-   **R3. Mechanically enforced anti-Goodhart and bullet graduation bar.**
+    `fork/ci/check_oracle_integrity.py` runs on every PR and hard-fails on:
+    deleted conformance programs or `.diff.cpp` oracles, adding `// SKIP:` or
+    weakening `EXPECT-*` on active programs, deleting `testdata/` files or
+    downgrading passing splits to `fail_todo_*`, or any monotonic scoreboard
+    regression (`PASS -> FAIL/SKIP/MISSING`). Legitimate oracle changes (such as
+    upstream syncs) require an explicit `ALLOW-ORACLE-CHANGE:` commit trailer
+    audited by the peer reviewer. Never hand-edit golden `CHECK` lines — use
+    `Fork CI` (`mode=autoupdate`). A `MISSING`/`PARTIAL` bullet graduates to
+    `DONE` only with at least 3 non-trivial runtime programs, at least 1
+    `.diff.cpp` C++17 oracle (or bidirectional interop test), negative
+    diagnostic coverage in `file_test`, and clean `--optimize=speed` execution
+    (plus multi-OS `deep-verify` when cross-platform support is claimed).
 -   **R4. Small, orthogonal PRs with real unit tests.** Target at most ~400
     changed C++ lines per PR. Do not stack multi-PR queues. Add C++ `*_test.cpp`
     unit tests for new compiler data structures and invariants alongside golden

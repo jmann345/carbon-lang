@@ -651,7 +651,13 @@ def run_build_script(prog, toolchain, out_dir, timeouts, repo_root):
 
 
 def execute_program(
-    prog, toolchain, clangxx, out_dir, timeouts, repo_root=REPO_ROOT
+    prog,
+    toolchain,
+    clangxx,
+    out_dir,
+    timeouts,
+    repo_root=REPO_ROOT,
+    extra_compile_args=(),
 ):
     """Compile, link, and run one program. Returns (status, detail).
 
@@ -691,6 +697,7 @@ def execute_program(
         compile_cmd = [
             toolchain,
             "compile",
+            *extra_compile_args,
             *prog.compile_args,
             f"--output={obj_path}",
             "--output-last-input-only",
@@ -1973,6 +1980,13 @@ def main(argv=None):
         default=30,
         help="seconds per program execution (default 30)",
     )
+    parser.add_argument(
+        "--extra-compile-arg",
+        action="append",
+        default=[],
+        help="extra argument forwarded to every `carbon compile` invocation "
+        "(repeatable, for example --extra-compile-arg=--optimize=speed)",
+    )
     args = parser.parse_args(argv)
 
     if not args.programs.is_dir():
@@ -2027,7 +2041,13 @@ def main(argv=None):
     started = time.time()
     for prog in programs:
         status, detail = execute_program(
-            prog, toolchain, clangxx, out_dir, timeouts, args.repo_root
+            prog,
+            toolchain,
+            clangxx,
+            out_dir,
+            timeouts,
+            args.repo_root,
+            extra_compile_args=args.extra_compile_arg,
         )
         results[prog.rel] = (status, detail)
         line = f"[{status}] {prog.rel}"

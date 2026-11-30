@@ -49,8 +49,12 @@ lanes with real Bazel CI gates and lightweight cross-agent PR reviews.
 
     Reviewers explicitly check: (a) upstream alignment and data-model
     cleanliness (no bolt-on parallel state), (b) test integrity and
-    anti-Goodhart compliance, (c) edge cases and unit/conformance test coverage,
-    and (d) PR scope.
+    anti-Goodhart compliance (including auditing any `ALLOW-ORACLE-CHANGE:`
+    trailer), (c) edge cases and unit/conformance test coverage, and (d) PR
+    scope. For every compiler feature PR, the reviewing agent MUST propose at
+    least one adversarial holdout edge-case test (lifetime/memory, generic
+    instantiation, C++ ABI boundary, or negative invalid-input diagnostic) that
+    the author did not write before posting `verdict=PASS`.
 5.  **Fix or escalate:** The author addresses `BLOCKER` and `MAJOR` findings
     with new commits (never force-pushing or rewriting history) and replies with
     `[Author]`. If the PR has not converged after **2 fix rounds**, stop and tag

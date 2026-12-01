@@ -304,9 +304,12 @@ fails if this table is stale):
 | `control_flow/choice_generic_roundtrip_diff.carbon` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | differential |
 | `control_flow/choice_payload_roundtrip_diff.carbon` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | differential |
 | `control_flow/conditions.carbon` | Control flow: conditions | run |
+| `control_flow/conditions_diff.carbon` | Control flow: conditions | differential |
 | `control_flow/cpp_sum_type_library` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | multi-unit (2 units), differential |
 | `control_flow/if_let_let_else.carbon` | Control flow: matching — if-let / let-else combined match+declaration | run |
+| `control_flow/if_let_let_else_diff.carbon` | Control flow: matching — if-let / let-else combined match+declaration | differential |
 | `control_flow/loops.carbon` | Control flow: loops incl. range-based and C/C++ loop equivalents | run |
+| `control_flow/loops_diff.carbon` | Control flow: loops incl. range-based and C/C++ loop equivalents | differential |
 | `control_flow/match_bool.carbon` | Control flow: matching — good switch equivalents | run |
 | `control_flow/match_core_optional_diff.carbon` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | SKIP, differential |
 | `control_flow/match_global_runtime_let.carbon` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | run |
@@ -345,6 +348,7 @@ fails if this table is stale):
 | `error_handling/run_result_failure.carbon` | Error handling: dedicated control flow constructs | run |
 | `error_handling/run_result_success.carbon` | Error handling: dedicated control flow constructs | run |
 | `functions/forward_decl.carbon` | Functions: separate declaration and definition | run |
+| `functions/forward_decl_diff.carbon` | Functions: separate declaration and definition | differential |
 | `functions/overloading_cross_library` | Functions: function overloading (Carbon-native) | multi-unit (3 units) |
 | `functions/overloading_default_values.carbon` | Functions: function overloading (Carbon-native) | run |
 | `functions/overloading_default_values_diff.carbon` | Functions: function overloading (Carbon-native) | differential |
@@ -353,9 +357,12 @@ fails if this table is stale):
 | `functions/overloading_methods.carbon` | Functions: function overloading (Carbon-native) | run |
 | `functions/overloading_native.carbon` | Functions: function overloading (Carbon-native) | run |
 | `generics/checked_generics.carbon` | Generics: Checked generics | run |
+| `generics/checked_generics_diff.carbon` | Generics: Checked generics | differential |
 | `generics/generic_class.carbon` | Generics: generic functions and types | run |
+| `generics/generic_class_diff.carbon` | Generics: generic functions and types | differential |
 | `generics/structural_conformance.carbon` | Generics: Template-style structural conformance to nominal constraints | run |
 | `generics/structural_conformance_checked_caller.carbon` | Generics: Template-style structural conformance to nominal constraints | run |
+| `generics/structural_conformance_diff.carbon` | Generics: Template-style structural conformance to nominal constraints | differential |
 | `generics/templates_constant_elements.carbon` | Generics: Integrated templates | run |
 | `generics/templates_constraint_lookup.carbon` | Generics: Integrated templates | run |
 | `generics/templates_deduce_class_args.carbon` | Generics: Integrated templates | SKIP |
@@ -476,6 +483,7 @@ fails if this table is stale):
 | `project/most_features_interop_matrix.carbon` | Project: toolchain implements most 0.1 language features incl. C++ interop without undermining evaluation | run |
 | `project/most_features_language_matrix.carbon` | Project: toolchain implements most 0.1 language features incl. C++ interop without undermining evaluation | run |
 | `project/most_features_missing_match.carbon` | Project: toolchain implements most 0.1 language features incl. C++ interop without undermining evaluation | run |
+| `project/multi_feature_stress_diff.carbon` | Project: toolchain implements most 0.1 language features incl. C++ interop without undermining evaluation | differential |
 | `project/run_exit_code.carbon` | Project: installs on Windows, macOS, and Linux and builds working programs | run |
 | `project/safe_carbon_design.carbon` | Project: detailed and concrete design for safe Carbon (type/init/spatial/temporal/mutation + safe-Rust-interop analysis) | SKIP |
 | `project/safety_strategy_doc.carbon` | Project: detailed safety strategy | SKIP |
@@ -483,6 +491,7 @@ fails if this table is stale):
 | `stdlib/conversion_interfaces.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | run |
 | `stdlib/fundamental_types.carbon` | Stdlib: fundamental types (bool, iN, fN) | run |
 | `stdlib/iterate_interface.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | run |
+| `stdlib/operator_conversion_diff.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | differential |
 | `stdlib/operator_interfaces.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | run |
 | `stdlib/optional_basic.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_bool.carbon` | Stdlib: Optional | run |
@@ -496,16 +505,20 @@ fails if this table is stale):
 | `stdlib/optional_get_empty_fail_stop.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_missing_ops.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_nested_pointer.carbon` | Stdlib: Optional | run |
+| `stdlib/optional_pipeline_diff.carbon` | Stdlib: Optional | differential |
 | `stdlib/optional_pointer_compare.carbon` | Stdlib: Optional | SKIP |
 | `stdlib/optional_pointer_get_empty_fail_stop.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_pointer_niche.carbon` | Stdlib: Optional | run |
 | `stdlib/pointers.carbon` | Stdlib: pointer types | run |
+| `stdlib/pointers_diff.carbon` | Stdlib: pointer types | differential |
 | `stdlib/slices_basic.carbon` | Stdlib: Slices | run |
 | `stdlib/slices_bounds_fail_stop.carbon` | Stdlib: Slices | run |
+| `stdlib/slices_diff.carbon` | Stdlib: Slices | differential |
 | `stdlib/slices_heap_buf.carbon` | Stdlib: Slices | run |
 | `stdlib/slices_write_through.carbon` | Stdlib: Slices | run |
 | `stdlib/string_basic.carbon` | Stdlib: String and string-literal types | run |
 | `stdlib/string_buf_lifetime.carbon` | Stdlib: String and string-literal types | run |
+| `stdlib/string_builder_diff.carbon` | Stdlib: String and string-literal types | differential |
 | `stdlib/string_concat_loop.carbon` | Stdlib: String and string-literal types | run |
 | `stdlib/string_missing_ops.carbon` | Stdlib: String and string-literal types | run |
 | `stdlib/string_ordering_diff.carbon` | Stdlib: String and string-literal types | differential |
@@ -521,7 +534,9 @@ fails if this table is stale):
 | `types/choice_generic_roundtrip.carbon` | Type system: Sum types (discriminated unions) | run |
 | `types/choice_payload_construct.carbon` | Type system: Sum types (discriminated unions) | run |
 | `types/classes.carbon` | Type system: User-defined types (classes) | run |
+| `types/classes_diff.carbon` | Type system: User-defined types (classes) | differential |
 | `types/inheritance.carbon` | Type system: Single inheritance | run |
+| `types/inheritance_diff.carbon` | Type system: Single inheritance | differential |
 | `types/operator_overloading.carbon` | Type system: Operator overloading | run |
 | `types/operator_overloading_diff.carbon` | Type system: Operator overloading | differential |
 | `types/union_basic.carbon` | Type system: Unions (un-discriminated) + C++ union mapping | run |

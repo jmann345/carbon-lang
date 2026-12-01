@@ -201,6 +201,126 @@ class InstallTest(unittest.TestCase):
                     "simple_carbon", source, use_prebuilt, "Hello from Carbon"
                 )
 
+    def test_carbon_core_io_end_to_end(self) -> None:
+        source = r"""
+        import Core library "io";
+        fn Run() -> i32 {
+          Core.PrintStr("Hello from Core.io\n");
+          Core.Print(Core.EOF());
+          return 0;
+        }
+        """
+        src_file = self.tmpdir / "core_io.carbon"
+        src_file.write_text(textwrap.dedent(source).lstrip())
+        obj_file = self.tmpdir / "core_io.o"
+        carbon = self.runfiles.Rlocation(
+            "carbon/toolchain/install/carbon-busybox"
+        )
+
+        try:
+            subprocess.run(
+                [
+                    carbon,
+                    "compile",
+                    "--output-last-input-only",
+                    f"--output={obj_file}",
+                    src_file,
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+        except subprocess.CalledProcessError as err:
+            self.fail(f"Compile failed: {err.stderr}")
+
+        runtimes_cache = self.tmpdir / "core_io_runtimes_cache"
+        runtimes_cache.mkdir(exist_ok=True)
+        for use_prebuilt in [True, False]:
+            with self.subTest(use_prebuilt=use_prebuilt):
+                output_bin = self.tmpdir / f"core_io_{use_prebuilt}"
+                link_cmd = [carbon]
+                if use_prebuilt:
+                    link_cmd.append(
+                        f"--prebuilt-runtimes={self.prebuilt_runtimes}"
+                    )
+                else:
+                    link_cmd.append(f"--runtimes-cache={runtimes_cache}")
+                link_cmd.extend(["link", f"--output={output_bin}", obj_file])
+                try:
+                    subprocess.run(
+                        link_cmd, check=True, capture_output=True, text=True
+                    )
+                except subprocess.CalledProcessError as err:
+                    self.fail(f"Link failed: {err.stderr}")
+
+                run = subprocess.run(
+                    [output_bin], check=True, capture_output=True, text=True
+                )
+                self.assertEqual(run.returncode, 0)
+                self.assertEqual(run.stdout, "Hello from Core.io\n-1\n")
+
+        # Passing an explicitly compiled `io.impl.o` alongside the Core archive
+        # must not trigger duplicate-symbol errors.
+        with self.subTest("explicit_io_impl_no_duplicate"):
+            io_impl_obj = self.tmpdir / "io.impl.o"
+            core_dir = self.install_root / "core"
+            try:
+                subprocess.run(
+                    [
+                        carbon,
+                        "compile",
+                        "--no-include-carbon-core",
+                        "--output-last-input-only",
+                        f"--output={io_impl_obj}",
+                        core_dir / "io.carbon",
+                        core_dir / "io.impl.carbon",
+                    ],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                output_bin = self.tmpdir / "core_io_explicit"
+                subprocess.run(
+                    [
+                        carbon,
+                        f"--prebuilt-runtimes={self.prebuilt_runtimes}",
+                        "link",
+                        f"--output={output_bin}",
+                        obj_file,
+                        io_impl_obj,
+                    ],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+            except subprocess.CalledProcessError as err:
+                self.fail(f"Explicit io.impl.o link failed: {err.stderr}")
+
+            run = subprocess.run(
+                [output_bin], check=True, capture_output=True, text=True
+            )
+            self.assertEqual(run.returncode, 0)
+            self.assertEqual(run.stdout, "Hello from Core.io\n-1\n")
+
+        # Opting out of linking Core runtimes should fail with undefined symbols
+        # when no Core implementation objects are supplied.
+        with self.subTest("no_link_prelude_files_opt_out"):
+            output_bin = self.tmpdir / "core_io_no_core"
+            link = subprocess.run(
+                [
+                    carbon,
+                    f"--prebuilt-runtimes={self.prebuilt_runtimes}",
+                    "link",
+                    "--no-link_prelude_files",
+                    f"--output={output_bin}",
+                    obj_file,
+                ],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(link.returncode, 0)
+
     def test_cpp_end_to_end(self) -> None:
         source = r"""
         #include <iostream>

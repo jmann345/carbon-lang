@@ -16,7 +16,7 @@ dependency to be added.
 load("@bazel_tools//tools/cpp:toolchain_utils.bzl", "find_cpp_toolchain")
 load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
 
-def _carbon_prelude_impl(ctx):
+def _carbon_core_archive_impl(ctx):
     cc_toolchain = find_cpp_toolchain(ctx)
 
     # TODO: find a less terrible way to figure this out
@@ -30,6 +30,9 @@ def _carbon_prelude_impl(ctx):
     carbon_busybox = repo_root + cc_toolchain._tool_paths["carbon-busybox"]
 
     srcs = [s for s in ctx.files.srcs if s.extension == "carbon"]
+    if not srcs:
+        fail("carbon_core_archive requires at least one .carbon source file")
+
     objs = []
     for src in srcs:
         out = ctx.actions.declare_file("_objs/{0}/{1}o".format(
@@ -44,16 +47,27 @@ def _carbon_prelude_impl(ctx):
             tools = depset(transitive = [cc_toolchain.all_files]),
             executable = carbon_busybox,
             arguments = ["compile", "--output=" + out.path, "--output-last-input-only"] +
-                        ["--no-prelude-import"] +
+                        ["--custom-core"] +
                         [s.path for s in srcs_reordered] + ctx.attr.flags,
-            mnemonic = "CarbonPrelude",
-            progress_message = "Precompiling prelude file " + src.short_path,
+            mnemonic = "CarbonCore",
+            progress_message = "Precompiling Core file " + src.short_path,
         )
 
-    return DefaultInfo(files = depset(objs))
+    archive = ctx.actions.declare_file("lib{0}.a".format(ctx.label.name))
+    ctx.actions.run(
+        outputs = [archive],
+        inputs = depset(direct = objs),
+        tools = depset(transitive = [cc_toolchain.all_files]),
+        executable = cc_toolchain.ar_executable,
+        arguments = ["rcsD", archive.path] + [o.path for o in objs],
+        mnemonic = "CarbonCoreArchive",
+        progress_message = "Archiving Carbon Core runtime " + archive.short_path,
+    )
 
-carbon_prelude = rule(
-    implementation = _carbon_prelude_impl,
+    return DefaultInfo(files = depset([archive]))
+
+carbon_core_archive = rule(
+    implementation = _carbon_core_archive_impl,
     attrs = {
         "flags": attr.string_list(),
         "srcs": attr.label_list(allow_files = [".carbon"]),
@@ -97,7 +111,7 @@ CarbonRuntimesConfigInfo = provider(
     """,
     fields = [
         "builtins_archive",
-        "carbon_prelude_prebuilt",
+        "carbon_core_archive",
         "clang_hdrs_prefix",
         "crt_copts",
         "crtbegin_src",
@@ -113,7 +127,7 @@ def _carbon_runtimes_config_impl(ctx):
     return [
         CarbonRuntimesConfigInfo(
             builtins_archive = ctx.files.builtins_archive[0],
-            carbon_prelude_prebuilt = ctx.files.carbon_prelude_prebuilt,
+            carbon_core_archive = ctx.files.carbon_core_archive[0] if ctx.files.carbon_core_archive else None,
             clang_hdrs_prefix = ctx.attr.clang_hdrs_prefix,
             crt_copts = ctx.attr.crt_copts,
             crtbegin_src = ctx.files.crtbegin_src[0] if ctx.files.crtbegin_src else None,
@@ -129,7 +143,7 @@ carbon_runtimes_config = rule(
     implementation = _carbon_runtimes_config_impl,
     attrs = {
         "builtins_archive": attr.label(mandatory = True, allow_files = [".a"]),
-        "carbon_prelude_prebuilt": attr.label(allow_files = [".o"]),
+        "carbon_core_archive": attr.label(allow_files = [".a"]),
         "clang_hdrs_prefix": attr.string(default = "include/"),
         "crt_copts": attr.string_list(default = []),
         "crtbegin_src": attr.label(allow_files = [".c"]),
@@ -191,11 +205,15 @@ def _carbon_runtimes_build_impl(ctx):
         ctx.actions.symlink(output = crt_out, target_file = crt_obj)
         outputs.append(crt_out)
 
-    for runtime_dir, archive_name, archive in [
+    archives = [
         (builtins_lib_path, builtins_archive_name, config.builtins_archive),
         ("libcxx/lib", "libc++.a", config.libcxx_archive),
         ("libunwind/lib", "libunwind.a", config.libunwind_archive),
-    ]:
+    ]
+    if config.carbon_core_archive:
+        archives.append(("core/lib", "libcarbon_core.a", config.carbon_core_archive))
+
+    for runtime_dir, archive_name, archive in archives:
         runtime_out = ctx.actions.declare_file("{0}/{1}/{2}".format(
             prefix,
             runtime_dir,
@@ -221,14 +239,6 @@ def _carbon_runtimes_build_impl(ctx):
         )
         ctx.actions.symlink(output = out_hdr, target_file = hdr)
         outputs.append(out_hdr)
-
-    for obj in config.carbon_prelude_prebuilt:
-        rel_path = obj.path
-        out_obj = ctx.actions.declare_file(
-            "{0}/core/{1}".format(prefix, rel_path),
-        )
-        ctx.actions.symlink(output = out_obj, target_file = obj)
-        outputs.append(out_obj)
 
     return [DefaultInfo(files = depset(outputs))]
 

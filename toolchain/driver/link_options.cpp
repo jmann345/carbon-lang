@@ -60,7 +60,8 @@ legacy parsing logic.
       {
           .name = "link_prelude_files",
           .help = R"""(
-Automatically include the Carbon prelude files in the link.
+Automatically include the Carbon Core runtime library (prelude and Core library
+implementations) in the link.
 )""",
       },
       [&](auto& arg_b) {
@@ -90,8 +91,8 @@ name of the first provided input file.
       [&](auto& arg_b) { arg_b.Set(&output_filename); });
 
   BuildSharedOptions(b, this);
-  // The prelude files have already been built and are part of the input binary
-  // set, so will already be linked through that path.
+  // The Core files (prelude and Core libraries) have already been built and are
+  // part of the input binary set, so will already be linked through that path.
   link_prelude_files = false;
 }
 

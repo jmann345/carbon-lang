@@ -41,6 +41,8 @@ inline constexpr llvm::StringLiteral LibunwindSrcs[] = {LIBUNWIND_SRCS};
 inline constexpr llvm::StringLiteral LibunwindCopts[] = {LIBUNWIND_COPTS};
 
 inline constexpr llvm::StringLiteral CarbonCorePreludeSrcs[] = {PRELUDE_FILES};
+inline constexpr llvm::StringLiteral CarbonCoreLibrarySrcs[] = {
+    CORE_LIBRARY_FILES};
 
 }  // namespace Carbon::RuntimesBuildInfo
 

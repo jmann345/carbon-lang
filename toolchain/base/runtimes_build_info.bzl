@@ -26,6 +26,7 @@ load("@llvm-project//libunwind:libunwind_library.bzl", "libunwind_copts")
 load("//bazel/cc_rules:defs.bzl", "cc_library")
 
 CARBON_CORE_SRCS_FILEGROUPS = [
+    "//core:core_library_files",
     "//core:prelude_files",
 ]
 
@@ -66,6 +67,7 @@ RUNTIMES_TEXTUAL_SRCS_FILEGROUPS = [
 ]
 
 RUNTIMES_PREFIXES = {
+    "core_library_files": "core/",
     "libcxx_hdrs": "runtimes/libcxx/",
     "libcxx_linux_srcs": "runtimes/libcxx/",
     "libcxx_macos_srcs": "runtimes/libcxx/",

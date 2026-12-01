@@ -4,56 +4,26 @@
 
 #include "toolchain/driver/link_driver.h"
 
+#include <filesystem>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+
+#include "common/check.h"
+#include "common/error.h"
 #include "common/filesystem.h"
-#include "toolchain/base/runtimes_build_info.h"
+#include "llvm/ADT/SmallVector.h"
+#include "llvm/ADT/StringRef.h"
+#include "llvm/Support/FormatVariadic.h"
+#include "toolchain/diagnostics/emitter.h"
 #include "toolchain/driver/carbon_runtimes.h"
+#include "toolchain/driver/clang_runner.h"
+#include "toolchain/driver/runtimes_cache.h"
 
 namespace Carbon {
 
 LinkDriver::LinkDriver(LinkOptions* options) : options_(options) {}
-
-namespace {
-
-auto object_search(Filesystem::DirRef base_dir, std::filesystem::path base_path,
-                   llvm::SmallVector<std::string>& prelude_paths) -> void {
-  llvm::SmallVector<std::filesystem::path> work_paths({"."});
-  while (!work_paths.empty()) {
-    auto relative_path = work_paths.back();
-    work_paths.pop_back();
-    auto relative_dir = base_dir.OpenDir(relative_path);
-    CARBON_CHECK(relative_dir.ok());
-    llvm::SmallVector<std::filesystem::path> relative_sub_paths;
-    llvm::SmallVector<std::filesystem::path> relative_file_paths;
-    CARBON_CHECK(
-        relative_dir
-            ->AppendEntriesIf(relative_sub_paths, relative_file_paths,
-                              [&relative_dir](llvm::StringRef name) -> bool {
-                                auto path = std::filesystem::path(name.str());
-                                auto stat = relative_dir->Stat(path);
-                                CARBON_CHECK(stat.ok());
-                                if (stat->is_dir()) {
-                                  return true;
-                                }
-                                return path.extension() == ".o";
-                              })
-            .ok());
-    llvm::append_range(
-        work_paths,
-        llvm::map_range(relative_sub_paths,
-                        [relative_path](std::filesystem::path sub_path) {
-                          return relative_path / sub_path;
-                        }));
-    llvm::append_range(
-        prelude_paths,
-        llvm::map_range(
-            relative_file_paths,
-            [relative_path, base_path](std::filesystem::path file_path) {
-              return (base_path / relative_path / file_path).string();
-            }));
-  }
-}
-
-}  // namespace
 
 auto LinkDriver::Link(DriverEnv& driver_env) -> DriverResult {
   // TODO: Currently we use the Clang driver to link. This works well on Unix
@@ -92,9 +62,9 @@ auto LinkDriver::Link(DriverEnv& driver_env) -> DriverResult {
     return {.success = false};
   }
 
-  // Find or build the Carbon Core runtimes for linking the prelude into the
-  // binary.
-  bool include_prelude = false;
+  // Find or build the Carbon Core runtime archive (prelude and Core library
+  // implementations) for linking into the binary.
+  bool include_core = false;
   std::filesystem::path core_path;
   Filesystem::DirRef runtimes_dir;
   std::filesystem::path runtimes_path;
@@ -104,22 +74,22 @@ auto LinkDriver::Link(DriverEnv& driver_env) -> DriverResult {
       auto error_or_path =
           driver_env.prebuilt_runtimes->Get(Runtimes::CarbonCore);
       CARBON_CHECK(error_or_path.ok(),
-                   "Prebuilt runtimes failed to fetch for Carbon prelude: {}",
+                   "Prebuilt runtimes failed to fetch for Carbon Core: {0}",
                    error_or_path.error().message());
       core_path = std::move(*error_or_path);
       runtimes_dir = driver_env.prebuilt_runtimes->base_dir();
       runtimes_path = driver_env.prebuilt_runtimes->base_path();
-      include_prelude = true;
+      include_core = true;
     } else if (driver_env.build_runtimes_on_demand) {
       Runtimes::Cache::Features features = {
           .target = options_->codegen_options->target.str()};
       auto runtimes_or_error = driver_env.runtimes_cache.Lookup(features);
-      CARBON_CHECK(runtimes_or_error.ok(), "Runtimes cache lookup failed: {}",
+      CARBON_CHECK(runtimes_or_error.ok(), "Runtimes cache lookup failed: {0}",
                    runtimes_or_error.error().message());
       auto runtimes = std::move(*runtimes_or_error);
-      CarbonPreludeBuilder prelude_builder(&driver_env, &runtimes,
-                                           options_->codegen_options);
-      auto path_or_error = std::move(prelude_builder).Build();
+      CarbonCoreBuilder core_builder(&driver_env, &runtimes,
+                                     options_->codegen_options);
+      auto path_or_error = std::move(core_builder).Build();
       if (!path_or_error.ok()) {
         CARBON_DIAGNOSTIC(LinkCarbonPreludeBuildFailed, Error,
                           "Failed to build Carbon prelude during linking: {0}",
@@ -133,7 +103,7 @@ auto LinkDriver::Link(DriverEnv& driver_env) -> DriverResult {
       runtimes_path = runtimes.base_path();
       // Keep the Runtimes object in scope so we can use it during linking.
       runtimes_cache = std::move(runtimes);
-      include_prelude = true;
+      include_core = true;
     }
   }
 
@@ -146,30 +116,26 @@ auto LinkDriver::Link(DriverEnv& driver_env) -> DriverResult {
                     options_->extra_clang_args.end());
   clang_args.push_back("--");
 
-  // Append the Carbon prelude object files to the link.
-  // TODO: should also be able to link in the rest of the Core object files,
-  // if needed.
-  llvm::SmallVector<std::string> prelude_paths;
-  if (include_prelude) {
-    // Open subdirectory specifically for the object files relative to the
-    // runtimes base path.
-    auto relative_path = core_path.lexically_relative(runtimes_path);
-    auto core_dir_or_error = runtimes_dir.OpenDir(relative_path);
-    CARBON_CHECK(core_dir_or_error.ok(),
-                 "Failed to open prelude binaries directory at {}, error: {}",
-                 runtimes_path / relative_path, core_dir_or_error.error());
-    auto core_dir = std::move(*core_dir_or_error);
-    object_search(core_dir, core_path, prelude_paths);
-    CARBON_CHECK(!prelude_paths.empty(), "Found no prelude files at {}",
-                 runtimes_path / relative_path);
-    llvm::append_range(
-        clang_args, llvm::map_range(prelude_paths, [](const std::string& path) {
-          return llvm::StringRef(path);
-        }));
-  }
-
   clang_args.append(options_->object_filenames.begin(),
                     options_->object_filenames.end());
+
+  // Append the Carbon Core runtime archive after all user inputs so the linker
+  // resolves undefined Core symbols without duplicating any explicitly
+  // provided Core object files.
+  std::string core_archive_path;
+  if (include_core) {
+    auto relative_archive_path =
+        core_path.lexically_relative(runtimes_path) /
+        std::string_view(CarbonCoreBuilder::ArchiveRelativePath);
+    auto access_result = runtimes_dir.Access(relative_archive_path);
+    CARBON_CHECK(access_result.ok() && *access_result,
+                 "Failed to locate Carbon Core runtime archive at {0}",
+                 runtimes_path / relative_archive_path);
+    core_archive_path =
+        (core_path / std::string_view(CarbonCoreBuilder::ArchiveRelativePath))
+            .string();
+    clang_args.push_back(core_archive_path);
+  }
 
   ClangRunner runner(driver_env.installation, driver_env.fs,
                      driver_env.vlog_stream);

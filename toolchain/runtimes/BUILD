@@ -207,6 +207,7 @@ filegroup(
 filegroup(
     name = "carbon_core",
     srcs = [
+        "//core:core_library_files",
         "//core:prelude_files",
     ],
 )

@@ -8,8 +8,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 Hard caps: at most 15 entries and 80 lines. This file holds real problems that a
 review or CI found and that were deliberately not fixed on the spot. It is not a
-work queue. Work comes from the prioritized actions in `fork/STATUS.md`; nothing
-here outranks a milestone item.
+work queue. Work comes from the prioritized actions in
+[fork/STATUS.md](/fork/STATUS.md); nothing here outranks a milestone item.
 
 ## Rules
 

@@ -64,7 +64,9 @@ disjoint lanes with real Bazel CI gates and adversarial cross-agent PR reviews.
     `[Author (<agent-or-session-id>)]`. If the PR has not converged after **2
     fix rounds**, stop and post an `[ESCALATION - OWNER DECISION NEEDED]`
     comment summarizing the trade-off in 5 lines (and flag it in the owner's
-    active chat or digest; do not rely on `@jmann345` self-mentions).
+    active chat or digest; do not rely on `@jmann345` self-mentions). A
+    deferred `MINOR` finding is recorded in [fork/BACKLOG.md](/fork/BACKLOG.md)
+    only if it meets that file's entry bar; otherwise it is dropped.
 6.  **Merge:** Once `Fork CI` (`Gate Result`) is green AND the reviewer's latest
     verdict is `verdict=PASS`, merge into `trunk` with a merge commit (never
     squash). Update `fork/STATUS.md` when landing a baseline, scoreboard, or

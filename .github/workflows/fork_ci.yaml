@@ -62,8 +62,8 @@ jobs:
     timeout-minutes: 20
     outputs:
       has_code: ${{ steps.changes.outputs.code }}
-      has_cpp: ${{ steps.cpp_changes.outputs.cpp }}
-      cpp_files: ${{ steps.cpp_changes.outputs.cpp_files }}
+      has_cpp: ${{ steps.changes.outputs.cpp }}
+      cpp_files: ${{ steps.changes.outputs.cpp_files }}
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -71,34 +71,21 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Detect non-docs changes (default-on; pure docs skip Bazel)
+      - name: Classify PR changes (default-on code gate + clangd-tidy list)
         id: changes
-        uses: dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36 # v3.0.2
-        with:
-          predicate-quantifier: 'every'
-          filters: |
-            code:
-              - '**'
-              - '!*.md'
-              - '!**/*.md'
-              - '!*.png'
-              - '!**/*.png'
-              - '!*.svg'
-              - '!**/*.svg'
-              - '!*.jpg'
-              - '!**/*.jpg'
-
-      - name: Detect added/modified C++ files for clangd-tidy
-        id: cpp_changes
-        uses: dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36 # v3.0.2
-        with:
-          predicate-quantifier: 'every'
-          list-files: 'shell'
-          filters: |
-            cpp:
-              - added|modified: '{**/*.cpp,**/*.h}'
-              - '!**/*.tpl.h'
-              - '!fork/conformance/programs/**'
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          BASE="${{ github.event.pull_request.base.sha }}"
+          GUARD="fork/ci/check_oracle_integrity.py"
+          if git cat-file -e "$BASE:fork/ci/check_oracle_integrity.py" 2>/dev/null; then
+            git show "$BASE:fork/ci/check_oracle_integrity.py" \
+              > "$RUNNER_TEMP/base_guard.py"
+            GUARD="$RUNNER_TEMP/base_guard.py"
+          fi
+          python3 -B "$GUARD" \
+            --classify-changes "$BASE" HEAD \
+            --github-output "$GITHUB_OUTPUT"
 
       - name: Set up uv
         uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0

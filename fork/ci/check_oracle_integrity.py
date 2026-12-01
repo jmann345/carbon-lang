@@ -10,6 +10,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 import argparse
 import json
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -859,6 +860,43 @@ def compare_scoreboards(
     return errors, notes
 
 
+DOCS_ONLY_EXTS = (".md", ".png", ".svg", ".jpg")
+
+
+def classify_changes(repo: Path, base: str, head: str) -> dict[str, str]:
+    """Classifies merge-base(base,head)..head changes for CI routing."""
+    mb = resolve_merge_base(repo, base, head)
+    entries = run_git(
+        repo, "diff", "--name-status", "-M", f"{mb}..{head}"
+    ).splitlines()
+    has_code = False
+    cpp_files: list[str] = []
+    for entry in entries:
+        parts = entry.split("\t")
+        if len(parts) < 2:
+            continue
+        status = parts[0]
+        old_path = parts[1]
+        new_path = parts[2] if len(parts) >= 3 else old_path
+        if not old_path.lower().endswith(
+            DOCS_ONLY_EXTS
+        ) or not new_path.lower().endswith(DOCS_ONLY_EXTS):
+            has_code = True
+        if (
+            status.startswith(("A", "M", "R"))
+            and new_path.endswith((".cpp", ".h"))
+            and not new_path.endswith(".tpl.h")
+            and not new_path.startswith(PROGRAMS_PREFIX)
+        ):
+            cpp_files.append(new_path)
+    cpp_files = sorted(set(cpp_files))
+    return {
+        "code": "true" if has_code else "false",
+        "cpp": "true" if cpp_files else "false",
+        "cpp_files": " ".join(shlex.quote(p) for p in cpp_files),
+    }
+
+
 def check_workflows(
     repo: Path, allowlist_path: Path
 ) -> tuple[list[str], list[str]]:
@@ -1330,6 +1368,60 @@ def run_self_test() -> int:
         wf_errs, _ = check_workflows(repo, wf_list)
         check_case(len(wf_errs) == 1, f"untracked workflow missed: {wf_errs}")
 
+        # 26-32. CI change classifier holdout tests (default-on code, cpp).
+        for rel_path in (
+            "third_party/llvm/clang_cc1.cpp",
+            ".bazelrc",
+            "fork/ci/check_oracle_integrity.py",
+            ".github/workflows/fork_ci.yaml",
+        ):
+            reset()
+            target = repo / rel_path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("changed\n", encoding="utf-8")
+            commit(f"touch {rel_path}")
+            cls = classify_changes(repo, base_sha, "HEAD")
+            check_case(
+                cls["code"] == "true", f"{rel_path} must trigger gate: {cls}"
+            )
+
+        # Docs-only PR skips Bazel.
+        reset()
+        doc = repo / "fork/STATUS.md"
+        doc.parent.mkdir(parents=True, exist_ok=True)
+        doc.write_text("# Status\n", encoding="utf-8")
+        commit("docs only")
+        cls = classify_changes(repo, base_sha, "HEAD")
+        check_case(
+            cls["code"] == "false" and cls["cpp"] == "false",
+            f"docs-only misclassified: {cls}",
+        )
+
+        # Deleting a .cpp file must NOT list it for clangd-tidy.
+        reset()
+        src.unlink()
+        commit("delete cpp file")
+        cls = classify_changes(repo, base_sha, "HEAD")
+        check_case(
+            cls["code"] == "true"
+            and cls["cpp"] == "false"
+            and not cls["cpp_files"],
+            f"deleted cpp misclassified: {cls}",
+        )
+
+        # Adding conformance program + .diff.cpp must have cpp=false.
+        reset()
+        new_p = repo / "fork/conformance/programs/types/new_ok.carbon"
+        new_d = repo / "fork/conformance/programs/types/new_ok.diff.cpp"
+        new_p.write_text("fn Run() -> i32 { return 0; }\n", encoding="utf-8")
+        new_d.write_text("int main() { return 0; }\n", encoding="utf-8")
+        commit("add conformance program + diff.cpp")
+        cls = classify_changes(repo, base_sha, "HEAD")
+        check_case(
+            cls["code"] == "true" and cls["cpp"] == "false",
+            f"conformance diff.cpp misclassified as cpp: {cls}",
+        )
+
     print(f"check_oracle_integrity self-test: OK ({cases_run} cases verified)")
     return 0
 
@@ -1369,6 +1461,18 @@ def main(argv: list[str] | None = None) -> int:
         help="Verify all tracked .github/workflows/*.yaml are in ALLOWLIST.",
     )
     parser.add_argument(
+        "--classify-changes",
+        nargs=2,
+        metavar=("BASE", "HEAD"),
+        help="Output CI routing flags (code, cpp, cpp_files) for BASE..HEAD.",
+    )
+    parser.add_argument(
+        "--github-output",
+        type=Path,
+        metavar="PATH",
+        help="Optional GITHUB_OUTPUT file to append --classify-changes lines.",
+    )
+    parser.add_argument(
         "--allow-token",
         action="append",
         default=[],
@@ -1378,6 +1482,23 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.self_test:
         return run_self_test()
+
+    if args.classify_changes:
+        cls = classify_changes(
+            args.repo, args.classify_changes[0], args.classify_changes[1]
+        )
+        lines = [f"{k}={v}" for k, v in cls.items()]
+        for line in lines:
+            print(line)
+        if args.github_output is not None:
+            with args.github_output.open("a", encoding="utf-8") as fh:
+                fh.write("\n".join(lines) + "\n")
+        if (
+            not args.check_diff
+            and not args.compare_scoreboard
+            and not args.check_workflows
+        ):
+            return 0
 
     all_errors: list[str] = []
     all_notes: list[str] = []

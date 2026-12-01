@@ -23,16 +23,21 @@ This directory holds the lean governance, CI, and conformance harness for
     decisions (`F-001` through `F-021`).
 -   [gap-analysis.md](gap-analysis.md) — Status table of all 56 official 0.1
     milestone bullets (parsed directly by `fork/conformance/runner.py`).
--   [ci/](ci/README.md) — Optional Google Cloud Build fallback pipeline
-    (`cloudbuild.yaml`, `Dockerfile`, on-demand golden autoupdate; primary CI is
-    GitHub-hosted `.github/workflows/fork_ci.yaml`).
+-   [ci/](ci/README.md) — `check_oracle_integrity.py` (anti-Goodhart and
+    monotonic scoreboard gate), `tracked_workflows.txt`, and an optional
+    untested Google Cloud Build backup (`cloudbuild.yaml`, `Dockerfile`; primary
+    CI is GitHub-hosted `.github/workflows/fork_ci.yaml`).
 -   [conformance/](conformance/README.md) — Executable 0.1 conformance suite
     (`runner.py`, 241 Carbon programs, 39 C++17 `.diff.cpp` differential
-    oracles).
+    oracles, and hosted baseline `out/scoreboard.json`).
 -   `design-sprint/` — Six original option papers referenced by `docs/design/`.
 -   `designdocs/` & `evaluator/` — Sample checkers and fixtures run by
     `runner.py --self-test`.
 -   `register/` — Upstream drift quote/grep check tables.
 -   `inventory/` — Work-item ID ledger (`work-items.json`).
 -   `tools/carbonbuild/` — Temporary Bazel-free container build scripts (to be
-    retired once `Fork CI` passes its first live run).
+    retired once upstream sync step 1 passes `Fork CI`).
+
+Historical `fork/<lane>/plan.md` citations and pre-reset rulebook numbers
+(`R11` to `R33`) referenced in older comments and commits resolve at
+`git show cb7821735:<path>`.

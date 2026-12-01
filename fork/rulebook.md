@@ -7,73 +7,80 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Fork Rulebook
 
 Hard size cap: keep this file under 120 lines. Every rule here is mandatory for
-every agent contributing to `jmann345/carbon-lang`. Historical rule text (R1 to
-R33) is archived in git history at `cb7821735`.
+every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
+`R33`) and legacy `fork/<lane>/plan.md` citations resolve in git history at
+`git show cb7821735:<path>`.
 
 ## The 10 Rules
 
--   **R1. Upstream-first and data-model-first.** No direction drift from
-    upstream Carbon. Before adding any SemIR instruction, `Context` field,
-    diagnostic, or prelude interface, inspect `upstream/trunk` and recent
-    upstream PRs. Refactor shared abstractions rather than bolting on parallel
-    state. When upstream implements an overlapping mechanism, delete the fork's
-    version and adopt upstream's. Never race upstream on subsystems it is
-    actively rewriting.
+-   **R1. Upstream-first, data-model-first, nothing out of scope.** No
+    direction drift from upstream Carbon. Compiler infrastructure, verifiers,
+    diagnostics, performance, and root language/interop blockers are all in
+    scope when built with upstream's clean abstractions and unit tests so merges
+    stay painless. Refactor shared abstractions instead of bolting on parallel
+    state; adopt upstream's version whenever work overlaps. Never stall on an
+    unsettled upstream binary decision: separate clean mechanism from policy
+    behind a narrow swappable boundary, log it in `fork/decision-log.md`, ship
+    with tests, and prune the unused side when upstream settles.
 -   **R2. Real CI gate required to merge.** No PR merges to `trunk` without
-    green authoritative CI (`.github/workflows/fork_ci.yaml`: `prek`,
-    `check_oracle_integrity.py`, full Bazel tests across `//toolchain/...`,
-    `//core/...`, `//common/...`, `//examples/...`, `//integration_tests/...`,
-    and `//testing/...` with libc++ and LLVM assertions, monotonic conformance
-    non-regression with `--verify-llvm-ir`, and diff-scoped `clangd-tidy`). Run
-    `deep-verify` (`--config=asan`, `-c opt`, `--optimize=speed`, `macos-26`)
-    before upstream syncs and major milestones. Never self-approve a degraded
-    local build as mergeable.
+    green `Fork CI` (`.github/workflows/fork_ci.yaml`: `Gate Result` aggregating
+    `lint` and `toolchain-gate` — `prek`, `check_oracle_integrity.py`, Bazel
+    tests across `//toolchain/...`, `//core/...`, `//common/...`,
+    `//examples/...`, `//integration_tests/...`, and `//testing/...` with libc++
+    and LLVM assertions, monotonic conformance non-regression pinning
+    `--verify-llvm-ir`, and diff-scoped `clangd-tidy`). Enforcement on `trunk`
+    is by convention until the owner enables a branch ruleset requiring `Gate
+    Result`. `deep-verify` (`--config=asan`, `-c opt`, `--optimize=speed`,
+    `macos-14` until the LLVM pin advances), `autoupdate`, and `clangd-tidy` are
+    unmeasured until their first live run on `trunk`. Never self-approve a
+    degraded local build.
 -   **R3. Mechanically enforced anti-Goodhart and bullet graduation bar.**
-    `fork/ci/check_oracle_integrity.py` runs on every PR and hard-fails on:
-    deleted conformance programs or `.diff.cpp` oracles, adding `// SKIP:` or
-    weakening `EXPECT-*` on active programs, deleting `testdata/` files or
-    downgrading passing splits to `fail_todo_*`, or any monotonic scoreboard
-    regression (`PASS -> FAIL/SKIP/MISSING`). Legitimate oracle changes (such as
-    upstream syncs) require an explicit `ALLOW-ORACLE-CHANGE:` commit trailer
-    audited by the peer reviewer. Never hand-edit golden `CHECK` lines — use
-    `Fork CI` (`mode=autoupdate`). A `MISSING`/`PARTIAL` bullet graduates to
-    `DONE` only with at least 3 non-trivial runtime programs, at least 1
-    `.diff.cpp` C++17 oracle (or bidirectional interop test), negative
-    diagnostic coverage in `file_test`, and clean `--optimize=speed` execution
-    (plus multi-OS `deep-verify` when cross-platform support is claimed).
+    `fork/ci/check_oracle_integrity.py` runs from the base revision when present
+    and hard-fails on: deleted/moved/symlinked conformance programs or
+    `.diff.cpp` oracles, edited `.diff.cpp` bodies, adding `// SKIP:` or
+    altering `EXPECT-*`/`BUILD-SCRIPT`/`COMPILE-ARGS`/`CONFORMANCE-BULLET`,
+    deleting/downgrading `testdata/` files or `// ---` splits, adding
+    `NOAUTOUPDATE`/`SET-CHECK-SUBSET`, unauthorized edits to protected harness
+    files, untracked `.github/workflows/*.yaml` files, or any monotonic
+    scoreboard regression. Legitimate oracle changes require exact-path (or
+    existing `dir/`) `ALLOW-ORACLE-CHANGE:` git trailers on non-merge commits
+    (no blanket tokens), audited by the peer reviewer. Never hand-edit golden
+    `CHECK` lines — use `Fork CI` (`mode=autoupdate`). A `MISSING`/`PARTIAL`
+    bullet graduates to `DONE` only with at least 3 non-trivial runtime
+    programs, at least 1 `.diff.cpp` oracle (or bidirectional interop test),
+    negative diagnostic `file_test` coverage, and clean `--optimize=speed`
+    execution (plus multi-OS verification where claimed).
 -   **R4. Small, orthogonal PRs with real unit tests.** Target at most ~400
-    changed C++ lines per PR. Do not stack multi-PR queues. Add C++ `*_test.cpp`
-    unit tests for new compiler data structures and invariants alongside golden
-    `file_test` cases and execution/differential conformance programs.
--   **R5. Keep compiler source free of fork paperwork.** Never put `D-xxx`,
-    `W-nnn`, `F-nnn`, or `fork/.../plan.md` citations inside `toolchain/` or
-    `core/` source comments. Write concise architectural comments matching
-    upstream Carbon style.
--   **R6. Anti-spiral caps on planning and reviews.**
-    -   Put plans in the PR description (at most 100 lines); do not commit
-        multi-thousand-line `fork/*/plan.md` files.
-    -   Cap plan review at **1 round** and implementation review at **1
-        cross-agent adversarial review** through PR comments
-        ([fork/process.md](/fork/process.md)).
-    -   **2-round stop rule:** If a PR has not converged after 2 fix rounds,
-        STOP and post a 5-line escalation summary tagging the owner.
--   **R7. Clean git and branch hygiene.** Cut a short-lived branch `dev/<topic>`
+    changed C++ lines per feature PR (upstream-sync PRs are exempt from the line
+    target). Do not stack multi-PR queues. Add C++ `*_test.cpp` unit tests for
+    new compiler invariants alongside `file_test` and conformance coverage.
+-   **R5. Keep compiler source free of fork paperwork.** Never add `D-xxx`,
+    `W-nnn`/`W-nnnn`, `F-nnn`, or `fork/.../plan.md` citations inside
+    `toolchain/` or `core/` source comments. Write concise architectural
+    comments matching upstream Carbon style.
+-   **R6. Anti-spiral caps on planning and reviews.** Put plans in the PR
+    description (at most 100 lines); do not commit `fork/*/plan.md` files. Cap
+    plan review at 1 round and implementation review at 1 cross-agent
+    adversarial review pass with at most 2 fix rounds. If a PR has not converged
+    after 2 fix rounds, stop and post an `[ESCALATION - OWNER DECISION NEEDED]`
+    comment with a 5-line decision summary.
+-   **R7. Clean git and branch hygiene.** Cut a short-lived `dev/<topic>` branch
     from `trunk` and open a PR against `trunk`. Never push directly to `trunk`
-    or to another agent's branch. Use merge commits only — never squash, rebase,
+    or another agent's branch. Use merge commits only — never squash, rebase,
     amend, or force-push pushed PR history.
--   **R8. Disjoint lane locking.** Before writing code, check open PRs and
-    [fork/STATUS.md](/fork/STATUS.md) to confirm no active PR owns the files you
-    need. Open a Draft PR listing `Touches:` paths immediately to claim your
+-   **R8. Disjoint lane locking.** Open PRs' `Touches:` lines are the live file
+    lock. Before writing code, check open PRs to confirm no active PR owns the
+    files you need, then open a Draft PR listing `Touches:` paths to claim your
     lane.
--   **R9. Never use the owner's machine for builds; never edit upstream
-    `.github/` files.** Heavy C++/LLVM/Bazel builds run exclusively on
-    GitHub-hosted `Fork CI` (`.github/workflows/fork_ci.yaml`) or the optional
-    Google Cloud Build fallback ([fork/ci/README.md](/fork/ci/README.md)). Only
-    lightweight checks (`uvx prek run`, `fork/conformance/runner.py
-    --self-test`, git operations) run locally. Never touch upstream workflow
-    files under `.github/` — silence them with `gh workflow disable` so upstream
-    merges stay conflict-free.
--   **R10. Measure honestly; no model names.** Every count, SHA, and `file:line`
-    must be exact and directly observed. End every status report and PR summary
-    with what was measured, what was not measured, and what remains open. Do not
-    put AI model names in repository files, commit messages, or PR text.
+-   **R9. Never use the owner's machine for builds; keep upstream workflows
+    untouched.** Heavy C++/LLVM/Bazel builds run exclusively on GitHub-hosted
+    `Fork CI` (or optional Google Cloud Build backup in `fork/ci/README.md`).
+    Only lightweight checks run locally. Never edit upstream workflow files
+    under `.github/workflows/` — silence them with `gh workflow disable`, and
+    after any upstream sync that adds a workflow, list it in
+    `fork/ci/tracked_workflows.txt` and disable it immediately.
+-   **R10. Measure honestly; no model names in prose or code.** Every count,
+    SHA, and `file:line` must be exact and directly observed. End every report
+    and PR summary with what was measured, what was not measured, and what is
+    open. Do not put AI model names in code, docs, PR prose, or commit bodies
+    (automated tool attribution trailers such as `Co-Authored-By:` are exempt).

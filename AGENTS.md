@@ -21,7 +21,7 @@ Read these four short files before taking action (total under 500 lines):
     (upstream-first, real CI gate, anti-Goodhart, PR size and review caps).
 3.  [fork/LESSONS.md](/fork/LESSONS.md) — upstream Carbon engineering idioms
     versus fork anti-patterns, plus toolchain traps.
-4.  [fork/process.md](/fork/process.md) — two-agent PR handoff, cross-review
+4.  [fork/process.md](/fork/process.md) — multi-agent PR handoff, cross-review
     comment format, and merge rules.
 
 For active fork design decisions (`F-001` through `F-021`), see
@@ -33,10 +33,14 @@ For active fork design decisions (`F-001` through `F-021`), see
     ends with what you measured, what you did not measure, and what is open.
 -   **Verification**: Always run relevant checks. Never claim a result you did
     not measure. Never use the owner's machine for heavy C++/LLVM/Bazel builds;
-    use GitHub-hosted CI (`.github/workflows/fork_ci.yaml`, with optional GCP
-    Cloud Build fallback in [fork/ci/README.md](/fork/ci/README.md)).
--   **Pre-push lint**: Run `uvx prek run --all-files` and
-    `python3 -B fork/conformance/runner.py --self-test` before every push.
+    use GitHub-hosted CI (`.github/workflows/fork_ci.yaml`, with optional
+    untested GCP Cloud Build fallback in
+    [fork/ci/README.md](/fork/ci/README.md)).
+-   **Pre-push lint**: Run non-Bazel `prek` (skipping `fix-cc-deps`,
+    `check-build-graph`, `check-bazel-mod-deps`, and `forbid-llvm-googletest`),
+    `python3 -B fork/conformance/runner.py --self-test`, and
+    `python3 -B fork/ci/check_oracle_integrity.py --self-test` before every
+    push.
 
 ## Bazel Usage
 

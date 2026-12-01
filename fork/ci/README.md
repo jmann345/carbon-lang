@@ -8,9 +8,12 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 Primary CI for this fork is GitHub-hosted `.github/workflows/fork_ci.yaml`
 (free, unlimited 4 vCPU / 16 GB RAM runners on public repositories). This
-directory provides an **optional Google Cloud Build backup** funded by Cloud
-Build's 2,500 free `e2-standard-2` build-minutes/month and the owner's monthly
-Google Developer Program Cloud credits ($10/month with Google AI Pro).
+directory provides an **optional, untested Google Cloud Build backup** funded by
+Cloud Build's 2,500 free `e2-standard-2` build-minutes/month and the owner's
+monthly Google Developer Program Cloud credits ($10/month with Google AI Pro).
+
+> **Status:** The Cloud Build configs below have **not yet been executed**
+> end-to-end; validate them on a dry run before relying on them.
 
 ## Cost & Billing Guardrails (Read First)
 
@@ -24,11 +27,13 @@ Google Developer Program Cloud credits ($10/month with Google AI Pro).
     -   If using a postpaid GCP billing account instead, wire GCP's standard
         Budget Pub/Sub kill Cloud Function at `$8.50` to unlink billing
         automatically.
--   **Free-tier default:** `fork/ci/cloudbuild.yaml` uses the default
-    `e2-standard-2` pool (2,500 free build-minutes/month, 8 GB RAM with
-    `--local_ram_resources=6144`). `E2_HIGHCPU_8` ($0.0156/min) and
-    `E2_HIGHCPU_32` ($0.062/min) are billed from minute 1 and should be reserved
-    for heavy one-off runs (such as LLVM rolls).
+-   **Machine-type defaults (important):** `fork/ci/cloudbuild.yaml` uses the
+    default `e2-standard-2` pool (2,500 free build-minutes/month, 8 GB RAM with
+    `--local_ram_resources=6144`). By contrast, `fork/ci/cloudbuild-image.yaml`
+    and `fork/ci/cloudbuild-autoupdate.yaml` currently specify billed
+    `E2_HIGHCPU_8` ($0.0156/min from minute 1, not covered by the free tier);
+    remove `machineType: 'E2_HIGHCPU_8'` if you want those runs on the free
+    `e2-standard-2` pool as well.
 -   **Remote cache:** Upstream's public read-only GCS Bazel cache
     (`https://storage.googleapis.com/carbon-builds-github-v1`) runs at intra-GCP
     speeds; `fork/ci/Dockerfile` installs LLVM 21.1.8 at `/home/runner/llvm` to

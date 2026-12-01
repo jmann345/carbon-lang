@@ -595,7 +595,9 @@ def write_log(log_dir, prog, sections):
     return log_path
 
 
-def run_build_script(prog, toolchain, out_dir, timeouts, repo_root):
+def run_build_script(
+    prog, toolchain, out_dir, timeouts, repo_root, extra_compile_args=()
+):
     """Arbitrate an external-build program through its BUILD-SCRIPT.
 
     Runs `<repo_root>/<script> [args...]` from the repository root with
@@ -615,6 +617,8 @@ def run_build_script(prog, toolchain, out_dir, timeouts, repo_root):
     env["CARBON_TOOLCHAIN"] = str(toolchain_root(toolchain))
     env["CARBON"] = str(toolchain)
     env["CARBON_BUILD_DIR"] = str(build_dir)
+    if extra_compile_args:
+        env["CARBON_EXTRA_COMPILE_ARGS"] = " ".join(extra_compile_args)
     rc, out, err, timed_out = run_cmd(
         script_cmd, timeouts["link"], cwd=repo_root, env=env
     )
@@ -672,7 +676,14 @@ def execute_program(
     if prog.skip_reason:
         return SKIP, prog.skip_reason
     if prog.build_script is not None:
-        return run_build_script(prog, toolchain, out_dir, timeouts, repo_root)
+        return run_build_script(
+            prog,
+            toolchain,
+            out_dir,
+            timeouts,
+            repo_root,
+            extra_compile_args=extra_compile_args,
+        )
 
     obj_dir = out_dir / "obj"
     bin_dir = out_dir / "bin"
@@ -697,8 +708,8 @@ def execute_program(
         compile_cmd = [
             toolchain,
             "compile",
-            *extra_compile_args,
             *prog.compile_args,
+            *extra_compile_args,
             f"--output={obj_path}",
             "--output-last-input-only",
             *[u for u in prog.units if u != unit],
@@ -2075,6 +2086,11 @@ def main(argv=None):
     scoreboard = {
         "generated": datetime.now(timezone.utc).isoformat(),
         "toolchain": str(toolchain),
+        **(
+            {"extra_compile_args": list(args.extra_compile_arg)}
+            if args.extra_compile_arg
+            else {}
+        ),
         "elapsed_seconds": round(time.time() - started, 1),
         "totals": totals,
         "programs": [

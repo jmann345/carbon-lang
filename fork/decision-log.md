@@ -87,8 +87,11 @@ deliberations are archived in git history at commit `cb7821735`.
     Note: fork destruction hooks will rebase onto upstream `05a7ecbd3`
     (`SubobjectDestroy` / `DestroyImpl`) during the upstream sync.
 -   **F-013 (Safe Carbon design):** Held PR 53 (`SAFE-1/2/3`) abandoned after
-    upstream removed `bound` (`bd116f5e8`). A fresh, concise post-`bound` safety
-    design will be written after the upstream sync.
+    upstream removed `bound` (`bd116f5e8`); archived content stays at
+    `claude/carbon-fork-0-1-safe` (`2407efa74`) and
+    `claude/carbon-fork-0-1-safe-wip` (`4d31da703`). It stopped twice on
+    C++-boundary aliasing/mutation semantics, which the fresh post-sync design
+    must resolve or isolate behind a narrow policy boundary.
 -   **F-014 (Strings):** Byte-wise `str` comparisons, `i64` indexing, `+`/`+=`,
     and owning `Core.StringBuf` (`docs/design/strings.md`).
 -   **F-015 & F-016 (Optional & Adapter destruction):** `Core.Optional(T)`

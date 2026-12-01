@@ -14,10 +14,10 @@ concise sentences.
 ## Scoreboard
 
 **37 DONE / 17 PARTIAL / 2 MISSING / 0 DESIGN-ONLY** across 56 milestone
-bullets. Last hosted CI scoreboard (`fork/conformance/out/scoreboard.json`,
-2026-10-06): 131 PASS / 0 FAIL / 19 SKIP. Latest container-measured run
-(2026-11-16, pending authoritative Cloud Build Bazel CI): 226 PASS / 0 FAIL / 15
-SKIP over 241 programs, 51/56 bullets PASS.
+bullets. Authoritative GitHub-hosted Bazel CI scoreboard
+(`fork/conformance/out/scoreboard.json`, run `46374707870`, 2026-11-30): 226
+PASS / 0 FAIL / 15 SKIP over 241 programs, 51/56 bullets PASS (90/90 Bazel test
+targets passing).
 
 ## Per-bullet status
 

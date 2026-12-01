@@ -6,12 +6,10 @@ Exceptions. See /LICENSE for license information.
 SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -->
 
-This directory holds **`work-items.json`**, artifact (2) of the fork's
-quantized state (see `fork/process.md`, "Quantized state"): every known
-concrete gap between this fork and the 0.1 milestone — TODO stubs,
-fail_todo golden tests, missing feature slices, undesigned areas — as a
-structured item with file:line evidence, owning milestone bullet, and
-dependency edges.
+This directory holds **`work-items.json`**, the fork's structured ledger of
+known gaps between this fork and the 0.1 milestone — TODO stubs, fail_todo
+golden tests, missing feature slices, and undesigned areas — with file:line
+evidence, owning milestone bullet, and dependency edges.
 
 Built 2026-07-19 by deduplicating 99 raw findings from four scanners
 (check-TODO scan, fail_todo golden-test scan, conformance-SKIP scan,
@@ -20,7 +18,8 @@ ordered: an item never precedes anything it is blocked by.
 
 ## How to use it
 
-Per `fork/process.md`:
+Following [fork/process.md](/fork/process.md) and
+[fork/rulebook.md](/fork/rulebook.md):
 
 -   **Agents claim items from here, never from vibes.** Every workstream
     loop starts by reading `fork/conformance/out/scoreboard.json` (behavioral

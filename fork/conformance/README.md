@@ -42,7 +42,7 @@ Outputs under `--out`:
 
 -   `scoreboard.json` — machine-readable results: per-program statuses and the
     per-bullet rollup (including `NOT-WRITTEN` for every gap-analysis bullet
-    that has no program yet, per process.md's scoreboard definition).
+    that has no program yet).
 -   `logs/<name>.log` — command line, stdout, stderr for each failure.
 -   `obj/`, `bin/` — kept compile/link artifacts for debugging.
 

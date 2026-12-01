@@ -470,5 +470,4 @@ which it is removed:
     [#4682: The Core.Array type for direct-storage immutably-sized buffers](/proposals/p004682-the-core-array-type-for-direct-storage-immutably-sized-buffers.md)
     (the owning-buffer vocabulary table naming `Core.Buf(T)`)
 -   [Milestones: the 0.1 standard library](/docs/project/milestones.md)
--   Fork: [fork/slices/plan.md](/fork/slices/plan.md) (decisions D-SL-1..14),
-    [fork/decision-log.md](/fork/decision-log.md) (F-012)
+-   Fork: [fork/decision-log.md](/fork/decision-log.md) (F-012)

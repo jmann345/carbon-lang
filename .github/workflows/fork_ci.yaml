@@ -1,0 +1,396 @@
+# Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+# Exceptions. See /LICENSE for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# Single authoritative CI workflow for jmann345/carbon-lang on GitHub-hosted
+# runners (free and unlimited for public repositories, 4 vCPU / 16 GB RAM).
+#
+# Verification layers:
+#   - Every non-draft PR:
+#       1. Mechanical anti-Goodhart diff guard (run from base revision when
+#          present) + tracked workflow inventory check
+#       2. Conformance runner self-test + prek lint/format/links
+#       3. Full Bazel test across //toolchain/..., //core/..., //common/...,
+#          //examples/..., //integration_tests/..., //testing/..., plus
+#          MODULE.bazel.lock verification (skipped only for pure docs PRs)
+#       4. Execution conformance suite (pinning --verify-llvm-ir after
+#          per-program flags) gated against base revision's scoreboard.json
+#       5. Diff-scoped clangd-tidy on added/modified C++ files
+#       6. Always-running `Gate Result` aggregator job for branch rulesets
+#   - Manual `deep-verify` mode (unmeasured until first trunk dispatch):
+#       - Compiler ASan (--config=asan), Opt tests (-c opt), conformance under
+#         LLVM -O2 (--optimize=speed --verify-llvm-ir), and macOS verification.
+#   - Manual `autoupdate` mode (unmeasured until first trunk dispatch):
+#       - Regenerates golden CHECK lines and uploads autoupdate.patch artifact.
+#
+# Triggers ONLY on non-draft PRs against `trunk` and manual `workflow_dispatch`
+# (never `push` or `schedule`), and never runs `git push` from CI.
+
+name: 'Fork CI'
+
+on:
+  pull_request:
+    branches: [trunk]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'gate | deep-verify | autoupdate'
+        required: true
+        default: 'gate'
+        type: choice
+        options: [gate, deep-verify, autoupdate]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: >-
+    fork-ci-${{ github.event.inputs.mode || 'pr' }}-${{
+    github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: 'Lint, Self-Test & Oracle Guard'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.mode == 'gate') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.draft ==
+      false)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    outputs:
+      has_code: ${{ steps.changes.outputs.code }}
+      has_cpp: ${{ steps.changes.outputs.cpp }}
+      cpp_files: ${{ steps.changes.outputs.cpp_files }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Classify PR changes (default-on code gate + clangd-tidy list)
+        id: changes
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          BASE="$(git rev-parse HEAD^1)"
+          GUARD="fork/ci/check_oracle_integrity.py"
+          if git cat-file -e "$BASE:fork/ci/check_oracle_integrity.py" 2>/dev/null; then
+            git show "$BASE:fork/ci/check_oracle_integrity.py" \
+              > "$RUNNER_TEMP/base_guard.py"
+            GUARD="$RUNNER_TEMP/base_guard.py"
+          fi
+          python3 -B "$GUARD" \
+            --classify-changes "$BASE" HEAD \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        with:
+          enable-cache: true
+          version: '0.11.15'
+
+      - name: Run conformance runner, oracle-guard self-tests & workflow check
+        run: |
+          set -euo pipefail
+          python3 -B fork/conformance/runner.py --self-test
+          python3 -B fork/ci/check_oracle_integrity.py --self-test
+          python3 -B fork/ci/check_oracle_integrity.py \
+            --check-workflows fork/ci/tracked_workflows.txt
+
+      - name: Anti-Goodhart PR diff guard (base-revision guard when present)
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          BASE="$(git rev-parse HEAD^1)"
+          GUARD="fork/ci/check_oracle_integrity.py"
+          if git cat-file -e "$BASE:fork/ci/check_oracle_integrity.py" 2>/dev/null; then
+            git show "$BASE:fork/ci/check_oracle_integrity.py" \
+              > "$RUNNER_TEMP/base_guard.py"
+            GUARD="$RUNNER_TEMP/base_guard.py"
+          fi
+          python3 -B "$GUARD" \
+            --check-diff "$BASE" HEAD \
+            --check-workflows fork/ci/tracked_workflows.txt
+
+      - name: Run prek on changed files (plus repo-wide check-links)
+        if: github.event_name == 'pull_request'
+        env:
+          # Bazel-backed hooks run in full inside toolchain-gate.
+          SKIP: fix-cc-deps,check-build-graph,check-bazel-mod-deps,forbid-llvm-googletest
+        run: |
+          set -euo pipefail
+          BASE="$(git rev-parse HEAD^1)"
+          uvx prek run --from-ref "$BASE" --to-ref HEAD
+          uvx prek run check-links --all-files
+
+  toolchain-gate:
+    name: 'Bazel Full Suite & Monotonic Conformance'
+    needs: [lint]
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.mode == 'gate') ||
+      (github.event_name == 'pull_request' && needs.lint.outputs.has_code ==
+      'true')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Build setup (upstream public read-only GCS remote cache)
+        uses: ./.github/actions/build-setup-common
+        with:
+          matrix_runner: 'ubuntu-22.04'
+          remote_cache_upload: '--noremote_upload_local_results'
+
+      - name: Verify MODULE.bazel.lock
+        run: ./scripts/run_bazel.py --attempts=5 mod deps --lockfile_mode=error
+
+      - name: Run full prek (--all-files)
+        run: |
+          set -euo pipefail
+          mv user.bazelrc "$RUNNER_TEMP/user.bazelrc"
+          uvx prek run --all-files
+          mv "$RUNNER_TEMP/user.bazelrc" user.bazelrc
+
+      - name:
+          Test full Carbon suite (toolchain, core, common, examples,
+          integration)
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: |
+          set -euo pipefail
+          ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
+            test \
+            //toolchain/... \
+            //core/... \
+            //common/... \
+            //examples/... \
+            //integration_tests/... \
+            //testing/...
+
+      - name: Build toolchain tarball & run monotonic conformance gate
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: |
+          set -euo pipefail
+          ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
+            build -c opt //toolchain/install:carbon_toolchain_tar
+          DEST="$RUNNER_TEMP/conformance-toolchain"
+          rm -rf "$DEST" && mkdir -p "$DEST"
+          tar xf bazel-bin/toolchain/install/carbon_toolchain-*.tar -C "$DEST"
+          CARBON=$(echo "$DEST"/carbon_toolchain-*/bin/carbon)
+          "$CARBON" version
+          python3 -B fork/conformance/runner.py \
+            --toolchain "$CARBON" \
+            --extra-compile-arg=--verify-llvm-ir \
+            --out "$RUNNER_TEMP/conformance-out"
+          GUARD="fork/ci/check_oracle_integrity.py"
+          BASE_SB="fork/conformance/out/scoreboard.json"
+          DIFF_ARGS=()
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="$(git rev-parse HEAD^1)"
+            DIFF_ARGS=(--check-diff "$BASE" HEAD)
+            if git cat-file -e "$BASE:fork/ci/check_oracle_integrity.py" 2>/dev/null; then
+              git show "$BASE:fork/ci/check_oracle_integrity.py" \
+                > "$RUNNER_TEMP/base_guard.py"
+              GUARD="$RUNNER_TEMP/base_guard.py"
+            fi
+            if git cat-file -e "$BASE:fork/conformance/out/scoreboard.json" 2>/dev/null; then
+              git show "$BASE:fork/conformance/out/scoreboard.json" \
+                > "$RUNNER_TEMP/base_scoreboard.json"
+              BASE_SB="$RUNNER_TEMP/base_scoreboard.json"
+            fi
+          fi
+          python3 -B "$GUARD" \
+            "${DIFF_ARGS[@]}" \
+            --compare-scoreboard \
+              "$BASE_SB" \
+              "$RUNNER_TEMP/conformance-out/scoreboard.json"
+
+      - name: Upload conformance scoreboard and failure logs
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: conformance-scoreboard
+          path: |
+            ${{ runner.temp }}/conformance-out/scoreboard.json
+            ${{ runner.temp }}/conformance-out/logs/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Run clangd-tidy on added/modified C++ files
+        if: needs.lint.outputs.has_cpp == 'true'
+        env:
+          FILTER_FILES: ${{ needs.lint.outputs.cpp_files }}
+        run: |
+          set -euo pipefail
+          if [ -z "$FILTER_FILES" ]; then
+            exit 0
+          fi
+          ./scripts/create_compdb.py
+          uvx --with clangd-tidy==1.1.0.post2 clangd-tidy -p . -j 4 $FILTER_FILES
+
+  gate-result:
+    name: 'Gate Result'
+    needs: [lint, toolchain-gate]
+    if: >-
+      always() && ((github.event_name == 'workflow_dispatch' && inputs.mode ==
+      'gate') || (github.event_name == 'pull_request' &&
+      github.event.pull_request.draft == false))
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Evaluate required gate jobs
+        env:
+          LINT_RESULT: ${{ needs.lint.result }}
+          GATE_RESULT: ${{ needs.toolchain-gate.result }}
+        run: |
+          set -euo pipefail
+          echo "lint=$LINT_RESULT toolchain-gate=$GATE_RESULT"
+          if [ "$LINT_RESULT" != "success" ]; then
+            echo "::error::lint job did not succeed ($LINT_RESULT)"
+            exit 1
+          fi
+          if [ "$GATE_RESULT" != "success" ] && [ "$GATE_RESULT" != "skipped" ]; then
+            echo "::error::toolchain-gate job did not succeed ($GATE_RESULT)"
+            exit 1
+          fi
+
+  deep-verify-linux:
+    name: 'Deep Verify (ASan, Opt, -O2 Conformance)'
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'deep-verify'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Build setup (upstream public read-only GCS remote cache)
+        uses: ./.github/actions/build-setup-common
+        with:
+          matrix_runner: 'ubuntu-22.04'
+          remote_cache_upload: '--noremote_upload_local_results'
+
+      - name: Test compiler under ASan (--config=asan)
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: |
+          set -euo pipefail
+          ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
+            test --config=asan //toolchain/... //common/...
+
+      - name: Test compiler in Opt mode (-c opt)
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: |
+          set -euo pipefail
+          ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
+            test -c opt //toolchain/... //examples/... //integration_tests/...
+
+      - name: Run conformance under LLVM -O2 (--optimize=speed --verify-llvm-ir)
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: |
+          set -euo pipefail
+          ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
+            build -c opt //toolchain/install:carbon_toolchain_tar
+          DEST="$RUNNER_TEMP/conformance-toolchain"
+          rm -rf "$DEST" && mkdir -p "$DEST"
+          tar xf bazel-bin/toolchain/install/carbon_toolchain-*.tar -C "$DEST"
+          CARBON=$(echo "$DEST"/carbon_toolchain-*/bin/carbon)
+          python3 -B fork/conformance/runner.py \
+            --toolchain "$CARBON" \
+            --extra-compile-arg=--optimize=speed \
+            --extra-compile-arg=--verify-llvm-ir \
+            --out "$RUNNER_TEMP/conformance-opt-out"
+          python3 -B fork/ci/check_oracle_integrity.py \
+            --compare-scoreboard \
+              fork/conformance/out/scoreboard.json \
+              "$RUNNER_TEMP/conformance-opt-out/scoreboard.json"
+
+      - name: Upload -O2 conformance scoreboard and failure logs
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: conformance-scoreboard-opt
+          path: |
+            ${{ runner.temp }}/conformance-opt-out/scoreboard.json
+            ${{ runner.temp }}/conformance-opt-out/logs/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  deep-verify-macos:
+    name: 'Deep Verify (macOS ARM64)'
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'deep-verify'
+    # Keep macos-14 while fork LLVM pin predates upstream's macos-26 migration;
+    # update to macos-26 when the upstream sync rolls the LLVM pin.
+    runs-on: macos-14
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Build setup (macOS)
+        uses: ./.github/actions/build-setup-common
+        with:
+          matrix_runner: 'macos-14'
+          remote_cache_upload: '--noremote_upload_local_results'
+
+      - name: Test //toolchain/... on macOS ARM64
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: |
+          set -euo pipefail
+          ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
+            test //toolchain/...
+
+  autoupdate:
+    name: 'Autoupdate Goldens (Patch Artifact)'
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'autoupdate'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Build setup (upstream public read-only GCS remote cache)
+        uses: ./.github/actions/build-setup-common
+        with:
+          matrix_runner: 'ubuntu-22.04'
+          remote_cache_upload: '--noremote_upload_local_results'
+
+      - name: Run autoupdate_testdata.py and emit patch
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: |
+          set -euo pipefail
+          python3 ./toolchain/autoupdate_testdata.py 2>&1 \
+            | tee "$RUNNER_TEMP/autoupdate.log"
+          if grep -qE 'Stack dump:|CHECK failure|CARBON_FATAL' \
+              "$RUNNER_TEMP/autoupdate.log"; then
+            echo "::error::a test crashed during autoupdate; refusing to emit partial patch"
+            exit 1
+          fi
+          git diff -- ':(glob)toolchain/**/testdata/**' \
+            > "$RUNNER_TEMP/autoupdate.patch"
+          echo "Patch lines: $(wc -l < "$RUNNER_TEMP/autoupdate.patch")"
+
+      - name: Upload golden autoupdate patch
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: autoupdate-patch
+          path: ${{ runner.temp }}/autoupdate.patch
+          retention-days: 7

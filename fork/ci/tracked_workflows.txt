@@ -1,0 +1,23 @@
+# Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+# Exceptions. See /LICENSE for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# Tracked .github/workflows/*.yaml inventory.
+# Any upstream sync adding a new workflow fails lint until listed here AND
+# disabled via `gh workflow disable` after merge (only fork_ci.yaml stays on).
+
+.github/workflows/auto_label_prs.yaml
+.github/workflows/check_dependent_pr.yaml
+.github/workflows/clangd_tidy.yaml
+.github/workflows/discord_wiki.yaml
+.github/workflows/fork_ci.yaml
+.github/workflows/gh_pages_ci.yaml
+.github/workflows/gh_pages_deploy.yaml
+.github/workflows/nightly_release.yaml
+.github/workflows/prek.yaml
+.github/workflows/prek_suggestions.yaml
+.github/workflows/proposal_labeled.yaml
+.github/workflows/proposal_ready.yaml
+.github/workflows/sync_repos.yaml
+.github/workflows/tests.yaml
+.github/workflows/triage_inactive.yaml

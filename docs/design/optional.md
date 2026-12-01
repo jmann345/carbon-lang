@@ -639,6 +639,4 @@ Each limit is a filed fork work item, with the condition under which it closes:
 -   Proposal
     [p005337: Interface extension and `final impl` update](/proposals/p005337-interface-extension-and-final-impl-update.md)
 -   [Unions](unions.md#trivially-destructible-and-trivially-copyable-types)
--   Fork: [fork/optional/plan.md](/fork/optional/plan.md) (decisions
-    D-OP-1..15), [fork/optional2/plan.md](/fork/optional2/plan.md) (decisions
-    D-OP2-1..16), [fork/decision-log.md](/fork/decision-log.md) (F-015, F-016)
+-   Fork: [fork/decision-log.md](/fork/decision-log.md) (F-015, F-016)

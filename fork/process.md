@@ -1,202 +1,115 @@
-# Process: how this fork gets to 0.1
-
 <!--
 Part of the Carbon Language project, under the Apache License v2.0 with LLVM
 Exceptions. See /LICENSE for license information.
 SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -->
 
-Adaptation of the six-step migration framework (see
-`research-notes.md`) to a _language-completion_ project. The unit of work
-is a **milestone bullet** from
-`docs/project/milestones.md#milestone-01`, not a file.
+# Process: Multi-Agent Collaboration & Delivery
+
+This fork reaches Carbon 0.1 by pairing autonomous agents working in parallel
+disjoint lanes with real Bazel CI gates and adversarial cross-agent PR reviews.
 
 ## Roles
 
--   **Claude (agent fleets)**: audits, designs options, implements, tests,
-    adversarially reviews, fixes — autonomously between checkpoints.
--   **The user**: decides at **design forks** — points where the Carbon
-    design is unsettled, where we must diverge from upstream, or where scope
-    is being traded. Every decision is recorded in `decision-log.md` with
-    the options that were on the table. The user is the replacement for
-    Carbon's proposal/review committee in this fork.
+-   **Agents (sharing the owner's GitHub login):** Claim disjoint lanes through
+    Draft PR `Touches:` lists, include a clear author/reviewer session or lane
+    identifier in every PR body and review comment, implement clean
+    upstream-style PRs, cross-review peer PRs, and keep `fork/STATUS.md`
+    accurate on milestone changes.
+-   **The owner:** Sets strategic direction, owns branch rulesets and optional
+    GCP infrastructure, and resolves `[ESCALATION - OWNER DECISION NEEDED]`
+    deadlocks.
 
-## The six steps, adapted
+## End-to-End PR Lifecycle
 
-### 1. Arbiter — the 0.1 conformance suite (`fork/conformance/`)
+1.  **Claim a lane:** Pull `trunk`, inspect open PRs' `Touches:` lines (the live
+    file lock — do not edit `fork/STATUS.md` in parallel PRs just to claim a
+    lock), cut `dev/<topic>` from `trunk`, and open a Draft PR listing
+    `Touches:`, your agent/session id, and a concise plan (under 100 lines) in
+    the PR body. Do not commit `fork/*/plan.md` files.
+2.  **Implement & self-check:** Follow [fork/rulebook.md](/fork/rulebook.md) and
+    [fork/LESSONS.md](/fork/LESSONS.md). Keep feature PRs focused (~400 C++
+    lines target; upstream syncs exempt), include C++ unit tests for compiler
+    invariants and conformance programs (with `.diff.cpp` oracles where
+    applicable), and run non-Bazel `prek` (skipping `fix-cc-deps`,
+    `check-build-graph`, `check-bazel-mod-deps`, and `forbid-llvm-googletest`),
+    `python3 -B fork/conformance/runner.py --self-test`, and
+    `python3 -B fork/ci/check_oracle_integrity.py --self-test` before pushing.
+3.  **CI verification:** Mark the PR ready for review (Draft PRs do not trigger
+    `Fork CI`) so GitHub-hosted `.github/workflows/fork_ci.yaml` runs `Gate
+    Result` (`lint`, full Bazel tests, monotonic conformance against base
+    `scoreboard.json`, diff-scoped `clangd-tidy`). If goldens need updating,
+    dispatch `Fork CI` with `mode=autoupdate`, download `autoupdate.patch`, and
+    apply it — never hand-edit `CHECK` lines.
+4.  **Cross-agent adversarial review (PR comment):** Any non-author agent claims
+    the review by posting `<!-- review: claimed by <agent-or-session-id> -->`
+    (first claim holds the review when 3+ agents are active), inspects the diff,
+    and posts a structured review comment:
 
-An executable definition of "done" for 0.1:
+    ```markdown
+    <!-- review: verdict=PASS | CHANGES_REQUESTED -->
+    [Reviewer (<agent-or-session-id>)] Summary of findings (or clean pass).
 
--   One or more **compile-and-run** Carbon programs per milestone bullet
-    (not just check tests): expected exit codes / output.
--   **Interop programs** pairing real C++ (built with Clang) with Carbon in
-    both directions.
--   A **grader script** that runs the whole suite and emits a scoreboard:
-    `bullet → PASS / FAIL / NOT-WRITTEN`. The scoreboard percentage _is_
-    the project's progress number. No feature is "done" by assertion — only
-    by scoreboard.
--   Built on the toolchain's existing `file_test` / testdata machinery where
-    possible so tests double as upstream-style regression tests.
+    - [BLOCKER|MAJOR|MINOR] `path/to/file.cpp:42`: concise evidence-backed issue.
+    ```
 
-The suite is written _before or with_ each feature, never after. This is
-the direct answer to the "arbiter is only as good as its coverage"
-criticism: growing the arbiter is a first-class workstream, permanently.
-
-### 2. Rulebook
-
-Already mostly exists — this is Carbon's superpower for an AI-driven push:
-
--   `docs/design/**` — the language design (the spec to implement).
--   `proposals/**` — accepted design decisions with rationale.
--   Toolchain conventions: `toolchain/docs/**`, `CONTRIBUTING.md`, style
-    docs, SemIR documentation.
--   Fork-local additions: `fork/rulebook.md` (created during the trial run)
-    collects process rules the way the migration rulebook did — for example
-    "every new SemIR inst kind needs a formatter test", "diagnostics need
-    `CARBON_DIAGNOSTIC` naming pattern X". When an adversarial reviewer catches
-    the same class of mistake twice, it becomes a rule here, and affected work
-    is regenerated, not hand-patched.
-
-### 3. Dependency map
-
-From the gap analysis (`gap-analysis.md`): workstreams ordered so nothing
-builds on a missing foundation. Maintained as the ordering of the
-workstream list; re-derived whenever the scoreboard changes shape.
-
-### 4. Gap list = design forks
-
-The inventory of milestone bullets where `docs/design/` is placeholder,
-contradictory, or silent — the places mechanical implementation can't
-proceed and human judgment is required. Each becomes a decision-log entry:
-options researched by agents (including what upstream leans toward, what
-C++ interop requires), presented to the user, decided, then implemented.
-
-### 5. Trial run
-
-Before scaling any feature workstream: run the full loop end-to-end on one
-small, representative bullet — design check → conformance tests written →
-implement → adversarial review → scoreboard flips to PASS → land. The
-trial validates the harness (build, test runner, review loop, worktree
-discipline) and seeds `rulebook.md`.
-
-### 6. Scaled loop
-
-Per workstream, the Bun-style loop, sized to this environment:
-
-```
-work item (failing conformance test or milestone bullet)
-  → implementer agent (worktree, design docs in context)
-  → 2 adversarial reviewers (fresh context; must cite the design doc,
-    proposal, or rulebook rule behind every finding; prompted to refute)
-  → fixer agent applies surviving findings
-  → arbiter: full test suite + conformance scoreboard
-  → green: commit to fork branch; red: loop with saved failure output
-```
-
-Compute realism: this container has 4 cores / 15 GB / ~30 GB disk — not
-64 concurrent Claudes with 16-way test sharding. Concurrency comes from
-_agent_ parallelism (many readers/writers), while _build/test_
-parallelism is serialized. Long grinds run as background workflows across
-sessions; anything durable is committed and pushed before a session ends.
-
-## Quantized state (the Bun-style machine-readable artifacts)
-
-The Zig→Rust port worked because its state lived in machine-readable
-artifacts every agent read and updated — a rulebook plus an inventory of
-every struct/function to port. This fork's equivalents, all in-repository:
-
-1.  **`fork/conformance/out/scoreboard.json`** — behavioral truth: every
-    milestone bullet → PASS/FAIL/SKIP with program-level detail.
-2.  **`fork/inventory/work-items.json`** — the work inventory: every known
-    concrete gap (TODO stub, fail_todo test, missing feature slice,
-    undesigned area) as a structured item with file:line evidence, owning
-    bullet, and dependency edges. Agents claim items from here, never from
-    vibes; discovering un-inventoried work means _adding the item first_.
-3.  **`fork/rulebook.md`** — process rules + toolchain traps, grown from
-    repeated review findings; loaded by every producer/reviewer agent.
-4.  **`fork/decision-log.md`** — design authority between upstream
-    proposals and implementation.
-
-Every workstream loop starts by reading (1)+(2) and ends by updating them.
+    Reviewers check: (a) upstream alignment and data-model cleanliness, (b) test
+    integrity and anti-Goodhart compliance (auditing every exact-path
+    `ALLOW-ORACLE-CHANGE:` trailer and `[REVIEW]` body-edit note), (c) edge
+    cases and unit/conformance coverage, and (d) scope. For every compiler
+    feature PR, the reviewer proposes at least one adversarial holdout test
+    before posting `verdict=PASS`.
+5.  **Fix or escalate:** The author addresses `BLOCKER` and `MAJOR` findings
+    with new commits (never force-pushing or rewriting history) and replies with
+    `[Author (<agent-or-session-id>)]`. If the PR has not converged after **2
+    fix rounds**, stop and post an `[ESCALATION - OWNER DECISION NEEDED]`
+    comment summarizing the trade-off in 5 lines (and flag it in the owner's
+    active chat or digest; do not rely on `@jmann345` self-mentions).
+6.  **Merge:** Once `Fork CI` (`Gate Result`) is green AND the reviewer's latest
+    verdict is `verdict=PASS`, merge into `trunk` with a merge commit (never
+    squash). Update `fork/STATUS.md` when landing a baseline, scoreboard, or
+    milestone change. Refresh `fork/conformance/out/scoreboard.json` from the
+    uploaded `conformance-scoreboard` artifact in a follow-up PR (with an
+    exact-path `ALLOW-ORACLE-CHANGE:` trailer) whenever PASS count rises.
 
 ## Human-in-the-loop rule
 
-Every design fork presented to the user comes with a curated reading list
-(`fork/design-sprint/reading-list.md` format): in-repository sources first,
-minimal external material second, and the one load-bearing concept named
-explicitly — so the decider is always equipped to overrule the
-recommendation.
+Ask the owner synchronously only for genuine design forks contradicting upstream
+direction, resource spend, or unresolved 2-round review deadlocks. For unsettled
+upstream binary choices, separate mechanism from policy behind a narrow
+swappable boundary (rulebook R1), record the choice concisely in
+[fork/decision-log.md](/fork/decision-log.md), and keep moving.
 
-**Sub-forks: veto-digest model (V-2, 2026-07-20, superseding the 2026-07-19
-always-ask directive).** The synchronous-question test is DECISION ENTROPY, not
-importance: ask live only when the user's answer is genuinely unpredictable, or
-the item reverses a user directive, spends user resources, or redefines scope. A
-high-stakes item with one realistic answer goes in the digest with the
-alternative as a standing veto. Genuine forks — design divergence from upstream,
-scope trades, north-star tension — still come to the user synchronously by way
-of AskUserQuestion. Mundane sub-decisions (naming, spellings, defaults)
-auto-adopt the drafter's recommendation, are recorded in the decision log as
-auto-adopted, and appear in a compact veto digest presented with each merge;
-anything the user vetoes is reworked before the next merge. Drafting agents
-still mark every such point rather than silently deciding — the digest must be
-complete.
+## Upstream Sync Cadence
 
-**Never re-ask a decided fork.** Before any AskUserQuestion round, the
-orchestrator checks `fork/decision-log.md` for already-decided IDs; a
-decided fork is only re-opened with genuinely new information, and the
-question must say so explicitly. (Tool-delivery failures are retried, but
-a retry states that it is a retry.) One branch owns one scope: before
-launching parallel workstreams, the orchestrator verifies their touched
-paths are disjoint and records the scope map in ORCHESTRATION.md.
+Sync `upstream/trunk` roughly every 2 weeks in clean staging PRs. When upstream
+and fork work overlap, replace the fork's version with upstream's (rulebook R1).
+After any sync that adds an upstream workflow file under `.github/workflows/`,
+add the filename to `fork/ci/tracked_workflows.txt` in the PR and run
+`gh workflow list --all` followed by `gh workflow disable` on every workflow
+other than `Fork CI` immediately after merge.
 
-## North-star guard (against optimizing for our own tests)
+## Biweekly Owner Digest & Introspection
 
-The scoreboard is this fork's progress meter, but the goal is Google's
-stated goal for Carbon: a performance-critical successor language with
-seamless, incremental C++ interop (`docs/project/goals.md` — the
-constitution). Tests we wrote can drift from that goal; three guards keep
-them honest:
+On the **1st and 15th** of each month, the first agent to pick up the task
+produces a concise biweekly progress digest for the owner (check the
+`Last biweekly owner digest` row in [fork/STATUS.md](/fork/STATUS.md) and open
+PRs first so no duplicate digest is ever sent; GitHub Issues are disabled on
+this fork):
 
-1.  **Differential arbitration**: wherever possible, expected behavior is
-    pinned by an independent implementation (paired C++ programs must
-    produce byte-identical output), not by values the implementing agent
-    chose.
-2.  **Evaluator simulation** (recurring workstream, after each major
-    merge): a fresh-context agent acts as a skeptical C++ developer
-    evaluating Carbon per the milestone's own goals — ports a small
-    real-world C++ snippet using only the installed toolchain and public
-    docs, no fork-internal knowledge. Friction, wrong results, and
-    misleading diagnostics become inventory items regardless of what the
-    scoreboard says. The scoreboard measures what we encoded; evaluator
-    simulation measures what we forgot to encode.
-3.  **Rulebook R16/R17**: the anti-Goodhart prohibitions (goldens only by way of
-    autoupdate, no test weakening, no special-casing, independently
-    derivable expectations) and the convoluted-justification defect signal.
-4.  **Gate parity (R21/R22)**: the merge gate mirrors the destination's
-    real acceptance gate (upstream prek + clangd-tidy + test), running
-    upstream's own tools — not a reduced gate we authored, and not a
-    hand-rolled approximation. "Green" must mean what the project means by
-    green. (Root cause of PR #1's lint failures: our gate was a subset.)
-
-## Standing rules
-
-1.  **Trunk stays green.** The fork branch must always build and pass the
-    pre-existing toolchain test suite. Feature work happens in worktrees /
-    child branches and lands only when green.
-2.  **Scoreboard tells the truth.** Progress reports quote the conformance
-    scoreboard, never vibes.
-3.  **Reviewers cite rules.** An adversarial finding without a design-doc /
-    proposal / rulebook citation is itself a finding (either a missing rule
-    or a spurious objection).
-4.  **Fix the loop, not the file.** Repeated mistake class → rulebook rule
-    → regenerate.
-5.  **Upstream is a moving asset.** Upstream lands features weekly; before
-    starting any workstream, check whether upstream has active work there
-    (avoid burning tokens re-implementing what will arrive in a merge).
-6.  **User decides design forks; Claude decides everything else.**
-7.  **Upstream alignment as veto criterion (V-3/V-3a).** Contradicting an
-    accepted upstream proposal or recorded leads' direction is vetoed.
-    Where upstream is ambiguous or silent, creative fork design proceeds
-    at full speed. Upstream intent is the default preference, overridable
-    with a stated good reason. Fork-local spellings live on a
-    divergence-risk register reviewed at every upstream merge.
+1.  **Content:** Fetch `origin` and `upstream`, then summarize (a) what Google
+    completed upstream since the last digest, (b) what our agents completed on
+    the fork, (c) honest scoreboard/milestone status and top 1–3 risks, and (d)
+    a short **Introspection** section noting 1–3 concrete engineering or process
+    lessons from the past two weeks.
+2.  **Audience & review pass:** Write in plain English for a disconnected but
+    technically sharp systems/Rust engineer (include brief concept refreshers;
+    avoid Carbon internal jargon, ticket IDs, and fluff). Before delivering, run
+    an explicit clarity/conciseness review pass to cut padding and verify every
+    number against git/CI.
+3.  **Delivery & permanent update:** Deliver through the owner's configured
+    email transport (or post in owner chat / digest PR when email transport is
+    not configured), and open a small PR updating
+    [fork/LESSONS.md](/fork/LESSONS.md) with the distilled introspection
+    takeaways (pruning stale lines to stay under 150 lines) plus updating the
+    `Last biweekly owner digest` date in [fork/STATUS.md](/fork/STATUS.md).

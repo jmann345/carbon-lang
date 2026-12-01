@@ -3,7 +3,7 @@
 # Part of the Carbon Language project, under the Apache License v2.0 with LLVM
 # Exceptions. See /LICENSE for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-# Part of jmann345's carbon-lang fork tooling (see /fork/rulebook.md R12).
+# Part of jmann345's carbon-lang fork tooling (see /fork/rulebook.md R2, R3).
 #
 # PostToolUse hook on Edit|Write: enforce deterministic repo invariants
 # immediately instead of spending adversarial-reviewer or CI attention on
@@ -56,7 +56,7 @@ case "$file" in
     ;;
 esac
 
-# 3. License header (upstream check-copyright, R21). Covers fork/ too — the
+# 3. License header (upstream check-copyright). Covers fork/ too — the
 # gap that let PR #1's headerless files reach CI. JSON can't carry a comment
 # header (parsed by json.load) and request/*.txt are excluded, matching the
 # fork exclusions in .pre-commit-config.yaml.
@@ -94,24 +94,24 @@ case "$file" in
     if ! out=$(cd "$root" && python3 fork/conformance/runner.py --self-test 2>&1); then
       fail "conformance --self-test failed after editing $file: $(echo "$out" | tail -5)"
     fi
-    # Anti-Goodhart (R16b): adding SKIP to a previously-passing tracked
-    # program is presumed test-dodging until justified.
+    # Anti-Goodhart (R3): adding SKIP to a previously-passing tracked
+    # program is presumed test-dodging until justified with ALLOW-ORACLE-CHANGE.
     if git -C "$root" ls-files --error-unmatch "$file" >/dev/null 2>&1; then
       if git -C "$root" diff HEAD -- "$file" | grep -q '^\+// SKIP:' \
          && ! git -C "$root" show "HEAD:$(git -C "$root" ls-files --full-name "$file" | head -1)" 2>/dev/null | grep -q '^// SKIP:'; then
-        fail "R16b: this edit ADDS a SKIP to a previously-passing conformance program ($file). SKIP-to-dodge-a-failure is prohibited; the SKIP reason must cite the design/toolchain change that legitimately regressed it, and an adversarial reviewer must confirm."
+        fail "R3: this edit ADDS a SKIP to a previously-passing conformance program ($file). SKIP-to-dodge-a-failure is prohibited; add an exact-path ALLOW-ORACLE-CHANGE trailer with justification and have the peer reviewer confirm."
       fi
     fi
     ;;
 esac
 
-# 4b. Anti-Goodhart (R16a): golden CHECK lines change only via the
-# runner-side autoupdate workflow, never by agent hand-edits.
+# 4b. Anti-Goodhart (R3): golden CHECK lines change only via Fork CI
+# autoupdate, never by agent hand-edits.
 case "$file" in
   */toolchain/*/testdata/*.carbon)
     if git -C "$root" ls-files --error-unmatch "$file" >/dev/null 2>&1; then
       if git -C "$root" diff HEAD -- "$file" | grep -Eq '^[+-].*CHECK:(STDOUT|STDERR)'; then
-        fail "R16a: this edit changes golden CHECK lines in $file by hand. Goldens change ONLY via the fork_autoupdate workflow (R15) so every semantic change comes from a real compiler run. Revert the CHECK-line edits; change only the source portion and let autoupdate reconcile."
+        fail "R3: this edit changes golden CHECK lines in $file by hand. Goldens change ONLY via Fork CI (mode=autoupdate) so every semantic change comes from a real compiler run. Revert the CHECK-line edits; change only the source portion and let autoupdate reconcile."
       fi
     fi
     ;;

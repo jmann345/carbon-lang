@@ -396,11 +396,11 @@ Rule by rule:
     recommends for CMake) has origin `environment`, which `?=` treats as already
     set, and the recipes would then run one toolchain's driver with another's
     `clang++` and Core sources. A command-line `make CARBON=...` still overrides
-    the `:=`. `CXX`, `CC` and `AR` are GNU make builtins with origin `default` (`make
-    -p -f /dev/null` prints `CXX = g++`), which `?=` treats as already set — so
-    `CXX` takes `:=`, which a command-line `make CXX=...` still overrides. With
-    `CXX ?=`, `twice.o` is built by `g++` and the mixed link fails with `ld.lld:
-    error: undefined symbol: std::cout`.
+    the `:=`. `CXX`, `CC` and `AR` are GNU make builtins with origin `default`
+    (`make -p -f /dev/null` prints `CXX = g++`), which `?=` treats as already
+    set — so `CXX` takes `:=`, which a command-line `make CXX=...` still
+    overrides. With `CXX ?=`, `twice.o` is built by `g++` and the mixed link
+    fails with `ld.lld: error: undefined symbol: std::cout`.
 -   **`$(O)`** is the output directory. Every object rule lists it as an
     order-only prerequisite (`| $(O)`), so a fresh `O=` works on a clean tree
     and keeps the source tree clean; the default `build-make/` sits inside

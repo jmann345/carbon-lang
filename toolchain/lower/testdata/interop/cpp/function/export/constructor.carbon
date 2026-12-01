@@ -31,15 +31,15 @@ void f() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: %"class.Carbon::OneArg" = type {}
+// CHECK:STDOUT: %"class.Carbon::Main::OneArg" = type {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress uwtable
 // CHECK:STDOUT: define dso_local void @_Z1fv() #0 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %a = alloca %"class.Carbon::OneArg", align 1
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a) #3
-// CHECK:STDOUT:   call void @_ZN6Carbon6OneArgC2Ei(ptr noundef nonnull align 1 %a, i32 noundef 42)
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %a) #3
+// CHECK:STDOUT:   %a = alloca %"class.Carbon::Main::OneArg", align 1
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a) #4
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main6OneArgC2Ei(ptr noundef nonnull align 1 %a, i32 noundef 42)
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %a) #4
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -47,7 +47,7 @@ void f() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal void @_ZN6Carbon6OneArgC2Ei(ptr noundef nonnull align 1 %this, i32 noundef %0) unnamed_addr #2 align 2 {
+// CHECK:STDOUT: define internal void @_ZN6Carbon4Main6OneArgC2Ei(ptr noundef nonnull align 1 %this, i32 noundef %0) unnamed_addr #2 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
@@ -64,7 +64,7 @@ void f() {
 // CHECK:STDOUT: declare void @_COneArg.OneArg.Main(ptr sret({}), i32)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_COneArg__carbon_thunk.OneArg.Main(ptr %_, ptr %_1) #3 !dbg !13 {
+// CHECK:STDOUT: define linkonce_odr void @_COneArg__carbon_thunk.OneArg.Main(ptr noundef nonnull align 1 %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) unnamed_addr #3 !dbg !13 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc6_28.2 = load i32, ptr %_1, align 4, !dbg !16
 // CHECK:STDOUT:   call void @_COneArg.OneArg.Main(ptr %_, i32 %.loc6_28.2), !dbg !16
@@ -74,11 +74,12 @@ void f() {
 // CHECK:STDOUT: attributes #0 = { mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #3 = { nounwind }
+// CHECK:STDOUT: attributes #3 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #4 = { nounwind }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!6}
-// CHECK:STDOUT: !llvm.module.flags = !{!25, !26, !27, !3, !4}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!29}
+// CHECK:STDOUT: !llvm.module.flags = !{!25, !26, !27, !28, !3, !4}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!30}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !3 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !4 = !{i32 2, !"Debug Info Version", i32 3}
@@ -96,13 +97,14 @@ void f() {
 // CHECK:STDOUT: !18 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !19 = !{!"omnipotent char", !18, i64 0}
 // CHECK:STDOUT: !20 = !{!"any pointer", !19, i64 0}
-// CHECK:STDOUT: !21 = !{!"p1 _ZTSN6Carbon6OneArgE", !20, i64 0}
+// CHECK:STDOUT: !21 = !{!"p1 _ZTSN6Carbon4Main6OneArgE", !20, i64 0}
 // CHECK:STDOUT: !22 = !{!21, !21, i64 0}
 // CHECK:STDOUT: !23 = !{!"int", !19, i64 0}
 // CHECK:STDOUT: !24 = !{!23, !23, i64 0}
-// CHECK:STDOUT: !25 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !26 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !27 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !28 = !{!"__libc_errno", !23, i64 0}
-// CHECK:STDOUT: !29 = !{!28, !23, i64 0}
+// CHECK:STDOUT: !25 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !26 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !27 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !28 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !29 = !{!"__libc_errno", !23, i64 0}
+// CHECK:STDOUT: !30 = !{!29, !23, i64 0}
 // CHECK:STDOUT:

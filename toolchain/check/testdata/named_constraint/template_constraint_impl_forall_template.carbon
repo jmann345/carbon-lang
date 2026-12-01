@@ -76,19 +76,29 @@ impl forall [template T: HasGet] T as NewF {
 
 fn G[template T: NewF](x: T) { x.(NewF.DoF)(); }
 
-// CHECK:STDERR: fail_ladder_unsatisfied.carbon:[[@LINE+7]]:17: error: cannot convert type `D` into type implementing `NewF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn Test(d: D) { G(d); }
-// CHECK:STDERR:                 ^~~~
-// CHECK:STDERR: fail_ladder_unsatisfied.carbon:[[@LINE-5]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn G[template T: NewF](x: T) { x.(NewF.DoF)(); }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_ladder_unsatisfied.carbon:[[@LINE+13]]:17
+// CHECK:STDERR:        │ fn G[template T: NewF](x: T) { x.(NewF.DoF)(); }
+// CHECK:STDERR:        · ───────────────┬──────────────
+// CHECK:STDERR:        ·                ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                   │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn Test(d: D) { G(d); }
+// CHECK:STDERR:        ·                 ┳━━━
+// CHECK:STDERR:        ·                 ┗━━┫ error: cannot convert type `D` into type implementing
+// CHECK:STDERR:        ·                    ┃        `NewF`
+// CHECK:STDERR:        ·                    ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Test(d: D) { G(d); }
 
 fn TestQualified(d: D) -> i32 {
-  // CHECK:STDERR: fail_ladder_unsatisfied.carbon:[[@LINE+4]]:10: error: cannot access member of interface `NewF` in type `D` that does not implement that interface [MissingImplInMemberAccess]
-  // CHECK:STDERR:   return d.(NewF.DoF)();
-  // CHECK:STDERR:          ^~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_ladder_unsatisfied.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR: ->     │   return d.(NewF.DoF)();
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot access member of interface `NewF` in type `D` that
+  // CHECK:STDERR:        ·             ┃        does not implement that interface
+  // CHECK:STDERR:        ·             ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return d.(NewF.DoF)();
 }

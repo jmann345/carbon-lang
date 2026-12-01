@@ -33,9 +33,9 @@ fn Run() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: %"class.Carbon::C" = type {}
+// CHECK:STDOUT: %"class.Carbon::Main::C" = type {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: $_Z11make_uniqueIN6Carbon1CEEvv = comdat any
+// CHECK:STDOUT: $_Z11make_uniqueIN6Carbon4Main1CEEvv = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $__clang_call_terminate = comdat any
 // CHECK:STDOUT:
@@ -44,16 +44,16 @@ fn Run() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !11 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_Z11make_uniqueIN6Carbon1CEEvv.carbon_thunk.(), !dbg !12
+// CHECK:STDOUT:   call void @_Z11make_uniqueIN6Carbon4Main1CEEvv.carbon_thunk.(), !dbg !12
 // CHECK:STDOUT:   ret i32 0, !dbg !13
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal void @_Z11make_uniqueIN6Carbon1CEEvv.carbon_thunk.() #1 personality ptr @__gxx_personality_v0 {
+// CHECK:STDOUT: define internal void @_Z11make_uniqueIN6Carbon4Main1CEEvv.carbon_thunk.() #1 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   invoke void @_Z11make_uniqueIN6Carbon1CEEvv()
+// CHECK:STDOUT:   invoke void @_Z11make_uniqueIN6Carbon4Main1CEEvv()
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
 // CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
@@ -90,9 +90,9 @@ fn Run() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
-// CHECK:STDOUT: define linkonce_odr dso_local void @_Z11make_uniqueIN6Carbon1CEEvv() #2 comdat {
+// CHECK:STDOUT: define linkonce_odr dso_local void @_Z11make_uniqueIN6Carbon4Main1CEEvv() #2 comdat {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %agg.tmp.ensured = alloca %"class.Carbon::C", align 1
+// CHECK:STDOUT:   %agg.tmp.ensured = alloca %"class.Carbon::Main::C", align 1
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -123,8 +123,8 @@ fn Run() {
 // CHECK:STDOUT: attributes #6 = { noreturn nounwind }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
-// CHECK:STDOUT: !llvm.module.flags = !{!16, !17, !18, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!21}
+// CHECK:STDOUT: !llvm.module.flags = !{!16, !17, !18, !19, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!22}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -138,10 +138,11 @@ fn Run() {
 // CHECK:STDOUT: !13 = !DILocation(line: 6, column: 1, scope: !11)
 // CHECK:STDOUT: !14 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !15 = !{!"omnipotent char", !14, i64 0}
-// CHECK:STDOUT: !16 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !17 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !18 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !19 = !{!"int", !15, i64 0}
-// CHECK:STDOUT: !20 = !{!"__libc_errno", !19, i64 0}
-// CHECK:STDOUT: !21 = !{!20, !19, i64 0}
+// CHECK:STDOUT: !16 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !17 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !18 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !19 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !20 = !{!"int", !15, i64 0}
+// CHECK:STDOUT: !21 = !{!"__libc_errno", !20, i64 0}
+// CHECK:STDOUT: !22 = !{!21, !20, i64 0}
 // CHECK:STDOUT:

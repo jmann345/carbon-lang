@@ -284,9 +284,9 @@ static auto IsSimpleAbiType(clang::ASTContext& ast_context,
   return false;
 }
 
-CalleeFunctionInfo::CalleeFunctionInfo(Context& context,
-                                       clang::FunctionDecl* decl,
-                                       SemIR::ClangDeclSignatureId signature_id)
+CppCalleeFunctionInfo::CppCalleeFunctionInfo(
+    Context& context, clang::FunctionDecl* decl,
+    SemIR::ClangDeclSignatureId signature_id)
     : decl(decl),
       decl_name(decl->getDeclName()),
       clang_loc(decl->getLocation()),
@@ -316,8 +316,8 @@ CalleeFunctionInfo::CalleeFunctionInfo(Context& context,
                                            /*for_parameter=*/false);
 }
 
-CalleeFunctionInfo::CalleeFunctionInfo(Context& context,
-                                       const clang::Type* function_pointer_type)
+CppCalleeFunctionInfo::CppCalleeFunctionInfo(
+    Context& context, const clang::Type* function_pointer_type)
     : self_param_kind(SelfParamKind::FunctionPointer),
       decl(nullptr),
       decl_name(&context.ast_context().Idents.get("__invoke")),
@@ -347,7 +347,7 @@ CalleeFunctionInfo::CalleeFunctionInfo(Context& context,
   signature = &context.clang_decl_signatures().Get(signature_id);
 }
 
-auto CalleeFunctionInfo::GetCalleeParamIdentifier(int i) const
+auto CppCalleeFunctionInfo::GetCalleeParamIdentifier(int i) const
     -> clang::IdentifierInfo* {
   switch (self_param_kind) {
     case SelfParamKind::FunctionPointer:
@@ -357,7 +357,7 @@ auto CalleeFunctionInfo::GetCalleeParamIdentifier(int i) const
   }
 }
 
-auto CalleeFunctionInfo::GetCalleeParamLocation(int i) const
+auto CppCalleeFunctionInfo::GetCalleeParamLocation(int i) const
     -> clang::SourceLocation {
   switch (self_param_kind) {
     case SelfParamKind::FunctionPointer:
@@ -396,8 +396,8 @@ auto IsCppThunkFenceRequired(Context& context, const clang::FunctionDecl* decl)
       context, decl->getType()->castAs<clang::FunctionProtoType>(), decl);
 }
 
-auto IsCppThunkRequired(Context& context, const CalleeFunctionInfo& callee_info)
-    -> bool {
+auto IsCppThunkRequired(Context& context,
+                        const CppCalleeFunctionInfo& callee_info) -> bool {
   auto* decl = cast<clang::FunctionDecl>(callee_info.decl);
 
   // Fork (EH-B, D-UA-7 component 3): with C++ exceptions enabled, every
@@ -473,7 +473,7 @@ static auto GetThunkParameterType(clang::ASTContext& ast_context,
 
 // Creates the thunk parameter types given the callee function.
 static auto BuildThunkParameterTypes(clang::ASTContext& ast_context,
-                                     CalleeFunctionInfo callee_info)
+                                     CppCalleeFunctionInfo callee_info)
     -> llvm::SmallVector<clang::QualType> {
   llvm::SmallVector<clang::QualType> thunk_param_types;
   thunk_param_types.reserve(callee_info.num_thunk_params());
@@ -497,7 +497,7 @@ static auto BuildThunkParameterTypes(clang::ASTContext& ast_context,
 
 // Returns the thunk parameters using the callee function parameter identifiers.
 static auto BuildThunkParameters(clang::ASTContext& ast_context,
-                                 CalleeFunctionInfo callee_info,
+                                 CppCalleeFunctionInfo callee_info,
                                  clang::SourceLocation clang_loc,
                                  clang::FunctionDecl* thunk_function_decl,
                                  bool is_catching = false)
@@ -603,7 +603,7 @@ static auto GetDeclNameForThunk(clang::ASTContext& ast_context,
 // thunk parameter types. A catching thunk (`is_catching`) returns its `int`
 // discriminant directly and carries the distinct catching name and asm label.
 static auto CreateThunkFunctionDecl(
-    Context& context, CalleeFunctionInfo callee_info,
+    Context& context, CppCalleeFunctionInfo callee_info,
     clang::SourceLocation clang_loc,
     llvm::ArrayRef<clang::QualType> thunk_param_types, bool is_catching = false)
     -> clang::FunctionDecl* {
@@ -691,7 +691,7 @@ static auto BuildThunkParamRef(
 // given callee parameter index.
 static auto BuildParamRefForCalleeArg(clang::Sema& sema,
                                       clang::FunctionDecl* thunk_function_decl,
-                                      CalleeFunctionInfo callee_info,
+                                      CppCalleeFunctionInfo callee_info,
                                       unsigned callee_index) -> clang::Expr* {
   unsigned thunk_index =
       callee_index + callee_info.callee_param_to_carbon_param_offset();
@@ -705,7 +705,7 @@ static auto BuildParamRefForCalleeArg(clang::Sema& sema,
 // the corresponding thunk parameters.
 static auto BuildCalleeArgs(clang::Sema& sema,
                             clang::FunctionDecl* thunk_function_decl,
-                            CalleeFunctionInfo callee_info)
+                            CppCalleeFunctionInfo callee_info)
     -> llvm::SmallVector<clang::Expr*> {
   llvm::SmallVector<clang::Expr*> call_args;
   call_args.reserve(callee_info.num_callee_params -
@@ -725,14 +725,14 @@ static auto BuildCalleeArgs(clang::Sema& sema,
 static auto BuildCalleeCallExpr(clang::Sema& sema,
                                 clang::SourceLocation clang_loc,
                                 clang::FunctionDecl* thunk_function_decl,
-                                CalleeFunctionInfo callee_info)
+                                CppCalleeFunctionInfo callee_info)
     -> clang::ExprResult {
   // If the callee has an object parameter, build a member access expression as
   // the callee. Otherwise, build a regular reference to the function.
   clang::ExprResult callee;
   switch (callee_info.self_param_kind) {
-    case CalleeFunctionInfo::SelfParamKind::ExplicitObjectParam:
-    case CalleeFunctionInfo::SelfParamKind::ImplicitObjectParam: {
+    case CppCalleeFunctionInfo::SelfParamKind::ExplicitObjectParam:
+    case CppCalleeFunctionInfo::SelfParamKind::ImplicitObjectParam: {
       clang::QualType object_param_type =
           cast<clang::CXXMethodDecl>(callee_info.decl)
               ->getFunctionObjectParameterReferenceType();
@@ -756,12 +756,12 @@ static auto BuildCalleeCallExpr(clang::Sema& sema,
           clang::OK_Ordinary);
       break;
     }
-    case CalleeFunctionInfo::SelfParamKind::FunctionPointer:
+    case CppCalleeFunctionInfo::SelfParamKind::FunctionPointer:
       callee = BuildThunkParamRef(sema, thunk_function_decl, 0,
                                   callee_info.signature->self_passing_mode,
                                   callee_info.self_param_type);
       break;
-    case CalleeFunctionInfo::SelfParamKind::None:
+    case CppCalleeFunctionInfo::SelfParamKind::None:
       if (isa<clang::CXXConstructorDecl>(callee_info.decl)) {
         break;
       }
@@ -810,7 +810,7 @@ static auto BuildCalleeCallExpr(clang::Sema& sema,
 static auto BuildReturnValueStore(CppContext& cpp_context, clang::Sema& sema,
                                   clang::SourceLocation clang_loc,
                                   clang::FunctionDecl* thunk_function_decl,
-                                  CalleeFunctionInfo callee_info,
+                                  CppCalleeFunctionInfo callee_info,
                                   clang::Expr* call) -> clang::StmtResult {
   int return_thunk_index = callee_info.num_callee_params +
                            callee_info.callee_param_to_carbon_param_offset();
@@ -857,7 +857,7 @@ static auto BuildReturnValueStore(CppContext& cpp_context, clang::Sema& sema,
 // load-bearing (`ActOnCXXTryBlock` casts its try block to `CompoundStmt`).
 static auto WrapInBoundaryDiagnostic(CppContext& cpp_context, clang::Sema& sema,
                                      clang::SourceLocation clang_loc,
-                                     CalleeFunctionInfo callee_info,
+                                     CppCalleeFunctionInfo callee_info,
                                      clang::Stmt* stmt) -> clang::StmtResult {
   clang::ASTContext& ast_context = sema.getASTContext();
   clang::CompoundStmt* try_block = clang::CompoundStmt::Create(
@@ -916,8 +916,8 @@ static auto WrapInBoundaryDiagnostic(CppContext& cpp_context, clang::Sema& sema,
 static auto BuildThunkBody(CppContext& cpp_context, clang::Sema& sema,
                            clang::SourceLocation clang_loc,
                            clang::FunctionDecl* thunk_function_decl,
-                           CalleeFunctionInfo callee_info, bool fence_required)
-    -> clang::StmtResult {
+                           CppCalleeFunctionInfo callee_info,
+                           bool fence_required) -> clang::StmtResult {
   // TODO: Consider building a CompoundStmt holding our created statement to
   // make our result more closely resemble a real C++ function.
   clang::ExprResult call =
@@ -958,7 +958,7 @@ static auto BuildThunkBody(CppContext& cpp_context, clang::Sema& sema,
 static auto BuildCatchingThunkBody(CppContext& cpp_context, clang::Sema& sema,
                                    clang::SourceLocation clang_loc,
                                    clang::FunctionDecl* thunk_function_decl,
-                                   CalleeFunctionInfo callee_info)
+                                   CppCalleeFunctionInfo callee_info)
     -> clang::StmtResult {
   clang::ASTContext& ast_context = sema.getASTContext();
 
@@ -1034,7 +1034,7 @@ static auto BuildCatchingThunkBody(CppContext& cpp_context, clang::Sema& sema,
   return sema.ActOnCXXTryBlock(clang_loc, try_block, {catch_stmt.get()});
 }
 
-auto BuildCppThunk(Context& context, const CalleeFunctionInfo& callee_info)
+auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info)
     -> clang::FunctionDecl* {
   // Build the thunk function declaration.
   auto thunk_param_types =
@@ -1097,8 +1097,8 @@ auto BuildCppCatchingThunk(Context& context,
       clang_decl_key.decl->getAsFunction();
   CARBON_CHECK(callee_function_decl);
 
-  CalleeFunctionInfo callee_info(context, callee_function_decl,
-                                 clang_decl_key.signature_id);
+  CppCalleeFunctionInfo callee_info(context, callee_function_decl,
+                                    clang_decl_key.signature_id);
 
   // A reference-returning callee would need its referent's ADDRESS stored
   // through the out-parameter, not a placement-new copy; that shape is not

@@ -32,9 +32,8 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     `--verify-llvm-ir`, and diff-scoped `clangd-tidy`). Enforcement on `trunk`
     is by convention until the owner enables a branch ruleset requiring `Gate
     Result`. `deep-verify` (`--config=asan`, `-c opt`, `--optimize=speed`,
-    `macos-14` until step 1 sync updates to `macos-26`) and `autoupdate` are
-    unmeasured until their first live run on `trunk`. Never self-approve a
-    degraded local build.
+    `macos-26`) and `autoupdate` are unmeasured until their first live run on
+    `trunk`. Never self-approve a degraded local build.
 -   **R3. Mechanically enforced anti-Goodhart and bullet graduation bar.**
     `fork/ci/check_oracle_integrity.py` runs from the base revision when present
     and hard-fails on: deleted/moved/symlinked conformance programs or

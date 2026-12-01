@@ -186,11 +186,11 @@ auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
   if (!RequireCompleteType(
           context, scrutinee_type_id, SemIR::LocId(node_id),
           [&](auto& builder) {
-            CARBON_DIAGNOSTIC(IncompleteTypeInMatchScrutinee, Context,
-                              "matching on value of incomplete type {0}",
-                              TypeOfInstId);
-            builder.Context(scrutinee_id, IncompleteTypeInMatchScrutinee,
-                            scrutinee_id);
+            CARBON_DIAGNOSTIC_CONTEXT(
+                IncompleteTypeInMatchScrutinee,
+                "matching on value of incomplete type {0}", TypeOfInstId);
+            builder.Attach(scrutinee_id, IncompleteTypeInMatchScrutinee,
+                           scrutinee_id);
           })) {
     // The incomplete-type error was diagnosed above; abort checking the
     // form, the same way the scrutinee-shape TODO below does.
@@ -536,7 +536,8 @@ auto EmitRefutableBindingBind(Context& context, Parse::NodeId node_id,
   const auto& alternative = test.alternative;
   bool has_sound_cond = test.cond_id != SemIR::ErrorInst::InstId;
   if (test.is_binding_arm) {
-    LocalPatternMatch(context, pattern_id, scrutinee_id);
+    LocalPatternMatch(context, SemIR::LocId(pattern_id), pattern_id,
+                      scrutinee_id);
     context.scope_stack().DeferCleanups();
   } else if (test.is_irrefutable_var_arm && has_sound_cond) {
     // A `var` root's storage is emitted by the bind pass on demand, here in
@@ -580,7 +581,8 @@ auto EmitRefutableBindingBind(Context& context, Parse::NodeId node_id,
     if (alternative->payload_is_irrefutable &&
         !MatchCasePatternHasVarPattern(context, pattern_id) &&
         !MatchCasePatternHasStructPattern(context, pattern_id)) {
-      LocalPatternMatch(context, pattern_id, field_ref_id);
+      LocalPatternMatch(context, SemIR::LocId(pattern_id), pattern_id,
+                        field_ref_id);
     } else {
       MatchCaseBindPatternMatch(context, pattern_id, field_ref_id);
     }
@@ -614,7 +616,8 @@ auto EmitRefutableBindingBind(Context& context, Parse::NodeId node_id,
     if (test.is_irrefutable_tuple_arm &&
         !MatchCasePatternHasVarPattern(context, pattern_id) &&
         !MatchCasePatternHasStructPattern(context, pattern_id)) {
-      LocalPatternMatch(context, pattern_id, scrutinee_id);
+      LocalPatternMatch(context, SemIR::LocId(pattern_id), pattern_id,
+                        scrutinee_id);
     } else {
       MatchCaseBindPatternMatch(context, pattern_id, scrutinee_id);
     }

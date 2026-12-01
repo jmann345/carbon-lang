@@ -19,9 +19,12 @@
 
 fn F(x: i32) {
   match (x) {
-    // CHECK:STDERR: fail_todo_form_binding.carbon:[[@LINE+4]]:5: error: semantics TODO: `form binding in match `case` pattern` [SemanticsTodo]
-    // CHECK:STDERR:     case n:? form(var i32) => { return; }
-    // CHECK:STDERR:     ^~~~
+    // CHECK:STDERR:        ╭─┤ fail_todo_form_binding.carbon:[[@LINE+7]]:5
+    // CHECK:STDERR: ->     │     case n:? form(var i32) => { return; }
+    // CHECK:STDERR:        ·     ━━┳━
+    // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO: `form binding in match `case` pattern`
+    // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case n:? form(var i32) => { return; }
     default => { return; }

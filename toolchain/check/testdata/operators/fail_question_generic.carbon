@@ -45,13 +45,37 @@ fn QuestionSide[R: Core.Try where .BreakType = i32](e: i32) -> R {
   // discharge path: the break path's whole-function discharge and the
   // statement-end temporary discharge. The CARRIER temporary's destroy
   // resolves (a symbolic choice specific, §2.2); only the operand fails.
-  // CHECK:STDERR: fail_symbolic_temporary_uniformity.carbon:[[@LINE+8]]:34: error: cannot access member of interface `Core.Destroy` in type `R` that does not implement that interface [MissingImplInMemberAccess]
-  // CHECK:STDERR:   let unused c: R.ContinueType = MakeR(R)?;
-  // CHECK:STDERR:                                  ^~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_symbolic_temporary_uniformity.carbon:[[@LINE+32]]:34
+  // CHECK:STDERR: ->     │   let unused c: R.ContinueType = MakeR(R)?;
+  // CHECK:STDERR:        ·                                  ━━━━┳━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot convert type `R` that implements
+  // CHECK:STDERR:        · ┃        `Core.Try where .(Core.Try.BreakType) = i32` into type implementing
+  // CHECK:STDERR:        · ┃        `Core.Destroy`
+  // CHECK:STDERR:        · ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
+  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
+  // CHECK:STDERR:        · ───────────────────┬───────────────────
+  // CHECK:STDERR:        ·                    ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                       │ [DeductionGenericHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_symbolic_temporary_uniformity.carbon:[[@LINE+4]]:34: error: cannot access member of interface `Core.Destroy` in type `R` that does not implement that interface [MissingImplInMemberAccess]
-  // CHECK:STDERR:   let unused c: R.ContinueType = MakeR(R)?;
-  // CHECK:STDERR:                                  ^~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_symbolic_temporary_uniformity.carbon:[[@LINE+16]]:34
+  // CHECK:STDERR: ->     │   let unused c: R.ContinueType = MakeR(R)?;
+  // CHECK:STDERR:        ·                                  ━━━━┳━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot convert type `R` that implements
+  // CHECK:STDERR:        · ┃        `Core.Try where .(Core.Try.BreakType) = i32` into type implementing
+  // CHECK:STDERR:        · ┃        `Core.Destroy`
+  // CHECK:STDERR:        · ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
+  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
+  // CHECK:STDERR:        · ───────────────────┬───────────────────
+  // CHECK:STDERR:        ·                    ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                       │ [DeductionGenericHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused c: R.ContinueType = MakeR(R)?;
   return R.FromBreak(e);
@@ -69,19 +93,34 @@ fn MakeR(generic R2: Core.Try where .BreakType = i32) -> R2 {
 }
 // to be callable, and no R2 value is conjurable, so it diverges — the
 // probes below never run, they only need to CHECK.
-// CHECK:STDERR: fail_symbolic_temporary_uniformity.carbon:[[@LINE+7]]:1: error: redefinition of `fn MakeR` [RedeclRedef]
-// CHECK:STDERR: fn MakeR(generic R2: Core.Try where .BreakType = i32) -> R2 {
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_symbolic_temporary_uniformity.carbon:[[@LINE-8]]:1: note: previously defined here [RedeclPrevDef]
-// CHECK:STDERR: fn MakeR(generic R2: Core.Try where .BreakType = i32) -> R2 {
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_symbolic_temporary_uniformity.carbon:[[@LINE+11]]:1
+// CHECK:STDERR:        │ fn MakeR(generic R2: Core.Try where .BreakType = i32) -> R2 {
+// CHECK:STDERR:        · ──────────────────────────────┬──────────────────────────────
+// CHECK:STDERR:        ·                               ╰──┤ previously defined here [RedeclPrevDef]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn MakeR(generic R2: Core.Try where .BreakType = i32) -> R2 {
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                               ┗━━┫ error: redefinition of `fn MakeR`
+// CHECK:STDERR:        ·                                  ┃        [RedeclRedef]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn MakeR(generic R2: Core.Try where .BreakType = i32) -> R2 {
   return MakeR(R2);
 }
-  // CHECK:STDERR: fail_symbolic_temporary_uniformity.carbon:[[@LINE+4]]:3: error: cannot access member of interface `Core.Destroy` in type `R` that does not implement that interface [MissingImplInMemberAccess]
-  // CHECK:STDERR:   var unused x: R = MakeR(R);
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_symbolic_temporary_uniformity.carbon:[[@LINE+15]]:3
+  // CHECK:STDERR: ->     │   var unused x: R = MakeR(R);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `R` that implements
+  // CHECK:STDERR:        ·      ┃        `Core.Try where .(Core.Try.BreakType) = i32` into type
+  // CHECK:STDERR:        ·      ┃        implementing `Core.Destroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
+  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
+  // CHECK:STDERR:        · ───────────────────┬───────────────────
+  // CHECK:STDERR:        ·                    ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                       │ [DeductionGenericHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused x: R = MakeR(R);
   return R.FromBreak(0);
@@ -117,22 +156,38 @@ fn Widened(generic T: type) {
 }
 
 fn Trigger() {
-  // CHECK:STDERR: fail_sf6_rejected_instantiation.carbon:[[@LINE+17]]:3: error: unable to monomorphize specific `Widened(Fat)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   Widened(Fat);
-  // CHECK:STDERR:   ^~~~~~~
-  // CHECK:STDERR: fail_sf6_rejected_instantiation.carbon:[[@LINE-7]]:18: note: `MyResult(T, i32)` evaluates to incomplete type `MyResult(Fat, i32)` [IncompleteTypeInMonomorphization]
-  // CHECK:STDERR:   var unused mr: MyResult(T, i32) = MyResult(T, i32).Failure(0);
-  // CHECK:STDERR:                  ^~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_sf6_rejected_instantiation.carbon:[[@LINE-19]]:1: note: choice alternative payload type `Fat` is not trivially copyable and destructible in this specific [ChoicePayloadNotTrivialInSpecific]
-  // CHECK:STDERR: choice MyResult(T: type, E: type) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_sf6_rejected_instantiation.carbon:[[@LINE+33]]:3
+  // CHECK:STDERR:        │ choice MyResult(T: type, E: type) {
+  // CHECK:STDERR:        · ┬──────────────────────────────────
+  // CHECK:STDERR:        · ╰──┤ choice alternative payload type `Fat` is not trivially copyable and
+  // CHECK:STDERR:        ·    │ destructible in this specific
+  // CHECK:STDERR:        ·    │ [ChoicePayloadNotTrivialInSpecific]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   var unused mr: MyResult(T, i32) = MyResult(T, i32).Failure(0);
+  // CHECK:STDERR:        ·                  ┬───────────────
+  // CHECK:STDERR:        ·                  ╰──┤ `MyResult(T, i32)` evaluates to incomplete type
+  // CHECK:STDERR:        ·                     │ `MyResult(Fat, i32)`
+  // CHECK:STDERR:        ·                     │ [IncompleteTypeInMonomorphization]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Widened(Fat);
+  // CHECK:STDERR:        ·   ━━━┳━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: unable to monomorphize specific `Widened(Fat)`
+  // CHECK:STDERR:        ·         ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_sf6_rejected_instantiation.carbon:[[@LINE-14]]:37: error: unable to monomorphize specific `Failure(i32)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   var unused mr: MyResult(T, i32) = MyResult(T, i32).Failure(0);
-  // CHECK:STDERR:                                     ^~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_sf6_rejected_instantiation.carbon:[[@LINE-26]]:1: note: choice alternative payload type `Fat` is not trivially copyable and destructible in this specific [ChoicePayloadNotTrivialInSpecific]
-  // CHECK:STDERR: choice MyResult(T: type, E: type) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_sf6_rejected_instantiation.carbon:[[@LINE-23]]:37
+  // CHECK:STDERR:        │ choice MyResult(T: type, E: type) {
+  // CHECK:STDERR:        · ┬──────────────────────────────────
+  // CHECK:STDERR:        · ╰──┤ choice alternative payload type `Fat` is not trivially copyable and
+  // CHECK:STDERR:        ·    │ destructible in this specific
+  // CHECK:STDERR:        ·    │ [ChoicePayloadNotTrivialInSpecific]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   var unused mr: MyResult(T, i32) = MyResult(T, i32).Failure(0);
+  // CHECK:STDERR:        ·                                     ┳━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                                     ┗━━┫ error: unable to monomorphize specific
+  // CHECK:STDERR:        ·                                        ┃        `Failure(i32)`
+  // CHECK:STDERR:        ·                                        ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Widened(Fat);
 }

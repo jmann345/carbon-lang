@@ -12,9 +12,11 @@
 // statement as the block.
 
 fn F(y: i32) -> i32 {
-  // CHECK:STDERR: fail_let_else_missing_block.carbon:[[@LINE+4]]:23: error: expected braced code block [ExpectedCodeBlock]
-  // CHECK:STDERR:   let x: i32 = y else return 0;
-  // CHECK:STDERR:                       ^~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_let_else_missing_block.carbon:[[@LINE+6]]:23
+  // CHECK:STDERR: ->     │   let x: i32 = y else return 0;
+  // CHECK:STDERR:        ·                       ┳
+  // CHECK:STDERR:        ·                       ┗━━┫ error: expected braced code block [ExpectedCodeBlock]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let x: i32 = y else return 0;
   return x;

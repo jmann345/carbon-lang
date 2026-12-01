@@ -151,7 +151,7 @@ class StringBuf {
   // A view of the bytes, valid until `self` is destroyed or appended to.
   fn AsStr(self) -> str { return String.UnsafeMake(self.ptr, self.size); }
 
-  impl as Destroy {
+  impl as DestroyImpl {
     fn Op(ref self) { HeapFree(self.ptr); }
   }
 

@@ -80,13 +80,13 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !31 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Gen.call = call i32 @_CGen.Main.98ea571c96480402(i16 7), !dbg !34
+// CHECK:STDOUT:   %Gen.call = call i32 @_CGen.Main.e526b79b9af1ce7d(i16 7), !dbg !34
 // CHECK:STDOUT:   ret i32 %Gen.call, !dbg !37
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CGen.Main.98ea571c96480402(i16 %x) #0 !dbg !38 {
-// CHECK:STDOUT:   %1 = call i32 @"_CConvert.45e1f8de18643ddf:ImplicitAs.0bc6489996802dd4.Core.e49b19ea36cc6fd2"(i16 %x), !dbg !43
+// CHECK:STDOUT: define linkonce_odr i32 @_CGen.Main.e526b79b9af1ce7d(i16 %x) #0 !dbg !38 {
+// CHECK:STDOUT:   %1 = call i32 @"_CConvert.df8c28cb3df17b7d:ImplicitAs.c95da57eee1d2d0f.Core.c8aeda51bb0d804a"(i16 %x), !dbg !43
 // CHECK:STDOUT:   %2 = call i32 @"_CP:overload0.Main"(i32 %1), !dbg !44
 // CHECK:STDOUT:   ret i32 %2, !dbg !45
 // CHECK:STDOUT: }
@@ -96,7 +96,7 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: declare i32 @"_CP:overload1.Main"(i1)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.45e1f8de18643ddf:ImplicitAs.0bc6489996802dd4.Core.e49b19ea36cc6fd2"(i16 %self) #0 !dbg !48 {
+// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.df8c28cb3df17b7d:ImplicitAs.c95da57eee1d2d0f.Core.c8aeda51bb0d804a"(i16 %self) #0 !dbg !48 {
 // CHECK:STDOUT:   %1 = call i16 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.Core.cc6a1d911f1c2d3f"(i16 %self), !dbg !53
 // CHECK:STDOUT:   %2 = sext i16 %1 to i32, !dbg !56
 // CHECK:STDOUT:   ret i32 %2, !dbg !57
@@ -126,14 +126,14 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: !35 = !{!6, !28}
 // CHECK:STDOUT: !36 = !DISubroutineType(types: !35)
 // CHECK:STDOUT: !37 = !DILocation(line: 6, column: 19, scope: !31)
-// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "Gen", linkageName: "_CGen.Main.98ea571c96480402", scope: null, file: !4, line: 7, type: !36, spFlags: DISPFlagDefinition, unit: !27, retainedNodes: !46)
+// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "Gen", linkageName: "_CGen.Main.e526b79b9af1ce7d", scope: null, file: !4, line: 7, type: !36, spFlags: DISPFlagDefinition, unit: !27, retainedNodes: !46)
 // CHECK:STDOUT: !39 = !DILocalVariable(arg: 1, scope: !38, type: !28)
 // CHECK:STDOUT: !43 = !DILocation(line: 7, column: 57, scope: !38)
 // CHECK:STDOUT: !44 = !DILocation(line: 7, column: 55, scope: !38)
 // CHECK:STDOUT: !45 = !DILocation(line: 7, column: 48, scope: !38)
 // CHECK:STDOUT: !46 = !{!39}
 // CHECK:STDOUT: !47 = !DIFile(filename: "{{.*}}/prelude/types/int.carbon", directory: "")
-// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.45e1f8de18643ddf:ImplicitAs.0bc6489996802dd4.Core.e49b19ea36cc6fd2", scope: null, file: !47, line: 64, type: !36, spFlags: DISPFlagDefinition, unit: !27, retainedNodes: !58)
+// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.df8c28cb3df17b7d:ImplicitAs.c95da57eee1d2d0f.Core.c8aeda51bb0d804a", scope: null, file: !47, line: 64, type: !36, spFlags: DISPFlagDefinition, unit: !27, retainedNodes: !58)
 // CHECK:STDOUT: !49 = !DILocalVariable(arg: 1, scope: !48, type: !28)
 // CHECK:STDOUT: !53 = !DILocation(line: 66, column: 17, scope: !48)
 // CHECK:STDOUT: !54 = !{!28, !28}

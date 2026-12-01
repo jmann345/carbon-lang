@@ -54,7 +54,7 @@ class Counted {
       return {.v = self.v, .copies = self.copies, .destroys = self.destroys};
     }
   }
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(ref self) {
       ++*self.destroys;
     }

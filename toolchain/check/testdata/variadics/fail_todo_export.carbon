@@ -16,9 +16,12 @@ import Cpp;
 
 fn Consume(unused x: i32) {}
 
-// CHECK:STDERR: fail_todo_export_variadic.carbon:[[@LINE+4]]:1: error: semantics TODO: `exporting a variadic function to C++` [SemanticsTodo]
-// CHECK:STDERR: fn Sum(... each n: i32) {
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_export_variadic.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ fn Sum(... each n: i32) {
+// CHECK:STDERR:        · ━━━━━━━━━━━━┳━━━━━━━━━━━━
+// CHECK:STDERR:        ·             ┗━━┫ error: semantics TODO: `exporting a variadic function to C++`
+// CHECK:STDERR:        ·                ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Sum(... each n: i32) {
   ... Consume(each n);
@@ -26,9 +29,12 @@ fn Sum(... each n: i32) {
 
 inline Cpp '''
 void CallSum() {
-  // CHECK:STDERR: fail_todo_export_variadic.carbon:[[@LINE+4]]:11: error: no member named 'Sum' in namespace 'Carbon' [CppInteropParseError]
-  // CHECK:STDERR:    20 |   Carbon::Sum(1, 2);
-  // CHECK:STDERR:       |           ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_export_variadic.carbon:[[@LINE+7]]:11
+  // CHECK:STDERR: ->     │   Carbon::Sum(1, 2);
+  // CHECK:STDERR:        ·           ━┳━
+  // CHECK:STDERR:        ·            ┗━━┫ error: no member named 'Sum' in namespace 'Carbon'
+  // CHECK:STDERR:        ·               ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Carbon::Sum(1, 2);
 }

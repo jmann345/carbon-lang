@@ -114,12 +114,14 @@ import Cpp library "sum.h";
 // The mock `optional<const int>` is trivially copyable, so the qualified
 // alternative is the rule that fails (§1.3 rule 3).
 fn F() {
-  // CHECK:STDERR: fail_todo_qualified_alternative.carbon:[[@LINE+7]]:9: error: C++ type `std::optional<const int>` has no Carbon sum type [CppSumTypeNotMapped]
-  // CHECK:STDERR:   match (Cpp.MakeConst()) {
-  // CHECK:STDERR:         ^~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_todo_qualified_alternative.carbon:[[@LINE+4]]:9: note: alternative 0 has qualified or reference type `const int` [CppSumTypeQualifiedAlternative]
-  // CHECK:STDERR:   match (Cpp.MakeConst()) {
-  // CHECK:STDERR:         ^~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_qualified_alternative.carbon:[[@LINE+9]]:9
+  // CHECK:STDERR: ->     │   match (Cpp.MakeConst()) {
+  // CHECK:STDERR:        ·         ━━┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: C++ type `std::optional<const int>` has no Carbon sum type
+  // CHECK:STDERR:        ·           │  ┃        [CppSumTypeNotMapped]
+  // CHECK:STDERR:        ·           ╰────┤ alternative 0 has qualified or reference type `const int`
+  // CHECK:STDERR:        ·                │ [CppSumTypeQualifiedAlternative]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (Cpp.MakeConst()) {
     default => {}
@@ -134,12 +136,15 @@ import Cpp library "sum.h";
 
 // A class with a non-trivial destructor (§1.3 rule 1).
 fn N() {
-  // CHECK:STDERR: fail_todo_non_trivial.carbon:[[@LINE+7]]:9: error: C++ type `std::optional<NonTrivial>` has no Carbon sum type [CppSumTypeNotMapped]
-  // CHECK:STDERR:   match (Cpp.MakeNonTrivial()) {
-  // CHECK:STDERR:         ^~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_todo_non_trivial.carbon:[[@LINE+4]]:9: note: `std::optional<NonTrivial>` is not trivially copyable and trivially destructible [CppSumTypeNotTriviallyCopyable]
-  // CHECK:STDERR:   match (Cpp.MakeNonTrivial()) {
-  // CHECK:STDERR:         ^~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_non_trivial.carbon:[[@LINE+10]]:9
+  // CHECK:STDERR: ->     │   match (Cpp.MakeNonTrivial()) {
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: C++ type `std::optional<NonTrivial>` has no Carbon sum type
+  // CHECK:STDERR:        ·         │  ┃        [CppSumTypeNotMapped]
+  // CHECK:STDERR:        ·         ╰────┤ `std::optional<NonTrivial>` is not trivially copyable and
+  // CHECK:STDERR:        ·              │ trivially destructible
+  // CHECK:STDERR:        ·              │ [CppSumTypeNotTriviallyCopyable]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (Cpp.MakeNonTrivial()) {
     default => {}
@@ -154,9 +159,15 @@ import Cpp library "sum.h";
 
 // A C++ sum type converts only to its own Carbon sum type.
 fn G() {
-  // CHECK:STDERR: fail_conversion_mismatch.carbon:[[@LINE+4]]:51: error: C++ type `std::optional<int>` converts only to its own Carbon sum type `Core.CppCompat.StdOptional(i32)` or to the `Core.Optional` of its payload, not to `Core.CppCompat.StdOptional(i64)` [CppSumTypeMismatch]
-  // CHECK:STDERR:   let unused s: Core.CppCompat.StdOptional(i64) = Cpp.MakeOptional(1);
-  // CHECK:STDERR:                                                   ^~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_conversion_mismatch.carbon:[[@LINE+10]]:51
+  // CHECK:STDERR: ->     │   let unused s: Core.CppCompat.StdOptional(i64) = Cpp.MakeOptional(1);
+  // CHECK:STDERR:        ·                                                   ━━━━━━━━━┳━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: C++ type `std::optional<int>` converts only to its own Carbon sum type
+  // CHECK:STDERR:        · ┃        `Core.CppCompat.StdOptional(i32)` or to the `Core.Optional` of its
+  // CHECK:STDERR:        · ┃        payload, not to `Core.CppCompat.StdOptional(i64)`
+  // CHECK:STDERR:        · ┃        [CppSumTypeMismatch]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused s: Core.CppCompat.StdOptional(i64) = Cpp.MakeOptional(1);
 }
@@ -169,13 +180,22 @@ import Cpp library "sum.h";
 
 // A `std::optional<int>` converts in one step to `Core.Optional(i32)` only.
 fn H() {
-  // CHECK:STDERR: fail_core_optional_mismatch.carbon:[[@LINE+8]]:38: error: C++ type `std::optional<int>` converts only to its own Carbon sum type `Core.CppCompat.StdOptional(i32)` or to the `Core.Optional` of its payload, not to `Core.Optional(i64 as Core.OptionalStorage)` [CppSumTypeMismatch]
-  // CHECK:STDERR:   let unused o: Core.Optional(i64) = Cpp.MakeOptional(1);
-  // CHECK:STDERR:                                      ^~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_core_optional_mismatch.carbon:[[@LINE+17]]:38
+  // CHECK:STDERR: ->     │   let unused o: Core.Optional(i64) = Cpp.MakeOptional(1);
+  // CHECK:STDERR:        ·                                      ━━━━━━━━━┳━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: C++ type `std::optional<int>` converts only to its own Carbon sum type
+  // CHECK:STDERR:        · ┃        `Core.CppCompat.StdOptional(i32)` or to the `Core.Optional` of its
+  // CHECK:STDERR:        · ┃        payload, not to `Core.Optional(i64 as Core.OptionalStorage)`
+  // CHECK:STDERR:        · ┃        [CppSumTypeMismatch]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: {{.*}}/prelude/types/cpp/sum.carbon:30:1: error: semantics TODO: `interop with non-identifier package name` [SemanticsTodo]
-  // CHECK:STDERR: choice CppCompat.StdOptional(T: type) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/cpp/sum.carbon:30:1
+  // CHECK:STDERR: ->     │ choice CppCompat.StdOptional(T: type) {
+  // CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: semantics TODO: `interop with non-identifier package name`
+  // CHECK:STDERR:        ·              ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused o: Core.Optional(i64) = Cpp.MakeOptional(1);
 }
@@ -198,18 +218,25 @@ import Cpp library "sum.h";
 
 // A `Core.CppCompat` sum type in a signature that C++ calls is not exported;
 // the C++ class is the exportable spelling.
-// CHECK:STDERR: fail_todo_export_sum_type.carbon:[[@LINE+4]]:1: error: semantics TODO: `failed to map Carbon return type to C++ type` [SemanticsTodo]
-// CHECK:STDERR: fn MakeView(x: i32) -> Core.CppCompat.StdOptional(i32) {
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_export_sum_type.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ fn MakeView(x: i32) -> Core.CppCompat.StdOptional(i32) {
+// CHECK:STDERR:        · ━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO: `failed to map Carbon return type to C++ type`
+// CHECK:STDERR:        ·          ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn MakeView(x: i32) -> Core.CppCompat.StdOptional(i32) {
   return Core.CppCompat.StdOptional(i32).Some(x);
 }
 
 inline Cpp '''
-// CHECK:STDERR: fail_todo_export_sum_type.carbon:[[@LINE+4]]:28: error: no member named 'MakeView' in namespace 'Carbon' [CppInteropParseError]
-// CHECK:STDERR:    21 | inline int Use() { Carbon::MakeView(3); return 1; }
-// CHECK:STDERR:       |                            ^~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_export_sum_type.carbon:[[@LINE+8]]:28
+// CHECK:STDERR: ->     │ inline int Use() { Carbon::MakeView(3); return 1; }
+// CHECK:STDERR:        ·                            ┳━━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: no member named 'MakeView' in namespace
+// CHECK:STDERR:        ·                               ┃        'Carbon'
+// CHECK:STDERR:        ·                               ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 inline int Use() { Carbon::MakeView(3); return 1; }
 ''';
@@ -224,13 +251,21 @@ import Cpp library "sum.h";
 // to another specialization through C++'s converting constructor, which would
 // narrow or widen the payload silently (§1.5).
 fn L() -> i64 {
-  // CHECK:STDERR: fail_reverse_other_specialization.carbon:[[@LINE+8]]:23: error: `Core.CppCompat.StdOptional(i32)` converts to C++ only as the `std::optional` or `std::variant` whose Carbon sum type it is, not to `std::optional<long>` [CppSumTypeReverseMismatch]
-  // CHECK:STDERR:   return Cpp.TakeLong(Core.CppCompat.StdOptional(i32).Some(3));
-  // CHECK:STDERR:                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_reverse_other_specialization.carbon:[[@LINE-9]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./sum.h:80:42: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: inline auto TakeLong(std::optional<long> o) -> long {
-  // CHECK:STDERR:                                          ^
+  // CHECK:STDERR:        ╭─┤ fail_reverse_other_specialization.carbon:[[@LINE+16]]:23
+  // CHECK:STDERR: ->     │   return Cpp.TakeLong(Core.CppCompat.StdOptional(i32).Some(3));
+  // CHECK:STDERR:        ·                       ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                       ┗━━┫ error: `Core.CppCompat.StdOptional(i32)` converts to
+  // CHECK:STDERR:        ·                          ┃        C++ only as the `std::optional` or
+  // CHECK:STDERR:        ·                          ┃        `std::variant` whose Carbon sum type it is,
+  // CHECK:STDERR:        ·                          ┃        not to `std::optional<long>`
+  // CHECK:STDERR:        ·                          ┃        [CppSumTypeReverseMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./sum.h
+  // CHECK:STDERR:        │ inline auto TakeLong(std::optional<long> o) -> long {
+  // CHECK:STDERR:        ·                                          ┬
+  // CHECK:STDERR:        ·                                          ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                             │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Cpp.TakeLong(Core.CppCompat.StdOptional(i32).Some(3));
 }
@@ -243,13 +278,21 @@ import Cpp library "sum.h";
 
 // Nor to a class with a converting constructor from that class.
 fn W() -> i32 {
-  // CHECK:STDERR: fail_reverse_converting_class.carbon:[[@LINE+8]]:26: error: `Core.CppCompat.StdOptional(i32)` converts to C++ only as the `std::optional` or `std::variant` whose Carbon sum type it is, not to `Wrapper` [CppSumTypeReverseMismatch]
-  // CHECK:STDERR:   return Cpp.TakeWrapper(Core.CppCompat.StdOptional(i32).Some(3));
-  // CHECK:STDERR:                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_reverse_converting_class.carbon:[[@LINE-7]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./sum.h:89:33: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: inline auto TakeWrapper(Wrapper w) -> int { return w.n; }
-  // CHECK:STDERR:                                 ^
+  // CHECK:STDERR:        ╭─┤ fail_reverse_converting_class.carbon:[[@LINE+16]]:26
+  // CHECK:STDERR: ->     │   return Cpp.TakeWrapper(Core.CppCompat.StdOptional(i32).Some(3));
+  // CHECK:STDERR:        ·                          ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                          ┗━━┫ error: `Core.CppCompat.StdOptional(i32)` converts
+  // CHECK:STDERR:        ·                             ┃        to C++ only as the `std::optional` or
+  // CHECK:STDERR:        ·                             ┃        `std::variant` whose Carbon sum type it is,
+  // CHECK:STDERR:        ·                             ┃        not to `Wrapper`
+  // CHECK:STDERR:        ·                             ┃        [CppSumTypeReverseMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./sum.h
+  // CHECK:STDERR:        │ inline auto TakeWrapper(Wrapper w) -> int { return w.n; }
+  // CHECK:STDERR:        ·                                 ┬
+  // CHECK:STDERR:        ·                                 ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                    │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Cpp.TakeWrapper(Core.CppCompat.StdOptional(i32).Some(3));
 }
@@ -263,9 +306,12 @@ import Cpp library "sum.h";
 // A C++ sum class inside a tuple scrutinee is not converted (§1.11).
 fn T() {
   let t: (Cpp.std.optional(i32), i32) = (Cpp.MakeOptional(1), 2);
-  // CHECK:STDERR: fail_todo_tuple_scrutinee.carbon:[[@LINE+4]]:9: error: semantics TODO: `match on unsupported scrutinee type` [SemanticsTodo]
-  // CHECK:STDERR:   match (t) {
-  // CHECK:STDERR:         ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_tuple_scrutinee.carbon:[[@LINE+7]]:9
+  // CHECK:STDERR: ->     │   match (t) {
+  // CHECK:STDERR:        ·         ━┳━
+  // CHECK:STDERR:        ·          ┗━━┫ error: semantics TODO: `match on unsupported scrutinee type`
+  // CHECK:STDERR:        ·             ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (t) {
     default => {}
@@ -283,9 +329,14 @@ import Cpp library "sum.h";
 // existing conditional-operand cleanup TODO (§1.11).
 fn I(c: bool) {
   let unused s: Core.CppCompat.StdOptional(i32) =
-      // CHECK:STDERR: fail_todo_if_arm.carbon:[[@LINE+4]]:12: error: semantics TODO: `destroying temporaries of a conditionally evaluated operand whose value is not passed by copy` [SemanticsTodo]
-      // CHECK:STDERR:       if c then Cpp.MakeOptional(1) else Cpp.MakeOptional(0);
-      // CHECK:STDERR:            ^~~~~~~~~~~~~~~~~~~~~~~~
+      // CHECK:STDERR:        ╭─┤ fail_todo_if_arm.carbon:[[@LINE+9]]:12
+      // CHECK:STDERR: ->     │       if c then Cpp.MakeOptional(1) else Cpp.MakeOptional(0);
+      // CHECK:STDERR:        ·            ━━━━━━━━━━━━┳━━━━━━━━━━━
+      // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━┛
+      // CHECK:STDERR:        · ┃ error: semantics TODO:
+      // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value is not passed by copy`
+      // CHECK:STDERR:        · ┃        [SemanticsTodo]
+      // CHECK:STDERR:        ╰────
       // CHECK:STDERR:
       if c then Cpp.MakeOptional(1) else Cpp.MakeOptional(0);
 }
@@ -303,12 +354,20 @@ fn Pass[template T: type](x: T) -> Core.CppCompat.StdOptional(i32) {
 }
 
 fn U() {
-  // CHECK:STDERR: fail_todo_template_conversion.carbon:[[@LINE+7]]:51: error: unable to monomorphize specific `Pass(Cpp.std.__1.optional)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   let unused s: Core.CppCompat.StdOptional(i32) = Pass(Cpp.MakeOptional(1));
-  // CHECK:STDERR:                                                   ^~~~
-  // CHECK:STDERR: fail_todo_template_conversion.carbon:[[@LINE-7]]:3: note: semantics TODO: `conversion of a C++ `std::optional` or `std::variant` outside a function body (at file scope, or deferred to a template's instantiation)` [SemanticsTodo]
-  // CHECK:STDERR:   return x;
-  // CHECK:STDERR:   ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_template_conversion.carbon:[[@LINE+15]]:51
+  // CHECK:STDERR:        │   return x;
+  // CHECK:STDERR:        ·   ────┬────
+  // CHECK:STDERR:        · ╭─────╯
+  // CHECK:STDERR:        · │ semantics TODO:
+  // CHECK:STDERR:        · │ `conversion of a C++ `std::optional` or `std::variant` outside a function body (at file scope, or deferred to a template's instantiation)`
+  // CHECK:STDERR:        · │ [SemanticsTodo]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   let unused s: Core.CppCompat.StdOptional(i32) = Pass(Cpp.MakeOptional(1));
+  // CHECK:STDERR:        ·                                                   ━━┳━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: unable to monomorphize specific `Pass(Cpp.std.__1.optional)`
+  // CHECK:STDERR:        · ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused s: Core.CppCompat.StdOptional(i32) = Pass(Cpp.MakeOptional(1));
 }
@@ -317,6 +376,18 @@ fn U() {
 
 #include "sum.h"
 
+// CHECK:STDERR:        ╷ ╭── included from: fail_todo_rvalue_ref_param.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./sink.h:[[@LINE+11]]:45
+// CHECK:STDERR: ->     │ inline auto TakeRvalue(std::optional<int>&& o) -> int {
+// CHECK:STDERR:        ·                                             ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `conversion of a C++ `std::optional` or `std::variant` with no source expression`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ·                                             ╰──┤ initializing function parameter
+// CHECK:STDERR:        ·                                                │ [InCallToFunctionParam]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 inline auto TakeRvalue(std::optional<int>&& o) -> int {
   return o.has_value() ? o.value() : -1;
 }
@@ -325,6 +396,18 @@ inline auto Put(const std::optional<int>& o) -> int {
   return o.has_value() ? 100 + o.value() : -100;
 }
 
+// CHECK:STDERR:        ╷ ╭── included from: fail_todo_rvalue_ref_param.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./sink.h:[[@LINE+11]]:38
+// CHECK:STDERR: ->     │ inline auto Put(std::optional<int>&& o) -> int {
+// CHECK:STDERR:        ·                                      ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `conversion of a C++ `std::optional` or `std::variant` with no source expression`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ·                                      ╰──┤ initializing function parameter
+// CHECK:STDERR:        ·                                         │ [InCallToFunctionParam]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 inline auto Put(std::optional<int>&& o) -> int {
   return o.has_value() ? 200 + o.value() : -200;
 }
@@ -333,24 +416,6 @@ inline auto Put(std::optional<int>&& o) -> int {
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_rvalue_ref_param.carbon:[[@LINE+18]]:10: in file included here [InCppInclude]
-// CHECK:STDERR: ./sink.h:4:45: error: semantics TODO: `conversion of a C++ `std::optional` or `std::variant` with no source expression` [SemanticsTodo]
-// CHECK:STDERR: inline auto TakeRvalue(std::optional<int>&& o) -> int {
-// CHECK:STDERR:                                             ^
-// CHECK:STDERR: fail_todo_rvalue_ref_param.carbon:[[@LINE+14]]:10: in file included here [InCppInclude]
-// CHECK:STDERR: ./sink.h:4:45: note: initializing function parameter [InCallToFunctionParam]
-// CHECK:STDERR: inline auto TakeRvalue(std::optional<int>&& o) -> int {
-// CHECK:STDERR:                                             ^
-// CHECK:STDERR:
-// CHECK:STDERR: fail_todo_rvalue_ref_param.carbon:[[@LINE+9]]:10: in file included here [InCppInclude]
-// CHECK:STDERR: ./sink.h:12:38: error: semantics TODO: `conversion of a C++ `std::optional` or `std::variant` with no source expression` [SemanticsTodo]
-// CHECK:STDERR: inline auto Put(std::optional<int>&& o) -> int {
-// CHECK:STDERR:                                      ^
-// CHECK:STDERR: fail_todo_rvalue_ref_param.carbon:[[@LINE+5]]:10: in file included here [InCppInclude]
-// CHECK:STDERR: ./sink.h:12:38: note: initializing function parameter [InCallToFunctionParam]
-// CHECK:STDERR: inline auto Put(std::optional<int>&& o) -> int {
-// CHECK:STDERR:                                      ^
-// CHECK:STDERR:
 import Cpp library "sink.h";
 
 // A sum value or `Core.Optional` passed to a C++ `T&&` parameter, alone or the
@@ -382,6 +447,24 @@ namespace std {
   class variant;
 }
 
+// CHECK:STDERR:        ╷ ╭── included from: fail_incomplete_specialization.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./incomplete.h:[[@LINE+17]]:6
+// CHECK:STDERR:        │   class optional;
+// CHECK:STDERR:        ·         ┬
+// CHECK:STDERR:        ·         ╰──┤ template is declared here [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ auto Take(std::optional<int> o) noexcept -> int;
+// CHECK:STDERR:        ·      ┳
+// CHECK:STDERR:        ·      ┗━━┫ error: implicit instantiation of undefined template
+// CHECK:STDERR:        ·         ┃        'std::optional<int>'
+// CHECK:STDERR:        ·         ┃        [CppInteropParseError]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_incomplete_specialization.carbon
+// CHECK:STDERR:        │   return Cpp.Take(*p);
+// CHECK:STDERR:        ·          ──────┬─────
+// CHECK:STDERR:        ·                ╰──┤ in thunk for C++ function used here [InCppThunk]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 auto Take(std::optional<int> o) noexcept -> int;
 auto TakeRef(const std::optional<int>& o) noexcept -> int;
 auto TakeVariant(std::variant<int, short> v) noexcept -> int;
@@ -390,14 +473,6 @@ auto TakeVariant(std::variant<int, short> v) noexcept -> int;
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE+8]]:10: in file included here [InCppInclude]
-// CHECK:STDERR: ./incomplete.h:12:6: error: implicit instantiation of undefined template 'std::optional<int>' [CppInteropParseError]
-// CHECK:STDERR:    12 | auto Take(std::optional<int> o) noexcept -> int;
-// CHECK:STDERR:       |      ^
-// CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE+4]]:10: in file included here [InCppInclude]
-// CHECK:STDERR: ./incomplete.h:6:9: note: template is declared here [CppInteropParseNote]
-// CHECK:STDERR:     6 |   class optional;
-// CHECK:STDERR:       |         ^
 import Cpp library "incomplete.h";
 
 // No specialization of a template that C++ declares and does not define can be
@@ -405,116 +480,174 @@ import Cpp library "incomplete.h";
 // `Core.Optional` is not offered to C++ as one (§1.5), and a C++ value of one
 // has no Carbon sum type (§1.11).
 fn Twin(p: Cpp.std.optional(i32)*) -> i32 {
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE+20]]:10: note: in thunk for C++ function used here [InCppThunk]
-  // CHECK:STDERR:   return Cpp.Take(*p);
-  // CHECK:STDERR:          ^~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+26]]:19
+  // CHECK:STDERR: ->     │   return Cpp.Take(*p);
+  // CHECK:STDERR:        ·                   ┳━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: forming value of incomplete type
+  // CHECK:STDERR:        ·                      ┃        `Cpp.std.optional`
+  // CHECK:STDERR:        ·                      ┃        [IncompleteTypeInValueConversion]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ ╭── included from: fail_incomplete_specialization.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./incomplete.h
+  // CHECK:STDERR:        │   class optional;
+  // CHECK:STDERR:        ·         ┬
+  // CHECK:STDERR:        ·         ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ auto Take(std::optional<int> o) noexcept -> int;
+  // CHECK:STDERR:        ·                              ┬
+  // CHECK:STDERR:        ·                              ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                 │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE+16]]:19: error: forming value of incomplete type `Cpp.std.optional` [IncompleteTypeInValueConversion]
-  // CHECK:STDERR:   return Cpp.Take(*p);
-  // CHECK:STDERR:                   ^~
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE-14]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./incomplete.h:6:9: note: class was forward declared here [ClassForwardDeclaredHere]
-  // CHECK:STDERR:   class optional;
-  // CHECK:STDERR:         ^
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE-18]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./incomplete.h:12:30: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: auto Take(std::optional<int> o) noexcept -> int;
-  // CHECK:STDERR:                              ^
-  // CHECK:STDERR:
-  // CHECK:STDERR: {{.*}}/prelude/types/cpp/sum.carbon:30:1: error: semantics TODO: `interop with non-identifier package name` [SemanticsTodo]
-  // CHECK:STDERR: choice CppCompat.StdOptional(T: type) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/cpp/sum.carbon:30:1
+  // CHECK:STDERR: ->     │ choice CppCompat.StdOptional(T: type) {
+  // CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: semantics TODO: `interop with non-identifier package name`
+  // CHECK:STDERR:        ·              ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Cpp.Take(*p);
 }
 
 fn F() -> i32 {
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE+8]]:19: error: call argument of type `Core.CppCompat.StdOptional(i32)` is not supported [CppCallArgTypeNotSupported]
-  // CHECK:STDERR:   return Cpp.Take(Core.CppCompat.StdOptional(i32).Some(1));
-  // CHECK:STDERR:                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+15]]:19
+  // CHECK:STDERR: ->     │   return Cpp.Take(Core.CppCompat.StdOptional(i32).Some(1));
+  // CHECK:STDERR:        ·                   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: call argument of type
+  // CHECK:STDERR:        ·                      ┃        `Core.CppCompat.StdOptional(i32)` is not supported
+  // CHECK:STDERR:        ·                      ┃        [CppCallArgTypeNotSupported]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: {{.*}}/prelude/types/optional.carbon:30:1: error: semantics TODO: `interop with non-identifier package name` [SemanticsTodo]
-  // CHECK:STDERR: class Optional(T: OptionalStorage) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/optional.carbon:30:1
+  // CHECK:STDERR: ->     │ class Optional(T: OptionalStorage) {
+  // CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: semantics TODO: `interop with non-identifier package name`
+  // CHECK:STDERR:        ·              ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Cpp.Take(Core.CppCompat.StdOptional(i32).Some(1));
 }
 
 fn G() -> i32 {
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE+8]]:19: error: call argument of type `Core.Optional(i32 as Core.OptionalStorage)` is not supported [CppCallArgTypeNotSupported]
-  // CHECK:STDERR:   return Cpp.Take(Core.Optional(i32).Some(2));
-  // CHECK:STDERR:                   ^~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+16]]:19
+  // CHECK:STDERR: ->     │   return Cpp.Take(Core.Optional(i32).Some(2));
+  // CHECK:STDERR:        ·                   ┳━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: call argument of type
+  // CHECK:STDERR:        ·                      ┃        `Core.Optional(i32 as Core.OptionalStorage)` is
+  // CHECK:STDERR:        ·                      ┃        not supported
+  // CHECK:STDERR:        ·                      ┃        [CppCallArgTypeNotSupported]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: {{.*}}/prelude/types/cpp/sum.carbon:30:1: error: semantics TODO: `interop with non-identifier package name` [SemanticsTodo]
-  // CHECK:STDERR: choice CppCompat.StdOptional(T: type) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/cpp/sum.carbon:30:1
+  // CHECK:STDERR: ->     │ choice CppCompat.StdOptional(T: type) {
+  // CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: semantics TODO: `interop with non-identifier package name`
+  // CHECK:STDERR:        ·              ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Cpp.Take(Core.Optional(i32).Some(2));
 }
 
 fn H() -> i32 {
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE+8]]:22: error: call argument of type `Core.CppCompat.StdOptional(i32)` is not supported [CppCallArgTypeNotSupported]
-  // CHECK:STDERR:   return Cpp.TakeRef(Core.CppCompat.StdOptional(i32).Some(3));
-  // CHECK:STDERR:                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+16]]:22
+  // CHECK:STDERR: ->     │   return Cpp.TakeRef(Core.CppCompat.StdOptional(i32).Some(3));
+  // CHECK:STDERR:        ·                      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                      ┗━━┫ error: call argument of type
+  // CHECK:STDERR:        ·                         ┃        `Core.CppCompat.StdOptional(i32)` is not
+  // CHECK:STDERR:        ·                         ┃        supported
+  // CHECK:STDERR:        ·                         ┃        [CppCallArgTypeNotSupported]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: {{.*}}/prelude/types/cpp/sum.carbon:39:1: error: semantics TODO: `interop with non-identifier package name` [SemanticsTodo]
-  // CHECK:STDERR: choice CppCompat.StdVariant2(T0: type, T1: type) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/cpp/sum.carbon:39:1
+  // CHECK:STDERR: ->     │ choice CppCompat.StdVariant2(T0: type, T1: type) {
+  // CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: semantics TODO: `interop with non-identifier package name`
+  // CHECK:STDERR:        ·              ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Cpp.TakeRef(Core.CppCompat.StdOptional(i32).Some(3));
 }
 
 fn V() -> i32 {
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE+8]]:26: error: call argument of type `Core.CppCompat.StdVariant2(i32, i16)` is not supported [CppCallArgTypeNotSupported]
-  // CHECK:STDERR:   return Cpp.TakeVariant(Core.CppCompat.StdVariant2(i32, i16).Alt0(4));
-  // CHECK:STDERR:                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+16]]:26
+  // CHECK:STDERR: ->     │   return Cpp.TakeVariant(Core.CppCompat.StdVariant2(i32, i16).Alt0(4));
+  // CHECK:STDERR:        ·                          ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                          ┗━━┫ error: call argument of type
+  // CHECK:STDERR:        ·                             ┃        `Core.CppCompat.StdVariant2(i32, i16)` is
+  // CHECK:STDERR:        ·                             ┃        not supported
+  // CHECK:STDERR:        ·                             ┃        [CppCallArgTypeNotSupported]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: {{.*}}/prelude/types/cpp/sum.carbon:30:1: error: semantics TODO: `interop with non-identifier package name` [SemanticsTodo]
-  // CHECK:STDERR: choice CppCompat.StdOptional(T: type) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/cpp/sum.carbon:30:1
+  // CHECK:STDERR: ->     │ choice CppCompat.StdOptional(T: type) {
+  // CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: semantics TODO: `interop with non-identifier package name`
+  // CHECK:STDERR:        ·              ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Cpp.TakeVariant(Core.CppCompat.StdVariant2(i32, i16).Alt0(4));
 }
 
 fn Back(p: Cpp.std.optional(i32)*) -> Core.CppCompat.StdOptional(i32) {
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE+19]]:3: error: argument to C++ call has incomplete type `Cpp.std.optional` [IncompleteTypeInCopyWitness]
-  // CHECK:STDERR:   return *p;
-  // CHECK:STDERR:   ^~~~~~~~~~
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE-82]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./incomplete.h:6:9: note: class was forward declared here [ClassForwardDeclaredHere]
-  // CHECK:STDERR:   class optional;
-  // CHECK:STDERR:         ^
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+31]]:3
+  // CHECK:STDERR: ->     │   return *p;
+  // CHECK:STDERR:        ·   ━━━━━┳━━━━
+  // CHECK:STDERR:        ·        ┗━━┫ error: argument to C++ call has incomplete type `Cpp.std.optional`
+  // CHECK:STDERR:        ·           ┃        [IncompleteTypeInCopyWitness]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ ╭── included from: fail_incomplete_specialization.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./incomplete.h
+  // CHECK:STDERR:        │   class optional;
+  // CHECK:STDERR:        ·         ┬
+  // CHECK:STDERR:        ·         ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE+11]]:3: error: cannot implicitly convert expression of type `Cpp.std.optional` to `Core.CppCompat.StdOptional(i32)` [ConversionFailure]
-  // CHECK:STDERR:   return *p;
-  // CHECK:STDERR:   ^~~~~~~~~~
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE+8]]:3: note: type `Cpp.std.optional` does not implement interface `Core.ImplicitAs(Core.CppCompat.StdOptional(i32))` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   return *p;
-  // CHECK:STDERR:   ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+18]]:3
+  // CHECK:STDERR: ->     │   return *p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.std.optional` to
+  // CHECK:STDERR:        ·   │  ┃        `Core.CppCompat.StdOptional(i32)`
+  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.std.optional` does not implement interface
+  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Core.CppCompat.StdOptional(i32))`
+  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: {{.*}}/prelude/types/cpp/sum.carbon:39:1: error: semantics TODO: `interop with non-identifier package name` [SemanticsTodo]
-  // CHECK:STDERR: choice CppCompat.StdVariant2(T0: type, T1: type) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/cpp/sum.carbon:39:1
+  // CHECK:STDERR: ->     │ choice CppCompat.StdVariant2(T0: type, T1: type) {
+  // CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: semantics TODO: `interop with non-identifier package name`
+  // CHECK:STDERR:        ·              ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return *p;
 }
 
 fn BackVariant(p: Cpp.std.variant(i32, i16)*)
     -> Core.CppCompat.StdVariant2(i32, i16) {
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE+15]]:3: error: argument to C++ call has incomplete type `Cpp.std.variant` [IncompleteTypeInCopyWitness]
-  // CHECK:STDERR:   return *p;
-  // CHECK:STDERR:   ^~~~~~~~~~
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE-106]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./incomplete.h:9:9: note: class was forward declared here [ClassForwardDeclaredHere]
-  // CHECK:STDERR:   class variant;
-  // CHECK:STDERR:         ^
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+24]]:3
+  // CHECK:STDERR: ->     │   return *p;
+  // CHECK:STDERR:        ·   ━━━━━┳━━━━
+  // CHECK:STDERR:        ·        ┗━━┫ error: argument to C++ call has incomplete type `Cpp.std.variant`
+  // CHECK:STDERR:        ·           ┃        [IncompleteTypeInCopyWitness]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ ╭── included from: fail_incomplete_specialization.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./incomplete.h
+  // CHECK:STDERR:        │   class variant;
+  // CHECK:STDERR:        ·         ┬
+  // CHECK:STDERR:        ·         ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE+7]]:3: error: cannot implicitly convert expression of type `Cpp.std.variant` to `Core.CppCompat.StdVariant2(i32, i16)` [ConversionFailure]
-  // CHECK:STDERR:   return *p;
-  // CHECK:STDERR:   ^~~~~~~~~~
-  // CHECK:STDERR: fail_incomplete_specialization.carbon:[[@LINE+4]]:3: note: type `Cpp.std.variant` does not implement interface `Core.ImplicitAs(Core.CppCompat.StdVariant2(i32, i16))` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   return *p;
-  // CHECK:STDERR:   ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR: ->     │   return *p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.std.variant` to
+  // CHECK:STDERR:        ·   │  ┃        `Core.CppCompat.StdVariant2(i32, i16)`
+  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.std.variant` does not implement interface
+  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Core.CppCompat.StdVariant2(i32, i16))`
+  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return *p;
 }
@@ -534,6 +667,24 @@ namespace std {
   }
 }
 
+// CHECK:STDERR:        ╷ ╭── included from: fail_undefined_explicit_specialization.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./declared_specialization.h:[[@LINE+17]]:6
+// CHECK:STDERR:        │     class optional<short>;
+// CHECK:STDERR:        ·           ┬
+// CHECK:STDERR:        ·           ╰──┤ forward declaration of 'std::optional<short>'
+// CHECK:STDERR:        ·              │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ auto TakeShort(std::optional<short> o) noexcept -> int;
+// CHECK:STDERR:        ·      ━━━━┳━━━━
+// CHECK:STDERR:        ·          ┗━━┫ error: argument type 'std::optional<short>' is incomplete
+// CHECK:STDERR:        ·             ┃        [CppInteropParseError]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_undefined_explicit_specialization.carbon
+// CHECK:STDERR:        │   return Cpp.TakeShort(*p);
+// CHECK:STDERR:        ·          ────────┬────────
+// CHECK:STDERR:        ·                  ╰──┤ in thunk for C++ function used here [InCppThunk]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 auto TakeShort(std::optional<short> o) noexcept -> int;
 auto TakeIntOrShort(std::variant<int, short> v) noexcept -> int;
 
@@ -541,93 +692,124 @@ auto TakeIntOrShort(std::variant<int, short> v) noexcept -> int;
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_undefined_explicit_specialization.carbon:[[@LINE+8]]:10: in file included here [InCppInclude]
-// CHECK:STDERR: ./declared_specialization.h:15:6: error: argument type 'std::optional<short>' is incomplete [CppInteropParseError]
-// CHECK:STDERR:    15 | auto TakeShort(std::optional<short> o) noexcept -> int;
-// CHECK:STDERR:       |      ^~~~~~~~~
-// CHECK:STDERR: fail_undefined_explicit_specialization.carbon:[[@LINE+4]]:10: in file included here [InCppInclude]
-// CHECK:STDERR: ./declared_specialization.h:8:11: note: forward declaration of 'std::optional<short>' [CppInteropParseNote]
-// CHECK:STDERR:     8 |     class optional<short>;
-// CHECK:STDERR:       |           ^
 import Cpp library "declared_specialization.h";
 
 // The same for a specialization of a defined template that C++ declares and
 // does not define (§1.5, §1.11).
 fn Twin(p: Cpp.std.optional(i16)*) -> i32 {
-  // CHECK:STDERR: fail_undefined_explicit_specialization.carbon:[[@LINE+20]]:10: note: in thunk for C++ function used here [InCppThunk]
-  // CHECK:STDERR:   return Cpp.TakeShort(*p);
-  // CHECK:STDERR:          ^~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_undefined_explicit_specialization.carbon:[[@LINE+26]]:24
+  // CHECK:STDERR: ->     │   return Cpp.TakeShort(*p);
+  // CHECK:STDERR:        ·                        ┳━
+  // CHECK:STDERR:        ·                        ┗━━┫ error: forming value of incomplete type
+  // CHECK:STDERR:        ·                           ┃        `Cpp.std.__1.optional`
+  // CHECK:STDERR:        ·                           ┃        [IncompleteTypeInValueConversion]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ ╭── included from: fail_undefined_explicit_specialization.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./declared_specialization.h
+  // CHECK:STDERR:        │     class optional<short>;
+  // CHECK:STDERR:        ·           ┬
+  // CHECK:STDERR:        ·           ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ auto TakeShort(std::optional<short> o) noexcept -> int;
+  // CHECK:STDERR:        ·                                     ┬
+  // CHECK:STDERR:        ·                                     ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                        │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_undefined_explicit_specialization.carbon:[[@LINE+16]]:24: error: forming value of incomplete type `Cpp.std.__1.optional` [IncompleteTypeInValueConversion]
-  // CHECK:STDERR:   return Cpp.TakeShort(*p);
-  // CHECK:STDERR:                        ^~
-  // CHECK:STDERR: fail_undefined_explicit_specialization.carbon:[[@LINE-12]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./declared_specialization.h:8:11: note: class was forward declared here [ClassForwardDeclaredHere]
-  // CHECK:STDERR:     class optional<short>;
-  // CHECK:STDERR:           ^
-  // CHECK:STDERR: fail_undefined_explicit_specialization.carbon:[[@LINE-16]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./declared_specialization.h:15:37: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: auto TakeShort(std::optional<short> o) noexcept -> int;
-  // CHECK:STDERR:                                     ^
-  // CHECK:STDERR:
-  // CHECK:STDERR: {{.*}}/prelude/types/cpp/sum.carbon:30:1: error: semantics TODO: `interop with non-identifier package name` [SemanticsTodo]
-  // CHECK:STDERR: choice CppCompat.StdOptional(T: type) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/cpp/sum.carbon:30:1
+  // CHECK:STDERR: ->     │ choice CppCompat.StdOptional(T: type) {
+  // CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: semantics TODO: `interop with non-identifier package name`
+  // CHECK:STDERR:        ·              ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Cpp.TakeShort(*p);
 }
 
 fn F() -> i32 {
-  // CHECK:STDERR: fail_undefined_explicit_specialization.carbon:[[@LINE+8]]:24: error: call argument of type `Core.CppCompat.StdOptional(i16)` is not supported [CppCallArgTypeNotSupported]
-  // CHECK:STDERR:   return Cpp.TakeShort(Core.CppCompat.StdOptional(i16).Some(1));
-  // CHECK:STDERR:                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_undefined_explicit_specialization.carbon:[[@LINE+16]]:24
+  // CHECK:STDERR: ->     │   return Cpp.TakeShort(Core.CppCompat.StdOptional(i16).Some(1));
+  // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                        ┗━━┫ error: call argument of type
+  // CHECK:STDERR:        ·                           ┃        `Core.CppCompat.StdOptional(i16)` is not
+  // CHECK:STDERR:        ·                           ┃        supported
+  // CHECK:STDERR:        ·                           ┃        [CppCallArgTypeNotSupported]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: {{.*}}/prelude/types/optional.carbon:30:1: error: semantics TODO: `interop with non-identifier package name` [SemanticsTodo]
-  // CHECK:STDERR: class Optional(T: OptionalStorage) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/optional.carbon:30:1
+  // CHECK:STDERR: ->     │ class Optional(T: OptionalStorage) {
+  // CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: semantics TODO: `interop with non-identifier package name`
+  // CHECK:STDERR:        ·              ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Cpp.TakeShort(Core.CppCompat.StdOptional(i16).Some(1));
 }
 
 fn G() -> i32 {
-  // CHECK:STDERR: fail_undefined_explicit_specialization.carbon:[[@LINE+8]]:24: error: call argument of type `Core.Optional(i16 as Core.OptionalStorage)` is not supported [CppCallArgTypeNotSupported]
-  // CHECK:STDERR:   return Cpp.TakeShort(Core.Optional(i16).Some(2));
-  // CHECK:STDERR:                        ^~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_undefined_explicit_specialization.carbon:[[@LINE+16]]:24
+  // CHECK:STDERR: ->     │   return Cpp.TakeShort(Core.Optional(i16).Some(2));
+  // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                        ┗━━┫ error: call argument of type
+  // CHECK:STDERR:        ·                           ┃        `Core.Optional(i16 as Core.OptionalStorage)`
+  // CHECK:STDERR:        ·                           ┃        is not supported
+  // CHECK:STDERR:        ·                           ┃        [CppCallArgTypeNotSupported]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: {{.*}}/prelude/types/cpp/sum.carbon:39:1: error: semantics TODO: `interop with non-identifier package name` [SemanticsTodo]
-  // CHECK:STDERR: choice CppCompat.StdVariant2(T0: type, T1: type) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/cpp/sum.carbon:39:1
+  // CHECK:STDERR: ->     │ choice CppCompat.StdVariant2(T0: type, T1: type) {
+  // CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: semantics TODO: `interop with non-identifier package name`
+  // CHECK:STDERR:        ·              ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Cpp.TakeShort(Core.Optional(i16).Some(2));
 }
 
 fn V() -> i32 {
-  // CHECK:STDERR: fail_undefined_explicit_specialization.carbon:[[@LINE+8]]:29: error: call argument of type `Core.CppCompat.StdVariant2(i32, i16)` is not supported [CppCallArgTypeNotSupported]
-  // CHECK:STDERR:   return Cpp.TakeIntOrShort(Core.CppCompat.StdVariant2(i32, i16).Alt1(3));
-  // CHECK:STDERR:                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_undefined_explicit_specialization.carbon:[[@LINE+16]]:29
+  // CHECK:STDERR: ->     │   return Cpp.TakeIntOrShort(Core.CppCompat.StdVariant2(i32, i16).Alt1(3));
+  // CHECK:STDERR:        ·                             ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                             ┗━━┫ error: call argument of type
+  // CHECK:STDERR:        ·                                ┃        `Core.CppCompat.StdVariant2(i32, i16)`
+  // CHECK:STDERR:        ·                                ┃        is not supported
+  // CHECK:STDERR:        ·                                ┃        [CppCallArgTypeNotSupported]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: {{.*}}/prelude/types/cpp/sum.carbon:30:1: error: semantics TODO: `interop with non-identifier package name` [SemanticsTodo]
-  // CHECK:STDERR: choice CppCompat.StdOptional(T: type) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/cpp/sum.carbon:30:1
+  // CHECK:STDERR: ->     │ choice CppCompat.StdOptional(T: type) {
+  // CHECK:STDERR:        · ━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: semantics TODO: `interop with non-identifier package name`
+  // CHECK:STDERR:        ·              ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Cpp.TakeIntOrShort(Core.CppCompat.StdVariant2(i32, i16).Alt1(3));
 }
 
 fn Back(p: Cpp.std.optional(i16)*) -> Core.CppCompat.StdOptional(i16) {
-  // CHECK:STDERR: fail_undefined_explicit_specialization.carbon:[[@LINE+15]]:3: error: argument to C++ call has incomplete type `Cpp.std.__1.optional` [IncompleteTypeInCopyWitness]
-  // CHECK:STDERR:   return *p;
-  // CHECK:STDERR:   ^~~~~~~~~~
-  // CHECK:STDERR: fail_undefined_explicit_specialization.carbon:[[@LINE-68]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./declared_specialization.h:8:11: note: class was forward declared here [ClassForwardDeclaredHere]
-  // CHECK:STDERR:     class optional<short>;
-  // CHECK:STDERR:           ^
+  // CHECK:STDERR:        ╭─┤ fail_undefined_explicit_specialization.carbon:[[@LINE+24]]:3
+  // CHECK:STDERR: ->     │   return *p;
+  // CHECK:STDERR:        ·   ━━━┳━━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: argument to C++ call has incomplete type `Cpp.std.__1.optional`
+  // CHECK:STDERR:        ·         ┃        [IncompleteTypeInCopyWitness]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ ╭── included from: fail_undefined_explicit_specialization.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./declared_specialization.h
+  // CHECK:STDERR:        │     class optional<short>;
+  // CHECK:STDERR:        ·           ┬
+  // CHECK:STDERR:        ·           ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_undefined_explicit_specialization.carbon:[[@LINE+7]]:3: error: cannot implicitly convert expression of type `Cpp.std.__1.optional` to `Core.CppCompat.StdOptional(i16)` [ConversionFailure]
-  // CHECK:STDERR:   return *p;
-  // CHECK:STDERR:   ^~~~~~~~~~
-  // CHECK:STDERR: fail_undefined_explicit_specialization.carbon:[[@LINE+4]]:3: note: type `Cpp.std.__1.optional` does not implement interface `Core.ImplicitAs(Core.CppCompat.StdOptional(i16))` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   return *p;
-  // CHECK:STDERR:   ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_undefined_explicit_specialization.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR: ->     │   return *p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·   │  ┃        `Cpp.std.__1.optional` to `Core.CppCompat.StdOptional(i16)`
+  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.std.__1.optional` does not implement interface
+  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Core.CppCompat.StdOptional(i16))`
+  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return *p;
 }
@@ -646,12 +828,19 @@ import Cpp library "sum.h";
 fn Each(... unused each o: Core.CppCompat.StdOptional(i32)) {}
 
 fn Forward(... each c: Cpp.std.optional(i32)) {
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE+7]]:8: error: semantics TODO: `conversion of a C++ `std::optional` or `std::variant` for a pack element` [SemanticsTodo]
-  // CHECK:STDERR:   Each(... each c);
-  // CHECK:STDERR:        ^~~~~~~~~~
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE-6]]:9: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: fn Each(... unused each o: Core.CppCompat.StdOptional(i32)) {}
-  // CHECK:STDERR:         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_pack_element.carbon:[[@LINE+14]]:8
+  // CHECK:STDERR:        │ fn Each(... unused each o: Core.CppCompat.StdOptional(i32)) {}
+  // CHECK:STDERR:        ·         ─────────────────────────┬────────────────────────
+  // CHECK:STDERR:        ·                                  ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                     │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Each(... each c);
+  // CHECK:STDERR:        ·        ━━━━━┳━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `conversion of a C++ `std::optional` or `std::variant` for a pack element`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Each(... each c);
 }
@@ -659,12 +848,19 @@ fn Forward(... each c: Cpp.std.optional(i32)) {
 fn TakeEach(... unused each c: Cpp.std.optional(i32)) {}
 
 fn Back(... each o: Core.CppCompat.StdOptional(i32)) {
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE+7]]:12: error: semantics TODO: `conversion of a C++ `std::optional` or `std::variant` for a pack element` [SemanticsTodo]
-  // CHECK:STDERR:   TakeEach(... each o);
-  // CHECK:STDERR:            ^~~~~~~~~~
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE-6]]:13: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: fn TakeEach(... unused each c: Cpp.std.optional(i32)) {}
-  // CHECK:STDERR:             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_pack_element.carbon:[[@LINE+14]]:12
+  // CHECK:STDERR:        │ fn TakeEach(... unused each c: Cpp.std.optional(i32)) {}
+  // CHECK:STDERR:        ·             ────────────────────┬───────────────────
+  // CHECK:STDERR:        ·                                 ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                    │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   TakeEach(... each o);
+  // CHECK:STDERR:        ·            ━━━━━┳━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `conversion of a C++ `std::optional` or `std::variant` for a pack element`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   TakeEach(... each o);
 }
@@ -672,12 +868,19 @@ fn Back(... each o: Core.CppCompat.StdOptional(i32)) {
 fn EachTuple(... unused each t: (Core.CppCompat.StdOptional(i32), i32)) {}
 
 fn ForwardTuple(... each t: (Cpp.std.optional(i32), i32)) {
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE+7]]:13: error: semantics TODO: `conversion of a C++ `std::optional` or `std::variant` for a pack element` [SemanticsTodo]
-  // CHECK:STDERR:   EachTuple(... each t);
-  // CHECK:STDERR:             ^~~~~~~~~~
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE-6]]:14: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: fn EachTuple(... unused each t: (Core.CppCompat.StdOptional(i32), i32)) {}
-  // CHECK:STDERR:              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_pack_element.carbon:[[@LINE+14]]:13
+  // CHECK:STDERR:        │ fn EachTuple(... unused each t: (Core.CppCompat.StdOptional(i32), i32)) {}
+  // CHECK:STDERR:        ·              ────────────────────────────┬────────────────────────────
+  // CHECK:STDERR:        ·                                          ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                             │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   EachTuple(... each t);
+  // CHECK:STDERR:        ·             ━━━━━┳━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `conversion of a C++ `std::optional` or `std::variant` for a pack element`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   EachTuple(... each t);
 }
@@ -685,12 +888,19 @@ fn ForwardTuple(... each t: (Cpp.std.optional(i32), i32)) {
 fn TakeEachTuple(... unused each t: (Cpp.std.optional(i32), i32)) {}
 
 fn BackTuple(... each t: (Core.CppCompat.StdOptional(i32), i32)) {
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE+7]]:17: error: semantics TODO: `conversion of a C++ `std::optional` or `std::variant` for a pack element` [SemanticsTodo]
-  // CHECK:STDERR:   TakeEachTuple(... each t);
-  // CHECK:STDERR:                 ^~~~~~~~~~
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE-6]]:18: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: fn TakeEachTuple(... unused each t: (Cpp.std.optional(i32), i32)) {}
-  // CHECK:STDERR:                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_pack_element.carbon:[[@LINE+14]]:17
+  // CHECK:STDERR:        │ fn TakeEachTuple(... unused each t: (Cpp.std.optional(i32), i32)) {}
+  // CHECK:STDERR:        ·                  ───────────────────────┬───────────────────────
+  // CHECK:STDERR:        ·                                         ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                            │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   TakeEachTuple(... each t);
+  // CHECK:STDERR:        ·                 ━━━━━┳━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `conversion of a C++ `std::optional` or `std::variant` for a pack element`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   TakeEachTuple(... each t);
 }
@@ -698,12 +908,19 @@ fn BackTuple(... each t: (Core.CppCompat.StdOptional(i32), i32)) {
 fn EachStruct(... unused each s: {.o: Core.CppCompat.StdOptional(i32)}) {}
 
 fn ForwardStruct(... each s: {.o: Cpp.std.optional(i32)}) {
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE+7]]:14: error: semantics TODO: `conversion of a C++ `std::optional` or `std::variant` for a pack element` [SemanticsTodo]
-  // CHECK:STDERR:   EachStruct(... each s);
-  // CHECK:STDERR:              ^~~~~~~~~~
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE-6]]:15: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: fn EachStruct(... unused each s: {.o: Core.CppCompat.StdOptional(i32)}) {}
-  // CHECK:STDERR:               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_pack_element.carbon:[[@LINE+14]]:14
+  // CHECK:STDERR:        │ fn EachStruct(... unused each s: {.o: Core.CppCompat.StdOptional(i32)}) {}
+  // CHECK:STDERR:        ·               ────────────────────────────┬───────────────────────────
+  // CHECK:STDERR:        ·                                           ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                              │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   EachStruct(... each s);
+  // CHECK:STDERR:        ·              ━━━━━┳━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `conversion of a C++ `std::optional` or `std::variant` for a pack element`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   EachStruct(... each s);
 }
@@ -711,12 +928,19 @@ fn ForwardStruct(... each s: {.o: Cpp.std.optional(i32)}) {
 fn TakeEachStruct(... unused each s: {.o: Cpp.std.optional(i32)}) {}
 
 fn BackStruct(... each s: {.o: Core.CppCompat.StdOptional(i32)}) {
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE+7]]:18: error: semantics TODO: `conversion of a C++ `std::optional` or `std::variant` for a pack element` [SemanticsTodo]
-  // CHECK:STDERR:   TakeEachStruct(... each s);
-  // CHECK:STDERR:                  ^~~~~~~~~~
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE-6]]:19: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: fn TakeEachStruct(... unused each s: {.o: Cpp.std.optional(i32)}) {}
-  // CHECK:STDERR:                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_pack_element.carbon:[[@LINE+14]]:18
+  // CHECK:STDERR:        │ fn TakeEachStruct(... unused each s: {.o: Cpp.std.optional(i32)}) {}
+  // CHECK:STDERR:        ·                   ───────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                                          ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                             │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   TakeEachStruct(... each s);
+  // CHECK:STDERR:        ·                  ━━━━━┳━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `conversion of a C++ `std::optional` or `std::variant` for a pack element`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   TakeEachStruct(... each s);
 }
@@ -724,12 +948,19 @@ fn BackStruct(... each s: {.o: Core.CppCompat.StdOptional(i32)}) {
 fn EachArray(... unused each a: array(Core.CppCompat.StdOptional(i32), 1)) {}
 
 fn ForwardArray(... each t: (Cpp.std.optional(i32),)) {
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE+7]]:13: error: semantics TODO: `conversion of a C++ `std::optional` or `std::variant` for a pack element` [SemanticsTodo]
-  // CHECK:STDERR:   EachArray(... each t);
-  // CHECK:STDERR:             ^~~~~~~~~~
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE-6]]:14: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: fn EachArray(... unused each a: array(Core.CppCompat.StdOptional(i32), 1)) {}
-  // CHECK:STDERR:              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_pack_element.carbon:[[@LINE+14]]:13
+  // CHECK:STDERR:        │ fn EachArray(... unused each a: array(Core.CppCompat.StdOptional(i32), 1)) {}
+  // CHECK:STDERR:        ·              ──────────────────────────────┬─────────────────────────────
+  // CHECK:STDERR:        ·                                            ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                               │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   EachArray(... each t);
+  // CHECK:STDERR:        ·             ━━━━━┳━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `conversion of a C++ `std::optional` or `std::variant` for a pack element`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   EachArray(... each t);
 }
@@ -737,12 +968,19 @@ fn ForwardArray(... each t: (Cpp.std.optional(i32),)) {
 fn TakeEachArray(... unused each a: array(Cpp.std.optional(i32), 1)) {}
 
 fn BackArray(... each t: (Core.CppCompat.StdOptional(i32),)) {
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE+7]]:17: error: semantics TODO: `conversion of a C++ `std::optional` or `std::variant` for a pack element` [SemanticsTodo]
-  // CHECK:STDERR:   TakeEachArray(... each t);
-  // CHECK:STDERR:                 ^~~~~~~~~~
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE-6]]:18: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: fn TakeEachArray(... unused each a: array(Cpp.std.optional(i32), 1)) {}
-  // CHECK:STDERR:                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_pack_element.carbon:[[@LINE+14]]:17
+  // CHECK:STDERR:        │ fn TakeEachArray(... unused each a: array(Cpp.std.optional(i32), 1)) {}
+  // CHECK:STDERR:        ·                  ─────────────────────────┬────────────────────────
+  // CHECK:STDERR:        ·                                           ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                              │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   TakeEachArray(... each t);
+  // CHECK:STDERR:        ·                 ━━━━━┳━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `conversion of a C++ `std::optional` or `std::variant` for a pack element`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   TakeEachArray(... each t);
 }
@@ -754,12 +992,19 @@ class SumHolder {
 fn EachSumHolder(... unused each h: SumHolder) {}
 
 fn ForwardClass(... each s: {.o: Cpp.std.optional(i32)}) {
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE+7]]:17: error: semantics TODO: `conversion of a C++ `std::optional` or `std::variant` for a pack element` [SemanticsTodo]
-  // CHECK:STDERR:   EachSumHolder(... each s);
-  // CHECK:STDERR:                 ^~~~~~~~~~
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE-6]]:18: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: fn EachSumHolder(... unused each h: SumHolder) {}
-  // CHECK:STDERR:                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_pack_element.carbon:[[@LINE+14]]:17
+  // CHECK:STDERR:        │ fn EachSumHolder(... unused each h: SumHolder) {}
+  // CHECK:STDERR:        ·                  ──────────────┬─────────────
+  // CHECK:STDERR:        ·                                ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                   │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   EachSumHolder(... each s);
+  // CHECK:STDERR:        ·                 ━━━━━┳━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `conversion of a C++ `std::optional` or `std::variant` for a pack element`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   EachSumHolder(... each s);
 }
@@ -771,12 +1016,19 @@ class CppHolder {
 fn EachCppHolder(... unused each h: CppHolder) {}
 
 fn BackClass(... each s: {.o: Core.CppCompat.StdOptional(i32)}) {
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE+7]]:17: error: semantics TODO: `conversion of a C++ `std::optional` or `std::variant` for a pack element` [SemanticsTodo]
-  // CHECK:STDERR:   EachCppHolder(... each s);
-  // CHECK:STDERR:                 ^~~~~~~~~~
-  // CHECK:STDERR: fail_todo_pack_element.carbon:[[@LINE-6]]:18: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: fn EachCppHolder(... unused each h: CppHolder) {}
-  // CHECK:STDERR:                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_pack_element.carbon:[[@LINE+14]]:17
+  // CHECK:STDERR:        │ fn EachCppHolder(... unused each h: CppHolder) {}
+  // CHECK:STDERR:        ·                  ──────────────┬─────────────
+  // CHECK:STDERR:        ·                                ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                   │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   EachCppHolder(... each s);
+  // CHECK:STDERR:        ·                 ━━━━━┳━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `conversion of a C++ `std::optional` or `std::variant` for a pack element`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   EachCppHolder(... each s);
 }

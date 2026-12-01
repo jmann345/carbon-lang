@@ -27,14 +27,81 @@ library "[[@TEST_NAME]]";
 
 // D4: `?` is unavailable in auto-return functions.
 fn NoReturnType(x: i32) {
-  // CHECK:STDERR: fail_no_declared_return_type.carbon:[[@LINE+7]]:3: error: `?` requires the enclosing function to have a declared return type that implements `Core.Try` [QuestionNoDeclaredReturnType]
-  // CHECK:STDERR:   x?;
-  // CHECK:STDERR:   ^~
-  // CHECK:STDERR: fail_no_declared_return_type.carbon:[[@LINE-4]]:1: note: there was no return type provided [ReturnTypeOmittedNote]
-  // CHECK:STDERR: fn NoReturnType(x: i32) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_no_declared_return_type.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn NoReturnType(x: i32) {
+  // CHECK:STDERR:        · ────────────┬────────────
+  // CHECK:STDERR:        ·             ╰──┤ there was no return type provided [ReturnTypeOmittedNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   x?;
+  // CHECK:STDERR:        ·   ┳━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `?` requires the enclosing function to have a declared return type
+  // CHECK:STDERR:        ·      ┃        that implements `Core.Try`
+  // CHECK:STDERR:        ·      ┃        [QuestionNoDeclaredReturnType]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   x?;
+}
+
+// --- fail_deduced_return_type.carbon
+library "[[@TEST_NAME]]";
+
+// D4 on upstream's deduced return types (UA-3): while `-> auto` is still being
+// deduced the function has no declared return type, so `?` is rejected before
+// the function's return information is queried.
+fn AutoReturn(x: i32) -> auto {
+  // CHECK:STDERR:        ╭─┤ fail_deduced_return_type.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn AutoReturn(x: i32) -> auto {
+  // CHECK:STDERR:        · ───────────────┬───────────────
+  // CHECK:STDERR:        ·                ╰──┤ return type of function is deduced [ReturnTypeIsDeducedNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   x?;
+  // CHECK:STDERR:        ·   ┳━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `?` requires the enclosing function to have a declared return type
+  // CHECK:STDERR:        ·      ┃        that implements `Core.Try`
+  // CHECK:STDERR:        ·      ┃        [QuestionNoDeclaredReturnType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  x?;
+  return x;
+}
+
+// --- fail_terse_body.carbon
+library "[[@TEST_NAME]]";
+
+// A terse `=>` body deduces its return type from the expression, which is the
+// `?` itself here.
+// CHECK:STDERR:        ╭─┤ fail_terse_body.carbon:[[@LINE+11]]:25
+// CHECK:STDERR: ->     │ fn TerseBody(x: i32) => x?;
+// CHECK:STDERR:        · ───────────┬─────────── ┳━
+// CHECK:STDERR:        ·            │            ┗━━┫ error: `?` requires the enclosing function to have
+// CHECK:STDERR:        ·            │               ┃        a declared return type that implements
+// CHECK:STDERR:        ·            │               ┃        `Core.Try`
+// CHECK:STDERR:        ·            │               ┃        [QuestionNoDeclaredReturnType]
+// CHECK:STDERR:        ·            ╰─────────────────┤ return type of function is deduced
+// CHECK:STDERR:        ·                              │ [ReturnTypeIsDeducedNote]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn TerseBody(x: i32) => x?;
+
+// --- fail_terse_method.carbon
+library "[[@TEST_NAME]]";
+
+class C {
+  // CHECK:STDERR:        ╭─┤ fail_terse_method.carbon:[[@LINE+14]]:48
+  // CHECK:STDERR: ->     │   fn TerseMethod(unused self: Self, x: i32) => x?;
+  // CHECK:STDERR:        ·   ──────────────────────┬───────────────────── ┳━
+  // CHECK:STDERR:        ·                         │                      ┗━━┫ error: `?` requires the
+  // CHECK:STDERR:        ·                         │                         ┃        enclosing function to
+  // CHECK:STDERR:        ·                         │                         ┃        have a declared
+  // CHECK:STDERR:        ·                         │                         ┃        return type that
+  // CHECK:STDERR:        ·                         │                         ┃        implements `Core.Try`
+  // CHECK:STDERR:        ·                         │                         ┃        [QuestionNoDeclaredReturnType]
+  // CHECK:STDERR:        ·                         ╰───────────────────────────┤ return type of function is
+  // CHECK:STDERR:        ·                                                     │ deduced
+  // CHECK:STDERR:        ·                                                     │ [ReturnTypeIsDeducedNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn TerseMethod(unused self: Self, x: i32) => x?;
 }
 
 // --- fail_file_scope.carbon
@@ -43,9 +110,12 @@ library "[[@TEST_NAME]]";
 fn Get() -> i32 { return 1; }
 
 // D4: file scope and global initializers have no function scope.
-// CHECK:STDERR: fail_file_scope.carbon:[[@LINE+4]]:14: error: `?` can only be used inside a function body [QuestionOutsideFunction]
-// CHECK:STDERR: var g: i32 = Get()?;
-// CHECK:STDERR:              ^~~~~~
+// CHECK:STDERR:        ╭─┤ fail_file_scope.carbon:[[@LINE+7]]:14
+// CHECK:STDERR: ->     │ var g: i32 = Get()?;
+// CHECK:STDERR:        ·              ━━━┳━━
+// CHECK:STDERR:        ·                 ┗━━┫ error: `?` can only be used inside a function body
+// CHECK:STDERR:        ·                    ┃        [QuestionOutsideFunction]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var g: i32 = Get()?;
 
@@ -57,12 +127,18 @@ library "[[@TEST_NAME]]";
 // return-type-here note — not a facet-conversion cascade at the `FromBreak`
 // access.
 fn Passthrough(x: i32) -> i32 {
-  // CHECK:STDERR: fail_non_try_return_type.carbon:[[@LINE+7]]:10: error: return type `i32` of the enclosing function does not implement `Core.Try` [QuestionReturnTypeNotTry]
-  // CHECK:STDERR:   return x? + 1;
-  // CHECK:STDERR:          ^~
-  // CHECK:STDERR: fail_non_try_return_type.carbon:[[@LINE-4]]:27: note: return type of function is `i32` [ReturnTypeHereNote]
-  // CHECK:STDERR: fn Passthrough(x: i32) -> i32 {
-  // CHECK:STDERR:                           ^~~
+  // CHECK:STDERR:        ╭─┤ fail_non_try_return_type.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │ fn Passthrough(x: i32) -> i32 {
+  // CHECK:STDERR:        ·                           ─┬─
+  // CHECK:STDERR:        ·                            ╰──┤ return type of function is `i32`
+  // CHECK:STDERR:        ·                               │ [ReturnTypeHereNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return x? + 1;
+  // CHECK:STDERR:        ·          ┳━
+  // CHECK:STDERR:        ·          ┗━━┫ error: return type `i32` of the enclosing function does not
+  // CHECK:STDERR:        ·             ┃        implement `Core.Try`
+  // CHECK:STDERR:        ·             ┃        [QuestionReturnTypeNotTry]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return x? + 1;
 }
@@ -73,12 +149,17 @@ library "[[@TEST_NAME]]";
 // The desugar returns through the `InitForm` path only; `ref` (and other
 // non-initializing) return forms are rejected up front.
 fn RefReturn(p: i32*) -> ref i32 {
-  // CHECK:STDERR: fail_ref_return_form.carbon:[[@LINE+7]]:3: error: `?` cannot be used in a function whose return uses a `ref` form or a symbolic form [QuestionNonInitReturnForm]
-  // CHECK:STDERR:   (*p)?;
-  // CHECK:STDERR:   ^~~~~
-  // CHECK:STDERR: fail_ref_return_form.carbon:[[@LINE-4]]:26: note: return form declared here [ReturnFormHereNote]
-  // CHECK:STDERR: fn RefReturn(p: i32*) -> ref i32 {
-  // CHECK:STDERR:                          ^~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_ref_return_form.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn RefReturn(p: i32*) -> ref i32 {
+  // CHECK:STDERR:        ·                          ───┬───
+  // CHECK:STDERR:        ·                             ╰──┤ return form declared here [ReturnFormHereNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   (*p)?;
+  // CHECK:STDERR:        ·   ┳━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `?` cannot be used in a function whose return uses a `ref` form or
+  // CHECK:STDERR:        ·      ┃        a symbolic form
+  // CHECK:STDERR:        ·      ┃        [QuestionNonInitReturnForm]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   (*p)?;
   return *p;
@@ -94,12 +175,17 @@ library "[[@TEST_NAME]]";
 // mid-desugar by return.cpp's "can only `return var;`" message.
 fn WithReturnedVar(x: i32) -> i32 {
   returned var r: i32 = 0;
-  // CHECK:STDERR: fail_returned_var_scope.carbon:[[@LINE+7]]:3: error: `?` cannot be used in the scope of a `returned var`; `?` returns through an initializing expression [QuestionInReturnedVarScope]
-  // CHECK:STDERR:   x?;
-  // CHECK:STDERR:   ^~
-  // CHECK:STDERR: fail_returned_var_scope.carbon:[[@LINE-4]]:16: note: `returned var` was declared here [ReturnedVarHere]
-  // CHECK:STDERR:   returned var r: i32 = 0;
-  // CHECK:STDERR:                ^~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_returned_var_scope.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │   returned var r: i32 = 0;
+  // CHECK:STDERR:        ·                ───┬──
+  // CHECK:STDERR:        ·                   ╰──┤ `returned var` was declared here [ReturnedVarHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   x?;
+  // CHECK:STDERR:        ·   ┳━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `?` cannot be used in the scope of a `returned var`; `?` returns
+  // CHECK:STDERR:        ·      ┃        through an initializing expression
+  // CHECK:STDERR:        ·      ┃        [QuestionInReturnedVarScope]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   x?;
   return var;

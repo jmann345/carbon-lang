@@ -22,13 +22,18 @@ library "[[@TEST_NAME]]";
 // TODO: W-137. A function definition in a template constraint, a default for
 // the requirement (D-SC-2).
 template constraint HasDefault {
-  // CHECK:STDERR: fail_todo_definition.carbon:[[@LINE+8]]:3: error: semantics TODO: `function definition in `template constraint`` [SemanticsTodo]
-  // CHECK:STDERR:   fn G(self) -> i32 { return 1; }
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_definition.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR: ->     │   fn G(self) -> i32 { return 1; }
+  // CHECK:STDERR:        ·   ━━━━┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO: `function definition in `template constraint``
+  // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_todo_definition.carbon:[[@LINE+4]]:8: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   fn G(self) -> i32 { return 1; }
-  // CHECK:STDERR:        ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_definition.carbon:[[@LINE+6]]:8
+  // CHECK:STDERR: ->     │   fn G(self) -> i32 { return 1; }
+  // CHECK:STDERR:        ·        ━━┳━
+  // CHECK:STDERR:        ·          ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn G(self) -> i32 { return 1; }
 }
@@ -39,9 +44,13 @@ library "[[@TEST_NAME]]";
 // TODO: W-136. A requirement with compile-time parameters of its own (D-SC-2,
 // F-010l).
 template constraint HasH {
-  // CHECK:STDERR: fail_todo_parameterized.carbon:[[@LINE+4]]:3: error: semantics TODO: `parameterized requirement in `template constraint`` [SemanticsTodo]
-  // CHECK:STDERR:   fn H[U: type](self, u: U);
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_parameterized.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   fn H[U: type](self, u: U);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: semantics TODO: `parameterized requirement in `template
+  // CHECK:STDERR:        ·      ┃        constraint``
+  // CHECK:STDERR:        ·      ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn H[U: type](self, u: U);
 }
@@ -51,13 +60,21 @@ library "[[@TEST_NAME]]";
 
 // TODO: W-135. An associated-constant requirement (D-SC-2).
 template constraint HasX {
-  // CHECK:STDERR: fail_todo_assoc_const.carbon:[[@LINE+8]]:3: error: semantics TODO: `associated constant requirement in `template constraint`` [SemanticsTodo]
-  // CHECK:STDERR:   let X: type;
-  // CHECK:STDERR:   ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_assoc_const.carbon:[[@LINE+16]]:3
+  // CHECK:STDERR: ->     │   let X: type;
+  // CHECK:STDERR:        ·   ┳━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: semantics TODO: `associated constant requirement in `template
+  // CHECK:STDERR:        ·      ┃        constraint``
+  // CHECK:STDERR:        ·      ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_todo_assoc_const.carbon:[[@LINE+4]]:14: error: expected `=`; `let` declaration must have an initializer [ExpectedInitializerAfterLet]
-  // CHECK:STDERR:   let X: type;
-  // CHECK:STDERR:              ^
+  // CHECK:STDERR:        ╭─┤ fail_todo_assoc_const.carbon:[[@LINE+8]]:14
+  // CHECK:STDERR: ->     │   let X: type;
+  // CHECK:STDERR:        ·              ┳
+  // CHECK:STDERR:        ·              ┗━━┫ error: expected `=`; `let` declaration must have an
+  // CHECK:STDERR:        ·                 ┃        initializer
+  // CHECK:STDERR:        ·                 ┃        [ExpectedInitializerAfterLet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let X: type;
 }
@@ -73,14 +90,20 @@ library "[[@TEST_NAME]]";
 // 9's review 2 finding MINOR-2 and round 10's review 1 finding MINOR-1). A use
 // of a type with such members reports nothing further.
 template constraint HasF {
-  // CHECK:STDERR: fail_todo_tuple_pattern_param.carbon:[[@LINE+4]]:3: error: semantics TODO: `tuple pattern parameter in `template constraint`` [SemanticsTodo]
-  // CHECK:STDERR:   fn F(self, (a: i32, b: i32));
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_tuple_pattern_param.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   fn F(self, (a: i32, b: i32));
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: semantics TODO: `tuple pattern parameter in `template constraint``
+  // CHECK:STDERR:        ·      ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self, (a: i32, b: i32));
-  // CHECK:STDERR: fail_todo_tuple_pattern_param.carbon:[[@LINE+4]]:3: error: semantics TODO: `tuple pattern parameter in `template constraint`` [SemanticsTodo]
-  // CHECK:STDERR:   fn G(self, (a: i32, b: i32) = (1, 2));
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_tuple_pattern_param.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   fn G(self, (a: i32, b: i32) = (1, 2));
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: semantics TODO: `tuple pattern parameter in `template constraint``
+  // CHECK:STDERR:        ·      ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn G(self, (a: i32, b: i32) = (1, 2));
 }
@@ -108,48 +131,79 @@ library "[[@TEST_NAME]]";
 // fail_template_constraint_unsatisfied.carbon). A use of a type with matching
 // members reports nothing further.
 template constraint HasF {
-  // CHECK:STDERR: fail_todo_expr_pattern_param.carbon:[[@LINE+4]]:22: error: semantics TODO: `expression pattern` [SemanticsTodo]
-  // CHECK:STDERR:   fn F(self, x: i32, 1) -> i32;
-  // CHECK:STDERR:                      ^
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_param.carbon:[[@LINE+7]]:22
+  // CHECK:STDERR: ->     │   fn F(self, x: i32, 1) -> i32;
+  // CHECK:STDERR:        ·                      ┳
+  // CHECK:STDERR:        ·                      ┗━━┫ error: semantics TODO: `expression pattern`
+  // CHECK:STDERR:        ·                         ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self, x: i32, 1) -> i32;
-  // CHECK:STDERR: fail_todo_expr_pattern_param.carbon:[[@LINE+4]]:26: error: semantics TODO: `expression pattern` [SemanticsTodo]
-  // CHECK:STDERR:   fn G(self, x: i32, var 1) -> i32;
-  // CHECK:STDERR:                          ^
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_param.carbon:[[@LINE+7]]:26
+  // CHECK:STDERR: ->     │   fn G(self, x: i32, var 1) -> i32;
+  // CHECK:STDERR:        ·                          ┳
+  // CHECK:STDERR:        ·                          ┗━━┫ error: semantics TODO: `expression pattern`
+  // CHECK:STDERR:        ·                             ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn G(self, x: i32, var 1) -> i32;
-  // CHECK:STDERR: fail_todo_expr_pattern_param.carbon:[[@LINE+20]]:22: error: name `y` not found [NameNotFound]
-  // CHECK:STDERR:   fn H(self, x: i32, y) -> i32;
-  // CHECK:STDERR:                      ^
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_param.carbon:[[@LINE+37]]:22
+  // CHECK:STDERR: ->     │   fn H(self, x: i32, y) -> i32;
+  // CHECK:STDERR:        ·                      ┳
+  // CHECK:STDERR:        ·                      ┗━━┫ error: name `y` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_todo_expr_pattern_param.carbon:[[@LINE+16]]:22: error: semantics TODO: `expression pattern` [SemanticsTodo]
-  // CHECK:STDERR:   fn H(self, x: i32, y) -> i32;
-  // CHECK:STDERR:                      ^
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_param.carbon:[[@LINE+31]]:22
+  // CHECK:STDERR: ->     │   fn H(self, x: i32, y) -> i32;
+  // CHECK:STDERR:        ·                      ┳
+  // CHECK:STDERR:        ·                      ┗━━┫ error: semantics TODO: `expression pattern`
+  // CHECK:STDERR:        ·                         ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_todo_expr_pattern_param.carbon:[[@LINE-14]]:3: error: semantics TODO: `expression pattern parameter in `template constraint`` [SemanticsTodo]
-  // CHECK:STDERR:   fn F(self, x: i32, 1) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_param.carbon:[[@LINE-22]]:3
+  // CHECK:STDERR: ->     │   fn F(self, x: i32, 1) -> i32;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: semantics TODO: `expression pattern parameter in `template
+  // CHECK:STDERR:        ·      ┃        constraint``
+  // CHECK:STDERR:        ·      ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_todo_expr_pattern_param.carbon:[[@LINE-13]]:3: error: semantics TODO: `expression pattern parameter in `template constraint`` [SemanticsTodo]
-  // CHECK:STDERR:   fn G(self, x: i32, var 1) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_param.carbon:[[@LINE-22]]:3
+  // CHECK:STDERR: ->     │   fn G(self, x: i32, var 1) -> i32;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: semantics TODO: `expression pattern parameter in `template
+  // CHECK:STDERR:        ·      ┃        constraint``
+  // CHECK:STDERR:        ·      ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_todo_expr_pattern_param.carbon:[[@LINE+4]]:3: error: semantics TODO: `expression pattern parameter in `template constraint`` [SemanticsTodo]
-  // CHECK:STDERR:   fn H(self, x: i32, y) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_param.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   fn H(self, x: i32, y) -> i32;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: semantics TODO: `expression pattern parameter in `template
+  // CHECK:STDERR:        ·      ┃        constraint``
+  // CHECK:STDERR:        ·      ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn H(self, x: i32, y) -> i32;
 }
 
 class D {
-  // CHECK:STDERR: fail_todo_expr_pattern_param.carbon:[[@LINE+4]]:36: error: semantics TODO: `expression pattern` [SemanticsTodo]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32, 1) -> i32 { return 1; }
-  // CHECK:STDERR:                                    ^
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_param.carbon:[[@LINE+8]]:36
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: i32, 1) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                                    ┳
+  // CHECK:STDERR:        ·                                    ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·                                       ┃        `expression pattern`
+  // CHECK:STDERR:        ·                                       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: i32, 1) -> i32 { return 1; }
-  // CHECK:STDERR: fail_todo_expr_pattern_param.carbon:[[@LINE+4]]:40: error: semantics TODO: `expression pattern` [SemanticsTodo]
-  // CHECK:STDERR:   fn G(unused self, unused x: i32, var 1) -> i32 { return 1; }
-  // CHECK:STDERR:                                        ^
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_param.carbon:[[@LINE+8]]:40
+  // CHECK:STDERR: ->     │   fn G(unused self, unused x: i32, var 1) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                                        ┳
+  // CHECK:STDERR:        ·                                        ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·                                           ┃        `expression pattern`
+  // CHECK:STDERR:        ·                                           ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn G(unused self, unused x: i32, var 1) -> i32 { return 1; }
   fn H(unused self, unused x: i32, unused y: i32) -> i32 { return 1; }

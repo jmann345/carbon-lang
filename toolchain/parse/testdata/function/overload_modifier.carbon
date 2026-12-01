@@ -31,9 +31,11 @@ fn Outer() {
 // --- fail_overload_after_fn.carbon
 
 // `overload` is a keyword, so it cannot be the declaration's name.
-// CHECK:STDERR: fail_overload_after_fn.carbon:[[@LINE+4]]:4: error: `fn` introducer should be followed by a name [ExpectedDeclName]
-// CHECK:STDERR: fn overload F();
-// CHECK:STDERR:    ^~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_overload_after_fn.carbon:[[@LINE+6]]:3
+// CHECK:STDERR: ->     │ fn overload F();
+// CHECK:STDERR:        ·   ┳
+// CHECK:STDERR:        ·   ┗━━┫ error: `fn` introducer should be followed by a name [ExpectedDeclName]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn overload F();
 

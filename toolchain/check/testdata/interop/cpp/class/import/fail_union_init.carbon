@@ -35,9 +35,13 @@ library "[[@TEST_NAME]]";
 import Cpp library "pair.h";
 
 fn F() {
-  // CHECK:STDERR: fail_init_two_fields.carbon:[[@LINE+4]]:28: error: initializer for union `Cpp.Pair` must designate exactly one field; found 2 [UnionInitNotSingleField]
-  // CHECK:STDERR:   var unused u: Cpp.Pair = {.a = 1, .b = 2};
-  // CHECK:STDERR:                            ^~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_init_two_fields.carbon:[[@LINE+8]]:28
+  // CHECK:STDERR: ->     │   var unused u: Cpp.Pair = {.a = 1, .b = 2};
+  // CHECK:STDERR:        ·                            ┳━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                            ┗━━┫ error: initializer for union `Cpp.Pair` must
+  // CHECK:STDERR:        ·                               ┃        designate exactly one field; found 2
+  // CHECK:STDERR:        ·                               ┃        [UnionInitNotSingleField]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused u: Cpp.Pair = {.a = 1, .b = 2};
 }
@@ -49,9 +53,13 @@ library "[[@TEST_NAME]]";
 import Cpp library "pair.h";
 
 fn F() {
-  // CHECK:STDERR: fail_init_unknown_field.carbon:[[@LINE+4]]:28: error: union `Cpp.Pair` has no field named `nope` [UnionInitUnknownField]
-  // CHECK:STDERR:   var unused u: Cpp.Pair = {.nope = 1};
-  // CHECK:STDERR:                            ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_init_unknown_field.carbon:[[@LINE+8]]:28
+  // CHECK:STDERR: ->     │   var unused u: Cpp.Pair = {.nope = 1};
+  // CHECK:STDERR:        ·                            ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·                            ┗━━┫ error: union `Cpp.Pair` has no field named
+  // CHECK:STDERR:        ·                               ┃        `nope`
+  // CHECK:STDERR:        ·                               ┃        [UnionInitUnknownField]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused u: Cpp.Pair = {.nope = 1};
 }
@@ -75,13 +83,18 @@ library "[[@TEST_NAME]]";
 import Cpp library "nontrivial_member.h";
 
 fn F(a: Cpp.U) -> Cpp.U {
-  // CHECK:STDERR: fail_copy_nontrivial_member.carbon:[[@LINE+8]]:10: error: attempt to use a deleted function [CppInteropParseError]
-  // CHECK:STDERR:    15 |   return a;
-  // CHECK:STDERR:       |          ^
-  // CHECK:STDERR: fail_copy_nontrivial_member.carbon:[[@LINE-6]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./nontrivial_member.h:8:6: note: copy constructor of 'U' is implicitly deleted because variant field 'nt' has a non-trivial copy constructor [CppInteropParseNote]
-  // CHECK:STDERR:     8 |   NT nt;
-  // CHECK:STDERR:       |      ^
+  // CHECK:STDERR:        ╭─┤ fail_copy_nontrivial_member.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR: ->     │   return a;
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: attempt to use a deleted function [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./nontrivial_member.h
+  // CHECK:STDERR:        │   NT nt;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ copy constructor of 'U' is implicitly deleted because variant field
+  // CHECK:STDERR:        ·         │ 'nt' has a non-trivial copy constructor
+  // CHECK:STDERR:        ·         │ [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return a;
 }
@@ -104,12 +117,16 @@ import Cpp library "non_aggregate.h";
 // bailout and the ordinary conversion failure, exactly as for a non-aggregate
 // class (non_aggregate_init.carbon).
 fn F() {
-  // CHECK:STDERR: fail_init_non_aggregate.carbon:[[@LINE+7]]:3: error: cannot implicitly convert expression of type `{.a: Core.IntLiteral}` to `Cpp.U` [ConversionFailure]
-  // CHECK:STDERR:   var unused u: Cpp.U = {.a = 1};
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_init_non_aggregate.carbon:[[@LINE+4]]:3: note: type `{.a: Core.IntLiteral}` does not implement interface `Core.ImplicitAs(Cpp.U)` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   var unused u: Cpp.U = {.a = 1};
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_init_non_aggregate.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR: ->     │   var unused u: Cpp.U = {.a = 1};
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·   │  ┃        `{.a: Core.IntLiteral}` to `Cpp.U`
+  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ╰────┤ type `{.a: Core.IntLiteral}` does not implement interface
+  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.U)`
+  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused u: Cpp.U = {.a = 1};
 }

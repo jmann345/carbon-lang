@@ -245,26 +245,34 @@ class C {
 
 fn ViaT(template T: HasMake & J) -> T { return T.Make(); }
 
-// CHECK:STDERR: fail_todo_ambiguous_with_interface.carbon:[[@LINE+7]]:25: error: unable to monomorphize specific `ViaT(C as J & HasMake)` [ResolvingSpecificHere]
-// CHECK:STDERR: fn Test() -> C { return ViaT(C); }
-// CHECK:STDERR:                         ^~~~
-// CHECK:STDERR: fail_todo_ambiguous_with_interface.carbon:[[@LINE-5]]:48: note: ambiguous use of name `Make` found in multiple extended scopes [NameAmbiguousDueToExtend]
-// CHECK:STDERR: fn ViaT(template T: HasMake & J) -> T { return T.Make(); }
-// CHECK:STDERR:                                                ^~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_ambiguous_with_interface.carbon:[[@LINE+15]]:25
+// CHECK:STDERR:        │ fn ViaT(template T: HasMake & J) -> T { return T.Make(); }
+// CHECK:STDERR:        ·                                                ┬─────
+// CHECK:STDERR:        ·                                                ╰──┤ ambiguous use of name `Make`
+// CHECK:STDERR:        ·                                                   │ found in multiple extended
+// CHECK:STDERR:        ·                                                   │ scopes
+// CHECK:STDERR:        ·                                                   │ [NameAmbiguousDueToExtend]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn Test() -> C { return ViaT(C); }
+// CHECK:STDERR:        ·                         ┳━━━
+// CHECK:STDERR:        ·                         ┗━━┫ error: unable to monomorphize specific
+// CHECK:STDERR:        ·                            ┃        `ViaT(C as J & HasMake)`
+// CHECK:STDERR:        ·                            ┃        [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Test() -> C { return ViaT(C); }
 
-// CHECK:STDOUT: --- method.carbon
+// CHECK:STDOUT: --- method.carbon = $method
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %HasGet.type: type = facet_type <@HasGet> [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %.795f: Core.Form = init_form %i32 [concrete]
-// CHECK:STDOUT:   %pattern_type.6b6: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %return.param_patt.a9a: %pattern_type.6b6 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.e1b: %pattern_type.6b6 = return_slot_pattern %return.param_patt.a9a, %i32 [concrete]
+// CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %CallGet.type: type = fn_type @CallGet [concrete]
@@ -281,11 +289,11 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %Test.decl: %Test.type = fn_decl @Test [concrete = constants.%Test] {
 // CHECK:STDOUT:     %c.param_patt: %pattern_type.98b = value_param_pattern [concrete = constants.%c.param_patt]
 // CHECK:STDOUT:     %c.patt: %pattern_type.98b = wrapper_binding_pattern c, %c.param_patt [concrete = constants.%c.patt]
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.6b6 = out_param_pattern [concrete = constants.%return.param_patt.a9a]
-// CHECK:STDOUT:     %return.patt: %pattern_type.6b6 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.e1b]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
+// CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc14_18: Core.Form = init_form %i32 [concrete = constants.%.795f]
+// CHECK:STDOUT:     %.loc14_18: Core.Form = init_form %i32 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %c.param: %C = value_param call_param0
 // CHECK:STDOUT:     %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     %c: %C = wrapper_binding c, %c.param
@@ -307,7 +315,7 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   return %CallGet.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- assoc_fn.carbon
+// CHECK:STDOUT: --- assoc_fn.carbon = $assoc_fn
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -343,25 +351,25 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %Test: %Test.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasMake.facet: %HasMake.type = facet_value %C, () [concrete]
 // CHECK:STDOUT:   %MakeIt.specific_fn: <specific function> = specific_function %MakeIt, @MakeIt(%HasMake.facet) [concrete]
-// CHECK:STDOUT:   %HasMake.WithSelf.Make.type.197: type = fn_type @HasMake.WithSelf.Make, @HasMake.WithSelf(%HasMake.facet) [concrete]
-// CHECK:STDOUT:   %HasMake.WithSelf.Make.efd: %HasMake.WithSelf.Make.type.197 = struct_value () [concrete]
+// CHECK:STDOUT:   %HasMake.WithSelf.Make.type.8c1: type = fn_type @HasMake.WithSelf.Make, @HasMake.WithSelf(%HasMake.facet) [concrete]
+// CHECK:STDOUT:   %HasMake.WithSelf.Make.69a: %HasMake.WithSelf.Make.type.8c1 = struct_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.871: %C.Make.type = splice_block %Make.ref.b85 [concrete = %C.Make] {
+// CHECK:STDOUT:     %.f79: %C.Make.type = splice_block %Make.ref.b85 [concrete = %C.Make] {
 // CHECK:STDOUT:       %as_type: type = facet_access_type %HasMake.facet [concrete = %C]
 // CHECK:STDOUT:       %.398: type = converted %HasMake.facet, %as_type [concrete = %C]
-// CHECK:STDOUT:       %.f87: %HasMake.WithSelf.Make.type.197 = specific_constant @HasMake.WithSelf.%HasMake.WithSelf.Make.decl, @HasMake.WithSelf(%HasMake.facet) [concrete = %HasMake.WithSelf.Make.efd]
-// CHECK:STDOUT:       %Make.ref.e0b: %HasMake.WithSelf.Make.type.197 = name_ref Make, %.f87 [concrete = %HasMake.WithSelf.Make.efd]
+// CHECK:STDOUT:       %.4d3: %HasMake.WithSelf.Make.type.8c1 = specific_constant @HasMake.WithSelf.%HasMake.WithSelf.Make.decl, @HasMake.WithSelf(%HasMake.facet) [concrete = %HasMake.WithSelf.Make.69a]
+// CHECK:STDOUT:       %Make.ref.022: %HasMake.WithSelf.Make.type.8c1 = name_ref Make, %.4d3 [concrete = %HasMake.WithSelf.Make.69a]
 // CHECK:STDOUT:       %Make.ref.b85: %C.Make.type = name_ref Make, @C.%C.Make.decl [concrete = %C.Make]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.06d: init %C = splice_block %C.Make.call {
-// CHECK:STDOUT:       %.016: ref %C = specific_inst @MakeIt.%return.param, @MakeIt(%HasMake.facet)
-// CHECK:STDOUT:       %C.Make.call: init %C to %.016 = call %C.Make()
+// CHECK:STDOUT:     %.42c: init %C = splice_block %C.Make.call {
+// CHECK:STDOUT:       %.09f: ref %C = specific_inst @MakeIt.%return.param, @MakeIt(%HasMake.facet)
+// CHECK:STDOUT:       %C.Make.call: init %C to %.09f = call %C.Make()
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.3a5: init %C = splice_block %.06d {}
+// CHECK:STDOUT:     %.615: init %C = splice_block %.42c {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple: %tuple.type = tuple_value (%inst.splice_block.426619.3) [concrete]
 // CHECK:STDOUT: }
@@ -412,7 +420,7 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %.loc14_53.3: <instruction> = call_action (%.loc14_47.2), false [template]
 // CHECK:STDOUT:   %.loc14_53.4: type = type_of_inst %.loc14_53.3 [template = %.loc14_53.4 (constants.%.5e1)]
 // CHECK:STDOUT:   %.loc14_53.5: @MakeIt.%.loc14_53.4 (%.5e1) = splice_inst %.loc14_53.3 [template = %.loc14_53.5 (constants.%.03f)]
-// CHECK:STDOUT:   %.loc14_54.2: %tuple.type = initialize_action %.loc14_53.2, %T.as_type.loc14_35.1, %return.param, false [template]
+// CHECK:STDOUT:   %.loc14_54.2: %tuple.type = initialize_action %.loc14_53.2, %T.as_type.loc14_35.1, %return.param, none, false [template]
 // CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc14_54.2, element0 [template]
 // CHECK:STDOUT:   %.loc14_54.3: @MakeIt.%T.as_type.loc14_35.1 (%T.as_type) = splice_inst %tuple.elem0 [template = %.loc14_54.3 (constants.%.762)]
 // CHECK:STDOUT:
@@ -472,7 +480,7 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %.loc14_54.3 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- class_param.carbon
+// CHECK:STDOUT: --- class_param.carbon = $class_param
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -480,86 +488,56 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %.795f: Core.Form = init_form %i32 [concrete]
-// CHECK:STDOUT:   %pattern_type.6b6: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %return.param_patt.a9a: %pattern_type.6b6 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.e1b: %pattern_type.6b6 = return_slot_pattern %return.param_patt.a9a, %i32 [concrete]
+// CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %Box.type: type = generic_class_type @Box [concrete]
+// CHECK:STDOUT:   %Box.type: type = parameterized_class_name_type @Box [concrete]
 // CHECK:STDOUT:   %Box.generic: %Box.type = struct_value () [concrete]
 // CHECK:STDOUT:   %c.param_patt: %pattern_type.98b = value_param_pattern [concrete]
 // CHECK:STDOUT:   %c.patt: %pattern_type.98b = wrapper_binding_pattern c, %c.param_patt [concrete]
 // CHECK:STDOUT:   %Test.type: type = fn_type @Test [concrete]
 // CHECK:STDOUT:   %Test: %Test.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasGet.facet: %HasGet.type = facet_value %C, () [concrete]
-// CHECK:STDOUT:   %Box.dfa: type = class_type @Box, @Box(%HasGet.facet) [concrete]
-// CHECK:STDOUT:   %Box.Call.type.bcf: type = fn_type @Box.Call, @Box(%HasGet.facet) [concrete]
-// CHECK:STDOUT:   %Box.Call.921: %Box.Call.type.bcf = struct_value () [concrete]
-// CHECK:STDOUT:   %pattern_type.7d4: type = pattern_type %Box.dfa [concrete]
-// CHECK:STDOUT:   %b.patt: %pattern_type.7d4 = ref_binding_pattern b [concrete]
-// CHECK:STDOUT:   %b.var_patt: %pattern_type.7d4 = var_pattern %b.patt [concrete]
+// CHECK:STDOUT:   %Box.80a: type = class_type @Box, @Box(%HasGet.facet) [concrete]
+// CHECK:STDOUT:   %Box.Call.type.9b2: type = fn_type @Box.Call, @Box(%HasGet.facet) [concrete]
+// CHECK:STDOUT:   %Box.Call.789: %Box.Call.type.9b2 = struct_value () [concrete]
+// CHECK:STDOUT:   %pattern_type.396: type = pattern_type %Box.80a [concrete]
+// CHECK:STDOUT:   %b.patt: %pattern_type.396 = ref_binding_pattern b [concrete]
+// CHECK:STDOUT:   %b.var_patt: %pattern_type.396 = var_pattern %b.patt [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
-// CHECK:STDOUT:   %Box.val: %Box.dfa = struct_value () [concrete]
-// CHECK:STDOUT:   %Box.Call.specific_fn: <specific function> = specific_function %Box.Call.921, @Box.Call(%HasGet.facet) [concrete]
-// CHECK:STDOUT:   %pattern_type.a96: type = pattern_type %empty_struct_type [concrete]
-// CHECK:STDOUT:   %self.param_patt.52f: %pattern_type.a96 = ref_param_pattern [concrete]
-// CHECK:STDOUT:   %self.patt.4b1: %pattern_type.a96 = wrapper_binding_pattern self, %self.param_patt.52f [concrete]
-// CHECK:STDOUT:   %Destroy.WithSelf.SubobjectDestroy.type.dfcbdb.1: type = fn_type @Destroy.WithSelf.SubobjectDestroy.loc19_3.1 [concrete]
-// CHECK:STDOUT:   %Destroy.WithSelf.SubobjectDestroy.d01daf.1: %Destroy.WithSelf.SubobjectDestroy.type.dfcbdb.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %Destroy.WithSelf.Op.type.ef016f.1: type = fn_type @Destroy.WithSelf.Op.loc19_3.1 [concrete]
-// CHECK:STDOUT:   %Destroy.WithSelf.Op.403171.1: %Destroy.WithSelf.Op.type.ef016f.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %self.param_patt.66a: %pattern_type.7d4 = ref_param_pattern [concrete]
-// CHECK:STDOUT:   %self.patt.a68: %pattern_type.7d4 = wrapper_binding_pattern self, %self.param_patt.66a [concrete]
-// CHECK:STDOUT:   %Destroy.WithSelf.SubobjectDestroy.type.dfcbdb.2: type = fn_type @Destroy.WithSelf.SubobjectDestroy.loc19_3.2 [concrete]
-// CHECK:STDOUT:   %Destroy.WithSelf.SubobjectDestroy.d01daf.2: %Destroy.WithSelf.SubobjectDestroy.type.dfcbdb.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Destroy.WithSelf.Op.type.ef016f.2: type = fn_type @Destroy.WithSelf.Op.loc19_3.2 [concrete]
-// CHECK:STDOUT:   %Destroy.WithSelf.Op.403171.2: %Destroy.WithSelf.Op.type.ef016f.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Destroy.WithSelf.SelfDestruct.type.fbceb5.2: type = fn_type @Destroy.WithSelf.SelfDestruct.loc19_3.2 [concrete]
-// CHECK:STDOUT:   %Destroy.WithSelf.SelfDestruct.db3fdb.2: %Destroy.WithSelf.SelfDestruct.type.fbceb5.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %Box.val: %Box.80a = struct_value () [concrete]
+// CHECK:STDOUT:   %Box.Call.specific_fn: <specific function> = specific_function %Box.Call.789, @Box.Call(%HasGet.facet) [concrete]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc19_3.2 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.7bf: %SubobjectDestroy.type = facet_value %Box.80a, (%custom_witness.b80ef6.2) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.19b: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.7bf) [concrete]
+// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %Box.80a, (%DestroyImpl.impl_witness.19b, %custom_witness.b80ef6.2) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generated {
-// CHECK:STDOUT:   %Destroy.WithSelf.SubobjectDestroy.decl.763c71.1: %Destroy.WithSelf.SubobjectDestroy.type.dfcbdb.1 = fn_decl @Destroy.WithSelf.SubobjectDestroy.loc19_3.1 [concrete = constants.%Destroy.WithSelf.SubobjectDestroy.d01daf.1] {
-// CHECK:STDOUT:     %self.param_patt: %pattern_type.a96 = ref_param_pattern [concrete = constants.%self.param_patt.52f]
-// CHECK:STDOUT:     %self.patt: %pattern_type.a96 = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.4b1]
-// CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %self.param: ref %empty_struct_type = ref_param call_param0
-// CHECK:STDOUT:     %self: ref %empty_struct_type = wrapper_binding self, %self.param
-// CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Destroy.WithSelf.Op.decl.5f94cf.1: %Destroy.WithSelf.Op.type.ef016f.1 = fn_decl @Destroy.WithSelf.Op.loc19_3.1 [concrete = constants.%Destroy.WithSelf.Op.403171.1] {
-// CHECK:STDOUT:     %self.param_patt: %pattern_type.a96 = ref_param_pattern [concrete = constants.%self.param_patt.52f]
-// CHECK:STDOUT:     %self.patt: %pattern_type.a96 = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.4b1]
-// CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %self.param: ref %empty_struct_type = ref_param call_param0
-// CHECK:STDOUT:     %self: ref %empty_struct_type = wrapper_binding self, %self.param
-// CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Destroy.WithSelf.SubobjectDestroy.decl.763c71.2: %Destroy.WithSelf.SubobjectDestroy.type.dfcbdb.2 = fn_decl @Destroy.WithSelf.SubobjectDestroy.loc19_3.2 [concrete = constants.%Destroy.WithSelf.SubobjectDestroy.d01daf.2] {
-// CHECK:STDOUT:     %self.param_patt: %pattern_type.7d4 = ref_param_pattern [concrete = constants.%self.param_patt.66a]
-// CHECK:STDOUT:     %self.patt: %pattern_type.7d4 = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.a68]
-// CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %self.param: ref %Box.dfa = ref_param call_param0
-// CHECK:STDOUT:     %self: ref %Box.dfa = wrapper_binding self, %self.param
-// CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Destroy.WithSelf.Op.decl.5f94cf.2: %Destroy.WithSelf.Op.type.ef016f.2 = fn_decl @Destroy.WithSelf.Op.loc19_3.2 [concrete = constants.%Destroy.WithSelf.Op.403171.2] {
-// CHECK:STDOUT:     %self.param_patt: %pattern_type.7d4 = ref_param_pattern [concrete = constants.%self.param_patt.66a]
-// CHECK:STDOUT:     %self.patt: %pattern_type.7d4 = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.a68]
-// CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %self.param: ref %Box.dfa = ref_param call_param0
-// CHECK:STDOUT:     %self: ref %Box.dfa = wrapper_binding self, %self.param
-// CHECK:STDOUT:   }
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %Test.decl: %Test.type = fn_decl @Test [concrete = constants.%Test] {
 // CHECK:STDOUT:     %c.param_patt: %pattern_type.98b = value_param_pattern [concrete = constants.%c.param_patt]
 // CHECK:STDOUT:     %c.patt: %pattern_type.98b = wrapper_binding_pattern c, %c.param_patt [concrete = constants.%c.patt]
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.6b6 = out_param_pattern [concrete = constants.%return.param_patt.a9a]
-// CHECK:STDOUT:     %return.patt: %pattern_type.6b6 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.e1b]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
+// CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc18: Core.Form = init_form %i32 [concrete = constants.%.795f]
+// CHECK:STDOUT:     %.loc18: Core.Form = init_form %i32 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %c.param: %C = value_param call_param0
 // CHECK:STDOUT:     %C.ref.loc18: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     %c: %C = wrapper_binding c, %c.param
@@ -570,26 +548,26 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Test(%c.param: %C) -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %b.var: ref %Box.dfa = var_storage %b.var_patt
+// CHECK:STDOUT:   %b.var: ref %Box.80a = var_storage %b.var_patt
 // CHECK:STDOUT:   %.loc19_20.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc19_20.2: init %Box.dfa to %b.var = class_init () [concrete = constants.%Box.val]
-// CHECK:STDOUT:   %.loc19_3: init %Box.dfa = converted %.loc19_20.1, %.loc19_20.2 [concrete = constants.%Box.val]
-// CHECK:STDOUT:   assign %b.var, %.loc19_3
-// CHECK:STDOUT:   %.loc19_15.1: type = splice_block %Box [concrete = constants.%Box.dfa] {
+// CHECK:STDOUT:   %.loc19_20.2: init %Box.80a to %b.var = class_init () [concrete = constants.%Box.val]
+// CHECK:STDOUT:   %.loc19_3.1: init %Box.80a = converted %.loc19_20.1, %.loc19_20.2 [concrete = constants.%Box.val]
+// CHECK:STDOUT:   assign %b.var, %.loc19_3.1
+// CHECK:STDOUT:   %.loc19_15.1: type = splice_block %Box [concrete = constants.%Box.80a] {
 // CHECK:STDOUT:     %Box.ref: %Box.type = name_ref Box, file.%Box.decl [concrete = constants.%Box.generic]
 // CHECK:STDOUT:     %C.ref.loc19: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     %HasGet.facet.loc19: %HasGet.type = facet_value %C.ref.loc19, () [concrete = constants.%HasGet.facet]
 // CHECK:STDOUT:     %.loc19_15.2: %HasGet.type = converted %C.ref.loc19, %HasGet.facet.loc19 [concrete = constants.%HasGet.facet]
-// CHECK:STDOUT:     %Box: type = class_type @Box, @Box(constants.%HasGet.facet) [concrete = constants.%Box.dfa]
+// CHECK:STDOUT:     %Box: type = class_type @Box, @Box(constants.%HasGet.facet) [concrete = constants.%Box.80a]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %b: ref %Box.dfa = wrapper_binding b, %b.var
+// CHECK:STDOUT:   %b: ref %Box.80a = wrapper_binding b, %b.var
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %b.patt: %pattern_type.7d4 = ref_binding_pattern b [concrete = constants.%b.patt]
-// CHECK:STDOUT:     %b.var_patt: %pattern_type.7d4 = var_pattern %b.patt [concrete = constants.%b.var_patt]
+// CHECK:STDOUT:     %b.patt: %pattern_type.396 = ref_binding_pattern b [concrete = constants.%b.patt]
+// CHECK:STDOUT:     %b.var_patt: %pattern_type.396 = var_pattern %b.patt [concrete = constants.%b.var_patt]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %b.ref: ref %Box.dfa = name_ref b, %b
-// CHECK:STDOUT:   %.loc20_11: %Box.Call.type.bcf = specific_constant @Box.%Box.Call.decl, @Box(constants.%HasGet.facet) [concrete = constants.%Box.Call.921]
-// CHECK:STDOUT:   %Call.ref: %Box.Call.type.bcf = name_ref Call, %.loc20_11 [concrete = constants.%Box.Call.921]
+// CHECK:STDOUT:   %b.ref: ref %Box.80a = name_ref b, %b
+// CHECK:STDOUT:   %.loc20_11: %Box.Call.type.9b2 = specific_constant @Box.%Box.Call.decl, @Box(constants.%HasGet.facet) [concrete = constants.%Box.Call.789]
+// CHECK:STDOUT:   %Call.ref: %Box.Call.type.9b2 = name_ref Call, %.loc20_11 [concrete = constants.%Box.Call.789]
 // CHECK:STDOUT:   %Box.Call.bound: <bound method> = bound_method %b.ref, %Call.ref
 // CHECK:STDOUT:   %c.ref: %C = name_ref c, %c
 // CHECK:STDOUT:   %HasGet.facet.loc20_18.1: %HasGet.type = facet_value constants.%C, () [concrete = constants.%HasGet.facet]
@@ -598,36 +576,22 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %.loc20_18.2: %HasGet.type = converted constants.%C, %HasGet.facet.loc20_18.2 [concrete = constants.%HasGet.facet]
 // CHECK:STDOUT:   %Box.Call.specific_fn: <specific function> = specific_function %Call.ref, @Box.Call(constants.%HasGet.facet) [concrete = constants.%Box.Call.specific_fn]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %b.ref, %Box.Call.specific_fn
-// CHECK:STDOUT:   %.loc20_10: %Box.dfa = acquire_value %b.ref
+// CHECK:STDOUT:   %.loc20_10: %Box.80a = acquire_value %b.ref
 // CHECK:STDOUT:   %Box.Call.call: init %i32 = call %bound_method(%.loc20_10, %c.ref)
-// CHECK:STDOUT:   %Destroy.WithSelf.SelfDestruct.bound: <bound method> = bound_method %b.var, constants.%Destroy.WithSelf.SelfDestruct.db3fdb.2
-// CHECK:STDOUT:   %Destroy.WithSelf.SelfDestruct.call: init %empty_tuple.type = call %Destroy.WithSelf.SelfDestruct.bound(%b.var)
+// CHECK:STDOUT:   %Destroy.facet.loc19_3.1: %Destroy.type = facet_value constants.%Box.80a, (constants.%DestroyImpl.impl_witness.19b, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc19_3.2: %Destroy.type = converted constants.%Box.80a, %Destroy.facet.loc19_3.1 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc19_3.2: %Destroy.type = facet_value constants.%Box.80a, (constants.%DestroyImpl.impl_witness.19b, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc19_3.3: %Destroy.type = converted constants.%Box.80a, %Destroy.facet.loc19_3.2 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%b.var)
 // CHECK:STDOUT:   return %Box.Call.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @Destroy.WithSelf.SubobjectDestroy.loc19_3.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_3.1(%self.param: ref %empty_struct_type) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @Destroy.WithSelf.Op.loc19_3.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_3.2(%self.param: ref %Box.80a) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @Destroy.WithSelf.SelfDestruct.loc19_3.1(%self.param: ref %empty_struct_type) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %Destroy.WithSelf.Op.call: init %empty_tuple.type = call generated.%Destroy.WithSelf.Op.decl.5f94cf.1(%self.param)
-// CHECK:STDOUT:   %Destroy.WithSelf.SubobjectDestroy.call: init %empty_tuple.type = call generated.%Destroy.WithSelf.SubobjectDestroy.decl.763c71.1(%self.param)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @Destroy.WithSelf.SubobjectDestroy.loc19_3.2(%self.param: ref %Box.dfa) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @Destroy.WithSelf.Op.loc19_3.2(%self.param: ref %Box.dfa) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @Destroy.WithSelf.SelfDestruct.loc19_3.2(%self.param: ref %Box.dfa) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %Destroy.WithSelf.Op.call: init %empty_tuple.type = call generated.%Destroy.WithSelf.Op.decl.5f94cf.2(%self.param)
-// CHECK:STDOUT:   %Destroy.WithSelf.SubobjectDestroy.call: init %empty_tuple.type = call generated.%Destroy.WithSelf.SubobjectDestroy.decl.763c71.2(%self.param)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: --- as_facet.carbon
+// CHECK:STDOUT: --- as_facet.carbon = $as_facet
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -642,8 +606,8 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %Test.type: type = fn_type @Test [concrete]
 // CHECK:STDOUT:   %Test: %Test.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasMake.facet: %HasMake.type = facet_value %C, () [concrete]
-// CHECK:STDOUT:   %HasMake.WithSelf.Make.type.197: type = fn_type @HasMake.WithSelf.Make, @HasMake.WithSelf(%HasMake.facet) [concrete]
-// CHECK:STDOUT:   %HasMake.WithSelf.Make.efd: %HasMake.WithSelf.Make.type.197 = struct_value () [concrete]
+// CHECK:STDOUT:   %HasMake.WithSelf.Make.type.8c1: type = fn_type @HasMake.WithSelf.Make, @HasMake.WithSelf(%HasMake.facet) [concrete]
+// CHECK:STDOUT:   %HasMake.WithSelf.Make.69a: %HasMake.WithSelf.Make.type.8c1 = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -666,8 +630,8 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %.loc15_28: %HasMake.type = converted %C.ref.loc15_26, %HasMake.facet [concrete = constants.%HasMake.facet]
 // CHECK:STDOUT:   %as_type: type = facet_access_type %.loc15_28 [concrete = constants.%C]
 // CHECK:STDOUT:   %.loc15_39.1: type = converted %.loc15_28, %as_type [concrete = constants.%C]
-// CHECK:STDOUT:   %.loc15_39.2: %HasMake.WithSelf.Make.type.197 = specific_constant @HasMake.WithSelf.%HasMake.WithSelf.Make.decl, @HasMake.WithSelf(constants.%HasMake.facet) [concrete = constants.%HasMake.WithSelf.Make.efd]
-// CHECK:STDOUT:   %Make.ref.loc15_39.1: %HasMake.WithSelf.Make.type.197 = name_ref Make, %.loc15_39.2 [concrete = constants.%HasMake.WithSelf.Make.efd]
+// CHECK:STDOUT:   %.loc15_39.2: %HasMake.WithSelf.Make.type.8c1 = specific_constant @HasMake.WithSelf.%HasMake.WithSelf.Make.decl, @HasMake.WithSelf(constants.%HasMake.facet) [concrete = constants.%HasMake.WithSelf.Make.69a]
+// CHECK:STDOUT:   %Make.ref.loc15_39.1: %HasMake.WithSelf.Make.type.8c1 = name_ref Make, %.loc15_39.2 [concrete = constants.%HasMake.WithSelf.Make.69a]
 // CHECK:STDOUT:   %Make.ref.loc15_39.2: %C.Make.type = name_ref Make, @C.%C.Make.decl [concrete = constants.%C.Make]
 // CHECK:STDOUT:   %.loc15_14.1: ref %C = splice_block %return.param {}
 // CHECK:STDOUT:   %C.Make.call: init %C to %.loc15_14.1 = call %Make.ref.loc15_39.2()

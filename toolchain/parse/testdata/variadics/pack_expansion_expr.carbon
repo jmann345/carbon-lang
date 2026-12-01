@@ -32,9 +32,11 @@ fn F() {
 // --- fail_missing_operand.carbon
 
 fn F() {
-  // CHECK:STDERR: fail_missing_operand.carbon:[[@LINE+4]]:8: error: expected expression [ExpectedExpr]
-  // CHECK:STDERR:   G(...);
-  // CHECK:STDERR:        ^
+  // CHECK:STDERR:        ╭─┤ fail_missing_operand.carbon:[[@LINE+6]]:8
+  // CHECK:STDERR: ->     │   G(...);
+  // CHECK:STDERR:        ·        ┳
+  // CHECK:STDERR:        ·        ┗━━┫ error: expected expression [ExpectedExpr]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   G(...);
 }
@@ -42,22 +44,32 @@ fn F() {
 // --- fail_todo_and_or.carbon
 
 fn F() {
-  // CHECK:STDERR: fail_todo_and_or.carbon:[[@LINE+8]]:17: error: expected expression [ExpectedExpr]
-  // CHECK:STDERR:   let b: bool = ...and G(each x);
-  // CHECK:STDERR:                 ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_and_or.carbon:[[@LINE+13]]:16
+  // CHECK:STDERR: ->     │   let b: bool = ...and G(each x);
+  // CHECK:STDERR:        ·                ┳
+  // CHECK:STDERR:        ·                ┗━━┫ error: expected expression [ExpectedExpr]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_todo_and_or.carbon:[[@LINE+4]]:17: error: `let` declarations must end with a `;` [ExpectedDeclSemi]
-  // CHECK:STDERR:   let b: bool = ...and G(each x);
-  // CHECK:STDERR:                 ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_and_or.carbon:[[@LINE+7]]:16
+  // CHECK:STDERR: ->     │   let b: bool = ...and G(each x);
+  // CHECK:STDERR:        ·                ┳
+  // CHECK:STDERR:        ·                ┗━━┫ error: `let` declarations must end with a `;`
+  // CHECK:STDERR:        ·                   ┃        [ExpectedDeclSemi]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let b: bool = ...and G(each x);
-  // CHECK:STDERR: fail_todo_and_or.carbon:[[@LINE+8]]:17: error: expected expression [ExpectedExpr]
-  // CHECK:STDERR:   let c: bool = ...or G(each x);
-  // CHECK:STDERR:                 ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_and_or.carbon:[[@LINE+13]]:16
+  // CHECK:STDERR: ->     │   let c: bool = ...or G(each x);
+  // CHECK:STDERR:        ·                ┳
+  // CHECK:STDERR:        ·                ┗━━┫ error: expected expression [ExpectedExpr]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_todo_and_or.carbon:[[@LINE+4]]:17: error: `let` declarations must end with a `;` [ExpectedDeclSemi]
-  // CHECK:STDERR:   let c: bool = ...or G(each x);
-  // CHECK:STDERR:                 ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_and_or.carbon:[[@LINE+7]]:16
+  // CHECK:STDERR: ->     │   let c: bool = ...or G(each x);
+  // CHECK:STDERR:        ·                ┳
+  // CHECK:STDERR:        ·                ┗━━┫ error: `let` declarations must end with a `;`
+  // CHECK:STDERR:        ·                   ┃        [ExpectedDeclSemi]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let c: bool = ...or G(each x);
 }

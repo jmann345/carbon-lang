@@ -20,9 +20,12 @@
 class C {}
 
 fn F(c: C) {
-  // CHECK:STDERR: fail_todo_non_int_scrutinee.carbon:[[@LINE+4]]:9: error: semantics TODO: `match on unsupported scrutinee type` [SemanticsTodo]
-  // CHECK:STDERR:   match (c) {
-  // CHECK:STDERR:         ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_non_int_scrutinee.carbon:[[@LINE+7]]:9
+  // CHECK:STDERR: ->     │   match (c) {
+  // CHECK:STDERR:        ·         ━┳━
+  // CHECK:STDERR:        ·          ┗━━┫ error: semantics TODO: `match on unsupported scrutinee type`
+  // CHECK:STDERR:        ·             ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (c) {
     default => { return; }

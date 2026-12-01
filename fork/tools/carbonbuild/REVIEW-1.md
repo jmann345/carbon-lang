@@ -175,20 +175,21 @@ threads, but LLVM_ENABLE_THREADS has been turned off` (unconditional in
     `//toolchain/base:llvm_tools_def` (a cc_library macro) = A's 151 Carbon
     labels (+ `@llvm-project//clang-tools-extra/clangd:ClangDaemon` = 152), the
     same 34 externals, and the same 320 compiled Carbon sources (393 objects
-    with the 73 LLVM tool/clangd sources); the only `select()` in the closure (`toolchain/base:llvm_tools`
-    linkopts, macOS branch) resolves to the default. Generated sources:
+    with the 73 LLVM tool/clangd sources); the only `select()` in the closure
+    (`toolchain/base:llvm_tools` linkopts, macOS branch) resolves to the
+    default. Generated sources:
     version.cpp/version_nostamp.cpp/version_stamp.cpp run the real gen_tmpl.py
-    with `VERSION=0.0.0-0.dev GIT_COMMIT_SHA=unknown GIT_DIRTY_SUFFIX=
-    MAKE_WEAK=1|0` (nostamp; `internal_stamp_flag_detect` false); the file_test
-    manifest (2047 workspace-relative entries), `clang_headers_manifest.txt`
-    (326), prelude (36) and core-library manifests are byte-identical between
-    A's bazel_graph and C's bzl_eval; `llvm_tools.def`, `runtimes_build_info.h`
-    and the overlay copts lists come from the real rule code. Carbon's Bazel
-    LLVM targets are X86 and AArch64 (bazel/llvm_project/llvm_project.bzl),
-    exactly the CMake build's; every target triple used by a golden is x86_64 or
-    aarch64/arm64; the default triple and
-    `LLVM_ENABLE_THREADS/ZLIB/ABI_BREAKING_CHECKS` of llvm-config.h match
-    Bazel's opt configuration.
+    with
+    `VERSION=0.0.0-0.dev GIT_COMMIT_SHA=unknown GIT_DIRTY_SUFFIX= MAKE_WEAK=1|0`
+    (nostamp; `internal_stamp_flag_detect` false); the file_test manifest (2047
+    workspace-relative entries), `clang_headers_manifest.txt` (326), prelude
+    (36) and core-library manifests are byte-identical between A's bazel_graph
+    and C's bzl_eval; `llvm_tools.def`, `runtimes_build_info.h` and the overlay
+    copts lists come from the real rule code. Carbon's Bazel LLVM targets are
+    X86 and AArch64 (bazel/llvm_project/llvm_project.bzl), exactly the CMake
+    build's; every target triple used by a golden is x86_64 or aarch64/arm64;
+    the default triple and `LLVM_ENABLE_THREADS/ZLIB/ABI_BREAKING_CHECKS` of
+    llvm-config.h match Bazel's opt configuration.
 2.  Flags. `carbon_cxxflags`/`external_cxxflags` match the `clang`,
     `clang_warnings`, `project_flags` and opt/fastbuild feature sets of
     bazel/cc_toolchains for linux x86_64; omissions are the documented libc++

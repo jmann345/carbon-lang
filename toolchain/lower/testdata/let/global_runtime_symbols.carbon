@@ -79,23 +79,23 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CFirst.Main() #0 !dbg !27 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %total.ref = load i32, ptr @_Ctotal.Main, align 4, !dbg !30
-// CHECK:STDOUT:   ret i32 %total.ref, !dbg !31
+// CHECK:STDOUT:   %total.global_ref = load i32, ptr @_Ctotal.Main, align 4, !dbg !30
+// CHECK:STDOUT:   ret i32 %total.global_ref, !dbg !31
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CSecond.Main() #0 !dbg !32 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %total.ref = load i32, ptr @_Ctotal.Main, align 4, !dbg !35
-// CHECK:STDOUT:   ret i32 %total.ref, !dbg !36
+// CHECK:STDOUT:   %total.global_ref = load i32, ptr @_Ctotal.Main, align 4, !dbg !35
+// CHECK:STDOUT:   ret i32 %total.global_ref, !dbg !36
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !39 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Seed.call = call i32 @_CSeed.Main(), !dbg !40
-// CHECK:STDOUT:   store i32 %Seed.call, ptr @_Ctotal.Main, align 4
-// CHECK:STDOUT:   ret void, !dbg !41
+// CHECK:STDOUT:   store i32 %Seed.call, ptr @_Ctotal.Main, align 4, !dbg !41
+// CHECK:STDOUT:   ret void, !dbg !42
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -122,7 +122,8 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT: !38 = !DISubroutineType(types: !37)
 // CHECK:STDOUT: !39 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !18, type: !38, spFlags: DISPFlagDefinition, unit: !19)
 // CHECK:STDOUT: !40 = !DILocation(line: 6, column: 18, scope: !39)
-// CHECK:STDOUT: !41 = !DILocation(line: 0, scope: !39)
+// CHECK:STDOUT: !41 = !DILocation(line: 6, column: 5, scope: !39)
+// CHECK:STDOUT: !42 = !DILocation(line: 0, scope: !39)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_one.carbon'
@@ -131,17 +132,17 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT: @_Ctotal.Main = external global i32
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CImportedOnceA.Main() #0 !dbg !44 {
+// CHECK:STDOUT: define i32 @_CImportedOnceA.Main() #0 !dbg !45 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %total.ref = load i32, ptr @_Ctotal.Main, align 4, !dbg !47
-// CHECK:STDOUT:   ret i32 %total.ref, !dbg !48
+// CHECK:STDOUT:   %total.global_ref = load i32, ptr @_Ctotal.Main, align 4, !dbg !48
+// CHECK:STDOUT:   ret i32 %total.global_ref, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CImportedOnceB.Main() #0 !dbg !49 {
+// CHECK:STDOUT: define i32 @_CImportedOnceB.Main() #0 !dbg !50 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %total.ref = load i32, ptr @_Ctotal.Main, align 4, !dbg !52
-// CHECK:STDOUT:   ret i32 %total.ref, !dbg !53
+// CHECK:STDOUT:   %total.global_ref = load i32, ptr @_Ctotal.Main, align 4, !dbg !53
+// CHECK:STDOUT:   ret i32 %total.global_ref, !dbg !54
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CSeed.Main()
@@ -152,7 +153,7 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!43}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!44}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
@@ -160,14 +161,14 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT: !20 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
 // CHECK:STDOUT: !21 = !{!20}
 // CHECK:STDOUT: !22 = !DISubroutineType(types: !21)
-// CHECK:STDOUT: !42 = !DIFile(filename: "import_one.carbon", directory: "")
-// CHECK:STDOUT: !43 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !42, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "ImportedOnceA", linkageName: "_CImportedOnceA.Main", scope: null, file: !42, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !43)
-// CHECK:STDOUT: !47 = !DILocation(line: 6, column: 36, scope: !44)
-// CHECK:STDOUT: !48 = !DILocation(line: 6, column: 29, scope: !44)
-// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "ImportedOnceB", linkageName: "_CImportedOnceB.Main", scope: null, file: !42, line: 8, type: !22, spFlags: DISPFlagDefinition, unit: !43)
-// CHECK:STDOUT: !52 = !DILocation(line: 8, column: 36, scope: !49)
-// CHECK:STDOUT: !53 = !DILocation(line: 8, column: 29, scope: !49)
+// CHECK:STDOUT: !43 = !DIFile(filename: "import_one.carbon", directory: "")
+// CHECK:STDOUT: !44 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !43, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "ImportedOnceA", linkageName: "_CImportedOnceA.Main", scope: null, file: !43, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !44)
+// CHECK:STDOUT: !48 = !DILocation(line: 6, column: 36, scope: !45)
+// CHECK:STDOUT: !49 = !DILocation(line: 6, column: 29, scope: !45)
+// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "ImportedOnceB", linkageName: "_CImportedOnceB.Main", scope: null, file: !43, line: 8, type: !22, spFlags: DISPFlagDefinition, unit: !44)
+// CHECK:STDOUT: !53 = !DILocation(line: 8, column: 36, scope: !50)
+// CHECK:STDOUT: !54 = !DILocation(line: 8, column: 29, scope: !50)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_two.carbon'
@@ -176,10 +177,10 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT: @_Ctotal.Main = external global i32
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CImportedTwice.Main() #0 !dbg !56 {
+// CHECK:STDOUT: define i32 @_CImportedTwice.Main() #0 !dbg !57 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %total.ref = load i32, ptr @_Ctotal.Main, align 4, !dbg !59
-// CHECK:STDOUT:   ret i32 %total.ref, !dbg !60
+// CHECK:STDOUT:   %total.global_ref = load i32, ptr @_Ctotal.Main, align 4, !dbg !60
+// CHECK:STDOUT:   ret i32 %total.global_ref, !dbg !61
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CSeed.Main()
@@ -190,7 +191,7 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!55}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!56}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
@@ -198,43 +199,43 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT: !20 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
 // CHECK:STDOUT: !21 = !{!20}
 // CHECK:STDOUT: !22 = !DISubroutineType(types: !21)
-// CHECK:STDOUT: !54 = !DIFile(filename: "import_two.carbon", directory: "")
-// CHECK:STDOUT: !55 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !54, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "ImportedTwice", linkageName: "_CImportedTwice.Main", scope: null, file: !54, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !55)
-// CHECK:STDOUT: !59 = !DILocation(line: 6, column: 36, scope: !56)
-// CHECK:STDOUT: !60 = !DILocation(line: 6, column: 29, scope: !56)
+// CHECK:STDOUT: !55 = !DIFile(filename: "import_two.carbon", directory: "")
+// CHECK:STDOUT: !56 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !55, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !57 = distinct !DISubprogram(name: "ImportedTwice", linkageName: "_CImportedTwice.Main", scope: null, file: !55, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !56)
+// CHECK:STDOUT: !60 = !DILocation(line: 6, column: 36, scope: !57)
+// CHECK:STDOUT: !61 = !DILocation(line: 6, column: 29, scope: !57)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'private.carbon'
 // CHECK:STDOUT: source_filename = "private.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @_Chidden.Main.b2b5bfc054bc42f8 = global i32 0
+// CHECK:STDOUT: @_Chidden.Main.2aed4add8ec7a817 = global i32 0
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CPrivateSeed.Main() #0 !dbg !63 {
+// CHECK:STDOUT: define i32 @_CPrivateSeed.Main() #0 !dbg !64 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret i32 9, !dbg !66
+// CHECK:STDOUT:   ret i32 9, !dbg !67
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CUseHidden.Main() #0 !dbg !67 {
+// CHECK:STDOUT: define i32 @_CUseHidden.Main() #0 !dbg !68 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %hidden.ref = load i32, ptr @_Chidden.Main.b2b5bfc054bc42f8, align 4, !dbg !70
-// CHECK:STDOUT:   ret i32 %hidden.ref, !dbg !71
+// CHECK:STDOUT:   %hidden.global_ref = load i32, ptr @_Chidden.Main.2aed4add8ec7a817, align 4, !dbg !71
+// CHECK:STDOUT:   ret i32 %hidden.global_ref, !dbg !72
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !72 {
+// CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !73 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %PrivateSeed.call = call i32 @_CPrivateSeed.Main(), !dbg !73
-// CHECK:STDOUT:   store i32 %PrivateSeed.call, ptr @_Chidden.Main.b2b5bfc054bc42f8, align 4
-// CHECK:STDOUT:   ret void, !dbg !74
+// CHECK:STDOUT:   %PrivateSeed.call = call i32 @_CPrivateSeed.Main(), !dbg !74
+// CHECK:STDOUT:   store i32 %PrivateSeed.call, ptr @_Chidden.Main.2aed4add8ec7a817, align 4, !dbg !75
+// CHECK:STDOUT:   ret void, !dbg !76
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!62}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!63}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
@@ -244,14 +245,15 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT: !22 = !DISubroutineType(types: !21)
 // CHECK:STDOUT: !37 = !{null}
 // CHECK:STDOUT: !38 = !DISubroutineType(types: !37)
-// CHECK:STDOUT: !61 = !DIFile(filename: "private.carbon", directory: "")
-// CHECK:STDOUT: !62 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !61, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !63 = distinct !DISubprogram(name: "PrivateSeed", linkageName: "_CPrivateSeed.Main", scope: null, file: !61, line: 4, type: !22, spFlags: DISPFlagDefinition, unit: !62)
-// CHECK:STDOUT: !66 = !DILocation(line: 4, column: 27, scope: !63)
-// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "UseHidden", linkageName: "_CUseHidden.Main", scope: null, file: !61, line: 10, type: !22, spFlags: DISPFlagDefinition, unit: !62)
-// CHECK:STDOUT: !70 = !DILocation(line: 10, column: 32, scope: !67)
-// CHECK:STDOUT: !71 = !DILocation(line: 10, column: 25, scope: !67)
-// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !61, type: !38, spFlags: DISPFlagDefinition, unit: !62)
-// CHECK:STDOUT: !73 = !DILocation(line: 8, column: 27, scope: !72)
-// CHECK:STDOUT: !74 = !DILocation(line: 0, scope: !72)
+// CHECK:STDOUT: !62 = !DIFile(filename: "private.carbon", directory: "")
+// CHECK:STDOUT: !63 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !62, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "PrivateSeed", linkageName: "_CPrivateSeed.Main", scope: null, file: !62, line: 4, type: !22, spFlags: DISPFlagDefinition, unit: !63)
+// CHECK:STDOUT: !67 = !DILocation(line: 4, column: 27, scope: !64)
+// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "UseHidden", linkageName: "_CUseHidden.Main", scope: null, file: !62, line: 10, type: !22, spFlags: DISPFlagDefinition, unit: !63)
+// CHECK:STDOUT: !71 = !DILocation(line: 10, column: 32, scope: !68)
+// CHECK:STDOUT: !72 = !DILocation(line: 10, column: 25, scope: !68)
+// CHECK:STDOUT: !73 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !62, type: !38, spFlags: DISPFlagDefinition, unit: !63)
+// CHECK:STDOUT: !74 = !DILocation(line: 8, column: 27, scope: !73)
+// CHECK:STDOUT: !75 = !DILocation(line: 8, column: 13, scope: !73)
+// CHECK:STDOUT: !76 = !DILocation(line: 0, scope: !73)
 // CHECK:STDOUT:

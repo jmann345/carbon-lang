@@ -17,9 +17,14 @@
 // --- fail_else_block.carbon
 
 fn F(c: bool) -> i32 {
-  // CHECK:STDERR: fail_else_block.carbon:[[@LINE+4]]:28: error: `if` expression initializer of a `let`-`else` declaration must be parenthesized [LetElseUnparenthesizedIfExpr]
-  // CHECK:STDERR:   let x: i32 = if c then 1 else { return 0; }
-  // CHECK:STDERR:                            ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_else_block.carbon:[[@LINE+9]]:28
+  // CHECK:STDERR: ->     │   let x: i32 = if c then 1 else { return 0; }
+  // CHECK:STDERR:        ·                            ┳━━━
+  // CHECK:STDERR:        ·                            ┗━━┫ error: `if` expression initializer of a
+  // CHECK:STDERR:        ·                               ┃        `let`-`else` declaration must be
+  // CHECK:STDERR:        ·                               ┃        parenthesized
+  // CHECK:STDERR:        ·                               ┃        [LetElseUnparenthesizedIfExpr]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let x: i32 = if c then 1 else { return 0; }
   return x;
@@ -28,9 +33,14 @@ fn F(c: bool) -> i32 {
 // --- fail_else_operand.carbon
 
 fn F(c: bool) -> i32 {
-  // CHECK:STDERR: fail_else_operand.carbon:[[@LINE+4]]:35: error: `if` expression initializer of a `let`-`else` declaration must be parenthesized [LetElseUnparenthesizedIfExpr]
-  // CHECK:STDERR:   let x: i32 = if c then 1 else 2 else { return 0; }
-  // CHECK:STDERR:                                   ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_else_operand.carbon:[[@LINE+9]]:35
+  // CHECK:STDERR: ->     │   let x: i32 = if c then 1 else 2 else { return 0; }
+  // CHECK:STDERR:        ·                                   ┳━━━
+  // CHECK:STDERR:        ·                                   ┗━━┫ error: `if` expression initializer of a
+  // CHECK:STDERR:        ·                                      ┃        `let`-`else` declaration must be
+  // CHECK:STDERR:        ·                                      ┃        parenthesized
+  // CHECK:STDERR:        ·                                      ┃        [LetElseUnparenthesizedIfExpr]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let x: i32 = if c then 1 else 2 else { return 0; }
   return x;

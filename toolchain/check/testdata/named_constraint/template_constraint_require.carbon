@@ -87,9 +87,13 @@ interface I {
 
 class D {}
 
-// CHECK:STDERR: fail_require_in_interface_concrete_lacking.carbon:[[@LINE+4]]:1: error: interface `I` being implemented requires that `D` implements `HasGet` [InterfaceRequireImplsNotImplemented]
-// CHECK:STDERR: impl D as I {}
-// CHECK:STDERR: ^~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_require_in_interface_concrete_lacking.carbon:[[@LINE+8]]:1
+// CHECK:STDERR: ->     │ impl D as I {}
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: interface `I` being implemented requires that `D` implements
+// CHECK:STDERR:        ·    ┃        `HasGet`
+// CHECK:STDERR:        ·    ┃        [InterfaceRequireImplsNotImplemented]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl D as I {}
 
@@ -136,18 +140,24 @@ class Lacking {}
 fn CallGet[template T: P](x: T) -> i32 { return x.Get(); }
 
 fn Test(l: Lacking) -> i32 {
-  // CHECK:STDERR: fail_require_in_constraint_unsatisfied.carbon:[[@LINE+13]]:10: error: cannot convert type `Lacking` into type implementing `P` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   return CallGet(l);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_require_in_constraint_unsatisfied.carbon:[[@LINE+10]]:10: note: type `Lacking` has no member named `Get` required by template constraint `HasGet` [StructuralMemberMissing]
-  // CHECK:STDERR:   return CallGet(l);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_require_in_constraint_unsatisfied.carbon:[[@LINE-18]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn Get(self) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_require_in_constraint_unsatisfied.carbon:[[@LINE-12]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn CallGet[template T: P](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_require_in_constraint_unsatisfied.carbon:[[@LINE+19]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·   ──────────┬─────────
+  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn CallGet[template T: P](x: T) -> i32 { return x.Get(); }
+  // CHECK:STDERR:        · ────────────────────┬───────────────────
+  // CHECK:STDERR:        ·                     ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                        │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallGet(l);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `Lacking` into type implementing `P`
+  // CHECK:STDERR:        ·          │  ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ╰────┤ type `Lacking` has no member named `Get` required by template
+  // CHECK:STDERR:        ·               │ constraint `HasGet`
+  // CHECK:STDERR:        ·               │ [StructuralMemberMissing]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return CallGet(l);
 }
@@ -235,9 +245,13 @@ interface I {
 }
 
 class Lacking {
-  // CHECK:STDERR: fail_require_in_interface_in_class_impl_lacking.carbon:[[@LINE+4]]:3: error: interface `I` being implemented requires that `Lacking` implements `HasGet` [InterfaceRequireImplsNotImplemented]
-  // CHECK:STDERR:   impl as I {}
-  // CHECK:STDERR:   ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_require_in_interface_in_class_impl_lacking.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   impl as I {}
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: interface `I` being implemented requires that `Lacking` implements
+  // CHECK:STDERR:        ·      ┃        `HasGet`
+  // CHECK:STDERR:        ·      ┃        [InterfaceRequireImplsNotImplemented]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   impl as I {}
 }
@@ -292,9 +306,13 @@ interface I2 {
 
 union Lacking {
   var a: i32;
-  // CHECK:STDERR: fail_require_in_interface_in_union_impl_lacking.carbon:[[@LINE+4]]:3: error: interface `I` being implemented requires that `Lacking` implements `HasGet` [InterfaceRequireImplsNotImplemented]
-  // CHECK:STDERR:   impl as I {}
-  // CHECK:STDERR:   ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_require_in_interface_in_union_impl_lacking.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   impl as I {}
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: interface `I` being implemented requires that `Lacking` implements
+  // CHECK:STDERR:        ·      ┃        `HasGet`
+  // CHECK:STDERR:        ·      ┃        [InterfaceRequireImplsNotImplemented]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   impl as I {}
 }
@@ -302,9 +320,13 @@ union Lacking {
 union LackingMixed {
   var a: i32;
   impl as J {}
-  // CHECK:STDERR: fail_require_in_interface_in_union_impl_lacking.carbon:[[@LINE+4]]:3: error: interface `I2` being implemented requires that `LackingMixed` implements `J & HasGet` [InterfaceRequireImplsNotImplemented]
-  // CHECK:STDERR:   impl as I2 {}
-  // CHECK:STDERR:   ^~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_require_in_interface_in_union_impl_lacking.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   impl as I2 {}
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: interface `I2` being implemented requires that `LackingMixed`
+  // CHECK:STDERR:        ·      ┃        implements `J & HasGet`
+  // CHECK:STDERR:        ·      ┃        [InterfaceRequireImplsNotImplemented]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   impl as I2 {}
 }
@@ -334,14 +356,21 @@ interface I2 {
 
 class C {
   fn Get(unused self) -> i32 { return 1; }
-  // CHECK:STDERR: fail_require_mixed_in_class_impl_order.carbon:[[@LINE+4]]:3: error: interface `I1` being implemented requires that `C` implements `J & HasGet` [InterfaceRequireImplsNotImplemented]
-  // CHECK:STDERR:   impl as I1 {}
-  // CHECK:STDERR:   ^~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_require_mixed_in_class_impl_order.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   impl as I1 {}
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: interface `I1` being implemented requires that `C` implements
+  // CHECK:STDERR:        ·      ┃        `J & HasGet`
+  // CHECK:STDERR:        ·      ┃        [InterfaceRequireImplsNotImplemented]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   impl as I1 {}
-  // CHECK:STDERR: fail_require_mixed_in_class_impl_order.carbon:[[@LINE+4]]:3: error: interface `I2` being implemented requires that `C` implements `J` [InterfaceRequireImplsNotImplemented]
-  // CHECK:STDERR:   impl as I2 {}
-  // CHECK:STDERR:   ^~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_require_mixed_in_class_impl_order.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   impl as I2 {}
+  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: interface `I2` being implemented requires that `C` implements `J`
+  // CHECK:STDERR:        ·       ┃        [InterfaceRequireImplsNotImplemented]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   impl as I2 {}
   impl as J {}
@@ -410,9 +439,13 @@ interface I {
 
 class Lacking {
   class Inner {
-    // CHECK:STDERR: fail_require_self_class_being_defined_lacking.carbon:[[@LINE+4]]:5: error: interface `I` being implemented requires that `Lacking` implements `HasGet` [InterfaceRequireImplsNotImplemented]
-    // CHECK:STDERR:     impl Lacking as I {}
-    // CHECK:STDERR:     ^~~~~~~~~~~~~~~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_require_self_class_being_defined_lacking.carbon:[[@LINE+8]]:5
+    // CHECK:STDERR: ->     │     impl Lacking as I {}
+    // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━
+    // CHECK:STDERR:        ·     ┗━━┫ error: interface `I` being implemented requires that `Lacking`
+    // CHECK:STDERR:        ·        ┃        implements `HasGet`
+    // CHECK:STDERR:        ·        ┃        [InterfaceRequireImplsNotImplemented]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     impl Lacking as I {}
   }
@@ -497,27 +530,43 @@ fn CallConv[template T: ConvSelf](x: T) -> i32 { return x.V(); }
 
 fn CallHas[template T: HasSelf](x: T) -> i32 { return x.V(); }
 
-// CHECK:STDERR: fail_require_self_argument_unsatisfied.carbon:[[@LINE+7]]:35: error: cannot convert type `D` into type implementing `ConvSelf` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestConv(d: D) -> i32 { return CallConv(d); }
-// CHECK:STDERR:                                   ^~~~~~~~~~~
-// CHECK:STDERR: fail_require_self_argument_unsatisfied.carbon:[[@LINE-7]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallConv[template T: ConvSelf](x: T) -> i32 { return x.V(); }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_require_self_argument_unsatisfied.carbon:[[@LINE+13]]:35
+// CHECK:STDERR:        │ fn CallConv[template T: ConvSelf](x: T) -> i32 { return x.V(); }
+// CHECK:STDERR:        · ────────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                         ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                            │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestConv(d: D) -> i32 { return CallConv(d); }
+// CHECK:STDERR:        ·                                   ┳━━━━━━━━━━
+// CHECK:STDERR:        ·                                   ┗━━┫ error: cannot convert type `D` into type
+// CHECK:STDERR:        ·                                      ┃        implementing `ConvSelf`
+// CHECK:STDERR:        ·                                      ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestConv(d: D) -> i32 { return CallConv(d); }
 
-// CHECK:STDERR: fail_require_self_argument_unsatisfied.carbon:[[@LINE+13]]:34: error: cannot convert type `D` into type implementing `HasSelf` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestHas(d: D) -> i32 { return CallHas(d); }
-// CHECK:STDERR:                                  ^~~~~~~~~~
-// CHECK:STDERR: fail_require_self_argument_unsatisfied.carbon:[[@LINE-20]]:3: note: member `Get` of type `D` does not match the signature required by template constraint `Has` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn Get(self) -> i32 { return self.v; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_require_self_argument_unsatisfied.carbon:[[@LINE-38]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn Get(self) -> X;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_require_self_argument_unsatisfied.carbon:[[@LINE-20]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallHas[template T: HasSelf](x: T) -> i32 { return x.V(); }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_require_self_argument_unsatisfied.carbon:[[@LINE+23]]:34
+// CHECK:STDERR:        │   fn Get(self) -> X;
+// CHECK:STDERR:        ·   ─────────┬────────
+// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn Get(self) -> i32 { return self.v; }
+// CHECK:STDERR:        ·   ┬────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `Get` of type `D` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `Has`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallHas[template T: HasSelf](x: T) -> i32 { return x.V(); }
+// CHECK:STDERR:        · ───────────────────────┬──────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestHas(d: D) -> i32 { return CallHas(d); }
+// CHECK:STDERR:        ·                                  ┳━━━━━━━━━
+// CHECK:STDERR:        ·                                  ┗━━┫ error: cannot convert type `D` into type
+// CHECK:STDERR:        ·                                     ┃        implementing `HasSelf`
+// CHECK:STDERR:        ·                                     ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestHas(d: D) -> i32 { return CallHas(d); }
 
@@ -541,9 +590,13 @@ interface I {
 
 class Box(T: type) {
   fn Get(unused self) -> i32 { return 1; }
-  // CHECK:STDERR: fail_todo_require_in_interface_in_generic_class_impl.carbon:[[@LINE+4]]:3: error: interface `I` being implemented requires that `Box(T)` implements `HasGet` [InterfaceRequireImplsNotImplemented]
-  // CHECK:STDERR:   impl as I {}
-  // CHECK:STDERR:   ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_require_in_interface_in_generic_class_impl.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   impl as I {}
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: interface `I` being implemented requires that `Box(T)` implements
+  // CHECK:STDERR:        ·      ┃        `HasGet`
+  // CHECK:STDERR:        ·      ┃        [InterfaceRequireImplsNotImplemented]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   impl as I {}
 }
@@ -551,9 +604,13 @@ class Box(T: type) {
 class Outer(T: type) {
   class Inner {
     fn Get(unused self) -> i32 { return 1; }
-    // CHECK:STDERR: fail_todo_require_in_interface_in_generic_class_impl.carbon:[[@LINE+4]]:5: error: interface `I` being implemented requires that `Inner` implements `HasGet` [InterfaceRequireImplsNotImplemented]
-    // CHECK:STDERR:     impl as I {}
-    // CHECK:STDERR:     ^~~~~~~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_todo_require_in_interface_in_generic_class_impl.carbon:[[@LINE+8]]:5
+    // CHECK:STDERR: ->     │     impl as I {}
+    // CHECK:STDERR:        ·     ┳━━━━━━━━━━
+    // CHECK:STDERR:        ·     ┗━━┫ error: interface `I` being implemented requires that `Inner` implements
+    // CHECK:STDERR:        ·        ┃        `HasGet`
+    // CHECK:STDERR:        ·        ┃        [InterfaceRequireImplsNotImplemented]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     impl as I {}
   }
@@ -581,20 +638,29 @@ interface I {
 }
 
 class C {
-  // CHECK:STDERR: fail_extend_impl_extend_require_self.carbon:[[@LINE+4]]:3: error: interface `I` being implemented requires that `C` implements `HasGet` [InterfaceRequireImplsNotImplemented]
-  // CHECK:STDERR:   extend impl as I {}
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_extend_impl_extend_require_self.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   extend impl as I {}
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: interface `I` being implemented requires that `C` implements
+  // CHECK:STDERR:        ·      ┃        `HasGet`
+  // CHECK:STDERR:        ·      ┃        [InterfaceRequireImplsNotImplemented]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   extend impl as I {}
 }
 
 fn Test(c: C) -> i32 {
-  // CHECK:STDERR: fail_extend_impl_extend_require_self.carbon:[[@LINE+7]]:10: error: requirement `Get` of template constraint `HasGet` can only be used through a type that satisfies it [StructuralRequirementUsed]
-  // CHECK:STDERR:   return c.Get();
-  // CHECK:STDERR:          ^~~~~~~
-  // CHECK:STDERR: fail_extend_impl_extend_require_self.carbon:[[@LINE-19]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn Get(self) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_extend_impl_extend_require_self.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·   ──────────┬─────────
+  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return c.Get();
+  // CHECK:STDERR:        ·          ┳━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: requirement `Get` of template constraint `HasGet` can only
+  // CHECK:STDERR:        ·             ┃        be used through a type that satisfies it
+  // CHECK:STDERR:        ·             ┃        [StructuralRequirementUsed]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return c.Get();
 }

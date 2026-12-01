@@ -277,9 +277,12 @@ fn Pair[template T: type](x: T) -> (T, T) {
 }
 
 fn G[template T: type](x: T) -> i32 {
-  // CHECK:STDERR: fail_class_value_unexpected_field.carbon:[[@LINE+4]]:14: error: struct `C` has no field named `c` [StructInitUnexpectedFieldInLiteral]
-  // CHECK:STDERR:   let c: C = {.a = Pair(x), .c = 1};
-  // CHECK:STDERR:              ^~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_class_value_unexpected_field.carbon:[[@LINE+7]]:14
+  // CHECK:STDERR: ->     │   let c: C = {.a = Pair(x), .c = 1};
+  // CHECK:STDERR:        ·              ━━━━━━━━━━━┳━━━━━━━━━━
+  // CHECK:STDERR:        ·                         ┗━━┫ error: struct `C` has no field named `c`
+  // CHECK:STDERR:        ·                            ┃        [StructInitUnexpectedFieldInLiteral]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let c: C = {.a = Pair(x), .c = 1};
   return c.b;
@@ -393,7 +396,7 @@ class D {
   impl as Core.Copy {
     fn Op(self) -> Self { return {.n = self.n + 10}; }
   }
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(unused ref self) {}
   }
 }
@@ -555,7 +558,7 @@ fn Use() -> i32 {
   return M(4 as i32);
 }
 
-// CHECK:STDOUT: --- return_tuple.carbon
+// CHECK:STDOUT: --- return_tuple.carbon = $return_tuple
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -594,61 +597,61 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %tuple.94e: %tuple.type.693 = tuple_value (%i32, %i32) [concrete]
-// CHECK:STDOUT:   %tuple.type.e55: type = tuple_type (%i32, %i32) [concrete]
-// CHECK:STDOUT:   %.c11: Core.Form = init_form %tuple.type.e55 [concrete]
-// CHECK:STDOUT:   %pattern_type.394: type = pattern_type %tuple.type.e55 [concrete]
-// CHECK:STDOUT:   %return.param_patt.a90: %pattern_type.394 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.2ed: %pattern_type.394 = return_slot_pattern %return.param_patt.a90, %tuple.type.e55 [concrete]
+// CHECK:STDOUT:   %tuple.be9: %tuple.type.693 = tuple_value (%i32, %i32) [concrete]
+// CHECK:STDOUT:   %tuple.type.35f: type = tuple_type (%i32, %i32) [concrete]
+// CHECK:STDOUT:   %.30d: Core.Form = init_form %tuple.type.35f [concrete]
+// CHECK:STDOUT:   %pattern_type.354: type = pattern_type %tuple.type.35f [concrete]
+// CHECK:STDOUT:   %return.param_patt.46d: %pattern_type.354 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.d16: %pattern_type.354 = return_slot_pattern %return.param_patt.46d, %tuple.type.35f [concrete]
 // CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %complete_type.f8a: <witness> = complete_type_witness %i32.builtin [concrete]
-// CHECK:STDOUT:   %pattern_type.6b6: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %x.param_patt.cee: %pattern_type.6b6 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %x.patt.e3b: %pattern_type.6b6 = wrapper_binding_pattern x, %x.param_patt.cee [concrete]
-// CHECK:STDOUT:   %complete_type.6c4: <witness> = complete_type_witness %tuple.type.e55 [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %x.param_patt.051: %pattern_type.d94 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %x.patt.0f7: %pattern_type.d94 = wrapper_binding_pattern x, %x.param_patt.051 [concrete]
+// CHECK:STDOUT:   %complete_type.fa7: <witness> = complete_type_witness %tuple.type.35f [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.ac8: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.5e0: %Int.as.Copy.impl.Op.type.ac8 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Copy.impl_witness.b51: <witness> = impl_witness imports.%Copy.impl_witness_table.8d2, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.3f6: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.4f6: %Int.as.Copy.impl.Op.type.3f6 = struct_value () [concrete]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.b51) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.381: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.737: type = fn_type_with_self_type %Copy.WithSelf.Op.type.381, %Copy.facet [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.4f6, @Int.as.Copy.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.3c1: %Int.as.Copy.impl.Op.type.a1d = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.8af) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.f76: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.2b9: type = fn_type_with_self_type %Copy.WithSelf.Op.type.f76, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.648: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.cae: %Int.as.Copy.impl.Op.type.648 = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.cae, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.492: init %i32 = splice_block %.e45 {
-// CHECK:STDOUT:       %.97afc0.2: %i32 = specific_inst @Dup.%x.ref.loc5_11, @Dup(%i32)
-// CHECK:STDOUT:       %impl.elem0.88228e.2: %.737 = impl_witness_access %Copy.impl_witness.b51, element0 [concrete = %Int.as.Copy.impl.Op.4f6]
-// CHECK:STDOUT:       %bound_method.de4da6.2: <bound method> = bound_method %.97afc0.2, %impl.elem0.88228e.2
-// CHECK:STDOUT:       %specific_fn.96a233.2: <specific function> = specific_function %impl.elem0.88228e.2, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:       %bound_method.56d925.2: <bound method> = bound_method %.97afc0.2, %specific_fn.96a233.2
-// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call.359493.2: init %i32 = call %bound_method.56d925.2(%.97afc0.2)
+// CHECK:STDOUT:     %.bbc: init %i32 = splice_block %.723 {
+// CHECK:STDOUT:       %.601ec7.2: %i32 = specific_inst @Dup.%x.ref.loc5_11, @Dup(%i32)
+// CHECK:STDOUT:       %impl.elem0.5a8837.2: %.2b9 = impl_witness_access %Copy.impl_witness.8af, element0 [concrete = %Int.as.Copy.impl.Op.cae]
+// CHECK:STDOUT:       %bound_method.c65c7a.2: <bound method> = bound_method %.601ec7.2, %impl.elem0.5a8837.2
+// CHECK:STDOUT:       %specific_fn.61ec46.2: <specific function> = specific_function %impl.elem0.5a8837.2, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:       %bound_method.bf8df2.2: <bound method> = bound_method %.601ec7.2, %specific_fn.61ec46.2
+// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call.4e4449.2: init %i32 = call %bound_method.bf8df2.2(%.601ec7.2)
 // CHECK:STDOUT:       %tuple.elem0: ref @Dup.%T.loc4_18.1 (%T.67db0b.1) = tuple_access @Dup.%return.param, element0
-// CHECK:STDOUT:       %.531: ref %i32 = specific_inst %tuple.elem0, @Dup(%i32)
-// CHECK:STDOUT:       %.e45: init %i32 to %.531 = in_place_init %Int.as.Copy.impl.Op.call.359493.2
+// CHECK:STDOUT:       %.9d7: ref %i32 = specific_inst %tuple.elem0, @Dup(%i32)
+// CHECK:STDOUT:       %.723: init %i32 to %.9d7 = in_place_init %Int.as.Copy.impl.Op.call.4e4449.2
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.24243e.1: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.3) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.60a: init %i32 = splice_block %.06b {
-// CHECK:STDOUT:       %.97afc0.1: %i32 = specific_inst @Dup.%x.ref.loc5_14, @Dup(%i32)
-// CHECK:STDOUT:       %impl.elem0.88228e.1: %.737 = impl_witness_access %Copy.impl_witness.b51, element0 [concrete = %Int.as.Copy.impl.Op.4f6]
-// CHECK:STDOUT:       %bound_method.de4da6.1: <bound method> = bound_method %.97afc0.1, %impl.elem0.88228e.1
-// CHECK:STDOUT:       %specific_fn.96a233.1: <specific function> = specific_function %impl.elem0.88228e.1, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:       %bound_method.56d925.1: <bound method> = bound_method %.97afc0.1, %specific_fn.96a233.1
-// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call.359493.1: init %i32 = call %bound_method.56d925.1(%.97afc0.1)
+// CHECK:STDOUT:     %.b14: init %i32 = splice_block %.6c1 {
+// CHECK:STDOUT:       %.601ec7.1: %i32 = specific_inst @Dup.%x.ref.loc5_14, @Dup(%i32)
+// CHECK:STDOUT:       %impl.elem0.5a8837.1: %.2b9 = impl_witness_access %Copy.impl_witness.8af, element0 [concrete = %Int.as.Copy.impl.Op.cae]
+// CHECK:STDOUT:       %bound_method.c65c7a.1: <bound method> = bound_method %.601ec7.1, %impl.elem0.5a8837.1
+// CHECK:STDOUT:       %specific_fn.61ec46.1: <specific function> = specific_function %impl.elem0.5a8837.1, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:       %bound_method.bf8df2.1: <bound method> = bound_method %.601ec7.1, %specific_fn.61ec46.1
+// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call.4e4449.1: init %i32 = call %bound_method.bf8df2.1(%.601ec7.1)
 // CHECK:STDOUT:       %tuple.elem1: ref @Dup.%T.loc4_18.1 (%T.67db0b.1) = tuple_access @Dup.%return.param, element1
-// CHECK:STDOUT:       %.190: ref %i32 = specific_inst %tuple.elem1, @Dup(%i32)
-// CHECK:STDOUT:       %.06b: init %i32 to %.190 = in_place_init %Int.as.Copy.impl.Op.call.359493.1
+// CHECK:STDOUT:       %.212: ref %i32 = specific_inst %tuple.elem1, @Dup(%i32)
+// CHECK:STDOUT:       %.6c1: init %i32 to %.212 = in_place_init %Int.as.Copy.impl.Op.call.4e4449.1
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.24243e.2: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.4) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.cd6: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.ac8) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.5e0)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.8d2 = impl_witness_table (%Core.import_ref.cd6), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.72f: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.a1d) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.3c1)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.f44 = impl_witness_table (%Core.import_ref.72f), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -693,10 +696,10 @@ fn Use() -> i32 {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc4_27: <witness> = require_complete_type %T.loc4_18.1 [template = %require_complete.loc4_27 (constants.%require_complete.9443dd.1)]
 // CHECK:STDOUT:   %require_complete.loc4_32: <witness> = require_complete_type %tuple.type [template = %require_complete.loc4_32 (constants.%require_complete.22a)]
-// CHECK:STDOUT:   %.loc5_15.5: %tuple.type.f7a = initialize_action %x.ref.loc5_11, %T.loc4_18.1, constants.%inst.splice_block.426619.1, true [template]
+// CHECK:STDOUT:   %.loc5_15.5: %tuple.type.f7a = initialize_action %x.ref.loc5_11, %T.loc4_18.1, <unexpected>.inst{{[0-9A-F]+}}.loc5_15, constants.%inst.splice_block.426619.1, true [template]
 // CHECK:STDOUT:   %tuple.elem0.loc5_15.1: <instruction> = tuple_access %.loc5_15.5, element0 [template]
 // CHECK:STDOUT:   %.loc5_15.6: @Dup.%T.loc4_18.1 (%T.67db0b.1) = splice_inst %tuple.elem0.loc5_15.1 [template = %.loc5_15.6 (constants.%.b669fb.1)]
-// CHECK:STDOUT:   %.loc5_15.7: %tuple.type.f7a = initialize_action %x.ref.loc5_14, %T.loc4_18.1, constants.%inst.splice_block.426619.2, true [template]
+// CHECK:STDOUT:   %.loc5_15.7: %tuple.type.f7a = initialize_action %x.ref.loc5_14, %T.loc4_18.1, <unexpected>.inst{{[0-9A-F]+}}.loc5_15, constants.%inst.splice_block.426619.2, true [template]
 // CHECK:STDOUT:   %tuple.elem0.loc5_15.2: <instruction> = tuple_access %.loc5_15.7, element0 [template]
 // CHECK:STDOUT:   %.loc5_15.8: @Dup.%T.loc4_18.1 (%T.67db0b.1) = splice_inst %tuple.elem0.loc5_15.2 [template = %.loc5_15.8 (constants.%.b669fb.2)]
 // CHECK:STDOUT:   %tuple.loc5: @Dup.%tuple.type (%tuple.type.07a) = tuple_value (%.loc5_15.6, %.loc5_15.8) [template = %tuple.loc5 (constants.%tuple.8e4)]
@@ -731,19 +734,19 @@ fn Use() -> i32 {
 // CHECK:STDOUT: specific @Dup(constants.%i32) {
 // CHECK:STDOUT:   %T.patt.loc4_18.2 => constants.%T.patt.3a0592.1
 // CHECK:STDOUT:   %T.loc4_18.1 => constants.%i32
-// CHECK:STDOUT:   %pattern_type.loc4_27 => constants.%pattern_type.6b6
-// CHECK:STDOUT:   %x.param_patt.loc4_27.2 => constants.%x.param_patt.cee
-// CHECK:STDOUT:   %x.patt.loc4_27.2 => constants.%x.patt.e3b
-// CHECK:STDOUT:   %tuple.loc4 => constants.%tuple.94e
-// CHECK:STDOUT:   %tuple.type => constants.%tuple.type.e55
-// CHECK:STDOUT:   %.loc4_40.1 => constants.%.c11
-// CHECK:STDOUT:   %pattern_type.loc4_40 => constants.%pattern_type.394
-// CHECK:STDOUT:   %return.param_patt.loc4_40.2 => constants.%return.param_patt.a90
-// CHECK:STDOUT:   %return.patt.loc4_32.2 => constants.%return.patt.2ed
+// CHECK:STDOUT:   %pattern_type.loc4_27 => constants.%pattern_type.d94
+// CHECK:STDOUT:   %x.param_patt.loc4_27.2 => constants.%x.param_patt.051
+// CHECK:STDOUT:   %x.patt.loc4_27.2 => constants.%x.patt.0f7
+// CHECK:STDOUT:   %tuple.loc4 => constants.%tuple.be9
+// CHECK:STDOUT:   %tuple.type => constants.%tuple.type.35f
+// CHECK:STDOUT:   %.loc4_40.1 => constants.%.30d
+// CHECK:STDOUT:   %pattern_type.loc4_40 => constants.%pattern_type.354
+// CHECK:STDOUT:   %return.param_patt.loc4_40.2 => constants.%return.param_patt.46d
+// CHECK:STDOUT:   %return.patt.loc4_32.2 => constants.%return.patt.d16
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc4_27 => constants.%complete_type.f8a
-// CHECK:STDOUT:   %require_complete.loc4_32 => constants.%complete_type.6c4
+// CHECK:STDOUT:   %require_complete.loc4_32 => constants.%complete_type.fa7
 // CHECK:STDOUT:   %.loc5_15.5 => constants.%tuple.24243e.1
 // CHECK:STDOUT:   %tuple.elem0.loc5_15.1 => constants.%inst.splice_block.426619.3
 // CHECK:STDOUT:   %.loc5_15.6 => <not constant>
@@ -753,7 +756,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %tuple.loc5 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- return_param_tuple.carbon
+// CHECK:STDOUT: --- return_param_tuple.carbon = $return_param_tuple
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -775,53 +778,53 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %tuple.type.e55: type = tuple_type (%i32, %i32) [concrete]
-// CHECK:STDOUT:   %pattern_type.394: type = pattern_type %tuple.type.e55 [concrete]
-// CHECK:STDOUT:   %.c11: Core.Form = init_form %tuple.type.e55 [concrete]
-// CHECK:STDOUT:   %return.param_patt.a90: %pattern_type.394 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.2ed: %pattern_type.394 = return_slot_pattern %return.param_patt.a90, %tuple.type.e55 [concrete]
-// CHECK:STDOUT:   %p.param_patt.e62: %pattern_type.394 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %p.patt.07f: %pattern_type.394 = wrapper_binding_pattern p, %p.param_patt.e62 [concrete]
-// CHECK:STDOUT:   %complete_type.6c4: <witness> = complete_type_witness %tuple.type.e55 [concrete]
+// CHECK:STDOUT:   %tuple.type.35f: type = tuple_type (%i32, %i32) [concrete]
+// CHECK:STDOUT:   %pattern_type.354: type = pattern_type %tuple.type.35f [concrete]
+// CHECK:STDOUT:   %.30d: Core.Form = init_form %tuple.type.35f [concrete]
+// CHECK:STDOUT:   %return.param_patt.46d: %pattern_type.354 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.d16: %pattern_type.354 = return_slot_pattern %return.param_patt.46d, %tuple.type.35f [concrete]
+// CHECK:STDOUT:   %p.param_patt.8a3: %pattern_type.354 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %p.patt.d82: %pattern_type.354 = wrapper_binding_pattern p, %p.param_patt.8a3 [concrete]
+// CHECK:STDOUT:   %complete_type.fa7: <witness> = complete_type_witness %tuple.type.35f [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.ac8: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.5e0: %Int.as.Copy.impl.Op.type.ac8 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Copy.impl_witness.b51: <witness> = impl_witness imports.%Copy.impl_witness_table.8d2, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.3f6: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.4f6: %Int.as.Copy.impl.Op.type.3f6 = struct_value () [concrete]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.b51) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.381: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.737: type = fn_type_with_self_type %Copy.WithSelf.Op.type.381, %Copy.facet [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.4f6, @Int.as.Copy.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.3c1: %Int.as.Copy.impl.Op.type.a1d = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.8af) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.f76: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.2b9: type = fn_type_with_self_type %Copy.WithSelf.Op.type.f76, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.648: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.cae: %Int.as.Copy.impl.Op.type.648 = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.cae, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %inst.splice_block: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.def: init %tuple.type.e55 = splice_block %.adc {
-// CHECK:STDOUT:       %.d23: %tuple.type.e55 = specific_inst @Id.%p.ref, @Id(%tuple.type.e55)
-// CHECK:STDOUT:       %tuple.elem0.ccc: %i32 = tuple_access %.d23, element0
-// CHECK:STDOUT:       %impl.elem0.88228e.1: %.737 = impl_witness_access %Copy.impl_witness.b51, element0 [concrete = %Int.as.Copy.impl.Op.4f6]
-// CHECK:STDOUT:       %bound_method.6f5: <bound method> = bound_method %tuple.elem0.ccc, %impl.elem0.88228e.1
-// CHECK:STDOUT:       %specific_fn.96a233.1: <specific function> = specific_function %impl.elem0.88228e.1, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:       %bound_method.6f3: <bound method> = bound_method %tuple.elem0.ccc, %specific_fn.96a233.1
-// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call.c34: init %i32 = call %bound_method.6f3(%tuple.elem0.ccc)
-// CHECK:STDOUT:       %.6ae: ref %tuple.type.e55 = specific_inst @Id.%return.param, @Id(%tuple.type.e55)
-// CHECK:STDOUT:       %tuple.elem0.ac2: ref %i32 = tuple_access %.6ae, element0
-// CHECK:STDOUT:       %.310: init %i32 to %tuple.elem0.ac2 = in_place_init %Int.as.Copy.impl.Op.call.c34
-// CHECK:STDOUT:       %tuple.elem1.b60: %i32 = tuple_access %.d23, element1
-// CHECK:STDOUT:       %impl.elem0.88228e.2: %.737 = impl_witness_access %Copy.impl_witness.b51, element0 [concrete = %Int.as.Copy.impl.Op.4f6]
-// CHECK:STDOUT:       %bound_method.6e4: <bound method> = bound_method %tuple.elem1.b60, %impl.elem0.88228e.2
-// CHECK:STDOUT:       %specific_fn.96a233.2: <specific function> = specific_function %impl.elem0.88228e.2, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:       %bound_method.7d7: <bound method> = bound_method %tuple.elem1.b60, %specific_fn.96a233.2
-// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call.7ff: init %i32 = call %bound_method.7d7(%tuple.elem1.b60)
-// CHECK:STDOUT:       %tuple.elem1.3d1: ref %i32 = tuple_access %.6ae, element1
-// CHECK:STDOUT:       %.fb3: init %i32 to %tuple.elem1.3d1 = in_place_init %Int.as.Copy.impl.Op.call.7ff
-// CHECK:STDOUT:       %.adc: init %tuple.type.e55 to %.6ae = tuple_init (%.310, %.fb3)
+// CHECK:STDOUT:     %.7f1: init %tuple.type.35f = splice_block %.494 {
+// CHECK:STDOUT:       %.a0e: %tuple.type.35f = specific_inst @Id.%p.ref, @Id(%tuple.type.35f)
+// CHECK:STDOUT:       %tuple.elem0.f55: %i32 = tuple_access %.a0e, element0
+// CHECK:STDOUT:       %impl.elem0.5a8837.1: %.2b9 = impl_witness_access %Copy.impl_witness.8af, element0 [concrete = %Int.as.Copy.impl.Op.cae]
+// CHECK:STDOUT:       %bound_method.9c5: <bound method> = bound_method %tuple.elem0.f55, %impl.elem0.5a8837.1
+// CHECK:STDOUT:       %specific_fn.61ec46.1: <specific function> = specific_function %impl.elem0.5a8837.1, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:       %bound_method.c79: <bound method> = bound_method %tuple.elem0.f55, %specific_fn.61ec46.1
+// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call.172: init %i32 = call %bound_method.c79(%tuple.elem0.f55)
+// CHECK:STDOUT:       %.d56: ref %tuple.type.35f = specific_inst @Id.%return.param, @Id(%tuple.type.35f)
+// CHECK:STDOUT:       %tuple.elem0.e31: ref %i32 = tuple_access %.d56, element0
+// CHECK:STDOUT:       %.3c1: init %i32 to %tuple.elem0.e31 = in_place_init %Int.as.Copy.impl.Op.call.172
+// CHECK:STDOUT:       %tuple.elem1.204: %i32 = tuple_access %.a0e, element1
+// CHECK:STDOUT:       %impl.elem0.5a8837.2: %.2b9 = impl_witness_access %Copy.impl_witness.8af, element0 [concrete = %Int.as.Copy.impl.Op.cae]
+// CHECK:STDOUT:       %bound_method.98f: <bound method> = bound_method %tuple.elem1.204, %impl.elem0.5a8837.2
+// CHECK:STDOUT:       %specific_fn.61ec46.2: <specific function> = specific_function %impl.elem0.5a8837.2, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:       %bound_method.0c0: <bound method> = bound_method %tuple.elem1.204, %specific_fn.61ec46.2
+// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call.fa8: init %i32 = call %bound_method.0c0(%tuple.elem1.204)
+// CHECK:STDOUT:       %tuple.elem1.bec: ref %i32 = tuple_access %.d56, element1
+// CHECK:STDOUT:       %.eba: init %i32 to %tuple.elem1.bec = in_place_init %Int.as.Copy.impl.Op.call.fa8
+// CHECK:STDOUT:       %.494: init %tuple.type.35f to %.d56 = tuple_init (%.3c1, %.eba)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.242: %tuple.type.f7a = tuple_value (%inst.splice_block) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.cd6: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.ac8) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.5e0)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.8d2 = impl_witness_table (%Core.import_ref.cd6), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.72f: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.a1d) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.3c1)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.f44 = impl_witness_table (%Core.import_ref.72f), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -859,7 +862,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T.loc4_17.1 [template = %require_complete (constants.%require_complete.944)]
-// CHECK:STDOUT:   %.loc5_11.2: %tuple.type.f7a = initialize_action %p.ref, %T.loc4_17.1, %return.param, false [template]
+// CHECK:STDOUT:   %.loc5_11.2: %tuple.type.f7a = initialize_action %p.ref, %T.loc4_17.1, %return.param, none, false [template]
 // CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc5_11.2, element0 [template]
 // CHECK:STDOUT:   %.loc5_11.3: @Id.%T.loc4_17.1 (%T.67db0b.1) = splice_inst %tuple.elem0 [template = %.loc5_11.3 (constants.%.38e)]
 // CHECK:STDOUT:
@@ -882,24 +885,24 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %return.patt.loc4_31.2 => constants.%return.patt.b39
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Id(constants.%tuple.type.e55) {
+// CHECK:STDOUT: specific @Id(constants.%tuple.type.35f) {
 // CHECK:STDOUT:   %T.patt.loc4_17.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc4_17.1 => constants.%tuple.type.e55
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.394
-// CHECK:STDOUT:   %p.param_patt.loc4_26.2 => constants.%p.param_patt.e62
-// CHECK:STDOUT:   %p.patt.loc4_26.2 => constants.%p.patt.07f
-// CHECK:STDOUT:   %.loc4_34.1 => constants.%.c11
-// CHECK:STDOUT:   %return.param_patt.loc4_34.2 => constants.%return.param_patt.a90
-// CHECK:STDOUT:   %return.patt.loc4_31.2 => constants.%return.patt.2ed
+// CHECK:STDOUT:   %T.loc4_17.1 => constants.%tuple.type.35f
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.354
+// CHECK:STDOUT:   %p.param_patt.loc4_26.2 => constants.%p.param_patt.8a3
+// CHECK:STDOUT:   %p.patt.loc4_26.2 => constants.%p.patt.d82
+// CHECK:STDOUT:   %.loc4_34.1 => constants.%.30d
+// CHECK:STDOUT:   %return.param_patt.loc4_34.2 => constants.%return.param_patt.46d
+// CHECK:STDOUT:   %return.patt.loc4_31.2 => constants.%return.patt.d16
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%complete_type.6c4
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.fa7
 // CHECK:STDOUT:   %.loc5_11.2 => constants.%tuple.242
 // CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block
 // CHECK:STDOUT:   %.loc5_11.3 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- return_tuple_of_call.carbon
+// CHECK:STDOUT: --- return_tuple_of_call.carbon = $return_tuple_of_call
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -921,77 +924,77 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %tuple.type.55c: type = tuple_type (%tuple.type.693, type) [concrete]
-// CHECK:STDOUT:   %tuple.1ef: %tuple.type.55c = tuple_value (%tuple.3df, %i32) [template]
-// CHECK:STDOUT:   %tuple.type.40a: type = tuple_type (%tuple.type.07a, %i32) [template]
-// CHECK:STDOUT:   %.feb: Core.Form = init_form %tuple.type.40a [template]
-// CHECK:STDOUT:   %pattern_type.e92: type = pattern_type %tuple.type.40a [template]
-// CHECK:STDOUT:   %return.param_patt.332: %pattern_type.e92 = out_param_pattern [template]
-// CHECK:STDOUT:   %return.patt.8ca: %pattern_type.e92 = return_slot_pattern %return.param_patt.332, %tuple.type.40a [template]
+// CHECK:STDOUT:   %tuple.76f: %tuple.type.55c = tuple_value (%tuple.3df, %i32) [template]
+// CHECK:STDOUT:   %tuple.type.7ac: type = tuple_type (%tuple.type.07a, %i32) [template]
+// CHECK:STDOUT:   %.580: Core.Form = init_form %tuple.type.7ac [template]
+// CHECK:STDOUT:   %pattern_type.920: type = pattern_type %tuple.type.7ac [template]
+// CHECK:STDOUT:   %return.param_patt.ebc: %pattern_type.920 = out_param_pattern [template]
+// CHECK:STDOUT:   %return.patt.a8b: %pattern_type.920 = return_slot_pattern %return.param_patt.ebc, %tuple.type.7ac [template]
 // CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
 // CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
 // CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %complete_type.f8a: <witness> = complete_type_witness %i32.builtin [concrete]
-// CHECK:STDOUT:   %require_complete.c0e: <witness> = require_complete_type %tuple.type.40a [template]
+// CHECK:STDOUT:   %require_complete.740: <witness> = require_complete_type %tuple.type.7ac [template]
 // CHECK:STDOUT:   %.a0c: type = type_of_inst @G.%.loc9_17.3 [template]
 // CHECK:STDOUT:   %.33e: %.a0c = splice_inst @G.%.loc9_17.3 [template]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %tuple.type.6e7: type = tuple_type (%.a0c, Core.IntLiteral) [template]
 // CHECK:STDOUT:   %tuple.2db: %tuple.type.6e7 = tuple_value (%.33e, %int_1.5b8) [template]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.36d: ref <instruction> = splice_block %tuple.elem0.e8e {
-// CHECK:STDOUT:       %tuple.elem0.e8e: ref @G.%tuple.type.loc8_45.1 (%tuple.type.07a) = tuple_access @G.%return.param, element0
+// CHECK:STDOUT:     %.ed6: ref <instruction> = splice_block %tuple.elem0.a9d {
+// CHECK:STDOUT:       %tuple.elem0.a9d: ref @G.%tuple.type.loc8_45.1 (%tuple.type.07a) = tuple_access @G.%return.param, element0
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.03e: %tuple.type.07a = splice_inst @G.%tuple.elem0 [template]
-// CHECK:STDOUT:   %ImplicitAs.type.914: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.6b0: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %To.fe9: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0e9(%To.fe9) [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.845: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74 = struct_value () [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.a2a: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.1aa, @Core.IntLiteral.as.ImplicitAs.impl.0e9(%int_32) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.2ba: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0e9(%int_32) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.e39: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.2ba = struct_value () [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.914 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.a2a) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.8eb: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %.b7a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.8eb, %ImplicitAs.facet [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.e39 [concrete]
-// CHECK:STDOUT:   %pattern_type.6b6: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.e39, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
-// CHECK:STDOUT:   %bound_method.953: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
-// CHECK:STDOUT:   %int_1.0c6: %i32 = int_value 1 [concrete]
-// CHECK:STDOUT:   %tuple.da3: %tuple.type.40a = tuple_value (%.03e, %int_1.0c6) [template]
-// CHECK:STDOUT:   %tuple.94e: %tuple.type.693 = tuple_value (%i32, %i32) [concrete]
-// CHECK:STDOUT:   %tuple.5bb: %tuple.type.55c = tuple_value (%tuple.94e, %i32) [concrete]
-// CHECK:STDOUT:   %tuple.type.e55: type = tuple_type (%i32, %i32) [concrete]
-// CHECK:STDOUT:   %tuple.type.7fb: type = tuple_type (%tuple.type.e55, %i32) [concrete]
-// CHECK:STDOUT:   %.9c9: Core.Form = init_form %tuple.type.7fb [concrete]
-// CHECK:STDOUT:   %pattern_type.1a2: type = pattern_type %tuple.type.7fb [concrete]
-// CHECK:STDOUT:   %return.param_patt.c7b: %pattern_type.1a2 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.5bc: %pattern_type.1a2 = return_slot_pattern %return.param_patt.c7b, %tuple.type.7fb [concrete]
-// CHECK:STDOUT:   %x.param_patt.cee: %pattern_type.6b6 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %x.patt.e3b: %pattern_type.6b6 = wrapper_binding_pattern x, %x.param_patt.cee [concrete]
-// CHECK:STDOUT:   %complete_type.935: <witness> = complete_type_witness %tuple.type.7fb [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%To.fe9) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.d73: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.f53, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.6b0 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.d73) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.58f: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.33a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.58f, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %bound_method.3bd: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
+// CHECK:STDOUT:   %tuple.9a7: %tuple.type.7ac = tuple_value (%.03e, %int_1.68a) [template]
+// CHECK:STDOUT:   %tuple.be9: %tuple.type.693 = tuple_value (%i32, %i32) [concrete]
+// CHECK:STDOUT:   %tuple.154: %tuple.type.55c = tuple_value (%tuple.be9, %i32) [concrete]
+// CHECK:STDOUT:   %tuple.type.35f: type = tuple_type (%i32, %i32) [concrete]
+// CHECK:STDOUT:   %tuple.type.79a: type = tuple_type (%tuple.type.35f, %i32) [concrete]
+// CHECK:STDOUT:   %.0c1: Core.Form = init_form %tuple.type.79a [concrete]
+// CHECK:STDOUT:   %pattern_type.f88: type = pattern_type %tuple.type.79a [concrete]
+// CHECK:STDOUT:   %return.param_patt.59d: %pattern_type.f88 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.991: %pattern_type.f88 = return_slot_pattern %return.param_patt.59d, %tuple.type.79a [concrete]
+// CHECK:STDOUT:   %x.param_patt.051: %pattern_type.d94 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %x.patt.0f7: %pattern_type.d94 = wrapper_binding_pattern x, %x.param_patt.051 [concrete]
+// CHECK:STDOUT:   %complete_type.a98: <witness> = complete_type_witness %tuple.type.79a [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.e07: init %tuple.type.e55 = splice_block %Pair.call {
-// CHECK:STDOUT:       %.76c: %i32 = specific_inst @G.%x.ref, @G(%i32)
+// CHECK:STDOUT:     %.3c5: init %tuple.type.35f = splice_block %Pair.call {
+// CHECK:STDOUT:       %.54e: %i32 = specific_inst @G.%x.ref, @G(%i32)
 // CHECK:STDOUT:       <elided>
-// CHECK:STDOUT:       %.81c: ref %tuple.type.e55 = splice_block %.f94 {
-// CHECK:STDOUT:         %tuple.elem0.e8e: ref @G.%tuple.type.loc8_45.1 (%tuple.type.07a) = tuple_access @G.%return.param, element0
-// CHECK:STDOUT:         %.f94: ref %tuple.type.e55 = specific_inst %tuple.elem0.e8e, @G(%i32)
+// CHECK:STDOUT:       %.6b4: ref %tuple.type.35f = splice_block %.a66 {
+// CHECK:STDOUT:         %tuple.elem0.a9d: ref @G.%tuple.type.loc8_45.1 (%tuple.type.07a) = tuple_access @G.%return.param, element0
+// CHECK:STDOUT:         %.a66: ref %tuple.type.35f = specific_inst %tuple.elem0.a9d, @G(%i32)
 // CHECK:STDOUT:       }
-// CHECK:STDOUT:       %Pair.call: init %tuple.type.e55 to %.81c = call %Pair.specific_fn.023a53.2(%.76c)
+// CHECK:STDOUT:       %Pair.call: init %tuple.type.35f to %.6b4 = call %Pair.specific_fn.41ad9f.2(%.54e)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple.type.34b: type = tuple_type (%tuple.type.e55, Core.IntLiteral) [concrete]
-// CHECK:STDOUT:   %complete_type.6c4: <witness> = complete_type_witness %tuple.type.e55 [concrete]
+// CHECK:STDOUT:   %tuple.type.734: type = tuple_type (%tuple.type.35f, Core.IntLiteral) [concrete]
+// CHECK:STDOUT:   %complete_type.fa7: <witness> = complete_type_witness %tuple.type.35f [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.121: init %tuple.type.e55 = splice_block %.e07 {}
+// CHECK:STDOUT:     %.24e: init %tuple.type.35f = splice_block %.3c5 {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.24243e.1: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.5) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.edf: @Core.IntLiteral.as.ImplicitAs.impl.0e9.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.0e9.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.845)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.1aa = impl_witness_table (%Core.import_ref.edf), @Core.IntLiteral.as.ImplicitAs.impl.0e9 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl.6b6 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -999,17 +1002,17 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %T.patt.loc8_16.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc8_16.2 (constants.%T.patt.3a0592.1)]
 // CHECK:STDOUT:     %x.param_patt.loc8_25.1: @G.%pattern_type.loc8_25 (%pattern_type.51d1c4.1) = value_param_pattern [template = %x.param_patt.loc8_25.2 (constants.%x.param_patt.91d)]
 // CHECK:STDOUT:     %x.patt.loc8_25.1: @G.%pattern_type.loc8_25 (%pattern_type.51d1c4.1) = wrapper_binding_pattern x, %x.param_patt.loc8_25.1 [template = %x.patt.loc8_25.2 (constants.%x.patt.260)]
-// CHECK:STDOUT:     %return.param_patt.loc8_45.1: @G.%pattern_type.loc8_45 (%pattern_type.e92) = out_param_pattern [template = %return.param_patt.loc8_45.2 (constants.%return.param_patt.332)]
-// CHECK:STDOUT:     %return.patt.loc8_30.1: @G.%pattern_type.loc8_45 (%pattern_type.e92) = return_slot_pattern %return.param_patt.loc8_45.1, %.loc8_45.4 [template = %return.patt.loc8_30.2 (constants.%return.patt.8ca)]
+// CHECK:STDOUT:     %return.param_patt.loc8_45.1: @G.%pattern_type.loc8_45 (%pattern_type.920) = out_param_pattern [template = %return.param_patt.loc8_45.2 (constants.%return.param_patt.ebc)]
+// CHECK:STDOUT:     %return.patt.loc8_30.1: @G.%pattern_type.loc8_45 (%pattern_type.920) = return_slot_pattern %return.param_patt.loc8_45.1, %.loc8_45.4 [template = %return.patt.loc8_30.2 (constants.%return.patt.a8b)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %T.ref.loc8_35: type = name_ref T, %T.loc8_16.2 [template = %T.loc8_16.1 (constants.%T.67db0b.1)]
 // CHECK:STDOUT:     %T.ref.loc8_38: type = name_ref T, %T.loc8_16.2 [template = %T.loc8_16.1 (constants.%T.67db0b.1)]
 // CHECK:STDOUT:     %.loc8_39: %tuple.type.693 = tuple_literal (%T.ref.loc8_35, %T.ref.loc8_38) [template = %tuple.loc8_39 (constants.%tuple.3df)]
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc8_45.2: %tuple.type.55c = tuple_literal (%.loc8_39, %i32) [template = %tuple.loc8_45 (constants.%tuple.1ef)]
+// CHECK:STDOUT:     %.loc8_45.2: %tuple.type.55c = tuple_literal (%.loc8_39, %i32) [template = %tuple.loc8_45 (constants.%tuple.76f)]
 // CHECK:STDOUT:     %.loc8_45.3: type = converted constants.%tuple.3df, constants.%tuple.type.07a [template = %tuple.type.loc8_45.1 (constants.%tuple.type.07a)]
-// CHECK:STDOUT:     %.loc8_45.4: type = converted %.loc8_45.2, constants.%tuple.type.40a [template = %tuple.type.loc8_45.2 (constants.%tuple.type.40a)]
-// CHECK:STDOUT:     %.loc8_45.5: Core.Form = init_form %.loc8_45.4 [template = %.loc8_45.1 (constants.%.feb)]
+// CHECK:STDOUT:     %.loc8_45.4: type = converted %.loc8_45.2, constants.%tuple.type.7ac [template = %tuple.type.loc8_45.2 (constants.%tuple.type.7ac)]
+// CHECK:STDOUT:     %.loc8_45.5: Core.Form = init_form %.loc8_45.4 [template = %.loc8_45.1 (constants.%.580)]
 // CHECK:STDOUT:     %.loc8_18.1: type = splice_block %.loc8_18.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc8_18.2: type = type_literal type [concrete = type]
@@ -1018,8 +1021,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %x.param: @G.%T.loc8_16.1 (%T.67db0b.1) = value_param call_param0
 // CHECK:STDOUT:     %T.ref.loc8_27: type = name_ref T, %T.loc8_16.2 [template = %T.loc8_16.1 (constants.%T.67db0b.1)]
 // CHECK:STDOUT:     %x: @G.%T.loc8_16.1 (%T.67db0b.1) = wrapper_binding x, %x.param
-// CHECK:STDOUT:     %return.param: ref @G.%tuple.type.loc8_45.2 (%tuple.type.40a) = out_param call_param1
-// CHECK:STDOUT:     %return: ref @G.%tuple.type.loc8_45.2 (%tuple.type.40a) = return_slot %return.param
+// CHECK:STDOUT:     %return.param: ref @G.%tuple.type.loc8_45.2 (%tuple.type.7ac) = out_param call_param1
+// CHECK:STDOUT:     %return: ref @G.%tuple.type.loc8_45.2 (%tuple.type.7ac) = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1030,29 +1033,29 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %x.param_patt.loc8_25.2: @G.%pattern_type.loc8_25 (%pattern_type.51d1c4.1) = value_param_pattern [template = %x.param_patt.loc8_25.2 (constants.%x.param_patt.91d)]
 // CHECK:STDOUT:   %x.patt.loc8_25.2: @G.%pattern_type.loc8_25 (%pattern_type.51d1c4.1) = wrapper_binding_pattern x, %x.param_patt.loc8_25.2 [template = %x.patt.loc8_25.2 (constants.%x.patt.260)]
 // CHECK:STDOUT:   %tuple.loc8_39: %tuple.type.693 = tuple_value (%T.loc8_16.1, %T.loc8_16.1) [template = %tuple.loc8_39 (constants.%tuple.3df)]
-// CHECK:STDOUT:   %tuple.loc8_45: %tuple.type.55c = tuple_value (%tuple.loc8_39, constants.%i32) [template = %tuple.loc8_45 (constants.%tuple.1ef)]
+// CHECK:STDOUT:   %tuple.loc8_45: %tuple.type.55c = tuple_value (%tuple.loc8_39, constants.%i32) [template = %tuple.loc8_45 (constants.%tuple.76f)]
 // CHECK:STDOUT:   %tuple.type.loc8_45.1: type = tuple_type (%T.loc8_16.1, %T.loc8_16.1) [template = %tuple.type.loc8_45.1 (constants.%tuple.type.07a)]
-// CHECK:STDOUT:   %tuple.type.loc8_45.2: type = tuple_type (%tuple.type.loc8_45.1, constants.%i32) [template = %tuple.type.loc8_45.2 (constants.%tuple.type.40a)]
-// CHECK:STDOUT:   %.loc8_45.1: Core.Form = init_form %tuple.type.loc8_45.2 [template = %.loc8_45.1 (constants.%.feb)]
-// CHECK:STDOUT:   %pattern_type.loc8_45: type = pattern_type %tuple.type.loc8_45.2 [template = %pattern_type.loc8_45 (constants.%pattern_type.e92)]
-// CHECK:STDOUT:   %return.param_patt.loc8_45.2: @G.%pattern_type.loc8_45 (%pattern_type.e92) = out_param_pattern [template = %return.param_patt.loc8_45.2 (constants.%return.param_patt.332)]
-// CHECK:STDOUT:   %return.patt.loc8_30.2: @G.%pattern_type.loc8_45 (%pattern_type.e92) = return_slot_pattern %return.param_patt.loc8_45.2, %tuple.type.loc8_45.2 [template = %return.patt.loc8_30.2 (constants.%return.patt.8ca)]
+// CHECK:STDOUT:   %tuple.type.loc8_45.2: type = tuple_type (%tuple.type.loc8_45.1, constants.%i32) [template = %tuple.type.loc8_45.2 (constants.%tuple.type.7ac)]
+// CHECK:STDOUT:   %.loc8_45.1: Core.Form = init_form %tuple.type.loc8_45.2 [template = %.loc8_45.1 (constants.%.580)]
+// CHECK:STDOUT:   %pattern_type.loc8_45: type = pattern_type %tuple.type.loc8_45.2 [template = %pattern_type.loc8_45 (constants.%pattern_type.920)]
+// CHECK:STDOUT:   %return.param_patt.loc8_45.2: @G.%pattern_type.loc8_45 (%pattern_type.920) = out_param_pattern [template = %return.param_patt.loc8_45.2 (constants.%return.param_patt.ebc)]
+// CHECK:STDOUT:   %return.patt.loc8_30.2: @G.%pattern_type.loc8_45 (%pattern_type.920) = return_slot_pattern %return.param_patt.loc8_45.2, %tuple.type.loc8_45.2 [template = %return.patt.loc8_30.2 (constants.%return.patt.a8b)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc8_25: <witness> = require_complete_type %T.loc8_16.1 [template = %require_complete.loc8_25 (constants.%require_complete.9443dd.1)]
-// CHECK:STDOUT:   %require_complete.loc8_30: <witness> = require_complete_type %tuple.type.loc8_45.2 [template = %require_complete.loc8_30 (constants.%require_complete.c0e)]
+// CHECK:STDOUT:   %require_complete.loc8_30: <witness> = require_complete_type %tuple.type.loc8_45.2 [template = %require_complete.loc8_30 (constants.%require_complete.740)]
 // CHECK:STDOUT:   %.loc9_17.3: <instruction> = call_action (%Pair.ref, %x.ref), false [template]
 // CHECK:STDOUT:   %.loc9_17.4: type = type_of_inst %.loc9_17.3 [template = %.loc9_17.4 (constants.%.a0c)]
 // CHECK:STDOUT:   %.loc9_17.5: @G.%.loc9_17.4 (%.a0c) = splice_inst %.loc9_17.3 [template = %.loc9_17.5 (constants.%.33e)]
 // CHECK:STDOUT:   %tuple.type.loc9: type = tuple_type (%.loc9_17.4, Core.IntLiteral) [template = %tuple.type.loc9 (constants.%tuple.type.6e7)]
 // CHECK:STDOUT:   %tuple.loc9_21.1: @G.%tuple.type.loc9 (%tuple.type.6e7) = tuple_value (%.loc9_17.5, constants.%int_1.5b8) [template = %tuple.loc9_21.1 (constants.%tuple.2db)]
 // CHECK:STDOUT:   %require_complete.loc9: <witness> = require_complete_type %tuple.type.loc8_45.1 [template = %require_complete.loc9 (constants.%require_complete.22a)]
-// CHECK:STDOUT:   %.loc9_21.6: %tuple.type.f7a = initialize_action %.loc9_17.2, %tuple.type.loc8_45.1, constants.%inst.splice_block.426619.3, true [template]
+// CHECK:STDOUT:   %.loc9_21.6: %tuple.type.f7a = initialize_action %.loc9_17.2, %tuple.type.loc8_45.1, <unexpected>.inst{{[0-9A-F]+}}.loc9_21, constants.%inst.splice_block.426619.3, true [template]
 // CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc9_21.6, element0 [template]
 // CHECK:STDOUT:   %.loc9_21.7: @G.%tuple.type.loc8_45.1 (%tuple.type.07a) = splice_inst %tuple.elem0 [template = %.loc9_21.7 (constants.%.03e)]
-// CHECK:STDOUT:   %tuple.loc9_21.2: @G.%tuple.type.loc8_45.2 (%tuple.type.40a) = tuple_value (%.loc9_21.7, constants.%int_1.0c6) [template = %tuple.loc9_21.2 (constants.%tuple.da3)]
+// CHECK:STDOUT:   %tuple.loc9_21.2: @G.%tuple.type.loc8_45.2 (%tuple.type.7ac) = tuple_value (%.loc9_21.7, constants.%int_1.68a) [template = %tuple.loc9_21.2 (constants.%tuple.9a7)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%x.param: @G.%T.loc8_16.1 (%T.67db0b.1)) -> out %return.param: @G.%tuple.type.loc8_45.2 (%tuple.type.40a) {
+// CHECK:STDOUT:   fn(%x.param: @G.%T.loc8_16.1 (%T.67db0b.1)) -> out %return.param: @G.%tuple.type.loc8_45.2 (%tuple.type.7ac) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %Pair.ref: %Pair.type = name_ref Pair, file.%Pair.decl [concrete = constants.%Pair]
 // CHECK:STDOUT:     %x.ref: @G.%T.loc8_16.1 (%T.67db0b.1) = name_ref x, %x
@@ -1061,16 +1064,16 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     %.loc9_21.1: @G.%tuple.type.loc9 (%tuple.type.6e7) = tuple_literal (%.loc9_17.2, %int_1) [template = %tuple.loc9_21.1 (constants.%tuple.2db)]
 // CHECK:STDOUT:     %.loc9_21.2: @G.%tuple.type.loc8_45.1 (%tuple.type.07a) = splice_inst %tuple.elem0 [template = %.loc9_21.7 (constants.%.03e)]
-// CHECK:STDOUT:     %impl.elem0: %.b7a = impl_witness_access constants.%ImplicitAs.impl_witness.a2a, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.e39]
+// CHECK:STDOUT:     %impl.elem0: %.33a = impl_witness_access constants.%ImplicitAs.impl_witness.d73, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
 // CHECK:STDOUT:     %bound_method.loc9_21.1: <bound method> = bound_method %int_1, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:     %bound_method.loc9_21.2: <bound method> = bound_method %int_1, %specific_fn [concrete = constants.%bound_method.953]
-// CHECK:STDOUT:     %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc9_21.2(%int_1) [concrete = constants.%int_1.0c6]
-// CHECK:STDOUT:     %.loc9_21.3: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.0c6]
+// CHECK:STDOUT:     %bound_method.loc9_21.2: <bound method> = bound_method %int_1, %specific_fn [concrete = constants.%bound_method.3bd]
+// CHECK:STDOUT:     %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc9_21.2(%int_1) [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:     %.loc9_21.3: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:     %tuple.elem1: ref %i32 = tuple_access %return.param, element1
-// CHECK:STDOUT:     %.loc9_21.4: init %i32 to %tuple.elem1 = in_place_init %.loc9_21.3 [concrete = constants.%int_1.0c6]
-// CHECK:STDOUT:     %.loc9_21.5: init @G.%tuple.type.loc8_45.2 (%tuple.type.40a) to %return.param = tuple_init (%.loc9_21.2, %.loc9_21.4) [template = %tuple.loc9_21.2 (constants.%tuple.da3)]
-// CHECK:STDOUT:     %.loc9_22: init @G.%tuple.type.loc8_45.2 (%tuple.type.40a) = converted %.loc9_21.1, %.loc9_21.5 [template = %tuple.loc9_21.2 (constants.%tuple.da3)]
+// CHECK:STDOUT:     %.loc9_21.4: init %i32 to %tuple.elem1 = in_place_init %.loc9_21.3 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:     %.loc9_21.5: init @G.%tuple.type.loc8_45.2 (%tuple.type.7ac) to %return.param = tuple_init (%.loc9_21.2, %.loc9_21.4) [template = %tuple.loc9_21.2 (constants.%tuple.9a7)]
+// CHECK:STDOUT:     %.loc9_22: init @G.%tuple.type.loc8_45.2 (%tuple.type.7ac) = converted %.loc9_21.1, %.loc9_21.5 [template = %tuple.loc9_21.2 (constants.%tuple.9a7)]
 // CHECK:STDOUT:     return %.loc9_22 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -1082,46 +1085,46 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %x.param_patt.loc8_25.2 => constants.%x.param_patt.91d
 // CHECK:STDOUT:   %x.patt.loc8_25.2 => constants.%x.patt.260
 // CHECK:STDOUT:   %tuple.loc8_39 => constants.%tuple.3df
-// CHECK:STDOUT:   %tuple.loc8_45 => constants.%tuple.1ef
+// CHECK:STDOUT:   %tuple.loc8_45 => constants.%tuple.76f
 // CHECK:STDOUT:   %tuple.type.loc8_45.1 => constants.%tuple.type.07a
-// CHECK:STDOUT:   %tuple.type.loc8_45.2 => constants.%tuple.type.40a
-// CHECK:STDOUT:   %.loc8_45.1 => constants.%.feb
-// CHECK:STDOUT:   %pattern_type.loc8_45 => constants.%pattern_type.e92
-// CHECK:STDOUT:   %return.param_patt.loc8_45.2 => constants.%return.param_patt.332
-// CHECK:STDOUT:   %return.patt.loc8_30.2 => constants.%return.patt.8ca
+// CHECK:STDOUT:   %tuple.type.loc8_45.2 => constants.%tuple.type.7ac
+// CHECK:STDOUT:   %.loc8_45.1 => constants.%.580
+// CHECK:STDOUT:   %pattern_type.loc8_45 => constants.%pattern_type.920
+// CHECK:STDOUT:   %return.param_patt.loc8_45.2 => constants.%return.param_patt.ebc
+// CHECK:STDOUT:   %return.patt.loc8_30.2 => constants.%return.patt.a8b
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @G(constants.%i32) {
 // CHECK:STDOUT:   %T.patt.loc8_16.2 => constants.%T.patt.3a0592.1
 // CHECK:STDOUT:   %T.loc8_16.1 => constants.%i32
-// CHECK:STDOUT:   %pattern_type.loc8_25 => constants.%pattern_type.6b6
-// CHECK:STDOUT:   %x.param_patt.loc8_25.2 => constants.%x.param_patt.cee
-// CHECK:STDOUT:   %x.patt.loc8_25.2 => constants.%x.patt.e3b
-// CHECK:STDOUT:   %tuple.loc8_39 => constants.%tuple.94e
-// CHECK:STDOUT:   %tuple.loc8_45 => constants.%tuple.5bb
-// CHECK:STDOUT:   %tuple.type.loc8_45.1 => constants.%tuple.type.e55
-// CHECK:STDOUT:   %tuple.type.loc8_45.2 => constants.%tuple.type.7fb
-// CHECK:STDOUT:   %.loc8_45.1 => constants.%.9c9
-// CHECK:STDOUT:   %pattern_type.loc8_45 => constants.%pattern_type.1a2
-// CHECK:STDOUT:   %return.param_patt.loc8_45.2 => constants.%return.param_patt.c7b
-// CHECK:STDOUT:   %return.patt.loc8_30.2 => constants.%return.patt.5bc
+// CHECK:STDOUT:   %pattern_type.loc8_25 => constants.%pattern_type.d94
+// CHECK:STDOUT:   %x.param_patt.loc8_25.2 => constants.%x.param_patt.051
+// CHECK:STDOUT:   %x.patt.loc8_25.2 => constants.%x.patt.0f7
+// CHECK:STDOUT:   %tuple.loc8_39 => constants.%tuple.be9
+// CHECK:STDOUT:   %tuple.loc8_45 => constants.%tuple.154
+// CHECK:STDOUT:   %tuple.type.loc8_45.1 => constants.%tuple.type.35f
+// CHECK:STDOUT:   %tuple.type.loc8_45.2 => constants.%tuple.type.79a
+// CHECK:STDOUT:   %.loc8_45.1 => constants.%.0c1
+// CHECK:STDOUT:   %pattern_type.loc8_45 => constants.%pattern_type.f88
+// CHECK:STDOUT:   %return.param_patt.loc8_45.2 => constants.%return.param_patt.59d
+// CHECK:STDOUT:   %return.patt.loc8_30.2 => constants.%return.patt.991
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc8_25 => constants.%complete_type.f8a
-// CHECK:STDOUT:   %require_complete.loc8_30 => constants.%complete_type.935
+// CHECK:STDOUT:   %require_complete.loc8_30 => constants.%complete_type.a98
 // CHECK:STDOUT:   %.loc9_17.3 => constants.%inst.splice_block.426619.4
-// CHECK:STDOUT:   %.loc9_17.4 => constants.%tuple.type.e55
+// CHECK:STDOUT:   %.loc9_17.4 => constants.%tuple.type.35f
 // CHECK:STDOUT:   %.loc9_17.5 => <not constant>
-// CHECK:STDOUT:   %tuple.type.loc9 => constants.%tuple.type.34b
+// CHECK:STDOUT:   %tuple.type.loc9 => constants.%tuple.type.734
 // CHECK:STDOUT:   %tuple.loc9_21.1 => <not constant>
-// CHECK:STDOUT:   %require_complete.loc9 => constants.%complete_type.6c4
+// CHECK:STDOUT:   %require_complete.loc9 => constants.%complete_type.fa7
 // CHECK:STDOUT:   %.loc9_21.6 => constants.%tuple.24243e.1
 // CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.5
 // CHECK:STDOUT:   %.loc9_21.7 => <not constant>
 // CHECK:STDOUT:   %tuple.loc9_21.2 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- let_class_value_of_call.carbon
+// CHECK:STDOUT: --- let_class_value_of_call.carbon = $let_class_value_of_call
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -1129,12 +1132,12 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %tuple.type.e55: type = tuple_type (%i32, %i32) [concrete]
+// CHECK:STDOUT:   %tuple.type.35f: type = tuple_type (%i32, %i32) [concrete]
 // CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %complete_type.f8a: <witness> = complete_type_witness %i32.builtin [concrete]
-// CHECK:STDOUT:   %C.elem.010: type = unbound_element_type %C, %tuple.type.e55 [concrete]
-// CHECK:STDOUT:   %pattern_type.6b6: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %C.elem.e33: type = unbound_element_type %C, %i32 [concrete]
+// CHECK:STDOUT:   %C.elem.b84: type = unbound_element_type %C, %tuple.type.35f [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %C.elem.a32: type = unbound_element_type %C, %i32 [concrete]
 // CHECK:STDOUT:   %.Self.frozen.e58: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %T.patt.3a0592.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template]
@@ -1145,9 +1148,9 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %Pair.type: type = fn_type @Pair [concrete]
 // CHECK:STDOUT:   %Pair: %Pair.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.9443dd.1: <witness> = require_complete_type %T.67db0b.1 [template]
-// CHECK:STDOUT:   %.795f: Core.Form = init_form %i32 [concrete]
-// CHECK:STDOUT:   %return.param_patt.a9a: %pattern_type.6b6 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.e1b: %pattern_type.6b6 = return_slot_pattern %return.param_patt.a9a, %i32 [concrete]
+// CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
+// CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
 // CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
@@ -1159,69 +1162,69 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %struct: %struct_type.a.b.e8a = struct_value (%.33e, %int_1.5b8) [template]
 // CHECK:STDOUT:   %.021: %C = splice_inst @G.%.loc14_35.3 [template]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete]
-// CHECK:STDOUT:   %AddWith.type.be9: type = facet_type <@AddWith, @AddWith(%i32)> [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.610: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.3af(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.732: %Int.as.AddWith.impl.Op.type.610 = struct_value () [symbolic]
-// CHECK:STDOUT:   %AddWith.impl_witness.833: <witness> = impl_witness imports.%AddWith.impl_witness_table.6b4, @Int.as.AddWith.impl.3af(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.056: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.3af(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.365: %Int.as.AddWith.impl.Op.type.056 = struct_value () [concrete]
-// CHECK:STDOUT:   %AddWith.facet.76a: %AddWith.type.be9 = facet_value %i32, (%AddWith.impl_witness.833) [concrete]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.02a: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%i32, %AddWith.facet.76a) [concrete]
-// CHECK:STDOUT:   %.d47: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.02a, %AddWith.facet.76a [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.specific_fn.f25: <specific function> = specific_function %Int.as.AddWith.impl.Op.365, @Int.as.AddWith.impl.Op.1(%int_32) [concrete]
+// CHECK:STDOUT:   %AddWith.type.ff2: type = facet_type <@AddWith, @AddWith(%i32)> [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.543: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.d0c(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.9b8: %Int.as.AddWith.impl.Op.type.543 = struct_value () [symbolic]
+// CHECK:STDOUT:   %AddWith.impl_witness.d3a: <witness> = impl_witness imports.%AddWith.impl_witness_table.174, @Int.as.AddWith.impl.d0c(%int_32) [concrete]
+// CHECK:STDOUT:   %AddWith.facet.06d: %AddWith.type.ff2 = facet_value %i32, (%AddWith.impl_witness.d3a) [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.590: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%i32, %AddWith.facet.06d) [concrete]
+// CHECK:STDOUT:   %.abe: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.590, %AddWith.facet.06d [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.e40: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.d0c(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.f9e: %Int.as.AddWith.impl.Op.type.e40 = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.specific_fn.3df: <specific function> = specific_function %Int.as.AddWith.impl.Op.f9e, @Int.as.AddWith.impl.Op.1(%int_32) [concrete]
 // CHECK:STDOUT:   %To.fe9: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
-// CHECK:STDOUT:   %x.param_patt.cee: %pattern_type.6b6 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %x.patt.e3b: %pattern_type.6b6 = wrapper_binding_pattern x, %x.param_patt.cee [concrete]
+// CHECK:STDOUT:   %x.param_patt.051: %pattern_type.d94 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %x.patt.0f7: %pattern_type.d94 = wrapper_binding_pattern x, %x.param_patt.051 [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.053: init %tuple.type.e55 = splice_block %Pair.call {
-// CHECK:STDOUT:       %.76c: %i32 = specific_inst @G.%x.ref, @G(%i32)
+// CHECK:STDOUT:     %.de6: init %tuple.type.35f = splice_block %Pair.call {
+// CHECK:STDOUT:       %.54e: %i32 = specific_inst @G.%x.ref, @G(%i32)
 // CHECK:STDOUT:       <elided>
-// CHECK:STDOUT:       %.f14: ref %tuple.type.e55 = splice_block %.863 {
+// CHECK:STDOUT:       %.345: ref %tuple.type.35f = splice_block %.e62 {
 // CHECK:STDOUT:         %.29d: ref %C = temporary_storage
-// CHECK:STDOUT:         %.863: ref %tuple.type.e55 = class_element_access %.29d, element0
+// CHECK:STDOUT:         %.e62: ref %tuple.type.35f = class_element_access %.29d, element0
 // CHECK:STDOUT:       }
-// CHECK:STDOUT:       %Pair.call: init %tuple.type.e55 to %.f14 = call %Pair.specific_fn.023a53.2(%.76c)
+// CHECK:STDOUT:       %Pair.call: init %tuple.type.35f to %.345 = call %Pair.specific_fn.41ad9f.2(%.54e)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %struct_type.a.b.2df: type = struct_type {.a: %tuple.type.e55, .b: Core.IntLiteral} [concrete]
-// CHECK:STDOUT:   %ImplicitAs.type.914: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0e9(%To.fe9) [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.845: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74 = struct_value () [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.a2a: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.1aa, @Core.IntLiteral.as.ImplicitAs.impl.0e9(%int_32) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.2ba: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0e9(%int_32) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.e39: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.2ba = struct_value () [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.914 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.a2a) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.8eb: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %.b7a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.8eb, %ImplicitAs.facet [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.e39 [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.e39, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
-// CHECK:STDOUT:   %bound_method.953: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
-// CHECK:STDOUT:   %int_1.0c6: %i32 = int_value 1 [concrete]
+// CHECK:STDOUT:   %struct_type.a.b.411: type = struct_type {.a: %tuple.type.35f, .b: Core.IntLiteral} [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.6b0: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%To.fe9) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.d73: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.f53, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.6b0 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.d73) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.58f: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.33a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.58f, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %bound_method.3bd: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.de5: %C = splice_block %.53d {
-// CHECK:STDOUT:       %.ca0: %struct_type.a.b.2df = specific_inst @G.%.loc14_35.1, @G(%i32)
-// CHECK:STDOUT:       %.14a: init %tuple.type.e55 = specific_inst @G.%.loc14_26.2, @G(%i32)
-// CHECK:STDOUT:       %impl.elem0.0e6: %.b7a = impl_witness_access %ImplicitAs.impl_witness.a2a, element0 [concrete = %Core.IntLiteral.as.ImplicitAs.impl.Convert.e39]
-// CHECK:STDOUT:       %bound_method.ba1: <bound method> = bound_method @G.%int_1.loc14, %impl.elem0.0e6 [concrete = %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
-// CHECK:STDOUT:       %specific_fn.ab8: <specific function> = specific_function %impl.elem0.0e6, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete = %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:       %bound_method.fd6: <bound method> = bound_method @G.%int_1.loc14, %specific_fn.ab8 [concrete = %bound_method.953]
-// CHECK:STDOUT:       %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.fd6(@G.%int_1.loc14) [concrete = %int_1.0c6]
-// CHECK:STDOUT:       %.a55: init %i32 = converted @G.%int_1.loc14, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = %int_1.0c6]
-// CHECK:STDOUT:       %.e5a: ref %i32 = class_element_access %.29d, element1
-// CHECK:STDOUT:       %.25d: init %i32 to %.e5a = in_place_init %.a55 [concrete = %int_1.0c6]
-// CHECK:STDOUT:       %.eb3: init %C to %.29d = class_init (%.14a, %.25d)
-// CHECK:STDOUT:       %.66a: ref %C = temporary %.29d, %.eb3
-// CHECK:STDOUT:       %.53d: %C = acquire_value %.66a
+// CHECK:STDOUT:     %.521: %C = splice_block %.d36 {
+// CHECK:STDOUT:       %.b7a: %struct_type.a.b.411 = specific_inst @G.%.loc14_35.1, @G(%i32)
+// CHECK:STDOUT:       %.223: init %tuple.type.35f = specific_inst @G.%.loc14_26.2, @G(%i32)
+// CHECK:STDOUT:       %impl.elem0.5f5: %.33a = impl_witness_access %ImplicitAs.impl_witness.d73, element0 [concrete = %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
+// CHECK:STDOUT:       %bound_method.778: <bound method> = bound_method @G.%int_1.loc14, %impl.elem0.5f5 [concrete = %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
+// CHECK:STDOUT:       %specific_fn.54a: <specific function> = specific_function %impl.elem0.5f5, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete = %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:       %bound_method.a12: <bound method> = bound_method @G.%int_1.loc14, %specific_fn.54a [concrete = %bound_method.3bd]
+// CHECK:STDOUT:       %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.a12(@G.%int_1.loc14) [concrete = %int_1.68a]
+// CHECK:STDOUT:       %.965: init %i32 = converted @G.%int_1.loc14, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = %int_1.68a]
+// CHECK:STDOUT:       %.195: ref %i32 = class_element_access %.29d, element1
+// CHECK:STDOUT:       %.761: init %i32 to %.195 = in_place_init %.965 [concrete = %int_1.68a]
+// CHECK:STDOUT:       %.318: init %C to %.29d = class_init (%.223, %.761)
+// CHECK:STDOUT:       %.ed8: ref %C = temporary %.29d, %.318
+// CHECK:STDOUT:       %.d36: %C = acquire_value %.ed8
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.b4fd3a.1 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.684: @Int.as.AddWith.impl.3af.%Int.as.AddWith.impl.Op.type (%Int.as.AddWith.impl.Op.type.610) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.3af.%Int.as.AddWith.impl.Op (constants.%Int.as.AddWith.impl.Op.732)]
-// CHECK:STDOUT:   %AddWith.impl_witness_table.6b4 = impl_witness_table (%Core.import_ref.b4fd3a.1, %Core.import_ref.684), @Int.as.AddWith.impl.3af [concrete]
-// CHECK:STDOUT:   %Core.import_ref.edf: @Core.IntLiteral.as.ImplicitAs.impl.0e9.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.0e9.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.845)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.1aa = impl_witness_table (%Core.import_ref.edf), @Core.IntLiteral.as.ImplicitAs.impl.0e9 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.dcfa65.1 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.7d7: @Int.as.AddWith.impl.d0c.%Int.as.AddWith.impl.Op.type (%Int.as.AddWith.impl.Op.type.543) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.d0c.%Int.as.AddWith.impl.Op (constants.%Int.as.AddWith.impl.Op.9b8)]
+// CHECK:STDOUT:   %AddWith.impl_witness_table.174 = impl_witness_table (%Core.import_ref.dcfa65.1, %Core.import_ref.7d7), @Int.as.AddWith.impl.d0c [concrete]
+// CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl.6b6 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1229,11 +1232,11 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %T.patt.loc13_16.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc13_16.2 (constants.%T.patt.3a0592.1)]
 // CHECK:STDOUT:     %x.param_patt.loc13_25.1: @G.%pattern_type (%pattern_type.51d1c4.1) = value_param_pattern [template = %x.param_patt.loc13_25.2 (constants.%x.param_patt.91d)]
 // CHECK:STDOUT:     %x.patt.loc13_25.1: @G.%pattern_type (%pattern_type.51d1c4.1) = wrapper_binding_pattern x, %x.param_patt.loc13_25.1 [template = %x.patt.loc13_25.2 (constants.%x.patt.260)]
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.6b6 = out_param_pattern [concrete = constants.%return.param_patt.a9a]
-// CHECK:STDOUT:     %return.patt: %pattern_type.6b6 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.e1b]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
+// CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc13_33: Core.Form = init_form %i32 [concrete = constants.%.795f]
+// CHECK:STDOUT:     %.loc13_33: Core.Form = init_form %i32 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %.loc13_18.1: type = splice_block %.loc13_18.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
 // CHECK:STDOUT:       %.loc13_18.2: type = type_literal type [concrete = type]
@@ -1279,39 +1282,39 @@ fn Use() -> i32 {
 // CHECK:STDOUT:       %c.patt: %pattern_type.98b = value_binding_pattern c [concrete = constants.%c.patt]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %c.ref.loc15_10: %C = name_ref c, %c
-// CHECK:STDOUT:     %a.ref.loc15_11: %C.elem.010 = name_ref a, @C.%field_decl.loc4 [concrete = @C.%field_decl.loc4]
-// CHECK:STDOUT:     %.loc15_11.1: ref %tuple.type.e55 = class_element_access %c.ref.loc15_10, element0
+// CHECK:STDOUT:     %a.ref.loc15_11: %C.elem.b84 = name_ref a, @C.%field_decl.loc4 [concrete = @C.%field_decl.loc4]
+// CHECK:STDOUT:     %.loc15_11.1: ref %tuple.type.35f = class_element_access %c.ref.loc15_10, element0
 // CHECK:STDOUT:     %tuple.elem0.loc15_11: ref %i32 = tuple_access %.loc15_11.1, element0
 // CHECK:STDOUT:     %.loc15_11.2: %i32 = acquire_value %tuple.elem0.loc15_11
 // CHECK:STDOUT:     %tuple.elem1.loc15_11: ref %i32 = tuple_access %.loc15_11.1, element1
 // CHECK:STDOUT:     %.loc15_11.3: %i32 = acquire_value %tuple.elem1.loc15_11
-// CHECK:STDOUT:     %tuple.loc15_11: %tuple.type.e55 = tuple_value (%.loc15_11.2, %.loc15_11.3)
-// CHECK:STDOUT:     %.loc15_11.4: %tuple.type.e55 = converted %.loc15_11.1, %tuple.loc15_11
+// CHECK:STDOUT:     %tuple.loc15_11: %tuple.type.35f = tuple_value (%.loc15_11.2, %.loc15_11.3)
+// CHECK:STDOUT:     %.loc15_11.4: %tuple.type.35f = converted %.loc15_11.1, %tuple.loc15_11
 // CHECK:STDOUT:     %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
 // CHECK:STDOUT:     %tuple.elem0.loc15_13: %i32 = tuple_access %.loc15_11.4, element0
 // CHECK:STDOUT:     %c.ref.loc15_18: %C = name_ref c, %c
-// CHECK:STDOUT:     %a.ref.loc15_19: %C.elem.010 = name_ref a, @C.%field_decl.loc4 [concrete = @C.%field_decl.loc4]
-// CHECK:STDOUT:     %.loc15_19.1: ref %tuple.type.e55 = class_element_access %c.ref.loc15_18, element0
+// CHECK:STDOUT:     %a.ref.loc15_19: %C.elem.b84 = name_ref a, @C.%field_decl.loc4 [concrete = @C.%field_decl.loc4]
+// CHECK:STDOUT:     %.loc15_19.1: ref %tuple.type.35f = class_element_access %c.ref.loc15_18, element0
 // CHECK:STDOUT:     %tuple.elem0.loc15_19: ref %i32 = tuple_access %.loc15_19.1, element0
 // CHECK:STDOUT:     %.loc15_19.2: %i32 = acquire_value %tuple.elem0.loc15_19
 // CHECK:STDOUT:     %tuple.elem1.loc15_19: ref %i32 = tuple_access %.loc15_19.1, element1
 // CHECK:STDOUT:     %.loc15_19.3: %i32 = acquire_value %tuple.elem1.loc15_19
-// CHECK:STDOUT:     %tuple.loc15_19: %tuple.type.e55 = tuple_value (%.loc15_19.2, %.loc15_19.3)
-// CHECK:STDOUT:     %.loc15_19.4: %tuple.type.e55 = converted %.loc15_19.1, %tuple.loc15_19
+// CHECK:STDOUT:     %tuple.loc15_19: %tuple.type.35f = tuple_value (%.loc15_19.2, %.loc15_19.3)
+// CHECK:STDOUT:     %.loc15_19.4: %tuple.type.35f = converted %.loc15_19.1, %tuple.loc15_19
 // CHECK:STDOUT:     %int_1.loc15: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     %tuple.elem1.loc15_21: %i32 = tuple_access %.loc15_19.4, element1
-// CHECK:STDOUT:     %impl.elem1.loc15_16: %.d47 = impl_witness_access constants.%AddWith.impl_witness.833, element1 [concrete = constants.%Int.as.AddWith.impl.Op.365]
+// CHECK:STDOUT:     %impl.elem1.loc15_16: %.abe = impl_witness_access constants.%AddWith.impl_witness.d3a, element1 [concrete = constants.%Int.as.AddWith.impl.Op.f9e]
 // CHECK:STDOUT:     %bound_method.loc15_16.1: <bound method> = bound_method %tuple.elem0.loc15_13, %impl.elem1.loc15_16
-// CHECK:STDOUT:     %specific_fn.loc15_16: <specific function> = specific_function %impl.elem1.loc15_16, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.f25]
+// CHECK:STDOUT:     %specific_fn.loc15_16: <specific function> = specific_function %impl.elem1.loc15_16, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.3df]
 // CHECK:STDOUT:     %bound_method.loc15_16.2: <bound method> = bound_method %tuple.elem0.loc15_13, %specific_fn.loc15_16
 // CHECK:STDOUT:     %Int.as.AddWith.impl.Op.call.loc15_16: init %i32 = call %bound_method.loc15_16.2(%tuple.elem0.loc15_13, %tuple.elem1.loc15_21)
 // CHECK:STDOUT:     %c.ref.loc15_26: %C = name_ref c, %c
-// CHECK:STDOUT:     %b.ref: %C.elem.e33 = name_ref b, @C.%field_decl.loc5 [concrete = @C.%field_decl.loc5]
+// CHECK:STDOUT:     %b.ref: %C.elem.a32 = name_ref b, @C.%field_decl.loc5 [concrete = @C.%field_decl.loc5]
 // CHECK:STDOUT:     %.loc15_27.1: ref %i32 = class_element_access %c.ref.loc15_26, element1
 // CHECK:STDOUT:     %.loc15_27.2: %i32 = acquire_value %.loc15_27.1
-// CHECK:STDOUT:     %impl.elem1.loc15_24: %.d47 = impl_witness_access constants.%AddWith.impl_witness.833, element1 [concrete = constants.%Int.as.AddWith.impl.Op.365]
+// CHECK:STDOUT:     %impl.elem1.loc15_24: %.abe = impl_witness_access constants.%AddWith.impl_witness.d3a, element1 [concrete = constants.%Int.as.AddWith.impl.Op.f9e]
 // CHECK:STDOUT:     %bound_method.loc15_24.1: <bound method> = bound_method %Int.as.AddWith.impl.Op.call.loc15_16, %impl.elem1.loc15_24
-// CHECK:STDOUT:     %specific_fn.loc15_24: <specific function> = specific_function %impl.elem1.loc15_24, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.f25]
+// CHECK:STDOUT:     %specific_fn.loc15_24: <specific function> = specific_function %impl.elem1.loc15_24, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.3df]
 // CHECK:STDOUT:     %bound_method.loc15_24.2: <bound method> = bound_method %Int.as.AddWith.impl.Op.call.loc15_16, %specific_fn.loc15_24
 // CHECK:STDOUT:     %.loc15_16.1: %i32 = value_of_initializer %Int.as.AddWith.impl.Op.call.loc15_16
 // CHECK:STDOUT:     %.loc15_16.2: %i32 = converted %Int.as.AddWith.impl.Op.call.loc15_16, %.loc15_16.1
@@ -1331,22 +1334,22 @@ fn Use() -> i32 {
 // CHECK:STDOUT: specific @G(constants.%i32) {
 // CHECK:STDOUT:   %T.patt.loc13_16.2 => constants.%T.patt.3a0592.1
 // CHECK:STDOUT:   %T.loc13_16.1 => constants.%i32
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.6b6
-// CHECK:STDOUT:   %x.param_patt.loc13_25.2 => constants.%x.param_patt.cee
-// CHECK:STDOUT:   %x.patt.loc13_25.2 => constants.%x.patt.e3b
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.d94
+// CHECK:STDOUT:   %x.param_patt.loc13_25.2 => constants.%x.param_patt.051
+// CHECK:STDOUT:   %x.patt.loc13_25.2 => constants.%x.patt.0f7
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.f8a
 // CHECK:STDOUT:   %.loc14_26.3 => constants.%inst.splice_block.426619.3
-// CHECK:STDOUT:   %.loc14_26.4 => constants.%tuple.type.e55
+// CHECK:STDOUT:   %.loc14_26.4 => constants.%tuple.type.35f
 // CHECK:STDOUT:   %.loc14_26.5 => <not constant>
-// CHECK:STDOUT:   %struct_type.a.b => constants.%struct_type.a.b.2df
+// CHECK:STDOUT:   %struct_type.a.b => constants.%struct_type.a.b.411
 // CHECK:STDOUT:   %struct => <not constant>
 // CHECK:STDOUT:   %.loc14_35.3 => constants.%inst.splice_block.426619.4
 // CHECK:STDOUT:   %.loc14_35.4 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- var_with_destructor.carbon
+// CHECK:STDOUT: --- var_with_destructor.carbon = $var_with_destructor
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -1354,45 +1357,39 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %pattern_type.6b6: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %D.elem: type = unbound_element_type %D, %i32 [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.990: <witness> = impl_witness @D.as.Copy.impl.%Copy.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.d8d: type = pattern_type %D [concrete]
 // CHECK:STDOUT:   %D.as.Copy.impl.Op.type: type = fn_type @D.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %D.as.Copy.impl.Op: %D.as.Copy.impl.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %D, (%Copy.impl_witness.990) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.866: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %Self.0e7: %Destroy.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Destroy.WithSelf.SelfDestruct.type.4e5: type = fn_type @Destroy.WithSelf.SelfDestruct, @Destroy.WithSelf(%Self.0e7) [symbolic]
-// CHECK:STDOUT:   %Destroy.WithSelf.SelfDestruct.4a0: %Destroy.WithSelf.SelfDestruct.type.4e5 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Destroy.impl_witness: <witness> = impl_witness @D.as.Destroy.impl.%Destroy.impl_witness_table [concrete]
-// CHECK:STDOUT:   %Destroy.facet.101d86.1: %Destroy.type = facet_value %D, (%Destroy.impl_witness) [concrete]
-// CHECK:STDOUT:   %Destroy.WithSelf.SelfDestruct.type.937: type = fn_type @Destroy.WithSelf.SelfDestruct, @Destroy.WithSelf(%Destroy.facet.101d86.1) [concrete]
-// CHECK:STDOUT:   %Destroy.WithSelf.SelfDestruct.ac2: %Destroy.WithSelf.SelfDestruct.type.937 = struct_value () [concrete]
+// CHECK:STDOUT:   %Copy.facet.70f: %Copy.type = facet_value %D, (%Copy.impl_witness.990) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.e0a: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.70f) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.9fb: <witness> = impl_witness @D.as.DestroyImpl.impl.%DestroyImpl.impl_witness_table [concrete]
 // CHECK:STDOUT:   %struct_type.n: type = struct_type {.n: %i32} [concrete]
-// CHECK:STDOUT:   %complete_type.cdf: <witness> = complete_type_witness %struct_type.n [concrete]
-// CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %ImplicitAs.type.914: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
+// CHECK:STDOUT:   %complete_type.31e: <witness> = complete_type_witness %struct_type.n [concrete]
+// CHECK:STDOUT:   %pattern_type.9a587c.1: type = pattern_type type [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.6b0: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0e9(%To) [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.845: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74 = struct_value () [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.a2a: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.1aa, @Core.IntLiteral.as.ImplicitAs.impl.0e9(%int_32) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.2ba: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0e9(%int_32) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.e39: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.2ba = struct_value () [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.914 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.a2a) [concrete]
-// CHECK:STDOUT:   %return.param_patt.a9a: %pattern_type.6b6 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %.795f: Core.Form = init_form %i32 [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.8eb: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %.b7a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.8eb, %ImplicitAs.facet [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.e39, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%To) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.d73: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.f53, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.6b0 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.d73) [concrete]
+// CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.58f: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.33a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.58f, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.e58: type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %T.patt.3a0592.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template]
+// CHECK:STDOUT:   %T.patt.3a0592.2: %pattern_type.9a587c.1 = symbolic_binding_pattern T, 0, template [template]
 // CHECK:STDOUT:   %T.67db0b.2: type = symbolic_binding T, 0, template [template]
 // CHECK:STDOUT:   %pattern_type.51d1c4.4: type = pattern_type %T.67db0b.2 [template]
 // CHECK:STDOUT:   %x.param_patt.91d: %pattern_type.51d1c4.4 = value_param_pattern [template]
 // CHECK:STDOUT:   %x.patt.260: %pattern_type.51d1c4.4 = wrapper_binding_pattern x, %x.param_patt.91d [template]
-// CHECK:STDOUT:   %return.patt.e1b: %pattern_type.6b6 = return_slot_pattern %return.param_patt.a9a, %i32 [concrete]
+// CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T.67db0b.2 [template]
@@ -1401,68 +1398,73 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %tuple.type.f7a: type = tuple_type (<instruction>) [concrete]
 // CHECK:STDOUT:   %.38e: %T.67db0b.2 = splice_inst @F.%tuple.elem0 [template]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.7b4: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.e39 [concrete]
-// CHECK:STDOUT:   %bound_method.6e0: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
-// CHECK:STDOUT:   %int_0.3c0: %i32 = int_value 0 [concrete]
-// CHECK:STDOUT:   %Destroy.assoc_type: type = assoc_entity_type @Destroy [concrete]
-// CHECK:STDOUT:   %assoc2: %Destroy.assoc_type = assoc_entity element2, imports.%Core.import_ref.71d [concrete]
-// CHECK:STDOUT:   %.8cb: type = type_of_inst @F.%.loc15_3.8 [template]
-// CHECK:STDOUT:   %.c23: %.8cb = splice_inst @F.%.loc15_3.8 [template]
-// CHECK:STDOUT:   %.57c: type = type_of_inst @F.%.loc15_3.11 [template]
-// CHECK:STDOUT:   %.e63: %.57c = splice_inst @F.%.loc15_3.11 [template]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.762: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
+// CHECK:STDOUT:   %bound_method.036: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_0.753: %i32 = int_value 0 [concrete]
+// CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
+// CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %.75e: type = type_of_inst @F.%.loc15_3.6 [template]
+// CHECK:STDOUT:   %.c46: %.75e = splice_inst @F.%.loc15_3.6 [template]
 // CHECK:STDOUT:   %x.param_patt.23b: %pattern_type.d8d = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.c51: %pattern_type.d8d = wrapper_binding_pattern x, %x.param_patt.23b [concrete]
 // CHECK:STDOUT:   %y.patt.c11: %pattern_type.d8d = ref_binding_pattern y [concrete]
 // CHECK:STDOUT:   %y.var_patt.096: %pattern_type.d8d = var_pattern %y.patt.c11 [concrete]
-// CHECK:STDOUT:   %.b54: type = fn_type_with_self_type %Copy.WithSelf.Op.type.866, %Copy.facet [concrete]
+// CHECK:STDOUT:   %.658: type = fn_type_with_self_type %Copy.WithSelf.Op.type.e0a, %Copy.facet.70f [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.480: init %D = splice_block %D.as.Copy.impl.Op.call {
-// CHECK:STDOUT:       %.24c: %D = specific_inst @F.%x.ref, @F(%D)
-// CHECK:STDOUT:       %impl.elem0.22f: %.b54 = impl_witness_access %Copy.impl_witness.990, element0 [concrete = %D.as.Copy.impl.Op]
-// CHECK:STDOUT:       %bound_method.78a: <bound method> = bound_method %.24c, %impl.elem0.22f
-// CHECK:STDOUT:       %.1e4ee1.2: ref %D = specific_inst @F.%y.var, @F(%D)
-// CHECK:STDOUT:       %D.as.Copy.impl.Op.call: init %D to %.1e4ee1.2 = call %bound_method.78a(%.24c)
+// CHECK:STDOUT:     %.4bb: init %D = splice_block %D.as.Copy.impl.Op.call {
+// CHECK:STDOUT:       %.b45: %D = specific_inst @F.%x.ref, @F(%D)
+// CHECK:STDOUT:       %impl.elem0.6f8: %.658 = impl_witness_access %Copy.impl_witness.990, element0 [concrete = %D.as.Copy.impl.Op]
+// CHECK:STDOUT:       %bound_method.f6b: <bound method> = bound_method %.b45, %impl.elem0.6f8
+// CHECK:STDOUT:       %.1b875a.2: ref %D = specific_inst @F.%y.var, @F(%D)
+// CHECK:STDOUT:       %D.as.Copy.impl.Op.call: init %D to %.1b875a.2 = call %bound_method.f6b(%.b45)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.242: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.1) [concrete]
-// CHECK:STDOUT:   %.bb2: type = fn_type_with_self_type %Destroy.WithSelf.SelfDestruct.type.937, %Destroy.facet.101d86.1 [concrete]
+// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.1: type = fn_type @SubobjectDestroy.WithSelf.Op.loc15_3.1 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.1: %SubobjectDestroy.WithSelf.Op.type.6870fd.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.1), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.49a: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.1) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.077: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.49a) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.c2b: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80ef6.1) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.3: type = fn_type @SubobjectDestroy.WithSelf.Op.loc15_3.3 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.3: %SubobjectDestroy.WithSelf.Op.type.6870fd.3 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.3: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.3), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %Destroy.facet.53216c.1: %Destroy.type = facet_value %D, (%DestroyImpl.impl_witness.9fb, %custom_witness.b80ef6.3) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.459: <bound method> = splice_block %bound_method.d6c {
-// CHECK:STDOUT:       %.1e4ee1.1: ref %D = specific_inst @F.%y.var, @F(%D)
-// CHECK:STDOUT:       %impl.elem2: %.bb2 = impl_witness_access %Destroy.impl_witness, element2 [concrete = %Destroy.WithSelf.SelfDestruct.ac2]
-// CHECK:STDOUT:       %bound_method.d6c: <bound method> = bound_method %.1e4ee1.1, %impl.elem2
-// CHECK:STDOUT:     }
-// CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Destroy.WithSelf.SelfDestruct.specific_fn: <specific function> = specific_function %Destroy.WithSelf.SelfDestruct.ac2, @Destroy.WithSelf.SelfDestruct(%Destroy.facet.101d86.1) [concrete]
-// CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.823: init %empty_tuple.type = splice_block %Destroy.WithSelf.SelfDestruct.call {
-// CHECK:STDOUT:       %Destroy.facet.101d86.2: %Destroy.type = facet_value %D, (%Destroy.impl_witness) [concrete = %Destroy.facet.101d86.1]
-// CHECK:STDOUT:       %.77be7d.1: %Destroy.type = converted %D, %Destroy.facet.101d86.2 [concrete = %Destroy.facet.101d86.1]
-// CHECK:STDOUT:       %Destroy.facet.101d86.3: %Destroy.type = facet_value %D, (%Destroy.impl_witness) [concrete = %Destroy.facet.101d86.1]
-// CHECK:STDOUT:       %.77be7d.2: %Destroy.type = converted %D, %Destroy.facet.101d86.3 [concrete = %Destroy.facet.101d86.1]
-// CHECK:STDOUT:       %specific_fn: <specific function> = specific_function %impl.elem2, @Destroy.WithSelf.SelfDestruct(%Destroy.facet.101d86.1) [concrete = %Destroy.WithSelf.SelfDestruct.specific_fn]
-// CHECK:STDOUT:       %bound_method.6e3: <bound method> = bound_method %.1e4ee1.1, %specific_fn
-// CHECK:STDOUT:       %Destroy.WithSelf.SelfDestruct.call: init %empty_tuple.type = call %bound_method.6e3(%.1e4ee1.1)
+// CHECK:STDOUT:     %.faf: init %empty_tuple.type = splice_block %SelfDestruct.call {
+// CHECK:STDOUT:       %.1b875a.1: ref %D = specific_inst @F.%y.var, @F(%D)
+// CHECK:STDOUT:       %Destroy.facet.53216c.2: %Destroy.type = facet_value %D, (%DestroyImpl.impl_witness.9fb, %custom_witness.b80ef6.3) [concrete = %Destroy.facet.53216c.1]
+// CHECK:STDOUT:       %.be8acb.1: %Destroy.type = converted %D, %Destroy.facet.53216c.2 [concrete = %Destroy.facet.53216c.1]
+// CHECK:STDOUT:       %Destroy.facet.53216c.3: %Destroy.type = facet_value %D, (%DestroyImpl.impl_witness.9fb, %custom_witness.b80ef6.3) [concrete = %Destroy.facet.53216c.1]
+// CHECK:STDOUT:       %.be8acb.2: %Destroy.type = converted %D, %Destroy.facet.53216c.3 [concrete = %Destroy.facet.53216c.1]
+// CHECK:STDOUT:       <elided>
+// CHECK:STDOUT:       %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.0d2ce3.2(%.1b875a.1)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.edf: @Core.IntLiteral.as.ImplicitAs.impl.0e9.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.0e9.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.845)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.1aa = impl_witness_table (%Core.import_ref.edf), @Core.IntLiteral.as.ImplicitAs.impl.0e9 [concrete]
-// CHECK:STDOUT:   %Core.import_ref.71d: @Destroy.WithSelf.%Destroy.WithSelf.SelfDestruct.type (%Destroy.WithSelf.SelfDestruct.type.4e5) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @Destroy.WithSelf.%Destroy.WithSelf.SelfDestruct (constants.%Destroy.WithSelf.SelfDestruct.4a0)]
+// CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl.6b6 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
-// CHECK:STDOUT:     %T.patt.loc14_16.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc14_16.2 (constants.%T.patt.3a0592.2)]
+// CHECK:STDOUT:     %T.patt.loc14_16.1: %pattern_type.9a587c.1 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc14_16.2 (constants.%T.patt.3a0592.2)]
 // CHECK:STDOUT:     %x.param_patt.loc14_25.1: @F.%pattern_type (%pattern_type.51d1c4.4) = value_param_pattern [template = %x.param_patt.loc14_25.2 (constants.%x.param_patt.91d)]
 // CHECK:STDOUT:     %x.patt.loc14_25.1: @F.%pattern_type (%pattern_type.51d1c4.4) = wrapper_binding_pattern x, %x.param_patt.loc14_25.1 [template = %x.patt.loc14_25.2 (constants.%x.patt.260)]
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.6b6 = out_param_pattern [concrete = constants.%return.param_patt.a9a]
-// CHECK:STDOUT:     %return.patt: %pattern_type.6b6 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.e1b]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
+// CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc14_33: Core.Form = init_form %i32 [concrete = constants.%.795f]
+// CHECK:STDOUT:     %.loc14_33: Core.Form = init_form %i32 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %.loc14_18.1: type = splice_block %.loc14_18.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
 // CHECK:STDOUT:       %.loc14_18.2: type = type_literal type [concrete = type]
@@ -1477,7 +1479,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @F(%T.loc14_16.2: type) {
-// CHECK:STDOUT:   %T.patt.loc14_16.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc14_16.2 (constants.%T.patt.3a0592.2)]
+// CHECK:STDOUT:   %T.patt.loc14_16.2: %pattern_type.9a587c.1 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc14_16.2 (constants.%T.patt.3a0592.2)]
 // CHECK:STDOUT:   %T.loc14_16.1: type = symbolic_binding T, 0, template [template = %T.loc14_16.1 (constants.%T.67db0b.2)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc14_16.1 [template = %pattern_type (constants.%pattern_type.51d1c4.4)]
 // CHECK:STDOUT:   %x.param_patt.loc14_25.2: @F.%pattern_type (%pattern_type.51d1c4.4) = value_param_pattern [template = %x.param_patt.loc14_25.2 (constants.%x.param_patt.91d)]
@@ -1487,21 +1489,18 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T.loc14_16.1 [template = %require_complete (constants.%require_complete.944)]
 // CHECK:STDOUT:   %y.patt.loc15_15.2: @F.%pattern_type (%pattern_type.51d1c4.4) = ref_binding_pattern y [template = %y.patt.loc15_15.2 (constants.%y.patt.a54)]
 // CHECK:STDOUT:   %y.var_patt.loc15_3.2: @F.%pattern_type (%pattern_type.51d1c4.4) = var_pattern %y.patt.loc15_15.2 [template = %y.var_patt.loc15_3.2 (constants.%y.var_patt.0b4)]
-// CHECK:STDOUT:   %.loc15_3.6: %tuple.type.f7a = initialize_action %x.ref, %T.loc14_16.1, %y.var, false [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc15_3.6, element0 [template]
-// CHECK:STDOUT:   %.loc15_3.7: @F.%T.loc14_16.1 (%T.67db0b.2) = splice_inst %tuple.elem0 [template = %.loc15_3.7 (constants.%.38e)]
-// CHECK:STDOUT:   %.loc15_3.8: <instruction> = compound_member_access_action %y.var, constants.%assoc2 [template]
-// CHECK:STDOUT:   %.loc15_3.9: type = type_of_inst %.loc15_3.8 [template = %.loc15_3.9 (constants.%.8cb)]
-// CHECK:STDOUT:   %.loc15_3.10: @F.%.loc15_3.9 (%.8cb) = splice_inst %.loc15_3.8 [template = %.loc15_3.10 (constants.%.c23)]
-// CHECK:STDOUT:   %.loc15_3.11: <instruction> = call_action (%.loc15_3.3), true [template]
-// CHECK:STDOUT:   %.loc15_3.12: type = type_of_inst %.loc15_3.11 [template = %.loc15_3.12 (constants.%.57c)]
-// CHECK:STDOUT:   %.loc15_3.13: @F.%.loc15_3.12 (%.57c) = splice_inst %.loc15_3.11 [template = %.loc15_3.13 (constants.%.e63)]
+// CHECK:STDOUT:   %.loc15_3.4: %tuple.type.f7a = initialize_action %x.ref, %T.loc14_16.1, %y.var, none, false [template]
+// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc15_3.4, element0 [template]
+// CHECK:STDOUT:   %.loc15_3.5: @F.%T.loc14_16.1 (%T.67db0b.2) = splice_inst %tuple.elem0 [template = %.loc15_3.5 (constants.%.38e)]
+// CHECK:STDOUT:   %.loc15_3.6: <instruction> = call_action (constants.%SelfDestruct, %y.var), true [template]
+// CHECK:STDOUT:   %.loc15_3.7: type = type_of_inst %.loc15_3.6 [template = %.loc15_3.7 (constants.%.75e)]
+// CHECK:STDOUT:   %.loc15_3.8: @F.%.loc15_3.7 (%.75e) = splice_inst %.loc15_3.6 [template = %.loc15_3.8 (constants.%.c46)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @F.%T.loc14_16.1 (%T.67db0b.2)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %y.var: ref @F.%T.loc14_16.1 (%T.67db0b.2) = var_storage %y.var_patt.loc15_3.1
 // CHECK:STDOUT:     %x.ref: @F.%T.loc14_16.1 (%T.67db0b.2) = name_ref x, %x
-// CHECK:STDOUT:     %.loc15_3.1: @F.%T.loc14_16.1 (%T.67db0b.2) = splice_inst %tuple.elem0 [template = %.loc15_3.7 (constants.%.38e)]
+// CHECK:STDOUT:     %.loc15_3.1: @F.%T.loc14_16.1 (%T.67db0b.2) = splice_inst %tuple.elem0 [template = %.loc15_3.5 (constants.%.38e)]
 // CHECK:STDOUT:     assign %y.var, %.loc15_3.1
 // CHECK:STDOUT:     %T.ref.loc15: type = name_ref T, %T.loc14_16.2 [template = %T.loc14_16.1 (constants.%T.67db0b.2)]
 // CHECK:STDOUT:     %y: ref @F.%T.loc14_16.1 (%T.67db0b.2) = wrapper_binding y, %y.var
@@ -1510,18 +1509,43 @@ fn Use() -> i32 {
 // CHECK:STDOUT:       %y.var_patt.loc15_3.1: @F.%pattern_type (%pattern_type.51d1c4.4) = var_pattern %y.patt.loc15_15.1 [template = %y.var_patt.loc15_3.2 (constants.%y.var_patt.0b4)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:     %impl.elem0: %.b7a = impl_witness_access constants.%ImplicitAs.impl_witness.a2a, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.e39]
-// CHECK:STDOUT:     %bound_method.loc16_11.1: <bound method> = bound_method %int_0, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.7b4]
+// CHECK:STDOUT:     %impl.elem0: %.33a = impl_witness_access constants.%ImplicitAs.impl_witness.d73, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
+// CHECK:STDOUT:     %bound_method.loc16_11.1: <bound method> = bound_method %int_0, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.762]
 // CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:     %bound_method.loc16_11.2: <bound method> = bound_method %int_0, %specific_fn [concrete = constants.%bound_method.6e0]
-// CHECK:STDOUT:     %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc16_11.2(%int_0) [concrete = constants.%int_0.3c0]
-// CHECK:STDOUT:     %.loc16: init %i32 = converted %int_0, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_0.3c0]
-// CHECK:STDOUT:     %.loc15_3.2: type = type_of_inst %.loc15_3.8 [template = %.loc15_3.9 (constants.%.8cb)]
-// CHECK:STDOUT:     %.loc15_3.3: @F.%.loc15_3.9 (%.8cb) = splice_inst %.loc15_3.8 [template = %.loc15_3.10 (constants.%.c23)]
-// CHECK:STDOUT:     %.loc15_3.4: type = type_of_inst %.loc15_3.11 [template = %.loc15_3.12 (constants.%.57c)]
-// CHECK:STDOUT:     %.loc15_3.5: @F.%.loc15_3.12 (%.57c) = splice_inst %.loc15_3.11 [template = %.loc15_3.13 (constants.%.e63)]
+// CHECK:STDOUT:     %bound_method.loc16_11.2: <bound method> = bound_method %int_0, %specific_fn [concrete = constants.%bound_method.036]
+// CHECK:STDOUT:     %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc16_11.2(%int_0) [concrete = constants.%int_0.753]
+// CHECK:STDOUT:     %.loc16: init %i32 = converted %int_0, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_0.753]
+// CHECK:STDOUT:     %.loc15_3.2: type = type_of_inst %.loc15_3.6 [template = %.loc15_3.7 (constants.%.75e)]
+// CHECK:STDOUT:     %.loc15_3.3: @F.%.loc15_3.7 (%.75e) = splice_inst %.loc15_3.6 [template = %.loc15_3.8 (constants.%.c46)]
 // CHECK:STDOUT:     return %.loc16
 // CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.1(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.2(%self.param: ref %struct_type.n) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %.loc15_3.1: ref %i32 = struct_access %self.param, element0
+// CHECK:STDOUT:   %Destroy.facet.loc15_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %.loc15_3.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc15_3.1 [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc15_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %.loc15_3.3: %Destroy.type = converted constants.%i32, %Destroy.facet.loc15_3.2 [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc15_3.1)
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.3(%self.param: ref %D) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %n.ref: %D.elem = name_ref n, @D.%field_decl [concrete = @D.%field_decl]
+// CHECK:STDOUT:   %.loc15_3.1: ref %i32 = class_element_access %self.param, element0
+// CHECK:STDOUT:   %Destroy.facet.loc15_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %.loc15_3.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc15_3.1 [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc15_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %.loc15_3.3: %Destroy.type = converted constants.%i32, %Destroy.facet.loc15_3.2 [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc15_3.1)
+// CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%T.67db0b.2) {
@@ -1540,21 +1564,18 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %x.patt.loc14_25.2 => constants.%x.patt.c51
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%complete_type.cdf
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.31e
 // CHECK:STDOUT:   %y.patt.loc15_15.2 => constants.%y.patt.c11
 // CHECK:STDOUT:   %y.var_patt.loc15_3.2 => constants.%y.var_patt.096
-// CHECK:STDOUT:   %.loc15_3.6 => constants.%tuple.242
+// CHECK:STDOUT:   %.loc15_3.4 => constants.%tuple.242
 // CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.1
-// CHECK:STDOUT:   %.loc15_3.7 => <not constant>
-// CHECK:STDOUT:   %.loc15_3.8 => constants.%inst.splice_block.426619.2
-// CHECK:STDOUT:   %.loc15_3.9 => <bound method>
-// CHECK:STDOUT:   %.loc15_3.10 => <not constant>
-// CHECK:STDOUT:   %.loc15_3.11 => constants.%inst.splice_block.426619.3
-// CHECK:STDOUT:   %.loc15_3.12 => constants.%empty_tuple.type
-// CHECK:STDOUT:   %.loc15_3.13 => <not constant>
+// CHECK:STDOUT:   %.loc15_3.5 => <not constant>
+// CHECK:STDOUT:   %.loc15_3.6 => constants.%inst.splice_block.426619.2
+// CHECK:STDOUT:   %.loc15_3.7 => constants.%empty_tuple.type
+// CHECK:STDOUT:   %.loc15_3.8 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- destructure_param.carbon
+// CHECK:STDOUT: --- destructure_param.carbon = $destructure_param
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -1568,51 +1589,51 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %.795: Core.Form = init_form %i32 [concrete]
-// CHECK:STDOUT:   %pattern_type.6b6: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %return.param_patt.a9a: %pattern_type.6b6 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.e1b: %pattern_type.6b6 = return_slot_pattern %return.param_patt.a9a, %i32 [concrete]
+// CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %Sum.type: type = fn_type @Sum [concrete]
 // CHECK:STDOUT:   %Sum: %Sum.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T.67d [template]
-// CHECK:STDOUT:   %a.patt: %pattern_type.6b6 = value_binding_pattern a [concrete]
-// CHECK:STDOUT:   %b.patt: %pattern_type.6b6 = value_binding_pattern b [concrete]
-// CHECK:STDOUT:   %tuple.type.e55: type = tuple_type (%i32, %i32) [concrete]
-// CHECK:STDOUT:   %pattern_type.394: type = pattern_type %tuple.type.e55 [concrete]
-// CHECK:STDOUT:   %.d82: %pattern_type.394 = tuple_pattern (%a.patt, %b.patt) [concrete]
-// CHECK:STDOUT:   %.be7: %tuple.type.e55 = splice_inst @Sum.%.loc5_22.3 [template]
-// CHECK:STDOUT:   %tuple.elem0: %i32 = tuple_access %.be7, element0 [template]
-// CHECK:STDOUT:   %tuple.elem1: %i32 = tuple_access %.be7, element1 [template]
-// CHECK:STDOUT:   %.6ec818.1: %i32 = splice_inst @Sum.%.loc5_26.3 [template]
-// CHECK:STDOUT:   %.6ec818.2: %i32 = splice_inst @Sum.%.loc5_26.5 [template]
-// CHECK:STDOUT:   %AddWith.type.be9: type = facet_type <@AddWith, @AddWith(%i32)> [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.610: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.3af(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.732: %Int.as.AddWith.impl.Op.type.610 = struct_value () [symbolic]
-// CHECK:STDOUT:   %AddWith.impl_witness.833: <witness> = impl_witness imports.%AddWith.impl_witness_table.6b4, @Int.as.AddWith.impl.3af(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.056: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.3af(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.365: %Int.as.AddWith.impl.Op.type.056 = struct_value () [concrete]
-// CHECK:STDOUT:   %AddWith.facet.76a: %AddWith.type.be9 = facet_value %i32, (%AddWith.impl_witness.833) [concrete]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.02a: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%i32, %AddWith.facet.76a) [concrete]
-// CHECK:STDOUT:   %.d47: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.02a, %AddWith.facet.76a [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.specific_fn.f25: <specific function> = specific_function %Int.as.AddWith.impl.Op.365, @Int.as.AddWith.impl.Op.1(%int_32) [concrete]
-// CHECK:STDOUT:   %p.param_patt.e62: %pattern_type.394 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %p.patt.07f: %pattern_type.394 = wrapper_binding_pattern p, %p.param_patt.e62 [concrete]
-// CHECK:STDOUT:   %complete_type.6c4: <witness> = complete_type_witness %tuple.type.e55 [concrete]
+// CHECK:STDOUT:   %a.patt: %pattern_type.d94 = value_binding_pattern a [concrete]
+// CHECK:STDOUT:   %b.patt: %pattern_type.d94 = value_binding_pattern b [concrete]
+// CHECK:STDOUT:   %tuple.type.35f: type = tuple_type (%i32, %i32) [concrete]
+// CHECK:STDOUT:   %pattern_type.354: type = pattern_type %tuple.type.35f [concrete]
+// CHECK:STDOUT:   %.c1d: %pattern_type.354 = tuple_pattern (%a.patt, %b.patt) [concrete]
+// CHECK:STDOUT:   %.27e: %tuple.type.35f = splice_inst @Sum.%.loc5_22.3 [template]
+// CHECK:STDOUT:   %tuple.elem0: %i32 = tuple_access %.27e, element0 [template]
+// CHECK:STDOUT:   %tuple.elem1: %i32 = tuple_access %.27e, element1 [template]
+// CHECK:STDOUT:   %.23299c.1: %i32 = splice_inst @Sum.%.loc5_26.3 [template]
+// CHECK:STDOUT:   %.23299c.2: %i32 = splice_inst @Sum.%.loc5_26.5 [template]
+// CHECK:STDOUT:   %AddWith.type.ff2: type = facet_type <@AddWith, @AddWith(%i32)> [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.543: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.d0c(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.9b8: %Int.as.AddWith.impl.Op.type.543 = struct_value () [symbolic]
+// CHECK:STDOUT:   %AddWith.impl_witness.d3a: <witness> = impl_witness imports.%AddWith.impl_witness_table.174, @Int.as.AddWith.impl.d0c(%int_32) [concrete]
+// CHECK:STDOUT:   %AddWith.facet.06d: %AddWith.type.ff2 = facet_value %i32, (%AddWith.impl_witness.d3a) [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.590: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%i32, %AddWith.facet.06d) [concrete]
+// CHECK:STDOUT:   %.abe: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.590, %AddWith.facet.06d [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.e40: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.d0c(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.f9e: %Int.as.AddWith.impl.Op.type.e40 = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.specific_fn.3df: <specific function> = specific_function %Int.as.AddWith.impl.Op.f9e, @Int.as.AddWith.impl.Op.1(%int_32) [concrete]
+// CHECK:STDOUT:   %p.param_patt.8a3: %pattern_type.354 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %p.patt.d82: %pattern_type.354 = wrapper_binding_pattern p, %p.param_patt.8a3 [concrete]
+// CHECK:STDOUT:   %complete_type.fa7: <witness> = complete_type_witness %tuple.type.35f [concrete]
 // CHECK:STDOUT:   %inst.specific_inst.426619.1: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.f95: %tuple.type.e55 = specific_inst @Sum.%p.ref, @Sum(%tuple.type.e55)
+// CHECK:STDOUT:     %.74e: %tuple.type.35f = specific_inst @Sum.%p.ref, @Sum(%tuple.type.35f)
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.specific_inst.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.fbb: %i32 = specific_inst @Sum.%tuple.elem0.loc5_26.1, @Sum(%tuple.type.e55)
+// CHECK:STDOUT:     %.a14: %i32 = specific_inst @Sum.%tuple.elem0.loc5_26.1, @Sum(%tuple.type.35f)
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.specific_inst.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.1ec: %i32 = specific_inst @Sum.%tuple.elem1.loc5_26.1, @Sum(%tuple.type.e55)
+// CHECK:STDOUT:     %.585: %i32 = specific_inst @Sum.%tuple.elem1.loc5_26.1, @Sum(%tuple.type.35f)
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.b4fd3a.1 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.684: @Int.as.AddWith.impl.3af.%Int.as.AddWith.impl.Op.type (%Int.as.AddWith.impl.Op.type.610) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.3af.%Int.as.AddWith.impl.Op (constants.%Int.as.AddWith.impl.Op.732)]
-// CHECK:STDOUT:   %AddWith.impl_witness_table.6b4 = impl_witness_table (%Core.import_ref.b4fd3a.1, %Core.import_ref.684), @Int.as.AddWith.impl.3af [concrete]
+// CHECK:STDOUT:   %Core.import_ref.dcfa65.1 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.7d7: @Int.as.AddWith.impl.d0c.%Int.as.AddWith.impl.Op.type (%Int.as.AddWith.impl.Op.type.543) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.d0c.%Int.as.AddWith.impl.Op (constants.%Int.as.AddWith.impl.Op.9b8)]
+// CHECK:STDOUT:   %AddWith.impl_witness_table.174 = impl_witness_table (%Core.import_ref.dcfa65.1, %Core.import_ref.7d7), @Int.as.AddWith.impl.d0c [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1620,11 +1641,11 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %T.patt.loc4_18.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc4_18.2 (constants.%T.patt.3a0)]
 // CHECK:STDOUT:     %p.param_patt.loc4_27.1: @Sum.%pattern_type (%pattern_type.51d1c4.1) = value_param_pattern [template = %p.param_patt.loc4_27.2 (constants.%p.param_patt.e58)]
 // CHECK:STDOUT:     %p.patt.loc4_27.1: @Sum.%pattern_type (%pattern_type.51d1c4.1) = wrapper_binding_pattern p, %p.param_patt.loc4_27.1 [template = %p.patt.loc4_27.2 (constants.%p.patt.0ba)]
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.6b6 = out_param_pattern [concrete = constants.%return.param_patt.a9a]
-// CHECK:STDOUT:     %return.patt: %pattern_type.6b6 = return_slot_pattern %return.param_patt, %i32.loc4 [concrete = constants.%return.patt.e1b]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
+// CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32.loc4 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32.loc4: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc4_35: Core.Form = init_form %i32.loc4 [concrete = constants.%.795]
+// CHECK:STDOUT:     %.loc4_35: Core.Form = init_form %i32.loc4 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %.loc4_20.1: type = splice_block %.loc4_20.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
 // CHECK:STDOUT:       %.loc4_20.2: type = type_literal type [concrete = type]
@@ -1647,37 +1668,37 @@ fn Use() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T.loc4_18.1 [template = %require_complete (constants.%require_complete.944)]
-// CHECK:STDOUT:   %.loc5_22.3: <instruction> = convert_action %p.ref, constants.%tuple.type.e55, element2 [template]
-// CHECK:STDOUT:   %.loc5_22.4: %tuple.type.e55 = splice_inst %.loc5_22.3 [template = %.loc5_22.4 (constants.%.be7)]
+// CHECK:STDOUT:   %.loc5_22.3: <instruction> = convert_action %p.ref, constants.%tuple.type.35f, element2 [template]
+// CHECK:STDOUT:   %.loc5_22.4: %tuple.type.35f = splice_inst %.loc5_22.3 [template = %.loc5_22.4 (constants.%.27e)]
 // CHECK:STDOUT:   %tuple.elem0.loc5_26.2: %i32 = tuple_access %.loc5_22.4, element0 [template = %tuple.elem0.loc5_26.2 (constants.%tuple.elem0)]
 // CHECK:STDOUT:   %tuple.elem1.loc5_26.2: %i32 = tuple_access %.loc5_22.4, element1 [template = %tuple.elem1.loc5_26.2 (constants.%tuple.elem1)]
 // CHECK:STDOUT:   %.loc5_26.3: <instruction> = convert_to_value_action %tuple.elem0.loc5_26.1, constants.%i32 [template]
-// CHECK:STDOUT:   %.loc5_26.4: %i32 = splice_inst %.loc5_26.3 [template = %.loc5_26.4 (constants.%.6ec818.1)]
+// CHECK:STDOUT:   %.loc5_26.4: %i32 = splice_inst %.loc5_26.3 [template = %.loc5_26.4 (constants.%.23299c.1)]
 // CHECK:STDOUT:   %.loc5_26.5: <instruction> = convert_to_value_action %tuple.elem1.loc5_26.1, constants.%i32 [template]
-// CHECK:STDOUT:   %.loc5_26.6: %i32 = splice_inst %.loc5_26.5 [template = %.loc5_26.6 (constants.%.6ec818.2)]
+// CHECK:STDOUT:   %.loc5_26.6: %i32 = splice_inst %.loc5_26.5 [template = %.loc5_26.6 (constants.%.23299c.2)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%p.param: @Sum.%T.loc4_18.1 (%T.67d)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %p.ref: @Sum.%T.loc4_18.1 (%T.67d) = name_ref p, %p
-// CHECK:STDOUT:     %.loc5_22.1: %tuple.type.e55 = splice_inst %.loc5_22.3 [template = %.loc5_22.4 (constants.%.be7)]
+// CHECK:STDOUT:     %.loc5_22.1: %tuple.type.35f = splice_inst %.loc5_22.3 [template = %.loc5_22.4 (constants.%.27e)]
 // CHECK:STDOUT:     %tuple.elem0.loc5_26.1: %i32 = tuple_access %.loc5_22.1, element0 [template = %tuple.elem0.loc5_26.2 (constants.%tuple.elem0)]
 // CHECK:STDOUT:     %tuple.elem1.loc5_26.1: %i32 = tuple_access %.loc5_22.1, element1 [template = %tuple.elem1.loc5_26.2 (constants.%tuple.elem1)]
-// CHECK:STDOUT:     %.loc5_26.1: %i32 = splice_inst %.loc5_26.3 [template = %.loc5_26.4 (constants.%.6ec818.1)]
+// CHECK:STDOUT:     %.loc5_26.1: %i32 = splice_inst %.loc5_26.3 [template = %.loc5_26.4 (constants.%.23299c.1)]
 // CHECK:STDOUT:     %i32.loc5_11: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %a: %i32 = wrapper_binding a, %.loc5_26.1
-// CHECK:STDOUT:     %.loc5_26.2: %i32 = splice_inst %.loc5_26.5 [template = %.loc5_26.6 (constants.%.6ec818.2)]
+// CHECK:STDOUT:     %.loc5_26.2: %i32 = splice_inst %.loc5_26.5 [template = %.loc5_26.6 (constants.%.23299c.2)]
 // CHECK:STDOUT:     %i32.loc5_19: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %b: %i32 = wrapper_binding b, %.loc5_26.2
 // CHECK:STDOUT:     name_binding_decl {
-// CHECK:STDOUT:       %a.patt: %pattern_type.6b6 = value_binding_pattern a [concrete = constants.%a.patt]
-// CHECK:STDOUT:       %b.patt: %pattern_type.6b6 = value_binding_pattern b [concrete = constants.%b.patt]
-// CHECK:STDOUT:       %.loc5_22.2: %pattern_type.394 = tuple_pattern (%a.patt, %b.patt) [concrete = constants.%.d82]
+// CHECK:STDOUT:       %a.patt: %pattern_type.d94 = value_binding_pattern a [concrete = constants.%a.patt]
+// CHECK:STDOUT:       %b.patt: %pattern_type.d94 = value_binding_pattern b [concrete = constants.%b.patt]
+// CHECK:STDOUT:       %.loc5_22.2: %pattern_type.354 = tuple_pattern (%a.patt, %b.patt) [concrete = constants.%.c1d]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %a.ref: %i32 = name_ref a, %a
 // CHECK:STDOUT:     %b.ref: %i32 = name_ref b, %b
-// CHECK:STDOUT:     %impl.elem1: %.d47 = impl_witness_access constants.%AddWith.impl_witness.833, element1 [concrete = constants.%Int.as.AddWith.impl.Op.365]
+// CHECK:STDOUT:     %impl.elem1: %.abe = impl_witness_access constants.%AddWith.impl_witness.d3a, element1 [concrete = constants.%Int.as.AddWith.impl.Op.f9e]
 // CHECK:STDOUT:     %bound_method.loc6_12.1: <bound method> = bound_method %a.ref, %impl.elem1
-// CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem1, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.f25]
+// CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem1, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.3df]
 // CHECK:STDOUT:     %bound_method.loc6_12.2: <bound method> = bound_method %a.ref, %specific_fn
 // CHECK:STDOUT:     %Int.as.AddWith.impl.Op.call: init %i32 = call %bound_method.loc6_12.2(%a.ref, %b.ref)
 // CHECK:STDOUT:     return %Int.as.AddWith.impl.Op.call
@@ -1692,15 +1713,15 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %p.patt.loc4_27.2 => constants.%p.patt.0ba
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Sum(constants.%tuple.type.e55) {
+// CHECK:STDOUT: specific @Sum(constants.%tuple.type.35f) {
 // CHECK:STDOUT:   %T.patt.loc4_18.2 => constants.%T.patt.3a0
-// CHECK:STDOUT:   %T.loc4_18.1 => constants.%tuple.type.e55
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.394
-// CHECK:STDOUT:   %p.param_patt.loc4_27.2 => constants.%p.param_patt.e62
-// CHECK:STDOUT:   %p.patt.loc4_27.2 => constants.%p.patt.07f
+// CHECK:STDOUT:   %T.loc4_18.1 => constants.%tuple.type.35f
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.354
+// CHECK:STDOUT:   %p.param_patt.loc4_27.2 => constants.%p.param_patt.8a3
+// CHECK:STDOUT:   %p.patt.loc4_27.2 => constants.%p.patt.d82
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%complete_type.6c4
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.fa7
 // CHECK:STDOUT:   %.loc5_22.3 => constants.%inst.specific_inst.426619.1
 // CHECK:STDOUT:   %.loc5_22.4 => <not constant>
 // CHECK:STDOUT:   %tuple.elem0.loc5_26.2 => <not constant>
@@ -1711,7 +1732,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc5_26.6 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- return_tuple_constant_element.carbon
+// CHECK:STDOUT: --- return_tuple_constant_element.carbon = $return_tuple_constant_element
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -1725,7 +1746,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %tuple.type.693: type = tuple_type (type, type) [concrete]
 // CHECK:STDOUT:   %tuple.3df: %tuple.type.693 = tuple_value (%T.67db0b.1, %T.67db0b.1) [template]
 // CHECK:STDOUT:   %tuple.type.07a: type = tuple_type (%T.67db0b.1, %T.67db0b.1) [template]
-// CHECK:STDOUT:   %.ce8b: Core.Form = init_form %tuple.type.07a [template]
+// CHECK:STDOUT:   %.ce8: Core.Form = init_form %tuple.type.07a [template]
 // CHECK:STDOUT:   %pattern_type.c3f: type = pattern_type %tuple.type.07a [template]
 // CHECK:STDOUT:   %return.param_patt.e22: %pattern_type.c3f = out_param_pattern [template]
 // CHECK:STDOUT:   %return.patt.1a0: %pattern_type.c3f = return_slot_pattern %return.param_patt.e22, %tuple.type.07a [template]
@@ -1752,77 +1773,77 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %tuple.94e: %tuple.type.693 = tuple_value (%i32, %i32) [concrete]
-// CHECK:STDOUT:   %tuple.type.e55: type = tuple_type (%i32, %i32) [concrete]
-// CHECK:STDOUT:   %.c11: Core.Form = init_form %tuple.type.e55 [concrete]
-// CHECK:STDOUT:   %pattern_type.394: type = pattern_type %tuple.type.e55 [concrete]
-// CHECK:STDOUT:   %return.param_patt.a90: %pattern_type.394 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.2ed: %pattern_type.394 = return_slot_pattern %return.param_patt.a90, %tuple.type.e55 [concrete]
+// CHECK:STDOUT:   %tuple.be9: %tuple.type.693 = tuple_value (%i32, %i32) [concrete]
+// CHECK:STDOUT:   %tuple.type.35f: type = tuple_type (%i32, %i32) [concrete]
+// CHECK:STDOUT:   %.30d: Core.Form = init_form %tuple.type.35f [concrete]
+// CHECK:STDOUT:   %pattern_type.354: type = pattern_type %tuple.type.35f [concrete]
+// CHECK:STDOUT:   %return.param_patt.46d: %pattern_type.354 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.d16: %pattern_type.354 = return_slot_pattern %return.param_patt.46d, %tuple.type.35f [concrete]
 // CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %complete_type.f8a: <witness> = complete_type_witness %i32.builtin [concrete]
 // CHECK:STDOUT:   %To.fe9: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
-// CHECK:STDOUT:   %pattern_type.6b6: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %x.param_patt.cee: %pattern_type.6b6 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %x.patt.e3b: %pattern_type.6b6 = wrapper_binding_pattern x, %x.param_patt.cee [concrete]
-// CHECK:STDOUT:   %complete_type.6c4: <witness> = complete_type_witness %tuple.type.e55 [concrete]
-// CHECK:STDOUT:   %tuple.type.66e: type = tuple_type (%i32, Core.IntLiteral) [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %x.param_patt.051: %pattern_type.d94 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %x.patt.0f7: %pattern_type.d94 = wrapper_binding_pattern x, %x.param_patt.051 [concrete]
+// CHECK:STDOUT:   %complete_type.fa7: <witness> = complete_type_witness %tuple.type.35f [concrete]
+// CHECK:STDOUT:   %tuple.type.f4d: type = tuple_type (%i32, Core.IntLiteral) [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.ac8: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.5e0: %Int.as.Copy.impl.Op.type.ac8 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Copy.impl_witness.b51: <witness> = impl_witness imports.%Copy.impl_witness_table.8d2, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.3f6: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.4f6: %Int.as.Copy.impl.Op.type.3f6 = struct_value () [concrete]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.b51) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.381: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.737: type = fn_type_with_self_type %Copy.WithSelf.Op.type.381, %Copy.facet [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.4f6, @Int.as.Copy.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.3c1: %Int.as.Copy.impl.Op.type.a1d = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Copy.facet.95d: %Copy.type = facet_value %i32, (%Copy.impl_witness.8af) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.f76: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.95d) [concrete]
+// CHECK:STDOUT:   %.2b9: type = fn_type_with_self_type %Copy.WithSelf.Op.type.f76, %Copy.facet.95d [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.648: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.cae: %Int.as.Copy.impl.Op.type.648 = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.cae, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.46b: init %i32 = splice_block %.e13 {
-// CHECK:STDOUT:       %.968: %i32 = specific_inst @M.%x.ref, @M(%i32)
-// CHECK:STDOUT:       %impl.elem0.882: %.737 = impl_witness_access %Copy.impl_witness.b51, element0 [concrete = %Int.as.Copy.impl.Op.4f6]
-// CHECK:STDOUT:       %bound_method.906: <bound method> = bound_method %.968, %impl.elem0.882
-// CHECK:STDOUT:       %specific_fn.96a: <specific function> = specific_function %impl.elem0.882, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:       %bound_method.875: <bound method> = bound_method %.968, %specific_fn.96a
-// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.875(%.968)
+// CHECK:STDOUT:     %.679: init %i32 = splice_block %.ae1 {
+// CHECK:STDOUT:       %.77f: %i32 = specific_inst @M.%x.ref, @M(%i32)
+// CHECK:STDOUT:       %impl.elem0.5a8: %.2b9 = impl_witness_access %Copy.impl_witness.8af, element0 [concrete = %Int.as.Copy.impl.Op.cae]
+// CHECK:STDOUT:       %bound_method.3ed: <bound method> = bound_method %.77f, %impl.elem0.5a8
+// CHECK:STDOUT:       %specific_fn.61e: <specific function> = specific_function %impl.elem0.5a8, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:       %bound_method.c78: <bound method> = bound_method %.77f, %specific_fn.61e
+// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.c78(%.77f)
 // CHECK:STDOUT:       %tuple.elem0: ref @M.%T.loc4_16.1 (%T.67db0b.1) = tuple_access @M.%return.param, element0
-// CHECK:STDOUT:       %.11a: ref %i32 = specific_inst %tuple.elem0, @M(%i32)
-// CHECK:STDOUT:       %.e13: init %i32 to %.11a = in_place_init %Int.as.Copy.impl.Op.call
+// CHECK:STDOUT:       %.6b1: ref %i32 = specific_inst %tuple.elem0, @M(%i32)
+// CHECK:STDOUT:       %.ae1: init %i32 to %.6b1 = in_place_init %Int.as.Copy.impl.Op.call
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.24243e.1: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.3) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.type.914: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0e9(%To.fe9) [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.845: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74 = struct_value () [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.a2a: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.1aa, @Core.IntLiteral.as.ImplicitAs.impl.0e9(%int_32) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.2ba: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0e9(%int_32) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.e39: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.2ba = struct_value () [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.914 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.a2a) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.8eb: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %.b7a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.8eb, %ImplicitAs.facet [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.e39 [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.e39, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
-// CHECK:STDOUT:   %bound_method.953: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
-// CHECK:STDOUT:   %int_1.0c6: %i32 = int_value 1 [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.6b0: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%To.fe9) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.d73: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.f53, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.6b0 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.d73) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.58f: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.33a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.58f, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %bound_method.3bd: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.8d0: init %i32 = splice_block %.a11 [concrete = %int_1.0c6] {
-// CHECK:STDOUT:       %impl.elem0.0e6: %.b7a = impl_witness_access %ImplicitAs.impl_witness.a2a, element0 [concrete = %Core.IntLiteral.as.ImplicitAs.impl.Convert.e39]
-// CHECK:STDOUT:       %bound_method.ba1: <bound method> = bound_method %int_1.5b8, %impl.elem0.0e6 [concrete = %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
-// CHECK:STDOUT:       %specific_fn.ab8: <specific function> = specific_function %impl.elem0.0e6, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete = %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:       %bound_method.fd6: <bound method> = bound_method %int_1.5b8, %specific_fn.ab8 [concrete = %bound_method.953]
-// CHECK:STDOUT:       %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.fd6(%int_1.5b8) [concrete = %int_1.0c6]
+// CHECK:STDOUT:     %.884: init %i32 = splice_block %.cb6e [concrete = %int_1.68a] {
+// CHECK:STDOUT:       %impl.elem0.5f5: %.33a = impl_witness_access %ImplicitAs.impl_witness.d73, element0 [concrete = %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
+// CHECK:STDOUT:       %bound_method.778: <bound method> = bound_method %int_1.5b8, %impl.elem0.5f5 [concrete = %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
+// CHECK:STDOUT:       %specific_fn.54a: <specific function> = specific_function %impl.elem0.5f5, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete = %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:       %bound_method.a12: <bound method> = bound_method %int_1.5b8, %specific_fn.54a [concrete = %bound_method.3bd]
+// CHECK:STDOUT:       %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.a12(%int_1.5b8) [concrete = %int_1.68a]
 // CHECK:STDOUT:       %tuple.elem1: ref @M.%T.loc4_16.1 (%T.67db0b.1) = tuple_access @M.%return.param, element1
-// CHECK:STDOUT:       %.fce: ref %i32 = specific_inst %tuple.elem1, @M(%i32)
-// CHECK:STDOUT:       %.a11: init %i32 to %.fce = in_place_init %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = %int_1.0c6]
+// CHECK:STDOUT:       %.68d: ref %i32 = specific_inst %tuple.elem1, @M(%i32)
+// CHECK:STDOUT:       %.cb6e: init %i32 to %.68d = in_place_init %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = %int_1.68a]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.24243e.2: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.4) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.cd6: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.ac8) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.5e0)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.8d2 = impl_witness_table (%Core.import_ref.cd6), @Int.as.Copy.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.edf: @Core.IntLiteral.as.ImplicitAs.impl.0e9.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.0e9.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.845)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.1aa = impl_witness_table (%Core.import_ref.edf), @Core.IntLiteral.as.ImplicitAs.impl.0e9 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.72f: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.a1d) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.3c1)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.f44 = impl_witness_table (%Core.import_ref.72f), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl.6b6 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1837,7 +1858,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %T.ref.loc4_37: type = name_ref T, %T.loc4_16.2 [template = %T.loc4_16.1 (constants.%T.67db0b.1)]
 // CHECK:STDOUT:     %.loc4_38.2: %tuple.type.693 = tuple_literal (%T.ref.loc4_34, %T.ref.loc4_37) [template = %tuple.loc4 (constants.%tuple.3df)]
 // CHECK:STDOUT:     %.loc4_38.3: type = converted %.loc4_38.2, constants.%tuple.type.07a [template = %tuple.type.loc4 (constants.%tuple.type.07a)]
-// CHECK:STDOUT:     %.loc4_38.4: Core.Form = init_form %.loc4_38.3 [template = %.loc4_38.1 (constants.%.ce8b)]
+// CHECK:STDOUT:     %.loc4_38.4: Core.Form = init_form %.loc4_38.3 [template = %.loc4_38.1 (constants.%.ce8)]
 // CHECK:STDOUT:     %.loc4_18.1: type = splice_block %.loc4_18.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc4_18.2: type = type_literal type [concrete = type]
@@ -1859,7 +1880,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %x.patt.loc4_25.2: @M.%pattern_type.loc4_25 (%pattern_type.51d1c4.1) = wrapper_binding_pattern x, %x.param_patt.loc4_25.2 [template = %x.patt.loc4_25.2 (constants.%x.patt.260)]
 // CHECK:STDOUT:   %tuple.loc4: %tuple.type.693 = tuple_value (%T.loc4_16.1, %T.loc4_16.1) [template = %tuple.loc4 (constants.%tuple.3df)]
 // CHECK:STDOUT:   %tuple.type.loc4: type = tuple_type (%T.loc4_16.1, %T.loc4_16.1) [template = %tuple.type.loc4 (constants.%tuple.type.07a)]
-// CHECK:STDOUT:   %.loc4_38.1: Core.Form = init_form %tuple.type.loc4 [template = %.loc4_38.1 (constants.%.ce8b)]
+// CHECK:STDOUT:   %.loc4_38.1: Core.Form = init_form %tuple.type.loc4 [template = %.loc4_38.1 (constants.%.ce8)]
 // CHECK:STDOUT:   %pattern_type.loc4_38: type = pattern_type %tuple.type.loc4 [template = %pattern_type.loc4_38 (constants.%pattern_type.c3f)]
 // CHECK:STDOUT:   %return.param_patt.loc4_38.2: @M.%pattern_type.loc4_38 (%pattern_type.c3f) = out_param_pattern [template = %return.param_patt.loc4_38.2 (constants.%return.param_patt.e22)]
 // CHECK:STDOUT:   %return.patt.loc4_30.2: @M.%pattern_type.loc4_38 (%pattern_type.c3f) = return_slot_pattern %return.param_patt.loc4_38.2, %tuple.type.loc4 [template = %return.patt.loc4_30.2 (constants.%return.patt.1a0)]
@@ -1868,10 +1889,10 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %require_complete.loc4_25: <witness> = require_complete_type %T.loc4_16.1 [template = %require_complete.loc4_25 (constants.%require_complete.9443dd.1)]
 // CHECK:STDOUT:   %require_complete.loc4_30: <witness> = require_complete_type %tuple.type.loc4 [template = %require_complete.loc4_30 (constants.%require_complete.22a)]
 // CHECK:STDOUT:   %tuple.type.loc5: type = tuple_type (%T.loc4_16.1, Core.IntLiteral) [template = %tuple.type.loc5 (constants.%tuple.type.f3b)]
-// CHECK:STDOUT:   %.loc5_15.5: %tuple.type.f7a = initialize_action %x.ref, %T.loc4_16.1, constants.%inst.splice_block.426619.1, true [template]
+// CHECK:STDOUT:   %.loc5_15.5: %tuple.type.f7a = initialize_action %x.ref, %T.loc4_16.1, <unexpected>.inst{{[0-9A-F]+}}.loc5_15, constants.%inst.splice_block.426619.1, true [template]
 // CHECK:STDOUT:   %tuple.elem0.loc5_15.1: <instruction> = tuple_access %.loc5_15.5, element0 [template]
 // CHECK:STDOUT:   %.loc5_15.6: @M.%T.loc4_16.1 (%T.67db0b.1) = splice_inst %tuple.elem0.loc5_15.1 [template = %.loc5_15.6 (constants.%.b669fb.1)]
-// CHECK:STDOUT:   %.loc5_15.7: %tuple.type.f7a = initialize_action %int_1, %T.loc4_16.1, constants.%inst.splice_block.426619.2, true [template]
+// CHECK:STDOUT:   %.loc5_15.7: %tuple.type.f7a = initialize_action %int_1, %T.loc4_16.1, <unexpected>.inst{{[0-9A-F]+}}.loc5_15, constants.%inst.splice_block.426619.2, true [template]
 // CHECK:STDOUT:   %tuple.elem0.loc5_15.2: <instruction> = tuple_access %.loc5_15.7, element0 [template]
 // CHECK:STDOUT:   %.loc5_15.8: @M.%T.loc4_16.1 (%T.67db0b.1) = splice_inst %tuple.elem0.loc5_15.2 [template = %.loc5_15.8 (constants.%.b669fb.2)]
 // CHECK:STDOUT:   %tuple.loc5: @M.%tuple.type.loc4 (%tuple.type.07a) = tuple_value (%.loc5_15.6, %.loc5_15.8) [template = %tuple.loc5 (constants.%tuple.8e4)]
@@ -1897,7 +1918,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %x.patt.loc4_25.2 => constants.%x.patt.260
 // CHECK:STDOUT:   %tuple.loc4 => constants.%tuple.3df
 // CHECK:STDOUT:   %tuple.type.loc4 => constants.%tuple.type.07a
-// CHECK:STDOUT:   %.loc4_38.1 => constants.%.ce8b
+// CHECK:STDOUT:   %.loc4_38.1 => constants.%.ce8
 // CHECK:STDOUT:   %pattern_type.loc4_38 => constants.%pattern_type.c3f
 // CHECK:STDOUT:   %return.param_patt.loc4_38.2 => constants.%return.param_patt.e22
 // CHECK:STDOUT:   %return.patt.loc4_30.2 => constants.%return.patt.1a0
@@ -1906,26 +1927,26 @@ fn Use() -> i32 {
 // CHECK:STDOUT: specific @M(constants.%i32) {
 // CHECK:STDOUT:   %T.patt.loc4_16.2 => constants.%T.patt.3a0592.1
 // CHECK:STDOUT:   %T.loc4_16.1 => constants.%i32
-// CHECK:STDOUT:   %pattern_type.loc4_25 => constants.%pattern_type.6b6
-// CHECK:STDOUT:   %x.param_patt.loc4_25.2 => constants.%x.param_patt.cee
-// CHECK:STDOUT:   %x.patt.loc4_25.2 => constants.%x.patt.e3b
-// CHECK:STDOUT:   %tuple.loc4 => constants.%tuple.94e
-// CHECK:STDOUT:   %tuple.type.loc4 => constants.%tuple.type.e55
-// CHECK:STDOUT:   %.loc4_38.1 => constants.%.c11
-// CHECK:STDOUT:   %pattern_type.loc4_38 => constants.%pattern_type.394
-// CHECK:STDOUT:   %return.param_patt.loc4_38.2 => constants.%return.param_patt.a90
-// CHECK:STDOUT:   %return.patt.loc4_30.2 => constants.%return.patt.2ed
+// CHECK:STDOUT:   %pattern_type.loc4_25 => constants.%pattern_type.d94
+// CHECK:STDOUT:   %x.param_patt.loc4_25.2 => constants.%x.param_patt.051
+// CHECK:STDOUT:   %x.patt.loc4_25.2 => constants.%x.patt.0f7
+// CHECK:STDOUT:   %tuple.loc4 => constants.%tuple.be9
+// CHECK:STDOUT:   %tuple.type.loc4 => constants.%tuple.type.35f
+// CHECK:STDOUT:   %.loc4_38.1 => constants.%.30d
+// CHECK:STDOUT:   %pattern_type.loc4_38 => constants.%pattern_type.354
+// CHECK:STDOUT:   %return.param_patt.loc4_38.2 => constants.%return.param_patt.46d
+// CHECK:STDOUT:   %return.patt.loc4_30.2 => constants.%return.patt.d16
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc4_25 => constants.%complete_type.f8a
-// CHECK:STDOUT:   %require_complete.loc4_30 => constants.%complete_type.6c4
-// CHECK:STDOUT:   %tuple.type.loc5 => constants.%tuple.type.66e
+// CHECK:STDOUT:   %require_complete.loc4_30 => constants.%complete_type.fa7
+// CHECK:STDOUT:   %tuple.type.loc5 => constants.%tuple.type.f4d
 // CHECK:STDOUT:   %.loc5_15.5 => constants.%tuple.24243e.1
 // CHECK:STDOUT:   %tuple.elem0.loc5_15.1 => constants.%inst.splice_block.426619.3
 // CHECK:STDOUT:   %.loc5_15.6 => <not constant>
 // CHECK:STDOUT:   %.loc5_15.7 => constants.%tuple.24243e.2
 // CHECK:STDOUT:   %tuple.elem0.loc5_15.2 => constants.%inst.splice_block.426619.4
-// CHECK:STDOUT:   %.loc5_15.8 => constants.%int_1.0c6
+// CHECK:STDOUT:   %.loc5_15.8 => constants.%int_1.68a
 // CHECK:STDOUT:   %tuple.loc5 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

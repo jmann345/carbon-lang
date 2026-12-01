@@ -219,8 +219,8 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: attributes #6 = { noreturn nounwind }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!19}
-// CHECK:STDOUT: !llvm.module.flags = !{!27, !28, !29, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!32}
+// CHECK:STDOUT: !llvm.module.flags = !{!27, !28, !29, !30, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!33}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -233,12 +233,13 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: !24 = !DILocation(line: 6, column: 1, scope: !22)
 // CHECK:STDOUT: !25 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !26 = !{!"omnipotent char", !25, i64 0}
-// CHECK:STDOUT: !27 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !28 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !29 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !30 = !{!"int", !26, i64 0}
-// CHECK:STDOUT: !31 = !{!"__libc_errno", !30, i64 0}
-// CHECK:STDOUT: !32 = !{!31, !30, i64 0}
+// CHECK:STDOUT: !27 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !28 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !29 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !30 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !31 = !{!"int", !26, i64 0}
+// CHECK:STDOUT: !32 = !{!"__libc_errno", !31, i64 0}
+// CHECK:STDOUT: !33 = !{!32, !31, i64 0}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_inline_function_decl.carbon'
@@ -253,10 +254,10 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: @.str = private unnamed_addr constant [77 x i8] c"carbon: C++ exception escaped into Carbon through `foo_inline`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMyF.Main() #0 !dbg !35 {
+// CHECK:STDOUT: define void @_CMyF.Main() #0 !dbg !36 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_Z10foo_inlinev.carbon_thunk.(), !dbg !36
-// CHECK:STDOUT:   ret void, !dbg !37
+// CHECK:STDOUT:   call void @_Z10foo_inlinev.carbon_thunk.(), !dbg !37
+// CHECK:STDOUT:   ret void, !dbg !38
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -332,9 +333,9 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: attributes #5 = { noreturn }
 // CHECK:STDOUT: attributes #6 = { noreturn nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!34}
-// CHECK:STDOUT: !llvm.module.flags = !{!27, !28, !29, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!32}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!35}
+// CHECK:STDOUT: !llvm.module.flags = !{!27, !28, !29, !30, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!33}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -342,17 +343,18 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: !21 = !DISubroutineType(types: !20)
 // CHECK:STDOUT: !25 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !26 = !{!"omnipotent char", !25, i64 0}
-// CHECK:STDOUT: !27 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !28 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !29 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !30 = !{!"int", !26, i64 0}
-// CHECK:STDOUT: !31 = !{!"__libc_errno", !30, i64 0}
-// CHECK:STDOUT: !32 = !{!31, !30, i64 0}
-// CHECK:STDOUT: !33 = !DIFile(filename: "import_inline_function_decl.carbon", directory: "")
-// CHECK:STDOUT: !34 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !33, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !35 = distinct !DISubprogram(name: "MyF", linkageName: "_CMyF.Main", scope: null, file: !33, line: 6, type: !21, spFlags: DISPFlagDefinition, unit: !34)
-// CHECK:STDOUT: !36 = !DILocation(line: 7, column: 3, scope: !35)
-// CHECK:STDOUT: !37 = !DILocation(line: 6, column: 1, scope: !35)
+// CHECK:STDOUT: !27 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !28 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !29 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !30 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !31 = !{!"int", !26, i64 0}
+// CHECK:STDOUT: !32 = !{!"__libc_errno", !31, i64 0}
+// CHECK:STDOUT: !33 = !{!32, !31, i64 0}
+// CHECK:STDOUT: !34 = !DIFile(filename: "import_inline_function_decl.carbon", directory: "")
+// CHECK:STDOUT: !35 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !34, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !36 = distinct !DISubprogram(name: "MyF", linkageName: "_CMyF.Main", scope: null, file: !34, line: 6, type: !21, spFlags: DISPFlagDefinition, unit: !35)
+// CHECK:STDOUT: !37 = !DILocation(line: 7, column: 3, scope: !36)
+// CHECK:STDOUT: !38 = !DILocation(line: 6, column: 1, scope: !36)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_inline_used_function_decl.carbon'
@@ -371,10 +373,10 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMyF.Main() #1 !dbg !40 {
+// CHECK:STDOUT: define void @_CMyF.Main() #1 !dbg !41 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_Z8foo_usedv.carbon_thunk.(), !dbg !41
-// CHECK:STDOUT:   ret void, !dbg !42
+// CHECK:STDOUT:   call void @_Z8foo_usedv.carbon_thunk.(), !dbg !42
+// CHECK:STDOUT:   ret void, !dbg !43
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -391,9 +393,9 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: attributes #1 = { nounwind }
 // CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!39}
-// CHECK:STDOUT: !llvm.module.flags = !{!27, !28, !29, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!32}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!40}
+// CHECK:STDOUT: !llvm.module.flags = !{!27, !28, !29, !30, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!33}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -401,17 +403,18 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: !21 = !DISubroutineType(types: !20)
 // CHECK:STDOUT: !25 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !26 = !{!"omnipotent char", !25, i64 0}
-// CHECK:STDOUT: !27 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !28 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !29 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !30 = !{!"int", !26, i64 0}
-// CHECK:STDOUT: !31 = !{!"__libc_errno", !30, i64 0}
-// CHECK:STDOUT: !32 = !{!31, !30, i64 0}
-// CHECK:STDOUT: !38 = !DIFile(filename: "import_inline_used_function_decl.carbon", directory: "")
-// CHECK:STDOUT: !39 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !38, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "MyF", linkageName: "_CMyF.Main", scope: null, file: !38, line: 6, type: !21, spFlags: DISPFlagDefinition, unit: !39)
-// CHECK:STDOUT: !41 = !DILocation(line: 7, column: 3, scope: !40)
-// CHECK:STDOUT: !42 = !DILocation(line: 6, column: 1, scope: !40)
+// CHECK:STDOUT: !27 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !28 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !29 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !30 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !31 = !{!"int", !26, i64 0}
+// CHECK:STDOUT: !32 = !{!"__libc_errno", !31, i64 0}
+// CHECK:STDOUT: !33 = !{!32, !31, i64 0}
+// CHECK:STDOUT: !39 = !DIFile(filename: "import_inline_used_function_decl.carbon", directory: "")
+// CHECK:STDOUT: !40 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !39, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !41 = distinct !DISubprogram(name: "MyF", linkageName: "_CMyF.Main", scope: null, file: !39, line: 6, type: !21, spFlags: DISPFlagDefinition, unit: !40)
+// CHECK:STDOUT: !42 = !DILocation(line: 7, column: 3, scope: !41)
+// CHECK:STDOUT: !43 = !DILocation(line: 6, column: 1, scope: !41)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_multiple_inline_function_decls.carbon'
@@ -432,12 +435,12 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: @.str.2 = private unnamed_addr constant [77 x i8] c"carbon: C++ exception escaped into Carbon through `multi_foo3`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMyF.Main() #0 !dbg !45 {
+// CHECK:STDOUT: define void @_CMyF.Main() #0 !dbg !46 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_Z10multi_foo1v.carbon_thunk.(), !dbg !46
-// CHECK:STDOUT:   call void @_Z10multi_foo2v.carbon_thunk.(), !dbg !47
-// CHECK:STDOUT:   call void @_Z10multi_foo3v.carbon_thunk.(), !dbg !48
-// CHECK:STDOUT:   ret void, !dbg !49
+// CHECK:STDOUT:   call void @_Z10multi_foo1v.carbon_thunk.(), !dbg !47
+// CHECK:STDOUT:   call void @_Z10multi_foo2v.carbon_thunk.(), !dbg !48
+// CHECK:STDOUT:   call void @_Z10multi_foo3v.carbon_thunk.(), !dbg !49
+// CHECK:STDOUT:   ret void, !dbg !50
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -614,9 +617,9 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: attributes #5 = { noreturn }
 // CHECK:STDOUT: attributes #6 = { noreturn nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!44}
-// CHECK:STDOUT: !llvm.module.flags = !{!27, !28, !29, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!32}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!45}
+// CHECK:STDOUT: !llvm.module.flags = !{!27, !28, !29, !30, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!33}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -624,19 +627,20 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: !21 = !DISubroutineType(types: !20)
 // CHECK:STDOUT: !25 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !26 = !{!"omnipotent char", !25, i64 0}
-// CHECK:STDOUT: !27 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !28 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !29 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !30 = !{!"int", !26, i64 0}
-// CHECK:STDOUT: !31 = !{!"__libc_errno", !30, i64 0}
-// CHECK:STDOUT: !32 = !{!31, !30, i64 0}
-// CHECK:STDOUT: !43 = !DIFile(filename: "import_multiple_inline_function_decls.carbon", directory: "")
-// CHECK:STDOUT: !44 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !43, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "MyF", linkageName: "_CMyF.Main", scope: null, file: !43, line: 6, type: !21, spFlags: DISPFlagDefinition, unit: !44)
-// CHECK:STDOUT: !46 = !DILocation(line: 7, column: 3, scope: !45)
-// CHECK:STDOUT: !47 = !DILocation(line: 8, column: 3, scope: !45)
-// CHECK:STDOUT: !48 = !DILocation(line: 9, column: 3, scope: !45)
-// CHECK:STDOUT: !49 = !DILocation(line: 6, column: 1, scope: !45)
+// CHECK:STDOUT: !27 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !28 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !29 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !30 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !31 = !{!"int", !26, i64 0}
+// CHECK:STDOUT: !32 = !{!"__libc_errno", !31, i64 0}
+// CHECK:STDOUT: !33 = !{!32, !31, i64 0}
+// CHECK:STDOUT: !44 = !DIFile(filename: "import_multiple_inline_function_decls.carbon", directory: "")
+// CHECK:STDOUT: !45 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !44, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !46 = distinct !DISubprogram(name: "MyF", linkageName: "_CMyF.Main", scope: null, file: !44, line: 6, type: !21, spFlags: DISPFlagDefinition, unit: !45)
+// CHECK:STDOUT: !47 = !DILocation(line: 7, column: 3, scope: !46)
+// CHECK:STDOUT: !48 = !DILocation(line: 8, column: 3, scope: !46)
+// CHECK:STDOUT: !49 = !DILocation(line: 9, column: 3, scope: !46)
+// CHECK:STDOUT: !50 = !DILocation(line: 6, column: 1, scope: !46)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_inline_recursive_function_decl.carbon'
@@ -653,10 +657,10 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: @.str = private unnamed_addr constant [75 x i8] c"carbon: C++ exception escaped into Carbon through `rec_foo2`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMyF.Main() #0 !dbg !52 {
+// CHECK:STDOUT: define void @_CMyF.Main() #0 !dbg !53 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_Z8rec_foo2v.carbon_thunk.(), !dbg !53
-// CHECK:STDOUT:   ret void, !dbg !54
+// CHECK:STDOUT:   call void @_Z8rec_foo2v.carbon_thunk.(), !dbg !54
+// CHECK:STDOUT:   ret void, !dbg !55
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -740,9 +744,9 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: attributes #6 = { noreturn }
 // CHECK:STDOUT: attributes #7 = { noreturn nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!51}
-// CHECK:STDOUT: !llvm.module.flags = !{!27, !28, !29, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!32}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!52}
+// CHECK:STDOUT: !llvm.module.flags = !{!27, !28, !29, !30, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!33}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -750,17 +754,18 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: !21 = !DISubroutineType(types: !20)
 // CHECK:STDOUT: !25 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !26 = !{!"omnipotent char", !25, i64 0}
-// CHECK:STDOUT: !27 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !28 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !29 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !30 = !{!"int", !26, i64 0}
-// CHECK:STDOUT: !31 = !{!"__libc_errno", !30, i64 0}
-// CHECK:STDOUT: !32 = !{!31, !30, i64 0}
-// CHECK:STDOUT: !50 = !DIFile(filename: "import_inline_recursive_function_decl.carbon", directory: "")
-// CHECK:STDOUT: !51 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !50, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "MyF", linkageName: "_CMyF.Main", scope: null, file: !50, line: 6, type: !21, spFlags: DISPFlagDefinition, unit: !51)
-// CHECK:STDOUT: !53 = !DILocation(line: 8, column: 3, scope: !52)
-// CHECK:STDOUT: !54 = !DILocation(line: 6, column: 1, scope: !52)
+// CHECK:STDOUT: !27 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !28 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !29 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !30 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !31 = !{!"int", !26, i64 0}
+// CHECK:STDOUT: !32 = !{!"__libc_errno", !31, i64 0}
+// CHECK:STDOUT: !33 = !{!32, !31, i64 0}
+// CHECK:STDOUT: !51 = !DIFile(filename: "import_inline_recursive_function_decl.carbon", directory: "")
+// CHECK:STDOUT: !52 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !51, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !53 = distinct !DISubprogram(name: "MyF", linkageName: "_CMyF.Main", scope: null, file: !51, line: 6, type: !21, spFlags: DISPFlagDefinition, unit: !52)
+// CHECK:STDOUT: !54 = !DILocation(line: 8, column: 3, scope: !53)
+// CHECK:STDOUT: !55 = !DILocation(line: 6, column: 1, scope: !53)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'call_with_default_args.carbon'
@@ -774,22 +779,22 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: @.str.1 = private unnamed_addr constant [84 x i8] c"carbon: C++ exception escaped into Carbon through `SimpleReturnValue`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CMyF.Main() #0 !dbg !68 {
+// CHECK:STDOUT: define i32 @_CMyF.Main() #0 !dbg !69 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %value.var = alloca i32, align 4, !dbg !74
-// CHECK:STDOUT:   call void @_Z13NoReturnValueii.carbon_thunk.(), !dbg !71
-// CHECK:STDOUT:   call void @_Z13NoReturnValueii.carbon_thunk._(i32 3), !dbg !72
-// CHECK:STDOUT:   call void @_Z13NoReturnValueii.carbon_thunk.__(i32 3, i32 4), !dbg !73
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %value.var), !dbg !74
-// CHECK:STDOUT:   %SimpleReturnValue__carbon_thunk.call.loc11 = call i32 @_Z17SimpleReturnValueii.carbon_thunk.(), !dbg !75
-// CHECK:STDOUT:   store i32 %SimpleReturnValue__carbon_thunk.call.loc11, ptr %value.var, align 4, !dbg !74
-// CHECK:STDOUT:   %SimpleReturnValue__carbon_thunk.call.loc12 = call i32 @_Z17SimpleReturnValueii.carbon_thunk._(i32 3), !dbg !78
-// CHECK:STDOUT:   store i32 %SimpleReturnValue__carbon_thunk.call.loc12, ptr %value.var, align 4, !dbg !77
-// CHECK:STDOUT:   %SimpleReturnValue__carbon_thunk.call.loc13 = call i32 @_Z17SimpleReturnValueii.carbon_thunk.__(i32 3, i32 4), !dbg !80
-// CHECK:STDOUT:   store i32 %SimpleReturnValue__carbon_thunk.call.loc13, ptr %value.var, align 4, !dbg !79
-// CHECK:STDOUT:   %.loc14 = load i32, ptr %value.var, align 4, !dbg !81
-// CHECK:STDOUT:   call void @"_CSelfDestruct.f58524831c37807e:core.Destroy.Core"(ptr %value.var), !dbg !74
-// CHECK:STDOUT:   ret i32 %.loc14, !dbg !82
+// CHECK:STDOUT:   %value.var = alloca i32, align 4, !dbg !75
+// CHECK:STDOUT:   call void @_Z13NoReturnValueii.carbon_thunk.(), !dbg !72
+// CHECK:STDOUT:   call void @_Z13NoReturnValueii.carbon_thunk._(i32 3), !dbg !73
+// CHECK:STDOUT:   call void @_Z13NoReturnValueii.carbon_thunk.__(i32 3, i32 4), !dbg !74
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %value.var), !dbg !75
+// CHECK:STDOUT:   %SimpleReturnValue__carbon_thunk.call.loc11 = call i32 @_Z17SimpleReturnValueii.carbon_thunk.(), !dbg !76
+// CHECK:STDOUT:   store i32 %SimpleReturnValue__carbon_thunk.call.loc11, ptr %value.var, align 4, !dbg !75
+// CHECK:STDOUT:   %SimpleReturnValue__carbon_thunk.call.loc12 = call i32 @_Z17SimpleReturnValueii.carbon_thunk._(i32 3), !dbg !79
+// CHECK:STDOUT:   store i32 %SimpleReturnValue__carbon_thunk.call.loc12, ptr %value.var, align 4, !dbg !78
+// CHECK:STDOUT:   %SimpleReturnValue__carbon_thunk.call.loc13 = call i32 @_Z17SimpleReturnValueii.carbon_thunk.__(i32 3, i32 4), !dbg !81
+// CHECK:STDOUT:   store i32 %SimpleReturnValue__carbon_thunk.call.loc13, ptr %value.var, align 4, !dbg !80
+// CHECK:STDOUT:   %.loc14 = load i32, ptr %value.var, align 4, !dbg !82
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f127f30143696d51(ptr %value.var), !dbg !75
+// CHECK:STDOUT:   ret i32 %.loc14, !dbg !83
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -839,8 +844,8 @@ fn MyF() -> i32 {
 // CHECK:STDOUT:   %a.addr = alloca i32, align 4
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %a, ptr %a.addr, align 4, !tbaa !87
-// CHECK:STDOUT:   %0 = load i32, ptr %a.addr, align 4, !tbaa !87
+// CHECK:STDOUT:   store i32 %a, ptr %a.addr, align 4, !tbaa !91
+// CHECK:STDOUT:   %0 = load i32, ptr %a.addr, align 4, !tbaa !91
 // CHECK:STDOUT:   invoke void @_Z13NoReturnValueii(i32 noundef %0, i32 noundef 2)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -884,10 +889,10 @@ fn MyF() -> i32 {
 // CHECK:STDOUT:   %b.addr = alloca i32, align 4
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %a, ptr %a.addr, align 4, !tbaa !87
-// CHECK:STDOUT:   store i32 %b, ptr %b.addr, align 4, !tbaa !87
-// CHECK:STDOUT:   %0 = load i32, ptr %a.addr, align 4, !tbaa !87
-// CHECK:STDOUT:   %1 = load i32, ptr %b.addr, align 4, !tbaa !87
+// CHECK:STDOUT:   store i32 %a, ptr %a.addr, align 4, !tbaa !91
+// CHECK:STDOUT:   store i32 %b, ptr %b.addr, align 4, !tbaa !91
+// CHECK:STDOUT:   %0 = load i32, ptr %a.addr, align 4, !tbaa !91
+// CHECK:STDOUT:   %1 = load i32, ptr %b.addr, align 4, !tbaa !91
 // CHECK:STDOUT:   invoke void @_Z13NoReturnValueii(i32 noundef %0, i32 noundef %1)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -971,8 +976,8 @@ fn MyF() -> i32 {
 // CHECK:STDOUT:   %a.addr = alloca i32, align 4
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %a, ptr %a.addr, align 4, !tbaa !87
-// CHECK:STDOUT:   %0 = load i32, ptr %a.addr, align 4, !tbaa !87
+// CHECK:STDOUT:   store i32 %a, ptr %a.addr, align 4, !tbaa !91
+// CHECK:STDOUT:   %0 = load i32, ptr %a.addr, align 4, !tbaa !91
 // CHECK:STDOUT:   %call = invoke noundef i32 @_Z17SimpleReturnValueii(i32 noundef %0, i32 noundef 2)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -1016,10 +1021,10 @@ fn MyF() -> i32 {
 // CHECK:STDOUT:   %b.addr = alloca i32, align 4
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %a, ptr %a.addr, align 4, !tbaa !87
-// CHECK:STDOUT:   store i32 %b, ptr %b.addr, align 4, !tbaa !87
-// CHECK:STDOUT:   %0 = load i32, ptr %a.addr, align 4, !tbaa !87
-// CHECK:STDOUT:   %1 = load i32, ptr %b.addr, align 4, !tbaa !87
+// CHECK:STDOUT:   store i32 %a, ptr %a.addr, align 4, !tbaa !91
+// CHECK:STDOUT:   store i32 %b, ptr %b.addr, align 4, !tbaa !91
+// CHECK:STDOUT:   %0 = load i32, ptr %a.addr, align 4, !tbaa !91
+// CHECK:STDOUT:   %1 = load i32, ptr %b.addr, align 4, !tbaa !91
 // CHECK:STDOUT:   %call = invoke noundef i32 @_Z17SimpleReturnValueii(i32 noundef %0, i32 noundef %1)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -1056,14 +1061,13 @@ fn MyF() -> i32 {
 // CHECK:STDOUT:   unreachable
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_CSelfDestruct.f58524831c37807e:core.Destroy.Core"(ptr %self) #0 !dbg !83 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !85
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.f127f30143696d51(ptr %t) #0 !dbg !84 {
+// CHECK:STDOUT:   ret void, !dbg !89
+// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_Z13NoReturnValueii(i32 noundef, i32 noundef) #3
 // CHECK:STDOUT:
@@ -1105,42 +1109,44 @@ fn MyF() -> i32 {
 // CHECK:STDOUT: attributes #6 = { noreturn }
 // CHECK:STDOUT: attributes #7 = { noreturn nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!56}
-// CHECK:STDOUT: !llvm.module.flags = !{!27, !28, !29, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!32}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!57}
+// CHECK:STDOUT: !llvm.module.flags = !{!27, !28, !29, !30, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!33}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !10 = !DIFile(filename: "min_prelude/parts/destroy.carbon", directory: "")
 // CHECK:STDOUT: !25 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !26 = !{!"omnipotent char", !25, i64 0}
-// CHECK:STDOUT: !27 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !28 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !29 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !30 = !{!"int", !26, i64 0}
-// CHECK:STDOUT: !31 = !{!"__libc_errno", !30, i64 0}
-// CHECK:STDOUT: !32 = !{!31, !30, i64 0}
-// CHECK:STDOUT: !55 = !DIFile(filename: "call_with_default_args.carbon", directory: "")
-// CHECK:STDOUT: !56 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !55, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !57 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !58 = !{!57}
-// CHECK:STDOUT: !59 = !DISubroutineType(types: !58)
-// CHECK:STDOUT: !60 = !{null, !57}
-// CHECK:STDOUT: !61 = !DISubroutineType(types: !60)
-// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "MyF", linkageName: "_CMyF.Main", scope: null, file: !55, line: 6, type: !59, spFlags: DISPFlagDefinition, unit: !56)
-// CHECK:STDOUT: !71 = !DILocation(line: 7, column: 3, scope: !68)
-// CHECK:STDOUT: !72 = !DILocation(line: 8, column: 3, scope: !68)
-// CHECK:STDOUT: !73 = !DILocation(line: 9, column: 3, scope: !68)
-// CHECK:STDOUT: !74 = !DILocation(line: 11, column: 3, scope: !68)
-// CHECK:STDOUT: !75 = !DILocation(line: 11, column: 20, scope: !68)
-// CHECK:STDOUT: !77 = !DILocation(line: 12, column: 3, scope: !68)
-// CHECK:STDOUT: !78 = !DILocation(line: 12, column: 11, scope: !68)
-// CHECK:STDOUT: !79 = !DILocation(line: 13, column: 3, scope: !68)
-// CHECK:STDOUT: !80 = !DILocation(line: 13, column: 11, scope: !68)
-// CHECK:STDOUT: !81 = !DILocation(line: 14, column: 10, scope: !68)
-// CHECK:STDOUT: !82 = !DILocation(line: 14, column: 3, scope: !68)
-// CHECK:STDOUT: !83 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.f58524831c37807e:core.Destroy.Core", scope: null, file: !55, line: 11, type: !61, spFlags: DISPFlagDefinition, unit: !56, retainedNodes: !86)
-// CHECK:STDOUT: !84 = !DILocalVariable(arg: 1, scope: !83, type: !57)
-// CHECK:STDOUT: !85 = !DILocation(line: 11, column: 3, scope: !83)
-// CHECK:STDOUT: !86 = !{!84}
-// CHECK:STDOUT: !87 = !{!30, !30, i64 0}
+// CHECK:STDOUT: !27 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !28 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !29 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !30 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !31 = !{!"int", !26, i64 0}
+// CHECK:STDOUT: !32 = !{!"__libc_errno", !31, i64 0}
+// CHECK:STDOUT: !33 = !{!32, !31, i64 0}
+// CHECK:STDOUT: !56 = !DIFile(filename: "call_with_default_args.carbon", directory: "")
+// CHECK:STDOUT: !57 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !56, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !58 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !59 = !{!58}
+// CHECK:STDOUT: !60 = !DISubroutineType(types: !59)
+// CHECK:STDOUT: !61 = !{null, !58}
+// CHECK:STDOUT: !62 = !DISubroutineType(types: !61)
+// CHECK:STDOUT: !69 = distinct !DISubprogram(name: "MyF", linkageName: "_CMyF.Main", scope: null, file: !56, line: 6, type: !60, spFlags: DISPFlagDefinition, unit: !57)
+// CHECK:STDOUT: !72 = !DILocation(line: 7, column: 3, scope: !69)
+// CHECK:STDOUT: !73 = !DILocation(line: 8, column: 3, scope: !69)
+// CHECK:STDOUT: !74 = !DILocation(line: 9, column: 3, scope: !69)
+// CHECK:STDOUT: !75 = !DILocation(line: 11, column: 3, scope: !69)
+// CHECK:STDOUT: !76 = !DILocation(line: 11, column: 20, scope: !69)
+// CHECK:STDOUT: !78 = !DILocation(line: 12, column: 3, scope: !69)
+// CHECK:STDOUT: !79 = !DILocation(line: 12, column: 11, scope: !69)
+// CHECK:STDOUT: !80 = !DILocation(line: 13, column: 3, scope: !69)
+// CHECK:STDOUT: !81 = !DILocation(line: 13, column: 11, scope: !69)
+// CHECK:STDOUT: !82 = !DILocation(line: 14, column: 10, scope: !69)
+// CHECK:STDOUT: !83 = !DILocation(line: 14, column: 3, scope: !69)
+// CHECK:STDOUT: !84 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f127f30143696d51", scope: null, file: !10, line: 32, type: !62, spFlags: DISPFlagDefinition, unit: !57, retainedNodes: !90)
+// CHECK:STDOUT: !85 = !DILocalVariable(arg: 1, scope: !84, type: !58)
+// CHECK:STDOUT: !89 = !DILocation(line: 32, column: 1, scope: !84)
+// CHECK:STDOUT: !90 = !{!85}
+// CHECK:STDOUT: !91 = !{!31, !31, i64 0}
 // CHECK:STDOUT:

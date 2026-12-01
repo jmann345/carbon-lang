@@ -4,6 +4,7 @@
 
 package Core library "prelude/types";
 
+export import library "prelude/types/array";
 export import library "prelude/types/bool";
 export import library "prelude/types/buf";
 export import library "prelude/types/char";

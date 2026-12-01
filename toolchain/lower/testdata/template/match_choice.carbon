@@ -27,9 +27,12 @@ choice Opt(T: type) {
 }
 
 fn Get[template T: type](s: Opt(T), d: T) -> T {
-  // CHECK:STDERR: fail_todo_designator_arm.carbon:[[@LINE+4]]:9: error: semantics TODO: `match on unsupported scrutinee type` [SemanticsTodo]
-  // CHECK:STDERR:   match (s) {
-  // CHECK:STDERR:         ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_designator_arm.carbon:[[@LINE+7]]:9
+  // CHECK:STDERR: ->     │   match (s) {
+  // CHECK:STDERR:        ·         ━┳━
+  // CHECK:STDERR:        ·          ┗━━┫ error: semantics TODO: `match on unsupported scrutinee type`
+  // CHECK:STDERR:        ·             ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (s) {
     case .None => { return d; }
@@ -82,9 +85,14 @@ choice Opt(T: type) {
 }
 
 fn Unwrap[template T: type](s: Opt(T), d: T) -> T {
-  // CHECK:STDERR: fail_todo_let_else_payload.carbon:[[@LINE+4]]:21: error: semantics TODO: `refutable pattern binding on unsupported scrutinee type` [SemanticsTodo]
-  // CHECK:STDERR:   let .Some(n: T) = s else { return d; }
-  // CHECK:STDERR:                     ^
+  // CHECK:STDERR:        ╭─┤ fail_todo_let_else_payload.carbon:[[@LINE+9]]:21
+  // CHECK:STDERR: ->     │   let .Some(n: T) = s else { return d; }
+  // CHECK:STDERR:        ·                     ┳
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `refutable pattern binding on unsupported scrutinee type`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let .Some(n: T) = s else { return d; }
   return n;
@@ -101,9 +109,12 @@ library "[[@TEST_NAME]]";
 // hides.
 
 fn Kind[template N: Core.IntLiteral](x: Core.Int(N)) -> i32 {
-  // CHECK:STDERR: fail_todo_int_scrutinee.carbon:[[@LINE+4]]:9: error: semantics TODO: `match on unsupported scrutinee type` [SemanticsTodo]
-  // CHECK:STDERR:   match (x) {
-  // CHECK:STDERR:         ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_int_scrutinee.carbon:[[@LINE+7]]:9
+  // CHECK:STDERR: ->     │   match (x) {
+  // CHECK:STDERR:        ·         ━┳━
+  // CHECK:STDERR:        ·          ┗━━┫ error: semantics TODO: `match on unsupported scrutinee type`
+  // CHECK:STDERR:        ·             ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (x) {
     case 1 => { return 1; }

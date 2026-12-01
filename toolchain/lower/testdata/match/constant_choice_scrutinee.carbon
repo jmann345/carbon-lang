@@ -40,8 +40,8 @@ fn F() -> i32 {
 // CHECK:STDOUT: ; ModuleID = 'constant_choice_scrutinee.carbon'
 // CHECK:STDOUT: source_filename = "constant_choice_scrutinee.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Opt.val.b51 = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
-// CHECK:STDOUT: @uninit.060.anon = internal constant [4 x i8] zeroinitializer
+// CHECK:STDOUT: @Opt.val.306 = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
+// CHECK:STDOUT: @uninit.96b.anon = internal constant [4 x i8] zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CSink.Main(i32 %n) #0 !dbg !12 {
@@ -55,7 +55,7 @@ fn F() -> i32 {
 // CHECK:STDOUT:   br i1 false, label %match.case.then.loc28, label %match.case.else.loc28, !dbg !20
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc28:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc28_24.9 = load i32, ptr @uninit.060.anon, align 4, !dbg !20
+// CHECK:STDOUT:   %.loc28_24.9 = load i32, ptr @uninit.96b.anon, align 4, !dbg !20
 // CHECK:STDOUT:   call void @_CSink.Main(i32 %.loc28_24.9), !dbg !23
 // CHECK:STDOUT:   ret i32 %.loc28_24.9, !dbg !25
 // CHECK:STDOUT:

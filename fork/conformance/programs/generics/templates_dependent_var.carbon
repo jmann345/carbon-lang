@@ -28,7 +28,7 @@ class D {
   impl as Core.Copy {
     fn Op(self) -> Self { return {.n = self.n + 10}; }
   }
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(ref self) { Core.Print(self.n); }
   }
 }

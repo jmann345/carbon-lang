@@ -11,7 +11,7 @@ file into an append-only journal (git log holds history). Update this file only
 when landing baseline, scoreboard, or milestone transitions — open PRs'
 `Touches:` lines are the live file lock (rulebook R8).
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ## Baseline & Upstream Sync
 
@@ -24,7 +24,7 @@ Last updated: 2026-11-30
 | Unmeasured CI modes | `deep-verify` (`--config=asan`, `-c opt`, `--optimize=speed`, `macos-14`) and `autoupdate` have not yet executed on `trunk` |
 | Branch protection (`trunk`) | **Owner action pending:** enable a GitHub Ruleset on `trunk` requiring `Gate Result`, blocking direct pushes, and allowing merge commits only (R2 enforced by convention until enabled) |
 | Gap-analysis table (`fork/gap-analysis.md`) | **37 DONE / 17 PARTIAL / 2 MISSING / 0 DESIGN-ONLY** |
-| Last biweekly owner digest | Not yet sent (next cycle: 2026-12-01) |
+| Last biweekly owner digest | 2026-12-01 (covers 2026-11-17 to 2026-12-01; delivered in owner chat and in the digest PR's description; next cycle: 2026-12-15) |
 
 ## Active Strategic Lanes (Reference Only — Open PR `Touches:` Is the Lock)
 

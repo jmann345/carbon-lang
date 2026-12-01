@@ -531,16 +531,20 @@ def check_diff(
                 )
                 continue
             if status.startswith("R"):
-                if not (
+                moved_out = not (
                     new_path.startswith("toolchain/")
                     and "/testdata/" in new_path
-                ):
+                )
+                lost_carbon = path.endswith(".carbon") and not (
+                    new_path.endswith(".carbon")
+                )
+                if moved_out or lost_carbon:
                     record_violation(
                         repo,
                         mb,
                         head,
                         [path, new_path],
-                        f"Moved toolchain testdata file out of testdata: "
+                        f"Renamed toolchain testdata file out of discovery: "
                         f"{path} -> {new_path}",
                         token_map,
                         errors,
@@ -1116,6 +1120,18 @@ def run_self_test() -> int:
         commit("rename golden to fail_todo")
         errs, _ = check_diff(repo, base_sha, "HEAD")
         check_case(len(errs) == 1, f"golden rename missed: {errs}")
+
+        # 9b. Golden file renamed to non-.carbon (.carbon.off) -> MUST FAIL.
+        reset()
+        run_git(
+            repo,
+            "mv",
+            "toolchain/check/testdata/sample.carbon",
+            "toolchain/check/testdata/sample.carbon.off",
+        )
+        commit("rename golden to .carbon.off")
+        errs, _ = check_diff(repo, base_sha, "HEAD")
+        check_case(len(errs) == 1, f"golden .carbon.off rename missed: {errs}")
 
         # 10. Split // --- a.carbon -> // --- fail_todo_a.carbon -> MUST FAIL.
         reset()

@@ -31,8 +31,8 @@ disjoint lanes with real Bazel CI gates and adversarial cross-agent PR reviews.
     [fork/LESSONS.md](/fork/LESSONS.md). Keep feature PRs focused (~400 C++
     lines target; upstream syncs exempt), include C++ unit tests for compiler
     invariants and conformance programs (with `.diff.cpp` oracles where
-    applicable), and run non-Bazel `prek` (`SKIP=fix-cc-deps,check-build-graph,`
-    `check-bazel-mod-deps,forbid-llvm-googletest uvx prek run`),
+    applicable), and run non-Bazel `prek` (skipping `fix-cc-deps`,
+    `check-build-graph`, `check-bazel-mod-deps`, and `forbid-llvm-googletest`),
     `python3 -B fork/conformance/runner.py --self-test`, and
     `python3 -B fork/ci/check_oracle_integrity.py --self-test` before pushing.
 3.  **CI verification:** Mark the PR ready for review (Draft PRs do not trigger

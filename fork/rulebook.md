@@ -20,8 +20,9 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     stay painless. Refactor shared abstractions instead of bolting on parallel
     state; adopt upstream's version whenever work overlaps. Never stall on an
     unsettled upstream binary decision: separate clean mechanism from policy
-    behind a narrow swappable boundary, log it in `fork/decision-log.md`, ship
-    with tests, and prune the unused side when upstream settles.
+    behind a narrow swappable boundary, log it in `fork/decision-log.md` (naming
+    the shipping default), ship with tests, and prune the unused side when
+    upstream settles.
 -   **R2. Real CI gate required to merge.** No PR merges to `trunk` without
     green `Fork CI` (`.github/workflows/fork_ci.yaml`: `Gate Result` aggregating
     `lint` and `toolchain-gate` — `prek`, `check_oracle_integrity.py`, Bazel
@@ -31,7 +32,7 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     `--verify-llvm-ir`, and diff-scoped `clangd-tidy`). Enforcement on `trunk`
     is by convention until the owner enables a branch ruleset requiring `Gate
     Result`. `deep-verify` (`--config=asan`, `-c opt`, `--optimize=speed`,
-    `macos-14` until the LLVM pin advances), `autoupdate`, and `clangd-tidy` are
+    `macos-14` until step 1 sync updates to `macos-26`) and `autoupdate` are
     unmeasured until their first live run on `trunk`. Never self-approve a
     degraded local build.
 -   **R3. Mechanically enforced anti-Goodhart and bullet graduation bar.**

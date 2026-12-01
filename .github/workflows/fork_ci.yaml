@@ -76,7 +76,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           set -euo pipefail
-          BASE="${{ github.event.pull_request.base.sha }}"
+          BASE="$(git rev-parse HEAD^1)"
           GUARD="fork/ci/check_oracle_integrity.py"
           if git cat-file -e "$BASE:fork/ci/check_oracle_integrity.py" 2>/dev/null; then
             git show "$BASE:fork/ci/check_oracle_integrity.py" \
@@ -105,7 +105,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           set -euo pipefail
-          BASE="${{ github.event.pull_request.base.sha }}"
+          BASE="$(git rev-parse HEAD^1)"
           GUARD="fork/ci/check_oracle_integrity.py"
           if git cat-file -e "$BASE:fork/ci/check_oracle_integrity.py" 2>/dev/null; then
             git show "$BASE:fork/ci/check_oracle_integrity.py" \
@@ -123,7 +123,7 @@ jobs:
           SKIP: fix-cc-deps,check-build-graph,check-bazel-mod-deps,forbid-llvm-googletest
         run: |
           set -euo pipefail
-          BASE="${{ github.event.pull_request.base.sha }}"
+          BASE="$(git rev-parse HEAD^1)"
           uvx prek run --from-ref "$BASE" --to-ref HEAD
           uvx prek run check-links --all-files
 
@@ -195,7 +195,7 @@ jobs:
           BASE_SB="fork/conformance/out/scoreboard.json"
           DIFF_ARGS=()
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            BASE="${{ github.event.pull_request.base.sha }}"
+            BASE="$(git rev-parse HEAD^1)"
             DIFF_ARGS=(--check-diff "$BASE" HEAD)
             if git cat-file -e "$BASE:fork/ci/check_oracle_integrity.py" 2>/dev/null; then
               git show "$BASE:fork/ci/check_oracle_integrity.py" \

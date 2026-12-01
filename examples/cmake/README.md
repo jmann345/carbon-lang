@@ -34,16 +34,18 @@ CARBON_TOOLCHAIN=/path/to/carbon_toolchain-<version> examples/cmake/test.sh
 By hand with CMake, from the repository root:
 
 ```shell
-cmake -S examples/cmake -B build -DCARBON_TOOLCHAIN=/path/to/carbon_toolchain-<version>
+cmake -S examples/cmake -B build -DCMAKE_PREFIX_PATH=/path/to/carbon_toolchain-<version>
 cmake --build build
 build/hello && build/widget_main && build/mixed
 ```
 
-Add `-G Ninja` to the first command for the Ninja generator. Without
-`CARBON_TOOLCHAIN`, the `CMakeLists.txt` resolves `carbon` from `PATH`; a
-user-set `CMAKE_Carbon_COMPILER` or `CMAKE_CXX_COMPILER` always wins. A build
-directory keeps the toolchain of its first configure: re-configuring it with a
-different `CARBON_TOOLCHAIN` stops with a message, so switch toolchains with
+`-DCARBON_TOOLCHAIN=/path/to/carbon_toolchain-<version>` and
+`-DCarbon_ROOT=/path/to/carbon_toolchain-<version>` also work. Add `-G Ninja` to
+the first command for the Ninja generator. Without any prefix option,
+`find_package(Carbon CONFIG REQUIRED)` searches `PATH`; a user-set
+`CMAKE_Carbon_COMPILER` or `CMAKE_CXX_COMPILER` always wins. A build directory
+keeps the toolchain of its first configure: re-configuring it with a different
+`CARBON_TOOLCHAIN` stops with a message, so switch toolchains with
 `cmake --fresh` or a new build directory.
 
 With the Makefile, from this directory:
@@ -87,8 +89,6 @@ Each is a filed fork ledger item (`fork/inventory/work-items.json`); the guide's
     link `Carbon::core_io` explicitly (W-003).
 -   Shared libraries are not supported: a `SHARED` or `MODULE` Carbon target
     fails at build time (W-132).
--   The modules are not installed into the toolchain tree; there is no
-    `find_package(Carbon)` (W-128).
 -   Objects built by a system `g++` do not link under `carbon link` (W-131).
 -   `carbon build` rejects `.cpp` inputs despite its help text and takes its
     short output flag only as `-o=FILE` (W-133).

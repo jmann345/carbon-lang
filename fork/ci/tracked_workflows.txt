@@ -9,6 +9,7 @@
 .github/workflows/auto_label_prs.yaml
 .github/workflows/check_dependent_pr.yaml
 .github/workflows/clangd_tidy.yaml
+.github/workflows/dependabot_pr_description.yaml
 .github/workflows/discord_wiki.yaml
 .github/workflows/fork_ci.yaml
 .github/workflows/gh_pages_ci.yaml
@@ -16,8 +17,6 @@
 .github/workflows/nightly_release.yaml
 .github/workflows/prek.yaml
 .github/workflows/prek_suggestions.yaml
-.github/workflows/proposal_labeled.yaml
-.github/workflows/proposal_ready.yaml
 .github/workflows/sync_repos.yaml
 .github/workflows/tests.yaml
 .github/workflows/triage_inactive.yaml

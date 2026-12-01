@@ -331,9 +331,9 @@ jobs:
   deep-verify-macos:
     name: 'Deep Verify (macOS ARM64)'
     if: github.event_name == 'workflow_dispatch' && inputs.mode == 'deep-verify'
-    # Keep macos-14 while fork LLVM pin predates upstream's macos-26 migration;
-    # update to macos-26 when the upstream sync rolls the LLVM pin.
-    runs-on: macos-14
+    # Matches upstream's tests.yaml, which runs macOS on macos-26 as of the
+    # upstream commit the fork is synced to.
+    runs-on: macos-26
     timeout-minutes: 120
     steps:
       - name: Checkout
@@ -344,7 +344,7 @@ jobs:
       - name: Build setup (macOS)
         uses: ./.github/actions/build-setup-common
         with:
-          matrix_runner: 'macos-14'
+          matrix_runner: 'macos-26'
           remote_cache_upload: '--noremote_upload_local_results'
 
       - name: Test //toolchain/... on macOS ARM64

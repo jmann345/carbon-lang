@@ -22,9 +22,6 @@ permissions: {}
 
 jobs:
   build:
-    # GitHub Pages is not configured on forks, so `configure-pages` below (and
-    # the deploy job) fail on every trunk push there. Run only upstream.
-    if: github.repository == 'carbon-language/carbon-lang'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -71,9 +68,6 @@ jobs:
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
 
   deploy:
-    # Skipped on forks along with `build` above (Pages is not configured
-    # there); the explicit guard keeps that true even if `needs` changes.
-    if: github.repository == 'carbon-language/carbon-lang'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

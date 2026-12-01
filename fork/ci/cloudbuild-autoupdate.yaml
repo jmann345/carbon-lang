@@ -1,0 +1,53 @@
+# Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+# Exceptions. See /LICENSE for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# On-demand golden testdata autoupdate using Google Cloud Build.
+# Runs ./toolchain/autoupdate_testdata.py, fails on any compiler crash/CHECK
+# dump, and writes the golden patch to gs://${_PATCH_BUCKET}/${BUILD_ID}.patch
+# so an agent can download and commit it cleanly without hand-editing CHECKs.
+
+substitutions:
+  _REGION: 'us-central1'
+  _AR_REPO: 'carbon-ci'
+  _IMAGE_TAG: 'llvm21'
+  _PATCH_BUCKET: ''
+
+steps:
+  - id: 'autoupdate-goldens'
+    name: '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/builder:${_IMAGE_TAG}'
+    entrypoint: 'bash'
+    env:
+      - 'BAZEL_USE_CPP_ONLY_TOOLCHAIN=1'
+    args:
+      - '-ceu'
+      - |
+        git config --global --add safe.directory /workspace
+        cat > user.bazelrc <<'EOF'
+        build --disk_cache=
+        build --remote_cache=https://storage.googleapis.com/carbon-builds-github-v1
+        build --remote_download_outputs=minimal
+        build --skip_incompatible_explicit_targets
+        build --action_env=BAZEL_REMOTE_CACHE_KEY=github-action-ubuntu-22.04
+        build --noremote_upload_local_results
+        build --jobs=32
+        build --nostamp
+        build --verbose_failures
+        EOF
+        python3 ./toolchain/autoupdate_testdata.py 2>&1 | tee /tmp/autoupdate.log
+        if grep -qE 'Stack dump:|CHECK failure|CARBON_FATAL' /tmp/autoupdate.log; then
+          echo "ERROR: a test crashed during autoupdate; refusing to emit partial patch."
+          exit 1
+        fi
+        git diff -- ':(glob)toolchain/**/testdata/**' > /workspace/autoupdate.patch
+        echo "Autoupdate patch lines: $(wc -l < /workspace/autoupdate.patch)"
+
+artifacts:
+  objects:
+    location: 'gs://${_PATCH_BUCKET}/autoupdate/${BUILD_ID}'
+    paths: ['autoupdate.patch']
+
+timeout: '2400s'
+options:
+  machineType: 'E2_HIGHCPU_8'
+  logging: CLOUD_LOGGING_ONLY

@@ -419,5 +419,4 @@ removed:
     [#6177: C++ Interop: Mapping `std::string_view` to `Core.Str`](/proposals/p006177-c-interop-mapping-std-string-view-to-core-str.md)
 -   [Milestones](/docs/project/milestones.md): "String and related types used
     with string literals"
--   Fork: [fork/string/plan.md](/fork/string/plan.md) (decisions D-ST-1..16),
-    [fork/decision-log.md](/fork/decision-log.md) (F-014)
+-   Fork: [fork/decision-log.md](/fork/decision-log.md) (F-014)

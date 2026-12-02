@@ -6,15 +6,19 @@
 #define CARBON_TOOLCHAIN_CHECK_CPP_CONTEXT_H_
 
 #include <memory>
+#include <utility>
 
 #include "clang/Basic/SourceLocation.h"
 #include "common/check.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/cpp/diagnostic_listener.h"
 #include "toolchain/sem_ir/cpp_domain.h"
+#include "toolchain/sem_ir/ids.h"
 
 namespace clang {
 class ASTContext;
+class CXXRecordDecl;
 class CompilerInstance;
 class FunctionDecl;
 class MangleContext;
@@ -69,6 +73,12 @@ class CppContext {
     boundary_write_decl_ = decl;
   }
 
+  auto vbase_upcast_thunks() -> llvm::DenseMap<
+      std::pair<const clang::CXXRecordDecl*, const clang::CXXRecordDecl*>,
+      SemIR::InstId>& {
+    return vbase_upcast_thunks_;
+  }
+
  private:
   // The C++ compilation domain.
   SemIR::CppDomain* domain_;
@@ -97,6 +107,13 @@ class CppContext {
 
   // Listener for Clang diagnostics while checking this Carbon context.
   std::unique_ptr<CppDiagnosticListener> diagnostic_listener_;
+
+  // Cached synthesized upcast thunks for C++ virtual base pointer conversions,
+  // keyed by canonical `(derived, base)` record declarations.
+  llvm::DenseMap<
+      std::pair<const clang::CXXRecordDecl*, const clang::CXXRecordDecl*>,
+      SemIR::InstId>
+      vbase_upcast_thunks_;
 };
 
 }  // namespace Carbon::Check

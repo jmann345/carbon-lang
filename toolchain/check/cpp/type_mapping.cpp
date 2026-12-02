@@ -378,9 +378,14 @@ static auto TryMapSymbolicType(Context& context,
   if (!clang_decl) {
     return clang::QualType();
   }
+  auto* param_decl =
+      llvm::dyn_cast<clang::TemplateTypeParmDecl>(clang_decl->decl());
+  if (!param_decl) {
+    return clang::QualType();
+  }
   return context.ast_context().getTemplateTypeParmType(
-      /*Depth=*/0, /*Index=*/0, /*ParameterPack=*/false,
-      llvm::cast<clang::TemplateTypeParmDecl>(clang_decl->decl()));
+      param_decl->getDepth(), param_decl->getIndex(),
+      param_decl->isParameterPack(), param_decl);
 }
 
 // Maps a Carbon type to a C++ type. Either returns the mapped type, a null type

@@ -460,18 +460,26 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::InstId;
   }
   arg_ids = grouped_arg_ids;
-  auto callee_specific_id = ResolveCalleeInCall(
-      context, loc_id, function, EntityKind::Function,
-      callee_function.enclosing_specific_id, callee_function.self_id, arg_ids,
-      function.default_value_arity);
-  if (!callee_specific_id) {
-    return SemIR::ErrorInst::InstId;
-  }
+  std::optional<SemIR::SpecificId> callee_specific_id;
+  if (callee_function.resolved_specific_id.has_value()) {
+    // The callee is already a resolved specific function (for example, from an
+    // exported C++ specialization thunk whose generic arguments were supplied
+    // explicitly by C++). Skip deduction and reuse its specific directly.
+    callee_specific_id = callee_function.resolved_specific_id;
+  } else {
+    callee_specific_id = ResolveCalleeInCall(
+        context, loc_id, function, EntityKind::Function,
+        callee_function.enclosing_specific_id, callee_function.self_id, arg_ids,
+        function.default_value_arity);
+    if (!callee_specific_id) {
+      return SemIR::ErrorInst::InstId;
+    }
 
-  if (callee_specific_id->has_value()) {
-    callee_id = BuildCalleeSpecificFunction(context, loc_id, callee_id,
-                                            callee_function.self_type_id,
-                                            *callee_specific_id);
+    if (callee_specific_id->has_value()) {
+      callee_id = BuildCalleeSpecificFunction(context, loc_id, callee_id,
+                                              callee_function.self_type_id,
+                                              *callee_specific_id);
+    }
   }
 
   auto& callee = context.functions().Get(callee_function.function_id);

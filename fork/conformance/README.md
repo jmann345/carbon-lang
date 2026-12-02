@@ -405,7 +405,8 @@ fails if this table is stale):
 | `interop/cpp_iterate_sentinel_range_for.carbon` | Stdlib C++ interop: transparent iteration-abstraction mapping | run |
 | `interop/cpp_operator_export.carbon` | Type system: C++ interop — exporting Carbon operator overloads into C++ | SKIP |
 | `interop/cpp_operator_import_arithmetic.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | run |
-| `interop/cpp_operator_import_assignment.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | SKIP |
+| `interop/cpp_operator_import_assignment.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | run |
+| `interop/cpp_operator_import_assignment_diff.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | differential |
 | `interop/cpp_operator_import_compare.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | run |
 | `interop/cpp_overload_set_by_type.carbon` | Functions: C++ interop — importing C++ overload sets | run |
 | `interop/cpp_overload_set_default_args.carbon` | Functions: C++ interop — importing C++ overload sets | run |
@@ -480,6 +481,7 @@ fails if this table is stale):
 | `project/safe_carbon_design.carbon` | Project: detailed and concrete design for safe Carbon (type/init/spatial/temporal/mutation + safe-Rust-interop analysis) | SKIP |
 | `project/safety_strategy_doc.carbon` | Project: detailed safety strategy | SKIP |
 | `stdlib/arith_widths_diff.carbon` | Stdlib: fundamental types (bool, iN, fN) | differential |
+| `stdlib/assign_with_diff.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | differential |
 | `stdlib/conversion_interfaces.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | run |
 | `stdlib/fundamental_types.carbon` | Stdlib: fundamental types (bool, iN, fN) | run |
 | `stdlib/iterate_interface.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | run |

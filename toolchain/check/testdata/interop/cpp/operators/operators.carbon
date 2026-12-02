@@ -211,24 +211,19 @@ fn F() {
   //@dump-sem-ir-end
 }
 
-// --- fail_todo_import_assignment.carbon
+// --- import_assignment.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp library "binary_operators.h";
 
 fn F() {
+  //@dump-sem-ir-begin
   var c: Cpp.BinaryC = {};
 
   // Simple assignment.
-  // CHECK:STDERR: fail_todo_import_assignment.carbon:[[@LINE+7]]:3: error: cannot implicitly convert expression of type `Core.IntLiteral` to `Cpp.BinaryC` [ConversionFailure]
-  // CHECK:STDERR:   c = 42;
-  // CHECK:STDERR:   ^~~~~~
-  // CHECK:STDERR: fail_todo_import_assignment.carbon:[[@LINE+4]]:3: note: type `Core.IntLiteral` does not implement interface `Core.ImplicitAs(Cpp.BinaryC)` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   c = 42;
-  // CHECK:STDERR:   ^~~~~~
-  // CHECK:STDERR:
   c = 42;
+  //@dump-sem-ir-end
 }
 
 // --- multiple_calls.carbon

@@ -96,17 +96,12 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
 
 auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
     -> bool {
-  // TODO: Switch to using assignment interface for most assignment. Some cases
-  // may need to be handled directly.
-  //
-  //   return HandleBinaryOperator(context, node_id,
-  //                               CoreIdentifier::AssignWith);
-
   auto [rhs_node, rhs_id] = context.node_stack().PopExprWithNodeId();
   auto [lhs_node, lhs_id] = context.node_stack().PopExprWithNodeId();
   auto lhs_type_id = context.insts().Get(lhs_id).type_id();
   auto lhs_quals =
       context.types().GetUnqualifiedTypeAndQualifiers(lhs_type_id).second;
+  bool lhs_assignable = true;
   if (auto lhs_cat = SemIR::GetExprCategory(context.sem_ir(), lhs_id);
       (lhs_cat != SemIR::ExprCategory::Dependent &&
        lhs_cat != SemIR::ExprCategory::DurableRef &&
@@ -115,6 +110,15 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
     CARBON_DIAGNOSTIC(AssignmentToNonAssignable, Error,
                       "expression is not assignable");
     context.emitter().Emit(lhs_node, AssignmentToNonAssignable);
+    lhs_assignable = false;
+  }
+  if (lhs_assignable) {
+    if (auto assign_id =
+            TryBuildAssignOperator(context, node_id, lhs_id, rhs_id);
+        assign_id.has_value()) {
+      context.node_stack().Push(node_id, assign_id);
+      return true;
+    }
   }
   // TODO: Destroy the old value before reinitializing. This will require
   // building the destruction code before we build the RHS subexpression.

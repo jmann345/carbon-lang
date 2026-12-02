@@ -34,6 +34,7 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/cpp/access.h"
+#include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/diagnostic_consumer.h"
 #include "toolchain/check/cpp/diagnostic_listener.h"
 #include "toolchain/check/cpp/export.h"
@@ -381,6 +382,31 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       }
       identifier = record_decl->getIdentifier();
       break;
+    }
+    case clang::DeclarationName::CXXOperatorName: {
+      if (context_->cpp_context() &&
+          context_->cpp_context()->is_in_cpp_operator_lookup()) {
+        return false;
+      }
+      auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
+      if (!record_decl) {
+        return false;
+      }
+      auto class_type_const_id =
+          context_->constant_values().Get(clang_decl.inst_id);
+      auto class_type = context_->types().TryGetAs<SemIR::ClassType>(
+          context_->types().GetTypeIdForTypeConstantId(class_type_const_id));
+      if (!class_type) {
+        return false;
+      }
+      auto op_decls =
+          ExportOperatorsToCpp(*context_, record_decl, *class_type,
+                               decl_name.getCXXOverloadedOperator());
+      if (op_decls.empty()) {
+        return false;
+      }
+      SetExternalVisibleDeclsForName(decl_context, decl_name, op_decls);
+      return true;
     }
     default:
       return false;

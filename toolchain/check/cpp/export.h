@@ -6,6 +6,8 @@
 #define CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_H_
 
 #include "clang/AST/Decl.h"
+#include "clang/Basic/OperatorKinds.h"
+#include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/ids.h"
 
@@ -140,6 +142,13 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
 // diagnosed.
 auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
                     SemIR::VarStorage var_storage) -> clang::VarDecl*;
+
+// Exports Carbon operator `impl`s on `class_type` corresponding to `op_kind`
+// as C++ member operator methods on `record_decl`.
+auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
+                          SemIR::ClassType class_type,
+                          clang::OverloadedOperatorKind op_kind)
+    -> llvm::SmallVector<clang::NamedDecl*>;
 
 }  // namespace Carbon::Check
 

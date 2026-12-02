@@ -47,6 +47,15 @@ auto BuildBinaryOperator(
     DiagnosticContextFn missing_impl_diagnostic_context = nullptr)
     -> SemIR::InstId;
 
+// Attempts to dispatch a simple assignment `lhs_id = rhs_id` through an
+// imported C++ `operator=` or a `Core.AssignWith` implementation. Returns
+// `InstId::None` if no operator applies so the caller can fall back to
+// built-in assignment, `ErrorInst::InstId` if an error was diagnosed, or the
+// resulting call instruction otherwise.
+auto TryBuildAssignOperator(Context& context, SemIR::LocId loc_id,
+                            SemIR::InstId lhs_id, SemIR::InstId rhs_id)
+    -> SemIR::InstId;
+
 // Builds `<object>.(Destroy.SelfDestruct)()`, converting adapters to their
 // underlying types in the process.
 auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)

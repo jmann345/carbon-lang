@@ -666,6 +666,7 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
                                            /*has_associated_result_type=*/true,
                                            query_self_const_id,
                                            query_specific_interface);
+    case SemIR::CoreInterface::AssignWith:
     case SemIR::CoreInterface::AddAssignWith:
     case SemIR::CoreInterface::SubAssignWith:
     case SemIR::CoreInterface::MulAssignWith:

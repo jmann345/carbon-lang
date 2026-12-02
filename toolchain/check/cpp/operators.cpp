@@ -121,8 +121,6 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
 
     // Assignment.
     case CoreIdentifier::AssignWith: {
-      // TODO: This is not yet reached because we don't use the `AssignWith`
-      // interface for assignment yet.
       CARBON_CHECK(op_name == CoreIdentifier::Op);
       return clang::OO_Equal;
     }
@@ -744,6 +742,29 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               llvm::ArrayRef<clang::Expr*> arg_exprs)
     -> SemIR::InstId;
 
+// Returns whether the operator interface takes `ref self` and therefore
+// mutates its first operand in place.
+static auto IsMutatingSelfOperator(CoreIdentifier interface_name) -> bool {
+  switch (interface_name) {
+    case CoreIdentifier::AssignWith:
+    case CoreIdentifier::AddAssignWith:
+    case CoreIdentifier::SubAssignWith:
+    case CoreIdentifier::MulAssignWith:
+    case CoreIdentifier::DivAssignWith:
+    case CoreIdentifier::ModAssignWith:
+    case CoreIdentifier::BitAndAssignWith:
+    case CoreIdentifier::BitOrAssignWith:
+    case CoreIdentifier::BitXorAssignWith:
+    case CoreIdentifier::LeftShiftAssignWith:
+    case CoreIdentifier::RightShiftAssignWith:
+    case CoreIdentifier::Inc:
+    case CoreIdentifier::Dec:
+      return true;
+    default:
+      return false;
+  }
+}
+
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
     -> SemIR::InstId {
@@ -777,11 +798,11 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
 
   struct Operand {
     using enum clang::ExprValueKind;
-    explicit Operand(clang::QualType type)
+    explicit Operand(clang::QualType type, bool force_lvalue = false)
         : type(type),
-          expression({}, type,
-                     type->isLValueReferenceType()   ? VK_LValue
-                     : type->isRValueReferenceType() ? VK_XValue
+          expression({}, type.getNonReferenceType(),
+                     (force_lvalue || type->isLValueReferenceType()) ? VK_LValue
+                     : type->isRValueReferenceType()                 ? VK_XValue
                                                      : VK_PRValue) {}
     clang::QualType type;
     clang::OpaqueValueExpr expression;
@@ -791,7 +812,7 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
   if (cpp_type.isNull()) {
     return SemIR::InstId::None;
   }
-  auto arg0 = Operand(cpp_type);
+  auto arg0 = Operand(cpp_type, IsMutatingSelfOperator(op.interface_name));
   if (arg_type_ids.size() == 1) {
     return FindClangOperator(context, loc_id, *op_kind, {&arg0.expression});
   }
@@ -799,6 +820,14 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
   cpp_type = MapToCppType(context, arg_type_ids[1]);
   if (cpp_type.isNull()) {
     return SemIR::InstId::None;
+  }
+  if (op.interface_name == CoreIdentifier::AssignWith &&
+      cpp_type->isRecordType()) {
+    // `Core.AssignWith(Other).Op(ref self, other: Other)` takes `other` by
+    // immutable value, matching `InventPrimitiveClangArg`'s const prvalue for
+    // class values so overload resolution selects copy assignment over move
+    // assignment.
+    cpp_type = context.ast_context().getConstType(cpp_type);
   }
   auto arg1 = Operand(cpp_type);
   return FindClangOperator(context, loc_id, *op_kind,

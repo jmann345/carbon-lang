@@ -823,6 +823,18 @@ constexpr BuiltinInfo PointerIsNull = {
     "pointer.is_null",
     ValidateSignature<auto(MaybeUnformed<PointerTo<AnyType>>)->Bool>};
 
+// "pointer.eq": pointer address equality comparison.
+constexpr BuiltinInfo PointerEq = {
+    "pointer.eq", ValidateSignature<auto(PointerTo<TypeParam<0, AnyType>>,
+                                         PointerTo<TypeParam<0, AnyType>>)
+                                        ->Bool>};
+
+// "pointer.neq": pointer address non-equality comparison.
+constexpr BuiltinInfo PointerNeq = {
+    "pointer.neq", ValidateSignature<auto(PointerTo<TypeParam<0, AnyType>>,
+                                          PointerTo<TypeParam<0, AnyType>>)
+                                         ->Bool>};
+
 // "pointer.unsafe_convert": convert a pointer of one type to a pointer of a
 // different type without performing any checking that the conversion makes
 // sense.

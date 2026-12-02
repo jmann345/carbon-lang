@@ -10,10 +10,8 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/generic/template/deduce_class_args.carbon
 
-// --- fail_todo_holder.carbon
+// --- holder.carbon
 library "[[@TEST_NAME]]";
-// TODO: since TP-2 (W-374) `Holder(T)` is a deferred `call_action`, and a
-// template parameter is not deduced through it (fork work item W-396).
 
 class Holder(T: type) {
   var item: T;
@@ -26,19 +24,11 @@ fn GetTemplate[template T: type](h: Holder(T)) -> T {
 //@dump-sem-ir-end
 
 fn Use(h: Holder(i32)) -> i32 {
-  // CHECK:STDERR: fail_todo_holder.carbon:[[@LINE+7]]:10: error: cannot deduce value for generic parameter `T` [DeductionIncomplete]
-  // CHECK:STDERR:   return GetTemplate(h);
-  // CHECK:STDERR:          ^~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_todo_holder.carbon:[[@LINE-9]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn GetTemplate[template T: type](h: Holder(T)) -> T {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR:
   return GetTemplate(h);
 }
 
-// --- fail_todo_holder_copy_constraint.carbon
+// --- holder_copy_constraint.carbon
 library "[[@TEST_NAME]]";
-// TODO: as fail_todo_holder (W-396).
 
 class Holder(T: Core.Copy) {
   var item: T;
@@ -49,19 +39,11 @@ fn Get[template T: type](h: Holder(T)) -> T {
 }
 
 fn Use(h: Holder(i32)) -> i32 {
-  // CHECK:STDERR: fail_todo_holder_copy_constraint.carbon:[[@LINE+7]]:10: error: cannot deduce value for generic parameter `T` [DeductionIncomplete]
-  // CHECK:STDERR:   return Get(h);
-  // CHECK:STDERR:          ^~~~~~
-  // CHECK:STDERR: fail_todo_holder_copy_constraint.carbon:[[@LINE-8]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn Get[template T: type](h: Holder(T)) -> T {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR:
   return Get(h);
 }
 
-// --- fail_todo_holder_pointer.carbon
+// --- holder_pointer.carbon
 library "[[@TEST_NAME]]";
-// TODO: as fail_todo_holder (W-396).
 
 class Holder(T: type) {
   var item: T;
@@ -72,19 +54,11 @@ fn Get[template T: type](h: Holder(T)*) -> T {
 }
 
 fn Use(h: Holder(i32)*) -> i32 {
-  // CHECK:STDERR: fail_todo_holder_pointer.carbon:[[@LINE+7]]:10: error: cannot deduce value for generic parameter `T` [DeductionIncomplete]
-  // CHECK:STDERR:   return Get(h);
-  // CHECK:STDERR:          ^~~~~~
-  // CHECK:STDERR: fail_todo_holder_pointer.carbon:[[@LINE-8]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn Get[template T: type](h: Holder(T)*) -> T {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR:
   return Get(h);
 }
 
-// --- fail_todo_vec_value_param.carbon
+// --- vec_value_param.carbon
 library "[[@TEST_NAME]]";
-// TODO: as fail_todo_holder, for a value parameter (W-396).
 
 class Vec(template N: i32) {
   var a: i32;
@@ -95,19 +69,11 @@ fn Size[template N: i32](unused v: Vec(N)) -> i32 {
 }
 
 fn Use(v: Vec(3)) -> i32 {
-  // CHECK:STDERR: fail_todo_vec_value_param.carbon:[[@LINE+7]]:10: error: cannot deduce value for generic parameter `N` [DeductionIncomplete]
-  // CHECK:STDERR:   return Size(v);
-  // CHECK:STDERR:          ^~~~~~~
-  // CHECK:STDERR: fail_todo_vec_value_param.carbon:[[@LINE-8]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn Size[template N: i32](unused v: Vec(N)) -> i32 {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR:
   return Size(v);
 }
 
-// --- fail_todo_template_class_type.carbon
+// --- template_class_type.carbon
 library "[[@TEST_NAME]]";
-// TODO: as fail_todo_holder, for a class template (W-396).
 
 class Holder(template T: type) {
   var item: T;
@@ -118,13 +84,6 @@ fn Get[template T: type](h: Holder(T)) -> T {
 }
 
 fn Use(h: Holder(i32)) -> i32 {
-  // CHECK:STDERR: fail_todo_template_class_type.carbon:[[@LINE+7]]:10: error: cannot deduce value for generic parameter `T` [DeductionIncomplete]
-  // CHECK:STDERR:   return Get(h);
-  // CHECK:STDERR:          ^~~~~~
-  // CHECK:STDERR: fail_todo_template_class_type.carbon:[[@LINE-8]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn Get[template T: type](h: Holder(T)) -> T {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR:
   return Get(h);
 }
 
@@ -498,11 +457,8 @@ fn G() -> i32 {
   return d.c.x + d.k;
 }
 
-// --- fail_todo_impl_forall_formed_self.carbon
+// --- impl_forall_formed_self.carbon
 library "[[@TEST_NAME]]";
-// TODO: since TP-2 (W-374) `Box(T)` in the impl's self is a deferred
-// `call_action`, so the template binding is reported unused and the impl is
-// not found for `Box(i32)` (fork work item W-400).
 
 class Box(T: type) {
   var item: T;
@@ -512,23 +468,11 @@ interface I {
   fn Val(self) -> i32;
 }
 
-// CHECK:STDERR: fail_todo_impl_forall_formed_self.carbon:[[@LINE+4]]:13: error: `impl` with unused generic binding [ImplUnusedBinding]
-// CHECK:STDERR: impl forall [template T: type] Box(T) as I {
-// CHECK:STDERR:             ^~~~~~~~~~~~~~~~~~
-// CHECK:STDERR:
 impl forall [template T: type] Box(T) as I {
-  // CHECK:STDERR: fail_todo_impl_forall_formed_self.carbon:[[@LINE+4]]:10: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   fn Val(self) -> i32 { return 11; }
-  // CHECK:STDERR:          ^~~~
-  // CHECK:STDERR:
-  fn Val(self) -> i32 { return 11; }
+  fn Val(unused self) -> i32 { return 11; }
 }
 
 fn Use(h: Box(i32)) -> i32 {
-  // CHECK:STDERR: fail_todo_impl_forall_formed_self.carbon:[[@LINE+4]]:10: error: cannot access member of interface `I` in type `Box(i32)` that does not implement that interface [MissingImplInMemberAccess]
-  // CHECK:STDERR:   return h.(I.Val)();
-  // CHECK:STDERR:          ^~~~~~~~~
-  // CHECK:STDERR:
   return h.(I.Val)();
 }
 

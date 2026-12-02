@@ -9,6 +9,7 @@
 
 #include "clang/Basic/SourceLocation.h"
 #include "common/check.h"
+#include "llvm/ADT/SmallPtrSet.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/cpp/diagnostic_listener.h"
 #include "toolchain/sem_ir/cpp_domain.h"
@@ -69,6 +70,29 @@ class CppContext {
     boundary_write_decl_ = decl;
   }
 
+  // Tracks active Carbon-initiated C++ operator/impl lookups so Clang's
+  // external AST source does not export Carbon operators back into Carbon's
+  // own C++ operator lookup.
+  auto is_in_cpp_operator_lookup() const -> bool {
+    return cpp_operator_lookup_depth_ > 0;
+  }
+  auto enter_cpp_operator_lookup() -> void { ++cpp_operator_lookup_depth_; }
+  auto exit_cpp_operator_lookup() -> void {
+    CARBON_CHECK(cpp_operator_lookup_depth_ > 0);
+    --cpp_operator_lookup_depth_;
+  }
+
+  // Canonical `clang::FunctionDecl*`s synthesized for exported Carbon operator
+  // impls, excluded from Carbon's own C++ operator overload resolution.
+  auto exported_carbon_operators()
+      -> llvm::SmallPtrSet<const clang::FunctionDecl*, 16>& {
+    return exported_carbon_operators_;
+  }
+  auto exported_carbon_operators() const
+      -> const llvm::SmallPtrSet<const clang::FunctionDecl*, 16>& {
+    return exported_carbon_operators_;
+  }
+
  private:
   // The C++ compilation domain.
   SemIR::CppDomain* domain_;
@@ -97,6 +121,35 @@ class CppContext {
 
   // Listener for Clang diagnostics while checking this Carbon context.
   std::unique_ptr<CppDiagnosticListener> diagnostic_listener_;
+
+  // Nesting depth of Carbon-initiated C++ operator/impl lookups.
+  int cpp_operator_lookup_depth_ = 0;
+
+  // Canonical decls of C++ operator methods synthesized from Carbon impls.
+  llvm::SmallPtrSet<const clang::FunctionDecl*, 16> exported_carbon_operators_;
+};
+
+// RAII guard marking a Carbon-initiated C++ operator/impl lookup scope.
+class ScopedCppOperatorLookup {
+ public:
+  explicit ScopedCppOperatorLookup(CppContext* cpp_context)
+      : cpp_context_(cpp_context) {
+    if (cpp_context_) {
+      cpp_context_->enter_cpp_operator_lookup();
+    }
+  }
+  ~ScopedCppOperatorLookup() {
+    if (cpp_context_) {
+      cpp_context_->exit_cpp_operator_lookup();
+    }
+  }
+
+  ScopedCppOperatorLookup(const ScopedCppOperatorLookup&) = delete;
+  auto operator=(const ScopedCppOperatorLookup&)
+      -> ScopedCppOperatorLookup& = delete;
+
+ private:
+  CppContext* cpp_context_;
 };
 
 }  // namespace Carbon::Check

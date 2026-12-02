@@ -785,14 +785,8 @@ static auto BuildCppSwapWitness(
 
   auto self_type_id =
       context.types().GetTypeIdForTypeConstantId(query_self_const_id);
-  if (!Check::RequireCompleteType(
-          context, self_type_id, SemIR::LocId::None, [&](auto& builder) {
-            CARBON_DIAGNOSTIC(IncompleteTypeInSwapWitness, Context,
-                              "argument to C++ swap has incomplete type {0}",
-                              SemIR::TypeId);
-            builder.Context(loc_id, IncompleteTypeInSwapWitness, self_type_id);
-          })) {
-    return SemIR::ErrorInst::InstId;
+  if (!Check::TryToCompleteType(context, self_type_id, loc_id)) {
+    return SemIR::InstId::None;
   }
 
   auto cpp_type = MapToCppType(context, self_type_id);

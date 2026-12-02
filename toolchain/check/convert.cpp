@@ -20,6 +20,7 @@
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/sum_type.h"
+#include "toolchain/check/cpp/thunk.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/generic.h"
@@ -1897,11 +1898,11 @@ static auto ConvertStructToClass(Context& context, SemIR::StructType src_type,
 
 // Represents an edge in the inheritance graph, created by a `base` declaration.
 struct InheritanceEdge {
-  // The class type of the class containing the `base` declaration.
+  // The class type of the class containing the base subobject.
   SemIR::TypeId derived_type_id;
-  // The `base` declaration itself.
-  SemIR::InstId base_decl_id;
-  // The type of the `base` declaration.
+  // The element index of the base subobject within `derived_type_id`.
+  SemIR::ElementIndex element_index;
+  // The type of the base subobject.
   SemIR::TypeId base_type_id;
 };
 
@@ -1937,8 +1938,100 @@ static auto TryToCompleteClassType(Context& context, SemIR::TypeId type_id,
   return TryToCompleteType(context, type_id, loc_id);
 }
 
-// Computes the inheritance path from class `derived_id` to class `base_id`.
-// Returns nullopt if `derived_id` is not a class derived from `base_id`.
+// Appends direct non-virtual base edges of `current_type_id` into `out_edges`.
+// Carbon classes have at most one base (`base_id`), while imported C++ classes
+// record every non-virtual base subobject (with its exact byte offset) as a
+// `NameId::Base` field in their `CustomLayoutType` object representation.
+static auto CollectDirectBaseEdges(
+    Context& context, SemIR::TypeId current_type_id,
+    llvm::SmallVectorImpl<InheritanceEdge>& out_edges) -> void {
+  auto class_type = context.types().TryGetAs<SemIR::ClassType>(current_type_id);
+  if (!class_type) {
+    return;
+  }
+  const auto& class_info = context.classes().Get(class_type->class_id);
+
+  if (class_info.scope_id.has_value() &&
+      context.name_scopes().Get(class_info.scope_id).is_cpp_scope() &&
+      class_info.object_repr_id.has_value()) {
+    if (auto custom_layout = context.types().TryGetAs<SemIR::CustomLayoutType>(
+            class_info.object_repr_id)) {
+      auto fields = context.struct_type_fields().Get(custom_layout->fields_id);
+      for (auto [idx, field] : llvm::enumerate(fields)) {
+        if (field.name_id != SemIR::NameId::Base) {
+          continue;
+        }
+        auto base_type_id =
+            context.types().GetTypeIdForTypeInstId(field.type_inst_id);
+        if (!base_type_id.has_value()) {
+          continue;
+        }
+        out_edges.push_back(
+            {.derived_type_id = current_type_id,
+             .element_index = SemIR::ElementIndex(static_cast<int32_t>(idx)),
+             .base_type_id = base_type_id});
+      }
+      return;
+    }
+  }
+
+  auto base_type_id =
+      class_info.GetBaseType(context.sem_ir(), class_type->specific_id);
+  if (!base_type_id.has_value()) {
+    return;
+  }
+  auto base_decl = context.insts().GetAs<SemIR::BaseDecl>(class_info.base_id);
+  out_edges.push_back({.derived_type_id = current_type_id,
+                       .element_index = base_decl.index,
+                       .base_type_id = base_type_id});
+}
+
+// Depth-first search for all non-virtual inheritance paths from `current_id`
+// to `target_base_id`. Sets `ambiguous` and clears `unique_path` if more than
+// one path reaches `target_base_id`.
+static auto FindInheritancePaths(Context& context, SemIR::LocId loc_id,
+                                 SemIR::TypeId current_id,
+                                 SemIR::TypeId target_base_id,
+                                 InheritancePath& current_path,
+                                 std::optional<InheritancePath>& unique_path,
+                                 bool& ambiguous) -> void {
+  if (ambiguous) {
+    return;
+  }
+  if (current_id == target_base_id) {
+    if (unique_path.has_value()) {
+      ambiguous = true;
+      unique_path.reset();
+    } else {
+      unique_path = current_path;
+    }
+    return;
+  }
+  if (!context.types().Is<SemIR::ClassType>(current_id) ||
+      !TryToCompleteClassType(context, current_id, loc_id)) {
+    return;
+  }
+  llvm::SmallVector<InheritanceEdge, 4> edges;
+  CollectDirectBaseEdges(context, current_id, edges);
+  for (const auto& edge : edges) {
+    if (llvm::any_of(current_path, [&](const InheritanceEdge& seen) {
+          return seen.derived_type_id == edge.base_type_id;
+        })) {
+      continue;
+    }
+    current_path.push_back(edge);
+    FindInheritancePaths(context, loc_id, edge.base_type_id, target_base_id,
+                         current_path, unique_path, ambiguous);
+    current_path.pop_back();
+    if (ambiguous) {
+      return;
+    }
+  }
+}
+
+// Computes the unique non-virtual inheritance path from class `derived_id` to
+// class `base_id`. Returns nullopt if `derived_id` is not a class unambiguously
+// derived from `base_id` via non-virtual bases.
 static auto ComputeInheritancePath(Context& context, SemIR::LocId loc_id,
                                    SemIR::TypeId derived_id,
                                    SemIR::TypeId base_id)
@@ -1947,36 +2040,25 @@ static auto ComputeInheritancePath(Context& context, SemIR::LocId loc_id,
     // Don't try to complete non-class types.
     return std::nullopt;
   }
-  // We intend for NRVO to be applied to `result`. All `return` statements in
-  // this function should `return result;`.
-  std::optional<InheritancePath> result(std::in_place);
   if (!TryToCompleteClassType(context, derived_id, loc_id)) {
     // TODO: Should we give an error here? If we don't, and there is an
     // inheritance path when the class is defined, we may have a coherence
     // problem.
-    result = std::nullopt;
-    return result;
+    return std::nullopt;
   }
-  while (derived_id != base_id) {
-    auto derived_class_type =
-        context.types().TryGetAs<SemIR::ClassType>(derived_id);
-    if (!derived_class_type) {
-      result = std::nullopt;
-      break;
-    }
-    auto& derived_class = context.classes().Get(derived_class_type->class_id);
-    auto base_type_id = derived_class.GetBaseType(
-        context.sem_ir(), derived_class_type->specific_id);
-    if (!base_type_id.has_value()) {
-      result = std::nullopt;
-      break;
-    }
-    result->push_back({.derived_type_id = derived_id,
-                       .base_decl_id = derived_class.base_id,
-                       .base_type_id = base_type_id});
-    derived_id = base_type_id;
+  InheritancePath current_path;
+  std::optional<InheritancePath> unique_path;
+  bool ambiguous = false;
+  FindInheritancePaths(context, loc_id, derived_id, base_id, current_path,
+                       unique_path, ambiguous);
+  if (ambiguous || !unique_path) {
+    return std::nullopt;
   }
-  return result;
+  if (!unique_path->empty() &&
+      IsCppInheritanceAmbiguous(context, loc_id, derived_id, base_id)) {
+    return std::nullopt;
+  }
+  return unique_path;
 }
 
 // Performs a conversion from a derived class value or reference to a base class
@@ -1994,15 +2076,67 @@ static auto ConvertDerivedToBase(Context& context, SemIR::LocId loc_id,
                    .second;
 
   // Add a series of `.base` accesses.
-  for (auto [_, base_id, base_type_id] : path) {
-    auto base_decl = context.insts().GetAs<SemIR::BaseDecl>(base_id);
+  for (auto [_, element_index, base_type_id] : path) {
     value_id = AddInst<SemIR::ClassElementAccess>(
         context, loc_id,
         {.type_id = GetQualifiedType(context, base_type_id, quals),
          .base_id = value_id,
-         .index = base_decl.index});
+         .index = element_index});
   }
   return value_id;
+}
+
+// Performs a conversion from a C++ derived class value or reference to a
+// virtual base class value or reference through a synthesized C++ upcast thunk.
+static auto ConvertCppVirtualBase(Context& context, SemIR::LocId loc_id,
+                                  SemIR::InstId value_id,
+                                  SemIR::TypeId derived_type_id,
+                                  SemIR::TypeId base_type_id) -> SemIR::InstId {
+  value_id = ConvertToValueOrRefExpr(context, value_id);
+  auto orig_category = SemIR::GetExprCategory(context.sem_ir(), value_id);
+  auto orig_type_id = context.insts().Get(value_id).type_id();
+  auto quals =
+      context.types().GetUnqualifiedTypeAndQualifiers(orig_type_id).second;
+
+  if (orig_category == SemIR::ExprCategory::Value) {
+    CARBON_CHECK(
+        SemIR::ValueRepr::ForType(context.sem_ir(), orig_type_id).kind ==
+        SemIR::ValueRepr::Pointer);
+    value_id = AddInst<SemIR::ValueAsRef>(
+        context, loc_id, {.type_id = orig_type_id, .value_id = value_id});
+  }
+  if (quals != SemIR::TypeQualifiers::None) {
+    value_id = AddInst<SemIR::AsCompatible>(
+        context, loc_id, {.type_id = derived_type_id, .source_id = value_id});
+  }
+
+  auto derived_ptr_type_id =
+      GetPointerType(context, context.types().GetTypeInstId(derived_type_id));
+  auto ptr_id = AddInst<SemIR::AddrOf>(
+      context, loc_id, {.type_id = derived_ptr_type_id, .lvalue_id = value_id});
+  auto base_ptr_id = ConvertCppVirtualBasePointer(
+      context, loc_id, derived_type_id, base_type_id, ptr_id);
+  if (base_ptr_id == SemIR::ErrorInst::InstId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  auto base_ref_id = AddInst<SemIR::Deref>(
+      context, loc_id, {.type_id = base_type_id, .pointer_id = base_ptr_id});
+  auto result_type_id = GetQualifiedType(context, base_type_id, quals);
+  if (quals != SemIR::TypeQualifiers::None) {
+    base_ref_id = AddInst<SemIR::AsCompatible>(
+        context, loc_id, {.type_id = result_type_id, .source_id = base_ref_id});
+  }
+  if (orig_category == SemIR::ExprCategory::DurableRef) {
+    return base_ref_id;
+  }
+  auto base_value_id = AddInst<SemIR::AcquireValue>(
+      context, loc_id, {.type_id = result_type_id, .value_id = base_ref_id});
+  if (orig_category == SemIR::ExprCategory::EphemeralRef) {
+    return AddInst<SemIR::ValueAsRef>(
+        context, loc_id,
+        {.type_id = result_type_id, .value_id = base_value_id});
+  }
+  return base_value_id;
 }
 
 // Performs a conversion from a derived class pointer to a base class pointer.
@@ -2326,7 +2460,12 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
     if (inheritance_path && inheritance_path->empty()) {
       inheritance_path = std::nullopt;
     }
-    if (target_foundation_id == value_foundation_id || inheritance_path) {
+    bool is_cpp_vbase =
+        !inheritance_path && target_foundation_id != value_foundation_id &&
+        CanConvertCppVirtualBase(context, loc_id, value_foundation_id,
+                                 target_foundation_id);
+    if (target_foundation_id == value_foundation_id || inheritance_path ||
+        is_cpp_vbase) {
       auto category = SemIR::GetExprCategory(context.sem_ir(), value_id);
       auto added_quals = target_quals & ~value_quals;
       auto removed_quals = value_quals & ~target_quals;
@@ -2381,6 +2520,10 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
         if (inheritance_path) {
           value_id = ConvertDerivedToBase(context, loc_id, value_id,
                                           *inheritance_path);
+        } else if (is_cpp_vbase) {
+          value_id =
+              ConvertCppVirtualBase(context, loc_id, value_id,
+                                    value_foundation_id, target_foundation_id);
         }
 
         // Next, switch out the qualifiers for those of the target.
@@ -2392,7 +2535,9 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
 
         // Finally, add a value acquisition to get back to a value expression if
         // we temporarily converted to a reference earlier.
-        if (need_value_binding) {
+        if (need_value_binding &&
+            SemIR::GetExprCategory(context.sem_ir(), value_id) !=
+                SemIR::ExprCategory::Value) {
           value_id = AddInst<SemIR::AcquireValue>(
               context, loc_id,
               {.type_id = target.type_id, .value_id = value_id});
@@ -2567,6 +2712,29 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
           value_id = ConvertDerivedPointerToBasePointer(
               context, loc_id, *src_pointer_type, target.type_id, value_id,
               *path);
+        } else if (CanConvertCppVirtualBase(context, loc_id,
+                                            unqual_src_pointee_type_id,
+                                            unqual_target_pointee_type_id)) {
+          auto unqual_src_ptr_type_id = GetPointerType(
+              context,
+              context.types().GetTypeInstId(unqual_src_pointee_type_id));
+          value_id = ConvertToValueExpr(context, value_id);
+          if (context.insts().Get(value_id).type_id() !=
+              unqual_src_ptr_type_id) {
+            value_id = AddInst<SemIR::AsCompatible>(
+                context, loc_id,
+                {.type_id = unqual_src_ptr_type_id, .source_id = value_id});
+          }
+          value_id = ConvertCppVirtualBasePointer(
+              context, loc_id, unqual_src_pointee_type_id,
+              unqual_target_pointee_type_id, value_id);
+          if (value_id != SemIR::ErrorInst::InstId &&
+              context.insts().Get(value_id).type_id() != target.type_id) {
+            return AddInst<SemIR::AsCompatible>(
+                context, loc_id,
+                {.type_id = target.type_id, .source_id = value_id});
+          }
+          return value_id;
         } else {
           // No conversion was possible.
           return value_id;
@@ -3998,12 +4166,11 @@ auto UnsafeUndoConvert(Context& context, SemIR::LocId loc_id,
 
   auto result_id = expr_id;
   for (auto edge : llvm::reverse(*path)) {
-    auto base_decl = context.insts().GetAs<SemIR::BaseDecl>(edge.base_decl_id);
     result_id = AddInst<SemIR::EnclosingClassAccess>(
         context, loc_id,
         {.type_id = GetQualifiedType(context, edge.derived_type_id, quals),
          .element_id = result_id,
-         .index = base_decl.index});
+         .index = edge.element_index});
   }
 
   if (source_category == SemIR::ExprCategory::Value) {

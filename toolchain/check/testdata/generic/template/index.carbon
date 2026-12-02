@@ -48,10 +48,8 @@ fn Use(h: Holder(array(i32, 2))) -> i32 {
   return h.First();
 }
 
-// --- fail_todo_index_class_with_index_with.carbon
+// --- index_class_with_index_with.carbon
 library "[[@TEST_NAME]]";
-// TODO: since TP-2 (W-374) `Vec(T)` is a deferred `call_action`, and `T` is
-// not deduced through it (fork work item W-396).
 
 class Vec(T: type) {
   var tag: i32;
@@ -67,13 +65,6 @@ fn Get[template T: type](v: Vec(T), i: i32) -> i32 {
 //@dump-sem-ir-end
 
 fn Use(v: Vec(bool)) -> i32 {
-  // CHECK:STDERR: fail_todo_index_class_with_index_with.carbon:[[@LINE+7]]:10: error: cannot deduce value for generic parameter `T` [DeductionIncomplete]
-  // CHECK:STDERR:   return Get(v, 0);
-  // CHECK:STDERR:          ^~~~~~~~~
-  // CHECK:STDERR: fail_todo_index_class_with_index_with.carbon:[[@LINE-9]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn Get[template T: type](v: Vec(T), i: i32) -> i32 {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR:
   return Get(v, 0);
 }
 

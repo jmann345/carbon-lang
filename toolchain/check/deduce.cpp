@@ -258,6 +258,38 @@ class DeductionContext {
 
 }  // namespace
 
+// Unwraps `SpliceInst` layers (including `ConvertToValueAction` /
+// `ConvertAction` wrappers) to find an underlying `CallAction`, if any.
+static auto TryUnwrapCallActionSplice(Context& context, SemIR::InstId inst_id)
+    -> std::optional<SemIR::CallAction> {
+  while (inst_id.has_value()) {
+    auto inst = context.insts().Get(inst_id);
+    auto splice = inst.TryAs<SemIR::SpliceInst>();
+    if (!splice) {
+      auto const_inst_id = context.constant_values().GetConstantInstId(inst_id);
+      if (!const_inst_id.has_value() || const_inst_id == inst_id) {
+        return std::nullopt;
+      }
+      inst_id = const_inst_id;
+      continue;
+    }
+    auto action = context.insts().Get(splice->inst_id);
+    if (auto call = action.TryAs<SemIR::CallAction>()) {
+      return *call;
+    }
+    if (auto conv = action.TryAs<SemIR::ConvertToValueAction>()) {
+      inst_id = conv->inst_id;
+      continue;
+    }
+    if (auto conv = action.TryAs<SemIR::ConvertAction>()) {
+      inst_id = conv->inst_id;
+      continue;
+    }
+    return std::nullopt;
+  }
+  return std::nullopt;
+}
+
 static auto NoteGenericHere(Context& context, SemIR::GenericId generic_id,
                             DiagnosticBuilder& diag) -> void {
   CARBON_DIAGNOSTIC(DeductionGenericHere, Note,
@@ -579,6 +611,123 @@ auto DeductionContext::Deduce() -> bool {
       case SemIR::StructValue::Kind:
         // TODO: Match field name order between param and arg.
         break;
+
+      // Deducing through a template-dependent `SpliceInst` wrapping a deferred
+      // `CallAction` to a generic class or interface (e.g., `Holder(T)` or
+      // `Vec(N)` where `T`/`N` is a `template` binding).
+      case SemIR::SpliceInst::Kind: {
+        auto param_call = TryUnwrapCallActionSplice(context(), param_id);
+        if (!param_call) {
+          break;
+        }
+        auto param_call_insts =
+            context().inst_blocks().Get(param_call->inst_block_id);
+        if (param_call_insts.empty()) {
+          break;
+        }
+        auto param_callee_type = context().types().GetAsInst(
+            context().insts().Get(param_call_insts.front()).type_id());
+        auto param_call_args = param_call_insts.drop_front();
+
+        // Match two deferred `CallAction` splices naming the same generic
+        // class or interface (used e.g. when verifying all generic bindings of
+        // `impl forall [template T: type] Box(T) as I` are deducible).
+        if (auto arg_call = TryUnwrapCallActionSplice(context(), arg_id)) {
+          auto arg_call_insts =
+              context().inst_blocks().Get(arg_call->inst_block_id);
+          if (!arg_call_insts.empty()) {
+            auto arg_callee_type = context().types().GetAsInst(
+                context().insts().Get(arg_call_insts.front()).type_id());
+            auto arg_call_args = arg_call_insts.drop_front();
+            if (auto param_gc =
+                    param_callee_type.TryAs<SemIR::GenericClassType>(),
+                arg_gc = arg_callee_type.TryAs<SemIR::GenericClassType>();
+                param_gc && arg_gc && param_gc->class_id == arg_gc->class_id &&
+                param_call_args.size() == arg_call_args.size()) {
+              Add(param_gc->enclosing_specific_id,
+                  arg_gc->enclosing_specific_id);
+              AddAll(param_call_args, arg_call_args, /*want_value=*/true);
+              continue;
+            }
+            if (auto param_gi =
+                    param_callee_type.TryAs<SemIR::GenericInterfaceType>(),
+                arg_gi = arg_callee_type.TryAs<SemIR::GenericInterfaceType>();
+                param_gi && arg_gi &&
+                param_gi->interface_id == arg_gi->interface_id &&
+                param_call_args.size() == arg_call_args.size()) {
+              Add(param_gi->enclosing_specific_id,
+                  arg_gi->enclosing_specific_id);
+              AddAll(param_call_args, arg_call_args, /*want_value=*/true);
+              continue;
+            }
+          }
+          break;
+        }
+
+        // Match a deferred generic class call `Holder(T)` against a concrete
+        // or symbolic `ClassType` of the same class.
+        if (auto param_gc =
+                param_callee_type.TryAs<SemIR::GenericClassType>()) {
+          auto canonical_arg_id =
+              context().constant_values().GetConstantInstId(arg_id);
+          if (!canonical_arg_id.has_value()) {
+            canonical_arg_id = arg_id;
+          }
+          auto arg_class =
+              context().insts().TryGetAs<SemIR::ClassType>(canonical_arg_id);
+          if (!arg_class || arg_class->class_id != param_gc->class_id ||
+              !arg_class->specific_id.has_value()) {
+            break;
+          }
+          const auto& class_info = context().classes().Get(param_gc->class_id);
+          auto class_param_patterns =
+              context().inst_blocks().GetOrEmpty(class_info.param_patterns_id);
+          if (param_call_args.size() != class_param_patterns.size()) {
+            break;
+          }
+          auto arg_specific_args = context().inst_blocks().Get(
+              context().specifics().Get(arg_class->specific_id).args_id);
+          if (param_gc->enclosing_specific_id.has_value()) {
+            auto enclosing_args = context().inst_blocks().Get(
+                context()
+                    .specifics()
+                    .Get(param_gc->enclosing_specific_id)
+                    .args_id);
+            if (enclosing_args.size() <= arg_specific_args.size()) {
+              AddAll(enclosing_args,
+                     arg_specific_args.take_front(enclosing_args.size()),
+                     /*want_value=*/true);
+            }
+          }
+          for (auto [call_arg_id, pat_id] : llvm::reverse(
+                   llvm::zip_equal(param_call_args, class_param_patterns))) {
+            auto pat_const_id =
+                context().constant_values().GetConstantInstId(pat_id);
+            if (!pat_const_id.has_value()) {
+              continue;
+            }
+            auto bind_pat =
+                context().insts().TryGetAs<SemIR::SymbolicBindingPattern>(
+                    pat_const_id);
+            if (!bind_pat) {
+              continue;
+            }
+            auto bind_index = context()
+                                  .entity_names()
+                                  .Get(bind_pat->entity_name_id)
+                                  .bind_index();
+            if (!bind_index.has_value() ||
+                static_cast<size_t>(bind_index.index) >=
+                    arg_specific_args.size()) {
+              continue;
+            }
+            Add(call_arg_id, arg_specific_args[bind_index.index],
+                /*want_value=*/true);
+          }
+          continue;
+        }
+        break;
+      }
 
         // TODO: Handle more cases.
 

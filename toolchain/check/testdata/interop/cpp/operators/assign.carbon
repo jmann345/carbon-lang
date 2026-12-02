@@ -118,7 +118,7 @@ fn TestDeleted() {
   var d1: Cpp.Deleted = {};
   var d2: Cpp.Deleted = {};
   // CHECK:STDERR: fail_deleted_assign.carbon:[[@LINE+10]]:6: error: overload resolution selected deleted operator '=' [CppInteropParseError]
-  // CHECK:STDERR:    14 |   d1 = 1;
+  // CHECK:STDERR:    24 |   d1 = 1;
   // CHECK:STDERR:       |      ^
   // CHECK:STDERR: fail_deleted_assign.carbon:[[@LINE-11]]:8: note: candidate function has been explicitly deleted [CppInteropParseNote]
   // CHECK:STDERR:     6 |   auto operator=(int) -> Deleted& = delete;
@@ -129,7 +129,7 @@ fn TestDeleted() {
   // CHECK:STDERR:
   d1 = 1;
   // CHECK:STDERR: fail_deleted_assign.carbon:[[@LINE+10]]:6: error: overload resolution selected deleted operator '=' [CppInteropParseError]
-  // CHECK:STDERR:    15 |   d1 = d2;
+  // CHECK:STDERR:    35 |   d1 = d2;
   // CHECK:STDERR:       |      ^
   // CHECK:STDERR: fail_deleted_assign.carbon:[[@LINE-21]]:8: note: candidate function has been explicitly deleted [CppInteropParseNote]
   // CHECK:STDERR:     7 |   auto operator=(const Deleted&) -> Deleted& = delete;
@@ -155,7 +155,7 @@ struct Ambiguous {
 fn TestAmbiguous() {
   var a: Cpp.Ambiguous = {};
   // CHECK:STDERR: fail_ambiguous_assign.carbon:[[@LINE+10]]:5: error: use of overloaded operator '=' is ambiguous (with operand types 'Ambiguous' and 'int') [CppInteropParseError]
-  // CHECK:STDERR:    13 |   a = 1;
+  // CHECK:STDERR:    23 |   a = 1;
   // CHECK:STDERR:       |     ^
   // CHECK:STDERR: fail_ambiguous_assign.carbon:[[@LINE-10]]:8: note: candidate function [CppInteropParseNote]
   // CHECK:STDERR:     6 |   auto operator=(char) -> Ambiguous&;
@@ -206,6 +206,17 @@ struct Cell {
 
 fn TestAssignToLet() {
   let c: Cpp.Cell = Cpp.Cell.Make(1);
+  // CHECK:STDERR: fail_assign_to_let.carbon:[[@LINE+11]]:3: error: expression is not assignable [AssignmentToNonAssignable]
+  // CHECK:STDERR:   c = 42;
+  // CHECK:STDERR:   ^
+  // CHECK:STDERR:
+  // CHECK:STDERR: fail_assign_to_let.carbon:[[@LINE+7]]:3: error: cannot implicitly convert expression of type `Core.IntLiteral` to `Cpp.Cell` [ConversionFailure]
+  // CHECK:STDERR:   c = 42;
+  // CHECK:STDERR:   ^~~~~~
+  // CHECK:STDERR: fail_assign_to_let.carbon:[[@LINE+4]]:3: note: type `Core.IntLiteral` does not implement interface `Core.ImplicitAs(Cpp.Cell)` [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:   c = 42;
+  // CHECK:STDERR:   ^~~~~~
+  // CHECK:STDERR:
   c = 42;
 }
 
@@ -227,7 +238,7 @@ fn TestNoImpl() {
   var a: Cpp.NoAssign = {};
   var b: Cpp.NoAssign = {};
   // CHECK:STDERR: fail_no_assign_impl.carbon:[[@LINE+10]]:22: error: overload resolution selected deleted operator '=' [CppInteropParseError]
-  // CHECK:STDERR:    17 |   AssignSame(ref a, b);
+  // CHECK:STDERR:    27 |   AssignSame(ref a, b);
   // CHECK:STDERR:       |                      ^
   // CHECK:STDERR: fail_no_assign_impl.carbon:[[@LINE-14]]:8: note: candidate function has been explicitly deleted [CppInteropParseNote]
   // CHECK:STDERR:     6 |   auto operator=(const NoAssign&) -> NoAssign& = delete;

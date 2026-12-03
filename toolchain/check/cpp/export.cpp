@@ -4,28 +4,42 @@
 
 #include "toolchain/check/cpp/export.h"
 
+#include <cstddef>
 #include <optional>
+#include <string>
 #include <string_view>
+#include <utility>
 
 #include "clang/AST/ASTConsumer.h"
+#include "clang/AST/DeclTemplate.h"
+#include "clang/AST/Expr.h"
+#include "clang/AST/ExprCXX.h"
+#include "clang/AST/UnresolvedSet.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
 #include "clang/Sema/Sema.h"
+#include "llvm/ADT/DenseSet.h"
 #include "llvm/Support/Casting.h"
+#include "toolchain/check/convert.h"
 #include "toolchain/check/cpp/access.h"
+#include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/custom_witness.h"
+#include "toolchain/check/eval.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/function.h"
 #include "toolchain/check/generic.h"
+#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/pattern.h"
 #include "toolchain/check/thunk.h"
 #include "toolchain/check/type.h"
+#include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/format_providers.h"
+#include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/mangler.h"
 #include "toolchain/sem_ir/pattern.h"
@@ -1916,6 +1930,497 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
       clang::AsmLabelAttr::Create(context.ast_context(), mangled_name));
 
   return var_decl;
+}
+
+// Builds a `clang::TemplateParameterList` with a leading `typename Self`
+// parameter followed by one template parameter for each binding in
+// `generic_id` (if valid). Returns nullptr if any binding cannot be mapped.
+static auto BuildConceptTemplateParams(Context& context,
+                                       clang::SourceLocation clang_loc,
+                                       clang::DeclContext* decl_context,
+                                       SemIR::GenericId generic_id)
+    -> clang::TemplateParameterList* {
+  auto& ast_context = context.ast_context();
+  llvm::SmallVector<clang::NamedDecl*> params;
+  auto* self_ident = &ast_context.Idents.get("Self");
+  params.push_back(clang::TemplateTypeParmDecl::Create(
+      ast_context, decl_context, /*KeyLoc=*/clang_loc, /*NameLoc=*/clang_loc,
+      /*D=*/0, /*P=*/0, self_ident, /*Typename=*/true,
+      /*ParameterPack=*/false));
+
+  if (generic_id.has_value()) {
+    const auto& generic = context.generics().Get(generic_id);
+    auto bindings = context.inst_blocks().Get(generic.bindings_id);
+    for (auto [i, binding_inst_id] : llvm::enumerate(bindings)) {
+      binding_inst_id =
+          context.constant_values().GetConstantInstId(binding_inst_id);
+      auto symbolic_binding =
+          context.insts().GetAs<SemIR::SymbolicBinding>(binding_inst_id);
+      const auto& entity_name =
+          context.entity_names().Get(symbolic_binding.entity_name_id);
+      auto* param_ident = GetClangIdentifierInfo(context, entity_name.name_id);
+      if (!param_ident) {
+        return nullptr;
+      }
+      unsigned pos = static_cast<unsigned>(i + 1);
+      if (context.types().Is<SemIR::FacetType>(symbolic_binding.type_id)) {
+        params.push_back(clang::TemplateTypeParmDecl::Create(
+            ast_context, decl_context, /*KeyLoc=*/clang_loc,
+            /*NameLoc=*/clang_loc, /*D=*/0, /*P=*/pos, param_ident,
+            /*Typename=*/true, /*ParameterPack=*/false));
+      } else {
+        auto cpp_param_type = MapToCppType(context, symbolic_binding.type_id);
+        if (cpp_param_type.isNull() || !cpp_param_type->isIntegerType()) {
+          return nullptr;
+        }
+        params.push_back(clang::NonTypeTemplateParmDecl::Create(
+            ast_context, decl_context, /*StartLoc=*/clang_loc,
+            /*IdLoc=*/clang_loc, /*D=*/0, /*P=*/static_cast<int>(pos),
+            param_ident, cpp_param_type, /*ParameterPack=*/false,
+            ast_context.getTrivialTypeSourceInfo(cpp_param_type, clang_loc)));
+      }
+    }
+  }
+
+  return clang::TemplateParameterList::Create(
+      ast_context, /*TemplateLoc=*/clang_loc, /*LAngleLoc=*/clang_loc, params,
+      /*RAngleLoc=*/clang_loc, /*RequiresClause=*/nullptr);
+}
+
+// Builds a Carbon `SpecificId` for a generic interface or generic named
+// constraint from C++ template arguments without emitting diagnostics so C++20
+// concept evaluation stays SFINAE-friendly.
+static auto TryMakeSpecificForConceptArgs(
+    Context& context, SemIR::LocId loc_id, SemIR::GenericId generic_id,
+    llvm::ArrayRef<clang::TemplateArgument> template_args)
+    -> SemIR::SpecificId {
+  const auto& generic = context.generics().Get(generic_id);
+  auto bindings = context.inst_blocks().Get(generic.bindings_id);
+  if (bindings.size() != template_args.size()) {
+    return SemIR::SpecificId::None;
+  }
+
+  llvm::SmallVector<SemIR::InstId> specific_arg_ids;
+  specific_arg_ids.reserve(bindings.size());
+  for (auto [binding_inst_id, clang_arg] : llvm::zip(bindings, template_args)) {
+    auto binding_const_id =
+        context.constant_values().GetConstantInstId(binding_inst_id);
+    auto binding_type_id = context.insts().Get(binding_const_id).type_id();
+
+    auto specific_arg_id = SemIR::InstId::None;
+    switch (clang_arg.getKind()) {
+      case clang::TemplateArgument::Type: {
+        auto type_expr = ImportCppType(context, loc_id, clang_arg.getAsType());
+        if (!type_expr.type_id.has_value() ||
+            type_expr.type_id == SemIR::ErrorInst::TypeId) {
+          return SemIR::SpecificId::None;
+        }
+        specific_arg_id = TryConvertToValueOfType(
+            context, loc_id, type_expr.inst_id, binding_type_id);
+        break;
+      }
+      case clang::TemplateArgument::Integral: {
+        const llvm::APSInt& val = clang_arg.getAsIntegral();
+        if (context.types().Is<SemIR::BoolType>(binding_type_id)) {
+          auto const_id = TryEvalInst(
+              context, SemIR::BoolLiteral{
+                           .type_id = binding_type_id,
+                           .value = SemIR::BoolValue::From(!val.isZero())});
+          specific_arg_id = context.constant_values().GetInstId(const_id);
+        } else {
+          auto lit_const_id = TryEvalInst(
+              context,
+              SemIR::IntValue{.type_id = GetSingletonType(
+                                  context, SemIR::IntLiteralType::TypeInstId),
+                              .int_id = context.ints().Add(val)});
+          specific_arg_id = TryConvertToValueOfType(
+              context, loc_id,
+              context.constant_values().GetInstId(lit_const_id),
+              binding_type_id);
+        }
+        break;
+      }
+      default: {
+        return SemIR::SpecificId::None;
+      }
+    }
+
+    if (!specific_arg_id.has_value() ||
+        specific_arg_id == SemIR::ErrorInst::InstId) {
+      return SemIR::SpecificId::None;
+    }
+    auto const_arg_id =
+        context.constant_values().GetConstantInstId(specific_arg_id);
+    specific_arg_ids.push_back(const_arg_id.has_value() ? const_arg_id
+                                                        : specific_arg_id);
+  }
+
+  return MakeSpecific(context, loc_id, generic_id, specific_arg_ids);
+}
+
+// Creates a C++20 `clang::ConceptDecl` backed by a hidden `constexpr bool`
+// helper `FunctionTemplateDecl` whose specializations are lazily synthesized
+// via Carbon impl lookup in `ExportConceptCheckSpecializationToCpp`.
+static auto ExportConceptForTarget(Context& context, SemIR::LocId loc_id,
+                                   SemIR::InstId cache_inst_id,
+                                   clang::DeclContext* decl_context,
+                                   clang::IdentifierInfo* identifier,
+                                   SemIR::GenericId generic_id,
+                                   CppContext::ExportedConceptTarget target)
+    -> clang::ConceptDecl* {
+  if (!decl_context || !decl_context->isFileContext() || !identifier) {
+    return nullptr;
+  }
+
+  if (const auto* existing = context.clang_decls().Lookup(cache_inst_id)) {
+    return llvm::dyn_cast<clang::ConceptDecl>(existing->decl());
+  }
+
+  auto& ast_context = context.ast_context();
+  auto clang_loc = GetCppLocation(context, loc_id);
+
+  auto* helper_params =
+      BuildConceptTemplateParams(context, clang_loc, decl_context, generic_id);
+  auto* concept_params =
+      BuildConceptTemplateParams(context, clang_loc, decl_context, generic_id);
+  if (!helper_params || !concept_params) {
+    return nullptr;
+  }
+
+  std::string helper_name_str = "__carbon_concept_";
+  helper_name_str += identifier->getName().str();
+  helper_name_str += "_";
+  helper_name_str += std::to_string(cache_inst_id.index);
+  auto* helper_ident = &ast_context.Idents.get(helper_name_str);
+
+  auto helper_fn_type =
+      ast_context.getFunctionType(ast_context.BoolTy, /*Args=*/{},
+                                  clang::FunctionProtoType::ExtProtoInfo());
+  auto* helper_tinfo =
+      ast_context.getTrivialTypeSourceInfo(helper_fn_type, clang_loc);
+  auto* helper_fn_decl = clang::FunctionDecl::Create(
+      ast_context, decl_context, /*StartLoc=*/clang_loc, /*NLoc=*/clang_loc,
+      helper_ident, helper_fn_type, helper_tinfo, clang::SC_None,
+      /*UsesFPIntrin=*/false, /*isInlineSpecified=*/true,
+      /*hasWrittenPrototype=*/true, clang::ConstexprSpecKind::Constexpr);
+  auto* helper_template_decl = clang::FunctionTemplateDecl::Create(
+      ast_context, decl_context, clang_loc, helper_ident, helper_params,
+      helper_fn_decl);
+  helper_fn_decl->setDescribedFunctionTemplate(helper_template_decl);
+  decl_context->addHiddenDecl(helper_template_decl);
+  context.cpp_context()->RegisterExportedConceptHelper(helper_template_decl,
+                                                       target);
+
+  clang::TemplateArgumentListInfo arg_list(clang_loc, clang_loc);
+  for (auto* param : *concept_params) {
+    if (auto* type_parm = llvm::dyn_cast<clang::TemplateTypeParmDecl>(param)) {
+      auto parm_ty = ast_context.getTemplateTypeParmType(
+          type_parm->getDepth(), type_parm->getIndex(),
+          type_parm->isParameterPack(), type_parm);
+      arg_list.addArgument(clang::TemplateArgumentLoc(
+          clang::TemplateArgument(parm_ty),
+          ast_context.getTrivialTypeSourceInfo(parm_ty, clang_loc)));
+    } else if (auto* non_type_parm =
+                   llvm::dyn_cast<clang::NonTypeTemplateParmDecl>(param)) {
+      auto* ref_expr = clang::DeclRefExpr::Create(
+          ast_context, clang::NestedNameSpecifierLoc(), clang::SourceLocation(),
+          non_type_parm,
+          /*RefersToEnclosingVariableOrCapture=*/false, clang_loc,
+          non_type_parm->getType(), clang::VK_PRValue);
+      arg_list.addArgument(clang::TemplateArgumentLoc(
+          clang::TemplateArgument(ref_expr, /*IsCanonical=*/false), ref_expr));
+    }
+  }
+
+  clang::UnresolvedSet<1> decls;
+  decls.addDecl(helper_template_decl);
+  auto* lookup_expr = clang::UnresolvedLookupExpr::Create(
+      ast_context, /*NamingClass=*/nullptr, clang::NestedNameSpecifierLoc(),
+      /*TemplateKWLoc=*/clang::SourceLocation(),
+      clang::DeclarationNameInfo(helper_ident, clang_loc),
+      /*RequiresADL=*/false, &arg_list, decls.begin(), decls.end(),
+      /*KnownDependent=*/true, /*KnownInstantiationDependent=*/true);
+  auto* call_expr = clang::CallExpr::Create(
+      ast_context, lookup_expr, /*Args=*/{}, ast_context.DependentTy,
+      clang::VK_PRValue, clang_loc, clang::FPOptionsOverride());
+
+  auto* concept_decl =
+      clang::ConceptDecl::Create(ast_context, decl_context, clang_loc,
+                                 identifier, concept_params, call_expr);
+  decl_context->addHiddenDecl(concept_decl);
+
+  context.clang_decls().Add(
+      {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(concept_decl),
+       .inst_id = cache_inst_id});
+  return concept_decl;
+}
+
+auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::LocId loc_id,
+                                   SemIR::InstId target_inst_id,
+                                   SemIR::ConstantId facet_type_const_id,
+                                   clang::DeclContext* decl_context,
+                                   clang::IdentifierInfo* identifier)
+    -> clang::ConceptDecl* {
+  return ExportConceptForTarget(
+      context, loc_id, target_inst_id, decl_context, identifier,
+      /*generic_id=*/SemIR::GenericId::None,
+      {.kind = CppContext::ExportedConceptTarget::Kind::FacetType,
+       .loc_id = loc_id,
+       .facet_type_const_id = facet_type_const_id});
+}
+
+auto ExportGenericInterfaceAsConceptToCpp(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::GenericInterfaceType generic_interface,
+    clang::DeclContext* decl_context, clang::IdentifierInfo* identifier)
+    -> clang::ConceptDecl* {
+  const auto& interface =
+      context.interfaces().Get(generic_interface.interface_id);
+  return ExportConceptForTarget(
+      context, loc_id, interface.first_decl_id(), decl_context, identifier,
+      interface.generic_id,
+      {.kind = CppContext::ExportedConceptTarget::Kind::GenericInterface,
+       .loc_id = loc_id,
+       .interface_id = generic_interface.interface_id,
+       .generic_id = interface.generic_id});
+}
+
+auto ExportGenericNamedConstraintAsConceptToCpp(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::GenericNamedConstraintType generic_constraint,
+    clang::DeclContext* decl_context, clang::IdentifierInfo* identifier)
+    -> clang::ConceptDecl* {
+  const auto& constraint =
+      context.named_constraints().Get(generic_constraint.named_constraint_id);
+  return ExportConceptForTarget(
+      context, loc_id, constraint.first_decl_id(), decl_context, identifier,
+      constraint.generic_id,
+      {.kind = CppContext::ExportedConceptTarget::Kind::GenericNamedConstraint,
+       .loc_id = loc_id,
+       .named_constraint_id = generic_constraint.named_constraint_id,
+       .generic_id = constraint.generic_id});
+}
+
+auto ExportConceptCheckSpecializationToCpp(
+    Context& context, clang::FunctionTemplateDecl* helper_template_decl,
+    llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool {
+  const auto* target =
+      context.cpp_context()->LookupExportedConceptHelper(helper_template_decl);
+  if (!target) {
+    return false;
+  }
+  if (template_args.empty()) {
+    return false;
+  }
+  for (const auto& arg : template_args) {
+    if (arg.isDependent()) {
+      return false;
+    }
+  }
+
+  bool satisfied = false;
+  if (template_args[0].getKind() == clang::TemplateArgument::Type) {
+    context.inst_block_stack().Push();
+    context.generic_region_stack().Push({.generic_id = SemIR::GenericId::None});
+
+    auto self_type_expr =
+        ImportCppType(context, target->loc_id, template_args[0].getAsType());
+    if (self_type_expr.type_id.has_value() &&
+        self_type_expr.type_id != SemIR::ErrorInst::TypeId) {
+      // Ensure C++ class types are completed if possible so structural
+      // constraint checks can inspect their members.
+      TryToCompleteType(context, self_type_expr.type_id, target->loc_id);
+      auto self_const_id =
+          context.types().GetConstantId(self_type_expr.type_id);
+      auto facet_type_const_id = SemIR::ConstantId::None;
+
+      switch (target->kind) {
+        case CppContext::ExportedConceptTarget::Kind::FacetType: {
+          facet_type_const_id = target->facet_type_const_id;
+          break;
+        }
+        case CppContext::ExportedConceptTarget::Kind::GenericInterface: {
+          auto specific_id = TryMakeSpecificForConceptArgs(
+              context, target->loc_id, target->generic_id,
+              template_args.drop_front(1));
+          if (specific_id.has_value()) {
+            facet_type_const_id = TryEvalInst(
+                context, FacetTypeFromInterface(context, target->interface_id,
+                                                specific_id));
+          }
+          break;
+        }
+        case CppContext::ExportedConceptTarget::Kind::GenericNamedConstraint: {
+          auto specific_id = TryMakeSpecificForConceptArgs(
+              context, target->loc_id, target->generic_id,
+              template_args.drop_front(1));
+          if (specific_id.has_value()) {
+            facet_type_const_id = TryEvalInst(
+                context,
+                FacetTypeFromNamedConstraint(
+                    context, target->named_constraint_id, specific_id));
+          }
+          break;
+        }
+      }
+
+      if (facet_type_const_id.has_value() &&
+          facet_type_const_id != SemIR::ErrorInst::ConstantId) {
+        auto witnesses = LookupImplWitness(context, target->loc_id,
+                                           self_const_id, facet_type_const_id,
+                                           /*diagnose=*/false);
+        satisfied = witnesses.has_value() && !witnesses.is_error();
+      }
+    }
+
+    context.generic_region_stack().Pop();
+    context.inst_block_stack().PopAndDiscard();
+  }
+
+  auto& ast_context = context.ast_context();
+  auto* decl_context = helper_template_decl->getDeclContext();
+  auto clang_loc = helper_template_decl->getLocation();
+  auto fn_type =
+      ast_context.getFunctionType(ast_context.BoolTy, /*Args=*/{},
+                                  clang::FunctionProtoType::ExtProtoInfo());
+  auto* tinfo = ast_context.getTrivialTypeSourceInfo(fn_type, clang_loc);
+  auto* spec_decl = clang::FunctionDecl::Create(
+      ast_context, decl_context, /*StartLoc=*/clang_loc, /*NLoc=*/clang_loc,
+      helper_template_decl->getDeclName(), fn_type, tinfo, clang::SC_None,
+      /*UsesFPIntrin=*/false, /*isInlineSpecified=*/true,
+      /*hasWrittenPrototype=*/true, clang::ConstexprSpecKind::Constexpr);
+  decl_context->addHiddenDecl(spec_decl);
+  spec_decl->addAttr(clang::AlwaysInlineAttr::CreateImplicit(ast_context));
+  spec_decl->addAttr(clang::InternalLinkageAttr::CreateImplicit(ast_context));
+
+  auto* ret_expr = clang::CXXBoolLiteralExpr::Create(
+      ast_context, satisfied, ast_context.BoolTy, clang_loc);
+  auto* ret_stmt = clang::ReturnStmt::Create(ast_context, clang_loc, ret_expr,
+                                             /*NRVOCandidate=*/nullptr);
+  auto* body = clang::CompoundStmt::Create(ast_context, {ret_stmt},
+                                           clang::FPOptionsOverride(),
+                                           clang_loc, clang_loc);
+  spec_decl->setBody(body);
+
+  auto* template_arg_list =
+      clang::TemplateArgumentList::CreateCopy(ast_context, template_args);
+  spec_decl->setFunctionTemplateSpecialization(
+      helper_template_decl, template_arg_list,
+      /*InsertPos=*/llvm::FoldingSetInsertToken(),
+      clang::TSK_ExplicitSpecialization,
+      /*TemplateArgsAsWritten=*/nullptr,
+      /*PointOfInstantiation=*/clang::SourceLocation());
+  return true;
+}
+
+auto ExportImplMethodsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
+                            SemIR::TypeId class_type_id, SemIR::NameId name_id)
+    -> llvm::SmallVector<clang::NamedDecl*, 4> {
+  llvm::SmallVector<clang::NamedDecl*, 4> result;
+  llvm::SmallDenseSet<SemIR::FunctionId, 4> seen_fns;
+
+  for (const auto& impl : context.impls().values()) {
+    if (!impl.is_complete() || impl.generic_id.has_value() ||
+        !impl.interface.interface_id.has_value() ||
+        !impl.witness_id.has_value()) {
+      continue;
+    }
+    auto self_const_id = context.constant_values().Get(impl.self_id);
+    if (context.types().GetTypeIdForTypeConstantId(self_const_id) !=
+        class_type_id) {
+      continue;
+    }
+
+    const auto& interface =
+        context.interfaces().Get(impl.interface.interface_id);
+    if (!interface.scope_with_self_id.has_value()) {
+      continue;
+    }
+    const auto& interface_scope =
+        context.name_scopes().Get(interface.scope_with_self_id);
+    auto entry_id = interface_scope.Lookup(name_id);
+    if (!entry_id.has_value()) {
+      continue;
+    }
+    auto entry_result = interface_scope.GetEntry(*entry_id).result;
+    if (!entry_result.is_found()) {
+      continue;
+    }
+    auto assoc_inst_id = entry_result.target_inst_id();
+    LoadImportRef(context, assoc_inst_id);
+    auto assoc_const_id =
+        context.constant_values().GetConstantInstId(assoc_inst_id);
+    auto assoc_entity =
+        context.insts().TryGetAs<SemIR::AssociatedEntity>(assoc_const_id);
+    if (!assoc_entity) {
+      continue;
+    }
+
+    auto witness_id = impl.witness_id;
+    LoadImportRef(context, witness_id);
+    auto witness_const_id =
+        context.constant_values().GetConstantInstId(witness_id);
+    auto impl_witness =
+        context.insts().TryGetAs<SemIR::ImplWitness>(witness_const_id);
+    if (!impl_witness) {
+      continue;
+    }
+    auto table_id = impl_witness->witness_table_id;
+    LoadImportRef(context, table_id);
+    auto table_const_id = context.constant_values().GetConstantInstId(table_id);
+    auto witness_table =
+        context.insts().TryGetAs<SemIR::ImplWitnessTable>(table_const_id);
+    if (!witness_table) {
+      continue;
+    }
+    auto elements = context.inst_blocks().Get(witness_table->elements_id);
+    auto idx = static_cast<size_t>(assoc_entity->index.index);
+    if (idx >= elements.size()) {
+      continue;
+    }
+    auto entry_inst_id = elements[idx];
+    LoadImportRef(context, entry_inst_id);
+
+    auto callee = SemIR::GetCallee(context.sem_ir(), entry_inst_id);
+    auto* callee_fn = std::get_if<SemIR::CalleeFunction>(&callee);
+    if (!callee_fn || callee_fn->resolved_specific_id.has_value()) {
+      continue;
+    }
+    const auto& fn = context.functions().Get(callee_fn->function_id);
+    if (fn.generic_id.has_value() || fn.name_id != name_id ||
+        !seen_fns.insert(callee_fn->function_id).second) {
+      continue;
+    }
+
+    if (auto clang_decl_id = context.clang_decls().LookupId(fn.first_decl_id());
+        clang_decl_id.has_value()) {
+      if (auto* named = llvm::dyn_cast<clang::NamedDecl>(
+              context.clang_decls().Get(clang_decl_id).decl())) {
+        result.push_back(named);
+      }
+      continue;
+    }
+
+    FunctionInfo target(context, callee_fn->function_id, fn, record_decl,
+                        /*export_as_constructor=*/false);
+    if (auto* exported = ExportNonGenericFunctionToCpp(
+            context, SemIR::LocId(fn.first_decl_id()), target)) {
+      SemIR::ClangDeclSignature thunk_signature{
+          .kind = SemIR::ClangDeclSignature::Normal,
+          .num_params = static_cast<int32_t>(exported->getNumParams())};
+      thunk_signature.passing_modes.assign(
+          thunk_signature.num_params,
+          SemIR::ClangDeclSignature::PassingMode::ByValue);
+      context.clang_decls().Add(
+          {.key = SemIR::ClangDeclKey::ForFunctionDecl(
+               exported,
+               context.clang_decl_signatures().Add(std::move(thunk_signature))),
+           .inst_id = fn.first_decl_id()});
+      result.push_back(exported);
+    }
+  }
+
+  return result;
 }
 
 }  // namespace Carbon::Check

@@ -13,6 +13,7 @@ namespace clang {
 class CXXDestructorDecl;
 class CXXMethodDecl;
 class CXXRecordDecl;
+class ConceptDecl;
 }  // namespace clang
 
 namespace Carbon::Check {
@@ -140,6 +141,47 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
 // diagnosed.
 auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
                     SemIR::VarStorage var_storage) -> clang::VarDecl*;
+
+// Exports a concrete Carbon facet type (such as a non-generic `interface`,
+// `constraint`, or facet-type alias) into C++20 as a `clang::ConceptDecl`.
+// Returns nullptr if it cannot be exported in `decl_context`.
+auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::LocId loc_id,
+                                   SemIR::InstId target_inst_id,
+                                   SemIR::ConstantId facet_type_const_id,
+                                   clang::DeclContext* decl_context,
+                                   clang::IdentifierInfo* identifier)
+    -> clang::ConceptDecl*;
+
+// Exports a generic Carbon `interface` into C++20 as a `clang::ConceptDecl`.
+// Returns nullptr if it cannot be exported in `decl_context`.
+auto ExportGenericInterfaceAsConceptToCpp(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::GenericInterfaceType generic_interface,
+    clang::DeclContext* decl_context, clang::IdentifierInfo* identifier)
+    -> clang::ConceptDecl*;
+
+// Exports a generic Carbon `constraint` into C++20 as a `clang::ConceptDecl`.
+// Returns nullptr if it cannot be exported in `decl_context`.
+auto ExportGenericNamedConstraintAsConceptToCpp(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::GenericNamedConstraintType generic_constraint,
+    clang::DeclContext* decl_context, clang::IdentifierInfo* identifier)
+    -> clang::ConceptDecl*;
+
+// Evaluates a specialization of a hidden helper template backing an exported
+// C++20 concept via Carbon impl lookup and installs its `constexpr bool`
+// specialization returning the result. Returns true if `helper_template_decl`
+// was an exported concept helper and a specialization was added.
+auto ExportConceptCheckSpecializationToCpp(
+    Context& context, clang::FunctionTemplateDecl* helper_template_decl,
+    llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool;
+
+// Exports Carbon `impl` methods matching `name_id` for `class_type_id` as C++
+// member functions on `record_decl`. Used as a fallback when C++ member lookup
+// does not find `name_id` directly in the Carbon class's own scope.
+auto ExportImplMethodsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
+                            SemIR::TypeId class_type_id, SemIR::NameId name_id)
+    -> llvm::SmallVector<clang::NamedDecl*, 4>;
 
 }  // namespace Carbon::Check
 

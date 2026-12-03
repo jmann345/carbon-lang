@@ -5,18 +5,22 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_CONTEXT_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_CONTEXT_H_
 
+#include <cstdint>
 #include <memory>
 
 #include "clang/Basic/SourceLocation.h"
 #include "common/check.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/cpp/diagnostic_listener.h"
 #include "toolchain/sem_ir/cpp_domain.h"
+#include "toolchain/sem_ir/ids.h"
 
 namespace clang {
 class ASTContext;
 class CompilerInstance;
 class FunctionDecl;
+class FunctionTemplateDecl;
 class MangleContext;
 class Parser;
 class Sema;
@@ -69,6 +73,38 @@ class CppContext {
     boundary_write_decl_ = decl;
   }
 
+  // Descriptor for a hidden helper `FunctionTemplateDecl` backing an exported
+  // C++20 `concept` representing a Carbon facet type, generic interface, or
+  // generic named constraint.
+  struct ExportedConceptTarget {
+    enum class Kind : uint8_t {
+      FacetType,
+      GenericInterface,
+      GenericNamedConstraint,
+    };
+
+    Kind kind;
+    SemIR::LocId loc_id;
+    SemIR::ConstantId facet_type_const_id = SemIR::ConstantId::None;
+    SemIR::InterfaceId interface_id = SemIR::InterfaceId::None;
+    SemIR::NamedConstraintId named_constraint_id =
+        SemIR::NamedConstraintId::None;
+    SemIR::GenericId generic_id = SemIR::GenericId::None;
+  };
+
+  auto RegisterExportedConceptHelper(
+      const clang::FunctionTemplateDecl* helper_decl,
+      ExportedConceptTarget target) -> void {
+    exported_concept_helpers_.insert({helper_decl, target});
+  }
+
+  auto LookupExportedConceptHelper(
+      const clang::FunctionTemplateDecl* helper_decl) const
+      -> const ExportedConceptTarget* {
+    auto it = exported_concept_helpers_.find(helper_decl);
+    return it == exported_concept_helpers_.end() ? nullptr : &it->second;
+  }
+
  private:
   // The C++ compilation domain.
   SemIR::CppDomain* domain_;
@@ -94,6 +130,11 @@ class CppContext {
   // distinct identifier) used by the fenced thunks' boundary diagnostic
   // (thunk.cpp).
   clang::FunctionDecl* boundary_write_decl_ = nullptr;
+
+  // Map from hidden concept-evaluation helper templates to the Carbon facet
+  // type / generic interface / generic named constraint they evaluate.
+  llvm::DenseMap<const clang::FunctionTemplateDecl*, ExportedConceptTarget>
+      exported_concept_helpers_;
 
   // Listener for Clang diagnostics while checking this Carbon context.
   std::unique_ptr<CppDiagnosticListener> diagnostic_listener_;

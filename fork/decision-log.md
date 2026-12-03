@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 # Fork Decision Log (Active Summary)
 
-Compact registry of active fork design decisions (`F-001` through `F-021`). Keep
+Compact registry of active fork design decisions (`F-001` through `F-022`). Keep
 each entry concise (under 5 lines). Full pre-reset historical transcripts and
 deliberations are archived in git history at commit `cb7821735`.
 
@@ -107,3 +107,7 @@ deliberations are archived in git history at commit `cb7821735`.
 -   **F-021 (C++ templates on symbolic Carbon types):** Per-specific
     instantiation of imported C++ templates on Carbon generic/template type
     arguments.
+-   **F-022 (`Core.Swap` C++ extension point):** `Core.Swap` defines
+    `fn Op(ref self, ref other: Self)` in `core/prelude/swap.carbon`; C++
+    synthesis consults ADL `swap(a, b)` first and falls back to member
+    `a.swap(b)`. Swappable if upstream specifies a different spelling.

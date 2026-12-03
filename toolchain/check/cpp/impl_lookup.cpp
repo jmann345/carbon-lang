@@ -635,6 +635,189 @@ static auto BuildCppContiguousRangeWitness(
       {data_result_type_id, size_result_type_id, data_fn_id, size_fn_id});
 }
 
+// Imports a resolved C++ `swap` overload candidate, rejecting non-void return
+// types and checking access through the lookup's `FoundDecl`.
+static auto ImportCppSwapCandidate(
+    Context& context, SemIR::LocId loc_id, clang::SourceLocation loc,
+    clang::OverloadCandidateSet::iterator best_candidate, clang::Expr* self_arg,
+    llvm::ArrayRef<clang::Expr*> args) -> SemIR::InstId {
+  auto* cpp_fn = best_candidate->Function;
+  if (!cpp_fn->getReturnType()->isVoidType()) {
+    return SemIR::InstId::None;
+  }
+  auto& clang_sema = context.clang_sema();
+  clang_sema.MarkFunctionReferenced(loc, cpp_fn);
+  if (clang_sema.DiagnoseUseOfOverloadedDecl(cpp_fn, loc)) {
+    return SemIR::ErrorInst::InstId;
+  }
+
+  auto signature_id = ComputeClangDeclSignatureFromBestViableFunction(
+      context, best_candidate, self_arg, args);
+  auto fn_id = ImportCppFunctionDecl(context, loc_id, cpp_fn, signature_id);
+  if (fn_id == SemIR::ErrorInst::InstId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  CheckCppOverloadAccess(
+      context, loc_id, best_candidate->FoundDecl,
+      context.insts().GetAsKnownInstId<SemIR::FunctionDecl>(fn_id));
+  return fn_id;
+}
+
+// Looks up an ADL `swap(a, b)` overload for two lvalues of a C++ type.
+static auto LookupCppAdlSwap(Context& context, clang::Sema& clang_sema,
+                             SemIR::LocId loc_id, clang::SourceLocation loc,
+                             const clang::DeclarationNameInfo& name_info,
+                             clang::Expr* arg0, clang::Expr* arg1)
+    -> SemIR::InstId {
+  auto candidate_set = clang::OverloadCandidateSet(
+      loc, clang::OverloadCandidateSet::CandidateSetKind::CSK_Normal);
+  clang::Expr* args[] = {arg0, arg1};
+  clang_sema.AddArgumentDependentLookupCandidates(name_info.getName(), loc,
+                                                  args, {}, candidate_set);
+  if (candidate_set.empty()) {
+    return SemIR::InstId::None;
+  }
+
+  auto* best_candidate = clang::OverloadCandidateSet::iterator();
+  switch (candidate_set.BestViableFunction(clang_sema, loc, best_candidate)) {
+    case clang::OR_No_Viable_Function:
+    case clang::OR_Ambiguous:
+      return SemIR::InstId::None;
+    case clang::OR_Deleted: {
+      clang_sema.DiagnoseUseOfDeletedFunction(
+          loc, clang::SourceRange(loc, loc), name_info.getName(), candidate_set,
+          best_candidate->Function, args);
+      return SemIR::ErrorInst::InstId;
+    }
+    case clang::OR_Success: {
+      return ImportCppSwapCandidate(context, loc_id, loc, best_candidate,
+                                    /*self_arg=*/nullptr, args);
+    }
+  }
+}
+
+// Looks up a member `a.swap(b)` overload on a C++ class type.
+static auto LookupCppMemberSwap(Context& context, clang::Sema& clang_sema,
+                                SemIR::LocId loc_id, clang::SourceLocation loc,
+                                const clang::DeclarationNameInfo& name_info,
+                                clang::CXXRecordDecl* class_decl,
+                                clang::Expr* self_arg, clang::Expr* other_arg)
+    -> SemIR::InstId {
+  if (!class_decl || !class_decl->hasDefinition()) {
+    return SemIR::InstId::None;
+  }
+  auto lookup_info =
+      clang::LookupResult(clang_sema, name_info, clang::Sema::LookupMemberName);
+  clang_sema.LookupQualifiedName(lookup_info, class_decl);
+  if (lookup_info.isAmbiguous()) {
+    lookup_info.suppressDiagnostics();
+    return SemIR::InstId::None;
+  }
+  if (lookup_info.empty()) {
+    return SemIR::InstId::None;
+  }
+
+  auto candidate_set = clang::OverloadCandidateSet(
+      loc, clang::OverloadCandidateSet::CandidateSetKind::CSK_Normal);
+  clang::QualType self_type = self_arg->getType();
+  clang::Expr::Classification self_classification =
+      self_arg->Classify(clang_sema.Context);
+  clang::Expr* args[] = {other_arg};
+
+  for (auto it = lookup_info.begin(); it != lookup_info.end(); ++it) {
+    clang::DeclAccessPair found_decl = it.getPair();
+    clang::NamedDecl* decl = found_decl->getUnderlyingDecl();
+    if (auto* template_decl = dyn_cast<clang::FunctionTemplateDecl>(decl)) {
+      auto* fn_decl = template_decl->getTemplatedDecl();
+      if (IsObjectMemberFunction(*fn_decl)) {
+        clang_sema.AddMethodTemplateCandidate(
+            template_decl, found_decl,
+            cast<clang::CXXRecordDecl>(template_decl->getDeclContext()),
+            /*ExplicitTemplateArgs=*/nullptr, self_type, self_classification,
+            args, candidate_set, /*SuppressUserConversions=*/false,
+            /*PartialOverloading=*/false);
+      }
+    } else if (auto* method_decl = dyn_cast<clang::CXXMethodDecl>(decl)) {
+      if (IsObjectMemberFunction(*method_decl)) {
+        clang_sema.AddMethodCandidate(
+            method_decl, found_decl, method_decl->getParent(), self_type,
+            self_classification, args, candidate_set,
+            /*SuppressUserConversions=*/false, /*PartialOverloading=*/false);
+      }
+    }
+  }
+
+  if (candidate_set.empty()) {
+    return SemIR::InstId::None;
+  }
+
+  auto* best_candidate = clang::OverloadCandidateSet::iterator();
+  switch (candidate_set.BestViableFunction(clang_sema, loc, best_candidate)) {
+    case clang::OR_No_Viable_Function:
+    case clang::OR_Ambiguous:
+      return SemIR::InstId::None;
+    case clang::OR_Deleted: {
+      clang_sema.DiagnoseUseOfDeletedFunction(
+          loc, clang::SourceRange(loc, loc), name_info.getName(), candidate_set,
+          best_candidate->Function, args);
+      return SemIR::ErrorInst::InstId;
+    }
+    case clang::OR_Success: {
+      return ImportCppSwapCandidate(context, loc_id, loc, best_candidate,
+                                    self_arg, args);
+    }
+  }
+}
+
+// Synthesizes a `Core.Swap` witness for an imported C++ class or enum,
+// consulting ADL `swap(a, b)` first and falling back to member `a.swap(b)`.
+static auto BuildCppSwapWitness(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ConstantId query_self_const_id,
+    SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
+  Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
+                                                    [](auto& /*builder*/) {});
+
+  auto* tag_decl = TypeAsTagDecl(context, query_self_const_id);
+  if (!tag_decl) {
+    return SemIR::InstId::None;
+  }
+
+  auto self_type_id =
+      context.types().GetTypeIdForTypeConstantId(query_self_const_id);
+  if (!Check::TryToCompleteType(context, self_type_id, loc_id)) {
+    return SemIR::InstId::None;
+  }
+
+  auto cpp_type = MapToCppType(context, self_type_id);
+  if (cpp_type.isNull() || cpp_type.isConstQualified()) {
+    return SemIR::InstId::None;
+  }
+
+  auto& clang_sema = context.clang_sema();
+  auto loc = GetCppLocation(context, loc_id);
+  auto name_info = clang::DeclarationNameInfo(
+      &clang_sema.PP.getIdentifierTable().get("swap"), loc);
+  auto arg0 = clang::OpaqueValueExpr(loc, cpp_type.getNonReferenceType(),
+                                     clang::ExprValueKind::VK_LValue);
+  auto arg1 = clang::OpaqueValueExpr(loc, cpp_type.getNonReferenceType(),
+                                     clang::ExprValueKind::VK_LValue);
+
+  auto fn_id = LookupCppAdlSwap(context, clang_sema, loc_id, loc, name_info,
+                                &arg0, &arg1);
+  if (fn_id == SemIR::InstId::None) {
+    fn_id = LookupCppMemberSwap(context, clang_sema, loc_id, loc, name_info,
+                                dyn_cast<clang::CXXRecordDecl>(tag_decl), &arg0,
+                                &arg1);
+  }
+  if (fn_id == SemIR::InstId::None || fn_id == SemIR::ErrorInst::InstId) {
+    return fn_id;
+  }
+
+  return BuildCustomWitness(context, loc_id, query_self_const_id,
+                            query_specific_interface, {fn_id});
+}
+
 auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
                    SemIR::CoreInterface core_interface,
                    SemIR::ConstantId query_self_const_id,
@@ -706,6 +889,10 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
     case SemIR::CoreInterface::CppContiguousRange:
       return BuildCppContiguousRangeWitness(
           context, loc_id, query_self_const_id, query_specific_interface);
+
+    case SemIR::CoreInterface::Swap:
+      return BuildCppSwapWitness(context, loc_id, query_self_const_id,
+                                 query_specific_interface);
 
     // *FitsIn are implemented only by Carbon primitive types.
     case SemIR::CoreInterface::IntFitsIn:

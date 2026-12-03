@@ -11,9 +11,13 @@
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/sum_type.h"
+#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/literal.h"
+#include "toolchain/check/name_lookup.h"
+#include "toolchain/check/operator.h"
 #include "toolchain/check/pattern.h"
 #include "toolchain/check/pattern_match.h"
 #include "toolchain/check/type_completion.h"
@@ -135,6 +139,94 @@ auto IsSupportedScrutineeType(Context& context, SemIR::TypeId type_id) -> bool {
   return true;
 }
 
+static auto RequireCompleteMatchScrutinee(Context& context,
+                                          Parse::NodeId node_id,
+                                          SemIR::InstId scrutinee_id,
+                                          SemIR::TypeId scrutinee_type_id)
+    -> bool {
+  return RequireCompleteType(
+      context, scrutinee_type_id, SemIR::LocId(node_id), [&](auto& builder) {
+        CARBON_DIAGNOSTIC(IncompleteTypeInMatchScrutinee, Context,
+                          "matching on value of incomplete type {0}",
+                          TypeOfInstId);
+        builder.Context(scrutinee_id, IncompleteTypeInMatchScrutinee,
+                        scrutinee_id);
+      });
+}
+
+// Attempts to project a scrutinee whose type implements `Core.Match` into its
+// match view by calling `scrutinee.(Core.Match.MatchView)()`. Returns:
+// - `InstId::None` if `Core.Match` is not present in the active prelude or the
+//   scrutinee type does not implement `Core.Match`;
+// - `ErrorInst::InstId` if the projection or view completion emitted an error;
+// - otherwise the converted view value.
+static auto TryConvertCoreMatchScrutinee(Context& context,
+                                         Parse::NodeId node_id,
+                                         SemIR::InstId scrutinee_id,
+                                         SemIR::TypeId scrutinee_type_id)
+    -> SemIR::InstId {
+  if (!scrutinee_type_id.has_value() ||
+      scrutinee_type_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::InstId::None;
+  }
+  auto unqualified_type_id =
+      context.types().GetUnqualifiedType(scrutinee_type_id);
+  if (OperandDependence(context, unqualified_type_id) ==
+      SemIR::ConstantDependence::Template) {
+    return SemIR::InstId::None;
+  }
+
+  // Probe in a discarded scratch scope so a negative lookup leaves no
+  // instructions, generic entries, or cleanups behind.
+  auto implicit_loc_id =
+      context.insts().GetLocIdForDesugaring(SemIR::LocId(node_id));
+  auto cleanup_depth = context.scope_stack().cleanup_scope_depth();
+  context.inst_block_stack().Push();
+  context.generic_region_stack().Push({.generic_id = SemIR::GenericId::None});
+
+  bool implements_match = false;
+  if (auto match_interface_id =
+          TryLookupNameInCore(context, implicit_loc_id, CoreIdentifier::Match);
+      match_interface_id.has_value()) {
+    auto match_facet_type = ExprAsType(context, implicit_loc_id,
+                                       match_interface_id, /*diagnose=*/false);
+    if (match_facet_type.type_id != SemIR::ErrorInst::TypeId) {
+      auto lookup_result = LookupImplWitness(
+          context, SemIR::LocId(node_id),
+          context.types().GetConstantId(unqualified_type_id),
+          match_facet_type.type_id.AsConstantId(), /*diagnose=*/false);
+      implements_match =
+          !lookup_result.has_error_value() && lookup_result.has_value();
+    }
+  }
+
+  context.generic_region_stack().Pop();
+  context.inst_block_stack().PopAndDiscard();
+  context.scope_stack().DiscardCleanupsSince(cleanup_depth);
+
+  if (!implements_match) {
+    return SemIR::InstId::None;
+  }
+
+  auto view_call_id =
+      BuildUnaryOperator(context, SemIR::LocId(node_id),
+                         {.interface_name = CoreIdentifier::Match,
+                          .op_name = CoreIdentifier::MatchView},
+                         scrutinee_id);
+  if (view_call_id == SemIR::ErrorInst::InstId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  auto view_id = ConvertToValueExpr(context, view_call_id);
+  if (view_id == SemIR::ErrorInst::InstId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  auto view_type_id = context.insts().Get(view_id).type_id();
+  if (!RequireCompleteMatchScrutinee(context, node_id, view_id, view_type_id)) {
+    return SemIR::ErrorInst::InstId;
+  }
+  return view_id;
+}
+
 auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
                              SemIR::InstId scrutinee_id,
                              llvm::StringLiteral todo_string) -> SemIR::InstId {
@@ -183,15 +275,8 @@ auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
   // defers the requirement to monomorphization (a `require_complete_type`
   // witness), and an already-complete concrete type is a no-op, keeping the
   // pre-existing scrutinee shapes on byte-identical paths.
-  if (!RequireCompleteType(
-          context, scrutinee_type_id, SemIR::LocId(node_id),
-          [&](auto& builder) {
-            CARBON_DIAGNOSTIC(IncompleteTypeInMatchScrutinee, Context,
-                              "matching on value of incomplete type {0}",
-                              TypeOfInstId);
-            builder.Context(scrutinee_id, IncompleteTypeInMatchScrutinee,
-                            scrutinee_id);
-          })) {
+  if (!RequireCompleteMatchScrutinee(context, node_id, scrutinee_id,
+                                     scrutinee_type_id)) {
     // The incomplete-type error was diagnosed above; abort checking the
     // form, the same way the scrutinee-shape TODO below does.
     return SemIR::InstId::None;
@@ -213,6 +298,18 @@ auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
       return SemIR::InstId::None;
     }
     scrutinee_type_id = sum_type.carbon_type_id;
+  }
+
+  if (!IsSupportedScrutineeType(context, scrutinee_type_id)) {
+    if (auto view_id = TryConvertCoreMatchScrutinee(
+            context, node_id, scrutinee_id, scrutinee_type_id);
+        view_id.has_value()) {
+      if (view_id == SemIR::ErrorInst::InstId) {
+        return SemIR::InstId::None;
+      }
+      scrutinee_id = view_id;
+      scrutinee_type_id = context.insts().Get(scrutinee_id).type_id();
+    }
   }
 
   if (!IsSupportedScrutineeType(context, scrutinee_type_id)) {

@@ -147,8 +147,8 @@ fn Run() -> i32 {
 
   var a1: Cpp.ext.AdlBox = Cpp.ext.AdlBox.Make(NextStep(ref seed));
   var a2: Cpp.ext.AdlBox = Cpp.ext.AdlBox.Make(NextStep(ref seed));
-  var f1: Cpp.ext.FriendBox = Cpp.ext.FriendBox.Make(NextStep(ref seed));
-  var f2: Cpp.ext.FriendBox = Cpp.ext.FriendBox.Make(NextStep(ref seed));
+  var fr1: Cpp.ext.FriendBox = Cpp.ext.FriendBox.Make(NextStep(ref seed));
+  var fr2: Cpp.ext.FriendBox = Cpp.ext.FriendBox.Make(NextStep(ref seed));
   var m1: Cpp.ext.MemberBox = Cpp.ext.MemberBox.Make(NextStep(ref seed));
   var m2: Cpp.ext.MemberBox = Cpp.ext.MemberBox.Make(NextStep(ref seed));
   var b1: Cpp.ext.BothBox = Cpp.ext.BothBox.Make(NextStep(ref seed));
@@ -165,7 +165,7 @@ fn Run() -> i32 {
   var i: i32 = 0;
   while (i < 3) {
     SwapPair(ref a1, ref a2);
-    SwapPair(ref f1, ref f2);
+    SwapPair(ref fr1, ref fr2);
     SwapPair(ref m1, ref m2);
     SwapPair(ref b1, ref b2);
     SwapPair(ref p1, ref p2);
@@ -173,7 +173,7 @@ fn Run() -> i32 {
     SwapPair(ref c1, ref c2);
 
     Core.Print(a1.v);
-    Core.Print(f1.Get());
+    Core.Print(fr1.Get());
     Core.Print(m1.v);
     Core.Print(b1.v);
     Core.Print(p1.first + p1.second);
@@ -183,7 +183,7 @@ fn Run() -> i32 {
   }
 
   Core.Print(a1.swaps);
-  Core.Print(f1.Swaps());
+  Core.Print(fr1.Swaps());
   Core.Print(m1.swaps);
   Core.Print(b1.adl_swaps);
   Core.Print(b1.member_swaps);

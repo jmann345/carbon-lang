@@ -135,7 +135,7 @@ fn TestInvalid(
   // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // CHECK:STDERR:
   // CHECK:STDERR: fail_no_swap.carbon:[[@LINE+10]]:28: error: 'swap' is a private member of 'ext::PrivateMemberSwap' [CppInteropParseError]
-  // CHECK:STDERR:    31 |   SwapPair(ref pr1, ref pr2);
+  // CHECK:STDERR:    65 |   SwapPair(ref pr1, ref pr2);
   // CHECK:STDERR:       |                            ^
   // CHECK:STDERR: fail_no_swap.carbon:[[@LINE-46]]:8: note: implicitly declared private here [CppInteropParseNote]
   // CHECK:STDERR:    12 |   void swap(PrivateMemberSwap& other);
@@ -146,7 +146,7 @@ fn TestInvalid(
   // CHECK:STDERR:
   SwapPair(ref pr1, ref pr2);
   // CHECK:STDERR: fail_no_swap.carbon:[[@LINE+13]]:28: error: call to deleted function 'swap' [CppInteropParseError]
-  // CHECK:STDERR:    32 |   SwapPair(ref dl1, ref dl2);
+  // CHECK:STDERR:    79 |   SwapPair(ref dl1, ref dl2);
   // CHECK:STDERR:       |                            ^
   // CHECK:STDERR: fail_no_swap.carbon:[[@LINE-53]]:6: note: candidate function has been explicitly deleted [CppInteropParseNote]
   // CHECK:STDERR:    16 | void swap(DeletedAdlSwap& a, DeletedAdlSwap& b) = delete;
@@ -199,14 +199,15 @@ fn TestInvalid(
 // CHECK:STDOUT:   %SwapPair: %SwapPair.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Swap.assoc_type: type = assoc_entity_type @Swap [concrete]
 // CHECK:STDOUT:   %assoc0.c21: %Swap.assoc_type = assoc_entity element0, imports.%Core.import_ref.ba2 [concrete]
-// CHECK:STDOUT:   %Swap.lookup_impl_witness.b18: <witness> = lookup_impl_witness %T.14d, @Swap [symbolic]
+// CHECK:STDOUT:   %Swap.lookup_impl_witness: <witness> = lookup_impl_witness %T.14d, @Swap [symbolic]
 // CHECK:STDOUT:   %Swap.WithSelf.Op.type.8d7933.2: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%T.14d) [symbolic]
 // CHECK:STDOUT:   %.895: type = fn_type_with_self_type %Swap.WithSelf.Op.type.8d7933.2, %T.14d [symbolic]
-// CHECK:STDOUT:   %impl.elem0.5cf: %.895 = impl_witness_access %Swap.lookup_impl_witness.b18, element0 [symbolic]
+// CHECK:STDOUT:   %impl.elem0.5cf: %.895 = impl_witness_access %Swap.lookup_impl_witness, element0 [symbolic]
 // CHECK:STDOUT:   %specific_impl_fn.0ec: <specific function> = specific_impl_function %impl.elem0.5cf, @Swap.WithSelf.Op(%T.14d) [symbolic]
 // CHECK:STDOUT:   %AdlBox: type = class_type @AdlBox [concrete]
 // CHECK:STDOUT:   %pattern_type.5f4: type = pattern_type %AdlBox [concrete]
 // CHECK:STDOUT:   %FriendBox: type = class_type @FriendBox [concrete]
+// CHECK:STDOUT:   %pattern_type.4b6: type = pattern_type %FriendBox [concrete]
 // CHECK:STDOUT:   %MemberBox: type = class_type @MemberBox [concrete]
 // CHECK:STDOUT:   %pattern_type.02f: type = pattern_type %MemberBox [concrete]
 // CHECK:STDOUT:   %Pair: type = class_type @Pair [concrete]
@@ -215,6 +216,8 @@ fn TestInvalid(
 // CHECK:STDOUT:   %pattern_type.85d: type = pattern_type %Tag [concrete]
 // CHECK:STDOUT:   %.0ca4e8.1: type = custom_layout_type {size=4, align=4, .n@0: %i32} [concrete]
 // CHECK:STDOUT:   %complete_type.e82bed.1: <witness> = complete_type_witness %.0ca4e8.1 [concrete]
+// CHECK:STDOUT:   %.0ca4e8.2: type = custom_layout_type {size=4, align=4, .n@0: %i32} [concrete]
+// CHECK:STDOUT:   %complete_type.e82bed.2: <witness> = complete_type_witness %.0ca4e8.2 [concrete]
 // CHECK:STDOUT:   %.0ca4e8.3: type = custom_layout_type {size=4, align=4, .n@0: %i32} [concrete]
 // CHECK:STDOUT:   %complete_type.e82bed.3: <witness> = complete_type_witness %.0ca4e8.3 [concrete]
 // CHECK:STDOUT:   %.863: type = custom_layout_type {size=4, align=4, .x@0: %i32} [concrete]
@@ -228,12 +231,15 @@ fn TestInvalid(
 // CHECK:STDOUT:   %custom_witness.ce4e20.1: <witness> = custom_witness (%Op.737d00.1), @Swap [concrete]
 // CHECK:STDOUT:   %Swap.facet.d15: %Swap.type = facet_value %AdlBox, (%custom_witness.ce4e20.1) [concrete]
 // CHECK:STDOUT:   %SwapPair.specific_fn.92d: <specific function> = specific_function %SwapPair, @SwapPair(%Swap.facet.d15) [concrete]
-// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete]
-// CHECK:STDOUT:   %Float.type: type = generic_class_type @Float [concrete]
-// CHECK:STDOUT:   %Float.generic: %Float.type = struct_value () [concrete]
-// CHECK:STDOUT:   %f1: type = class_type @Float, @Float(%int_1) [concrete]
-// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete]
-// CHECK:STDOUT:   %f2: type = class_type @Float, @Float(%int_2) [concrete]
+// CHECK:STDOUT:   %a.param_patt.837: %pattern_type.4b6 = ref_param_pattern [concrete]
+// CHECK:STDOUT:   %a.patt.5d3: %pattern_type.4b6 = wrapper_binding_pattern a, %a.param_patt.837 [concrete]
+// CHECK:STDOUT:   %b.param_patt.c15: %pattern_type.4b6 = ref_param_pattern [concrete]
+// CHECK:STDOUT:   %b.patt.1d2: %pattern_type.4b6 = wrapper_binding_pattern b, %b.param_patt.c15 [concrete]
+// CHECK:STDOUT:   %Op.type.f51e3b.2: type = fn_type @Op.2 [concrete]
+// CHECK:STDOUT:   %Op.737d00.2: %Op.type.f51e3b.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.ce4e20.2: <witness> = custom_witness (%Op.737d00.2), @Swap [concrete]
+// CHECK:STDOUT:   %Swap.facet.d6a: %Swap.type = facet_value %FriendBox, (%custom_witness.ce4e20.2) [concrete]
+// CHECK:STDOUT:   %SwapPair.specific_fn.895: <specific function> = specific_function %SwapPair, @SwapPair(%Swap.facet.d6a) [concrete]
 // CHECK:STDOUT:   %MemberBox.Op.type: type = fn_type @MemberBox.Op [concrete]
 // CHECK:STDOUT:   %MemberBox.Op: %MemberBox.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.4aa: <witness> = custom_witness (%MemberBox.Op), @Swap [concrete]
@@ -247,19 +253,19 @@ fn TestInvalid(
 // CHECK:STDOUT:   %a.patt.446: %pattern_type.8db = wrapper_binding_pattern a, %a.param_patt.420 [concrete]
 // CHECK:STDOUT:   %b.param_patt.7ea: %pattern_type.8db = ref_param_pattern [concrete]
 // CHECK:STDOUT:   %b.patt.6d8: %pattern_type.8db = wrapper_binding_pattern b, %b.param_patt.7ea [concrete]
-// CHECK:STDOUT:   %Op.type.f51e3b.2: type = fn_type @Op.2 [concrete]
-// CHECK:STDOUT:   %Op.737d00.2: %Op.type.f51e3b.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.ce4e20.2: <witness> = custom_witness (%Op.737d00.2), @Swap [concrete]
-// CHECK:STDOUT:   %Swap.facet.f1a: %Swap.type = facet_value %Pair, (%custom_witness.ce4e20.2) [concrete]
+// CHECK:STDOUT:   %Op.type.f51e3b.3: type = fn_type @Op.3 [concrete]
+// CHECK:STDOUT:   %Op.737d00.3: %Op.type.f51e3b.3 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.ce4e20.3: <witness> = custom_witness (%Op.737d00.3), @Swap [concrete]
+// CHECK:STDOUT:   %Swap.facet.f1a: %Swap.type = facet_value %Pair, (%custom_witness.ce4e20.3) [concrete]
 // CHECK:STDOUT:   %SwapPair.specific_fn.fa6: <specific function> = specific_function %SwapPair, @SwapPair(%Swap.facet.f1a) [concrete]
 // CHECK:STDOUT:   %a.param_patt.d91: %pattern_type.85d = ref_param_pattern [concrete]
 // CHECK:STDOUT:   %a.patt.c1c: %pattern_type.85d = wrapper_binding_pattern a, %a.param_patt.d91 [concrete]
 // CHECK:STDOUT:   %b.param_patt.e59: %pattern_type.85d = ref_param_pattern [concrete]
 // CHECK:STDOUT:   %b.patt.113: %pattern_type.85d = wrapper_binding_pattern b, %b.param_patt.e59 [concrete]
-// CHECK:STDOUT:   %Op.type.f51e3b.3: type = fn_type @Op.3 [concrete]
-// CHECK:STDOUT:   %Op.737d00.3: %Op.type.f51e3b.3 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.ce4e20.3: <witness> = custom_witness (%Op.737d00.3), @Swap [concrete]
-// CHECK:STDOUT:   %Swap.facet.f40: %Swap.type = facet_value %Tag, (%custom_witness.ce4e20.3) [concrete]
+// CHECK:STDOUT:   %Op.type.f51e3b.4: type = fn_type @Op.4 [concrete]
+// CHECK:STDOUT:   %Op.737d00.4: %Op.type.f51e3b.4 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.ce4e20.4: <witness> = custom_witness (%Op.737d00.4), @Swap [concrete]
+// CHECK:STDOUT:   %Swap.facet.f40: %Swap.type = facet_value %Tag, (%custom_witness.ce4e20.4) [concrete]
 // CHECK:STDOUT:   %SwapPair.specific_fn.6de: <specific function> = specific_function %SwapPair, @SwapPair(%Swap.facet.f40) [concrete]
 // CHECK:STDOUT:   %a.param_patt.48c: %pattern_type.c10 = ref_param_pattern [concrete]
 // CHECK:STDOUT:   %a.patt.354: %pattern_type.c10 = wrapper_binding_pattern a, %a.param_patt.48c [concrete]
@@ -268,6 +274,8 @@ fn TestInvalid(
 // CHECK:STDOUT:   %SwapPair.specific_fn.bfc: <specific function> = specific_function %SwapPair, @SwapPair(%Swap.facet.64e) [concrete]
 // CHECK:STDOUT:   %Swap.WithSelf.Op.type.129: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.d15) [concrete]
 // CHECK:STDOUT:   %.144: type = fn_type_with_self_type %Swap.WithSelf.Op.type.129, %Swap.facet.d15 [concrete]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.212: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.d6a) [concrete]
+// CHECK:STDOUT:   %.f24: type = fn_type_with_self_type %Swap.WithSelf.Op.type.212, %Swap.facet.d6a [concrete]
 // CHECK:STDOUT:   %Swap.WithSelf.Op.type.115: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.36b) [concrete]
 // CHECK:STDOUT:   %.288: type = fn_type_with_self_type %Swap.WithSelf.Op.type.115, %Swap.facet.36b [concrete]
 // CHECK:STDOUT:   %Swap.WithSelf.Op.type.f04: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.f1a) [concrete]
@@ -282,7 +290,6 @@ fn TestInvalid(
 // CHECK:STDOUT:     .Int = %Core.Int
 // CHECK:STDOUT:     .Swap = %Core.Swap
 // CHECK:STDOUT:     .Copy = %Core.Copy
-// CHECK:STDOUT:     .Float = %Core.Float
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
@@ -291,7 +298,6 @@ fn TestInvalid(
 // CHECK:STDOUT:   %Core.import_ref.2bf: %Swap.assoc_type = import_ref Core//prelude/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.c21]
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT:   %Core.import_ref.ba2: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.8d7933.1) = import_ref Core//prelude/swap, loc{{\d+_\d+}}, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.7a8bec.1)]
-// CHECK:STDOUT:   %Core.Float: %Float.type = import_ref Core//prelude/types/float, Float, loaded [concrete = constants.%Float.generic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @SwapPair(%T.loc45_14.2: %Swap.type) {
@@ -301,7 +307,7 @@ fn TestInvalid(
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %Swap.WithSelf.Op.type: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%T.loc45_14.1) [symbolic = %Swap.WithSelf.Op.type (constants.%Swap.WithSelf.Op.type.8d7933.2)]
 // CHECK:STDOUT:   %.loc47_4: type = fn_type_with_self_type %Swap.WithSelf.Op.type, %T.loc45_14.1 [symbolic = %.loc47_4 (constants.%.895)]
-// CHECK:STDOUT:   %Swap.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc45_14.1, @Swap [symbolic = %Swap.lookup_impl_witness (constants.%Swap.lookup_impl_witness.b18)]
+// CHECK:STDOUT:   %Swap.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc45_14.1, @Swap [symbolic = %Swap.lookup_impl_witness (constants.%Swap.lookup_impl_witness)]
 // CHECK:STDOUT:   %impl.elem0.loc47_4.2: @SwapPair.%.loc47_4 (%.895) = impl_witness_access %Swap.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc47_4.2 (constants.%impl.elem0.5cf)]
 // CHECK:STDOUT:   %specific_impl_fn.loc47_4.2: <specific function> = specific_impl_function %impl.elem0.loc47_4.2, @Swap.WithSelf.Op(%T.loc45_14.1) [symbolic = %specific_impl_fn.loc47_4.2 (constants.%specific_impl_fn.0ec)]
 // CHECK:STDOUT:
@@ -311,7 +317,7 @@ fn TestInvalid(
 // CHECK:STDOUT:     %Core.ref.loc47: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:     %Swap.ref.loc47: type = name_ref Swap, imports.%Core.Swap [concrete = constants.%Swap.type]
 // CHECK:STDOUT:     %Op.ref: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.2bf [concrete = constants.%assoc0.c21]
-// CHECK:STDOUT:     %impl.elem0.loc47_4.1: @SwapPair.%.loc47_4 (%.895) = impl_witness_access constants.%Swap.lookup_impl_witness.b18, element0 [symbolic = %impl.elem0.loc47_4.2 (constants.%impl.elem0.5cf)]
+// CHECK:STDOUT:     %impl.elem0.loc47_4.1: @SwapPair.%.loc47_4 (%.895) = impl_witness_access constants.%Swap.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc47_4.2 (constants.%impl.elem0.5cf)]
 // CHECK:STDOUT:     %bound_method.loc47_4: <bound method> = bound_method %a.ref, %impl.elem0.loc47_4.1
 // CHECK:STDOUT:     %b.ref: ref @SwapPair.%T.as_type.loc45_34.1 (%T.as_type.909) = name_ref b, %b
 // CHECK:STDOUT:     %.loc47_20: @SwapPair.%T.as_type.loc45_34.1 (%T.as_type.909) = ref_tag %b.ref
@@ -326,7 +332,7 @@ fn TestInvalid(
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @TestValid(%a1.param: ref %AdlBox, %a2.param: ref %AdlBox, %f1.param: ref %FriendBox, %f2.param: ref %FriendBox, %m1.param: ref %MemberBox, %m2.param: ref %MemberBox, %p1.param: ref %Pair, %p2.param: ref %Pair, %t1.param: ref %Tag, %t2.param: ref %Tag, %c1.param: ref %CarbonBox, %c2.param: ref %CarbonBox) {
+// CHECK:STDOUT: fn @TestValid(%a1.param: ref %AdlBox, %a2.param: ref %AdlBox, %fr1.param: ref %FriendBox, %fr2.param: ref %FriendBox, %m1.param: ref %MemberBox, %m2.param: ref %MemberBox, %p1.param: ref %Pair, %p2.param: ref %Pair, %t1.param: ref %Tag, %t2.param: ref %Tag, %c1.param: ref %CarbonBox, %c2.param: ref %CarbonBox) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %SwapPair.ref.loc59: %SwapPair.type = name_ref SwapPair, file.%SwapPair.decl [concrete = constants.%SwapPair]
 // CHECK:STDOUT:   %a1.ref: ref %AdlBox = name_ref a1, %a1
@@ -345,10 +351,21 @@ fn TestInvalid(
 // CHECK:STDOUT:   %SwapPair.specific_fn.loc59: <specific function> = specific_function %SwapPair.ref.loc59, @SwapPair(constants.%Swap.facet.d15) [concrete = constants.%SwapPair.specific_fn.92d]
 // CHECK:STDOUT:   %SwapPair.call.loc59: init %empty_tuple.type = call %SwapPair.specific_fn.loc59(%a1.ref, %a2.ref)
 // CHECK:STDOUT:   %SwapPair.ref.loc60: %SwapPair.type = name_ref SwapPair, file.%SwapPair.decl [concrete = constants.%SwapPair]
-// CHECK:STDOUT:   %f1.loc60: type = type_literal constants.%f1 [concrete = constants.%f1]
-// CHECK:STDOUT:   %.loc60_12: type = ref_tag %f1.loc60
-// CHECK:STDOUT:   %f2.loc60: type = type_literal constants.%f2 [concrete = constants.%f2]
-// CHECK:STDOUT:   %.loc60_20: type = ref_tag %f2.loc60
+// CHECK:STDOUT:   %fr1.ref: ref %FriendBox = name_ref fr1, %fr1
+// CHECK:STDOUT:   %.loc60_12: %FriendBox = ref_tag %fr1.ref
+// CHECK:STDOUT:   %fr2.ref: ref %FriendBox = name_ref fr2, %fr2
+// CHECK:STDOUT:   %.loc60_21: %FriendBox = ref_tag %fr2.ref
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %Swap.facet.loc60_28.1: %Swap.type = facet_value constants.%FriendBox, (constants.%custom_witness.ce4e20.2) [concrete = constants.%Swap.facet.d6a]
+// CHECK:STDOUT:   %.loc60_28.1: %Swap.type = converted constants.%FriendBox, %Swap.facet.loc60_28.1 [concrete = constants.%Swap.facet.d6a]
+// CHECK:STDOUT:   %Swap.facet.loc60_28.2: %Swap.type = facet_value constants.%FriendBox, (constants.%custom_witness.ce4e20.2) [concrete = constants.%Swap.facet.d6a]
+// CHECK:STDOUT:   %.loc60_28.2: %Swap.type = converted constants.%FriendBox, %Swap.facet.loc60_28.2 [concrete = constants.%Swap.facet.d6a]
+// CHECK:STDOUT:   %Swap.facet.loc60_28.3: %Swap.type = facet_value constants.%FriendBox, (constants.%custom_witness.ce4e20.2) [concrete = constants.%Swap.facet.d6a]
+// CHECK:STDOUT:   %.loc60_28.3: %Swap.type = converted constants.%FriendBox, %Swap.facet.loc60_28.3 [concrete = constants.%Swap.facet.d6a]
+// CHECK:STDOUT:   %Swap.facet.loc60_28.4: %Swap.type = facet_value constants.%FriendBox, (constants.%custom_witness.ce4e20.2) [concrete = constants.%Swap.facet.d6a]
+// CHECK:STDOUT:   %.loc60_28.4: %Swap.type = converted constants.%FriendBox, %Swap.facet.loc60_28.4 [concrete = constants.%Swap.facet.d6a]
+// CHECK:STDOUT:   %SwapPair.specific_fn.loc60: <specific function> = specific_function %SwapPair.ref.loc60, @SwapPair(constants.%Swap.facet.d6a) [concrete = constants.%SwapPair.specific_fn.895]
+// CHECK:STDOUT:   %SwapPair.call.loc60: init %empty_tuple.type = call %SwapPair.specific_fn.loc60(%fr1.ref, %fr2.ref)
 // CHECK:STDOUT:   %SwapPair.ref.loc61: %SwapPair.type = name_ref SwapPair, file.%SwapPair.decl [concrete = constants.%SwapPair]
 // CHECK:STDOUT:   %m1.ref: ref %MemberBox = name_ref m1, %m1
 // CHECK:STDOUT:   %.loc61_12: %MemberBox = ref_tag %m1.ref
@@ -371,13 +388,13 @@ fn TestInvalid(
 // CHECK:STDOUT:   %p2.ref: ref %Pair = name_ref p2, %p2
 // CHECK:STDOUT:   %.loc62_20: %Pair = ref_tag %p2.ref
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Swap.facet.loc62_26.1: %Swap.type = facet_value constants.%Pair, (constants.%custom_witness.ce4e20.2) [concrete = constants.%Swap.facet.f1a]
+// CHECK:STDOUT:   %Swap.facet.loc62_26.1: %Swap.type = facet_value constants.%Pair, (constants.%custom_witness.ce4e20.3) [concrete = constants.%Swap.facet.f1a]
 // CHECK:STDOUT:   %.loc62_26.1: %Swap.type = converted constants.%Pair, %Swap.facet.loc62_26.1 [concrete = constants.%Swap.facet.f1a]
-// CHECK:STDOUT:   %Swap.facet.loc62_26.2: %Swap.type = facet_value constants.%Pair, (constants.%custom_witness.ce4e20.2) [concrete = constants.%Swap.facet.f1a]
+// CHECK:STDOUT:   %Swap.facet.loc62_26.2: %Swap.type = facet_value constants.%Pair, (constants.%custom_witness.ce4e20.3) [concrete = constants.%Swap.facet.f1a]
 // CHECK:STDOUT:   %.loc62_26.2: %Swap.type = converted constants.%Pair, %Swap.facet.loc62_26.2 [concrete = constants.%Swap.facet.f1a]
-// CHECK:STDOUT:   %Swap.facet.loc62_26.3: %Swap.type = facet_value constants.%Pair, (constants.%custom_witness.ce4e20.2) [concrete = constants.%Swap.facet.f1a]
+// CHECK:STDOUT:   %Swap.facet.loc62_26.3: %Swap.type = facet_value constants.%Pair, (constants.%custom_witness.ce4e20.3) [concrete = constants.%Swap.facet.f1a]
 // CHECK:STDOUT:   %.loc62_26.3: %Swap.type = converted constants.%Pair, %Swap.facet.loc62_26.3 [concrete = constants.%Swap.facet.f1a]
-// CHECK:STDOUT:   %Swap.facet.loc62_26.4: %Swap.type = facet_value constants.%Pair, (constants.%custom_witness.ce4e20.2) [concrete = constants.%Swap.facet.f1a]
+// CHECK:STDOUT:   %Swap.facet.loc62_26.4: %Swap.type = facet_value constants.%Pair, (constants.%custom_witness.ce4e20.3) [concrete = constants.%Swap.facet.f1a]
 // CHECK:STDOUT:   %.loc62_26.4: %Swap.type = converted constants.%Pair, %Swap.facet.loc62_26.4 [concrete = constants.%Swap.facet.f1a]
 // CHECK:STDOUT:   %SwapPair.specific_fn.loc62: <specific function> = specific_function %SwapPair.ref.loc62, @SwapPair(constants.%Swap.facet.f1a) [concrete = constants.%SwapPair.specific_fn.fa6]
 // CHECK:STDOUT:   %SwapPair.call.loc62: init %empty_tuple.type = call %SwapPair.specific_fn.loc62(%p1.ref, %p2.ref)
@@ -387,13 +404,13 @@ fn TestInvalid(
 // CHECK:STDOUT:   %t2.ref: ref %Tag = name_ref t2, %t2
 // CHECK:STDOUT:   %.loc63_20: %Tag = ref_tag %t2.ref
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Swap.facet.loc63_26.1: %Swap.type = facet_value constants.%Tag, (constants.%custom_witness.ce4e20.3) [concrete = constants.%Swap.facet.f40]
+// CHECK:STDOUT:   %Swap.facet.loc63_26.1: %Swap.type = facet_value constants.%Tag, (constants.%custom_witness.ce4e20.4) [concrete = constants.%Swap.facet.f40]
 // CHECK:STDOUT:   %.loc63_26.1: %Swap.type = converted constants.%Tag, %Swap.facet.loc63_26.1 [concrete = constants.%Swap.facet.f40]
-// CHECK:STDOUT:   %Swap.facet.loc63_26.2: %Swap.type = facet_value constants.%Tag, (constants.%custom_witness.ce4e20.3) [concrete = constants.%Swap.facet.f40]
+// CHECK:STDOUT:   %Swap.facet.loc63_26.2: %Swap.type = facet_value constants.%Tag, (constants.%custom_witness.ce4e20.4) [concrete = constants.%Swap.facet.f40]
 // CHECK:STDOUT:   %.loc63_26.2: %Swap.type = converted constants.%Tag, %Swap.facet.loc63_26.2 [concrete = constants.%Swap.facet.f40]
-// CHECK:STDOUT:   %Swap.facet.loc63_26.3: %Swap.type = facet_value constants.%Tag, (constants.%custom_witness.ce4e20.3) [concrete = constants.%Swap.facet.f40]
+// CHECK:STDOUT:   %Swap.facet.loc63_26.3: %Swap.type = facet_value constants.%Tag, (constants.%custom_witness.ce4e20.4) [concrete = constants.%Swap.facet.f40]
 // CHECK:STDOUT:   %.loc63_26.3: %Swap.type = converted constants.%Tag, %Swap.facet.loc63_26.3 [concrete = constants.%Swap.facet.f40]
-// CHECK:STDOUT:   %Swap.facet.loc63_26.4: %Swap.type = facet_value constants.%Tag, (constants.%custom_witness.ce4e20.3) [concrete = constants.%Swap.facet.f40]
+// CHECK:STDOUT:   %Swap.facet.loc63_26.4: %Swap.type = facet_value constants.%Tag, (constants.%custom_witness.ce4e20.4) [concrete = constants.%Swap.facet.f40]
 // CHECK:STDOUT:   %.loc63_26.4: %Swap.type = converted constants.%Tag, %Swap.facet.loc63_26.4 [concrete = constants.%Swap.facet.f40]
 // CHECK:STDOUT:   %SwapPair.specific_fn.loc63: <specific function> = specific_function %SwapPair.ref.loc63, @SwapPair(constants.%Swap.facet.f40) [concrete = constants.%SwapPair.specific_fn.6de]
 // CHECK:STDOUT:   %SwapPair.call.loc63: init %empty_tuple.type = call %SwapPair.specific_fn.loc63(%t1.ref, %t2.ref)
@@ -445,6 +462,25 @@ fn TestInvalid(
 // CHECK:STDOUT:   %specific_impl_fn.loc47_4.2 => constants.%Op.737d00.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: specific @SwapPair(constants.%Swap.facet.d6a) {
+// CHECK:STDOUT:   %T.patt.loc45_14.2 => constants.%T.patt.54b
+// CHECK:STDOUT:   %T.loc45_14.1 => constants.%Swap.facet.d6a
+// CHECK:STDOUT:   %T.as_type.loc45_34.1 => constants.%FriendBox
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.4b6
+// CHECK:STDOUT:   %a.param_patt.loc45_32.2 => constants.%a.param_patt.837
+// CHECK:STDOUT:   %a.patt.loc45_32.2 => constants.%a.patt.5d3
+// CHECK:STDOUT:   %b.param_patt.loc45_42.2 => constants.%b.param_patt.c15
+// CHECK:STDOUT:   %b.patt.loc45_42.2 => constants.%b.patt.1d2
+// CHECK:STDOUT:
+// CHECK:STDOUT: !definition:
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.e82bed.2
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type => constants.%Swap.WithSelf.Op.type.212
+// CHECK:STDOUT:   %.loc47_4 => constants.%.f24
+// CHECK:STDOUT:   %Swap.lookup_impl_witness => constants.%custom_witness.ce4e20.2
+// CHECK:STDOUT:   %impl.elem0.loc47_4.2 => constants.%Op.737d00.2
+// CHECK:STDOUT:   %specific_impl_fn.loc47_4.2 => constants.%Op.737d00.2
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @SwapPair(constants.%Swap.facet.36b) {
 // CHECK:STDOUT:   %T.patt.loc45_14.2 => constants.%T.patt.54b
 // CHECK:STDOUT:   %T.loc45_14.1 => constants.%Swap.facet.36b
@@ -478,9 +514,9 @@ fn TestInvalid(
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.2c5
 // CHECK:STDOUT:   %Swap.WithSelf.Op.type => constants.%Swap.WithSelf.Op.type.f04
 // CHECK:STDOUT:   %.loc47_4 => constants.%.40a
-// CHECK:STDOUT:   %Swap.lookup_impl_witness => constants.%custom_witness.ce4e20.2
-// CHECK:STDOUT:   %impl.elem0.loc47_4.2 => constants.%Op.737d00.2
-// CHECK:STDOUT:   %specific_impl_fn.loc47_4.2 => constants.%Op.737d00.2
+// CHECK:STDOUT:   %Swap.lookup_impl_witness => constants.%custom_witness.ce4e20.3
+// CHECK:STDOUT:   %impl.elem0.loc47_4.2 => constants.%Op.737d00.3
+// CHECK:STDOUT:   %specific_impl_fn.loc47_4.2 => constants.%Op.737d00.3
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @SwapPair(constants.%Swap.facet.f40) {
@@ -497,9 +533,9 @@ fn TestInvalid(
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.f8a
 // CHECK:STDOUT:   %Swap.WithSelf.Op.type => constants.%Swap.WithSelf.Op.type.581
 // CHECK:STDOUT:   %.loc47_4 => constants.%.38c
-// CHECK:STDOUT:   %Swap.lookup_impl_witness => constants.%custom_witness.ce4e20.3
-// CHECK:STDOUT:   %impl.elem0.loc47_4.2 => constants.%Op.737d00.3
-// CHECK:STDOUT:   %specific_impl_fn.loc47_4.2 => constants.%Op.737d00.3
+// CHECK:STDOUT:   %Swap.lookup_impl_witness => constants.%custom_witness.ce4e20.4
+// CHECK:STDOUT:   %impl.elem0.loc47_4.2 => constants.%Op.737d00.4
+// CHECK:STDOUT:   %specific_impl_fn.loc47_4.2 => constants.%Op.737d00.4
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @SwapPair(constants.%Swap.facet.64e) {

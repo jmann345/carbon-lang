@@ -6,14 +6,10 @@
 #define CARBON_TOOLCHAIN_DRIVER_CARBON_RUNTIMES_H_
 
 #include <filesystem>
-#include <memory>
+#include <optional>
 
 #include "common/error.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
-#include "llvm/Support/ThreadPool.h"
-#include "llvm/TargetParser/Triple.h"
 #include "toolchain/driver/codegen_options.h"
 #include "toolchain/driver/compile_driver.h"
 #include "toolchain/driver/compile_options.h"
@@ -22,14 +18,7 @@
 
 namespace Carbon {
 
-struct CompileOptions;
-
 // Common code for Carbon runtimes builders.
-//
-// Although this class has only a single derivation for building the prelude,
-// we anticipate wanting to build other parts of Core in the future and so
-// design for extensibility.
-// TODO: Build all parts of the Core, not just the prelude.
 class CarbonRuntimesBuilderBase {
  protected:
   CarbonRuntimesBuilderBase(DriverEnv* driver_env,
@@ -53,10 +42,17 @@ class CarbonRuntimesBuilderBase {
   // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 
-class CarbonPreludeBuilder : public CarbonRuntimesBuilderBase {
+// Builds the Carbon Core runtime archive (prelude and non-prelude Core
+// libraries) into the runtimes tree.
+class CarbonCoreBuilder : public CarbonRuntimesBuilderBase {
  public:
-  CarbonPreludeBuilder(DriverEnv* driver_env, Runtimes* runtimes,
-                       const CodegenOptions* codegen_options);
+  // Path to the static archive within the `Runtimes::CarbonCore` component
+  // directory.
+  static constexpr llvm::StringLiteral ArchiveRelativePath =
+      "lib/libcarbon_core.a";
+
+  CarbonCoreBuilder(DriverEnv* driver_env, Runtimes* runtimes,
+                    const CodegenOptions* codegen_options);
   auto Build() && -> ErrorOr<std::filesystem::path>;
 };
 

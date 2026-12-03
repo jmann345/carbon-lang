@@ -44,4 +44,6 @@ libunwind_srcs = [LIBUNWIND_SRCS]
 
 libunwind_copts = [LIBUNWIND_COPTS]
 
-carbon_core_srcs = [PRELUDE_FILES]
+carbon_core_prelude_srcs = [PRELUDE_FILES]
+carbon_core_library_srcs = [CORE_LIBRARY_FILES]
+carbon_core_srcs = carbon_core_prelude_srcs + carbon_core_library_srcs

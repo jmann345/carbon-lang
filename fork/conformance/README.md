@@ -289,7 +289,8 @@ fails if this table is stale):
 
 | Program | Bullet | Kind |
 | --- | --- | --- |
-| `code_org/impl_files_impl_defined_fn.carbon` | Code organization: Implementation files | SKIP |
+| `code_org/core_io_print_str_diff.carbon` | Code organization: Implementation files | differential |
+| `code_org/impl_files_impl_defined_fn.carbon` | Code organization: Implementation files | run |
 | `code_org/impl_files_pair_in_compile.carbon` | Code organization: Implementation files | run |
 | `code_org/import_runtime_let` | Code organization: Importing | multi-unit (2 units) |
 | `code_org/importing_core_library.carbon` | Code organization: Importing | run |

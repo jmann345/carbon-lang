@@ -110,13 +110,13 @@ auto BuildRuntimesSubcommand::RunInternal(DriverEnv& driver_env)
   ClangArchiveRuntimesBuilder<Runtimes::Libcxx> libcxx_builder(
       &runner, driver_env.thread_pool, llvm::Triple(features.target),
       &runtimes);
-  CarbonPreludeBuilder prelude_builder(&driver_env, &runtimes,
-                                       &options_.codegen_options);
+  CarbonCoreBuilder core_builder(&driver_env, &runtimes,
+                                 &options_.codegen_options);
 
   CARBON_RETURN_IF_ERROR(std::move(resource_dir_builder).Wait());
   CARBON_RETURN_IF_ERROR(std::move(lib_unwind_builder).Wait());
   CARBON_RETURN_IF_ERROR(std::move(libcxx_builder).Wait());
-  CARBON_RETURN_IF_ERROR(std::move(prelude_builder).Build());
+  CARBON_RETURN_IF_ERROR(std::move(core_builder).Build());
 
   return runtimes.base_path();
 }

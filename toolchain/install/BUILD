@@ -47,7 +47,7 @@ load(
     "//toolchain/base:runtimes_build_info.bzl",
     "generate_runtimes_build_vars",
 )
-load("//toolchain/runtimes:carbon_runtimes.bzl", "carbon_prelude", "carbon_runtimes_config")
+load("//toolchain/runtimes:carbon_runtimes.bzl", "carbon_core_archive", "carbon_runtimes_config")
 load(
     "install_filegroups.bzl",
     "filtered_toolchain_files",
@@ -295,6 +295,7 @@ filegroup(
         ":carbon-busybox",
         ":clang_hdrs",
         ":core",
+        ":core_library",
         ":install_marker",
         ":libcxx_hdrs",
         ":libcxxabi_hdrs",
@@ -499,9 +500,12 @@ filegroup(
     output_group = "archive",
 )
 
-carbon_prelude(
-    name = "carbon_prelude",
-    srcs = [":core"],
+carbon_core_archive(
+    name = "carbon_core_archive",
+    srcs = [
+        ":core",
+        ":core_library",
+    ],
     target_compatible_with = select({
         ":is_runtimes_build": [],
         "//conditions:default": ["@platforms//:incompatible"],
@@ -611,7 +615,7 @@ filegroup(
 carbon_runtimes_config(
     name = "runtimes_cfg",
     builtins_archive = ":builtins_archive",
-    carbon_prelude_prebuilt = ":carbon_prelude",
+    carbon_core_archive = ":carbon_core_archive",
     clang_hdrs_prefix = "llvm/lib/clang/{0}/include/".format(LLVM_VERSION_MAJOR),
     crt_copts = crt_copts + [
         # Disable all sanitizers for CRT objects.

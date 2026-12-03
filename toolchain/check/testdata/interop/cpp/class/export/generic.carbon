@@ -41,6 +41,24 @@ void FSpecific() {
 }
 ''';
 
+// --- non_type_generic_class.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class FixedArray(N: i32) {
+  var a: array(i32, N);
+}
+alias FixedArray4 = FixedArray(4);
+
+inline Cpp '''
+void FNonTypeClass() {
+  Carbon::FixedArray<3> f;
+  f.a[0] = 1;
+  Carbon::FixedArray4 g;
+  g.a[3] = 2;
+}
+''';
+
 // --- fail_unsupported_specific_arg.carbon
 library "[[@TEST_NAME]]";
 import Cpp;

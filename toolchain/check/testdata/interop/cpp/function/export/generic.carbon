@@ -48,27 +48,29 @@ Carbon::B CallInterfaceF() {
 ''';
 //@dump-sem-ir-end
 
-// --- fail_todo_non_type_generic.carbon
+// --- non_type_generic.carbon
 library "[[@TEST_NAME]]";
 import Cpp;
 
-// CHECK:STDERR: fail_todo_non_type_generic.carbon:[[@LINE+4]]:1: error: semantics TODO: `binding maps to a non-type template parameter` [SemanticsTodo]
-// CHECK:STDERR: fn NonTypeF[unused N: i32]() {}
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR:
 fn NonTypeF[unused N: i32]() {}
+
+fn BoolNonTypeF[B: bool]() -> i32 {
+  if (B) {
+    return 1;
+  }
+  return 0;
+}
+
+fn MixedNonTypeF[N: i32, T: Core.Copy](x: T) -> T {
+  let unused n: i32 = N;
+  return x;
+}
 
 inline Cpp '''
 void CallNonTypeF() {
-  // CHECK:STDERR: fail_todo_non_type_generic.carbon:[[@LINE+8]]:11: error: no member named 'NonTypeF' in namespace 'Carbon' [CppInteropParseError]
-  // CHECK:STDERR:    20 |   Carbon::NonTypeF<3>();
-  // CHECK:STDERR:       |           ^~~~~~~~
-  // CHECK:STDERR:
-  // CHECK:STDERR: fail_todo_non_type_generic.carbon:[[@LINE+4]]:23: error: expected expression [CppInteropParseError]
-  // CHECK:STDERR:    20 |   Carbon::NonTypeF<3>();
-  // CHECK:STDERR:       |                       ^
-  // CHECK:STDERR:
   Carbon::NonTypeF<3>();
+  Carbon::BoolNonTypeF<true>();
+  Carbon::MixedNonTypeF<4>(10);
 }
 ''';
 

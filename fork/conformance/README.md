@@ -398,7 +398,8 @@ fails if this table is stale):
 | `interop/cpp_fundamental_types.carbon` | Stdlib C++ interop: transparent fundamental-type mapping | run |
 | `interop/cpp_generic_export_deduced_builtin.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | run |
 | `interop/cpp_generic_export_interface_dispatch.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | run |
-| `interop/cpp_generic_export_nontype_param.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | SKIP |
+| `interop/cpp_generic_export_nontype_param.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | run |
+| `interop/cpp_generic_export_nontype_param_diff.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | differential |
 | `interop/cpp_iostream.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | run |
 | `interop/cpp_iterate_generic_adl_range.carbon` | Stdlib C++ interop: transparent iteration-abstraction mapping | run |
 | `interop/cpp_iterate_generic_member_range.carbon` | Stdlib C++ interop: transparent iteration-abstraction mapping | run |

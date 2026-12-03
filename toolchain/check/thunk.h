@@ -45,12 +45,11 @@ auto BuildThunkDefinition(Context& context,
 // through an explicit output parameter. If export_as_constructor is true, the
 // output parameter comes before all other parameters (to match the Itanium ABI
 // for constructors), and otherwise it comes after.
-auto BuildThunkDefinitionForExport(Context& context,
-                                   SemIR::FunctionId thunk_function_id,
-                                   SemIR::FunctionId callee_function_id,
-                                   SemIR::InstId thunk_id,
-                                   SemIR::InstId callee_id,
-                                   bool export_as_constructor) -> void;
+auto BuildThunkDefinitionForExport(
+    Context& context, SemIR::FunctionId thunk_function_id,
+    SemIR::FunctionId callee_function_id, SemIR::InstId thunk_id,
+    SemIR::InstId callee_id, bool export_as_constructor,
+    SemIR::SpecificId callee_specific_id = SemIR::SpecificId::None) -> void;
 
 // Build a function that destroys an object of the given class.
 auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,

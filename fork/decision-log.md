@@ -96,8 +96,13 @@ deliberations are archived in git history at commit `cb7821735`.
     and owning `Core.StringBuf` (`docs/design/strings.md`).
 -   **F-015 & F-016 (Optional & Adapter destruction):** `Core.Optional(T)`
     comparisons, checked `Get`, ownership/destruction, and adapters destroyed as
-    their adapted type (`docs/design/optional.md`). Matching `Core.Optional`
-    waits on upstream's `Core.Match` design.
+    their adapted type (`docs/design/optional.md`). `Core.Match` ships through a
+    checked-generic `ViewType`/`MatchView` boundary (`core/prelude/match.carbon`
+    and `TryConvertCoreMatchScrutinee`), preserving the user-facing `.Some` /
+    `.None()` syntax while isolating the swap to upstream's `Continuation`/`Op`
+    protocol once nested interfaces, `let template` associated constants,
+    `extend require` in interfaces, and cross-library template instantiation
+    land.
 -   **F-017, F-018, F-019:** Reserved and unused (operator export `OX-1` parked;
     variadics `VA-1/VA-2` and templates `TP-1/TP-2` follow upstream designs).
 -   **F-020 (`std::optional` / `std::variant` interop):** Value conversion

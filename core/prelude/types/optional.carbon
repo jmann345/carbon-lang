@@ -7,12 +7,14 @@ package Core library "prelude/types/optional";
 import library "prelude/copy";
 import library "prelude/default";
 import library "prelude/destroy";
+import library "prelude/match";
 import library "prelude/operators/as";
 import library "prelude/operators/bitwise";
 import library "prelude/try";
 import library "prelude/operators/comparison";
 import library "prelude/types/maybe_unformed";
 import library "prelude/types/string";
+import library "prelude/types/uint";
 // TODO: Decide how to expose this in the public API.
 private interface OptionalStorage {
   let Type: Destroy;
@@ -375,4 +377,22 @@ fn Optional(T: OptionalStorage).Get(self) -> T {
     FailStop("carbon: Core.Optional.Get on an empty value; terminating\n");
   }
   return T.Get(self as T.Type);
+}
+
+// Choice view carrying the alternatives of `Core.Optional(T)` for `Core.Match`.
+// `None()` takes an empty parameter list to match the factory function
+// `Optional(T).None()`.
+choice OptionalMatchView(T: type) {
+  Some(value: T),
+  None()
+}
+
+final impl forall [T: Destroy & OptionalStorage] Optional(T) as Match
+    where .ViewType = OptionalMatchView(T) {
+  fn MatchView(self) -> OptionalMatchView(T) {
+    if (self.HasValue()) {
+      return OptionalMatchView(T).Some(self.Get());
+    }
+    return OptionalMatchView(T).None();
+  }
 }

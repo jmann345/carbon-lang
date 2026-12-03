@@ -16,29 +16,30 @@ CMake looks up for a language it does not know itself, plus one helper file:
 | `CMakeCarbonCompiler.cmake.in`         | The per-build compiler file CMake writes into `CMakeFiles/<version>/`.                                                                                                                             |
 | `CMakeCarbonInformation.cmake`         | The compile, link and archive rules, the include and define flags, and the per-configuration flag defaults.                                                                                       |
 | `CMakeTestCarbonCompiler.cmake`        | The `try_compile` of a one-line program that proves the compiler works.                                                                                                                            |
+| `CarbonConfig.cmake`                   | Package configuration file installed at `lib/carbon/cmake/CarbonConfig.cmake` for `find_package(Carbon CONFIG)`: adds the module directory to `CMAKE_MODULE_PATH`, seeds compiler paths, and includes `CarbonTargets.cmake`. |
 | `CarbonTargets.cmake`                  | `carbon_add_library`, `carbon_add_executable` and `carbon_add_core_library`: whole-package compilation on top of CMake's one-object-per-source rule, and the Core `io` library as a target.       |
 
 ## Using it
 
-Put this directory on `CMAKE_MODULE_PATH` before `project()` and name the
-language:
+With an installed Carbon toolchain, use `find_package(Carbon CONFIG REQUIRED)`
+before `project()` (pointing CMake at the unpacked toolchain prefix by way of
+`-DCMAKE_PREFIX_PATH=<toolchain>`, `-DCarbon_ROOT=<toolchain>`, or
+`<toolchain>/bin` on `PATH`):
 
 ```cmake
 cmake_minimum_required(VERSION 3.28)
-list(APPEND CMAKE_MODULE_PATH "<path to this checkout>/cmake")
+find_package(Carbon CONFIG REQUIRED)
 project(my_project LANGUAGES Carbon)
-include(CarbonTargets)
 
 carbon_add_core_library(io)
 add_executable(hello hello.carbon)
 target_link_libraries(hello PRIVATE Carbon::core_io)
 ```
 
-CMake finds the toolchain through the `CMAKE_Carbon_COMPILER` cache entry
-(`-DCMAKE_Carbon_COMPILER=<toolchain directory>/bin/carbon`), the `CARBON`
-environment variable, or `carbon` on `PATH`. A mixed Carbon and C++ project
-also names `CXX` and should point `CMAKE_CXX_COMPILER` at the toolchain's own
-`lib/carbon/llvm/bin/clang++`; the example project shows the pattern.
+You can also call `find_package(Carbon CONFIG REQUIRED)` after
+`project(my_project LANGUAGES NONE)` and then call `enable_language(Carbon)`.
+User-set `CMAKE_Carbon_COMPILER` and `CMAKE_CXX_COMPILER` cache entries always
+override the defaults seeded by `CarbonConfig.cmake`.
 
 The user guide is [Build systems: CMake and Make](/docs/guides/build_systems.md)
 and the worked example is [examples/cmake](/examples/cmake/README.md), which
@@ -48,8 +49,8 @@ generator and a plain Makefile.
 
 ## Installation
 
-The modules are not yet installed into the toolchain tree, so there is no
-`find_package(Carbon CONFIG)`; a project reaches them through
-`CMAKE_MODULE_PATH` as above. Installing them beside the Bazel files under
-`lib/carbon/` with a `CarbonConfig.cmake` is fork ledger item W-128
-(`fork/inventory/work-items.json`).
+The modules in this directory (including `CarbonConfig.cmake`) are packaged into
+`lib/carbon/cmake/` of the installed toolchain tree alongside the Bazel files in
+`lib/carbon/bazel/`. CMake's config-mode package search locates
+`<prefix>/lib/carbon/cmake/CarbonConfig.cmake` automatically when `<prefix>` is
+supplied through `CMAKE_PREFIX_PATH`, `Carbon_ROOT`, or `PATH`.

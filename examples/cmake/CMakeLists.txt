@@ -2,44 +2,29 @@
 # Exceptions. See /LICENSE for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-# An example project built with the Carbon toolchain through CMake's language
-# support in /cmake (see /docs/guides/build_systems.md). It builds three
-# programs: `hello` (one Carbon file), `widget_main` (a two-file Carbon
-# package consumed through a static library) and `mixed` (Carbon calling C++
-# compiled by the toolchain's own drop-in clang++).
+# An example project built with the Carbon toolchain through the CMake package
+# installed at lib/carbon/cmake/CarbonConfig.cmake (see
+# /docs/guides/build_systems.md). It builds three programs: `hello` (one Carbon
+# file), `widget_main` (a two-file Carbon package consumed through a static
+# library) and `mixed` (Carbon calling C++ compiled by the toolchain's own
+# drop-in clang++).
 cmake_minimum_required(VERSION 3.28)
 
-# The toolchain directory (the unpacked tarball, the parent of bin/carbon)
-# comes from the CARBON_TOOLCHAIN cache entry, else the environment variable
-# of the same name, else `carbon` on PATH: bin/carbon is a symlink to
-# lib/carbon/carbon-busybox, so its real path needs three steps up. This block
-# must run BEFORE project(): it seeds the compilers, which cannot change
-# afterwards. A user-set CMAKE_Carbon_COMPILER or CMAKE_CXX_COMPILER wins.
+# Locate the installed Carbon toolchain via `find_package(Carbon CONFIG)`.
+# Users can point CMake at an unpacked toolchain directory with standard
+# `-DCMAKE_PREFIX_PATH=<dir>` or `-DCarbon_ROOT=<dir>`, with
+# `-DCARBON_TOOLCHAIN=<dir>` (or the `CARBON_TOOLCHAIN` environment variable),
+# or by putting `<dir>/bin` on `PATH`. This runs BEFORE `project()` so
+# `CarbonConfig.cmake` adds `lib/carbon/cmake/` to `CMAKE_MODULE_PATH` and
+# seeds `CMAKE_Carbon_COMPILER` / `CMAKE_CXX_COMPILER` (user-set compilers
+# always win).
 if(NOT CARBON_TOOLCHAIN AND NOT "$ENV{CARBON_TOOLCHAIN}" STREQUAL "")
   set(CARBON_TOOLCHAIN "$ENV{CARBON_TOOLCHAIN}" CACHE PATH
     "Carbon toolchain directory (the parent of bin/carbon)")
 endif()
-if(NOT CARBON_TOOLCHAIN)
-  find_program(_carbon_on_path carbon)
-  if(_carbon_on_path)
-    get_filename_component(_carbon_busybox "${_carbon_on_path}" REALPATH)
-    get_filename_component(_carbon_dir "${_carbon_busybox}" PATH)
-    get_filename_component(_carbon_dir "${_carbon_dir}" PATH)
-    get_filename_component(CARBON_TOOLCHAIN "${_carbon_dir}" PATH)
-  endif()
-endif()
-if(CARBON_TOOLCHAIN)
-  if(NOT CMAKE_Carbon_COMPILER)
-    set(CMAKE_Carbon_COMPILER "${CARBON_TOOLCHAIN}/bin/carbon")
-  endif()
-  if(NOT CMAKE_CXX_COMPILER)
-    set(CMAKE_CXX_COMPILER "${CARBON_TOOLCHAIN}/lib/carbon/llvm/bin/clang++")
-  endif()
-endif()
-# The compilers seeded above are not cache entries, so CMake's own
-# compiler-change detection never sees a changed CARBON_TOOLCHAIN: a build
-# directory keeps the toolchain of its first configure. Refuse a mismatch
-# rather than silently building with the old one.
+
+# Compilers are fixed at the first configure: refuse a mismatched
+# `CARBON_TOOLCHAIN` rather than silently building with the old one.
 if(DEFINED _CARBON_TOOLCHAIN_CONFIGURED
     AND NOT _CARBON_TOOLCHAIN_CONFIGURED STREQUAL CARBON_TOOLCHAIN)
   message(FATAL_ERROR
@@ -50,12 +35,18 @@ endif()
 set(_CARBON_TOOLCHAIN_CONFIGURED "${CARBON_TOOLCHAIN}" CACHE INTERNAL
   "The CARBON_TOOLCHAIN this build directory was configured with")
 
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../cmake")
-project(carbon_cmake_example LANGUAGES Carbon CXX)
-include(CarbonTargets)
+if(CARBON_TOOLCHAIN)
+  find_package(Carbon CONFIG REQUIRED
+    PATHS "${CARBON_TOOLCHAIN}"
+    NO_DEFAULT_PATH)
+else()
+  find_package(Carbon CONFIG REQUIRED)
+endif()
 
-# Core's `io` library: `carbon link` adds only the prelude objects, so
-# programs calling Core.PrintStr link this archive explicitly.
+project(carbon_cmake_example LANGUAGES Carbon CXX)
+
+# Core's `io` library: programs calling Core.PrintStr link this archive
+# explicitly when `carbon link` does not supply Core library impl objects.
 carbon_add_core_library(io)
 
 # One Carbon file: plain add_executable works.

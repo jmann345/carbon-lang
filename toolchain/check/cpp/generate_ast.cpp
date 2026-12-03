@@ -9,6 +9,7 @@
 
 #include "clang/AST/ASTContext.h"
 #include "clang/AST/Decl.h"
+#include "clang/AST/DeclTemplate.h"
 #include "clang/AST/Mangle.h"
 #include "clang/Basic/DiagnosticParse.h"
 #include "clang/Basic/FileManager.h"
@@ -127,10 +128,14 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
       llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool override {
     if (const auto* function_template_decl =
             llvm::dyn_cast<clang::FunctionTemplateDecl>(decl)) {
-      return ExportFunctionSpecializationToCpp(
-          *context_,
-          const_cast<clang::FunctionTemplateDecl*>(function_template_decl),
-          template_args);
+      auto* mutable_decl =
+          const_cast<clang::FunctionTemplateDecl*>(function_template_decl);
+      if (ExportConceptCheckSpecializationToCpp(*context_, mutable_decl,
+                                                template_args)) {
+        return true;
+      }
+      return ExportFunctionSpecializationToCpp(*context_, mutable_decl,
+                                               template_args);
     }
 
     if (const auto* class_template_decl =
@@ -168,7 +173,9 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   // Map a Carbon entity to a Clang NamedDecl. Returns null if the entity cannot
   // currently be represented in C++. A Carbon `overload fn` set maps to the
   // list of its exportable members' declarations.
-  auto MapInstIdToClangDeclOrType(LookupResult lookup)
+  auto MapInstIdToClangDeclOrType(LookupResult lookup,
+                                  clang::DeclContext* decl_context,
+                                  clang::IdentifierInfo* identifier)
       -> std::variant<clang::NamedDecl*, clang::QualType, NamedDeclList>;
 
   // Get a current best-effort location for the current position within C++
@@ -199,13 +206,24 @@ char CarbonExternalASTSource::id;
 
 }  // namespace
 
-auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(LookupResult lookup)
+auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
+    LookupResult lookup, clang::DeclContext* decl_context,
+    clang::IdentifierInfo* identifier)
     -> std::variant<clang::NamedDecl*, clang::QualType, NamedDeclList> {
   auto target_inst_id = lookup.scope_result.target_inst_id();
   auto target_const_id = context_->constant_values().Get(target_inst_id);
   auto target_inst = context_->constant_values().GetInst(target_const_id);
 
   if (target_inst.type_id() == SemIR::TypeType::TypeId) {
+    if (context_->ast_context().getLangOpts().CPlusPlus20 &&
+        target_const_id != SemIR::TypeType::ConstantId &&
+        target_inst.Is<SemIR::FacetType>()) {
+      if (auto* concept_decl = ExportFacetTypeAsConceptToCpp(
+              *context_, SemIR::LocId(target_inst_id), target_inst_id,
+              target_const_id, decl_context, identifier)) {
+        return concept_decl;
+      }
+    }
     auto type_id =
         context_->types().GetTypeIdForTypeConstantId(target_const_id);
     auto type = MapToCppType(*context_, type_id);
@@ -218,18 +236,18 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(LookupResult lookup)
 
   CARBON_KIND_SWITCH(target_inst) {
     case CARBON_KIND(SemIR::Namespace namespace_info): {
-      auto* decl_context =
+      auto* namespace_decl_context =
           ExportNameScopeToCpp(*context_, SemIR::LocId(target_inst_id),
                                namespace_info.name_scope_id);
-      if (!decl_context) {
+      if (!namespace_decl_context) {
         return nullptr;
       }
-      if (isa<clang::TranslationUnitDecl>(decl_context)) {
+      if (isa<clang::TranslationUnitDecl>(namespace_decl_context)) {
         context_->TODO(GetCurrentCppLocId(),
                        "interop with translation unit decl");
         return nullptr;
       }
-      return cast<clang::NamedDecl>(decl_context);
+      return cast<clang::NamedDecl>(namespace_decl_context);
     }
     case SemIR::StructValue::Kind: {
       auto type_inst_id =
@@ -242,6 +260,21 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(LookupResult lookup)
                      context_->insts().TryGetAs<SemIR::GenericClassType>(
                          type_inst_id)) {
         return ExportGenericClassToCpp(*context_, *generic_class);
+      } else if (context_->ast_context().getLangOpts().CPlusPlus20) {
+        if (auto generic_interface =
+                context_->insts().TryGetAs<SemIR::GenericInterfaceType>(
+                    type_inst_id)) {
+          return ExportGenericInterfaceAsConceptToCpp(
+              *context_, SemIR::LocId(target_inst_id), *generic_interface,
+              decl_context, identifier);
+        }
+        if (auto generic_constraint =
+                context_->insts().TryGetAs<SemIR::GenericNamedConstraintType>(
+                    type_inst_id)) {
+          return ExportGenericNamedConstraintAsConceptToCpp(
+              *context_, SemIR::LocId(target_inst_id), *generic_constraint,
+              decl_context, identifier);
+        }
       }
 
       return nullptr;
@@ -397,11 +430,26 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       LookupQualifiedName(*context_, SemIR::LocId::None, name_id, lookup_scopes,
                           /*required=*/false);
   if (!result.scope_result.is_found()) {
+    if (decl_name.getNameKind() == clang::DeclarationName::Identifier) {
+      if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl)) {
+        if (auto carbon_class =
+                SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), record_decl)) {
+          auto impl_decls = ExportImplMethodsToCpp(
+              *context_, record_decl, carbon_class->first, name_id);
+          if (!impl_decls.empty()) {
+            SetExternalVisibleDeclsForName(decl_context, decl_name, impl_decls);
+            return true;
+          }
+        }
+      }
+    }
     return false;
   }
 
   // Map the found Carbon entity to a Clang NamedDecl.
-  CARBON_KIND_SWITCH(MapInstIdToClangDeclOrType(result)) {
+  CARBON_KIND_SWITCH(MapInstIdToClangDeclOrType(
+                         result, const_cast<clang::DeclContext*>(decl_context),
+                         identifier)) {
     case CARBON_KIND(clang::NamedDecl* clang_decl): {
       if (clang_decl) {
         SetExternalVisibleDeclsForName(decl_context, decl_name, {clang_decl});

@@ -50,7 +50,10 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     bullet graduates to `DONE` only with at least 3 non-trivial runtime
     programs, at least 1 `.diff.cpp` oracle (or bidirectional interop test),
     negative diagnostic `file_test` coverage, and clean `--optimize=speed`
-    execution (plus multi-OS verification where claimed).
+    execution (plus multi-OS verification where claimed). Project-wide
+    blockers-first and logical dependency order (`fork/blockers.json`) are
+    enforced deterministically by `fork/ci/check_blockers_first.py` across
+    `Fork CI`, `.agents/hooks.json`, and `.claude/settings.json`.
 -   **R4. Small, orthogonal PRs with real unit tests.** Target at most ~400
     changed C++ lines per feature PR (upstream-sync PRs are exempt from the line
     target). Do not stack multi-PR queues. Add C++ `*_test.cpp` unit tests for

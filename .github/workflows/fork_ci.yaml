@@ -98,10 +98,12 @@ jobs:
           set -euo pipefail
           python3 -B fork/conformance/runner.py --self-test
           python3 -B fork/ci/check_oracle_integrity.py --self-test
+          python3 -B fork/ci/check_blockers_first.py --self-test
           python3 -B fork/ci/check_oracle_integrity.py \
             --check-workflows fork/ci/tracked_workflows.txt
 
-      - name: Anti-Goodhart PR diff guard (base-revision guard when present)
+      - name:
+          Anti-Goodhart PR diff & blockers-first guard (base-revision guards)
         if: github.event_name == 'pull_request'
         run: |
           set -euo pipefail
@@ -115,6 +117,27 @@ jobs:
           python3 -B "$GUARD" \
             --check-diff "$BASE" HEAD \
             --check-workflows fork/ci/tracked_workflows.txt
+
+          BLOCKER_GUARD="fork/ci/check_blockers_first.py"
+          BLOCKER_MANIFEST="fork/blockers.json"
+          if git cat-file -e "$BASE:fork/ci/check_blockers_first.py" 2>/dev/null; then
+            git show "$BASE:fork/ci/check_blockers_first.py" \
+              > "$RUNNER_TEMP/base_blockers_guard.py"
+            BLOCKER_GUARD="$RUNNER_TEMP/base_blockers_guard.py"
+          fi
+          if git cat-file -e "$BASE:fork/blockers.json" 2>/dev/null; then
+            git show "$BASE:fork/blockers.json" \
+              > "$RUNNER_TEMP/base_blockers.json"
+            BLOCKER_MANIFEST="$RUNNER_TEMP/base_blockers.json"
+          fi
+          python3 -B "$BLOCKER_GUARD" \
+            --repo . \
+            --manifest "$BLOCKER_MANIFEST" \
+            --base-ref "$BASE" \
+            --check-branch "${{ github.head_ref }}"
+          python3 -B "$BLOCKER_GUARD" \
+            --repo . \
+            --check-manifest-diff "$BASE" HEAD
 
       - name: Run prek on changed files (plus repo-wide check-links)
         if: github.event_name == 'pull_request'

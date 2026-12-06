@@ -71,12 +71,18 @@ def _git(repo: Path, args: list[str]) -> subprocess.CompletedProcess[str]:
 
 
 def load_config(
-    repo: Path, fallback_manifest: Path | None = None
+    repo: Path,
+    manifest: Path | None = None,
+    fallback_manifest: Path | None = None,
 ) -> dict[str, Any]:
-    """Load `fork/blockers.json` from the repo (or fallback manifest)."""
-    candidates: list[Path] = [repo / "fork" / "blockers.json"]
-    if fallback_manifest is not None:
-        candidates.append(fallback_manifest)
+    """Load `fork/blockers.json` from explicit path, repo, or fallback."""
+    candidates: list[Path] = []
+    if manifest is not None:
+        candidates.append(manifest)
+    else:
+        candidates.append(repo / "fork" / "blockers.json")
+        if fallback_manifest is not None:
+            candidates.append(fallback_manifest)
     for path in candidates:
         if path.is_file():
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -745,6 +751,94 @@ def handle_claude_hook(repo: Path, fallback_manifest: Path | None) -> int:
     return 0
 
 
+def _has_manifest_allow_trailer(
+    repo: Path, base_ref: str, head_ref: str
+) -> bool:
+    """Return True if a non-merge commit authorizes manifest weakening."""
+    res = _git(
+        repo,
+        ["log", "--no-merges", "--format=%B", f"{base_ref}..{head_ref}"],
+    )
+    if res.returncode != 0:
+        return False
+    for line in res.stdout.splitlines():
+        if line.strip() == "ALLOW-ORACLE-CHANGE: fork/blockers.json":
+            return True
+    return False
+
+
+def check_manifest_diff(
+    repo: Path, base_ref: str, head_ref: str
+) -> tuple[bool, str]:
+    """Ensure `fork/blockers.json` edits do not delete/weaken unresolved nodes.
+
+    Adding new blockers or dependencies is always allowed. Deleting an
+    unresolved blocker/feature, changing its `resolution_check`, or removing
+    any `depends_on` edge on an unresolved node requires an explicit
+    `ALLOW-ORACLE-CHANGE: fork/blockers.json` trailer on a non-merge commit.
+    """
+    head_show = _git(repo, ["show", f"{head_ref}:fork/blockers.json"])
+    if head_show.returncode != 0:
+        return False, "fork/blockers.json is missing at head"
+    head_cfg = json.loads(head_show.stdout)
+    validate_config(head_cfg)
+
+    base_show = _git(repo, ["show", f"{base_ref}:fork/blockers.json"])
+    if base_show.returncode != 0:
+        return True, "fork/blockers.json newly added (valid DAG)"
+
+    base_cfg = json.loads(base_show.stdout)
+    base_state = compute_state(repo, base_cfg, base_ref=base_ref)
+    head_nodes: dict[str, dict[str, Any]] = {}
+    for sec in ("repo_blockers", "feature_dag"):
+        for entry in head_cfg.get(sec, []):
+            head_nodes[entry["id"]] = entry
+
+    violations: list[str] = []
+    for nid, base_node in base_state["all_nodes"].items():
+        if base_state["resolved"][nid]:
+            continue
+        if nid not in head_nodes:
+            violations.append(
+                f"Removed unresolved node `{nid}` from fork/blockers.json"
+            )
+            continue
+        head_node = head_nodes[nid]
+        if head_node.get("resolution_check") != base_node.get(
+            "resolution_check"
+        ):
+            violations.append(
+                f"Altered `resolution_check` on unresolved node `{nid}`"
+            )
+        base_deps = set(base_node.get("depends_on", []))
+        head_deps = set(head_node.get("depends_on", []))
+        dropped = sorted(base_deps - head_deps)
+        if dropped:
+            violations.append(
+                f"Removed prerequisite(s) {dropped} from unresolved `{nid}`"
+            )
+        if base_node.get("_section") == "repo_blockers":
+            base_globs = set(base_node.get("allowed_branch_globs", []))
+            head_globs = set(head_node.get("allowed_branch_globs", []))
+            added_globs = sorted(head_globs - base_globs)
+            if added_globs:
+                violations.append(
+                    f"Widened allowed_branch_globs ({added_globs}) on "
+                    f"unresolved repo blocker `{nid}`"
+                )
+
+    if violations and not _has_manifest_allow_trailer(repo, base_ref, head_ref):
+        lines = [
+            "BLOCKED (anti-Goodhart manifest guard): fork/blockers.json "
+            "weakened unresolved blocker/dependency rules without "
+            "`ALLOW-ORACLE-CHANGE: fork/blockers.json`:"
+        ]
+        lines.extend(f"  - {v}" for v in violations)
+        return False, "\n".join(lines)
+
+    return True, "fork/blockers.json manifest diff: OK"
+
+
 def run_self_test() -> int:
     """Deterministic unit tests for schema, cycles, and hook gating."""
     cyclic_cfg = {
@@ -914,6 +1008,63 @@ def run_self_test() -> int:
         )
         assert ok, reason
 
+        (repo / "fork").mkdir(exist_ok=True)
+        cfg_open = {
+            "schema_version": 1,
+            "repo_blockers": [
+                {
+                    "id": "open-blk",
+                    "priority": 1,
+                    "summary": "Still open",
+                    "allowed_branch_globs": ["dev/open-blk*"],
+                    "resolution_check": {
+                        "kind": "file_exists",
+                        "path": "never_created.txt",
+                    },
+                }
+            ],
+            "feature_dag": [
+                {
+                    "id": "feat-x",
+                    "summary": "X",
+                    "branch_globs": ["dev/feat-x*"],
+                    "depends_on": ["open-blk"],
+                    "resolution_check": {
+                        "kind": "file_exists",
+                        "path": "never_x.txt",
+                    },
+                }
+            ],
+        }
+        (repo / "fork" / "blockers.json").write_text(
+            json.dumps(cfg_open), encoding="utf-8"
+        )
+        assert _git(repo, ["add", "fork/blockers.json"]).returncode == 0
+        assert _git(repo, ["commit", "-m", "add blockers"]).returncode == 0
+        m_base = _git(repo, ["rev-parse", "HEAD"]).stdout.strip()
+
+        weakened = json.loads(json.dumps(cfg_open))
+        weakened["feature_dag"][0]["depends_on"] = []
+        (repo / "fork" / "blockers.json").write_text(
+            json.dumps(weakened), encoding="utf-8"
+        )
+        assert _git(repo, ["add", "fork/blockers.json"]).returncode == 0
+        assert _git(repo, ["commit", "-m", "drop dep"]).returncode == 0
+        ok, reason = check_manifest_diff(repo, m_base, "HEAD")
+        assert not ok and "feat-x" in reason, (ok, reason)
+
+        trailer_msg = (
+            "Authorize edit\n\nALLOW-ORACLE-CHANGE: fork/blockers.json"
+        )
+        assert (
+            _git(
+                repo, ["commit", "--allow-empty", "-m", trailer_msg]
+            ).returncode
+            == 0
+        )
+        ok, reason = check_manifest_diff(repo, m_base, "HEAD")
+        assert ok, reason
+
     print("check_blockers_first self-test: OK (all assertions passed)")
     return 0
 
@@ -921,6 +1072,7 @@ def run_self_test() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=detect_default_repo())
+    parser.add_argument("--manifest", type=Path, default=None)
     parser.add_argument(
         "--fallback-manifest",
         type=Path,
@@ -932,6 +1084,9 @@ def main() -> int:
     )
     parser.add_argument("--status", action="store_true")
     parser.add_argument("--check-branch", default=None)
+    parser.add_argument(
+        "--check-manifest-diff", nargs=2, metavar=("BASE", "HEAD")
+    )
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
 
@@ -944,7 +1099,17 @@ def main() -> int:
     if args.hook == "claude":
         return handle_claude_hook(args.repo, args.fallback_manifest)
 
-    config = load_config(args.repo, fallback_manifest=args.fallback_manifest)
+    if args.check_manifest_diff is not None:
+        base_ref, head_ref = args.check_manifest_diff
+        ok, reason = check_manifest_diff(args.repo, base_ref, head_ref)
+        print(reason)
+        return 0 if ok else 1
+
+    config = load_config(
+        args.repo,
+        manifest=args.manifest,
+        fallback_manifest=args.fallback_manifest,
+    )
     if args.check_branch is not None:
         allowed, reason = evaluate_branch(
             args.repo, config, args.check_branch, base_ref=args.base_ref

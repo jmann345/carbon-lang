@@ -1951,11 +1951,13 @@ static auto CollectDirectBaseEdges(
   }
   const auto& class_info = context.classes().Get(class_type->class_id);
 
+  auto object_repr_id =
+      class_info.GetObjectRepr(context.sem_ir(), class_type->specific_id);
   if (class_info.scope_id.has_value() &&
       context.name_scopes().Get(class_info.scope_id).is_cpp_scope() &&
-      class_info.object_repr_id.has_value()) {
-    if (auto custom_layout = context.types().TryGetAs<SemIR::CustomLayoutType>(
-            class_info.object_repr_id)) {
+      object_repr_id.has_value()) {
+    if (auto custom_layout =
+            context.types().TryGetAs<SemIR::CustomLayoutType>(object_repr_id)) {
       auto fields = context.struct_type_fields().Get(custom_layout->fields_id);
       for (auto [idx, field] : llvm::enumerate(fields)) {
         if (field.name_id != SemIR::NameId::Base) {

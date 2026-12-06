@@ -31,12 +31,11 @@ fn GenericEq[T: Core.Eq](a: T, b: T) -> i32 {
 
 fn Run() -> i32 {
   var seed: i32 = 23;
-  var arr: [i32; 4] = (
-      NextStep(ref seed),
-      NextStep(ref seed),
-      NextStep(ref seed),
-      NextStep(ref seed),
-  );
+  let v0: i32 = NextStep(ref seed);
+  let v1: i32 = NextStep(ref seed);
+  let v2: i32 = NextStep(ref seed);
+  let v3: i32 = NextStep(ref seed);
+  var arr: array(i32, 4) = (v0, v1, v2, v3);
   // Make two elements hold identical values at distinct addresses.
   arr[2] = arr[0];
 

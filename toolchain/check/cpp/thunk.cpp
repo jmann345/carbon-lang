@@ -5,6 +5,7 @@
 #include "toolchain/check/cpp/thunk.h"
 
 #include "clang/AST/ASTConsumer.h"
+#include "clang/AST/CXXInheritance.h"
 #include "clang/AST/DeclCXX.h"
 #include "clang/AST/GlobalDecl.h"
 #include "clang/AST/Mangle.h"
@@ -1709,6 +1710,204 @@ auto PerformCppThunkCall(Context& context, SemIR::LocId loc_id,
   }
 
   return result_id;
+}
+
+// Extracts the completed Clang `CXXRecordDecl` for an imported C++ class type,
+// or returns nullptr otherwise.
+static auto GetCompletedCppClassDecl(Context& context, SemIR::TypeId type_id)
+    -> clang::CXXRecordDecl* {
+  auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
+  if (!class_type) {
+    return nullptr;
+  }
+  const auto& class_info = context.classes().Get(class_type->class_id);
+  if (!class_info.scope_id.has_value()) {
+    return nullptr;
+  }
+  const auto& scope = context.name_scopes().Get(class_info.scope_id);
+  if (!scope.is_cpp_scope() || !scope.clang_decl_context_id().has_value()) {
+    return nullptr;
+  }
+  auto* record_decl = dyn_cast_or_null<clang::CXXRecordDecl>(
+      context.clang_decls().Get(scope.clang_decl_context_id()).decl());
+  if (!record_decl || !record_decl->hasDefinition()) {
+    return nullptr;
+  }
+  return record_decl->getDefinition();
+}
+
+auto IsCppInheritanceAmbiguous(Context& context, SemIR::LocId loc_id,
+                               SemIR::TypeId derived_type_id,
+                               SemIR::TypeId base_type_id) -> bool {
+  if (!context.cpp_context()) {
+    return false;
+  }
+  if (!TryToCompleteType(context, derived_type_id, loc_id) ||
+      !TryToCompleteType(context, base_type_id, loc_id)) {
+    return false;
+  }
+  auto* derived_decl = GetCompletedCppClassDecl(context, derived_type_id);
+  auto* base_decl = GetCompletedCppClassDecl(context, base_type_id);
+  if (!derived_decl || !base_decl || derived_decl == base_decl) {
+    return false;
+  }
+
+  clang::CXXBasePaths paths(/*FindAmbiguities=*/true, /*RecordPaths=*/false,
+                            /*DetectVirtual=*/false);
+  if (!derived_decl->isDerivedFrom(base_decl, paths)) {
+    return false;
+  }
+  return paths.isAmbiguous(context.ast_context().getCanonicalType(
+      context.ast_context().getCanonicalTagType(base_decl)));
+}
+
+auto CanConvertCppVirtualBase(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId derived_type_id,
+                              SemIR::TypeId base_type_id) -> bool {
+  if (!context.cpp_context()) {
+    return false;
+  }
+  if (!TryToCompleteType(context, derived_type_id, loc_id) ||
+      !TryToCompleteType(context, base_type_id, loc_id)) {
+    return false;
+  }
+  auto* derived_decl = GetCompletedCppClassDecl(context, derived_type_id);
+  auto* base_decl = GetCompletedCppClassDecl(context, base_type_id);
+  if (!derived_decl || !base_decl || derived_decl == base_decl) {
+    return false;
+  }
+
+  clang::CXXBasePaths paths(/*FindAmbiguities=*/true, /*RecordPaths=*/true,
+                            /*DetectVirtual=*/false);
+  if (!derived_decl->isDerivedFrom(base_decl, paths)) {
+    return false;
+  }
+  if (paths.isAmbiguous(context.ast_context().getCanonicalType(
+          context.ast_context().getCanonicalTagType(base_decl)))) {
+    return false;
+  }
+  return llvm::any_of(paths, [](const clang::CXXBasePath& path) {
+    return path.Access == clang::AS_public;
+  });
+}
+
+// Builds and imports (or retrieves from cache) an `alwaysinline noexcept` C++
+// thunk `Base* _Nonnull (Derived* _Nonnull) noexcept` performing a standard
+// C++ derived-to-base pointer conversion (including virtual base adjustment).
+static auto GetOrBuildCppVirtualBaseUpcastThunk(
+    Context& context, SemIR::LocId loc_id, clang::CXXRecordDecl* derived_decl,
+    clang::CXXRecordDecl* base_decl) -> SemIR::InstId {
+  std::pair<const clang::CXXRecordDecl*, const clang::CXXRecordDecl*> key = {
+      derived_decl->getCanonicalDecl(), base_decl->getCanonicalDecl()};
+  auto& cache = context.cpp_context()->vbase_upcast_thunks();
+  if (auto it = cache.find(key); it != cache.end()) {
+    return it->second;
+  }
+
+  clang::ASTContext& ast_context = context.ast_context();
+  clang::Sema& sema = context.clang_sema();
+  clang::SourceLocation clang_loc = GetCppLocation(context, loc_id);
+
+  clang::QualType derived_tag_ty =
+      ast_context.getCanonicalTagType(derived_decl);
+  clang::QualType base_tag_ty = ast_context.getCanonicalTagType(base_decl);
+  clang::QualType derived_ptr_ty =
+      GetNonnullType(ast_context, ast_context.getPointerType(derived_tag_ty));
+  clang::QualType base_ptr_ty =
+      GetNonnullType(ast_context, ast_context.getPointerType(base_tag_ty));
+
+  auto ext_proto_info = clang::FunctionProtoType::ExtProtoInfo();
+  ext_proto_info.ExceptionSpec.Type = clang::EST_BasicNoexcept;
+  clang::QualType fn_ty = ast_context.getFunctionType(
+      base_ptr_ty, {derived_ptr_ty}, ext_proto_info);
+
+  llvm::SmallString<64> thunk_ident;
+  thunk_ident +=
+      derived_decl->getName().empty() ? "anon" : derived_decl->getName();
+  thunk_ident += "_to_";
+  thunk_ident += base_decl->getName().empty() ? "anon" : base_decl->getName();
+  thunk_ident += "__carbon_vbase_upcast";
+  clang::DeclarationName decl_name(&ast_context.Idents.get(thunk_ident));
+
+  clang::DeclContext* tu_decl = ast_context.getTranslationUnitDecl();
+  clang::FunctionDecl* thunk_decl = clang::FunctionDecl::Create(
+      ast_context, tu_decl, clang_loc, clang_loc, decl_name, fn_ty,
+      /*TInfo=*/nullptr, clang::SC_None, /*UsesFPIntrin=*/false,
+      /*isInlineSpecified=*/true);
+  tu_decl->addDecl(thunk_decl);
+
+  clang::ParmVarDecl* param = clang::ParmVarDecl::Create(
+      ast_context, thunk_decl, clang_loc, clang_loc,
+      &ast_context.Idents.get("p"), derived_ptr_ty, /*TInfo=*/nullptr,
+      clang::SC_None, /*DefArg=*/nullptr);
+  thunk_decl->setParams({param});
+
+  thunk_decl->addAttr(clang::AlwaysInlineAttr::CreateImplicit(ast_context));
+  thunk_decl->addAttr(clang::InternalLinkageAttr::CreateImplicit(ast_context));
+
+  RawStringOstream asm_label_stream;
+  auto& mangle_context = context.cpp_context()->clang_mangle_context();
+  mangle_context.mangleCanonicalTypeName(derived_tag_ty, asm_label_stream);
+  asm_label_stream << ".to.";
+  mangle_context.mangleCanonicalTypeName(base_tag_ty, asm_label_stream);
+  asm_label_stream << ".carbon_vbase_upcast";
+  thunk_decl->addAttr(clang::AsmLabelAttr::CreateImplicit(
+      ast_context, asm_label_stream.TakeStr(), clang_loc));
+  thunk_decl->setTypeSourceInfo(
+      ast_context.getTrivialTypeSourceInfo(thunk_decl->getType(), clang_loc));
+
+  {
+    clang::Sema::ContextRAII context_raii(sema, thunk_decl);
+    sema.ActOnStartOfFunctionDef(nullptr, thunk_decl);
+    clang::Expr* param_ref =
+        sema.BuildDeclRefExpr(param, param->getType().getNonReferenceType(),
+                              clang::VK_LValue, clang_loc);
+    clang::StmtResult ret_stmt = sema.BuildReturnStmt(clang_loc, param_ref);
+    clang::Stmt* body = nullptr;
+    if (ret_stmt.isUsable()) {
+      body = clang::CompoundStmt::Create(ast_context, {ret_stmt.get()},
+                                         clang::FPOptionsOverride(), clang_loc,
+                                         clang_loc);
+    }
+    sema.ActOnFinishFunctionBody(thunk_decl, body);
+    if (!body) {
+      return SemIR::ErrorInst::InstId;
+    }
+  }
+
+  sema.getASTConsumer().HandleTopLevelDecl(clang::DeclGroupRef(thunk_decl));
+
+  SemIR::ClangDeclSignature sig;
+  sig.kind = SemIR::ClangDeclSignature::Normal;
+  sig.num_params = 1;
+  sig.passing_modes.assign(1, SemIR::ClangDeclSignature::PassingMode::ByValue);
+  SemIR::ClangDeclSignatureId sig_id =
+      context.clang_decl_signatures().Add(std::move(sig));
+
+  auto fn_decl_id = ImportCppFunctionDecl(context, loc_id, thunk_decl, sig_id);
+  cache.try_emplace(key, fn_decl_id);
+  return fn_decl_id;
+}
+
+auto ConvertCppVirtualBasePointer(Context& context, SemIR::LocId loc_id,
+                                  SemIR::TypeId derived_type_id,
+                                  SemIR::TypeId base_type_id,
+                                  SemIR::InstId ptr_id) -> SemIR::InstId {
+  auto* derived_decl = GetCompletedCppClassDecl(context, derived_type_id);
+  auto* base_decl = GetCompletedCppClassDecl(context, base_type_id);
+  CARBON_CHECK(derived_decl && base_decl);
+
+  auto fn_decl_id = GetOrBuildCppVirtualBaseUpcastThunk(
+      context, loc_id, derived_decl, base_decl);
+  if (fn_decl_id == SemIR::ErrorInst::InstId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  auto result_id = PerformCall(context, loc_id, fn_decl_id, {ptr_id},
+                               /*is_desugared=*/true);
+  if (result_id == SemIR::ErrorInst::InstId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  return ConvertToValueExpr(context, result_id);
 }
 
 }  // namespace Carbon::Check

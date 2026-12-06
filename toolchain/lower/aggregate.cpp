@@ -135,19 +135,27 @@ auto GetEnclosingAggregate(FunctionContext& context,
   auto object_repr = FunctionContext::TypeInFile{
       .file = aggr_type.file,
       .type_id = aggr_type.file->types().GetObjectRepr(aggr_type.type_id)};
-  auto* llvm_object_type =
-      llvm::cast<llvm::StructType>(context.GetType(object_repr));
-  const auto* object_layout =
-      context.llvm_module().getDataLayout().getStructLayout(llvm_object_type);
-  llvm::APInt offset(
-      64, object_layout->getElementOffset(GetElementIndex(object_repr, index)),
-      /*isSigned=*/true);
+  int64_t byte_offset = 0;
+  if (object_repr.file->types().Is<SemIR::CustomLayoutType>(
+          object_repr.type_id)) {
+    byte_offset = static_cast<int64_t>(GetElementIndex(object_repr, index));
+  } else {
+    auto* llvm_object_type =
+        llvm::cast<llvm::StructType>(context.GetType(object_repr));
+    const auto* object_layout =
+        context.llvm_module().getDataLayout().getStructLayout(llvm_object_type);
+    byte_offset = static_cast<int64_t>(
+        object_layout->getElementOffset(GetElementIndex(object_repr, index)));
+  }
 
   auto* element_addr = context.GetValue(element_id);
-  if (offset == 0) {
+  if (byte_offset == 0) {
     return element_addr;
   }
-  CARBON_FATAL("TODO: emit a getelementptr with a negative offset");
+  auto* i8_type = llvm::Type::getInt8Ty(context.llvm_context());
+  auto* offset_val = llvm::ConstantInt::getSigned(
+      llvm::Type::getInt64Ty(context.llvm_context()), -byte_offset);
+  return context.builder().CreateInBoundsGEP(i8_type, element_addr, offset_val);
 }
 
 auto EmitAggregateValueRepr(FunctionContext& context,

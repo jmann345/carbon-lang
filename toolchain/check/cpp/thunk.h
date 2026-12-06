@@ -227,6 +227,26 @@ auto PerformCppThunkCall(Context& context, SemIR::LocId loc_id,
                          llvm::ArrayRef<SemIR::InstId> callee_arg_ids,
                          SemIR::InstId thunk_callee_id) -> SemIR::InstId;
 
+// Returns whether `derived_type_id` and `base_type_id` are imported C++ class
+// types with an ambiguous C++ inheritance hierarchy (such as a non-virtual
+// diamond or a hybrid virtual + non-virtual base).
+auto IsCppInheritanceAmbiguous(Context& context, SemIR::LocId loc_id,
+                               SemIR::TypeId derived_type_id,
+                               SemIR::TypeId base_type_id) -> bool;
+
+// Returns whether `derived_type_id` and `base_type_id` are imported C++ class
+// types with an unambiguous, publicly accessible C++ inheritance path.
+auto CanConvertCppVirtualBase(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId derived_type_id,
+                              SemIR::TypeId base_type_id) -> bool;
+
+// Converts a non-null C++ derived pointer `ptr_id` (of type `Derived*`) to
+// `Base*` through a synthesized `alwaysinline noexcept` C++ upcast thunk.
+auto ConvertCppVirtualBasePointer(Context& context, SemIR::LocId loc_id,
+                                  SemIR::TypeId derived_type_id,
+                                  SemIR::TypeId base_type_id,
+                                  SemIR::InstId ptr_id) -> SemIR::InstId;
+
 }  // namespace Carbon::Check
 
 #endif  // CARBON_TOOLCHAIN_CHECK_CPP_THUNK_H_

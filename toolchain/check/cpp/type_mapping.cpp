@@ -5,9 +5,12 @@
 #include "toolchain/check/cpp/type_mapping.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <iostream>
 #include <optional>
+#include <utility>
+#include <variant>
 
 #include "clang/AST/DeclCXX.h"
 #include "clang/AST/DeclTemplate.h"
@@ -54,9 +57,24 @@ struct WrappedType {
   WrapFn wrap_fn;
 };
 
+// A function that combines two mapped C++ types into another C++ type.
+using CombineBinaryFn = std::function<clang::QualType(
+    Context& context, clang::QualType first_type, clang::QualType second_type)>;
+
+// Represents a type that requires two subtypes to be mapped into Clang types
+// before it can be mapped.
+struct BinaryWrappedType {
+  // The two types contained in this wrapped type.
+  SemIR::TypeId first_type_id;
+  SemIR::TypeId second_type_id;
+  // A function to construct the wrapped type from the mapped subtypes.
+  CombineBinaryFn combine_fn;
+};
+
 // Possible results from attempting to map a type. A null QualType indicates
 // that the type couldn't be mapped.
-using TryMapTypeResult = std::variant<clang::QualType, WrappedType>;
+using TryMapTypeResult =
+    std::variant<clang::QualType, WrappedType, BinaryWrappedType>;
 
 // Find the bit width of an integer literal. Following the C++ standard rules
 // for assigning a type to a decimal integer literal, the first signed integer
@@ -148,37 +166,63 @@ auto LookupCppClassTemplate(
       LookupCppDecl(context, name_components));
 }
 
-// Maps one argument of a `Core.Result(T, E)` specific to the C++ type it
-// crosses the boundary as inside `Carbon::expected<T', E'>` (F-006h;
-// docs/design/error_handling.md, "Exporting fallible Carbon functions"): `()`
-// maps to `void`, and a Carbon class must satisfy the single
-// trivially-copyable-and-trivially-destructible export predicate. Returns a
-// null type if the argument cannot be mapped.
-static auto MapResultArgToCppType(Context& context, SemIR::InstId arg_id)
-    -> clang::QualType {
+namespace {
+// Outcome of validating one argument of a `Core.Result(T, E)` specific before
+// iteratively mapping any non-unit argument to a C++ type.
+struct PreparedResultArg {
+  enum Kind : int8_t { Invalid, Void, Type } kind = Invalid;
+  SemIR::TypeId type_id = SemIR::TypeId::None;
+};
+}  // namespace
+
+// Validates one argument of a `Core.Result(T, E)` specific for crossing the
+// boundary inside `Carbon::expected<T', E'>`: `()` maps to `void`, and a
+// Carbon class must satisfy the trivially-copyable-and-trivially-destructible
+// export predicate.
+static auto PrepareResultArg(Context& context, SemIR::InstId arg_id)
+    -> PreparedResultArg {
   if (auto facet = context.insts().TryGetAs<SemIR::FacetValue>(arg_id)) {
     arg_id = facet->type_inst_id;
   }
   auto arg_type_id = context.types().GetTypeIdForTypeConstantId(
       context.constant_values().Get(arg_id));
   if (!arg_type_id.has_value() || arg_type_id == SemIR::ErrorInst::TypeId) {
-    return clang::QualType();
+    return {};
   }
   auto arg_type_inst = context.types().GetAsInst(arg_type_id);
   if (auto tuple_type = arg_type_inst.TryAs<SemIR::TupleType>();
       tuple_type &&
       context.inst_blocks().Get(tuple_type->type_elements_id).empty()) {
-    return context.ast_context().VoidTy;
+    return {.kind = PreparedResultArg::Void};
   }
   if (auto class_type = arg_type_inst.TryAs<SemIR::ClassType>()) {
     const auto& class_info = context.classes().Get(class_type->class_id);
     if (!SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *class_type)
              .is_valid() &&
         !IsTriviallyCopyableForExport(context, class_info, *class_type)) {
-      return clang::QualType();
+      return {};
     }
   }
-  return MapToCppType(context, arg_type_id);
+  return {.kind = PreparedResultArg::Type, .type_id = arg_type_id};
+}
+
+// Instantiates `Carbon::expected<value_type, error_type>`.
+static auto BuildExpectedType(Context& context,
+                              clang::ClassTemplateDecl* template_decl,
+                              clang::QualType value_type,
+                              clang::QualType error_type) -> clang::QualType {
+  clang::ASTContext& ast_context = context.ast_context();
+  clang::TemplateArgumentListInfo arg_list;
+  for (clang::QualType cpp_arg_type : {value_type, error_type}) {
+    arg_list.addArgument(clang::TemplateArgumentLoc(
+        clang::TemplateArgument(cpp_arg_type),
+        ast_context.getTrivialTypeSourceInfo(cpp_arg_type)));
+  }
+  clang::TemplateName template_name(template_decl);
+  return context.clang_sema().CheckTemplateIdType(
+      clang::ElaboratedTypeKeyword::None, template_name,
+      /*TemplateLoc=*/clang::SourceLocation(), arg_list,
+      /*Scope=*/nullptr, /*ForNestedNameSpecifier=*/false);
 }
 
 // Returns the given integer type if its width is as expected. Otherwise returns
@@ -312,11 +356,10 @@ static auto TryMapClassType(Context& context, SemIR::ClassType class_type)
     case SemIR::RecognizedTypeInfo::Result: {
       // `Core.Result(T, E)` maps to the support header's class template
       // `Carbon::expected<T', E'>` (`<carbon/expected.h>`), found by name in
-      // the TU and instantiated on the recursively mapped arguments. The
+      // the TU and instantiated on the iteratively mapped arguments. The
       // header mirrors the choice's object representation, so the mapping is
-      // a reinterpretation, not a conversion (fork/eh/plan.md §1.B.5-1.B.6).
-      // A missing template is reported by export.cpp
-      // (`CppExportResultNeedsExpectedHeader`).
+      // a reinterpretation, not a conversion. A missing template is reported
+      // by export.cpp (`CppExportResultNeedsExpectedHeader`).
       auto args = context.inst_blocks().GetOrEmpty(type_info.args_id);
       if (args.size() != 2) {
         break;
@@ -326,21 +369,44 @@ static auto TryMapClassType(Context& context, SemIR::ClassType class_type)
       if (!template_decl) {
         return clang::QualType();
       }
-      clang::TemplateArgumentListInfo arg_list;
-      for (auto arg_id : args) {
-        auto cpp_arg_type = MapResultArgToCppType(context, arg_id);
-        if (cpp_arg_type.isNull()) {
-          return clang::QualType();
-        }
-        arg_list.addArgument(clang::TemplateArgumentLoc(
-            clang::TemplateArgument(cpp_arg_type),
-            ast_context.getTrivialTypeSourceInfo(cpp_arg_type)));
+      auto value_arg = PrepareResultArg(context, args[0]);
+      auto error_arg = PrepareResultArg(context, args[1]);
+      if (value_arg.kind == PreparedResultArg::Invalid ||
+          error_arg.kind == PreparedResultArg::Invalid) {
+        return clang::QualType();
       }
-      clang::TemplateName template_name(template_decl);
-      return context.clang_sema().CheckTemplateIdType(
-          clang::ElaboratedTypeKeyword::None, template_name,
-          /*TemplateLoc=*/clang::SourceLocation(), arg_list,
-          /*Scope=*/nullptr, /*ForNestedNameSpecifier=*/false);
+      if (value_arg.kind == PreparedResultArg::Void &&
+          error_arg.kind == PreparedResultArg::Void) {
+        return BuildExpectedType(context, template_decl, ast_context.VoidTy,
+                                 ast_context.VoidTy);
+      }
+      if (value_arg.kind == PreparedResultArg::Void) {
+        return WrappedType{
+            .inner_type_id = error_arg.type_id,
+            .wrap_fn = [template_decl](Context& ctx,
+                                       clang::QualType error_type) {
+              return BuildExpectedType(ctx, template_decl,
+                                       ctx.ast_context().VoidTy, error_type);
+            }};
+      }
+      if (error_arg.kind == PreparedResultArg::Void) {
+        return WrappedType{
+            .inner_type_id = value_arg.type_id,
+            .wrap_fn = [template_decl](Context& ctx,
+                                       clang::QualType value_type) {
+              return BuildExpectedType(ctx, template_decl, value_type,
+                                       ctx.ast_context().VoidTy);
+            }};
+      }
+      return BinaryWrappedType{
+          .first_type_id = value_arg.type_id,
+          .second_type_id = error_arg.type_id,
+          .combine_fn = [template_decl](Context& ctx,
+                                        clang::QualType value_type,
+                                        clang::QualType error_type) {
+            return BuildExpectedType(ctx, template_decl, value_type,
+                                     error_type);
+          }};
     }
     case SemIR::RecognizedTypeInfo::Slice: {
       // `Core.Slice(T)` maps to the dynamic-extent `std::span<T'>` found by
@@ -518,26 +584,74 @@ static auto TryMapType(Context& context, SemIR::TypeId type_id)
   return clang::QualType();
 }
 
+namespace {
+struct MapToCppFrame {
+  WrapFn wrap_fn;
+  CombineBinaryFn combine_fn;
+  SemIR::TypeId second_type_id = SemIR::TypeId::None;
+  clang::QualType first_type;
+  bool has_first = false;
+};
+}  // namespace
+
 auto MapToCppType(Context& context, SemIR::TypeId type_id) -> clang::QualType {
   // TODO: unify this with the C++ to Carbon type mapping function.
-  llvm::SmallVector<WrapFn> wrap_fns;
+  llvm::SmallVector<MapToCppFrame> frames;
   while (true) {
+    clang::QualType mapped_type;
+    bool have_type = false;
+
     CARBON_KIND_SWITCH(TryMapType(context, type_id)) {
       case CARBON_KIND(clang::QualType type): {
-        for (const auto& wrap_fn : llvm::reverse(wrap_fns)) {
-          if (type.isNull()) {
-            break;
-          }
-          type = wrap_fn(context, type);
-        }
-        return type;
+        mapped_type = type;
+        have_type = true;
+        break;
       }
 
       case CARBON_KIND(WrappedType wrapped): {
-        wrap_fns.push_back(wrapped.wrap_fn);
+        frames.push_back({.wrap_fn = wrapped.wrap_fn});
         type_id = wrapped.inner_type_id;
         break;
       }
+
+      case CARBON_KIND(BinaryWrappedType binary): {
+        frames.push_back({.combine_fn = binary.combine_fn,
+                          .second_type_id = binary.second_type_id});
+        type_id = binary.first_type_id;
+        break;
+      }
+    }
+
+    if (!have_type) {
+      continue;
+    }
+
+    bool mapping_next_arg = false;
+    while (!frames.empty()) {
+      if (mapped_type.isNull()) {
+        return clang::QualType();
+      }
+      auto& top = frames.back();
+      if (top.wrap_fn) {
+        auto wrap_fn = std::move(top.wrap_fn);
+        frames.pop_back();
+        mapped_type = wrap_fn(context, mapped_type);
+        continue;
+      }
+      if (!top.has_first) {
+        top.first_type = mapped_type;
+        top.has_first = true;
+        type_id = top.second_type_id;
+        mapping_next_arg = true;
+        break;
+      }
+      auto combine_fn = std::move(top.combine_fn);
+      clang::QualType first_type = top.first_type;
+      frames.pop_back();
+      mapped_type = combine_fn(context, first_type, mapped_type);
+    }
+    if (!mapping_next_arg) {
+      return mapped_type;
     }
   }
 }

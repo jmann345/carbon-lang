@@ -1121,7 +1121,7 @@ auto CheckDeferredRequireDeclsAtClassEnd(Context& context,
   // Taken off the list before any is checked (fill round 3, review finding
   // F8).
   auto& pending = context.deferred_structural_requires();
-  auto ready_begin = std::stable_partition(
+  auto* ready_begin = std::stable_partition(
       pending.begin(), pending.end(),
       [&](const auto& entry) { return entry.class_id != class_id; });
   llvm::SmallVector<Context::DeferredStructuralRequire> ready(ready_begin,

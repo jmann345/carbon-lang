@@ -1355,47 +1355,50 @@ static auto MakeSliceType(Context& context, SemIR::LocId loc_id,
   return ExprAsType(context, loc_id, call_id);
 }
 
-// Determines whether record_decl is a C++ class that has a custom mapping into
-// Carbon, and if so, returns the corresponding Carbon type. Otherwise returns
-// None.
+// Determines whether `record_decl` is a C++ class with a non-wrapper custom
+// mapping into Carbon, and if so, returns the corresponding Carbon type.
+// Wrapper custom mappings such as `std::span<T>` are unwrapped iteratively by
+// `MapType` instead.
 static auto LookupCustomRecordType(Context& context,
                                    const clang::CXXRecordDecl* record_decl)
     -> TypeExpr {
   auto mapping = GetCustomCppTypeMapping(record_decl);
   switch (mapping.kind) {
     case CustomCppTypeMapping::None:
+    case CustomCppTypeMapping::Span:
       return TypeExpr::None;
 
     case CustomCppTypeMapping::Str:
       return MakeStringType(
           context,
           AddImportIRInst(context.sem_ir(), record_decl->getLocation()));
+  }
+}
 
-    case CustomCppTypeMapping::Span: {
-      // A dynamic-extent `std::span<T>` maps to `Core.Slice(T')`, both being
-      // a pointer followed by a size (fork/slices/plan.md D-SL-8). The
-      // element type maps recursively, so `std::span<const int>` is
-      // `Core.Slice(const i32)`.
-      auto loc_id =
-          AddImportIRInst(context.sem_ir(), record_decl->getLocation());
-      auto element = ImportCppType(context, loc_id, mapping.element_type);
-      if (!element.inst_id.has_value()) {
-        // The element type has no Carbon mapping; the specialization is
-        // imported as an ordinary class instead.
-        return TypeExpr::None;
-      }
-      if (element.type_id == SemIR::ErrorInst::TypeId) {
-        // Already diagnosed while importing the element type.
-        return element;
-      }
-      if (!SliceElementSatisfiesBound(context, loc_id, element.inst_id)) {
-        // `Slice(T)` requires `T: Copy & Destroy`; a specialization on an
-        // element outside the bound is imported as an ordinary class.
-        return TypeExpr::None;
-      }
-      return MakeSliceType(context, loc_id, element.inst_id);
+// Finishes mapping a dynamic-extent `std::span<T>` record once its element
+// type has been mapped. Maps to `Core.Slice(T')` when the element maps and
+// satisfies `Core.Slice`'s bound (`Copy & Destroy`); otherwise falls back to
+// importing the specialization as an ordinary class.
+static auto MapSpanType(Context& context, clang::CXXRecordDecl* record_decl,
+                        TypeExpr element) -> TypeExpr {
+  auto loc_id = AddImportIRInst(context.sem_ir(), record_decl->getLocation());
+  if (element.inst_id.has_value() &&
+      SliceElementSatisfiesBound(context, loc_id, element.inst_id)) {
+    auto slice_type = MakeSliceType(context, loc_id, element.inst_id);
+    if (slice_type.inst_id.has_value()) {
+      context.clang_decls().Add({.key = SemIR::ClangDeclKey(record_decl),
+                                 .inst_id = slice_type.inst_id,
+                                 .is_imported = true});
+      return slice_type;
     }
   }
+
+  SemIR::InstId tag_inst_id = ImportTagDecl(context, record_decl);
+  SemIR::TypeInstId record_type_inst_id =
+      context.types().GetAsTypeInstId(tag_inst_id);
+  return {
+      .inst_id = record_type_inst_id,
+      .type_id = context.types().GetTypeIdForTypeInstId(record_type_inst_id)};
 }
 
 // Maps a C++ tag type (class, struct, union, enum) to a Carbon type.
@@ -1587,6 +1590,20 @@ static auto MapType(Context& context, SemIR::LocId loc_id, clang::QualType type)
       type = type.getNonReferenceType();
     } else if (const auto* array_type = type->getAsArrayTypeUnsafe()) {
       type = array_type->getElementType();
+    } else if (const auto* tag_type = type->getAs<clang::TagType>()) {
+      if (auto* record_decl =
+              dyn_cast<clang::CXXRecordDecl>(tag_type->getDecl());
+          record_decl &&
+          !LookupClangDeclInstId(context, SemIR::ClangDeclKey(record_decl))
+               .has_value()) {
+        auto mapping = GetCustomCppTypeMapping(record_decl);
+        if (mapping.kind == CustomCppTypeMapping::Span) {
+          type = mapping.element_type;
+          wrapper_types.push_back(orig_type);
+          continue;
+        }
+      }
+      break;
     } else {
       break;
     }
@@ -1596,8 +1613,19 @@ static auto MapType(Context& context, SemIR::LocId loc_id, clang::QualType type)
   auto mapped = MapNonWrapperType(context, loc_id, type);
 
   for (auto wrapper : llvm::reverse(wrapper_types)) {
-    if (!mapped.inst_id.has_value() ||
-        mapped.type_id == SemIR::ErrorInst::TypeId) {
+    if (mapped.type_id == SemIR::ErrorInst::TypeId) {
+      break;
+    }
+
+    if (!wrapper.hasQualifiers() && !wrapper->isObjectPointerType() &&
+        !wrapper->isReferenceType() && !wrapper->getAsArrayTypeUnsafe()) {
+      auto* record_decl = cast<clang::CXXRecordDecl>(
+          wrapper->getAs<clang::TagType>()->getDecl());
+      mapped = MapSpanType(context, record_decl, mapped);
+      continue;
+    }
+
+    if (!mapped.inst_id.has_value()) {
       break;
     }
 
@@ -2441,7 +2469,12 @@ static auto AddUnimportedDependencies(Context& context, ImportKey key,
         AddUnimportedDependenciesForFunctionType(
             context, clang_function_decl->getType(), num_params, worklist);
       } else if (auto* type_decl = dyn_cast<clang::TypeDecl>(clang_decl)) {
-        if (!isa<clang::TagDecl>(clang_decl)) {
+        if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(clang_decl)) {
+          auto mapping = GetCustomCppTypeMapping(record_decl);
+          if (mapping.kind == CustomCppTypeMapping::Span) {
+            PushType(context, mapping.element_type, worklist);
+          }
+        } else if (!isa<clang::TagDecl>(clang_decl)) {
           PushType(context,
                    type_decl->getASTContext().getTypeDeclType(type_decl),
                    worklist);

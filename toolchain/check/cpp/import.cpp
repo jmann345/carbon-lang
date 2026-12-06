@@ -1381,14 +1381,28 @@ static auto LookupCustomRecordType(Context& context,
 // importing the specialization as an ordinary class.
 static auto MapSpanType(Context& context, clang::CXXRecordDecl* record_decl,
                         TypeExpr element) -> TypeExpr {
+  auto key = SemIR::ClangDeclKey(record_decl);
   auto loc_id = AddImportIRInst(context.sem_ir(), record_decl->getLocation());
-  if (element.inst_id.has_value() &&
-      SliceElementSatisfiesBound(context, loc_id, element.inst_id)) {
+  bool satisfies_bound =
+      element.inst_id.has_value() &&
+      SliceElementSatisfiesBound(context, loc_id, element.inst_id);
+  // Checking `SliceElementSatisfiesBound` may complete the element class and
+  // re-entrantly import this `std::span<T>` specialization (for example, a
+  // self-referential class holding a `std::span<Self>` field). Reuse that
+  // mapping rather than inserting a second distinct inst under the same key.
+  if (SemIR::InstId existing_inst_id = LookupClangDeclInstId(context, key);
+      existing_inst_id.has_value()) {
+    SemIR::TypeInstId record_type_inst_id =
+        context.types().GetAsTypeInstId(existing_inst_id);
+    return {
+        .inst_id = record_type_inst_id,
+        .type_id = context.types().GetTypeIdForTypeInstId(record_type_inst_id)};
+  }
+  if (satisfies_bound) {
     auto slice_type = MakeSliceType(context, loc_id, element.inst_id);
     if (slice_type.inst_id.has_value()) {
-      context.clang_decls().Add({.key = SemIR::ClangDeclKey(record_decl),
-                                 .inst_id = slice_type.inst_id,
-                                 .is_imported = true});
+      context.clang_decls().Add(
+          {.key = key, .inst_id = slice_type.inst_id, .is_imported = true});
       return slice_type;
     }
   }
@@ -1626,7 +1640,7 @@ static auto MapType(Context& context, SemIR::LocId loc_id, clang::QualType type)
     }
 
     if (!mapped.inst_id.has_value()) {
-      break;
+      continue;
     }
 
     if (wrapper.hasQualifiers()) {

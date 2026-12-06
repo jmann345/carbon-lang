@@ -496,9 +496,10 @@ fails if this table is stale):
 | `stdlib/optional_get_empty_fail_stop.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_missing_ops.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_nested_pointer.carbon` | Stdlib: Optional | run |
-| `stdlib/optional_pointer_compare.carbon` | Stdlib: Optional | SKIP |
+| `stdlib/optional_pointer_compare.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_pointer_get_empty_fail_stop.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_pointer_niche.carbon` | Stdlib: Optional | run |
+| `stdlib/pointer_eq_diff.carbon` | Stdlib: pointer types | differential |
 | `stdlib/pointers.carbon` | Stdlib: pointer types | run |
 | `stdlib/slices_basic.carbon` | Stdlib: Slices | run |
 | `stdlib/slices_bounds_fail_stop.carbon` | Stdlib: Slices | run |

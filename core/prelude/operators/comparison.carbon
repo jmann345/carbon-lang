@@ -43,6 +43,12 @@ impl bool as EqWith(Self) {
   fn NotEqual(self, other: Self) -> bool = "bool.neq";
 }
 
+// Equality comparison for pointers by address.
+impl forall [T: type] T* as EqWith(Self) {
+  fn Equal(self, other: Self) -> bool = "pointer.eq";
+  fn NotEqual(self, other: Self) -> bool = "pointer.neq";
+}
+
 
 // Operations for IntLiteral. These need to be here because IntLiteral has no
 // associated library of its own.

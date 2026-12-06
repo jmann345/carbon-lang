@@ -2648,6 +2648,8 @@ static auto MakeConstantForBuiltinCall(EvalContext& eval_context,
     case SemIR::BuiltinFunctionKind::IntRightShiftAssign:
     case SemIR::BuiltinFunctionKind::PointerMakeNull:
     case SemIR::BuiltinFunctionKind::PointerIsNull:
+    case SemIR::BuiltinFunctionKind::PointerEq:
+    case SemIR::BuiltinFunctionKind::PointerNeq:
     case SemIR::BuiltinFunctionKind::PointerUnsafeConvert:
     case SemIR::BuiltinFunctionKind::PointerOffset:
     case SemIR::BuiltinFunctionKind::FailStop:

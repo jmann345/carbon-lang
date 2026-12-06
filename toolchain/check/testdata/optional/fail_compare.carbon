@@ -33,15 +33,11 @@ fn F(a: Core.Optional(NoEq), b: Core.Optional(NoEq)) -> bool {
   return a == b;
 }
 
-// --- fail_pointer.carbon
+// --- pointer.carbon
 
 library "[[@TEST_NAME]]";
 
 fn F(a: Core.Optional(i32*), b: Core.Optional(i32*)) -> bool {
-  // CHECK:STDERR: fail_pointer.carbon:[[@LINE+4]]:10: error: cannot access member of interface `Core.EqWith(Core.Optional(i32* as Core.OptionalStorage))` in type `Core.Optional(i32* as Core.OptionalStorage)` that does not implement that interface [MissingImplInMemberAccess]
-  // CHECK:STDERR:   return a == b;
-  // CHECK:STDERR:          ^~~~~~
-  // CHECK:STDERR:
   return a == b;
 }
 

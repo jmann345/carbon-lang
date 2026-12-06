@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "repo_blockers": [
+    {
+      "id": "upstream-sync-step-1",
+      "priority": 1,
+      "summary": "Merge upstream Google Carbon commits through 7a3608bab (197 commits, PR #73 / PR #89) with green Fork CI including clangd-tidy.",
+      "allowed_branch_globs": [
+        "dev/upstream-sync-7a3608bab*",
+        "dev/blocker-first-hook*"
+      ],
+      "resolution_check": {
+        "kind": "git_ancestor",
+        "commit": "7a3608bab265e5716f174487ef7b18c134d728d2"
+      }
+    },
+    {
+      "id": "upstream-sync-step-2",
+      "priority": 2,
+      "summary": "Merge remaining upstream Google Carbon commits through 89dedca86 (38 commits: LLVM roll + diagnostics rewrite) after step 1 lands.",
+      "depends_on": ["upstream-sync-step-1"],
+      "allowed_branch_globs": [
+        "dev/upstream-sync-*",
+        "dev/blocker-first-hook*"
+      ],
+      "resolution_check": {
+        "kind": "git_ancestor",
+        "commit": "89dedca868be0eec380263828af4f4b63253d2d4"
+      }
+    }
+  ],
+  "feature_dag": [
+    {
+      "id": "cross-library-templates",
+      "summary": "Support instantiating templates imported from other libraries (including Core prelude).",
+      "branch_globs": ["dev/cross-library-templates*", "dev/template-import*"],
+      "depends_on": ["upstream-sync-step-2"],
+      "resolution_check": {
+        "kind": "file_absent",
+        "path": "toolchain/check/testdata/generic/template/fail_todo_import.carbon"
+      }
+    },
+    {
+      "id": "nested-interfaces",
+      "summary": "Support declaring nested interfaces inside interfaces (required by upstream Core.Match.Continuation).",
+      "branch_globs": ["dev/nested-interfaces*"],
+      "depends_on": ["upstream-sync-step-2"],
+      "resolution_check": {
+        "kind": "file_exists",
+        "path": "toolchain/check/testdata/interface/nested_interface.carbon"
+      }
+    },
+    {
+      "id": "template-associated-constants",
+      "summary": "Support `let template` associated constants inside interfaces (required by upstream Core.Match).",
+      "branch_globs": ["dev/template-associated-constants*"],
+      "depends_on": ["upstream-sync-step-2"],
+      "resolution_check": {
+        "kind": "file_exists",
+        "path": "toolchain/check/testdata/interface/template_associated_constant.carbon"
+      }
+    },
+    {
+      "id": "interface-extend-require-impls",
+      "summary": "Support `extend require impls` inside interface definitions (required by upstream Core.Match).",
+      "branch_globs": ["dev/interface-extend-require*"],
+      "depends_on": ["upstream-sync-step-2"],
+      "resolution_check": {
+        "kind": "file_exists",
+        "path": "toolchain/check/testdata/interface/extend_require_impls.carbon"
+      }
+    },
+    {
+      "id": "core-match-optional",
+      "summary": "Implement upstream-aligned Core.Match protocol and enable matching on Core.Optional.",
+      "branch_globs": ["dev/core-match*"],
+      "depends_on": [
+        "cross-library-templates",
+        "nested-interfaces",
+        "template-associated-constants",
+        "interface-extend-require-impls"
+      ],
+      "resolution_check": {
+        "kind": "conformance_unskipped",
+        "path": "fork/conformance/programs/control_flow/match_core_optional_diff.carbon"
+      }
+    },
+    {
+      "id": "template-deduce-class-args",
+      "summary": "Deduce template arguments through deferred generic class call actions.",
+      "branch_globs": ["dev/template-deduce-class-args*"],
+      "depends_on": ["upstream-sync-step-2"],
+      "resolution_check": {
+        "kind": "conformance_unskipped",
+        "path": "fork/conformance/programs/generics/templates_deduce_class_args.carbon"
+      }
+    },
+    {
+      "id": "template-match-dependent-choice",
+      "summary": "Support match and refutable bindings on template-dependent choices and parameterized integer types.",
+      "branch_globs": ["dev/template-match-dependent-choice*"],
+      "depends_on": ["template-deduce-class-args"],
+      "resolution_check": {
+        "kind": "conformance_unskipped",
+        "path": "fork/conformance/programs/generics/templates_match_dependent_choice.carbon"
+      }
+    },
+    {
+      "id": "link-core-impl",
+      "summary": "Build, cache, and link Carbon Core library impl archive in carbon link.",
+      "branch_globs": ["dev/link-core-*"],
+      "depends_on": ["upstream-sync-step-1"],
+      "resolution_check": {
+        "kind": "conformance_unskipped",
+        "path": "fork/conformance/programs/code_org/impl_files_impl_defined_fn.carbon"
+      }
+    },
+    {
+      "id": "cpp-multiple-virtual-inheritance",
+      "summary": "Support C++ multiple, virtual, and diamond inheritance conversions.",
+      "branch_globs": ["dev/cpp-multiple-virtual-inheritance*"],
+      "depends_on": ["upstream-sync-step-2"],
+      "resolution_check": {
+        "kind": "conformance_unskipped",
+        "path": "fork/conformance/programs/interop/inherit_multiple_bases.carbon"
+      }
+    },
+    {
+      "id": "cpp-operator-export",
+      "summary": "Export Carbon operator overloads to C++ with lookup isolation.",
+      "branch_globs": ["dev/cpp-operator-export*"],
+      "depends_on": ["cpp-multiple-virtual-inheritance"],
+      "resolution_check": {
+        "kind": "conformance_unskipped",
+        "path": "fork/conformance/programs/interop/cpp_operator_export.carbon"
+      }
+    },
+    {
+      "id": "cpp-generic-export-nontype-param",
+      "summary": "Export non-type integer/bool generic parameters to C++ templates.",
+      "branch_globs": ["dev/cpp-generic-export-nontype-param*"],
+      "depends_on": ["cpp-operator-export"],
+      "resolution_check": {
+        "kind": "conformance_unskipped",
+        "path": "fork/conformance/programs/interop/cpp_generic_export_nontype_param.carbon"
+      }
+    },
+    {
+      "id": "cpp-concept-export",
+      "summary": "Export Carbon interfaces and constraints as C++20 concepts.",
+      "branch_globs": ["dev/cpp-concept-export*"],
+      "depends_on": ["cpp-generic-export-nontype-param"],
+      "resolution_check": {
+        "kind": "conformance_unskipped",
+        "path": "fork/conformance/programs/interop/cpp_concept_export_predicate.carbon"
+      }
+    }
+  ]
+}

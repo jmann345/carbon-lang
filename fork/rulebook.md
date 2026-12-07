@@ -17,12 +17,15 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     direction drift from upstream Carbon. Compiler infrastructure, verifiers,
     diagnostics, performance, and root language/interop blockers are all in
     scope when built with upstream's clean abstractions and unit tests so merges
-    stay painless. Refactor shared abstractions instead of bolting on parallel
-    state; adopt upstream's version whenever work overlaps. Never stall on an
-    unsettled upstream binary decision: separate clean mechanism from policy
-    behind a narrow swappable boundary, log it in `fork/decision-log.md` (naming
-    the shipping default), ship with tests, and prune the unused side when
-    upstream settles.
+    stay painless. Do ugly foundational prerequisites first rather than shipping
+    hacky workarounds around missing compiler mechanics; record newly discovered
+    prerequisites in `fork/blockers.json` and build them in logical order.
+    Refactor shared abstractions instead of bolting on parallel state; adopt
+    upstream's version whenever work overlaps. Never stall on an unsettled
+    upstream binary decision: separate clean mechanism from policy behind a
+    narrow swappable boundary, log it in `fork/decision-log.md` (naming the
+    shipping default), ship with tests, and prune the unused side when upstream
+    settles.
 -   **R2. Real CI gate required to merge.** No PR merges to `trunk` without
     green `Fork CI` (`.github/workflows/fork_ci.yaml`: `Gate Result` aggregating
     `lint` and `toolchain-gate` — `prek`, `check_oracle_integrity.py`, Bazel
@@ -71,10 +74,13 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     from `trunk` and open a PR against `trunk`. Never push directly to `trunk`
     or another agent's branch. Use merge commits only — never squash, rebase,
     amend, or force-push pushed PR history.
--   **R8. Disjoint lane locking.** Open PRs' `Touches:` lines are the live file
-    lock. Before writing code, check open PRs to confirm no active PR owns the
-    files you need, then open a Draft PR listing `Touches:` paths to claim your
-    lane.
+-   **R8. Disjoint lane locking with abandoned-blocker takeover.** Open PRs'
+    `Touches:` lines are the live file lock. Before writing code, check open PRs
+    to confirm no active PR owns the files you need, then open a Draft PR
+    listing `Touches:` paths to claim your lane. Exception: if a blocking PR has
+    been idle or failing CI for >24 hours, its lock expires automatically — the
+    next active agent must branch off it (preserving its history), resolve the
+    blocker, and land it rather than stepping around it.
 -   **R9. Never use the owner's machine for builds; keep upstream workflows
     untouched.** Heavy C++/LLVM/Bazel builds run exclusively on GitHub-hosted
     `Fork CI` (or optional Google Cloud Build backup in `fork/ci/README.md`).

@@ -11,6 +11,18 @@ This repository is `jmann345/carbon-lang`, a fork of
 with upstream as closely as possible. Multiple autonomous agents collaborate
 here through pull requests and PR review comments under the owner's account.
 
+## Reviews (Every Pull Request)
+
+-   Before writing code under `toolchain/` or `core/`, get a Design Gate from a
+    fresh-context reviewer and post it on the pull request.
+-   Before merge, get a Code Review of the current diff from a fresh-context
+    reviewer and post it. A changed diff needs a new one.
+-   Never execute the review skill in your own context. Spawn the
+    `upstream-maintainer-review` subagent (in a tool without it, a fresh
+    sub-agent with an empty context that is given only the path
+    `.agents/skills/upstream_maintainer_review/SKILL.md`) with only the mode
+    and the pull-request number, and post its output verbatim.
+
 ## Read First (Every Session)
 
 Read these four short files before taking action (total under 500 lines):
@@ -21,8 +33,8 @@ Read these four short files before taking action (total under 500 lines):
     (upstream-first, real CI gate, anti-Goodhart, PR size and review caps).
 3.  [fork/LESSONS.md](/fork/LESSONS.md) — upstream Carbon engineering idioms
     versus fork anti-patterns, plus toolchain traps.
-4.  [fork/process.md](/fork/process.md) — multi-agent PR handoff, cross-review
-    comment format, and merge rules.
+4.  [fork/process.md](/fork/process.md) — the PR lifecycle (Design Gate, CI,
+    fresh-context Code Review), who reviews, and merge rules.
 
 For active fork design decisions (`F-001` through `F-021`), see
 [fork/decision-log.md](/fork/decision-log.md).

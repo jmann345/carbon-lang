@@ -58,12 +58,19 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     `W-nnn`/`W-nnnn`, `F-nnn`, or `fork/.../plan.md` citations inside
     `toolchain/` or `core/` source comments. Write concise architectural
     comments matching upstream Carbon style.
--   **R6. Anti-spiral caps on planning and reviews.** Put plans in the PR
-    description (at most 100 lines); do not commit `fork/*/plan.md` files. Cap
-    plan review at 1 round and implementation review at 1 cross-agent
-    adversarial review pass with at most 2 fix rounds. If a PR has not converged
-    after 2 fix rounds, stop and post an `[ESCALATION - OWNER DECISION NEEDED]`
-    comment with a 5-line decision summary.
+-   **R6. Fresh-context reviews, with anti-spiral caps.** Put plans in the PR
+    description (at most 100 lines); do not commit `fork/*/plan.md` files. The
+    Design Gate (before code under `toolchain/` or `core/`) and the Code Review
+    (before merge, for the current diff) are performed by a freshly spawned
+    agent with an empty context that executes
+    [upstream_maintainer_review](/.agents/skills/upstream_maintainer_review/SKILL.md),
+    never by an agent that wrote, planned or discussed the change; its output
+    is posted verbatim ([fork/process.md](/fork/process.md), "Who reviews"). A
+    `SPLIT_INTO_PREREQUISITES` or `REDESIGN_FROM_SCRATCH` verdict means the PR
+    does not merge. Cap the Design Gate at 2 rounds per topic and the Code
+    Review at 2 fix rounds; past either cap, stop and post an
+    `[ESCALATION - OWNER DECISION NEEDED]` comment with a 5-line decision
+    summary.
 -   **R7. Clean git and branch hygiene.** Cut a short-lived `dev/<topic>` branch
     from `trunk` and open a PR against `trunk`. Never push directly to `trunk`
     or another agent's branch. Use merge commits only — never squash, rebase,

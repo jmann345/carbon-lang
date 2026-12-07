@@ -33,13 +33,16 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     `//integration_tests/...`, and `//testing/...` with libc++ and LLVM
     assertions, monotonic conformance non-regression pinning `--verify-llvm-ir`,
     and diff-scoped `clangd-tidy`). Only the pull-request run counts: a manual
-    dispatch reports `Gate Result (manual dispatch, not a merge gate)`. GitHub
-    does not yet refuse a merge or push that breaks this rule: until the owner
-    enables the `trunk` ruleset the gate is advisory and the agents keep it
+    dispatch reports `Gate Result (manual dispatch, not a merge gate)`. The
+    active `trunk` ruleset
+    ([fork/ci/trunk_ruleset.json](/fork/ci/trunk_ruleset.json)) requires a pull
+    request and `Gate Result` on an up-to-date branch, merge commits only, with
+    no bypass; the records the gate reads are comments, so it catches a
+    forgotten or stale review, not a fabricated one
     ([fork/process.md](/fork/process.md), "What is enforced where"). Run
-    `deep-verify` (`--config=asan`, `-c opt`, `--optimize=speed`, `macos-26`)
-    on `trunk` after milestone merges and treat any `deep-verify` failure as a
-    P0 blocker. Never self-approve a degraded local build.
+    `deep-verify` (`--config=asan`, `-c opt`, `--optimize=speed`, `macos-26`) on
+    `trunk` after milestone merges and treat any `deep-verify` failure as a P0
+    blocker. Never self-approve a degraded local build.
 -   **R3. Anti-Goodhart, blockers-first, and Design Gate checks in CI.**
     `fork/ci/check_oracle_integrity.py` (from base revision) fails `Fork CI` on
     deleted/moved/symlinked conformance programs or `.diff.cpp` oracles, edited
@@ -52,11 +55,13 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     and is nobody else's authorisation. Never hand-edit golden `CHECK` lines —
     use `Fork CI` (`mode=autoupdate`). `fork/ci/check_blockers_first.py` checks
     blockers-first and DAG order by head branch name (`fork/blockers.json`), a
-    count of at most 2 active non-draft feature PRs, and that every `toolchain/`
-    or `core/` PR carries a Design Gate approval record; it cannot check who
-    wrote the record or that the review came before the code. Its hook modes
-    are an early warning in the agent's own shell, not enforcement. Every rule
-    here binds whether or not a check can catch its breach.
+    count of at most 2 active non-draft feature PRs, that every `toolchain/` or
+    `core/` PR carries a Design Gate approval record, and that every PR that is
+    not records-only carries a Code Review `PASS` record for its current diff;
+    it cannot check who wrote a record or that the Design Gate came before the
+    code. Its hook modes are an early warning in the agent's own shell, not
+    enforcement. Every rule here binds whether or not a check can catch its
+    breach.
 -   **R4. Small, orthogonal PRs with real unit tests.** Target at most ~400
     changed C++ lines per feature PR (upstream-sync PRs exempt). Cap active
     non-draft feature WIP at 2 PRs — finish or park work before starting new
@@ -69,23 +74,24 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
 -   **R6. Separated adversarial Design Gate and Code Review.** Put concise
     Design Briefs in the Draft PR body (at most 100 lines; never commit
     `fork/*/plan.md`). Every `toolchain/` or `core/` PR requires TWO isolated
-    reviews executing `.agents/skills/upstream_maintainer_review/SKILL.md`:
-    (1) `mode=design-gate` (`<!-- design-gate: verdict=APPROVE -->`) _before_
+    reviews executing `.agents/skills/upstream_maintainer_review/SKILL.md`: (1)
+    `mode=design-gate` (`<!-- design-gate: verdict=APPROVE -->`) _before_
     implementation, and (2) `mode=code-review` (`<!-- review: verdict=PASS -->`)
-    before merge. The other agent's session performs both whenever it has been
-    active on the fork within the last 24 hours (a different agent on a
-    different model family); the author's own fresh-context sub-agent is a
-    fallback only and must say so in its bracketed reviewer id
-    (`[Reviewer (fallback: author's sub-agent ...)]`). A code-review `PASS` on
-    a compiler feature PR requires the adversarial holdout test to have been
-    run by the reviewer with its output quoted, or added to the PR and green in
-    `Fork CI`; proposing it is not enough. If the hostile reviewer issues
-    `REDESIGN_FROM_SCRATCH` or `SPLIT_INTO_PREREQUISITES`, discard the patch and
-    re-approach from the ground up. Cap Design Gate rounds at 2 per topic and
-    fix rounds after `REVISE` at 2: a third Design Gate rejection, or an
-    unconverged review, goes to the owner as
-    `[ESCALATION - OWNER DECISION NEEDED]` with a five-line decision summary
-    instead of another redesign.
+    before merge; every other PR that is not records-only requires (2). Both are
+    always performed by a freshly spawned agent with an empty context executing
+    the skill, never in the author's own context; the author posts its output
+    verbatim. The other agent may add its own review at any time, and a
+    `REVISE`, `REDESIGN_FROM_SCRATCH` or `SPLIT_INTO_PREREQUISITES` verdict from
+    anyone blocks until it is addressed and superseded by a newer `PASS` (or
+    `APPROVE`) for the current diff. A code-review `PASS` on a compiler feature
+    PR requires the adversarial holdout test to have been run by the reviewer
+    with its output quoted, or added to the PR and green in `Fork CI`; proposing
+    it is not enough. If the hostile reviewer issues `REDESIGN_FROM_SCRATCH` or
+    `SPLIT_INTO_PREREQUISITES`, discard the patch and re-approach from the
+    ground up. Cap Design Gate rounds at 2 per topic and fix rounds after
+    `REVISE` at 2: a third Design Gate rejection, or an unconverged review, goes
+    to the owner as `[ESCALATION - OWNER DECISION NEEDED]` with a five-line
+    decision summary instead of another redesign.
 -   **R7. Clean git and branch hygiene.** Cut a short-lived `dev/<topic>` branch
     from `trunk` and open a PR against `trunk`. Never push directly to `trunk`
     or another agent's branch. Use merge commits only — never squash, rebase,

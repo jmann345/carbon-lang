@@ -1,5 +1,37 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/fork/ci/check_blockers_first.py\"; [ -r \"$f\" ] && python3 -B \"$f\" --hook=claude-session-start 2>/dev/null || echo \"Review lifecycle reminder (the blocker status script could not run): before writing code under toolchain/ or core/ get a Design Gate, and before merge a Code Review of the current diff, each from a freshly spawned empty-context reviewer (the upstream-maintainer-review subagent, never your own context), and post it on the pull request; the required check Gate Result fails without these records.\"; exit 0",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/fork/ci/check_blockers_first.py\"; [ -r \"$f\" ] && python3 -B \"$f\" --hook=claude-session-start 2>/dev/null || echo \"Review lifecycle reminder (the blocker status script could not run): before writing code under toolchain/ or core/ get a Design Gate, and before merge a Code Review of the current diff, each from a freshly spawned empty-context reviewer (the upstream-maintainer-review subagent, never your own context), and post it on the pull request; the required check Gate Result fails without these records.\"; exit 0",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/fork/ci/check_blockers_first.py\"; [ -r \"$f\" ] && python3 -B \"$f\" --hook=claude-session-start 2>/dev/null || echo \"Review lifecycle reminder (the blocker status script could not run): before writing code under toolchain/ or core/ get a Design Gate, and before merge a Code Review of the current diff, each from a freshly spawned empty-context reviewer (the upstream-maintainer-review subagent, never your own context), and post it on the pull request; the required check Gate Result fails without these records.\"; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash",
@@ -9,6 +41,16 @@
             "command": "f=\"$CLAUDE_PROJECT_DIR/fork/ci/check_blockers_first.py\"; w=\"blockers-first hook could not run\"; t=\"this command is not blocked; Fork CI still judges the pull request\"; [ -r \"$f\" ] || { echo \"$w (no readable script at $f): $t.\" >&2; exit 0; }; python3 -B \"$f\" --hook=claude; rc=$?; case \"$rc\" in 0|2) exit \"$rc\";; esac; echo \"$w (exit $rc): $t.\" >&2; exit 0",
             "timeout": 10,
             "statusMessage": "Blockers-first early warning (Fork CI judges the pull request)"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/fork/ci/check_blockers_first.py\"; w=\"blockers-first hook could not run\"; t=\"this command is not blocked; Fork CI still judges the pull request\"; [ -r \"$f\" ] || { echo \"$w (no readable script at $f): $t.\" >&2; exit 0; }; python3 -B \"$f\" --hook=claude; rc=$?; case \"$rc\" in 0|2) exit \"$rc\";; esac; echo \"$w (exit $rc): $t.\" >&2; exit 0",
+            "timeout": 10
           }
         ]
       }

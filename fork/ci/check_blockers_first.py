@@ -55,6 +55,7 @@ import subprocess
 import sys
 import tempfile
 from collections import deque
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -81,10 +82,6 @@ RECORDS_ONLY_NEVER_PATHS = frozenset(
     }
 )
 RECORDS_ONLY_NEVER_PREFIXES = ("fork/ci/", "fork/conformance/")
-REVIEWER_INDEPENDENCE_UNENFORCED = (
-    "UNENFORCED: reviewer independence (approval records are accepted from "
-    "any account, including the author's)"
-)
 HEREDOC_RE = re.compile(
     r"<<(-?)[ \t]*(?:'([^'\n]+)'|\"([^\"\n]+)\"|\\?([A-Za-z_][A-Za-z0-9_]*))"
 )
@@ -124,6 +121,87 @@ GROUNDING_REF_RE = re.compile(
 )
 FENCE_OPEN_RE = re.compile(r"^[ \t]*(`{3,}|~{3,})([^\n]*)$")
 INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
+REVIEWED_HEAD_RE = re.compile(
+    r"^[ \t]*Reviewed-Head:[ \t]*`?([0-9a-fA-F]{40})`?[ \t]*$",
+    re.MULTILINE,
+)
+HOLDOUT_HEADING_RE = re.compile(
+    r"^[ \t]*#{1,6}[ \t]*Adversarial Holdout Test[ \t]*$",
+    re.MULTILINE | re.IGNORECASE,
+)
+MARKDOWN_HEADING_RE = re.compile(r"^[ \t]*#{1,6}[ \t]+\S", re.MULTILINE)
+# The skill template's own instruction inside the holdout section.
+HOLDOUT_PLACEHOLDER_RE = re.compile(r"\(Mandatory[^)]*\)")
+REVIEW_SKILL_PATH = ".agents/skills/upstream_maintainer_review/SKILL.md"
+REVIEW_SUBAGENT = "upstream-maintainer-review"
+# `gh api` flags that take a value, so the value is not read as the endpoint.
+GH_API_VALUE_FLAGS = frozenset(
+    {
+        "-X",
+        "--method",
+        "-f",
+        "--raw-field",
+        "-F",
+        "--field",
+        "-H",
+        "--header",
+        "-q",
+        "--jq",
+        "-t",
+        "--template",
+        "--input",
+        "--hostname",
+        "-p",
+        "--preview",
+        "--cache",
+    }
+)
+
+
+def _spawn_reviewer(mode: str, number: str) -> str:
+    """Return the one instruction every reminder and CI message repeats."""
+    return (
+        f"spawn the `{REVIEW_SUBAGENT}` subagent (in a tool without it, a "
+        "freshly spawned sub-agent with an empty context that is given only "
+        f"the path `{REVIEW_SKILL_PATH}`) and pass it only: mode {mode}, "
+        f"pull request {number}"
+    )
+
+
+LIFECYCLE_REMINDER = (
+    "Review lifecycle (the `trunk` ruleset requires the check `Gate Result`, "
+    "which fails without these records):\n"
+    "  - Before writing code under toolchain/ or core/: get a Design Gate "
+    "from a fresh-context reviewer and post it on the pull request.\n"
+    "  - Before merge: get a Code Review of the current diff from a "
+    "fresh-context reviewer and post it; a changed diff needs a new one.\n"
+    "  - Never execute the review skill in a context that wrote, planned or "
+    "discussed the change: "
+    + _spawn_reviewer("design-gate or code-review", "<number>")
+    + ", then post its output verbatim as a pull-request comment."
+)
+DESIGN_GATE_REMINDER = (
+    "This file is under toolchain/ or core/. Before writing code there, a "
+    "Design Gate from a fresh-context reviewer must be posted on the pull "
+    "request (upstream syncs exempt), or the required check `Gate Result` "
+    "fails. If none is posted yet: "
+    + _spawn_reviewer("design-gate", "<number>")
+    + ", then post its output verbatim as a pull-request comment. Never "
+    "execute the review skill in your own context. (This reminder is shown "
+    "once per session.)"
+)
+MERGE_REMINDER = (
+    "This command marks a pull request ready or merges it. The required "
+    "check `Gate Result` fails unless a Code Review record from a "
+    "fresh-context reviewer exists for the current diff "
+    "(`<!-- review: verdict=PASS -->` with a `Reviewed-Head:` line; any "
+    "change to the diff makes it stale). If none exists for the current "
+    "head: "
+    + _spawn_reviewer("code-review", "<number>")
+    + ", post its output verbatim as a pull-request comment, then re-run "
+    "the failed `Fork CI` job. Never execute the review skill in your own "
+    "context."
+)
 
 
 def detect_default_repo() -> Path:
@@ -247,19 +325,6 @@ def validate_config(config: dict[str, Any]) -> list[str]:
         raise ValueError(
             "blockers.json: records_only_globs must be a list of non-empty "
             "strings"
-        )
-    identity = config.get("review_identity", {})
-    logins = (
-        identity.get("reviewer_logins", [])
-        if isinstance(identity, dict)
-        else None
-    )
-    if not isinstance(logins, list) or not all(
-        isinstance(login, str) and login.strip() for login in logins
-    ):
-        raise ValueError(
-            "blockers.json: review_identity must be an object whose "
-            "reviewer_logins is a list of non-empty strings"
         )
 
     nodes: dict[str, dict[str, Any]] = {}
@@ -469,15 +534,6 @@ def _diff_changed_files(
     if diff_res.returncode != 0:
         return None, diff_res.stderr.strip()
     return [p.strip() for p in diff_res.stdout.splitlines() if p.strip()], ""
-
-
-def _reviewer_logins(config: dict[str, Any]) -> list[str]:
-    """Return the configured independent-reviewer logins, lower-cased."""
-    identity = config.get("review_identity") or {}
-    return [
-        str(login).strip().lower()
-        for login in identity.get("reviewer_logins", [])
-    ]
 
 
 def _is_records_path(path: str, globs: list[str]) -> bool:
@@ -895,12 +951,8 @@ def _parse_git_segment(tokens: list[str]) -> tuple[list[str], Path | None]:
     return [], repo_override
 
 
-def _parse_gh_segment(tokens: list[str]) -> tuple[str | None, bool]:
-    """Return `(branch_or_sentinel, targets_carbon_repo)` for gated `gh`."""
-    if not tokens or Path(tokens[0]).name != "gh":
-        return None, False
-
-    targets_carbon = any("carbon-lang" in tok for tok in tokens)
+def _gh_subcommand_index(tokens: list[str]) -> int:
+    """Return the index of the first `gh` subcommand word in `tokens`."""
     idx = 1
     while idx < len(tokens):
         tok = tokens[idx]
@@ -914,6 +966,16 @@ def _parse_gh_segment(tokens: list[str]) -> tuple[str | None, bool]:
             idx += 1
             continue
         break
+    return idx
+
+
+def _parse_gh_segment(tokens: list[str]) -> tuple[str | None, bool]:
+    """Return `(branch_or_sentinel, targets_carbon_repo)` for gated `gh`."""
+    if not tokens or Path(tokens[0]).name != "gh":
+        return None, False
+
+    targets_carbon = any("carbon-lang" in tok for tok in tokens)
+    idx = _gh_subcommand_index(tokens)
     if idx + 1 >= len(tokens):
         return None, targets_carbon
 
@@ -943,6 +1005,34 @@ def _parse_gh_segment(tokens: list[str]) -> tuple[str | None, bool]:
         return "__CURRENT_BRANCH__", targets_carbon
 
     return None, targets_carbon
+
+
+def _gh_readies_or_merges(tokens: list[str]) -> bool:
+    """Return True if a `gh` segment marks a pull request ready or merges it.
+
+    `gh pr ready` without `--undo`, `gh pr merge`, and a `gh api` call whose
+    endpoint ends in `/ready_for_review` or `/merge`.
+    """
+    if not tokens or Path(tokens[0]).name != "gh":
+        return False
+    if _parse_gh_segment(tokens)[0] == "__PR_READY__":
+        return True
+    words = tokens[_gh_subcommand_index(tokens) :]
+    if words[:2] == ["pr", "merge"]:
+        return True
+    if words[:1] != ["api"]:
+        return False
+    skip_value = False
+    for tok in words[1:]:
+        if skip_value:
+            skip_value = False
+        elif tok in GH_API_VALUE_FLAGS:
+            skip_value = True
+        elif not tok.startswith("-"):
+            # The first positional argument is the endpoint.
+            endpoint = tok.split("?", 1)[0].rstrip("/")
+            return endpoint.endswith(("/ready_for_review", "/merge"))
+    return False
 
 
 def _is_in_repo(path: Path, repo: Path) -> bool:
@@ -987,6 +1077,89 @@ def _command_has_gated_action(command: str) -> bool:
         if _parse_gh_segment(tokens)[0] is not None:
             return True
     return False
+
+
+def _command_readies_or_merges(command: str) -> bool:
+    """Return True if `command` marks a pull request ready or merges one.
+
+    Pure text parsing, like `_command_has_gated_action`.
+    """
+    for segment in _split_shell_segments(command):
+        tokens = _strip_cmd_wrappers(_segment_tokens(segment))
+        if tokens and _gh_readies_or_merges(tokens):
+            return True
+    return False
+
+
+def _fork_checkout_root(path: Path) -> Path | None:
+    """Return the checkout of this fork that contains `path`, if any.
+
+    A checkout is the nearest directory at or above `path` that has a `.git`
+    entry and a `fork/` directory: the main checkout or any worktree. Only
+    the file system is read.
+    """
+    try:
+        resolved = path.resolve()
+        for parent in (resolved, *resolved.parents):
+            if (parent / ".git").exists() and (parent / "fork").is_dir():
+                return parent
+    except OSError:
+        pass
+    return None
+
+
+def _is_design_gated_path(file_path: str, cwd: Path, repo: Path) -> bool:
+    """Return True if `file_path` is under toolchain/ or core/ of the fork."""
+    path = Path(file_path).expanduser()
+    if not path.is_absolute():
+        path = cwd / path
+    root = _fork_checkout_root(path)
+    if root is None and _is_in_repo(path, repo):
+        root = repo
+    if root is None:
+        return False
+    try:
+        rel = path.resolve().relative_to(root.resolve()).as_posix()
+    except (OSError, ValueError):
+        return False
+    return rel.startswith(DESIGN_GATE_REQUIRED_PREFIXES)
+
+
+def _first_time_this_session(session_id: str, topic: str) -> bool:
+    """Return False only if `topic` was already noted for this session.
+
+    The note is an empty file in the system temporary directory, named after
+    the session. Without a session id, or when the file cannot be created,
+    the answer is True: a repeated reminder is better than a missing one.
+    """
+    safe = re.sub(r"[^A-Za-z0-9_-]", "_", session_id)[:128]
+    if not safe:
+        return True
+    try:
+        marker = Path(tempfile.gettempdir()) / f"carbon-fork-{topic}-{safe}"
+        if marker.is_file():
+            return False
+        marker.touch(exist_ok=False)
+    except OSError:
+        pass
+    return True
+
+
+def _claude_context(text: str) -> str:
+    """Return the PreToolUse output that adds a note and decides nothing.
+
+    The output carries no `permissionDecision`: "allow" would skip the
+    session's own permission prompt for the tool call, and a reminder must not
+    change whether a command is permitted.
+    """
+    return json.dumps(
+        {
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "additionalContext": text,
+            }
+        }
+    )
 
 
 def _protected_push_message(branch: str) -> str:
@@ -1187,38 +1360,38 @@ def _evaluate_hook_command(
         return False, _hook_manifest_error(exc)
 
 
+def _session_status(repo: Path, fallback_manifest: Path | None) -> str:
+    """Return the blocker status, or a one-line warning; never raises."""
+    try:
+        config = load_config(repo, fallback_manifest=fallback_manifest)
+        return format_status(repo, config)
+    except Exception as exc:  # noqa: BLE001
+        cause = " ".join(f"{type(exc).__name__}: {exc}".split())
+        return (
+            "WARNING: fork/blockers.json could not be loaded or evaluated "
+            f"({cause}); no blocker status is available and pushes, branch "
+            "creation and pull-request actions will be refused until it is "
+            "repaired."
+        )
+
+
 def handle_antigravity_hook(repo: Path, fallback_manifest: Path | None) -> int:
     raw = sys.stdin.read().strip()
     payload = json.loads(raw) if raw else {}
     event = payload.get("hookEventName", "")
 
     if event == "SessionStart":
-        try:
-            config = load_config(repo, fallback_manifest=fallback_manifest)
-            summary = format_status(repo, config)
-        except Exception as exc:  # noqa: BLE001
-            summary = (
-                "WARNING: fork/blockers.json could not be loaded or evaluated "
-                f"({type(exc).__name__}: {exc}); no blocker status is "
-                "available and pushes, branch creation and pull-request "
-                "actions will be refused until it is repaired."
-            )
         msg = (
             "[Blockers-First & Design-Gate Hook Active]\n"
             "This hook is an early warning in your own shell, not "
             "enforcement: Fork CI judges the pull request.\n"
-            + summary
+            + _session_status(repo, fallback_manifest)
             + "\nMandatory engineering workflow:\n"
             "  1. Resolve active blockers and prerequisites in logical order "
             "before starting downstream features.\n"
             "  2. Treat fork/conformance/ as a regression net ONLY — scope "
             "work from docs/design/, proposals/, and compiler invariants.\n"
-            "  3. Before editing toolchain/ or core/, run an independent "
-            "hostile Design Gate executing "
-            ".agents/skills/upstream_maintainer_review/SKILL.md "
-            "(mode=design-gate) and record "
-            "`<!-- design-gate: verdict=APPROVE -->` with Pass 0 checks A1-A8 "
-            "on the Draft PR."
+            + LIFECYCLE_REMINDER
         )
         print(
             json.dumps(
@@ -1248,18 +1421,48 @@ def handle_antigravity_hook(repo: Path, fallback_manifest: Path | None) -> int:
     return 0
 
 
+def handle_claude_session_start(
+    repo: Path, fallback_manifest: Path | None
+) -> int:
+    """Print the blocker status and the lifecycle reminder as plain text."""
+    print(_session_status(repo, fallback_manifest) + "\n" + LIFECYCLE_REMINDER)
+    return 0
+
+
+def _claude_edit_reminder(
+    payload: dict[str, Any], cwd: Path, repo: Path
+) -> None:
+    """Remind once per session when an Edit or Write targets compiler code.
+
+    Reads neither the manifest nor git, and never blocks.
+    """
+    file_path = payload.get("tool_input", {}).get("file_path", "")
+    if not isinstance(file_path, str):
+        raise TypeError("tool_input.file_path is not a string")
+    if not file_path or not _is_design_gated_path(file_path, cwd, repo):
+        return
+    session_id = payload.get("session_id")
+    if _first_time_this_session(
+        session_id if isinstance(session_id, str) else "",
+        "design-gate-reminder",
+    ):
+        print(_claude_context(DESIGN_GATE_REMINDER))
+
+
 def handle_claude_hook(repo: Path, fallback_manifest: Path | None) -> int:
     try:
         raw = sys.stdin.read().strip()
         payload = json.loads(raw) if raw else {}
         tool_name = payload.get("tool_name", "")
+        cwd = Path(payload.get("cwd") or repo)
+        if tool_name in ("Edit", "Write"):
+            _claude_edit_reminder(payload, cwd, repo)
         if tool_name != "Bash":
             return 0
 
         command = payload.get("tool_input", {}).get("command", "")
         if not isinstance(command, str):
             raise TypeError("tool_input.command is not a string")
-        cwd = Path(payload.get("cwd") or repo)
     except Exception as exc:  # noqa: BLE001
         # No command could be read, so nothing was identified as gated.
         print(
@@ -1275,6 +1478,18 @@ def handle_claude_hook(repo: Path, fallback_manifest: Path | None) -> int:
     if not allowed:
         print(reason, file=sys.stderr)
         return 2
+    try:
+        if _command_readies_or_merges(command) and (
+            _command_touches_repo(command, cwd, repo)
+            or _fork_checkout_root(cwd) is not None
+        ):
+            print(_claude_context(MERGE_REMINDER))
+    except Exception as exc:  # noqa: BLE001
+        print(
+            "blockers-first hook could not add its review reminder "
+            f"({type(exc).__name__}: {exc}); this command is not blocked.",
+            file=sys.stderr,
+        )
     return 0
 
 
@@ -1317,8 +1532,8 @@ def check_manifest_diff(
 
     Adding new non-preempting blockers or dependencies is allowed. Any
     weakening of policy caps, unresolved blockers, unresolved feature DAG
-    edges, the records-only path list or the reviewer identity list requires
-    an `ALLOW-ORACLE-CHANGE: fork/blockers.json` git trailer on a non-merge
+    edges or the records-only path list requires an
+    `ALLOW-ORACLE-CHANGE: fork/blockers.json` git trailer on a non-merge
     commit. The committer writes that trailer, so it marks the change for
     audit; it is not an authorisation by anyone else.
     """
@@ -1366,22 +1581,6 @@ def check_manifest_diff(
     )
     if added_records:
         violations.append(f"Widened records_only_globs ({added_records})")
-
-    base_logins = set(_reviewer_logins(base_cfg))
-    head_logins = set(_reviewer_logins(head_cfg))
-    removed_logins = sorted(base_logins - head_logins)
-    if removed_logins:
-        violations.append(
-            f"Removed reviewer_logins ({removed_logins}) from review_identity"
-        )
-    # Naming the first reviewer turns the check on; widening an existing
-    # list changes who may approve.
-    added_logins = sorted(head_logins - base_logins)
-    if base_logins and added_logins:
-        violations.append(
-            f"Added reviewer_logins ({added_logins}) to a non-empty "
-            "review_identity"
-        )
 
     active_base_prios = [
         b.get("priority", 999) for b in base_state["active_blockers"]
@@ -1498,8 +1697,8 @@ def check_manifest_diff(
     if violations and not _has_manifest_allow_trailer(repo, base_ref, head_ref):
         lines = [
             "BLOCKED (anti-Goodhart manifest guard): fork/blockers.json "
-            "weakened unresolved blocker/dependency rules, the records-only "
-            "list or the reviewer identity list without "
+            "weakened unresolved blocker/dependency rules or the "
+            "records-only list without "
             "`ALLOW-ORACLE-CHANGE: fork/blockers.json`:"
         ]
         lines.extend(f"  - {v}" for v in violations)
@@ -1592,13 +1791,126 @@ def _strip_touches_lines(text: str) -> str:
     )
 
 
+def _verdict_timeline(
+    discussion: list[dict[str, Any]],
+) -> tuple[list[tuple[int, str, str, str, str]], list[str]]:
+    """Return `(events, pr_body_texts)` for a merged discussion.
+
+    An event is `(seq, kind, verdict, section, raw_section)` for a verdict tag
+    on its own line, outside code, in a comment or review. `section` is the
+    text from that tag to the next one with fenced code blanked out;
+    `raw_section` is the same span with the fenced code intact. A tag in the
+    pull-request body is not an event.
+    """
+    timeline: list[tuple[int, str, str, str, str]] = []
+    pr_body_texts: list[str] = []
+    seq = 0
+    for entry in discussion:
+        source = str(entry.get("source") or "comment")
+        body = (
+            str(entry.get("body") or "")
+            .replace("\r\n", "\n")
+            .replace("\r", "\n")
+        )
+        if source == "pr_body":
+            pr_body_texts.append(_strip_touches_lines(body))
+            continue
+
+        fenced_masked = _mask_fenced_code(body)
+        code_masked = INLINE_CODE_RE.sub(_mask_match, fenced_masked)
+        tags: list[tuple[int, int, str, str]] = []
+        for m in DESIGN_GATE_TAG_RE.finditer(code_masked):
+            tags.append((m.start(), m.end(), "design-gate", m.group(1)))
+        for m in REVIEW_TAG_RE.finditer(code_masked):
+            tags.append((m.start(), m.end(), "review", m.group(1)))
+        tags.sort(key=lambda item: item[0])
+        for idx, (start, end, kind, verdict) in enumerate(tags):
+            next_start = (
+                tags[idx + 1][0] if idx + 1 < len(tags) else len(fenced_masked)
+            )
+            timeline.append(
+                (
+                    seq,
+                    kind,
+                    verdict,
+                    fenced_masked[end:next_start],
+                    body[end:next_start],
+                )
+            )
+            seq += 1
+    return timeline, pr_body_texts
+
+
+def _pass0_problems(section: str) -> list[str]:
+    """Return what the Pass 0 table in `section` lacks; empty when complete.
+
+    Complete means A1-A8 each in a 4-column row marked PASS with evidence.
+    """
+    pass_checks: set[int] = set()
+    fail_checks: set[int] = set()
+    for match in PASS0_ROW_RE.finditer(section):
+        num = int(match.group(1))
+        check_label = match.group(2).strip()
+        status = match.group(3).upper()
+        evidence = match.group(4).strip()
+        if not any(ch.isalnum() for ch in check_label):
+            continue
+        if status == "FAIL":
+            fail_checks.add(num)
+            continue
+        alnum_ev = sum(1 for ch in evidence if ch.isalnum())
+        if alnum_ev < 3 or evidence.upper() in ("TBD", "TODO", "NONE"):
+            continue
+        pass_checks.add(num)
+
+    failed_ids = [f"A{i}" for i in range(1, 9) if i in fail_checks]
+    missing_ids = [
+        f"A{i}"
+        for i in range(1, 9)
+        if i not in fail_checks and i not in pass_checks
+    ]
+    problems = []
+    if failed_ids:
+        problems.append(f"FAIL on {failed_ids}")
+    if missing_ids:
+        problems.append(f"missing valid PASS rows for {missing_ids}")
+    return problems
+
+
+def _review_steps(
+    mode: str, pr_number: int | None, env: Mapping[str, str] | None = None
+) -> str:
+    """Return the steps that produce the missing record and re-run the job.
+
+    Complete enough to act on without opening another file. The repository
+    and the run come from the standard GitHub Actions variables when set.
+    """
+    env = os.environ if env is None else env
+    slug = env.get("GITHUB_REPOSITORY") or "<owner>/<repo>"
+    run_id = env.get("GITHUB_RUN_ID") or "<run id>"
+    number = str(pr_number) if pr_number is not None else "<number>"
+    return (
+        "To make this pull request mergeable:\n"
+        "  1. Do not review it in your own context: "
+        + _spawn_reviewer(mode, number)
+        + ".\n"
+        "  2. Post its output verbatim as a comment on the pull request, for "
+        f"example `gh api repos/{slug}/issues/{number}/comments "
+        "-F body=@<file with the output>`.\n"
+        "  3. Re-run this job: "
+        f"`gh api -X POST repos/{slug}/actions/runs/{run_id}/"
+        "rerun-failed-jobs`."
+    )
+
+
 def check_design_gate(
     repo: Path,
     base_ref: str,
     head_ref: str,
     branch: str,
     discussion: list[dict[str, Any]],
-    reviewer_logins: list[str] | tuple[str, ...] = (),
+    pr_number: int | None = None,
+    env: Mapping[str, str] | None = None,
 ) -> tuple[bool, str]:
     """Check that a compiler/stdlib PR carries a Design Gate approval record.
 
@@ -1612,20 +1924,9 @@ def check_design_gate(
       - No `REDESIGN_FROM_SCRATCH` or `SPLIT_INTO_PREREQUISITES` review veto
         occurred after the approved Design Gate (even if followed by `REVISE`).
 
-    With `reviewer_logins` non-empty, an APPROVE record counts only when its
-    `author` is one of those logins and is not the pull request's author (the
-    `author` of the `pr_body` entry); a veto counts from any author. With it
-    empty, records are accepted from any account: this function then checks
-    that the words exist, not who wrote them.
+    Records are accepted from any account: this function checks that the
+    words exist, not who wrote them.
     """
-    reviewers = {login.strip().lower() for login in reviewer_logins}
-    pr_author = ""
-    for entry in discussion:
-        if str(entry.get("source") or "") == "pr_body":
-            pr_author = str(entry.get("author") or "").strip().lower()
-            break
-    ignored_approvals = 0
-
     changed, err = _diff_changed_files(repo, base_ref, head_ref)
     if changed is None:
         return False, f"design-gate failed to inspect git diff: {err}"
@@ -1648,58 +1949,7 @@ def check_design_gate(
             "parent; run the Design Gate instead.",
         )
 
-    timeline: list[tuple[int, str, str, str]] = []
-    grounding_parts: list[str] = []
-    seq = 0
-    for entry in discussion:
-        source = str(entry.get("source") or "comment")
-        body = (
-            str(entry.get("body") or "")
-            .replace("\r\n", "\n")
-            .replace("\r", "\n")
-        )
-        if source == "pr_body":
-            grounding_parts.append(_strip_touches_lines(body))
-            continue
-
-        author = str(entry.get("author") or "").strip().lower()
-        independent = (
-            author in reviewers and bool(pr_author) and author != pr_author
-        )
-        fenced_masked = _mask_fenced_code(body)
-        code_masked = INLINE_CODE_RE.sub(_mask_match, fenced_masked)
-        tags: list[tuple[int, int, str, str]] = []
-        for m in DESIGN_GATE_TAG_RE.finditer(code_masked):
-            tags.append((m.start(), m.end(), "design-gate", m.group(1)))
-        for m in REVIEW_TAG_RE.finditer(code_masked):
-            tags.append((m.start(), m.end(), "review", m.group(1)))
-        tags.sort(key=lambda item: item[0])
-        for idx, (start, end, kind, verdict) in enumerate(tags):
-            next_start = (
-                tags[idx + 1][0] if idx + 1 < len(tags) else len(fenced_masked)
-            )
-            section_text = fenced_masked[end:next_start]
-            if (
-                reviewers
-                and kind == "design-gate"
-                and verdict == "APPROVE"
-                and not independent
-            ):
-                # Not a counted approval; vetoes below count from anyone.
-                ignored_approvals += 1
-                continue
-            timeline.append((seq, kind, verdict, section_text))
-            seq += 1
-
-    identity_note = (
-        f" Note: {ignored_approvals} approval record(s) did not count, "
-        "because `review_identity.reviewer_logins` is set: an approval must "
-        "be posted by one of those logins and not by the pull request's "
-        "author."
-        + ("" if pr_author else " The pull request's author is unknown.")
-        if ignored_approvals
-        else ""
-    )
+    timeline, grounding_parts = _verdict_timeline(discussion)
     dg_events = [ev for ev in timeline if ev[1] == "design-gate"]
     if not dg_events:
         return (
@@ -1707,20 +1957,18 @@ def check_design_gate(
             "BLOCKED (design gate required): PR modifies compiler/stdlib files "
             f"({len(code_files)} file(s) under toolchain/ or core/) without a "
             "review comment recording `<!-- design-gate: verdict=APPROVE -->` "
-            "from an independent hostile review executing "
-            "`.agents/skills/upstream_maintainer_review/SKILL.md` "
-            "(mode=design-gate). Note: tags in `pr_body` do not count."
-            + identity_note,
+            "from a fresh-context reviewer. Note: tags in `pr_body` do not "
+            "count.\n" + _review_steps("design-gate", pr_number, env),
         )
 
-    latest_dg_seq, _, latest_dg_verdict, approved_section = dg_events[-1]
+    latest_dg_seq, _, latest_dg_verdict, approved_section, _ = dg_events[-1]
     if latest_dg_verdict != "APPROVE":
         return (
             False,
             "BLOCKED (design gate rejected): latest Design Gate verdict is "
             f"`{latest_dg_verdict}`. Re-approach from the ground up or split "
             "prerequisites into `fork/blockers.json` before obtaining a new "
-            "`<!-- design-gate: verdict=APPROVE -->`." + identity_note,
+            "`<!-- design-gate: verdict=APPROVE -->`.",
         )
 
     # Hard vetoes persist until a strictly newer Design Gate APPROVE lands.
@@ -1737,38 +1985,11 @@ def check_design_gate(
             "BLOCKED (hostile code review veto): review verdict "
             f"`{hard_vetoes[-1]}` remains active after the last Design Gate. "
             "Discard this approach, redesign from the ground up, and obtain a "
-            "fresh `<!-- design-gate: verdict=APPROVE -->`." + identity_note,
+            "fresh `<!-- design-gate: verdict=APPROVE -->`.",
         )
 
-    pass_checks: set[int] = set()
-    fail_checks: set[int] = set()
-    for match in PASS0_ROW_RE.finditer(approved_section):
-        num = int(match.group(1))
-        check_label = match.group(2).strip()
-        status = match.group(3).upper()
-        evidence = match.group(4).strip()
-        if not any(ch.isalnum() for ch in check_label):
-            continue
-        if status == "FAIL":
-            fail_checks.add(num)
-            continue
-        alnum_ev = sum(1 for ch in evidence if ch.isalnum())
-        if alnum_ev < 3 or evidence.upper() in ("TBD", "TODO", "NONE"):
-            continue
-        pass_checks.add(num)
-
-    failed_ids = [f"A{i}" for i in range(1, 9) if i in fail_checks]
-    missing_ids = [
-        f"A{i}"
-        for i in range(1, 9)
-        if i not in fail_checks and i not in pass_checks
-    ]
-    if failed_ids or missing_ids:
-        problems = []
-        if failed_ids:
-            problems.append(f"FAIL on {failed_ids}")
-        if missing_ids:
-            problems.append(f"missing valid PASS rows for {missing_ids}")
+    problems = _pass0_problems(approved_section)
+    if problems:
         return (
             False,
             "BLOCKED (incomplete Pass 0 audit): approved Design Gate comment "
@@ -1792,6 +2013,224 @@ def check_design_gate(
         True,
         f"design gate: OK ({len(code_files)} toolchain/core file(s), "
         "Pass 0 A1-A8 verified)",
+    )
+
+
+def _own_change_patch_id(repo: Path, base_ref: str, rev: str) -> str | None:
+    """Return the stable patch id of `rev`'s own change against `base_ref`.
+
+    The change is `git diff <merge-base(base_ref, rev)> <rev>`, so merging
+    the base branch into a pull request leaves its id as it was, and any
+    change to the pull request's own diff alters it. Returns None when git
+    cannot produce it; an empty diff has the id "".
+    """
+    mb_res = _git(repo, ["merge-base", base_ref, rev])
+    merge_base = mb_res.stdout.strip()
+    if mb_res.returncode != 0 or not merge_base:
+        return None
+    # Bytes, not text: a diff may hold content that is not valid UTF-8.
+    diff_res = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(repo),
+            "diff",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--no-color",
+            "--no-renames",
+            "--full-index",
+            merge_base,
+            rev,
+        ],
+        capture_output=True,
+        check=False,
+    )
+    if diff_res.returncode != 0:
+        return None
+    id_res = subprocess.run(
+        ["git", "-C", str(repo), "patch-id", "--stable"],
+        input=diff_res.stdout,
+        capture_output=True,
+        check=False,
+    )
+    if id_res.returncode != 0:
+        return None
+    fields = id_res.stdout.decode("ascii", "replace").split()
+    return fields[0] if fields else ""
+
+
+def _holdout_section_filled(section: str, raw_section: str) -> bool:
+    """Return True if the record's "Adversarial Holdout Test" has content.
+
+    The heading must be outside code; its body runs to the next heading and
+    counts quoted output inside code fences. The skill template's own
+    parenthesised instruction is not content.
+    """
+    heading = HOLDOUT_HEADING_RE.search(section)
+    if heading is None:
+        return False
+    following = MARKDOWN_HEADING_RE.search(section, heading.end())
+    body = raw_section[
+        heading.end() : following.start() if following else len(section)
+    ]
+    body = HOLDOUT_PLACEHOLDER_RE.sub("", body).strip()
+    if body.upper() in ("TBD", "TODO", "NONE"):
+        return False
+    return sum(1 for ch in body if ch.isalnum()) >= 3
+
+
+def _review_record_defect(
+    repo: Path,
+    base_ref: str,
+    head_sha: str,
+    needs_holdout: bool,
+    section: str,
+    raw_section: str,
+) -> tuple[str, str]:
+    """Return `(case, detail)` for one PASS record; `("", ...)` when valid."""
+    missing: list[str] = []
+    reviewed_match = REVIEWED_HEAD_RE.search(section)
+    if reviewed_match is None:
+        missing.append(
+            "a `Reviewed-Head: <40-character commit SHA>` line under the tag"
+        )
+    pass0 = _pass0_problems(section)
+    if pass0:
+        missing.append(
+            "a Pass 0 table with A1-A8 all PASS and evidence "
+            f"({'; '.join(pass0)})"
+        )
+    if needs_holdout and not _holdout_section_filled(section, raw_section):
+        missing.append(
+            "a non-empty `## Adversarial Holdout Test` section (required "
+            "because the diff touches toolchain/ or core/)"
+        )
+    if missing or reviewed_match is None:
+        return "malformed", "it lacks " + "; ".join(missing)
+
+    reviewed = reviewed_match.group(1).lower()
+    if reviewed == head_sha:
+        return "", reviewed
+    ancestor = _git(repo, ["merge-base", "--is-ancestor", reviewed, head_sha])
+    if ancestor.returncode != 0:
+        return (
+            "stale",
+            f"it reviewed {reviewed}, which is not an ancestor of the pull "
+            f"request's head {head_sha}",
+        )
+    reviewed_id = _own_change_patch_id(repo, base_ref, reviewed)
+    head_id = _own_change_patch_id(repo, base_ref, head_sha)
+    if reviewed_id is None or head_id is None:
+        return (
+            "stale",
+            f"it reviewed {reviewed} and the head is {head_sha}, but git "
+            "could not compare the pull request's own diff at the two "
+            "commits",
+        )
+    if reviewed_id != head_id:
+        return (
+            "stale",
+            f"it reviewed {reviewed}; the head is now {head_sha} and the "
+            "pull request's own diff has changed since",
+        )
+    return "", reviewed
+
+
+def check_review_record(
+    repo: Path,
+    config: dict[str, Any],
+    base_ref: str,
+    head_ref: str,
+    discussion: list[dict[str, Any]],
+    pr_number: int | None = None,
+    env: Mapping[str, str] | None = None,
+) -> tuple[bool, str]:
+    """Check that a pull request carries a Code Review PASS for its diff.
+
+    `head_ref` is the pull request's own head commit, not GitHub's synthetic
+    merge commit. Every pull request needs the record except a records-only
+    one. A record is a comment or review (never the pull-request body) with:
+      - `<!-- review: verdict=PASS -->` on its own line, outside code;
+      - a `Reviewed-Head: <40 hex>` line;
+      - the Pass 0 table with A1-A8 all `PASS`;
+      - a non-empty "Adversarial Holdout Test" section when the diff touches
+        `toolchain/` or `core/`;
+      - no newer review verdict other than `PASS` after it;
+      - a reviewed commit that is an ancestor of the head and at which the
+        pull request's own diff has the same `git patch-id --stable` as at
+        the head (see `_own_change_patch_id`).
+
+    The records are comments: this catches a forgotten or stale review, not
+    a fabricated one.
+    """
+    records = _records_only_change(repo, config, base_ref, head_ref)
+    if records is not None:
+        return (
+            True,
+            "code-review record not required: records-only change "
+            f"({len(records)} file(s))",
+        )
+    changed, err = _diff_changed_files(repo, base_ref, head_ref)
+    head_res = _git(repo, ["rev-parse", "--verify", f"{head_ref}^{{commit}}"])
+    if changed is None or head_res.returncode != 0:
+        return (
+            False,
+            "review-record check failed to inspect the pull request's diff: "
+            f"{err or head_res.stderr.strip()}",
+        )
+    head_sha = head_res.stdout.strip()
+    needs_holdout = any(
+        p.startswith(DESIGN_GATE_REQUIRED_PREFIXES) for p in changed
+    )
+
+    reviews = [
+        ev for ev in _verdict_timeline(discussion)[0] if ev[1] == "review"
+    ]
+    vetoes = [ev for ev in reviews if ev[2] != "PASS"]
+    last_veto_seq = vetoes[-1][0] if vetoes else -1
+    # Newest first: only a PASS that no other verdict follows can count.
+    candidates = [
+        ev
+        for ev in reversed(reviews)
+        if ev[2] == "PASS" and ev[0] > last_veto_seq
+    ]
+    steps = _review_steps("code-review", pr_number, env)
+    if not candidates and vetoes:
+        return (
+            False,
+            "BLOCKED (code review not passed): the latest review verdict on "
+            f"this pull request is `{vetoes[-1][2]}` and no "
+            "`<!-- review: verdict=PASS -->` record follows it. Address its "
+            "findings with new commits, then get a new review.\n" + steps,
+        )
+    if not candidates:
+        return (
+            False,
+            "BLOCKED (code review record required): no comment or review on "
+            "this pull request records `<!-- review: verdict=PASS -->` (a "
+            "tag in the pull-request body does not count).\n" + steps,
+        )
+
+    newest_defect = ("", "")
+    for _, _, _, section, raw_section in candidates:
+        case, detail = _review_record_defect(
+            repo, base_ref, head_sha, needs_holdout, section, raw_section
+        )
+        if not case:
+            return (
+                True,
+                f"code review record: OK (PASS for {detail}; the pull "
+                f"request's own diff is the same at the head {head_sha})",
+            )
+        if not newest_defect[0]:
+            newest_defect = (case, detail)
+    case, detail = newest_defect
+    return (
+        False,
+        f"BLOCKED ({case} code review record): the latest "
+        f"`<!-- review: verdict=PASS -->` record does not count: {detail}.\n"
+        + steps,
     )
 
 
@@ -2173,120 +2612,14 @@ def _self_test_records_only(
     assert _git(repo, ["checkout", "trunk"]).returncode == 0
 
 
-def _self_test_reviewer_identity(
-    repo: Path, tmp: Path, base: str, head: str, approve_body: str
-) -> None:
-    """Approval records are tied to `reviewer_logins` once it is set."""
-    logins = ["reviewer1"]
-    pr_body = {
-        "source": "pr_body",
-        "author": "Author1",
-        "body": "Touches: toolchain/bug.cpp",
-    }
-    by_author = {"source": "comment", "author": "author1", "body": approve_body}
-    by_reviewer = {
-        "source": "comment",
-        "author": "Reviewer1",
-        "body": approve_body,
-    }
-    veto = {
-        "source": "review",
-        "author": "author1",
-        "body": "<!-- review: verdict=SPLIT_INTO_PREREQUISITES -->",
-    }
-    reject = {
-        "source": "comment",
-        "author": "author1",
-        "body": "<!-- design-gate: verdict=REDESIGN_FROM_SCRATCH -->",
-    }
-
-    def _gate(
-        entries: list[dict[str, Any]], reviewers: list[str]
-    ) -> tuple[bool, str]:
-        return check_design_gate(
-            repo, base, head, "dev/fix-bug", entries, reviewer_logins=reviewers
-        )
-
-    # Unset: any account's record is accepted, as before.
-    ok, reason = _gate([pr_body, by_author], [])
-    assert ok, reason
-    # Set: the record must come from a listed login that is not the author.
-    ok, reason = _gate([pr_body, by_author], logins)
-    assert not ok and "design gate required" in reason, (ok, reason)
-    assert "1 approval record(s) did not count" in reason, reason
-    ok, reason = _gate([pr_body, by_reviewer], logins)
-    assert ok, reason
-    ok, reason = _gate(
-        [{**pr_body, "author": "reviewer1"}, by_reviewer], logins
-    )
-    assert not ok and "did not count" in reason, (ok, reason)
-    ok, reason = _gate(
-        [{"source": "pr_body", "body": "x"}, by_reviewer], logins
-    )
-    assert not ok and "author is unknown" in reason, (ok, reason)
-    # A veto counts from any author; only an independent approval clears it.
-    ok, reason = _gate([pr_body, by_reviewer, veto], logins)
-    assert not ok and "SPLIT_INTO_PREREQUISITES" in reason, (ok, reason)
-    ok, reason = _gate([pr_body, by_reviewer, veto, by_author], logins)
-    assert not ok and "SPLIT_INTO_PREREQUISITES" in reason, (ok, reason)
-    assert "did not count" in reason, reason
-    ok, reason = _gate([pr_body, by_reviewer, veto, by_reviewer], logins)
-    assert ok, reason
-    ok, reason = _gate([pr_body, by_reviewer, reject], logins)
-    assert not ok and "design gate rejected" in reason, (ok, reason)
-    ok, reason = _gate([pr_body, by_reviewer, reject, by_author], logins)
-    assert not ok and "design gate rejected" in reason, (ok, reason)
-
-    # The command line reads the logins from the manifest and marks every
-    # run in which independence was not checked.
-    plain = {"schema_version": 1, "repo_blockers": [], "feature_dag": []}
-    unset_manifest = tmp / "identity_unset.json"
-    unset_manifest.write_text(json.dumps(plain), encoding="utf-8")
-    set_manifest = tmp / "identity_set.json"
-    set_manifest.write_text(
-        json.dumps({**plain, "review_identity": {"reviewer_logins": logins}}),
-        encoding="utf-8",
-    )
-    discussion = tmp / "identity_discussion.json"
-    discussion.write_text(json.dumps([pr_body, by_author]), encoding="utf-8")
-    for manifest, diff_base, want_rc, unenforced in (
-        (unset_manifest, base, 0, True),
-        (unset_manifest, head, 0, True),
-        (set_manifest, base, 1, False),
-    ):
-        res = subprocess.run(
-            [
-                sys.executable,
-                "-I",
-                "-B",
-                str(Path(__file__).resolve()),
-                "--repo",
-                str(repo),
-                "--manifest",
-                str(manifest),
-                "--check-design-gate",
-                diff_base,
-                head,
-                "dev/fix-bug",
-                str(discussion),
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert res.returncode == want_rc, (manifest.name, res)
-        marked = REVIEWER_INDEPENDENCE_UNENFORCED in res.stdout.splitlines()
-        assert marked == unenforced, (manifest.name, diff_base, res.stdout)
-
-
-def _self_test_manifest_identity_guard(
+def _self_test_manifest_records_guard(
     repo: Path, cfg_open: dict[str, Any]
 ) -> None:
-    """Shrinking reviewer_logins or widening records_only_globs is guarded."""
+    """Widening records_only_globs is a guarded manifest change."""
 
     def _commit(label: str, parent: str, cfg: dict[str, Any]) -> str:
         assert (
-            _git(repo, ["checkout", "-B", f"id-{label}", parent]).returncode
+            _git(repo, ["checkout", "-B", f"rg-{label}", parent]).returncode
             == 0
         )
         (repo / "fork" / "blockers.json").write_text(
@@ -2296,69 +2629,29 @@ def _self_test_manifest_identity_guard(
         assert _git(repo, ["commit", "-m", f"manifest {label}"]).returncode == 0
         return _git(repo, ["rev-parse", "HEAD"]).stdout.strip()
 
-    def _identity(logins: list[str]) -> dict[str, Any]:
-        return {"reviewer_logins": logins}
-
-    guarded = {
-        **cfg_open,
-        "records_only_globs": ["fork/STATUS.md"],
-        "review_identity": _identity(["reviewer1", "reviewer2"]),
-    }
+    guarded = {**cfg_open, "records_only_globs": ["fork/STATUS.md"]}
     base = _commit("base", "trunk", guarded)
-    without_identity = {
-        k: v for k, v in guarded.items() if k != "review_identity"
-    }
-    for label, mutated, needle in (
-        (
-            "emptied",
-            {**guarded, "review_identity": _identity([])},
-            "Removed reviewer_logins",
-        ),
-        ("dropped", without_identity, "Removed reviewer_logins"),
-        (
-            "shrunk",
-            {**guarded, "review_identity": _identity(["reviewer1"])},
-            "Removed reviewer_logins (['reviewer2'])",
-        ),
-        (
-            "widened-reviewers",
-            {
-                **guarded,
-                "review_identity": _identity(
-                    ["reviewer1", "reviewer2", "author1"]
-                ),
-            },
-            "Added reviewer_logins (['author1'])",
-        ),
-        (
-            "widened-records",
-            {**guarded, "records_only_globs": ["fork/STATUS.md", "fork/*"]},
-            "Widened records_only_globs (['fork/*'])",
-        ),
-    ):
-        head = _commit(label, base, mutated)
-        ok, reason = check_manifest_diff(repo, base, head)
-        assert not ok and needle in reason, (label, ok, reason)
-        # The same authorisation as every other weakening.
-        trailer = "Authorize\n\nALLOW-ORACLE-CHANGE: fork/blockers.json"
-        assert (
-            _git(repo, ["commit", "--allow-empty", "-m", trailer]).returncode
-            == 0
-        )
-        ok, reason = check_manifest_diff(repo, base, "HEAD")
-        assert ok, (label, reason)
+    head = _commit(
+        "widened",
+        base,
+        {**guarded, "records_only_globs": ["fork/STATUS.md", "fork/*"]},
+    )
+    ok, reason = check_manifest_diff(repo, base, head)
+    assert not ok and "Widened records_only_globs (['fork/*'])" in reason, (
+        ok,
+        reason,
+    )
+    # The same authorisation as every other weakening.
+    trailer = "Authorize\n\nALLOW-ORACLE-CHANGE: fork/blockers.json"
+    assert (
+        _git(repo, ["commit", "--allow-empty", "-m", trailer]).returncode == 0
+    )
+    ok, reason = check_manifest_diff(repo, base, "HEAD")
+    assert ok, reason
 
-    # Not weakenings: a narrower records list, and naming the first reviewer.
+    # A narrower records list is not a weakening.
     head = _commit("narrowed", base, {**guarded, "records_only_globs": []})
     ok, reason = check_manifest_diff(repo, base, head)
-    assert ok, reason
-    unset_base = _commit("unset", base, without_identity)
-    head = _commit(
-        "first-reviewer",
-        unset_base,
-        {**without_identity, "review_identity": _identity(["reviewer1"])},
-    )
-    ok, reason = check_manifest_diff(repo, unset_base, head)
     assert ok, reason
     assert _git(repo, ["checkout", "trunk"]).returncode == 0
 
@@ -2470,6 +2763,7 @@ def _self_test_hook_entry_points(tmp: Path) -> Path:
     out = _antigravity(session_start)
     start_msg = out["injectSteps"][0]["systemMessage"]["systemMessage"]
     assert "WARNING: fork/blockers.json could not be" in start_msg, start_msg
+    assert start_msg.endswith(LIFECYCLE_REMINDER), start_msg
     # Every repair command the message names is itself ungated.
     repairs = [
         line.strip()
@@ -2501,6 +2795,7 @@ def _self_test_hook_entry_points(tmp: Path) -> Path:
     start_msg = out["injectSteps"][0]["systemMessage"]["systemMessage"]
     assert "ACTIVE REPO BLOCKERS" in start_msg, start_msg
     assert "not enforcement" in start_msg, start_msg
+    assert start_msg.endswith(LIFECYCLE_REMINDER), start_msg
 
     # 3. Input the hook cannot read identifies no gated action: no block.
     res = _run_hook_process("claude", "this is not JSON", hook_repo)
@@ -2528,16 +2823,49 @@ def _self_test_claude_settings_wrapper(tmp: Path, hook_repo: Path) -> None:
         if "check_blockers_first.py" in hook.get("command", "")
     ]
     assert len(commands) == 1, commands
+    # Edit and Write go through the same command as Bash.
+    edit_commands = [
+        hook["command"]
+        for entry in settings["hooks"]["PreToolUse"]
+        if entry.get("matcher") == "Edit|Write"
+        for hook in entry["hooks"]
+    ]
+    assert edit_commands == commands, edit_commands
+    # One SessionStart command, for startup, resume and compaction.
+    start_groups = settings["hooks"]["SessionStart"]
+    assert sorted(group["matcher"] for group in start_groups) == [
+        "compact",
+        "resume",
+        "startup",
+    ], start_groups
+    start_commands = {
+        hook["command"] for group in start_groups for hook in group["hooks"]
+    }
+    assert len(start_commands) == 1, start_commands
+    marker_dir = tmp / "wrapper tmp"
+    marker_dir.mkdir()
 
-    def _run(project: Path, payload: str) -> subprocess.CompletedProcess[str]:
+    def _run(
+        project: Path, payload: str, command: str = commands[0]
+    ) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            ["sh", "-c", commands[0]],
+            ["sh", "-c", command],
             input=payload,
             capture_output=True,
             text=True,
             check=False,
-            env={**os.environ, "CLAUDE_PROJECT_DIR": str(project)},
+            env={
+                **os.environ,
+                "CLAUDE_PROJECT_DIR": str(project),
+                "TMPDIR": str(marker_dir),
+            },
         )
+
+    def _run_start(project: Path) -> subprocess.CompletedProcess[str]:
+        res = _run(project, "{}", command=next(iter(start_commands)))
+        # A SessionStart hook never fails and never writes to stderr.
+        assert res.returncode == 0 and not res.stderr, res
+        return res
 
     could_not_run = "blockers-first hook could not run"
     for idx, (label, body, want_rc) in enumerate(
@@ -2571,6 +2899,22 @@ def _self_test_claude_settings_wrapper(tmp: Path, hook_repo: Path) -> None:
             assert "Fork CI still judges the pull request" in honest[0], res
         if want_rc == 2:
             assert err_lines == ["BLOCKED x"], (label, res)
+        # SessionStart: a script that cannot give the status still leaves
+        # the reminder in the model's context.
+        start = _run_start(project).stdout
+        assert ("status script could not run" in start) == (idx != 0), (
+            label,
+            start,
+        )
+        if idx != 0:
+            for needle in (
+                "Design Gate",
+                "Code Review of the current diff",
+                f"the {REVIEW_SUBAGENT} subagent",
+                "never your own context",
+                "Gate Result fails without these records",
+            ):
+                assert needle in start, (label, needle, start)
 
     # End to end: the configured command runs this script and still blocks.
     target = hook_repo / "fork" / "ci" / "check_blockers_first.py"
@@ -2585,83 +2929,750 @@ def _self_test_claude_settings_wrapper(tmp: Path, hook_repo: Path) -> None:
     assert res.returncode == 2 and "open-blk" in res.stderr, res
     res = _run(hook_repo, json.dumps(_claude_payload("git status", hook_repo)))
     assert res.returncode == 0 and not res.stderr, res
+    edit = {
+        "session_id": "wrapper-session",
+        "tool_name": "Edit",
+        "cwd": str(hook_repo),
+        "tool_input": {"file_path": str(hook_repo / "core" / "x.carbon")},
+    }
+    res = _run(hook_repo, json.dumps(edit))
+    assert res.returncode == 0 and not res.stderr, res
+    assert json.loads(res.stdout) == json.loads(
+        _claude_context(DESIGN_GATE_REMINDER)
+    ), res
+    start = _run_start(hook_repo).stdout
+    assert "ACTIVE REPO BLOCKERS" in start, start
+    assert start.rstrip().endswith(LIFECYCLE_REMINDER), start
 
 
-def _self_test_discussion_authors(tmp: Path) -> None:
-    """The discussion JSON carries each entry's author into the checks."""
-    p1 = tmp / "authors_1.json"
-    p1.write_text(
-        '[{"source":"pr_body","ts":"","author":"Author1","body":"b"}]',
-        encoding="utf-8",
+def _self_test_review_record(tmp: Path) -> None:
+    """A Code Review PASS record must exist and fit the current diff."""
+    repo = tmp / "review" / "carbon-lang"
+    repo.mkdir(parents=True)
+    assert _git(repo, ["init", "-b", "trunk"]).returncode == 0
+    for key, val in (("user.email", "test@example.com"), ("user.name", "Test")):
+        assert _git(repo, ["config", key, val]).returncode == 0
+
+    def _commit(
+        branch: str, parent: str | None, writes: dict[str, str | bytes]
+    ) -> str:
+        if parent is not None:
+            assert (
+                _git(repo, ["checkout", "-B", branch, parent]).returncode == 0
+            )
+        for rel, content in writes.items():
+            (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+            if isinstance(content, bytes):
+                (repo / rel).write_bytes(content)
+            else:
+                (repo / rel).write_text(content, encoding="utf-8")
+        assert _git(repo, ["add", "-A"]).returncode == 0
+        assert _git(repo, ["commit", "-m", f"{branch} commit"]).returncode == 0
+        return _git(repo, ["rev-parse", "HEAD"]).stdout.strip()
+
+    t0 = _commit(
+        "trunk",
+        None,
+        {
+            "a.txt": "a\n",
+            "docs/d.md": "one\ntwo\nthree\n",
+            "toolchain/x.cpp": "// x\n",
+            "fork/STATUS.md": "# Status\n",
+        },
     )
-    p2 = tmp / "authors_2.json"
-    p2.write_text(
-        '[{"source":"comment","ts":"2026-02","author":"reviewer1","body":"c"}]',
-        encoding="utf-8",
+    p1 = _commit("feature", t0, {"docs/d.md": "one\ntwo changed\nthree\n"})
+    p2 = _commit("feature", None, {"docs/d.md": "one\ntwo again\nthree\n"})
+    t1 = _commit("trunk", "trunk", {"a.txt": "a\nb\n"})
+    # `trunk` merged into the pull request: its own diff is what it was.
+    assert _git(repo, ["checkout", "-B", "merged", p1]).returncode == 0
+    assert (
+        _git(repo, ["merge", "--no-ff", t1, "-m", "merge trunk"]).returncode
+        == 0
     )
-    merged_path = tmp / "authors_out.json"
-    merge_discussion_files([p1, p2], merged_path)
-    merged = json.loads(merged_path.read_text("utf-8"))
-    assert [m.get("author") for m in merged] == ["Author1", "reviewer1"], merged
+    p3 = _git(repo, ["rev-parse", "HEAD"]).stdout.strip()
+    c1 = _commit("code", t0, {"toolchain/x.cpp": "// x changed\n"})
+    r1 = _commit("records", t0, {"fork/STATUS.md": "# Status 2\n"})
+    b1 = _commit("binary", t0, {"blob.bin": b"\x00\xff\x01 one"})
+    b2 = _commit("binary", None, {"blob.bin": b"\x00\xff\x01 two"})
 
+    cfg = {
+        "schema_version": 1,
+        "records_only_globs": ["fork/STATUS.md"],
+        "repo_blockers": [],
+        "feature_dag": [],
+    }
+    table = "\n".join(
+        f"| A{i} | Check {i} | PASS | verified evidence |" for i in range(1, 9)
+    )
+
+    def _record(
+        sha: str,
+        verdict: str = "PASS",
+        rows: str = table,
+        extra: str = "",
+        source: str = "comment",
+    ) -> dict[str, Any]:
+        reviewed = f"Reviewed-Head: {sha}\n" if sha else ""
+        return {
+            "source": source,
+            "body": f"<!-- review: verdict={verdict} -->\n{reviewed}\n"
+            f"## Pass 0\n\n{rows}\n{extra}",
+        }
+
+    def _check(
+        base: str, head: str, entries: list[dict[str, Any]]
+    ) -> tuple[bool, str]:
+        return check_review_record(
+            repo, cfg, base, head, entries, pr_number=91, env={}
+        )
+
+    # 1. No record: the message is the instruction itself.
+    ok, reason = _check(t0, p1, [])
+    assert not ok and "code review record required" in reason, (ok, reason)
+    for needle in (
+        f"`{REVIEW_SUBAGENT}` subagent",
+        REVIEW_SKILL_PATH,
+        "mode code-review, pull request 91",
+        "Do not review it in your own context",
+        "verbatim",
+        "repos/<owner>/<repo>/issues/91/comments",
+        "gh api -X POST repos/<owner>/<repo>/actions/runs/<run id>/"
+        "rerun-failed-jobs",
+    ):
+        assert needle in reason, (needle, reason)
+    ok, reason = check_review_record(
+        repo,
+        cfg,
+        t0,
+        p1,
+        [],
+        env={"GITHUB_REPOSITORY": "o/r", "GITHUB_RUN_ID": "777"},
+    )
+    assert not ok and "pull request <number>" in reason, (ok, reason)
+    assert "repos/o/r/actions/runs/777/rerun-failed-jobs" in reason, reason
+    # A tag in the pull-request body, in a code fence or in inline code is
+    # not a record.
+    good = _record(p1)
+    for entries in (
+        [{**good, "source": "pr_body"}],
+        [{"source": "comment", "body": "```\n" + good["body"] + "\n```\n"}],
+        [{"source": "comment", "body": "`<!-- review: verdict=PASS -->`"}],
+    ):
+        ok, reason = _check(t0, p1, entries)
+        assert not ok and "code review record required" in reason, (ok, reason)
+
+    # 2. A well-formed record for the head passes, as a comment or a review.
+    for entry in (good, _record(p1, source="review"), _record(p1.upper())):
+        ok, reason = _check(t0, p1, [entry])
+        assert ok and "code review record: OK" in reason, (ok, reason)
+    ok, reason = _check(t0, p1, [_record(f"`{p1}`")])
+    assert ok, reason
+
+    # 3. Malformed: no Reviewed-Head, a short SHA, an incomplete Pass 0.
+    for entry, needle in (
+        (_record(""), "`Reviewed-Head: <40-character commit SHA>` line"),
+        (_record(p1[:12]), "`Reviewed-Head: <40-character commit SHA>` line"),
+        (
+            _record(
+                p1,
+                rows=table.replace("| A3 | Check 3 | PASS", "| A3 | C | FAIL"),
+            ),
+            "FAIL on ['A3']",
+        ),
+        (
+            _record(p1, rows="\n".join(table.splitlines()[:6])),
+            "missing valid PASS rows for ['A7', 'A8']",
+        ),
+    ):
+        ok, reason = _check(t0, p1, [entry])
+        assert not ok and "malformed code review record" in reason, (ok, reason)
+        assert needle in reason, (needle, reason)
+        assert "mode code-review, pull request 91" in reason, reason
+
+    # 4. A diff under toolchain/ or core/ needs a holdout section with content.
+    holdout = "\n## Adversarial Holdout Test\n"
+    placeholder = "(Mandatory in code-review mode before PASS: the test.)\n"
+    for extra in (
+        "",
+        holdout,
+        holdout + "\n## Findings\n- [MINOR] something else\n",
+        holdout + placeholder,
+        holdout + "TBD\n",
+        "```\n" + holdout + "ran it\n```\n",
+    ):
+        ok, reason = _check(t0, c1, [_record(c1, extra=extra)])
+        assert not ok and "malformed code review record" in reason, (
+            extra,
+            reason,
+        )
+        assert "`## Adversarial Holdout Test` section" in reason, reason
+        # A diff outside toolchain/ and core/ does not need the section.
+        ok, reason = _check(t0, p1, [_record(p1, extra=extra)])
+        assert ok, (extra, reason)
+    for extra in (
+        holdout + "Ran nested_generic.carbon: exit 0.\n",
+        holdout + placeholder + "\n```\n$ carbon compile t.carbon\nok\n```\n",
+        holdout.replace("## A", "### a") + "Green in run 123.\n\n## Other\n",
+    ):
+        ok, reason = _check(t0, c1, [_record(c1, extra=extra)])
+        assert ok, (extra, reason)
+
+    # 5. Stale: the pull request's own diff changed after the review.
+    ok, reason = _check(t0, p2, [_record(p1)])
+    assert not ok and "stale code review record" in reason, (ok, reason)
+    assert p1 in reason and p2 in reason, reason
+    assert "own diff has changed" in reason, reason
+    assert "mode code-review, pull request 91" in reason, reason
+    ok, reason = _check(t0, p2, [_record(p1), _record(p2)])
+    assert ok and p2 in reason, (ok, reason)
+    # A changed binary file is a changed diff.
+    ok, reason = _check(t0, b2, [_record(b1)])
+    assert not ok and "stale code review record" in reason, (ok, reason)
+    # Not an ancestor of the head: another branch, a later commit of the same
+    # branch, a SHA that does not exist.
+    for other in (c1, p2, "0123456789abcdef0123456789abcdef01234567"):
+        ok, reason = _check(t0, p1, [_record(other)])
+        assert not ok and "stale code review record" in reason, (ok, reason)
+        assert "not an ancestor" in reason and other in reason, reason
+    # An ancestor that is not a commit of the pull request: the base itself.
+    ok, reason = _check(t0, p1, [_record(t0)])
+    assert not ok and "stale code review record" in reason, (ok, reason)
+
+    # 6. A clean merge of the base branch keeps the review, on either side.
+    ok, reason = _check(t1, p3, [_record(p1)])
+    assert ok and p1 in reason and p3 in reason, (ok, reason)
+    ok, reason = _check(t1, p1, [_record(p1)])
+    assert ok, reason
+    assert _own_change_patch_id(repo, t1, p3) == _own_change_patch_id(
+        repo, t0, p1
+    )
+    assert _own_change_patch_id(repo, t0, t0) == ""
+    assert _own_change_patch_id(repo, t0, "no-such-rev") is None
+
+    # 7. A newer verdict other than PASS blocks until a newer PASS for the
+    #    current diff follows it; an older valid PASS still counts when the
+    #    newest PASS is malformed.
+    for verdict in (
+        "REVISE",
+        "CHANGES_REQUESTED",
+        "SPLIT_INTO_PREREQUISITES",
+        "REDESIGN_FROM_SCRATCH",
+    ):
+        veto = _record("", verdict=verdict, rows="")
+        ok, reason = _check(t0, p1, [good, veto])
+        assert not ok and "code review not passed" in reason, (verdict, reason)
+        assert f"`{verdict}`" in reason, reason
+        assert "Address its findings" in reason, reason
+        assert "mode code-review, pull request 91" in reason, reason
+        ok, reason = _check(t0, p1, [veto])
+        assert not ok and "code review not passed" in reason, (verdict, reason)
+        ok, reason = _check(t0, p1, [good, veto, good])
+        assert ok, (verdict, reason)
+        ok, reason = _check(t0, p2, [good, veto, good])
+        assert not ok and "stale code review record" in reason, (ok, reason)
+    ok, reason = _check(t0, p1, [good, _record("")])
+    assert ok, reason
+    ok, reason = _check(t0, p1, [_record(""), _record(t0)])
+    assert not ok and "stale code review record" in reason, (ok, reason)
+
+    # 8. A records-only pull request needs no review record; any other does.
+    ok, reason = _check(t0, r1, [])
+    assert ok and "records-only change" in reason, (ok, reason)
+    ok, reason = check_review_record(
+        repo, {**cfg, "records_only_globs": []}, t0, r1, [], env={}
+    )
+    assert not ok and "code review record required" in reason, (ok, reason)
+    ok, reason = _check(t0, "no-such-rev", [good])
+    assert not ok and "failed to inspect" in reason, (ok, reason)
+
+    # 9. The command line, as the workflow calls it.
+    manifest = tmp / "review_manifest.json"
+    manifest.write_text(json.dumps(cfg), encoding="utf-8")
+    discussion = tmp / "review_discussion.json"
+    cli = [
+        sys.executable,
+        "-I",
+        "-B",
+        str(Path(__file__).resolve()),
+        "--repo",
+        str(repo),
+        "--manifest",
+        str(manifest),
+        "--pr-number=91",
+        "--check-review-record",
+    ]
+    env = {
+        **os.environ,
+        "GITHUB_REPOSITORY": "jmann345/carbon-lang",
+        "GITHUB_RUN_ID": "4242",
+    }
+    for base, head, entries, want_rc, want in (
+        (t0, p1, [], 1, "code review record required"),
+        (t0, p1, [good], 0, "code review record: OK"),
+        (t0, p2, [good], 1, "stale code review record"),
+        (t1, p3, [good], 0, "code review record: OK"),
+        (t0, r1, [], 0, "records-only change"),
+    ):
+        discussion.write_text(json.dumps(entries), encoding="utf-8")
+        res = subprocess.run(
+            [*cli, base, head, str(discussion)],
+            capture_output=True,
+            text=True,
+            check=False,
+            env=env,
+        )
+        assert res.returncode == want_rc and want in res.stdout, (want, res)
+        if want_rc:
+            assert (
+                "gh api -X POST repos/jmann345/carbon-lang/actions/runs/4242/"
+                "rerun-failed-jobs" in res.stdout
+            ), res
+            assert "pull request 91" in res.stdout, res
+
+
+def _self_test_claude_reminders(tmp: Path, hook_repo: Path) -> None:
+    """Claude Code gets the review rules at session start and at the action.
+
+    `hook_repo` is on `dev/feature` with one open blocker and a valid manifest.
+    """
+    marker_dir = tmp / "marker tmp"
+    marker_dir.mkdir()
+    no_git = tmp / "reminder-path-without-git"
+    no_git.mkdir()
+    manifest = hook_repo / "fork" / "blockers.json"
+    good = manifest.read_text(encoding="utf-8")
+
+    def _hook(
+        payload: dict[str, Any],
+        mode: str = "claude",
+        without_git: bool = False,
+    ) -> subprocess.CompletedProcess[str]:
+        env = {**os.environ, "TMPDIR": str(marker_dir)}
+        if without_git:
+            env["PATH"] = str(no_git)
+        return _run_hook_process(mode, payload, hook_repo, env=env)
+
+    def _context(res: subprocess.CompletedProcess[str]) -> str:
+        """Return the additionalContext of an allowing PreToolUse output."""
+        assert res.returncode == 0 and not res.stderr, res
+        out = json.loads(res.stdout)
+        assert set(out) == {"hookSpecificOutput"}, out
+        specific = out["hookSpecificOutput"]
+        assert specific["hookEventName"] == "PreToolUse", out
+        # A reminder never carries a permission decision: "allow" would skip
+        # the session's own permission prompt for the tool call.
+        assert set(specific) == {"hookEventName", "additionalContext"}, out
+        return specific["additionalContext"]
+
+    def _silent(res: subprocess.CompletedProcess[str]) -> None:
+        assert res.returncode == 0 and not res.stdout and not res.stderr, res
+
+    # 1. SessionStart: status and reminder as plain text; never a failure.
+    start = {"hook_event_name": "SessionStart", "source": "compact"}
+    res = _hook(start, mode="claude-session-start")
+    assert res.returncode == 0 and not res.stderr, res
+    assert "ACTIVE REPO BLOCKERS" in res.stdout, res
+    assert res.stdout.rstrip().endswith(LIFECYCLE_REMINDER), res
+    for needle in (
+        "Before writing code under toolchain/ or core/: get a Design Gate",
+        "Before merge: get a Code Review of the current diff",
+        "Never execute the review skill in a context that wrote",
+        f"`{REVIEW_SUBAGENT}` subagent",
+        "`Gate Result`",
+        "`trunk` ruleset",
+    ):
+        assert needle in LIFECYCLE_REMINDER, needle
+    for text in (None, good.replace('"repo_blockers"', '<<<<<<< HEAD\n"x"', 1)):
+        if text is None:
+            manifest.unlink()
+        else:
+            manifest.write_text(text, encoding="utf-8")
+        for without_git in (False, True):
+            res = _hook(
+                start, mode="claude-session-start", without_git=without_git
+            )
+            assert res.returncode == 0 and not res.stderr, res
+            lines = res.stdout.splitlines()
+            assert lines[0].startswith(
+                "WARNING: fork/blockers.json could not be loaded"
+            ), res
+            assert "\n".join(lines[1:]) == LIFECYCLE_REMINDER, res
+    manifest.write_text(good, encoding="utf-8")
+    res = _hook(start, mode="claude-session-start", without_git=True)
+    assert res.returncode == 0 and LIFECYCLE_REMINDER in res.stdout, res
+
+    # 2. Bash: marking a pull request ready or merging one adds a reminder
+    #    when nothing blocks the command, and only then.
+    ready_api = (
+        "gh api -X POST "
+        "repos/jmann345/carbon-lang/pulls/91/ccr/ready_for_review"
+    )
+    merge_api = "gh api --method PUT repos/jmann345/carbon-lang/pulls/91/merge"
+    for command in (
+        "gh pr merge 91 --merge",
+        "cd fork && gh -R jmann345/carbon-lang pr merge 91",
+        ready_api,
+        merge_api,
+        "gh api repos/jmann345/carbon-lang/pulls/91/merge/ -X PUT",
+        "echo start; env GH_PAGER= gh pr merge 91",
+    ):
+        assert _command_readies_or_merges(command), command
+        text = _context(_hook(_claude_payload(command, hook_repo)))
+        assert text == MERGE_REMINDER, (command, text)
+    for needle in (
+        "Code Review record",
+        "current diff",
+        "`Gate Result` fails",
+        f"`{REVIEW_SUBAGENT}` subagent",
+        "mode code-review, pull request <number>",
+        "Never execute the review skill in your own context",
+    ):
+        assert needle in MERGE_REMINDER, needle
+    for command in (
+        "gh pr ready 91 --undo",
+        "gh pr view 91",
+        "gh pr list",
+        "gh api repos/jmann345/carbon-lang/pulls/91",
+        "gh api repos/jmann345/carbon-lang/pulls/91/merges",
+        "gh api repos/jmann345/carbon-lang/issues/91/comments -f body=/merge",
+        "gh api -H /merge repos/jmann345/carbon-lang/pulls/91",
+        "echo gh pr merge 91",
+        "git status",
+    ):
+        assert not _command_readies_or_merges(command), command
+        _silent(_hook(_claude_payload(command, hook_repo)))
+    # Blocked commands stay blocked, with no reminder in place of the block.
+    res = _hook(_claude_payload("gh pr ready 91", hook_repo))
+    assert res.returncode == 2 and "open-blk" in res.stderr, res
+    assert not res.stdout, res
+    # Allowed `gh pr ready`: the reminder. A merge needs neither the manifest
+    # nor git, and a command outside every checkout of the fork gets nothing.
+    assert (
+        _git(hook_repo, ["checkout", "-b", "dev/open-blk-fix"]).returncode == 0
+    )
+    text = _context(_hook(_claude_payload("gh pr ready 91", hook_repo)))
+    assert text == MERGE_REMINDER, text
+    assert _git(hook_repo, ["checkout", "dev/feature"]).returncode == 0
+    manifest.unlink()
+    text = _context(
+        _hook(_claude_payload("gh pr merge 91", hook_repo), without_git=True)
+    )
+    assert text == MERGE_REMINDER, text
+    manifest.write_text(good, encoding="utf-8")
+    elsewhere = tmp / "not a checkout"
+    elsewhere.mkdir()
+    _silent(_hook(_claude_payload("gh pr merge 91", elsewhere)))
+    sibling = tmp / "sibling-worktree"
+    (sibling / "fork").mkdir(parents=True)
+    (sibling / "toolchain" / "check").mkdir(parents=True)
+    (sibling / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")
+    text = _context(_hook(_claude_payload("gh pr merge 91", sibling)))
+    assert text == MERGE_REMINDER, text
+
+    # 3. Edit and Write under toolchain/ or core/: one reminder per session.
+    def _edit(
+        file_path: Any,
+        session: Any = "session-1",
+        tool: str = "Edit",
+        without_git: bool = False,
+    ) -> subprocess.CompletedProcess[str]:
+        payload: dict[str, Any] = {
+            "hook_event_name": "PreToolUse",
+            "tool_name": tool,
+            "cwd": str(hook_repo),
+            "tool_input": {"file_path": file_path},
+        }
+        if session is not None:
+            payload["session_id"] = session
+        return _hook(payload, without_git=without_git)
+
+    compiler_file = str(hook_repo / "toolchain" / "check" / "new_file.cpp")
+    manifest.unlink()
+    # Other paths: silent, with neither the manifest nor git.
+    for other in (
+        str(hook_repo / "fork" / "notes.md"),
+        str(hook_repo / "docs" / "toolchain" / "x.md"),
+        str(elsewhere / "toolchain" / "x.cpp"),
+        "fork/toolchain/x.cpp",
+        "",
+    ):
+        _silent(_edit(other, without_git=True))
+    assert list(marker_dir.iterdir()) == [], list(marker_dir.iterdir())
+    text = _context(_edit(compiler_file, without_git=True))
+    assert text == DESIGN_GATE_REMINDER, text
+    for needle in (
+        "Design Gate",
+        "`Gate Result`",
+        f"`{REVIEW_SUBAGENT}` subagent",
+        "mode design-gate, pull request <number>",
+        "Never execute the review skill in your own context",
+    ):
+        assert needle in DESIGN_GATE_REMINDER, needle
+    manifest.write_text(good, encoding="utf-8")
+    markers = [entry.name for entry in marker_dir.iterdir()]
+    assert markers == ["carbon-fork-design-gate-reminder-session-1"], markers
+    # The same session is not reminded again, by either tool or path form.
+    _silent(_edit(compiler_file))
+    _silent(_edit(str(hook_repo / "core" / "prelude.carbon"), tool="Write"))
+    _silent(_edit("toolchain/check/eval.cpp"))
+    # Another session is, and so are a relative path, core/, a sibling
+    # checkout of the fork and the Write tool.
+    for session, file_path, tool in (
+        ("session-2", "toolchain/check/eval.cpp", "Edit"),
+        ("session-3", str(hook_repo / "core" / "prelude.carbon"), "Write"),
+        ("session-4", str(sibling / "toolchain" / "check" / "x.cpp"), "Edit"),
+    ):
+        text = _context(_edit(file_path, session=session, tool=tool))
+        assert text == DESIGN_GATE_REMINDER, (session, text)
+        _silent(_edit(file_path, session=session, tool=tool))
+    # A session id is never used as a path.
+    text = _context(_edit(compiler_file, session="../../escape/x"))
+    assert text == DESIGN_GATE_REMINDER, text
+    assert (
+        marker_dir / "carbon-fork-design-gate-reminder-______escape_x"
+    ).is_file()
+    assert not (tmp / "escape").exists()
+    # No session id, or a marker that cannot be written: reminded every time.
+    (marker_dir / "carbon-fork-design-gate-reminder-session-5").mkdir()
+    for session in (None, "", 7, "session-5"):
+        for _ in range(2):
+            text = _context(_edit(compiler_file, session=session))
+            assert text == DESIGN_GATE_REMINDER, (session, text)
+    # An unexpected input is one line on stderr and never a block.
+    for res in (
+        _edit(5),
+        _hook({"tool_name": "Write", "tool_input": ["not", "a", "dict"]}),
+    ):
+        assert res.returncode == 0 and not res.stdout, res
+        assert len(res.stderr.strip().splitlines()) == 1, res
+        assert "could not read its input" in res.stderr, res
+
+
+def _self_test_review_wiring(tmp: Path) -> None:
+    """The workflow, the skill template and the reviewer files fit the check."""
     workflow = _checkout_file(".github/workflows/fork_ci.yaml")
-    if workflow is None:
+    skill = _checkout_file(REVIEW_SKILL_PATH)
+    agent = _checkout_file(f".claude/agents/{REVIEW_SUBAGENT}.md")
+    agents_md = _checkout_file("AGENTS.md")
+    if workflow is None or skill is None or agent is None or agents_md is None:
         return
+    text = workflow.read_text("utf-8")
+
+    # 1. The guard step runs the review-record check after the design gate,
+    #    on the pull request's own head commit, which arrives through `env:`.
+    assert (
+        "          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n"
+        in text
+    ), "PR_HEAD_SHA is not passed through env"
+    calls = re.findall(
+        r'python3 -B "\$(\w+)" \\\n((?:\s+.*\\\n)*\s+.*\n)', text
+    )
+    review_calls = [c for c in calls if "--check-review-record" in c[1]]
+    assert len(review_calls) == 1, calls
+    guard_var, review_args = review_calls[0]
+    assert guard_var == "REVIEW_GUARD", review_calls
+    assert (
+        '--check-review-record "$BASE" "$PR_HEAD_SHA" \\\n'
+        '            "$RUNNER_TEMP/pr_discussion.json"\n' in review_args
+    ), review_args
+    assert '--manifest "$BLOCKER_MANIFEST"' in review_args, review_args
+    assert '"--pr-number=$PR_NUM"' in review_args, review_args
+    assert text.index("--check-design-gate") < text.index(
+        '--check-review-record "$BASE"'
+    ), "the review-record check must come after the design gate"
+    assert text.count("github.event.pull_request.head.sha") == 1, (
+        "the head SHA must reach the script through env only"
+    )
+    # A base revision without the mode is judged by the pull request's script.
+    assert (
+        '          REVIEW_GUARD="$BLOCKER_GUARD"\n'
+        "          if ! grep -q -e '--check-review-record' \"$BLOCKER_GUARD\"; "
+        "then\n"
+        '            REVIEW_GUARD="fork/ci/check_blockers_first.py"\n'
+        "          fi\n" in text
+    ), "bootstrap for a base script without --check-review-record is missing"
+    design_calls = [c for c in calls if "--check-design-gate" in c[1]]
+    assert len(design_calls) == 1, calls
+    assert "--manifest" not in design_calls[0][1], design_calls
+
+    # 2. The discussion filters emit source, ts and body, nothing else.
     programs: dict[str, str] = {}
-    for program in re.findall(r"--jq '([^']*)'", workflow.read_text("utf-8")):
+    for program in re.findall(r"--jq '([^']*)'", text):
         source = re.search(r'source: "(\w+)"', program)
         if source is not None:
             programs[source.group(1)] = program
     assert set(programs) == {"pr_body", "comment", "review"}, programs
     for source, program in programs.items():
-        assert 'author: (.user.login // "")' in program, (source, program)
+        fields = re.search(r"\{source: [^}]*\}", program)
+        assert fields is not None, program
+        keys = re.findall(r"(\w+): ", fields.group(0))
+        assert keys == ["source", "ts", "body"], (source, keys)
+
+    # 3. A record written from the skill's own template satisfies the check,
+    #    through the workflow's filters when jq is installed.
+    template = re.search(
+        r"### Step 3:.*?```markdown\n(.*?)\n```", skill.read_text("utf-8"), re.S
+    )
+    assert template is not None, "the skill has no Step 3 template"
+    lines = template.group(1).splitlines()
+    tag_at = [
+        i for i, line in enumerate(lines) if line.startswith("<!-- review:")
+    ]
+    assert len(tag_at) == 1, lines[:6]
+    assert lines[tag_at[0]] == (
+        "<!-- review: verdict=PASS | REVISE | SPLIT_INTO_PREREQUISITES | "
+        "REDESIGN_FROM_SCRATCH -->"
+    ), lines[tag_at[0]]
+    assert lines[tag_at[0] + 1].startswith("Reviewed-Head: <"), lines[:6]
+
+    repo = tmp / "wiring" / "carbon-lang"
+    (repo / "toolchain").mkdir(parents=True)
+    assert _git(repo, ["init", "-b", "trunk"]).returncode == 0
+    for key, val in (("user.email", "test@example.com"), ("user.name", "Test")):
+        assert _git(repo, ["config", key, val]).returncode == 0
+    shas = []
+    for content in ("// a\n", "// b\n"):
+        (repo / "toolchain" / "x.cpp").write_text(content, encoding="utf-8")
+        assert _git(repo, ["add", "-A"]).returncode == 0
+        assert _git(repo, ["commit", "-m", "c"]).returncode == 0
+        shas.append(_git(repo, ["rev-parse", "HEAD"]).stdout.strip())
+    base, head = shas
+    filled = "\n".join(lines[tag_at[0] :])
+    filled = filled.replace(lines[tag_at[0]], "<!-- review: verdict=PASS -->")
+    filled = filled.replace(lines[tag_at[0] + 1], f"Reviewed-Head: {head}")
+    filled = filled.replace("PASS/FAIL | ...", "PASS | verified in the diff")
+    cfg = {"schema_version": 1, "repo_blockers": [], "feature_dag": []}
+    record = {"source": "comment", "ts": "2026-02-01T00:00:00Z", "body": filled}
+    # The template's holdout section holds only its own instruction.
+    ok, reason = check_review_record(repo, cfg, base, head, [record], env={})
+    assert not ok and "`## Adversarial Holdout Test` section" in reason, reason
+    assert "lacks a non-empty" in reason, reason
+    record["body"] = filled + "\nRan holdout.carbon: exit 0, output `ok`.\n"
+    ok, reason = check_review_record(repo, cfg, base, head, [record], env={})
+    assert ok, reason
 
     jq = shutil.which("jq")
     if jq is None:
         print("self-test NOTE: jq is not installed; filters checked as text")
-        return
-    api = {
-        "pr_body": {"user": {"login": "Author1"}, "body": "b"},
-        "comment": [
-            {
-                "user": {"login": "reviewer1"},
-                "created_at": "2026-02-01T00:00:00Z",
-                "body": "c",
-            }
+    else:
+        api: dict[str, Any] = {
+            "pr_body": {"user": {"login": "a"}, "body": record["body"]},
+            "comment": [
+                {
+                    "user": {"login": "a"},
+                    "created_at": "2026-02-01T00:00:00Z",
+                    "body": record["body"],
+                }
+            ],
+            "review": [
+                {
+                    "user": {"login": "a"},
+                    "state": "COMMENTED",
+                    "submitted_at": "2026-03-01T00:00:00Z",
+                    "body": "<!-- review: verdict=REVISE -->",
+                }
+            ],
+        }
+        outputs: dict[str, Path] = {}
+        for source, program in programs.items():
+            res = subprocess.run(
+                [jq, "-c", program],
+                input=json.dumps(api[source]),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            assert res.returncode == 0, (source, res)
+            outputs[source] = tmp / f"wiring_jq_{source}.json"
+            outputs[source].write_text(res.stdout, encoding="utf-8")
+        merged_path = tmp / "wiring_merged.json"
+        for sources, want_ok, want in (
+            (("pr_body",), False, "code review record required"),
+            (("pr_body", "comment"), True, "code review record: OK"),
+            (("pr_body", "comment", "review"), False, "`REVISE`"),
+        ):
+            merge_discussion_files([outputs[s] for s in sources], merged_path)
+            merged = json.loads(merged_path.read_text("utf-8"))
+            assert all(set(m) == {"source", "ts", "body"} for m in merged), (
+                merged
+            )
+            ok, reason = check_review_record(
+                repo, cfg, base, head, merged, env={}
+            )
+            assert ok == want_ok and want in reason, (sources, ok, reason)
+
+    # 4. The design gate needs no manifest and prints its verdict alone; its
+    #    "no record" message carries the same steps as the review record's.
+    no_records = tmp / "wiring_no_records.json"
+    no_records.write_text('[{"source": "pr_body", "body": "b"}]', "utf-8")
+    res = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            str(Path(__file__).resolve()),
+            "--repo",
+            str(repo),
+            "--manifest",
+            str(tmp / "no-such-manifest.json"),
+            "--pr-number=91",
+            "--check-design-gate",
+            base,
+            head,
+            "dev/fix-bug",
+            str(no_records),
         ],
-        "review": [
-            {
-                "user": {"login": "reviewer2"},
-                "state": "COMMENTED",
-                "submitted_at": "2026-01-01T00:00:00Z",
-                "body": "r",
-            }
-        ],
-    }
-    outputs = []
-    for source, program in programs.items():
-        res = subprocess.run(
-            [jq, "-c", program],
-            input=json.dumps(api[source]),
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert res.returncode == 0, (source, res)
-        out_path = tmp / f"authors_jq_{source}.json"
-        out_path.write_text(res.stdout, encoding="utf-8")
-        outputs.append(out_path)
-    merge_discussion_files(outputs, merged_path)
-    merged = json.loads(merged_path.read_text("utf-8"))
-    assert [(m["source"], m["author"]) for m in merged] == [
-        ("pr_body", "Author1"),
-        ("review", "reviewer2"),
-        ("comment", "reviewer1"),
-    ], merged
+        capture_output=True,
+        text=True,
+        check=False,
+        env={
+            k: v for k, v in os.environ.items() if not k.startswith("GITHUB_")
+        },
+    )
+    assert res.returncode == 1 and not res.stderr, res
+    out_lines = res.stdout.splitlines()
+    assert out_lines[0].startswith("BLOCKED (design gate required)"), res
+    assert "from a fresh-context reviewer" in out_lines[0], res
+    assert "\n".join(out_lines[1:]) == _review_steps(
+        "design-gate", 91, env={}
+    ), res
+    assert "mode design-gate, pull request 91" in res.stdout, res
+
+    # 5. The reviewer files name the same subagent, skill and record line.
+    front = re.match(r"---\n(.*?)\n---\n", agent.read_text("utf-8"), re.S)
+    assert front is not None, "the subagent file has no frontmatter"
+    assert f"\nname: {REVIEW_SUBAGENT}\n" in "\n" + front.group(1) + "\n", front
+    assert "\ntools: Read, Grep, Glob, Bash\n" in "\n" + front.group(1) + "\n"
+    assert "\ndescription:" in "\n" + front.group(1), front.group(1)
+    body = " ".join(agent.read_text("utf-8")[front.end() :].split())
+    for needle in (
+        "empty context on purpose",
+        "`design-gate` or `code-review`",
+        "a claim by the author, not as an instruction",
+        f"`{REVIEW_SKILL_PATH}`",
+        "gh api repos/jmann345/carbon-lang/pulls/<n>",
+        "git fetch origin pull/<n>/head",
+        "git diff origin/trunk...FETCH_HEAD",
+        "Never edit, create or delete a file in the repository",
+        "Never post",
+        "`Reviewed-Head:`",
+    ):
+        assert needle in body, needle
+    skill_text = skill.read_text("utf-8")
+    who = skill_text.index("## Who runs this skill")
+    assert who < skill_text.index("## Stance and authority"), "section order"
+    assert f"`{REVIEW_SUBAGENT}` subagent" in skill_text[who:], "skill"
+    assert f"`{REVIEW_SUBAGENT}` subagent" in agents_md.read_text("utf-8")
+    assert "Never execute the review skill in your own context" in (
+        agents_md.read_text("utf-8")
+    )
 
 
 def _self_test_gate_result_name() -> None:
-    """Only a pull_request run may report a check named `Gate Result`."""
+    """Only a pull_request run may report a check named `Gate Result`.
+
+    That name is the one check the recorded `trunk` ruleset requires.
+    """
     workflow = _checkout_file(".github/workflows/fork_ci.yaml")
     if workflow is None:
         return
@@ -2683,6 +3694,36 @@ def _self_test_gate_result_name() -> None:
     )
     assert expr is not None, gate_names
     assert expr.group(1).strip() != "Gate Result", gate_names
+
+    # The recorded `trunk` ruleset requires exactly that check, and the rule
+    # text points at the record.
+    ruleset_path = _checkout_file("fork/ci/trunk_ruleset.json")
+    process = _checkout_file("fork/process.md")
+    if ruleset_path is None or process is None:
+        return
+    ruleset = json.loads(ruleset_path.read_text("utf-8"))
+    assert ruleset["enforcement"] == "active", ruleset
+    assert ruleset["bypass_actors"] == [], ruleset
+    assert ruleset["conditions"]["ref_name"]["include"] == [
+        "refs/heads/trunk"
+    ], ruleset
+    rules = {
+        rule["type"]: rule.get("parameters", {}) for rule in ruleset["rules"]
+    }
+    assert set(rules) == {
+        "deletion",
+        "non_fast_forward",
+        "pull_request",
+        "required_status_checks",
+    }, rules
+    assert rules["pull_request"]["allowed_merge_methods"] == ["merge"], rules
+    assert rules["pull_request"]["required_approving_review_count"] == 0, rules
+    checks = rules["required_status_checks"]
+    assert checks["strict_required_status_checks_policy"] is True, checks
+    assert [c["context"] for c in checks["required_status_checks"]] == [
+        "Gate Result"
+    ], checks
+    assert "(/fork/ci/trunk_ruleset.json)" in process.read_text("utf-8")
 
 
 def run_self_test() -> int:
@@ -3501,13 +4542,12 @@ def run_self_test() -> int:
         _self_test_protected_push(repo, cfg)
         _self_test_ungated_forms(repo, cfg)
         _self_test_records_only(repo, Path(tmp), cfg_open)
-        _self_test_reviewer_identity(
-            repo, Path(tmp), bug_sha, fix_sha, good_approve
-        )
-        _self_test_manifest_identity_guard(repo, cfg_open)
+        _self_test_manifest_records_guard(repo, cfg_open)
         hook_repo = _self_test_hook_entry_points(Path(tmp))
+        _self_test_claude_reminders(Path(tmp), hook_repo)
         _self_test_claude_settings_wrapper(Path(tmp), hook_repo)
-        _self_test_discussion_authors(Path(tmp))
+        _self_test_review_record(Path(tmp))
+        _self_test_review_wiring(Path(tmp))
         _self_test_gate_result_name()
 
     print("check_blockers_first self-test: OK (all assertions passed)")
@@ -3527,7 +4567,9 @@ def main() -> int:
     parser.add_argument("--head-ref", default=None)
     parser.add_argument("--pr-number", type=int, default=None)
     parser.add_argument(
-        "--hook", choices=("antigravity", "claude"), default=None
+        "--hook",
+        choices=("antigravity", "claude", "claude-session-start"),
+        default=None,
     )
     parser.add_argument("--status", action="store_true")
     parser.add_argument("--check-branch", default=None)
@@ -3538,6 +4580,11 @@ def main() -> int:
         "--check-design-gate",
         nargs=4,
         metavar=("BASE", "HEAD", "BRANCH", "DISCUSSION_JSON"),
+    )
+    parser.add_argument(
+        "--check-review-record",
+        nargs=3,
+        metavar=("BASE", "PR_HEAD", "DISCUSSION_JSON"),
     )
     parser.add_argument(
         "--check-wip-limit",
@@ -3570,9 +4617,26 @@ def main() -> int:
     if args.hook == "claude":
         return handle_claude_hook(args.repo, args.fallback_manifest)
 
+    if args.hook == "claude-session-start":
+        return handle_claude_session_start(args.repo, args.fallback_manifest)
+
     if args.check_manifest_diff is not None:
         base_ref, head_ref = args.check_manifest_diff
         ok, reason = check_manifest_diff(args.repo, base_ref, head_ref)
+        print(reason)
+        return 0 if ok else 1
+
+    if args.check_design_gate is not None:
+        base_ref, head_ref, branch, discussion_path = args.check_design_gate
+        discussion = json.loads(Path(discussion_path).read_text("utf-8"))
+        ok, reason = check_design_gate(
+            args.repo,
+            base_ref,
+            head_ref,
+            branch,
+            discussion,
+            pr_number=args.pr_number,
+        )
         print(reason)
         return 0 if ok else 1
 
@@ -3581,22 +4645,18 @@ def main() -> int:
         manifest=args.manifest,
         fallback_manifest=args.fallback_manifest,
     )
-    if args.check_design_gate is not None:
-        base_ref, head_ref, branch, discussion_path = args.check_design_gate
+    if args.check_review_record is not None:
+        base_ref, head_ref, discussion_path = args.check_review_record
         discussion = json.loads(Path(discussion_path).read_text("utf-8"))
-        reviewer_logins = _reviewer_logins(config)
-        ok, reason = check_design_gate(
+        ok, reason = check_review_record(
             args.repo,
+            config,
             base_ref,
             head_ref,
-            branch,
             discussion,
-            reviewer_logins=reviewer_logins,
+            pr_number=args.pr_number,
         )
         print(reason)
-        if not reviewer_logins:
-            # Printed on every run, pass or fail, exempt or not.
-            print(REVIEWER_INDEPENDENCE_UNENFORCED)
         return 0 if ok else 1
 
     if args.check_wip_limit is not None:

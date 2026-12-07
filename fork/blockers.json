@@ -7,9 +7,6 @@
     "fork/BACKLOG.md",
     "fork/decision-log.md"
   ],
-  "review_identity": {
-    "reviewer_logins": []
-  },
   "repo_blockers": [
     {
       "id": "asan-inst-namer-uaf",

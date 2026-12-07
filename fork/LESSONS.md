@@ -55,6 +55,22 @@ narrow feature gates). Follow upstream's **data-model-first** pattern instead:
     -   If a workaround requires a multi-paragraph explanation for why
         surprising code is safe, simplify or fix the root cause instead.
 
+## Process Lessons
+
+-   **Lint the whole tree before every push** (`uvx prek run --all-files`), not
+    only the files a change touches. A merge can move a hook's version and fail
+    files the PR never edited: the `7a3608bab` sync moved the markdown linter to
+    v0.3.2 and cost one CI cycle on eight over-long lines in six unrelated
+    files.
+-   **A plan is not progress.** The parked operator-export attempt produced an
+    8,767-line plan over six revisions and no merged code. Keep the plan in the
+    PR body (100 lines) and retire design risk with a failing test and a
+    prototype instead of another revision.
+-   **Report state from git, not from notes.** Before writing "nothing
+    committed" or "nothing pushed", run `git status` and
+    `git log origin/<branch>..` in the worktree: a stopped background job had
+    made a local commit that the notes said did not exist.
+
 ## Toolchain & Harness Gotchas
 
 -   **`Core.PrintStr` does not link under `compile` + `link`.** Its body lives

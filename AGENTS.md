@@ -50,9 +50,10 @@ For active fork design decisions (`F-001` through `F-021`), see
     [fork/ci/README.md](/fork/ci/README.md)).
 -   **Pre-push lint**: Run non-Bazel `prek` (skipping `fix-cc-deps`,
     `check-build-graph`, `check-bazel-mod-deps`, and `forbid-llvm-googletest`),
-    `python3 -B fork/conformance/runner.py --self-test`, and
-    `python3 -B fork/ci/check_oracle_integrity.py --self-test` before every
-    push.
+    `python3 -B fork/conformance/runner.py --self-test`,
+    `python3 -B fork/ci/check_oracle_integrity.py --self-test`,
+    `uv run --script fork/ci/check_gate_wiring.py`, and
+    `uv run --script fork/ci/check_gate_wiring_test.py` before every push.
 
 ## Bazel Usage
 

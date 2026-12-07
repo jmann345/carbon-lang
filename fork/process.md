@@ -43,10 +43,13 @@ fresh-context reviewers.
     invariants and conformance programs (with `.diff.cpp` oracles where
     applicable), and run non-Bazel `prek` (skipping `fix-cc-deps`,
     `check-build-graph`, `check-bazel-mod-deps`, and `forbid-llvm-googletest`),
-    `python3 -B fork/conformance/runner.py --self-test`, and
-    `python3 -B fork/ci/check_oracle_integrity.py --self-test` before pushing.
-4.  **CI verification:** Mark the PR ready for review (Draft PRs do not trigger
-    `Fork CI`) so GitHub-hosted `.github/workflows/fork_ci.yaml` runs `Gate
+    `python3 -B fork/conformance/runner.py --self-test`,
+    `python3 -B fork/ci/check_oracle_integrity.py --self-test`,
+    `uv run --script fork/ci/check_gate_wiring.py`, and
+    `uv run --script fork/ci/check_gate_wiring_test.py` before pushing.
+4.  **CI verification:** Mark the PR ready for review (on a Draft PR `Fork CI`
+    starts a run in which every job is skipped, and no check is named `Gate
+    Result`) so GitHub-hosted `.github/workflows/fork_ci.yaml` runs `Gate
     Result` (`lint`, full Bazel tests, monotonic conformance against base
     `scoreboard.json`, diff-scoped `clangd-tidy`). If goldens need updating,
     dispatch `Fork CI` with `mode=autoupdate`, download `autoupdate.patch`, and

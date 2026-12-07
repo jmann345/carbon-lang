@@ -15,10 +15,13 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Three groups of tests.
 #
 # The policy function is tested on its own, and the generated aggregator
-# script is run as the runner runs a `run` step that has no `shell` key
-# (`bash -e FILE`; the job log of run 47777230331 shows
-# `shell: /usr/bin/bash -e {0}`) on every combination of job results and
-# outputs for three events, its exit compared with the policy function.
+# script is run with the shell and flags the runner uses for a `run` step
+# that has no `shell` key (`bash -e FILE`; the job log of run 47777230331
+# shows `shell: /usr/bin/bash -e {0}`), in an environment that holds only the
+# step's variables, on every combination of job results and outputs for three
+# events, its exit compared with the policy function. A runner sets many more
+# variables, so one test holds the script to its fixed lines, none of which
+# reads a variable other than the step's.
 #
 # The tests of the checker start from the checkout's own workflow files and
 # ruleset record, parsed. Most change one thing in the parsed data and expect
@@ -41,6 +44,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 import yaml  # ty: ignore[unresolved-import]
 
@@ -151,10 +155,37 @@ class PolicyTest(unittest.TestCase):
 
 
 class GeneratedScriptTest(unittest.TestCase):
-    """The generated script, run as the runner runs it, is the policy."""
+    """The generated script, run with the runner's shell, is the policy."""
 
     # What the runner does for a `run` step on Linux without a `shell` key.
     RUNNER_SHELL = ("bash", "-e")
+    # The script without its comment lines: these, then one `require` line
+    # for each job of the table. Nothing here reads a variable but
+    # `EVENT_NAME` and the function's arguments.
+    FIXED_LINES = (
+        "set -euo pipefail",
+        "require() {",
+        '  echo "$1=$2"',
+        '  if [ "$2" = success ]; then',
+        "    return 0",
+        "  fi",
+        '  if [ "$2" = skipped ]; then',
+        '    if [ "$EVENT_NAME" = pull_request ] && [ "$3" = false ]; then',
+        "      return 0",
+        "    fi",
+        '    if [ "$EVENT_NAME" = workflow_dispatch ] && [ "$4" = yes ]; then',
+        "      return 0",
+        "    fi",
+        "  fi",
+        '  echo "::error::$1 job did not succeed ($2)"',
+        "  exit 1",
+        "}",
+        'echo "event=$EVENT_NAME"',
+    )
+    REQUIRE_LINE = re.compile(
+        r'require ([a-z][a-z-]*) "\$([A-Z_]+)" (?:"\$([A-Z_]+)"|no-excuse) '
+        r"(?:yes|no)"
+    )
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -240,7 +271,33 @@ class GeneratedScriptTest(unittest.TestCase):
                 without = {k: v for k, v in ok.items() if k != var}
                 self.assertNotEqual(self.run_step(without), 0)
 
-    def test_the_script_reads_only_its_own_variables(self) -> None:
+    def test_the_script_is_its_fixed_lines_and_one_line_per_job(self) -> None:
+        # The runs above give the script no variable but the step's, and a
+        # runner sets many more (`RUNNER_TEMP`, `GITHUB_ACTIONS`). A line that
+        # read one, by `[ -v NAME ]` or `printenv` as well as by `$NAME`,
+        # would be a line that is not here.
+        code = [
+            line
+            for line in wiring.aggregator_script().splitlines()
+            if not line.lstrip().startswith("#")
+        ]
+        fixed = len(self.FIXED_LINES)
+        self.assertEqual(tuple(code[:fixed]), self.FIXED_LINES)
+        calls = [self.REQUIRE_LINE.fullmatch(line) for line in code[fixed:]]
+        self.assertNotIn(None, calls, code[fixed:])
+        self.assertEqual(
+            [call.group(1) for call in calls if call], list(wiring.GATE_JOBS)
+        )
+        named = {
+            name
+            for call in calls
+            if call
+            for name in call.groups()[1:]
+            if name is not None
+        }
+        self.assertEqual(named | {"EVENT_NAME"}, set(self.env))
+
+    def test_the_script_names_only_its_own_variables(self) -> None:
         script = wiring.aggregator_script()
         code = "\n".join(
             line
@@ -460,6 +517,13 @@ class AggregatorTest(WorkflowTest):
         del self.aggregator["timeout-minutes"]
         self.assert_caught("aggregator", "`timeout-minutes`")
 
+    def test_key_that_yaml_reads_as_a_boolean(self) -> None:
+        self.aggregator[True] = "x"
+        self.assert_caught("aggregator", "unexpected key `True`")
+        self.setUp()
+        self.step[False] = "x"
+        self.assert_caught("script", "unexpected key `False`")
+
     def test_extra_job_keys(self) -> None:
         for key, value in (
             ("defaults", {"run": {"shell": "true {0}"}}),
@@ -636,6 +700,19 @@ class PolicyTableTest(WorkflowTest):
         self.jobs["tidy"]["if"] = DISPATCH_ONLY_JOB["if"]
         self.assert_caught("needs")
 
+    def test_job_id_that_yaml_reads_as_a_boolean(self) -> None:
+        # PyYAML reads the ids `off`, `no`, `yes` and `on` as booleans, and
+        # GitHub reads them as text. A dispatch-only job under such an id is
+        # as acceptable as under any other; one that can run on a pull
+        # request is missing from the table like any other.
+        self.jobs[False] = self.jobs.pop("autoupdate")
+        self.assertEqual(self.errors(), [])
+        self.jobs[True] = {
+            "runs-on": "ubuntu-22.04",
+            "steps": [{"run": "true"}],
+        }
+        self.assert_caught("needs", "'True'")
+
     def test_dispatch_only_jobs_are_not_in_the_table(self) -> None:
         self.assertGreater(len(self.jobs), len(GATE_JOBS) + 1)
         self.jobs["new-dispatch-job"] = dict(DISPATCH_ONLY_JOB)
@@ -672,6 +749,23 @@ class PolicyTableTest(WorkflowTest):
         self.setUp()
         del self.jobs["lint"]["outputs"]
         self.assert_caught("outputs")
+
+    def test_excuse_of_the_table_that_no_fixed_output_backs(self) -> None:
+        # The table is changed to excuse a skipped Bazel job by a new output
+        # of the lint job, the job is regenerated, and the output is a
+        # constant. Only `EXCUSE_OUTPUTS` holds an output to the classifier.
+        changed = wiring.GateJob(
+            "TOOLCHAIN_GATE_RESULT", ("lint", "docs_only", "HAS_CODE")
+        )
+        with mock.patch.dict(wiring.GATE_JOBS, {"toolchain-gate": changed}):
+            self.jobs[wiring.AGGREGATOR] = wiring.canonical_aggregator()
+            self.jobs["lint"]["outputs"]["docs_only"] = "false"
+            self.assert_caught(
+                "outputs", "the output `docs_only` of job `lint`"
+            )
+            self.assertEqual(len(self.errors()), 1, self.errors())
+        self.setUp()
+        self.assertEqual(self.errors(), [])
 
     def test_the_two_outputs_are_not_exchanged(self) -> None:
         outputs = self.jobs["lint"]["outputs"]
@@ -722,7 +816,7 @@ class ClassifierTest(WorkflowTest):
             ("with", {"persist-credentials": False}),
             ("with", {"fetch-depth": 1, "persist-credentials": False}),
             ("with", {"fetch-depth": 0, "persist-credentials": True}),
-            # Equal in Python, different text in the file.
+            # Equal in Python, different values for the runner.
             ("with", {"fetch-depth": False, "persist-credentials": False}),
             ("with", {"fetch-depth": 0, "persist-credentials": 0}),
             ("with", {"fetch-depth": "0", "persist-credentials": False}),
@@ -779,10 +873,37 @@ class ClassifierTest(WorkflowTest):
         self.setUp()
         self.steps[1], self.steps[2] = self.steps[2], self.steps[1]
         self.assert_caught("classifier", "must start with the fixed checkout")
-        # Steps behind the two fixed ones are free.
+        # `run` steps behind the two fixed ones are free.
         self.setUp()
         self.steps.append(dict(setup))
         del self.steps[2]
+        self.assertEqual(self.errors(), [])
+
+    def test_actions_of_the_job(self) -> None:
+        # An action's `pre` hook runs before the job's first step, wherever
+        # the step that uses the action stands.
+        self.assertEqual(
+            {step["uses"] for step in self.steps if "uses" in step},
+            wiring.CLASSIFIER_JOB_ACTIONS,
+        )
+        for uses in (
+            "example-org/setup-cache@0123456789abcdef0123456789abcdef01234567",
+            "actions/checkout@v6",
+            "astral-sh/setup-uv@v8",
+            "./.github/actions/build-setup-common",
+            "docker://ghcr.io/someone/image:latest",
+            ["actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"],
+            None,
+        ):
+            with self.subTest(uses=uses):
+                self.setUp()
+                self.steps.append({"name": "Set up build cache", "uses": uses})
+                self.assert_caught("classifier", f"uses the action {uses!r}")
+                self.assertEqual(len(self.errors()), 1, self.errors())
+        # The pinned ones may be used again.
+        self.setUp()
+        self.steps.append(dict(self.steps[2]))
+        self.steps.append({"uses": wiring.CHECKOUT_STEP["uses"]})
         self.assertEqual(self.errors(), [])
 
     def test_job_keys_that_change_how_a_step_runs(self) -> None:

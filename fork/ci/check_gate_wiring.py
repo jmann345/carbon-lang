@@ -21,25 +21,29 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # The aggregator job of fork_ci.yaml is the one job that may report under that
 # name. This script does not analyse that job: it generates it. The policy
 # table below says which jobs the gate waits for and when one of them may be
-# skipped, and the job in the workflow must be equal, key for key and
-# character for character, to the job generated from the table. To change
-# the gate, change the table and paste the output of `--print-aggregator`
-# over the job. The step that classifies the diff, whose two outputs excuse a
-# skipped job, and the checkout before it are fixed text in the same way
-# (`--print-classifier`).
+# skipped, and the job in the workflow must be equal as parsed YAML, key for
+# key and value for value with their types, to the job generated from the
+# table (other YAML text for the same values passes). To change
+# the gate, change the table (and `EXCUSE_OUTPUTS`, for a new excuse),
+# replace the job in the workflow with the output of `--print-aggregator`,
+# and change the copy of the table that the tests hold. The step that
+# classifies the diff, whose two outputs excuse a skipped job, and the
+# checkout before it are fixed in the same way (`--print-classifier`).
 #
 # The script fails unless:
 #
 #   - the aggregator job is the generated job;
 #   - the table names exactly the jobs of fork_ci.yaml that can run on a pull
-#     request, each of them has its steps in this file (no reusable workflow),
-#     and none sets `continue-on-error`;
+#     request, none of them calls a reusable workflow, and none sets
+#     `continue-on-error` in this file;
 #   - the lint job, which classifies the diff, runs on the fixed runner, has
 #     no key that changes how its steps run (`env`, `defaults`, `container`,
-#     `strategy`, `services`), and starts with the fixed checkout and the
-#     fixed classifying step; its two outputs that excuse a skipped job are
-#     that step's. The step takes `HEAD^1` as the base revision, which holds
-#     only in the checkout a pull_request run gets by default;
+#     `strategy`, `services`), starts with the fixed checkout and the fixed
+#     classifying step, and uses no action but the two pinned ones (an
+#     action's `pre` hook runs before the job's first step); its two outputs
+#     that excuse a skipped job are the classifying step's. That step takes
+#     `HEAD^1` as the base revision, which holds only in the checkout a
+#     pull_request run gets by default;
 #   - no job name in any workflow file contains the required name, and no
 #     other job name of fork_ci.yaml is an expression;
 #   - fork_ci.yaml's token is read-only, no job changes that, and the workflow
@@ -51,10 +55,12 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #   - the ruleset record requires exactly that check from GitHub Actions on an
 #     up-to-date branch, with merge commits only and no bypass.
 #
-# The tests run the generated script as the runner runs a `run` step without
-# a `shell` key (`bash -e FILE`, read from the job log of run 47777230331), on
-# every combination of job results and outputs for three events, against
-# `policy_allows`.
+# The tests run the generated script with the shell and flags the runner uses
+# for a `run` step without a `shell` key (`bash -e FILE`, read from the job
+# log of run 47777230331), in an environment that holds only the step's
+# variables, on every combination of job results and outputs for three
+# events, against `policy_allows`. A runner sets many more variables; a
+# second test holds the script to its fixed lines, none of which reads one.
 #
 # Measured on GitHub Actions (2026-12-07, pull request #94): a job skipped by
 # its `if` is reported with its name expression unevaluated, so a skipped
@@ -68,7 +74,9 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # Not covered:
 #   - what the jobs the gate waits for do, beyond the first two steps of the
-#     lint job (a job whose tests are removed still succeeds);
+#     lint job (a job whose tests are removed still succeeds), and the steps
+#     of the composite actions under .github/actions that they use, where a
+#     `continue-on-error` is not seen;
 #   - what the classifying step is given from outside this workflow file: the
 #     runner image, what `actions/checkout` at the pinned commit does, and
 #     the base revision's check_oracle_integrity.py, which computes the
@@ -152,9 +160,19 @@ CHECKOUT_STEP: dict[str, Any] = {
     "with": {"fetch-depth": 0, "persist-credentials": False},
 }
 CHECKOUT_TAG = "v6.0.2"
+# The actions the job may use, in any step. An action can declare a `pre`
+# hook, which the runner runs before the job's first step and which can
+# change `PATH` or the environment of the two fixed steps. Neither of these
+# has one: the lint job of run 47805755198 lists no `Pre` step.
+CLASSIFIER_JOB_ACTIONS = frozenset(
+    {
+        CHECKOUT_STEP["uses"],
+        "astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b",
+    }
+)
 # The job's second step, which classifies the diff with the base revision's
 # copy of the oracle guard when the base has one, and the two outputs of the
-# job that excuse a skipped job. All of it is fixed text.
+# job that excuse a skipped job. All of it is fixed.
 CLASSIFIER_STEP: dict[str, str] = {
     "name": "Classify PR changes (default-on code gate + clangd-tidy list)",
     "id": "changes",
@@ -384,8 +402,8 @@ def _masks_failure(job: dict[str, Any]) -> bool:
 def _identical(left: Any, right: Any) -> bool:
     """Return whether two parsed YAML values are equal, types included.
 
-    In Python `0 == False` and `5 == 5.0`; in a workflow file they are
-    different text.
+    In Python `0 == False` and `5 == 5.0`; a runner is given different
+    values for them.
     """
     if type(left) is not type(right):
         return False
@@ -409,7 +427,7 @@ def check_aggregator(job: dict[str, Any]) -> list[str]:
     """Return how the aggregator job differs from the generated one."""
     want = canonical_aggregator()
     errors: list[str] = []
-    for key in sorted(set(job) | set(want)):
+    for key in sorted(set(job) | set(want), key=str):
         if key == "steps":
             continue
         if key not in want:
@@ -429,7 +447,7 @@ def check_aggregator(job: dict[str, Any]) -> list[str]:
     ):
         errors.append("[script] the aggregator must be exactly one step")
         return errors
-    for key in sorted(set(steps[0]) | set(step)):
+    for key in sorted(set(steps[0]) | set(step), key=str):
         if key not in step:
             errors.append(f"[script] unexpected key `{key}` on the step")
         elif not _identical(steps[0].get(key), step[key]):
@@ -477,6 +495,25 @@ def check_classifier(jobs: dict[str, dict[str, Any]]) -> list[str]:
             f"[classifier] job `{CLASSIFIER_JOB}` must have exactly one step "
             f"with the id `{CLASSIFIER_STEP['id']}`; it has {len(with_id)}"
         )
+    for step in steps:
+        if not isinstance(step, dict) or "uses" not in step:
+            continue
+        uses = step["uses"]
+        if not isinstance(uses, str) or uses not in CLASSIFIER_JOB_ACTIONS:
+            errors.append(
+                f"[classifier] job `{CLASSIFIER_JOB}` uses the action "
+                f"{uses!r}: an action's `pre` hook runs before the job's "
+                "first step, so the job may use only "
+                f"{sorted(CLASSIFIER_JOB_ACTIONS)}"
+            )
+    for job_id, gate_job in GATE_JOBS.items():
+        excuse = gate_job.skip_excuse
+        if excuse is not None and excuse[:2] not in EXCUSE_OUTPUTS:
+            errors.append(
+                f"[outputs] the table excuses a skipped `{job_id}` by the "
+                f"output `{excuse[1]}` of job `{excuse[0]}`, which "
+                "`EXCUSE_OUTPUTS` does not hold to a fixed expression"
+            )
     for (source, output), expression in sorted(EXCUSE_OUTPUTS.items()):
         outputs = (jobs.get(source) or {}).get("outputs") or {}
         if outputs.get(output) != expression:
@@ -559,7 +596,7 @@ def check_workflows(workflows: dict[str, dict[str, Any]]) -> list[str]:
             f"[permissions] {GATE_WORKFLOW} must set `permissions` to a "
             f"mapping of read-only scopes; it has {permissions!r}"
         )
-    for job_id, job in sorted((gate.get("jobs") or {}).items()):
+    for job_id, job in (gate.get("jobs") or {}).items():
         if "permissions" in (job or {}):
             errors.append(
                 f"[permissions] job `{job_id}` sets its own `permissions`"
@@ -574,8 +611,9 @@ def check_workflows(workflows: dict[str, dict[str, Any]]) -> list[str]:
     errors.extend(check_triggers(gate))
 
     jobs: dict[str, dict[str, Any]] = gate.get("jobs") or {}
+    # PyYAML reads a job id such as `off` as a boolean; GitHub does not.
     can_run_on_pull_request = sorted(
-        job_id
+        str(job_id)
         for job_id, other in jobs.items()
         if job_id != AGGREGATOR
         and DISPATCH_ONLY_IF_RE.fullmatch(str((other or {}).get("if", "")))

@@ -78,9 +78,11 @@ jobs:
       # The `code` and `cpp` outputs of the second step excuse a skipped Bazel
       # or tidy job in `gate-result`, and that step takes `HEAD^1` as the base
       # revision, which holds only in this default checkout of the merge.
-      # fork/ci/check_gate_wiring.py requires both steps to equal their fixed
-      # text (`--print-classifier`), in this place, and allows this job no
-      # `env`, `defaults`, `container`, `strategy` or `services`.
+      # fork/ci/check_gate_wiring.py requires both steps to equal, as parsed
+      # YAML, the fixed ones (`--print-classifier`), in this place. It allows
+      # this job no `env`, `defaults`, `container`, `strategy` or `services`,
+      # and no action but the two pinned here: an action's `pre` hook would
+      # run before the checkout.
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -290,10 +292,11 @@ jobs:
     # pull-request guard and gets the other name too.
     #
     # Do not edit this job by hand. fork/ci/check_gate_wiring.py requires it
-    # to equal, key for key, the job generated from its policy table: to add
+    # to equal, as parsed YAML, the job generated from its policy table: to add
     # a job to the gate or change when one may be skipped, change the table
-    # and replace the keys below with the output of
-    # `check_gate_wiring.py --print-aggregator`.
+    # there, replace this job with the output of
+    # `check_gate_wiring.py --print-aggregator` (keeping these comments), and
+    # change the copy of the table in check_gate_wiring_test.py.
     name: >-
       ${{ github.event_name == 'pull_request' && github.event.pull_request.draft
       == false && 'Gate Result' || 'Fork CI Summary (draft or manual run, not

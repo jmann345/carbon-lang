@@ -33,8 +33,9 @@
 #   - Manual `autoupdate` mode (unmeasured until first trunk dispatch):
 #       - Regenerates golden CHECK lines and uploads autoupdate.patch artifact.
 #
-# Triggers ONLY on non-draft PRs against `trunk` and manual `workflow_dispatch`
-# (never `push` or `schedule`), and never runs `git push` from CI.
+# Triggers only on PRs against `trunk` and on a manual `workflow_dispatch`
+# (never `push` or `schedule`). A draft PR starts a run in which every job is
+# skipped. CI never runs `git push`.
 
 name: 'Fork CI'
 
@@ -286,7 +287,7 @@ jobs:
     # this workflow is skipped, this one included, so the name must not be
     # `Gate Result` there: the skipped check would stay the newest one on the
     # head from `gh pr ready` until this job starts in the real run. Measured
-    # on #94: GitHub reports a skipped job under its unevaluated name
+    # on 2026-12-07: GitHub reports a skipped job under its unevaluated name
     # expression, which is not `Gate Result`; the expression names the draft
     # case as well, in case that changes. A manual dispatch does not run the
     # pull-request guard and gets the other name too.

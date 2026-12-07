@@ -62,7 +62,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # events, against `policy_allows`. A runner sets many more variables; a
 # second test holds the script to its fixed lines, none of which reads one.
 #
-# Measured on GitHub Actions (2026-12-07, pull request #94): a job skipped by
+# Measured on GitHub Actions on 2026-12-07: a job skipped by
 # its `if` is reported with its name expression unevaluated, so a skipped
 # aggregator does not report as `Gate Result`. The expression also names the
 # draft case, so the same holds if GitHub starts to evaluate it.

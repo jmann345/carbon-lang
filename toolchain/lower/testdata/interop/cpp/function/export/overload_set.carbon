@@ -11,8 +11,7 @@
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/interop/cpp/function/export/overload_set.carbon
 
 // Every exported member of a Carbon `overload fn` set is its own C++
-// declaration behind its own pair of symbols (fork decision F-009;
-// fork/overload/plan.md OV-3, D-OV-5, D-OV-9): the member itself
+// declaration behind its own pair of symbols: the member itself
 // (`_CF:overload<N>.Main`) and its per-member Carbon thunk
 // (`_CF__carbon_thunk:overload<N>.Main` — the thunk carries the member's
 // index, so the mangler keys it as it keys the member — the asm label of the
@@ -31,10 +30,12 @@ overload fn F(unused b: bool) -> i32 { return 2; }
 
 inline Cpp '''
 inline int CallBool() { return Carbon::F(true); }
-inline int CallWithLong() { return Carbon::F(7L); }
+inline int CallWithInt64() {
+  return Carbon::F(static_cast<__INT64_TYPE__>(7));
+}
 ''';
 
-fn Use() -> i32 { return F(7) + F(true) + Cpp.CallBool() + Cpp.CallWithLong(); }
+fn Use() -> i32 { return F(7) + F(true) + Cpp.CallBool() + Cpp.CallWithInt64(); }
 
 // --- divergence.carbon
 

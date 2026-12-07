@@ -161,7 +161,7 @@ fn F[U: type, ... each T: type](unused u: U, ... each x: each T) {
 //@dump-sem-ir-end
 
 fn Call() {
-  F(1 as i64, true, 2 as i32);
+  F(1 as i32, true, 2 as i64);
 }
 
 // --- generic_caller.carbon

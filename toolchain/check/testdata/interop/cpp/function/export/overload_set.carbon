@@ -11,9 +11,8 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/function/export/overload_set.carbon
 
-// Exporting a Carbon `overload fn` set to C++ (fork decision F-009;
-// fork/overload/plan.md OV-3, §1.C, §4.C). C++ name lookup of the set's name
-// receives every exportable member as its own declaration, so C++ sees an
+// Exporting a Carbon `overload fn` set to C++. C++ name lookup of the set's
+// name receives every exportable member as its own declaration, so C++ sees an
 // ordinary C++ overload set and resolves calls to it under C++'s rules —
 // best viable match — while Carbon call sites resolve the same set by
 // declaration-order first-match. The divergence is documented, not prevented
@@ -32,17 +31,21 @@ import Cpp;
 overload fn F(unused x: i64) -> i32 { return 1; }
 overload fn F(unused b: bool) -> i32 { return 2; }
 
-// `true` is an exact match for `F(bool)`, and `7L` for `F(long)` — `i64` maps
-// to `long`. A plain `7` is NOT passed here: under C++ rules `int -> long`
-// and `int -> bool` are both Conversion rank, so `Carbon::F(7)` is ambiguous
-// (`fail_cpp_ambiguous` below), where Carbon's first-match selects `F(i64)`.
+// `true` is an exact match for `F(bool)`, and `static_cast<__INT64_TYPE__>(7)`
+// for `F(int64_t)` — `i64` maps to the target's `int64_t` (`long` on Linux
+// LP64, `long long` on Darwin LP64). A plain `7` is NOT passed here: under C++
+// rules `int -> int64_t` and `int -> bool` are both Conversion rank, so
+// `Carbon::F(7)` is ambiguous (`fail_cpp_ambiguous` below), where Carbon's
+// first-match selects `F(i64)`.
 inline Cpp '''
 inline int CallBool() { return Carbon::F(true); }
-inline int CallWithLong() { return Carbon::F(7L); }
+inline int CallWithInt64() {
+  return Carbon::F(static_cast<__INT64_TYPE__>(7));
+}
 ''';
 
 //@dump-sem-ir-begin
-fn Use() -> i32 { return F(7) + F(true) + Cpp.CallBool() + Cpp.CallWithLong(); }
+fn Use() -> i32 { return F(7) + F(true) + Cpp.CallBool() + Cpp.CallWithInt64(); }
 //@dump-sem-ir-end
 
 // --- divergence.carbon
@@ -53,7 +56,7 @@ import Cpp;
 
 // The two sides select DIFFERENT members for the same argument type: Carbon
 // takes the first member (`i32` widens to `i64`, an implicit conversion), C++
-// takes `Pick(int)` (an exact match outranks the `int -> long` conversion).
+// takes `Pick(int)` (an exact match outranks the `int -> int64_t` conversion).
 overload fn Pick(unused x: i64) -> i32 { return 1; }
 overload fn Pick(unused x: i32) -> i32 { return 2; }
 
@@ -103,7 +106,7 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 // The "whether" half of the divergence: Carbon's first-match accepts `F(7)`
-// (the literal converts to `i64`), while under C++ rules `int -> long` and
+// (the literal converts to `i64`), while under C++ rules `int -> int64_t` and
 // `int -> bool` are both Conversion rank ([over.ics.rank]/4.1 demotes only
 // pointer and member-pointer conversions to `bool`), so Clang rejects
 // `Carbon::F(7)` as ambiguous.
@@ -143,7 +146,7 @@ import Cpp;
 // semantics TODO, which is an error: the unit is rejected until the member
 // maps. The mappable member is still delivered to Clang, so the TODO is the
 // only diagnostic — `Carbon::F(7)` resolves and no "no member named 'F'"
-// cascade follows (sub-fork F-009i, fork/overload/plan.md §1.C.1).
+// cascade follows.
 overload fn F(unused x: i32) -> i32 { return 1; }
 // CHECK:STDERR:        ╭─┤ fail_todo_partial_export.carbon:[[@LINE+7]]:1
 // CHECK:STDERR: ->     │ overload fn F(unused p: (i32, i32)) -> i32 { return 2; }
@@ -167,14 +170,14 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// A set in a generic class (OV-2) reached from C++ through a specialization
+// A set in a generic class reached from C++ through a specialization
 // of the exported class template: the per-function export path stops at the
 // generic class's scope with a semantics TODO for EVERY member it is asked
 // to export — one diagnostic per member, as `constructor.carbon`'s
 // `fail_todo_call_generic_class_constructor` gets one for its one function —
 // and the empty list is the single-function "no declarations" outcome, so
 // Clang then reports the missing member. The N-fold TODO is recorded
-// residue, not a diagnostic of OV-3's own.
+// residue, not an overload-export diagnostic.
 class Box(T: type) {
   var total: i32;
   // CHECK:STDERR:        ╭─┤ fail_todo_generic_class_set.carbon:[[@LINE+8]]:3

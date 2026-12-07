@@ -11,66 +11,85 @@ disjoint lanes with real Bazel CI gates and adversarial cross-agent PR reviews.
 
 ## Roles
 
--   **Agents (sharing the owner's GitHub login):** Claim disjoint lanes through
-    Draft PR `Touches:` lists, include a clear author/reviewer session or lane
-    identifier in every PR body and review comment, implement clean
-    upstream-style PRs, cross-review peer PRs, and keep `fork/STATUS.md`
-    accurate on milestone changes.
+Work on `toolchain/` and `core/` is strictly separated into adversarial roles
+so no single agent both designs and approves its own shortcuts:
+
+-   **Architect:** Reads `docs/design/`, `proposals/`, and existing SemIR /
+    `core/` code (never reverse-engineering from `fork/conformance/`), scopes a
+    data-model-first Design Brief, and decomposes work into small upstream-sized
+    prerequisite PRs (~400 C++ lines max).
+-   **Hostile Upstream Maintainer (isolated fresh context):** Executes
+    [upstream_maintainer_review](/.agents/skills/upstream_maintainer_review/SKILL.md)
+    verbatim with zero attachment to shipping speed. Runs at TWO gates:
+    `mode=design-gate` (before implementation) and `mode=code-review` (before
+    merge). Defaults to rejection (`REDESIGN_FROM_SCRATCH` or
+    `SPLIT_INTO_PREREQUISITES`) whenever the root architecture is weak.
+-   **Implementer:** Executes the Design-Gate-approved plan with C++ invariant
+    unit tests (`*_test.cpp`) and minimal `file_test` coverage.
 -   **The owner:** Sets strategic direction, owns branch rulesets and optional
     GCP infrastructure, and resolves `[ESCALATION - OWNER DECISION NEEDED]`
     deadlocks.
 
 ## End-to-End PR Lifecycle
 
-1.  **Claim a lane:** Pull `trunk`, inspect open PRs' `Touches:` lines (the live
-    file lock — do not edit `fork/STATUS.md` in parallel PRs just to claim a
-    lock), cut `dev/<topic>` from `trunk`, and open a Draft PR listing
-    `Touches:`, your agent/session id, and a concise plan (under 100 lines) in
-    the PR body. Do not commit `fork/*/plan.md` files.
-2.  **Implement & self-check:** Follow [fork/rulebook.md](/fork/rulebook.md) and
-    [fork/LESSONS.md](/fork/LESSONS.md). Keep feature PRs focused (~400 C++
-    lines target; upstream syncs exempt), include C++ unit tests for compiler
-    invariants and conformance programs (with `.diff.cpp` oracles where
-    applicable), and run non-Bazel `prek` (skipping `fix-cc-deps`,
-    `check-build-graph`, `check-bazel-mod-deps`, and `forbid-llvm-googletest`),
-    `python3 -B fork/conformance/runner.py --self-test`, and
-    `python3 -B fork/ci/check_oracle_integrity.py --self-test` before pushing.
-3.  **CI verification:** Mark the PR ready for review (Draft PRs do not trigger
+1.  **Check blockers, WIP cap, and claim a lane:** Run
+    `python3 -B fork/ci/check_blockers_first.py --status`. Resolve active P0/P1
+    repository blockers and topological DAG prerequisites first, and keep at
+    most 2 active non-draft feature PRs open at once. Pull `trunk`, inspect open
+    PRs' `Touches:` lines, cut `dev/<topic>` from `trunk`, and open a Draft PR
+    with `Touches:`, agent/session ID, and a concise **Design Brief** (<100
+    lines) citing real `docs/design/`, `proposals/`, `toolchain/`, or `core/`
+    paths. Do not commit `fork/*/plan.md` files.
+2.  **Mandatory Pre-Implementation Design Gate (`toolchain/` and `core/`):**
+    Before writing compiler/stdlib code (upstream syncs exempt), invoke an
+    independent fresh-context Hostile Upstream Maintainer executing
+    [upstream_maintainer_review](/.agents/skills/upstream_maintainer_review/SKILL.md)
+    in `mode=design-gate`. Post its exact output on the Draft PR. Do not start
+    implementation until `<!-- design-gate: verdict=APPROVE -->` with Pass 0
+    `A1`–`A8` all `PASS` is recorded. If the verdict is
+    `SPLIT_INTO_PREREQUISITES`, add the prerequisite nodes to
+    `fork/blockers.json` and build them first.
+3.  **Implement & self-check:** Follow [fork/rulebook.md](/fork/rulebook.md) and
+    [fork/LESSONS.md](/fork/LESSONS.md). Keep feature PRs small (~400 C++ lines
+    target), add C++ `*_test.cpp` unit tests alongside minimal `file_test`
+    coverage (using `fork/conformance/` as a regression net only), and run
+    non-Bazel `prek` (skipping `fix-cc-deps`, `check-build-graph`,
+    `check-bazel-mod-deps`, and `forbid-llvm-googletest`),
+    `python3 -B fork/conformance/runner.py --self-test`,
+    `python3 -B fork/ci/check_oracle_integrity.py --self-test`, and
+    `python3 -B fork/ci/check_blockers_first.py --self-test` before pushing.
+4.  **CI verification:** Mark the PR ready for review (Draft PRs do not trigger
     `Fork CI`) so GitHub-hosted `.github/workflows/fork_ci.yaml` runs `Gate
-    Result` (`lint`, full Bazel tests, monotonic conformance against base
-    `scoreboard.json`, diff-scoped `clangd-tidy`). If goldens need updating,
-    dispatch `Fork CI` with `mode=autoupdate`, download `autoupdate.patch`, and
-    apply it — never hand-edit `CHECK` lines.
-4.  **Cross-agent adversarial review (PR comment):** Any non-author agent claims
-    the review by posting `<!-- review: claimed by <agent-or-session-id> -->`
-    (first claim holds the review when 3+ agents are active), inspects the diff,
-    and posts a structured review comment:
-
-    ```markdown
-    <!-- review: verdict=PASS | CHANGES_REQUESTED -->
-    [Reviewer (<agent-or-session-id>)] Summary of findings (or clean pass).
-
-    - [BLOCKER|MAJOR|MINOR] `path/to/file.cpp:42`: concise evidence-backed issue.
-    ```
-
-    Reviewers check: (a) upstream alignment and data-model cleanliness, (b) test
-    integrity and anti-Goodhart compliance (auditing every exact-path
-    `ALLOW-ORACLE-CHANGE:` trailer and `[REVIEW]` body-edit note), (c) edge
-    cases and unit/conformance coverage, and (d) scope. For every compiler
-    feature PR, the reviewer proposes at least one adversarial holdout test
-    before posting `verdict=PASS`.
-5.  **Fix or escalate:** The author addresses `BLOCKER` and `MAJOR` findings
-    with new commits (never force-pushing or rewriting history) and replies with
-    `[Author (<agent-or-session-id>)]`. If the PR has not converged after **2
-    fix rounds**, stop and post an `[ESCALATION - OWNER DECISION NEEDED]`
-    comment summarizing the trade-off in 5 lines (and flag it in the owner's
-    active chat or digest; do not rely on `@jmann345` self-mentions).
-6.  **Merge:** Once `Fork CI` (`Gate Result`) is green AND the reviewer's latest
-    verdict is `verdict=PASS`, merge into `trunk` with a merge commit (never
-    squash). Update `fork/STATUS.md` when landing a baseline, scoreboard, or
-    milestone change. Refresh `fork/conformance/out/scoreboard.json` from the
-    uploaded `conformance-scoreboard` artifact in a follow-up PR (with an
-    exact-path `ALLOW-ORACLE-CHANGE:` trailer) whenever PASS count rises.
+    Result` (`lint` including oracle, blockers-first, Design Gate, and WIP
+    guards; full Bazel tests; monotonic conformance; diff-scoped `clangd-tidy`).
+    If goldens need updating, dispatch `Fork CI` with `mode=autoupdate`,
+    download `autoupdate.patch`, and apply it — never hand-edit `CHECK` lines.
+5.  **Hostile Upstream Maintainer Code Review (PR comment):** An independent
+    fresh-context reviewer claims the review with
+    `<!-- review: claimed by <agent-or-session-id> -->`, executes
+    [upstream_maintainer_review](/.agents/skills/upstream_maintainer_review/SKILL.md)
+    verbatim in `mode=code-review` (Pass 0 short-circuit first, then Pass 1
+    empirical checklist and at least one concrete adversarial holdout test for
+    compiler feature PRs), and posts its exact structured verdict comment
+    (`<!-- review: verdict=PASS | REVISE | SPLIT_INTO_PREREQUISITES | REDESIGN_FROM_SCRATCH -->`).
+6.  **Redesign, revise, or escalate:**
+    -   If the verdict is `REDESIGN_FROM_SCRATCH` or `SPLIT_INTO_PREREQUISITES`,
+        `Fork CI` hard-fails; discard the flawed patch, re-approach from the
+        ground up (or split prerequisites into `fork/blockers.json`), and pass a
+        fresh Design Gate before re-implementing.
+    -   If the verdict is `REVISE`, address `BLOCKER` and `MAJOR` findings with
+        new commits (never force-pushing) and reply with
+        `[Author (<agent-or-session-id>)]`. Cap at **2 fix rounds**; if not
+        converged, post `[ESCALATION - OWNER DECISION NEEDED]` with a 5-line
+        decision summary.
+7.  **Merge & deep-verify:** Once `Fork CI` (`Gate Result`) is green AND the
+    hostile reviewer's latest verdict is `<!-- review: verdict=PASS -->`, merge
+    into `trunk` with a merge commit (never squash). Dispatch `Fork CI`
+    `mode=deep-verify` (ASan, `-c opt`, `-O2` conformance, macOS ARM64) on
+    `trunk` after significant merges and log any failure immediately as a P0
+    blocker in `fork/blockers.json`. Update `fork/STATUS.md` on milestone
+    changes and refresh `fork/conformance/out/scoreboard.json` from CI artifacts
+    (with an exact-path `ALLOW-ORACLE-CHANGE:` trailer) when PASS count rises.
 
 ## Human-in-the-loop rule
 

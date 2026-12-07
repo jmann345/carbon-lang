@@ -13,22 +13,30 @@ here through pull requests and PR review comments under the owner's account.
 
 ## Read First (Every Session)
 
-Read these four short files before taking action (total under 500 lines):
+Read these files before taking action (total under 500 lines):
 
 1.  [fork/STATUS.md](/fork/STATUS.md) — current `trunk` SHA, upstream
     merge-base, CI scoreboard, active PR lane locks, and next priorities.
 2.  [fork/rulebook.md](/fork/rulebook.md) — the 10 mandatory rules
-    (upstream-first, real CI gate, anti-Goodhart, PR size and review caps).
+    (upstream-first, conformance as regression net only, real CI gate,
+    anti-Goodhart, blockers-first, WIP cap, Design Gate, and PR size limits).
 3.  [fork/LESSONS.md](/fork/LESSONS.md) — upstream Carbon engineering idioms
     versus fork anti-patterns, plus toolchain traps.
-4.  [fork/process.md](/fork/process.md) — multi-agent PR handoff, cross-review
-    comment format, and merge rules.
+4.  [fork/process.md](/fork/process.md) — separated Architect → Hostile Upstream
+    Maintainer → Implementer → Hostile Code Review lifecycle and merge rules.
+5.  [upstream_maintainer_review](/.agents/skills/upstream_maintainer_review/SKILL.md)
+    — mandatory hostile review skill executed verbatim at both Design Gate
+    (`mode=design-gate`) and Code Review (`mode=code-review`).
 
 For active fork design decisions (`F-001` through `F-021`), see
 [fork/decision-log.md](/fork/decision-log.md).
 
 ## General Instructions
 
+-   **Scope from design docs, not conformance `SKIP`s**: `fork/conformance/` is
+    a regression net only. Scope every compiler/stdlib PR from `/docs/design/`,
+    `/proposals/`, and real compiler invariants, after checking
+    `python3 -B fork/ci/check_blockers_first.py --status`.
 -   **Communication**: Be concise, technical, and evidence-backed. Every report
     ends with what you measured, what you did not measure, and what is open.
 -   **Verification**: Always run relevant checks. Never claim a result you did
@@ -38,9 +46,9 @@ For active fork design decisions (`F-001` through `F-021`), see
     [fork/ci/README.md](/fork/ci/README.md)).
 -   **Pre-push lint**: Run non-Bazel `prek` (skipping `fix-cc-deps`,
     `check-build-graph`, `check-bazel-mod-deps`, and `forbid-llvm-googletest`),
-    `python3 -B fork/conformance/runner.py --self-test`, and
-    `python3 -B fork/ci/check_oracle_integrity.py --self-test` before every
-    push.
+    `python3 -B fork/conformance/runner.py --self-test`,
+    `python3 -B fork/ci/check_oracle_integrity.py --self-test`, and
+    `python3 -B fork/ci/check_blockers_first.py --self-test` before every push.
 
 ## Bazel Usage
 

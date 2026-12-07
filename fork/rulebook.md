@@ -13,63 +13,62 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
 
 ## The 10 Rules
 
--   **R1. Upstream-first, data-model-first, nothing out of scope.** No
-    direction drift from upstream Carbon. Compiler infrastructure, verifiers,
-    diagnostics, performance, and root language/interop blockers are all in
-    scope when built with upstream's clean abstractions and unit tests so merges
-    stay painless. Do ugly foundational prerequisites first rather than shipping
-    hacky workarounds around missing compiler mechanics; record newly discovered
+-   **R1. Upstream-first, data-model-first, conformance is a regression net
+    only.** Scope work from `docs/design/`, `proposals/`, and real compiler
+    invariants — never reverse-engineer a PR to un-skip a `fork/conformance/`
+    file (`fork/conformance/` is a regression net only). Compiler
+    infrastructure, verifiers, diagnostics, performance, and root
+    language/interop blockers are all in scope. Build ugly foundational
+    prerequisites first rather than detouring around missing mechanics; record
     prerequisites in `fork/blockers.json` and build them in logical order.
     Refactor shared abstractions instead of bolting on parallel state; adopt
-    upstream's version whenever work overlaps. Never stall on an unsettled
-    upstream binary decision: separate clean mechanism from policy behind a
-    narrow swappable boundary, log it in `fork/decision-log.md` (naming the
-    shipping default), ship with tests, and prune the unused side when upstream
-    settles.
+    upstream's version whenever work overlaps. For an unsettled upstream binary
+    choice, isolate policy behind a narrow swappable boundary, log it in
+    `fork/decision-log.md`, and prune the unused side when upstream settles.
 -   **R2. Real CI gate required to merge.** No PR merges to `trunk` without
     green `Fork CI` (`.github/workflows/fork_ci.yaml`: `Gate Result` aggregating
-    `lint` and `toolchain-gate` — `prek`, `check_oracle_integrity.py`, Bazel
-    tests across `//toolchain/...`, `//core/...`, `//common/...`,
-    `//examples/...`, `//integration_tests/...`, and `//testing/...` with libc++
-    and LLVM assertions, monotonic conformance non-regression pinning
-    `--verify-llvm-ir`, and diff-scoped `clangd-tidy`). Enforcement on `trunk`
-    is by convention until the owner enables a branch ruleset requiring `Gate
-    Result`. `deep-verify` (`--config=asan`, `-c opt`, `--optimize=speed`,
-    `macos-26`) and `autoupdate` are unmeasured until their first live run on
-    `trunk`. Never self-approve a degraded local build.
--   **R3. Mechanically enforced anti-Goodhart and bullet graduation bar.**
-    `fork/ci/check_oracle_integrity.py` runs from the base revision when present
-    and hard-fails on: deleted/moved/symlinked conformance programs or
-    `.diff.cpp` oracles, edited `.diff.cpp` bodies, adding `// SKIP:` or
-    altering `EXPECT-*`/`BUILD-SCRIPT`/`COMPILE-ARGS`/`CONFORMANCE-BULLET`,
-    deleting/downgrading `testdata/` files or `// ---` splits, adding
-    `NOAUTOUPDATE`/`SET-CHECK-SUBSET`, unauthorized edits to protected harness
-    files, untracked `.github/workflows/*.yaml` files, or any monotonic
-    scoreboard regression. Legitimate oracle changes require exact-path (or
-    existing `dir/`) `ALLOW-ORACLE-CHANGE:` git trailers on non-merge commits
-    (no blanket tokens), audited by the peer reviewer. Never hand-edit golden
-    `CHECK` lines — use `Fork CI` (`mode=autoupdate`). A `MISSING`/`PARTIAL`
-    bullet graduates to `DONE` only with at least 3 non-trivial runtime
-    programs, at least 1 `.diff.cpp` oracle (or bidirectional interop test),
-    negative diagnostic `file_test` coverage, and clean `--optimize=speed`
-    execution (plus multi-OS verification where claimed). Project-wide
-    blockers-first and logical dependency order (`fork/blockers.json`) are
-    enforced deterministically by `fork/ci/check_blockers_first.py` across
-    `Fork CI`, `.agents/hooks.json`, and `.claude/settings.json`.
+    `lint` and `toolchain-gate` — `prek`, `check_oracle_integrity.py`,
+    `check_blockers_first.py` including Design Gate & WIP checks, Bazel tests
+    across `//toolchain/...`, `//core/...`, `//common/...`, `//examples/...`,
+    `//integration_tests/...`, and `//testing/...` with libc++ and LLVM
+    assertions, monotonic conformance non-regression pinning `--verify-llvm-ir`,
+    and diff-scoped `clangd-tidy`). Run `deep-verify` (`--config=asan`,
+    `-c opt`, `--optimize=speed`, `macos-26`) on `trunk` after milestone merges
+    and treat any `deep-verify` failure as a P0 blocker. Never self-approve a
+    degraded local build.
+-   **R3. Mechanically enforced anti-Goodhart, blockers-first, and Design
+    Gate.** `fork/ci/check_oracle_integrity.py` (from base revision) hard-fails
+    on deleted/moved/symlinked conformance programs or `.diff.cpp` oracles,
+    edited `.diff.cpp` bodies, adding `// SKIP:` or altering headers,
+    deleting/downgrading `testdata/` splits, adding `NOAUTOUPDATE` or
+    `SET-CHECK-SUBSET`, unauthorized edits to protected harness/skill/hook
+    files, untracked workflows, or scoreboard regressions. Legitimate oracle
+    edits need exact-path `ALLOW-ORACLE-CHANGE:` trailers on non-merge commits.
+    Never hand-edit golden `CHECK` lines — use `Fork CI` (`mode=autoupdate`).
+    `fork/ci/check_blockers_first.py` mechanically enforces blockers-first and
+    DAG order (`fork/blockers.json`), a WIP cap of at most 2 active non-draft
+    feature PRs, and a mandatory pre-implementation Design Gate for every
+    `toolchain/` or `core/` PR by way of an isolated hostile reviewer executing
+    `.agents/skills/upstream_maintainer_review/SKILL.md`.
 -   **R4. Small, orthogonal PRs with real unit tests.** Target at most ~400
-    changed C++ lines per feature PR (upstream-sync PRs are exempt from the line
-    target). Do not stack multi-PR queues. Add C++ `*_test.cpp` unit tests for
-    new compiler invariants alongside `file_test` and conformance coverage.
+    changed C++ lines per feature PR (upstream-sync PRs exempt). Cap active
+    non-draft feature WIP at 2 PRs — finish or park work before starting new
+    features. Add C++ `*_test.cpp` unit tests for new compiler invariants
+    alongside minimal `file_test` and conformance coverage.
 -   **R5. Keep compiler source free of fork paperwork.** Never add `D-xxx`,
     `W-nnn`/`W-nnnn`, `F-nnn`, or `fork/.../plan.md` citations inside
     `toolchain/` or `core/` source comments. Write concise architectural
     comments matching upstream Carbon style.
--   **R6. Anti-spiral caps on planning and reviews.** Put plans in the PR
-    description (at most 100 lines); do not commit `fork/*/plan.md` files. Cap
-    plan review at 1 round and implementation review at 1 cross-agent
-    adversarial review pass with at most 2 fix rounds. If a PR has not converged
-    after 2 fix rounds, stop and post an `[ESCALATION - OWNER DECISION NEEDED]`
-    comment with a 5-line decision summary.
+-   **R6. Separated adversarial Design Gate and Code Review.** Put concise
+    Design Briefs in the Draft PR body (at most 100 lines; never commit
+    `fork/*/plan.md`). Every `toolchain/` or `core/` PR requires TWO isolated
+    reviews executing `.agents/skills/upstream_maintainer_review/SKILL.md`:
+    (1) `mode=design-gate` (`<!-- design-gate: verdict=APPROVE -->`) _before_
+    implementation, and (2) `mode=code-review` (`<!-- review: verdict=PASS -->`)
+    before merge. If the hostile reviewer issues `REDESIGN_FROM_SCRATCH` or
+    `SPLIT_INTO_PREREQUISITES`, discard the patch and re-approach from the
+    ground up. Cap fix rounds after `REVISE` at 2; escalate deadlocks with
+    `[ESCALATION - OWNER DECISION NEEDED]`.
 -   **R7. Clean git and branch hygiene.** Cut a short-lived `dev/<topic>` branch
     from `trunk` and open a PR against `trunk`. Never push directly to `trunk`
     or another agent's branch. Use merge commits only — never squash, rebase,

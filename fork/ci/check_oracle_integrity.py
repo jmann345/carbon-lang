@@ -28,6 +28,10 @@ PROGRAMS_PREFIX = "fork/conformance/programs/"
 
 PROTECTED_HARNESS_PATHS = frozenset(
     {
+        ".agents/hooks.json",
+        ".agents/skills/upstream_maintainer_review/SKILL.md",
+        ".agents/skills/upstream_maintainer_review/references/historical-review-patterns.md",
+        ".claude/settings.json",
         "fork/ci/check_blockers_first.py",
         "fork/ci/check_oracle_integrity.py",
         "fork/ci/tracked_workflows.txt",

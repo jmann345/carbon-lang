@@ -41,6 +41,16 @@ from pathlib import Path
 from typing import Any
 
 ALWAYS_ALLOWED_BRANCH_GLOBS = ("dev/blocker-first-hook*",)
+DESIGN_GATE_EXEMPT_BRANCH_GLOBS = (
+    "dev/blocker-first-hook*",
+    "dev/upstream-sync-*",
+)
+DESIGN_GATE_REQUIRED_PREFIXES = ("toolchain/", "core/")
+DEFAULT_WIP_EXEMPT_GLOBS = (
+    "dev/blocker-first-hook*",
+    "dev/fix-*",
+    "dev/upstream-sync-*",
+)
 VALID_CHECK_KINDS = frozenset(
     {
         "git_ancestor",
@@ -48,7 +58,21 @@ VALID_CHECK_KINDS = frozenset(
         "file_exists",
         "file_absent",
         "file_contains",
+        "file_not_contains",
+        "all_of",
     }
+)
+DESIGN_GATE_TAG_RE = re.compile(
+    r"<!--\s*design-gate:\s*verdict="
+    r"(APPROVE|SPLIT_INTO_PREREQUISITES|REDESIGN_FROM_SCRATCH)\s*-->"
+)
+REVIEW_TAG_RE = re.compile(
+    r"<!--\s*review:\s*verdict="
+    r"(PASS|REVISE|CHANGES_REQUESTED|SPLIT_INTO_PREREQUISITES|"
+    r"REDESIGN_FROM_SCRATCH)\s*-->"
+)
+GROUNDING_REF_RE = re.compile(
+    r"(?:docs/design/|proposals/|toolchain/|core/)[A-Za-z0-9_./-]+"
 )
 
 
@@ -93,6 +117,25 @@ def load_config(
     )
 
 
+def _validate_resolution_check(node_id: str, check: Any) -> None:
+    if (
+        not isinstance(check, dict)
+        or check.get("kind") not in VALID_CHECK_KINDS
+    ):
+        raise ValueError(
+            f"blockers.json: invalid resolution_check on {node_id!r}"
+        )
+    if check["kind"] == "all_of":
+        subchecks = check.get("checks")
+        if not isinstance(subchecks, list) or not subchecks:
+            raise ValueError(
+                "blockers.json: all_of requires non-empty checks on "
+                f"{node_id!r}"
+            )
+        for sub in subchecks:
+            _validate_resolution_check(node_id, sub)
+
+
 def validate_config(config: dict[str, Any]) -> list[str]:
     """Validate schema and verify the combined dependency DAG is acyclic.
 
@@ -114,14 +157,7 @@ def validate_config(config: dict[str, Any]) -> list[str]:
                 raise ValueError(
                     f"blockers.json: duplicate node id {node_id!r}"
                 )
-            check = entry.get("resolution_check")
-            if (
-                not isinstance(check, dict)
-                or check.get("kind") not in VALID_CHECK_KINDS
-            ):
-                raise ValueError(
-                    f"blockers.json: invalid resolution_check on {node_id!r}"
-                )
+            _validate_resolution_check(node_id, entry.get("resolution_check"))
             nodes[node_id] = entry
 
     in_degree: dict[str, int] = {nid: 0 for nid in nodes}
@@ -164,6 +200,12 @@ def evaluate_resolution_check(
         )
         return res.returncode == 0
 
+    if kind == "all_of":
+        return all(
+            evaluate_resolution_check(repo, sub, base_ref)
+            for sub in check["checks"]
+        )
+
     path = check["path"]
     if kind == "file_exists":
         res = _git(repo, ["cat-file", "-e", f"{base_ref}:{path}"])
@@ -187,6 +229,12 @@ def evaluate_resolution_check(
         if res.returncode != 0:
             return False
         return check["substring"] in res.stdout
+
+    if kind == "file_not_contains":
+        res = _git(repo, ["show", f"{base_ref}:{path}"])
+        if res.returncode != 0:
+            return False
+        return check["substring"] not in res.stdout
 
     raise ValueError(f"Unknown resolution_check kind: {kind!r}")
 
@@ -703,10 +751,19 @@ def handle_antigravity_hook(repo: Path, fallback_manifest: Path | None) -> int:
     if event == "SessionStart":
         summary = format_status(repo, config)
         msg = (
-            "[Blockers-First Hook Active]\n"
+            "[Blockers-First & Design-Gate Hook Active]\n"
             + summary
-            + "\nResolve active blockers and prerequisites in logical "
-            "order before moving onto downstream features."
+            + "\nMandatory engineering workflow:\n"
+            "  1. Resolve active blockers and prerequisites in logical order "
+            "before starting downstream features.\n"
+            "  2. Treat fork/conformance/ as a regression net ONLY — scope "
+            "work from docs/design/, proposals/, and compiler invariants.\n"
+            "  3. Before editing toolchain/ or core/, run an independent "
+            "hostile Design Gate executing "
+            ".agents/skills/upstream_maintainer_review/SKILL.md "
+            "(mode=design-gate) and record "
+            "`<!-- design-gate: verdict=APPROVE -->` with Pass 0 checks A1-A8 "
+            "on the Draft PR."
         )
         print(
             json.dumps(
@@ -837,6 +894,170 @@ def check_manifest_diff(
         return False, "\n".join(lines)
 
     return True, "fork/blockers.json manifest diff: OK"
+
+
+def check_design_gate(
+    repo: Path,
+    base_ref: str,
+    head_ref: str,
+    branch: str,
+    discussion: list[dict[str, Any]],
+) -> tuple[bool, str]:
+    """Verify compiler/stdlib PRs passed the hostile Design Gate (Pass 0).
+
+    Requires:
+      - Latest `<!-- design-gate: verdict=... -->` is `APPROVE`.
+      - Approved Design Gate entry evaluates all 8 Pass 0 checks (A1-A8) as
+        `PASS` with zero `FAIL`.
+      - Discussion grounds the work in at least one upstream spec or code path
+        (`docs/design/`, `proposals/`, `toolchain/`, or `core/`).
+      - No subsequent `<!-- review: verdict=REDESIGN_FROM_SCRATCH -->` or
+        `SPLIT_INTO_PREREQUISITES` veto occurred after the approved Design Gate.
+    """
+    if _matches_any(branch, DESIGN_GATE_EXEMPT_BRANCH_GLOBS):
+        return True, f"design-gate exempt branch `{branch}`"
+
+    diff_res = _git(repo, ["diff", "--name-only", base_ref, head_ref])
+    if diff_res.returncode != 0:
+        err = diff_res.stderr.strip()
+        return False, f"design-gate failed to inspect git diff: {err}"
+    changed = [p.strip() for p in diff_res.stdout.splitlines() if p.strip()]
+    code_files = [
+        p for p in changed if p.startswith(DESIGN_GATE_REQUIRED_PREFIXES)
+    ]
+    if not code_files:
+        return True, "design-gate exempt: no toolchain/ or core/ changes"
+
+    timeline: list[tuple[int, str, str, str]] = []
+    full_text_parts: list[str] = []
+    seq = 0
+    for entry in discussion:
+        body = str(entry.get("body") or "")
+        full_text_parts.append(body)
+        # Preserve in-entry tag ordering as well as cross-entry ordering.
+        tags: list[tuple[int, str, str]] = []
+        for m in DESIGN_GATE_TAG_RE.finditer(body):
+            tags.append((m.start(), "design-gate", m.group(1)))
+        for m in REVIEW_TAG_RE.finditer(body):
+            tags.append((m.start(), "review", m.group(1)))
+        tags.sort(key=lambda item: item[0])
+        for _, kind, verdict in tags:
+            timeline.append((seq, kind, verdict, body))
+            seq += 1
+
+    dg_events = [ev for ev in timeline if ev[1] == "design-gate"]
+    if not dg_events:
+        return (
+            False,
+            "BLOCKED (design gate required): PR modifies compiler/stdlib files "
+            f"({len(code_files)} file(s) under toolchain/ or core/) without a "
+            "recorded `<!-- design-gate: verdict=APPROVE -->` from an "
+            "independent hostile review executing "
+            "`.agents/skills/upstream_maintainer_review/SKILL.md` "
+            "(mode=design-gate).",
+        )
+
+    latest_dg_seq, _, latest_dg_verdict, approved_body = dg_events[-1]
+    if latest_dg_verdict != "APPROVE":
+        return (
+            False,
+            "BLOCKED (design gate rejected): latest Design Gate verdict is "
+            f"`{latest_dg_verdict}`. Re-approach from the ground up or split "
+            "prerequisites into `fork/blockers.json` before obtaining a new "
+            "`<!-- design-gate: verdict=APPROVE -->`.",
+        )
+
+    # Check for subsequent hard architectural vetoes during code review.
+    later_reviews = [
+        ev for ev in timeline if ev[1] == "review" and ev[0] > latest_dg_seq
+    ]
+    if later_reviews:
+        latest_rev_verdict = later_reviews[-1][2]
+        if latest_rev_verdict in (
+            "REDESIGN_FROM_SCRATCH",
+            "SPLIT_INTO_PREREQUISITES",
+        ):
+            return (
+                False,
+                "BLOCKED (hostile code review veto): latest review verdict is "
+                f"`{latest_rev_verdict}`. Discard this approach, redesign from "
+                "the ground up, and obtain a fresh Design Gate approval.",
+            )
+
+    missing_checks: list[str] = []
+    failed_checks: list[str] = []
+    for idx in range(1, 9):
+        aid = f"A{idx}"
+        fail_pat = re.compile(
+            rf"\|\s*{aid}\s*\|[^\n]*\|\s*FAIL\s*\|", re.IGNORECASE
+        )
+        pass_pat = re.compile(
+            rf"\|\s*{aid}\s*\|[^\n]*\|\s*PASS\s*\|", re.IGNORECASE
+        )
+        if fail_pat.search(approved_body):
+            failed_checks.append(aid)
+        elif not pass_pat.search(approved_body):
+            missing_checks.append(aid)
+
+    if failed_checks or missing_checks:
+        problems = []
+        if failed_checks:
+            problems.append(f"FAIL on {failed_checks}")
+        if missing_checks:
+            problems.append(f"missing PASS rows for {missing_checks}")
+        return (
+            False,
+            "BLOCKED (incomplete Pass 0 audit): approved Design Gate entry "
+            f"must explicitly evaluate A1-A8 as PASS ({'; '.join(problems)}).",
+        )
+
+    if not GROUNDING_REF_RE.search("\n".join(full_text_parts)):
+        return (
+            False,
+            "BLOCKED (ungrounded design): PR discussion must cite at least "
+            "one upstream spec or source path (`docs/design/`, `proposals/`, "
+            "`toolchain/`, or `core/`).",
+        )
+
+    return (
+        True,
+        f"design gate: OK ({len(code_files)} toolchain/core file(s), "
+        "Pass 0 A1-A8 verified)",
+    )
+
+
+def check_wip_limit(
+    branch: str, config: dict[str, Any], open_prs: list[dict[str, Any]]
+) -> tuple[bool, str]:
+    """Enforce cap on active non-draft feature PRs."""
+    exempt_globs = tuple(
+        config.get("wip_exempt_branch_globs", DEFAULT_WIP_EXEMPT_GLOBS)
+    )
+    if _matches_any(branch, exempt_globs):
+        return True, f"WIP-limit exempt branch `{branch}`"
+
+    limit = int(config.get("max_active_feature_prs", 2))
+    active = [
+        pr
+        for pr in open_prs
+        if not pr.get("isDraft", False)
+        and not _matches_any(str(pr.get("headRefName", "")), exempt_globs)
+    ]
+    if len(active) > limit:
+        listing = ", ".join(
+            f"#{pr.get('number')} ({pr.get('headRefName')})" for pr in active
+        )
+        return (
+            False,
+            f"BLOCKED (WIP limit {limit}): {len(active)} non-draft feature PRs "
+            f"are active ({listing}). Merge, close, or convert excess PRs to "
+            "Draft so at most "
+            f"{limit} active feature PRs run at once.",
+        )
+    return (
+        True,
+        f"WIP limit: OK ({len(active)}/{limit} active non-draft feature PRs)",
+    )
 
 
 def run_self_test() -> int:
@@ -1065,6 +1286,124 @@ def run_self_test() -> int:
         ok, reason = check_manifest_diff(repo, m_base, "HEAD")
         assert ok, reason
 
+        # Test file_not_contains and all_of resolution checks.
+        (repo / "toolchain").mkdir(exist_ok=True)
+        (repo / "toolchain" / "bug.cpp").write_text(
+            "bad_pattern();\n", encoding="utf-8"
+        )
+        assert _git(repo, ["add", "toolchain/bug.cpp"]).returncode == 0
+        assert _git(repo, ["commit", "-m", "add buggy cpp"]).returncode == 0
+        bug_sha = _git(repo, ["rev-parse", "HEAD"]).stdout.strip()
+
+        not_contains_chk = {
+            "kind": "all_of",
+            "checks": [
+                {
+                    "kind": "file_not_contains",
+                    "path": "toolchain/bug.cpp",
+                    "substring": "bad_pattern()",
+                }
+            ],
+        }
+        assert not evaluate_resolution_check(repo, not_contains_chk, bug_sha)
+        (repo / "toolchain" / "bug.cpp").write_text(
+            "good_pattern();\n", encoding="utf-8"
+        )
+        assert _git(repo, ["add", "toolchain/bug.cpp"]).returncode == 0
+        assert _git(repo, ["commit", "-m", "fix buggy cpp"]).returncode == 0
+        fix_sha = _git(repo, ["rev-parse", "HEAD"]).stdout.strip()
+        assert evaluate_resolution_check(repo, not_contains_chk, fix_sha)
+
+        # Test Design Gate enforcement.
+        ok, reason = check_design_gate(
+            repo, bug_sha, fix_sha, "dev/fix-bug", []
+        )
+        assert not ok and "design gate required" in reason, (ok, reason)
+
+        ok, reason = check_design_gate(
+            repo, bug_sha, fix_sha, "dev/upstream-sync-123", []
+        )
+        assert ok and "exempt" in reason, (ok, reason)
+
+        good_table = "\n".join(
+            f"| A{i} | Check {i} | PASS | verified |" for i in range(1, 9)
+        )
+        good_approve = (
+            "<!-- design-gate: verdict=APPROVE -->\n"
+            "Grounded in toolchain/bug.cpp.\n"
+            f"{good_table}\n"
+        )
+        ok, reason = check_design_gate(
+            repo,
+            bug_sha,
+            fix_sha,
+            "dev/fix-bug",
+            [{"body": good_approve}],
+        )
+        assert ok, reason
+
+        incomplete_approve = (
+            "<!-- design-gate: verdict=APPROVE -->\n"
+            "Grounded in toolchain/bug.cpp.\n"
+            "| A1 | Check 1 | PASS | ok |\n"
+        )
+        ok, reason = check_design_gate(
+            repo,
+            bug_sha,
+            fix_sha,
+            "dev/fix-bug",
+            [{"body": incomplete_approve}],
+        )
+        assert not ok and "A2" in reason, (ok, reason)
+
+        ok, reason = check_design_gate(
+            repo,
+            bug_sha,
+            fix_sha,
+            "dev/fix-bug",
+            [
+                {"body": good_approve},
+                {"body": "<!-- review: verdict=REDESIGN_FROM_SCRATCH -->"},
+            ],
+        )
+        assert not ok and "REDESIGN_FROM_SCRATCH" in reason, (ok, reason)
+
+        ok, reason = check_design_gate(
+            repo,
+            bug_sha,
+            fix_sha,
+            "dev/fix-bug",
+            [
+                {"body": good_approve},
+                {"body": "<!-- review: verdict=REDESIGN_FROM_SCRATCH -->"},
+                {"body": good_approve},
+            ],
+        )
+        assert ok, reason
+
+        # Test WIP limit enforcement.
+        wip_cfg: dict[str, Any] = {
+            "max_active_feature_prs": 2,
+            "wip_exempt_branch_globs": [
+                "dev/blocker-first-hook*",
+                "dev/fix-*",
+                "dev/upstream-sync-*",
+            ],
+        }
+        prs = [
+            {"number": 1, "isDraft": False, "headRefName": "dev/feat-1"},
+            {"number": 2, "isDraft": False, "headRefName": "dev/feat-2"},
+            {"number": 3, "isDraft": True, "headRefName": "dev/feat-3"},
+            {"number": 4, "isDraft": False, "headRefName": "dev/fix-asan"},
+        ]
+        ok, reason = check_wip_limit("dev/feat-2", wip_cfg, prs)
+        assert ok, reason
+        prs.append({"number": 5, "isDraft": False, "headRefName": "dev/feat-5"})
+        ok, reason = check_wip_limit("dev/feat-5", wip_cfg, prs)
+        assert not ok and "WIP limit 2" in reason, (ok, reason)
+        ok, reason = check_wip_limit("dev/fix-asan", wip_cfg, prs)
+        assert ok and "exempt" in reason, (ok, reason)
+
     print("check_blockers_first self-test: OK (all assertions passed)")
     return 0
 
@@ -1087,6 +1426,16 @@ def main() -> int:
     parser.add_argument(
         "--check-manifest-diff", nargs=2, metavar=("BASE", "HEAD")
     )
+    parser.add_argument(
+        "--check-design-gate",
+        nargs=4,
+        metavar=("BASE", "HEAD", "BRANCH", "DISCUSSION_JSON"),
+    )
+    parser.add_argument(
+        "--check-wip-limit",
+        nargs=2,
+        metavar=("BRANCH", "OPEN_PRS_JSON"),
+    )
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
 
@@ -1105,11 +1454,27 @@ def main() -> int:
         print(reason)
         return 0 if ok else 1
 
+    if args.check_design_gate is not None:
+        base_ref, head_ref, branch, discussion_path = args.check_design_gate
+        discussion = json.loads(Path(discussion_path).read_text("utf-8"))
+        ok, reason = check_design_gate(
+            args.repo, base_ref, head_ref, branch, discussion
+        )
+        print(reason)
+        return 0 if ok else 1
+
     config = load_config(
         args.repo,
         manifest=args.manifest,
         fallback_manifest=args.fallback_manifest,
     )
+    if args.check_wip_limit is not None:
+        branch, open_prs_path = args.check_wip_limit
+        open_prs = json.loads(Path(open_prs_path).read_text("utf-8"))
+        ok, reason = check_wip_limit(branch, config, open_prs)
+        print(reason)
+        return 0 if ok else 1
+
     if args.check_branch is not None:
         allowed, reason = evaluate_branch(
             args.repo, config, args.check_branch, base_ref=args.base_ref

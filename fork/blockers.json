@@ -1,6 +1,52 @@
 {
   "schema_version": 1,
+  "max_active_feature_prs": 2,
+  "wip_exempt_branch_globs": [
+    "dev/blocker-first-hook*",
+    "dev/fix-*",
+    "dev/upstream-sync-*"
+  ],
   "repo_blockers": [
+    {
+      "id": "asan-inst-namer-uaf",
+      "priority": 0,
+      "summary": "Fix ASan stack-use-after-scope in toolchain/sem_ir/inst_namer.cpp (dangling temporary in llvm::reverse(GetPackExpansionBodyBlocks(...))) and audit fork range-for temporaries.",
+      "allowed_branch_globs": [
+        "dev/fix-asan-*",
+        "dev/fix-deep-verify-*",
+        "dev/blocker-first-hook*"
+      ],
+      "resolution_check": {
+        "kind": "file_not_contains",
+        "path": "toolchain/sem_ir/inst_namer.cpp",
+        "substring": "llvm::reverse(\n               GetPackExpansionBodyBlocks("
+      }
+    },
+    {
+      "id": "macos-overload-set-abi",
+      "priority": 0,
+      "summary": "Fix macOS ARM64 Deep Verify failure in overload_set.carbon check/lower tests (CallWithLong assumes Linux LP64 long == int64_t).",
+      "allowed_branch_globs": [
+        "dev/fix-macos-*",
+        "dev/fix-deep-verify-*",
+        "dev/blocker-first-hook*"
+      ],
+      "resolution_check": {
+        "kind": "all_of",
+        "checks": [
+          {
+            "kind": "file_not_contains",
+            "path": "toolchain/check/testdata/interop/cpp/function/export/overload_set.carbon",
+            "substring": "return Carbon::F(7L);"
+          },
+          {
+            "kind": "file_not_contains",
+            "path": "toolchain/lower/testdata/interop/cpp/function/export/overload_set.carbon",
+            "substring": "return Carbon::F(7L);"
+          }
+        ]
+      }
+    },
     {
       "id": "upstream-sync-step-1",
       "priority": 1,

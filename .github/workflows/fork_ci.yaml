@@ -105,8 +105,10 @@ jobs:
             --check-workflows fork/ci/tracked_workflows.txt
 
       - name:
-          Anti-Goodhart PR diff & blockers-first guard (base-revision guards)
+          Anti-Goodhart, blockers-first, design-gate & WIP guard (base-revision)
         if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           BASE="$(git rev-parse HEAD^1)"
@@ -140,6 +142,51 @@ jobs:
           python3 -B "$BLOCKER_GUARD" \
             --repo . \
             --check-manifest-diff "$BASE" HEAD
+
+          PR_NUM="${{ github.event.pull_request.number }}"
+          gh api "repos/${{ github.repository }}/pulls/$PR_NUM" \
+            --jq '[{source: "pr_body", ts: "", body: (.body // "")}]' \
+            > "$RUNNER_TEMP/pr_body.json"
+          gh api --paginate \
+            "repos/${{ github.repository }}/issues/$PR_NUM/comments" \
+            --jq '[.[] | {source: "comment", ts: (.created_at // ""), body: (.body // "")}]' \
+            > "$RUNNER_TEMP/pr_comments.json"
+          gh api --paginate \
+            "repos/${{ github.repository }}/pulls/$PR_NUM/reviews" \
+            --jq '[.[] | {source: "review", ts: (.submitted_at // ""), body: (.body // "")}]' \
+            > "$RUNNER_TEMP/pr_reviews.json"
+          python3 -c '
+          import json, pathlib, sys
+          out = []
+          for p in sys.argv[1:-1]:
+              text = pathlib.Path(p).read_text("utf-8").strip()
+              dec = json.JSONDecoder()
+              idx = 0
+              while idx < len(text):
+                  while idx < len(text) and text[idx].isspace():
+                      idx += 1
+                  if idx >= len(text):
+                      break
+                  obj, idx = dec.raw_decode(text, idx)
+                  out.extend(obj if isinstance(obj, list) else [obj])
+          out.sort(key=lambda e: (e.get("ts") or "", e.get("source") != "pr_body"))
+          pathlib.Path(sys.argv[-1]).write_text(json.dumps(out), "utf-8")
+          ' "$RUNNER_TEMP/pr_body.json" "$RUNNER_TEMP/pr_comments.json" \
+            "$RUNNER_TEMP/pr_reviews.json" "$RUNNER_TEMP/pr_discussion.json"
+
+          python3 -B "$BLOCKER_GUARD" \
+            --repo . \
+            --check-design-gate "$BASE" HEAD "${{ github.head_ref }}" \
+            "$RUNNER_TEMP/pr_discussion.json"
+
+          gh pr list --repo "${{ github.repository }}" --state open \
+            --limit 100 --json number,isDraft,headRefName \
+            > "$RUNNER_TEMP/open_prs.json"
+          python3 -B "$BLOCKER_GUARD" \
+            --repo . \
+            --manifest "$BLOCKER_MANIFEST" \
+            --check-wip-limit "${{ github.head_ref }}" \
+            "$RUNNER_TEMP/open_prs.json"
 
       - name: Run prek on changed files (plus repo-wide check-links)
         if: github.event_name == 'pull_request'

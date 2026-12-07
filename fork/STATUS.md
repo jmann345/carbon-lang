@@ -11,16 +11,16 @@ file into an append-only journal (git log holds history). Update this file only
 when landing baseline, scoreboard, or milestone transitions — open PRs'
 `Touches:` lines are the live file lock (rulebook R8).
 
-Last updated: 2026-12-01
+Last updated: 2026-12-07
 
 ## Baseline & Upstream Sync
 
 | Field | Value |
 | --- | --- |
 | Upstream merge-base | `7a3608bab` (2026-11-14) |
-| Upstream `trunk` tip (observed) | `89dedca86` (2026-11-26; 38 commits ahead) |
+| Upstream `trunk` tip (observed) | `faeef144a` (2026-12-05; 81 commits ahead) |
 | Authoritative CI gate | GitHub-hosted `.github/workflows/fork_ci.yaml` (`Gate Result`, free/unlimited 16 GB RAM on public repositories; all 23 legacy/upstream workflows `disabled_manually`; optional untested GCP backup in `fork/ci/`) |
-| Hosted Bazel CI baseline (`scoreboard.json`) | `226 PASS / 0 FAIL / 15 SKIP` over 241 programs, 51/56 bullets, 90/90 Bazel tests + diff-scoped `clangd-tidy` passing (GitHub Actions runs `46374707870` and `46547173145`, 2026-11-30) |
+| Hosted Bazel CI baseline (`scoreboard.json`) | `226 PASS / 0 FAIL / 15 SKIP` over 241 programs, 51/56 bullets, 95/95 Bazel tests + diff-scoped `clangd-tidy` over 336 C++ files passing on the tree that merged upstream `7a3608bab` (GitHub Actions run `47715739394`, 2026-12-06) |
 | Unmeasured CI modes | `deep-verify` (`--config=asan`, `-c opt`, `--optimize=speed`, `macos-26`) and `autoupdate` have not yet executed on `trunk` |
 | Branch protection (`trunk`) | **Owner action pending:** enable a GitHub Ruleset on `trunk` requiring `Gate Result`, blocking direct pushes, and allowing merge commits only (R2 enforced by convention until enabled) |
 | Gap-analysis table (`fork/gap-analysis.md`) | **37 DONE / 17 PARTIAL / 2 MISSING / 0 DESIGN-ONLY** |
@@ -30,8 +30,7 @@ Last updated: 2026-12-01
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 73 (`dev/upstream-sync-7a3608bab`) | Upstream sync step 1 of 2: merge `7a3608bab` (197 of 235 commits, conflicts resolved; adopts upstream `StructPattern`, `AddrOfAction`, `GlobalRef`, `Destroy`/`SubobjectDestroy`/`DestroyImpl`, `OperandDependence`, `Core.Array`) | Open (Fork CI + peer review) |
-| `claude/carbon-fork-0-1-ua3` | Plan-only branch superseded by PR 73 | Superseded — do not merge |
+| Upstream sync step 2 (no PR yet) | Merge the upstream commits after `7a3608bab` (LLVM roll to `c03c4571b1b`, the diagnostics-model rewrite); step 1 landed as `6f2f6ec1e` (PR 89) | In preparation |
 
 ## Prioritized Next Actions
 
@@ -39,11 +38,12 @@ Last updated: 2026-12-01
     landed on 2026-12-01 (`089e16aff`). Owner enables a `trunk` ruleset
     requiring `Gate Result`, no direct pushes, merge commits only. Run `Fork CI`
     (`deep-verify` and `autoupdate`) once on `trunk`.
-2.  **Land Upstream Sync Step 1 (PR 73, `7a3608bab`), then Step 2
-    (`89dedca86`):** Step 1 is under `Fork CI` and peer review. Step 2 merges
-    the remaining 38 commits (LLVM roll + diagnostics rewrite), adding and
-    disabling `benchmarks.yaml`. Retire `fork/tools/carbonbuild/` once step 1 is
-    green under `Fork CI`.
+2.  **Land Upstream Sync Step 2:** Step 1 (`7a3608bab`) landed on 2026-12-07
+    as `6f2f6ec1e` (PR 89). Step 2 merges the upstream commits after it (81 at
+    `faeef144a`: the LLVM roll and the diagnostics-model rewrite among them),
+    adding and disabling `benchmarks.yaml`. Open feature PRs written before
+    step 1 landed must merge `trunk` first. Retire `fork/tools/carbonbuild/`
+    now that step 1 is green under `Fork CI`.
 3.  **Address root blockers (nothing out of scope, R1):**
     -   Exporting Carbon operator overloads to C++ (`W-054`, MISSING): solve
         Clang Sema lookup isolation cleanly instead of parking.

@@ -26,12 +26,17 @@ fn GetTemplate[template T: type](h: Holder(T)) -> T {
 //@dump-sem-ir-end
 
 fn Use(h: Holder(i32)) -> i32 {
-  // CHECK:STDERR: fail_todo_holder.carbon:[[@LINE+7]]:10: error: cannot deduce value for generic parameter `T` [DeductionIncomplete]
-  // CHECK:STDERR:   return GetTemplate(h);
-  // CHECK:STDERR:          ^~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_todo_holder.carbon:[[@LINE-9]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn GetTemplate[template T: type](h: Holder(T)) -> T {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_holder.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │ fn GetTemplate[template T: type](h: Holder(T)) -> T {
+  // CHECK:STDERR:        · ─────────────────────────┬───────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return GetTemplate(h);
+  // CHECK:STDERR:        ·          ━━━━━━━┳━━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: cannot deduce value for generic parameter `T`
+  // CHECK:STDERR:        ·                    ┃        [DeductionIncomplete]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return GetTemplate(h);
 }
@@ -49,12 +54,17 @@ fn Get[template T: type](h: Holder(T)) -> T {
 }
 
 fn Use(h: Holder(i32)) -> i32 {
-  // CHECK:STDERR: fail_todo_holder_copy_constraint.carbon:[[@LINE+7]]:10: error: cannot deduce value for generic parameter `T` [DeductionIncomplete]
-  // CHECK:STDERR:   return Get(h);
-  // CHECK:STDERR:          ^~~~~~
-  // CHECK:STDERR: fail_todo_holder_copy_constraint.carbon:[[@LINE-8]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn Get[template T: type](h: Holder(T)) -> T {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_holder_copy_constraint.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │ fn Get[template T: type](h: Holder(T)) -> T {
+  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Get(h);
+  // CHECK:STDERR:        ·          ━━━┳━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: cannot deduce value for generic parameter `T`
+  // CHECK:STDERR:        ·                ┃        [DeductionIncomplete]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Get(h);
 }
@@ -72,12 +82,17 @@ fn Get[template T: type](h: Holder(T)*) -> T {
 }
 
 fn Use(h: Holder(i32)*) -> i32 {
-  // CHECK:STDERR: fail_todo_holder_pointer.carbon:[[@LINE+7]]:10: error: cannot deduce value for generic parameter `T` [DeductionIncomplete]
-  // CHECK:STDERR:   return Get(h);
-  // CHECK:STDERR:          ^~~~~~
-  // CHECK:STDERR: fail_todo_holder_pointer.carbon:[[@LINE-8]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn Get[template T: type](h: Holder(T)*) -> T {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_holder_pointer.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │ fn Get[template T: type](h: Holder(T)*) -> T {
+  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Get(h);
+  // CHECK:STDERR:        ·          ━━━┳━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: cannot deduce value for generic parameter `T`
+  // CHECK:STDERR:        ·                ┃        [DeductionIncomplete]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Get(h);
 }
@@ -95,12 +110,17 @@ fn Size[template N: i32](unused v: Vec(N)) -> i32 {
 }
 
 fn Use(v: Vec(3)) -> i32 {
-  // CHECK:STDERR: fail_todo_vec_value_param.carbon:[[@LINE+7]]:10: error: cannot deduce value for generic parameter `N` [DeductionIncomplete]
-  // CHECK:STDERR:   return Size(v);
-  // CHECK:STDERR:          ^~~~~~~
-  // CHECK:STDERR: fail_todo_vec_value_param.carbon:[[@LINE-8]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn Size[template N: i32](unused v: Vec(N)) -> i32 {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_vec_value_param.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │ fn Size[template N: i32](unused v: Vec(N)) -> i32 {
+  // CHECK:STDERR:        · ─────────────────────────┬─────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Size(v);
+  // CHECK:STDERR:        ·          ━━━┳━━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: cannot deduce value for generic parameter `N`
+  // CHECK:STDERR:        ·                ┃        [DeductionIncomplete]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Size(v);
 }
@@ -118,12 +138,17 @@ fn Get[template T: type](h: Holder(T)) -> T {
 }
 
 fn Use(h: Holder(i32)) -> i32 {
-  // CHECK:STDERR: fail_todo_template_class_type.carbon:[[@LINE+7]]:10: error: cannot deduce value for generic parameter `T` [DeductionIncomplete]
-  // CHECK:STDERR:   return Get(h);
-  // CHECK:STDERR:          ^~~~~~
-  // CHECK:STDERR: fail_todo_template_class_type.carbon:[[@LINE-8]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn Get[template T: type](h: Holder(T)) -> T {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_template_class_type.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │ fn Get[template T: type](h: Holder(T)) -> T {
+  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Get(h);
+  // CHECK:STDERR:        ·          ━━━┳━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: cannot deduce value for generic parameter `T`
+  // CHECK:STDERR:        ·                ┃        [DeductionIncomplete]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Get(h);
 }
@@ -205,12 +230,18 @@ fn Make(template N: i32) -> i32 {
 }
 
 fn Use() -> i32 {
-  // CHECK:STDERR: fail_class_template_literal_with_dependent_array_bound_count_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `Make(3)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return Make(3);
-  // CHECK:STDERR:          ^~~~
-  // CHECK:STDERR: fail_class_template_literal_with_dependent_array_bound_count_on_instantiation.carbon:[[@LINE-8]]:25: note: cannot initialize array of 3 elements from 2 initializers [ArrayInitFromLiteralArgCountMismatch]
-  // CHECK:STDERR:   var c: Arr(N) = {.a = (1, 2), .n = N};
-  // CHECK:STDERR:                         ^~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_class_template_literal_with_dependent_array_bound_count_on_instantiation.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │   var c: Arr(N) = {.a = (1, 2), .n = N};
+  // CHECK:STDERR:        ·                         ┬─────
+  // CHECK:STDERR:        ·                         ╰──┤ cannot initialize array of 3 elements from 2
+  // CHECK:STDERR:        ·                            │ initializers
+  // CHECK:STDERR:        ·                            │ [ArrayInitFromLiteralArgCountMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Make(3);
+  // CHECK:STDERR:        ·          ━━┳━
+  // CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `Make(3)`
+  // CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Make(3);
 }
@@ -414,12 +445,17 @@ fn Make(template N: i32) -> i32 {
 }
 
 fn H(generic M: i32) -> i32 {
-  // CHECK:STDERR: fail_checked_generic_calls_template_with_class_template_literal.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `Make(M)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return Make(M);
-  // CHECK:STDERR:          ^~~~
-  // CHECK:STDERR: fail_checked_generic_calls_template_with_class_template_literal.carbon:[[@LINE-12]]:16: note: value of type `<bound method>` is not callable [CallToNonCallable]
-  // CHECK:STDERR:   var k: i32 = N + 1;
-  // CHECK:STDERR:                ^~~~~
+  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_literal.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │   var k: i32 = N + 1;
+  // CHECK:STDERR:        ·                ──┬──
+  // CHECK:STDERR:        ·                  ╰──┤ value of type `<bound method>` is not callable
+  // CHECK:STDERR:        ·                     │ [CallToNonCallable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Make(M);
+  // CHECK:STDERR:        ·          ━━┳━
+  // CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `Make(M)`
+  // CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Make(M);
 }
@@ -438,12 +474,17 @@ fn Make(template N: i32) -> i32 {
 }
 
 fn H(generic M: i32) -> i32 {
-  // CHECK:STDERR: fail_checked_generic_calls_template_with_class_template_value.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `Make(M)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return Make(M);
-  // CHECK:STDERR:          ^~~~
-  // CHECK:STDERR: fail_checked_generic_calls_template_with_class_template_value.carbon:[[@LINE-12]]:16: note: value of type `<bound method>` is not callable [CallToNonCallable]
-  // CHECK:STDERR:   var k: i32 = N + 1;
-  // CHECK:STDERR:                ^~~~~
+  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_value.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │   var k: i32 = N + 1;
+  // CHECK:STDERR:        ·                ──┬──
+  // CHECK:STDERR:        ·                  ╰──┤ value of type `<bound method>` is not callable
+  // CHECK:STDERR:        ·                     │ [CallToNonCallable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Make(M);
+  // CHECK:STDERR:        ·          ━━┳━
+  // CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `Make(M)`
+  // CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Make(M);
 }
@@ -462,12 +503,17 @@ fn Make(template N: i32, x: i32) -> i32 {
 }
 
 fn H(generic M: i32, x: i32) -> i32 {
-  // CHECK:STDERR: fail_checked_generic_calls_template_with_class_template_runtime_literal.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `Make(M)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return Make(M, x);
-  // CHECK:STDERR:          ^~~~
-  // CHECK:STDERR: fail_checked_generic_calls_template_with_class_template_runtime_literal.carbon:[[@LINE-12]]:16: note: value of type `<bound method>` is not callable [CallToNonCallable]
-  // CHECK:STDERR:   var k: i32 = N + 1;
-  // CHECK:STDERR:                ^~~~~
+  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_runtime_literal.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │   var k: i32 = N + 1;
+  // CHECK:STDERR:        ·                ──┬──
+  // CHECK:STDERR:        ·                  ╰──┤ value of type `<bound method>` is not callable
+  // CHECK:STDERR:        ·                     │ [CallToNonCallable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Make(M, x);
+  // CHECK:STDERR:        ·          ━━┳━
+  // CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `Make(M)`
+  // CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Make(M, x);
 }
@@ -512,38 +558,47 @@ interface I {
   fn Val(self) -> i32;
 }
 
-// CHECK:STDERR: fail_todo_impl_forall_formed_self.carbon:[[@LINE+4]]:13: error: `impl` with unused generic binding [ImplUnusedBinding]
-// CHECK:STDERR: impl forall [template T: type] Box(T) as I {
-// CHECK:STDERR:             ^~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_impl_forall_formed_self.carbon:[[@LINE+7]]:13
+// CHECK:STDERR: ->     │ impl forall [template T: type] Box(T) as I {
+// CHECK:STDERR:        ·             ━━━━━━━━━┳━━━━━━━━
+// CHECK:STDERR:        ·                      ┗━━┫ error: `impl` with unused generic binding
+// CHECK:STDERR:        ·                         ┃        [ImplUnusedBinding]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl forall [template T: type] Box(T) as I {
-  // CHECK:STDERR: fail_todo_impl_forall_formed_self.carbon:[[@LINE+4]]:10: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   fn Val(self) -> i32 { return 11; }
-  // CHECK:STDERR:          ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_impl_forall_formed_self.carbon:[[@LINE+6]]:10
+  // CHECK:STDERR: ->     │   fn Val(self) -> i32 { return 11; }
+  // CHECK:STDERR:        ·          ━━┳━
+  // CHECK:STDERR:        ·            ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn Val(self) -> i32 { return 11; }
 }
 
 fn Use(h: Box(i32)) -> i32 {
-  // CHECK:STDERR: fail_todo_impl_forall_formed_self.carbon:[[@LINE+4]]:10: error: cannot access member of interface `I` in type `Box(i32)` that does not implement that interface [MissingImplInMemberAccess]
-  // CHECK:STDERR:   return h.(I.Val)();
-  // CHECK:STDERR:          ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_impl_forall_formed_self.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR: ->     │   return h.(I.Val)();
+  // CHECK:STDERR:        ·          ┳━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot access member of interface `I` in type `Box(i32)`
+  // CHECK:STDERR:        ·             ┃        that does not implement that interface
+  // CHECK:STDERR:        ·             ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return h.(I.Val)();
 }
 
-// CHECK:STDOUT: --- fail_todo_holder.carbon
+// CHECK:STDOUT: --- fail_todo_holder.carbon = $fail_todo_holder
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %Holder.type: type = generic_class_type @Holder [concrete]
+// CHECK:STDOUT:   %Holder.type: type = parameterized_class_name_type @Holder [concrete]
 // CHECK:STDOUT:   %Holder.generic: %Holder.type = struct_value () [concrete]
 // CHECK:STDOUT:   %T.patt.3a0592.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template]
 // CHECK:STDOUT:   %T.67db0b.2: type = symbolic_binding T, 0, template [template]
-// CHECK:STDOUT:   %.58f: type = type_of_inst @GetTemplate.%.loc10_45.1 [template]
-// CHECK:STDOUT:   %.572: %.58f = splice_inst @GetTemplate.%.loc10_45.1 [template]
+// CHECK:STDOUT:   %.ae7: type = type_of_inst @GetTemplate.%.loc10_45.1 [template]
+// CHECK:STDOUT:   %.eb8: %.ae7 = splice_inst @GetTemplate.%.loc10_45.1 [template]
 // CHECK:STDOUT:   %.5372ba.1: type = splice_inst @GetTemplate.%.loc10_45.4 [template]
 // CHECK:STDOUT:   %pattern_type.fcb8f3.1: type = pattern_type %.5372ba.1 [template]
 // CHECK:STDOUT:   %h.param_patt.e4c369.1: %pattern_type.fcb8f3.1 = value_param_pattern [template]
@@ -552,10 +607,10 @@ fn Use(h: Box(i32)) -> i32 {
 // CHECK:STDOUT:   %pattern_type.51d1c4.2: type = pattern_type %T.67db0b.2 [template]
 // CHECK:STDOUT:   %return.param_patt.41d: %pattern_type.51d1c4.2 = out_param_pattern [template]
 // CHECK:STDOUT:   %return.patt.b39: %pattern_type.51d1c4.2 = return_slot_pattern %return.param_patt.41d, %T.67db0b.2 [template]
-// CHECK:STDOUT:   %.f23: <instruction> = call_action (%Holder.generic, %T.67db0b.2), false [template]
-// CHECK:STDOUT:   %.033: type = type_of_inst %.f23 [template]
-// CHECK:STDOUT:   %.9ac: %.033 = splice_inst %.f23 [template]
-// CHECK:STDOUT:   %.c8c: <instruction> = convert_to_value_action %.9ac, type [template]
+// CHECK:STDOUT:   %.eb7: <instruction> = call_action (%Holder.generic, %T.67db0b.2), false [template]
+// CHECK:STDOUT:   %.d20: type = type_of_inst %.eb7 [template]
+// CHECK:STDOUT:   %.646: %.d20 = splice_inst %.eb7 [template]
+// CHECK:STDOUT:   %.c8c: <instruction> = convert_to_value_action %.646, type [template]
 // CHECK:STDOUT:   %.5372ba.2: type = splice_inst %.c8c [template]
 // CHECK:STDOUT:   %pattern_type.fcb8f3.2: type = pattern_type %.5372ba.2 [template]
 // CHECK:STDOUT:   %h.param_patt.e4c369.2: %pattern_type.fcb8f3.2 = value_param_pattern [template]
@@ -589,8 +644,8 @@ fn Use(h: Box(i32)) -> i32 {
 // CHECK:STDOUT:     %.loc10_45.6: type = splice_block %.loc10_45.9 [template = %.loc10_45.5 (constants.%.5372ba.1)] {
 // CHECK:STDOUT:       %Holder.ref: %Holder.type = name_ref Holder, file.%Holder.decl [concrete = constants.%Holder.generic]
 // CHECK:STDOUT:       %T.ref.loc10_44: type = name_ref T, %T.loc10_26.2 [template = %T.loc10_26.1 (constants.%T.67db0b.2)]
-// CHECK:STDOUT:       %.loc10_45.7: type = type_of_inst %.loc10_45.1 [template = %.loc10_45.2 (constants.%.58f)]
-// CHECK:STDOUT:       %.loc10_45.8: @GetTemplate.%.loc10_45.2 (%.58f) = splice_inst %.loc10_45.1 [template = %.loc10_45.3 (constants.%.572)]
+// CHECK:STDOUT:       %.loc10_45.7: type = type_of_inst %.loc10_45.1 [template = %.loc10_45.2 (constants.%.ae7)]
+// CHECK:STDOUT:       %.loc10_45.8: @GetTemplate.%.loc10_45.2 (%.ae7) = splice_inst %.loc10_45.1 [template = %.loc10_45.3 (constants.%.eb8)]
 // CHECK:STDOUT:       %.loc10_45.9: type = splice_inst %.loc10_45.4 [template = %.loc10_45.5 (constants.%.5372ba.1)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %h: @GetTemplate.%.loc10_45.5 (%.5372ba.1) = wrapper_binding h, %h.param
@@ -603,8 +658,8 @@ fn Use(h: Box(i32)) -> i32 {
 // CHECK:STDOUT:   %T.patt.loc10_26.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc10_26.2 (constants.%T.patt.3a0592.2)]
 // CHECK:STDOUT:   %T.loc10_26.1: type = symbolic_binding T, 0, template [template = %T.loc10_26.1 (constants.%T.67db0b.2)]
 // CHECK:STDOUT:   %.loc10_45.1: <instruction> = call_action (%Holder.ref, %T.ref.loc10_44), false [template]
-// CHECK:STDOUT:   %.loc10_45.2: type = type_of_inst %.loc10_45.1 [template = %.loc10_45.2 (constants.%.58f)]
-// CHECK:STDOUT:   %.loc10_45.3: @GetTemplate.%.loc10_45.2 (%.58f) = splice_inst %.loc10_45.1 [template = %.loc10_45.3 (constants.%.572)]
+// CHECK:STDOUT:   %.loc10_45.2: type = type_of_inst %.loc10_45.1 [template = %.loc10_45.2 (constants.%.ae7)]
+// CHECK:STDOUT:   %.loc10_45.3: @GetTemplate.%.loc10_45.2 (%.ae7) = splice_inst %.loc10_45.1 [template = %.loc10_45.3 (constants.%.eb8)]
 // CHECK:STDOUT:   %.loc10_45.4: <instruction> = convert_to_value_action %.loc10_45.8, type [template]
 // CHECK:STDOUT:   %.loc10_45.5: type = splice_inst %.loc10_45.4 [template = %.loc10_45.5 (constants.%.5372ba.1)]
 // CHECK:STDOUT:   %pattern_type.loc10_35: type = pattern_type %.loc10_45.5 [template = %pattern_type.loc10_35 (constants.%pattern_type.fcb8f3.1)]
@@ -621,7 +676,7 @@ fn Use(h: Box(i32)) -> i32 {
 // CHECK:STDOUT:   %.loc11_11.3: <instruction> = access_member_action %h.ref, item [template]
 // CHECK:STDOUT:   %.loc11_11.4: type = type_of_inst %.loc11_11.3 [template = %.loc11_11.4 (constants.%.1d9)]
 // CHECK:STDOUT:   %.loc11_11.5: @GetTemplate.%.loc11_11.4 (%.1d9) = splice_inst %.loc11_11.3 [template = %.loc11_11.5 (constants.%.1f3)]
-// CHECK:STDOUT:   %.loc11_16.2: %tuple.type = initialize_action %.loc11_11.2, %T.loc10_26.1, %return.param, false [template]
+// CHECK:STDOUT:   %.loc11_16.2: %tuple.type = initialize_action %.loc11_11.2, %T.loc10_26.1, %return.param, none, false [template]
 // CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc11_16.2, element0 [template]
 // CHECK:STDOUT:   %.loc11_16.3: @GetTemplate.%T.loc10_26.1 (%T.67db0b.2) = splice_inst %tuple.elem0 [template = %.loc11_16.3 (constants.%.38e)]
 // CHECK:STDOUT:
@@ -638,9 +693,9 @@ fn Use(h: Box(i32)) -> i32 {
 // CHECK:STDOUT: specific @GetTemplate(constants.%T.67db0b.2) {
 // CHECK:STDOUT:   %T.patt.loc10_26.2 => constants.%T.patt.3a0592.2
 // CHECK:STDOUT:   %T.loc10_26.1 => constants.%T.67db0b.2
-// CHECK:STDOUT:   %.loc10_45.1 => constants.%.f23
-// CHECK:STDOUT:   %.loc10_45.2 => constants.%.033
-// CHECK:STDOUT:   %.loc10_45.3 => constants.%.9ac
+// CHECK:STDOUT:   %.loc10_45.1 => constants.%.eb7
+// CHECK:STDOUT:   %.loc10_45.2 => constants.%.d20
+// CHECK:STDOUT:   %.loc10_45.3 => constants.%.646
 // CHECK:STDOUT:   %.loc10_45.4 => constants.%.c8c
 // CHECK:STDOUT:   %.loc10_45.5 => constants.%.5372ba.2
 // CHECK:STDOUT:   %pattern_type.loc10_35 => constants.%pattern_type.fcb8f3.2

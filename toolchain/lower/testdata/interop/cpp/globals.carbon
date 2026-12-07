@@ -173,8 +173,8 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!25}
-// CHECK:STDOUT: !llvm.module.flags = !{!33, !34, !35, !8, !9}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!37}
+// CHECK:STDOUT: !llvm.module.flags = !{!33, !34, !35, !36, !8, !9}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!38}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !1 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !2 = !{!"omnipotent char", !1, i64 0}
@@ -187,11 +187,12 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT: !27 = !DISubroutineType(types: !26)
 // CHECK:STDOUT: !28 = distinct !DISubprogram(name: "MyF", linkageName: "_CMyF.Main", scope: null, file: !24, line: 6, type: !27, spFlags: DISPFlagDefinition, unit: !25)
 // CHECK:STDOUT: !32 = !DILocation(line: 6, column: 1, scope: !28)
-// CHECK:STDOUT: !33 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !34 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !35 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !36 = !{!"__libc_errno", !3, i64 0}
-// CHECK:STDOUT: !37 = !{!36, !3, i64 0}
+// CHECK:STDOUT: !33 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !34 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !35 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !36 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !37 = !{!"__libc_errno", !3, i64 0}
+// CHECK:STDOUT: !38 = !{!37, !3, i64 0}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_inline.carbon'
@@ -276,10 +277,10 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT: declare void @__cxa_guard_release(ptr) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CCallF.Main() #1 !dbg !43 {
+// CHECK:STDOUT: define void @_CCallF.Main() #1 !dbg !44 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_ZN7InlineC1fEv.carbon_thunk.r(ptr @inline_global), !dbg !44
-// CHECK:STDOUT:   ret void, !dbg !45
+// CHECK:STDOUT:   call void @_ZN7InlineC1fEv.carbon_thunk.r(ptr @inline_global), !dbg !45
+// CHECK:STDOUT:   ret void, !dbg !46
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -288,8 +289,8 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !48
-// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !48, !nonnull !49
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !49
+// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !49, !nonnull !50
 // CHECK:STDOUT:   invoke void @_ZN7InlineC1fEv(ptr noundef nonnull align 1 dereferenceable(1) %0)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -357,9 +358,9 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT: attributes #6 = { noreturn }
 // CHECK:STDOUT: attributes #7 = { noreturn nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!39}
-// CHECK:STDOUT: !llvm.module.flags = !{!33, !34, !35, !8, !9}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!37}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!40}
+// CHECK:STDOUT: !llvm.module.flags = !{!33, !34, !35, !36, !8, !9}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!38}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !1 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !2 = !{!"omnipotent char", !1, i64 0}
@@ -368,20 +369,21 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT: !9 = !{i32 2, !"Debug Info Version", i32 3}
 // CHECK:STDOUT: !26 = !{null}
 // CHECK:STDOUT: !27 = !DISubroutineType(types: !26)
-// CHECK:STDOUT: !33 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !34 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !35 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !36 = !{!"__libc_errno", !3, i64 0}
-// CHECK:STDOUT: !37 = !{!36, !3, i64 0}
-// CHECK:STDOUT: !38 = !DIFile(filename: "import_inline.carbon", directory: "")
-// CHECK:STDOUT: !39 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !38, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "CallF", linkageName: "_CCallF.Main", scope: null, file: !38, line: 6, type: !27, spFlags: DISPFlagDefinition, unit: !39)
-// CHECK:STDOUT: !44 = !DILocation(line: 7, column: 3, scope: !43)
-// CHECK:STDOUT: !45 = !DILocation(line: 6, column: 1, scope: !43)
-// CHECK:STDOUT: !46 = !{!"any pointer", !2, i64 0}
-// CHECK:STDOUT: !47 = !{!"p1 _ZTS7InlineC", !46, i64 0}
-// CHECK:STDOUT: !48 = !{!47, !47, i64 0}
-// CHECK:STDOUT: !49 = !{}
+// CHECK:STDOUT: !33 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !34 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !35 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !36 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !37 = !{!"__libc_errno", !3, i64 0}
+// CHECK:STDOUT: !38 = !{!37, !3, i64 0}
+// CHECK:STDOUT: !39 = !DIFile(filename: "import_inline.carbon", directory: "")
+// CHECK:STDOUT: !40 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !39, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "CallF", linkageName: "_CCallF.Main", scope: null, file: !39, line: 6, type: !27, spFlags: DISPFlagDefinition, unit: !40)
+// CHECK:STDOUT: !45 = !DILocation(line: 7, column: 3, scope: !44)
+// CHECK:STDOUT: !46 = !DILocation(line: 6, column: 1, scope: !44)
+// CHECK:STDOUT: !47 = !{!"any pointer", !2, i64 0}
+// CHECK:STDOUT: !48 = !{!"p1 _ZTS7InlineC", !47, i64 0}
+// CHECK:STDOUT: !49 = !{!48, !48, i64 0}
+// CHECK:STDOUT: !50 = !{}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'todo_import_thread_local.carbon'
@@ -414,17 +416,17 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT: declare nonnull ptr @llvm.threadlocal.address.p0(ptr nonnull) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CThreadLocalStore.Main() #3 !dbg !55 {
+// CHECK:STDOUT: define void @_CThreadLocalStore.Main() #3 !dbg !56 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   store i32 42, ptr @thread_local_global, align 4, !dbg !56
-// CHECK:STDOUT:   ret void, !dbg !57
+// CHECK:STDOUT:   store i32 42, ptr @thread_local_global, align 4, !dbg !57
+// CHECK:STDOUT:   ret void, !dbg !58
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CThreadLocalTriggerInit.Main() #3 !dbg !58 {
+// CHECK:STDOUT: define i32 @_CThreadLocalTriggerInit.Main() #3 !dbg !59 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc14 = load i32, ptr @thread_local_global_with_init, align 4, !dbg !61
-// CHECK:STDOUT:   ret i32 %.loc14, !dbg !62
+// CHECK:STDOUT:   %.loc14 = load i32, ptr @thread_local_global_with_init, align 4, !dbg !62
+// CHECK:STDOUT:   ret i32 %.loc14, !dbg !63
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: uwtable
@@ -432,7 +434,7 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %0 = load i8, ptr @__tls_guard, align 1
 // CHECK:STDOUT:   %guard.uninitialized = icmp eq i8 %0, 0
-// CHECK:STDOUT:   br i1 %guard.uninitialized, label %init, label %exit, !prof !63
+// CHECK:STDOUT:   br i1 %guard.uninitialized, label %init, label %exit, !prof !64
 // CHECK:STDOUT:
 // CHECK:STDOUT: init:                                             ; preds = %entry
 // CHECK:STDOUT:   store i8 1, ptr @__tls_guard, align 1
@@ -467,9 +469,9 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT: attributes #4 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT: attributes #5 = { uwtable "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!51}
-// CHECK:STDOUT: !llvm.module.flags = !{!33, !34, !35, !8, !9}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!37}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!52}
+// CHECK:STDOUT: !llvm.module.flags = !{!33, !34, !35, !36, !8, !9}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!38}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !1 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !2 = !{!"omnipotent char", !1, i64 0}
@@ -479,23 +481,24 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT: !9 = !{i32 2, !"Debug Info Version", i32 3}
 // CHECK:STDOUT: !26 = !{null}
 // CHECK:STDOUT: !27 = !DISubroutineType(types: !26)
-// CHECK:STDOUT: !33 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !34 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !35 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !36 = !{!"__libc_errno", !3, i64 0}
-// CHECK:STDOUT: !37 = !{!36, !3, i64 0}
-// CHECK:STDOUT: !50 = !DIFile(filename: "todo_import_thread_local.carbon", directory: "")
-// CHECK:STDOUT: !51 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !50, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !52 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !53 = !{!52}
-// CHECK:STDOUT: !54 = !DISubroutineType(types: !53)
-// CHECK:STDOUT: !55 = distinct !DISubprogram(name: "ThreadLocalStore", linkageName: "_CThreadLocalStore.Main", scope: null, file: !50, line: 9, type: !27, spFlags: DISPFlagDefinition, unit: !51)
-// CHECK:STDOUT: !56 = !DILocation(line: 10, column: 3, scope: !55)
-// CHECK:STDOUT: !57 = !DILocation(line: 9, column: 1, scope: !55)
-// CHECK:STDOUT: !58 = distinct !DISubprogram(name: "ThreadLocalTriggerInit", linkageName: "_CThreadLocalTriggerInit.Main", scope: null, file: !50, line: 13, type: !54, spFlags: DISPFlagDefinition, unit: !51)
-// CHECK:STDOUT: !61 = !DILocation(line: 14, column: 10, scope: !58)
-// CHECK:STDOUT: !62 = !DILocation(line: 14, column: 3, scope: !58)
-// CHECK:STDOUT: !63 = !{!"branch_weights", i32 1, i32 1023}
+// CHECK:STDOUT: !33 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !34 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !35 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !36 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !37 = !{!"__libc_errno", !3, i64 0}
+// CHECK:STDOUT: !38 = !{!37, !3, i64 0}
+// CHECK:STDOUT: !51 = !DIFile(filename: "todo_import_thread_local.carbon", directory: "")
+// CHECK:STDOUT: !52 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !51, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !53 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !54 = !{!53}
+// CHECK:STDOUT: !55 = !DISubroutineType(types: !54)
+// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "ThreadLocalStore", linkageName: "_CThreadLocalStore.Main", scope: null, file: !51, line: 9, type: !27, spFlags: DISPFlagDefinition, unit: !52)
+// CHECK:STDOUT: !57 = !DILocation(line: 10, column: 3, scope: !56)
+// CHECK:STDOUT: !58 = !DILocation(line: 9, column: 1, scope: !56)
+// CHECK:STDOUT: !59 = distinct !DISubprogram(name: "ThreadLocalTriggerInit", linkageName: "_CThreadLocalTriggerInit.Main", scope: null, file: !51, line: 13, type: !55, spFlags: DISPFlagDefinition, unit: !52)
+// CHECK:STDOUT: !62 = !DILocation(line: 14, column: 10, scope: !59)
+// CHECK:STDOUT: !63 = !DILocation(line: 14, column: 3, scope: !59)
+// CHECK:STDOUT: !64 = !{!"branch_weights", i32 1, i32 1023}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_static.carbon'
@@ -508,36 +511,37 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT: @_ZN1X1nE = linkonce_odr dso_local global i32 42, comdat, align 4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CReadStatic.Main() #0 !dbg !66 {
+// CHECK:STDOUT: define i32 @_CReadStatic.Main() #0 !dbg !67 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7 = load i32, ptr @_ZN1X1nE, align 4, !dbg !69
-// CHECK:STDOUT:   ret i32 %.loc7, !dbg !70
+// CHECK:STDOUT:   %.loc7 = load i32, ptr @_ZN1X1nE, align 4, !dbg !70
+// CHECK:STDOUT:   ret i32 %.loc7, !dbg !71
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!65}
-// CHECK:STDOUT: !llvm.module.flags = !{!33, !34, !35, !8, !9}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!37}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!66}
+// CHECK:STDOUT: !llvm.module.flags = !{!33, !34, !35, !36, !8, !9}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!38}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !1 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !2 = !{!"omnipotent char", !1, i64 0}
 // CHECK:STDOUT: !3 = !{!"int", !2, i64 0}
 // CHECK:STDOUT: !8 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !9 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !33 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !34 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !35 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !36 = !{!"__libc_errno", !3, i64 0}
-// CHECK:STDOUT: !37 = !{!36, !3, i64 0}
-// CHECK:STDOUT: !52 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !53 = !{!52}
-// CHECK:STDOUT: !54 = !DISubroutineType(types: !53)
-// CHECK:STDOUT: !64 = !DIFile(filename: "import_static.carbon", directory: "")
-// CHECK:STDOUT: !65 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !64, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "ReadStatic", linkageName: "_CReadStatic.Main", scope: null, file: !64, line: 6, type: !54, spFlags: DISPFlagDefinition, unit: !65)
-// CHECK:STDOUT: !69 = !DILocation(line: 7, column: 10, scope: !66)
-// CHECK:STDOUT: !70 = !DILocation(line: 7, column: 3, scope: !66)
+// CHECK:STDOUT: !33 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !34 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !35 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !36 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !37 = !{!"__libc_errno", !3, i64 0}
+// CHECK:STDOUT: !38 = !{!37, !3, i64 0}
+// CHECK:STDOUT: !53 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !54 = !{!53}
+// CHECK:STDOUT: !55 = !DISubroutineType(types: !54)
+// CHECK:STDOUT: !65 = !DIFile(filename: "import_static.carbon", directory: "")
+// CHECK:STDOUT: !66 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !65, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "ReadStatic", linkageName: "_CReadStatic.Main", scope: null, file: !65, line: 6, type: !55, spFlags: DISPFlagDefinition, unit: !66)
+// CHECK:STDOUT: !70 = !DILocation(line: 7, column: 10, scope: !67)
+// CHECK:STDOUT: !71 = !DILocation(line: 7, column: 3, scope: !67)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_var_template.carbon'
@@ -576,16 +580,16 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT: declare void @_ZN1YC1Ev(ptr noundef nonnull align 1 dereferenceable(1)) unnamed_addr #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CReadVarTemplate.Main() #2 !dbg !75 {
+// CHECK:STDOUT: define i32 @_CReadVarTemplate.Main() #2 !dbg !76 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7 = load i32, ptr @_Z4tmplIiE, align 4, !dbg !78
-// CHECK:STDOUT:   ret i32 %.loc7, !dbg !79
+// CHECK:STDOUT:   %.loc7 = load i32, ptr @_Z4tmplIiE, align 4, !dbg !79
+// CHECK:STDOUT:   ret i32 %.loc7, !dbg !80
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define ptr @_CReadVarTemplateWithConstructor.Main() #2 !dbg !80 {
+// CHECK:STDOUT: define ptr @_CReadVarTemplateWithConstructor.Main() #2 !dbg !81 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret ptr @_Z4tmplI1YE, !dbg !83
+// CHECK:STDOUT:   ret ptr @_Z4tmplI1YE, !dbg !84
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
@@ -595,33 +599,34 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT: attributes #1 = { "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #2 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!72}
-// CHECK:STDOUT: !llvm.module.flags = !{!33, !34, !35, !8, !9}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!37}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!73}
+// CHECK:STDOUT: !llvm.module.flags = !{!33, !34, !35, !36, !8, !9}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!38}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !1 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !2 = !{!"omnipotent char", !1, i64 0}
 // CHECK:STDOUT: !3 = !{!"int", !2, i64 0}
 // CHECK:STDOUT: !8 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !9 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !33 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !34 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !35 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !36 = !{!"__libc_errno", !3, i64 0}
-// CHECK:STDOUT: !37 = !{!36, !3, i64 0}
-// CHECK:STDOUT: !40 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
-// CHECK:STDOUT: !52 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !53 = !{!52}
-// CHECK:STDOUT: !54 = !DISubroutineType(types: !53)
-// CHECK:STDOUT: !71 = !DIFile(filename: "import_var_template.carbon", directory: "")
-// CHECK:STDOUT: !72 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !71, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !73 = !{!40}
-// CHECK:STDOUT: !74 = !DISubroutineType(types: !73)
-// CHECK:STDOUT: !75 = distinct !DISubprogram(name: "ReadVarTemplate", linkageName: "_CReadVarTemplate.Main", scope: null, file: !71, line: 6, type: !54, spFlags: DISPFlagDefinition, unit: !72)
-// CHECK:STDOUT: !78 = !DILocation(line: 7, column: 10, scope: !75)
-// CHECK:STDOUT: !79 = !DILocation(line: 7, column: 3, scope: !75)
-// CHECK:STDOUT: !80 = distinct !DISubprogram(name: "ReadVarTemplateWithConstructor", linkageName: "_CReadVarTemplateWithConstructor.Main", scope: null, file: !71, line: 10, type: !74, spFlags: DISPFlagDefinition, unit: !72)
-// CHECK:STDOUT: !83 = !DILocation(line: 11, column: 3, scope: !80)
+// CHECK:STDOUT: !33 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !34 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !35 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !36 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !37 = !{!"__libc_errno", !3, i64 0}
+// CHECK:STDOUT: !38 = !{!37, !3, i64 0}
+// CHECK:STDOUT: !41 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !53 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !54 = !{!53}
+// CHECK:STDOUT: !55 = !DISubroutineType(types: !54)
+// CHECK:STDOUT: !72 = !DIFile(filename: "import_var_template.carbon", directory: "")
+// CHECK:STDOUT: !73 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !72, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !74 = !{!41}
+// CHECK:STDOUT: !75 = !DISubroutineType(types: !74)
+// CHECK:STDOUT: !76 = distinct !DISubprogram(name: "ReadVarTemplate", linkageName: "_CReadVarTemplate.Main", scope: null, file: !72, line: 6, type: !55, spFlags: DISPFlagDefinition, unit: !73)
+// CHECK:STDOUT: !79 = !DILocation(line: 7, column: 10, scope: !76)
+// CHECK:STDOUT: !80 = !DILocation(line: 7, column: 3, scope: !76)
+// CHECK:STDOUT: !81 = distinct !DISubprogram(name: "ReadVarTemplateWithConstructor", linkageName: "_CReadVarTemplateWithConstructor.Main", scope: null, file: !72, line: 10, type: !75, spFlags: DISPFlagDefinition, unit: !73)
+// CHECK:STDOUT: !84 = !DILocation(line: 11, column: 3, scope: !81)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_static_template.carbon'
@@ -660,16 +665,16 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT: declare void @_ZN1YC1Ev(ptr noundef nonnull align 1 dereferenceable(1)) unnamed_addr #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CReadStaticVarTemplate.Main() #2 !dbg !86 {
+// CHECK:STDOUT: define i32 @_CReadStaticVarTemplate.Main() #2 !dbg !87 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7 = load i32, ptr @_ZN11StaticTmplX11static_tmplIiEE, align 4, !dbg !89
-// CHECK:STDOUT:   ret i32 %.loc7, !dbg !90
+// CHECK:STDOUT:   %.loc7 = load i32, ptr @_ZN11StaticTmplX11static_tmplIiEE, align 4, !dbg !90
+// CHECK:STDOUT:   ret i32 %.loc7, !dbg !91
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define ptr @_CReadStaticVarTemplateWithConstructor.Main() #2 !dbg !91 {
+// CHECK:STDOUT: define ptr @_CReadStaticVarTemplateWithConstructor.Main() #2 !dbg !92 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret ptr @_ZN11StaticTmplX11static_tmplI1YEE, !dbg !94
+// CHECK:STDOUT:   ret ptr @_ZN11StaticTmplX11static_tmplI1YEE, !dbg !95
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
@@ -679,31 +684,32 @@ fn ReadStaticVarTemplateWithConstructor() -> Cpp.Y* {
 // CHECK:STDOUT: attributes #1 = { "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #2 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!85}
-// CHECK:STDOUT: !llvm.module.flags = !{!33, !34, !35, !8, !9}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!37}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!86}
+// CHECK:STDOUT: !llvm.module.flags = !{!33, !34, !35, !36, !8, !9}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!38}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !1 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !2 = !{!"omnipotent char", !1, i64 0}
 // CHECK:STDOUT: !3 = !{!"int", !2, i64 0}
 // CHECK:STDOUT: !8 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !9 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !33 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !34 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !35 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !36 = !{!"__libc_errno", !3, i64 0}
-// CHECK:STDOUT: !37 = !{!36, !3, i64 0}
-// CHECK:STDOUT: !40 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
-// CHECK:STDOUT: !52 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !53 = !{!52}
-// CHECK:STDOUT: !54 = !DISubroutineType(types: !53)
-// CHECK:STDOUT: !73 = !{!40}
-// CHECK:STDOUT: !74 = !DISubroutineType(types: !73)
-// CHECK:STDOUT: !84 = !DIFile(filename: "import_static_template.carbon", directory: "")
-// CHECK:STDOUT: !85 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !84, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !86 = distinct !DISubprogram(name: "ReadStaticVarTemplate", linkageName: "_CReadStaticVarTemplate.Main", scope: null, file: !84, line: 6, type: !54, spFlags: DISPFlagDefinition, unit: !85)
-// CHECK:STDOUT: !89 = !DILocation(line: 7, column: 10, scope: !86)
-// CHECK:STDOUT: !90 = !DILocation(line: 7, column: 3, scope: !86)
-// CHECK:STDOUT: !91 = distinct !DISubprogram(name: "ReadStaticVarTemplateWithConstructor", linkageName: "_CReadStaticVarTemplateWithConstructor.Main", scope: null, file: !84, line: 10, type: !74, spFlags: DISPFlagDefinition, unit: !85)
-// CHECK:STDOUT: !94 = !DILocation(line: 11, column: 3, scope: !91)
+// CHECK:STDOUT: !33 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !34 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !35 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !36 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !37 = !{!"__libc_errno", !3, i64 0}
+// CHECK:STDOUT: !38 = !{!37, !3, i64 0}
+// CHECK:STDOUT: !41 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !53 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !54 = !{!53}
+// CHECK:STDOUT: !55 = !DISubroutineType(types: !54)
+// CHECK:STDOUT: !74 = !{!41}
+// CHECK:STDOUT: !75 = !DISubroutineType(types: !74)
+// CHECK:STDOUT: !85 = !DIFile(filename: "import_static_template.carbon", directory: "")
+// CHECK:STDOUT: !86 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !85, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !87 = distinct !DISubprogram(name: "ReadStaticVarTemplate", linkageName: "_CReadStaticVarTemplate.Main", scope: null, file: !85, line: 6, type: !55, spFlags: DISPFlagDefinition, unit: !86)
+// CHECK:STDOUT: !90 = !DILocation(line: 7, column: 10, scope: !87)
+// CHECK:STDOUT: !91 = !DILocation(line: 7, column: 3, scope: !87)
+// CHECK:STDOUT: !92 = distinct !DISubprogram(name: "ReadStaticVarTemplateWithConstructor", linkageName: "_CReadStaticVarTemplateWithConstructor.Main", scope: null, file: !85, line: 10, type: !75, spFlags: DISPFlagDefinition, unit: !86)
+// CHECK:STDOUT: !95 = !DILocation(line: 11, column: 3, scope: !92)
 // CHECK:STDOUT:

@@ -25,9 +25,11 @@ choice OptInt {
 
 fn F(o: OptInt) -> i32 {
   match (o) {
-    // CHECK:STDERR: fail_error_payload_no_cascade.carbon:[[@LINE+4]]:16: error: name `undeclared` not found [NameNotFound]
-    // CHECK:STDERR:     case .Some(undeclared) => { return 1; }
-    // CHECK:STDERR:                ^~~~~~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_error_payload_no_cascade.carbon:[[@LINE+6]]:16
+    // CHECK:STDERR: ->     │     case .Some(undeclared) => { return 1; }
+    // CHECK:STDERR:        ·                ━━━━━┳━━━━
+    // CHECK:STDERR:        ·                     ┗━━┫ error: name `undeclared` not found [NameNotFound]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case .Some(undeclared) => { return 1; }
     case .None => { return 0; }

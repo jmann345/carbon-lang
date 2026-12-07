@@ -16,12 +16,14 @@
 
 fn F(x: i32) -> i32 {
   match (x) {
-    // CHECK:STDERR: fail_unused_case_binding.carbon:[[@LINE+7]]:17: error: variable `a` marked `unused` but used [UnusedButUsed]
-    // CHECK:STDERR:     case unused a: i32 => { return a; }
-    // CHECK:STDERR:                 ^~~~~~
-    // CHECK:STDERR: fail_unused_case_binding.carbon:[[@LINE+4]]:36: note: usage here [UnusedButUsedHere]
-    // CHECK:STDERR:     case unused a: i32 => { return a; }
-    // CHECK:STDERR:                                    ^
+    // CHECK:STDERR:        ╭─┤ fail_unused_case_binding.carbon:[[@LINE+9]]:17
+    // CHECK:STDERR: ->     │     case unused a: i32 => { return a; }
+    // CHECK:STDERR:        ·                 ━━━┳━━             ┬
+    // CHECK:STDERR:        ·                    ┗━━━━━━━━━━━━━━━━━━┫ error: variable `a` marked `unused` but
+    // CHECK:STDERR:        ·                                    │  ┃        used
+    // CHECK:STDERR:        ·                                    │  ┃        [UnusedButUsed]
+    // CHECK:STDERR:        ·                                    ╰────┤ usage here [UnusedButUsedHere]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case unused a: i32 => { return a; }
   }

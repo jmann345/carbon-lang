@@ -35,12 +35,15 @@ fn F[template T: type](x: T) {
 }
 
 fn G(c: C) {
-  // CHECK:STDERR: fail_deref_dependent_member_non_pointer.carbon:[[@LINE+7]]:3: error: unable to monomorphize specific `F(C)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   F(c);
-  // CHECK:STDERR:   ^
-  // CHECK:STDERR: fail_deref_dependent_member_non_pointer.carbon:[[@LINE-7]]:3: note: cannot dereference operand of non-pointer type `i32` [DerefOfNonPointer]
-  // CHECK:STDERR:   *x.n;
-  // CHECK:STDERR:   ^
+  // CHECK:STDERR:        ╭─┤ fail_deref_dependent_member_non_pointer.carbon:[[@LINE+10]]:3
+  // CHECK:STDERR:        │   *x.n;
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ cannot dereference operand of non-pointer type `i32` [DerefOfNonPointer]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(c);
+  // CHECK:STDERR:        ·   ┳
+  // CHECK:STDERR:        ·   ┗━━┫ error: unable to monomorphize specific `F(C)` [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   F(c);
 }
@@ -60,7 +63,7 @@ fn F(template c: C) {
   *c.n;
 }
 
-// CHECK:STDOUT: --- deref_dependent_member.carbon
+// CHECK:STDOUT: --- deref_dependent_member.carbon = $deref_dependent_member
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -150,19 +153,19 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %x.patt.loc6_25.2 => constants.%x.patt
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_deref_dependent_member_non_pointer.carbon
+// CHECK:STDOUT: --- fail_deref_dependent_member_non_pointer.carbon = $fail_deref_dependent_member_non_pointer
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
-// CHECK:STDOUT:   %Int.type: type = generic_class_type @Int [concrete]
+// CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %C.elem: type = unbound_element_type %C, %i32 [concrete]
 // CHECK:STDOUT:   %struct_type.n: type = struct_type {.n: %i32} [concrete]
-// CHECK:STDOUT:   %complete_type.cdf: <witness> = complete_type_witness %struct_type.n [concrete]
+// CHECK:STDOUT:   %complete_type.31e: <witness> = complete_type_witness %struct_type.n [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %T.patt: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template]
@@ -188,15 +191,15 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %x.patt.953: %pattern_type.98b = wrapper_binding_pattern x, %x.param_patt.0f9 [concrete]
 // CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F, @F(%C) [concrete]
 // CHECK:STDOUT:   %inst.splice_block: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.f8b: %i32 = splice_block %.232 {
-// CHECK:STDOUT:       %.bfd: %C = specific_inst @F.%x.ref, @F(%C)
+// CHECK:STDOUT:     %.ab8: %i32 = splice_block %.5e4 {
+// CHECK:STDOUT:       %.340: %C = specific_inst @F.%x.ref, @F(%C)
 // CHECK:STDOUT:       %n.ref: %C.elem = name_ref n, @C.%field_decl [concrete = @C.%field_decl]
-// CHECK:STDOUT:       %.d33: ref %i32 = class_element_access %.bfd, element0
-// CHECK:STDOUT:       %.232: %i32 = acquire_value %.d33
+// CHECK:STDOUT:       %.a79: ref %i32 = class_element_access %.340, element0
+// CHECK:STDOUT:       %.5e4: %i32 = acquire_value %.a79
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.deref: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.67b: ref <error> = deref %.f8b
+// CHECK:STDOUT:     %.86c: ref <error> = deref %.ab8
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -246,7 +249,7 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %field_decl: %C.elem = field_decl n, element0, %i32 in [concrete] {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.n [concrete = constants.%complete_type.cdf]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.n [concrete = constants.%complete_type.31e]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -310,7 +313,7 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %x.patt.loc8_25.2 => constants.%x.patt.953
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc8 => constants.%complete_type.cdf
+// CHECK:STDOUT:   %require_complete.loc8 => constants.%complete_type.31e
 // CHECK:STDOUT:   %.loc9_5.3 => constants.%inst.splice_block
 // CHECK:STDOUT:   %.loc9_5.4 => constants.%i32
 // CHECK:STDOUT:   %.loc9_5.5 => <not constant>
@@ -322,18 +325,18 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %.loc9_3.8 => <error>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- deref_dependent_value.carbon
+// CHECK:STDOUT: --- deref_dependent_value.carbon = $deref_dependent_value
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
-// CHECK:STDOUT:   %Int.type: type = generic_class_type @Int [concrete]
+// CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
 // CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %C.elem: type = unbound_element_type %C, %i32 [concrete]
 // CHECK:STDOUT:   %struct_type.n: type = struct_type {.n: %i32} [concrete]
-// CHECK:STDOUT:   %complete_type.cdf: <witness> = complete_type_witness %struct_type.n [concrete]
+// CHECK:STDOUT:   %complete_type.31e: <witness> = complete_type_witness %struct_type.n [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %c.patt: %pattern_type.98b = symbolic_binding_pattern c, 0, template [template]
@@ -380,7 +383,7 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %field_decl: %C.elem = field_decl n, element0, %i32 in [concrete] {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.n [concrete = constants.%complete_type.cdf]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.n [concrete = constants.%complete_type.31e]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:

@@ -25,9 +25,12 @@ library "[[@TEST_NAME]]";
 // generic-`let` TODO could misfire for the case arm's implicit `let`.
 fn G(x: i32) {
   match (x) {
-    // CHECK:STDERR: fail_todo_compile_time_binding.carbon:[[@LINE+4]]:5: error: semantics TODO: `compile-time binding in match `case` pattern` [SemanticsTodo]
-    // CHECK:STDERR:     case template n: i32 => { return; }
-    // CHECK:STDERR:     ^~~~
+    // CHECK:STDERR:        ╭─┤ fail_todo_compile_time_binding.carbon:[[@LINE+7]]:5
+    // CHECK:STDERR: ->     │     case template n: i32 => { return; }
+    // CHECK:STDERR:        ·     ━━┳━
+    // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO: `compile-time binding in match `case` pattern`
+    // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case template n: i32 => { return; }
     default => { return; }

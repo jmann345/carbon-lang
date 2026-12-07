@@ -17,28 +17,44 @@ constraint E {
   // A fn in a non-template constraint is an error: only a `template
   // constraint` carries structural member requirements (fork decision F-010 /
   // SC-1, D-SC-18).
-  // CHECK:STDERR: fail_invalid_fn.carbon:[[@LINE+4]]:3: error: function declaration in a non-`template` `constraint`; use `template constraint` to declare a structural requirement [FunctionInNonTemplateConstraint]
-  // CHECK:STDERR:   fn DeclaredFunction();
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_invalid_fn.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   fn DeclaredFunction();
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: function declaration in a non-`template` `constraint`; use
+  // CHECK:STDERR:        ·      ┃        `template constraint` to declare a structural requirement
+  // CHECK:STDERR:        ·      ┃        [FunctionInNonTemplateConstraint]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn DeclaredFunction();
-  // CHECK:STDERR: fail_invalid_fn.carbon:[[@LINE+4]]:3: error: function declaration in a non-`template` `constraint`; use `template constraint` to declare a structural requirement [FunctionInNonTemplateConstraint]
-  // CHECK:STDERR:   fn DeclaredMethod(self, b: Self);
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_invalid_fn.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   fn DeclaredMethod(self, b: Self);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: function declaration in a non-`template` `constraint`; use
+  // CHECK:STDERR:        ·      ┃        `template constraint` to declare a structural requirement
+  // CHECK:STDERR:        ·      ┃        [FunctionInNonTemplateConstraint]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn DeclaredMethod(self, b: Self);
 }
 
 constraint F {
   // Likewise for a defined fn.
-  // CHECK:STDERR: fail_invalid_fn.carbon:[[@LINE+4]]:3: error: function declaration in a non-`template` `constraint`; use `template constraint` to declare a structural requirement [FunctionInNonTemplateConstraint]
-  // CHECK:STDERR:   fn DefinedFunction() {}
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_invalid_fn.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   fn DefinedFunction() {}
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: function declaration in a non-`template` `constraint`; use
+  // CHECK:STDERR:        ·      ┃        `template constraint` to declare a structural requirement
+  // CHECK:STDERR:        ·      ┃        [FunctionInNonTemplateConstraint]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn DefinedFunction() {}
-  // CHECK:STDERR: fail_invalid_fn.carbon:[[@LINE+4]]:3: error: function declaration in a non-`template` `constraint`; use `template constraint` to declare a structural requirement [FunctionInNonTemplateConstraint]
-  // CHECK:STDERR:   fn DefinedMethod(unused self, unused b: Self) {}
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_invalid_fn.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   fn DefinedMethod(unused self, unused b: Self) {}
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: function declaration in a non-`template` `constraint`; use
+  // CHECK:STDERR:        ·      ┃        `template constraint` to declare a structural requirement
+  // CHECK:STDERR:        ·      ┃        [FunctionInNonTemplateConstraint]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn DefinedMethod(unused self, unused b: Self) {}
 }
@@ -56,9 +72,12 @@ library "[[@TEST_NAME]]";
 
 template constraint E {
   // TODO: Any var in a constraint is an error.
-  // CHECK:STDERR: fail_todo_invalid_var_template.carbon:[[@LINE+4]]:3: error: semantics TODO: `field requirement in `template constraint`` [SemanticsTodo]
-  // CHECK:STDERR:   var c: () = ();
-  // CHECK:STDERR:   ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_invalid_var_template.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   var c: () = ();
+  // CHECK:STDERR:        ·   ━┳━
+  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO: `field requirement in `template constraint``
+  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var c: () = ();
 }
@@ -76,9 +95,12 @@ library "[[@TEST_NAME]]";
 
 template constraint E {
   // TODO: Any let in a constraint is an error.
-  // CHECK:STDERR: fail_todo_invalid_let_template.carbon:[[@LINE+4]]:3: error: semantics TODO: `field requirement in `template constraint`` [SemanticsTodo]
-  // CHECK:STDERR:   var c: () = ();
-  // CHECK:STDERR:   ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_invalid_let_template.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   var c: () = ();
+  // CHECK:STDERR:        ·   ━┳━
+  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO: `field requirement in `template constraint``
+  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var c: () = ();
 }

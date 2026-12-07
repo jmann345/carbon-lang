@@ -55,9 +55,13 @@ fn Make(n: i32) -> C(i32) {
 library "[[@TEST_NAME]]";
 
 choice C {
-  // CHECK:STDERR: fail_todo_self_param.carbon:[[@LINE+4]]:6: error: semantics TODO: `choice alternative payload with Self-dependent type` [SemanticsTodo]
-  // CHECK:STDERR:   Alt(a: Self*)
-  // CHECK:STDERR:      ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_self_param.carbon:[[@LINE+8]]:6
+  // CHECK:STDERR: ->     │   Alt(a: Self*)
+  // CHECK:STDERR:        ·      ┳━━━━━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·         ┃        `choice alternative payload with Self-dependent type`
+  // CHECK:STDERR:        ·         ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Alt(a: Self*)
 }
@@ -66,9 +70,11 @@ choice C {
 library "[[@TEST_NAME]]";
 
 choice C {
-  // CHECK:STDERR: fail_unknown_payload_type.carbon:[[@LINE+4]]:10: error: name `NoSuchType` not found [NameNotFound]
-  // CHECK:STDERR:   Alt(a: NoSuchType),
-  // CHECK:STDERR:          ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_unknown_payload_type.carbon:[[@LINE+6]]:10
+  // CHECK:STDERR: ->     │   Alt(a: NoSuchType),
+  // CHECK:STDERR:        ·          ━━━━━┳━━━━
+  // CHECK:STDERR:        ·               ┗━━┫ error: name `NoSuchType` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Alt(a: NoSuchType),
   Nothing

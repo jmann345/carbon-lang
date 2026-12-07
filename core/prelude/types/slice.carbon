@@ -8,6 +8,7 @@ import library "prelude/copy";
 import library "prelude/default";
 import library "prelude/destroy";
 import library "prelude/operators";
+import library "prelude/types/array";
 import library "prelude/types/bool";
 // The owning-container helpers of the interop section at the end of this file
 // (fork/slices/plan.md §1.B.3, D-SL-9); this is the import line SL-1 reserved.

@@ -10,12 +10,15 @@
 
 fn f() -> i32 {
   match (true) {
-    // CHECK:STDERR: fail_missing_default_guard_open_paren.carbon:[[@LINE+7]]:21: error: closing symbol without a corresponding opening symbol [UnmatchedClosing]
-    // CHECK:STDERR:     default if false) => { return 1; }
-    // CHECK:STDERR:                     ^
-    // CHECK:STDERR: fail_missing_default_guard_open_paren.carbon:[[@LINE+4]]:16: note: possibly missing `(` here [PossiblyMissingBracketHere]
-    // CHECK:STDERR:     default if false) => { return 1; }
-    // CHECK:STDERR:                ^
+    // CHECK:STDERR:        ╭─┤ fail_missing_default_guard_open_paren.carbon:[[@LINE+10]]:21
+    // CHECK:STDERR: ->     │     default if false) => { return 1; }
+    // CHECK:STDERR:        ·                ┬    ┳
+    // CHECK:STDERR:        ·                │    ┗━━┫ error: closing symbol without a corresponding opening
+    // CHECK:STDERR:        ·                │       ┃        symbol
+    // CHECK:STDERR:        ·                │       ┃        [UnmatchedClosing]
+    // CHECK:STDERR:        ·                ╰─────────┤ possibly missing `(` here
+    // CHECK:STDERR:        ·                          │ [PossiblyMissingBracketHere]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     default if false) => { return 1; }
   }

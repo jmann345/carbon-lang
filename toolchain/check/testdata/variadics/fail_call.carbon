@@ -16,12 +16,17 @@ library "[[@TEST_NAME]]";
 fn Middle(first: i64, ... each mid: i64, last: i64);
 
 fn F() {
-  // CHECK:STDERR: fail_too_few_args.carbon:[[@LINE+7]]:3: error: 1 argument passed to function expecting at least 2 arguments [CallArgCountTooFewForPack]
-  // CHECK:STDERR:   Middle(1);
-  // CHECK:STDERR:   ^~~~~~~~~
-  // CHECK:STDERR: fail_too_few_args.carbon:[[@LINE-6]]:1: note: calling function declared here [InCallToVariadicFunction]
-  // CHECK:STDERR: fn Middle(first: i64, ... each mid: i64, last: i64);
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_too_few_args.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn Middle(first: i64, ... each mid: i64, last: i64);
+  // CHECK:STDERR:        · ──────────────────────────┬─────────────────────────
+  // CHECK:STDERR:        ·                           ╰──┤ calling function declared here
+  // CHECK:STDERR:        ·                              │ [InCallToVariadicFunction]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Middle(1);
+  // CHECK:STDERR:        ·   ━━━━┳━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: 1 argument passed to function expecting at least 2 arguments
+  // CHECK:STDERR:        ·          ┃        [CallArgCountTooFewForPack]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Middle(1);
 }
@@ -32,9 +37,13 @@ library "[[@TEST_NAME]]";
 fn Head(first: i64, ... each rest: i64);
 
 fn F(... each n: i64) {
-  // CHECK:STDERR: fail_expansion_for_singular_param.carbon:[[@LINE+4]]:8: error: pack expansion argument cannot match a parameter that is not a pack expansion [PackExpansionArgForSingularParam]
-  // CHECK:STDERR:   Head(... each n);
-  // CHECK:STDERR:        ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_expansion_for_singular_param.carbon:[[@LINE+8]]:8
+  // CHECK:STDERR: ->     │   Head(... each n);
+  // CHECK:STDERR:        ·        ┳━━━━━━━━━
+  // CHECK:STDERR:        ·        ┗━━┫ error: pack expansion argument cannot match a parameter that is not
+  // CHECK:STDERR:        ·           ┃        a pack expansion
+  // CHECK:STDERR:        ·           ┃        [PackExpansionArgForSingularParam]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Head(... each n);
 }
@@ -45,9 +54,13 @@ library "[[@TEST_NAME]]";
 fn Consume(x: i64);
 
 fn F(... each n: i64) {
-  // CHECK:STDERR: fail_expansion_without_pack_param.carbon:[[@LINE+4]]:11: error: pack expansion argument is not matched by a pack expansion parameter [PackExpansionArgWithoutPackParam]
-  // CHECK:STDERR:   Consume(... each n);
-  // CHECK:STDERR:           ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_expansion_without_pack_param.carbon:[[@LINE+8]]:11
+  // CHECK:STDERR: ->     │   Consume(... each n);
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: pack expansion argument is not matched by a pack expansion
+  // CHECK:STDERR:        ·              ┃        parameter
+  // CHECK:STDERR:        ·              ┃        [PackExpansionArgWithoutPackParam]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Consume(... each n);
 }
@@ -60,15 +73,20 @@ class C {}
 fn ForEach(... unused each n: i64) {}
 
 fn F() {
-  // CHECK:STDERR: fail_element_conversion.carbon:[[@LINE+10]]:14: error: cannot implicitly convert expression of type `C` to `i64` [ConversionFailure]
-  // CHECK:STDERR:   ForEach(1, {} as C);
-  // CHECK:STDERR:              ^~~~~~~
-  // CHECK:STDERR: fail_element_conversion.carbon:[[@LINE+7]]:14: note: type `C` does not implement interface `Core.ImplicitAs(i64)` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   ForEach(1, {} as C);
-  // CHECK:STDERR:              ^~~~~~~
-  // CHECK:STDERR: fail_element_conversion.carbon:[[@LINE-9]]:12: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: fn ForEach(... unused each n: i64) {}
-  // CHECK:STDERR:            ^~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_element_conversion.carbon:[[@LINE+15]]:14
+  // CHECK:STDERR:        │ fn ForEach(... unused each n: i64) {}
+  // CHECK:STDERR:        ·            ───────────┬──────────
+  // CHECK:STDERR:        ·                       ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                          │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   ForEach(1, {} as C);
+  // CHECK:STDERR:        ·              ┳━━━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: cannot implicitly convert expression of type `C` to
+  // CHECK:STDERR:        ·              │  ┃        `i64`
+  // CHECK:STDERR:        ·              │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·              ╰────┤ type `C` does not implement interface `Core.ImplicitAs(i64)`
+  // CHECK:STDERR:        ·                   │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ForEach(1, {} as C);
 }
@@ -77,9 +95,12 @@ fn F() {
 library "[[@TEST_NAME]]";
 
 class C {
-  // CHECK:STDERR: fail_self_after_pack.carbon:[[@LINE+4]]:25: error: `self` must be the first explicit parameter [SelfNotFirstParam]
-  // CHECK:STDERR:   fn F(... each n: i64, self: Self);
-  // CHECK:STDERR:                         ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_self_after_pack.carbon:[[@LINE+7]]:25
+  // CHECK:STDERR: ->     │   fn F(... each n: i64, self: Self);
+  // CHECK:STDERR:        ·                         ━┳━━━━━━━━
+  // CHECK:STDERR:        ·                          ┗━━┫ error: `self` must be the first explicit parameter
+  // CHECK:STDERR:        ·                             ┃        [SelfNotFirstParam]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(... each n: i64, self: Self);
 }
@@ -92,14 +113,20 @@ fn G(c: C) {
 library "[[@TEST_NAME]]";
 
 class C {
-  // CHECK:STDERR: fail_self_in_implicit_list_with_pack.carbon:[[@LINE+4]]:8: error: `self` must be declared in the explicit parameter list [SelfInImplicitParamList]
-  // CHECK:STDERR:   fn F[self: Self](... each n: i64, last: i64);
-  // CHECK:STDERR:        ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_self_in_implicit_list_with_pack.carbon:[[@LINE+7]]:8
+  // CHECK:STDERR: ->     │   fn F[self: Self](... each n: i64, last: i64);
+  // CHECK:STDERR:        ·        ━━━━━┳━━━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: `self` must be declared in the explicit parameter list
+  // CHECK:STDERR:        ·                ┃        [SelfInImplicitParamList]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F[self: Self](... each n: i64, last: i64);
-  // CHECK:STDERR: fail_self_in_implicit_list_with_pack.carbon:[[@LINE+4]]:8: error: `self` must be declared in the explicit parameter list [SelfInImplicitParamList]
-  // CHECK:STDERR:   fn G[self: Self](... each n: i64);
-  // CHECK:STDERR:        ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_self_in_implicit_list_with_pack.carbon:[[@LINE+7]]:8
+  // CHECK:STDERR: ->     │   fn G[self: Self](... each n: i64);
+  // CHECK:STDERR:        ·        ━━━━━┳━━━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: `self` must be declared in the explicit parameter list
+  // CHECK:STDERR:        ·                ┃        [SelfInImplicitParamList]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn G[self: Self](... each n: i64);
 }

@@ -30,7 +30,7 @@ fn F() {
   //@dump-sem-ir-end
 }
 
-// CHECK:STDOUT: --- catch_overrides_clang_arg.carbon
+// CHECK:STDOUT: --- catch_overrides_clang_arg.carbon = $catch_overrides_clang_arg
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

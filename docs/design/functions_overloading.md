@@ -891,9 +891,10 @@ using the `Dist` set above (members declared `i64` first, `f64` second):
     `Dist(int{4}, int{4})` is an **ambiguity error**: `int → int64_t` and
     `int → double` are equal-rank standard conversions under C++'s rules.
 -   **The two sides pick different members.** For a set declared `i64` first,
-    `i32` second — `overload fn Pick(x: i64) -> i32; overload fn Pick(x: i32) ->
-    i32;` — a Carbon call with an `i32` argument selects the _first_ member (`i32
-    → i64` is an [implicit conversion](expressions/implicit_conversions.md): the
+    `i32` second —
+    `overload fn Pick(x: i64) -> i32; overload fn Pick(x: i32) -> i32;` — a
+    Carbon call with an `i32` argument selects the _first_ member (`i32 → i64`
+    is an [implicit conversion](expressions/implicit_conversions.md): the
     integer widens), while the C++ call `Pick(int{4})` selects the _`i32`_
     member: on supported targets `int` is `int32_t`, an exact match, which
     outranks the `int → long` conversion under C++'s rules. (_Fork amendment

@@ -41,9 +41,9 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; ModuleID = 'choice_generic_scrutinee.carbon'
 // CHECK:STDOUT: source_filename = "choice_generic_scrutinee.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @P.val.0e9 = internal constant { i1 } zeroinitializer
-// CHECK:STDOUT: @P.val.61e = internal constant { i1 } { i1 true }
-// CHECK:STDOUT: @P.val.61e.B.ref = internal constant { i1 } { i1 true }
+// CHECK:STDOUT: @P.val.ccf = internal constant { i1 } zeroinitializer
+// CHECK:STDOUT: @P.val.af4 = internal constant { i1 } { i1 true }
+// CHECK:STDOUT: @P.val.af4.B.ref = internal constant { i1 } { i1 true }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CClassify.Main(ptr %p) #0 !dbg !13 {
@@ -74,7 +74,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !26 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Classify.call = call i32 @_CClassify.Main(ptr @P.val.61e.B.ref), !dbg !32
+// CHECK:STDOUT:   %Classify.call = call i32 @_CClassify.Main(ptr @P.val.af4.B.ref), !dbg !32
 // CHECK:STDOUT:   ret i32 %Classify.call, !dbg !33
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

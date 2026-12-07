@@ -45,7 +45,7 @@ fn LoadSubscript(s: Span, i: i32) -> i32 {
 // CHECK:STDOUT: source_filename = "indirect_index_with.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define ptr @"_CRef.Span.Main:IndirectIndexWith.84588f41d61dafba.Core"(ptr %self, i32 %subscript) #0 !dbg !18 {
+// CHECK:STDOUT: define ptr @"_CRef.Span.Main:IndirectIndexWith.55456748a8a2eb70.Core"(ptr %self, i32 %subscript) #0 !dbg !18 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc19_17.1.ptr = getelementptr inbounds nuw { ptr }, ptr %self, i32 0, i32 0, !dbg !25
 // CHECK:STDOUT:   %.loc19_17.2 = load ptr, ptr %.loc19_17.1.ptr, align 8, !dbg !25
@@ -55,7 +55,7 @@ fn LoadSubscript(s: Span, i: i32) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CStore.Main(ptr %s, i32 %v) #0 !dbg !29 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Span.as.IndirectIndexWith.impl.Ref.call = call ptr @"_CRef.Span.Main:IndirectIndexWith.84588f41d61dafba.Core"(ptr %s, i32 0), !dbg !34
+// CHECK:STDOUT:   %Span.as.IndirectIndexWith.impl.Ref.call = call ptr @"_CRef.Span.Main:IndirectIndexWith.55456748a8a2eb70.Core"(ptr %s, i32 0), !dbg !34
 // CHECK:STDOUT:   store i32 %v, ptr %Span.as.IndirectIndexWith.impl.Ref.call, align 4, !dbg !34
 // CHECK:STDOUT:   ret void, !dbg !36
 // CHECK:STDOUT: }
@@ -63,7 +63,7 @@ fn LoadSubscript(s: Span, i: i32) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CLoad.Main(ptr %s) #0 !dbg !38 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Span.as.IndirectIndexWith.impl.Ref.call = call ptr @"_CRef.Span.Main:IndirectIndexWith.84588f41d61dafba.Core"(ptr %s, i32 0), !dbg !43
+// CHECK:STDOUT:   %Span.as.IndirectIndexWith.impl.Ref.call = call ptr @"_CRef.Span.Main:IndirectIndexWith.55456748a8a2eb70.Core"(ptr %s, i32 0), !dbg !43
 // CHECK:STDOUT:   %.loc28_47 = load i32, ptr %Span.as.IndirectIndexWith.impl.Ref.call, align 4, !dbg !43
 // CHECK:STDOUT:   ret i32 %.loc28_47, !dbg !44
 // CHECK:STDOUT: }
@@ -71,14 +71,14 @@ fn LoadSubscript(s: Span, i: i32) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CLoadViaAt.Main(ptr %s) #0 !dbg !46 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %T.as_type.as.IndexWith.impl.At.call = call i32 @"_CAt.58585cd072850e1a:IndexWith.eb057aa32837c84e.Core.1c49022df522ccab"(ptr %s, i32 0), !dbg !51
+// CHECK:STDOUT:   %T.as_type.as.IndexWith.impl.At.call = call i32 @"_CAt.4b18d5ec6f2c7a47:IndexWith.eb057aa32837c84e.Core.7d2c1205e4a4eaa2"(ptr %s, i32 0), !dbg !51
 // CHECK:STDOUT:   ret i32 %T.as_type.as.IndexWith.impl.At.call, !dbg !52
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CStoreSubscript.Main(ptr %s, i32 %i, i32 %v) #0 !dbg !54 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Span.as.IndirectIndexWith.impl.Ref.call = call ptr @"_CRef.Span.Main:IndirectIndexWith.84588f41d61dafba.Core"(ptr %s, i32 %i), !dbg !61
+// CHECK:STDOUT:   %Span.as.IndirectIndexWith.impl.Ref.call = call ptr @"_CRef.Span.Main:IndirectIndexWith.55456748a8a2eb70.Core"(ptr %s, i32 %i), !dbg !61
 // CHECK:STDOUT:   store i32 %v, ptr %Span.as.IndirectIndexWith.impl.Ref.call, align 4, !dbg !61
 // CHECK:STDOUT:   ret void, !dbg !64
 // CHECK:STDOUT: }
@@ -86,14 +86,14 @@ fn LoadSubscript(s: Span, i: i32) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CLoadSubscript.Main(ptr %s, i32 %i) #0 !dbg !66 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Span.as.IndirectIndexWith.impl.Ref.call = call ptr @"_CRef.Span.Main:IndirectIndexWith.84588f41d61dafba.Core"(ptr %s, i32 %i), !dbg !73
+// CHECK:STDOUT:   %Span.as.IndirectIndexWith.impl.Ref.call = call ptr @"_CRef.Span.Main:IndirectIndexWith.55456748a8a2eb70.Core"(ptr %s, i32 %i), !dbg !73
 // CHECK:STDOUT:   %.loc40 = load i32, ptr %Span.as.IndirectIndexWith.impl.Ref.call, align 4, !dbg !73
 // CHECK:STDOUT:   ret i32 %.loc40, !dbg !75
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CAt.58585cd072850e1a:IndexWith.eb057aa32837c84e.Core.1c49022df522ccab"(ptr %self, i32 %subscript) #0 !dbg !78 {
-// CHECK:STDOUT:   %1 = call ptr @"_CRef.Span.Main:IndirectIndexWith.84588f41d61dafba.Core"(ptr %self, i32 %subscript), !dbg !85
+// CHECK:STDOUT: define linkonce_odr i32 @"_CAt.4b18d5ec6f2c7a47:IndexWith.eb057aa32837c84e.Core.7d2c1205e4a4eaa2"(ptr %self, i32 %subscript) #0 !dbg !78 {
+// CHECK:STDOUT:   %1 = call ptr @"_CRef.Span.Main:IndirectIndexWith.55456748a8a2eb70.Core"(ptr %self, i32 %subscript), !dbg !85
 // CHECK:STDOUT:   %2 = load i32, ptr %1, align 4, !dbg !85
 // CHECK:STDOUT:   ret i32 %2, !dbg !87
 // CHECK:STDOUT: }
@@ -119,7 +119,7 @@ fn LoadSubscript(s: Span, i: i32) -> i32 {
 // CHECK:STDOUT: !15 = !DISubroutineType(types: !14)
 // CHECK:STDOUT: !16 = !{!6, !7, !6}
 // CHECK:STDOUT: !17 = !DISubroutineType(types: !16)
-// CHECK:STDOUT: !18 = distinct !DISubprogram(name: "Ref", linkageName: "_CRef.Span.Main:IndirectIndexWith.84588f41d61dafba.Core", scope: null, file: !4, line: 18, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !28)
+// CHECK:STDOUT: !18 = distinct !DISubprogram(name: "Ref", linkageName: "_CRef.Span.Main:IndirectIndexWith.55456748a8a2eb70.Core", scope: null, file: !4, line: 18, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !28)
 // CHECK:STDOUT: !19 = !DILocalVariable(arg: 1, scope: !18, type: !7)
 // CHECK:STDOUT: !20 = !DILocalVariable(arg: 2, scope: !18, type: !6)
 // CHECK:STDOUT: !25 = !DILocation(line: 19, column: 13, scope: !18)
@@ -155,7 +155,7 @@ fn LoadSubscript(s: Span, i: i32) -> i32 {
 // CHECK:STDOUT: !75 = !DILocation(line: 40, column: 3, scope: !66)
 // CHECK:STDOUT: !76 = !{!67, !68}
 // CHECK:STDOUT: !77 = !DIFile(filename: "{{.*}}/prelude/operators/index.carbon", directory: "")
-// CHECK:STDOUT: !78 = distinct !DISubprogram(name: "At", linkageName: "_CAt.58585cd072850e1a:IndexWith.eb057aa32837c84e.Core.1c49022df522ccab", scope: null, file: !77, line: 25, type: !17, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !88)
+// CHECK:STDOUT: !78 = distinct !DISubprogram(name: "At", linkageName: "_CAt.4b18d5ec6f2c7a47:IndexWith.eb057aa32837c84e.Core.7d2c1205e4a4eaa2", scope: null, file: !77, line: 25, type: !17, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !88)
 // CHECK:STDOUT: !79 = !DILocalVariable(arg: 1, scope: !78, type: !7)
 // CHECK:STDOUT: !80 = !DILocalVariable(arg: 2, scope: !78, type: !6)
 // CHECK:STDOUT: !85 = !DILocation(line: 26, column: 12, scope: !78)

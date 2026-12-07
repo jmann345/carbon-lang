@@ -117,7 +117,7 @@ using AnyObserveOperandId =
     NodeIdInCategory<NodeCategory::Expr | NodeCategory::ObserveOperator>;
 using AnyNonExprNameId = NodeIdInCategory<NodeCategory::NonExprName>;
 using AnyPackageNameId = NodeIdInCategory<NodeCategory::PackageName>;
-using AnyReturnDeclId = NodeIdInCategory<NodeCategory::ReturnDecl>;
+using AnyReturnSpecifierId = NodeIdInCategory<NodeCategory::ReturnSpecifier>;
 
 namespace Internal {
 template <typename T>
@@ -179,11 +179,18 @@ using AnyClassDeclId =
                 // `is_union`), for the same reason.
                 UnionDeclId, UnionDefinitionStartId>;
 using AnyUnionDeclId = NodeIdOneOf<UnionDeclId, UnionDefinitionStartId>;
-using AnyFunctionDeclId = NodeIdOneOf<FunctionDeclId, FunctionDefinitionStartId,
-                                      BuiltinFunctionDefinitionStartId>;
+using AnyFunctionDeclId =
+    NodeIdOneOf<FunctionDeclId, FunctionDefinitionStartId,
+                FunctionTerseDefinitionStartId,
+                BuiltinFunctionDefinitionStartId, LambdaDefinitionStartId,
+                LambdaTerseDefinitionStartId>;
+using AnyFunctionDefinitionStartId =
+    NodeIdOneOf<FunctionDefinitionStartId, FunctionTerseDefinitionStartId>;
 using AnyFunctionDefinitionId =
     NodeIdOneOf<FunctionDefinitionId, FunctionTerseDefinitionId,
                 BuiltinFunctionDefinitionId>;
+using AnyLambdaDefinitionStartId =
+    NodeIdOneOf<LambdaDefinitionStartId, LambdaTerseDefinitionStartId>;
 using AnyImplDeclId = NodeIdOneOf<ImplDeclId, ImplDefinitionStartId>;
 using AnyInterfaceDeclId =
     NodeIdOneOf<InterfaceDeclId, InterfaceDefinitionStartId>;
@@ -200,6 +207,8 @@ using AnyRuntimeBindingPatternName =
                 UnderscoreNameId, EachBindingNameId>;
 using AnyPrimitiveFormIdId =
     NodeIdOneOf<RefPrimitiveFormId, VarPrimitiveFormId, ValPrimitiveFormId>;
+using AnyTerseFunctionDefinitionId =
+    NodeIdOneOf<FunctionTerseDefinitionId, LambdaTerseDefinitionId>;
 
 // NodeId with kind that is anything but T::Kind.
 template <typename T>

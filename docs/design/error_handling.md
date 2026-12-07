@@ -936,10 +936,11 @@ Dependency notes, stated plainly:
     existing thunks.
 -   **`Core.Optional` rebuild.** The prelude `Optional` is today a placeholder
     class, not a choice type. The
-    [`Try` impl for `Optional`](#the-coretry-interface) and every `.Some`/`.None`
-    pattern in this document require it to become a payload-carrying choice;
-    that rebuild rides the SF-9 decision at W5-S3p (restaged 2026-08-08 — the
-    choice-payloads machinery itself landed at W5-S2/S3).
+    [`Try` impl for `Optional`](#the-coretry-interface) and every
+    `.Some`/`.None` pattern in this document require it to become a
+    payload-carrying choice; that rebuild rides the SF-9 decision at W5-S3p
+    (restaged 2026-08-08 — the choice-payloads machinery itself landed at
+    W5-S2/S3).
 -   **`Cpp.Exception` synthesis.** Carbon source cannot declare into the `Cpp`
     package, so B3 must add a toolchain mechanism that synthesizes the type
     into the `Cpp` scope (as for the built-in file-less C++ entities).

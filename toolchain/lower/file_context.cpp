@@ -18,10 +18,12 @@
 #include "common/vlog.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/Sequence.h"
+#include "llvm/IR/Instructions.h"
 #include "llvm/Linker/Linker.h"
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
 #include "llvm/Transforms/Utils/ModuleUtils.h"
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/diagnostics/renderer.h"
 #include "toolchain/lower/clang_global_decl.h"
 #include "toolchain/lower/constant.h"
 #include "toolchain/lower/function_context.h"
@@ -108,11 +110,6 @@ auto FileContext::PrepareToLower() -> void {
 
   // Lower constants.
   LowerConstants(*this, constants_);
-
-  // Register file-scope `let` bindings whose bound value is a runtime value,
-  // so references — from this file's functions or from importing files — can
-  // be served from promoted backing globals (W-069).
-  RegisterGlobalLetBindings();
 }
 
 // TODO: Move this to lower.cpp.
@@ -122,10 +119,6 @@ auto FileContext::LowerDefinitions() -> void {
   // map is redundant.
   LowerGlobalVariables(sem_ir().top_inst_block_id());
 
-  // Promote file-scope runtime `let` bindings: mint their zero-initialized
-  // backing globals and schedule the `__global_init` stores.
-  PrepareGlobalLetDefinitions();
-
   // Lower static class variable definitions.
   for (const auto& class_info : sem_ir().classes().values()) {
     auto inst_block_id = class_info.body_block_id;
@@ -133,6 +126,9 @@ auto FileContext::LowerDefinitions() -> void {
       LowerGlobalVariables(inst_block_id);
     }
   }
+
+  // Lower any additional global variables defined outside of the top block.
+  LowerGlobalVariables(SemIR::InstBlockId::ExtraGlobalVariables);
 
   // Lower function definitions.
   for (auto [id, fn_info] : sem_ir_->functions().enumerate()) {
@@ -182,6 +178,7 @@ auto FileContext::LowerDefinitions() -> void {
         .unused_param_indices =
             std::move(function_type_info.unused_param_indices),
         .llvm_function = llvm_function,
+        .return_kind = function_type_info.return_kind,
         .inexact = function_type_info.inexact};
     functions_.Set(global_ctor_id, function_info);
 
@@ -190,18 +187,6 @@ auto FileContext::LowerDefinitions() -> void {
                       *this, global_ctor);
     llvm::appendToGlobalCtors(llvm_module(), llvm_function,
                               /*Priority=*/0);
-
-    // Every scheduled promoted-`let` store must have been emitted while the
-    // ctor body was built: a leftover entry would leave a silently
-    // zero-initialized global behind a green build (W-069 — the "promoted or
-    // diagnosed, never silent" invariant).
-    CARBON_CHECK(global_let_stores_emitted_ ==
-                     static_cast<int>(global_let_ctor_stores_.size()),
-                 "file-scope `let` promotion (W-069): {0} of {1} promoted "
-                 "bindings never had their `__global_init` store emitted",
-                 static_cast<int>(global_let_ctor_stores_.size()) -
-                     global_let_stores_emitted_,
-                 global_let_ctor_stores_.size());
   }
 }
 
@@ -473,8 +458,7 @@ auto FileContext::GetOrCreateFunctionInfo(
 auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
     -> void {
   for (auto inst_id : sem_ir().inst_blocks().Get(inst_block_id)) {
-    // Only `VarStorage` indicates a global variable declaration in the
-    // top instruction block.
+    // `VarStorage` indicates a global variable declaration.
     if (auto var = sem_ir().insts().TryGetAs<SemIR::VarStorage>(inst_id)) {
       // Get the global variable declaration. We created this when lowering the
       // constant unless the variable is unnamed, in which case we need to
@@ -493,6 +477,40 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
       global_variables_.Insert(inst_id, llvm_var);
       llvm_var->setInitializer(
           llvm::Constant::getNullValue(llvm_var->getValueType()));
+      continue;
+    }
+
+    // A non-constant global `let` binding is placed outside `__global_init`
+    // only if its initializer is constant. In that case, statically initialize
+    // its global storage rather than initializing it in `__global_init`.
+    if (auto binding =
+            sem_ir().insts().TryGetAs<SemIR::WrapperBinding>(inst_id)) {
+      const auto& entity_name =
+          sem_ir().entity_names().Get(binding->entity_name_id);
+      if (entity_name.name_id == SemIR::NameId::Underscore ||
+          sem_ir().constant_values().Get(inst_id).is_constant()) {
+        continue;
+      }
+      auto value_const_id = sem_ir().constant_values().Get(binding->value_id);
+      if (!value_const_id.is_concrete()) {
+        // TODO: Support non-constant `let` bindings in generic classes.
+        continue;
+      }
+      auto* llvm_var = GetOrCreateGlobalBinding(inst_id);
+      if (!llvm_var) {
+        // The absence of a variable indicates that no storage is required for
+        // this value -- that is, it has an empty value representation.
+        continue;
+      }
+      // For a type with a pointer value representation, the lowered constant
+      // is the object representation, which is what the global holds.
+      auto* init =
+          constants_.Get(sem_ir().constant_values().GetInstId(value_const_id));
+      CARBON_CHECK(init->getType() == llvm_var->getValueType(),
+                   "Constant initializer type mismatch for {0}", *binding);
+      llvm_var->setInitializer(init);
+      // A value binding is immutable.
+      llvm_var->setConstant(true);
     }
   }
 }
@@ -512,6 +530,45 @@ auto FileContext::HandleReferencedCppFunction(clang::FunctionDecl* cpp_decl)
   CARBON_CHECK(function_address);
 
   return function_address;
+}
+
+auto FileContext::GetCppThunkLLVMFunction(
+    const FunctionTypeInfo& function_type_info, clang::FunctionDecl* cpp_decl)
+    -> llvm::Function* {
+  // Ask Clang for its function for the thunk, creating its declaration if it
+  // doesn't exist yet. Clang names it based on the thunk's asm label, which
+  // may differ from Carbon's name for it in the IR (for example, `\01`-prefixed
+  // on targets with a global symbol prefix). Using Clang's function means that
+  // C++ calls to the thunk refer to its definition in the IR.
+  // TODO: This code generator can be for the wrong AST if we're not using
+  // --share-cpp-ast.
+  auto* llvm_function =
+      dyn_cast<llvm::Function>(context().cpp_code_generator()->GetAddrOfGlobal(
+          CreateGlobalDecl(cpp_decl), /*isForDefinition=*/false));
+  CARBON_CHECK(llvm_function);
+
+  // The thunk takes all of its parameters by reference, so Clang should lower
+  // them the same way we do. However, some C++ ABIs return `this` from
+  // constructors; `BuildFunctionBody` handles that.
+  auto* cpp_type = llvm_function->getFunctionType();
+  auto* carbon_type = function_type_info.type;
+  CARBON_CHECK(llvm::equal(cpp_type->params(), carbon_type->params()),
+               "C++ thunk parameter types don't match: {0} vs {1}", *cpp_type,
+               *carbon_type);
+  CARBON_CHECK(
+      cpp_type->getReturnType() == carbon_type->getReturnType() ||
+          (carbon_type->getReturnType()->isVoidTy() &&
+           llvm_function->hasParamAttribute(0, llvm::Attribute::Returned)),
+      "C++ thunk return types don't match: {0} vs {1}", *cpp_type,
+      *carbon_type);
+  CARBON_CHECK(function_type_info.sret_type == nullptr,
+               "C++ thunks return through an explicit output parameter");
+
+  for (auto [name_id, arg] : llvm::zip_equal(function_type_info.param_name_ids,
+                                             llvm_function->args())) {
+    arg.setName(sem_ir().names().GetIRBaseName(name_id));
+  }
+  return llvm_function;
 }
 
 auto FileContext::HandleReferencedSpecificFunction(
@@ -550,6 +607,13 @@ auto FileContext::GetOrCreateLLVMFunction(
                      "Specific functions cannot have C++ definitions");
         return HandleReferencedCppFunction(clang_decl->decl()->getAsFunction());
       }
+      if (function.special_function_kind ==
+          SemIR::Function::SpecialFunctionKind::CppThunk) {
+        CARBON_CHECK(!specific_id.has_value(),
+                     "Specific functions cannot be C++ thunks");
+        return GetCppThunkLLVMFunction(function_type_info,
+                                       clang_decl->decl()->getAsFunction());
+      }
     }
   }
 
@@ -569,7 +633,7 @@ auto FileContext::GetOrCreateLLVMFunction(
     }
     // TODO: If the prior function was inexact and the new one is not, we should
     // lower this new one and replace the existing function with it.
-    // TODO: Check-fail or maybe diagnose if the two LLVM functions are not
+    // TODO: CHECK-fail or maybe diagnose if the two LLVM functions are not
     // produced by declarations of the same Carbon function. Name collisions
     // between non-private members of the same library should have been
     // diagnosed by check if detected, but it's not clear that check will
@@ -661,6 +725,7 @@ auto FileContext::BuildFunctionDecl(SemIR::FunctionId function_id,
            .unused_param_indices =
                std::move(function_type_info.unused_param_indices),
            .llvm_function = llvm_function,
+           .return_kind = function_type_info.return_kind,
            .inexact = function_type_info.inexact,
            .entry_point_result_type_id =
                function_type_info.entry_point_result_type_id}};
@@ -723,7 +788,7 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     auto converted =
         converter.Convert(SemIR::LocId(declaration_function.definition_id),
                           /*token_only=*/false);
-    converted.loc.FormatLocation(output);
+    output << Diagnostics::FormatLocation(converted.loc) << ": ";
     output << "Lowering function ";
     if (specific_id.has_value()) {
       output << SemIR::StringifySpecific(sem_ir(), specific_id);
@@ -733,7 +798,7 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     }
     output << "\n";
     // Crash output has a tab indent; try to indent slightly past that.
-    converted.loc.FormatSnippet(output, /*indent=*/10);
+    Diagnostics::PrintSnippet(output, converted.loc, /*indent=*/10);
   });
 
   // Note that `definition_function` is potentially from a different SemIR::File
@@ -769,6 +834,11 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     linkage = llvm::Function::InternalLinkage;
   } else if (specific_id.has_value()) {
     // Specific functions are emitted in each file they are referenced in.
+    linkage = llvm::Function::LinkOnceODRLinkage;
+  } else if (declaration_function.special_function_kind ==
+             SemIR::Function::SpecialFunctionKind::CppThunk) {
+    // A C++ thunk that we define wraps a Carbon function for use from C++. It
+    // is emitted in each file that exposes the function to C++.
     linkage = llvm::Function::LinkOnceODRLinkage;
   } else if (declaration_function.special_function_kind ==
                  SemIR::Function::SpecialFunctionKind::Generated ||
@@ -910,6 +980,23 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     lower_block(block_id);
   }
 
+  // Some C++ ABIs return `this` from constructors. If Clang's declaration of a
+  // C++ thunk does that, return the parameter it marks as `returned` instead
+  // of returning nothing.
+  if (declaration_function.special_function_kind ==
+          SemIR::Function::SpecialFunctionKind::CppThunk &&
+      !function_info->llvm_function->getReturnType()->isVoidTy() &&
+      function_info->type->getReturnType()->isVoidTy()) {
+    auto* this_arg = function_info->llvm_function->getArg(0);
+    for (auto& llvm_block : *function_info->llvm_function) {
+      auto* ret = dyn_cast<llvm::ReturnInst>(llvm_block.getTerminator());
+      if (ret && !ret->getReturnValue()) {
+        llvm::ReturnInst::Create(llvm_context(), this_arg, ret->getIterator());
+        ret->eraseFromParent();
+      }
+    }
+  }
+
   // LLVM requires that the entry block has no predecessors.
   auto* entry_block = &function_info->llvm_function->getEntryBlock();
   if (entry_block->hasNPredecessorsOrMore(1)) {
@@ -929,14 +1016,27 @@ auto FileContext::BuildDISubprogram(const SemIR::Function& function,
   if (!context().di_compile_unit()) {
     return nullptr;
   }
-  auto name = sem_ir().names().GetAsStringIfIdentifier(function.name_id);
-  CARBON_CHECK(name, "Unexpected special name for function: {0}",
-               function.name_id);
+  llvm::StringRef name = "";
+  if (function.name_id.has_value()) {
+    auto maybe_name =
+        sem_ir().names().GetAsStringIfIdentifier(function.name_id);
+    CARBON_CHECK(maybe_name, "Unexpected special name for function: {0}",
+                 function.name_id);
+    name = *maybe_name;
+  }
   auto loc = GetLocForDI(function.definition_id);
   llvm::DISubroutineType* subroutine_type = function_info.di_type;
+  // A function named by Clang from an asm label has a `\01` marker followed
+  // by the target's global prefix, if any. Use the unprefixed name, matching
+  // other functions.
+  llvm::StringRef linkage_name = function_info.llvm_function->getName();
+  if (linkage_name.consume_front("\1")) {
+    if (char global_prefix = llvm_module().getDataLayout().getGlobalPrefix()) {
+      linkage_name.consume_front(llvm::StringRef(&global_prefix, 1));
+    }
+  }
   auto* subprogram = context().di_builder().createFunction(
-      context().di_compile_unit(), *name,
-      function_info.llvm_function->getName(),
+      context().di_compile_unit(), name, linkage_name,
       /*File=*/context().di_builder().createFile(loc.filename, ""),
       /*LineNo=*/loc.line_number, subroutine_type,
       /*ScopeLine=*/0, llvm::DINode::FlagZero,
@@ -992,6 +1092,19 @@ auto FileContext::BuildNonCppGlobalVariableDecl(SemIR::VarStorage var_storage)
           ("var.anon" + inst_namer_->GetUnscopedNameFor(var_storage.pattern_id))
               .str();
     }
+  } else if (auto* existing = llvm_module().getNamedGlobal(mangled_name)) {
+    // We might have already declared this variable while lowering a different
+    // file, such as when lowering a specific of a generic function from the
+    // file that defines the variable. Reuse that declaration rather than
+    // creating a new one, which LLVM would rename to avoid the collision.
+    //
+    // TODO: CHECK-fail or maybe diagnose if the two LLVM variables are not
+    // produced by declarations of the same Carbon variable. Name collisions
+    // between non-private members of the same library should have been
+    // diagnosed by check if detected, but it's not clear that check will
+    // always be able to see this problem. In theory, name collisions could
+    // also occur due to fingerprint collision.
+    return existing;
   }
 
   // If we already created a global with this mangled name, reuse it — the
@@ -1019,295 +1132,56 @@ auto FileContext::BuildNonCppGlobalVariableDecl(SemIR::VarStorage var_storage)
                                   /*Initializer=*/nullptr, mangled_name);
 }
 
-auto FileContext::RegisterGlobalLetBindings() -> void {
-  auto global_ctor_id = sem_ir().global_ctor_id();
-  if (!global_ctor_id.has_value()) {
-    // Without `__global_init` no file-scope binding can have a runtime bound
-    // value.
-    return;
-  }
-
-  // The instructions in `__global_init`'s body, for the promotion-shape
-  // chase below. Built lazily on the first promotable candidate.
-  Set<SemIR::InstId> ctor_insts;
-  bool ctor_insts_built = false;
-
-  for (auto inst_id :
-       sem_ir().inst_blocks().Get(sem_ir().top_inst_block_id())) {
-    auto binding = sem_ir().insts().TryGetAs<SemIR::AnyBinding>(inst_id);
-    if (!binding) {
-      continue;
-    }
-    // Only VALUE bindings at package scope with a runtime bound value
-    // qualify: `let ref` (reference-category) bindings are excluded by the
-    // category test — and runtime-valued aliases never reach lowering (check
-    // rejects them) — class-scope `static` bindings by the scope walk (only
-    // the top block is visited) and the scope test, and constant-bound
-    // `let`s by the constant test — WHEN their bound value folds to a SemIR
-    // constant (generic-specific choice alternatives fold; those ride the
-    // constant path W5-S3b's import half serves). A PLAIN choice
-    // alternative's bound value does not fold today, so
-    // source-level-constant plain-choice `let`s ARE promoted —
-    // behavior-preserving, adjudicated as declared golden churn at the W69b
-    // fix round (fork/w069/plan.md); if upstream later folds these, the
-    // promotions vanish with no other change.
-    if (!binding->entity_name_id.has_value() ||
-        !binding->value_id.has_value()) {
-      continue;
-    }
-    const auto& entity_name =
-        sem_ir().entity_names().Get(binding->entity_name_id);
-    if (entity_name.parent_scope_id != SemIR::NameScopeId::Package) {
-      continue;
-    }
-    if (sem_ir().constant_values().Get(binding->value_id).is_constant()) {
-      continue;
-    }
-    if (SemIR::GetExprCategory(sem_ir(), inst_id) !=
-        SemIR::ExprCategory::Value) {
-      continue;
-    }
-    // A binding without an identifier name can't be named in an expression,
-    // so no reference can reach `GetValue` for it.
-    if (!entity_name.name_id.AsIdentifierId().has_value()) {
-      continue;
-    }
-
-    // Value-representation dispatch (`ValueRepr::Kind`): a value
-    // representation that is a copy of the object representation takes the
-    // store/load promotion; a pointer value representation (classes,
-    // choices, multi-element tuples/structs) takes the object-copy
-    // promotion — an object-representation global filled by a ctor memcpy,
-    // its address served as the value representation; `None` needs no
-    // storage at all; everything else (a non-object-identical copy, or a
-    // custom representation) is declined and fails loudly if referenced.
-    auto value_rep = SemIR::ValueRepr::ForType(sem_ir(), binding->type_id);
-    auto disposition = GlobalLetBinding::Disposition::Declined;
-    if (value_rep.kind == SemIR::ValueRepr::None) {
-      disposition = GlobalLetBinding::Disposition::NoStorage;
-    } else if (value_rep.kind == SemIR::ValueRepr::Copy &&
-               value_rep.IsCopyOfObjectRepr(sem_ir(), binding->type_id)) {
-      disposition = GlobalLetBinding::Disposition::Promote;
-    } else if (value_rep.kind == SemIR::ValueRepr::Pointer) {
-      disposition = GlobalLetBinding::Disposition::PromoteObject;
-    }
-
-    // For promotion, chase from the bound value through the file-top-block
-    // conversion wrappers to the `__global_init`-resident instruction that
-    // computes the initializer. A shape the chase cannot map is loudly
-    // demoted to `Declined` rather than promoted to a global whose store
-    // could never be emitted.
-    llvm::SmallVector<SemIR::InstId, 4> chain;
-    auto ctor_key_id = SemIR::InstId::None;
-    if (disposition == GlobalLetBinding::Disposition::Promote ||
-        disposition == GlobalLetBinding::Disposition::PromoteObject) {
-      if (!ctor_insts_built) {
-        for (auto block_id :
-             sem_ir().functions().Get(global_ctor_id).body_block_ids) {
-          for (auto ctor_inst_id : sem_ir().inst_blocks().Get(block_id)) {
-            ctor_insts.Insert(ctor_inst_id);
-          }
-        }
-        ctor_insts_built = true;
-      }
-
-      auto cur_id = binding->value_id;
-      while (true) {
-        if (ctor_insts.Contains(cur_id)) {
-          ctor_key_id = cur_id;
-          break;
-        }
-        // File-top-block conversion wrappers the ctor-store hook knows how
-        // to lower on demand; each is chased through its value-carrying
-        // operand.
-        auto next_id = SemIR::InstId::None;
-        CARBON_KIND_SWITCH(sem_ir().insts().Get(cur_id)) {
-          case CARBON_KIND(SemIR::Converted converted): {
-            next_id = converted.result_id;
-            break;
-          }
-          case CARBON_KIND(SemIR::ValueOfInitializer value_of_init): {
-            next_id = value_of_init.init_id;
-            break;
-          }
-          case CARBON_KIND(SemIR::AcquireValue acquire): {
-            next_id = acquire.value_id;
-            break;
-          }
-          case CARBON_KIND(SemIR::Temporary temporary): {
-            // The store hook lowers a `Temporary` by reading its
-            // `storage_id` (`TemporaryStorage`) local; a storage inst that
-            // is neither ctor-resident nor constant would send `GetValue`
-            // into the generic missing-value CHECK, so leave `next_id`
-            // unset and let the shape demote below.
-            if (!ctor_insts.Contains(temporary.storage_id) &&
-                !sem_ir()
-                     .constant_values()
-                     .Get(temporary.storage_id)
-                     .is_constant()) {
-              break;
-            }
-            next_id = temporary.init_id;
-            break;
-          }
-          case CARBON_KIND(SemIR::TupleAccess access): {
-            next_id = access.tuple_id;
-            break;
-          }
-          case CARBON_KIND(SemIR::StructAccess access): {
-            next_id = access.struct_id;
-            break;
-          }
-          default: {
-            break;
-          }
-        }
-        if (!next_id.has_value()) {
-          break;
-        }
-        chain.push_back(cur_id);
-        cur_id = next_id;
-      }
-
-      // A constant key has no "runs after" point in the ctor (its ordering
-      // against the stores that make its value meaningful is unknown), so
-      // it is demoted along with unmapped shapes.
-      if (!ctor_key_id.has_value() ||
-          sem_ir().constant_values().Get(ctor_key_id).is_constant()) {
-        CARBON_VLOG(
-            "Demoting file-scope runtime `let` binding {0} to Declined: no "
-            "usable `__global_init`-resident initializer found (W-069)\n",
-            inst_id);
-        disposition = GlobalLetBinding::Disposition::Declined;
-        chain.clear();
-        ctor_key_id = SemIR::InstId::None;
-      } else {
-        // The chase collected outermost-first; the hook lowers operand-first.
-        std::reverse(chain.begin(), chain.end());
-      }
-    }
-
-    auto index = static_cast<int32_t>(global_let_bindings_.size());
-    global_let_bindings_.push_back({.binding_id = inst_id,
-                                    .value_id = binding->value_id,
-                                    .type_id = binding->type_id,
-                                    .disposition = disposition,
-                                    .chain = std::move(chain),
-                                    .ctor_key_id = ctor_key_id});
-    global_let_binding_indices_.Insert(inst_id, index);
-    global_let_binding_indices_.Insert(binding->value_id, index);
-  }
-}
-
-auto FileContext::LookupGlobalLetBinding(SemIR::InstId inst_id) const
-    -> const GlobalLetBinding* {
-  if (global_let_bindings_.empty()) {
-    return nullptr;
-  }
-  auto result = global_let_binding_indices_.Lookup(inst_id);
-  if (!result) {
-    return nullptr;
-  }
-  return &global_let_bindings_[result.value()];
-}
-
-auto FileContext::GetOrCreateGlobalLetVariable(const GlobalLetBinding& binding)
+auto FileContext::GetOrCreateGlobalBinding(SemIR::InstId binding_inst_id)
     -> llvm::GlobalVariable* {
-  CARBON_CHECK(
-      binding.disposition == GlobalLetBinding::Disposition::Promote ||
-          binding.disposition == GlobalLetBinding::Disposition::PromoteObject,
-      "Backing global requested for unpromoted `let` binding {0}",
-      binding.binding_id);
-  SemIR::Mangler m(sem_ir(), context().total_ir_count(),
-                   context().mangle_string_fingerprint());
-  std::string mangled_name = m.MangleGlobalLetBinding(binding.binding_id);
-  // Registration only promotes bindings with identifier names.
-  CARBON_CHECK(!mangled_name.empty(),
-               "Promoted `let` binding {0} has no mangled name",
-               binding.binding_id);
-
-  // If we already created a global with this mangled name, reuse it — the
-  // same get-before-create discipline as `BuildNonCppGlobalVariableDecl`
-  // above: the defining file's definition pass and every reference (local or
-  // from an importing file's view of this file) reach here for one binding,
-  // and each extra `new llvm::GlobalVariable` with a taken name is silently
-  // renamed by LLVM with a `.N` suffix, splitting the initializing store
-  // from the loads.
-  if (auto* existing =
-          llvm_module().getGlobalVariable(mangled_name,
-                                          /*AllowInternal=*/true)) {
-    return existing;
+  if (auto result = global_bindings_.Lookup(binding_inst_id)) {
+    return result.value();
   }
 
-  auto* type = GetType(binding.type_id);
-  return new llvm::GlobalVariable(llvm_module(), type,
-                                  /*isConstant=*/false,
-                                  llvm::GlobalVariable::ExternalLinkage,
-                                  /*Initializer=*/nullptr, mangled_name);
-}
+  auto binding = sem_ir().insts().GetAs<SemIR::WrapperBinding>(binding_inst_id);
+  llvm::Type* type = nullptr;
+  if (SemIR::IsRefCategory(SemIR::GetExprCategory(sem_ir(), binding_inst_id))) {
+    type = llvm::PointerType::get(llvm_context(), /*AddressSpace=*/0);
+  } else {
+    auto value_rep = SemIR::ValueRepr::ForType(sem_ir(), binding.type_id);
+    switch (value_rep.kind) {
+      case SemIR::ValueRepr::Unknown:
+      case SemIR::ValueRepr::Dependent:
+        CARBON_FATAL("Unexpected incomplete or dependent global binding: {0}",
+                     binding);
+      case SemIR::ValueRepr::None:
+        global_bindings_.Insert(binding_inst_id, nullptr);
+        return nullptr;
+      case SemIR::ValueRepr::Copy:
+        type = GetType(value_rep.type_id);
+        break;
+      case SemIR::ValueRepr::Pointer:
+        type = GetType(sem_ir().GetPointeeType(value_rep.type_id));
+        break;
+      case SemIR::ValueRepr::Custom:
+        CARBON_FATAL("TODO: Support global binding with custom value repr");
+    }
+  }
 
-auto FileContext::PrepareGlobalLetDefinitions() -> void {
-  for (auto [index, binding] : llvm::enumerate(global_let_bindings_)) {
-    if (binding.disposition != GlobalLetBinding::Disposition::Promote &&
-        binding.disposition != GlobalLetBinding::Disposition::PromoteObject) {
-      continue;
+  auto mangled_name =
+      mangler_.MangleGlobalBinding(binding.entity_name_id, binding_inst_id);
+  auto linkage = llvm::GlobalVariable::ExternalLinkage;
+  if (mangled_name.empty()) {
+    // If the variable doesn't have an externally-visible name, demote it to
+    // internal linkage and invent a plausible name that shouldn't collide with
+    // any of our real manglings.
+    linkage = llvm::GlobalVariable::InternalLinkage;
+    if (inst_namer_) {
+      mangled_name =
+          ("let.anon" + inst_namer_->GetUnscopedNameFor(binding_inst_id)).str();
     }
-    // Convert the declaration into a zero-initialized definition, exactly as
-    // `LowerGlobalVariables` does for `VarStorage` globals; the runtime
-    // store (or object copy) is emitted while lowering `__global_init`.
-    auto* llvm_var = GetOrCreateGlobalLetVariable(binding);
-    llvm_var->setInitializer(
-        llvm::Constant::getNullValue(llvm_var->getValueType()));
-    global_let_ctor_stores_.push_back(
-        {binding.ctor_key_id, static_cast<int32_t>(index)});
   }
-}
 
-auto FileContext::EmitGlobalLetStores(FunctionContext& ctor_context,
-                                      SemIR::InstId ctor_inst_id) -> void {
-  if (global_let_ctor_stores_.empty()) {
-    return;
-  }
-  for (auto [key_id, index] : global_let_ctor_stores_) {
-    if (key_id != ctor_inst_id) {
-      continue;
-    }
-    const auto& binding = global_let_bindings_[index];
-    // Lower the file-top-block conversion wrappers between the initializer
-    // and the bound value. They aren't part of any lowered block, so nothing
-    // else lowers them; a wrapper shared between bindings (one tuple
-    // temporary feeding several bindings) is lowered once.
-    for (auto chain_id : binding.chain) {
-      if (!ctor_context.HasLocal(chain_id)) {
-        ctor_context.LowerInst(chain_id);
-      }
-    }
-    // The bound value must be a ctor local now: either the ctor-resident
-    // initializer itself (`key_id == binding.value_id`) or the last wrapper
-    // lowered above. Anything else would route the `GetValue` below back
-    // through `TryEmitGlobalLetValue` and store the zero-initialized global
-    // into itself while still satisfying the post-ctor store count.
-    CARBON_CHECK(ctor_context.HasLocal(binding.value_id),
-                 "No lowered bound value for promoted `let` binding {0} ({1}) "
-                 "at its `__global_init` store point",
-                 binding.binding_id, sem_ir().insts().Get(binding.binding_id));
-    auto* global = GetOrCreateGlobalLetVariable(binding);
-    if (binding.disposition == GlobalLetBinding::Disposition::Promote) {
-      ctor_context.StoreObject({.file = &sem_ir(), .type_id = binding.type_id},
-                               ctor_context.GetValue(binding.value_id), global);
-    } else {
-      // `PromoteObject`: the bound value's lowered value is a pointer to the
-      // object (its value representation), so fill the backing global with a
-      // memcpy of the object representation — the same copy shape
-      // `CopyObject` emits for by-copy initialization, licensed by the
-      // design's as-if copy rule for values (docs/design/values.md): the
-      // source is the binding's own materialized temporary, which nothing
-      // can alias.
-      ctor_context.CopyObject({.file = &sem_ir(), .type_id = binding.type_id},
-                              ctor_context.GetValue(binding.value_id), global);
-    }
-    ++global_let_stores_emitted_;
-  }
+  auto* global_var = new llvm::GlobalVariable(
+      llvm_module(), type, /*isConstant=*/false, linkage,
+      /*Initializer=*/nullptr, mangled_name);
+  global_bindings_.Insert(binding_inst_id, global_var);
+  return global_var;
 }
 
 auto FileContext::GetLocForDI(SemIR::InstId inst_id) -> Context::LocForDI {
@@ -1320,8 +1194,19 @@ auto FileContext::BuildVtable(const SemIR::Vtable& vtable,
     -> llvm::Constant* {
   const auto& class_info = sem_ir().classes().Get(vtable.class_id);
   if (!vtable.carbon_native_vtable) {
-    const auto* clang_decl =
-        sem_ir().clang_decls().Lookup(class_info.first_decl_id());
+    // Find the clang decl corresponding to this vtable and specific. For
+    // generic classes this will be a `ClassTemplateSpecializationDecl`,
+    // otherwise it will be a regular `CXXRecordDecl`.
+    auto lookup_id = SemIR::InstId::None;
+    if (class_info.generic_id.has_value()) {
+      SemIR::ClassType class_type{SemIR::TypeType::TypeId, vtable.class_id,
+                                  specific_id};
+      auto const_id = sem_ir().constants().Get(class_type);
+      lookup_id = sem_ir().constant_values().GetInstId(const_id);
+    } else {
+      lookup_id = class_info.first_decl_id();
+    }
+    const auto* clang_decl = sem_ir().clang_decls().Lookup(lookup_id);
     CARBON_CHECK(clang_decl, "Missing Clang declaration for class {0}",
                  class_info.name_id);
     auto* cxx_record_decl = cast<clang::CXXRecordDecl>(clang_decl->key.decl);

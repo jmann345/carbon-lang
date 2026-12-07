@@ -23,9 +23,13 @@ choice OptInt {
 }
 
 fn F(o: OptInt) -> i32 {
-  // CHECK:STDERR: fail_nonexhaustive_payload_literal.carbon:[[@LINE+4]]:3: error: `match` on choice `OptInt` has no `default` arm and does not cover alternative `.Some` [MatchNonexhaustive]
-  // CHECK:STDERR:   match (o) {
-  // CHECK:STDERR:   ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_nonexhaustive_payload_literal.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   match (o) {
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `match` on choice `OptInt` has no `default` arm and does not cover
+  // CHECK:STDERR:        ·      ┃        alternative `.Some`
+  // CHECK:STDERR:        ·      ┃        [MatchNonexhaustive]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (o) {
     case .Some(42) => { return 1; }

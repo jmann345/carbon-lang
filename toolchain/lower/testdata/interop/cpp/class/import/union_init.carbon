@@ -41,33 +41,32 @@ fn F() -> i32 {
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CF.Main() #0 !dbg !12 {
+// CHECK:STDOUT: define i32 @_CF.Main() #0 !dbg !9 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %u.var = alloca [4 x i8], align 4, !dbg !15
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %u.var), !dbg !15
-// CHECK:STDOUT:   %.loc7_28.3.a = getelementptr inbounds nuw [4 x i8], ptr %u.var, i32 0, i32 0, !dbg !16
-// CHECK:STDOUT:   store i32 1, ptr %.loc7_28.3.a, align 4, !dbg !16
-// CHECK:STDOUT:   %.loc8_11.1.b = getelementptr inbounds nuw [4 x i8], ptr %u.var, i32 0, i32 0, !dbg !18
-// CHECK:STDOUT:   %.loc8_11.2 = load i32, ptr %.loc8_11.1.b, align 4, !dbg !18
-// CHECK:STDOUT:   call void @"_CSelfDestruct.23657c20054f6653:core.Destroy.Core"(ptr %u.var), !dbg !15
+// CHECK:STDOUT:   %u.var = alloca [4 x i8], align 4, !dbg !12
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %u.var), !dbg !12
+// CHECK:STDOUT:   %.loc7_28.3.a = getelementptr inbounds nuw [4 x i8], ptr %u.var, i32 0, i32 0, !dbg !13
+// CHECK:STDOUT:   store i32 1, ptr %.loc7_28.3.a, align 4, !dbg !13
+// CHECK:STDOUT:   %.loc8_11.1.b = getelementptr inbounds nuw [4 x i8], ptr %u.var, i32 0, i32 0, !dbg !15
+// CHECK:STDOUT:   %.loc8_11.2 = load i32, ptr %.loc8_11.1.b, align 4, !dbg !15
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f6a879fd78573e32(ptr %u.var), !dbg !12
 // CHECK:STDOUT:   ret i32 %.loc8_11.2, !dbg !19
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_CSelfDestruct.23657c20054f6653:core.Destroy.Core"(ptr %self) #0 !dbg !20 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !22
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.f6a879fd78573e32(ptr %t) #0 !dbg !21 {
+// CHECK:STDOUT:   ret void, !dbg !26
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
-// CHECK:STDOUT: !llvm.module.flags = !{!24, !25, !26, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!31}
+// CHECK:STDOUT: !llvm.module.flags = !{!28, !29, !30, !31, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!36}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -76,24 +75,26 @@ fn F() -> i32 {
 // CHECK:STDOUT: !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
 // CHECK:STDOUT: !7 = !{!6}
 // CHECK:STDOUT: !8 = !DISubroutineType(types: !7)
-// CHECK:STDOUT: !9 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
-// CHECK:STDOUT: !10 = !{null, !9}
-// CHECK:STDOUT: !11 = !DISubroutineType(types: !10)
-// CHECK:STDOUT: !12 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !4, line: 6, type: !8, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !15 = !DILocation(line: 7, column: 3, scope: !12)
-// CHECK:STDOUT: !16 = !DILocation(line: 7, column: 21, scope: !12)
-// CHECK:STDOUT: !18 = !DILocation(line: 8, column: 10, scope: !12)
-// CHECK:STDOUT: !19 = !DILocation(line: 8, column: 3, scope: !12)
-// CHECK:STDOUT: !20 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.23657c20054f6653:core.Destroy.Core", scope: null, file: !4, line: 7, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !23)
-// CHECK:STDOUT: !21 = !DILocalVariable(arg: 1, scope: !20, type: !9)
-// CHECK:STDOUT: !22 = !DILocation(line: 7, column: 3, scope: !20)
-// CHECK:STDOUT: !23 = !{!21}
-// CHECK:STDOUT: !24 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !25 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !26 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !27 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !28 = !{!"omnipotent char", !27, i64 0}
-// CHECK:STDOUT: !29 = !{!"int", !28, i64 0}
-// CHECK:STDOUT: !30 = !{!"__libc_errno", !29, i64 0}
-// CHECK:STDOUT: !31 = !{!30, !29, i64 0}
+// CHECK:STDOUT: !9 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !4, line: 6, type: !8, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !12 = !DILocation(line: 7, column: 3, scope: !9)
+// CHECK:STDOUT: !13 = !DILocation(line: 7, column: 21, scope: !9)
+// CHECK:STDOUT: !15 = !DILocation(line: 8, column: 10, scope: !9)
+// CHECK:STDOUT: !16 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !17 = !{null, !16}
+// CHECK:STDOUT: !18 = !DISubroutineType(types: !17)
+// CHECK:STDOUT: !19 = !DILocation(line: 8, column: 3, scope: !9)
+// CHECK:STDOUT: !20 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !21 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f6a879fd78573e32", scope: null, file: !20, line: 36, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !27)
+// CHECK:STDOUT: !22 = !DILocalVariable(arg: 1, scope: !21, type: !16)
+// CHECK:STDOUT: !26 = !DILocation(line: 36, column: 1, scope: !21)
+// CHECK:STDOUT: !27 = !{!22}
+// CHECK:STDOUT: !28 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !29 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !30 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !31 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !32 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !33 = !{!"omnipotent char", !32, i64 0}
+// CHECK:STDOUT: !34 = !{!"int", !33, i64 0}
+// CHECK:STDOUT: !35 = !{!"__libc_errno", !34, i64 0}
+// CHECK:STDOUT: !36 = !{!35, !34, i64 0}
 // CHECK:STDOUT:

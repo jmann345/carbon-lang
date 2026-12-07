@@ -53,8 +53,8 @@ fn Call() -> i32 {
 // CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!1, !30}
-// CHECK:STDOUT: !llvm.module.flags = !{!14, !15, !42, !43, !44}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!49}
+// CHECK:STDOUT: !llvm.module.flags = !{!14, !15, !42, !43, !44, !45}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!50}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !0 = !DIFile(filename: "<carbon Cpp imports>", directory: "", checksumkind: CSK_MD5, checksum: "9eecb7db59d16c80417c72d1e1f4fbf1")
 // CHECK:STDOUT: !1 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !0, isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
@@ -74,12 +74,13 @@ fn Call() -> i32 {
 // CHECK:STDOUT: !38 = distinct !DILexicalBlock(scope: !36, file: !2, line: 18, column: 5)
 // CHECK:STDOUT: !40 = !DILocation(line: 18, column: 5, scope: !38, atomGroup: 1, atomRank: 1)
 // CHECK:STDOUT: !41 = !DILocation(line: 18, column: 5, scope: !38, atomGroup: 1, atomRank: 2)
-// CHECK:STDOUT: !42 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !43 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !44 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !45 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !46 = !{!"omnipotent char", !45, i64 0}
-// CHECK:STDOUT: !47 = !{!"int", !46, i64 0}
-// CHECK:STDOUT: !48 = !{!"__libc_errno", !47, i64 0}
-// CHECK:STDOUT: !49 = !{!48, !47, i64 0}
+// CHECK:STDOUT: !42 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !43 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !44 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !45 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !46 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !47 = !{!"omnipotent char", !46, i64 0}
+// CHECK:STDOUT: !48 = !{!"int", !47, i64 0}
+// CHECK:STDOUT: !49 = !{!"__libc_errno", !48, i64 0}
+// CHECK:STDOUT: !50 = !{!49, !48, i64 0}
 // CHECK:STDOUT:

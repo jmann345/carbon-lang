@@ -14,9 +14,12 @@
 
 fn f() -> i32 {
   match (true) {
-    // CHECK:STDERR: fail_default_guard_recovery_midlist.carbon:[[@LINE+4]]:16: error: expected `(` after `if` [ExpectedMatchCaseGuardOpenParen]
-    // CHECK:STDERR:     default if true => { return 1; }
-    // CHECK:STDERR:                ^~~~
+    // CHECK:STDERR:        ╭─┤ fail_default_guard_recovery_midlist.carbon:[[@LINE+7]]:16
+    // CHECK:STDERR: ->     │     default if true => { return 1; }
+    // CHECK:STDERR:        ·                ┳
+    // CHECK:STDERR:        ·                ┗━━┫ error: expected `(` after `if`
+    // CHECK:STDERR:        ·                   ┃        [ExpectedMatchCaseGuardOpenParen]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     default if true => { return 1; }
     case x: bool if (x) => { return 2; }

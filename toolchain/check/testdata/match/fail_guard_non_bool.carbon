@@ -16,12 +16,16 @@
 
 fn F(x: i32) -> i32 {
   match (x) {
-    // CHECK:STDERR: fail_guard_non_bool.carbon:[[@LINE+7]]:16: error: cannot implicitly convert expression of type `i32` to `bool` [ConversionFailure]
-    // CHECK:STDERR:     case 0 if (x + 1) => { return 1; }
-    // CHECK:STDERR:                ^~~~~
-    // CHECK:STDERR: fail_guard_non_bool.carbon:[[@LINE+4]]:16: note: type `i32` does not implement interface `Core.ImplicitAs(bool)` [MissingImplInMemberAccessInContext]
-    // CHECK:STDERR:     case 0 if (x + 1) => { return 1; }
-    // CHECK:STDERR:                ^~~~~
+    // CHECK:STDERR:        ╭─┤ fail_guard_non_bool.carbon:[[@LINE+11]]:16
+    // CHECK:STDERR: ->     │     case 0 if (x + 1) => { return 1; }
+    // CHECK:STDERR:        ·                ┳━━━━
+    // CHECK:STDERR:        ·                ┗━━┫ error: cannot implicitly convert expression of type `i32` to
+    // CHECK:STDERR:        ·                │  ┃        `bool`
+    // CHECK:STDERR:        ·                │  ┃        [ConversionFailure]
+    // CHECK:STDERR:        ·                ╰────┤ type `i32` does not implement interface
+    // CHECK:STDERR:        ·                     │ `Core.ImplicitAs(bool)`
+    // CHECK:STDERR:        ·                     │ [MissingImplInMemberAccessInContext]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case 0 if (x + 1) => { return 1; }
     default => { return 0; }

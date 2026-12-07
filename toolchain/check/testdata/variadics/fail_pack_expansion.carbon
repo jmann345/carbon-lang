@@ -16,12 +16,13 @@ library "[[@TEST_NAME]]";
 fn Consume(x: i64);
 
 fn F(... each n: i64) {
-  // CHECK:STDERR: fail_nested.carbon:[[@LINE+7]]:7: error: pack expansion cannot contain another pack expansion [NestedPackExpansion]
-  // CHECK:STDERR:   ... ... Consume(each n);
-  // CHECK:STDERR:       ^~~
-  // CHECK:STDERR: fail_nested.carbon:[[@LINE+4]]:3: note: enclosing pack expansion is here [EnclosingPackExpansion]
-  // CHECK:STDERR:   ... ... Consume(each n);
-  // CHECK:STDERR:   ^~~
+  // CHECK:STDERR:        ╭─┤ fail_nested.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   ... ... Consume(each n);
+  // CHECK:STDERR:        ·   ─┬─ ━┳━
+  // CHECK:STDERR:        ·    │   ┗━━┫ error: pack expansion cannot contain another pack expansion
+  // CHECK:STDERR:        ·    │      ┃        [NestedPackExpansion]
+  // CHECK:STDERR:        ·    ╰────────┤ enclosing pack expansion is here [EnclosingPackExpansion]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ... ... Consume(each n);
 }
@@ -32,9 +33,12 @@ library "[[@TEST_NAME]]";
 fn Consume(x: i64);
 
 fn F(... unused each n: i64) {
-  // CHECK:STDERR: fail_without_each_name.carbon:[[@LINE+4]]:3: error: pack expansion does not use any each-name [PackExpansionWithoutEachName]
-  // CHECK:STDERR:   ... Consume(1);
-  // CHECK:STDERR:   ^~~
+  // CHECK:STDERR:        ╭─┤ fail_without_each_name.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   ... Consume(1);
+  // CHECK:STDERR:        ·   ━┳━
+  // CHECK:STDERR:        ·    ┗━━┫ error: pack expansion does not use any each-name
+  // CHECK:STDERR:        ·       ┃        [PackExpansionWithoutEachName]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ... Consume(1);
 }
@@ -42,12 +46,15 @@ fn F(... unused each n: i64) {
 // --- fail_two_pack_patterns.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_two_pack_patterns.carbon:[[@LINE+7]]:23: error: parameter list can contain at most one pack expansion pattern [MultiplePackExpansionPatterns]
-// CHECK:STDERR: fn F(... each a: i64, ... each b: i64);
-// CHECK:STDERR:                       ^~~
-// CHECK:STDERR: fail_two_pack_patterns.carbon:[[@LINE+4]]:6: note: previous pack expansion pattern is here [PreviousPackExpansionPattern]
-// CHECK:STDERR: fn F(... each a: i64, ... each b: i64);
-// CHECK:STDERR:      ^~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_two_pack_patterns.carbon:[[@LINE+10]]:23
+// CHECK:STDERR: ->     │ fn F(... each a: i64, ... each b: i64);
+// CHECK:STDERR:        ·      ───────┬───────  ┳━━
+// CHECK:STDERR:        ·             │         ┗━━┫ error: parameter list can contain at most one pack
+// CHECK:STDERR:        ·             │            ┃        expansion pattern
+// CHECK:STDERR:        ·             │            ┃        [MultiplePackExpansionPatterns]
+// CHECK:STDERR:        ·             ╰──────────────┤ previous pack expansion pattern is here
+// CHECK:STDERR:        ·                            │ [PreviousPackExpansionPattern]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(... each a: i64, ... each b: i64);
 
@@ -55,9 +62,11 @@ fn F(... each a: i64, ... each b: i64);
 library "[[@TEST_NAME]]";
 
 base class B {
-  // CHECK:STDERR: fail_variadic_virtual.carbon:[[@LINE+4]]:3: error: generic virtual function [GenericVirtual]
-  // CHECK:STDERR:   virtual fn F(self, ... each n: i64);
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_variadic_virtual.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   virtual fn F(self, ... each n: i64);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                     ┗━━┫ error: generic virtual function [GenericVirtual]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   virtual fn F(self, ... each n: i64);
 }
@@ -70,12 +79,16 @@ interface I;
 fn G(... unused each x: type) {}
 
 fn F(... each p: I*) {
-  // CHECK:STDERR: fail_incomplete_element.carbon:[[@LINE+7]]:5: error: forming a pack of incomplete type `I` [IncompleteTypeInPackExpansion]
-  // CHECK:STDERR:   G(... *each p);
-  // CHECK:STDERR:     ^~~~~~~~~~~
-  // CHECK:STDERR: fail_incomplete_element.carbon:[[@LINE-8]]:1: note: interface was forward declared here [InterfaceForwardDeclaredHere]
-  // CHECK:STDERR: interface I;
-  // CHECK:STDERR: ^~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_element.carbon:[[@LINE+11]]:5
+  // CHECK:STDERR:        │ interface I;
+  // CHECK:STDERR:        · ──────┬─────
+  // CHECK:STDERR:        ·       ╰──┤ interface was forward declared here [InterfaceForwardDeclaredHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   G(... *each p);
+  // CHECK:STDERR:        ·     ━━━━━┳━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: forming a pack of incomplete type `I`
+  // CHECK:STDERR:        ·             ┃        [IncompleteTypeInPackExpansion]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   G(... *each p);
 }
@@ -85,29 +98,43 @@ library "[[@TEST_NAME]]";
 
 interface I;
 
-// CHECK:STDERR: fail_incomplete_element_after_error.carbon:[[@LINE+7]]:17: error: parameter has incomplete type `«I; <pack arity>»` in function definition [IncompleteTypeInFunctionParam]
-// CHECK:STDERR: fn G(... unused each x: I) {}
-// CHECK:STDERR:                 ^~~~~~~~~
-// CHECK:STDERR: fail_incomplete_element_after_error.carbon:[[@LINE-5]]:1: note: interface was forward declared here [InterfaceForwardDeclaredHere]
-// CHECK:STDERR: interface I;
-// CHECK:STDERR: ^~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_incomplete_element_after_error.carbon:[[@LINE+12]]:17
+// CHECK:STDERR:        │ interface I;
+// CHECK:STDERR:        · ──────┬─────
+// CHECK:STDERR:        ·       ╰──┤ interface was forward declared here [InterfaceForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn G(... unused each x: I) {}
+// CHECK:STDERR:        ·                 ┳━━━━━━━━
+// CHECK:STDERR:        ·                 ┗━━┫ error: parameter has incomplete type `«I; <pack arity>»` in
+// CHECK:STDERR:        ·                    ┃        function definition
+// CHECK:STDERR:        ·                    ┃        [IncompleteTypeInFunctionParam]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn G(... unused each x: I) {}
 
-// CHECK:STDERR: fail_incomplete_element_after_error.carbon:[[@LINE+7]]:10: error: parameter has incomplete type `«I; <pack arity>»` in function definition [IncompleteTypeInFunctionParam]
-// CHECK:STDERR: fn F(... each p: I) {
-// CHECK:STDERR:          ^~~~~~~~~
-// CHECK:STDERR: fail_incomplete_element_after_error.carbon:[[@LINE-14]]:1: note: interface was forward declared here [InterfaceForwardDeclaredHere]
-// CHECK:STDERR: interface I;
-// CHECK:STDERR: ^~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_incomplete_element_after_error.carbon:[[@LINE+12]]:10
+// CHECK:STDERR:        │ interface I;
+// CHECK:STDERR:        · ──────┬─────
+// CHECK:STDERR:        ·       ╰──┤ interface was forward declared here [InterfaceForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F(... each p: I) {
+// CHECK:STDERR:        ·          ┳━━━━━━━━
+// CHECK:STDERR:        ·          ┗━━┫ error: parameter has incomplete type `«I; <pack arity>»` in
+// CHECK:STDERR:        ·             ┃        function definition
+// CHECK:STDERR:        ·             ┃        [IncompleteTypeInFunctionParam]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(... each p: I) {
-  // CHECK:STDERR: fail_incomplete_element_after_error.carbon:[[@LINE+7]]:5: error: forming a pack of incomplete type `I` [IncompleteTypeInPackExpansion]
-  // CHECK:STDERR:   G(... each p);
-  // CHECK:STDERR:     ^~~~~~~~~~
-  // CHECK:STDERR: fail_incomplete_element_after_error.carbon:[[@LINE-22]]:1: note: interface was forward declared here [InterfaceForwardDeclaredHere]
-  // CHECK:STDERR: interface I;
-  // CHECK:STDERR: ^~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_element_after_error.carbon:[[@LINE+11]]:5
+  // CHECK:STDERR:        │ interface I;
+  // CHECK:STDERR:        · ──────┬─────
+  // CHECK:STDERR:        ·       ╰──┤ interface was forward declared here [InterfaceForwardDeclaredHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   G(... each p);
+  // CHECK:STDERR:        ·     ━━━━━┳━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: forming a pack of incomplete type `I`
+  // CHECK:STDERR:        ·             ┃        [IncompleteTypeInPackExpansion]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   G(... each p);
 }

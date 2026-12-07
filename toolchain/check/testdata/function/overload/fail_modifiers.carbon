@@ -19,9 +19,12 @@
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_on_class.carbon:[[@LINE+4]]:1: error: `overload` not allowed on `class` declaration [ModifierNotAllowedOnDeclaration]
-// CHECK:STDERR: overload class C {}
-// CHECK:STDERR: ^~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_on_class.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ overload class C {}
+// CHECK:STDERR:        · ━━━━┳━━━
+// CHECK:STDERR:        ·     ┗━━┫ error: `overload` not allowed on `class` declaration
+// CHECK:STDERR:        ·        ┃        [ModifierNotAllowedOnDeclaration]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 overload class C {}
 
@@ -30,12 +33,13 @@ overload class C {}
 library "[[@TEST_NAME]]";
 
 base class B {
-  // CHECK:STDERR: fail_with_virtual.carbon:[[@LINE+7]]:11: error: `overload` not allowed on declaration with `virtual` [ModifierNotAllowedWith]
-  // CHECK:STDERR:   virtual overload fn F(self);
-  // CHECK:STDERR:           ^~~~~~~~
-  // CHECK:STDERR: fail_with_virtual.carbon:[[@LINE+4]]:3: note: `virtual` previously appeared here [ModifierPrevious]
-  // CHECK:STDERR:   virtual overload fn F(self);
-  // CHECK:STDERR:   ^~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_with_virtual.carbon:[[@LINE+8]]:11
+  // CHECK:STDERR: ->     │   virtual overload fn F(self);
+  // CHECK:STDERR:        ·   ───┬─── ━━━━┳━━━
+  // CHECK:STDERR:        ·      │        ┗━━┫ error: `overload` not allowed on declaration with `virtual`
+  // CHECK:STDERR:        ·      │           ┃        [ModifierNotAllowedWith]
+  // CHECK:STDERR:        ·      ╰─────────────┤ `virtual` previously appeared here [ModifierPrevious]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   virtual overload fn F(self);
 }
@@ -45,16 +49,20 @@ base class B {
 library "[[@TEST_NAME]]";
 
 base class B2 {
-  // CHECK:STDERR: fail_with_impl.carbon:[[@LINE+11]]:8: error: `overload` not allowed on declaration with `impl` [ModifierNotAllowedWith]
-  // CHECK:STDERR:   impl overload fn F(self);
-  // CHECK:STDERR:        ^~~~~~~~
-  // CHECK:STDERR: fail_with_impl.carbon:[[@LINE+8]]:3: note: `impl` previously appeared here [ModifierPrevious]
-  // CHECK:STDERR:   impl overload fn F(self);
-  // CHECK:STDERR:   ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_with_impl.carbon:[[@LINE+15]]:8
+  // CHECK:STDERR: ->     │   impl overload fn F(self);
+  // CHECK:STDERR:        ·   ──┬─ ━━━━┳━━━
+  // CHECK:STDERR:        ·     │      ┗━━┫ error: `overload` not allowed on declaration with `impl`
+  // CHECK:STDERR:        ·     │         ┃        [ModifierNotAllowedWith]
+  // CHECK:STDERR:        ·     ╰───────────┤ `impl` previously appeared here [ModifierPrevious]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_with_impl.carbon:[[@LINE+4]]:3: error: `impl` not allowed on `fn` declaration [ModifierNotAllowedOnDeclaration]
-  // CHECK:STDERR:   impl overload fn F(self);
-  // CHECK:STDERR:   ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_with_impl.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   impl overload fn F(self);
+  // CHECK:STDERR:        ·   ━━┳━
+  // CHECK:STDERR:        ·     ┗━━┫ error: `impl` not allowed on `fn` declaration
+  // CHECK:STDERR:        ·        ┃        [ModifierNotAllowedOnDeclaration]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   impl overload fn F(self);
 }
@@ -63,12 +71,13 @@ base class B2 {
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_with_export.carbon:[[@LINE+7]]:8: error: `overload` not allowed on declaration with `export` [ModifierNotAllowedWith]
-// CHECK:STDERR: export overload fn E();
-// CHECK:STDERR:        ^~~~~~~~
-// CHECK:STDERR: fail_with_export.carbon:[[@LINE+4]]:1: note: `export` previously appeared here [ModifierPrevious]
-// CHECK:STDERR: export overload fn E();
-// CHECK:STDERR: ^~~~~~
+// CHECK:STDERR:        ╭─┤ fail_with_export.carbon:[[@LINE+8]]:8
+// CHECK:STDERR: ->     │ export overload fn E();
+// CHECK:STDERR:        · ───┬── ━━━━┳━━━
+// CHECK:STDERR:        ·    │       ┗━━┫ error: `overload` not allowed on declaration with `export`
+// CHECK:STDERR:        ·    │          ┃        [ModifierNotAllowedWith]
+// CHECK:STDERR:        ·    ╰────────────┤ `export` previously appeared here [ModifierPrevious]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 export overload fn E();
 
@@ -76,12 +85,13 @@ export overload fn E();
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_order.carbon:[[@LINE+7]]:10: error: `private` must appear before `overload` [ModifierMustAppearBefore]
-// CHECK:STDERR: overload private fn H();
-// CHECK:STDERR:          ^~~~~~~
-// CHECK:STDERR: fail_order.carbon:[[@LINE+4]]:1: note: `overload` previously appeared here [ModifierPrevious]
-// CHECK:STDERR: overload private fn H();
-// CHECK:STDERR: ^~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_order.carbon:[[@LINE+8]]:10
+// CHECK:STDERR: ->     │ overload private fn H();
+// CHECK:STDERR:        · ────┬─── ━━━┳━━━
+// CHECK:STDERR:        ·     │       ┗━━┫ error: `private` must appear before `overload`
+// CHECK:STDERR:        ·     │          ┃        [ModifierMustAppearBefore]
+// CHECK:STDERR:        ·     ╰────────────┤ `overload` previously appeared here [ModifierPrevious]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 overload private fn H();
 
@@ -89,11 +99,11 @@ overload private fn H();
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_repeated.carbon:[[@LINE+7]]:10: error: `overload` repeated on declaration [ModifierRepeated]
-// CHECK:STDERR: overload overload fn I();
-// CHECK:STDERR:          ^~~~~~~~
-// CHECK:STDERR: fail_repeated.carbon:[[@LINE+4]]:1: note: `overload` previously appeared here [ModifierPrevious]
-// CHECK:STDERR: overload overload fn I();
-// CHECK:STDERR: ^~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_repeated.carbon:[[@LINE+7]]:10
+// CHECK:STDERR: ->     │ overload overload fn I();
+// CHECK:STDERR:        · ────┬─── ━━━━┳━━━
+// CHECK:STDERR:        ·     │        ┗━━┫ error: `overload` repeated on declaration [ModifierRepeated]
+// CHECK:STDERR:        ·     ╰─────────────┤ `overload` previously appeared here [ModifierPrevious]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 overload overload fn I();

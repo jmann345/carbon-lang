@@ -199,7 +199,15 @@ static auto CheckQuestionPreflight(Context& context,
   }
 
   const auto& function = GetCurrentFunctionForReturn(context);
-  auto return_type_id = function.GetDeclaredReturnType(context.sem_ir());
+  // Fork (EH-A, D4; UA-3 review fold RR1-M1): a return type that is still
+  // being deduced (`-> auto` or a terse `=>` body) is not a declared one, and
+  // the function's return information must not be queried while the deduction
+  // is pending (`GetDeclaredReturnType` CHECK-fails), as return.cpp's own
+  // guards do.
+  bool return_type_is_pending = function.has_pending_deduced_return_type();
+  auto return_type_id = return_type_is_pending
+                            ? SemIR::TypeId::None
+                            : function.GetDeclaredReturnType(context.sem_ir());
   // D4: no auto-return functions — `?` needs a declared return type to
   // rebuild through `FromBreak`.
   if (!return_type_id.has_value()) {
@@ -207,7 +215,11 @@ static auto CheckQuestionPreflight(Context& context,
                       "`?` requires the enclosing function to have a declared "
                       "return type that implements `Core.Try`");
     auto diag = context.emitter().Build(node_id, QuestionNoDeclaredReturnType);
-    NoteNoReturnTypeProvided(diag, function);
+    if (return_type_is_pending) {
+      NoteReturnTypeIsDeduced(diag, function);
+    } else {
+      NoteNoReturnTypeProvided(diag, function);
+    }
     diag.Emit();
     return {.return_type_id = SemIR::TypeId::None};
   }
@@ -358,15 +370,16 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
   // `Core.ControlFlow(C, B)` specific with the impl's associated constants
   // substituted; the desugar reads `C` and `B` off that type below, never
   // off the witness directly.
-  auto branch_call_id = BuildUnaryOperator(
-      context, node_id,
-      {.interface_name = CoreIdentifier::Try,
-       .op_name = CoreIdentifier::Branch},
-      operand_id, /*diagnose=*/true, [&](auto& builder) {
-        CARBON_DIAGNOSTIC(QuestionOperandNotTry, Context,
-                          "operand of `?` does not implement `Core.Try`");
-        builder.Context(node_id, QuestionOperandNotTry);
-      });
+  auto branch_call_id =
+      BuildUnaryOperator(context, node_id,
+                         {.interface_name = CoreIdentifier::Try,
+                          .op_name = CoreIdentifier::Branch},
+                         operand_id, /*diagnose=*/true, [&](auto& builder) {
+                           CARBON_DIAGNOSTIC_CONTEXT(
+                               QuestionOperandNotTry,
+                               "operand of `?` does not implement `Core.Try`");
+                           builder.Attach(node_id, QuestionOperandNotTry);
+                         });
   if (branch_call_id == SemIR::ErrorInst::InstId) {
     context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
     return true;
@@ -430,13 +443,14 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
           if (!catching_callee_id.has_value()) {
             return;
           }
-          CARBON_DIAGNOSTIC(QuestionCppCatchingImportNote, Context,
-                            "operand of `?` is a call to potentially-throwing "
-                            "C++ function `{0}`; a thrown exception propagates "
-                            "as `Cpp.Exception`",
-                            SemIR::NameId);
-          builder.Context(node_id, QuestionCppCatchingImportNote,
-                          context.functions().Get(catching_callee_id).name_id);
+          CARBON_DIAGNOSTIC_CONTEXT(
+              QuestionCppCatchingImportNote,
+              "operand of `?` is a call to potentially-throwing "
+              "C++ function `{0}`; a thrown exception propagates "
+              "as `Cpp.Exception`",
+              SemIR::NameId);
+          builder.Attach(node_id, QuestionCppCatchingImportNote,
+                         context.functions().Get(catching_callee_id).name_id);
         });
     auto bound_from_break_id = PerformCompoundMemberAccess(
         context, SemIR::LocId(node_id),

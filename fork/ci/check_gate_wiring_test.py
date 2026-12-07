@@ -132,6 +132,10 @@ class PolicyTest(unittest.TestCase):
         )
         # A job that is missing from the results did not succeed.
         self.assertFalse(allows({"lint": "success"}, none, "pull_request"))
+        # Nor does an output that is missing excuse a skip.
+        skipped = {**ok, "toolchain-gate": "skipped"}
+        self.assertFalse(allows(skipped, {HAS_CPP: "false"}, "pull_request"))
+        self.assertFalse(allows(skipped, {}, "pull_request"))
 
     def test_manual_dispatch_and_other_events(self) -> None:
         ok = {job: "success" for job in GATE_JOBS}
@@ -620,8 +624,9 @@ class AggregatorTest(WorkflowTest):
         self.assertEqual(self.step["run"], script)
         self.assertEqual(script.count(start), 1)
         # An early exit for a diff without C++ files, which would pass a
-        # failed Bazel job. A check that ran the script on sample inputs
-        # accepted it; any difference from the generated text is an error.
+        # failed Bazel job. Running the script on sample inputs need not hit
+        # that case, which is why the text is compared with the generated
+        # one and any difference is an error.
         early_exit = (
             'case "$TIDY_RESULT:$HAS_CPP" in\n'
             '  skipped:false) echo "no C++ file in the diff"; exit 0 ;;\n'
@@ -938,9 +943,10 @@ class ClassifierTest(WorkflowTest):
         self.assertEqual(self.errors(), [])
 
     def test_job_keys_that_change_how_a_step_runs(self) -> None:
-        # Each of these changes how the fixed steps run. With `BASH_ENV` set
-        # to a file that defines a function `python3`, the classifying step
-        # reports `code=false` for a diff with code.
+        # A key outside the allowed ones is refused whatever its value, the
+        # empty `env` included. Most of these change how the fixed steps run:
+        # with `BASH_ENV` set to a file that defines a function `python3`, the
+        # classifying step reports `code=false` for a diff with code.
         for key, value in (
             ("env", {"BASH_ENV": "fork/ci/profile.sh"}),
             ("env", {"PYTHONPATH": "fork/ci"}),
@@ -1082,6 +1088,10 @@ class OtherNamesTest(WorkflowTest):
             "The Gate Result",
             "'Gate Result'",
             "lint/Gate Result",
+            # Punctuation next to the name does not make it another word.
+            "Gate Result.",
+            "Gate Result-2",
+            "(Gate Result)",
         ):
             with self.subTest(name=name):
                 self.setUp()
@@ -1093,14 +1103,17 @@ class OtherNamesTest(WorkflowTest):
     ) -> None:
         # The name is looked for as whole words. Upstream's workflow files
         # are read too, and a job of theirs named like one of these must not
-        # fail the lint job here.
+        # fail the lint job here. A letter, a digit or an underscore next to
+        # the name makes it another word, on either side and in any script.
         for name in (
             "Aggregate Result",
-            "Investigate results",
-            "Propagate result",
             "Gate Results",
-            "Gate_Result",
-            "GateResult",
+            "Gate Result2",
+            "2Gate Result",
+            "Gate Result_",
+            "_Gate Result",
+            "Gate Result\u00e9",
+            "\u00e9Gate Result",
         ):
             with self.subTest(name=name):
                 self.setUp()
@@ -1472,7 +1485,8 @@ class CommandLineTest(unittest.TestCase):
         self.assertIn("check_gate_wiring: OK", done.stdout)
         # The line says what was read, and how many files.
         self.assertIn(
-            f"in the {len(_WORKFLOWS)} workflow files contains `Gate Result`",
+            f"in the {len(_WORKFLOWS)} workflow files holds `Gate Result` as "
+            "whole words",
             done.stdout,
         )
         self.assertNotIn("live ruleset", done.stdout)

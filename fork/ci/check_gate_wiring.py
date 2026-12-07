@@ -44,8 +44,10 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #     that excuse a skipped job are the classifying step's. That step takes
 #     `HEAD^1` as the base revision, which holds only in the checkout a
 #     pull_request run gets by default;
-#   - no job name in any workflow file contains the required name, and no
-#     other job name of fork_ci.yaml is an expression;
+#   - no other job name in any workflow file holds the required name as
+#     whole words, in any case and spacing (`Gate Result (lint)` does;
+#     `Gate Results` and `Aggregate Result` do not), and no other job name of
+#     fork_ci.yaml is an expression;
 #   - fork_ci.yaml's token is read-only, no job changes that, and the workflow
 #     sets no `defaults` or `env` for all jobs;
 #   - fork_ci.yaml is triggered only by a manual dispatch and by pull requests
@@ -196,8 +198,7 @@ CLASSIFIER_JOB_ACTIONS = frozenset(
     }
 )
 # The job's second step, which classifies the diff with the base revision's
-# copy of the oracle guard when the base has one, and the two outputs of the
-# job that excuse a skipped job. All of it is fixed.
+# copy of the oracle guard when the base has one. Every key of it is fixed.
 CLASSIFIER_STEP: dict[str, str] = {
     "name": "Classify PR changes (default-on code gate + clangd-tidy list)",
     "id": "changes",
@@ -595,9 +596,10 @@ def check_workflows(workflows: dict[str, dict[str, Any]]) -> list[str]:
 
     # No job but the aggregator may carry the required name. A job without a
     # `name` reports under its id, which cannot hold a space. The name is
-    # looked for as whole words, in any case and spacing: that finds a copy
-    # of the aggregator's name expression, and it leaves alone a job that an
-    # upstream workflow might name `Aggregate Result`.
+    # looked for as whole words, in any case and spacing: a letter, a digit
+    # or an underscore next to it, of any script, makes it another word. That
+    # finds a copy of the aggregator's name expression, and it leaves alone a
+    # job that an upstream workflow might name `Aggregate Result`.
     required = re.compile(
         rf"(?<!\w){re.escape(_comparable(REQUIRED_CHECK))}(?!\w)"
     )
@@ -821,9 +823,9 @@ def main() -> int:
     print(
         f"check_gate_wiring: OK ({GATE_WORKFLOW} holds the generated "
         "aggregator job, the fixed checkout and classifying step, the fixed "
-        "triggers and a read-only token; no other literal job name in the "
-        f"{len(workflows)} workflow files contains `{REQUIRED_CHECK}`; the "
-        "ruleset record requires that check"
+        "triggers and a read-only token; no other job name in the "
+        f"{len(workflows)} workflow files holds `{REQUIRED_CHECK}` as whole "
+        "words; the ruleset record requires that check"
         + ("; the record matches the live ruleset" if args.live else "")
         + ")"
     )

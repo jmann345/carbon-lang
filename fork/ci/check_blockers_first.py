@@ -79,9 +79,7 @@ PASS0_ROW_RE = re.compile(
 GROUNDING_REF_RE = re.compile(
     r"(?:docs/design/|proposals/|toolchain/|core/)[A-Za-z0-9_./-]+"
 )
-FENCED_CODE_RE = re.compile(
-    r"(?m)^[ \t]*(```+|~~~+)[^\n]*\n.*?\n[ \t]*\1[ \t]*$", re.DOTALL
-)
+FENCE_OPEN_RE = re.compile(r"^[ \t]*(`{3,}|~{3,})([^\n]*)$")
 INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 
 
@@ -1021,11 +1019,11 @@ def _has_manifest_allow_trailer(
 
 def _is_wildcard_glob(pattern: str) -> bool:
     stripped = pattern.strip()
-    return (
-        stripped in WILDCARD_BRANCH_GLOBS
-        or stripped.startswith("*")
-        or stripped.rstrip("/*") == ""
-    )
+    if stripped in WILDCARD_BRANCH_GLOBS or "?" in stripped or "[" in stripped:
+        return True
+    body = stripped[4:] if stripped.startswith("dev/") else stripped
+    prefix = re.split(r"[*?\[\]]", body, maxsplit=1)[0]
+    return sum(1 for ch in prefix if ch.isalnum()) < 3
 
 
 def check_manifest_diff(
@@ -1143,13 +1141,29 @@ def check_manifest_diff(
 
     for entry in head_cfg.get("repo_blockers", []):
         nid = entry["id"]
-        if nid in base_state["all_nodes"]:
+        in_base = nid in base_state["all_nodes"]
+        was_resolved = in_base and base_state["resolved"][nid]
+        if in_base and not was_resolved:
             continue
+        if was_resolved:
+            base_clean = {
+                k: v
+                for k, v in base_state["all_nodes"][nid].items()
+                if k != "_section"
+            }
+            if entry == base_clean:
+                continue
+            if not evaluate_resolution_check(
+                repo, entry["resolution_check"], base_ref
+            ):
+                violations.append(
+                    f"Resurrected resolved repo blocker `{nid}` into an "
+                    "unresolved blocker"
+                )
         prio = entry.get("priority", 999)
-        if not isinstance(prio, int) or prio < 0:
+        if isinstance(prio, bool) or not isinstance(prio, int) or prio < 0:
             violations.append(
-                f"Added repo blocker `{nid}` with invalid negative priority "
-                f"{prio!r}"
+                f"Repo blocker `{nid}` has invalid priority {prio!r}"
             )
         bad_globs = [
             g
@@ -1158,15 +1172,19 @@ def check_manifest_diff(
         ]
         if bad_globs:
             violations.append(
-                f"Added repo blocker `{nid}` with wildcard "
+                f"Repo blocker `{nid}` has wildcard "
                 f"allowed_branch_globs ({bad_globs})"
             )
-        if min_active_prio is not None and isinstance(prio, int):
-            if prio < min_active_prio:
-                violations.append(
-                    f"Added repo blocker `{nid}` with priority {prio} "
-                    f"preempting existing active priority {min_active_prio}"
-                )
+        if (
+            min_active_prio is not None
+            and isinstance(prio, int)
+            and not isinstance(prio, bool)
+            and prio < min_active_prio
+        ):
+            violations.append(
+                f"Repo blocker `{nid}` priority {prio} preempts existing "
+                f"active priority {min_active_prio}"
+            )
 
     if violations and not _has_manifest_allow_trailer(repo, base_ref, head_ref):
         lines = [
@@ -1180,19 +1198,57 @@ def check_manifest_diff(
     return True, "fork/blockers.json manifest diff: OK"
 
 
-def _strip_markdown_code(text: str) -> str:
-    """Remove fenced code blocks and inline code spans before tag parsing."""
-    no_fenced = FENCED_CODE_RE.sub("", text)
-    return INLINE_CODE_RE.sub("", no_fenced)
+def _mask_match(match: re.Match[str]) -> str:
+    return re.sub(r"[^\n]", " ", match.group(0))
+
+
+def _mask_fenced_code(text: str) -> str:
+    """Replace fenced code blocks with spaces, preserving line/char offsets."""
+    out: list[str] = []
+    fence_char = ""
+    fence_len = 0
+    for line in text.splitlines(keepends=True):
+        body = line.rstrip("\r\n")
+        eol = line[len(body) :]
+        if not fence_char:
+            m = FENCE_OPEN_RE.match(body)
+            if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
+                fence_char = m.group(1)[0]
+                fence_len = len(m.group(1))
+                out.append(" " * len(body) + eol)
+                continue
+            out.append(line)
+        else:
+            out.append(" " * len(body) + eol)
+            stripped = body.strip()
+            if len(stripped) >= fence_len and set(stripped) == {fence_char}:
+                fence_char = ""
+                fence_len = 0
+    return "".join(out)
 
 
 def _has_external_merge_parent(
     repo: Path, base_ref: str, head_ref: str
 ) -> bool:
-    """Return True if base..head merges commits not reachable from base."""
+    """Return True if PR history merges commits not reachable from base.
+
+    When `head_ref` is GitHub Actions' synthetic PR merge commit
+    (`HEAD^1 == base_ref`, `HEAD^2 == PR_HEAD`), inspect `base_ref..HEAD^2`
+    so the synthetic merge itself never satisfies this check.
+    """
+    inspect_head = head_ref
+    base_sha = _git(repo, ["rev-parse", base_ref]).stdout.strip()
+    head_parents_res = _git(
+        repo, ["rev-list", "--parents", "-n", "1", head_ref]
+    )
+    if head_parents_res.returncode == 0 and base_sha:
+        parts = head_parents_res.stdout.strip().split()
+        if len(parts) == 3 and parts[1] == base_sha:
+            inspect_head = parts[2]
+
     res = _git(
         repo,
-        ["rev-list", "--merges", "--parents", f"{base_ref}..{head_ref}"],
+        ["rev-list", "--merges", "--parents", f"{base_ref}..{inspect_head}"],
     )
     if res.returncode != 0:
         return False
@@ -1277,18 +1333,19 @@ def check_design_gate(
             grounding_parts.append(_strip_touches_lines(body))
             continue
 
-        cleaned = _strip_markdown_code(body)
+        fenced_masked = _mask_fenced_code(body)
+        code_masked = INLINE_CODE_RE.sub(_mask_match, fenced_masked)
         tags: list[tuple[int, int, str, str]] = []
-        for m in DESIGN_GATE_TAG_RE.finditer(cleaned):
+        for m in DESIGN_GATE_TAG_RE.finditer(code_masked):
             tags.append((m.start(), m.end(), "design-gate", m.group(1)))
-        for m in REVIEW_TAG_RE.finditer(cleaned):
+        for m in REVIEW_TAG_RE.finditer(code_masked):
             tags.append((m.start(), m.end(), "review", m.group(1)))
         tags.sort(key=lambda item: item[0])
         for idx, (start, end, kind, verdict) in enumerate(tags):
             next_start = (
-                tags[idx + 1][0] if idx + 1 < len(tags) else len(cleaned)
+                tags[idx + 1][0] if idx + 1 < len(tags) else len(fenced_masked)
             )
-            section_text = cleaned[end:next_start]
+            section_text = fenced_masked[end:next_start]
             timeline.append((seq, kind, verdict, section_text))
             seq += 1
 
@@ -1729,7 +1786,70 @@ def run_self_test() -> int:
         m_shrink_glob["feature_dag"][0]["branch_globs"] = []
         _test_manifest_bypass(m_shrink_glob, "shrink-bglobs", fake_prose=True)
 
+        # Metacharacter wildcard globs & bool priority on new blockers.
+        for bad_glob, lbl in [("dev/[a-z]*", "glob-class"), ("?*", "glob-q")]:
+            m_meta = json.loads(json.dumps(cfg_open))
+            m_meta["repo_blockers"].append(
+                {
+                    "id": f"meta-{lbl}",
+                    "priority": 2,
+                    "summary": "meta glob",
+                    "allowed_branch_globs": [bad_glob],
+                    "resolution_check": {"kind": "file_exists", "path": "nope"},
+                }
+            )
+            _test_manifest_bypass(m_meta, lbl)
+
+        m_bool = json.loads(json.dumps(cfg_open))
+        m_bool["repo_blockers"].append(
+            {
+                "id": "bool-prio",
+                "priority": False,
+                "summary": "bool prio",
+                "allowed_branch_globs": ["dev/bool-prio-*"],
+                "resolution_check": {"kind": "file_exists", "path": "nope"},
+            }
+        )
+        _test_manifest_bypass(m_bool, "bool-prio")
+
+        # Resolved-blocker resurrection bypass without trailer MUST FAIL.
         assert _git(repo, ["checkout", "trunk"]).returncode == 0
+        cfg_with_res = json.loads(json.dumps(cfg_open))
+        cfg_with_res["repo_blockers"].append(
+            {
+                "id": "already-done",
+                "priority": 1,
+                "summary": "Done",
+                "allowed_branch_globs": ["dev/done-blk-*"],
+                "resolution_check": {
+                    "kind": "file_exists",
+                    "path": "upstream.txt",
+                },
+            }
+        )
+        (repo / "fork" / "blockers.json").write_text(
+            json.dumps(cfg_with_res), encoding="utf-8"
+        )
+        assert _git(repo, ["add", "fork/blockers.json"]).returncode == 0
+        assert _git(repo, ["commit", "-m", "add resolved blk"]).returncode == 0
+        res_base = _git(repo, ["rev-parse", "HEAD"]).stdout.strip()
+        m_resurrect = json.loads(json.dumps(cfg_with_res))
+        m_resurrect["repo_blockers"][1] = {
+            "id": "already-done",
+            "priority": 0,
+            "summary": "Resurrected",
+            "allowed_branch_globs": ["*"],
+            "resolution_check": {"kind": "file_exists", "path": "never.txt"},
+        }
+        (repo / "fork" / "blockers.json").write_text(
+            json.dumps(m_resurrect), encoding="utf-8"
+        )
+        assert _git(repo, ["add", "fork/blockers.json"]).returncode == 0
+        assert _git(repo, ["commit", "-m", "resurrect"]).returncode == 0
+        ok_r, reason_r = check_manifest_diff(repo, res_base, "HEAD")
+        assert not ok_r and "Resurrected" in reason_r, (ok_r, reason_r)
+        assert _git(repo, ["reset", "--hard", m_base]).returncode == 0
+
         weakened = json.loads(json.dumps(cfg_open))
         weakened["feature_dag"][0]["depends_on"] = []
         (repo / "fork" / "blockers.json").write_text(
@@ -1819,24 +1939,77 @@ def run_self_test() -> int:
         )
         assert not ok and "unverified upstream-sync" in reason, (ok, reason)
 
-        # Real merge commit pulling external parent passes upstream-sync exempt.
+        # Simulate GitHub Actions synthetic PR merge commit (HEAD^1 == BASE).
+        assert (
+            _git(repo, ["checkout", "-B", "fake-sync-pr", bug_sha]).returncode
+            == 0
+        )
+        (repo / "toolchain" / "fake.cpp").write_text("// f\n", encoding="utf-8")
+        assert _git(repo, ["add", "toolchain/fake.cpp"]).returncode == 0
+        assert _git(repo, ["commit", "-m", "fake sync commit"]).returncode == 0
+        fake_pr_head = _git(repo, ["rev-parse", "HEAD"]).stdout.strip()
+        assert (
+            _git(repo, ["checkout", "-B", "gh-synth-fake", bug_sha]).returncode
+            == 0
+        )
+        assert (
+            _git(
+                repo,
+                [
+                    "merge",
+                    "--no-ff",
+                    fake_pr_head,
+                    "-m",
+                    "synthetic github pr merge",
+                ],
+            ).returncode
+            == 0
+        )
+        ok, reason = check_design_gate(
+            repo, "HEAD^1", "HEAD", "dev/upstream-sync-fake", []
+        )
+        assert not ok and "unverified upstream-sync" in reason, (ok, reason)
+
+        # Real upstream-sync PR (PR_HEAD merges external commit) under GitHub
+        # synthetic PR merge commit MUST PASS.
         assert _git(repo, ["checkout", "-B", "ext-up", bug_sha]).returncode == 0
         (repo / "toolchain" / "ext.cpp").write_text("// up\n", encoding="utf-8")
         assert _git(repo, ["add", "toolchain/ext.cpp"]).returncode == 0
         assert _git(repo, ["commit", "-m", "upstream commit"]).returncode == 0
         ext_sha = _git(repo, ["rev-parse", "HEAD"]).stdout.strip()
-        assert _git(repo, ["checkout", "trunk"]).returncode == 0
+        assert (
+            _git(repo, ["checkout", "-B", "real-sync-pr", fix_sha]).returncode
+            == 0
+        )
         assert (
             _git(
                 repo, ["merge", "--no-ff", ext_sha, "-m", "merge upstream"]
             ).returncode
             == 0
         )
-        sync_sha = _git(repo, ["rev-parse", "HEAD"]).stdout.strip()
+        real_pr_head = _git(repo, ["rev-parse", "HEAD"]).stdout.strip()
+        assert (
+            _git(repo, ["checkout", "-B", "gh-synth-real", bug_sha]).returncode
+            == 0
+        )
+        assert (
+            _git(
+                repo,
+                [
+                    "merge",
+                    "--no-ff",
+                    real_pr_head,
+                    "-m",
+                    "synthetic github pr merge",
+                ],
+            ).returncode
+            == 0
+        )
         ok, reason = check_design_gate(
-            repo, bug_sha, sync_sha, "dev/upstream-sync-real", []
+            repo, "HEAD^1", "HEAD", "dev/upstream-sync-real", []
         )
         assert ok and "exempt" in reason, (ok, reason)
+        assert _git(repo, ["checkout", "trunk"]).returncode == 0
 
         good_table = "\n".join(
             f"| A{i} | Check {i} | PASS | verified evidence |"
@@ -1847,6 +2020,54 @@ def run_self_test() -> int:
             "Grounded in toolchain/bug.cpp.\n"
             f"{good_table}\n"
         )
+
+        # Realistic SKILL.md comment with inline backticked paths & evidence
+        # (and only `Touches:` in pr_body) MUST PASS.
+        bt_rows = [
+            (
+                f"| A{i} | Check `{i}` | PASS "
+                "| Verified in `toolchain/bug.cpp`. |"
+            )
+            if i != 5
+            else (
+                "| A5 | Hardcoding vs. `Core` | PASS "
+                "| In `toolchain/bug.cpp`. |"
+            )
+            for i in range(1, 9)
+        ]
+        bt_approve = (
+            "<!-- design-gate: verdict=APPROVE -->\n\n"
+            "| ID | Check | Status | Evidence |\n"
+            "| --- | --- | --- | --- |\n" + "\n".join(bt_rows) + "\n"
+        )
+        ok, reason = check_design_gate(
+            repo,
+            bug_sha,
+            fix_sha,
+            "dev/fix-bug",
+            [
+                {"source": "pr_body", "body": "Touches: toolchain/bug.cpp"},
+                {"source": "comment", "body": bt_approve},
+            ],
+        )
+        assert ok, reason
+
+        # Empty fenced block before valid APPROVE + trailing fenced block
+        # MUST PASS.
+        empty_fence_approve = (
+            "```\n```\n"
+            + bt_approve
+            + "\n```markdown\n<!-- review: verdict=REDESIGN_FROM_SCRATCH -->\n"
+            "```\n"
+        )
+        ok, reason = check_design_gate(
+            repo,
+            bug_sha,
+            fix_sha,
+            "dev/fix-bug",
+            [{"source": "comment", "body": empty_fence_approve}],
+        )
+        assert ok, reason
 
         # Self-approval in pr_body MUST FAIL.
         ok, reason = check_design_gate(

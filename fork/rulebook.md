@@ -32,24 +32,31 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     across `//toolchain/...`, `//core/...`, `//common/...`, `//examples/...`,
     `//integration_tests/...`, and `//testing/...` with libc++ and LLVM
     assertions, monotonic conformance non-regression pinning `--verify-llvm-ir`,
-    and diff-scoped `clangd-tidy`). Run `deep-verify` (`--config=asan`,
-    `-c opt`, `--optimize=speed`, `macos-26`) on `trunk` after milestone merges
-    and treat any `deep-verify` failure as a P0 blocker. Never self-approve a
-    degraded local build.
--   **R3. Mechanically enforced anti-Goodhart, blockers-first, and Design
-    Gate.** `fork/ci/check_oracle_integrity.py` (from base revision) hard-fails
-    on deleted/moved/symlinked conformance programs or `.diff.cpp` oracles,
-    edited `.diff.cpp` bodies, adding `// SKIP:` or altering headers,
+    and diff-scoped `clangd-tidy`). Only the pull-request run counts: a manual
+    dispatch reports `Gate Result (manual dispatch, not a merge gate)`. GitHub
+    does not yet refuse a merge or push that breaks this rule: until the owner
+    enables the `trunk` ruleset the gate is advisory and the agents keep it
+    ([fork/process.md](/fork/process.md), "What is enforced where"). Run
+    `deep-verify` (`--config=asan`, `-c opt`, `--optimize=speed`, `macos-26`)
+    on `trunk` after milestone merges and treat any `deep-verify` failure as a
+    P0 blocker. Never self-approve a degraded local build.
+-   **R3. Anti-Goodhart, blockers-first, and Design Gate checks in CI.**
+    `fork/ci/check_oracle_integrity.py` (from base revision) fails `Fork CI` on
+    deleted/moved/symlinked conformance programs or `.diff.cpp` oracles, edited
+    `.diff.cpp` bodies, adding `// SKIP:` or altering headers,
     deleting/downgrading `testdata/` splits, adding `NOAUTOUPDATE` or
-    `SET-CHECK-SUBSET`, unauthorized edits to protected harness/skill/hook
-    files, untracked workflows, or scoreboard regressions. Legitimate oracle
-    edits need exact-path `ALLOW-ORACLE-CHANGE:` trailers on non-merge commits.
-    Never hand-edit golden `CHECK` lines — use `Fork CI` (`mode=autoupdate`).
-    `fork/ci/check_blockers_first.py` mechanically enforces blockers-first and
-    DAG order (`fork/blockers.json`), a WIP cap of at most 2 active non-draft
-    feature PRs, and a mandatory pre-implementation Design Gate for every
-    `toolchain/` or `core/` PR by way of an isolated hostile reviewer executing
-    `.agents/skills/upstream_maintainer_review/SKILL.md`.
+    `SET-CHECK-SUBSET`, edits to protected harness/skill/hook files that carry
+    no trailer, untracked workflows, or scoreboard regressions. Legitimate
+    oracle edits need exact-path `ALLOW-ORACLE-CHANGE:` trailers on non-merge
+    commits; the committer writes the trailer, so it marks the edit for audit
+    and is nobody else's authorisation. Never hand-edit golden `CHECK` lines —
+    use `Fork CI` (`mode=autoupdate`). `fork/ci/check_blockers_first.py` checks
+    blockers-first and DAG order by head branch name (`fork/blockers.json`), a
+    count of at most 2 active non-draft feature PRs, and that every `toolchain/`
+    or `core/` PR carries a Design Gate approval record; it cannot check who
+    wrote the record or that the review came before the code. Its hook modes
+    are an early warning in the agent's own shell, not enforcement. Every rule
+    here binds whether or not a check can catch its breach.
 -   **R4. Small, orthogonal PRs with real unit tests.** Target at most ~400
     changed C++ lines per feature PR (upstream-sync PRs exempt). Cap active
     non-draft feature WIP at 2 PRs — finish or park work before starting new
@@ -65,10 +72,20 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     reviews executing `.agents/skills/upstream_maintainer_review/SKILL.md`:
     (1) `mode=design-gate` (`<!-- design-gate: verdict=APPROVE -->`) _before_
     implementation, and (2) `mode=code-review` (`<!-- review: verdict=PASS -->`)
-    before merge. If the hostile reviewer issues `REDESIGN_FROM_SCRATCH` or
-    `SPLIT_INTO_PREREQUISITES`, discard the patch and re-approach from the
-    ground up. Cap fix rounds after `REVISE` at 2; escalate deadlocks with
-    `[ESCALATION - OWNER DECISION NEEDED]`.
+    before merge. The other agent's session performs both whenever it has been
+    active on the fork within the last 24 hours (a different agent on a
+    different model family); the author's own fresh-context sub-agent is a
+    fallback only and must say so in its bracketed reviewer id
+    (`[Reviewer (fallback: author's sub-agent ...)]`). A code-review `PASS` on
+    a compiler feature PR requires the adversarial holdout test to have been
+    run by the reviewer with its output quoted, or added to the PR and green in
+    `Fork CI`; proposing it is not enough. If the hostile reviewer issues
+    `REDESIGN_FROM_SCRATCH` or `SPLIT_INTO_PREREQUISITES`, discard the patch and
+    re-approach from the ground up. Cap Design Gate rounds at 2 per topic and
+    fix rounds after `REVISE` at 2: a third Design Gate rejection, or an
+    unconverged review, goes to the owner as
+    `[ESCALATION - OWNER DECISION NEEDED]` with a five-line decision summary
+    instead of another redesign.
 -   **R7. Clean git and branch hygiene.** Cut a short-lived `dev/<topic>` branch
     from `trunk` and open a PR against `trunk`. Never push directly to `trunk`
     or another agent's branch. Use merge commits only — never squash, rebase,

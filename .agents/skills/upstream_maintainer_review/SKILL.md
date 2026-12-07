@@ -191,9 +191,10 @@ record an explicit `PASS` or `FAIL` for each:
     diagnostic downgrades.
 -   **Unit tests and adversarial holdout:** Verify C++ `*_test.cpp` coverage for
     new compiler invariants. Before issuing `PASS` on any compiler feature PR,
-    propose at least **one concrete adversarial holdout test** targeting the
+    run at least **one concrete adversarial holdout test** targeting the
     trickiest edge case (nested generics, cross-file import, error recovery, or
-    non-trivial destruction).
+    non-trivial destruction) and quote its output, or have it added to the PR
+    and green in `Fork CI`. Proposing a test is not enough.
 
 #### C5. Harness and anti-Goodhart compliance
 
@@ -239,5 +240,6 @@ SPLIT_INTO_PREREQUISITES: specify the exact upstream-aligned data model or
 ordered prerequisite PRs to land first.)
 
 ## Adversarial Holdout Test
-(Mandatory in code-review mode for compiler feature PRs before PASS.)
+(Mandatory in code-review mode for compiler feature PRs before PASS: the test
+and the quoted output of your run, or the green `Fork CI` run that includes it.)
 ```

@@ -6,9 +6,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -B \"$CLAUDE_PROJECT_DIR\"/fork/ci/check_blockers_first.py --hook=claude",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/fork/ci/check_blockers_first.py\"; w=\"blockers-first hook could not run\"; t=\"this command is not blocked; Fork CI still judges the pull request\"; [ -r \"$f\" ] || { echo \"$w (no readable script at $f): $t.\" >&2; exit 0; }; python3 -B \"$f\" --hook=claude; rc=$?; case \"$rc\" in 0|2) exit \"$rc\";; esac; echo \"$w (exit $rc): $t.\" >&2; exit 0",
             "timeout": 10,
-            "statusMessage": "Checking blockers-first & dependency order gate"
+            "statusMessage": "Blockers-first early warning (Fork CI judges the pull request)"
           }
         ]
       }

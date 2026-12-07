@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Deterministic blockers-first & dependency-order enforcement hook.
+"""Blockers-first & dependency-order checks: local hook and Fork CI guard.
 
-Enforces two invariants before agents start or promote new feature work in
+Checks two invariants before agents start or promote new feature work in
 carbon-lang:
   1. Unresolved repository-wide blockers (`repo_blockers` in `blockers.json`)
      must be resolved in priority/dependency order before branching, pushing,
@@ -9,14 +9,30 @@ carbon-lang:
   2. Features with prerequisites (`feature_dag` in `blockers.json`) must be
      completed in topological dependency order rather than routed around.
 
-Every node's resolved state is computed deterministically from git history and
-tracked files on `origin/trunk` (no manually toggled status flags).
+Every node's resolved state is computed from git history and tracked files on
+`origin/trunk` (no manually toggled status flags).
+
+The two hook modes are an early warning in the agent's own shell, not
+enforcement: they read the working-tree manifest, recognise only the plain
+command forms, and block nothing except a command they identified as a push,
+a branch creation, a pull-request create/ready or a workflow dispatch. The
+`--check-*` modes are what Fork CI runs on a pull request, and a red result
+there binds a merge only once a GitHub ruleset requires the `Gate Result`
+check (see "What is enforced where" in fork/process.md).
 
 Supports:
   --hook=antigravity   PreToolUse / SessionStart JSON hook contract
   --hook=claude        PreToolUse Bash hook (exit 2 to block)
   --status             Print live resolved/blocked status and next logical work
   --check-branch NAME  Exit 0 if branch NAME is allowed, 1 with reason if not
+  --check-manifest-diff BASE HEAD
+                       Exit 1 if fork/blockers.json was weakened
+  --check-design-gate BASE HEAD BRANCH DISCUSSION_JSON
+                       Exit 1 if a toolchain/core change has no approval record
+  --check-wip-limit BRANCH OPEN_PRS_JSON
+                       Exit 1 if too many non-draft feature PRs are open
+  --merge-discussion-json OUT IN...
+                       Merge the pull request's body, comments and reviews
   --self-test          Run deterministic unit tests over a temp git repo
 """
 
@@ -31,8 +47,10 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 import argparse
 import fnmatch
 import json
+import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -48,6 +66,31 @@ DEFAULT_WIP_EXEMPT_GLOBS = (
     "dev/upstream-sync-*",
 )
 WILDCARD_BRANCH_GLOBS = frozenset({"*", "**", "dev/*", "dev/**"})
+# Rulebook R7: nothing is pushed to these branches directly.
+PROTECTED_PUSH_BRANCHES = frozenset({"trunk", "main"})
+# Marks a push destination in `_parse_git_segment` results (a branch name
+# cannot contain `:`).
+PUSH_TARGET_PREFIX = "push:"
+# Paths that are never "records", whatever `records_only_globs` says.
+RECORDS_ONLY_NEVER_PATHS = frozenset(
+    {
+        "fork/blockers.json",
+        "fork/rulebook.md",
+        "fork/process.md",
+        "fork/LESSONS.md",
+    }
+)
+RECORDS_ONLY_NEVER_PREFIXES = ("fork/ci/", "fork/conformance/")
+REVIEWER_INDEPENDENCE_UNENFORCED = (
+    "UNENFORCED: reviewer independence (approval records are accepted from "
+    "any account, including the author's)"
+)
+HEREDOC_RE = re.compile(
+    r"<<(-?)[ \t]*(?:'([^'\n]+)'|\"([^\"\n]+)\"|\\?([A-Za-z_][A-Za-z0-9_]*))"
+)
+HEREDOC_SHELL_RE = re.compile(
+    r"(?:^|[\s|;&(/])(?:(?:ba|da|k|z)?sh|source)(?=\s|$)"
+)
 VALID_CHECK_KINDS = frozenset(
     {
         "git_ancestor",
@@ -196,6 +239,28 @@ def validate_config(config: dict[str, Any]) -> list[str]:
     """
     if config.get("schema_version") != 1:
         raise ValueError("blockers.json: schema_version must be 1")
+
+    records_globs = config.get("records_only_globs", [])
+    if not isinstance(records_globs, list) or not all(
+        isinstance(g, str) and g for g in records_globs
+    ):
+        raise ValueError(
+            "blockers.json: records_only_globs must be a list of non-empty "
+            "strings"
+        )
+    identity = config.get("review_identity", {})
+    logins = (
+        identity.get("reviewer_logins", [])
+        if isinstance(identity, dict)
+        else None
+    )
+    if not isinstance(logins, list) or not all(
+        isinstance(login, str) and login.strip() for login in logins
+    ):
+        raise ValueError(
+            "blockers.json: review_identity must be an object whose "
+            "reviewer_logins is a list of non-empty strings"
+        )
 
     nodes: dict[str, dict[str, Any]] = {}
     for section in ("repo_blockers", "feature_dag"):
@@ -397,10 +462,49 @@ def _diff_changed_files(
         if mb_res.returncode == 0 and mb_res.stdout.strip()
         else base_ref
     )
-    diff_res = _git(repo, ["diff", "--name-only", diff_base, head_ref])
+    # `--no-renames`: a file moved out of a path must still list that path.
+    diff_res = _git(
+        repo, ["diff", "--name-only", "--no-renames", diff_base, head_ref]
+    )
     if diff_res.returncode != 0:
         return None, diff_res.stderr.strip()
     return [p.strip() for p in diff_res.stdout.splitlines() if p.strip()], ""
+
+
+def _reviewer_logins(config: dict[str, Any]) -> list[str]:
+    """Return the configured independent-reviewer logins, lower-cased."""
+    identity = config.get("review_identity") or {}
+    return [
+        str(login).strip().lower()
+        for login in identity.get("reviewer_logins", [])
+    ]
+
+
+def _is_records_path(path: str, globs: list[str]) -> bool:
+    """Return True if `path` is a plain record file under `fork/`."""
+    if (
+        not path.startswith("fork/")
+        or path in RECORDS_ONLY_NEVER_PATHS
+        or path.startswith(RECORDS_ONLY_NEVER_PREFIXES)
+    ):
+        return False
+    return any(fnmatch.fnmatchcase(path, pattern) for pattern in globs)
+
+
+def _records_only_change(
+    repo: Path, config: dict[str, Any], base_ref: str, head_ref: str
+) -> list[str] | None:
+    """Return the changed paths if base..head only touches record files.
+
+    Returns None for an empty diff, an unreadable diff, or any other path.
+    """
+    globs = config.get("records_only_globs", [])
+    if not globs:
+        return None
+    changed, _ = _diff_changed_files(repo, base_ref, head_ref)
+    if not changed or not all(_is_records_path(p, globs) for p in changed):
+        return None
+    return changed
 
 
 def evaluate_branch(
@@ -429,6 +533,16 @@ def evaluate_branch(
                 )
         return True, "blocker-hook maintenance branch is allowed (harness only)"
 
+    # CI path only: the hooks pass no head ref and never see the diff.
+    if base_ref is not None and head_ref is not None:
+        records = _records_only_change(repo, config, base_ref, head_ref)
+        if records is not None:
+            return (
+                True,
+                f"records-only change ({len(records)} file(s), every changed "
+                "path matches records_only_globs)",
+            )
+
     state = compute_state(repo, config, base_ref=base_ref)
     active_blockers = state["active_blockers"]
 
@@ -452,6 +566,13 @@ def evaluate_branch(
             "Resolve the active blocker(s) first (nothing is out of scope) "
             "before starting or advancing other features."
         )
+        if config.get("records_only_globs"):
+            lines.append(
+                "Note: a records-only pull request (every changed path "
+                "matches `records_only_globs` in fork/blockers.json) passes "
+                "in CI; the local hooks judge the branch name alone and "
+                "cannot see that."
+            )
         return False, "\n".join(lines)
 
     # 2. Enforce logical prerequisite order across the feature DAG.
@@ -497,10 +618,39 @@ def evaluate_branch(
     )
 
 
+def _skip_heredoc_bodies(
+    command: str, pos: int, heredocs: list[tuple[str, bool]]
+) -> int:
+    """Return the offset just past the here-document bodies starting at `pos`.
+
+    A body whose terminator line is missing is left in place and parsed as
+    commands, so an unterminated `<<` cannot hide the lines that follow it.
+    """
+    for word, strip_tabs in heredocs:
+        scan = pos
+        end = -1
+        while end < 0:
+            nl = command.find("\n", scan)
+            line = command[scan : nl if nl >= 0 else len(command)]
+            if (line.lstrip("\t") if strip_tabs else line) == word:
+                end = nl + 1 if nl >= 0 else len(command)
+            elif nl < 0:
+                return pos
+            scan = nl + 1
+        pos = end
+    return pos
+
+
 def _split_shell_segments(command: str) -> list[str]:
-    """Split a shell command on `&&`, `||`, `;`, and newlines outside quotes."""
+    """Split a shell command on `&&`, `||`, `;`, and newlines outside quotes.
+
+    The body of a here-document is text, not commands, and is skipped: except
+    when the line that opens it also names a shell (`bash <<EOF`,
+    `cat <<EOF | sh`), whose input does run as commands.
+    """
     segments: list[str] = []
     buf: list[str] = []
+    heredocs: list[tuple[str, bool]] = []
     in_single = False
     in_double = False
     escape = False
@@ -529,12 +679,33 @@ def _split_shell_segments(command: str) -> list[str]:
             i += 1
             continue
         if not in_single and not in_double:
+            if command.startswith("<<<", i):
+                buf.append("<<<")
+                i += 3
+                continue
+            heredoc = HEREDOC_RE.match(command, i) if ch == "<" else None
+            if heredoc is not None:
+                line_start = command.rfind("\n", 0, i) + 1
+                line_end = command.find("\n", i)
+                if line_end < 0:
+                    line_end = n
+                if not HEREDOC_SHELL_RE.search(command[line_start:line_end]):
+                    word = heredoc.group(2) or heredoc.group(3)
+                    heredocs.append(
+                        (word or heredoc.group(4), bool(heredoc.group(1)))
+                    )
+                buf.append(heredoc.group(0))
+                i = heredoc.end()
+                continue
             if ch in (";", "\n"):
                 seg = "".join(buf).strip()
                 if seg:
                     segments.append(seg)
                 buf = []
                 i += 1
+                if ch == "\n" and heredocs:
+                    i = _skip_heredoc_bodies(command, i, heredocs)
+                    heredocs = []
                 continue
             if command[i : i + 2] in ("&&", "||"):
                 seg = "".join(buf).strip()
@@ -588,8 +759,17 @@ def _normalize_refspec_target(refspec: str) -> str | None:
     return target or None
 
 
+def _refspec_destination(refspec: str) -> str:
+    """Return the branch a push refspec writes to, a deletion included."""
+    return re.sub(r"^refs/heads/", "", refspec.lstrip("+").split(":")[-1])
+
+
 def _parse_git_segment(tokens: list[str]) -> tuple[list[str], Path | None]:
-    """Return `(branches, explicit_repo)` if git creates/renames/pushes."""
+    """Return `(branches, explicit_repo)` if git creates/renames/pushes.
+
+    A push destination is returned with `PUSH_TARGET_PREFIX` in front, so the
+    caller can tell `git push origin trunk` from `git branch trunk`.
+    """
     if not tokens or Path(tokens[0]).name != "git":
         return [], None
     i = 1
@@ -676,8 +856,6 @@ def _parse_git_segment(tokens: list[str]) -> tuple[list[str], Path | None]:
         return [], repo_override
 
     if sub == "push":
-        if any(tok in ("-d", "--delete") for tok in rest):
-            return [], repo_override
         positional = []
         skip_next = False
         for tok in rest:
@@ -690,14 +868,29 @@ def _parse_git_segment(tokens: list[str]) -> tuple[list[str], Path | None]:
             if tok.startswith("-"):
                 continue
             positional.append(tok)
-        if len(positional) >= 2:
+        # Every push result carries PUSH_TARGET_PREFIX. Deleting a protected
+        # branch is a push to it; any other deletion stays ungated.
+        protected = [
+            dest
+            for refspec in positional[1:]
+            if (dest := _refspec_destination(refspec))
+            in PROTECTED_PUSH_BRANCHES
+        ]
+        if any(tok in ("-d", "--delete") for tok in rest):
+            targets = protected
+        elif len(positional) >= 2:
             targets = [
                 t
                 for refspec in positional[1:]
                 if (t := _normalize_refspec_target(refspec)) is not None
             ]
-            return targets, repo_override
-        return ["__CURRENT_BRANCH__"], repo_override
+            targets += [dest for dest in protected if dest not in targets]
+        elif "--tags" in rest:
+            # Tags only: no branch is pushed.
+            targets = []
+        else:
+            targets = ["__CURRENT_BRANCH__"]
+        return [PUSH_TARGET_PREFIX + t for t in targets], repo_override
 
     return [], repo_override
 
@@ -736,6 +929,9 @@ def _parse_gh_segment(tokens: list[str]) -> tuple[str | None, bool]:
         return "__CURRENT_BRANCH__", targets_carbon
 
     if sub1 == "pr" and sub2 == "ready":
+        if "--undo" in rest:
+            # Converting to draft takes work out of the queue: never gated.
+            return None, targets_carbon
         return "__PR_READY__", targets_carbon
 
     if sub1 == "workflow" and sub2 == "run":
@@ -768,6 +964,40 @@ def _command_touches_repo(command: str, cwd: Path, repo: Path) -> bool:
     return False
 
 
+def _segment_tokens(segment: str) -> list[str]:
+    try:
+        return shlex.split(segment)
+    except ValueError:
+        return segment.split()
+
+
+def _command_has_gated_action(command: str) -> bool:
+    """Return True if `command` pushes, creates a branch, or runs gated `gh`.
+
+    Pure text parsing with the same parsers `evaluate_command` uses: it reads
+    no file and runs no git, so a hook can let every other command through
+    even when the manifest or the repository is unusable.
+    """
+    for segment in _split_shell_segments(command):
+        tokens = _strip_cmd_wrappers(_segment_tokens(segment))
+        if not tokens:
+            continue
+        if _parse_git_segment(tokens)[0]:
+            return True
+        if _parse_gh_segment(tokens)[0] is not None:
+            return True
+    return False
+
+
+def _protected_push_message(branch: str) -> str:
+    return (
+        f"BLOCKED (rulebook R7: nothing is pushed to `{branch}` directly): "
+        f"this `git push` has `{branch}` as its destination, which is refused "
+        "whatever the blockers' state. Push a `dev/<topic>` branch and open a "
+        "pull request against `trunk` instead."
+    )
+
+
 def evaluate_command(
     command: str,
     cwd: Path,
@@ -781,10 +1011,7 @@ def evaluate_command(
 
     effective_cwd = cwd
     for segment in _split_shell_segments(command):
-        try:
-            tokens = shlex.split(segment)
-        except ValueError:
-            tokens = segment.split()
+        tokens = _segment_tokens(segment)
         if not tokens:
             continue
 
@@ -810,17 +1037,26 @@ def evaluate_command(
                     else effective_cwd / repo_override
                 )
             else:
+                # After an explicit `cd` out of the repository the command
+                # acts on some other repository: do not judge it as this one.
                 target_repo = (
-                    effective_cwd if _is_in_repo(effective_cwd, repo) else repo
+                    effective_cwd
+                    if _is_in_repo(effective_cwd, repo) or effective_cwd != cwd
+                    else repo
                 )
             if not _is_in_repo(target_repo, repo):
                 continue
-            for branch in branches:
+            for target in branches:
+                is_push = target.startswith(PUSH_TARGET_PREFIX)
+                branch = target.removeprefix(PUSH_TARGET_PREFIX)
                 resolved_branch = (
                     _current_branch(repo)
                     if branch == "__CURRENT_BRANCH__"
+                    or (is_push and branch in ("HEAD", "@"))
                     else branch
                 )
+                if is_push and resolved_branch in PROTECTED_PUSH_BRANCHES:
+                    return False, _protected_push_message(resolved_branch)
                 allowed, reason = evaluate_branch(
                     repo, config, resolved_branch, base_ref
                 )
@@ -912,25 +1148,65 @@ def format_status(
     return "\n".join(lines)
 
 
+def _hook_manifest_error(exc: Exception) -> str:
+    """Block message for a gated action when the manifest is unusable."""
+    return (
+        "BLOCKED (blockers-first hook): this command pushes, creates a "
+        "branch, opens or readies a pull request, or dispatches a workflow, "
+        "and fork/blockers.json could not be loaded or evaluated, so the "
+        "action cannot be judged.\n"
+        f"Cause: {type(exc).__name__}: {exc}\n"
+        "Repair the manifest first. These commands are not gated and still "
+        "work:\n"
+        "  git status\n"
+        "  git diff -- fork/blockers.json\n"
+        "  git merge --abort\n"
+        "  git checkout -- fork/blockers.json\n"
+        "  git show origin/trunk:fork/blockers.json > fork/blockers.json\n"
+        "  python3 -B fork/ci/check_blockers_first.py --status"
+    )
+
+
+def _evaluate_hook_command(
+    command: str, cwd: Path, repo: Path, fallback_manifest: Path | None
+) -> tuple[bool, str]:
+    """Judge one hook command; only a gated action can ever be blocked.
+
+    The gated-action test comes first and needs neither the manifest nor git,
+    so read-only and repair commands pass even when `fork/blockers.json` is
+    missing, malformed or full of conflict markers.
+    """
+    if not _command_has_gated_action(command):
+        return True, "no gated action"
+    if not _command_touches_repo(command, cwd, repo):
+        return True, "command does not target carbon-lang"
+    try:
+        config = load_config(repo, fallback_manifest=fallback_manifest)
+        return evaluate_command(command, cwd, repo, config)
+    except Exception as exc:  # noqa: BLE001
+        return False, _hook_manifest_error(exc)
+
+
 def handle_antigravity_hook(repo: Path, fallback_manifest: Path | None) -> int:
     raw = sys.stdin.read().strip()
     payload = json.loads(raw) if raw else {}
     event = payload.get("hookEventName", "")
 
-    try:
-        config = load_config(repo, fallback_manifest=fallback_manifest)
-    except Exception as exc:  # noqa: BLE001
-        if event == "PreToolUse":
-            reason = f"blockers-first hook failed to load blockers.json: {exc}"
-            print(json.dumps({"decision": "deny", "reason": reason}))
-            return 0
-        print(json.dumps({}))
-        return 0
-
     if event == "SessionStart":
-        summary = format_status(repo, config)
+        try:
+            config = load_config(repo, fallback_manifest=fallback_manifest)
+            summary = format_status(repo, config)
+        except Exception as exc:  # noqa: BLE001
+            summary = (
+                "WARNING: fork/blockers.json could not be loaded or evaluated "
+                f"({type(exc).__name__}: {exc}); no blocker status is "
+                "available and pushes, branch creation and pull-request "
+                "actions will be refused until it is repaired."
+            )
         msg = (
             "[Blockers-First & Design-Gate Hook Active]\n"
+            "This hook is an early warning in your own shell, not "
+            "enforcement: Fork CI judges the pull request.\n"
             + summary
             + "\nMandatory engineering workflow:\n"
             "  1. Resolve active blockers and prerequisites in logical order "
@@ -959,7 +1235,9 @@ def handle_antigravity_hook(repo: Path, fallback_manifest: Path | None) -> int:
         args = tool_call.get("args", {})
         command = args.get("CommandLine", "")
         cwd = Path(payload.get("cwd") or ".")
-        allowed, reason = evaluate_command(command, cwd, repo, config)
+        allowed, reason = _evaluate_hook_command(
+            command, cwd, repo, fallback_manifest
+        )
         if allowed:
             print(json.dumps({"decision": "allow"}))
         else:
@@ -979,15 +1257,21 @@ def handle_claude_hook(repo: Path, fallback_manifest: Path | None) -> int:
             return 0
 
         command = payload.get("tool_input", {}).get("command", "")
+        if not isinstance(command, str):
+            raise TypeError("tool_input.command is not a string")
         cwd = Path(payload.get("cwd") or repo)
-        config = load_config(repo, fallback_manifest=fallback_manifest)
-        allowed, reason = evaluate_command(command, cwd, repo, config)
     except Exception as exc:  # noqa: BLE001
+        # No command could be read, so nothing was identified as gated.
         print(
-            f"BLOCKED (blockers-first hook error — fail closed): {exc}",
+            "blockers-first hook could not read its input "
+            f"({type(exc).__name__}: {exc}); this command is not blocked. "
+            "Fork CI still judges the pull request.",
             file=sys.stderr,
         )
-        return 2
+        return 0
+    allowed, reason = _evaluate_hook_command(
+        command, cwd, repo, fallback_manifest
+    )
     if not allowed:
         print(reason, file=sys.stderr)
         return 2
@@ -1032,9 +1316,11 @@ def check_manifest_diff(
     """Ensure `fork/blockers.json` edits do not delete/weaken rules.
 
     Adding new non-preempting blockers or dependencies is allowed. Any
-    weakening of policy caps, unresolved blockers, or unresolved feature DAG
-    edges requires an `ALLOW-ORACLE-CHANGE: fork/blockers.json` git trailer on
-    a non-merge commit.
+    weakening of policy caps, unresolved blockers, unresolved feature DAG
+    edges, the records-only path list or the reviewer identity list requires
+    an `ALLOW-ORACLE-CHANGE: fork/blockers.json` git trailer on a non-merge
+    commit. The committer writes that trailer, so it marks the change for
+    audit; it is not an authorisation by anyone else.
     """
     head_show = _git(repo, ["show", f"{head_ref}:fork/blockers.json"])
     if head_show.returncode != 0:
@@ -1072,6 +1358,29 @@ def check_manifest_diff(
     if added_wip_exempt:
         violations.append(
             f"Widened wip_exempt_branch_globs ({added_wip_exempt})"
+        )
+
+    added_records = sorted(
+        set(head_cfg.get("records_only_globs", []))
+        - set(base_cfg.get("records_only_globs", []))
+    )
+    if added_records:
+        violations.append(f"Widened records_only_globs ({added_records})")
+
+    base_logins = set(_reviewer_logins(base_cfg))
+    head_logins = set(_reviewer_logins(head_cfg))
+    removed_logins = sorted(base_logins - head_logins)
+    if removed_logins:
+        violations.append(
+            f"Removed reviewer_logins ({removed_logins}) from review_identity"
+        )
+    # Naming the first reviewer turns the check on; widening an existing
+    # list changes who may approve.
+    added_logins = sorted(head_logins - base_logins)
+    if base_logins and added_logins:
+        violations.append(
+            f"Added reviewer_logins ({added_logins}) to a non-empty "
+            "review_identity"
         )
 
     active_base_prios = [
@@ -1189,7 +1498,8 @@ def check_manifest_diff(
     if violations and not _has_manifest_allow_trailer(repo, base_ref, head_ref):
         lines = [
             "BLOCKED (anti-Goodhart manifest guard): fork/blockers.json "
-            "weakened unresolved blocker/dependency rules without "
+            "weakened unresolved blocker/dependency rules, the records-only "
+            "list or the reviewer identity list without "
             "`ALLOW-ORACLE-CHANGE: fork/blockers.json`:"
         ]
         lines.extend(f"  - {v}" for v in violations)
@@ -1288,8 +1598,9 @@ def check_design_gate(
     head_ref: str,
     branch: str,
     discussion: list[dict[str, Any]],
+    reviewer_logins: list[str] | tuple[str, ...] = (),
 ) -> tuple[bool, str]:
-    """Verify compiler/stdlib PRs passed the hostile Design Gate (Pass 0).
+    """Check that a compiler/stdlib PR carries a Design Gate approval record.
 
     Requires:
       - Non-body review comment/review records latest
@@ -1300,7 +1611,21 @@ def check_design_gate(
         existing `docs/design/`, `proposals/`, `toolchain/`, or `core/` path.
       - No `REDESIGN_FROM_SCRATCH` or `SPLIT_INTO_PREREQUISITES` review veto
         occurred after the approved Design Gate (even if followed by `REVISE`).
+
+    With `reviewer_logins` non-empty, an APPROVE record counts only when its
+    `author` is one of those logins and is not the pull request's author (the
+    `author` of the `pr_body` entry); a veto counts from any author. With it
+    empty, records are accepted from any account: this function then checks
+    that the words exist, not who wrote them.
     """
+    reviewers = {login.strip().lower() for login in reviewer_logins}
+    pr_author = ""
+    for entry in discussion:
+        if str(entry.get("source") or "") == "pr_body":
+            pr_author = str(entry.get("author") or "").strip().lower()
+            break
+    ignored_approvals = 0
+
     changed, err = _diff_changed_files(repo, base_ref, head_ref)
     if changed is None:
         return False, f"design-gate failed to inspect git diff: {err}"
@@ -1337,6 +1662,10 @@ def check_design_gate(
             grounding_parts.append(_strip_touches_lines(body))
             continue
 
+        author = str(entry.get("author") or "").strip().lower()
+        independent = (
+            author in reviewers and bool(pr_author) and author != pr_author
+        )
         fenced_masked = _mask_fenced_code(body)
         code_masked = INLINE_CODE_RE.sub(_mask_match, fenced_masked)
         tags: list[tuple[int, int, str, str]] = []
@@ -1350,9 +1679,27 @@ def check_design_gate(
                 tags[idx + 1][0] if idx + 1 < len(tags) else len(fenced_masked)
             )
             section_text = fenced_masked[end:next_start]
+            if (
+                reviewers
+                and kind == "design-gate"
+                and verdict == "APPROVE"
+                and not independent
+            ):
+                # Not a counted approval; vetoes below count from anyone.
+                ignored_approvals += 1
+                continue
             timeline.append((seq, kind, verdict, section_text))
             seq += 1
 
+    identity_note = (
+        f" Note: {ignored_approvals} approval record(s) did not count, "
+        "because `review_identity.reviewer_logins` is set: an approval must "
+        "be posted by one of those logins and not by the pull request's "
+        "author."
+        + ("" if pr_author else " The pull request's author is unknown.")
+        if ignored_approvals
+        else ""
+    )
     dg_events = [ev for ev in timeline if ev[1] == "design-gate"]
     if not dg_events:
         return (
@@ -1362,7 +1709,8 @@ def check_design_gate(
             "review comment recording `<!-- design-gate: verdict=APPROVE -->` "
             "from an independent hostile review executing "
             "`.agents/skills/upstream_maintainer_review/SKILL.md` "
-            "(mode=design-gate). Note: tags in `pr_body` do not count.",
+            "(mode=design-gate). Note: tags in `pr_body` do not count."
+            + identity_note,
         )
 
     latest_dg_seq, _, latest_dg_verdict, approved_section = dg_events[-1]
@@ -1372,7 +1720,7 @@ def check_design_gate(
             "BLOCKED (design gate rejected): latest Design Gate verdict is "
             f"`{latest_dg_verdict}`. Re-approach from the ground up or split "
             "prerequisites into `fork/blockers.json` before obtaining a new "
-            "`<!-- design-gate: verdict=APPROVE -->`.",
+            "`<!-- design-gate: verdict=APPROVE -->`." + identity_note,
         )
 
     # Hard vetoes persist until a strictly newer Design Gate APPROVE lands.
@@ -1389,7 +1737,7 @@ def check_design_gate(
             "BLOCKED (hostile code review veto): review verdict "
             f"`{hard_vetoes[-1]}` remains active after the last Design Gate. "
             "Discard this approach, redesign from the ground up, and obtain a "
-            "fresh `<!-- design-gate: verdict=APPROVE -->`.",
+            "fresh `<!-- design-gate: verdict=APPROVE -->`." + identity_note,
         )
 
     pass_checks: set[int] = set()
@@ -1454,8 +1802,18 @@ def check_wip_limit(
     pr_number: int | None = None,
     repo: Path | None = None,
     base_ref: str | None = None,
+    head_ref: str | None = None,
 ) -> tuple[bool, str]:
-    """Enforce cap on active non-draft feature PRs without deadlocking WIP."""
+    """Check the cap on active non-draft feature PRs for one pull request.
+
+    A records-only pull request (see `_records_only_change`) is itself exempt
+    when `base_ref` and `head_ref` are given. Other open pull requests are
+    classified by branch name only: their diffs are not available here.
+    """
+    if repo is not None and base_ref is not None and head_ref is not None:
+        if _records_only_change(repo, config, base_ref, head_ref) is not None:
+            return True, "WIP-limit exempt: records-only change"
+
     exempt_globs = list(
         config.get("wip_exempt_branch_globs", DEFAULT_WIP_EXEMPT_GLOBS)
     )
@@ -1521,6 +1879,810 @@ def merge_discussion_files(input_paths: list[Path], output_path: Path) -> None:
                 out.append(obj)
     out.sort(key=lambda e: (e.get("ts") or "", e.get("source") != "pr_body"))
     output_path.write_text(json.dumps(out), encoding="utf-8")
+
+
+def _checkout_file(rel: str) -> Path | None:
+    """Return `rel` in the checkout this script runs from, or None for a copy.
+
+    A copy outside a checkout (CI's base-revision copy, a scratch copy) has no
+    settings or workflow file beside it; the caller reports the skipped case.
+    """
+    here = Path(__file__).resolve()
+    if len(here.parents) < 3 or here.parent != here.parents[2] / "fork" / "ci":
+        print(f"self-test SKIPPED (script is not in a checkout): {rel}")
+        return None
+    path = here.parents[2] / rel
+    assert path.is_file(), f"{rel} is missing from the checkout"
+    return path
+
+
+def _run_hook_process(
+    mode: str,
+    payload: dict[str, Any] | str,
+    hook_repo: Path,
+    env: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
+    """Run a hook entry point the way the agent tools do: as a process."""
+    return subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            str(Path(__file__).resolve()),
+            "--repo",
+            str(hook_repo),
+            "--fallback-manifest",
+            str(hook_repo / "no-such-fallback.json"),
+            f"--hook={mode}",
+        ],
+        input=payload if isinstance(payload, str) else json.dumps(payload),
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+    )
+
+
+def _claude_payload(command: str, cwd: Path) -> dict[str, Any]:
+    return {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "cwd": str(cwd),
+        "tool_input": {"command": command},
+    }
+
+
+def _antigravity_payload(command: str, cwd: Path) -> dict[str, Any]:
+    return {
+        "hookEventName": "PreToolUse",
+        "cwd": str(cwd),
+        "toolCall": {"name": "run_command", "args": {"CommandLine": command}},
+    }
+
+
+def _self_test_protected_push(repo: Path, cfg: dict[str, Any]) -> None:
+    """A push whose destination is trunk or main is refused in every state."""
+    assert _current_branch(repo) == "trunk"
+    no_blockers = {"schema_version": 1, "repo_blockers": [], "feature_dag": []}
+    for config in (cfg, no_blockers):
+        for command in (
+            "git push origin dev/sync-1-fix:trunk",
+            "git push origin HEAD:refs/heads/trunk",
+            "git push origin trunk",
+            "git push --force origin +dev/sync-1-fix:main",
+            "git push origin :trunk",
+            "git push --delete origin trunk",
+            "git push",
+            "git push origin HEAD",
+            "git push -u origin @",
+        ):
+            ok, reason = evaluate_command(command, repo, repo, config)
+            assert not ok and "R7" in reason, (command, ok, reason)
+            assert "nothing is pushed to" in reason, (command, reason)
+            assert _command_has_gated_action(command), command
+        # Not a push to a protected branch: judged as before.
+        for command in (
+            "git push origin dev/sync-1-fix",
+            "git push origin --tags",
+            "git push --delete origin dev/sync-1-old",
+            "git checkout -B trunk origin/trunk",
+        ):
+            ok, reason = evaluate_command(command, repo, repo, config)
+            assert ok, (command, reason)
+    # Branch creation and CI still see `trunk` as a non-feature ref.
+    ok, reason = evaluate_branch(repo, cfg, "trunk")
+    assert ok and reason == "non-feature ref", (ok, reason)
+
+    # `HEAD` as a push destination means the current branch.
+    assert _git(repo, ["checkout", "-b", "dev/downstream-b"]).returncode == 0
+    for command in ("git push origin HEAD", "git push -u origin @", "git push"):
+        ok, reason = evaluate_command(command, repo, repo, cfg)
+        assert not ok and "sync-1" in reason, (command, ok, reason)
+    assert _git(repo, ["checkout", "trunk"]).returncode == 0
+    assert _git(repo, ["branch", "-D", "dev/downstream-b"]).returncode == 0
+
+
+def _self_test_ungated_forms(repo: Path, cfg: dict[str, Any]) -> None:
+    """Draft conversion, here-document bodies and other repositories pass."""
+    blocked = "git checkout -b dev/downstream-b"
+    ok, reason = evaluate_command(blocked, repo, repo, cfg)
+    assert not ok and "sync-1" in reason, (ok, reason)
+
+    ok, reason = evaluate_command("gh pr ready 91", repo, repo, cfg)
+    assert not ok, reason
+    ok, reason = evaluate_command("gh pr ready 91 --undo", repo, repo, cfg)
+    assert ok, reason
+    assert not _command_has_gated_action("gh pr ready 91 --undo")
+
+    # A here-document body is text.
+    for command in (
+        f"cat > notes.md <<'EOF'\n{blocked}\nEOF",
+        f"gh pr comment 90 --body-file - <<EOF\n{blocked}\nEOF\necho done",
+        f"cat <<-EOF\n\t{blocked}\n\tEOF",
+        f'python3 - <<"PY"\n{blocked}\nPY',
+    ):
+        ok, reason = evaluate_command(command, repo, repo, cfg)
+        assert ok, (command, reason)
+        assert not _command_has_gated_action(command), command
+    # Not a skippable body: a command after the terminator, no terminator,
+    # input fed to a shell, a here-string, and `<<` inside quotes.
+    for command in (
+        f"cat <<EOF\ntext\nEOF\n{blocked}",
+        f"cat <<EOF\n{blocked}",
+        f"bash <<'EOF'\n{blocked}\nEOF",
+        f"cat <<EOF | sh\n{blocked}\nEOF",
+        f'grep x <<< "EOF"\n{blocked}\nEOF',
+        f'echo "<<EOF"\n{blocked}\nEOF',
+    ):
+        ok, reason = evaluate_command(command, repo, repo, cfg)
+        assert not ok and "sync-1" in reason, (command, ok, reason)
+        assert _command_has_gated_action(command), command
+
+    # After an explicit `cd` out of the repository, git acts elsewhere.
+    other = repo.parent / "elsewhere"
+    other.mkdir()
+    for command in (
+        f"cd {other} && git push origin main",
+        f"cd {other} && {blocked}",
+    ):
+        ok, reason = evaluate_command(command, repo, repo, cfg)
+        assert ok, (command, reason)
+    ok, reason = evaluate_command(
+        f"cd {other} && cd {repo} && git push origin trunk", repo, repo, cfg
+    )
+    assert not ok and "R7" in reason, (ok, reason)
+
+
+def _self_test_records_only(
+    repo: Path, tmp: Path, cfg_open: dict[str, Any]
+) -> None:
+    """A records-only diff passes blockers-first and the WIP cap in CI."""
+    records_cfg = {
+        **cfg_open,
+        "records_only_globs": ["fork/STATUS.md", "fork/BACKLOG.md"],
+    }
+    any_cfg = {**cfg_open, "records_only_globs": ["*"]}
+    base = _git(repo, ["rev-parse", "trunk"]).stdout.strip()
+
+    def _commit(label: str, writes: dict[str, str], move: bool = False) -> str:
+        assert (
+            _git(repo, ["checkout", "-B", f"rec-{label}", base]).returncode == 0
+        )
+        if move:
+            (repo / "fork").mkdir(exist_ok=True)
+            assert (
+                _git(
+                    repo, ["mv", "toolchain/bug.cpp", "fork/STATUS.md"]
+                ).returncode
+                == 0
+            )
+        for rel, text in writes.items():
+            (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+            (repo / rel).write_text(text, encoding="utf-8")
+        assert _git(repo, ["add", "-A"]).returncode == 0
+        assert _git(repo, ["commit", "-m", f"rec {label}"]).returncode == 0
+        return _git(repo, ["rev-parse", "HEAD"]).stdout.strip()
+
+    status_only = _commit("status", {"fork/STATUS.md": "# Status\n"})
+    with_code = _commit(
+        "code", {"fork/STATUS.md": "# S\n", "toolchain/new.cpp": "// n\n"}
+    )
+    moved_out = _commit("moved", {}, move=True)
+
+    ok, reason = evaluate_branch(
+        repo, records_cfg, "dev/status", base_ref=base, head_ref=status_only
+    )
+    assert ok and reason.startswith("records-only change"), (ok, reason)
+    # The hook path has no head ref: unchanged, and the message says so.
+    ok, reason = evaluate_branch(repo, records_cfg, "dev/status", base_ref=base)
+    assert not ok and "open-blk" in reason, (ok, reason)
+    assert "records-only pull request" in reason, reason
+    assert "passes in CI" in reason, reason
+    # Any other path, a file moved out of toolchain/, and an empty diff are
+    # not records-only.
+    for head in (with_code, moved_out, base):
+        ok, reason = evaluate_branch(
+            repo, records_cfg, "dev/status", base_ref=base, head_ref=head
+        )
+        assert not ok and "open-blk" in reason, (head, ok, reason)
+
+    # No glob can turn the manifest, the rule files or the scripts into
+    # records, and nothing outside fork/ is ever a record.
+    for rel in (
+        "fork/blockers.json",
+        "fork/rulebook.md",
+        "fork/process.md",
+        "fork/LESSONS.md",
+        "fork/ci/x.py",
+        "fork/conformance/x.carbon",
+        "docs/notes.md",
+    ):
+        head = _commit("never", {rel: "x\n"})
+        ok, reason = evaluate_branch(
+            repo, any_cfg, "dev/status", base_ref=base, head_ref=head
+        )
+        assert not ok, (rel, reason)
+    head = _commit("notes", {"fork/notes.md": "x\n"})
+    ok, reason = evaluate_branch(
+        repo, any_cfg, "dev/status", base_ref=base, head_ref=head
+    )
+    assert ok and reason.startswith("records-only change"), (ok, reason)
+
+    # WIP cap: the records-only pull request itself is exempt.
+    prs = [
+        {"number": n, "isDraft": False, "headRefName": f"dev/feat-{n}"}
+        for n in (101, 102, 103)
+    ] + [{"number": 104, "isDraft": False, "headRefName": "dev/status"}]
+    ok, reason = check_wip_limit(
+        "dev/status",
+        records_cfg,
+        prs,
+        pr_number=104,
+        repo=repo,
+        base_ref=base,
+        head_ref=status_only,
+    )
+    assert ok and "records-only" in reason, (ok, reason)
+    for head in (None, with_code):
+        ok, reason = check_wip_limit(
+            "dev/status",
+            records_cfg,
+            prs,
+            pr_number=104,
+            repo=repo,
+            base_ref=base,
+            head_ref=head,
+        )
+        assert not ok and "WIP limit 2" in reason, (head, ok, reason)
+
+    # The command line passes both refs through, as the workflow does.
+    manifest = tmp / "records_manifest.json"
+    manifest.write_text(json.dumps(records_cfg), encoding="utf-8")
+    prs_path = tmp / "records_prs.json"
+    prs_path.write_text(json.dumps(prs), encoding="utf-8")
+    cli = [
+        sys.executable,
+        "-I",
+        "-B",
+        str(Path(__file__).resolve()),
+        "--repo",
+        str(repo),
+        "--manifest",
+        str(manifest),
+        "--base-ref",
+        base,
+    ]
+    for head, mode, want_rc, want in (
+        (status_only, ["--check-branch=dev/status"], 0, "records-only change"),
+        (with_code, ["--check-branch=dev/status"], 1, "BLOCKED"),
+        (
+            status_only,
+            ["--pr-number=104", "--check-wip-limit", "dev/status"],
+            0,
+            "records-only",
+        ),
+    ):
+        tail = [str(prs_path)] if "--check-wip-limit" in mode else []
+        res = subprocess.run(
+            [*cli, "--head-ref", head, *mode, *tail],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert res.returncode == want_rc and want in res.stdout, (mode, res)
+    assert _git(repo, ["checkout", "trunk"]).returncode == 0
+
+
+def _self_test_reviewer_identity(
+    repo: Path, tmp: Path, base: str, head: str, approve_body: str
+) -> None:
+    """Approval records are tied to `reviewer_logins` once it is set."""
+    logins = ["reviewer1"]
+    pr_body = {
+        "source": "pr_body",
+        "author": "Author1",
+        "body": "Touches: toolchain/bug.cpp",
+    }
+    by_author = {"source": "comment", "author": "author1", "body": approve_body}
+    by_reviewer = {
+        "source": "comment",
+        "author": "Reviewer1",
+        "body": approve_body,
+    }
+    veto = {
+        "source": "review",
+        "author": "author1",
+        "body": "<!-- review: verdict=SPLIT_INTO_PREREQUISITES -->",
+    }
+    reject = {
+        "source": "comment",
+        "author": "author1",
+        "body": "<!-- design-gate: verdict=REDESIGN_FROM_SCRATCH -->",
+    }
+
+    def _gate(
+        entries: list[dict[str, Any]], reviewers: list[str]
+    ) -> tuple[bool, str]:
+        return check_design_gate(
+            repo, base, head, "dev/fix-bug", entries, reviewer_logins=reviewers
+        )
+
+    # Unset: any account's record is accepted, as before.
+    ok, reason = _gate([pr_body, by_author], [])
+    assert ok, reason
+    # Set: the record must come from a listed login that is not the author.
+    ok, reason = _gate([pr_body, by_author], logins)
+    assert not ok and "design gate required" in reason, (ok, reason)
+    assert "1 approval record(s) did not count" in reason, reason
+    ok, reason = _gate([pr_body, by_reviewer], logins)
+    assert ok, reason
+    ok, reason = _gate(
+        [{**pr_body, "author": "reviewer1"}, by_reviewer], logins
+    )
+    assert not ok and "did not count" in reason, (ok, reason)
+    ok, reason = _gate(
+        [{"source": "pr_body", "body": "x"}, by_reviewer], logins
+    )
+    assert not ok and "author is unknown" in reason, (ok, reason)
+    # A veto counts from any author; only an independent approval clears it.
+    ok, reason = _gate([pr_body, by_reviewer, veto], logins)
+    assert not ok and "SPLIT_INTO_PREREQUISITES" in reason, (ok, reason)
+    ok, reason = _gate([pr_body, by_reviewer, veto, by_author], logins)
+    assert not ok and "SPLIT_INTO_PREREQUISITES" in reason, (ok, reason)
+    assert "did not count" in reason, reason
+    ok, reason = _gate([pr_body, by_reviewer, veto, by_reviewer], logins)
+    assert ok, reason
+    ok, reason = _gate([pr_body, by_reviewer, reject], logins)
+    assert not ok and "design gate rejected" in reason, (ok, reason)
+    ok, reason = _gate([pr_body, by_reviewer, reject, by_author], logins)
+    assert not ok and "design gate rejected" in reason, (ok, reason)
+
+    # The command line reads the logins from the manifest and marks every
+    # run in which independence was not checked.
+    plain = {"schema_version": 1, "repo_blockers": [], "feature_dag": []}
+    unset_manifest = tmp / "identity_unset.json"
+    unset_manifest.write_text(json.dumps(plain), encoding="utf-8")
+    set_manifest = tmp / "identity_set.json"
+    set_manifest.write_text(
+        json.dumps({**plain, "review_identity": {"reviewer_logins": logins}}),
+        encoding="utf-8",
+    )
+    discussion = tmp / "identity_discussion.json"
+    discussion.write_text(json.dumps([pr_body, by_author]), encoding="utf-8")
+    for manifest, diff_base, want_rc, unenforced in (
+        (unset_manifest, base, 0, True),
+        (unset_manifest, head, 0, True),
+        (set_manifest, base, 1, False),
+    ):
+        res = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                "-B",
+                str(Path(__file__).resolve()),
+                "--repo",
+                str(repo),
+                "--manifest",
+                str(manifest),
+                "--check-design-gate",
+                diff_base,
+                head,
+                "dev/fix-bug",
+                str(discussion),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert res.returncode == want_rc, (manifest.name, res)
+        marked = REVIEWER_INDEPENDENCE_UNENFORCED in res.stdout.splitlines()
+        assert marked == unenforced, (manifest.name, diff_base, res.stdout)
+
+
+def _self_test_manifest_identity_guard(
+    repo: Path, cfg_open: dict[str, Any]
+) -> None:
+    """Shrinking reviewer_logins or widening records_only_globs is guarded."""
+
+    def _commit(label: str, parent: str, cfg: dict[str, Any]) -> str:
+        assert (
+            _git(repo, ["checkout", "-B", f"id-{label}", parent]).returncode
+            == 0
+        )
+        (repo / "fork" / "blockers.json").write_text(
+            json.dumps(cfg), encoding="utf-8"
+        )
+        assert _git(repo, ["add", "fork/blockers.json"]).returncode == 0
+        assert _git(repo, ["commit", "-m", f"manifest {label}"]).returncode == 0
+        return _git(repo, ["rev-parse", "HEAD"]).stdout.strip()
+
+    def _identity(logins: list[str]) -> dict[str, Any]:
+        return {"reviewer_logins": logins}
+
+    guarded = {
+        **cfg_open,
+        "records_only_globs": ["fork/STATUS.md"],
+        "review_identity": _identity(["reviewer1", "reviewer2"]),
+    }
+    base = _commit("base", "trunk", guarded)
+    without_identity = {
+        k: v for k, v in guarded.items() if k != "review_identity"
+    }
+    for label, mutated, needle in (
+        (
+            "emptied",
+            {**guarded, "review_identity": _identity([])},
+            "Removed reviewer_logins",
+        ),
+        ("dropped", without_identity, "Removed reviewer_logins"),
+        (
+            "shrunk",
+            {**guarded, "review_identity": _identity(["reviewer1"])},
+            "Removed reviewer_logins (['reviewer2'])",
+        ),
+        (
+            "widened-reviewers",
+            {
+                **guarded,
+                "review_identity": _identity(
+                    ["reviewer1", "reviewer2", "author1"]
+                ),
+            },
+            "Added reviewer_logins (['author1'])",
+        ),
+        (
+            "widened-records",
+            {**guarded, "records_only_globs": ["fork/STATUS.md", "fork/*"]},
+            "Widened records_only_globs (['fork/*'])",
+        ),
+    ):
+        head = _commit(label, base, mutated)
+        ok, reason = check_manifest_diff(repo, base, head)
+        assert not ok and needle in reason, (label, ok, reason)
+        # The same authorisation as every other weakening.
+        trailer = "Authorize\n\nALLOW-ORACLE-CHANGE: fork/blockers.json"
+        assert (
+            _git(repo, ["commit", "--allow-empty", "-m", trailer]).returncode
+            == 0
+        )
+        ok, reason = check_manifest_diff(repo, base, "HEAD")
+        assert ok, (label, reason)
+
+    # Not weakenings: a narrower records list, and naming the first reviewer.
+    head = _commit("narrowed", base, {**guarded, "records_only_globs": []})
+    ok, reason = check_manifest_diff(repo, base, head)
+    assert ok, reason
+    unset_base = _commit("unset", base, without_identity)
+    head = _commit(
+        "first-reviewer",
+        unset_base,
+        {**without_identity, "review_identity": _identity(["reviewer1"])},
+    )
+    ok, reason = check_manifest_diff(repo, unset_base, head)
+    assert ok, reason
+    assert _git(repo, ["checkout", "trunk"]).returncode == 0
+
+
+def _self_test_hook_entry_points(tmp: Path) -> Path:
+    """Both hook handlers decide 'gated or not' before reading anything.
+
+    Returns a repository left with a valid manifest and one open blocker.
+    """
+    hook_repo = tmp / "hook" / "carbon-lang"
+    (hook_repo / "fork").mkdir(parents=True)
+    assert _git(hook_repo, ["init", "-b", "trunk"]).returncode == 0
+    for key, val in (("user.email", "test@example.com"), ("user.name", "Test")):
+        assert _git(hook_repo, ["config", key, val]).returncode == 0
+    (hook_repo / "a.txt").write_text("a\n", encoding="utf-8")
+    assert _git(hook_repo, ["add", "a.txt"]).returncode == 0
+    assert _git(hook_repo, ["commit", "-m", "base"]).returncode == 0
+    assert (
+        _git(
+            hook_repo, ["update-ref", "refs/remotes/origin/trunk", "HEAD"]
+        ).returncode
+        == 0
+    )
+    assert _git(hook_repo, ["checkout", "-b", "dev/feature"]).returncode == 0
+    manifest = hook_repo / "fork" / "blockers.json"
+    good = json.dumps(
+        {
+            "schema_version": 1,
+            "records_only_globs": ["fork/STATUS.md"],
+            "repo_blockers": [
+                {
+                    "id": "open-blk",
+                    "priority": 0,
+                    "summary": "Still open",
+                    "allowed_branch_globs": ["dev/open-blk*"],
+                    "resolution_check": {
+                        "kind": "file_exists",
+                        "path": "never_created.txt",
+                    },
+                }
+            ],
+            "feature_dag": [],
+        },
+        indent=1,
+    )
+    no_git = tmp / "path-without-git"
+    no_git.mkdir()
+
+    def _claude(
+        command: str, without_git: bool = False
+    ) -> subprocess.CompletedProcess[str]:
+        return _run_hook_process(
+            "claude",
+            _claude_payload(command, hook_repo),
+            hook_repo,
+            env={"PATH": str(no_git)} if without_git else None,
+        )
+
+    def _antigravity(payload: dict[str, Any]) -> dict[str, Any]:
+        res = _run_hook_process("antigravity", payload, hook_repo)
+        assert res.returncode == 0, res
+        return json.loads(res.stdout)
+
+    ungated = (
+        "ls",
+        "git status",
+        "git merge --abort",
+        "git checkout -- fork/blockers.json",
+    )
+    gated = (
+        "git push origin dev/feature",
+        "git checkout -b dev/other",
+        "gh pr create --head dev/feature",
+        "gh pr ready 91",
+        "gh workflow run fork_ci.yaml --ref dev/feature",
+    )
+    session_start = {"hookEventName": "SessionStart", "cwd": str(hook_repo)}
+
+    # 1. An unusable manifest blocks gated actions only, and says how to
+    #    repair it. Ungated commands need neither the manifest nor git.
+    unusable = {
+        "missing": None,
+        "conflict markers": good.replace(
+            '"repo_blockers"', '<<<<<<< HEAD\n"repo_blockers"', 1
+        ),
+        "invalid schema": '{"schema_version": 2}',
+    }
+    for label, text in unusable.items():
+        if text is None:
+            manifest.unlink(missing_ok=True)
+        else:
+            manifest.write_text(text, encoding="utf-8")
+        for command in ungated:
+            res = _claude(command, without_git=True)
+            assert res.returncode == 0 and not res.stderr, (label, command, res)
+        res = _claude(gated[0])
+        assert res.returncode == 2, (label, res)
+        assert "could not be loaded or evaluated" in res.stderr, (label, res)
+        assert "Cause: " in res.stderr, (label, res)
+        assert "git checkout -- fork/blockers.json" in res.stderr, (label, res)
+    for command in gated[1:]:
+        res = _claude(command)
+        assert res.returncode == 2 and "Cause: " in res.stderr, (command, res)
+    out = _antigravity(_antigravity_payload("git merge --abort", hook_repo))
+    assert out == {"decision": "allow"}, out
+    out = _antigravity(_antigravity_payload(gated[0], hook_repo))
+    assert out.get("decision") == "deny", out
+    assert "could not be loaded or evaluated" in out.get("reason", ""), out
+    out = _antigravity(session_start)
+    start_msg = out["injectSteps"][0]["systemMessage"]["systemMessage"]
+    assert "WARNING: fork/blockers.json could not be" in start_msg, start_msg
+    # Every repair command the message names is itself ungated.
+    repairs = [
+        line.strip()
+        for line in _hook_manifest_error(ValueError("x")).splitlines()
+        if line.startswith("  ")
+    ]
+    assert len(repairs) >= 4, repairs
+    for command in repairs:
+        assert not _command_has_gated_action(command), command
+
+    # 2. A usable manifest: block, allow, and the trunk rule, end to end.
+    manifest.write_text(good, encoding="utf-8")
+    res = _claude("git push origin dev/feature")
+    assert res.returncode == 2, res
+    assert "BLOCKED (blockers-first policy)" in res.stderr, res
+    assert "records-only pull request" in res.stderr, res
+    res = _claude("git push origin dev/open-blk-fix")
+    assert res.returncode == 0 and not res.stderr, res
+    res = _claude("git push origin dev/open-blk-fix:trunk")
+    assert res.returncode == 2 and "rulebook R7" in res.stderr, res
+    res = _claude("git status", without_git=True)
+    assert res.returncode == 0 and not res.stderr, res
+    out = _antigravity(_antigravity_payload(gated[0], hook_repo))
+    assert out.get("decision") == "deny", out
+    assert "open-blk" in out.get("reason", ""), out
+    out = _antigravity(_antigravity_payload("git status", hook_repo))
+    assert out == {"decision": "allow"}, out
+    out = _antigravity(session_start)
+    start_msg = out["injectSteps"][0]["systemMessage"]["systemMessage"]
+    assert "ACTIVE REPO BLOCKERS" in start_msg, start_msg
+    assert "not enforcement" in start_msg, start_msg
+
+    # 3. Input the hook cannot read identifies no gated action: no block.
+    res = _run_hook_process("claude", "this is not JSON", hook_repo)
+    assert res.returncode == 0, res
+    assert "could not read its input" in res.stderr, res
+    assert "Fork CI still judges" in res.stderr, res
+    res = _run_hook_process(
+        "claude", {"tool_name": "Edit", "tool_input": {}}, hook_repo
+    )
+    assert res.returncode == 0 and not res.stderr, res
+    return hook_repo
+
+
+def _self_test_claude_settings_wrapper(tmp: Path, hook_repo: Path) -> None:
+    """The settings.json command passes 0 and 2 through, nothing else."""
+    settings_path = _checkout_file(".claude/settings.json")
+    if settings_path is None:
+        return
+    settings = json.loads(settings_path.read_text("utf-8"))
+    commands = [
+        hook["command"]
+        for entry in settings["hooks"]["PreToolUse"]
+        if entry.get("matcher") == "Bash"
+        for hook in entry["hooks"]
+        if "check_blockers_first.py" in hook.get("command", "")
+    ]
+    assert len(commands) == 1, commands
+
+    def _run(project: Path, payload: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["sh", "-c", commands[0]],
+            input=payload,
+            capture_output=True,
+            text=True,
+            check=False,
+            env={**os.environ, "CLAUDE_PROJECT_DIR": str(project)},
+        )
+
+    could_not_run = "blockers-first hook could not run"
+    for idx, (label, body, want_rc) in enumerate(
+        (
+            ("exit 0", "import sys\nsys.exit(0)\n", 0),
+            (
+                "exit 2",
+                "import sys\nprint('BLOCKED x', file=sys.stderr)\n"
+                "sys.exit(2)\n",
+                2,
+            ),
+            ("unparsable script", "<<<<<<< HEAD\n", 0),
+            ("unexpected exit code", "import sys\nsys.exit(3)\n", 0),
+            ("missing script", None, 0),
+        )
+    ):
+        project = tmp / f"wrapper project {idx}"
+        (project / "fork" / "ci").mkdir(parents=True)
+        if body is not None:
+            (project / "fork" / "ci" / "check_blockers_first.py").write_text(
+                body, encoding="utf-8"
+            )
+        res = _run(project, "{}")
+        assert res.returncode == want_rc, (label, res)
+        err_lines = res.stderr.strip().splitlines()
+        honest = [line for line in err_lines if could_not_run in line]
+        # One honest line, last, whenever the hook did not give a verdict.
+        assert len(honest) == (1 if idx >= 2 else 0), (label, res)
+        if honest:
+            assert honest[0] == err_lines[-1], (label, res)
+            assert "Fork CI still judges the pull request" in honest[0], res
+        if want_rc == 2:
+            assert err_lines == ["BLOCKED x"], (label, res)
+
+    # End to end: the configured command runs this script and still blocks.
+    target = hook_repo / "fork" / "ci" / "check_blockers_first.py"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        Path(__file__).resolve().read_text("utf-8"), encoding="utf-8"
+    )
+    res = _run(
+        hook_repo,
+        json.dumps(_claude_payload("git push origin dev/feature", hook_repo)),
+    )
+    assert res.returncode == 2 and "open-blk" in res.stderr, res
+    res = _run(hook_repo, json.dumps(_claude_payload("git status", hook_repo)))
+    assert res.returncode == 0 and not res.stderr, res
+
+
+def _self_test_discussion_authors(tmp: Path) -> None:
+    """The discussion JSON carries each entry's author into the checks."""
+    p1 = tmp / "authors_1.json"
+    p1.write_text(
+        '[{"source":"pr_body","ts":"","author":"Author1","body":"b"}]',
+        encoding="utf-8",
+    )
+    p2 = tmp / "authors_2.json"
+    p2.write_text(
+        '[{"source":"comment","ts":"2026-02","author":"reviewer1","body":"c"}]',
+        encoding="utf-8",
+    )
+    merged_path = tmp / "authors_out.json"
+    merge_discussion_files([p1, p2], merged_path)
+    merged = json.loads(merged_path.read_text("utf-8"))
+    assert [m.get("author") for m in merged] == ["Author1", "reviewer1"], merged
+
+    workflow = _checkout_file(".github/workflows/fork_ci.yaml")
+    if workflow is None:
+        return
+    programs: dict[str, str] = {}
+    for program in re.findall(r"--jq '([^']*)'", workflow.read_text("utf-8")):
+        source = re.search(r'source: "(\w+)"', program)
+        if source is not None:
+            programs[source.group(1)] = program
+    assert set(programs) == {"pr_body", "comment", "review"}, programs
+    for source, program in programs.items():
+        assert 'author: (.user.login // "")' in program, (source, program)
+
+    jq = shutil.which("jq")
+    if jq is None:
+        print("self-test NOTE: jq is not installed; filters checked as text")
+        return
+    api = {
+        "pr_body": {"user": {"login": "Author1"}, "body": "b"},
+        "comment": [
+            {
+                "user": {"login": "reviewer1"},
+                "created_at": "2026-02-01T00:00:00Z",
+                "body": "c",
+            }
+        ],
+        "review": [
+            {
+                "user": {"login": "reviewer2"},
+                "state": "COMMENTED",
+                "submitted_at": "2026-01-01T00:00:00Z",
+                "body": "r",
+            }
+        ],
+    }
+    outputs = []
+    for source, program in programs.items():
+        res = subprocess.run(
+            [jq, "-c", program],
+            input=json.dumps(api[source]),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert res.returncode == 0, (source, res)
+        out_path = tmp / f"authors_jq_{source}.json"
+        out_path.write_text(res.stdout, encoding="utf-8")
+        outputs.append(out_path)
+    merge_discussion_files(outputs, merged_path)
+    merged = json.loads(merged_path.read_text("utf-8"))
+    assert [(m["source"], m["author"]) for m in merged] == [
+        ("pr_body", "Author1"),
+        ("review", "reviewer2"),
+        ("comment", "reviewer1"),
+    ], merged
+
+
+def _self_test_gate_result_name() -> None:
+    """Only a pull_request run may report a check named `Gate Result`."""
+    workflow = _checkout_file(".github/workflows/fork_ci.yaml")
+    if workflow is None:
+        return
+    # Job-level `name:` values, with YAML line folding undone.
+    names = [
+        " ".join(raw.replace(">-", " ").split()).strip("'\"")
+        for raw in re.findall(
+            r"^    name:((?:.*)(?:\n {6,}\S.*)*)",
+            workflow.read_text("utf-8"),
+            re.MULTILINE,
+        )
+    ]
+    gate_names = [name for name in names if "Gate Result" in name]
+    assert len(gate_names) == 1, names
+    expr = re.fullmatch(
+        r"\$\{\{ github\.event_name == 'pull_request' && 'Gate Result' "
+        r"\|\| '([^']+)' \}\}",
+        gate_names[0],
+    )
+    assert expr is not None, gate_names
+    assert expr.group(1).strip() != "Gate Result", gate_names
 
 
 def run_self_test() -> int:
@@ -2317,6 +3479,8 @@ def run_self_test() -> int:
         ]:
             ok_c, reason_c = evaluate_command(bad_cmd, cmd_cwd, repo, cfg)
             assert not ok_c, (bad_cmd, ok_c, reason_c)
+            # The hooks' first question must agree with the evaluator.
+            assert _command_has_gated_action(bad_cmd), bad_cmd
 
         # Test merge_discussion_files helper with paginated JSON streams.
         p1 = Path(tmp) / "p1.json"
@@ -2333,6 +3497,18 @@ def run_self_test() -> int:
         merge_discussion_files([p1, p2], p_out)
         merged = json.loads(p_out.read_text("utf-8"))
         assert [m["body"] for m in merged] == ["b", "r1", "c2"], merged
+
+        _self_test_protected_push(repo, cfg)
+        _self_test_ungated_forms(repo, cfg)
+        _self_test_records_only(repo, Path(tmp), cfg_open)
+        _self_test_reviewer_identity(
+            repo, Path(tmp), bug_sha, fix_sha, good_approve
+        )
+        _self_test_manifest_identity_guard(repo, cfg_open)
+        hook_repo = _self_test_hook_entry_points(Path(tmp))
+        _self_test_claude_settings_wrapper(Path(tmp), hook_repo)
+        _self_test_discussion_authors(Path(tmp))
+        _self_test_gate_result_name()
 
     print("check_blockers_first self-test: OK (all assertions passed)")
     return 0
@@ -2400,20 +3576,29 @@ def main() -> int:
         print(reason)
         return 0 if ok else 1
 
-    if args.check_design_gate is not None:
-        base_ref, head_ref, branch, discussion_path = args.check_design_gate
-        discussion = json.loads(Path(discussion_path).read_text("utf-8"))
-        ok, reason = check_design_gate(
-            args.repo, base_ref, head_ref, branch, discussion
-        )
-        print(reason)
-        return 0 if ok else 1
-
     config = load_config(
         args.repo,
         manifest=args.manifest,
         fallback_manifest=args.fallback_manifest,
     )
+    if args.check_design_gate is not None:
+        base_ref, head_ref, branch, discussion_path = args.check_design_gate
+        discussion = json.loads(Path(discussion_path).read_text("utf-8"))
+        reviewer_logins = _reviewer_logins(config)
+        ok, reason = check_design_gate(
+            args.repo,
+            base_ref,
+            head_ref,
+            branch,
+            discussion,
+            reviewer_logins=reviewer_logins,
+        )
+        print(reason)
+        if not reviewer_logins:
+            # Printed on every run, pass or fail, exempt or not.
+            print(REVIEWER_INDEPENDENCE_UNENFORCED)
+        return 0 if ok else 1
+
     if args.check_wip_limit is not None:
         branch, open_prs_path = args.check_wip_limit
         open_prs = json.loads(Path(open_prs_path).read_text("utf-8"))
@@ -2424,6 +3609,7 @@ def main() -> int:
             pr_number=args.pr_number,
             repo=args.repo,
             base_ref=args.base_ref,
+            head_ref=args.head_ref,
         )
         print(reason)
         return 0 if ok else 1

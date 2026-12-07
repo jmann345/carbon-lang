@@ -2,6 +2,14 @@
   "schema_version": 1,
   "max_active_feature_prs": 2,
   "wip_exempt_branch_globs": ["dev/blocker-first-hook*", "dev/upstream-sync-*"],
+  "records_only_globs": [
+    "fork/STATUS.md",
+    "fork/BACKLOG.md",
+    "fork/decision-log.md"
+  ],
+  "review_identity": {
+    "reviewer_logins": []
+  },
   "repo_blockers": [
     {
       "id": "asan-inst-namer-uaf",

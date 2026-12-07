@@ -18,7 +18,11 @@
 #       5. Diff-scoped clangd-tidy on added/modified C++ files, in its own job
 #          beside the Bazel job and in batches of 12 files per clangd server
 #          (a single server over a few hundred files exhausts the runner)
-#       6. Always-running `Gate Result` aggregator job for branch rulesets
+#       6. `Gate Result` aggregator job, the one check the `trunk` ruleset
+#          requires. GitHub counts a skipped check as passing, so the job
+#          reports under that exact name only in a run that executes the
+#          gate: a pull_request run of a non-draft PR. A draft run (every job
+#          skipped) and a manual dispatch do not.
 #   - Manual `deep-verify` mode (unmeasured until first trunk dispatch):
 #       - Compiler ASan (--config=asan), Opt tests (-c opt), conformance under
 #         LLVM -O2 (--optimize=speed --verify-llvm-ir), and macOS verification.
@@ -263,7 +267,19 @@ jobs:
             uvx --with clangd-tidy==1.1.0.post2 clangd-tidy -p . -j 4
 
   gate-result:
-    name: 'Gate Result'
+    # The `trunk` ruleset requires a check named exactly `Gate Result`, and
+    # GitHub accepts a skipped check as passing. On a draft PR every job of
+    # this workflow is skipped, this one included, so the name must not be
+    # `Gate Result` there: the skipped check would stay the newest one on the
+    # head from `gh pr ready` until this job starts in the real run. Measured
+    # on #94: GitHub reports a skipped job under its unevaluated name
+    # expression, which is not `Gate Result`; the expression names the draft
+    # case as well, in case that changes. A manual dispatch does not run the
+    # pull-request guard and gets the other name too.
+    name: >-
+      ${{ github.event_name == 'pull_request' && github.event.pull_request.draft
+      == false && 'Gate Result' || 'Fork CI Summary (draft or manual run, not
+      the merge gate)' }}
     needs: [lint, toolchain-gate, tidy]
     if: >-
       always() && ((github.event_name == 'workflow_dispatch' && inputs.mode ==

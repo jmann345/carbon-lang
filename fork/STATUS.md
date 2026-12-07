@@ -11,7 +11,7 @@ file into an append-only journal (git log holds history). Update this file only
 when landing baseline, scoreboard, or milestone transitions — open PRs'
 `Touches:` lines are the live file lock (rulebook R8).
 
-Last updated: 2026-12-07
+Last updated: 2026-12-01
 
 ## Baseline & Upstream Sync
 
@@ -22,7 +22,7 @@ Last updated: 2026-12-07
 | Authoritative CI gate | GitHub-hosted `.github/workflows/fork_ci.yaml` (`Gate Result`, free/unlimited 16 GB RAM on public repositories; all 23 legacy/upstream workflows `disabled_manually`; optional untested GCP backup in `fork/ci/`) |
 | Hosted Bazel CI baseline (`scoreboard.json`) | `226 PASS / 0 FAIL / 15 SKIP` over 241 programs, 51/56 bullets, 90/90 Bazel tests + diff-scoped `clangd-tidy` passing (GitHub Actions runs `46374707870` and `46547173145`, 2026-11-30) |
 | Unmeasured CI modes | `deep-verify` (`--config=asan`, `-c opt`, `--optimize=speed`, `macos-26`) and `autoupdate` have not yet executed on `trunk` |
-| Branch protection (`trunk`) | **Active since 2026-12-07:** ruleset 28912188 (recorded in `fork/ci/trunk_ruleset.json`) requires a pull request and `Gate Result` on an up-to-date branch, merge commits only, no direct push, force push or deletion, no bypass |
+| Branch protection (`trunk`) | **Owner action pending:** enable a GitHub Ruleset on `trunk` requiring `Gate Result`, blocking direct pushes, and allowing merge commits only (R2 enforced by convention until enabled) |
 | Gap-analysis table (`fork/gap-analysis.md`) | **37 DONE / 17 PARTIAL / 2 MISSING / 0 DESIGN-ONLY** |
 | Last biweekly owner digest | Not yet sent (next cycle: 2026-12-01) |
 
@@ -35,9 +35,10 @@ Last updated: 2026-12-07
 
 ## Prioritized Next Actions
 
-1.  **Smoke-test the dispatch modes:** the `trunk` ruleset is active (see the
-    table above). Run `Fork CI` (`deep-verify` and `autoupdate`) once on
-    `trunk`.
+1.  **Enable the `trunk` ruleset and smoke-test the dispatch modes:** PR 72
+    landed on 2026-12-01 (`089e16aff`). Owner enables a `trunk` ruleset
+    requiring `Gate Result`, no direct pushes, merge commits only. Run `Fork CI`
+    (`deep-verify` and `autoupdate`) once on `trunk`.
 2.  **Land Upstream Sync Step 1 (PR 73, `7a3608bab`), then Step 2
     (`89dedca86`):** Step 1 is under `Fork CI` and peer review. Step 2 merges
     the remaining 38 commits (LLVM roll + diagnostics rewrite), adding and

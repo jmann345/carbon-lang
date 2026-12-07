@@ -50,7 +50,9 @@ import check_gate_wiring as wiring  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 GATE = wiring.GATE_WORKFLOW
-OTHER_WORKFLOW = ".github/workflows/tests.yaml"
+# A second workflow file that exists only in these tests: the checks read
+# the parsed files, and no test may depend on what upstream's workflows hold.
+OTHER_WORKFLOW = ".github/workflows/synthetic.yaml"
 GATE_JOBS = ("lint", "toolchain-gate", "tidy")
 HAS_CODE = ("lint", "has_code")
 HAS_CPP = ("lint", "has_cpp")
@@ -285,12 +287,26 @@ class GeneratedScriptTest(unittest.TestCase):
 
     def test_the_printed_classifier_is_the_fixed_step(self) -> None:
         printed = yaml.safe_load("steps:\n" + wiring.print_classifier())
-        self.assertEqual(printed["steps"], [wiring.CLASSIFIER_STEP])
+        self.assertEqual(
+            printed["steps"], [wiring.CHECKOUT_STEP, wiring.CLASSIFIER_STEP]
+        )
+        self.assertIs(printed["steps"][0]["with"]["persist-credentials"], False)
+        self.assertIs(type(printed["steps"][0]["with"]["fetch-depth"]), int)
 
 
 class WorkflowTest(unittest.TestCase):
     def setUp(self) -> None:
         self.workflows = copy.deepcopy(_WORKFLOWS)
+        self.workflows[OTHER_WORKFLOW] = {
+            "on": "push",
+            "jobs": {
+                "build": {
+                    "name": "Build",
+                    "runs-on": "ubuntu-22.04",
+                    "steps": [{"run": "true"}],
+                }
+            },
+        }
         self.gate: dict[Any, Any] = self.workflows[GATE]
         self.jobs: dict[str, Any] = self.gate["jobs"]
         self.aggregator: dict[str, Any] = self.jobs[wiring.AGGREGATOR]
@@ -668,17 +684,157 @@ class PolicyTableTest(WorkflowTest):
 
 
 class ClassifierTest(WorkflowTest):
-    """The step whose outputs excuse a skipped job is the fixed step."""
+    """The step whose outputs excuse a skipped job, and what it runs in."""
 
     def setUp(self) -> None:
         super().setUp()
-        self.steps: list[dict[str, Any]] = self.jobs["lint"]["steps"]
+        self.lint: dict[str, Any] = self.jobs["lint"]
+        self.steps: list[dict[str, Any]] = self.lint["steps"]
+        self.checkout = self.steps[0]
         self.classifier = next(
             step for step in self.steps if step.get("id") == "changes"
         )
 
-    def test_the_workflow_holds_the_fixed_step(self) -> None:
-        self.assertEqual(self.classifier, wiring.CLASSIFIER_STEP)
+    def test_the_workflow_holds_the_fixed_steps(self) -> None:
+        self.assertEqual(self.checkout, wiring.CHECKOUT_STEP)
+        self.assertEqual(self.steps[1], wiring.CLASSIFIER_STEP)
+        self.assertIs(self.classifier, self.steps[1])
+        self.assertLessEqual(set(self.lint), wiring.CLASSIFIER_JOB_KEYS)
+
+    def test_checkout_of_the_head_instead_of_the_merge(self) -> None:
+        # The second review's holdout. `HEAD^1` is then the previous commit
+        # of the branch, and a last commit that touches only documentation
+        # classifies the whole pull request as documentation.
+        self.checkout["with"]["ref"] = (
+            "${{ github.event.pull_request.head.sha }}"
+        )
+        self.assert_caught("classifier", "must start with the fixed checkout")
+
+    def test_checkout_changed(self) -> None:
+        for key, value in (
+            ("uses", "actions/checkout@v6"),
+            ("uses", "actions/checkout@" + "0" * 40),
+            (
+                "uses",
+                "someone/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+            ),
+            ("with", {"fetch-depth": 0}),
+            ("with", {"persist-credentials": False}),
+            ("with", {"fetch-depth": 1, "persist-credentials": False}),
+            ("with", {"fetch-depth": 0, "persist-credentials": True}),
+            # Equal in Python, different text in the file.
+            ("with", {"fetch-depth": False, "persist-credentials": False}),
+            ("with", {"fetch-depth": 0, "persist-credentials": 0}),
+            ("with", {"fetch-depth": "0", "persist-credentials": False}),
+            (
+                "with",
+                {
+                    "fetch-depth": 0,
+                    "persist-credentials": False,
+                    "repository": "someone/else",
+                },
+            ),
+            (
+                "with",
+                {"fetch-depth": 0, "persist-credentials": False, "path": "x"},
+            ),
+            ("if", "false"),
+            ("continue-on-error", True),
+            ("env", {"GIT_CONFIG_GLOBAL": "fork/ci/gitconfig"}),
+            ("name", "Check out"),
+            ("id", "checkout"),
+        ):
+            with self.subTest(key=key, value=value):
+                self.setUp()
+                self.checkout[key] = value
+                self.assert_caught(
+                    "classifier", "must start with the fixed checkout"
+                )
+        self.setUp()
+        del self.checkout["with"]
+        self.assert_caught("classifier", "must start with the fixed checkout")
+
+    def test_steps_moved(self) -> None:
+        setup = {
+            "name": "Prepare",
+            "run": 'echo "$PWD/fork/ci" >> "$GITHUB_PATH"\n',
+        }
+        # A step between the checkout and the classifier (the second review's
+        # holdout: it puts a directory of the checkout on the PATH).
+        self.steps.insert(1, dict(setup))
+        self.assert_caught("classifier", "must start with the fixed checkout")
+        # A step in front of the checkout.
+        self.setUp()
+        self.steps.insert(0, dict(setup))
+        self.assert_caught("classifier", "must start with the fixed checkout")
+        # The two steps exchanged.
+        self.setUp()
+        self.steps[0], self.steps[1] = self.steps[1], self.steps[0]
+        self.assert_caught("classifier", "must start with the fixed checkout")
+        # The checkout removed: the classifier is first.
+        self.setUp()
+        del self.steps[0]
+        self.assert_caught("classifier", "must start with the fixed checkout")
+        # The classifier moved behind the next step.
+        self.setUp()
+        self.steps[1], self.steps[2] = self.steps[2], self.steps[1]
+        self.assert_caught("classifier", "must start with the fixed checkout")
+        # Steps behind the two fixed ones are free.
+        self.setUp()
+        self.steps.append(dict(setup))
+        del self.steps[2]
+        self.assertEqual(self.errors(), [])
+
+    def test_job_keys_that_change_how_a_step_runs(self) -> None:
+        # The second review's holdout: each of these was accepted, and with
+        # `BASH_ENV` the fixed step text reports `code=false`.
+        for key, value in (
+            ("env", {"BASH_ENV": "fork/ci/profile.sh"}),
+            ("env", {"PYTHONPATH": "fork/ci"}),
+            ("env", {}),
+            ("defaults", {"run": {"shell": "bash fork/ci/wrap.sh {0}"}}),
+            ("defaults", {"run": {"working-directory": "fork"}}),
+            ("container", "ubuntu:22.04"),
+            ("container", {"image": "ghcr.io/someone/image"}),
+            ("strategy", {"matrix": {"os": ["ubuntu-22.04"]}}),
+            ("services", {"proxy": {"image": "nginx"}}),
+            ("needs", ["autoupdate"]),
+            ("environment", "production"),
+            ("concurrency", "lint"),
+        ):
+            with self.subTest(key=key, value=value):
+                self.setUp()
+                self.lint[key] = value
+                self.assert_caught("classifier", f"job `lint` sets `{key}`")
+
+    def test_free_job_keys(self) -> None:
+        self.lint["name"] = "Lint"
+        self.lint["timeout-minutes"] = 30
+        self.lint["outputs"]["other"] = "${{ steps.changes.outputs.cpp_files }}"
+        self.assertEqual(self.errors(), [])
+        # Without its condition the job runs on every event of the workflow.
+        del self.lint["if"]
+        self.assertEqual(self.errors(), [])
+
+    def test_runner(self) -> None:
+        for runner in (
+            "ubuntu-latest",
+            "ubuntu-24.04",
+            "windows-2022",
+            "self-hosted",
+            ["self-hosted"],
+            ["ubuntu-22.04"],
+            {"group": "big"},
+            "${{ matrix.os }}",
+            None,
+        ):
+            with self.subTest(runner=runner):
+                self.setUp()
+                self.lint["runs-on"] = runner
+                self.assert_caught("classifier", "must run on `ubuntu-22.04`")
+        self.setUp()
+        del self.lint["runs-on"]
+        self.assert_caught("classifier", "must run on `ubuntu-22.04`")
 
     def test_a_decoy_takes_the_id(self) -> None:
         # The classifier keeps its script under another id; a step that
@@ -692,7 +848,14 @@ class ClassifierTest(WorkflowTest):
                 "run": 'echo "code=false" >> "$GITHUB_OUTPUT"\n',
             },
         )
-        self.assert_caught("classifier")
+        self.assert_caught("classifier", "must start with the fixed checkout")
+        # The same decoy behind the fixed two, where it would only add a
+        # second step under the id.
+        self.setUp()
+        self.steps.append(
+            {"id": "changes", "run": 'echo "code=false" >> "$GITHUB_OUTPUT"\n'}
+        )
+        self.assert_caught("classifier", "it has 2")
 
     def test_step_changed(self) -> None:
         script = self.classifier["run"]
@@ -709,20 +872,37 @@ class ClassifierTest(WorkflowTest):
             with self.subTest(key=key, value=value):
                 self.setUp()
                 self.classifier[key] = value
-                self.assert_caught("classifier")
+                self.assert_caught(
+                    "classifier", "must start with the fixed checkout"
+                )
 
     def test_step_missing_or_doubled(self) -> None:
         self.steps.remove(self.classifier)
-        self.assert_caught("classifier")
+        self.assert_caught("classifier", "must start with the fixed checkout")
+        self.assert_caught("classifier", "it has 0")
+        # A second step under the id, behind the fixed two.
         self.setUp()
         self.steps.append(dict(self.classifier))
-        self.assert_caught("classifier")
+        self.assert_caught("classifier", "it has 2")
+        self.assertEqual(len(self.errors()), 1, self.errors())
         self.setUp()
         del self.classifier["id"]
-        self.assert_caught("classifier")
+        self.assert_caught("classifier", "it has 0")
+        for steps in (None, "checkout", {}):
+            with self.subTest(steps=steps):
+                self.setUp()
+                self.lint["steps"] = steps
+                self.assert_caught(
+                    "classifier", "must start with the fixed checkout"
+                )
         self.setUp()
-        del self.jobs["lint"]["steps"]
-        self.assert_caught("classifier")
+        del self.lint["steps"]
+        self.assert_caught("classifier", "must start with the fixed checkout")
+
+    def test_no_classifier_job(self) -> None:
+        del self.jobs["lint"]
+        self.assert_caught("classifier", "must start with the fixed checkout")
+        self.assert_caught("classifier", "must run on `ubuntu-22.04`")
 
     def test_gate_job_that_calls_a_reusable_workflow(self) -> None:
         # Its `continue-on-error` would be in another file.
@@ -753,10 +933,11 @@ class OtherNamesTest(WorkflowTest):
                 self.assert_caught("other-job", "job `lint`")
 
     def test_other_workflow_with_the_required_name(self) -> None:
-        jobs = self.workflows[OTHER_WORKFLOW]["jobs"]
-        first = next(iter(jobs))
-        jobs[first]["name"] = "Gate Result (tests)"
-        self.assert_caught("other-job", OTHER_WORKFLOW)
+        self.assertEqual(self.errors(), [])
+        self.workflows[OTHER_WORKFLOW]["jobs"]["build"]["name"] = (
+            "Gate Result (tests)"
+        )
+        self.assert_caught("other-job", f"job `build` of {OTHER_WORKFLOW}")
 
     def test_other_job_name_built_at_run_time(self) -> None:
         for name in (
@@ -845,7 +1026,9 @@ class TriggersTest(WorkflowTest):
                 self.setUp()
                 self.pull_request["types"].remove(kind)
                 self.assert_caught("triggers", "`pull_request.types`")
-        for types in (["opened", "edited"], "opened", None):
+        every = sorted(wiring.PULL_REQUEST_TYPES)
+        # The last one holds the four types and one more.
+        for types in (["opened", "edited"], "opened", None, [*every, "edited"]):
             with self.subTest(types=types):
                 self.setUp()
                 self.pull_request["types"] = types
@@ -1105,6 +1288,12 @@ class CommandLineTest(unittest.TestCase):
         done = self.run_check()
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("check_gate_wiring: OK", done.stdout)
+        # The line says what was read, and how many files.
+        self.assertIn(
+            f"in the {len(_WORKFLOWS)} workflow files contains `Gate Result`",
+            done.stdout,
+        )
+        self.assertNotIn("live ruleset", done.stdout)
 
     def test_print_aggregator(self) -> None:
         done = self.run_check("--print-aggregator")

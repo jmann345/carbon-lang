@@ -25,8 +25,8 @@
 #          A draft run (every job skipped) and a manual dispatch do not.
 #          The job is generated: fork/ci/check_gate_wiring.py, run in the lint
 #          job, holds the policy table, requires the job below to equal the
-#          one generated from it, and checks the triggers, the step that
-#          classifies the diff and the ruleset record.
+#          one generated from it, and checks the triggers, the checkout and
+#          the step that classify the diff, and the ruleset record.
 #   - Manual `deep-verify` mode (unmeasured until first trunk dispatch):
 #       - Compiler ASan (--config=asan), Opt tests (-c opt), conformance under
 #         LLVM -O2 (--optimize=speed --verify-llvm-ir), and macOS verification.
@@ -75,15 +75,18 @@ jobs:
       has_cpp: ${{ steps.changes.outputs.cpp }}
       cpp_files: ${{ steps.changes.outputs.cpp_files }}
     steps:
+      # The `code` and `cpp` outputs of the second step excuse a skipped Bazel
+      # or tidy job in `gate-result`, and that step takes `HEAD^1` as the base
+      # revision, which holds only in this default checkout of the merge.
+      # fork/ci/check_gate_wiring.py requires both steps to equal their fixed
+      # text (`--print-classifier`), in this place, and allows this job no
+      # `env`, `defaults`, `container`, `strategy` or `services`.
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      # The `code` and `cpp` outputs of this step excuse a skipped Bazel or
-      # tidy job in `gate-result`. fork/ci/check_gate_wiring.py requires the
-      # step to equal its fixed text (`--print-classifier`).
       - name: Classify PR changes (default-on code gate + clangd-tidy list)
         id: changes
         if: github.event_name == 'pull_request'

@@ -25,7 +25,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # character for character, to the job generated from the table. To change
 # the gate, change the table and paste the output of `--print-aggregator`
 # over the job. The step that classifies the diff, whose two outputs excuse a
-# skipped job, is held to a fixed text in the same way (`--print-classifier`).
+# skipped job, and the checkout before it are fixed text in the same way
+# (`--print-classifier`).
 #
 # The script fails unless:
 #
@@ -33,8 +34,12 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #   - the table names exactly the jobs of fork_ci.yaml that can run on a pull
 #     request, each of them has its steps in this file (no reusable workflow),
 #     and none sets `continue-on-error`;
-#   - the lint job has the fixed classifying step, and its two outputs that
-#     excuse a skipped job are that step's;
+#   - the lint job, which classifies the diff, runs on the fixed runner, has
+#     no key that changes how its steps run (`env`, `defaults`, `container`,
+#     `strategy`, `services`), and starts with the fixed checkout and the
+#     fixed classifying step; its two outputs that excuse a skipped job are
+#     that step's. The step takes `HEAD^1` as the base revision, which holds
+#     only in the checkout a pull_request run gets by default;
 #   - no job name in any workflow file contains the required name, and no
 #     other job name of fork_ci.yaml is an expression;
 #   - fork_ci.yaml's token is read-only, no job changes that, and the workflow
@@ -62,9 +67,12 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # honest is the oracle guard's trailer on both files and the review.
 #
 # Not covered:
-#   - what the jobs the gate waits for do beyond the classifying step, and
-#     what the classifier itself computes (a job whose tests are removed
-#     still succeeds);
+#   - what the jobs the gate waits for do, beyond the first two steps of the
+#     lint job (a job whose tests are removed still succeeds);
+#   - what the classifying step is given from outside this workflow file: the
+#     runner image, what `actions/checkout` at the pinned commit does, and
+#     the base revision's check_oracle_integrity.py, which computes the
+#     classification;
 #   - a job name built at run time, or a token with write access, in a
 #     workflow file other than fork_ci.yaml (the fork keeps those workflows
 #     disabled; fork/ci/tracked_workflows.txt lists them);
@@ -125,10 +133,28 @@ GATE_JOBS: dict[str, GateJob] = {
     ),
 }
 
-# The step of the lint job that classifies the diff, with the base revision's
-# copy of the oracle guard when the base has one, and the two outputs of the
-# lint job that excuse a skipped job. Both are fixed text.
+# The job that classifies the diff, and the keys it may have. None of them
+# changes how a step runs; `env`, `defaults`, `container`, `strategy` and
+# `services` would.
 CLASSIFIER_JOB = "lint"
+CLASSIFIER_JOB_KEYS = frozenset(
+    {"name", "if", "runs-on", "timeout-minutes", "outputs", "steps"}
+)
+CLASSIFIER_RUNS_ON = "ubuntu-22.04"
+# The job's first step. The classifying step takes `HEAD^1` as the base
+# revision. That is the base only in the checkout a pull_request run gets by
+# default, the merge of the head into the base: with `ref` set to the head,
+# `HEAD^1` is the branch's previous commit, and a last commit that touches
+# only documentation would classify the whole pull request as documentation.
+CHECKOUT_STEP: dict[str, Any] = {
+    "name": "Checkout",
+    "uses": "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+    "with": {"fetch-depth": 0, "persist-credentials": False},
+}
+CHECKOUT_TAG = "v6.0.2"
+# The job's second step, which classifies the diff with the base revision's
+# copy of the oracle guard when the base has one, and the two outputs of the
+# job that excuse a skipped job. All of it is fixed text.
 CLASSIFIER_STEP: dict[str, str] = {
     "name": "Classify PR changes (default-on code gate + clangd-tidy list)",
     "id": "changes",
@@ -314,9 +340,20 @@ def print_aggregator() -> str:
 
 
 def print_classifier() -> str:
-    """Return the fixed classifying step as it is written in the workflow."""
-    step = CLASSIFIER_STEP
+    """Return the two fixed steps as they are written in the workflow."""
+    checkout = CHECKOUT_STEP
     out = [
+        f"      - name: {checkout['name']}",
+        f"        uses: {checkout['uses']} # {CHECKOUT_TAG}",
+        "        with:",
+    ]
+    out += [
+        f"          {key}: {json.dumps(value)}"
+        for key, value in checkout["with"].items()
+    ]
+    step = CLASSIFIER_STEP
+    out += [
+        "",
         f"      - name: {step['name']}",
         f"        id: {step['id']}",
         f"        if: {step['if']}",
@@ -344,6 +381,25 @@ def _masks_failure(job: dict[str, Any]) -> bool:
     )
 
 
+def _identical(left: Any, right: Any) -> bool:
+    """Return whether two parsed YAML values are equal, types included.
+
+    In Python `0 == False` and `5 == 5.0`; in a workflow file they are
+    different text.
+    """
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        return left.keys() == right.keys() and all(
+            _identical(value, right[key]) for key, value in left.items()
+        )
+    if isinstance(left, list):
+        return len(left) == len(right) and all(
+            _identical(a, b) for a, b in zip(left, right)
+        )
+    return left == right
+
+
 def _comparable(text: str) -> str:
     """Return text with one spacing and one case, to compare names loosely."""
     return " ".join(text.split()).casefold()
@@ -358,11 +414,7 @@ def check_aggregator(job: dict[str, Any]) -> list[str]:
             continue
         if key not in want:
             errors.append(f"[aggregator] unexpected key `{key}`")
-        elif (
-            job.get(key) != want[key]
-            # `5.0` and `True` compare equal to numbers they are not.
-            or type(job.get(key)) is not type(want[key])
-        ):
+        elif not _identical(job.get(key), want[key]):
             tag = key if key in ("name", "if", "needs") else "aggregator"
             errors.append(
                 f"[{tag}] `{key}` must be exactly {want[key]!r}; it is "
@@ -380,7 +432,7 @@ def check_aggregator(job: dict[str, Any]) -> list[str]:
     for key in sorted(set(steps[0]) | set(step)):
         if key not in step:
             errors.append(f"[script] unexpected key `{key}` on the step")
-        elif steps[0].get(key) != step[key]:
+        elif not _identical(steps[0].get(key), step[key]):
             errors.append(
                 f"[script] the step's `{key}` differs from the generated "
                 "one; paste the output of `check_gate_wiring.py "
@@ -390,20 +442,40 @@ def check_aggregator(job: dict[str, Any]) -> list[str]:
 
 
 def check_classifier(jobs: dict[str, dict[str, Any]]) -> list[str]:
-    """Return what is wrong with the classifying step and its outputs."""
+    """Return what is wrong with the job that classifies the diff."""
     errors: list[str] = []
     job = jobs.get(CLASSIFIER_JOB) or {}
-    steps = [
+    for key in sorted(set(map(str, job)) - CLASSIFIER_JOB_KEYS):
+        errors.append(
+            f"[classifier] job `{CLASSIFIER_JOB}` sets `{key}`: the job that "
+            "classifies the diff may have only the keys "
+            f"{sorted(CLASSIFIER_JOB_KEYS)}, none of which changes how a "
+            "step runs"
+        )
+    if not _identical(job.get("runs-on"), CLASSIFIER_RUNS_ON):
+        errors.append(
+            f"[classifier] job `{CLASSIFIER_JOB}` must run on "
+            f"`{CLASSIFIER_RUNS_ON}`; it has {job.get('runs-on')!r}"
+        )
+    steps = job.get("steps")
+    if not isinstance(steps, list):
+        steps = []
+    if not _identical(steps[:2], [CHECKOUT_STEP, CLASSIFIER_STEP]):
+        errors.append(
+            f"[classifier] job `{CLASSIFIER_JOB}` must start with the fixed "
+            "checkout and the fixed classifying step, in that order (the "
+            "step reads `HEAD^1` as the base revision); paste the output of "
+            "`check_gate_wiring.py --print-classifier`"
+        )
+    with_id = [
         step
-        for step in job.get("steps") or []
+        for step in steps
         if isinstance(step, dict) and step.get("id") == CLASSIFIER_STEP["id"]
     ]
-    if len(steps) != 1 or steps[0] != CLASSIFIER_STEP:
+    if len(with_id) != 1:
         errors.append(
             f"[classifier] job `{CLASSIFIER_JOB}` must have exactly one step "
-            f"with the id `{CLASSIFIER_STEP['id']}`, equal to the fixed "
-            "classifying step; paste the output of `check_gate_wiring.py "
-            "--print-classifier`"
+            f"with the id `{CLASSIFIER_STEP['id']}`; it has {len(with_id)}"
         )
     for (source, output), expression in sorted(EXCUSE_OUTPUTS.items()):
         outputs = (jobs.get(source) or {}).get("outputs") or {}
@@ -645,7 +717,7 @@ def main() -> int:
     parser.add_argument(
         "--print-classifier",
         action="store_true",
-        help="print the fixed classifying step of the lint job and exit",
+        help="print the two fixed steps of the lint job and exit",
     )
     parser.add_argument(
         "--live",
@@ -660,7 +732,8 @@ def main() -> int:
         if args.print_classifier:
             sys.stdout.write(print_classifier())
         return 0
-    errors = check_workflows(load_workflows(args.repo))
+    workflows = load_workflows(args.repo)
+    errors = check_workflows(workflows)
     record_path = args.repo / RULESET_RECORD
     if record_path.is_file():
         record = json.loads(record_path.read_text("utf-8"))
@@ -675,9 +748,13 @@ def main() -> int:
     if errors:
         return 1
     print(
-        f"check_gate_wiring: OK (`{REQUIRED_CHECK}` can come only from the "
-        "generated aggregator job, in a non-draft pull_request run)"
+        f"check_gate_wiring: OK ({GATE_WORKFLOW} holds the generated "
+        "aggregator job, the fixed checkout and classifying step, the fixed "
+        "triggers and a read-only token; no other literal job name in the "
+        f"{len(workflows)} workflow files contains `{REQUIRED_CHECK}`; the "
+        "ruleset record requires that check"
         + ("; the record matches the live ruleset" if args.live else "")
+        + ")"
     )
     return 0
 

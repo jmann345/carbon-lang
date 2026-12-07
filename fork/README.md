@@ -17,8 +17,8 @@ This directory holds the lean governance, CI, and conformance harness for
     rules.
 -   [LESSONS.md](LESSONS.md) — Upstream Carbon engineering idioms versus fork
     anti-patterns, plus toolchain gotchas.
--   [process.md](process.md) — Two-agent GitHub PR workflow and cross-review
-    protocol.
+-   [process.md](process.md) — Multi-agent GitHub PR workflow and the
+    fresh-context review protocol.
 -   [decision-log.md](decision-log.md) — Compact registry of active fork design
     decisions (`F-001` through `F-021`).
 -   [gap-analysis.md](gap-analysis.md) — Status table of all 56 official 0.1

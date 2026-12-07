@@ -11,6 +11,33 @@ This repository is `jmann345/carbon-lang`, a fork of
 with upstream as closely as possible. Multiple autonomous agents collaborate
 here through pull requests and PR review comments under the owner's account.
 
+## Reviews (Every Pull Request)
+
+-   Before writing code under `toolchain/` or `core/`, get a Design Gate from a
+    fresh-context reviewer and post it on the pull request.
+-   Before merge, get a Code Review from a fresh-context reviewer and post it.
+    Merge only when `Gate Result` is green and the latest review record is a
+    fresh-context `PASS` that covers the head
+    ([fork/process.md](/fork/process.md), "Who reviews").
+-   Never execute the review skill in your own context. Start a fresh agent with
+    an empty context and give it exactly this message, with the mode and the
+    number filled in and nothing added:
+
+    ```text
+    Run `git fetch origin +refs/heads/trunk:refs/remotes/origin/trunk`, read
+    your instructions with
+    `git show origin/trunk:.agents/skills/upstream_maintainer_review/REVIEWER.md`
+    and follow them exactly.
+
+    Mode: <design-gate or code-review>
+    Pull request number: <n>
+    ```
+
+-   Post every record that comes back, verbatim, as a pull-request comment.
+    Ask again only after something changed that the last record judged: the
+    diff, the description, or a check that had not finished. A `PASS` is only
+    ever such a record: never write one yourself.
+
 ## Read First (Every Session)
 
 Read these four short files before taking action (total under 500 lines):
@@ -21,8 +48,8 @@ Read these four short files before taking action (total under 500 lines):
     (upstream-first, real CI gate, anti-Goodhart, PR size and review caps).
 3.  [fork/LESSONS.md](/fork/LESSONS.md) — upstream Carbon engineering idioms
     versus fork anti-patterns, plus toolchain traps.
-4.  [fork/process.md](/fork/process.md) — multi-agent PR handoff, cross-review
-    comment format, and merge rules.
+4.  [fork/process.md](/fork/process.md) — the PR lifecycle (Design Gate, CI,
+    fresh-context Code Review), who reviews, and merge rules.
 
 For active fork design decisions (`F-001` through `F-021`), see
 [fork/decision-log.md](/fork/decision-log.md).
@@ -38,9 +65,10 @@ For active fork design decisions (`F-001` through `F-021`), see
     [fork/ci/README.md](/fork/ci/README.md)).
 -   **Pre-push lint**: Run non-Bazel `prek` (skipping `fix-cc-deps`,
     `check-build-graph`, `check-bazel-mod-deps`, and `forbid-llvm-googletest`),
-    `python3 -B fork/conformance/runner.py --self-test`, and
-    `python3 -B fork/ci/check_oracle_integrity.py --self-test` before every
-    push.
+    `python3 -B fork/conformance/runner.py --self-test`,
+    `python3 -B fork/ci/check_oracle_integrity.py --self-test`,
+    `uv run --script fork/ci/check_gate_wiring.py`, and
+    `uv run --script fork/ci/check_gate_wiring_test.py` before every push.
 
 ## Bazel Usage
 

@@ -1,36 +1,24 @@
 {
   "schema_version": 1,
   "max_active_feature_prs": 2,
-  "wip_exempt_branch_globs": [
-    "dev/blocker-first-hook*",
-    "dev/fix-*",
-    "dev/upstream-sync-*"
-  ],
+  "wip_exempt_branch_globs": ["dev/blocker-first-hook*", "dev/upstream-sync-*"],
   "repo_blockers": [
     {
       "id": "asan-inst-namer-uaf",
       "priority": 0,
       "summary": "Fix ASan stack-use-after-scope in toolchain/sem_ir/inst_namer.cpp (dangling temporary in llvm::reverse(GetPackExpansionBodyBlocks(...))) and audit fork range-for temporaries.",
-      "allowed_branch_globs": [
-        "dev/fix-asan-*",
-        "dev/fix-deep-verify-*",
-        "dev/blocker-first-hook*"
-      ],
+      "allowed_branch_globs": ["dev/fix-asan-*", "dev/fix-deep-verify-*"],
       "resolution_check": {
-        "kind": "file_not_contains",
+        "kind": "file_not_matches",
         "path": "toolchain/sem_ir/inst_namer.cpp",
-        "substring": "llvm::reverse(\n               GetPackExpansionBodyBlocks("
+        "pattern": "llvm::reverse\\s*\\(\\s*GetPackExpansionBodyBlocks\\s*\\("
       }
     },
     {
       "id": "macos-overload-set-abi",
       "priority": 0,
       "summary": "Fix macOS ARM64 Deep Verify failure in overload_set.carbon check/lower tests (CallWithLong assumes Linux LP64 long == int64_t).",
-      "allowed_branch_globs": [
-        "dev/fix-macos-*",
-        "dev/fix-deep-verify-*",
-        "dev/blocker-first-hook*"
-      ],
+      "allowed_branch_globs": ["dev/fix-macos-*", "dev/fix-deep-verify-*"],
       "resolution_check": {
         "kind": "all_of",
         "checks": [
@@ -51,10 +39,7 @@
       "id": "upstream-sync-step-1",
       "priority": 1,
       "summary": "Merge upstream Google Carbon commits through 7a3608bab (197 commits, PR #73 / PR #89) with green Fork CI including clangd-tidy.",
-      "allowed_branch_globs": [
-        "dev/upstream-sync-7a3608bab*",
-        "dev/blocker-first-hook*"
-      ],
+      "allowed_branch_globs": ["dev/upstream-sync-7a3608bab*"],
       "resolution_check": {
         "kind": "git_ancestor",
         "commit": "7a3608bab265e5716f174487ef7b18c134d728d2"
@@ -65,10 +50,7 @@
       "priority": 2,
       "summary": "Merge remaining upstream Google Carbon commits through 89dedca86 (38 commits: LLVM roll + diagnostics rewrite) after step 1 lands.",
       "depends_on": ["upstream-sync-step-1"],
-      "allowed_branch_globs": [
-        "dev/upstream-sync-*",
-        "dev/blocker-first-hook*"
-      ],
+      "allowed_branch_globs": ["dev/upstream-sync-*"],
       "resolution_check": {
         "kind": "git_ancestor",
         "commit": "89dedca868be0eec380263828af4f4b63253d2d4"

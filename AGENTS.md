@@ -13,7 +13,7 @@ here through pull requests and PR review comments under the owner's account.
 
 ## Read First (Every Session)
 
-Read these files before taking action (total under 500 lines):
+Read these four short files before taking action (under 500 lines total):
 
 1.  [fork/STATUS.md](/fork/STATUS.md) — current `trunk` SHA, upstream
     merge-base, CI scoreboard, active PR lane locks, and next priorities.
@@ -24,11 +24,11 @@ Read these files before taking action (total under 500 lines):
     versus fork anti-patterns, plus toolchain traps.
 4.  [fork/process.md](/fork/process.md) — separated Architect → Hostile Upstream
     Maintainer → Implementer → Hostile Code Review lifecycle and merge rules.
-5.  [upstream_maintainer_review](/.agents/skills/upstream_maintainer_review/SKILL.md)
-    — mandatory hostile review skill executed verbatim at both Design Gate
-    (`mode=design-gate`) and Code Review (`mode=code-review`).
 
-For active fork design decisions (`F-001` through `F-021`), see
+Before executing any Design Gate or Code Review on `toolchain/` or `core/`,
+read and execute
+[upstream_maintainer_review](/.agents/skills/upstream_maintainer_review/SKILL.md)
+verbatim. For active fork design decisions (`F-001` through `F-021`), see
 [fork/decision-log.md](/fork/decision-log.md).
 
 ## General Instructions

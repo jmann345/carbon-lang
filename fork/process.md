@@ -74,9 +74,10 @@ so no single agent both designs and approves its own shortcuts:
     (`<!-- review: verdict=PASS | REVISE | SPLIT_INTO_PREREQUISITES | REDESIGN_FROM_SCRATCH -->`).
 6.  **Redesign, revise, or escalate:**
     -   If the verdict is `REDESIGN_FROM_SCRATCH` or `SPLIT_INTO_PREREQUISITES`,
-        `Fork CI` hard-fails; discard the flawed patch, re-approach from the
-        ground up (or split prerequisites into `fork/blockers.json`), and pass a
-        fresh Design Gate before re-implementing.
+        rulebook R6 forbids merging and `Fork CI` hard-fails on the next push or
+        workflow re-run until the flawed patch is discarded, re-approached from
+        the ground up (or prerequisites added to `fork/blockers.json`), and
+        cleared by a fresh Design Gate approval.
     -   If the verdict is `REVISE`, address `BLOCKER` and `MAJOR` findings with
         new commits (never force-pushing) and reply with
         `[Author (<agent-or-session-id>)]`. Cap at **2 fix rounds**; if not

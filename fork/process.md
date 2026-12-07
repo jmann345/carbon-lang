@@ -35,9 +35,12 @@ fresh-context reviewers.
     (`docs/design/`, `proposals/`, upstream code or tests) and the split into
     small PRs. Then get a Design Gate from the fresh-context reviewer
     ([Who reviews](#who-reviews)) in `mode=design-gate` and post its output
-    verbatim as a PR comment. Write no compiler or library code before
-    `<!-- design-gate: verdict=APPROVE -->`. Upstream-sync merges need no
-    Design Gate.
+    verbatim as a PR comment. The record quotes the brief, and the quoted text
+    is the approved design. Write no compiler or library code before
+    `<!-- design-gate: verdict=APPROVE -->`: after any other verdict, revise
+    the brief in the same Draft PR and ask again (at most 2 rounds, rulebook
+    R6). A brief that changes after `APPROVE` needs a new gate. Upstream-sync
+    merges need no Design Gate.
 3.  **Implement & self-check:** Follow [fork/rulebook.md](/fork/rulebook.md) and
     [fork/LESSONS.md](/fork/LESSONS.md). Keep feature PRs focused (~400 C++
     lines target; upstream syncs exempt), include C++ unit tests for compiler
@@ -55,17 +58,18 @@ fresh-context reviewers.
     `scoreboard.json`, diff-scoped `clangd-tidy`). If goldens need updating,
     dispatch `Fork CI` with `mode=autoupdate`, download `autoupdate.patch`, and
     apply it — never hand-edit `CHECK` lines.
-5.  **Code Review (PR comment):** Get a Code Review of the current diff from the
-    fresh-context reviewer ([Who reviews](#who-reviews)) in `mode=code-review`
-    and post its output verbatim as a PR comment. The reviewer executes
+5.  **Code Review (PR comment):** Get a Code Review from the fresh-context
+    reviewer ([Who reviews](#who-reviews)) in `mode=code-review` and post its
+    output verbatim as a PR comment. The reviewer executes
     [upstream_maintainer_review](/.agents/skills/upstream_maintainer_review/SKILL.md):
-    an architectural veto pass first, then the checklist, and for a diff under
-    `toolchain/` or `core/` a holdout test that was run, not only proposed. The
-    record starts with
+    an architectural veto pass first, then the checklist, and, when the PR's own
+    changes touch a file under `toolchain/` or `core/` other than documentation,
+    a holdout test that was run, not only proposed. The record starts with
     `<!-- review: verdict=PASS | REVISE | SPLIT_INTO_PREREQUISITES | REDESIGN_FROM_SCRATCH -->`,
-    a `Reviewed-Head:` line and a `Skill-Blob:` line. It holds for that head:
-    any later change to the PR's own diff needs a new review. Post every record
-    that comes back, and ask for one review per head.
+    a `Reviewed-Head:` line and a `Skill-Blob:` line. It covers the PR's own
+    diff at that head, and a later head whose own diff is the same: a clean
+    merge of `trunk` keeps it, and any other commit needs a new review (the
+    skill's Step 3 gives the test).
 6.  **Fix, redesign or escalate:**
     -   `REVISE`: address `BLOCKER` and `MAJOR` findings with new commits
         (never force-pushing or rewriting history), reply with
@@ -73,15 +77,15 @@ fresh-context reviewers.
         diff. If the PR has not converged after **2 fix rounds**, stop and
         post an `[ESCALATION - OWNER DECISION NEEDED]` comment summarizing the
         trade-off in 5 lines (and flag it in the owner's active chat or digest;
-        do not rely on `@jmann345` self-mentions). A `REVISE` whose only
-        `BLOCKER` or `MAJOR` finding is a holdout test to add is not a fix
-        round: add the test as given and get the next review.
+        do not rely on `@jmann345` self-mentions). The first `REVISE` of a
+        PR whose only `BLOCKER` or `MAJOR` finding is a holdout test to add
+        is not a fix round: add the test as given and get the next review.
     -   `SPLIT_INTO_PREREQUISITES` or `REDESIGN_FROM_SCRATCH`: the PR does not
         merge. Do not patch it into shape. Land the prerequisites the verdict
         names as their own PRs, or discard the approach and start again from
         the design brief, with a new Design Gate where step 2 requires one.
 7.  **Merge:** Once `Fork CI` (`Gate Result`) is green AND the latest review
-    record on the PR is a fresh-context reviewer's `PASS` for the current diff,
+    record on the PR is a fresh-context reviewer's `PASS` that covers the head,
     merge into `trunk` with a merge commit (never squash). Update
     `fork/STATUS.md` when landing a baseline,
     scoreboard, or milestone change. Refresh
@@ -108,16 +112,20 @@ having is the reviewer's empty context.
     author, and so does the checkout the reviewer runs in: it treats them as
     claims and reads the procedure from `trunk`, so a PR that edits the
     procedure is reviewed under the one that has landed.
--   **Posting.** The delegating agent posts the returned text verbatim, without
-    editing or shortening it. It posts every record that comes back, and it
-    asks for one review per head: a new review needs a new head. A reviewer
-    that returns no record has not reviewed, and another is started.
+-   **Posting.** The delegating agent posts the returned text verbatim, with
+    nothing of its own added and nothing edited or shortened (a footer that
+    the posting tool appends is not part of the record). It posts every record
+    that comes back. It asks again only after something changed that the last
+    record judged: the diff, the description, or a check that had not
+    finished. A reviewer that returns no record has not reviewed, and another
+    is started.
 -   **Which `PASS` counts.** The latest review record on the PR, when it is a
-    fresh-context reviewer's `PASS` for the current diff. Any agent may post a
-    blocking record at any time, a comment that starts with a `REVISE`,
+    fresh-context reviewer's `PASS` that covers the head and its `Skill-Blob`
+    is a blob the skill had on `trunk`. Any agent may post a blocking record
+    at any time, a comment that starts with a `REVISE`,
     `SPLIT_INTO_PREREQUISITES` or `REDESIGN_FROM_SCRATCH` tag and gives its
     findings. It blocks the merge until it is addressed and a newer
-    fresh-context `PASS` for the current diff follows. No agent writes a
+    fresh-context `PASS` that covers the head follows. No agent writes a
     `PASS` itself.
 
 These rules are process text today: nothing in `Fork CI` reads the records yet.
@@ -134,6 +142,9 @@ swappable boundary (rulebook R1), record the choice concisely in
 
 Sync `upstream/trunk` roughly every 2 weeks in clean staging PRs. When upstream
 and fork work overlap, replace the fork's version with upstream's (rulebook R1).
+The PR's description says which upstream commit it merges. Where a conflict is
+not resolved to upstream's side, the merge commit's message gives the reason,
+path by path.
 After any sync that adds an upstream workflow file under `.github/workflows/`,
 add the filename to `fork/ci/tracked_workflows.txt` in the PR and run
 `gh workflow list --all` followed by `gh workflow disable` on every workflow

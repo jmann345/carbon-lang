@@ -15,14 +15,17 @@ here through pull requests and PR review comments under the owner's account.
 
 -   Before writing code under `toolchain/` or `core/`, get a Design Gate from a
     fresh-context reviewer and post it on the pull request.
--   Before merge, get a Code Review of the current diff from a fresh-context
-    reviewer and post it. A changed diff needs a new one.
+-   Before merge, get a Code Review from a fresh-context reviewer and post it.
+    Merge only when `Gate Result` is green and the latest review record is a
+    fresh-context `PASS` that covers the head
+    ([fork/process.md](/fork/process.md), "Who reviews").
 -   Never execute the review skill in your own context. Start a fresh agent with
     an empty context and give it exactly this message, with the mode and the
     number filled in and nothing added:
 
     ```text
-    Run `git fetch origin trunk`, read your instructions with
+    Run `git fetch origin +refs/heads/trunk:refs/remotes/origin/trunk`, read
+    your instructions with
     `git show origin/trunk:.agents/skills/upstream_maintainer_review/REVIEWER.md`
     and follow them exactly.
 
@@ -30,9 +33,10 @@ here through pull requests and PR review comments under the owner's account.
     Pull request number: <n>
     ```
 
--   Post every record that comes back, verbatim, as a pull-request comment, and
-    ask for one review per head. A `PASS` is only ever such a record: never
-    write one yourself.
+-   Post every record that comes back, verbatim, as a pull-request comment.
+    Ask again only after something changed that the last record judged: the
+    diff, the description, or a check that had not finished. A `PASS` is only
+    ever such a record: never write one yourself.
 
 ## Read First (Every Session)
 

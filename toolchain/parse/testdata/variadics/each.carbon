@@ -25,18 +25,24 @@ fn F() {
 // --- fail_each_without_name.carbon
 
 fn F() {
-  // CHECK:STDERR: fail_each_without_name.carbon:[[@LINE+4]]:9: error: expected identifier after `each` [ExpectedIdentifierAfterEach]
-  // CHECK:STDERR:   G(each);
-  // CHECK:STDERR:         ^
+  // CHECK:STDERR:        ╭─┤ fail_each_without_name.carbon:[[@LINE+7]]:9
+  // CHECK:STDERR: ->     │   G(each);
+  // CHECK:STDERR:        ·         ┳
+  // CHECK:STDERR:        ·         ┗━━┫ error: expected identifier after `each`
+  // CHECK:STDERR:        ·            ┃        [ExpectedIdentifierAfterEach]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   G(each);
 }
 
 // --- fail_each_binding_without_name.carbon
 
-// CHECK:STDERR: fail_each_binding_without_name.carbon:[[@LINE+4]]:10: error: expected identifier after `each` [ExpectedIdentifierAfterEachInBinding]
-// CHECK:STDERR: fn F(... each _: i32);
-// CHECK:STDERR:          ^~~~
+// CHECK:STDERR:        ╭─┤ fail_each_binding_without_name.carbon:[[@LINE+7]]:10
+// CHECK:STDERR: ->     │ fn F(... each _: i32);
+// CHECK:STDERR:        ·          ━━┳━
+// CHECK:STDERR:        ·            ┗━━┫ error: expected identifier after `each`
+// CHECK:STDERR:        ·               ┃        [ExpectedIdentifierAfterEachInBinding]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(... each _: i32);
 

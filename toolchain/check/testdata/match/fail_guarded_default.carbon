@@ -26,9 +26,13 @@ library "[[@TEST_NAME]]";
 // covering arm to fall through to, and no arm here is irrefutable, so
 // the `match` is nonexhaustive (W-078b).
 fn F(x: i32) {
-  // CHECK:STDERR: fail_integer_no_covering_arm.carbon:[[@LINE+4]]:3: error: `match` on `i32` has no `default` arm and no `case` arm that matches every value [MatchNonexhaustiveNoIrrefutableArm]
-  // CHECK:STDERR:   match (x) {
-  // CHECK:STDERR:   ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_integer_no_covering_arm.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   match (x) {
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `match` on `i32` has no `default` arm and no `case` arm that
+  // CHECK:STDERR:        ·      ┃        matches every value
+  // CHECK:STDERR:        ·      ┃        [MatchNonexhaustiveNoIrrefutableArm]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (x) {
     case 0 => { return; }
@@ -47,9 +51,13 @@ choice Flag {
 // The guarded `default` covers nothing, so `.On` is uncovered and the
 // choice `match` is diagnosed nonexhaustive, naming it.
 fn Classify(f: Flag, x: i32) -> i32 {
-  // CHECK:STDERR: fail_choice_uncovered.carbon:[[@LINE+4]]:3: error: `match` on choice `Flag` has no `default` arm and does not cover alternative `.On` [MatchNonexhaustive]
-  // CHECK:STDERR:   match (f) {
-  // CHECK:STDERR:   ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_choice_uncovered.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   match (f) {
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `match` on choice `Flag` has no `default` arm and does not cover
+  // CHECK:STDERR:        ·      ┃        alternative `.On`
+  // CHECK:STDERR:        ·      ┃        [MatchNonexhaustive]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (f) {
     case .Off => { return 0; }
@@ -66,12 +74,16 @@ library "[[@TEST_NAME]]";
 // guard expression.
 fn F(x: i32) -> i32 {
   match (x) {
-    // CHECK:STDERR: fail_non_bool_guard.carbon:[[@LINE+7]]:17: error: cannot implicitly convert expression of type `i32` to `bool` [ConversionFailure]
-    // CHECK:STDERR:     default if (x + 1) => { return 1; }
-    // CHECK:STDERR:                 ^~~~~
-    // CHECK:STDERR: fail_non_bool_guard.carbon:[[@LINE+4]]:17: note: type `i32` does not implement interface `Core.ImplicitAs(bool)` [MissingImplInMemberAccessInContext]
-    // CHECK:STDERR:     default if (x + 1) => { return 1; }
-    // CHECK:STDERR:                 ^~~~~
+    // CHECK:STDERR:        ╭─┤ fail_non_bool_guard.carbon:[[@LINE+11]]:17
+    // CHECK:STDERR: ->     │     default if (x + 1) => { return 1; }
+    // CHECK:STDERR:        ·                 ┳━━━━
+    // CHECK:STDERR:        ·                 ┗━━┫ error: cannot implicitly convert expression of type `i32`
+    // CHECK:STDERR:        ·                 │  ┃        to `bool`
+    // CHECK:STDERR:        ·                 │  ┃        [ConversionFailure]
+    // CHECK:STDERR:        ·                 ╰────┤ type `i32` does not implement interface
+    // CHECK:STDERR:        ·                      │ `Core.ImplicitAs(bool)`
+    // CHECK:STDERR:        ·                      │ [MissingImplInMemberAccessInContext]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     default if (x + 1) => { return 1; }
     default => { return 0; }

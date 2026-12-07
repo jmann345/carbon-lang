@@ -181,6 +181,8 @@ static constexpr auto DeclIntroducers = [] {
   unset(Lex::TokenKind::Constraint, UnionContext);
   unset(Lex::TokenKind::Interface, UnionContext);
   unset(Lex::TokenKind::Union, UnionContext);
+  set(Lex::TokenKind::Where, NodeKind::WhereAssignmentIntroducer,
+      StateKind::WhereAssignment);
 
   set(Lex::TokenKind::Inline, NodeKind::InlineIntroducer,
       StateKind::InlineDeclAfterIntroducer);
@@ -272,6 +274,7 @@ static auto ResolveAmbiguousTokenAsDeclaration(Context& context,
         case Lex::TokenKind::Require:
         case Lex::TokenKind::Union:
         case Lex::TokenKind::Var:
+        case Lex::TokenKind::Where:
 #define CARBON_PARSE_NODE_KIND(Name)
 #define CARBON_PARSE_NODE_KIND_TOKEN_MODIFIER(Name) case Lex::TokenKind::Name:
 #include "toolchain/parse/node_kind.def"

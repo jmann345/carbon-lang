@@ -14,9 +14,12 @@
 library "[[@TEST_NAME]]";
 
 fn F() {
-  // CHECK:STDERR: fail_pack_expansion_without_each_name.carbon:[[@LINE+4]]:3: error: pack expansion does not use any each-name [PackExpansionWithoutEachName]
-  // CHECK:STDERR:   ... F();
-  // CHECK:STDERR:   ^~~
+  // CHECK:STDERR:        ╭─┤ fail_pack_expansion_without_each_name.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   ... F();
+  // CHECK:STDERR:        ·   ━┳━
+  // CHECK:STDERR:        ·    ┗━━┫ error: pack expansion does not use any each-name
+  // CHECK:STDERR:        ·       ┃        [PackExpansionWithoutEachName]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ... F();
 }
@@ -25,9 +28,11 @@ fn F() {
 library "[[@TEST_NAME]]";
 
 fn F(x: (i32, i32)) {
-  // CHECK:STDERR: fail_todo_expand.carbon:[[@LINE+4]]:3: error: semantics TODO: `HandlePrefixOperatorExpand` [SemanticsTodo]
-  // CHECK:STDERR:   expand x;
-  // CHECK:STDERR:   ^~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_expand.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   expand x;
+  // CHECK:STDERR:        ·   ━━━━┳━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO: `HandlePrefixOperatorExpand` [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   expand x;
 }

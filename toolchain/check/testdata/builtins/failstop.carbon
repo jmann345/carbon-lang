@@ -32,13 +32,16 @@ library "[[@TEST_NAME]]";
 
 // Predicted: `InvalidBuiltinSignature` "invalid signature for builtin function
 // \"fail_stop\"" — the builtin returns `()`.
-// CHECK:STDERR: fail_returns_value.carbon:[[@LINE+4]]:1: error: invalid signature for builtin function "fail_stop" [InvalidBuiltinSignature]
-// CHECK:STDERR: fn Bad(message: str) -> i32 = "fail_stop";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_returns_value.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ fn Bad(message: str) -> i32 = "fail_stop";
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·               ┗━━┫ error: invalid signature for builtin function "fail_stop"
+// CHECK:STDERR:        ·                  ┃        [InvalidBuiltinSignature]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Bad(message: str) -> i32 = "fail_stop";
 
-// CHECK:STDOUT: --- call.carbon
+// CHECK:STDOUT: --- call.carbon = $call
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

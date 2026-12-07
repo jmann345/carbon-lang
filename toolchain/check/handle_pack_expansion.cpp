@@ -43,12 +43,12 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStartId node_id)
   if (!context.pack_expansion_stack().empty()) {
     CARBON_DIAGNOSTIC(NestedPackExpansion, Error,
                       "pack expansion cannot contain another pack expansion");
-    CARBON_DIAGNOSTIC(EnclosingPackExpansion, Note,
-                      "enclosing pack expansion is here");
+    CARBON_DIAGNOSTIC_LABEL(EnclosingPackExpansion, Info,
+                            "enclosing pack expansion is here");
     context.emitter()
         .Build(node_id, NestedPackExpansion)
-        .Note(context.pack_expansion_stack().back().start_node_id,
-              EnclosingPackExpansion)
+        .Attach(context.pack_expansion_stack().back().start_node_id,
+                EnclosingPackExpansion)
         .Emit();
     return false;
   }
@@ -136,11 +136,11 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStartId node_id)
           CARBON_DIAGNOSTIC(MultiplePackExpansionPatterns, Error,
                             "parameter list can contain at most one pack "
                             "expansion pattern");
-          CARBON_DIAGNOSTIC(PreviousPackExpansionPattern, Note,
-                            "previous pack expansion pattern is here");
+          CARBON_DIAGNOSTIC_LABEL(PreviousPackExpansionPattern, Info,
+                                  "previous pack expansion pattern is here");
           context.emitter()
               .Build(node_id, MultiplePackExpansionPatterns)
-              .Note(param_id, PreviousPackExpansionPattern)
+              .Attach(param_id, PreviousPackExpansionPattern)
               .Emit();
           return false;
         }
@@ -435,10 +435,10 @@ auto HandleParseNode(Context& context, Parse::PackExpansionExprId node_id)
   // incomplete facet type, such as a forward-declared interface's, is not
   // diagnosed), so the element type can be incomplete here.
   if (!RequireCompleteType(context, pack_type_id, node_id, [&](auto& builder) {
-        CARBON_DIAGNOSTIC(IncompleteTypeInPackExpansion, Context,
-                          "forming a pack of incomplete type {0}",
-                          SemIR::TypeId);
-        builder.Context(node_id, IncompleteTypeInPackExpansion, result_type_id);
+        CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInPackExpansion,
+                                  "forming a pack of incomplete type {0}",
+                                  SemIR::TypeId);
+        builder.Attach(node_id, IncompleteTypeInPackExpansion, result_type_id);
       })) {
     context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
     return true;

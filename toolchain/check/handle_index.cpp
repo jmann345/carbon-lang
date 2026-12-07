@@ -224,93 +224,91 @@ static auto PerformIndex(Context& context, SemIR::LocId loc_id,
   // location is that node.
   auto node_id = context.insts().GetCanonicalLocId(loc_id).node_id();
 
-  CARBON_KIND_SWITCH(context.types().GetAsInst(operand_type_id)) {
-    case CARBON_KIND(SemIR::ArrayType array_type): {
-      auto cast_index_id = ConvertToValueOfType(
-          context, SemIR::LocId(index_inst_id), index_inst_id,
-          // TODO: Replace this with impl lookup rather than hardcoding `i32`.
-          MakeIntType(context, node_id, SemIR::IntKind::Signed,
-                      context.ints().Add(32)));
-      auto array_cat =
-          SemIR::GetExprCategory(context.sem_ir(), operand_inst_id);
-      if (array_cat == SemIR::ExprCategory::Value) {
-        // If the operand is an array value, convert it to an ephemeral
-        // reference to an array so we can perform a primitive indexing into it.
-        operand_inst_id = AddInst<SemIR::ValueAsRef>(
-            context, loc_id,
-            {.type_id = operand_type_id, .value_id = operand_inst_id});
-      }
-      // Constant evaluation will perform a bounds check on this array indexing
-      // if the index is constant.
-      auto elem_id = AddInst<SemIR::ArrayIndex>(
+  // `Core.Array(T, N)` is indexed as the primitive array type it adapts.
+  // `ArrayIndex` accepts an operand whose type adapts an array type directly.
+  // TODO: Model this as an `IndexWith` / `IndirectIndexWith` impl in the
+  // prelude once that can produce a durable reference.
+  if (auto array_type = TryGetAsArrayType(context, loc_id, operand_type_id)) {
+    auto cast_index_id = ConvertToValueOfType(
+        context, SemIR::LocId(index_inst_id), index_inst_id,
+        // TODO: Replace this with impl lookup rather than hardcoding `i32`.
+        MakeIntType(context, node_id, SemIR::IntKind::Signed,
+                    context.ints().Add(32)));
+    auto array_cat = SemIR::GetExprCategory(context.sem_ir(), operand_inst_id);
+    if (array_cat == SemIR::ExprCategory::Value) {
+      // If the operand is an array value, convert it to an ephemeral
+      // reference to an array so we can perform a primitive indexing into it.
+      operand_inst_id = AddInst<SemIR::ValueAsRef>(
           context, loc_id,
-          {.type_id = context.types().GetTypeIdForTypeInstId(
-               array_type.element_type_inst_id),
-           .array_id = operand_inst_id,
-           .index_id = cast_index_id});
-      if (array_cat != SemIR::ExprCategory::DurableRef) {
-        // Indexing a durable reference gives a durable reference expression.
-        // Indexing anything else gives a value expression.
-        // TODO: This should be replaced by a choice between using `IndexWith`
-        // and `IndirectIndexWith`.
-        elem_id = ConvertToValueExpr(context, elem_id);
-      }
-      return elem_id;
+          {.type_id = operand_type_id, .value_id = operand_inst_id});
     }
+    // Constant evaluation will perform a bounds check on this array indexing
+    // if the index is constant.
+    auto elem_id = AddInst<SemIR::ArrayIndex>(
+        context, loc_id,
+        {.type_id = context.types().GetTypeIdForTypeInstId(
+             array_type->element_type_inst_id),
+         .array_id = operand_inst_id,
+         .index_id = cast_index_id});
+    if (array_cat != SemIR::ExprCategory::DurableRef) {
+      // Indexing a durable reference gives a durable reference expression.
+      // Indexing anything else gives a value expression.
+      // TODO: This should be replaced by a choice between using `IndexWith`
+      // and `IndirectIndexWith`.
+      elem_id = ConvertToValueExpr(context, elem_id);
+    }
+    return elem_id;
+  }
 
-    default: {
-      // Fork (DR-1 D-DR-7, composed with TP-1): whether a template-dependent
-      // operand implements `IndirectIndexWith(I)`, and so which interface
-      // subscripting uses, is known only per specific. An impl lookup that
-      // depends on a template parameter is resolved at monomorphization, where
-      // a failed `IndirectIndexWith` probe is an error rather than a fallback,
-      // so such an index is performed when the template is instantiated, as an
-      // opaque operand's is.
-      auto index_type_id = context.insts().Get(index_inst_id).type_id();
-      if (OperandDependence(context, operand_type_id) ==
-              SemIR::ConstantDependence::Template ||
-          OperandDependence(context, index_type_id) ==
-              SemIR::ConstantDependence::Template) {
-        return AddDependentActionSplice<SemIR::IndexAction>(
-            context, loc_id,
-            {.type_id = SemIR::InstType::TypeId,
-             .operand_id = operand_inst_id,
-             .index_id = index_inst_id},
-            SemIR::TypeInstId::None);
-      }
-      // The literal-subscript probe runs only where `PerformIndexOperator`
-      // itself looks `Core.IndirectIndexWith` up, which its first attempt
-      // does for every operand but an erroneous one: `BuildBinaryOperator`
-      // exits before any lookup for an erroneous operand (a namespace or
-      // function used as a value, an unresolved name), and probing there
-      // would load or poison the names in the `Core` scope where the dispatch
-      // never does. The dispatch looks `Core.IndexWith` up only when that
-      // attempt fails and no C++ `operator[]` is found; elsewhere the probe's
-      // load of it is the rule's own (the rule's footprint comment).
-      if (operand_inst_id != SemIR::ErrorInst::InstId &&
-          context.types().Is<SemIR::IntLiteralType>(index_type_id)) {
-        if (auto target_type_id = LiteralSubscriptTargetType(
-                context, node_id, operand_type_id, index_type_id)) {
-          index_inst_id =
-              ConvertToValueOfType(context, SemIR::LocId(index_inst_id),
-                                   index_inst_id, *target_type_id);
-        }
-      }
-      // Per the design, prefer `IndirectIndexWith` if the type implements it,
-      // otherwise fall back to `IndexWith`.
-      // TODO: Use `IndexWith.Ref` when the operand is a durable reference.
-      auto elem_id = PerformIndexOperator(
-          context, loc_id, CoreIdentifier::IndirectIndexWith,
-          CoreIdentifier::Ref, operand_inst_id, index_inst_id,
-          /*diagnose=*/false);
-      if (elem_id == SemIR::ErrorInst::InstId) {
-        elem_id = PerformIndexOperator(
-            context, loc_id, CoreIdentifier::IndexWith, CoreIdentifier::At,
-            operand_inst_id, index_inst_id, /*diagnose=*/true);
-      }
-      return elem_id;
+  // Whether a template-dependent
+  // operand implements `IndirectIndexWith(I)`, and so which interface
+  // subscripting uses, is known only per specific. An impl lookup that
+  // depends on a template parameter is resolved at monomorphization, where
+  // a failed `IndirectIndexWith` probe is an error rather than a fallback,
+  // so such an index is performed when the template is instantiated, as an
+  // opaque operand's is.
+  auto index_type_id = context.insts().Get(index_inst_id).type_id();
+  if (OperandDependence(context.sem_ir(), operand_type_id) ==
+          SemIR::ConstantDependence::Template ||
+      OperandDependence(context.sem_ir(), index_type_id) ==
+          SemIR::ConstantDependence::Template) {
+    return AddDependentActionSplice<SemIR::IndexAction>(
+        context, loc_id,
+        {.type_id = SemIR::InstType::TypeId,
+         .operand_id = operand_inst_id,
+         .index_id = index_inst_id},
+        SemIR::TypeInstId::None);
+  }
+  // The literal-subscript probe runs only where `PerformIndexOperator`
+  // itself looks `Core.IndirectIndexWith` up, which its first attempt
+  // does for every operand but an erroneous one: `BuildBinaryOperator`
+  // exits before any lookup for an erroneous operand (a namespace or
+  // function used as a value, an unresolved name), and probing there
+  // would load or poison the names in the `Core` scope where the dispatch
+  // never does. The dispatch looks `Core.IndexWith` up only when that
+  // attempt fails and no C++ `operator[]` is found; elsewhere the probe's
+  // load of it is the rule's own (the rule's footprint comment).
+  if (operand_inst_id != SemIR::ErrorInst::InstId &&
+      context.types().Is<SemIR::IntLiteralType>(index_type_id)) {
+    if (auto target_type_id = LiteralSubscriptTargetType(
+            context, node_id, operand_type_id, index_type_id)) {
+      index_inst_id = ConvertToValueOfType(context, SemIR::LocId(index_inst_id),
+                                           index_inst_id, *target_type_id);
     }
   }
+  // Per the design, prefer `IndirectIndexWith` if the type implements it,
+  // otherwise fall back to `IndexWith`.
+  // TODO: Use `IndexWith.Ref` when the operand is a durable reference.
+  auto elem_id =
+      PerformIndexOperator(context, loc_id, CoreIdentifier::IndirectIndexWith,
+                           CoreIdentifier::Ref, operand_inst_id, index_inst_id,
+                           /*diagnose=*/false);
+  if (elem_id == SemIR::ErrorInst::InstId) {
+    elem_id = PerformIndexOperator(context, loc_id, CoreIdentifier::IndexWith,
+                                   CoreIdentifier::At, operand_inst_id,
+                                   index_inst_id, /*diagnose=*/true);
+  }
+  return elem_id;
 }
 
 auto PerformAction(Context& context, SemIR::LocId loc_id,

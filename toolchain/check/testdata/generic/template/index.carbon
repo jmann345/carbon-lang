@@ -67,12 +67,17 @@ fn Get[template T: type](v: Vec(T), i: i32) -> i32 {
 //@dump-sem-ir-end
 
 fn Use(v: Vec(bool)) -> i32 {
-  // CHECK:STDERR: fail_todo_index_class_with_index_with.carbon:[[@LINE+7]]:10: error: cannot deduce value for generic parameter `T` [DeductionIncomplete]
-  // CHECK:STDERR:   return Get(v, 0);
-  // CHECK:STDERR:          ^~~~~~~~~
-  // CHECK:STDERR: fail_todo_index_class_with_index_with.carbon:[[@LINE-9]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn Get[template T: type](v: Vec(T), i: i32) -> i32 {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_index_class_with_index_with.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │ fn Get[template T: type](v: Vec(T), i: i32) -> i32 {
+  // CHECK:STDERR:        · ─────────────────────────┬──────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Get(v, 0);
+  // CHECK:STDERR:        ·          ━━━━┳━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: cannot deduce value for generic parameter `T`
+  // CHECK:STDERR:        ·                 ┃        [DeductionIncomplete]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Get(v, 0);
 }
@@ -85,12 +90,18 @@ fn Second[template T: type](p: T) -> i32 {
 }
 
 fn Use(n: i32) -> i32 {
-  // CHECK:STDERR: fail_tuple_index_non_tuple_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `Second(i32)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return Second(n);
-  // CHECK:STDERR:          ^~~~~~
-  // CHECK:STDERR: fail_tuple_index_non_tuple_on_instantiation.carbon:[[@LINE-7]]:10: note: type `i32` does not support tuple indexing; only tuples can be indexed that way [TupleIndexOnANonTupleType]
-  // CHECK:STDERR:   return p.1;
-  // CHECK:STDERR:          ^~~
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_non_tuple_on_instantiation.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │   return p.1;
+  // CHECK:STDERR:        ·          ┬──
+  // CHECK:STDERR:        ·          ╰──┤ type `i32` does not support tuple indexing; only tuples can be
+  // CHECK:STDERR:        ·             │ indexed that way
+  // CHECK:STDERR:        ·             │ [TupleIndexOnANonTupleType]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Second(n);
+  // CHECK:STDERR:        ·          ━━━┳━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: unable to monomorphize specific `Second(i32)`
+  // CHECK:STDERR:        ·                ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Second(n);
 }
@@ -105,12 +116,19 @@ fn At1[template T: type](a: T) -> i32 {
 }
 
 fn Use(e: Empty) -> i32 {
-  // CHECK:STDERR: fail_index_non_indexable_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `At1(Empty)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return At1(e);
-  // CHECK:STDERR:          ^~~
-  // CHECK:STDERR: fail_index_non_indexable_on_instantiation.carbon:[[@LINE-7]]:10: note: cannot access member of interface `Core.IndexWith(Core.IntLiteral)` in type `Empty` that does not implement that interface [MissingImplInMemberAccess]
-  // CHECK:STDERR:   return a[1];
-  // CHECK:STDERR:          ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_index_non_indexable_on_instantiation.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │   return a[1];
+  // CHECK:STDERR:        ·          ┬───
+  // CHECK:STDERR:        ·          ╰──┤ cannot access member of interface
+  // CHECK:STDERR:        ·             │ `Core.IndexWith(Core.IntLiteral)` in type `Empty` that does not
+  // CHECK:STDERR:        ·             │ implement that interface
+  // CHECK:STDERR:        ·             │ [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return At1(e);
+  // CHECK:STDERR:        ·          ━┳━
+  // CHECK:STDERR:        ·           ┗━━┫ error: unable to monomorphize specific `At1(Empty)`
+  // CHECK:STDERR:        ·              ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return At1(e);
 }
@@ -123,12 +141,18 @@ fn Second[template T: type](p: const T) -> i32 {
 }
 
 fn Use(t: (i32, i32)) -> i32 {
-  // CHECK:STDERR: fail_tuple_index_const_param_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `Second((i32, i32))` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return Second(t as const (i32, i32));
-  // CHECK:STDERR:          ^~~~~~
-  // CHECK:STDERR: fail_tuple_index_const_param_on_instantiation.carbon:[[@LINE-7]]:10: note: type `const (i32, i32)` does not support tuple indexing; only tuples can be indexed that way [TupleIndexOnANonTupleType]
-  // CHECK:STDERR:   return p.1;
-  // CHECK:STDERR:          ^~~
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_const_param_on_instantiation.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │   return p.1;
+  // CHECK:STDERR:        ·          ┬──
+  // CHECK:STDERR:        ·          ╰──┤ type `const (i32, i32)` does not support tuple indexing; only
+  // CHECK:STDERR:        ·             │ tuples can be indexed that way
+  // CHECK:STDERR:        ·             │ [TupleIndexOnANonTupleType]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Second(t as const (i32, i32));
+  // CHECK:STDERR:        ·          ━━━┳━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: unable to monomorphize specific `Second((i32, i32))`
+  // CHECK:STDERR:        ·                ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Second(t as const (i32, i32));
 }
@@ -169,22 +193,41 @@ fn Make(template T: type, template a: T) -> i32 {
 }
 
 fn Use() -> i32 {
-  // CHECK:STDERR: fail_index_in_array_bound_on_instantiation.carbon:[[@LINE+17]]:10: error: unable to monomorphize specific `Make(array(i32, 1), (1,))` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return Make(array(i32, 1), (1,));
-  // CHECK:STDERR:          ^~~~
-  // CHECK:STDERR: fail_index_in_array_bound_on_instantiation.carbon:[[@LINE-9]]:21: note: non-constant call to compile-time-only function [NonConstantCallToCompTimeOnlyFunction]
-  // CHECK:STDERR:   var r: array(i32, a[0]);
-  // CHECK:STDERR:                     ^~~~
-  // CHECK:STDERR: {{.*}}/prelude/types/int.carbon:36:3: note: compile-time-only function declared here [CompTimeOnlyFunctionHere]
-  // CHECK:STDERR:   fn Convert(self) -> IntLiteral = "int.convert_checked";
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_index_in_array_bound_on_instantiation.carbon:[[@LINE+36]]:10
+  // CHECK:STDERR:        │   var r: array(i32, a[0]);
+  // CHECK:STDERR:        ·                     ──┬─
+  // CHECK:STDERR:        ·                       ╰──┤ non-constant call to compile-time-only function
+  // CHECK:STDERR:        ·                          │ [NonConstantCallToCompTimeOnlyFunction]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Make(array(i32, 1), (1,));
+  // CHECK:STDERR:        ·          ┳━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `Make(array(i32, 1), (1,))`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/int.carbon
+  // CHECK:STDERR:        │   fn Convert(self) -> IntLiteral = "int.convert_checked";
+  // CHECK:STDERR:        ·   ────────────────┬───────────────
+  // CHECK:STDERR:        ·                   ╰──┤ compile-time-only function declared here
+  // CHECK:STDERR:        ·                      │ [CompTimeOnlyFunctionHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_index_in_array_bound_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `Make(array(i32, 1), (1,))` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return Make(array(i32, 1), (1,));
-  // CHECK:STDERR:          ^~~~
-  // CHECK:STDERR: fail_index_in_array_bound_on_instantiation.carbon:[[@LINE-19]]:21: note: expression is runtime; expected constant [EvalRequiresConstantValue]
-  // CHECK:STDERR:   var r: array(i32, a[0]);
-  // CHECK:STDERR:                     ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_index_in_array_bound_on_instantiation.carbon:[[@LINE+18]]:10
+  // CHECK:STDERR:        │   var r: array(i32, a[0]);
+  // CHECK:STDERR:        ·          ─────┬──────────
+  // CHECK:STDERR:        ·               ╰──┤ argument for generic parameter is not a compile-time constant
+  // CHECK:STDERR:        ·                  │ [CompTimeArgumentNotConstant]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Make(array(i32, 1), (1,));
+  // CHECK:STDERR:        ·          ┳━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `Make(array(i32, 1), (1,))`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
+  // CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
+  // CHECK:STDERR:        ·                      ──────┬──────
+  // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `N` declared here
+  // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Make(array(i32, 1), (1,));
 }
@@ -206,102 +249,155 @@ interface J {
 }
 
 fn F(template T: type, template v: T) -> array(i32, v.0);
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+7]]:1: error: function redeclaration differs because return type is `array(i32, v.1)` [FunctionRedeclReturnTypeDiffers]
-// CHECK:STDERR: fn F(template T: type, template v: T) -> array(i32, v.1);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE-4]]:1: note: previously declared with return type `array(i32, v.0)` [FunctionRedeclReturnTypePrevious]
-// CHECK:STDERR: fn F(template T: type, template v: T) -> array(i32, v.0);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn F(template T: type, template v: T) -> array(i32, v.0);
+// CHECK:STDERR:        · ────────────────────────┬────────────────────────────────
+// CHECK:STDERR:        ·                         ╰──┤ previously declared with return type `{}(i32, v.0)`
+// CHECK:STDERR:        ·                            │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F(template T: type, template v: T) -> array(i32, v.1);
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because return type is `{}(i32, v.1)`
+// CHECK:STDERR:        ·    ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(template T: type, template v: T) -> array(i32, v.1);
 
 fn G(template P: type, template p: P) -> C(*p);
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+7]]:1: error: function redeclaration differs because return type is `C(p[0])` [FunctionRedeclReturnTypeDiffers]
-// CHECK:STDERR: fn G(template P: type, template p: P) -> C(p[0]);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE-4]]:1: note: previously declared with return type `C(*p)` [FunctionRedeclReturnTypePrevious]
-// CHECK:STDERR: fn G(template P: type, template p: P) -> C(*p);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn G(template P: type, template p: P) -> C(*p);
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ previously declared with return type `C(*p)`
+// CHECK:STDERR:        ·                           │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn G(template P: type, template p: P) -> C(p[0]);
+// CHECK:STDERR:        · ━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·      ┗━━┫ error: function redeclaration differs because return type is `C(p[0])`
+// CHECK:STDERR:        ·         ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn G(template P: type, template p: P) -> C(p[0]);
 
 fn H(template P: type, template p: P) -> C(*p[0]);
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+7]]:1: error: function redeclaration differs because return type is `C((*p)[0])` [FunctionRedeclReturnTypeDiffers]
-// CHECK:STDERR: fn H(template P: type, template p: P) -> C((*p)[0]);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE-4]]:1: note: previously declared with return type `C(*p[0])` [FunctionRedeclReturnTypePrevious]
-// CHECK:STDERR: fn H(template P: type, template p: P) -> C(*p[0]);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn H(template P: type, template p: P) -> C(*p[0]);
+// CHECK:STDERR:        · ─────────────────────────┬────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ previously declared with return type `C(*p[0])`
+// CHECK:STDERR:        ·                             │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn H(template P: type, template p: P) -> C((*p)[0]);
+// CHECK:STDERR:        · ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·   ┗━━┫ error: function redeclaration differs because return type is `C((*p)[0])`
+// CHECK:STDERR:        ·      ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn H(template P: type, template p: P) -> C((*p)[0]);
 
 fn K(template T: type, template v: T) -> C(-v.0);
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+7]]:1: error: function redeclaration differs because return type is `C(v.1.(Core.Negate.Op)())` [FunctionRedeclReturnTypeDiffers]
-// CHECK:STDERR: fn K(template T: type, template v: T) -> C(-v.1);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE-4]]:1: note: previously declared with return type `C(v.0.(Core.Negate.Op)())` [FunctionRedeclReturnTypePrevious]
-// CHECK:STDERR: fn K(template T: type, template v: T) -> C(-v.0);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        │ fn K(template T: type, template v: T) -> C(-v.0);
+// CHECK:STDERR:        · ───────────┬─────────────────────────────────────
+// CHECK:STDERR:        ·            ╰──┤ previously declared with return type `C(v.0.(Core.Negate.Op)())`
+// CHECK:STDERR:        ·               │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn K(template T: type, template v: T) -> C(-v.1);
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because return type is
+// CHECK:STDERR:        ·    ┃        `C(v.1.(Core.Negate.Op)())`
+// CHECK:STDERR:        ·    ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn K(template T: type, template v: T) -> C(-v.1);
 
 fn L[template T: Container](x: T) -> T.(Container.Elem);
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+7]]:1: error: function redeclaration differs because return type is `T.(Container.Other)` [FunctionRedeclReturnTypeDiffers]
-// CHECK:STDERR: fn L[template T: Container](x: T) -> T.(Container.Other);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE-4]]:1: note: previously declared with return type `T.(Container.Elem)` [FunctionRedeclReturnTypePrevious]
-// CHECK:STDERR: fn L[template T: Container](x: T) -> T.(Container.Elem);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        │ fn L[template T: Container](x: T) -> T.(Container.Elem);
+// CHECK:STDERR:        · ──────────────────┬─────────────────────────────────────
+// CHECK:STDERR:        ·                   ╰──┤ previously declared with return type `T.(Container.Elem)`
+// CHECK:STDERR:        ·                      │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn L[template T: Container](x: T) -> T.(Container.Other);
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because return type is
+// CHECK:STDERR:        ·    ┃        `T.(Container.Other)`
+// CHECK:STDERR:        ·    ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn L[template T: Container](x: T) -> T.(Container.Other);
 
 fn M(template P: type, template p: P) -> D(&p.n);
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+7]]:1: error: function redeclaration differs because return type is `D(&p.m)` [FunctionRedeclReturnTypeDiffers]
-// CHECK:STDERR: fn M(template P: type, template p: P) -> D(&p.m);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE-4]]:1: note: previously declared with return type `D(&p.n)` [FunctionRedeclReturnTypePrevious]
-// CHECK:STDERR: fn M(template P: type, template p: P) -> D(&p.n);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn M(template P: type, template p: P) -> D(&p.n);
+// CHECK:STDERR:        · ────────────────────────┬────────────────────────
+// CHECK:STDERR:        ·                         ╰──┤ previously declared with return type `D(&p.n)`
+// CHECK:STDERR:        ·                            │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn M(template P: type, template p: P) -> D(&p.m);
+// CHECK:STDERR:        · ━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·      ┗━━┫ error: function redeclaration differs because return type is `D(&p.m)`
+// CHECK:STDERR:        ·         ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn M(template P: type, template p: P) -> D(&p.m);
 
 fn N(template P: type, template p: P) -> C(p->n);
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+7]]:1: error: function redeclaration differs because return type is `C(p->m)` [FunctionRedeclReturnTypeDiffers]
-// CHECK:STDERR: fn N(template P: type, template p: P) -> C(p->m);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE-4]]:1: note: previously declared with return type `C(p->n)` [FunctionRedeclReturnTypePrevious]
-// CHECK:STDERR: fn N(template P: type, template p: P) -> C(p->n);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn N(template P: type, template p: P) -> C(p->n);
+// CHECK:STDERR:        · ────────────────────────┬────────────────────────
+// CHECK:STDERR:        ·                         ╰──┤ previously declared with return type `C(p->n)`
+// CHECK:STDERR:        ·                            │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn N(template P: type, template p: P) -> C(p->m);
+// CHECK:STDERR:        · ━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·      ┗━━┫ error: function redeclaration differs because return type is `C(p->m)`
+// CHECK:STDERR:        ·         ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn N(template P: type, template p: P) -> C(p->m);
 
 fn R(template P: type, template p: P) -> C(*p->q);
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+7]]:1: error: function redeclaration differs because return type is `C(*(*p).q)` [FunctionRedeclReturnTypeDiffers]
-// CHECK:STDERR: fn R(template P: type, template p: P) -> C(*(*p).q);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE-4]]:1: note: previously declared with return type `C(*p->q)` [FunctionRedeclReturnTypePrevious]
-// CHECK:STDERR: fn R(template P: type, template p: P) -> C(*p->q);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn R(template P: type, template p: P) -> C(*p->q);
+// CHECK:STDERR:        · ─────────────────────────┬────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ previously declared with return type `C(*p->q)`
+// CHECK:STDERR:        ·                             │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn R(template P: type, template p: P) -> C(*(*p).q);
+// CHECK:STDERR:        · ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·   ┗━━┫ error: function redeclaration differs because return type is `C(*(*p).q)`
+// CHECK:STDERR:        ·      ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn R(template P: type, template p: P) -> C(*(*p).q);
 
 fn S(template P: type, template p: P) -> C((**p).n);
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+7]]:1: error: function redeclaration differs because return type is `C((*p)->n)` [FunctionRedeclReturnTypeDiffers]
-// CHECK:STDERR: fn S(template P: type, template p: P) -> C((*p)->n);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE-4]]:1: note: previously declared with return type `C((**p).n)` [FunctionRedeclReturnTypePrevious]
-// CHECK:STDERR: fn S(template P: type, template p: P) -> C((**p).n);
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn S(template P: type, template p: P) -> C((**p).n);
+// CHECK:STDERR:        · ──────────────────────────┬─────────────────────────
+// CHECK:STDERR:        ·                           ╰──┤ previously declared with return type `C((**p).n)`
+// CHECK:STDERR:        ·                              │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn S(template P: type, template p: P) -> C((*p)->n);
+// CHECK:STDERR:        · ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·   ┗━━┫ error: function redeclaration differs because return type is `C((*p)->n)`
+// CHECK:STDERR:        ·      ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn S(template P: type, template p: P) -> C((*p)->n);
 
 fn U(template P: type, template p: P) -> C(p->(J.G)());
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+7]]:1: error: function redeclaration differs because return type is `C((*p).(J.G)())` [FunctionRedeclReturnTypeDiffers]
-// CHECK:STDERR: fn U(template P: type, template p: P) -> C((*p).(J.G)());
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_redecl_differs_in_dependent_operation.carbon:[[@LINE-4]]:1: note: previously declared with return type `C(p->(J.G)())` [FunctionRedeclReturnTypePrevious]
-// CHECK:STDERR: fn U(template P: type, template p: P) -> C(p->(J.G)());
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        │ fn U(template P: type, template p: P) -> C(p->(J.G)());
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ previously declared with return type `C(p->(J.G)())`
+// CHECK:STDERR:        ·                           │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn U(template P: type, template p: P) -> C((*p).(J.G)());
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because return type is
+// CHECK:STDERR:        ·    ┃        `C((*p).(J.G)())`
+// CHECK:STDERR:        ·    ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn U(template P: type, template p: P) -> C((*p).(J.G)());
 
@@ -314,12 +410,17 @@ fn F[template T: type](x: T) -> i32 {
 }
 
 fn Use(t: (type, type)) -> i32 {
-  // CHECK:STDERR: fail_tuple_index_as_type_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `F((type, type))` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return F(t);
-  // CHECK:STDERR:          ^
-  // CHECK:STDERR: fail_tuple_index_as_type_on_instantiation.carbon:[[@LINE-8]]:17: note: expression is runtime; expected constant [EvalRequiresConstantValue]
-  // CHECK:STDERR:   let unused a: x.0 = 1;
-  // CHECK:STDERR:                 ^~~
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_type_on_instantiation.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │   let unused a: x.0 = 1;
+  // CHECK:STDERR:        ·                 ─┬─
+  // CHECK:STDERR:        ·                  ╰──┤ expression is runtime; expected constant
+  // CHECK:STDERR:        ·                     │ [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return F(t);
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, type))`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return F(t);
 }
@@ -333,12 +434,17 @@ fn F[template T: type](x: T) -> i32 {
 }
 
 fn Use(a: array(type, 1)) -> i32 {
-  // CHECK:STDERR: fail_index_as_type_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `F(array(type, 1))` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return F(a);
-  // CHECK:STDERR:          ^
-  // CHECK:STDERR: fail_index_as_type_on_instantiation.carbon:[[@LINE-8]]:17: note: expression is runtime; expected constant [EvalRequiresConstantValue]
-  // CHECK:STDERR:   let unused a: x[0] = 1;
-  // CHECK:STDERR:                 ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_index_as_type_on_instantiation.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │   let unused a: x[0] = 1;
+  // CHECK:STDERR:        ·                 ──┬─
+  // CHECK:STDERR:        ·                   ╰──┤ expression is runtime; expected constant
+  // CHECK:STDERR:        ·                      │ [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return F(a);
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F(array(type, 1))`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return F(a);
 }
@@ -352,12 +458,17 @@ fn F[template T: type](x: T) -> i32 {
 }
 
 fn Use(t: (type, type)) -> i32 {
-  // CHECK:STDERR: fail_tuple_type_element_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `F((type, type))` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return F(t);
-  // CHECK:STDERR:          ^
-  // CHECK:STDERR: fail_tuple_type_element_on_instantiation.carbon:[[@LINE-8]]:17: note: expression is runtime; expected constant [EvalRequiresConstantValue]
-  // CHECK:STDERR:   let unused a: (x.0, i32) = (1, 2);
-  // CHECK:STDERR:                 ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_tuple_type_element_on_instantiation.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │   let unused a: (x.0, i32) = (1, 2);
+  // CHECK:STDERR:        ·                 ─────┬────
+  // CHECK:STDERR:        ·                      ╰──┤ expression is runtime; expected constant
+  // CHECK:STDERR:        ·                         │ [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return F(t);
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, type))`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return F(t);
 }
@@ -371,12 +482,17 @@ fn F[template T: type](x: T) -> i32 {
 }
 
 fn Use(t: (type, type)) -> i32 {
-  // CHECK:STDERR: fail_struct_type_field_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `F((type, type))` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return F(t);
-  // CHECK:STDERR:          ^
-  // CHECK:STDERR: fail_struct_type_field_on_instantiation.carbon:[[@LINE-8]]:22: note: expression is runtime; expected constant [EvalRequiresConstantValue]
-  // CHECK:STDERR:   let unused a: {.p: x.0, .q: i32} = {.p = 5, .q = 7};
-  // CHECK:STDERR:                      ^~~
+  // CHECK:STDERR:        ╭─┤ fail_struct_type_field_on_instantiation.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │   let unused a: {.p: x.0, .q: i32} = {.p = 5, .q = 7};
+  // CHECK:STDERR:        ·                      ─┬─
+  // CHECK:STDERR:        ·                       ╰──┤ expression is runtime; expected constant
+  // CHECK:STDERR:        ·                          │ [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return F(t);
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, type))`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return F(t);
 }
@@ -392,12 +508,24 @@ fn F[template T: type](x: T) -> i32 {
 }
 
 fn Use(n: i32) -> i32 {
-  // CHECK:STDERR: fail_array_element_type_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `F(i32)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return F(n);
-  // CHECK:STDERR:          ^
-  // CHECK:STDERR: fail_array_element_type_on_instantiation.carbon:[[@LINE-8]]:23: note: expression is runtime; expected constant [EvalRequiresConstantValue]
-  // CHECK:STDERR:   let unused a: array(MakeT(x), 1) = (1,);
-  // CHECK:STDERR:                       ^~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_array_element_type_on_instantiation.carbon:[[@LINE+19]]:10
+  // CHECK:STDERR:        │   let unused a: array(MakeT(x), 1) = (1,);
+  // CHECK:STDERR:        ·                 ┬─────────────────
+  // CHECK:STDERR:        ·                 ╰──┤ argument for generic parameter is not a compile-time
+  // CHECK:STDERR:        ·                    │ constant
+  // CHECK:STDERR:        ·                    │ [CompTimeArgumentNotConstant]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return F(n);
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F(i32)`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
+  // CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
+  // CHECK:STDERR:        ·             ───┬───
+  // CHECK:STDERR:        ·                ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                   │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return F(n);
 }
@@ -411,12 +539,17 @@ fn F[template T: type](x: T) -> i32 {
 }
 
 fn Use(t: (type, type)) -> i32 {
-  // CHECK:STDERR: fail_tuple_index_as_type_of_used_binding_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `F((type, type))` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return F(t);
-  // CHECK:STDERR:          ^
-  // CHECK:STDERR: fail_tuple_index_as_type_of_used_binding_on_instantiation.carbon:[[@LINE-8]]:10: note: expression is runtime; expected constant [EvalRequiresConstantValue]
-  // CHECK:STDERR:   let a: x.0 = 1;
-  // CHECK:STDERR:          ^~~
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_type_of_used_binding_on_instantiation.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │   let a: x.0 = 1;
+  // CHECK:STDERR:        ·          ─┬─
+  // CHECK:STDERR:        ·           ╰──┤ expression is runtime; expected constant
+  // CHECK:STDERR:        ·              │ [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return F(t);
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, type))`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return F(t);
 }
@@ -429,12 +562,17 @@ fn F[template T: type](x: T) -> i32 {
 }
 
 fn Use(t: (type, type)) -> i32 {
-  // CHECK:STDERR: fail_tuple_index_as_conversion_target_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `F((type, type))` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return F(t);
-  // CHECK:STDERR:          ^
-  // CHECK:STDERR: fail_tuple_index_as_conversion_target_on_instantiation.carbon:[[@LINE-7]]:15: note: expression is runtime; expected constant [EvalRequiresConstantValue]
-  // CHECK:STDERR:   return 2 as x.0;
-  // CHECK:STDERR:               ^~~
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_conversion_target_on_instantiation.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │   return 2 as x.0;
+  // CHECK:STDERR:        ·               ─┬─
+  // CHECK:STDERR:        ·                ╰──┤ expression is runtime; expected constant
+  // CHECK:STDERR:        ·                   │ [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return F(t);
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, type))`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return F(t);
 }
@@ -447,12 +585,17 @@ fn F[template T: type](x: T) -> x.0 {
 }
 
 fn Use(t: (type, type)) {
-  // CHECK:STDERR: fail_tuple_index_as_return_type_on_instantiation.carbon:[[@LINE+7]]:3: error: unable to monomorphize specific `F((type, type))` [ResolvingSpecificHere]
-  // CHECK:STDERR:   F(t);
-  // CHECK:STDERR:   ^~~~
-  // CHECK:STDERR: fail_tuple_index_as_return_type_on_instantiation.carbon:[[@LINE-8]]:33: note: expression is runtime; expected constant [EvalRequiresConstantValue]
-  // CHECK:STDERR: fn F[template T: type](x: T) -> x.0 {
-  // CHECK:STDERR:                                 ^~~
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_return_type_on_instantiation.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn F[template T: type](x: T) -> x.0 {
+  // CHECK:STDERR:        ·                                 ─┬─
+  // CHECK:STDERR:        ·                                  ╰──┤ expression is runtime; expected constant
+  // CHECK:STDERR:        ·                                     │ [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(t);
+  // CHECK:STDERR:        ·   ━━┳━
+  // CHECK:STDERR:        ·     ┗━━┫ error: unable to monomorphize specific `F((type, type))`
+  // CHECK:STDERR:        ·        ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   F(t);
 }
@@ -461,9 +604,13 @@ fn Use(t: (type, type)) {
 library "[[@TEST_NAME]]";
 
 fn F[template T: type](x: T) -> i32 {
-  // CHECK:STDERR: fail_tuple_index_as_var_type_on_instantiation.carbon:[[@LINE+4]]:3: error: cannot convert type `x.0` into type implementing `Core.DefaultOrUnformed` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   var a: x.0;
-  // CHECK:STDERR:   ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_var_type_on_instantiation.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   var a: x.0;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `x.0` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.DefaultOrUnformed`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var a: x.0;
   a = 1;
@@ -471,12 +618,17 @@ fn F[template T: type](x: T) -> i32 {
 }
 
 fn Use(t: (type, type)) -> i32 {
-  // CHECK:STDERR: fail_tuple_index_as_var_type_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `F((type, type))` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return F(t);
-  // CHECK:STDERR:          ^
-  // CHECK:STDERR: fail_tuple_index_as_var_type_on_instantiation.carbon:[[@LINE-9]]:10: note: expression is runtime; expected constant [EvalRequiresConstantValue]
-  // CHECK:STDERR:   var a: x.0;
-  // CHECK:STDERR:          ^~~
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_var_type_on_instantiation.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │   var a: x.0;
+  // CHECK:STDERR:        ·          ─┬─
+  // CHECK:STDERR:        ·           ╰──┤ expression is runtime; expected constant
+  // CHECK:STDERR:        ·              │ [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return F(t);
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, type))`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return F(t);
 }
@@ -485,31 +637,54 @@ fn Use(t: (type, type)) -> i32 {
 library "[[@TEST_NAME]]";
 
 fn F[template T: type](x: T) -> i32 {
-  // CHECK:STDERR: fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE+4]]:3: error: cannot convert type `array(x.0, x.1)` into type implementing `Core.DefaultOrUnformed` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   var a: array(x.0, x.1);
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   var a: array(x.0, x.1);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `{}(x.0, x.1)` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.DefaultOrUnformed`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var a: array(x.0, x.1);
   return a[0];
 }
 
 fn Use(t: (type, i32)) -> i32 {
-  // CHECK:STDERR: fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE+17]]:10: error: unable to monomorphize specific `F((type, i32))` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return F(t);
-  // CHECK:STDERR:          ^
-  // CHECK:STDERR: fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE-8]]:21: note: non-constant call to compile-time-only function [NonConstantCallToCompTimeOnlyFunction]
-  // CHECK:STDERR:   var a: array(x.0, x.1);
-  // CHECK:STDERR:                     ^~~
-  // CHECK:STDERR: {{.*}}/prelude/types/int.carbon:36:3: note: compile-time-only function declared here [CompTimeOnlyFunctionHere]
-  // CHECK:STDERR:   fn Convert(self) -> IntLiteral = "int.convert_checked";
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE+36]]:10
+  // CHECK:STDERR:        │   var a: array(x.0, x.1);
+  // CHECK:STDERR:        ·                     ─┬─
+  // CHECK:STDERR:        ·                      ╰──┤ non-constant call to compile-time-only function
+  // CHECK:STDERR:        ·                         │ [NonConstantCallToCompTimeOnlyFunction]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return F(t);
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, i32))`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/int.carbon
+  // CHECK:STDERR:        │   fn Convert(self) -> IntLiteral = "int.convert_checked";
+  // CHECK:STDERR:        ·   ────────────────┬───────────────
+  // CHECK:STDERR:        ·                   ╰──┤ compile-time-only function declared here
+  // CHECK:STDERR:        ·                      │ [CompTimeOnlyFunctionHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `F((type, i32))` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return F(t);
-  // CHECK:STDERR:          ^
-  // CHECK:STDERR: fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE-18]]:21: note: expression is runtime; expected constant [EvalRequiresConstantValue]
-  // CHECK:STDERR:   var a: array(x.0, x.1);
-  // CHECK:STDERR:                     ^~~
+  // CHECK:STDERR:        ╭─┤ fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE+18]]:10
+  // CHECK:STDERR:        │   var a: array(x.0, x.1);
+  // CHECK:STDERR:        ·          ─────┬─────────
+  // CHECK:STDERR:        ·               ╰──┤ argument for generic parameter is not a compile-time constant
+  // CHECK:STDERR:        ·                  │ [CompTimeArgumentNotConstant]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return F(t);
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, i32))`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
+  // CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
+  // CHECK:STDERR:        ·             ───┬───
+  // CHECK:STDERR:        ·                ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                   │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return F(t);
 }
@@ -523,12 +698,17 @@ fn F[template T: type](x: T) -> i32 {
 }
 
 fn Use(t: (type, type)) -> i32 {
-  // CHECK:STDERR: fail_tuple_type_two_runtime_elements_on_instantiation.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `F((type, type))` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return F(t);
-  // CHECK:STDERR:          ^
-  // CHECK:STDERR: fail_tuple_type_two_runtime_elements_on_instantiation.carbon:[[@LINE-8]]:10: note: expression is runtime; expected constant [EvalRequiresConstantValue]
-  // CHECK:STDERR:   let p: (x.0, x.1) = (1, 2);
-  // CHECK:STDERR:          ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_tuple_type_two_runtime_elements_on_instantiation.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │   let p: (x.0, x.1) = (1, 2);
+  // CHECK:STDERR:        ·          ─────┬────
+  // CHECK:STDERR:        ·               ╰──┤ expression is runtime; expected constant
+  // CHECK:STDERR:        ·                  │ [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return F(t);
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, type))`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return F(t);
 }
@@ -551,7 +731,7 @@ fn Use() -> i32 {
   return F((i32, i32)) + G({.p = i32});
 }
 
-// CHECK:STDOUT: --- tuple_index_param.carbon
+// CHECK:STDOUT: --- tuple_index_param.carbon = $tuple_index_param
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -565,52 +745,52 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %.795: Core.Form = init_form %i32 [concrete]
-// CHECK:STDOUT:   %pattern_type.6b6: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %return.param_patt.a9a: %pattern_type.6b6 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.e1b: %pattern_type.6b6 = return_slot_pattern %return.param_patt.a9a, %i32 [concrete]
+// CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %Second.type: type = fn_type @Second [concrete]
 // CHECK:STDOUT:   %Second: %Second.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T.67db0b.1 [template]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %.a9b: type = type_of_inst @Second.%.loc5_11.3 [template]
 // CHECK:STDOUT:   %.f4b: %.a9b = splice_inst @Second.%.loc5_11.3 [template]
-// CHECK:STDOUT:   %.28a: %i32 = splice_inst @Second.%.loc5_13.2 [template]
-// CHECK:STDOUT:   %tuple.type.e55: type = tuple_type (%i32, %i32) [concrete]
-// CHECK:STDOUT:   %pattern_type.394: type = pattern_type %tuple.type.e55 [concrete]
-// CHECK:STDOUT:   %p.param_patt.e62: %pattern_type.394 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %p.patt.07f: %pattern_type.394 = wrapper_binding_pattern p, %p.param_patt.e62 [concrete]
-// CHECK:STDOUT:   %complete_type.6c4: <witness> = complete_type_witness %tuple.type.e55 [concrete]
+// CHECK:STDOUT:   %.25d: %i32 = splice_inst @Second.%.loc5_13.2 [template]
+// CHECK:STDOUT:   %tuple.type.35f: type = tuple_type (%i32, %i32) [concrete]
+// CHECK:STDOUT:   %pattern_type.354: type = pattern_type %tuple.type.35f [concrete]
+// CHECK:STDOUT:   %p.param_patt.8a3: %pattern_type.354 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %p.patt.d82: %pattern_type.354 = wrapper_binding_pattern p, %p.param_patt.8a3 [concrete]
+// CHECK:STDOUT:   %complete_type.fa7: <witness> = complete_type_witness %tuple.type.35f [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.46d: %i32 = splice_block %tuple.elem1 {
-// CHECK:STDOUT:       %.b62: %tuple.type.e55 = specific_inst @Second.%p.ref, @Second(%tuple.type.e55)
-// CHECK:STDOUT:       %tuple.elem1: %i32 = tuple_access %.b62, element1
+// CHECK:STDOUT:     %.508: %i32 = splice_block %tuple.elem1 {
+// CHECK:STDOUT:       %.1fb: %tuple.type.35f = specific_inst @Second.%p.ref, @Second(%tuple.type.35f)
+// CHECK:STDOUT:       %tuple.elem1: %i32 = tuple_access %.1fb, element1
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.ac8: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.5e0: %Int.as.Copy.impl.Op.type.ac8 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Copy.impl_witness.b51: <witness> = impl_witness imports.%Copy.impl_witness_table.8d2, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.3f6: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.4f6: %Int.as.Copy.impl.Op.type.3f6 = struct_value () [concrete]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.b51) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.381: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.737: type = fn_type_with_self_type %Copy.WithSelf.Op.type.381, %Copy.facet [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.4f6, @Int.as.Copy.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.3c1: %Int.as.Copy.impl.Op.type.a1d = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.8af) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.f76: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.2b9: type = fn_type_with_self_type %Copy.WithSelf.Op.type.f76, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.648: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.cae: %Int.as.Copy.impl.Op.type.648 = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.cae, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.41e: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
-// CHECK:STDOUT:       %impl.elem0.882: %.737 = impl_witness_access %Copy.impl_witness.b51, element0 [concrete = %Int.as.Copy.impl.Op.4f6]
-// CHECK:STDOUT:       %bound_method.bf1: <bound method> = bound_method %.46d, %impl.elem0.882
-// CHECK:STDOUT:       %specific_fn: <specific function> = specific_function %impl.elem0.882, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:       %bound_method.8c3: <bound method> = bound_method %.46d, %specific_fn
-// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.8c3(%.46d)
+// CHECK:STDOUT:     %.600: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
+// CHECK:STDOUT:       %impl.elem0.5a8: %.2b9 = impl_witness_access %Copy.impl_witness.8af, element0 [concrete = %Int.as.Copy.impl.Op.cae]
+// CHECK:STDOUT:       %bound_method.b3a: <bound method> = bound_method %.508, %impl.elem0.5a8
+// CHECK:STDOUT:       %specific_fn: <specific function> = specific_function %impl.elem0.5a8, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:       %bound_method.98a: <bound method> = bound_method %.508, %specific_fn
+// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.98a(%.508)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.cd6: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.ac8) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.5e0)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.8d2 = impl_witness_table (%Core.import_ref.cd6), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.72f: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.a1d) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.3c1)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.f44 = impl_witness_table (%Core.import_ref.72f), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -618,11 +798,11 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %T.patt.loc4_21.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc4_21.2 (constants.%T.patt.3a0592.1)]
 // CHECK:STDOUT:     %p.param_patt.loc4_30.1: @Second.%pattern_type (%pattern_type.51d) = value_param_pattern [template = %p.param_patt.loc4_30.2 (constants.%p.param_patt.e58)]
 // CHECK:STDOUT:     %p.patt.loc4_30.1: @Second.%pattern_type (%pattern_type.51d) = wrapper_binding_pattern p, %p.param_patt.loc4_30.1 [template = %p.patt.loc4_30.2 (constants.%p.patt.0ba)]
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.6b6 = out_param_pattern [concrete = constants.%return.param_patt.a9a]
-// CHECK:STDOUT:     %return.patt: %pattern_type.6b6 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.e1b]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
+// CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc4_38: Core.Form = init_form %i32 [concrete = constants.%.795]
+// CHECK:STDOUT:     %.loc4_38: Core.Form = init_form %i32 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %.loc4_23.1: type = splice_block %.loc4_23.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc4_23.2: type = type_literal type [concrete = type]
@@ -649,7 +829,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc5_11.4: type = type_of_inst %.loc5_11.3 [template = %.loc5_11.4 (constants.%.a9b)]
 // CHECK:STDOUT:   %.loc5_11.5: @Second.%.loc5_11.4 (%.a9b) = splice_inst %.loc5_11.3 [template = %.loc5_11.5 (constants.%.f4b)]
 // CHECK:STDOUT:   %.loc5_13.2: <instruction> = convert_action %.loc5_11.2, constants.%i32, element10 [template]
-// CHECK:STDOUT:   %.loc5_13.3: %i32 = splice_inst %.loc5_13.2 [template = %.loc5_13.3 (constants.%.28a)]
+// CHECK:STDOUT:   %.loc5_13.3: %i32 = splice_inst %.loc5_13.2 [template = %.loc5_13.3 (constants.%.25d)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%p.param: @Second.%T.loc4_21.1 (%T.67db0b.1)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
@@ -657,7 +837,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
 // CHECK:STDOUT:     %.loc5_11.1: type = type_of_inst %.loc5_11.3 [template = %.loc5_11.4 (constants.%.a9b)]
 // CHECK:STDOUT:     %.loc5_11.2: @Second.%.loc5_11.4 (%.a9b) = splice_inst %.loc5_11.3 [template = %.loc5_11.5 (constants.%.f4b)]
-// CHECK:STDOUT:     %.loc5_13.1: %i32 = splice_inst %.loc5_13.2 [template = %.loc5_13.3 (constants.%.28a)]
+// CHECK:STDOUT:     %.loc5_13.1: %i32 = splice_inst %.loc5_13.2 [template = %.loc5_13.3 (constants.%.25d)]
 // CHECK:STDOUT:     return %.loc5_13.1
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -670,15 +850,15 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %p.patt.loc4_30.2 => constants.%p.patt.0ba
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Second(constants.%tuple.type.e55) {
+// CHECK:STDOUT: specific @Second(constants.%tuple.type.35f) {
 // CHECK:STDOUT:   %T.patt.loc4_21.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc4_21.1 => constants.%tuple.type.e55
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.394
-// CHECK:STDOUT:   %p.param_patt.loc4_30.2 => constants.%p.param_patt.e62
-// CHECK:STDOUT:   %p.patt.loc4_30.2 => constants.%p.patt.07f
+// CHECK:STDOUT:   %T.loc4_21.1 => constants.%tuple.type.35f
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.354
+// CHECK:STDOUT:   %p.param_patt.loc4_30.2 => constants.%p.param_patt.8a3
+// CHECK:STDOUT:   %p.patt.loc4_30.2 => constants.%p.patt.d82
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%complete_type.6c4
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.fa7
 // CHECK:STDOUT:   %.loc5_11.3 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc5_11.4 => constants.%i32
 // CHECK:STDOUT:   %.loc5_11.5 => <not constant>
@@ -686,7 +866,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc5_13.3 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- array_index_param.carbon
+// CHECK:STDOUT: --- array_index_param.carbon = $array_index_param
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -698,58 +878,59 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %a.param_patt.dac: %pattern_type.51d1c4.1 = value_param_pattern [template]
 // CHECK:STDOUT:   %a.patt.46c: %pattern_type.51d1c4.1 = wrapper_binding_pattern a, %a.param_patt.dac [template]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
-// CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
+// CHECK:STDOUT:   %N.fe9: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %.795f: Core.Form = init_form %i32 [concrete]
-// CHECK:STDOUT:   %pattern_type.6b6: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %return.param_patt.a9a: %pattern_type.6b6 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.e1b: %pattern_type.6b6 = return_slot_pattern %return.param_patt.a9a, %i32 [concrete]
+// CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %At1.type: type = fn_type @At1 [concrete]
 // CHECK:STDOUT:   %At1: %At1.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T.67db0b.1 [template]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %.2dd: type = type_of_inst @At1.%.loc5_13.3 [template]
 // CHECK:STDOUT:   %.61f: %.2dd = splice_inst @At1.%.loc5_13.3 [template]
-// CHECK:STDOUT:   %.28a: %i32 = splice_inst @At1.%.loc5_14.2 [template]
+// CHECK:STDOUT:   %.25d: %i32 = splice_inst @At1.%.loc5_14.2 [template]
 // CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete]
-// CHECK:STDOUT:   %array_type: type = array_type %int_3, %i32 [concrete]
-// CHECK:STDOUT:   %pattern_type.771: type = pattern_type %array_type [concrete]
-// CHECK:STDOUT:   %a.param_patt.109: %pattern_type.771 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %a.patt.e19: %pattern_type.771 = wrapper_binding_pattern a, %a.param_patt.109 [concrete]
-// CHECK:STDOUT:   %complete_type.b77: <witness> = complete_type_witness %array_type [concrete]
+// CHECK:STDOUT:   %Array.95c: type = class_type @Array, @Array(%i32, %int_3) [concrete]
+// CHECK:STDOUT:   %pattern_type.d4e: type = pattern_type %Array.95c [concrete]
+// CHECK:STDOUT:   %a.param_patt.9c8: %pattern_type.d4e = value_param_pattern [concrete]
+// CHECK:STDOUT:   %a.patt.2dc: %pattern_type.d4e = wrapper_binding_pattern a, %a.param_patt.9c8 [concrete]
+// CHECK:STDOUT:   %array_type.afd: type = array_type %int_3, %i32 [concrete]
+// CHECK:STDOUT:   %complete_type.4fe: <witness> = complete_type_witness %array_type.afd [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.f0b: %i32 = splice_block %.85a {
-// CHECK:STDOUT:       %.ff9: %array_type = specific_inst @At1.%a.ref, @At1(%array_type)
+// CHECK:STDOUT:     %.0b0: %i32 = splice_block %.98b {
+// CHECK:STDOUT:       %.0d8: %Array.95c = specific_inst @At1.%a.ref, @At1(%Array.95c)
 // CHECK:STDOUT:       <elided>
-// CHECK:STDOUT:       %.8c8: ref %array_type = value_as_ref %.ff9
-// CHECK:STDOUT:       %.b34: ref %i32 = array_index %.8c8, %.f2d
-// CHECK:STDOUT:       %.85a: %i32 = acquire_value %.b34
+// CHECK:STDOUT:       %.f4b: ref %Array.95c = value_as_ref %.0d8
+// CHECK:STDOUT:       %.b155: ref %i32 = array_index %.f4b, %.eb6
+// CHECK:STDOUT:       %.98b: %i32 = acquire_value %.b155
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.ac8: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.5e0: %Int.as.Copy.impl.Op.type.ac8 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Copy.impl_witness.b51: <witness> = impl_witness imports.%Copy.impl_witness_table.8d2, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.3f6: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.4f6: %Int.as.Copy.impl.Op.type.3f6 = struct_value () [concrete]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.b51) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.381: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.737: type = fn_type_with_self_type %Copy.WithSelf.Op.type.381, %Copy.facet [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.4f6, @Int.as.Copy.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N.fe9) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.3c1: %Int.as.Copy.impl.Op.type.a1d = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Copy.facet.95d: %Copy.type = facet_value %i32, (%Copy.impl_witness.8af) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.f76: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.95d) [concrete]
+// CHECK:STDOUT:   %.2b9: type = fn_type_with_self_type %Copy.WithSelf.Op.type.f76, %Copy.facet.95d [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.648: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.cae: %Int.as.Copy.impl.Op.type.648 = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.cae, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.064: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
-// CHECK:STDOUT:       %impl.elem0.882: %.737 = impl_witness_access %Copy.impl_witness.b51, element0 [concrete = %Int.as.Copy.impl.Op.4f6]
-// CHECK:STDOUT:       %bound_method.452: <bound method> = bound_method %.f0b, %impl.elem0.882
-// CHECK:STDOUT:       %specific_fn.96a: <specific function> = specific_function %impl.elem0.882, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:       %bound_method.71c: <bound method> = bound_method %.f0b, %specific_fn.96a
-// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.71c(%.f0b)
+// CHECK:STDOUT:     %.bec: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
+// CHECK:STDOUT:       %impl.elem0.5a8: %.2b9 = impl_witness_access %Copy.impl_witness.8af, element0 [concrete = %Int.as.Copy.impl.Op.cae]
+// CHECK:STDOUT:       %bound_method.05d: <bound method> = bound_method %.0b0, %impl.elem0.5a8
+// CHECK:STDOUT:       %specific_fn.61e: <specific function> = specific_function %impl.elem0.5a8, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:       %bound_method.623: <bound method> = bound_method %.0b0, %specific_fn.61e
+// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.623(%.0b0)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.cd6: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.ac8) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.5e0)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.8d2 = impl_witness_table (%Core.import_ref.cd6), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.72f: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.a1d) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.3c1)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.f44 = impl_witness_table (%Core.import_ref.72f), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -757,11 +938,11 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %T.patt.loc4_18.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc4_18.2 (constants.%T.patt.3a0592.1)]
 // CHECK:STDOUT:     %a.param_patt.loc4_27.1: @At1.%pattern_type (%pattern_type.51d1c4.1) = value_param_pattern [template = %a.param_patt.loc4_27.2 (constants.%a.param_patt.dac)]
 // CHECK:STDOUT:     %a.patt.loc4_27.1: @At1.%pattern_type (%pattern_type.51d1c4.1) = wrapper_binding_pattern a, %a.param_patt.loc4_27.1 [template = %a.patt.loc4_27.2 (constants.%a.patt.46c)]
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.6b6 = out_param_pattern [concrete = constants.%return.param_patt.a9a]
-// CHECK:STDOUT:     %return.patt: %pattern_type.6b6 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.e1b]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
+// CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc4_35: Core.Form = init_form %i32 [concrete = constants.%.795f]
+// CHECK:STDOUT:     %.loc4_35: Core.Form = init_form %i32 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %.loc4_20.1: type = splice_block %.loc4_20.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc4_20.2: type = type_literal type [concrete = type]
@@ -788,7 +969,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc5_13.4: type = type_of_inst %.loc5_13.3 [template = %.loc5_13.4 (constants.%.2dd)]
 // CHECK:STDOUT:   %.loc5_13.5: @At1.%.loc5_13.4 (%.2dd) = splice_inst %.loc5_13.3 [template = %.loc5_13.5 (constants.%.61f)]
 // CHECK:STDOUT:   %.loc5_14.2: <instruction> = convert_action %.loc5_13.2, constants.%i32, element10 [template]
-// CHECK:STDOUT:   %.loc5_14.3: %i32 = splice_inst %.loc5_14.2 [template = %.loc5_14.3 (constants.%.28a)]
+// CHECK:STDOUT:   %.loc5_14.3: %i32 = splice_inst %.loc5_14.2 [template = %.loc5_14.3 (constants.%.25d)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%a.param: @At1.%T.loc4_18.1 (%T.67db0b.1)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
@@ -796,7 +977,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     %.loc5_13.1: type = type_of_inst %.loc5_13.3 [template = %.loc5_13.4 (constants.%.2dd)]
 // CHECK:STDOUT:     %.loc5_13.2: @At1.%.loc5_13.4 (%.2dd) = splice_inst %.loc5_13.3 [template = %.loc5_13.5 (constants.%.61f)]
-// CHECK:STDOUT:     %.loc5_14.1: %i32 = splice_inst %.loc5_14.2 [template = %.loc5_14.3 (constants.%.28a)]
+// CHECK:STDOUT:     %.loc5_14.1: %i32 = splice_inst %.loc5_14.2 [template = %.loc5_14.3 (constants.%.25d)]
 // CHECK:STDOUT:     return %.loc5_14.1
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -809,15 +990,15 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %a.patt.loc4_27.2 => constants.%a.patt.46c
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @At1(constants.%array_type) {
+// CHECK:STDOUT: specific @At1(constants.%Array.95c) {
 // CHECK:STDOUT:   %T.patt.loc4_18.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc4_18.1 => constants.%array_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.771
-// CHECK:STDOUT:   %a.param_patt.loc4_27.2 => constants.%a.param_patt.109
-// CHECK:STDOUT:   %a.patt.loc4_27.2 => constants.%a.patt.e19
+// CHECK:STDOUT:   %T.loc4_18.1 => constants.%Array.95c
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.d4e
+// CHECK:STDOUT:   %a.param_patt.loc4_27.2 => constants.%a.param_patt.9c8
+// CHECK:STDOUT:   %a.patt.loc4_27.2 => constants.%a.patt.2dc
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%complete_type.b77
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.4fe
 // CHECK:STDOUT:   %.loc5_13.3 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc5_13.4 => constants.%i32
 // CHECK:STDOUT:   %.loc5_13.5 => <not constant>
@@ -825,34 +1006,34 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc5_14.3 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_todo_index_class_with_index_with.carbon
+// CHECK:STDOUT: --- fail_todo_index_class_with_index_with.carbon = $fail_todo_index_class_with_index_with
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen.e58: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %Vec.type: type = generic_class_type @Vec [concrete]
+// CHECK:STDOUT:   %Vec.type: type = parameterized_class_name_type @Vec [concrete]
 // CHECK:STDOUT:   %Vec.generic: %Vec.type = struct_value () [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %pattern_type.6b6: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %i.param_patt: %pattern_type.6b6 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %.795: Core.Form = init_form %i32 [concrete]
-// CHECK:STDOUT:   %return.param_patt.a9a: %pattern_type.6b6 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.e1b: %pattern_type.6b6 = return_slot_pattern %return.param_patt.a9a, %i32 [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %i.param_patt: %pattern_type.d94 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
+// CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %T.patt.3a0592.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template]
 // CHECK:STDOUT:   %T.67db0b.2: type = symbolic_binding T, 0, template [template]
-// CHECK:STDOUT:   %.309: type = type_of_inst @Get.%.loc13_34.1 [template]
-// CHECK:STDOUT:   %.099: %.309 = splice_inst @Get.%.loc13_34.1 [template]
+// CHECK:STDOUT:   %.ab6: type = type_of_inst @Get.%.loc13_34.1 [template]
+// CHECK:STDOUT:   %.8d5: %.ab6 = splice_inst @Get.%.loc13_34.1 [template]
 // CHECK:STDOUT:   %.5372ba.1: type = splice_inst @Get.%.loc13_34.4 [template]
 // CHECK:STDOUT:   %pattern_type.fcb8f3.1: type = pattern_type %.5372ba.1 [template]
 // CHECK:STDOUT:   %v.param_patt.fff943.1: %pattern_type.fcb8f3.1 = value_param_pattern [template]
 // CHECK:STDOUT:   %v.patt.1c7111.1: %pattern_type.fcb8f3.1 = wrapper_binding_pattern v, %v.param_patt.fff943.1 [template]
-// CHECK:STDOUT:   %i.patt.d2f74c.2: %pattern_type.6b6 = wrapper_binding_pattern i, %i.param_patt [concrete]
-// CHECK:STDOUT:   %.50a: <instruction> = call_action (%Vec.generic, %T.67db0b.2), false [template]
-// CHECK:STDOUT:   %.78f: type = type_of_inst %.50a [template]
-// CHECK:STDOUT:   %.aa5: %.78f = splice_inst %.50a [template]
-// CHECK:STDOUT:   %.c8c: <instruction> = convert_to_value_action %.aa5, type [template]
+// CHECK:STDOUT:   %i.patt.ff5403.2: %pattern_type.d94 = wrapper_binding_pattern i, %i.param_patt [concrete]
+// CHECK:STDOUT:   %.2a0: <instruction> = call_action (%Vec.generic, %T.67db0b.2), false [template]
+// CHECK:STDOUT:   %.7e0: type = type_of_inst %.2a0 [template]
+// CHECK:STDOUT:   %.b8e: %.7e0 = splice_inst %.2a0 [template]
+// CHECK:STDOUT:   %.c8c: <instruction> = convert_to_value_action %.b8e, type [template]
 // CHECK:STDOUT:   %.5372ba.2: type = splice_inst %.c8c [template]
 // CHECK:STDOUT:   %pattern_type.fcb8f3.2: type = pattern_type %.5372ba.2 [template]
 // CHECK:STDOUT:   %v.param_patt.fff943.2: %pattern_type.fcb8f3.2 = value_param_pattern [template]
@@ -862,7 +1043,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %require_complete.cb0: <witness> = require_complete_type %.5372ba.1 [template]
 // CHECK:STDOUT:   %.2dd: type = type_of_inst @Get.%.loc14_13.3 [template]
 // CHECK:STDOUT:   %.61f: %.2dd = splice_inst @Get.%.loc14_13.3 [template]
-// CHECK:STDOUT:   %.28a: %i32 = splice_inst @Get.%.loc14_14.2 [template]
+// CHECK:STDOUT:   %.25d: %i32 = splice_inst @Get.%.loc14_14.2 [template]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -870,13 +1051,13 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %T.patt.loc13_18.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc13_18.2 (constants.%T.patt.3a0592.2)]
 // CHECK:STDOUT:     %v.param_patt.loc13_27.1: @Get.%pattern_type (%pattern_type.fcb8f3.1) = value_param_pattern [template = %v.param_patt.loc13_27.2 (constants.%v.param_patt.fff943.1)]
 // CHECK:STDOUT:     %v.patt.loc13_27.1: @Get.%pattern_type (%pattern_type.fcb8f3.1) = wrapper_binding_pattern v, %v.param_patt.loc13_27.1 [template = %v.patt.loc13_27.2 (constants.%v.patt.1c7111.1)]
-// CHECK:STDOUT:     %i.param_patt: %pattern_type.6b6 = value_param_pattern [concrete = constants.%i.param_patt]
-// CHECK:STDOUT:     %i.patt: %pattern_type.6b6 = wrapper_binding_pattern i, %i.param_patt [concrete = constants.%i.patt.d2f74c.2]
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.6b6 = out_param_pattern [concrete = constants.%return.param_patt.a9a]
-// CHECK:STDOUT:     %return.patt: %pattern_type.6b6 = return_slot_pattern %return.param_patt, %i32.loc13_48 [concrete = constants.%return.patt.e1b]
+// CHECK:STDOUT:     %i.param_patt: %pattern_type.d94 = value_param_pattern [concrete = constants.%i.param_patt]
+// CHECK:STDOUT:     %i.patt: %pattern_type.d94 = wrapper_binding_pattern i, %i.param_patt [concrete = constants.%i.patt.ff5403.2]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
+// CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32.loc13_48 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32.loc13_48: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc13_48: Core.Form = init_form %i32.loc13_48 [concrete = constants.%.795]
+// CHECK:STDOUT:     %.loc13_48: Core.Form = init_form %i32.loc13_48 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %.loc13_20.1: type = splice_block %.loc13_20.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
 // CHECK:STDOUT:       %.loc13_20.2: type = type_literal type [concrete = type]
@@ -886,8 +1067,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %.loc13_34.6: type = splice_block %.loc13_34.9 [template = %.loc13_34.5 (constants.%.5372ba.1)] {
 // CHECK:STDOUT:       %Vec.ref: %Vec.type = name_ref Vec, file.%Vec.decl [concrete = constants.%Vec.generic]
 // CHECK:STDOUT:       %T.ref: type = name_ref T, %T.loc13_18.2 [template = %T.loc13_18.1 (constants.%T.67db0b.2)]
-// CHECK:STDOUT:       %.loc13_34.7: type = type_of_inst %.loc13_34.1 [template = %.loc13_34.2 (constants.%.309)]
-// CHECK:STDOUT:       %.loc13_34.8: @Get.%.loc13_34.2 (%.309) = splice_inst %.loc13_34.1 [template = %.loc13_34.3 (constants.%.099)]
+// CHECK:STDOUT:       %.loc13_34.7: type = type_of_inst %.loc13_34.1 [template = %.loc13_34.2 (constants.%.ab6)]
+// CHECK:STDOUT:       %.loc13_34.8: @Get.%.loc13_34.2 (%.ab6) = splice_inst %.loc13_34.1 [template = %.loc13_34.3 (constants.%.8d5)]
 // CHECK:STDOUT:       %.loc13_34.9: type = splice_inst %.loc13_34.4 [template = %.loc13_34.5 (constants.%.5372ba.1)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %v: @Get.%.loc13_34.5 (%.5372ba.1) = wrapper_binding v, %v.param
@@ -903,8 +1084,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %T.patt.loc13_18.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc13_18.2 (constants.%T.patt.3a0592.2)]
 // CHECK:STDOUT:   %T.loc13_18.1: type = symbolic_binding T, 0, template [template = %T.loc13_18.1 (constants.%T.67db0b.2)]
 // CHECK:STDOUT:   %.loc13_34.1: <instruction> = call_action (%Vec.ref, %T.ref), false [template]
-// CHECK:STDOUT:   %.loc13_34.2: type = type_of_inst %.loc13_34.1 [template = %.loc13_34.2 (constants.%.309)]
-// CHECK:STDOUT:   %.loc13_34.3: @Get.%.loc13_34.2 (%.309) = splice_inst %.loc13_34.1 [template = %.loc13_34.3 (constants.%.099)]
+// CHECK:STDOUT:   %.loc13_34.2: type = type_of_inst %.loc13_34.1 [template = %.loc13_34.2 (constants.%.ab6)]
+// CHECK:STDOUT:   %.loc13_34.3: @Get.%.loc13_34.2 (%.ab6) = splice_inst %.loc13_34.1 [template = %.loc13_34.3 (constants.%.8d5)]
 // CHECK:STDOUT:   %.loc13_34.4: <instruction> = convert_to_value_action %.loc13_34.8, type [template]
 // CHECK:STDOUT:   %.loc13_34.5: type = splice_inst %.loc13_34.4 [template = %.loc13_34.5 (constants.%.5372ba.1)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %.loc13_34.5 [template = %pattern_type (constants.%pattern_type.fcb8f3.1)]
@@ -917,7 +1098,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc14_13.4: type = type_of_inst %.loc14_13.3 [template = %.loc14_13.4 (constants.%.2dd)]
 // CHECK:STDOUT:   %.loc14_13.5: @Get.%.loc14_13.4 (%.2dd) = splice_inst %.loc14_13.3 [template = %.loc14_13.5 (constants.%.61f)]
 // CHECK:STDOUT:   %.loc14_14.2: <instruction> = convert_action %.loc14_13.2, constants.%i32, element10 [template]
-// CHECK:STDOUT:   %.loc14_14.3: %i32 = splice_inst %.loc14_14.2 [template = %.loc14_14.3 (constants.%.28a)]
+// CHECK:STDOUT:   %.loc14_14.3: %i32 = splice_inst %.loc14_14.2 [template = %.loc14_14.3 (constants.%.25d)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%v.param: @Get.%.loc13_34.5 (%.5372ba.1), %i.param: %i32) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
@@ -925,7 +1106,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %i.ref: %i32 = name_ref i, %i
 // CHECK:STDOUT:     %.loc14_13.1: type = type_of_inst %.loc14_13.3 [template = %.loc14_13.4 (constants.%.2dd)]
 // CHECK:STDOUT:     %.loc14_13.2: @Get.%.loc14_13.4 (%.2dd) = splice_inst %.loc14_13.3 [template = %.loc14_13.5 (constants.%.61f)]
-// CHECK:STDOUT:     %.loc14_14.1: %i32 = splice_inst %.loc14_14.2 [template = %.loc14_14.3 (constants.%.28a)]
+// CHECK:STDOUT:     %.loc14_14.1: %i32 = splice_inst %.loc14_14.2 [template = %.loc14_14.3 (constants.%.25d)]
 // CHECK:STDOUT:     return %.loc14_14.1
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -933,9 +1114,9 @@ fn Use() -> i32 {
 // CHECK:STDOUT: specific @Get(constants.%T.67db0b.2) {
 // CHECK:STDOUT:   %T.patt.loc13_18.2 => constants.%T.patt.3a0592.2
 // CHECK:STDOUT:   %T.loc13_18.1 => constants.%T.67db0b.2
-// CHECK:STDOUT:   %.loc13_34.1 => constants.%.50a
-// CHECK:STDOUT:   %.loc13_34.2 => constants.%.78f
-// CHECK:STDOUT:   %.loc13_34.3 => constants.%.aa5
+// CHECK:STDOUT:   %.loc13_34.1 => constants.%.2a0
+// CHECK:STDOUT:   %.loc13_34.2 => constants.%.7e0
+// CHECK:STDOUT:   %.loc13_34.3 => constants.%.b8e
 // CHECK:STDOUT:   %.loc13_34.4 => constants.%.c8c
 // CHECK:STDOUT:   %.loc13_34.5 => constants.%.5372ba.2
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.fcb8f3.2
@@ -943,7 +1124,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %v.patt.loc13_27.2 => constants.%v.patt.1c7111.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- tuple_index_associated_type.carbon
+// CHECK:STDOUT: --- tuple_index_associated_type.carbon = $tuple_index_associated_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -955,29 +1136,29 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %tuple.type.e55: type = tuple_type (%i32, %i32) [concrete]
-// CHECK:STDOUT:   %pattern_type.394: type = pattern_type %tuple.type.e55 [concrete]
+// CHECK:STDOUT:   %tuple.type.35f: type = tuple_type (%i32, %i32) [concrete]
+// CHECK:STDOUT:   %pattern_type.354: type = pattern_type %tuple.type.35f [concrete]
 // CHECK:STDOUT:   %Container.impl_witness: <witness> = impl_witness @Pairs.as.Container.impl.%Container.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.333: type = pattern_type %Pairs [concrete]
 // CHECK:STDOUT:   %Pairs.as.Container.impl.Get.type: type = fn_type @Pairs.as.Container.impl.Get [concrete]
 // CHECK:STDOUT:   %Pairs.as.Container.impl.Get: %Pairs.as.Container.impl.Get.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Container.facet: %Container.type = facet_value %Pairs, (%Container.impl_witness) [concrete]
-// CHECK:STDOUT:   %Container.WithSelf.Get.type.313: type = fn_type @Container.WithSelf.Get, @Container.WithSelf(%Container.facet) [concrete]
-// CHECK:STDOUT:   %struct_type.p.025: type = struct_type {.p: %tuple.type.e55} [concrete]
-// CHECK:STDOUT:   %complete_type.0c2: <witness> = complete_type_witness %struct_type.p.025 [concrete]
+// CHECK:STDOUT:   %Container.facet.417: %Container.type = facet_value %Pairs, (%Container.impl_witness) [concrete]
+// CHECK:STDOUT:   %Container.WithSelf.Get.type.fe0: type = fn_type @Container.WithSelf.Get, @Container.WithSelf(%Container.facet.417) [concrete]
+// CHECK:STDOUT:   %struct_type.p.fe3: type = struct_type {.p: %tuple.type.35f} [concrete]
+// CHECK:STDOUT:   %complete_type.bc9: <witness> = complete_type_witness %struct_type.p.fe3 [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.ac8: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.5e0: %Int.as.Copy.impl.Op.type.ac8 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Copy.impl_witness.b51: <witness> = impl_witness imports.%Copy.impl_witness_table.8d2, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.3f6: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.4f6: %Int.as.Copy.impl.Op.type.3f6 = struct_value () [concrete]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.b51) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.381: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.737: type = fn_type_with_self_type %Copy.WithSelf.Op.type.381, %Copy.facet [concrete]
-// CHECK:STDOUT:   %pattern_type.6b6: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %.795: Core.Form = init_form %i32 [concrete]
-// CHECK:STDOUT:   %return.param_patt.a9a: %pattern_type.6b6 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.4f6, @Int.as.Copy.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.3c1: %Int.as.Copy.impl.Op.type.a1d = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.8af) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.f76: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.2b9: type = fn_type_with_self_type %Copy.WithSelf.Op.type.f76, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.648: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.cae: %Int.as.Copy.impl.Op.type.648 = struct_value () [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
+// CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.cae, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.e58: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.86b: type = pattern_type %Container.type [concrete]
 // CHECK:STDOUT:   %T.patt.466: %pattern_type.86b = symbolic_binding_pattern T, 0, template [template]
@@ -986,7 +1167,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %pattern_type.719: type = pattern_type %T.as_type.612 [template]
 // CHECK:STDOUT:   %x.param_patt.4bb: %pattern_type.719 = value_param_pattern [template]
 // CHECK:STDOUT:   %x.patt.644: %pattern_type.719 = wrapper_binding_pattern x, %x.param_patt.4bb [template]
-// CHECK:STDOUT:   %return.patt.e1b: %pattern_type.6b6 = return_slot_pattern %return.param_patt.a9a, %i32 [concrete]
+// CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %First.type: type = fn_type @First [concrete]
 // CHECK:STDOUT:   %First: %First.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.b8c: <witness> = require_complete_type %T.as_type.612 [template]
@@ -1004,67 +1185,67 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %.a9b: type = type_of_inst @First.%.loc18_11.3 [template]
 // CHECK:STDOUT:   %.f4b: %.a9b = splice_inst @First.%.loc18_11.3 [template]
-// CHECK:STDOUT:   %.28a: %i32 = splice_inst @First.%.loc18_13.2 [template]
+// CHECK:STDOUT:   %.25d: %i32 = splice_inst @First.%.loc18_13.2 [template]
 // CHECK:STDOUT:   %x.param_patt.d84: %pattern_type.333 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.a01: %pattern_type.333 = wrapper_binding_pattern x, %x.param_patt.d84 [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.4e3: type = splice_block %impl.elem0.c75 [concrete = %tuple.type.e55] {
-// CHECK:STDOUT:       %as_type.eaa: type = facet_access_type %Container.facet [concrete = %Pairs]
-// CHECK:STDOUT:       %.cd3: type = converted %Container.facet, %as_type.eaa [concrete = %Pairs]
+// CHECK:STDOUT:     %.4e3: type = splice_block %impl.elem0.c75 [concrete = %tuple.type.35f] {
+// CHECK:STDOUT:       %as_type.eaa: type = facet_access_type %Container.facet.417 [concrete = %Pairs]
+// CHECK:STDOUT:       %.cd3: type = converted %Container.facet.417, %as_type.eaa [concrete = %Pairs]
 // CHECK:STDOUT:       %Elem.ref: %Container.assoc_type = name_ref Elem, @Elem.%assoc0 [concrete = %assoc0.318]
-// CHECK:STDOUT:       %impl.elem0.c75: type = impl_witness_access %Container.impl_witness, element0 [concrete = %tuple.type.e55]
+// CHECK:STDOUT:       %impl.elem0.c75: type = impl_witness_access %Container.impl_witness, element0 [concrete = %tuple.type.35f]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.a8f: type = splice_block %tuple.type.e55 [concrete = %tuple.type.e55] {}
+// CHECK:STDOUT:     %.d50: type = splice_block %tuple.type.35f [concrete = %tuple.type.35f] {}
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type.6c4: <witness> = complete_type_witness %tuple.type.e55 [concrete]
-// CHECK:STDOUT:   %e.patt.d6c: %pattern_type.394 = value_binding_pattern e [concrete]
-// CHECK:STDOUT:   %.c8f: type = fn_type_with_self_type %Container.WithSelf.Get.type.313, %Container.facet [concrete]
+// CHECK:STDOUT:   %complete_type.fa7: <witness> = complete_type_witness %tuple.type.35f [concrete]
+// CHECK:STDOUT:   %e.patt.e7a: %pattern_type.354 = value_binding_pattern e [concrete]
+// CHECK:STDOUT:   %.28f: type = fn_type_with_self_type %Container.WithSelf.Get.type.fe0, %Container.facet.417 [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.170: <bound method> = splice_block %bound_method.aa0 {
-// CHECK:STDOUT:       %.7e7: %Pairs = specific_inst @First.%x.ref, @First(%Container.facet)
+// CHECK:STDOUT:     %.4be: <bound method> = splice_block %bound_method.286 {
+// CHECK:STDOUT:       %.6f6: %Pairs = specific_inst @First.%x.ref, @First(%Container.facet.417)
 // CHECK:STDOUT:       %Get.ref: %Container.assoc_type = name_ref Get, @Container.WithSelf.%assoc1 [concrete = %assoc1]
-// CHECK:STDOUT:       %impl.elem1: %.c8f = impl_witness_access %Container.impl_witness, element1 [concrete = %Pairs.as.Container.impl.Get]
-// CHECK:STDOUT:       %bound_method.aa0: <bound method> = bound_method %.7e7, %impl.elem1
+// CHECK:STDOUT:       %impl.elem1: %.28f = impl_witness_access %Container.impl_witness, element1 [concrete = %Pairs.as.Container.impl.Get]
+// CHECK:STDOUT:       %bound_method.286: <bound method> = bound_method %.6f6, %impl.elem1
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.4b3: init %tuple.type.e55 = splice_block %Pairs.as.Container.impl.Get.call {
-// CHECK:STDOUT:       %.0d2: ref %tuple.type.e55 = temporary_storage
-// CHECK:STDOUT:       %Pairs.as.Container.impl.Get.call: init %tuple.type.e55 to %.0d2 = call %.170(%.7e7)
+// CHECK:STDOUT:     %.1c1: init %tuple.type.35f = splice_block %Pairs.as.Container.impl.Get.call {
+// CHECK:STDOUT:       %.905: ref %tuple.type.35f = temporary_storage
+// CHECK:STDOUT:       %Pairs.as.Container.impl.Get.call: init %tuple.type.35f to %.905 = call %.4be(%.6f6)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.50d: %tuple.type.e55 = splice_block %tuple.783 {
-// CHECK:STDOUT:       %.953: ref %tuple.type.e55 = temporary %.0d2, %.4b3
-// CHECK:STDOUT:       %tuple.elem0.35d: ref %i32 = tuple_access %.953, element0
-// CHECK:STDOUT:       %.32b: %i32 = acquire_value %tuple.elem0.35d
-// CHECK:STDOUT:       %tuple.elem1: ref %i32 = tuple_access %.953, element1
-// CHECK:STDOUT:       %.78c: %i32 = acquire_value %tuple.elem1
-// CHECK:STDOUT:       %tuple.783: %tuple.type.e55 = tuple_value (%.32b, %.78c)
+// CHECK:STDOUT:     %.499: %tuple.type.35f = splice_block %tuple.f69 {
+// CHECK:STDOUT:       %.a57: ref %tuple.type.35f = temporary %.905, %.1c1
+// CHECK:STDOUT:       %tuple.elem0.aed: ref %i32 = tuple_access %.a57, element0
+// CHECK:STDOUT:       %.82b: %i32 = acquire_value %tuple.elem0.aed
+// CHECK:STDOUT:       %tuple.elem1: ref %i32 = tuple_access %.a57, element1
+// CHECK:STDOUT:       %.492: %i32 = acquire_value %tuple.elem1
+// CHECK:STDOUT:       %tuple.f69: %tuple.type.35f = tuple_value (%.82b, %.492)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.ef2: %i32 = splice_block %tuple.elem0.aa3 {
-// CHECK:STDOUT:       %.3b9: %tuple.type.e55 = specific_inst @First.%e.ref, @First(%Container.facet)
-// CHECK:STDOUT:       %tuple.elem0.aa3: %i32 = tuple_access %.3b9, element0
+// CHECK:STDOUT:     %.589: %i32 = splice_block %tuple.elem0.939 {
+// CHECK:STDOUT:       %.427: %tuple.type.35f = specific_inst @First.%e.ref, @First(%Container.facet.417)
+// CHECK:STDOUT:       %tuple.elem0.939: %i32 = tuple_access %.427, element0
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.f9f: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
-// CHECK:STDOUT:       %impl.elem0.882: %.737 = impl_witness_access %Copy.impl_witness.b51, element0 [concrete = %Int.as.Copy.impl.Op.4f6]
-// CHECK:STDOUT:       %bound_method.5b4: <bound method> = bound_method %.ef2, %impl.elem0.882
-// CHECK:STDOUT:       %specific_fn: <specific function> = specific_function %impl.elem0.882, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:       %bound_method.9e7: <bound method> = bound_method %.ef2, %specific_fn
-// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.9e7(%.ef2)
+// CHECK:STDOUT:     %.d44: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
+// CHECK:STDOUT:       %impl.elem0.5a8: %.2b9 = impl_witness_access %Copy.impl_witness.8af, element0 [concrete = %Int.as.Copy.impl.Op.cae]
+// CHECK:STDOUT:       %bound_method.b11: <bound method> = bound_method %.589, %impl.elem0.5a8
+// CHECK:STDOUT:       %specific_fn: <specific function> = specific_function %impl.elem0.5a8, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:       %bound_method.a5e: <bound method> = bound_method %.589, %specific_fn
+// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.a5e(%.589)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.cd6: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.ac8) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.5e0)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.8d2 = impl_witness_table (%Core.import_ref.cd6), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.72f: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.a1d) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.3c1)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.f44 = impl_witness_table (%Core.import_ref.72f), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1072,11 +1253,11 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %T.patt.loc16_20.1: %pattern_type.86b = symbolic_binding_pattern T, 0, template [template = %T.patt.loc16_20.2 (constants.%T.patt.466)]
 // CHECK:STDOUT:     %x.param_patt.loc16_34.1: @First.%pattern_type.loc16 (%pattern_type.719) = value_param_pattern [template = %x.param_patt.loc16_34.2 (constants.%x.param_patt.4bb)]
 // CHECK:STDOUT:     %x.patt.loc16_34.1: @First.%pattern_type.loc16 (%pattern_type.719) = wrapper_binding_pattern x, %x.param_patt.loc16_34.1 [template = %x.patt.loc16_34.2 (constants.%x.patt.644)]
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.6b6 = out_param_pattern [concrete = constants.%return.param_patt.a9a]
-// CHECK:STDOUT:     %return.patt: %pattern_type.6b6 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.e1b]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
+// CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc16_42: Core.Form = init_form %i32 [concrete = constants.%.795]
+// CHECK:STDOUT:     %.loc16_42: Core.Form = init_form %i32 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %.loc16_22: type = splice_block %Container.ref [concrete = constants.%Container.type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
 // CHECK:STDOUT:       %Container.ref: type = name_ref Container, file.%Container.decl [concrete = constants.%Container.type]
@@ -1124,7 +1305,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc18_11.4: type = type_of_inst %.loc18_11.3 [template = %.loc18_11.4 (constants.%.a9b)]
 // CHECK:STDOUT:   %.loc18_11.5: @First.%.loc18_11.4 (%.a9b) = splice_inst %.loc18_11.3 [template = %.loc18_11.5 (constants.%.f4b)]
 // CHECK:STDOUT:   %.loc18_13.2: <instruction> = convert_action %.loc18_11.2, constants.%i32, element10 [template]
-// CHECK:STDOUT:   %.loc18_13.3: %i32 = splice_inst %.loc18_13.2 [template = %.loc18_13.3 (constants.%.28a)]
+// CHECK:STDOUT:   %.loc18_13.3: %i32 = splice_inst %.loc18_13.2 [template = %.loc18_13.3 (constants.%.25d)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @First.%T.as_type.loc16_36.1 (%T.as_type.612)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
@@ -1148,7 +1329,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
 // CHECK:STDOUT:     %.loc18_11.1: type = type_of_inst %.loc18_11.3 [template = %.loc18_11.4 (constants.%.a9b)]
 // CHECK:STDOUT:     %.loc18_11.2: @First.%.loc18_11.4 (%.a9b) = splice_inst %.loc18_11.3 [template = %.loc18_11.5 (constants.%.f4b)]
-// CHECK:STDOUT:     %.loc18_13.1: %i32 = splice_inst %.loc18_13.2 [template = %.loc18_13.3 (constants.%.28a)]
+// CHECK:STDOUT:     %.loc18_13.1: %i32 = splice_inst %.loc18_13.2 [template = %.loc18_13.3 (constants.%.25d)]
 // CHECK:STDOUT:     return %.loc18_13.1
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -1162,29 +1343,29 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %x.patt.loc16_34.2 => constants.%x.patt.644
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @First(constants.%Container.facet) {
+// CHECK:STDOUT: specific @First(constants.%Container.facet.417) {
 // CHECK:STDOUT:   %T.patt.loc16_20.2 => constants.%T.patt.466
-// CHECK:STDOUT:   %T.loc16_20.1 => constants.%Container.facet
+// CHECK:STDOUT:   %T.loc16_20.1 => constants.%Container.facet.417
 // CHECK:STDOUT:   %T.as_type.loc16_36.1 => constants.%Pairs
 // CHECK:STDOUT:   %pattern_type.loc16 => constants.%pattern_type.333
 // CHECK:STDOUT:   %x.param_patt.loc16_34.2 => constants.%x.param_patt.d84
 // CHECK:STDOUT:   %x.patt.loc16_34.2 => constants.%x.patt.a01
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc16 => constants.%complete_type.0c2
+// CHECK:STDOUT:   %require_complete.loc16 => constants.%complete_type.bc9
 // CHECK:STDOUT:   %.loc17_11.5 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc17_11.6 => type
-// CHECK:STDOUT:   %.loc17_11.7 => constants.%tuple.type.e55
+// CHECK:STDOUT:   %.loc17_11.7 => constants.%tuple.type.35f
 // CHECK:STDOUT:   %.loc17_11.8 => constants.%inst.splice_block.426619.2
-// CHECK:STDOUT:   %.loc17_11.9 => constants.%tuple.type.e55
-// CHECK:STDOUT:   %require_complete.loc17 => constants.%complete_type.6c4
-// CHECK:STDOUT:   %pattern_type.loc17 => constants.%pattern_type.394
-// CHECK:STDOUT:   %e.patt.loc17_8.2 => constants.%e.patt.d6c
+// CHECK:STDOUT:   %.loc17_11.9 => constants.%tuple.type.35f
+// CHECK:STDOUT:   %require_complete.loc17 => constants.%complete_type.fa7
+// CHECK:STDOUT:   %pattern_type.loc17 => constants.%pattern_type.354
+// CHECK:STDOUT:   %e.patt.loc17_8.2 => constants.%e.patt.e7a
 // CHECK:STDOUT:   %.loc17_20.3 => constants.%inst.splice_block.426619.3
 // CHECK:STDOUT:   %.loc17_20.4 => <bound method>
 // CHECK:STDOUT:   %.loc17_20.5 => <not constant>
 // CHECK:STDOUT:   %.loc17_25.4 => constants.%inst.splice_block.426619.4
-// CHECK:STDOUT:   %.loc17_25.5 => constants.%tuple.type.e55
+// CHECK:STDOUT:   %.loc17_25.5 => constants.%tuple.type.35f
 // CHECK:STDOUT:   %.loc17_25.6 => <not constant>
 // CHECK:STDOUT:   %.loc17_25.7 => constants.%inst.splice_block.426619.5
 // CHECK:STDOUT:   %.loc17_25.8 => <not constant>

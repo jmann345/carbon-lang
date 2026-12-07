@@ -406,9 +406,9 @@ auto DominatorTreeBuilder::Build() -> ErrorOr<DominatorTree> {
 
   for (auto [i, block] : llvm::enumerate(body_blocks_)) {
     if (!visited.test(i)) {
-      return ErrorBuilder()
-             << "Block " << block << " in function " << function_.name_id
-             << " is unreachable from entry block";
+      return ErrorBuilder() << "Block " << block << " in function "
+                            << file_.names().GetFormatted(function_.name_id)
+                            << " is unreachable from entry block";
     }
   }
 
@@ -647,6 +647,18 @@ auto DominanceVerifier::VerifyAndRecordInst(InstId root_inst_id,
       continue;
     }
 
+    // A non-constant `SpecificInst` evaluates to the value of the instruction
+    // that its `AbsoluteInstId` operand names.
+    if (auto specific_inst = inst.TryAs<SpecificInst>()) {
+      if (!GetConstantValueInSpecific(file_, specific_id_, inst_id)
+               .is_constant()) {
+        CARBON_RETURN_IF_ERROR(
+            VerifyOperand(inst_id, specific_inst->inst_id, block_index));
+      }
+      RecordEvaluated(inst_id);
+      continue;
+    }
+
     CARBON_RETURN_IF_ERROR(
         VerifyArg(inst_id, inst.arg0_and_kind(), block_index));
     CARBON_RETURN_IF_ERROR(
@@ -704,14 +716,8 @@ auto DominanceVerifier::VerifyOperand(InstId user_id, InstId operand_id,
     return Success();
   }
   // A constant isn't evaluated in the function body, so can be used anywhere.
-  //
-  // TODO: Use `GetConstantValueInSpecific` here, so that an instruction that is
-  // only constant in this specific is also exempt. That currently crashes,
-  // because a function body can name an instruction whose constant value is
-  // attached to an enclosing generic rather than to this function's generic,
-  // which `GetConstantInSpecific` rejects. Lowering should hit the same crash;
-  // see `FunctionContext::LowerInst`.
-  if (file_.constant_values().Get(operand_id).is_constant()) {
+  if (GetConstantValueInSpecific(file_, specific_id_, operand_id)
+          .is_constant()) {
     return Success();
   }
   if (evaluated_.Contains(operand_id)) {

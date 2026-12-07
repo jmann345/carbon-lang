@@ -18,9 +18,12 @@ class Wrapped {
 }
 
 fn F(w: Wrapped) {
-  // CHECK:STDERR: fail_todo_adapter_scrutinee.carbon:[[@LINE+4]]:9: error: semantics TODO: `match on unsupported scrutinee type` [SemanticsTodo]
-  // CHECK:STDERR:   match (w) {
-  // CHECK:STDERR:         ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_adapter_scrutinee.carbon:[[@LINE+7]]:9
+  // CHECK:STDERR: ->     │   match (w) {
+  // CHECK:STDERR:        ·         ━┳━
+  // CHECK:STDERR:        ·          ┗━━┫ error: semantics TODO: `match on unsupported scrutinee type`
+  // CHECK:STDERR:        ·             ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (w) {
     default => { return; }

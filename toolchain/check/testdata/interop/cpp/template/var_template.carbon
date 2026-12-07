@@ -39,6 +39,22 @@ let pwb: Cpp.B* = &Cpp.Wrap.r#var(Cpp.B);
 struct A {};
 
 struct Wrap {
+  // CHECK:STDERR:        ╷ ╭── included from: fail_non_inline_static_member_template.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./non_inline_static.h:[[@LINE+15]]:33
+  // CHECK:STDERR: ->     │   template<typename T> static T var = {};
+  // CHECK:STDERR:        ·                                 ┳     ──
+  // CHECK:STDERR:        ·                                 ┗━━┫ error: non-const static data member must be
+  // CHECK:STDERR:        ·                                    ┃        initialized out of line
+  // CHECK:STDERR:        ·                                    ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ fail_non_inline_static_member_template.carbon
+  // CHECK:STDERR:        │ let pwa: Cpp.A* = &Cpp.Wrap.r#var(Cpp.A);
+  // CHECK:STDERR:        ·                                        ┬
+  // CHECK:STDERR:        ·                                        ╰──┤ in instantiation of static data
+  // CHECK:STDERR:        ·                                           │ member 'Wrap::var<A>' requested here
+  // CHECK:STDERR:        ·                                           │ [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   template<typename T> static T var = {};
 };
 
@@ -46,19 +62,11 @@ struct Wrap {
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_non_inline_static_member_template.carbon:[[@LINE+4]]:10: in file included here [InCppInclude]
-// CHECK:STDERR: ./non_inline_static.h:5:33: error: non-const static data member must be initialized out of line [CppInteropParseError]
-// CHECK:STDERR:     5 |   template<typename T> static T var = {};
-// CHECK:STDERR:       |                                 ^     ~~
 import Cpp library "non_inline_static.h";
 
-// CHECK:STDERR: fail_non_inline_static_member_template.carbon:[[@LINE+4]]:40: note: in instantiation of static data member 'Wrap::var<A>' requested here [CppInteropParseNote]
-// CHECK:STDERR:    14 | let pwa: Cpp.A* = &Cpp.Wrap.r#var(Cpp.A);
-// CHECK:STDERR:       |                                        ^
-// CHECK:STDERR:
 let pwa: Cpp.A* = &Cpp.Wrap.r#var(Cpp.A);
 
-// CHECK:STDOUT: --- use_var_template.carbon
+// CHECK:STDOUT: --- use_var_template.carbon = $use_var_template
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

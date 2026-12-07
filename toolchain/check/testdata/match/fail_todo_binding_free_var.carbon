@@ -17,9 +17,12 @@
 
 fn F(x: i32) {
   match (x) {
-    // CHECK:STDERR: fail_todo_binding_free_var.carbon:[[@LINE+4]]:5: error: semantics TODO: `binding-free `var` in match `case` pattern` [SemanticsTodo]
-    // CHECK:STDERR:     case var 5 => { return; }
-    // CHECK:STDERR:     ^~~~
+    // CHECK:STDERR:        ╭─┤ fail_todo_binding_free_var.carbon:[[@LINE+7]]:5
+    // CHECK:STDERR: ->     │     case var 5 => { return; }
+    // CHECK:STDERR:        ·     ━━┳━
+    // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO: `binding-free `var` in match `case` pattern`
+    // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case var 5 => { return; }
     default => { return; }

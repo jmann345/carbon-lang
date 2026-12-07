@@ -256,8 +256,8 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT: ; ModuleID = 'control_flow_unit.carbon'
 // CHECK:STDOUT: source_filename = "control_flow_unit.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @ControlFlow.val.b51.anon = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
-// CHECK:STDOUT: @ControlFlow.val.e88.anon = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> zeroinitializer
+// CHECK:STDOUT: @ControlFlow.val.477.anon = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
+// CHECK:STDOUT: @ControlFlow.val.635.anon = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CSink.Main() #0 !dbg !61 {
@@ -268,14 +268,14 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMakeBreak.Main(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return) #0 !dbg !64 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CBreak.ControlFlow.Core.43b6561684039966(ptr %return), !dbg !67
+// CHECK:STDOUT:   call void @_CBreak.ControlFlow.Core.33be65c75a759405(ptr %return), !dbg !67
 // CHECK:STDOUT:   ret void, !dbg !68
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMakeContinue.Main(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %n) #0 !dbg !69 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CContinue.ControlFlow.Core.43b6561684039966(ptr %return, i32 %n), !dbg !75
+// CHECK:STDOUT:   call void @_CContinue.ControlFlow.Core.33be65c75a759405(ptr %return, i32 %n), !dbg !75
 // CHECK:STDOUT:   ret void, !dbg !76
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -314,23 +314,23 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CBreak.ControlFlow.Core.43b6561684039966(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return) #0 !dbg !97 {
+// CHECK:STDOUT: define linkonce_odr void @_CBreak.ControlFlow.Core.33be65c75a759405(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return) #0 !dbg !97 {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 0, !dbg !98
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 1, !dbg !98
 // CHECK:STDOUT:   %Break = getelementptr inbounds nuw [4 x i8], ptr %payload, i32 0, i32 0, !dbg !98
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.b51.anon, i64 8, i1 false), !dbg !98
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.477.anon, i64 8, i1 false), !dbg !98
 // CHECK:STDOUT:   store { {} } poison, ptr %Break, align 1, !dbg !98
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw { {} }, ptr %Break, i32 0, i32 0, !dbg !98
 // CHECK:STDOUT:   ret void, !dbg !98
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CContinue.ControlFlow.Core.43b6561684039966(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !99 {
+// CHECK:STDOUT: define linkonce_odr void @_CContinue.ControlFlow.Core.33be65c75a759405(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !99 {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 0, !dbg !101
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 1, !dbg !101
 // CHECK:STDOUT:   %Continue = getelementptr inbounds nuw [4 x i8], ptr %payload, i32 0, i32 0, !dbg !101
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !102
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.e88.anon, i64 8, i1 false), !dbg !101
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.635.anon, i64 8, i1 false), !dbg !101
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Continue, align 4, !dbg !101
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw { i32 }, ptr %Continue, i32 0, i32 0, !dbg !102
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !102
@@ -383,9 +383,9 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT: !94 = !DILocation(line: 23, column: 3, scope: !78)
 // CHECK:STDOUT: !95 = !{!79}
 // CHECK:STDOUT: !96 = !DIFile(filename: "{{.*}}/prelude/try.carbon", directory: "")
-// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.43b6561684039966", scope: null, file: !96, line: 21, type: !12, spFlags: DISPFlagDefinition, unit: !60)
+// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.33be65c75a759405", scope: null, file: !96, line: 21, type: !12, spFlags: DISPFlagDefinition, unit: !60)
 // CHECK:STDOUT: !98 = !DILocation(line: 21, column: 1, scope: !97)
-// CHECK:STDOUT: !99 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.43b6561684039966", scope: null, file: !96, line: 21, type: !14, spFlags: DISPFlagDefinition, unit: !60, retainedNodes: !103)
+// CHECK:STDOUT: !99 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.33be65c75a759405", scope: null, file: !96, line: 21, type: !14, spFlags: DISPFlagDefinition, unit: !60, retainedNodes: !103)
 // CHECK:STDOUT: !100 = !DILocalVariable(arg: 1, scope: !99, type: !6)
 // CHECK:STDOUT: !101 = !DILocation(line: 21, column: 1, scope: !99)
 // CHECK:STDOUT: !102 = !DILocation(line: 22, column: 21, scope: !99)

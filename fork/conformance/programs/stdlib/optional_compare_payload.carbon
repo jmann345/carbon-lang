@@ -39,7 +39,7 @@ class Tracked {
       return {.v = self.v, .live = self.live};
     }
   }
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(ref self) {
       --*self.live;
     }

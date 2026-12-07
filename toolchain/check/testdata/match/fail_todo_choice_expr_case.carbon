@@ -25,9 +25,14 @@ choice Two {
 
 fn F(c: Two) -> i32 {
   match (c) {
-    // CHECK:STDERR: fail_todo_choice_expr_case.carbon:[[@LINE+4]]:5: error: semantics TODO: `match case expression pattern on a choice scrutinee that is not an alternative` [SemanticsTodo]
-    // CHECK:STDERR:     case 5 => { return 1; }
-    // CHECK:STDERR:     ^~~~
+    // CHECK:STDERR:        ╭─┤ fail_todo_choice_expr_case.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR: ->     │     case 5 => { return 1; }
+    // CHECK:STDERR:        ·     ━━┳━
+    // CHECK:STDERR:        · ┏━━━━━┛
+    // CHECK:STDERR:        · ┃ error: semantics TODO:
+    // CHECK:STDERR:        · ┃        `match case expression pattern on a choice scrutinee that is not an alternative`
+    // CHECK:STDERR:        · ┃        [SemanticsTodo]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case 5 => { return 1; }
     default => { return 0; }

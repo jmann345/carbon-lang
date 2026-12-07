@@ -21,9 +21,14 @@
 
 fn F(x: i32) -> i32 {
   match (x) {
-    // CHECK:STDERR: fail_todo_alternative_non_choice.carbon:[[@LINE+4]]:5: error: semantics TODO: `match `case` pattern other than an integer literal, or a case guard` [SemanticsTodo]
-    // CHECK:STDERR:     case .Foo => { return 1; }
-    // CHECK:STDERR:     ^~~~
+    // CHECK:STDERR:        ╭─┤ fail_todo_alternative_non_choice.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR: ->     │     case .Foo => { return 1; }
+    // CHECK:STDERR:        ·     ━━┳━
+    // CHECK:STDERR:        · ┏━━━━━┛
+    // CHECK:STDERR:        · ┃ error: semantics TODO:
+    // CHECK:STDERR:        · ┃        `match `case` pattern other than an integer literal, or a case guard`
+    // CHECK:STDERR:        · ┃        [SemanticsTodo]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case .Foo => { return 1; }
     default => { return 0; }

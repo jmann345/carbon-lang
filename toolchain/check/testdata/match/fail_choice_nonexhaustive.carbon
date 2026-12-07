@@ -26,9 +26,13 @@ choice Signal {
 
 // `.Wait` has no arm.
 fn Classify(s: Signal) -> i32 {
-  // CHECK:STDERR: fail_missing_one.carbon:[[@LINE+4]]:3: error: `match` on choice `Signal` has no `default` arm and does not cover alternative `.Wait` [MatchNonexhaustive]
-  // CHECK:STDERR:   match (s) {
-  // CHECK:STDERR:   ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_missing_one.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   match (s) {
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `match` on choice `Signal` has no `default` arm and does not cover
+  // CHECK:STDERR:        ·      ┃        alternative `.Wait`
+  // CHECK:STDERR:        ·      ┃        [MatchNonexhaustive]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (s) {
     case .Go(speed: i32) => { return speed; }
@@ -48,9 +52,13 @@ choice Signal {
 
 // `.Go` and `.Wait` have no arms; both are named, in declaration order.
 fn Classify(s: Signal) -> i32 {
-  // CHECK:STDERR: fail_missing_many.carbon:[[@LINE+4]]:3: error: `match` on choice `Signal` has no `default` arm and does not cover alternatives `.Go`, `.Wait` [MatchNonexhaustive]
-  // CHECK:STDERR:   match (s) {
-  // CHECK:STDERR:   ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_missing_many.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   match (s) {
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `match` on choice `Signal` has no `default` arm and does not cover
+  // CHECK:STDERR:        ·      ┃        alternatives `.Go`, `.Wait`
+  // CHECK:STDERR:        ·      ┃        [MatchNonexhaustive]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (s) {
     case .Stop => { return 0; }
@@ -70,9 +78,13 @@ choice Flag {
 // so it never counts toward coverage (the S2d guarded-arm rule): the match
 // is not exhaustive even though every alternative has an arm.
 fn Classify(f: Flag) -> i32 {
-  // CHECK:STDERR: fail_guarded_cover.carbon:[[@LINE+4]]:3: error: `match` on choice `Flag` has no `default` arm and does not cover alternative `.Off` [MatchNonexhaustive]
-  // CHECK:STDERR:   match (f) {
-  // CHECK:STDERR:   ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_guarded_cover.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   match (f) {
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `match` on choice `Flag` has no `default` arm and does not cover
+  // CHECK:STDERR:        ·      ┃        alternative `.Off`
+  // CHECK:STDERR:        ·      ┃        [MatchNonexhaustive]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (f) {
     case .Off if (true) => { return 0; }
@@ -94,13 +106,19 @@ choice Flag {
 // covers nothing: both alternatives are named as uncovered.
 fn Classify(f: Flag) -> i32 {
   match (f) {
-    // CHECK:STDERR: fail_guarded_binding.carbon:[[@LINE+8]]:10: warning: binding `whole` unused [UnusedBinding]
-    // CHECK:STDERR:     case whole: Flag if (true) => { return 0; }
-    // CHECK:STDERR:          ^~~~~~~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_guarded_binding.carbon:[[@LINE+14]]:10
+    // CHECK:STDERR: ->     │     case whole: Flag if (true) => { return 0; }
+    // CHECK:STDERR:        ·          ━━━━━┳━━━━━
+    // CHECK:STDERR:        ·               ┗━━┫ warning: binding `whole` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
-    // CHECK:STDERR: fail_guarded_binding.carbon:[[@LINE-5]]:3: error: `match` on choice `Flag` has no `default` arm and does not cover alternatives `.Off`, `.On` [MatchNonexhaustive]
-    // CHECK:STDERR:   match (f) {
-    // CHECK:STDERR:   ^~~~~~~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_guarded_binding.carbon:[[@LINE-7]]:3
+    // CHECK:STDERR: ->     │   match (f) {
+    // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+    // CHECK:STDERR:        ·   ┗━━┫ error: `match` on choice `Flag` has no `default` arm and does not cover
+    // CHECK:STDERR:        ·      ┃        alternatives `.Off`, `.On`
+    // CHECK:STDERR:        ·      ┃        [MatchNonexhaustive]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case whole: Flag if (true) => { return 0; }
   }
@@ -119,9 +137,13 @@ choice Always {
 // only arm covering the only alternative is guarded, the match is still
 // diagnosed as non-exhaustive, naming it.
 fn Classify(a: Always) -> i32 {
-  // CHECK:STDERR: fail_single_alternative_guarded.carbon:[[@LINE+4]]:3: error: `match` on choice `Always` has no `default` arm and does not cover alternative `.TheOnlyOption` [MatchNonexhaustive]
-  // CHECK:STDERR:   match (a) {
-  // CHECK:STDERR:   ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_single_alternative_guarded.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   match (a) {
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `match` on choice `Always` has no `default` arm and does not cover
+  // CHECK:STDERR:        ·      ┃        alternative `.TheOnlyOption`
+  // CHECK:STDERR:        ·      ┃        [MatchNonexhaustive]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (a) {
     case .TheOnlyOption if (true) => { return 0; }
@@ -140,23 +162,29 @@ library "[[@TEST_NAME]]";
 // against the empty table and must bail as unknowable coverage — no crash,
 // and no nonexhaustive error piled on the declaration's own diagnostics.
 choice C {
-  // CHECK:STDERR: fail_all_alternatives_rejected.carbon:[[@LINE+4]]:8: error: name `NoSuchType` not found [NameNotFound]
-  // CHECK:STDERR:   A(x: NoSuchType),
-  // CHECK:STDERR:        ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_all_alternatives_rejected.carbon:[[@LINE+6]]:8
+  // CHECK:STDERR: ->     │   A(x: NoSuchType),
+  // CHECK:STDERR:        ·        ━━━━━┳━━━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: name `NoSuchType` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   A(x: NoSuchType),
-  // CHECK:STDERR: fail_all_alternatives_rejected.carbon:[[@LINE+4]]:8: error: name `NoSuchType` not found [NameNotFound]
-  // CHECK:STDERR:   B(y: NoSuchType)
-  // CHECK:STDERR:        ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_all_alternatives_rejected.carbon:[[@LINE+6]]:8
+  // CHECK:STDERR: ->     │   B(y: NoSuchType)
+  // CHECK:STDERR:        ·        ━━━━━┳━━━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: name `NoSuchType` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   B(y: NoSuchType)
 }
 
 fn F(v: C) -> i32 {
   match (v) {
-    // CHECK:STDERR: fail_all_alternatives_rejected.carbon:[[@LINE+4]]:10: warning: binding `w` unused [UnusedBinding]
-    // CHECK:STDERR:     case w: C if (true) => { return 0; }
-    // CHECK:STDERR:          ^~~~
+    // CHECK:STDERR:        ╭─┤ fail_all_alternatives_rejected.carbon:[[@LINE+6]]:10
+    // CHECK:STDERR: ->     │     case w: C if (true) => { return 0; }
+    // CHECK:STDERR:        ·          ━━┳━
+    // CHECK:STDERR:        ·            ┗━━┫ warning: binding `w` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case w: C if (true) => { return 0; }
   }
@@ -182,9 +210,13 @@ import library "signal";
 // against the imported table, and the uncovered alternatives are named the
 // same as for a same-file choice.
 fn Classify(s: Signal) -> i32 {
-  // CHECK:STDERR: fail_imported_nonexhaustive.carbon:[[@LINE+4]]:3: error: `match` on choice `Signal` has no `default` arm and does not cover alternatives `.Go`, `.Wait` [MatchNonexhaustive]
-  // CHECK:STDERR:   match (s) {
-  // CHECK:STDERR:   ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_imported_nonexhaustive.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   match (s) {
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `match` on choice `Signal` has no `default` arm and does not cover
+  // CHECK:STDERR:        ·      ┃        alternatives `.Go`, `.Wait`
+  // CHECK:STDERR:        ·      ┃        [MatchNonexhaustive]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (s) {
     case .Stop => { return 0; }

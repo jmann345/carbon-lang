@@ -70,9 +70,11 @@ fn CallB() -> i32 { return G(UseB); }
 
 // Two specifics of ONE generic reading the SAME promoted let directly: the
 // promoted-global load lands in each specific's fingerprint.
-// CHECK:STDERR: use.carbon:[[@LINE+4]]:14: warning: binding `T` unused [UnusedBinding]
-// CHECK:STDERR: fn H(generic T: type) -> i32 { return la; }
-// CHECK:STDERR:              ^~~~~~~
+// CHECK:STDERR:        ╭─┤ use.carbon:[[@LINE+6]]:14
+// CHECK:STDERR: ->     │ fn H(generic T: type) -> i32 { return la; }
+// CHECK:STDERR:        ·              ━━━┳━━━
+// CHECK:STDERR:        ·                 ┗━━┫ warning: binding `T` unused [UnusedBinding]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn H(generic T: type) -> i32 { return la; }
 
@@ -104,10 +106,10 @@ fn CallHB() -> i32 { return H(i32); }
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !19 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %SeedA.call = call i32 @_CSeedA.Main(), !dbg !20
-// CHECK:STDOUT:   store i32 %SeedA.call, ptr @_Cla.Main, align 4
-// CHECK:STDOUT:   %SeedB.call = call i32 @_CSeedB.Main(), !dbg !21
-// CHECK:STDOUT:   store i32 %SeedB.call, ptr @_Clb.Main, align 4
-// CHECK:STDOUT:   ret void, !dbg !22
+// CHECK:STDOUT:   store i32 %SeedA.call, ptr @_Cla.Main, align 4, !dbg !21
+// CHECK:STDOUT:   %SeedB.call = call i32 @_CSeedB.Main(), !dbg !22
+// CHECK:STDOUT:   store i32 %SeedB.call, ptr @_Clb.Main, align 4, !dbg !23
+// CHECK:STDOUT:   ret void, !dbg !24
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -130,8 +132,10 @@ fn CallHB() -> i32 { return H(i32); }
 // CHECK:STDOUT: !18 = !DISubroutineType(types: !17)
 // CHECK:STDOUT: !19 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !4, type: !18, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !20 = !DILocation(line: 8, column: 15, scope: !19)
-// CHECK:STDOUT: !21 = !DILocation(line: 10, column: 15, scope: !19)
-// CHECK:STDOUT: !22 = !DILocation(line: 0, scope: !19)
+// CHECK:STDOUT: !21 = !DILocation(line: 8, column: 5, scope: !19)
+// CHECK:STDOUT: !22 = !DILocation(line: 10, column: 15, scope: !19)
+// CHECK:STDOUT: !23 = !DILocation(line: 10, column: 5, scope: !19)
+// CHECK:STDOUT: !24 = !DILocation(line: 0, scope: !19)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use.carbon'
@@ -141,45 +145,45 @@ fn CallHB() -> i32 { return H(i32); }
 // CHECK:STDOUT: @_Clb.Main = external global i32
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @"_CGet.UseA.Main:Reader.Main"() #0 !dbg !25 {
+// CHECK:STDOUT: define i32 @"_CGet.UseA.Main:Reader.Main"() #0 !dbg !27 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %la.ref = load i32, ptr @_Cla.Main, align 4, !dbg !28
-// CHECK:STDOUT:   ret i32 %la.ref, !dbg !29
+// CHECK:STDOUT:   %la.global_ref = load i32, ptr @_Cla.Main, align 4, !dbg !30
+// CHECK:STDOUT:   ret i32 %la.global_ref, !dbg !31
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @"_CGet.UseB.Main:Reader.Main"() #0 !dbg !30 {
+// CHECK:STDOUT: define i32 @"_CGet.UseB.Main:Reader.Main"() #0 !dbg !32 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %lb.ref = load i32, ptr @_Clb.Main, align 4, !dbg !33
-// CHECK:STDOUT:   ret i32 %lb.ref, !dbg !34
+// CHECK:STDOUT:   %lb.global_ref = load i32, ptr @_Clb.Main, align 4, !dbg !35
+// CHECK:STDOUT:   ret i32 %lb.global_ref, !dbg !36
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CCallA.Main() #0 !dbg !35 {
+// CHECK:STDOUT: define i32 @_CCallA.Main() #0 !dbg !37 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %G.call = call i32 @_CG.Main.b5567028e227e792(), !dbg !38
-// CHECK:STDOUT:   ret i32 %G.call, !dbg !39
+// CHECK:STDOUT:   %G.call = call i32 @_CG.Main.b5567028e227e792(), !dbg !40
+// CHECK:STDOUT:   ret i32 %G.call, !dbg !41
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CCallB.Main() #0 !dbg !40 {
+// CHECK:STDOUT: define i32 @_CCallB.Main() #0 !dbg !42 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %G.call = call i32 @_CG.Main.37564afe55274bd3(), !dbg !43
-// CHECK:STDOUT:   ret i32 %G.call, !dbg !44
+// CHECK:STDOUT:   %G.call = call i32 @_CG.Main.37564afe55274bd3(), !dbg !45
+// CHECK:STDOUT:   ret i32 %G.call, !dbg !46
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CCallHA.Main() #0 !dbg !45 {
+// CHECK:STDOUT: define i32 @_CCallHA.Main() #0 !dbg !47 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %H.call = call i32 @_CH.Main.a4c7fafe8a72cac4(), !dbg !48
-// CHECK:STDOUT:   ret i32 %H.call, !dbg !49
+// CHECK:STDOUT:   %H.call = call i32 @_CH.Main.a4c7fafe8a72cac4(), !dbg !50
+// CHECK:STDOUT:   ret i32 %H.call, !dbg !51
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CCallHB.Main() #0 !dbg !50 {
+// CHECK:STDOUT: define i32 @_CCallHB.Main() #0 !dbg !52 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %H.call = call i32 @_CH.Main.a4c7fafe8a72cac4(), !dbg !53
-// CHECK:STDOUT:   ret i32 %H.call, !dbg !54
+// CHECK:STDOUT:   %H.call = call i32 @_CH.Main.a4c7fafe8a72cac4(), !dbg !55
+// CHECK:STDOUT:   ret i32 %H.call, !dbg !56
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CSeedA.Main()
@@ -187,24 +191,24 @@ fn CallHB() -> i32 { return H(i32); }
 // CHECK:STDOUT: declare i32 @_CSeedB.Main()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.b5567028e227e792() #0 !dbg !55 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.b5567028e227e792() #0 !dbg !57 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Reader.WithSelf.Get.call = call i32 @"_CGet.UseA.Main:Reader.Main"(), !dbg !58
-// CHECK:STDOUT:   ret i32 %Reader.WithSelf.Get.call, !dbg !59
+// CHECK:STDOUT:   %Reader.WithSelf.Get.call = call i32 @"_CGet.UseA.Main:Reader.Main"(), !dbg !60
+// CHECK:STDOUT:   ret i32 %Reader.WithSelf.Get.call, !dbg !61
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.37564afe55274bd3() #0 !dbg !60 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.37564afe55274bd3() #0 !dbg !62 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Reader.WithSelf.Get.call = call i32 @"_CGet.UseB.Main:Reader.Main"(), !dbg !63
-// CHECK:STDOUT:   ret i32 %Reader.WithSelf.Get.call, !dbg !64
+// CHECK:STDOUT:   %Reader.WithSelf.Get.call = call i32 @"_CGet.UseB.Main:Reader.Main"(), !dbg !65
+// CHECK:STDOUT:   ret i32 %Reader.WithSelf.Get.call, !dbg !66
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CH.Main.a4c7fafe8a72cac4() #0 !dbg !65 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CH.Main.a4c7fafe8a72cac4() #0 !dbg !67 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %la.ref = load i32, ptr @_Cla.Main, align 4, !dbg !68
-// CHECK:STDOUT:   ret i32 %la.ref, !dbg !69
+// CHECK:STDOUT:   %la.global_ref = load i32, ptr @_Cla.Main, align 4, !dbg !70
+// CHECK:STDOUT:   ret i32 %la.global_ref, !dbg !71
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
@@ -212,7 +216,7 @@ fn CallHB() -> i32 { return H(i32); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!24}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!26}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
@@ -220,33 +224,33 @@ fn CallHB() -> i32 { return H(i32); }
 // CHECK:STDOUT: !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
 // CHECK:STDOUT: !7 = !{!6}
 // CHECK:STDOUT: !8 = !DISubroutineType(types: !7)
-// CHECK:STDOUT: !23 = !DIFile(filename: "use.carbon", directory: "")
-// CHECK:STDOUT: !24 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !23, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !25 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.UseA.Main:Reader.Main", scope: null, file: !23, line: 12, type: !8, spFlags: DISPFlagDefinition, unit: !24)
-// CHECK:STDOUT: !28 = !DILocation(line: 12, column: 28, scope: !25)
-// CHECK:STDOUT: !29 = !DILocation(line: 12, column: 21, scope: !25)
-// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.UseB.Main:Reader.Main", scope: null, file: !23, line: 17, type: !8, spFlags: DISPFlagDefinition, unit: !24)
-// CHECK:STDOUT: !33 = !DILocation(line: 17, column: 28, scope: !30)
-// CHECK:STDOUT: !34 = !DILocation(line: 17, column: 21, scope: !30)
-// CHECK:STDOUT: !35 = distinct !DISubprogram(name: "CallA", linkageName: "_CCallA.Main", scope: null, file: !23, line: 24, type: !8, spFlags: DISPFlagDefinition, unit: !24)
-// CHECK:STDOUT: !38 = !DILocation(line: 24, column: 28, scope: !35)
-// CHECK:STDOUT: !39 = !DILocation(line: 24, column: 21, scope: !35)
-// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "CallB", linkageName: "_CCallB.Main", scope: null, file: !23, line: 26, type: !8, spFlags: DISPFlagDefinition, unit: !24)
-// CHECK:STDOUT: !43 = !DILocation(line: 26, column: 28, scope: !40)
-// CHECK:STDOUT: !44 = !DILocation(line: 26, column: 21, scope: !40)
-// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "CallHA", linkageName: "_CCallHA.Main", scope: null, file: !23, line: 36, type: !8, spFlags: DISPFlagDefinition, unit: !24)
-// CHECK:STDOUT: !48 = !DILocation(line: 36, column: 29, scope: !45)
-// CHECK:STDOUT: !49 = !DILocation(line: 36, column: 22, scope: !45)
-// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "CallHB", linkageName: "_CCallHB.Main", scope: null, file: !23, line: 38, type: !8, spFlags: DISPFlagDefinition, unit: !24)
-// CHECK:STDOUT: !53 = !DILocation(line: 38, column: 29, scope: !50)
-// CHECK:STDOUT: !54 = !DILocation(line: 38, column: 22, scope: !50)
-// CHECK:STDOUT: !55 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.b5567028e227e792", scope: null, file: !23, line: 22, type: !8, spFlags: DISPFlagDefinition, unit: !24)
-// CHECK:STDOUT: !58 = !DILocation(line: 22, column: 41, scope: !55)
-// CHECK:STDOUT: !59 = !DILocation(line: 22, column: 34, scope: !55)
-// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.37564afe55274bd3", scope: null, file: !23, line: 22, type: !8, spFlags: DISPFlagDefinition, unit: !24)
-// CHECK:STDOUT: !63 = !DILocation(line: 22, column: 41, scope: !60)
-// CHECK:STDOUT: !64 = !DILocation(line: 22, column: 34, scope: !60)
-// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "H", linkageName: "_CH.Main.a4c7fafe8a72cac4", scope: null, file: !23, line: 34, type: !8, spFlags: DISPFlagDefinition, unit: !24)
-// CHECK:STDOUT: !68 = !DILocation(line: 34, column: 39, scope: !65)
-// CHECK:STDOUT: !69 = !DILocation(line: 34, column: 32, scope: !65)
+// CHECK:STDOUT: !25 = !DIFile(filename: "use.carbon", directory: "")
+// CHECK:STDOUT: !26 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !25, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !27 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.UseA.Main:Reader.Main", scope: null, file: !25, line: 12, type: !8, spFlags: DISPFlagDefinition, unit: !26)
+// CHECK:STDOUT: !30 = !DILocation(line: 12, column: 28, scope: !27)
+// CHECK:STDOUT: !31 = !DILocation(line: 12, column: 21, scope: !27)
+// CHECK:STDOUT: !32 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.UseB.Main:Reader.Main", scope: null, file: !25, line: 17, type: !8, spFlags: DISPFlagDefinition, unit: !26)
+// CHECK:STDOUT: !35 = !DILocation(line: 17, column: 28, scope: !32)
+// CHECK:STDOUT: !36 = !DILocation(line: 17, column: 21, scope: !32)
+// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "CallA", linkageName: "_CCallA.Main", scope: null, file: !25, line: 24, type: !8, spFlags: DISPFlagDefinition, unit: !26)
+// CHECK:STDOUT: !40 = !DILocation(line: 24, column: 28, scope: !37)
+// CHECK:STDOUT: !41 = !DILocation(line: 24, column: 21, scope: !37)
+// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "CallB", linkageName: "_CCallB.Main", scope: null, file: !25, line: 26, type: !8, spFlags: DISPFlagDefinition, unit: !26)
+// CHECK:STDOUT: !45 = !DILocation(line: 26, column: 28, scope: !42)
+// CHECK:STDOUT: !46 = !DILocation(line: 26, column: 21, scope: !42)
+// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "CallHA", linkageName: "_CCallHA.Main", scope: null, file: !25, line: 38, type: !8, spFlags: DISPFlagDefinition, unit: !26)
+// CHECK:STDOUT: !50 = !DILocation(line: 38, column: 29, scope: !47)
+// CHECK:STDOUT: !51 = !DILocation(line: 38, column: 22, scope: !47)
+// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "CallHB", linkageName: "_CCallHB.Main", scope: null, file: !25, line: 40, type: !8, spFlags: DISPFlagDefinition, unit: !26)
+// CHECK:STDOUT: !55 = !DILocation(line: 40, column: 29, scope: !52)
+// CHECK:STDOUT: !56 = !DILocation(line: 40, column: 22, scope: !52)
+// CHECK:STDOUT: !57 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.b5567028e227e792", scope: null, file: !25, line: 22, type: !8, spFlags: DISPFlagDefinition, unit: !26)
+// CHECK:STDOUT: !60 = !DILocation(line: 22, column: 41, scope: !57)
+// CHECK:STDOUT: !61 = !DILocation(line: 22, column: 34, scope: !57)
+// CHECK:STDOUT: !62 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.37564afe55274bd3", scope: null, file: !25, line: 22, type: !8, spFlags: DISPFlagDefinition, unit: !26)
+// CHECK:STDOUT: !65 = !DILocation(line: 22, column: 41, scope: !62)
+// CHECK:STDOUT: !66 = !DILocation(line: 22, column: 34, scope: !62)
+// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "H", linkageName: "_CH.Main.a4c7fafe8a72cac4", scope: null, file: !25, line: 36, type: !8, spFlags: DISPFlagDefinition, unit: !26)
+// CHECK:STDOUT: !70 = !DILocation(line: 36, column: 39, scope: !67)
+// CHECK:STDOUT: !71 = !DILocation(line: 36, column: 32, scope: !67)
 // CHECK:STDOUT:

@@ -23,9 +23,14 @@ library "[[@TEST_NAME]]";
 // `Core.IndexWith(i32)` in type `Core.Slice(i32)` that does not implement that
 // interface".
 fn I(s: Core.Slice(i32), i: i32) -> i32 {
-  // CHECK:STDERR: fail_subscript_i32.carbon:[[@LINE+4]]:10: error: cannot access member of interface `Core.IndexWith(i32)` in type `Core.Slice(i32 as Core.Destroy & Core.Copy)` that does not implement that interface [MissingImplInMemberAccess]
-  // CHECK:STDERR:   return s[i];
-  // CHECK:STDERR:          ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_subscript_i32.carbon:[[@LINE+9]]:10
+  // CHECK:STDERR: ->     │   return s[i];
+  // CHECK:STDERR:        ·          ┳━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot access member of interface `Core.IndexWith(i32)` in
+  // CHECK:STDERR:        ·             ┃        type `Core.Slice(i32 as Core.Copy & Core.Destroy)` that
+  // CHECK:STDERR:        ·             ┃        does not implement that interface
+  // CHECK:STDERR:        ·             ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return s[i];
 }
@@ -38,16 +43,24 @@ library "[[@TEST_NAME]]";
 // are formed from `&a`. Predicted `ConversionFailure` "cannot implicitly
 // convert expression of type `array(i32, 4)` to `Core.Slice(i32)`".
 fn V(a: array(i32, 4)) {
-  // CHECK:STDERR: fail_array_value_no_conversion.carbon:[[@LINE+11]]:28: error: cannot implicitly convert expression of type `array(i32, 4)` to `Core.Slice(i32 as Core.Destroy & Core.Copy)` [ConversionFailure]
-  // CHECK:STDERR:   let s: Core.Slice(i32) = a;
-  // CHECK:STDERR:                            ^
-  // CHECK:STDERR: fail_array_value_no_conversion.carbon:[[@LINE+8]]:28: note: type `array(i32, 4)` does not implement interface `Core.ImplicitAs(Core.Slice(i32 as Core.Destroy & Core.Copy))` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   let s: Core.Slice(i32) = a;
-  // CHECK:STDERR:                            ^
+  // CHECK:STDERR:        ╭─┤ fail_array_value_no_conversion.carbon:[[@LINE+19]]:28
+  // CHECK:STDERR: ->     │   let s: Core.Slice(i32) = a;
+  // CHECK:STDERR:        ·                            ┳
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot implicitly convert expression of type `array(i32, 4)` to
+  // CHECK:STDERR:        · ┃        `Core.Slice(i32 as Core.Copy & Core.Destroy)`
+  // CHECK:STDERR:        · ┃        [ConversionFailure]
+  // CHECK:STDERR:        · ╭──────────────────────────╯
+  // CHECK:STDERR:        · │ type `array(i32, 4)` does not implement interface
+  // CHECK:STDERR:        · │ `Core.ImplicitAs(Core.Slice(i32 as Core.Copy & Core.Destroy))`
+  // CHECK:STDERR:        · │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_array_value_no_conversion.carbon:[[@LINE+4]]:7: warning: binding `s` unused [UnusedBinding]
-  // CHECK:STDERR:   let s: Core.Slice(i32) = a;
-  // CHECK:STDERR:       ^~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_array_value_no_conversion.carbon:[[@LINE+6]]:7
+  // CHECK:STDERR: ->     │   let s: Core.Slice(i32) = a;
+  // CHECK:STDERR:        ·       ━━━━━━━━━┳━━━━━━━━
+  // CHECK:STDERR:        ·                ┗━━┫ warning: binding `s` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let s: Core.Slice(i32) = a;
 }
@@ -61,11 +74,18 @@ library "[[@TEST_NAME]]";
 // implementing `Core.Copy & Core.Destroy`".
 class NoCopy {}
 
-// CHECK:STDERR: fail_non_copy_element.carbon:[[@LINE+7]]:9: error: cannot convert type `NoCopy` into type implementing `Core.Destroy & Core.Copy` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn N(s: Core.Slice(NoCopy));
-// CHECK:STDERR:         ^~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: {{.*}}/prelude/types/slice.carbon:24:13: note: initializing generic parameter `T` declared here [InitializingGenericParam]
-// CHECK:STDERR: class Slice(T: Copy & Destroy) {
-// CHECK:STDERR:             ^~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_non_copy_element.carbon:[[@LINE+14]]:9
+// CHECK:STDERR: ->     │ fn N(s: Core.Slice(NoCopy));
+// CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `NoCopy` into type implementing
+// CHECK:STDERR:        ·            ┃        `Core.Copy & Core.Destroy`
+// CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/slice.carbon
+// CHECK:STDERR:        │ class Slice(T: Copy & Destroy) {
+// CHECK:STDERR:        ·             ────────┬────────
+// CHECK:STDERR:        ·                     ╰──┤ initializing generic parameter `T` declared here
+// CHECK:STDERR:        ·                        │ [InitializingGenericParam]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn N(s: Core.Slice(NoCopy));

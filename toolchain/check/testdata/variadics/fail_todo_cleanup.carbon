@@ -14,7 +14,7 @@
 library "[[@TEST_NAME]]";
 
 class C {
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(ref self);
   }
 
@@ -24,9 +24,12 @@ class C {
 fn Consume(c: C);
 
 fn F(... each c: C) {
-  // CHECK:STDERR: fail_todo_cleanup_statement.carbon:[[@LINE+4]]:3: error: semantics TODO: `pack expansion element that needs a cleanup` [SemanticsTodo]
-  // CHECK:STDERR:   ... Consume(C.Make(each c));
-  // CHECK:STDERR:   ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_cleanup_statement.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   ... Consume(C.Make(each c));
+  // CHECK:STDERR:        ·   ━┳━
+  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO: `pack expansion element that needs a cleanup`
+  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ... Consume(C.Make(each c));
 }
@@ -35,7 +38,7 @@ fn F(... each c: C) {
 library "[[@TEST_NAME]]";
 
 class C {
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(ref self);
   }
 
@@ -45,9 +48,13 @@ class C {
 fn ForEach(... each c: C);
 
 fn F(... each c: C) {
-  // CHECK:STDERR: fail_todo_cleanup_argument.carbon:[[@LINE+4]]:11: error: semantics TODO: `pack expansion element that needs a cleanup` [SemanticsTodo]
-  // CHECK:STDERR:   ForEach(... C.Make(each c));
-  // CHECK:STDERR:           ^~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_cleanup_argument.carbon:[[@LINE+8]]:11
+  // CHECK:STDERR: ->     │   ForEach(... C.Make(each c));
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·              ┃        `pack expansion element that needs a cleanup`
+  // CHECK:STDERR:        ·              ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ForEach(... C.Make(each c));
 }

@@ -12,9 +12,13 @@
 // recovery to the closing paren so the `if` statement still closes.
 
 fn F(x: i32) {
-  // CHECK:STDERR: fail_if_let_missing_initializer.carbon:[[@LINE+4]]:17: error: expected `=` after the pattern in a pattern condition [ExpectedPatternConditionInitializer]
-  // CHECK:STDERR:   if (let n: i32) {}
-  // CHECK:STDERR:                 ^
+  // CHECK:STDERR:        ╭─┤ fail_if_let_missing_initializer.carbon:[[@LINE+8]]:17
+  // CHECK:STDERR: ->     │   if (let n: i32) {}
+  // CHECK:STDERR:        ·                 ┳
+  // CHECK:STDERR:        ·                 ┗━━┫ error: expected `=` after the pattern in a pattern
+  // CHECK:STDERR:        ·                    ┃        condition
+  // CHECK:STDERR:        ·                    ┃        [ExpectedPatternConditionInitializer]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   if (let n: i32) {}
 }

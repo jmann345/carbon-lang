@@ -167,12 +167,18 @@ fn G[template T: A](x: T) -> i32 {
 }
 
 fn Use(c: C) -> i32 {
-  // CHECK:STDERR: fail_different_entities.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `G(C as A)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return G(c);
-  // CHECK:STDERR:          ^
-  // CHECK:STDERR: fail_different_entities.carbon:[[@LINE-7]]:27: note: member name `F` names different entities in type `C` and in its constraint `A` [TemplateMemberLookupAmbiguous]
-  // CHECK:STDERR:   return x.(A.F)() * 10 + x.F();
-  // CHECK:STDERR:                           ^~~
+  // CHECK:STDERR:        ╭─┤ fail_different_entities.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │   return x.(A.F)() * 10 + x.F();
+  // CHECK:STDERR:        ·                           ┬──
+  // CHECK:STDERR:        ·                           ╰──┤ member name `F` names different entities in type
+  // CHECK:STDERR:        ·                              │ `C` and in its constraint `A`
+  // CHECK:STDERR:        ·                              │ [TemplateMemberLookupAmbiguous]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return G(c);
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `G(C as A)`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return G(c);
 }
@@ -198,12 +204,19 @@ fn DrawTemplate[template T: Renderable](c: T) -> i32 {
 }
 
 fn Use(c: Cowboy) -> i32 {
-  // CHECK:STDERR: fail_cowboy.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `DrawTemplate(Cowboy as Renderable)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return DrawTemplate(c);
-  // CHECK:STDERR:          ^~~~~~~~~~~~
-  // CHECK:STDERR: fail_cowboy.carbon:[[@LINE-7]]:10: note: member name `Draw` names different entities in type `Cowboy` and in its constraint `Renderable` [TemplateMemberLookupAmbiguous]
-  // CHECK:STDERR:   return c.Draw();
-  // CHECK:STDERR:          ^~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_cowboy.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │   return c.Draw();
+  // CHECK:STDERR:        ·          ┬─────
+  // CHECK:STDERR:        ·          ╰──┤ member name `Draw` names different entities in type `Cowboy` and
+  // CHECK:STDERR:        ·             │ in its constraint `Renderable`
+  // CHECK:STDERR:        ·             │ [TemplateMemberLookupAmbiguous]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return DrawTemplate(c);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific
+  // CHECK:STDERR:        ·             ┃        `DrawTemplate(Cowboy as Renderable)`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return DrawTemplate(c);
 }
@@ -227,12 +240,18 @@ fn H[template T: A](x: T) -> i32 {
 }
 
 fn Use(c: C) -> i32 {
-  // CHECK:STDERR: fail_field_vs_constraint_method.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `H(C as A)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return H(c);
-  // CHECK:STDERR:          ^
-  // CHECK:STDERR: fail_field_vs_constraint_method.carbon:[[@LINE-7]]:10: note: member name `F` names different entities in type `C` and in its constraint `A` [TemplateMemberLookupAmbiguous]
-  // CHECK:STDERR:   return x.F;
-  // CHECK:STDERR:          ^~~
+  // CHECK:STDERR:        ╭─┤ fail_field_vs_constraint_method.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │   return x.F;
+  // CHECK:STDERR:        ·          ┬──
+  // CHECK:STDERR:        ·          ╰──┤ member name `F` names different entities in type `C` and in its
+  // CHECK:STDERR:        ·             │ constraint `A`
+  // CHECK:STDERR:        ·             │ [TemplateMemberLookupAmbiguous]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return H(c);
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `H(C as A)`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return H(c);
 }
@@ -257,12 +276,17 @@ class W(template T: A) {
 }
 
 fn Use(w: W(C)) -> i32 {
-  // CHECK:STDERR: fail_todo_field_of_template_class.carbon:[[@LINE+7]]:10: error: unable to monomorphize specific `Go(C as A)` [ResolvingSpecificHere]
-  // CHECK:STDERR:   return w.Go();
-  // CHECK:STDERR:          ^~~~
-  // CHECK:STDERR: fail_todo_field_of_template_class.carbon:[[@LINE-7]]:31: note: member name `F` not found in `C` [MemberNameNotFoundInInstScope]
-  // CHECK:STDERR:   fn Go(self) -> i32 { return self.c.F(); }
-  // CHECK:STDERR:                               ^~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_field_of_template_class.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │   fn Go(self) -> i32 { return self.c.F(); }
+  // CHECK:STDERR:        ·                               ────┬───
+  // CHECK:STDERR:        ·                                   ╰──┤ member name `F` not found in `C`
+  // CHECK:STDERR:        ·                                      │ [MemberNameNotFoundInInstScope]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return w.Go();
+  // CHECK:STDERR:        ·          ━━┳━
+  // CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `Go(C as A)`
+  // CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return w.Go();
 }

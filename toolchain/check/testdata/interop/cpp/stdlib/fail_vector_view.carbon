@@ -35,12 +35,16 @@ library "[[@TEST_NAME]]";
 import Cpp library "no_size.h";
 
 fn View(v: Cpp.NoSize) -> Core.Slice(i32) {
-  // CHECK:STDERR: fail_no_size.carbon:[[@LINE+7]]:3: error: cannot implicitly convert expression of type `NoSize` to `Core.Slice(i32 as Core.Destroy & Core.Copy)` [ConversionFailure]
-  // CHECK:STDERR:   return v;
-  // CHECK:STDERR:   ^~~~~~~~~
-  // CHECK:STDERR: fail_no_size.carbon:[[@LINE+4]]:3: note: type `Cpp.NoSize` does not implement interface `Core.ImplicitAs(Core.Slice(i32 as Core.Destroy & Core.Copy))` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   return v;
-  // CHECK:STDERR:   ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_no_size.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR: ->     │   return v;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `NoSize` to
+  // CHECK:STDERR:        ·   │  ┃        `Core.Slice(i32 as Core.Copy & Core.Destroy)`
+  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.NoSize` does not implement interface
+  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Core.Slice(i32 as Core.Copy & Core.Destroy))`
+  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return v;
 }
@@ -60,12 +64,16 @@ library "[[@TEST_NAME]]";
 import Cpp library "void_members.h";
 
 fn View(v: Cpp.VoidMembers) -> Core.Slice(i32) {
-  // CHECK:STDERR: fail_void_members.carbon:[[@LINE+7]]:3: error: cannot implicitly convert expression of type `VoidMembers` to `Core.Slice(i32 as Core.Destroy & Core.Copy)` [ConversionFailure]
-  // CHECK:STDERR:   return v;
-  // CHECK:STDERR:   ^~~~~~~~~
-  // CHECK:STDERR: fail_void_members.carbon:[[@LINE+4]]:3: note: type `Cpp.VoidMembers` does not implement interface `Core.ImplicitAs(Core.Slice(i32 as Core.Destroy & Core.Copy))` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   return v;
-  // CHECK:STDERR:   ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_void_members.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR: ->     │   return v;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `VoidMembers` to
+  // CHECK:STDERR:        ·   │  ┃        `Core.Slice(i32 as Core.Copy & Core.Destroy)`
+  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.VoidMembers` does not implement interface
+  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Core.Slice(i32 as Core.Copy & Core.Destroy))`
+  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return v;
 }

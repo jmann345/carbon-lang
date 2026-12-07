@@ -1328,7 +1328,11 @@ def check_design_gate(
     seq = 0
     for entry in discussion:
         source = str(entry.get("source") or "comment")
-        body = str(entry.get("body") or "")
+        body = (
+            str(entry.get("body") or "")
+            .replace("\r\n", "\n")
+            .replace("\r", "\n")
+        )
         if source == "pr_body":
             grounding_parts.append(_strip_touches_lines(body))
             continue
@@ -2068,6 +2072,34 @@ def run_self_test() -> int:
             [{"source": "comment", "body": empty_fence_approve}],
         )
         assert ok, reason
+
+        # GitHub Web UI CRLF (\r\n) payloads: valid APPROVE must PASS and
+        # follow-up CRLF REDESIGN_FROM_SCRATCH veto must FAIL.
+        crlf_approve = bt_approve.replace("\n", "\r\n")
+        ok, reason = check_design_gate(
+            repo,
+            bug_sha,
+            fix_sha,
+            "dev/fix-bug",
+            [{"source": "comment", "body": crlf_approve}],
+        )
+        assert ok, reason
+        ok, reason = check_design_gate(
+            repo,
+            bug_sha,
+            fix_sha,
+            "dev/fix-bug",
+            [
+                {"source": "comment", "body": crlf_approve},
+                {
+                    "source": "review",
+                    "body": (
+                        "<!-- review: verdict=REDESIGN_FROM_SCRATCH -->\r\n"
+                    ),
+                },
+            ],
+        )
+        assert not ok and "REDESIGN_FROM_SCRATCH" in reason, (ok, reason)
 
         # Self-approval in pr_body MUST FAIL.
         ok, reason = check_design_gate(

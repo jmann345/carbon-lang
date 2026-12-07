@@ -25,7 +25,7 @@ fn F(b: bool) {
 }
 //@dump-sem-ir-end
 
-// CHECK:STDOUT: --- bool_scrutinee_default_only.carbon
+// CHECK:STDOUT: --- bool_scrutinee_default_only.carbon = $bool_scrutinee_default_only
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

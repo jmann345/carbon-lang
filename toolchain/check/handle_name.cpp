@@ -96,6 +96,17 @@ static auto GetIdentifierAsNameId(
 static auto HandleNameAsExpr(Context& context, Parse::NodeId node_id,
                              SemIR::NameId name_id) -> SemIR::InstId {
   auto result = LookupUnqualifiedName(context, node_id, name_id);
+  // The design gives a pack's name without `each` no
+  // meaning yet, and leaves it open for operations on the whole sequence
+  // (proposals/p002240-variadics.md, "Omit each-names").
+  if (context.pack_binding_arities().Contains(
+          result.scope_result.target_inst_id())) {
+    context.TODO(node_id, "use of a pack's name without `each`");
+    return SemIR::ErrorInst::InstId;
+  }
+  if (!TryGetLookupResultInCurrentScope(context, node_id, name_id, result)) {
+    return SemIR::ErrorInst::InstId;
+  }
   return BuildNameRef(context, node_id, name_id,
                       result.scope_result.target_inst_id(), result.specific_id);
 }
@@ -122,17 +133,8 @@ auto HandleParseNode(Context& context,
 auto HandleParseNode(Context& context, Parse::IdentifierNameExprId node_id)
     -> bool {
   auto name_id = GetIdentifierAsNameId(context, node_id);
-  auto result = LookupUnqualifiedName(context, node_id, name_id);
-  auto target_id = result.scope_result.target_inst_id();
-  // Fork (VA-1, D-VA-11): the design gives a pack's name without `each` no
-  // meaning yet, and leaves it open for operations on the whole sequence
-  // (proposals/p002240-variadics.md, "Omit each-names").
-  if (context.pack_binding_arities().Contains(target_id)) {
-    return context.TODO(node_id, "use of a pack's name without `each`");
-  }
-  context.node_stack().Push(
-      node_id,
-      BuildNameRef(context, node_id, name_id, target_id, result.specific_id));
+  context.node_stack().Push(node_id,
+                            HandleNameAsExpr(context, node_id, name_id));
   return true;
 }
 
@@ -204,10 +206,10 @@ auto HandleParseNode(Context& context, Parse::DesignatorExprId node_id)
       // note to the current "name `.Self` not found" message.
       Diagnostics::AnnotationScope annotate_diagnostics(
           &context.emitter(), [&](auto& builder) {
-            CARBON_DIAGNOSTIC(
-                NoPeriodSelfForDesignator, Note,
+            CARBON_DIAGNOSTIC_LABEL(
+                NoPeriodSelfForDesignator, Info,
                 "designator may only be used when `.Self` is in scope");
-            builder.Note(SemIR::LocId::None, NoPeriodSelfForDesignator);
+            builder.Attach(SemIR::LocId::None, NoPeriodSelfForDesignator);
           });
       period_self_id =
           HandleNameAsExpr(context, node_id, SemIR::NameId::PeriodSelf);

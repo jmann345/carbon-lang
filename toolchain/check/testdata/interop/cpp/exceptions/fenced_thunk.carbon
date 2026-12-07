@@ -28,7 +28,7 @@ fn F() {
   //@dump-sem-ir-end
 }
 
-// CHECK:STDOUT: --- fenced_thunk.carbon
+// CHECK:STDOUT: --- fenced_thunk.carbon = $fenced_thunk
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

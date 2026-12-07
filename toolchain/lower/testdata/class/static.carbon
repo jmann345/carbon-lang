@@ -127,8 +127,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!37}
-// CHECK:STDOUT: !llvm.module.flags = !{!48, !49, !50, !6, !7}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!52}
+// CHECK:STDOUT: !llvm.module.flags = !{!48, !49, !50, !51, !6, !7}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!53}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !0 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !1 = !{!"omnipotent char", !0, i64 0}
@@ -149,9 +149,10 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !45 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !36, type: !26, spFlags: DISPFlagDefinition, unit: !37)
 // CHECK:STDOUT: !46 = !DILocation(line: 5, column: 10, scope: !45)
 // CHECK:STDOUT: !47 = !DILocation(line: 0, scope: !45)
-// CHECK:STDOUT: !48 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !49 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !50 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !51 = !{!"__libc_errno", !2, i64 0}
-// CHECK:STDOUT: !52 = !{!51, !2, i64 0}
+// CHECK:STDOUT: !48 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !49 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !50 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !51 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !52 = !{!"__libc_errno", !2, i64 0}
+// CHECK:STDOUT: !53 = !{!52, !2, i64 0}
 // CHECK:STDOUT:

@@ -53,12 +53,14 @@ impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 }
 
 fn Operand(x: i32) -> MyResult(i32, i32) {
-  // CHECK:STDERR: fail_operand_not_try.carbon:[[@LINE+7]]:3: error: operand of `?` does not implement `Core.Try` [QuestionOperandNotTry]
-  // CHECK:STDERR:   x?;
-  // CHECK:STDERR:   ^~
-  // CHECK:STDERR: fail_operand_not_try.carbon:[[@LINE+4]]:3: note: type `i32` does not implement interface `Core.Try` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   x?;
-  // CHECK:STDERR:   ^~
+  // CHECK:STDERR:        ╭─┤ fail_operand_not_try.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR: ->     │   x?;
+  // CHECK:STDERR:        ·   ━┳
+  // CHECK:STDERR:        ·    ┗━━┫ error: operand of `?` does not implement `Core.Try`
+  // CHECK:STDERR:        ·    │  ┃        [QuestionOperandNotTry]
+  // CHECK:STDERR:        ·    ╰────┤ type `i32` does not implement interface `Core.Try`
+  // CHECK:STDERR:        ·         │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   x?;
   return MyResult(i32, i32).Success(x);
@@ -70,12 +72,14 @@ fn Operand(x: i32) -> MyResult(i32, i32) {
 // positions are captured regions and take the region-policy rejection
 // instead (fail_pattern_positions.carbon).
 fn TypePosition() -> MyResult(i32, i32) {
-  // CHECK:STDERR: fail_operand_not_try.carbon:[[@LINE+7]]:3: error: operand of `?` does not implement `Core.Try` [QuestionOperandNotTry]
-  // CHECK:STDERR:   i32?;
-  // CHECK:STDERR:   ^~~~
-  // CHECK:STDERR: fail_operand_not_try.carbon:[[@LINE+4]]:3: note: type `type` does not implement interface `Core.Try` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   i32?;
-  // CHECK:STDERR:   ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_operand_not_try.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR: ->     │   i32?;
+  // CHECK:STDERR:        ·   ━━┳━
+  // CHECK:STDERR:        ·     ┗━━┫ error: operand of `?` does not implement `Core.Try`
+  // CHECK:STDERR:        ·     │  ┃        [QuestionOperandNotTry]
+  // CHECK:STDERR:        ·     ╰────┤ type `type` does not implement interface `Core.Try`
+  // CHECK:STDERR:        ·          │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   i32?;
   return MyResult(i32, i32).Success(0);
@@ -124,9 +128,13 @@ fn H(n: i32) -> MyResult(i32, i32) { return MyResult(i32, i32).Success(n); }
 // region-depth detection (risk R-2).
 fn Guard(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
   match (r) {
-    // CHECK:STDERR: fail_pattern_positions.carbon:[[@LINE+4]]:31: error: `?` cannot be used inside a pattern, a `case` guard, or a binding's type expression [QuestionInPatternContext]
-    // CHECK:STDERR:     case .Success(v: i32) if (H(v)? > 0) => { return MyResult(i32, i32).Success(v); }
-    // CHECK:STDERR:                               ^~~~~
+    // CHECK:STDERR:        ╭─┤ fail_pattern_positions.carbon:[[@LINE+8]]:31
+    // CHECK:STDERR: ->     │ ...uccess(v: i32) if (H(v)? > 0) => { return MyResult(i32, i32).Success(v); }
+    // CHECK:STDERR:        ·                       ┳━━━━
+    // CHECK:STDERR:        ·                       ┗━━┫ error: `?` cannot be used inside a pattern, a `case`
+    // CHECK:STDERR:        ·                          ┃        guard, or a binding's type expression
+    // CHECK:STDERR:        ·                          ┃        [QuestionInPatternContext]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case .Success(v: i32) if (H(v)? > 0) => { return MyResult(i32, i32).Success(v); }
     case .Success(w: i32) => { return MyResult(i32, i32).Success(w); }
@@ -138,9 +146,13 @@ fn Guard(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 }
 
 fn Annotation(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
-  // CHECK:STDERR: fail_pattern_positions.carbon:[[@LINE+4]]:10: error: `?` cannot be used inside a pattern, a `case` guard, or a binding's type expression [QuestionInPatternContext]
-  // CHECK:STDERR:   var y: r? = 0;
-  // CHECK:STDERR:          ^~
+  // CHECK:STDERR:        ╭─┤ fail_pattern_positions.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR: ->     │   var y: r? = 0;
+  // CHECK:STDERR:        ·          ┳━
+  // CHECK:STDERR:        ·          ┗━━┫ error: `?` cannot be used inside a pattern, a `case` guard, or a
+  // CHECK:STDERR:        ·             ┃        binding's type expression
+  // CHECK:STDERR:        ·             ┃        [QuestionInPatternContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var y: r? = 0;
   return MyResult(i32, i32).Success(y);
@@ -153,9 +165,13 @@ fn Annotation(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // divergence clause). The depth-1 type-position shape keeps the
 // missing-impl rejection (fail_operand_not_try.carbon).
 fn TypeAnnotation() -> MyResult(i32, i32) {
-  // CHECK:STDERR: fail_pattern_positions.carbon:[[@LINE+4]]:10: error: `?` cannot be used inside a pattern, a `case` guard, or a binding's type expression [QuestionInPatternContext]
-  // CHECK:STDERR:   var p: i32? = 0;
-  // CHECK:STDERR:          ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_pattern_positions.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR: ->     │   var p: i32? = 0;
+  // CHECK:STDERR:        ·          ┳━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: `?` cannot be used inside a pattern, a `case` guard, or a
+  // CHECK:STDERR:        ·             ┃        binding's type expression
+  // CHECK:STDERR:        ·             ┃        [QuestionInPatternContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var p: i32? = 0;
   return MyResult(i32, i32).Success(p);
@@ -168,13 +184,22 @@ fn TypeAnnotation() -> MyResult(i32, i32) {
 // annotation shapes and silently un-pinned them.
 fn ExprPattern(n: i32) -> MyResult(i32, i32) {
   match (n) {
-    // CHECK:STDERR: fail_pattern_positions.carbon:[[@LINE+8]]:10: error: `?` cannot be used inside a pattern, a `case` guard, or a binding's type expression [QuestionInPatternContext]
-    // CHECK:STDERR:     case H(0)? => { return MyResult(i32, i32).Success(n); }
-    // CHECK:STDERR:          ^~~~~
+    // CHECK:STDERR:        ╭─┤ fail_pattern_positions.carbon:[[@LINE+17]]:10
+    // CHECK:STDERR: ->     │     case H(0)? => { return MyResult(i32, i32).Success(n); }
+    // CHECK:STDERR:        ·          ┳━━━━
+    // CHECK:STDERR:        ·          ┗━━┫ error: `?` cannot be used inside a pattern, a `case` guard, or a
+    // CHECK:STDERR:        ·             ┃        binding's type expression
+    // CHECK:STDERR:        ·             ┃        [QuestionInPatternContext]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
-    // CHECK:STDERR: fail_pattern_positions.carbon:[[@LINE+4]]:5: error: semantics TODO: `match case expression pattern that is not a constant integer or `bool`` [SemanticsTodo]
-    // CHECK:STDERR:     case H(0)? => { return MyResult(i32, i32).Success(n); }
-    // CHECK:STDERR:     ^~~~
+    // CHECK:STDERR:        ╭─┤ fail_pattern_positions.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR: ->     │     case H(0)? => { return MyResult(i32, i32).Success(n); }
+    // CHECK:STDERR:        ·     ━━┳━
+    // CHECK:STDERR:        · ┏━━━━━┛
+    // CHECK:STDERR:        · ┃ error: semantics TODO:
+    // CHECK:STDERR:        · ┃        `match case expression pattern that is not a constant integer or `bool``
+    // CHECK:STDERR:        · ┃        [SemanticsTodo]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case H(0)? => { return MyResult(i32, i32).Success(n); }
     default => { return MyResult(i32, i32).Failure(n); }
@@ -231,15 +256,20 @@ fn Inner(n: i32) -> MyResult(i32, ErrA) {
 }
 
 fn Outer(n: i32) -> MyResult(i32, ErrC) {
-  // CHECK:STDERR: fail_no_conversion.carbon:[[@LINE+10]]:16: error: cannot implicitly convert expression of type `ErrA` to `ErrC` [ConversionFailure]
-  // CHECK:STDERR:   var v: i32 = Inner(n)?;
-  // CHECK:STDERR:                ^~~~~~~~~
-  // CHECK:STDERR: fail_no_conversion.carbon:[[@LINE+7]]:16: note: type `ErrA` does not implement interface `Core.ImplicitAs(ErrC)` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   var v: i32 = Inner(n)?;
-  // CHECK:STDERR:                ^~~~~~~~~
-  // CHECK:STDERR: fail_no_conversion.carbon:[[@LINE-26]]:16: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR:   fn FromBreak(e: E) -> Self { return MyResult(T, E).Failure(e); }
-  // CHECK:STDERR:                ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_no_conversion.carbon:[[@LINE+15]]:16
+  // CHECK:STDERR:        │   fn FromBreak(e: E) -> Self { return MyResult(T, E).Failure(e); }
+  // CHECK:STDERR:        ·                ──┬─
+  // CHECK:STDERR:        ·                  ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   var v: i32 = Inner(n)?;
+  // CHECK:STDERR:        ·                ┳━━━━━━━━
+  // CHECK:STDERR:        ·                ┗━━┫ error: cannot implicitly convert expression of type `ErrA`
+  // CHECK:STDERR:        ·                │  ┃        to `ErrC`
+  // CHECK:STDERR:        ·                │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                ╰────┤ type `ErrA` does not implement interface
+  // CHECK:STDERR:        ·                     │ `Core.ImplicitAs(ErrC)`
+  // CHECK:STDERR:        ·                     │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var v: i32 = Inner(n)?;
   return MyResult(i32, ErrC).Success(v);

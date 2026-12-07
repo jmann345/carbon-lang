@@ -27,20 +27,33 @@ choice P(T: type) {
 }
 
 fn F() {
-  // CHECK:STDERR: fail_not_trivial_in_specific.carbon:[[@LINE+15]]:10: error: binding pattern has incomplete type `P(C)` in name binding declaration [IncompleteTypeInBindingDecl]
-  // CHECK:STDERR:   var p: P(C);
-  // CHECK:STDERR:          ^~~~
-  // CHECK:STDERR: fail_not_trivial_in_specific.carbon:[[@LINE-9]]:1: note: choice alternative payload type `C` is not trivially copyable and destructible in this specific [ChoicePayloadNotTrivialInSpecific]
-  // CHECK:STDERR: choice P(T: type) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_not_trivial_in_specific.carbon:[[@LINE+28]]:10
+  // CHECK:STDERR:        │ choice P(T: type) {
+  // CHECK:STDERR:        · ┬──────────────────
+  // CHECK:STDERR:        · ╰──┤ choice alternative payload type `C` is not trivially copyable and
+  // CHECK:STDERR:        ·    │ destructible in this specific
+  // CHECK:STDERR:        ·    │ [ChoicePayloadNotTrivialInSpecific]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   var p: P(C);
+  // CHECK:STDERR:        ·          ┳━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: binding pattern has incomplete type `P(C)` in name binding
+  // CHECK:STDERR:        ·             ┃        declaration
+  // CHECK:STDERR:        ·             ┃        [IncompleteTypeInBindingDecl]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_not_trivial_in_specific.carbon:[[@LINE+8]]:3: error: cannot convert type `P(C)` into type implementing `Core.DefaultOrUnformed` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   var p: P(C);
-  // CHECK:STDERR:   ^~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_not_trivial_in_specific.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR: ->     │   var p: P(C);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `P(C)` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.DefaultOrUnformed`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_not_trivial_in_specific.carbon:[[@LINE+4]]:7: warning: binding `p` unused [UnusedBinding]
-  // CHECK:STDERR:   var p: P(C);
-  // CHECK:STDERR:       ^~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_not_trivial_in_specific.carbon:[[@LINE+6]]:7
+  // CHECK:STDERR: ->     │   var p: P(C);
+  // CHECK:STDERR:        ·       ━━━┳━━━
+  // CHECK:STDERR:        ·          ┗━━┫ warning: binding `p` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var p: P(C);
 }
@@ -59,12 +72,16 @@ library "[[@TEST_NAME]]";
 class G(T: type);
 
 choice P(T: type) {
-  // CHECK:STDERR: fail_mutual_by_value_recursion.carbon:[[@LINE+7]]:4: error: choice alternative payload has incomplete type `G(T)` [IncompleteTypeInChoicePayload]
-  // CHECK:STDERR:   A(x: G(T)),
-  // CHECK:STDERR:    ^~~~~~~~~
-  // CHECK:STDERR: fail_mutual_by_value_recursion.carbon:[[@LINE-6]]:1: note: class was forward declared here [ClassForwardDeclaredHere]
-  // CHECK:STDERR: class G(T: type);
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_mutual_by_value_recursion.carbon:[[@LINE+11]]:4
+  // CHECK:STDERR:        │ class G(T: type);
+  // CHECK:STDERR:        · ────────┬────────
+  // CHECK:STDERR:        ·         ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   A(x: G(T)),
+  // CHECK:STDERR:        ·    ━━━━┳━━━━
+  // CHECK:STDERR:        ·        ┗━━┫ error: choice alternative payload has incomplete type `G(T)`
+  // CHECK:STDERR:        ·           ┃        [IncompleteTypeInChoicePayload]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   A(x: G(T)),
   B
@@ -75,13 +92,19 @@ class G(T: type) {
 }
 
 fn F() {
-  // CHECK:STDERR: fail_mutual_by_value_recursion.carbon:[[@LINE+8]]:3: error: cannot convert type `P(i32)` into type implementing `Core.DefaultOrUnformed` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   var p: P(i32);
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_mutual_by_value_recursion.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR: ->     │   var p: P(i32);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `P(i32)` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.DefaultOrUnformed`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_mutual_by_value_recursion.carbon:[[@LINE+4]]:7: warning: binding `p` unused [UnusedBinding]
-  // CHECK:STDERR:   var p: P(i32);
-  // CHECK:STDERR:       ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_mutual_by_value_recursion.carbon:[[@LINE+6]]:7
+  // CHECK:STDERR: ->     │   var p: P(i32);
+  // CHECK:STDERR:        ·       ━━━━┳━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ warning: binding `p` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var p: P(i32);
 }
@@ -93,9 +116,13 @@ library "[[@TEST_NAME]]";
 // generic choice proceeds to synthesis, but one that mentions the choice
 // being defined keeps a definition-time rejection with the narrowed string.
 choice P(T: type) {
-  // CHECK:STDERR: fail_self_dependent.carbon:[[@LINE+4]]:4: error: semantics TODO: `choice alternative payload with Self-dependent type` [SemanticsTodo]
-  // CHECK:STDERR:   A(x: Self*),
-  // CHECK:STDERR:    ^~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_self_dependent.carbon:[[@LINE+8]]:4
+  // CHECK:STDERR: ->     │   A(x: Self*),
+  // CHECK:STDERR:        ·    ┳━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·       ┃        `choice alternative payload with Self-dependent type`
+  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   A(x: Self*),
   B

@@ -13,9 +13,13 @@
 // --- fail_todo_two_segments.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_two_segments.carbon:[[@LINE+4]]:27: error: semantics TODO: `tuple with more than one pack segment` [SemanticsTodo]
-// CHECK:STDERR: fn F[... each T: type](t: (... each T, ... each T));
-// CHECK:STDERR:                           ^~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_two_segments.carbon:[[@LINE+8]]:27
+// CHECK:STDERR: ->     │ fn F[... each T: type](t: (... each T, ... each T));
+// CHECK:STDERR:        ·                           ┳━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                           ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                              ┃        `tuple with more than one pack segment`
+// CHECK:STDERR:        ·                              ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F[... each T: type](t: (... each T, ... each T));
 
@@ -23,9 +27,13 @@ fn F[... each T: type](t: (... each T, ... each T));
 library "[[@TEST_NAME]]";
 
 fn F[... each T: Core.Copy](... each x: each T) -> (i64, ... each T) {
-  // CHECK:STDERR: fail_todo_elements_beside_segment.carbon:[[@LINE+4]]:10: error: semantics TODO: `tuple pack segment matched with other segments` [SemanticsTodo]
-  // CHECK:STDERR:   return (0, ... each x);
-  // CHECK:STDERR:          ^~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_elements_beside_segment.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR: ->     │   return (0, ... each x);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·             ┃        `tuple pack segment matched with other segments`
+  // CHECK:STDERR:        ·             ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return (0, ... each x);
 }
@@ -34,9 +42,13 @@ fn F[... each T: Core.Copy](... each x: each T) -> (i64, ... each T) {
 library "[[@TEST_NAME]]";
 
 fn F[... each T: Core.Copy](... each x: each T) {
-  // CHECK:STDERR: fail_todo_segment_to_elements.carbon:[[@LINE+4]]:30: error: semantics TODO: `tuple pack segment matched with other segments` [SemanticsTodo]
-  // CHECK:STDERR:   let unused t: (i64, i64) = (... each x);
-  // CHECK:STDERR:                              ^~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_segment_to_elements.carbon:[[@LINE+8]]:30
+  // CHECK:STDERR: ->     │   let unused t: (i64, i64) = (... each x);
+  // CHECK:STDERR:        ·                              ━━━━━━┳━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO: `tuple pack segment matched with other segments`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused t: (i64, i64) = (... each x);
 }
@@ -45,9 +57,13 @@ fn F[... each T: Core.Copy](... each x: each T) {
 library "[[@TEST_NAME]]";
 
 fn F[... each T: Core.Copy](t: (... each T)) {
-  // CHECK:STDERR: fail_todo_index_segment.carbon:[[@LINE+4]]:23: error: semantics TODO: `tuple index at or after a pack segment` [SemanticsTodo]
-  // CHECK:STDERR:   let unused a: i64 = t.0;
-  // CHECK:STDERR:                       ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_index_segment.carbon:[[@LINE+8]]:23
+  // CHECK:STDERR: ->     │   let unused a: i64 = t.0;
+  // CHECK:STDERR:        ·                       ┳━━
+  // CHECK:STDERR:        ·                       ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·                          ┃        `tuple index at or after a pack segment`
+  // CHECK:STDERR:        ·                          ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused a: i64 = t.0;
 }
@@ -56,14 +72,22 @@ fn F[... each T: Core.Copy](t: (... each T)) {
 library "[[@TEST_NAME]]";
 
 fn F[... each T: Core.Copy](t: (i64, ... each T)) {
-  // CHECK:STDERR: fail_todo_index_past_segment.carbon:[[@LINE+4]]:23: error: semantics TODO: `tuple index at or after a pack segment` [SemanticsTodo]
-  // CHECK:STDERR:   let unused a: i64 = t.1;
-  // CHECK:STDERR:                       ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_index_past_segment.carbon:[[@LINE+8]]:23
+  // CHECK:STDERR: ->     │   let unused a: i64 = t.1;
+  // CHECK:STDERR:        ·                       ┳━━
+  // CHECK:STDERR:        ·                       ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·                          ┃        `tuple index at or after a pack segment`
+  // CHECK:STDERR:        ·                          ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused a: i64 = t.1;
-  // CHECK:STDERR: fail_todo_index_past_segment.carbon:[[@LINE+4]]:23: error: semantics TODO: `tuple index at or after a pack segment` [SemanticsTodo]
-  // CHECK:STDERR:   let unused b: i64 = t.7;
-  // CHECK:STDERR:                       ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_index_past_segment.carbon:[[@LINE+8]]:23
+  // CHECK:STDERR: ->     │   let unused b: i64 = t.7;
+  // CHECK:STDERR:        ·                       ┳━━
+  // CHECK:STDERR:        ·                       ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·                          ┃        `tuple index at or after a pack segment`
+  // CHECK:STDERR:        ·                          ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused b: i64 = t.7;
 }
@@ -74,9 +98,12 @@ library "[[@TEST_NAME]]";
 fn G[... each T: Core.Copy](unused t: (... each T)) {}
 
 fn F[... each T: Core.Copy](t: (... each T)) {
-  // CHECK:STDERR: fail_todo_index_rewrap.carbon:[[@LINE+4]]:6: error: semantics TODO: `tuple index at or after a pack segment` [SemanticsTodo]
-  // CHECK:STDERR:   G((t.0,));
-  // CHECK:STDERR:      ^~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_index_rewrap.carbon:[[@LINE+7]]:6
+  // CHECK:STDERR: ->     │   G((t.0,));
+  // CHECK:STDERR:        ·      ━┳━
+  // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO: `tuple index at or after a pack segment`
+  // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   G((t.0,));
 }

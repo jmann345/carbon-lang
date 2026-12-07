@@ -11,9 +11,13 @@
 // A `while` pattern condition without its `=` initializer.
 
 fn F(x: i32) {
-  // CHECK:STDERR: fail_while_let_missing_initializer.carbon:[[@LINE+4]]:20: error: expected `=` after the pattern in a pattern condition [ExpectedPatternConditionInitializer]
-  // CHECK:STDERR:   while (let n: i32) {}
-  // CHECK:STDERR:                    ^
+  // CHECK:STDERR:        ╭─┤ fail_while_let_missing_initializer.carbon:[[@LINE+8]]:20
+  // CHECK:STDERR: ->     │   while (let n: i32) {}
+  // CHECK:STDERR:        ·                    ┳
+  // CHECK:STDERR:        ·                    ┗━━┫ error: expected `=` after the pattern in a pattern
+  // CHECK:STDERR:        ·                       ┃        condition
+  // CHECK:STDERR:        ·                       ┃        [ExpectedPatternConditionInitializer]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   while (let n: i32) {}
 }

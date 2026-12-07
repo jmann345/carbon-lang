@@ -114,6 +114,12 @@ cc_test(
 )
 
 cc_library(
+    name = "checked_save_and_restore",
+    hdrs = ["checked_save_and_restore.h"],
+    deps = [":check"],
+)
+
+cc_library(
     name = "concepts",
     hdrs = ["concepts.h"],
 )
@@ -405,6 +411,12 @@ cc_test(
 )
 
 cc_library(
+    name = "increment_scope",
+    hdrs = ["increment_scope.h"],
+    deps = [":check"],
+)
+
+cc_library(
     name = "init_llvm",
     srcs = ["init_llvm.cpp"],
     hdrs = ["init_llvm.h"],
@@ -531,6 +543,25 @@ cc_test(
         "//testing/base:gtest_main",
         "@googletest//:gtest",
         "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "preserve_none",
+    hdrs = ["preserve_none.h"],
+    deps = [
+        "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_test(
+    name = "preserve_none_test",
+    size = "small",
+    srcs = ["preserve_none_test.cpp"],
+    deps = [
+        ":preserve_none",
+        "//testing/base:gtest_main",
+        "@googletest//:gtest",
     ],
 )
 

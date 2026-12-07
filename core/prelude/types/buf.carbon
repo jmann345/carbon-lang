@@ -55,7 +55,7 @@ class Buf(T: Copy & Destroy) {
     return Slice(T).UnsafeMake(self.ptr, self.size);
   }
 
-  impl as Destroy {
+  impl as DestroyImpl {
     fn Op(ref self) { HeapFree(self.ptr); }
   }
 

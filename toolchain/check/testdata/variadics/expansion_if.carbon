@@ -78,30 +78,40 @@ library "[[@TEST_NAME]]";
 fn Consume(x: i64);
 
 fn InExpression(... each x: i64) {
-  // CHECK:STDERR: fail_question_body_position.carbon:[[@LINE+7]]:15: error: `?` requires the enclosing function to have a declared return type that implements `Core.Try` [QuestionNoDeclaredReturnType]
-  // CHECK:STDERR:   ... Consume(each x?);
-  // CHECK:STDERR:               ^~~~~~~
-  // CHECK:STDERR: fail_question_body_position.carbon:[[@LINE-4]]:1: note: there was no return type provided [ReturnTypeOmittedNote]
-  // CHECK:STDERR: fn InExpression(... each x: i64) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_question_body_position.carbon:[[@LINE+12]]:15
+  // CHECK:STDERR:        │ fn InExpression(... each x: i64) {
+  // CHECK:STDERR:        · ─────────────────┬────────────────
+  // CHECK:STDERR:        ·                  ╰──┤ there was no return type provided [ReturnTypeOmittedNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   ... Consume(each x?);
+  // CHECK:STDERR:        ·               ┳━━━━━━
+  // CHECK:STDERR:        ·               ┗━━┫ error: `?` requires the enclosing function to have a declared
+  // CHECK:STDERR:        ·                  ┃        return type that implements `Core.Try`
+  // CHECK:STDERR:        ·                  ┃        [QuestionNoDeclaredReturnType]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ... Consume(each x?);
 }
 
 fn InCondition(... each b: bool) {
-  // CHECK:STDERR: fail_question_body_position.carbon:[[@LINE+7]]:11: error: `?` requires the enclosing function to have a declared return type that implements `Core.Try` [QuestionNoDeclaredReturnType]
-  // CHECK:STDERR:   ... if (each b?) {
-  // CHECK:STDERR:           ^~~~~~~
-  // CHECK:STDERR: fail_question_body_position.carbon:[[@LINE-4]]:1: note: there was no return type provided [ReturnTypeOmittedNote]
-  // CHECK:STDERR: fn InCondition(... each b: bool) {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_question_body_position.carbon:[[@LINE+12]]:11
+  // CHECK:STDERR:        │ fn InCondition(... each b: bool) {
+  // CHECK:STDERR:        · ─────────────────┬────────────────
+  // CHECK:STDERR:        ·                  ╰──┤ there was no return type provided [ReturnTypeOmittedNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   ... if (each b?) {
+  // CHECK:STDERR:        ·           ┳━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: `?` requires the enclosing function to have a declared
+  // CHECK:STDERR:        ·              ┃        return type that implements `Core.Try`
+  // CHECK:STDERR:        ·              ┃        [QuestionNoDeclaredReturnType]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ... if (each b?) {
     Consume(1);
   }
 }
 
-// CHECK:STDOUT: --- if_else.carbon
+// CHECK:STDOUT: --- if_else.carbon = $if_else
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -123,29 +133,29 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:   %require_complete.7b2: <witness> = require_complete_type %pack_type [symbolic]
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
-// CHECK:STDOUT:   %ImplicitAs.type.221: type = facet_type <@ImplicitAs, @ImplicitAs(%i64)> [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.e56: type = facet_type <@ImplicitAs, @ImplicitAs(%i64)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%To) [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.845: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74 = struct_value () [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.227: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.1aa, @Core.IntLiteral.as.ImplicitAs.impl(%int_64) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.55a: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%int_64) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.55a = struct_value () [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.221 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.227) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.da7: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i64, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %.03f: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.da7, %ImplicitAs.facet [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.89f: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_64) [concrete]
-// CHECK:STDOUT:   %bound_method.c5e: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
-// CHECK:STDOUT:   %int_1.d98: %i64 = int_value 1 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%To) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.b1b: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.f53, @Core.IntLiteral.as.ImplicitAs.impl(%int_64) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.e56 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.b1b) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.4cd: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i64, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.7ee: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.4cd, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.8f5: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%int_64) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.8f5 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.8b9: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_64) [concrete]
+// CHECK:STDOUT:   %bound_method.2f8: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_1.836: %i64 = int_value 1 [concrete]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.0a3: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b [concrete]
-// CHECK:STDOUT:   %bound_method.0c1: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
-// CHECK:STDOUT:   %int_0.2e4: %i64 = int_value 0 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.6b5: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd [concrete]
+// CHECK:STDOUT:   %bound_method.d5b: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_0.b72: %i64 = int_value 0 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.edf: @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.845)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.1aa = impl_witness_table (%Core.import_ref.edf), @Core.IntLiteral.as.ImplicitAs.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -186,26 +196,26 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:     !if.then:
 // CHECK:STDOUT:       %Consume.ref.loc8: %Consume.type = name_ref Consume, file.%Consume.decl [concrete = constants.%Consume]
 // CHECK:STDOUT:       %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:       %impl.elem0.loc8: %.03f = impl_witness_access constants.%ImplicitAs.impl_witness.227, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b]
-// CHECK:STDOUT:       %bound_method.loc8_13.1: <bound method> = bound_method %int_1, %impl.elem0.loc8 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.89f]
+// CHECK:STDOUT:       %impl.elem0.loc8: %.7ee = impl_witness_access constants.%ImplicitAs.impl_witness.b1b, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd]
+// CHECK:STDOUT:       %bound_method.loc8_13.1: <bound method> = bound_method %int_1, %impl.elem0.loc8 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.8b9]
 // CHECK:STDOUT:       %specific_fn.loc8: <specific function> = specific_function %impl.elem0.loc8, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:       %bound_method.loc8_13.2: <bound method> = bound_method %int_1, %specific_fn.loc8 [concrete = constants.%bound_method.c5e]
-// CHECK:STDOUT:       %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8: init %i64 = call %bound_method.loc8_13.2(%int_1) [concrete = constants.%int_1.d98]
-// CHECK:STDOUT:       %.loc8_13.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8 [concrete = constants.%int_1.d98]
-// CHECK:STDOUT:       %.loc8_13.2: %i64 = converted %int_1, %.loc8_13.1 [concrete = constants.%int_1.d98]
+// CHECK:STDOUT:       %bound_method.loc8_13.2: <bound method> = bound_method %int_1, %specific_fn.loc8 [concrete = constants.%bound_method.2f8]
+// CHECK:STDOUT:       %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8: init %i64 = call %bound_method.loc8_13.2(%int_1) [concrete = constants.%int_1.836]
+// CHECK:STDOUT:       %.loc8_13.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8 [concrete = constants.%int_1.836]
+// CHECK:STDOUT:       %.loc8_13.2: %i64 = converted %int_1, %.loc8_13.1 [concrete = constants.%int_1.836]
 // CHECK:STDOUT:       %Consume.call.loc8: init %empty_tuple.type = call %Consume.ref.loc8(%.loc8_13.2)
 // CHECK:STDOUT:       br !if.done
 // CHECK:STDOUT:
 // CHECK:STDOUT:     !if.else:
 // CHECK:STDOUT:       %Consume.ref.loc10: %Consume.type = name_ref Consume, file.%Consume.decl [concrete = constants.%Consume]
 // CHECK:STDOUT:       %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:       %impl.elem0.loc10: %.03f = impl_witness_access constants.%ImplicitAs.impl_witness.227, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b]
-// CHECK:STDOUT:       %bound_method.loc10_13.1: <bound method> = bound_method %int_0, %impl.elem0.loc10 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.0a3]
+// CHECK:STDOUT:       %impl.elem0.loc10: %.7ee = impl_witness_access constants.%ImplicitAs.impl_witness.b1b, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd]
+// CHECK:STDOUT:       %bound_method.loc10_13.1: <bound method> = bound_method %int_0, %impl.elem0.loc10 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.6b5]
 // CHECK:STDOUT:       %specific_fn.loc10: <specific function> = specific_function %impl.elem0.loc10, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:       %bound_method.loc10_13.2: <bound method> = bound_method %int_0, %specific_fn.loc10 [concrete = constants.%bound_method.0c1]
-// CHECK:STDOUT:       %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10: init %i64 = call %bound_method.loc10_13.2(%int_0) [concrete = constants.%int_0.2e4]
-// CHECK:STDOUT:       %.loc10_13.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10 [concrete = constants.%int_0.2e4]
-// CHECK:STDOUT:       %.loc10_13.2: %i64 = converted %int_0, %.loc10_13.1 [concrete = constants.%int_0.2e4]
+// CHECK:STDOUT:       %bound_method.loc10_13.2: <bound method> = bound_method %int_0, %specific_fn.loc10 [concrete = constants.%bound_method.d5b]
+// CHECK:STDOUT:       %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10: init %i64 = call %bound_method.loc10_13.2(%int_0) [concrete = constants.%int_0.b72]
+// CHECK:STDOUT:       %.loc10_13.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10 [concrete = constants.%int_0.b72]
+// CHECK:STDOUT:       %.loc10_13.2: %i64 = converted %int_0, %.loc10_13.1 [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:       %Consume.call.loc10: init %empty_tuple.type = call %Consume.ref.loc10(%.loc10_13.2)
 // CHECK:STDOUT:       br !if.done
 // CHECK:STDOUT:
@@ -226,7 +236,7 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:   %.loc6_6.2 => constants.%.835
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- else_if_return.carbon
+// CHECK:STDOUT: --- else_if_return.carbon = $else_if_return
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -234,7 +244,7 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %pattern_type.dc0: type = pattern_type Core.IntLiteral [concrete]
 // CHECK:STDOUT:   %i64: type = class_type @Int, @Int(%int_64) [concrete]
-// CHECK:STDOUT:   %pattern_type.f57: type = pattern_type %i64 [concrete]
+// CHECK:STDOUT:   %pattern_type.c0e: type = pattern_type %i64 [concrete]
 // CHECK:STDOUT:   %Consume.type: type = fn_type @Consume [concrete]
 // CHECK:STDOUT:   %Consume: %Consume.type = struct_value () [concrete]
 // CHECK:STDOUT:   %arity.patt: %pattern_type.dc0 = symbolic_binding_pattern <pack arity>, 0 [symbolic]
@@ -244,42 +254,42 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:   %b.param_patt: %pattern_type.601 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %b.patt: %pattern_type.601 = wrapper_binding_pattern b, %b.param_patt [symbolic]
 // CHECK:STDOUT:   %.835: %pattern_type.601 = pack_expansion_pattern %b.patt, %arity.patt [symbolic]
-// CHECK:STDOUT:   %.bc0: Core.Form = init_form %i64 [concrete]
-// CHECK:STDOUT:   %return.param_patt.cfc: %pattern_type.f57 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.178: %pattern_type.f57 = return_slot_pattern %return.param_patt.cfc, %i64 [concrete]
+// CHECK:STDOUT:   %.baa: Core.Form = init_form %i64 [concrete]
+// CHECK:STDOUT:   %return.param_patt.e00: %pattern_type.c0e = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.e8c: %pattern_type.c0e = return_slot_pattern %return.param_patt.e00, %i64 [concrete]
 // CHECK:STDOUT:   %First.type: type = fn_type @First [concrete]
 // CHECK:STDOUT:   %First: %First.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.7b2: <witness> = require_complete_type %pack_type [symbolic]
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
-// CHECK:STDOUT:   %ImplicitAs.type.221: type = facet_type <@ImplicitAs, @ImplicitAs(%i64)> [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.e56: type = facet_type <@ImplicitAs, @ImplicitAs(%i64)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%To) [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.845: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74 = struct_value () [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.227: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.1aa, @Core.IntLiteral.as.ImplicitAs.impl(%int_64) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.55a: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%int_64) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.55a = struct_value () [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.221 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.227) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.da7: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i64, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %.03f: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.da7, %ImplicitAs.facet [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.89f: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_64) [concrete]
-// CHECK:STDOUT:   %bound_method.c5e: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
-// CHECK:STDOUT:   %int_1.d98: %i64 = int_value 1 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%To) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.b1b: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.f53, @Core.IntLiteral.as.ImplicitAs.impl(%int_64) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.e56 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.b1b) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.4cd: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i64, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.7ee: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.4cd, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.8f5: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%int_64) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.8f5 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.8b9: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_64) [concrete]
+// CHECK:STDOUT:   %bound_method.2f8: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_1.836: %i64 = int_value 1 [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
 // CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.5d4: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b [concrete]
-// CHECK:STDOUT:   %bound_method.c9c: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
-// CHECK:STDOUT:   %int_2.405: %i64 = int_value 2 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.a8e: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd [concrete]
+// CHECK:STDOUT:   %bound_method.542: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_2.cde: %i64 = int_value 2 [concrete]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.0a3: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b [concrete]
-// CHECK:STDOUT:   %bound_method.0c1: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
-// CHECK:STDOUT:   %int_0.2e4: %i64 = int_value 0 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.6b5: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd [concrete]
+// CHECK:STDOUT:   %bound_method.d5b: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_0.b72: %i64 = int_value 0 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.edf: @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.845)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.1aa = impl_witness_table (%Core.import_ref.edf), @Core.IntLiteral.as.ImplicitAs.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -288,11 +298,11 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:     %b.param_patt.loc6_20.1: @First.%pattern_type (%pattern_type.601) = value_param_pattern [symbolic = %b.param_patt.loc6_20.2 (constants.%b.param_patt)]
 // CHECK:STDOUT:     %b.patt.loc6_20.1: @First.%pattern_type (%pattern_type.601) = wrapper_binding_pattern b, %b.param_patt.loc6_20.1 [symbolic = %b.patt.loc6_20.2 (constants.%b.patt)]
 // CHECK:STDOUT:     %.loc6_10.1: @First.%pattern_type (%pattern_type.601) = pack_expansion_pattern %b.patt.loc6_20.1, %arity.patt.loc6_10.1 [symbolic = %.loc6_10.2 (constants.%.835)]
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.f57 = out_param_pattern [concrete = constants.%return.param_patt.cfc]
-// CHECK:STDOUT:     %return.patt: %pattern_type.f57 = return_slot_pattern %return.param_patt, %i64 [concrete = constants.%return.patt.178]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.c0e = out_param_pattern [concrete = constants.%return.param_patt.e00]
+// CHECK:STDOUT:     %return.patt: %pattern_type.c0e = return_slot_pattern %return.param_patt, %i64 [concrete = constants.%return.patt.e8c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i64: type = type_literal constants.%i64 [concrete = constants.%i64]
-// CHECK:STDOUT:     %.loc6_31: Core.Form = init_form %i64 [concrete = constants.%.bc0]
+// CHECK:STDOUT:     %.loc6_31: Core.Form = init_form %i64 [concrete = constants.%.baa]
 // CHECK:STDOUT:     %arity.loc6_10.2: Core.IntLiteral = symbolic_binding <pack arity>, 0 [symbolic = %arity.loc6_10.1 (constants.%arity)]
 // CHECK:STDOUT:     %b.param: @First.%pack_type (%pack_type) = value_param call_param0
 // CHECK:STDOUT:     %.loc6_22: type = type_literal bool [concrete = bool]
@@ -325,12 +335,12 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:
 // CHECK:STDOUT:     !if.then.loc7:
 // CHECK:STDOUT:       %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:       %impl.elem0.loc8: %.03f = impl_witness_access constants.%ImplicitAs.impl_witness.227, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b]
-// CHECK:STDOUT:       %bound_method.loc8_13.1: <bound method> = bound_method %int_1, %impl.elem0.loc8 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.89f]
+// CHECK:STDOUT:       %impl.elem0.loc8: %.7ee = impl_witness_access constants.%ImplicitAs.impl_witness.b1b, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd]
+// CHECK:STDOUT:       %bound_method.loc8_13.1: <bound method> = bound_method %int_1, %impl.elem0.loc8 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.8b9]
 // CHECK:STDOUT:       %specific_fn.loc8: <specific function> = specific_function %impl.elem0.loc8, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:       %bound_method.loc8_13.2: <bound method> = bound_method %int_1, %specific_fn.loc8 [concrete = constants.%bound_method.c5e]
-// CHECK:STDOUT:       %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8: init %i64 = call %bound_method.loc8_13.2(%int_1) [concrete = constants.%int_1.d98]
-// CHECK:STDOUT:       %.loc8: init %i64 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8 [concrete = constants.%int_1.d98]
+// CHECK:STDOUT:       %bound_method.loc8_13.2: <bound method> = bound_method %int_1, %specific_fn.loc8 [concrete = constants.%bound_method.2f8]
+// CHECK:STDOUT:       %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8: init %i64 = call %bound_method.loc8_13.2(%int_1) [concrete = constants.%int_1.836]
+// CHECK:STDOUT:       %.loc8: init %i64 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8 [concrete = constants.%int_1.836]
 // CHECK:STDOUT:       return %.loc8
 // CHECK:STDOUT:
 // CHECK:STDOUT:     !if.else.loc7:
@@ -340,13 +350,13 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:     !if.then.loc9:
 // CHECK:STDOUT:       %Consume.ref: %Consume.type = name_ref Consume, file.%Consume.decl [concrete = constants.%Consume]
 // CHECK:STDOUT:       %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:       %impl.elem0.loc10: %.03f = impl_witness_access constants.%ImplicitAs.impl_witness.227, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b]
-// CHECK:STDOUT:       %bound_method.loc10_13.1: <bound method> = bound_method %int_2, %impl.elem0.loc10 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.5d4]
+// CHECK:STDOUT:       %impl.elem0.loc10: %.7ee = impl_witness_access constants.%ImplicitAs.impl_witness.b1b, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd]
+// CHECK:STDOUT:       %bound_method.loc10_13.1: <bound method> = bound_method %int_2, %impl.elem0.loc10 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.a8e]
 // CHECK:STDOUT:       %specific_fn.loc10: <specific function> = specific_function %impl.elem0.loc10, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:       %bound_method.loc10_13.2: <bound method> = bound_method %int_2, %specific_fn.loc10 [concrete = constants.%bound_method.c9c]
-// CHECK:STDOUT:       %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10: init %i64 = call %bound_method.loc10_13.2(%int_2) [concrete = constants.%int_2.405]
-// CHECK:STDOUT:       %.loc10_13.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10 [concrete = constants.%int_2.405]
-// CHECK:STDOUT:       %.loc10_13.2: %i64 = converted %int_2, %.loc10_13.1 [concrete = constants.%int_2.405]
+// CHECK:STDOUT:       %bound_method.loc10_13.2: <bound method> = bound_method %int_2, %specific_fn.loc10 [concrete = constants.%bound_method.542]
+// CHECK:STDOUT:       %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10: init %i64 = call %bound_method.loc10_13.2(%int_2) [concrete = constants.%int_2.cde]
+// CHECK:STDOUT:       %.loc10_13.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10 [concrete = constants.%int_2.cde]
+// CHECK:STDOUT:       %.loc10_13.2: %i64 = converted %int_2, %.loc10_13.1 [concrete = constants.%int_2.cde]
 // CHECK:STDOUT:       %Consume.call: init %empty_tuple.type = call %Consume.ref(%.loc10_13.2)
 // CHECK:STDOUT:       br !if.else.loc9
 // CHECK:STDOUT:
@@ -357,12 +367,12 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:       pack_expansion_next
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:     %impl.elem0.loc12: %.03f = impl_witness_access constants.%ImplicitAs.impl_witness.227, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b]
-// CHECK:STDOUT:     %bound_method.loc12_11.1: <bound method> = bound_method %int_0, %impl.elem0.loc12 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.0a3]
+// CHECK:STDOUT:     %impl.elem0.loc12: %.7ee = impl_witness_access constants.%ImplicitAs.impl_witness.b1b, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd]
+// CHECK:STDOUT:     %bound_method.loc12_11.1: <bound method> = bound_method %int_0, %impl.elem0.loc12 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.6b5]
 // CHECK:STDOUT:     %specific_fn.loc12: <specific function> = specific_function %impl.elem0.loc12, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:     %bound_method.loc12_11.2: <bound method> = bound_method %int_0, %specific_fn.loc12 [concrete = constants.%bound_method.0c1]
-// CHECK:STDOUT:     %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc12: init %i64 = call %bound_method.loc12_11.2(%int_0) [concrete = constants.%int_0.2e4]
-// CHECK:STDOUT:     %.loc12: init %i64 = converted %int_0, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc12 [concrete = constants.%int_0.2e4]
+// CHECK:STDOUT:     %bound_method.loc12_11.2: <bound method> = bound_method %int_0, %specific_fn.loc12 [concrete = constants.%bound_method.d5b]
+// CHECK:STDOUT:     %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc12: init %i64 = call %bound_method.loc12_11.2(%int_0) [concrete = constants.%int_0.b72]
+// CHECK:STDOUT:     %.loc12: init %i64 = converted %int_0, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc12 [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:     return %.loc12
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -377,7 +387,7 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:   %.loc6_10.2 => constants.%.835
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- generic.carbon
+// CHECK:STDOUT: --- generic.carbon = $generic
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -387,7 +397,7 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:   %return.param_patt.5a1: %pattern_type.831 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.c0c: %pattern_type.831 = return_slot_pattern %return.param_patt.5a1, bool [concrete]
 // CHECK:STDOUT:   %Less.assoc_type: type = assoc_entity_type @Less [concrete]
-// CHECK:STDOUT:   %assoc0.a62: %Less.assoc_type = assoc_entity element0, @Less.WithSelf.%Less.WithSelf.Lt.decl [concrete]
+// CHECK:STDOUT:   %assoc0.d7c: %Less.assoc_type = assoc_entity element0, @Less.WithSelf.%Less.WithSelf.Lt.decl [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.585: type = pattern_type %Less.type [concrete]
 // CHECK:STDOUT:   %T.patt.96d: %pattern_type.585 = symbolic_binding_pattern T, 0 [symbolic]
@@ -409,17 +419,17 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:   %require_complete.ff1: <witness> = require_complete_type %T.as_type.7aa [symbolic]
 // CHECK:STDOUT:   %require_complete.6a7: <witness> = require_complete_type %pack_type [symbolic]
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
-// CHECK:STDOUT:   %Less.WithSelf.Lt.type.7f6: type = fn_type @Less.WithSelf.Lt, @Less.WithSelf(%T.7fb) [symbolic]
+// CHECK:STDOUT:   %Less.WithSelf.Lt.type.796: type = fn_type @Less.WithSelf.Lt, @Less.WithSelf(%T.7fb) [symbolic]
 // CHECK:STDOUT:   %Less.lookup_impl_witness: <witness> = lookup_impl_witness %T.7fb, @Less [symbolic]
-// CHECK:STDOUT:   %.5b5: type = fn_type_with_self_type %Less.WithSelf.Lt.type.7f6, %T.7fb [symbolic]
-// CHECK:STDOUT:   %impl.elem0.295: %.5b5 = impl_witness_access %Less.lookup_impl_witness, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.f75: <specific function> = specific_impl_function %impl.elem0.295, @Less.WithSelf.Lt(%T.7fb) [symbolic]
+// CHECK:STDOUT:   %.f85: type = fn_type_with_self_type %Less.WithSelf.Lt.type.796, %T.7fb [symbolic]
+// CHECK:STDOUT:   %impl.elem0.908: %.f85 = impl_witness_access %Less.lookup_impl_witness, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.2e3: <specific function> = specific_impl_function %impl.elem0.908, @Less.WithSelf.Lt(%T.7fb) [symbolic]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.5e1: <witness> = impl_witness imports.%Copy.impl_witness_table.bda [concrete]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value bool, (%Copy.impl_witness.5e1) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.d02: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.e28: type = fn_type_with_self_type %Copy.WithSelf.Op.type.d02, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c98: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.68a: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c98, %Copy.facet [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.type: type = fn_type @bool.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op: %bool.as.Copy.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.bound.1b3: <bound method> = bound_method %true, %bool.as.Copy.impl.Op [concrete]
@@ -490,11 +500,11 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:   %require_complete.loc8_26: <witness> = require_complete_type %T.as_type.loc8_28.1 [symbolic = %require_complete.loc8_26 (constants.%require_complete.ff1)]
 // CHECK:STDOUT:   %require_complete.loc8_44: <witness> = require_complete_type %pack_type [symbolic = %require_complete.loc8_44 (constants.%require_complete.6a7)]
 // CHECK:STDOUT:   %.loc9_11.3: Core.IntLiteral = pack_index [symbolic = %.loc9_11.3 (constants.%.4ee)]
-// CHECK:STDOUT:   %Less.WithSelf.Lt.type: type = fn_type @Less.WithSelf.Lt, @Less.WithSelf(%T.loc8_13.1) [symbolic = %Less.WithSelf.Lt.type (constants.%Less.WithSelf.Lt.type.7f6)]
-// CHECK:STDOUT:   %.loc9_20: type = fn_type_with_self_type %Less.WithSelf.Lt.type, %T.loc8_13.1 [symbolic = %.loc9_20 (constants.%.5b5)]
+// CHECK:STDOUT:   %Less.WithSelf.Lt.type: type = fn_type @Less.WithSelf.Lt, @Less.WithSelf(%T.loc8_13.1) [symbolic = %Less.WithSelf.Lt.type (constants.%Less.WithSelf.Lt.type.796)]
+// CHECK:STDOUT:   %.loc9_20: type = fn_type_with_self_type %Less.WithSelf.Lt.type, %T.loc8_13.1 [symbolic = %.loc9_20 (constants.%.f85)]
 // CHECK:STDOUT:   %Less.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc8_13.1, @Less [symbolic = %Less.lookup_impl_witness (constants.%Less.lookup_impl_witness)]
-// CHECK:STDOUT:   %impl.elem0.loc9_20.2: @AnyLess.%.loc9_20 (%.5b5) = impl_witness_access %Less.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc9_20.2 (constants.%impl.elem0.295)]
-// CHECK:STDOUT:   %specific_impl_fn.loc9_20.2: <specific function> = specific_impl_function %impl.elem0.loc9_20.2, @Less.WithSelf.Lt(%T.loc8_13.1) [symbolic = %specific_impl_fn.loc9_20.2 (constants.%specific_impl_fn.f75)]
+// CHECK:STDOUT:   %impl.elem0.loc9_20.2: @AnyLess.%.loc9_20 (%.f85) = impl_witness_access %Less.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc9_20.2 (constants.%impl.elem0.908)]
+// CHECK:STDOUT:   %specific_impl_fn.loc9_20.2: <specific function> = specific_impl_function %impl.elem0.loc9_20.2, @Less.WithSelf.Lt(%T.loc8_13.1) [symbolic = %specific_impl_fn.loc9_20.2 (constants.%specific_impl_fn.2e3)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%first.param: @AnyLess.%T.as_type.loc8_28.1 (%T.as_type.7aa), %next.param: @AnyLess.%pack_type (%pack_type)) -> out %return.param: bool {
 // CHECK:STDOUT:   !entry:
@@ -502,15 +512,15 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:       %next.ref: @AnyLess.%pack_type (%pack_type) = name_ref next, %next
 // CHECK:STDOUT:       %.loc9_11.1: Core.IntLiteral = pack_index [symbolic = %.loc9_11.3 (constants.%.4ee)]
 // CHECK:STDOUT:       %.loc9_11.2: @AnyLess.%T.as_type.loc8_28.1 (%T.as_type.7aa) = pack_element %next.ref, %.loc9_11.1
-// CHECK:STDOUT:       %Lt.ref: %Less.assoc_type = name_ref Lt, @Less.WithSelf.%assoc0 [concrete = constants.%assoc0.a62]
-// CHECK:STDOUT:       %impl.elem0.loc9_20.1: @AnyLess.%.loc9_20 (%.5b5) = impl_witness_access constants.%Less.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc9_20.2 (constants.%impl.elem0.295)]
+// CHECK:STDOUT:       %Lt.ref: %Less.assoc_type = name_ref Lt, @Less.WithSelf.%assoc0 [concrete = constants.%assoc0.d7c]
+// CHECK:STDOUT:       %impl.elem0.loc9_20.1: @AnyLess.%.loc9_20 (%.f85) = impl_witness_access constants.%Less.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc9_20.2 (constants.%impl.elem0.908)]
 // CHECK:STDOUT:       %bound_method.loc9_20: <bound method> = bound_method %.loc9_11.2, %impl.elem0.loc9_20.1
 // CHECK:STDOUT:       %first.ref: @AnyLess.%T.as_type.loc8_28.1 (%T.as_type.7aa) = name_ref first, %first
 // CHECK:STDOUT:       %.loc9_29.1: %Less.type = converted constants.%T.as_type.7aa, constants.%T.7fb [symbolic = %T.loc8_13.1 (constants.%T.7fb)]
 // CHECK:STDOUT:       %.loc9_29.2: %Less.type = converted constants.%T.as_type.7aa, constants.%T.7fb [symbolic = %T.loc8_13.1 (constants.%T.7fb)]
 // CHECK:STDOUT:       %.loc9_29.3: %Less.type = converted constants.%T.as_type.7aa, constants.%T.7fb [symbolic = %T.loc8_13.1 (constants.%T.7fb)]
 // CHECK:STDOUT:       %.loc9_29.4: %Less.type = converted constants.%T.as_type.7aa, constants.%T.7fb [symbolic = %T.loc8_13.1 (constants.%T.7fb)]
-// CHECK:STDOUT:       %specific_impl_fn.loc9_20.1: <specific function> = specific_impl_function %impl.elem0.loc9_20.1, @Less.WithSelf.Lt(constants.%T.7fb) [symbolic = %specific_impl_fn.loc9_20.2 (constants.%specific_impl_fn.f75)]
+// CHECK:STDOUT:       %specific_impl_fn.loc9_20.1: <specific function> = specific_impl_function %impl.elem0.loc9_20.1, @Less.WithSelf.Lt(constants.%T.7fb) [symbolic = %specific_impl_fn.loc9_20.2 (constants.%specific_impl_fn.2e3)]
 // CHECK:STDOUT:       %bound_method.loc9_29: <bound method> = bound_method %.loc9_11.2, %specific_impl_fn.loc9_20.1
 // CHECK:STDOUT:       %Less.WithSelf.Lt.call: init bool = call %bound_method.loc9_29(%.loc9_11.2, %first.ref)
 // CHECK:STDOUT:       %.loc9_30.1: bool = value_of_initializer %Less.WithSelf.Lt.call
@@ -519,7 +529,7 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:
 // CHECK:STDOUT:     !if.then:
 // CHECK:STDOUT:       %true: bool = bool_literal true [concrete = constants.%true]
-// CHECK:STDOUT:       %impl.elem0.loc10: %.e28 = impl_witness_access constants.%Copy.impl_witness.5e1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:       %impl.elem0.loc10: %.68a = impl_witness_access constants.%Copy.impl_witness.5e1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
 // CHECK:STDOUT:       %bound_method.loc10: <bound method> = bound_method %true, %impl.elem0.loc10 [concrete = constants.%bool.as.Copy.impl.Op.bound.1b3]
 // CHECK:STDOUT:       %bool.as.Copy.impl.Op.call.loc10: init bool = call %bound_method.loc10(%true) [concrete = constants.%true]
 // CHECK:STDOUT:       return %bool.as.Copy.impl.Op.call.loc10
@@ -528,7 +538,7 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:       pack_expansion_next
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %false: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:     %impl.elem0.loc12: %.e28 = impl_witness_access constants.%Copy.impl_witness.5e1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:     %impl.elem0.loc12: %.68a = impl_witness_access constants.%Copy.impl_witness.5e1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
 // CHECK:STDOUT:     %bound_method.loc12: <bound method> = bound_method %false, %impl.elem0.loc12 [concrete = constants.%bool.as.Copy.impl.Op.bound.84b]
 // CHECK:STDOUT:     %bool.as.Copy.impl.Op.call.loc12: init bool = call %bound_method.loc12(%false) [concrete = constants.%false]
 // CHECK:STDOUT:     return %bool.as.Copy.impl.Op.call.loc12
@@ -551,7 +561,7 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:   %.loc8_31.2 => constants.%.061
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- nested.carbon
+// CHECK:STDOUT: --- nested.carbon = $nested
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -573,25 +583,25 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:   %require_complete.7b2: <witness> = require_complete_type %pack_type [symbolic]
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
-// CHECK:STDOUT:   %ImplicitAs.type.221: type = facet_type <@ImplicitAs, @ImplicitAs(%i64)> [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.e56: type = facet_type <@ImplicitAs, @ImplicitAs(%i64)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%To) [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.845: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74 = struct_value () [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.227: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.1aa, @Core.IntLiteral.as.ImplicitAs.impl(%int_64) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.55a: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%int_64) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.55a = struct_value () [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.221 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.227) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.da7: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i64, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %.03f: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.da7, %ImplicitAs.facet [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_64) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%To) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.b1b: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.f53, @Core.IntLiteral.as.ImplicitAs.impl(%int_64) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.e56 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.b1b) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.4cd: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i64, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.7ee: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.4cd, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.8f5: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%int_64) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.8f5 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_64) [concrete]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
-// CHECK:STDOUT:   %int_1.d98: %i64 = int_value 1 [concrete]
+// CHECK:STDOUT:   %int_1.836: %i64 = int_value 1 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.edf: @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e74) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.845)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.1aa = impl_witness_table (%Core.import_ref.edf), @Core.IntLiteral.as.ImplicitAs.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -638,13 +648,13 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:     !if.then.loc8:
 // CHECK:STDOUT:       %Consume.ref: %Consume.type = name_ref Consume, file.%Consume.decl [concrete = constants.%Consume]
 // CHECK:STDOUT:       %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:       %impl.elem0: %.03f = impl_witness_access constants.%ImplicitAs.impl_witness.227, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.a1b]
+// CHECK:STDOUT:       %impl.elem0: %.7ee = impl_witness_access constants.%ImplicitAs.impl_witness.b1b, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd]
 // CHECK:STDOUT:       %bound_method.loc9_15.1: <bound method> = bound_method %int_1, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:       %specific_fn: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:       %bound_method.loc9_15.2: <bound method> = bound_method %int_1, %specific_fn [concrete = constants.%bound_method]
-// CHECK:STDOUT:       %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i64 = call %bound_method.loc9_15.2(%int_1) [concrete = constants.%int_1.d98]
-// CHECK:STDOUT:       %.loc9_15.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.d98]
-// CHECK:STDOUT:       %.loc9_15.2: %i64 = converted %int_1, %.loc9_15.1 [concrete = constants.%int_1.d98]
+// CHECK:STDOUT:       %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i64 = call %bound_method.loc9_15.2(%int_1) [concrete = constants.%int_1.836]
+// CHECK:STDOUT:       %.loc9_15.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.836]
+// CHECK:STDOUT:       %.loc9_15.2: %i64 = converted %int_1, %.loc9_15.1 [concrete = constants.%int_1.836]
 // CHECK:STDOUT:       %Consume.call: init %empty_tuple.type = call %Consume.ref(%.loc9_15.2)
 // CHECK:STDOUT:       br !if.else.loc8
 // CHECK:STDOUT:

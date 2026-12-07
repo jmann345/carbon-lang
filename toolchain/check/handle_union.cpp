@@ -78,6 +78,11 @@ auto HandleParseNode(Context& context, Parse::UnionDefinitionStartId node_id)
   // vtable (`virtual` is forbidden for a final class), and
   // `ComputeUnionObjectRepr` checks the block stays empty.
   context.vtable_stack().Push();
+  // Fork (UN-1; UA-3, review fold A-M1): `friend` declarations in a union
+  // body (upstream 5fed32a9a) follow the class rules; `HandleParseNode(
+  // FriendDecl)` appends to this array and the end handler moves it into the
+  // class, as handle_class.cpp does.
+  context.friend_scopes_stack().PushArray();
 
   class_info.body_block_id = context.inst_block_stack().PeekOrAdd();
   return true;
@@ -102,7 +107,15 @@ auto HandleParseNode(Context& context, Parse::UnionDefinitionId node_id)
   context.field_decls_stack().PopArray();
   context.vtable_stack().Pop();
 
-  FinishGenericDefinition(context, context.classes().Get(class_id).generic_id);
+  auto& class_info = context.classes().Get(class_id);
+  class_info.friend_scopes.GrowForInsertCount(
+      context.friend_scopes_stack().PeekArray().size());
+  for (auto friend_scope_id : context.friend_scopes_stack().PeekArray()) {
+    class_info.friend_scopes.Insert(friend_scope_id);
+  }
+  context.friend_scopes_stack().PopArray();
+
+  FinishGenericDefinition(context, class_info.generic_id);
 
   // The decl_name_stack and scopes are popped by `ProcessNodeIds`.
   return true;

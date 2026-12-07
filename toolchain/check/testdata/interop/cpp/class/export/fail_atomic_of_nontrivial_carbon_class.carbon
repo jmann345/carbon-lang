@@ -59,34 +59,41 @@ import Cpp library "atomic.h";
 var destroy_count: i32 = 0;
 class Tracked {
   var x: i32;
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(unused ref self) { destroy_count = 1; }
   }
 }
 
 fn F() {
-  // CHECK:STDERR: fail_atomic_of_nontrivial_carbon_class.carbon:[[@LINE+23]]:17: error: binding pattern has incomplete type `Cpp.atomic` in name binding declaration [IncompleteTypeInBindingDecl]
-  // CHECK:STDERR:   var unused a: Cpp.atomic(Tracked);
-  // CHECK:STDERR:                 ^~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_atomic_of_nontrivial_carbon_class.carbon:[[@LINE-15]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./atomic.h:3:17: note: static assertion failed due to requirement '__is_trivially_copyable(Carbon::Tracked)': atomic requires a trivially copyable type [CppInteropParseError]
-  // CHECK:STDERR:     3 |   static_assert(__is_trivially_copyable(T),
-  // CHECK:STDERR:       |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_atomic_of_nontrivial_carbon_class.carbon:[[@LINE-19]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./atomic.h:2:30: note: in instantiation of template class 'atomic<Carbon::Tracked>' requested here [CppInteropParseNote]
-  // CHECK:STDERR:     2 | template <typename T> struct atomic {
-  // CHECK:STDERR:       |                              ^
-  // CHECK:STDERR: fail_atomic_of_nontrivial_carbon_class.carbon:[[@LINE-23]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./atomic.h:3:17: note: 'Carbon::Tracked' is not trivially copyable [CppInteropParseNote]
-  // CHECK:STDERR:     3 |   static_assert(__is_trivially_copyable(T),
-  // CHECK:STDERR:       |                 ^
-  // CHECK:STDERR: fail_atomic_of_nontrivial_carbon_class.carbon:[[@LINE-27]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./atomic.h:3:17: note: because it has a user-provided destructor [CppInteropParseNote]
-  // CHECK:STDERR:     3 |   static_assert(__is_trivially_copyable(T),
-  // CHECK:STDERR:       |                 ^
-  // CHECK:STDERR: fail_atomic_of_nontrivial_carbon_class.carbon:[[@LINE-27]]:15: note: 'Tracked' defined here [CppInteropParseNote]
-  // CHECK:STDERR:     8 | class Tracked {
-  // CHECK:STDERR:       |               ^
+  // CHECK:STDERR:        ╭─┤ fail_atomic_of_nontrivial_carbon_class.carbon:[[@LINE+30]]:17
+  // CHECK:STDERR:        │ class Tracked {
+  // CHECK:STDERR:        ·               ┬
+  // CHECK:STDERR:        ·               ╰──┤ 'Tracked' defined here [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   var unused a: Cpp.atomic(Tracked);
+  // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: binding pattern has incomplete type `Cpp.atomic` in
+  // CHECK:STDERR:        ·                    ┃        name binding declaration
+  // CHECK:STDERR:        ·                    ┃        [IncompleteTypeInBindingDecl]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ ╭── included from: fail_atomic_of_nontrivial_carbon_class.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./atomic.h
+  // CHECK:STDERR:        │ template <typename T> struct atomic {
+  // CHECK:STDERR:        ·                              ┬
+  // CHECK:STDERR:        ·                              ╰──┤ in instantiation of template class
+  // CHECK:STDERR:        ·                                 │ 'atomic<Carbon::Main::Tracked>' requested here
+  // CHECK:STDERR:        ·                                 │ [CppInteropParseNote]
+  // CHECK:STDERR:        │   static_assert(__is_trivially_copyable(T),
+  // CHECK:STDERR:        ·                 ┬─────────────────────────
+  // CHECK:STDERR:        ·                 ╰──┤ 'Carbon::Main::Tracked' is not trivially copyable
+  // CHECK:STDERR:        ·                 │  │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·                 ╰────┤ because it has a user-provided destructor
+  // CHECK:STDERR:        ·                 │    │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·                 ╰──────┤ static assertion failed due to requirement
+  // CHECK:STDERR:        ·                        │ '__is_trivially_copyable(Carbon::Main::Tracked)':
+  // CHECK:STDERR:        ·                        │ atomic requires a trivially copyable type
+  // CHECK:STDERR:        ·                        │ [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused a: Cpp.atomic(Tracked);
 }
@@ -108,33 +115,40 @@ class Guarded {
   adapt i32;
 }
 
-impl Guarded as Core.Destroy {
+impl Guarded as Core.DestroyImpl {
   fn Op(unused ref self) { adapter_destroy_count = 1; }
 }
 
 fn G() {
-  // CHECK:STDERR: fail_atomic_of_user_destroy_adapter.carbon:[[@LINE+23]]:17: error: binding pattern has incomplete type `Cpp.atomic` in name binding declaration [IncompleteTypeInBindingDecl]
-  // CHECK:STDERR:   var unused g: Cpp.atomic(Guarded);
-  // CHECK:STDERR:                 ^~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_atomic_of_user_destroy_adapter.carbon:[[@LINE-21]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./atomic.h:3:17: note: static assertion failed due to requirement '__is_trivially_copyable(Carbon::Guarded)': atomic requires a trivially copyable type [CppInteropParseError]
-  // CHECK:STDERR:     3 |   static_assert(__is_trivially_copyable(T),
-  // CHECK:STDERR:       |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_atomic_of_user_destroy_adapter.carbon:[[@LINE-25]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./atomic.h:2:30: note: in instantiation of template class 'atomic<Carbon::Guarded>' requested here [CppInteropParseNote]
-  // CHECK:STDERR:     2 | template <typename T> struct atomic {
-  // CHECK:STDERR:       |                              ^
-  // CHECK:STDERR: fail_atomic_of_user_destroy_adapter.carbon:[[@LINE-29]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./atomic.h:3:17: note: 'Carbon::Guarded' is not trivially copyable [CppInteropParseNote]
-  // CHECK:STDERR:     3 |   static_assert(__is_trivially_copyable(T),
-  // CHECK:STDERR:       |                 ^
-  // CHECK:STDERR: fail_atomic_of_user_destroy_adapter.carbon:[[@LINE-33]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./atomic.h:3:17: note: because it has a user-provided destructor [CppInteropParseNote]
-  // CHECK:STDERR:     3 |   static_assert(__is_trivially_copyable(T),
-  // CHECK:STDERR:       |                 ^
-  // CHECK:STDERR: fail_atomic_of_user_destroy_adapter.carbon:[[@LINE-28]]:15: note: 'Guarded' defined here [CppInteropParseNote]
-  // CHECK:STDERR:    13 | class Guarded {
-  // CHECK:STDERR:       |               ^
+  // CHECK:STDERR:        ╭─┤ fail_atomic_of_user_destroy_adapter.carbon:[[@LINE+30]]:17
+  // CHECK:STDERR:        │ class Guarded {
+  // CHECK:STDERR:        ·               ┬
+  // CHECK:STDERR:        ·               ╰──┤ 'Guarded' defined here [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   var unused g: Cpp.atomic(Guarded);
+  // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: binding pattern has incomplete type `Cpp.atomic` in
+  // CHECK:STDERR:        ·                    ┃        name binding declaration
+  // CHECK:STDERR:        ·                    ┃        [IncompleteTypeInBindingDecl]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ ╭── included from: fail_atomic_of_user_destroy_adapter.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./atomic.h
+  // CHECK:STDERR:        │ template <typename T> struct atomic {
+  // CHECK:STDERR:        ·                              ┬
+  // CHECK:STDERR:        ·                              ╰──┤ in instantiation of template class
+  // CHECK:STDERR:        ·                                 │ 'atomic<Carbon::Main::Guarded>' requested here
+  // CHECK:STDERR:        ·                                 │ [CppInteropParseNote]
+  // CHECK:STDERR:        │   static_assert(__is_trivially_copyable(T),
+  // CHECK:STDERR:        ·                 ┬─────────────────────────
+  // CHECK:STDERR:        ·                 ╰──┤ 'Carbon::Main::Guarded' is not trivially copyable
+  // CHECK:STDERR:        ·                 │  │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·                 ╰────┤ because it has a user-provided destructor
+  // CHECK:STDERR:        ·                 │    │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·                 ╰──────┤ static assertion failed due to requirement
+  // CHECK:STDERR:        ·                        │ '__is_trivially_copyable(Carbon::Main::Guarded)':
+  // CHECK:STDERR:        ·                        │ atomic requires a trivially copyable type
+  // CHECK:STDERR:        ·                        │ [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused g: Cpp.atomic(Guarded);
 }
@@ -149,7 +163,7 @@ library "[[@TEST_NAME]]";
 var lib_destroy_count: i32 = 0;
 class Remote {
   var x: i32;
-  impl as Core.Destroy {
+  impl as Core.DestroyImpl {
     fn Op(unused ref self) { lib_destroy_count = 1; }
   }
 }
@@ -170,28 +184,36 @@ import Cpp library "atomic.h";
 // defined-here note points into destroy_lib.carbon, and the autoupdate
 // reconciliation owns its exact placement and rendering.
 fn H() {
-  // CHECK:STDERR: fail_atomic_of_imported_user_destroy.carbon:[[@LINE+23]]:17: error: binding pattern has incomplete type `Cpp.atomic` in name binding declaration [IncompleteTypeInBindingDecl]
-  // CHECK:STDERR:   var unused r: Cpp.atomic(Remote);
-  // CHECK:STDERR:                 ^~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_atomic_of_imported_user_destroy.carbon:[[@LINE-14]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./atomic.h:3:17: note: static assertion failed due to requirement '__is_trivially_copyable(Carbon::Remote)': atomic requires a trivially copyable type [CppInteropParseError]
-  // CHECK:STDERR:     3 |   static_assert(__is_trivially_copyable(T),
-  // CHECK:STDERR:       |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_atomic_of_imported_user_destroy.carbon:[[@LINE-18]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./atomic.h:2:30: note: in instantiation of template class 'atomic<Carbon::Remote>' requested here [CppInteropParseNote]
-  // CHECK:STDERR:     2 | template <typename T> struct atomic {
-  // CHECK:STDERR:       |                              ^
-  // CHECK:STDERR: fail_atomic_of_imported_user_destroy.carbon:[[@LINE-22]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./atomic.h:3:17: note: 'Carbon::Remote' is not trivially copyable [CppInteropParseNote]
-  // CHECK:STDERR:     3 |   static_assert(__is_trivially_copyable(T),
-  // CHECK:STDERR:       |                 ^
-  // CHECK:STDERR: fail_atomic_of_imported_user_destroy.carbon:[[@LINE-26]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./atomic.h:3:17: note: because it has a user-provided destructor [CppInteropParseNote]
-  // CHECK:STDERR:     3 |   static_assert(__is_trivially_copyable(T),
-  // CHECK:STDERR:       |                 ^
-  // CHECK:STDERR: destroy_lib.carbon:8:14: note: 'Remote' defined here [CppInteropParseNote]
-  // CHECK:STDERR:     8 | class Remote {
-  // CHECK:STDERR:       |              ^
+  // CHECK:STDERR:        ╭─┤ fail_atomic_of_imported_user_destroy.carbon:[[@LINE+31]]:17
+  // CHECK:STDERR: ->     │   var unused r: Cpp.atomic(Remote);
+  // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: binding pattern has incomplete type `Cpp.atomic` in
+  // CHECK:STDERR:        ·                    ┃        name binding declaration
+  // CHECK:STDERR:        ·                    ┃        [IncompleteTypeInBindingDecl]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ ╭── included from: fail_atomic_of_imported_user_destroy.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./atomic.h
+  // CHECK:STDERR:        │ template <typename T> struct atomic {
+  // CHECK:STDERR:        ·                              ┬
+  // CHECK:STDERR:        ·                              ╰──┤ in instantiation of template class
+  // CHECK:STDERR:        ·                                 │ 'atomic<Carbon::Main::Remote>' requested here
+  // CHECK:STDERR:        ·                                 │ [CppInteropParseNote]
+  // CHECK:STDERR:        │   static_assert(__is_trivially_copyable(T),
+  // CHECK:STDERR:        ·                 ┬─────────────────────────
+  // CHECK:STDERR:        ·                 ╰──┤ 'Carbon::Main::Remote' is not trivially copyable
+  // CHECK:STDERR:        ·                 │  │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·                 ╰────┤ because it has a user-provided destructor
+  // CHECK:STDERR:        ·                 │    │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·                 ╰──────┤ static assertion failed due to requirement
+  // CHECK:STDERR:        ·                        │ '__is_trivially_copyable(Carbon::Main::Remote)': atomic
+  // CHECK:STDERR:        ·                        │ requires a trivially copyable type
+  // CHECK:STDERR:        ·                        │ [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ destroy_lib.carbon
+  // CHECK:STDERR:        │ class Remote {
+  // CHECK:STDERR:        ·              ┬
+  // CHECK:STDERR:        ·              ╰──┤ 'Remote' defined here [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused r: Cpp.atomic(Remote);
 }

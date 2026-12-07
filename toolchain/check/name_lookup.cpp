@@ -20,6 +20,7 @@
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/name_scope.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
@@ -96,6 +97,99 @@ auto LookupNameInDecl(Context& context, SemIR::LocId loc_id,
   }
 }
 
+// Returns the generic that `inst_id` is attached to, if any.
+static auto GetGenericForInst(Context& context, SemIR::InstId inst_id)
+    -> SemIR::GenericId {
+  auto const_id = context.constant_values().GetAttached(inst_id);
+  if (const_id.has_value() && const_id.is_symbolic()) {
+    if (auto generic_id =
+            context.constant_values().GetSymbolicConstant(const_id).generic_id;
+        generic_id.has_value()) {
+      return generic_id;
+    }
+  }
+  auto type_id = context.insts().GetAttachedType(inst_id);
+  if (type_id.has_value() && type_id.is_symbolic()) {
+    return context.constant_values()
+        .GetSymbolicConstant(context.types().GetConstantId(type_id))
+        .generic_id;
+  }
+  return SemIR::GenericId::None;
+}
+
+// Returns whether `inst_id` is, or is imported from, a `WrapperBinding`.
+static auto IsWrapperBinding(Context& context, SemIR::InstId inst_id) -> bool {
+  auto [canonical_ir, canonical_inst_id] =
+      SemIR::GetCanonicalFileAndInstId(&context.sem_ir(), inst_id);
+  return canonical_ir->insts().Is<SemIR::WrapperBinding>(canonical_inst_id);
+}
+
+auto TryGetLookupResultInCurrentScope(Context& context, SemIR::LocId loc_id,
+                                      SemIR::NameId name_id,
+                                      LookupResult& result) -> bool {
+  if (!result.scope_result.is_found()) {
+    return false;
+  }
+
+  auto target_inst_id = result.scope_result.target_inst_id();
+  if (SemIR::GetConstantValueInSpecific(context.sem_ir(), result.specific_id,
+                                        target_inst_id)
+          .is_constant()) {
+    // Constants don't need any special logic to access them.
+    return true;
+  }
+
+  auto type_id = context.insts().Get(target_inst_id).type_id();
+  if (type_id == SemIR::ErrorInst::TypeId) {
+    return false;
+  }
+
+  if (result.lexical_scope_index.has_value()) {
+    // A non-constant entity in a lexical scope is a local.
+    switch (context.scope_stack().GetNonConstantAccess(
+        result.lexical_scope_index)) {
+      case ScopeStack::NonConstantAccess::Permitted:
+      case ScopeStack::NonConstantAccess::Unevaluated:
+        return true;
+
+      case ScopeStack::NonConstantAccess::Disallowed: {
+        CARBON_DIAGNOSTIC(
+            UncapturedLocal, Error,
+            "cannot reference local `{0}` declared in enclosing scope",
+            SemIR::NameId);
+        CARBON_DIAGNOSTIC_LABEL(UncapturedLocalDecl, Info, "declared here");
+        context.emitter()
+            .Build(loc_id, UncapturedLocal, name_id)
+            .Attach(target_inst_id, UncapturedLocalDecl)
+            .Emit();
+        return false;
+      }
+
+      case ScopeStack::NonConstantAccess::Captured:
+        // TODO: Record the capture and build an instruction to access it.
+        context.TODO(loc_id, "capture of enclosing local");
+        return false;
+    }
+  }
+
+  // A non-constant entity in a non-lexical scope is a global or static
+  // binding.
+  CARBON_DCHECK(IsWrapperBinding(context, target_inst_id),
+                "Unexpected non-constant entity in non-lexical scope: {0}",
+                context.insts().Get(target_inst_id));
+
+  if (result.specific_id.has_value()) {
+    context.TODO(loc_id, "non-constant `let` binding in generic");
+    return false;
+  }
+
+  auto global_ref_id = AddInst<SemIR::GlobalRef>(
+      context, loc_id, {.type_id = type_id, .inst_id = target_inst_id});
+  result.scope_result = SemIR::ScopeLookupResult::MakeFound(
+      global_ref_id, result.scope_result.access_kind());
+  return true;
+}
+
 auto LookupUnqualifiedName(Context& context, SemIR::LocId loc_id,
                            SemIR::NameId name_id, bool required)
     -> LookupResult {
@@ -103,9 +197,10 @@ auto LookupUnqualifiedName(Context& context, SemIR::LocId loc_id,
 
   // Find the results from ancestor lexical scopes. These will be combined with
   // results from non-lexical scopes such as namespaces and classes.
-  auto [lexical_result, non_lexical_scopes] =
+  auto [lexical_lookup_result, non_lexical_scopes] =
       context.scope_stack().LookupInLexicalScopes(
           name_id, loc_id, IsCurrentPositionReachable(context));
+  auto lexical_result = lexical_lookup_result.inst_id;
 
   // Walk the non-lexical scopes and perform lookups into each of them.
   for (auto [index, lookup_scope_id, specific_id] :
@@ -156,12 +251,22 @@ auto LookupUnqualifiedName(Context& context, SemIR::LocId loc_id,
   }
 
   if (lexical_result.has_value()) {
-    // A lexical scope never needs an associated specific. If there's a
-    // lexically enclosing generic, then it also encloses the point of use of
-    // the name.
-    return {.specific_id = SemIR::SpecificId::None,
+    // If the instruction belongs to an enclosing generic rather than the
+    // current generic, pair it with the enclosing generic's self-specific.
+    auto specific_id = SemIR::SpecificId::None;
+    auto decl_generic_id = GetGenericForInst(context, lexical_result);
+    auto current_generic_id =
+        context.generic_region_stack().Empty()
+            ? SemIR::GenericId::None
+            : context.generic_region_stack().PeekPendingGeneric().generic_id;
+    if (decl_generic_id.has_value() && decl_generic_id != current_generic_id) {
+      specific_id = context.generics().GetSelfSpecific(decl_generic_id);
+    }
+
+    return {.specific_id = specific_id,
             .scope_result = SemIR::ScopeLookupResult::MakeFound(
-                lexical_result, SemIR::AccessKind::Public)};
+                lexical_result, SemIR::AccessKind::Public),
+            .lexical_scope_index = lexical_lookup_result.scope_index};
   }
 
   // We didn't find anything at all.
@@ -212,21 +317,33 @@ static auto DiagnoseInvalidQualifiedNameAccess(
   // TODO: Will an access scope always be a type? Should we support access
   // within `impl` scopes?
   auto scope_type_id =
-      context.types().GetTypeIdForTypeConstantId(access_info.constant_id);
+      context.types().TryGetTypeIdForTypeConstantId(access_info.constant_id);
 
   if (access_kind == SemIR::AccessKind::Private && is_parent_access) {
     // TODO: Do we need to support parent access for entities other than
     // classes?
-    auto class_type = context.constant_values().GetInstAs<SemIR::ClassType>(
-        access_info.constant_id);
-    const auto& class_info = context.classes().Get(class_type.class_id);
+    auto class_id = SemIR::ClassId::None;
+    auto specific_id = SemIR::SpecificId::None;
+    auto inst = context.constant_values().GetInst(access_info.constant_id);
+    if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
+      class_id = class_type->class_id;
+      specific_id = class_type->specific_id;
+    } else if (auto param_class_type =
+                   context.insts().TryGetAs<SemIR::ParameterizedClassType>(
+                       context.types().GetTypeInstId(inst.type_id()))) {
+      class_id = param_class_type->class_id;
+    } else {
+      CARBON_FATAL("Expected either ClassType or ParameterizedClassType");
+    }
+
+    const auto& class_info = context.classes().Get(class_id);
 
     if (auto base_type_id =
-            class_info.GetBaseType(context.sem_ir(), class_type.specific_id);
+            class_info.GetBaseType(context.sem_ir(), specific_id);
         base_type_id.has_value()) {
       scope_type_id = base_type_id;
-    } else if (auto adapted_type_id = class_info.GetAdaptedType(
-                   context.sem_ir(), class_type.specific_id);
+    } else if (auto adapted_type_id =
+                   class_info.GetAdaptedType(context.sem_ir(), specific_id);
                adapted_type_id.has_value()) {
       scope_type_id = adapted_type_id;
     } else {
@@ -238,11 +355,11 @@ static auto DiagnoseInvalidQualifiedNameAccess(
       ClassInvalidMemberAccess, Error,
       "cannot access {0:private|protected} member `{1}` of type {2}",
       Diagnostics::BoolAsSelect, SemIR::NameId, SemIR::TypeId);
-  CARBON_DIAGNOSTIC(ClassMemberDeclaration, Note, "declared here");
+  CARBON_DIAGNOSTIC_LABEL(ClassMemberDeclaration, Info, "declared here");
   context.emitter()
       .Build(loc_id, ClassInvalidMemberAccess,
              access_kind == SemIR::AccessKind::Private, name_id, scope_type_id)
-      .Note(member_loc_id, ClassMemberDeclaration)
+      .Attach(member_loc_id, ClassMemberDeclaration)
       .Emit();
 }
 
@@ -338,11 +455,11 @@ auto AppendLookupScopesForConstant(Context& context, SemIR::LocId loc_id,
       RequireCompleteType(
           context, context.types().GetTypeIdForTypeConstantId(lookup_const_id),
           loc_id, [&](auto& builder) {
-            CARBON_DIAGNOSTIC(QualifiedExprInIncompleteClassScope, Context,
-                              "member access into incomplete class {0}",
-                              InstIdAsType);
-            builder.Context(loc_id, QualifiedExprInIncompleteClassScope,
-                            lookup_inst_id);
+            CARBON_DIAGNOSTIC_CONTEXT(QualifiedExprInIncompleteClassScope,
+                                      "member access into incomplete class {0}",
+                                      InstIdAsType);
+            builder.Attach(loc_id, QualifiedExprInIncompleteClassScope,
+                           lookup_inst_id);
           });
     }
     auto& class_info = context.classes().Get(class_ty->class_id);
@@ -366,12 +483,12 @@ auto AppendLookupScopesForConstant(Context& context, SemIR::LocId loc_id,
               context,
               context.types().GetTypeIdForTypeConstantId(lookup_const_id),
               loc_id, [&](auto& builder) {
-                CARBON_DIAGNOSTIC(
-                    QualifiedExprInIncompleteFacetTypeScope, Context,
+                CARBON_DIAGNOSTIC_CONTEXT(
+                    QualifiedExprInIncompleteFacetTypeScope,
                     "member access into incomplete facet type {0}",
                     InstIdAsType);
-                builder.Context(loc_id, QualifiedExprInIncompleteFacetTypeScope,
-                                lookup_inst_id);
+                builder.Attach(loc_id, QualifiedExprInIncompleteFacetTypeScope,
+                               lookup_inst_id);
               })) {
         // Lookup into this scope should fail without producing an error since
         // `RequireCompleteFacetType` has already issued a diagnostic.
@@ -706,10 +823,11 @@ auto DiagnoseDuplicateName(Context& context, SemIR::NameId name_id,
   CARBON_DIAGNOSTIC(NameDeclDuplicate, Error,
                     "duplicate name `{0}` being declared in the same scope",
                     SemIR::NameId);
-  CARBON_DIAGNOSTIC(NameDeclPrevious, Note, "name is previously declared here");
+  CARBON_DIAGNOSTIC_LABEL(NameDeclPrevious, Info,
+                          "name is previously declared here");
   context.emitter()
       .Build(dup_def, NameDeclDuplicate, name_id)
-      .Note(prev_def, NameDeclPrevious)
+      .Attach(prev_def, NameDeclPrevious)
       .Emit();
 }
 
@@ -720,10 +838,10 @@ auto DiagnosePoisonedName(Context& context, SemIR::NameId name_id,
                "Trying to diagnose poisoned name with no poisoning location");
   CARBON_DIAGNOSTIC(NameUseBeforeDecl, Error,
                     "name `{0}` used before it was declared", SemIR::NameId);
-  CARBON_DIAGNOSTIC(NameUseBeforeDeclNote, Note, "declared here");
+  CARBON_DIAGNOSTIC_LABEL(NameUseBeforeDeclNote, Info, "declared here");
   context.emitter()
       .Build(poisoning_loc_id, NameUseBeforeDecl, name_id)
-      .Note(decl_name_loc_id, NameUseBeforeDeclNote)
+      .Attach(decl_name_loc_id, NameUseBeforeDeclNote)
       .Emit();
 }
 

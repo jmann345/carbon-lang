@@ -22,9 +22,11 @@ template constraint HasGet {
 }
 
 class Lacking {
-  // CHECK:STDERR: fail_missing.carbon:[[@LINE+4]]:12: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   fn Other(self) -> i32 { return 0; }
-  // CHECK:STDERR:            ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_missing.carbon:[[@LINE+6]]:12
+  // CHECK:STDERR: ->     │   fn Other(self) -> i32 { return 0; }
+  // CHECK:STDERR:        ·            ━━┳━
+  // CHECK:STDERR:        ·              ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn Other(self) -> i32 { return 0; }
 }
@@ -32,18 +34,25 @@ class Lacking {
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 fn Test(l: Lacking) -> i32 {
-  // CHECK:STDERR: fail_missing.carbon:[[@LINE+13]]:10: error: cannot convert type `Lacking` into type implementing `HasGet` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   return CallGet(l);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_missing.carbon:[[@LINE+10]]:10: note: type `Lacking` has no member named `Get` required by template constraint `HasGet` [StructuralMemberMissing]
-  // CHECK:STDERR:   return CallGet(l);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_missing.carbon:[[@LINE-20]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn Get(self) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_missing.carbon:[[@LINE-12]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_missing.carbon:[[@LINE+20]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·   ──────────┬─────────
+  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
+  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallGet(l);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `Lacking` into type implementing
+  // CHECK:STDERR:        ·          │  ┃        `HasGet`
+  // CHECK:STDERR:        ·          │  ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ╰────┤ type `Lacking` has no member named `Get` required by template
+  // CHECK:STDERR:        ·               │ constraint `HasGet`
+  // CHECK:STDERR:        ·               │ [StructuralMemberMissing]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return CallGet(l);
 }
@@ -56,9 +65,11 @@ template constraint HasGet {
 }
 
 class C {
-  // CHECK:STDERR: fail_wrong_return.carbon:[[@LINE+4]]:10: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   fn Get(self) -> bool { return true; }
-  // CHECK:STDERR:          ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_wrong_return.carbon:[[@LINE+6]]:10
+  // CHECK:STDERR: ->     │   fn Get(self) -> bool { return true; }
+  // CHECK:STDERR:        ·          ━━┳━
+  // CHECK:STDERR:        ·            ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn Get(self) -> bool { return true; }
 }
@@ -66,18 +77,27 @@ class C {
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 fn Test(c: C) -> i32 {
-  // CHECK:STDERR: fail_wrong_return.carbon:[[@LINE+13]]:10: error: cannot convert type `C` into type implementing `HasGet` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   return CallGet(c);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_wrong_return.carbon:[[@LINE-9]]:3: note: member `Get` of type `C` does not match the signature required by template constraint `HasGet` [StructuralMemberMismatch]
-  // CHECK:STDERR:   fn Get(self) -> bool { return true; }
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_wrong_return.carbon:[[@LINE-20]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn Get(self) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_wrong_return.carbon:[[@LINE-12]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_wrong_return.carbon:[[@LINE+22]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·   ──────────┬─────────
+  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   fn Get(self) -> bool { return true; }
+  // CHECK:STDERR:        ·   ┬─────────────────────
+  // CHECK:STDERR:        ·   ╰──┤ member `Get` of type `C` does not match the signature required by
+  // CHECK:STDERR:        ·      │ template constraint `HasGet`
+  // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
+  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallGet(c);
+  // CHECK:STDERR:        ·          ━━━━┳━━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: cannot convert type `C` into type implementing `HasGet`
+  // CHECK:STDERR:        ·                 ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return CallGet(c);
 }
@@ -91,9 +111,11 @@ template constraint HasGet {
 }
 
 class C {
-  // CHECK:STDERR: fail_wrong_self.carbon:[[@LINE+4]]:10: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   fn Get(ref self) -> i32 { return 1; }
-  // CHECK:STDERR:          ^~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_wrong_self.carbon:[[@LINE+6]]:10
+  // CHECK:STDERR: ->     │   fn Get(ref self) -> i32 { return 1; }
+  // CHECK:STDERR:        ·          ━━━━┳━━━
+  // CHECK:STDERR:        ·              ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn Get(ref self) -> i32 { return 1; }
 }
@@ -101,18 +123,27 @@ class C {
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 fn Test(c: C) -> i32 {
-  // CHECK:STDERR: fail_wrong_self.carbon:[[@LINE+13]]:10: error: cannot convert type `C` into type implementing `HasGet` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   return CallGet(c);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_wrong_self.carbon:[[@LINE-9]]:3: note: member `Get` of type `C` does not match the signature required by template constraint `HasGet` [StructuralMemberMismatch]
-  // CHECK:STDERR:   fn Get(ref self) -> i32 { return 1; }
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_wrong_self.carbon:[[@LINE-20]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn Get(self) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_wrong_self.carbon:[[@LINE-12]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_wrong_self.carbon:[[@LINE+22]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·   ──────────┬─────────
+  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   fn Get(ref self) -> i32 { return 1; }
+  // CHECK:STDERR:        ·   ┬────────────────────────
+  // CHECK:STDERR:        ·   ╰──┤ member `Get` of type `C` does not match the signature required by
+  // CHECK:STDERR:        ·      │ template constraint `HasGet`
+  // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
+  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallGet(c);
+  // CHECK:STDERR:        ·          ━━━━┳━━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: cannot convert type `C` into type implementing `HasGet`
+  // CHECK:STDERR:        ·                 ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return CallGet(c);
 }
@@ -136,18 +167,27 @@ class C {
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 fn Test(c: C) -> i32 {
-  // CHECK:STDERR: fail_static_for_method.carbon:[[@LINE+13]]:10: error: cannot convert type `C` into type implementing `HasGet` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   return CallGet(c);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_static_for_method.carbon:[[@LINE-9]]:3: note: member `Get` of type `C` does not match the signature required by template constraint `HasGet` [StructuralMemberMismatch]
-  // CHECK:STDERR:   fn Get(unused c: C) -> i32 { return 1; }
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_static_for_method.carbon:[[@LINE-16]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn Get(self) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_static_for_method.carbon:[[@LINE-12]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_static_for_method.carbon:[[@LINE+22]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·   ──────────┬─────────
+  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   fn Get(unused c: C) -> i32 { return 1; }
+  // CHECK:STDERR:        ·   ┬───────────────────────────
+  // CHECK:STDERR:        ·   ╰──┤ member `Get` of type `C` does not match the signature required by
+  // CHECK:STDERR:        ·      │ template constraint `HasGet`
+  // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
+  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallGet(c);
+  // CHECK:STDERR:        ·          ━━━━┳━━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: cannot convert type `C` into type implementing `HasGet`
+  // CHECK:STDERR:        ·                 ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return CallGet(c);
 }
@@ -160,9 +200,11 @@ template constraint HasGet {
 }
 
 class C {
-  // CHECK:STDERR: fail_wrong_arity.carbon:[[@LINE+4]]:10: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   fn Get(self, n: i32) -> i32 { return n; }
-  // CHECK:STDERR:          ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_wrong_arity.carbon:[[@LINE+6]]:10
+  // CHECK:STDERR: ->     │   fn Get(self, n: i32) -> i32 { return n; }
+  // CHECK:STDERR:        ·          ━━┳━
+  // CHECK:STDERR:        ·            ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn Get(self, n: i32) -> i32 { return n; }
 }
@@ -170,18 +212,27 @@ class C {
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 fn Test(c: C) -> i32 {
-  // CHECK:STDERR: fail_wrong_arity.carbon:[[@LINE+13]]:10: error: cannot convert type `C` into type implementing `HasGet` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   return CallGet(c);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_wrong_arity.carbon:[[@LINE-9]]:3: note: member `Get` of type `C` does not match the signature required by template constraint `HasGet` [StructuralMemberMismatch]
-  // CHECK:STDERR:   fn Get(self, n: i32) -> i32 { return n; }
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_wrong_arity.carbon:[[@LINE-20]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn Get(self) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_wrong_arity.carbon:[[@LINE-12]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_wrong_arity.carbon:[[@LINE+22]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·   ──────────┬─────────
+  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   fn Get(self, n: i32) -> i32 { return n; }
+  // CHECK:STDERR:        ·   ┬────────────────────────────
+  // CHECK:STDERR:        ·   ╰──┤ member `Get` of type `C` does not match the signature required by
+  // CHECK:STDERR:        ·      │ template constraint `HasGet`
+  // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
+  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallGet(c);
+  // CHECK:STDERR:        ·          ━━━━┳━━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: cannot convert type `C` into type implementing `HasGet`
+  // CHECK:STDERR:        ·                 ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return CallGet(c);
 }
@@ -202,9 +253,11 @@ template constraint HasF {
 class C {}
 
 impl C as A {
-  // CHECK:STDERR: fail_external_impl.carbon:[[@LINE+4]]:8: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   fn F(self) {}
-  // CHECK:STDERR:        ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_external_impl.carbon:[[@LINE+6]]:8
+  // CHECK:STDERR: ->     │   fn F(self) {}
+  // CHECK:STDERR:        ·        ━━┳━
+  // CHECK:STDERR:        ·          ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self) {}
 }
@@ -212,18 +265,23 @@ impl C as A {
 fn CallF[template T: HasF](x: T) { x.F(); }
 
 fn Test(c: C) {
-  // CHECK:STDERR: fail_external_impl.carbon:[[@LINE+13]]:3: error: cannot convert type `C` into type implementing `HasF` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   CallF(c);
-  // CHECK:STDERR:   ^~~~~~~~
-  // CHECK:STDERR: fail_external_impl.carbon:[[@LINE+10]]:3: note: type `C` has no member named `F` required by template constraint `HasF` [StructuralMemberMissing]
-  // CHECK:STDERR:   CallF(c);
-  // CHECK:STDERR:   ^~~~~~~~
-  // CHECK:STDERR: fail_external_impl.carbon:[[@LINE-22]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn F(self);
-  // CHECK:STDERR:   ^~~~~~~~~~~
-  // CHECK:STDERR: fail_external_impl.carbon:[[@LINE-12]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn CallF[template T: HasF](x: T) { x.F(); }
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_external_impl.carbon:[[@LINE+18]]:3
+  // CHECK:STDERR:        │   fn F(self);
+  // CHECK:STDERR:        ·   ─────┬─────
+  // CHECK:STDERR:        ·        ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn CallF[template T: HasF](x: T) { x.F(); }
+  // CHECK:STDERR:        · ─────────────────┬────────────────
+  // CHECK:STDERR:        ·                  ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                     │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   CallF(c);
+  // CHECK:STDERR:        ·   ┳━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `C` into type implementing `HasF`
+  // CHECK:STDERR:        ·   │  ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·   ╰────┤ type `C` has no member named `F` required by template constraint `HasF`
+  // CHECK:STDERR:        ·        │ [StructuralMemberMissing]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   CallF(c);
 }
@@ -237,9 +295,11 @@ template constraint HasGet {
 }
 
 class C {
-  // CHECK:STDERR: fail_private.carbon:[[@LINE+4]]:18: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   private fn Get(self) -> i32 { return 1; }
-  // CHECK:STDERR:                  ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_private.carbon:[[@LINE+6]]:18
+  // CHECK:STDERR: ->     │   private fn Get(self) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                  ━━┳━
+  // CHECK:STDERR:        ·                    ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   private fn Get(self) -> i32 { return 1; }
 }
@@ -247,18 +307,24 @@ class C {
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 fn Test(c: C) -> i32 {
-  // CHECK:STDERR: fail_private.carbon:[[@LINE+13]]:10: error: cannot convert type `C` into type implementing `HasGet` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   return CallGet(c);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_private.carbon:[[@LINE+10]]:10: note: member `Get` of type `C` is private here and cannot satisfy template constraint `HasGet` [StructuralMemberInaccessible]
-  // CHECK:STDERR:   return CallGet(c);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_private.carbon:[[@LINE-20]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn Get(self) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_private.carbon:[[@LINE-12]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_private.carbon:[[@LINE+19]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·   ──────────┬─────────
+  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
+  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallGet(c);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `C` into type implementing `HasGet`
+  // CHECK:STDERR:        ·          │  ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ╰────┤ member `Get` of type `C` is private here and cannot satisfy
+  // CHECK:STDERR:        ·               │ template constraint `HasGet`
+  // CHECK:STDERR:        ·               │ [StructuralMemberInaccessible]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return CallGet(c);
 }
@@ -272,14 +338,18 @@ template constraint HasGet {
 }
 
 class C {
-  // CHECK:STDERR: fail_overload_set.carbon:[[@LINE+4]]:19: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   overload fn Get(self) -> i32 { return 1; }
-  // CHECK:STDERR:                   ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_overload_set.carbon:[[@LINE+6]]:19
+  // CHECK:STDERR: ->     │   overload fn Get(self) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                   ━━┳━
+  // CHECK:STDERR:        ·                     ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   overload fn Get(self) -> i32 { return 1; }
-  // CHECK:STDERR: fail_overload_set.carbon:[[@LINE+4]]:19: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   overload fn Get(self, n: i32) -> i32 { return n; }
-  // CHECK:STDERR:                   ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_overload_set.carbon:[[@LINE+6]]:19
+  // CHECK:STDERR: ->     │   overload fn Get(self, n: i32) -> i32 { return n; }
+  // CHECK:STDERR:        ·                   ━━┳━
+  // CHECK:STDERR:        ·                     ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   overload fn Get(self, n: i32) -> i32 { return n; }
 }
@@ -287,18 +357,24 @@ class C {
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 fn Test(c: C) -> i32 {
-  // CHECK:STDERR: fail_overload_set.carbon:[[@LINE+13]]:10: error: cannot convert type `C` into type implementing `HasGet` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   return CallGet(c);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_overload_set.carbon:[[@LINE+10]]:10: note: member `Get` of type `C` does not match the signature required by template constraint `HasGet` [StructuralMemberMismatch]
-  // CHECK:STDERR:   return CallGet(c);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_overload_set.carbon:[[@LINE-25]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn Get(self) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_overload_set.carbon:[[@LINE-12]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_overload_set.carbon:[[@LINE+19]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·   ──────────┬─────────
+  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
+  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallGet(c);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `C` into type implementing `HasGet`
+  // CHECK:STDERR:        ·          │  ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ╰────┤ member `Get` of type `C` does not match the signature required
+  // CHECK:STDERR:        ·               │ by template constraint `HasGet`
+  // CHECK:STDERR:        ·               │ [StructuralMemberMismatch]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return CallGet(c);
 }
@@ -314,22 +390,30 @@ template constraint HasGet {
 
 class Inc;
 
-// CHECK:STDERR: fail_incomplete.carbon:[[@LINE+4]]:6: warning: binding `T` unused [UnusedBinding]
-// CHECK:STDERR: fn F(template T: HasGet) {}
-// CHECK:STDERR:      ^~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_incomplete.carbon:[[@LINE+6]]:6
+// CHECK:STDERR: ->     │ fn F(template T: HasGet) {}
+// CHECK:STDERR:        ·      ━━━━━━━━━┳━━━━━━━━
+// CHECK:STDERR:        ·               ┗━━┫ warning: binding `T` unused [UnusedBinding]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(template T: HasGet) {}
 
 fn Test() {
-  // CHECK:STDERR: fail_incomplete.carbon:[[@LINE+10]]:3: error: incomplete type `Inc` cannot satisfy template constraint `HasGet` [StructuralRequirementIncompleteType]
-  // CHECK:STDERR:   F(Inc);
-  // CHECK:STDERR:   ^~~~~~
-  // CHECK:STDERR: fail_incomplete.carbon:[[@LINE-12]]:1: note: class was forward declared here [ClassForwardDeclaredHere]
-  // CHECK:STDERR: class Inc;
-  // CHECK:STDERR: ^~~~~~~~~~
-  // CHECK:STDERR: fail_incomplete.carbon:[[@LINE-9]]:6: note: initializing generic parameter `T` declared here [InitializingGenericParam]
-  // CHECK:STDERR: fn F(template T: HasGet) {}
-  // CHECK:STDERR:      ^~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete.carbon:[[@LINE+16]]:3
+  // CHECK:STDERR:        │ class Inc;
+  // CHECK:STDERR:        · ─────┬────
+  // CHECK:STDERR:        ·      ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn F(template T: HasGet) {}
+  // CHECK:STDERR:        ·      ─────────┬────────
+  // CHECK:STDERR:        ·               ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                  │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(Inc);
+  // CHECK:STDERR:        ·   ━┳━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: incomplete type `Inc` cannot satisfy template constraint `HasGet`
+  // CHECK:STDERR:        ·       ┃        [StructuralRequirementIncompleteType]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   F(Inc);
 }
@@ -352,40 +436,59 @@ class Inc;
 class Impl;
 impl Impl as I {}
 
-// CHECK:STDERR: fail_incomplete_and_interface.carbon:[[@LINE+4]]:6: warning: binding `T` unused [UnusedBinding]
-// CHECK:STDERR: fn F(template T: HasGet & I) {}
-// CHECK:STDERR:      ^~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_incomplete_and_interface.carbon:[[@LINE+6]]:6
+// CHECK:STDERR: ->     │ fn F(template T: HasGet & I) {}
+// CHECK:STDERR:        ·      ━━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        ·                 ┗━━┫ warning: binding `T` unused [UnusedBinding]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(template T: HasGet & I) {}
 
 fn Test() {
-  // CHECK:STDERR: fail_incomplete_and_interface.carbon:[[@LINE+17]]:3: error: incomplete type `Inc` cannot satisfy template constraint `HasGet` [StructuralRequirementIncompleteType]
-  // CHECK:STDERR:   F(Inc);
-  // CHECK:STDERR:   ^~~~~~
-  // CHECK:STDERR: fail_incomplete_and_interface.carbon:[[@LINE-15]]:1: note: class was forward declared here [ClassForwardDeclaredHere]
-  // CHECK:STDERR: class Inc;
-  // CHECK:STDERR: ^~~~~~~~~~
-  // CHECK:STDERR: fail_incomplete_and_interface.carbon:[[@LINE-9]]:6: note: initializing generic parameter `T` declared here [InitializingGenericParam]
-  // CHECK:STDERR: fn F(template T: HasGet & I) {}
-  // CHECK:STDERR:      ^~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_and_interface.carbon:[[@LINE+28]]:3
+  // CHECK:STDERR:        │ class Inc;
+  // CHECK:STDERR:        · ─────┬────
+  // CHECK:STDERR:        ·      ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn F(template T: HasGet & I) {}
+  // CHECK:STDERR:        ·      ───────────┬──────────
+  // CHECK:STDERR:        ·                 ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                    │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(Inc);
+  // CHECK:STDERR:        ·   ━┳━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: incomplete type `Inc` cannot satisfy template constraint `HasGet`
+  // CHECK:STDERR:        ·       ┃        [StructuralRequirementIncompleteType]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_incomplete_and_interface.carbon:[[@LINE+7]]:3: error: cannot convert type `Inc` into type implementing `I & HasGet` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   F(Inc);
-  // CHECK:STDERR:   ^~~~~~
-  // CHECK:STDERR: fail_incomplete_and_interface.carbon:[[@LINE-16]]:6: note: initializing generic parameter `T` declared here [InitializingGenericParam]
-  // CHECK:STDERR: fn F(template T: HasGet & I) {}
-  // CHECK:STDERR:      ^~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_and_interface.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn F(template T: HasGet & I) {}
+  // CHECK:STDERR:        ·      ───────────┬──────────
+  // CHECK:STDERR:        ·                 ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                    │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(Inc);
+  // CHECK:STDERR:        ·   ━━━┳━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `Inc` into type implementing `I & HasGet`
+  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   F(Inc);
-  // CHECK:STDERR: fail_incomplete_and_interface.carbon:[[@LINE+10]]:3: error: incomplete type `Impl` cannot satisfy template constraint `HasGet` [StructuralRequirementIncompleteType]
-  // CHECK:STDERR:   F(Impl);
-  // CHECK:STDERR:   ^~~~~~~
-  // CHECK:STDERR: fail_incomplete_and_interface.carbon:[[@LINE-31]]:1: note: class was forward declared here [ClassForwardDeclaredHere]
-  // CHECK:STDERR: class Impl;
-  // CHECK:STDERR: ^~~~~~~~~~~
-  // CHECK:STDERR: fail_incomplete_and_interface.carbon:[[@LINE-27]]:6: note: initializing generic parameter `T` declared here [InitializingGenericParam]
-  // CHECK:STDERR: fn F(template T: HasGet & I) {}
-  // CHECK:STDERR:      ^~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_and_interface.carbon:[[@LINE+16]]:3
+  // CHECK:STDERR:        │ class Impl;
+  // CHECK:STDERR:        · ─────┬─────
+  // CHECK:STDERR:        ·      ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn F(template T: HasGet & I) {}
+  // CHECK:STDERR:        ·      ───────────┬──────────
+  // CHECK:STDERR:        ·                 ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                    │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(Impl);
+  // CHECK:STDERR:        ·   ┳━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: incomplete type `Impl` cannot satisfy template constraint `HasGet`
+  // CHECK:STDERR:        ·      ┃        [StructuralRequirementIncompleteType]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   F(Impl);
 }
@@ -402,19 +505,28 @@ class Inc;
 class Box(template T: HasGet) {}
 
 fn Test() {
-  // CHECK:STDERR: fail_incomplete_class_param.carbon:[[@LINE+14]]:10: error: incomplete type `Inc` cannot satisfy template constraint `HasGet` [StructuralRequirementIncompleteType]
-  // CHECK:STDERR:   var b: Box(Inc) = {};
-  // CHECK:STDERR:          ^~~~~~~~
-  // CHECK:STDERR: fail_incomplete_class_param.carbon:[[@LINE-8]]:1: note: class was forward declared here [ClassForwardDeclaredHere]
-  // CHECK:STDERR: class Inc;
-  // CHECK:STDERR: ^~~~~~~~~~
-  // CHECK:STDERR: fail_incomplete_class_param.carbon:[[@LINE-9]]:11: note: initializing generic parameter `T` declared here [InitializingGenericParam]
-  // CHECK:STDERR: class Box(template T: HasGet) {}
-  // CHECK:STDERR:           ^~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_class_param.carbon:[[@LINE+23]]:10
+  // CHECK:STDERR:        │ class Inc;
+  // CHECK:STDERR:        · ─────┬────
+  // CHECK:STDERR:        ·      ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        │
+  // CHECK:STDERR:        │ class Box(template T: HasGet) {}
+  // CHECK:STDERR:        ·           ─────────┬────────
+  // CHECK:STDERR:        ·                    ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                       │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   var b: Box(Inc) = {};
+  // CHECK:STDERR:        ·          ┳━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: incomplete type `Inc` cannot satisfy template constraint
+  // CHECK:STDERR:        ·             ┃        `HasGet`
+  // CHECK:STDERR:        ·             ┃        [StructuralRequirementIncompleteType]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_incomplete_class_param.carbon:[[@LINE+4]]:7: warning: binding `b` unused [UnusedBinding]
-  // CHECK:STDERR:   var b: Box(Inc) = {};
-  // CHECK:STDERR:       ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_class_param.carbon:[[@LINE+6]]:7
+  // CHECK:STDERR: ->     │   var b: Box(Inc) = {};
+  // CHECK:STDERR:        ·       ━━━━━┳━━━━━
+  // CHECK:STDERR:        ·            ┗━━┫ warning: binding `b` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var b: Box(Inc) = {};
 }
@@ -431,9 +543,11 @@ template constraint HasGet {
 }
 
 base class B {
-  // CHECK:STDERR: fail_private_base.carbon:[[@LINE+4]]:18: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   private fn Get(self) -> i32 { return 1; }
-  // CHECK:STDERR:                  ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_private_base.carbon:[[@LINE+6]]:18
+  // CHECK:STDERR: ->     │   private fn Get(self) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                  ━━┳━
+  // CHECK:STDERR:        ·                    ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   private fn Get(self) -> i32 { return 1; }
 }
@@ -445,18 +559,24 @@ class C {
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 fn Test(c: C) -> i32 {
-  // CHECK:STDERR: fail_private_base.carbon:[[@LINE+13]]:10: error: cannot convert type `C` into type implementing `HasGet` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   return CallGet(c);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_private_base.carbon:[[@LINE+10]]:10: note: member `Get` of type `C` is private here and cannot satisfy template constraint `HasGet` [StructuralMemberInaccessible]
-  // CHECK:STDERR:   return CallGet(c);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_private_base.carbon:[[@LINE-24]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn Get(self) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_private_base.carbon:[[@LINE-12]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_private_base.carbon:[[@LINE+19]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·   ──────────┬─────────
+  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
+  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallGet(c);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `C` into type implementing `HasGet`
+  // CHECK:STDERR:        ·          │  ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ╰────┤ member `Get` of type `C` is private here and cannot satisfy
+  // CHECK:STDERR:        ·               │ template constraint `HasGet`
+  // CHECK:STDERR:        ·               │ [StructuralMemberInaccessible]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return CallGet(c);
 }
@@ -486,24 +606,35 @@ class D {
 }
 
 impl forall [template T: HasF] T as A {
-  // CHECK:STDERR: fail_alias_cycle.carbon:[[@LINE+4]]:8: warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:   fn F(self) {}
-  // CHECK:STDERR:        ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_alias_cycle.carbon:[[@LINE+6]]:8
+  // CHECK:STDERR: ->     │   fn F(self) {}
+  // CHECK:STDERR:        ·        ━━┳━
+  // CHECK:STDERR:        ·          ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self) {}
 }
 
 fn Test(d: D) {
-  // CHECK:STDERR: fail_alias_cycle.carbon:[[@LINE+11]]:3: error: cycle found in search for impl of `A` for type `D` [ImplLookupCycle]
-  // CHECK:STDERR:   d.F();
-  // CHECK:STDERR:   ^~~
-  // CHECK:STDERR: fail_alias_cycle.carbon:[[@LINE-12]]:1: note: determining if this impl clause matches [ImplLookupCycleNote]
-  // CHECK:STDERR: impl forall [template T: HasF] T as A {
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_alias_cycle.carbon:[[@LINE+20]]:3
+  // CHECK:STDERR:        │ impl forall [template T: HasF] T as A {
+  // CHECK:STDERR:        · ───────────────────┬───────────────────
+  // CHECK:STDERR:        ·                    ╰──┤ determining if this impl clause matches
+  // CHECK:STDERR:        ·                       │ [ImplLookupCycleNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   d.F();
+  // CHECK:STDERR:        ·   ━┳━
+  // CHECK:STDERR:        ·    ┗━━┫ error: cycle found in search for impl of `A` for type `D`
+  // CHECK:STDERR:        ·       ┃        [ImplLookupCycle]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_alias_cycle.carbon:[[@LINE+4]]:3: error: cannot access member of interface `A` in type `D` that does not implement that interface [MissingImplInMemberAccess]
-  // CHECK:STDERR:   d.F();
-  // CHECK:STDERR:   ^~~
+  // CHECK:STDERR:        ╭─┤ fail_alias_cycle.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   d.F();
+  // CHECK:STDERR:        ·   ┳━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `A` in type `D` that does not
+  // CHECK:STDERR:        ·      ┃        implement that interface
+  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   d.F();
 }
@@ -526,18 +657,28 @@ class Box(T: type) {
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 fn Test(b: Box(bool)) -> i32 {
-  // CHECK:STDERR: fail_generic_self_wrong_return.carbon:[[@LINE+13]]:10: error: cannot convert type `Box(bool)` into type implementing `HasGet` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   return CallGet(b);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_generic_self_wrong_return.carbon:[[@LINE-9]]:3: note: member `Get` of type `Box(bool)` does not match the signature required by template constraint `HasGet` [StructuralMemberMismatch]
-  // CHECK:STDERR:   fn Get(self) -> T;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_generic_self_wrong_return.carbon:[[@LINE-16]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn Get(self) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_generic_self_wrong_return.carbon:[[@LINE-12]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_generic_self_wrong_return.carbon:[[@LINE+23]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·   ──────────┬─────────
+  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   fn Get(self) -> T;
+  // CHECK:STDERR:        ·   ┬─────────────────
+  // CHECK:STDERR:        ·   ╰──┤ member `Get` of type `Box(bool)` does not match the signature required by
+  // CHECK:STDERR:        ·      │ template constraint `HasGet`
+  // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
+  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallGet(b);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `Box(bool)` into type implementing
+  // CHECK:STDERR:        ·             ┃        `HasGet`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return CallGet(b);
 }
@@ -562,18 +703,28 @@ class Box(T: type) {
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(1); }
 
 fn Test(b: Box(i32)) -> i32 {
-  // CHECK:STDERR: fail_own_params.carbon:[[@LINE+13]]:10: error: cannot convert type `Box(i32)` into type implementing `HasGet` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   return CallGet(b);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_own_params.carbon:[[@LINE-9]]:3: note: member `Get` of type `Box(i32)` does not match the signature required by template constraint `HasGet` [StructuralMemberMismatch]
-  // CHECK:STDERR:   fn Get[U: type](unused self, unused n: U) -> i32 { return 1; }
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_own_params.carbon:[[@LINE-16]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn Get(self, n: i32) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_own_params.carbon:[[@LINE-12]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(1); }
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_own_params.carbon:[[@LINE+23]]:10
+  // CHECK:STDERR:        │   fn Get(self, n: i32) -> i32;
+  // CHECK:STDERR:        ·   ──────────────┬─────────────
+  // CHECK:STDERR:        ·                 ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   fn Get[U: type](unused self, unused n: U) -> i32 { return 1; }
+  // CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────
+  // CHECK:STDERR:        ·   ╰──┤ member `Get` of type `Box(i32)` does not match the signature required by
+  // CHECK:STDERR:        ·      │ template constraint `HasGet`
+  // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(1); }
+  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallGet(b);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `Box(i32)` into type implementing
+  // CHECK:STDERR:        ·             ┃        `HasGet`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return CallGet(b);
 }
@@ -595,18 +746,24 @@ class C {
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 fn Test(c: C) -> i32 {
-  // CHECK:STDERR: fail_alias_requirement.carbon:[[@LINE+13]]:10: error: cannot convert type `C` into type implementing `HasGet` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   return CallGet(c);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_alias_requirement.carbon:[[@LINE+10]]:10: note: name `Get` in type `C` refers to a requirement of template constraint `HasGet`, not to a member of the type [StructuralMemberIsRequirement]
-  // CHECK:STDERR:   return CallGet(c);
-  // CHECK:STDERR:          ^~~~~~~~~~
-  // CHECK:STDERR: fail_alias_requirement.carbon:[[@LINE-16]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn Get(self) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_alias_requirement.carbon:[[@LINE-12]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_alias_requirement.carbon:[[@LINE+19]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·   ──────────┬─────────
+  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
+  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallGet(c);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `C` into type implementing `HasGet`
+  // CHECK:STDERR:        ·          │  ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ╰────┤ name `Get` in type `C` refers to a requirement of template
+  // CHECK:STDERR:        ·               │ constraint `HasGet`, not to a member of the type
+  // CHECK:STDERR:        ·               │ [StructuralMemberIsRequirement]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return CallGet(c);
 }
@@ -624,18 +781,25 @@ template constraint HasCount {
 fn F(template T: HasCount) -> i32 { return T.Count(); }
 
 fn Test() -> i32 {
-  // CHECK:STDERR: fail_facet_type_self.carbon:[[@LINE+13]]:10: error: cannot convert type `HasCount` into type implementing `HasCount` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   return F(HasCount);
-  // CHECK:STDERR:          ^~~~~~~~~~~
-  // CHECK:STDERR: fail_facet_type_self.carbon:[[@LINE+10]]:10: note: name `Count` in type `HasCount` refers to a requirement of template constraint `HasCount`, not to a member of the type [StructuralMemberIsRequirement]
-  // CHECK:STDERR:   return F(HasCount);
-  // CHECK:STDERR:          ^~~~~~~~~~~
-  // CHECK:STDERR: fail_facet_type_self.carbon:[[@LINE-12]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn Count() -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_facet_type_self.carbon:[[@LINE-12]]:6: note: initializing generic parameter `T` declared here [InitializingGenericParam]
-  // CHECK:STDERR: fn F(template T: HasCount) -> i32 { return T.Count(); }
-  // CHECK:STDERR:      ^~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_facet_type_self.carbon:[[@LINE+20]]:10
+  // CHECK:STDERR:        │   fn Count() -> i32;
+  // CHECK:STDERR:        ·   ─────────┬────────
+  // CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn F(template T: HasCount) -> i32 { return T.Count(); }
+  // CHECK:STDERR:        ·      ──────────┬─────────
+  // CHECK:STDERR:        ·                ╰──┤ initializing generic parameter `T` declared here
+  // CHECK:STDERR:        ·                   │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return F(HasCount);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `HasCount` into type implementing
+  // CHECK:STDERR:        ·          │  ┃        `HasCount`
+  // CHECK:STDERR:        ·          │  ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ╰────┤ name `Count` in type `HasCount` refers to a requirement of
+  // CHECK:STDERR:        ·               │ template constraint `HasCount`, not to a member of the type
+  // CHECK:STDERR:        ·               │ [StructuralMemberIsRequirement]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return F(HasCount);
 }
@@ -658,17 +822,21 @@ library "[[@TEST_NAME]]";
 // requirement is still checked, and `fail_requirement_signature_error_genuine`
 // that every other difference from this one is.
 template constraint H {
-  // CHECK:STDERR: fail_requirement_signature_error.carbon:[[@LINE+4]]:11: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(x: Undefined) -> i32;
-  // CHECK:STDERR:           ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error.carbon:[[@LINE+6]]:11
+  // CHECK:STDERR: ->     │   fn F(x: Undefined) -> i32;
+  // CHECK:STDERR:        ·           ━━━━┳━━━━
+  // CHECK:STDERR:        ·               ┗━━┫ error: name `Undefined` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(x: Undefined) -> i32;
 }
 
 template constraint HasF {
-  // CHECK:STDERR: fail_requirement_signature_error.carbon:[[@LINE+4]]:17: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(self) -> Undefined;
-  // CHECK:STDERR:                 ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error.carbon:[[@LINE+6]]:17
+  // CHECK:STDERR: ->     │   fn F(self) -> Undefined;
+  // CHECK:STDERR:        ·                 ━━━━┳━━━━
+  // CHECK:STDERR:        ·                     ┗━━┫ error: name `Undefined` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self) -> Undefined;
   fn G(self) -> i32;
@@ -694,18 +862,25 @@ fn G2[template T: HasF](x: T) -> i32 { return x.G(); }
 
 fn Test(c: C, d: D) -> i32 { return P(c) + G1(c) + G1(c) + G2(d) + G2(d); }
 
-// CHECK:STDERR: fail_requirement_signature_error.carbon:[[@LINE+13]]:38: error: cannot convert type `E` into type implementing `H` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestMissing(e: E) -> i32 { return G1(e); }
-// CHECK:STDERR:                                      ^~~~~
-// CHECK:STDERR: fail_requirement_signature_error.carbon:[[@LINE+10]]:38: note: type `E` has no member named `F` required by template constraint `H` [StructuralMemberMissing]
-// CHECK:STDERR: fn TestMissing(e: E) -> i32 { return G1(e); }
-// CHECK:STDERR:                                      ^~~~~
-// CHECK:STDERR: fail_requirement_signature_error.carbon:[[@LINE-38]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(x: Undefined) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error.carbon:[[@LINE-15]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn G1[template T: H](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error.carbon:[[@LINE+20]]:38
+// CHECK:STDERR:        │   fn F(x: Undefined) -> i32;
+// CHECK:STDERR:        ·   ─────────────┬────────────
+// CHECK:STDERR:        ·                ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn G1[template T: H](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────┬────────────────────
+// CHECK:STDERR:        ·                      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                         │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestMissing(e: E) -> i32 { return G1(e); }
+// CHECK:STDERR:        ·                                      ┳━━━━
+// CHECK:STDERR:        ·                                      ┗━━┫ error: cannot convert type `E` into
+// CHECK:STDERR:        ·                                      │  ┃        type implementing `H`
+// CHECK:STDERR:        ·                                      │  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                                      ╰────┤ type `E` has no member named `F`
+// CHECK:STDERR:        ·                                           │ required by template constraint `H`
+// CHECK:STDERR:        ·                                           │ [StructuralMemberMissing]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestMissing(e: E) -> i32 { return G1(e); }
 
@@ -746,49 +921,64 @@ library "[[@TEST_NAME]]";
 // 13's review 1 findings MAJOR-1 and MINOR-3; round 14's review 1 findings
 // MAJOR-1 and MINOR-2 and review 2 findings MINOR-1 and MINOR-3).
 template constraint HasReturnError {
-  // CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+4]]:25: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(self, x: i32) -> Undefined;
-  // CHECK:STDERR:                         ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+7]]:25
+  // CHECK:STDERR: ->     │   fn F(self, x: i32) -> Undefined;
+  // CHECK:STDERR:        ·                         ━━━━┳━━━━
+  // CHECK:STDERR:        ·                             ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self, x: i32) -> Undefined;
 }
 
 template constraint HasParamError {
-  // CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+4]]:17: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(self, x: Undefined, y: i32) -> i32;
-  // CHECK:STDERR:                 ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+6]]:17
+  // CHECK:STDERR: ->     │   fn F(self, x: Undefined, y: i32) -> i32;
+  // CHECK:STDERR:        ·                 ━━━━┳━━━━
+  // CHECK:STDERR:        ·                     ┗━━┫ error: name `Undefined` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self, x: Undefined, y: i32) -> i32;
 }
 
 template constraint HasDefaultError {
-  // CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+4]]:31: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(self, x: i32, y: i32 = Undefined) -> i32;
-  // CHECK:STDERR:                               ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+7]]:31
+  // CHECK:STDERR: ->     │   fn F(self, x: i32, y: i32 = Undefined) -> i32;
+  // CHECK:STDERR:        ·                               ━━━━┳━━━━
+  // CHECK:STDERR:        ·                                   ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                      ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self, x: i32, y: i32 = Undefined) -> i32;
 }
 
 template constraint HasStaticParamError {
-  // CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+4]]:20: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(w: Self, x: Undefined) -> i32;
-  // CHECK:STDERR:                    ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+6]]:20
+  // CHECK:STDERR: ->     │   fn F(w: Self, x: Undefined) -> i32;
+  // CHECK:STDERR:        ·                    ━━━━┳━━━━
+  // CHECK:STDERR:        ·                        ┗━━┫ error: name `Undefined` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(w: Self, x: Undefined) -> i32;
 }
 
 template constraint HasFormError {
-  // CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+4]]:35: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(self, x: i32, y:? form(ref Undefined)) -> i32;
-  // CHECK:STDERR:                                   ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+7]]:35
+  // CHECK:STDERR: ->     │   fn F(self, x: i32, y:? form(ref Undefined)) -> i32;
+  // CHECK:STDERR:        ·                                   ━━━━┳━━━━
+  // CHECK:STDERR:        ·                                       ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                          ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self, x: i32, y:? form(ref Undefined)) -> i32;
 }
 
 template constraint HasReturnForm {
-  // CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+4]]:17: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(self, x: Undefined) -> ref i32;
-  // CHECK:STDERR:                 ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+6]]:17
+  // CHECK:STDERR: ->     │   fn F(self, x: Undefined) -> ref i32;
+  // CHECK:STDERR:        ·                 ━━━━┳━━━━
+  // CHECK:STDERR:        ·                     ┗━━┫ error: name `Undefined` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self, x: Undefined) -> ref i32;
 }
@@ -866,9 +1056,13 @@ class DefaultVar {
 }
 
 class DefaultBothErrors {
-  // CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+4]]:52: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: i32 = Undefined) -> i32 {
-  // CHECK:STDERR:                                                    ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+8]]:52
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: i32, unused y: i32 = Undefined) -> i32 {
+  // CHECK:STDERR:        ·                                                    ┳━━━━━━━━
+  // CHECK:STDERR:        ·                                                    ┗━━┫ error: name `Undefined`
+  // CHECK:STDERR:        ·                                                       ┃        not found
+  // CHECK:STDERR:        ·                                                       ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: i32, unused y: i32 = Undefined) -> i32 {
     return 1;
@@ -903,187 +1097,330 @@ fn CallF[template T: HasFormError](unused x: T) -> i32 { return 0; }
 
 fn CallRF[template T: HasReturnForm](unused x: T) -> i32 { return 0; }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:40: error: cannot convert type `Arity` into type implementing `HasReturnError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestArity(a: Arity) -> i32 { return CallR(a); }
-// CHECK:STDERR:                                        ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-112]]:3: note: member `F` of type `Arity` does not match the signature required by template constraint `HasReturnError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-159]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32) -> Undefined;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-21]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+24]]:40
+// CHECK:STDERR:        │   fn F(self, x: i32) -> Undefined;
+// CHECK:STDERR:        ·   ────────────────┬───────────────
+// CHECK:STDERR:        ·                   ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬─────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `Arity` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasReturnError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬────────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestArity(a: Arity) -> i32 { return CallR(a); }
+// CHECK:STDERR:        ·                                        ┳━━━━━━━
+// CHECK:STDERR:        ·                                        ┗━━┫ error: cannot convert type `Arity`
+// CHECK:STDERR:        ·                                           ┃        into type implementing
+// CHECK:STDERR:        ·                                           ┃        `HasReturnError`
+// CHECK:STDERR:        ·                                           ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestArity(a: Arity) -> i32 { return CallR(a); }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:48: error: cannot convert type `ParamType` into type implementing `HasReturnError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestParamType(p: ParamType) -> i32 { return CallR(p); }
-// CHECK:STDERR:                                                ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-123]]:3: note: member `F` of type `ParamType` does not match the signature required by template constraint `HasReturnError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: bool) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-174]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32) -> Undefined;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-36]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:48
+// CHECK:STDERR:        │   fn F(self, x: i32) -> Undefined;
+// CHECK:STDERR:        ·   ────────────────┬───────────────
+// CHECK:STDERR:        ·                   ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: bool) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬─────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ParamType` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasReturnError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬────────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestParamType(p: ParamType) -> i32 { return CallR(p); }
+// CHECK:STDERR:        ·                                                ┳━━━━━━━
+// CHECK:STDERR:        ·                                                ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                                   ┃        `ParamType` into type
+// CHECK:STDERR:        ·                                                   ┃        implementing
+// CHECK:STDERR:        ·                                                   ┃        `HasReturnError`
+// CHECK:STDERR:        ·                                                   ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestParamType(p: ParamType) -> i32 { return CallR(p); }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:42: error: cannot convert type `NoSelf` into type implementing `HasReturnError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestNoSelf(n: NoSelf) -> i32 { return CallR(n); }
-// CHECK:STDERR:                                          ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-134]]:3: note: member `F` of type `NoSelf` does not match the signature required by template constraint `HasReturnError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused x: i32, unused y: i32) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-189]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32) -> Undefined;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-51]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:42
+// CHECK:STDERR:        │   fn F(self, x: i32) -> Undefined;
+// CHECK:STDERR:        ·   ────────────────┬───────────────
+// CHECK:STDERR:        ·                   ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused x: i32, unused y: i32) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬──────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `NoSelf` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasReturnError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬────────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestNoSelf(n: NoSelf) -> i32 { return CallR(n); }
+// CHECK:STDERR:        ·                                          ┳━━━━━━━
+// CHECK:STDERR:        ·                                          ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                             ┃        `NoSelf` into type
+// CHECK:STDERR:        ·                                             ┃        implementing
+// CHECK:STDERR:        ·                                             ┃        `HasReturnError`
+// CHECK:STDERR:        ·                                             ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestNoSelf(n: NoSelf) -> i32 { return CallR(n); }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:40: error: cannot convert type `Field` into type implementing `HasReturnError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestField(f: Field) -> i32 { return CallR(f); }
-// CHECK:STDERR:                                        ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+10]]:40: note: member `F` of type `Field` does not match the signature required by template constraint `HasReturnError` [StructuralMemberMismatch]
-// CHECK:STDERR: fn TestField(f: Field) -> i32 { return CallR(f); }
-// CHECK:STDERR:                                        ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-204]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32) -> Undefined;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-66]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+23]]:40
+// CHECK:STDERR:        │   fn F(self, x: i32) -> Undefined;
+// CHECK:STDERR:        ·   ────────────────┬───────────────
+// CHECK:STDERR:        ·                   ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬────────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestField(f: Field) -> i32 { return CallR(f); }
+// CHECK:STDERR:        ·                                        ┳━━━━━━━
+// CHECK:STDERR:        ·                                        ┗━━┫ error: cannot convert type `Field`
+// CHECK:STDERR:        ·                                        │  ┃        into type implementing
+// CHECK:STDERR:        ·                                        │  ┃        `HasReturnError`
+// CHECK:STDERR:        ·                                        │  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                                        ╰────┤ member `F` of type `Field` does
+// CHECK:STDERR:        ·                                             │ not match the signature required
+// CHECK:STDERR:        ·                                             │ by template constraint
+// CHECK:STDERR:        ·                                             │ `HasReturnError`
+// CHECK:STDERR:        ·                                             │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestField(f: Field) -> i32 { return CallR(f); }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:50: error: cannot convert type `ParamArity` into type implementing `HasParamError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestParamArity(p: ParamArity) -> i32 { return CallP(p); }
-// CHECK:STDERR:                                                  ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-148]]:3: note: member `F` of type `ParamArity` does not match the signature required by template constraint `HasParamError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-211]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: Undefined, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-79]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:50
+// CHECK:STDERR:        │   fn F(self, x: Undefined, y: i32) -> i32;
+// CHECK:STDERR:        ·   ────────────────────┬───────────────────
+// CHECK:STDERR:        ·                       ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ParamArity` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasParamError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestParamArity(p: ParamArity) -> i32 { return CallP(p); }
+// CHECK:STDERR:        ·                                                  ┳━━━━━━━
+// CHECK:STDERR:        ·                                                  ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                                     ┃        `ParamArity` into
+// CHECK:STDERR:        ·                                                     ┃        type implementing
+// CHECK:STDERR:        ·                                                     ┃        `HasParamError`
+// CHECK:STDERR:        ·                                                     ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestParamArity(p: ParamArity) -> i32 { return CallP(p); }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:50: error: cannot convert type `OtherParam` into type implementing `HasParamError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestOtherParam(o: OtherParam) -> i32 { return CallP(o); }
-// CHECK:STDERR:                                                  ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-159]]:3: note: member `F` of type `OtherParam` does not match the signature required by template constraint `HasParamError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: bool) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-226]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: Undefined, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-94]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:50
+// CHECK:STDERR:        │   fn F(self, x: Undefined, y: i32) -> i32;
+// CHECK:STDERR:        ·   ────────────────────┬───────────────────
+// CHECK:STDERR:        ·                       ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: bool) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `OtherParam` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasParamError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestOtherParam(o: OtherParam) -> i32 { return CallP(o); }
+// CHECK:STDERR:        ·                                                  ┳━━━━━━━
+// CHECK:STDERR:        ·                                                  ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                                     ┃        `OtherParam` into
+// CHECK:STDERR:        ·                                                     ┃        type implementing
+// CHECK:STDERR:        ·                                                     ┃        `HasParamError`
+// CHECK:STDERR:        ·                                                     ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestOtherParam(o: OtherParam) -> i32 { return CallP(o); }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:52: error: cannot convert type `ParamReturn` into type implementing `HasParamError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestParamReturn(p: ParamReturn) -> i32 { return CallP(p); }
-// CHECK:STDERR:                                                    ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-170]]:3: note: member `F` of type `ParamReturn` does not match the signature required by template constraint `HasParamError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: i32) -> bool { return true; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-241]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: Undefined, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-109]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+27]]:52
+// CHECK:STDERR:        │   fn F(self, x: Undefined, y: i32) -> i32;
+// CHECK:STDERR:        ·   ────────────────────┬───────────────────
+// CHECK:STDERR:        ·                       ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: i32) -> bool { return true; }
+// CHECK:STDERR:        ·   ┬────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ParamReturn` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasParamError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestParamReturn(p: ParamReturn) -> i32 { return CallP(p); }
+// CHECK:STDERR:        ·                                                    ┳━━━━━━━
+// CHECK:STDERR:        ·                                                    ┗━━┫ error: cannot convert
+// CHECK:STDERR:        ·                                                       ┃        type
+// CHECK:STDERR:        ·                                                       ┃        `ParamReturn`
+// CHECK:STDERR:        ·                                                       ┃        into type
+// CHECK:STDERR:        ·                                                       ┃        implementing
+// CHECK:STDERR:        ·                                                       ┃        `HasParamError`
+// CHECK:STDERR:        ·                                                       ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestParamReturn(p: ParamReturn) -> i32 { return CallP(p); }
 
 fn TestOnly(r: ReturnOnly, p: ParamOnly) -> i32 { return CallR(r) + CallP(p); }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:54: error: cannot convert type `ReturnAbsent` into type implementing `HasReturnError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestReturnAbsent(r: ReturnAbsent) -> i32 { return CallR(r); }
-// CHECK:STDERR:                                                      ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-199]]:3: note: member `F` of type `ReturnAbsent` does not match the signature required by template constraint `HasReturnError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32) {}
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-266]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32) -> Undefined;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-128]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+24]]:54
+// CHECK:STDERR:        │   fn F(self, x: i32) -> Undefined;
+// CHECK:STDERR:        ·   ────────────────┬───────────────
+// CHECK:STDERR:        ·                   ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32) {}
+// CHECK:STDERR:        ·   ┬─────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ReturnAbsent` does not match the signature required
+// CHECK:STDERR:        ·      │ by template constraint `HasReturnError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬────────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestReturnAbsent(r: ReturnAbsent) -> i32 { return CallR(r); }
+// CHECK:STDERR:        ·                                                      ━━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `ReturnAbsent` into type implementing
+// CHECK:STDERR:        · ┃        `HasReturnError`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestReturnAbsent(r: ReturnAbsent) -> i32 { return CallR(r); }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:46: error: cannot convert type `ParamRef` into type implementing `HasParamError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestParamRef(p: ParamRef) -> i32 { return CallP(p); }
-// CHECK:STDERR:                                              ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-194]]:3: note: member `F` of type `ParamRef` does not match the signature required by template constraint `HasParamError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused ref x: i32, unused y: i32) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-273]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: Undefined, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-141]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:46
+// CHECK:STDERR:        │   fn F(self, x: Undefined, y: i32) -> i32;
+// CHECK:STDERR:        ·   ────────────────────┬───────────────────
+// CHECK:STDERR:        ·                       ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused ref x: i32, unused y: i32) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ParamRef` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasParamError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestParamRef(p: ParamRef) -> i32 { return CallP(p); }
+// CHECK:STDERR:        ·                                              ┳━━━━━━━
+// CHECK:STDERR:        ·                                              ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                                 ┃        `ParamRef` into type
+// CHECK:STDERR:        ·                                                 ┃        implementing
+// CHECK:STDERR:        ·                                                 ┃        `HasParamError`
+// CHECK:STDERR:        ·                                                 ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestParamRef(p: ParamRef) -> i32 { return CallP(p); }
 
 fn TestOtherParamConvertible(o: OtherParamConvertible) -> i32 {
-  // CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:10: error: cannot convert type `OtherParamConvertible` into type implementing `HasParamError` [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:   return CallP(o);
-  // CHECK:STDERR:          ^~~~~~~~
-  // CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-206]]:3: note: member `F` of type `OtherParamConvertible` does not match the signature required by template constraint `HasParamError` [StructuralMemberMismatch]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: i64) -> i32 { return 1; }
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-289]]:3: note: requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:   fn F(self, x: Undefined, y: i32) -> i32;
-  // CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-157]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-  // CHECK:STDERR: fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
-  // CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+23]]:10
+  // CHECK:STDERR:        │   fn F(self, x: Undefined, y: i32) -> i32;
+  // CHECK:STDERR:        ·   ────────────────────┬───────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: i64) -> i32 { return 1; }
+  // CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────
+  // CHECK:STDERR:        ·   ╰──┤ member `F` of type `OtherParamConvertible` does not match the signature
+  // CHECK:STDERR:        ·      │ required by template constraint `HasParamError`
+  // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
+  // CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallP(o);
+  // CHECK:STDERR:        ·          ┳━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `OtherParamConvertible` into type
+  // CHECK:STDERR:        ·             ┃        implementing `HasParamError`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return CallP(o);
 }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:62: error: cannot convert type `DefaultParamType` into type implementing `HasDefaultError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestDefaultParamType(d: DefaultParamType) -> i32 { return CallD(d); }
-// CHECK:STDERR:                                                              ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-218]]:3: note: member `F` of type `DefaultParamType` does not match the signature required by template constraint `HasDefaultError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: bool, unused y: i32 = 1) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-297]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32 = Undefined) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-171]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:62
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32 = Undefined) -> i32;
+// CHECK:STDERR:        ·   ───────────────────────┬──────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ requirement declared here
+// CHECK:STDERR:        ·                             │ [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: bool, unused y: i32 = 1) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `DefaultParamType` does not match the signature
+// CHECK:STDERR:        ·      │ required by template constraint `HasDefaultError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestDefaultParamType(d: DefaultParamType) -> i32 { return CallD(d); }
+// CHECK:STDERR:        ·                                                              ━━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `DefaultParamType` into type implementing
+// CHECK:STDERR:        · ┃        `HasDefaultError`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestDefaultParamType(d: DefaultParamType) -> i32 { return CallD(d); }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:52: error: cannot convert type `DefaultType` into type implementing `HasDefaultError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestDefaultType(d: DefaultType) -> i32 { return CallD(d); }
-// CHECK:STDERR:                                                    ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-229]]:3: note: member `F` of type `DefaultType` does not match the signature required by template constraint `HasDefaultError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: bool = true) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-312]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32 = Undefined) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-186]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+28]]:52
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32 = Undefined) -> i32;
+// CHECK:STDERR:        ·   ───────────────────────┬──────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ requirement declared here
+// CHECK:STDERR:        ·                             │ [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: bool = true) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `DefaultType` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasDefaultError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestDefaultType(d: DefaultType) -> i32 { return CallD(d); }
+// CHECK:STDERR:        ·                                                    ┳━━━━━━━
+// CHECK:STDERR:        ·                                                    ┗━━┫ error: cannot convert
+// CHECK:STDERR:        ·                                                       ┃        type
+// CHECK:STDERR:        ·                                                       ┃        `DefaultType`
+// CHECK:STDERR:        ·                                                       ┃        into type
+// CHECK:STDERR:        ·                                                       ┃        implementing
+// CHECK:STDERR:        ·                                                       ┃        `HasDefaultError`
+// CHECK:STDERR:        ·                                                       ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestDefaultType(d: DefaultType) -> i32 { return CallD(d); }
 
@@ -1091,48 +1428,86 @@ fn TestDefaultOnly(d: DefaultOnly, b: DefaultBothErrors) -> i32 {
   return CallD(d) + CallD(b);
 }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:56: error: cannot convert type `DefaultAbsent` into type implementing `HasDefaultError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestDefaultAbsent(a: DefaultAbsent) -> i32 { return CallD(a); }
-// CHECK:STDERR:                                                        ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-240]]:3: note: member `F` of type `DefaultAbsent` does not match the signature required by template constraint `HasDefaultError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: i32) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-331]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32 = Undefined) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-205]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:56
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32 = Undefined) -> i32;
+// CHECK:STDERR:        ·   ───────────────────────┬──────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ requirement declared here
+// CHECK:STDERR:        ·                             │ [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: i32) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `DefaultAbsent` does not match the signature required
+// CHECK:STDERR:        ·      │ by template constraint `HasDefaultError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestDefaultAbsent(a: DefaultAbsent) -> i32 { return CallD(a); }
+// CHECK:STDERR:        ·                                                        ━━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `DefaultAbsent` into type implementing
+// CHECK:STDERR:        · ┃        `HasDefaultError`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestDefaultAbsent(a: DefaultAbsent) -> i32 { return CallD(a); }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:50: error: cannot convert type `DefaultRef` into type implementing `HasDefaultError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestDefaultRef(d: DefaultRef) -> i32 { return CallD(d); }
-// CHECK:STDERR:                                                  ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-251]]:3: note: member `F` of type `DefaultRef` does not match the signature required by template constraint `HasDefaultError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32, unused ref y: i32 = 1) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-346]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32 = Undefined) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-220]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+26]]:50
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32 = Undefined) -> i32;
+// CHECK:STDERR:        ·   ───────────────────────┬──────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ requirement declared here
+// CHECK:STDERR:        ·                             │ [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused ref y: i32 = 1) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `DefaultRef` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasDefaultError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestDefaultRef(d: DefaultRef) -> i32 { return CallD(d); }
+// CHECK:STDERR:        ·                                                  ┳━━━━━━━
+// CHECK:STDERR:        ·                                                  ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                                     ┃        `DefaultRef` into
+// CHECK:STDERR:        ·                                                     ┃        type implementing
+// CHECK:STDERR:        ·                                                     ┃        `HasDefaultError`
+// CHECK:STDERR:        ·                                                     ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestDefaultRef(d: DefaultRef) -> i32 { return CallD(d); }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:50: error: cannot convert type `DefaultVar` into type implementing `HasDefaultError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestDefaultVar(d: DefaultVar) -> i32 { return CallD(d); }
-// CHECK:STDERR:                                                  ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-262]]:3: note: member `F` of type `DefaultVar` does not match the signature required by template constraint `HasDefaultError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32, unused var y: i32 = 1) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-361]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32 = Undefined) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-235]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+26]]:50
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32 = Undefined) -> i32;
+// CHECK:STDERR:        ·   ───────────────────────┬──────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ requirement declared here
+// CHECK:STDERR:        ·                             │ [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused var y: i32 = 1) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `DefaultVar` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasDefaultError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestDefaultVar(d: DefaultVar) -> i32 { return CallD(d); }
+// CHECK:STDERR:        ·                                                  ┳━━━━━━━
+// CHECK:STDERR:        ·                                                  ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                                     ┃        `DefaultVar` into
+// CHECK:STDERR:        ·                                                     ┃        type implementing
+// CHECK:STDERR:        ·                                                     ┃        `HasDefaultError`
+// CHECK:STDERR:        ·                                                     ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestDefaultVar(d: DefaultVar) -> i32 { return CallD(d); }
 
@@ -1140,18 +1515,33 @@ fn TestMethodForStatic(m: MethodForStatic) -> i32 { return CallS(m); }
 
 fn TestFormOnly(f: FormOnly) -> i32 { return CallF(f); }
 
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE+13]]:52: error: cannot convert type `FormDefault` into type implementing `HasFormError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestFormDefault(f: FormDefault) -> i32 { return CallF(f); }
-// CHECK:STDERR:                                                    ^~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-259]]:3: note: member `F` of type `FormDefault` does not match the signature required by template constraint `HasFormError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: i32 = 1) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-364]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y:? form(ref Undefined)) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_genuine.carbon:[[@LINE-250]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallF[template T: HasFormError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+28]]:52
+// CHECK:STDERR:        │   fn F(self, x: i32, y:? form(ref Undefined)) -> i32;
+// CHECK:STDERR:        ·   ─────────────────────────┬─────────────────────────
+// CHECK:STDERR:        ·                            ╰──┤ requirement declared here
+// CHECK:STDERR:        ·                               │ [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: i32 = 1) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `FormDefault` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasFormError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallF[template T: HasFormError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestFormDefault(f: FormDefault) -> i32 { return CallF(f); }
+// CHECK:STDERR:        ·                                                    ┳━━━━━━━
+// CHECK:STDERR:        ·                                                    ┗━━┫ error: cannot convert
+// CHECK:STDERR:        ·                                                       ┃        type
+// CHECK:STDERR:        ·                                                       ┃        `FormDefault`
+// CHECK:STDERR:        ·                                                       ┃        into type
+// CHECK:STDERR:        ·                                                       ┃        implementing
+// CHECK:STDERR:        ·                                                       ┃        `HasFormError`
+// CHECK:STDERR:        ·                                                       ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestFormDefault(f: FormDefault) -> i32 { return CallF(f); }
 
@@ -1167,9 +1557,11 @@ library "[[@TEST_NAME]]";
 // amended at fill round 10, round 9's review 1 finding MAJOR-1 and review 2
 // finding MAJOR-1).
 template constraint HasFG {
-  // CHECK:STDERR: fail_requirement_signature_error_other_member.carbon:[[@LINE+4]]:17: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(self) -> Undefined;
-  // CHECK:STDERR:                 ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_member.carbon:[[@LINE+6]]:17
+  // CHECK:STDERR: ->     │   fn F(self) -> Undefined;
+  // CHECK:STDERR:        ·                 ━━━━┳━━━━
+  // CHECK:STDERR:        ·                     ┗━━┫ error: name `Undefined` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self) -> Undefined;
   fn G(self) -> i32;
@@ -1177,9 +1569,11 @@ template constraint HasFG {
 
 template constraint HasGF {
   fn G(self) -> i32;
-  // CHECK:STDERR: fail_requirement_signature_error_other_member.carbon:[[@LINE+4]]:17: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(self) -> Undefined;
-  // CHECK:STDERR:                 ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_member.carbon:[[@LINE+6]]:17
+  // CHECK:STDERR: ->     │   fn F(self) -> Undefined;
+  // CHECK:STDERR:        ·                 ━━━━┳━━━━
+  // CHECK:STDERR:        ·                     ┗━━┫ error: name `Undefined` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self) -> Undefined;
 }
@@ -1197,48 +1591,77 @@ fn CallFG[template T: HasFG](unused x: T) -> i32 { return 0; }
 
 fn CallGF[template T: HasGF](unused x: T) -> i32 { return 0; }
 
-// CHECK:STDERR: fail_requirement_signature_error_other_member.carbon:[[@LINE+13]]:44: error: cannot convert type `Lacking` into type implementing `HasFG` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestLacking(l: Lacking) -> i32 { return CallFG(l); }
-// CHECK:STDERR:                                            ^~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_member.carbon:[[@LINE+10]]:44: note: type `Lacking` has no member named `G` required by template constraint `HasFG` [StructuralMemberMissing]
-// CHECK:STDERR: fn TestLacking(l: Lacking) -> i32 { return CallFG(l); }
-// CHECK:STDERR:                                            ^~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_member.carbon:[[@LINE-31]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn G(self) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_member.carbon:[[@LINE-13]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallFG[template T: HasFG](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_member.carbon:[[@LINE+22]]:44
+// CHECK:STDERR:        │   fn G(self) -> i32;
+// CHECK:STDERR:        ·   ─────────┬────────
+// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallFG[template T: HasFG](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestLacking(l: Lacking) -> i32 { return CallFG(l); }
+// CHECK:STDERR:        ·                                            ┳━━━━━━━━
+// CHECK:STDERR:        ·                                            ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                            │  ┃        `Lacking` into type
+// CHECK:STDERR:        ·                                            │  ┃        implementing `HasFG`
+// CHECK:STDERR:        ·                                            │  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                                            ╰────┤ type `Lacking` has no member
+// CHECK:STDERR:        ·                                                 │ named `G` required by template
+// CHECK:STDERR:        ·                                                 │ constraint `HasFG`
+// CHECK:STDERR:        ·                                                 │ [StructuralMemberMissing]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestLacking(l: Lacking) -> i32 { return CallFG(l); }
 
-// CHECK:STDERR: fail_requirement_signature_error_other_member.carbon:[[@LINE+13]]:46: error: cannot convert type `Lacking` into type implementing `HasGF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestLackingGF(l: Lacking) -> i32 { return CallGF(l); }
-// CHECK:STDERR:                                              ^~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_member.carbon:[[@LINE+10]]:46: note: type `Lacking` has no member named `G` required by template constraint `HasGF` [StructuralMemberMissing]
-// CHECK:STDERR: fn TestLackingGF(l: Lacking) -> i32 { return CallGF(l); }
-// CHECK:STDERR:                                              ^~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_member.carbon:[[@LINE-42]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn G(self) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_member.carbon:[[@LINE-26]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallGF[template T: HasGF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_member.carbon:[[@LINE+22]]:46
+// CHECK:STDERR:        │   fn G(self) -> i32;
+// CHECK:STDERR:        ·   ─────────┬────────
+// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallGF[template T: HasGF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestLackingGF(l: Lacking) -> i32 { return CallGF(l); }
+// CHECK:STDERR:        ·                                              ┳━━━━━━━━
+// CHECK:STDERR:        ·                                              ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                              │  ┃        `Lacking` into type
+// CHECK:STDERR:        ·                                              │  ┃        implementing `HasGF`
+// CHECK:STDERR:        ·                                              │  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                                              ╰────┤ type `Lacking` has no member
+// CHECK:STDERR:        ·                                                   │ named `G` required by
+// CHECK:STDERR:        ·                                                   │ template constraint `HasGF`
+// CHECK:STDERR:        ·                                                   │ [StructuralMemberMissing]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestLackingGF(l: Lacking) -> i32 { return CallGF(l); }
 
-// CHECK:STDERR: fail_requirement_signature_error_other_member.carbon:[[@LINE+13]]:42: error: cannot convert type `WrongG` into type implementing `HasFG` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestWrongG(w: WrongG) -> i32 { return CallFG(w); }
-// CHECK:STDERR:                                          ^~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_member.carbon:[[@LINE-40]]:3: note: member `G` of type `WrongG` does not match the signature required by template constraint `HasFG` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn G(unused self) -> bool { return true; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_member.carbon:[[@LINE-61]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn G(self) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_member.carbon:[[@LINE-43]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallFG[template T: HasFG](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_member.carbon:[[@LINE+24]]:42
+// CHECK:STDERR:        │   fn G(self) -> i32;
+// CHECK:STDERR:        ·   ─────────┬────────
+// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn G(unused self) -> bool { return true; }
+// CHECK:STDERR:        ·   ┬──────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `G` of type `WrongG` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasFG`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallFG[template T: HasFG](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestWrongG(w: WrongG) -> i32 { return CallFG(w); }
+// CHECK:STDERR:        ·                                          ┳━━━━━━━━
+// CHECK:STDERR:        ·                                          ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                             ┃        `WrongG` into type
+// CHECK:STDERR:        ·                                             ┃        implementing `HasFG`
+// CHECK:STDERR:        ·                                             ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestWrongG(w: WrongG) -> i32 { return CallFG(w); }
 
@@ -1251,9 +1674,11 @@ library "[[@TEST_NAME]]";
 // & HasG` when a member of `HasF` has an error (D-SC-9 as amended at fill round
 // 10, round 9's review 1 finding MAJOR-1 and review 2 finding MAJOR-1).
 template constraint HasF {
-  // CHECK:STDERR: fail_requirement_signature_error_other_constraint.carbon:[[@LINE+4]]:17: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(self) -> Undefined;
-  // CHECK:STDERR:                 ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_constraint.carbon:[[@LINE+6]]:17
+  // CHECK:STDERR: ->     │   fn F(self) -> Undefined;
+  // CHECK:STDERR:        ·                 ━━━━┳━━━━
+  // CHECK:STDERR:        ·                     ┗━━┫ error: name `Undefined` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self) -> Undefined;
 }
@@ -1276,42 +1701,62 @@ fn CallGF[template T: HasG & HasF](unused x: T) -> i32 { return 0; }
 
 fn CallFI[template T: HasF & I](unused x: T) -> i32 { return 0; }
 
-// CHECK:STDERR: fail_requirement_signature_error_other_constraint.carbon:[[@LINE+13]]:33: error: cannot convert type `D` into type implementing `HasF & HasG` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestFG(d: D) -> i32 { return CallFG(d); }
-// CHECK:STDERR:                                 ^~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_constraint.carbon:[[@LINE+10]]:33: note: type `D` has no member named `G` required by template constraint `HasG` [StructuralMemberMissing]
-// CHECK:STDERR: fn TestFG(d: D) -> i32 { return CallFG(d); }
-// CHECK:STDERR:                                 ^~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_constraint.carbon:[[@LINE-23]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn G(self) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_constraint.carbon:[[@LINE-15]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallFG[template T: HasF & HasG](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_constraint.carbon:[[@LINE+20]]:33
+// CHECK:STDERR:        │   fn G(self) -> i32;
+// CHECK:STDERR:        ·   ─────────┬────────
+// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallFG[template T: HasF & HasG](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestFG(d: D) -> i32 { return CallFG(d); }
+// CHECK:STDERR:        ·                                 ┳━━━━━━━━
+// CHECK:STDERR:        ·                                 ┗━━┫ error: cannot convert type `D` into type
+// CHECK:STDERR:        ·                                 │  ┃        implementing `HasF & HasG`
+// CHECK:STDERR:        ·                                 │  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                                 ╰────┤ type `D` has no member named `G` required
+// CHECK:STDERR:        ·                                      │ by template constraint `HasG`
+// CHECK:STDERR:        ·                                      │ [StructuralMemberMissing]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestFG(d: D) -> i32 { return CallFG(d); }
 
-// CHECK:STDERR: fail_requirement_signature_error_other_constraint.carbon:[[@LINE+13]]:33: error: cannot convert type `D` into type implementing `HasF & HasG` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestGF(d: D) -> i32 { return CallGF(d); }
-// CHECK:STDERR:                                 ^~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_constraint.carbon:[[@LINE+10]]:33: note: type `D` has no member named `G` required by template constraint `HasG` [StructuralMemberMissing]
-// CHECK:STDERR: fn TestGF(d: D) -> i32 { return CallGF(d); }
-// CHECK:STDERR:                                 ^~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_constraint.carbon:[[@LINE-38]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn G(self) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_constraint.carbon:[[@LINE-28]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallGF[template T: HasG & HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_constraint.carbon:[[@LINE+20]]:33
+// CHECK:STDERR:        │   fn G(self) -> i32;
+// CHECK:STDERR:        ·   ─────────┬────────
+// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallGF[template T: HasG & HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestGF(d: D) -> i32 { return CallGF(d); }
+// CHECK:STDERR:        ·                                 ┳━━━━━━━━
+// CHECK:STDERR:        ·                                 ┗━━┫ error: cannot convert type `D` into type
+// CHECK:STDERR:        ·                                 │  ┃        implementing `HasF & HasG`
+// CHECK:STDERR:        ·                                 │  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                                 ╰────┤ type `D` has no member named `G` required
+// CHECK:STDERR:        ·                                      │ by template constraint `HasG`
+// CHECK:STDERR:        ·                                      │ [StructuralMemberMissing]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestGF(d: D) -> i32 { return CallGF(d); }
 
-// CHECK:STDERR: fail_requirement_signature_error_other_constraint.carbon:[[@LINE+7]]:33: error: cannot convert type `D` into type implementing `I & HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestFI(d: D) -> i32 { return CallFI(d); }
-// CHECK:STDERR:                                 ^~~~~~~~~
-// CHECK:STDERR: fail_requirement_signature_error_other_constraint.carbon:[[@LINE-35]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallFI[template T: HasF & I](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_constraint.carbon:[[@LINE+13]]:33
+// CHECK:STDERR:        │ fn CallFI[template T: HasF & I](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬───────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestFI(d: D) -> i32 { return CallFI(d); }
+// CHECK:STDERR:        ·                                 ┳━━━━━━━━
+// CHECK:STDERR:        ·                                 ┗━━┫ error: cannot convert type `D` into type
+// CHECK:STDERR:        ·                                    ┃        implementing `I & HasF`
+// CHECK:STDERR:        ·                                    ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestFI(d: D) -> i32 { return CallFI(d); }
 
@@ -1323,9 +1768,11 @@ library "[[@TEST_NAME]]";
 // the interface an interface requires when another member of it has an error
 // (D-SC-9 as amended at fill round 10, round 9's review 1 finding MAJOR-1).
 template constraint HasFG {
-  // CHECK:STDERR: fail_requirement_signature_error_require.carbon:[[@LINE+4]]:17: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(self) -> Undefined;
-  // CHECK:STDERR:                 ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_require.carbon:[[@LINE+6]]:17
+  // CHECK:STDERR: ->     │   fn F(self) -> Undefined;
+  // CHECK:STDERR:        ·                 ━━━━┳━━━━
+  // CHECK:STDERR:        ·                     ┗━━┫ error: name `Undefined` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self) -> Undefined;
   fn G(self) -> i32;
@@ -1337,9 +1784,13 @@ interface I {
 
 class Lacking {
   fn F(unused self) -> i32 { return 1; }
-  // CHECK:STDERR: fail_requirement_signature_error_require.carbon:[[@LINE+4]]:3: error: interface `I` being implemented requires that `Lacking` implements `HasFG` [InterfaceRequireImplsNotImplemented]
-  // CHECK:STDERR:   impl as I {}
-  // CHECK:STDERR:   ^~~~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_require.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   impl as I {}
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: interface `I` being implemented requires that `Lacking` implements
+  // CHECK:STDERR:        ·      ┃        `HasFG`
+  // CHECK:STDERR:        ·      ┃        [InterfaceRequireImplsNotImplemented]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   impl as I {}
 }
@@ -1367,27 +1818,36 @@ template constraint HasFG {
 }
 
 class ReturnError {
-  // CHECK:STDERR: fail_member_signature_error.carbon:[[@LINE+4]]:39: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32) -> Undefined { return 0; }
-  // CHECK:STDERR:                                       ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error.carbon:[[@LINE+7]]:39
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: i32) -> Undefined { return 0; }
+  // CHECK:STDERR:        ·                                       ━━━━┳━━━━
+  // CHECK:STDERR:        ·                                           ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                              ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: i32) -> Undefined { return 0; }
   fn G(unused self) -> i32 { return 2; }
 }
 
 class ParamError {
-  // CHECK:STDERR: fail_member_signature_error.carbon:[[@LINE+4]]:31: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: Undefined) -> i32 { return 1; }
-  // CHECK:STDERR:                               ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error.carbon:[[@LINE+7]]:31
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: Undefined) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                               ━━━━┳━━━━
+  // CHECK:STDERR:        ·                                   ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                      ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: Undefined) -> i32 { return 1; }
   fn G(unused self) -> i32 { return 2; }
 }
 
 class LackingG {
-  // CHECK:STDERR: fail_member_signature_error.carbon:[[@LINE+4]]:31: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: Undefined) -> i32 { return 1; }
-  // CHECK:STDERR:                               ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error.carbon:[[@LINE+7]]:31
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: Undefined) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                               ━━━━┳━━━━
+  // CHECK:STDERR:        ·                                   ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                      ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: Undefined) -> i32 { return 1; }
 }
@@ -1396,18 +1856,27 @@ fn Call[template T: HasFG](unused x: T) -> i32 { return 0; }
 
 fn Test(r: ReturnError, p: ParamError) -> i32 { return Call(r) + Call(p); }
 
-// CHECK:STDERR: fail_member_signature_error.carbon:[[@LINE+13]]:45: error: cannot convert type `LackingG` into type implementing `HasFG` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestLacking(l: LackingG) -> i32 { return Call(l); }
-// CHECK:STDERR:                                             ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error.carbon:[[@LINE+10]]:45: note: type `LackingG` has no member named `G` required by template constraint `HasFG` [StructuralMemberMissing]
-// CHECK:STDERR: fn TestLacking(l: LackingG) -> i32 { return Call(l); }
-// CHECK:STDERR:                                             ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error.carbon:[[@LINE-39]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn G(self) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error.carbon:[[@LINE-13]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasFG](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error.carbon:[[@LINE+22]]:45
+// CHECK:STDERR:        │   fn G(self) -> i32;
+// CHECK:STDERR:        ·   ─────────┬────────
+// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasFG](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ────────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                         ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                            │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestLacking(l: LackingG) -> i32 { return Call(l); }
+// CHECK:STDERR:        ·                                             ┳━━━━━━
+// CHECK:STDERR:        ·                                             ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                             │  ┃        `LackingG` into type
+// CHECK:STDERR:        ·                                             │  ┃        implementing `HasFG`
+// CHECK:STDERR:        ·                                             │  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                                             ╰────┤ type `LackingG` has no member
+// CHECK:STDERR:        ·                                                  │ named `G` required by
+// CHECK:STDERR:        ·                                                  │ template constraint `HasFG`
+// CHECK:STDERR:        ·                                                  │ [StructuralMemberMissing]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestLacking(l: LackingG) -> i32 { return Call(l); }
 
@@ -1459,69 +1928,100 @@ template constraint HasNoReturn {
 }
 
 class ReturnErrorArity {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:39: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32) -> Undefined { return 1; }
-  // CHECK:STDERR:                                       ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+7]]:39
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: i32) -> Undefined { return 1; }
+  // CHECK:STDERR:        ·                                       ━━━━┳━━━━
+  // CHECK:STDERR:        ·                                           ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                              ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: i32) -> Undefined { return 1; }
 }
 
 class ReturnErrorParamType {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:55: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: bool) -> Undefined { return 1; }
-  // CHECK:STDERR:                                                       ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+9]]:55
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: i32, unused y: bool) -> Undefined { return 1; }
+  // CHECK:STDERR:        ·                                                       ┳━━━━━━━━
+  // CHECK:STDERR:        ·                                                       ┗━━┫ error: name
+  // CHECK:STDERR:        ·                                                          ┃        `Undefined`
+  // CHECK:STDERR:        ·                                                          ┃        not found
+  // CHECK:STDERR:        ·                                                          ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: i32, unused y: bool) -> Undefined { return 1; }
 }
 
 class ReturnErrorRefSelf {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:58: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused ref self, unused x: i32, unused y: i32) -> Undefined { return 1; }
-  // CHECK:STDERR:                                                          ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+9]]:58
+  // CHECK:STDERR: ->     │   fn F(unused ref self, unused x: i32, unused y: i32) -> Undefined { return 1; }
+  // CHECK:STDERR:        ·                                                          ┳━━━━━━━━
+  // CHECK:STDERR:        ·                                                          ┗━━┫ error: name
+  // CHECK:STDERR:        ·                                                             ┃        `Undefined`
+  // CHECK:STDERR:        ·                                                             ┃        not found
+  // CHECK:STDERR:        ·                                                             ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused ref self, unused x: i32, unused y: i32) -> Undefined { return 1; }
 }
 
 class ParamErrorArity {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:31: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: Undefined) -> i32 { return 1; }
-  // CHECK:STDERR:                               ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+7]]:31
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: Undefined) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                               ━━━━┳━━━━
+  // CHECK:STDERR:        ·                                   ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                      ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: Undefined) -> i32 { return 1; }
 }
 
 class ParamErrorOtherParam {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:31: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: Undefined, unused y: bool) -> i32 { return 1; }
-  // CHECK:STDERR:                               ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+7]]:31
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: Undefined, unused y: bool) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                               ━━━━┳━━━━
+  // CHECK:STDERR:        ·                                   ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                      ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: Undefined, unused y: bool) -> i32 { return 1; }
 }
 
 class ParamErrorReturn {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:31: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: Undefined, unused y: i32) -> bool { return true; }
-  // CHECK:STDERR:                               ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+7]]:31
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: Undefined, unused y: i32) -> bool { return true; }
+  // CHECK:STDERR:        ·                               ━━━━┳━━━━
+  // CHECK:STDERR:        ·                                   ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                      ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: Undefined, unused y: i32) -> bool { return true; }
 }
 
 class ParamErrorNoSelf {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:33: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused w: i32, unused x: Undefined, unused y: i32) -> i32 { return 1; }
-  // CHECK:STDERR:                                 ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+7]]:33
+  // CHECK:STDERR: ->     │   fn F(unused w: i32, unused x: Undefined, unused y: i32) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                                 ━━━━┳━━━━
+  // CHECK:STDERR:        ·                                     ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                        ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused w: i32, unused x: Undefined, unused y: i32) -> i32 { return 1; }
 }
 
 class ErrorsOnly {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+8]]:31: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: Undefined, unused y: i32) -> Undefined {
-  // CHECK:STDERR:                               ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+14]]:31
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: Undefined, unused y: i32) -> Undefined {
+  // CHECK:STDERR:        ·                               ━━━━┳━━━━
+  // CHECK:STDERR:        ·                                   ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                      ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:60: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: Undefined, unused y: i32) -> Undefined {
-  // CHECK:STDERR:                                                            ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+7]]:60
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: Undefined, unused y: i32) -> Undefined {
+  // CHECK:STDERR:        ·                                                            ━━━━┳━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: name `Undefined` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: Undefined, unused y: i32) -> Undefined {
     return 1;
@@ -1529,17 +2029,24 @@ class ErrorsOnly {
 }
 
 class ParamErrorVar {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:31: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: Undefined, unused var y: i32) -> i32 { return 1; }
-  // CHECK:STDERR:                               ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+7]]:31
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: Undefined, unused var y: i32) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                               ━━━━┳━━━━
+  // CHECK:STDERR:        ·                                   ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                      ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: Undefined, unused var y: i32) -> i32 { return 1; }
 }
 
 class ParamErrorGeneric {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:47: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F[unused U: type](unused self, unused x: Undefined, unused y: i32) -> i32 {
-  // CHECK:STDERR:                                               ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+8]]:47
+  // CHECK:STDERR: ->     │   fn F[unused U: type](unused self, unused x: Undefined, unused y: i32) -> i32 {
+  // CHECK:STDERR:        ·                                               ┳━━━━━━━━
+  // CHECK:STDERR:        ·                                               ┗━━┫ error: name `Undefined` not
+  // CHECK:STDERR:        ·                                                  ┃        found
+  // CHECK:STDERR:        ·                                                  ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F[unused U: type](unused self, unused x: Undefined, unused y: i32) -> i32 {
     return 1;
@@ -1547,9 +2054,13 @@ class ParamErrorGeneric {
 }
 
 class DefaultErrorType {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:53: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: bool = Undefined) -> i32 {
-  // CHECK:STDERR:                                                     ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+8]]:53
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: i32, unused y: bool = Undefined) -> i32 {
+  // CHECK:STDERR:        ·                                                     ┳━━━━━━━━
+  // CHECK:STDERR:        ·                                                     ┗━━┫ error: name `Undefined`
+  // CHECK:STDERR:        ·                                                        ┃        not found
+  // CHECK:STDERR:        ·                                                        ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: i32, unused y: bool = Undefined) -> i32 {
     return 1;
@@ -1557,9 +2068,13 @@ class DefaultErrorType {
 }
 
 class DefaultError {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:52: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: i32 = Undefined) -> i32 {
-  // CHECK:STDERR:                                                    ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+8]]:52
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: i32, unused y: i32 = Undefined) -> i32 {
+  // CHECK:STDERR:        ·                                                    ┳━━━━━━━━
+  // CHECK:STDERR:        ·                                                    ┗━━┫ error: name `Undefined`
+  // CHECK:STDERR:        ·                                                       ┃        not found
+  // CHECK:STDERR:        ·                                                       ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: i32, unused y: i32 = Undefined) -> i32 {
     return 1;
@@ -1567,9 +2082,13 @@ class DefaultError {
 }
 
 class DefaultOnly {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:52: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: i32 = Undefined) -> i32 {
-  // CHECK:STDERR:                                                    ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+8]]:52
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: i32, unused y: i32 = Undefined) -> i32 {
+  // CHECK:STDERR:        ·                                                    ┳━━━━━━━━
+  // CHECK:STDERR:        ·                                                    ┗━━┫ error: name `Undefined`
+  // CHECK:STDERR:        ·                                                       ┃        not found
+  // CHECK:STDERR:        ·                                                       ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: i32, unused y: i32 = Undefined) -> i32 {
     return 1;
@@ -1577,17 +2096,25 @@ class DefaultOnly {
 }
 
 class ParamErrorRef {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:35: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused ref x: Undefined, unused y: i32) -> i32 { return 1; }
-  // CHECK:STDERR:                                   ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+7]]:35
+  // CHECK:STDERR: ->     │   fn F(unused self, unused ref x: Undefined, unused y: i32) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                                   ━━━━┳━━━━
+  // CHECK:STDERR:        ·                                       ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                          ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused ref x: Undefined, unused y: i32) -> i32 { return 1; }
 }
 
 class DefaultErrorRef {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:56: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32, unused ref y: i32 = Undefined) -> i32 {
-  // CHECK:STDERR:                                                        ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+9]]:56
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: i32, unused ref y: i32 = Undefined) -> i32 {
+  // CHECK:STDERR:        ·                                                        ┳━━━━━━━━
+  // CHECK:STDERR:        ·                                                        ┗━━┫ error: name
+  // CHECK:STDERR:        ·                                                           ┃        `Undefined`
+  // CHECK:STDERR:        ·                                                           ┃        not found
+  // CHECK:STDERR:        ·                                                           ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: i32, unused ref y: i32 = Undefined) -> i32 {
     return 1;
@@ -1595,17 +2122,26 @@ class DefaultErrorRef {
 }
 
 class ReturnErrorAbsent {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:54: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: i32) -> Undefined { return 1; }
-  // CHECK:STDERR:                                                      ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+9]]:54
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: i32, unused y: i32) -> Undefined { return 1; }
+  // CHECK:STDERR:        ·                                                      ┳━━━━━━━━
+  // CHECK:STDERR:        ·                                                      ┗━━┫ error: name
+  // CHECK:STDERR:        ·                                                         ┃        `Undefined` not
+  // CHECK:STDERR:        ·                                                         ┃        found
+  // CHECK:STDERR:        ·                                                         ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: i32, unused y: i32) -> Undefined { return 1; }
 }
 
 class FormErrorOnly {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:49: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32, y:? form(ref Undefined)) -> i32 {
-  // CHECK:STDERR:                                                 ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+8]]:49
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: i32, y:? form(ref Undefined)) -> i32 {
+  // CHECK:STDERR:        ·                                                 ┳━━━━━━━━
+  // CHECK:STDERR:        ·                                                 ┗━━┫ error: name `Undefined` not
+  // CHECK:STDERR:        ·                                                    ┃        found
+  // CHECK:STDERR:        ·                                                    ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: i32, y:? form(ref Undefined)) -> i32 {
     return 1;
@@ -1613,9 +2149,13 @@ class FormErrorOnly {
 }
 
 class FormErrorNoDefault {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:49: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32, y:? form(ref Undefined)) -> i32 {
-  // CHECK:STDERR:                                                 ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+8]]:49
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: i32, y:? form(ref Undefined)) -> i32 {
+  // CHECK:STDERR:        ·                                                 ┳━━━━━━━━
+  // CHECK:STDERR:        ·                                                 ┗━━┫ error: name `Undefined` not
+  // CHECK:STDERR:        ·                                                    ┃        found
+  // CHECK:STDERR:        ·                                                    ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: i32, y:? form(ref Undefined)) -> i32 {
     return 1;
@@ -1623,9 +2163,11 @@ class FormErrorNoDefault {
 }
 
 class SelfFormError {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:24: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(self:? form(ref Undefined), unused x: i32, unused y: i32) -> i32 {
-  // CHECK:STDERR:                        ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+6]]:24
+  // CHECK:STDERR: ->     │   fn F(self:? form(ref Undefined), unused x: i32, unused y: i32) -> i32 {
+  // CHECK:STDERR:        ·                        ━━━━┳━━━━
+  // CHECK:STDERR:        ·                            ┗━━┫ error: name `Undefined` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self:? form(ref Undefined), unused x: i32, unused y: i32) -> i32 {
     return 1;
@@ -1633,13 +2175,19 @@ class SelfFormError {
 }
 
 class ExprParam {
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+8]]:36: error: name `z` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32, z) -> i32 { return 1; }
-  // CHECK:STDERR:                                    ^
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+14]]:36
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: i32, z) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                                    ┳
+  // CHECK:STDERR:        ·                                    ┗━━┫ error: name `z` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+4]]:36: error: semantics TODO: `expression pattern` [SemanticsTodo]
-  // CHECK:STDERR:   fn F(unused self, unused x: i32, z) -> i32 { return 1; }
-  // CHECK:STDERR:                                    ^
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+8]]:36
+  // CHECK:STDERR: ->     │   fn F(unused self, unused x: i32, z) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                                    ┳
+  // CHECK:STDERR:        ·                                    ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·                                       ┃        `expression pattern`
+  // CHECK:STDERR:        ·                                       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, unused x: i32, z) -> i32 { return 1; }
 }
@@ -1650,264 +2198,443 @@ fn CallD[template T: HasDefault](unused x: T) -> i32 { return 0; }
 
 fn CallN[template T: HasNoReturn](unused x: T) -> i32 { return 0; }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:62: error: cannot convert type `ReturnErrorArity` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestReturnErrorArity(a: ReturnErrorArity) -> i32 { return Call(a); }
-// CHECK:STDERR:                                                              ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-190]]:3: note: member `F` of type `ReturnErrorArity` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32) -> Undefined { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-209]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-15]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:62
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32) -> Undefined { return 1; }
+// CHECK:STDERR:        ·   ┬──────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ReturnErrorArity` does not match the signature
+// CHECK:STDERR:        ·      │ required by template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestReturnErrorArity(a: ReturnErrorArity) -> i32 { return Call(a); }
+// CHECK:STDERR:        ·                                                              ━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `ReturnErrorArity` into type implementing `HasF`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestReturnErrorArity(a: ReturnErrorArity) -> i32 { return Call(a); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:70: error: cannot convert type `ReturnErrorParamType` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestReturnErrorParamType(b: ReturnErrorParamType) -> i32 { return Call(b); }
-// CHECK:STDERR:                                                                      ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-197]]:3: note: member `F` of type `ReturnErrorParamType` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: bool) -> Undefined { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-224]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-30]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+24]]:70
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: bool) -> Undefined { return 1; }
+// CHECK:STDERR:        ·   ┬──────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ReturnErrorParamType` does not match the signature
+// CHECK:STDERR:        ·      │ required by template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestReturnErrorParamType(b: ReturnErrorParamType) -> i32 { return Call(b); }
+// CHECK:STDERR:        ·                                                                      ━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `ReturnErrorParamType` into type implementing
+// CHECK:STDERR:        · ┃        `HasF`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestReturnErrorParamType(b: ReturnErrorParamType) -> i32 { return Call(b); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:66: error: cannot convert type `ReturnErrorRefSelf` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestReturnErrorRefSelf(c: ReturnErrorRefSelf) -> i32 { return Call(c); }
-// CHECK:STDERR:                                                                  ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-204]]:3: note: member `F` of type `ReturnErrorRefSelf` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused ref self, unused x: i32, unused y: i32) -> Undefined { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-239]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-45]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:66
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused ref self, unused x: i32, unused y: i32) -> Undefined { return 1; }
+// CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ReturnErrorRefSelf` does not match the signature
+// CHECK:STDERR:        ·      │ required by template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestReturnErrorRefSelf(c: ReturnErrorRefSelf) -> i32 { return Call(c); }
+// CHECK:STDERR:        ·                                                                  ━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `ReturnErrorRefSelf` into type implementing `HasF`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestReturnErrorRefSelf(c: ReturnErrorRefSelf) -> i32 { return Call(c); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:60: error: cannot convert type `ParamErrorArity` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestParamErrorArity(d: ParamErrorArity) -> i32 { return Call(d); }
-// CHECK:STDERR:                                                            ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-211]]:3: note: member `F` of type `ParamErrorArity` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: Undefined) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-254]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-60]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:60
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: Undefined) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬──────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ParamErrorArity` does not match the signature
+// CHECK:STDERR:        ·      │ required by template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestParamErrorArity(d: ParamErrorArity) -> i32 { return Call(d); }
+// CHECK:STDERR:        ·                                                            ━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `ParamErrorArity` into type implementing `HasF`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestParamErrorArity(d: ParamErrorArity) -> i32 { return Call(d); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:70: error: cannot convert type `ParamErrorOtherParam` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestParamErrorOtherParam(e: ParamErrorOtherParam) -> i32 { return Call(e); }
-// CHECK:STDERR:                                                                      ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-218]]:3: note: member `F` of type `ParamErrorOtherParam` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: Undefined, unused y: bool) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-269]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-75]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+24]]:70
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: Undefined, unused y: bool) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬──────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ParamErrorOtherParam` does not match the signature
+// CHECK:STDERR:        ·      │ required by template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestParamErrorOtherParam(e: ParamErrorOtherParam) -> i32 { return Call(e); }
+// CHECK:STDERR:        ·                                                                      ━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `ParamErrorOtherParam` into type implementing
+// CHECK:STDERR:        · ┃        `HasF`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestParamErrorOtherParam(e: ParamErrorOtherParam) -> i32 { return Call(e); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:62: error: cannot convert type `ParamErrorReturn` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestParamErrorReturn(f: ParamErrorReturn) -> i32 { return Call(f); }
-// CHECK:STDERR:                                                              ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-225]]:3: note: member `F` of type `ParamErrorReturn` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: Undefined, unused y: i32) -> bool { return true; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-284]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-90]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:62
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: Undefined, unused y: i32) -> bool { return true; }
+// CHECK:STDERR:        ·   ┬──────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ParamErrorReturn` does not match the signature
+// CHECK:STDERR:        ·      │ required by template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestParamErrorReturn(f: ParamErrorReturn) -> i32 { return Call(f); }
+// CHECK:STDERR:        ·                                                              ━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `ParamErrorReturn` into type implementing `HasF`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestParamErrorReturn(f: ParamErrorReturn) -> i32 { return Call(f); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:62: error: cannot convert type `ParamErrorNoSelf` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestParamErrorNoSelf(g: ParamErrorNoSelf) -> i32 { return Call(g); }
-// CHECK:STDERR:                                                              ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-232]]:3: note: member `F` of type `ParamErrorNoSelf` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused w: i32, unused x: Undefined, unused y: i32) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-299]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-105]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:62
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused w: i32, unused x: Undefined, unused y: i32) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ParamErrorNoSelf` does not match the signature
+// CHECK:STDERR:        ·      │ required by template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestParamErrorNoSelf(g: ParamErrorNoSelf) -> i32 { return Call(g); }
+// CHECK:STDERR:        ·                                                              ━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `ParamErrorNoSelf` into type implementing `HasF`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestParamErrorNoSelf(g: ParamErrorNoSelf) -> i32 { return Call(g); }
 
 fn TestErrorsOnly(h: ErrorsOnly) -> i32 { return Call(h); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:56: error: cannot convert type `ParamErrorVar` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestParamErrorVar(i: ParamErrorVar) -> i32 { return Call(i); }
-// CHECK:STDERR:                                                        ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-227]]:3: note: member `F` of type `ParamErrorVar` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: Undefined, unused var y: i32) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-316]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-122]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:56
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: Undefined, unused var y: i32) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ParamErrorVar` does not match the signature required
+// CHECK:STDERR:        ·      │ by template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestParamErrorVar(i: ParamErrorVar) -> i32 { return Call(i); }
+// CHECK:STDERR:        ·                                                        ━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `ParamErrorVar` into type implementing `HasF`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestParamErrorVar(i: ParamErrorVar) -> i32 { return Call(i); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:64: error: cannot convert type `ParamErrorGeneric` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestParamErrorGeneric(j: ParamErrorGeneric) -> i32 { return Call(j); }
-// CHECK:STDERR:                                                                ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-234]]:3: note: member `F` of type `ParamErrorGeneric` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F[unused U: type](unused self, unused x: Undefined, unused y: i32) -> i32 {
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-331]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-137]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:64
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F[unused U: type](unused self, unused x: Undefined, unused y: i32) -> i32 {
+// CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ParamErrorGeneric` does not match the signature
+// CHECK:STDERR:        ·      │ required by template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestParamErrorGeneric(j: ParamErrorGeneric) -> i32 { return Call(j); }
+// CHECK:STDERR:        ·                                                                ━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `ParamErrorGeneric` into type implementing `HasF`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestParamErrorGeneric(j: ParamErrorGeneric) -> i32 { return Call(j); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:62: error: cannot convert type `DefaultErrorType` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestDefaultErrorType(k: DefaultErrorType) -> i32 { return Call(k); }
-// CHECK:STDERR:                                                              ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-239]]:3: note: member `F` of type `DefaultErrorType` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: bool = Undefined) -> i32 {
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-346]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-152]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:62
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: bool = Undefined) -> i32 {
+// CHECK:STDERR:        ·   ┬────────────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `DefaultErrorType` does not match the signature
+// CHECK:STDERR:        ·      │ required by template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestDefaultErrorType(k: DefaultErrorType) -> i32 { return Call(k); }
+// CHECK:STDERR:        ·                                                              ━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `DefaultErrorType` into type implementing `HasF`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestDefaultErrorType(k: DefaultErrorType) -> i32 { return Call(k); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:54: error: cannot convert type `DefaultError` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestDefaultError(l: DefaultError) -> i32 { return Call(l); }
-// CHECK:STDERR:                                                      ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-244]]:3: note: member `F` of type `DefaultError` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: i32 = Undefined) -> i32 {
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-361]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-167]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+27]]:54
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: i32 = Undefined) -> i32 {
+// CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `DefaultError` does not match the signature required
+// CHECK:STDERR:        ·      │ by template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestDefaultError(l: DefaultError) -> i32 { return Call(l); }
+// CHECK:STDERR:        ·                                                      ┳━━━━━━
+// CHECK:STDERR:        ·                                                      ┗━━┫ error: cannot convert
+// CHECK:STDERR:        ·                                                         ┃        type
+// CHECK:STDERR:        ·                                                         ┃        `DefaultError`
+// CHECK:STDERR:        ·                                                         ┃        into type
+// CHECK:STDERR:        ·                                                         ┃        implementing
+// CHECK:STDERR:        ·                                                         ┃        `HasF`
+// CHECK:STDERR:        ·                                                         ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestDefaultError(l: DefaultError) -> i32 { return Call(l); }
 
 fn TestDefaultOnly(m: DefaultOnly) -> i32 { return CallD(m); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:56: error: cannot convert type `ParamErrorRef` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestParamErrorRef(n: ParamErrorRef) -> i32 { return Call(n); }
-// CHECK:STDERR:                                                        ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-241]]:3: note: member `F` of type `ParamErrorRef` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused ref x: Undefined, unused y: i32) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-378]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-184]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:56
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused ref x: Undefined, unused y: i32) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ParamErrorRef` does not match the signature required
+// CHECK:STDERR:        ·      │ by template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestParamErrorRef(n: ParamErrorRef) -> i32 { return Call(n); }
+// CHECK:STDERR:        ·                                                        ━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `ParamErrorRef` into type implementing `HasF`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestParamErrorRef(n: ParamErrorRef) -> i32 { return Call(n); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:60: error: cannot convert type `DefaultErrorRef` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestDefaultErrorRef(o: DefaultErrorRef) -> i32 { return Call(o); }
-// CHECK:STDERR:                                                            ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-248]]:3: note: member `F` of type `DefaultErrorRef` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32, unused ref y: i32 = Undefined) -> i32 {
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-393]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-199]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:60
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused ref y: i32 = Undefined) -> i32 {
+// CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `DefaultErrorRef` does not match the signature
+// CHECK:STDERR:        ·      │ required by template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestDefaultErrorRef(o: DefaultErrorRef) -> i32 { return Call(o); }
+// CHECK:STDERR:        ·                                                            ━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `DefaultErrorRef` into type implementing `HasF`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestDefaultErrorRef(o: DefaultErrorRef) -> i32 { return Call(o); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:64: error: cannot convert type `ReturnErrorAbsent` into type implementing `HasNoReturn` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestReturnErrorAbsent(p: ReturnErrorAbsent) -> i32 { return CallN(p); }
-// CHECK:STDERR:                                                                ^~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-253]]:3: note: member `F` of type `ReturnErrorAbsent` does not match the signature required by template constraint `HasNoReturn` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32, unused y: i32) -> Undefined { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-400]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32);
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-210]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallN[template T: HasNoReturn](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+24]]:64
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32);
+// CHECK:STDERR:        ·   ─────────────┬─────────────
+// CHECK:STDERR:        ·                ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: i32) -> Undefined { return 1; }
+// CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ReturnErrorAbsent` does not match the signature
+// CHECK:STDERR:        ·      │ required by template constraint `HasNoReturn`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallN[template T: HasNoReturn](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestReturnErrorAbsent(p: ReturnErrorAbsent) -> i32 { return CallN(p); }
+// CHECK:STDERR:        ·                                                                ━━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `ReturnErrorAbsent` into type implementing
+// CHECK:STDERR:        · ┃        `HasNoReturn`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestReturnErrorAbsent(p: ReturnErrorAbsent) -> i32 { return CallN(p); }
 
 fn TestFormErrorOnly(q: FormErrorOnly) -> i32 { return Call(q); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:66: error: cannot convert type `FormErrorNoDefault` into type implementing `HasDefault` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestFormErrorNoDefault(r: FormErrorNoDefault) -> i32 { return CallD(r); }
-// CHECK:STDERR:                                                                  ^~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-252]]:3: note: member `F` of type `FormErrorNoDefault` does not match the signature required by template constraint `HasDefault` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32, y:? form(ref Undefined)) -> i32 {
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-421]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32 = 1) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-229]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallD[template T: HasDefault](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+24]]:66
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32 = 1) -> i32;
+// CHECK:STDERR:        ·   ───────────────────┬──────────────────
+// CHECK:STDERR:        ·                      ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32, y:? form(ref Undefined)) -> i32 {
+// CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `FormErrorNoDefault` does not match the signature
+// CHECK:STDERR:        ·      │ required by template constraint `HasDefault`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallD[template T: HasDefault](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestFormErrorNoDefault(r: FormErrorNoDefault) -> i32 { return CallD(r); }
+// CHECK:STDERR:        ·                                                                  ━━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `FormErrorNoDefault` into type implementing
+// CHECK:STDERR:        · ┃        `HasDefault`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestFormErrorNoDefault(r: FormErrorNoDefault) -> i32 { return CallD(r); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:56: error: cannot convert type `SelfFormError` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestSelfFormError(s: SelfFormError) -> i32 { return Call(s); }
-// CHECK:STDERR:                                                        ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-257]]:3: note: member `F` of type `SelfFormError` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(self:? form(ref Undefined), unused x: i32, unused y: i32) -> i32 {
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-440]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-246]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:56
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(self:? form(ref Undefined), unused x: i32, unused y: i32) -> i32 {
+// CHECK:STDERR:        ·   ┬──────────────────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `SelfFormError` does not match the signature required
+// CHECK:STDERR:        ·      │ by template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestSelfFormError(s: SelfFormError) -> i32 { return Call(s); }
+// CHECK:STDERR:        ·                                                        ━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `SelfFormError` into type implementing `HasF`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestSelfFormError(s: SelfFormError) -> i32 { return Call(s); }
 
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE+13]]:48: error: cannot convert type `ExprParam` into type implementing `HasF` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestExprParam(t: ExprParam) -> i32 { return Call(t); }
-// CHECK:STDERR:                                                ^~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-258]]:3: note: member `F` of type `ExprParam` does not match the signature required by template constraint `HasF` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, unused x: i32, z) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-455]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_genuine.carbon:[[@LINE-261]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+24]]:48
+// CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
+// CHECK:STDERR:        ·   ─────────────────┬────────────────
+// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   fn F(unused self, unused x: i32, z) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬───────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `ExprParam` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasF`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ───────────────────────┬───────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestExprParam(t: ExprParam) -> i32 { return Call(t); }
+// CHECK:STDERR:        ·                                                ┳━━━━━━
+// CHECK:STDERR:        ·                                                ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                                   ┃        `ExprParam` into type
+// CHECK:STDERR:        ·                                                   ┃        implementing `HasF`
+// CHECK:STDERR:        ·                                                   ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestExprParam(t: ExprParam) -> i32 { return Call(t); }
 
@@ -1919,37 +2646,53 @@ library "[[@TEST_NAME]]";
 // under a default value, and one in a tuple pattern under a default value with
 // an error.
 class VarExpr {
-  // CHECK:STDERR: fail_member_signature_error_import_lib.carbon:[[@LINE+8]]:25: error: name `z` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, var z) -> i32 { return 1; }
-  // CHECK:STDERR:                         ^
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_import_lib.carbon:[[@LINE+13]]:25
+  // CHECK:STDERR: ->     │   fn F(unused self, var z) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                         ┳
+  // CHECK:STDERR:        ·                         ┗━━┫ error: name `z` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_member_signature_error_import_lib.carbon:[[@LINE+4]]:25: error: semantics TODO: `expression pattern` [SemanticsTodo]
-  // CHECK:STDERR:   fn F(unused self, var z) -> i32 { return 1; }
-  // CHECK:STDERR:                         ^
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_import_lib.carbon:[[@LINE+7]]:25
+  // CHECK:STDERR: ->     │   fn F(unused self, var z) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                         ┳
+  // CHECK:STDERR:        ·                         ┗━━┫ error: semantics TODO: `expression pattern`
+  // CHECK:STDERR:        ·                            ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, var z) -> i32 { return 1; }
 }
 
 class DefaultExpr {
-  // CHECK:STDERR: fail_member_signature_error_import_lib.carbon:[[@LINE+8]]:22: error: name `z` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, (z) = 1) -> i32 { return 1; }
-  // CHECK:STDERR:                      ^
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_import_lib.carbon:[[@LINE+13]]:22
+  // CHECK:STDERR: ->     │   fn F(unused self, (z) = 1) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                      ┳
+  // CHECK:STDERR:        ·                      ┗━━┫ error: name `z` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_member_signature_error_import_lib.carbon:[[@LINE+4]]:22: error: semantics TODO: `expression pattern` [SemanticsTodo]
-  // CHECK:STDERR:   fn F(unused self, (z) = 1) -> i32 { return 1; }
-  // CHECK:STDERR:                      ^
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_import_lib.carbon:[[@LINE+7]]:22
+  // CHECK:STDERR: ->     │   fn F(unused self, (z) = 1) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                      ┳
+  // CHECK:STDERR:        ·                      ┗━━┫ error: semantics TODO: `expression pattern`
+  // CHECK:STDERR:        ·                         ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, (z) = 1) -> i32 { return 1; }
 }
 
 class DefaultTupleExpr {
-  // CHECK:STDERR: fail_member_signature_error_import_lib.carbon:[[@LINE+8]]:42: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(unused self, (1, unused w: i32) = Undefined) -> i32 { return 1; }
-  // CHECK:STDERR:                                          ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_import_lib.carbon:[[@LINE+14]]:42
+  // CHECK:STDERR: ->     │   fn F(unused self, (1, unused w: i32) = Undefined) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                                          ━┳━━━━━━━
+  // CHECK:STDERR:        ·                                           ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                              ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_member_signature_error_import_lib.carbon:[[@LINE+4]]:22: error: semantics TODO: `expression pattern` [SemanticsTodo]
-  // CHECK:STDERR:   fn F(unused self, (1, unused w: i32) = Undefined) -> i32 { return 1; }
-  // CHECK:STDERR:                      ^
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_import_lib.carbon:[[@LINE+7]]:22
+  // CHECK:STDERR: ->     │   fn F(unused self, (1, unused w: i32) = Undefined) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                      ┳
+  // CHECK:STDERR:        ·                      ┗━━┫ error: semantics TODO: `expression pattern`
+  // CHECK:STDERR:        ·                         ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(unused self, (1, unused w: i32) = Undefined) -> i32 { return 1; }
 }
@@ -1982,17 +2725,23 @@ template constraint HasDefault {
 }
 
 template constraint HasFormError {
-  // CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE+4]]:27: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(self, y:? form(ref Undefined)) -> i32;
-  // CHECK:STDERR:                           ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_import.carbon:[[@LINE+7]]:27
+  // CHECK:STDERR: ->     │   fn F(self, y:? form(ref Undefined)) -> i32;
+  // CHECK:STDERR:        ·                           ━━━━┳━━━━
+  // CHECK:STDERR:        ·                               ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                  ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self, y:? form(ref Undefined)) -> i32;
 }
 
 template constraint HasFormErrorDefault {
-  // CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE+4]]:27: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(self, y:? form(ref Undefined) = 1) -> i32;
-  // CHECK:STDERR:                           ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error_import.carbon:[[@LINE+7]]:27
+  // CHECK:STDERR: ->     │   fn F(self, y:? form(ref Undefined) = 1) -> i32;
+  // CHECK:STDERR:        ·                           ━━━━┳━━━━
+  // CHECK:STDERR:        ·                               ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                  ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self, y:? form(ref Undefined) = 1) -> i32;
 }
@@ -2007,53 +2756,87 @@ fn CallFormErrorDefault[template T: HasFormErrorDefault](unused x: T) -> i32 {
   return 0;
 }
 
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE+14]]:40: error: cannot convert type `VarExpr` into type implementing `HasVar` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestVar(v: VarExpr) -> i32 { return CallVar(v); }
-// CHECK:STDERR:                                        ^~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE-53]]:1: in import [InImport]
-// CHECK:STDERR: fail_member_signature_error_import_lib.carbon:16:3: note: member `F` of type `VarExpr` does not match the signature required by template constraint `HasVar` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, var z) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE-40]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, var y: i32) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE-20]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallVar[template T: HasVar](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_import.carbon:[[@LINE+25]]:40
+// CHECK:STDERR:        │   fn F(self, var y: i32) -> i32;
+// CHECK:STDERR:        ·   ───────────────┬──────────────
+// CHECK:STDERR:        ·                  ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallVar[template T: HasVar](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬──────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestVar(v: VarExpr) -> i32 { return CallVar(v); }
+// CHECK:STDERR:        ·                                        ┳━━━━━━━━━
+// CHECK:STDERR:        ·                                        ┗━━┫ error: cannot convert type `VarExpr`
+// CHECK:STDERR:        ·                                           ┃        into type implementing
+// CHECK:STDERR:        ·                                           ┃        `HasVar`
+// CHECK:STDERR:        ·                                           ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_member_signature_error_import_lib.carbon
+// CHECK:STDERR:        │   fn F(unused self, var z) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `VarExpr` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasVar`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestVar(v: VarExpr) -> i32 { return CallVar(v); }
 
 fn TestVarFormError(v: VarExpr) -> i32 { return CallFormError(v); }
 
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE+14]]:48: error: cannot convert type `DefaultExpr` into type implementing `HasDefault` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestDefault(d: DefaultExpr) -> i32 { return CallDefault(d); }
-// CHECK:STDERR:                                                ^~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE-71]]:1: in import [InImport]
-// CHECK:STDERR: fail_member_signature_error_import_lib.carbon:28:3: note: member `F` of type `DefaultExpr` does not match the signature required by template constraint `HasDefault` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, (z) = 1) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE-54]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, y: i32 = 1) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE-36]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallDefault[template T: HasDefault](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_import.carbon:[[@LINE+26]]:48
+// CHECK:STDERR:        │   fn F(self, y: i32 = 1) -> i32;
+// CHECK:STDERR:        ·   ───────────────┬──────────────
+// CHECK:STDERR:        ·                  ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallDefault[template T: HasDefault](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestDefault(d: DefaultExpr) -> i32 { return CallDefault(d); }
+// CHECK:STDERR:        ·                                                ┳━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                                ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                                   ┃        `DefaultExpr` into
+// CHECK:STDERR:        ·                                                   ┃        type implementing
+// CHECK:STDERR:        ·                                                   ┃        `HasDefault`
+// CHECK:STDERR:        ·                                                   ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_member_signature_error_import_lib.carbon
+// CHECK:STDERR:        │   fn F(unused self, (z) = 1) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬──────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `DefaultExpr` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasDefault`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestDefault(d: DefaultExpr) -> i32 { return CallDefault(d); }
 
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE+14]]:57: error: cannot convert type `DefaultExpr` into type implementing `HasFormError` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestDefaultFormError(d: DefaultExpr) -> i32 { return CallFormError(d); }
-// CHECK:STDERR:                                                         ^~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE-87]]:1: in import [InImport]
-// CHECK:STDERR: fail_member_signature_error_import_lib.carbon:28:3: note: member `F` of type `DefaultExpr` does not match the signature required by template constraint `HasFormError` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, (z) = 1) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE-62]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, y:? form(ref Undefined)) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE-50]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallFormError[template T: HasFormError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_import.carbon:[[@LINE+25]]:57
+// CHECK:STDERR:        │   fn F(self, y:? form(ref Undefined)) -> i32;
+// CHECK:STDERR:        ·   ─────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                        ╰──┤ requirement declared here
+// CHECK:STDERR:        ·                           │ [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallFormError[template T: HasFormError](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestDefaultFormError(d: DefaultExpr) -> i32 { return CallFormError(d); }
+// CHECK:STDERR:        ·                                                         ━━━━━━━━┳━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `DefaultExpr` into type implementing `HasFormError`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_member_signature_error_import_lib.carbon
+// CHECK:STDERR:        │   fn F(unused self, (z) = 1) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬──────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `DefaultExpr` does not match the signature required by
+// CHECK:STDERR:        ·      │ template constraint `HasFormError`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestDefaultFormError(d: DefaultExpr) -> i32 { return CallFormError(d); }
 
@@ -2061,19 +2844,30 @@ fn TestDefaultFormErrorDefault(d: DefaultExpr) -> i32 {
   return CallFormErrorDefault(d);
 }
 
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE+14]]:58: error: cannot convert type `DefaultTupleExpr` into type implementing `HasDefault` [ConversionFailureTypeToFacet]
-// CHECK:STDERR: fn TestDefaultTuple(d: DefaultTupleExpr) -> i32 { return CallDefault(d); }
-// CHECK:STDERR:                                                          ^~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE-107]]:1: in import [InImport]
-// CHECK:STDERR: fail_member_signature_error_import_lib.carbon:40:3: note: member `F` of type `DefaultTupleExpr` does not match the signature required by template constraint `HasDefault` [StructuralMemberMismatch]
-// CHECK:STDERR:   fn F(unused self, (1, unused w: i32) = Undefined) -> i32 { return 1; }
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE-90]]:3: note: requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:   fn F(self, y: i32 = 1) -> i32;
-// CHECK:STDERR:   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_member_signature_error_import.carbon:[[@LINE-72]]:1: note: while deducing parameters of generic declared here [DeductionGenericHere]
-// CHECK:STDERR: fn CallDefault[template T: HasDefault](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_import.carbon:[[@LINE+25]]:58
+// CHECK:STDERR:        │   fn F(self, y: i32 = 1) -> i32;
+// CHECK:STDERR:        ·   ───────────────┬──────────────
+// CHECK:STDERR:        ·                  ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn CallDefault[template T: HasDefault](unused x: T) -> i32 { return 0; }
+// CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────────
+// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestDefaultTuple(d: DefaultTupleExpr) -> i32 { return CallDefault(d); }
+// CHECK:STDERR:        ·                                                          ━━━━━━━┳━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `DefaultTupleExpr` into type implementing
+// CHECK:STDERR:        · ┃        `HasDefault`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_member_signature_error_import_lib.carbon
+// CHECK:STDERR:        │   fn F(unused self, (1, unused w: i32) = Undefined) -> i32 { return 1; }
+// CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ member `F` of type `DefaultTupleExpr` does not match the signature
+// CHECK:STDERR:        ·      │ required by template constraint `HasDefault`
+// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestDefaultTuple(d: DefaultTupleExpr) -> i32 { return CallDefault(d); }
 
@@ -2092,9 +2886,11 @@ library "[[@TEST_NAME]]";
 // facet type on trunk 0bdce60a5 (fill rounds 10 and 11, round 9's review 1
 // finding MINOR-1 and round 10's review 2 finding MINOR-3).
 template constraint H {
-  // CHECK:STDERR: fail_todo_requirement_signature_error_overload.carbon:[[@LINE+4]]:11: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(x: Undefined) -> i32;
-  // CHECK:STDERR:           ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_requirement_signature_error_overload.carbon:[[@LINE+6]]:11
+  // CHECK:STDERR: ->     │   fn F(x: Undefined) -> i32;
+  // CHECK:STDERR:        ·           ━━━━┳━━━━
+  // CHECK:STDERR:        ·               ┗━━┫ error: name `Undefined` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(x: Undefined) -> i32;
 }
@@ -2111,9 +2907,11 @@ template constraint HasG {
 }
 
 class D {
-  // CHECK:STDERR: fail_todo_requirement_signature_error_overload.carbon:[[@LINE+4]]:24: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn G(unused self) -> Undefined { return 1; }
-  // CHECK:STDERR:                        ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_requirement_signature_error_overload.carbon:[[@LINE+6]]:24
+  // CHECK:STDERR: ->     │   fn G(unused self) -> Undefined { return 1; }
+  // CHECK:STDERR:        ·                        ━━━━┳━━━━
+  // CHECK:STDERR:        ·                            ┗━━┫ error: name `Undefined` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn G(unused self) -> Undefined { return 1; }
 }
@@ -2121,27 +2919,41 @@ class D {
 overload fn Q[template T: HasG](unused x: T) -> i32 { return 10; }
 overload fn Q(unused x: i32) -> i32 { return 20; }
 
-// CHECK:STDERR: fail_todo_requirement_signature_error_overload.carbon:[[@LINE+10]]:31: error: no member of overload set `P` accepts this call [OverloadNoMatch]
-// CHECK:STDERR: fn Test(c: C) -> i32 { return P(c); }
-// CHECK:STDERR:                               ^~~~
-// CHECK:STDERR: fail_todo_requirement_signature_error_overload.carbon:[[@LINE-21]]:1: note: candidate has generic parameters that could not be deduced [OverloadCandidateRejected]
-// CHECK:STDERR: overload fn P[template T: H](unused x: T) -> i32 { return 10; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_todo_requirement_signature_error_overload.carbon:[[@LINE-23]]:1: note: candidate has a parameter its argument cannot implicitly convert to [OverloadCandidateRejected]
-// CHECK:STDERR: overload fn P(unused x: i32) -> i32 { return 20; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_requirement_signature_error_overload.carbon:[[@LINE+17]]:31
+// CHECK:STDERR:        │ overload fn P[template T: H](unused x: T) -> i32 { return 10; }
+// CHECK:STDERR:        · ─────────────────┬────────────────────────────────
+// CHECK:STDERR:        ·                  ╰──┤ candidate has generic parameters that could not be deduced
+// CHECK:STDERR:        ·                     │ [OverloadCandidateRejected]
+// CHECK:STDERR:        │ overload fn P(unused x: i32) -> i32 { return 20; }
+// CHECK:STDERR:        · ────────┬────────────────────────────
+// CHECK:STDERR:        ·         ╰──┤ candidate has a parameter its argument cannot implicitly convert to
+// CHECK:STDERR:        ·            │ [OverloadCandidateRejected]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn Test(c: C) -> i32 { return P(c); }
+// CHECK:STDERR:        ·                               ┳━━━
+// CHECK:STDERR:        ·                               ┗━━┫ error: no member of overload set `P` accepts
+// CHECK:STDERR:        ·                                  ┃        this call
+// CHECK:STDERR:        ·                                  ┃        [OverloadNoMatch]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Test(c: C) -> i32 { return P(c); }
 
-// CHECK:STDERR: fail_todo_requirement_signature_error_overload.carbon:[[@LINE+10]]:37: error: no member of overload set `Q` accepts this call [OverloadNoMatch]
-// CHECK:STDERR: fn TestMember(d: D) -> i32 { return Q(d); }
-// CHECK:STDERR:                                     ^~~~
-// CHECK:STDERR: fail_todo_requirement_signature_error_overload.carbon:[[@LINE-18]]:1: note: candidate has generic parameters that could not be deduced [OverloadCandidateRejected]
-// CHECK:STDERR: overload fn Q[template T: HasG](unused x: T) -> i32 { return 10; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_todo_requirement_signature_error_overload.carbon:[[@LINE-20]]:1: note: candidate has a parameter its argument cannot implicitly convert to [OverloadCandidateRejected]
-// CHECK:STDERR: overload fn Q(unused x: i32) -> i32 { return 20; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_requirement_signature_error_overload.carbon:[[@LINE+17]]:37
+// CHECK:STDERR:        │ overload fn Q[template T: HasG](unused x: T) -> i32 { return 10; }
+// CHECK:STDERR:        · ─────────────────┬───────────────────────────────────
+// CHECK:STDERR:        ·                  ╰──┤ candidate has generic parameters that could not be deduced
+// CHECK:STDERR:        ·                     │ [OverloadCandidateRejected]
+// CHECK:STDERR:        │ overload fn Q(unused x: i32) -> i32 { return 20; }
+// CHECK:STDERR:        · ────────┬────────────────────────────
+// CHECK:STDERR:        ·         ╰──┤ candidate has a parameter its argument cannot implicitly convert to
+// CHECK:STDERR:        ·            │ [OverloadCandidateRejected]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestMember(d: D) -> i32 { return Q(d); }
+// CHECK:STDERR:        ·                                     ┳━━━
+// CHECK:STDERR:        ·                                     ┗━━┫ error: no member of overload set `Q`
+// CHECK:STDERR:        ·                                        ┃        accepts this call
+// CHECK:STDERR:        ·                                        ┃        [OverloadNoMatch]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestMember(d: D) -> i32 { return Q(d); }
 
@@ -2157,9 +2969,11 @@ library "[[@TEST_NAME]]";
 // too (`J`), as trunk reports it for the analog whose `HasF` is an interface
 // with the error (fill round 11, round 10's review 2 finding MINOR-2).
 template constraint HasF {
-  // CHECK:STDERR: fail_todo_requirement_signature_error_blanket.carbon:[[@LINE+4]]:17: error: name `Undefined` not found [NameNotFound]
-  // CHECK:STDERR:   fn F(self) -> Undefined;
-  // CHECK:STDERR:                 ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_todo_requirement_signature_error_blanket.carbon:[[@LINE+6]]:17
+  // CHECK:STDERR: ->     │   fn F(self) -> Undefined;
+  // CHECK:STDERR:        ·                 ━━━━┳━━━━
+  // CHECK:STDERR:        ·                     ┗━━┫ error: name `Undefined` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self) -> Undefined;
 }
@@ -2176,9 +2990,14 @@ class D {
   fn F(unused self) -> i32 { return 1; }
 }
 
-// CHECK:STDERR: fail_todo_requirement_signature_error_blanket.carbon:[[@LINE+4]]:31: error: cannot access member of interface `I` in type `D` that does not implement that interface [MissingImplInMemberAccess]
-// CHECK:STDERR: fn Test(d: D) -> i32 { return d.(I.K)(); }
-// CHECK:STDERR:                               ^~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_requirement_signature_error_blanket.carbon:[[@LINE+9]]:31
+// CHECK:STDERR: ->     │ fn Test(d: D) -> i32 { return d.(I.K)(); }
+// CHECK:STDERR:        ·                               ┳━━━━━━
+// CHECK:STDERR:        ·                               ┗━━┫ error: cannot access member of interface `I`
+// CHECK:STDERR:        ·                                  ┃        in type `D` that does not implement
+// CHECK:STDERR:        ·                                  ┃        that interface
+// CHECK:STDERR:        ·                                  ┃        [MissingImplInMemberAccess]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Test(d: D) -> i32 { return d.(I.K)(); }
 
@@ -2190,15 +3009,26 @@ impl forall [template T: HasF & J] T as J {
   fn L(unused self) -> i32 { return 4; }
 }
 
-// CHECK:STDERR: fail_todo_requirement_signature_error_blanket.carbon:[[@LINE+11]]:36: error: cycle found in search for impl of `J & HasF` for type `D` [ImplLookupCycle]
-// CHECK:STDERR: fn TestCycle(d: D) -> i32 { return d.(J.L)(); }
-// CHECK:STDERR:                                    ^~~~~~~
-// CHECK:STDERR: fail_todo_requirement_signature_error_blanket.carbon:[[@LINE-7]]:1: note: determining if this impl clause matches [ImplLookupCycleNote]
-// CHECK:STDERR: impl forall [template T: HasF & J] T as J {
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_requirement_signature_error_blanket.carbon:[[@LINE+22]]:36
+// CHECK:STDERR:        │ impl forall [template T: HasF & J] T as J {
+// CHECK:STDERR:        · ─────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                      ╰──┤ determining if this impl clause matches
+// CHECK:STDERR:        ·                         │ [ImplLookupCycleNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TestCycle(d: D) -> i32 { return d.(J.L)(); }
+// CHECK:STDERR:        ·                                    ┳━━━━━━
+// CHECK:STDERR:        ·                                    ┗━━┫ error: cycle found in search for impl of
+// CHECK:STDERR:        ·                                       ┃        `J & HasF` for type `D`
+// CHECK:STDERR:        ·                                       ┃        [ImplLookupCycle]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR: fail_todo_requirement_signature_error_blanket.carbon:[[@LINE+4]]:36: error: cannot access member of interface `J` in type `D` that does not implement that interface [MissingImplInMemberAccess]
-// CHECK:STDERR: fn TestCycle(d: D) -> i32 { return d.(J.L)(); }
-// CHECK:STDERR:                                    ^~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_requirement_signature_error_blanket.carbon:[[@LINE+9]]:36
+// CHECK:STDERR: ->     │ fn TestCycle(d: D) -> i32 { return d.(J.L)(); }
+// CHECK:STDERR:        ·                                    ┳━━━━━━
+// CHECK:STDERR:        ·                                    ┗━━┫ error: cannot access member of interface
+// CHECK:STDERR:        ·                                       ┃        `J` in type `D` that does not
+// CHECK:STDERR:        ·                                       ┃        implement that interface
+// CHECK:STDERR:        ·                                       ┃        [MissingImplInMemberAccess]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TestCycle(d: D) -> i32 { return d.(J.L)(); }

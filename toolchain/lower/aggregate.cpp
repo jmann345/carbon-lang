@@ -232,9 +232,11 @@ auto EmitAggregateInitializer(FunctionContext& context,
         // Whether the element was skipped as a constant is decided in the
         // specific, as `LowerInst` decides it.
         if (context.IsConstant(ref_id)) {
-          auto dest_id = SemIR::FindStorageArgForInitializer(
-              context.sem_ir(), ref_id, /*allow_transitive=*/true,
-              context.specific_id());
+          auto [dest_sem_ir, dest_id] =
+              SemIR::FindStorageArgForInitializerInSpecific(
+                  context.sem_ir(), ref_id, context.specific_sem_ir(),
+                  context.specific_id());
+          CARBON_CHECK(&context.sem_ir() == dest_sem_ir);
           auto src_id = ref_id;
           auto storage_type = context.GetTypeIdOfInst(dest_id);
           context.InitializeStorage(storage_type, dest_id, src_id);

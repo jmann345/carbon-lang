@@ -22,13 +22,17 @@
 fn F(x: i32) -> i32 {
   match (x) {
     case a: i32 if (a < 0) => { return 1; }
-    // CHECK:STDERR: fail_guard_sibling_binding.carbon:[[@LINE+8]]:21: error: name `a` not found [NameNotFound]
-    // CHECK:STDERR:     case b: i32 if (a > 0) => { return 2; }
-    // CHECK:STDERR:                     ^
+    // CHECK:STDERR:        ╭─┤ fail_guard_sibling_binding.carbon:[[@LINE+12]]:21
+    // CHECK:STDERR: ->     │     case b: i32 if (a > 0) => { return 2; }
+    // CHECK:STDERR:        ·                     ┳
+    // CHECK:STDERR:        ·                     ┗━━┫ error: name `a` not found [NameNotFound]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
-    // CHECK:STDERR: fail_guard_sibling_binding.carbon:[[@LINE+4]]:10: warning: binding `b` unused [UnusedBinding]
-    // CHECK:STDERR:     case b: i32 if (a > 0) => { return 2; }
-    // CHECK:STDERR:          ^~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_guard_sibling_binding.carbon:[[@LINE+6]]:10
+    // CHECK:STDERR: ->     │     case b: i32 if (a > 0) => { return 2; }
+    // CHECK:STDERR:        ·          ━━━┳━━
+    // CHECK:STDERR:        ·             ┗━━┫ warning: binding `b` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case b: i32 if (a > 0) => { return 2; }
     default => { return 0; }

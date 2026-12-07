@@ -13,13 +13,18 @@
 // takes the expression path and `let` is an expected-expression error, as
 // before W-012.
 fn F(x: i32) -> i32 {
-  // CHECK:STDERR: fail_let_condition.carbon:[[@LINE+8]]:10: error: expected expression [ExpectedExpr]
-  // CHECK:STDERR:   match (let n: i32 = x) {
-  // CHECK:STDERR:          ^~~
+  // CHECK:STDERR:        ╭─┤ fail_let_condition.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR: ->     │   match (let n: i32 = x) {
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: expected expression [ExpectedExpr]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: fail_let_condition.carbon:[[@LINE+4]]:10: error: unexpected tokens before `)` [ExpectedCloseSymbol]
-  // CHECK:STDERR:   match (let n: i32 = x) {
-  // CHECK:STDERR:          ^~~
+  // CHECK:STDERR:        ╭─┤ fail_let_condition.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR: ->     │   match (let n: i32 = x) {
+  // CHECK:STDERR:        ·         ╷╺━━━━━━┳━━━━━━
+  // CHECK:STDERR:        ·         │       ┗━━┫ error: unexpected tokens before `)` [ExpectedCloseSymbol]
+  // CHECK:STDERR:        ·         ╰────────────┤ matching this `(` [GroupOpenedHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (let n: i32 = x) {
     default => { return 0; }

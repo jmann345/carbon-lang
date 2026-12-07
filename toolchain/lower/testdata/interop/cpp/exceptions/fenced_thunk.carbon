@@ -115,8 +115,8 @@ fn F() {
 // CHECK:STDOUT: attributes #6 = { noreturn nounwind }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
-// CHECK:STDOUT: !llvm.module.flags = !{!13, !14, !15, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!18}
+// CHECK:STDOUT: !llvm.module.flags = !{!13, !14, !15, !16, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!19}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -129,10 +129,11 @@ fn F() {
 // CHECK:STDOUT: !10 = !DILocation(line: 14, column: 1, scope: !8)
 // CHECK:STDOUT: !11 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !12 = !{!"omnipotent char", !11, i64 0}
-// CHECK:STDOUT: !13 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !14 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !15 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !16 = !{!"int", !12, i64 0}
-// CHECK:STDOUT: !17 = !{!"__libc_errno", !16, i64 0}
-// CHECK:STDOUT: !18 = !{!17, !16, i64 0}
+// CHECK:STDOUT: !13 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !14 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !15 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !16 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !17 = !{!"int", !12, i64 0}
+// CHECK:STDOUT: !18 = !{!"__libc_errno", !17, i64 0}
+// CHECK:STDOUT: !19 = !{!18, !17, i64 0}
 // CHECK:STDOUT:

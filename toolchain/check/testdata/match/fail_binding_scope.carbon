@@ -20,16 +20,24 @@ library "[[@TEST_NAME]]";
 fn F(x: i32) -> i32 {
   match (x) {
     case a: i32 => { return a; }
-    // CHECK:STDERR: fail_sibling_arm.carbon:[[@LINE+11]]:5: error: `default` arm never matches; every value of the scrutinee is matched by prior arms [MatchDefaultNeverMatches]
-    // CHECK:STDERR:     default => { return a; }
-    // CHECK:STDERR:     ^~~~~~~
-    // CHECK:STDERR: fail_sibling_arm.carbon:[[@LINE-4]]:5: note: every value is matched by this prior arm [MatchDefaultNeverMatchesPriorArm]
-    // CHECK:STDERR:     case a: i32 => { return a; }
-    // CHECK:STDERR:     ^~~~
+    // CHECK:STDERR:        ╭─┤ fail_sibling_arm.carbon:[[@LINE+19]]:5
+    // CHECK:STDERR:        │     case a: i32 => { return a; }
+    // CHECK:STDERR:        ·     ──┬─
+    // CHECK:STDERR:        ·       ╰──┤ every value is matched by this prior arm
+    // CHECK:STDERR:        ·          │ [MatchDefaultNeverMatchesPriorArm]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     default => { return a; }
+    // CHECK:STDERR:        ·     ┳━━━━━━
+    // CHECK:STDERR:        ·     ┗━━┫ error: `default` arm never matches; every value of the scrutinee is
+    // CHECK:STDERR:        ·        ┃        matched by prior arms
+    // CHECK:STDERR:        ·        ┃        [MatchDefaultNeverMatches]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
-    // CHECK:STDERR: fail_sibling_arm.carbon:[[@LINE+4]]:25: error: name `a` not found [NameNotFound]
-    // CHECK:STDERR:     default => { return a; }
-    // CHECK:STDERR:                         ^
+    // CHECK:STDERR:        ╭─┤ fail_sibling_arm.carbon:[[@LINE+6]]:25
+    // CHECK:STDERR: ->     │     default => { return a; }
+    // CHECK:STDERR:        ·                         ┳
+    // CHECK:STDERR:        ·                         ┗━━┫ error: name `a` not found [NameNotFound]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     default => { return a; }
   }
@@ -43,9 +51,11 @@ fn G(x: i32) -> i32 {
   match (x) {
     case b: i32 => { return b; }
   }
-  // CHECK:STDERR: fail_after_match.carbon:[[@LINE+4]]:10: error: name `b` not found [NameNotFound]
-  // CHECK:STDERR:   return b;
-  // CHECK:STDERR:          ^
+  // CHECK:STDERR:        ╭─┤ fail_after_match.carbon:[[@LINE+6]]:10
+  // CHECK:STDERR: ->     │   return b;
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: name `b` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return b;
 }

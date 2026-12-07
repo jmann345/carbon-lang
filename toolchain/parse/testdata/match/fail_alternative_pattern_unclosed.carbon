@@ -13,20 +13,30 @@
 // closes with an error.
 fn F(x: i32) -> i32 {
   match (x) {
-    // CHECK:STDERR: fail_alternative_pattern_unclosed.carbon:[[@LINE+15]]:18: error: opening symbol without a corresponding closing symbol [UnmatchedOpening]
-    // CHECK:STDERR:     case .Success(value: i32 => { return 1; }
-    // CHECK:STDERR:                  ^
-    // CHECK:STDERR: fail_alternative_pattern_unclosed.carbon:[[@LINE+12]]:32: note: possibly missing `)` here [PossiblyMissingBracketHere]
-    // CHECK:STDERR:     case .Success(value: i32 => { return 1; }
-    // CHECK:STDERR:                                ^
+    // CHECK:STDERR:        ╭─┤ fail_alternative_pattern_unclosed.carbon:[[@LINE+25]]:18
+    // CHECK:STDERR: ->     │     case .Success(value: i32 => { return 1; }
+    // CHECK:STDERR:        ·                  ┳             ┬
+    // CHECK:STDERR:        ·                  ┗━━━━━━━━━━━━━━━━┫ error: opening symbol without a
+    // CHECK:STDERR:        ·                                │  ┃        corresponding closing symbol
+    // CHECK:STDERR:        ·                                │  ┃        [UnmatchedOpening]
+    // CHECK:STDERR:        ·                                ╰────┤ possibly missing `)` here
+    // CHECK:STDERR:        ·                                     │ [PossiblyMissingBracketHere]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
-    // CHECK:STDERR: fail_alternative_pattern_unclosed.carbon:[[@LINE+8]]:30: error: expected `,` or `)` [UnexpectedTokenAfterListElement]
-    // CHECK:STDERR:     case .Success(value: i32 => { return 1; }
-    // CHECK:STDERR:                              ^~
+    // CHECK:STDERR:        ╭─┤ fail_alternative_pattern_unclosed.carbon:[[@LINE+15]]:29
+    // CHECK:STDERR: ->     │     case .Success(value: i32 => { return 1; }
+    // CHECK:STDERR:        ·                             ┳
+    // CHECK:STDERR:        ·                             ┗━━┫ error: expected `,` or `)`
+    // CHECK:STDERR:        ·                                ┃        [UnexpectedTokenAfterListElement]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
-    // CHECK:STDERR: fail_alternative_pattern_unclosed.carbon:[[@LINE+4]]:33: error: expected `=>` introducing statement block [ExpectedMatchCaseArrow]
-    // CHECK:STDERR:     case .Success(value: i32 => { return 1; }
-    // CHECK:STDERR:                                 ^
+    // CHECK:STDERR:        ╭─┤ fail_alternative_pattern_unclosed.carbon:[[@LINE+8]]:32
+    // CHECK:STDERR: ->     │     case .Success(value: i32 => { return 1; }
+    // CHECK:STDERR:        ·                                ┳
+    // CHECK:STDERR:        ·                                ┗━━┫ error: expected `=>` introducing statement
+    // CHECK:STDERR:        ·                                   ┃        block
+    // CHECK:STDERR:        ·                                   ┃        [ExpectedMatchCaseArrow]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case .Success(value: i32 => { return 1; }
     default => { return 0; }

@@ -64,12 +64,17 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // unrelated wart — the 3d261c0 regen showed exactly that coupling, so
 // the incidental IncompleteType/ChoicePayload pins are dropped here and
 // the regen re-reconciles the overlap family alone.
-// CHECK:STDERR: fail_specialize_after_final.carbon:[[@LINE+7]]:1: error: `impl` will never be used [ImplFinalOverlapsNonFinal]
-// CHECK:STDERR: impl MyResult(i32, i32) as Core.Try
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_specialize_after_final.carbon:[[@LINE-29]]:1: note: `final impl` declared here would always be used instead [ImplFinalOverlapsNonFinalNote]
-// CHECK:STDERR: final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_specialize_after_final.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
+// CHECK:STDERR:        · ────────────────────┬──────────────────────────────────────────
+// CHECK:STDERR:        ·                     ╰──┤ `final impl` declared here would always be used instead
+// CHECK:STDERR:        ·                        │ [ImplFinalOverlapsNonFinalNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ impl MyResult(i32, i32) as Core.Try
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                  ┗━━┫ error: `impl` will never be used
+// CHECK:STDERR:        ·                     ┃        [ImplFinalOverlapsNonFinal]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl MyResult(i32, i32) as Core.Try
     where .ContinueType = bool and .BreakType = i32 {
@@ -112,9 +117,13 @@ fn Diverge(generic T2: type) -> T2 { return Diverge(T2); }
 // (impl_validation.cpp `FinalImplInvalidFile`; the known constraint,
 // fork/w072/plan.md §1). This is why every positive probe declares the
 // choice and its final impl in one file.
-// CHECK:STDERR: fail_final_impl_crossfile.carbon:[[@LINE+4]]:1: error: `final impl` found in file that does not contain the root self type nor the interface definition [FinalImplInvalidFile]
-// CHECK:STDERR: final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_final_impl_crossfile.carbon:[[@LINE+8]]:1
+// CHECK:STDERR: ->     │ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: `final impl` found in file that does not contain the root self type
+// CHECK:STDERR:        ·    ┃        nor the interface definition
+// CHECK:STDERR:        ·    ┃        [FinalImplInvalidFile]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
     where .ContinueType = T and .BreakType = E {

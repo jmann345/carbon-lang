@@ -22,9 +22,13 @@ choice IntResult {
 // alternative declares a parameter list (p2188), so bare `.Success` is an error.
 fn F(r: IntResult) -> i32 {
   match (r) {
-    // CHECK:STDERR: fail_bare_payload_alternative.carbon:[[@LINE+4]]:10: error: alternative `Success` is declared with a parameter list, so its pattern requires parentheses [MatchAlternativeMissingParens]
-    // CHECK:STDERR:     case .Success => { return 1; }
-    // CHECK:STDERR:          ^~~~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_bare_payload_alternative.carbon:[[@LINE+8]]:10
+    // CHECK:STDERR: ->     │     case .Success => { return 1; }
+    // CHECK:STDERR:        ·          ┳━━━━━━━
+    // CHECK:STDERR:        ·          ┗━━┫ error: alternative `Success` is declared with a parameter list, so
+    // CHECK:STDERR:        ·             ┃        its pattern requires parentheses
+    // CHECK:STDERR:        ·             ┃        [MatchAlternativeMissingParens]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case .Success => { return 1; }
     default => { return 0; }
@@ -44,9 +48,13 @@ choice IntResult {
 // no parameter list, so `.Failure()` is an error.
 fn F(r: IntResult) -> i32 {
   match (r) {
-    // CHECK:STDERR: fail_parens_on_constant_alternative.carbon:[[@LINE+4]]:10: error: alternative `Failure` is declared without a parameter list, so its pattern cannot have parentheses [MatchAlternativeUnexpectedParens]
-    // CHECK:STDERR:     case .Failure() => { return 1; }
-    // CHECK:STDERR:          ^~~~~~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_parens_on_constant_alternative.carbon:[[@LINE+8]]:10
+    // CHECK:STDERR: ->     │     case .Failure() => { return 1; }
+    // CHECK:STDERR:        ·          ┳━━━━━━━━━
+    // CHECK:STDERR:        ·          ┗━━┫ error: alternative `Failure` is declared without a parameter list,
+    // CHECK:STDERR:        ·             ┃        so its pattern cannot have parentheses
+    // CHECK:STDERR:        ·             ┃        [MatchAlternativeUnexpectedParens]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case .Failure() => { return 1; }
     default => { return 0; }
@@ -66,13 +74,19 @@ choice Shape {
 // subpattern per declared parameter.
 fn F(s: Shape) -> i32 {
   match (s) {
-    // CHECK:STDERR: fail_wrong_arity.carbon:[[@LINE+8]]:10: error: alternative pattern has 1 subpattern, but alternative `Pair` is declared with 2 parameters [MatchAlternativeArgCountMismatch]
-    // CHECK:STDERR:     case .Pair(a: i32) => { return 1; }
-    // CHECK:STDERR:          ^~~~~~~~~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_wrong_arity.carbon:[[@LINE+14]]:10
+    // CHECK:STDERR: ->     │     case .Pair(a: i32) => { return 1; }
+    // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━
+    // CHECK:STDERR:        ·          ┗━━┫ error: alternative pattern has 1 subpattern, but alternative
+    // CHECK:STDERR:        ·             ┃        `Pair` is declared with 2 parameters
+    // CHECK:STDERR:        ·             ┃        [MatchAlternativeArgCountMismatch]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
-    // CHECK:STDERR: fail_wrong_arity.carbon:[[@LINE+4]]:16: warning: binding `a` unused [UnusedBinding]
-    // CHECK:STDERR:     case .Pair(a: i32) => { return 1; }
-    // CHECK:STDERR:                ^~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_wrong_arity.carbon:[[@LINE+6]]:16
+    // CHECK:STDERR: ->     │     case .Pair(a: i32) => { return 1; }
+    // CHECK:STDERR:        ·                ━━━┳━━
+    // CHECK:STDERR:        ·                   ┗━━┫ warning: binding `a` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case .Pair(a: i32) => { return 1; }
     default => { return 0; }
@@ -92,13 +106,18 @@ choice IntResult {
 // with or without a payload list.
 fn F(r: IntResult) -> i32 {
   match (r) {
-    // CHECK:STDERR: fail_unknown_alternative.carbon:[[@LINE+8]]:10: error: member name `Nope` not found in `IntResult` [MemberNameNotFoundInInstScope]
-    // CHECK:STDERR:     case .Nope(x: i32) => { return 1; }
-    // CHECK:STDERR:          ^~~~~~~~~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_unknown_alternative.carbon:[[@LINE+13]]:10
+    // CHECK:STDERR: ->     │     case .Nope(x: i32) => { return 1; }
+    // CHECK:STDERR:        ·          ━━━━━━┳━━━━━━
+    // CHECK:STDERR:        ·                ┗━━┫ error: member name `Nope` not found in `IntResult`
+    // CHECK:STDERR:        ·                   ┃        [MemberNameNotFoundInInstScope]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
-    // CHECK:STDERR: fail_unknown_alternative.carbon:[[@LINE+4]]:16: warning: binding `x` unused [UnusedBinding]
-    // CHECK:STDERR:     case .Nope(x: i32) => { return 1; }
-    // CHECK:STDERR:                ^~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_unknown_alternative.carbon:[[@LINE+6]]:16
+    // CHECK:STDERR: ->     │     case .Nope(x: i32) => { return 1; }
+    // CHECK:STDERR:        ·                ━━━┳━━
+    // CHECK:STDERR:        ·                   ┗━━┫ warning: binding `x` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case .Nope(x: i32) => { return 1; }
     default => { return 0; }
@@ -121,14 +140,22 @@ choice IntResult {
 // checking continues.
 fn F(r: IntResult) -> i32 {
   match (r) {
-    // CHECK:STDERR: fail_nested_designator_subpattern.carbon:[[@LINE+9]]:19: error: name `.Self` not found [NameNotFound]
-    // CHECK:STDERR:     case .Success(.Failure) => { return 1; }
-    // CHECK:STDERR:                   ^~~~~~~~
-    // CHECK:STDERR: fail_nested_designator_subpattern.carbon: note: designator may only be used when `.Self` is in scope [NoPeriodSelfForDesignator]
+    // CHECK:STDERR:        ╭─┤ fail_nested_designator_subpattern.carbon:[[@LINE+17]]:19
+    // CHECK:STDERR: ->     │     case .Success(.Failure) => { return 1; }
+    // CHECK:STDERR:        ·                   ━━━━┳━━━
+    // CHECK:STDERR:        ·                       ┗━━┫ error: name `.Self` not found [NameNotFound]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR:        ├─┤ fail_nested_designator_subpattern.carbon
+    // CHECK:STDERR:        · ╰──┤ designator may only be used when `.Self` is in scope
+    // CHECK:STDERR:        ·    │ [NoPeriodSelfForDesignator]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
-    // CHECK:STDERR: fail_nested_designator_subpattern.carbon:[[@LINE+4]]:5: error: name `Core.EqWith` implicitly referenced here, but not found [CoreNameNotFound]
-    // CHECK:STDERR:     case .Success(.Failure) => { return 1; }
-    // CHECK:STDERR:     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_nested_designator_subpattern.carbon:[[@LINE+7]]:5
+    // CHECK:STDERR: ->     │     case .Success(.Failure) => { return 1; }
+    // CHECK:STDERR:        ·     ━━━━┳━━━━━━━━━━━━━━━━━━━━━
+    // CHECK:STDERR:        ·         ┗━━┫ error: name `Core.EqWith` implicitly referenced here, but not found
+    // CHECK:STDERR:        ·            ┃        [CoreNameNotFound]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case .Success(.Failure) => { return 1; }
     default => { return 0; }
@@ -148,9 +175,12 @@ choice IntResult {
 // (decision-log W5 SF-4); the qualified form is a recorded work item.
 fn F(r: IntResult) -> i32 {
   match (r) {
-    // CHECK:STDERR: fail_todo_qualified_pattern.carbon:[[@LINE+4]]:5: error: semantics TODO: `qualified alternative pattern in match case` [SemanticsTodo]
-    // CHECK:STDERR:     case IntResult.Failure => { return 1; }
-    // CHECK:STDERR:     ^~~~
+    // CHECK:STDERR:        ╭─┤ fail_todo_qualified_pattern.carbon:[[@LINE+7]]:5
+    // CHECK:STDERR: ->     │     case IntResult.Failure => { return 1; }
+    // CHECK:STDERR:        ·     ━━┳━
+    // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO: `qualified alternative pattern in match case`
+    // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case IntResult.Failure => { return 1; }
     default => { return 0; }

@@ -134,6 +134,7 @@ auto TypeIterator::ProcessType(InstId inst_id) -> std::optional<Step> {
 
     case AssociatedEntityType::Kind:
     case BoolType::Kind:
+    case BoundMethodType::Kind:
     case CharLiteralType::Kind:
     case CppFunctionPointerType::Kind:
     case CppOverloadSetType::Kind:
@@ -144,14 +145,13 @@ auto TypeIterator::ProcessType(InstId inst_id) -> std::optional<Step> {
     case FormType::Kind:
     case FunctionType::Kind:
     case FunctionTypeWithSelfType::Kind:
-    case GenericClassType::Kind:
     case GenericInterfaceType::Kind:
     case GenericNamedConstraintType::Kind:
     case IntLiteralType::Kind:
     case NamespaceType::Kind:
     case OverloadSetType::Kind:
-    case RequireSpecificDefinitionType::Kind:
     case StructuralRequirementType::Kind:
+    case ParameterizedClassType::Kind:
     case UnboundElementType::Kind:
     case VtableType::Kind:
     case WitnessType::Kind: {

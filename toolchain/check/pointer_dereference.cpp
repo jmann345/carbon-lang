@@ -21,7 +21,7 @@ auto IsOpaqueTemplateDependentType(Context& context, SemIR::TypeId type_id)
   // A qualifier does not tell what kind of type is qualified: `const T` is as
   // opaque as `T`.
   type_id = context.types().GetUnqualifiedType(type_id);
-  if (OperandDependence(context, type_id) !=
+  if (OperandDependence(context.sem_ir(), type_id) !=
       SemIR::ConstantDependence::Template) {
     return false;
   }
@@ -54,10 +54,10 @@ static auto DiagnoseNotPointer(Context& context, SemIR::LocId loc_id,
                               DerefOfNonPointer, not_pointer_type_id);
   // TODO: Check for any facet here, rather than only a type.
   if (not_pointer_type_id == SemIR::TypeType::TypeId) {
-    CARBON_DIAGNOSTIC(
-        DerefOfType, Note,
+    CARBON_DIAGNOSTIC_LABEL(
+        DerefOfType, Info,
         "to form a pointer type, write the `*` after the pointee type");
-    builder.Note(LocIdForDiagnostics::TokenOnly(loc_id), DerefOfType);
+    builder.Attach(LocIdForDiagnostics::TokenOnly(loc_id), DerefOfType);
   }
   builder.Emit();
 }
@@ -103,46 +103,6 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
                                    action.is_arrow.ToBool()
                                        ? PointerDereferenceKind::Arrow
                                        : PointerDereferenceKind::Star);
-}
-
-auto PerformAddrOf(Context& context, SemIR::LocId loc_id,
-                   SemIR::InstId operand_id) -> SemIR::InstId {
-  auto category = SemIR::GetExprCategory(context.sem_ir(), operand_id);
-  // Proposal 2200: whether a template-dependent operand is a durable
-  // reference is known when the template is instantiated.
-  if (category == SemIR::ExprCategory::Dependent &&
-      IsOpaqueTemplateDependentType(
-          context, context.insts().Get(operand_id).type_id())) {
-    return AddDependentActionSplice<SemIR::AddrOfAction>(
-        context, loc_id,
-        {.type_id = SemIR::InstType::TypeId, .lvalue_id = operand_id},
-        SemIR::TypeInstId::None);
-  }
-  auto type_id = context.insts().Get(operand_id).type_id();
-  // Only durable reference expressions can have their address taken.
-  switch (category) {
-    case SemIR::ExprCategory::DurableRef:
-    case SemIR::ExprCategory::Error:
-      break;
-    default:
-      CARBON_DIAGNOSTIC(AddrOfNonRef, Error,
-                        "cannot take the address of non-reference expression");
-      context.emitter().Emit(LocIdForDiagnostics::TokenOnly(loc_id),
-                             AddrOfNonRef);
-      operand_id = SemIR::ErrorInst::InstId;
-      break;
-  }
-  // TODO: Preserve spelling of type of operand where possible.
-  auto type_inst_id = context.types().GetTypeInstId(type_id);
-  return AddInst<SemIR::AddrOf>(
-      context, loc_id,
-      SemIR::AddrOf{.type_id = GetPointerType(context, type_inst_id),
-                    .lvalue_id = operand_id});
-}
-
-auto PerformAction(Context& context, SemIR::LocId loc_id,
-                   SemIR::AddrOfAction action) -> SemIR::InstId {
-  return PerformAddrOf(context, loc_id, action.lvalue_id);
 }
 
 }  // namespace Carbon::Check

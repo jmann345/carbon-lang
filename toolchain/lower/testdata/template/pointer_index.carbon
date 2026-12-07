@@ -67,15 +67,15 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(ptr %n) #0 !dbg !10 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Deref.call = call i32 @_CDeref.Main.213fc045a4740497(ptr %n), !dbg !16
+// CHECK:STDOUT:   %Deref.call = call i32 @_CDeref.Main.fc872f71ec75ca23(ptr %n), !dbg !16
 // CHECK:STDOUT:   ret i32 %Deref.call, !dbg !17
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CDeref.Main.213fc045a4740497(ptr %p) #0 !dbg !19 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CDeref.Main.fc872f71ec75ca23(ptr %p) #0 !dbg !19 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.821 = load i32, ptr %p, align 4, !dbg !25
-// CHECK:STDOUT:   ret i32 %.821, !dbg !26
+// CHECK:STDOUT:   %.68c = load i32, ptr %p, align 4, !dbg !25
+// CHECK:STDOUT:   ret i32 %.68c, !dbg !26
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -96,7 +96,7 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: !16 = !DILocation(line: 8, column: 10, scope: !10)
 // CHECK:STDOUT: !17 = !DILocation(line: 8, column: 3, scope: !10)
 // CHECK:STDOUT: !18 = !{!11}
-// CHECK:STDOUT: !19 = distinct !DISubprogram(name: "Deref", linkageName: "_CDeref.Main.213fc045a4740497", scope: null, file: !4, line: 3, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !27)
+// CHECK:STDOUT: !19 = distinct !DISubprogram(name: "Deref", linkageName: "_CDeref.Main.fc872f71ec75ca23", scope: null, file: !4, line: 3, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !27)
 // CHECK:STDOUT: !20 = !DILocalVariable(arg: 1, scope: !19, type: !7)
 // CHECK:STDOUT: !25 = !DILocation(line: 4, column: 10, scope: !19)
 // CHECK:STDOUT: !26 = !DILocation(line: 4, column: 3, scope: !19)
@@ -116,13 +116,13 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CBump.Main.c5b2f1608a26f4c6(ptr %x) #0 !dbg !40 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.f4166b.2.n = getelementptr inbounds nuw { i32 }, ptr %x, i32 0, i32 0, !dbg !45
-// CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call = load i32, ptr %.f4166b.2.n, align 4, !dbg !50
+// CHECK:STDOUT:   %.1cf5d0.2.n = getelementptr inbounds nuw { i32 }, ptr %x, i32 0, i32 0, !dbg !45
+// CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call = load i32, ptr %.1cf5d0.2.n, align 4, !dbg !50
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call1 = add i32 %Int.as.AddAssignWith.impl.Op.call, 1, !dbg !50
-// CHECK:STDOUT:   store i32 %Int.as.AddAssignWith.impl.Op.call1, ptr %.f4166b.2.n, align 4, !dbg !50
-// CHECK:STDOUT:   %.f4166b.1.n = getelementptr inbounds nuw { i32 }, ptr %x, i32 0, i32 0, !dbg !51
-// CHECK:STDOUT:   %.eab = load i32, ptr %.f4166b.1.n, align 4, !dbg !51
-// CHECK:STDOUT:   ret i32 %.eab, !dbg !52
+// CHECK:STDOUT:   store i32 %Int.as.AddAssignWith.impl.Op.call1, ptr %.1cf5d0.2.n, align 4, !dbg !50
+// CHECK:STDOUT:   %.1cf5d0.1.n = getelementptr inbounds nuw { i32 }, ptr %x, i32 0, i32 0, !dbg !51
+// CHECK:STDOUT:   %.5ae = load i32, ptr %.1cf5d0.1.n, align 4, !dbg !51
+// CHECK:STDOUT:   ret i32 %.5ae, !dbg !52
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -158,12 +158,12 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(ptr %t) #0 !dbg !56 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Second.call = call i32 @_CSecond.Main.00f31208999b670d(ptr %t), !dbg !62
+// CHECK:STDOUT:   %Second.call = call i32 @_CSecond.Main.21463f880400c67f(ptr %t), !dbg !62
 // CHECK:STDOUT:   ret i32 %Second.call, !dbg !63
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CSecond.Main.00f31208999b670d(ptr %p) #0 !dbg !65 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CSecond.Main.21463f880400c67f(ptr %p) #0 !dbg !65 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw { i32, i32 }, ptr %p, i32 0, i32 1, !dbg !70
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem.load = load i32, ptr %tuple.elem1.tuple.elem, align 4, !dbg !70
@@ -188,7 +188,7 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: !62 = !DILocation(line: 8, column: 10, scope: !56)
 // CHECK:STDOUT: !63 = !DILocation(line: 8, column: 3, scope: !56)
 // CHECK:STDOUT: !64 = !{!57}
-// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "Second", linkageName: "_CSecond.Main.00f31208999b670d", scope: null, file: !54, line: 3, type: !9, spFlags: DISPFlagDefinition, unit: !55, retainedNodes: !72)
+// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "Second", linkageName: "_CSecond.Main.21463f880400c67f", scope: null, file: !54, line: 3, type: !9, spFlags: DISPFlagDefinition, unit: !55, retainedNodes: !72)
 // CHECK:STDOUT: !66 = !DILocalVariable(arg: 1, scope: !65, type: !7)
 // CHECK:STDOUT: !70 = !DILocation(line: 4, column: 10, scope: !65)
 // CHECK:STDOUT: !71 = !DILocation(line: 4, column: 3, scope: !65)
@@ -201,16 +201,16 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(ptr %a) #0 !dbg !75 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %At1.call = call i32 @_CAt1.Main.d38040534c930e1d(ptr %a), !dbg !81
+// CHECK:STDOUT:   %At1.call = call i32 @_CAt1.Main.706e3454b5f1c0c7(ptr %a), !dbg !81
 // CHECK:STDOUT:   ret i32 %At1.call, !dbg !82
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CAt1.Main.d38040534c930e1d(ptr %a) #0 !dbg !84 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CAt1.Main.706e3454b5f1c0c7(ptr %a) #0 !dbg !84 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.b34.array.index = getelementptr inbounds [3 x i32], ptr %a, i32 0, i32 1, !dbg !89
-// CHECK:STDOUT:   %.85a = load i32, ptr %.b34.array.index, align 4, !dbg !89
-// CHECK:STDOUT:   ret i32 %.85a, !dbg !90
+// CHECK:STDOUT:   %.b155.array.index = getelementptr inbounds [3 x i32], ptr %a, i32 0, i32 1, !dbg !89
+// CHECK:STDOUT:   %.98b = load i32, ptr %.b155.array.index, align 4, !dbg !89
+// CHECK:STDOUT:   ret i32 %.98b, !dbg !90
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -231,7 +231,7 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: !81 = !DILocation(line: 8, column: 10, scope: !75)
 // CHECK:STDOUT: !82 = !DILocation(line: 8, column: 3, scope: !75)
 // CHECK:STDOUT: !83 = !{!76}
-// CHECK:STDOUT: !84 = distinct !DISubprogram(name: "At1", linkageName: "_CAt1.Main.d38040534c930e1d", scope: null, file: !73, line: 3, type: !9, spFlags: DISPFlagDefinition, unit: !74, retainedNodes: !91)
+// CHECK:STDOUT: !84 = distinct !DISubprogram(name: "At1", linkageName: "_CAt1.Main.706e3454b5f1c0c7", scope: null, file: !73, line: 3, type: !9, spFlags: DISPFlagDefinition, unit: !74, retainedNodes: !91)
 // CHECK:STDOUT: !85 = !DILocalVariable(arg: 1, scope: !84, type: !7)
 // CHECK:STDOUT: !89 = !DILocation(line: 4, column: 10, scope: !84)
 // CHECK:STDOUT: !90 = !DILocation(line: 4, column: 3, scope: !84)

@@ -12,9 +12,11 @@
 // the `=`, and the pattern-condition state recovers at the `=`.
 
 fn F(x: i32) {
-  // CHECK:STDERR: fail_if_let_missing_pattern.carbon:[[@LINE+4]]:11: error: expected pattern [ExpectedPattern]
-  // CHECK:STDERR:   if (let = x) {}
-  // CHECK:STDERR:           ^
+  // CHECK:STDERR:        ╭─┤ fail_if_let_missing_pattern.carbon:[[@LINE+6]]:10
+  // CHECK:STDERR: ->     │   if (let = x) {}
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: expected pattern [ExpectedPattern]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   if (let = x) {}
 }

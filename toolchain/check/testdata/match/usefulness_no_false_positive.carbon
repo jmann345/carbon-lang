@@ -219,12 +219,17 @@ library "[[@TEST_NAME]]";
 // against (W-066 plan §1.8).
 fn F(x: i32) -> i32 {
   match (x) {
-    // CHECK:STDERR: fail_prior_error_arm.carbon:[[@LINE+7]]:10: error: integer value 5000000000 too large for type `i32` [IntTooLargeForType]
-    // CHECK:STDERR:     case 5000000000 => { return 1; }
-    // CHECK:STDERR:          ^~~~~~~~~~
-    // CHECK:STDERR: {{.*}}/prelude/types/int.carbon:124:12: note: initializing function parameter [InCallToFunctionParam]
-    // CHECK:STDERR:   fn Equal(self: Int(N), other: Int(N)) -> bool = "int.eq";
-    // CHECK:STDERR:            ^~~~~~~~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_prior_error_arm.carbon:[[@LINE+12]]:10
+    // CHECK:STDERR: ->     │     case 5000000000 => { return 1; }
+    // CHECK:STDERR:        ·          ━━━━━┳━━━━
+    // CHECK:STDERR:        ·               ┗━━┫ error: integer value 5000000000 too large for type `i32`
+    // CHECK:STDERR:        ·                  ┃        [IntTooLargeForType]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/int.carbon
+    // CHECK:STDERR:        │   fn Equal(self: Int(N), other: Int(N)) -> bool = "int.eq";
+    // CHECK:STDERR:        ·            ──────┬─────
+    // CHECK:STDERR:        ·                  ╰──┤ initializing function parameter [InCallToFunctionParam]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case 5000000000 => { return 1; }
     case 5 => { return 2; }
@@ -271,9 +276,13 @@ fn F(r: IntResult) -> i32 {
   match (r) {
     case .Success(v: i32) => { return v; }
     case .Failure => { return 0; }
-    // CHECK:STDERR: fail_error_arm_prior_default.carbon:[[@LINE+4]]:10: error: alternative `Failure` is declared without a parameter list, so its pattern cannot have parentheses [MatchAlternativeUnexpectedParens]
-    // CHECK:STDERR:     case .Failure() => { return 1; }
-    // CHECK:STDERR:          ^~~~~~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_error_arm_prior_default.carbon:[[@LINE+8]]:10
+    // CHECK:STDERR: ->     │     case .Failure() => { return 1; }
+    // CHECK:STDERR:        ·          ┳━━━━━━━━━
+    // CHECK:STDERR:        ·          ┗━━┫ error: alternative `Failure` is declared without a parameter list,
+    // CHECK:STDERR:        ·             ┃        so its pattern cannot have parentheses
+    // CHECK:STDERR:        ·             ┃        [MatchAlternativeUnexpectedParens]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case .Failure() => { return 1; }
     default => { return 2; }
@@ -298,9 +307,13 @@ choice IntResult {
 // the error arm's own diagnostic appears.
 fn F(r: IntResult) -> i32 {
   match (r) {
-    // CHECK:STDERR: fail_error_arm_wildcard_prior_default.carbon:[[@LINE+4]]:10: error: alternative `Failure` is declared without a parameter list, so its pattern cannot have parentheses [MatchAlternativeUnexpectedParens]
-    // CHECK:STDERR:     case .Failure() => { return 1; }
-    // CHECK:STDERR:          ^~~~~~~~~~
+    // CHECK:STDERR:        ╭─┤ fail_error_arm_wildcard_prior_default.carbon:[[@LINE+8]]:10
+    // CHECK:STDERR: ->     │     case .Failure() => { return 1; }
+    // CHECK:STDERR:        ·          ┳━━━━━━━━━
+    // CHECK:STDERR:        ·          ┗━━┫ error: alternative `Failure` is declared without a parameter list,
+    // CHECK:STDERR:        ·             ┃        so its pattern cannot have parentheses
+    // CHECK:STDERR:        ·             ┃        [MatchAlternativeUnexpectedParens]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case .Failure() => { return 1; }
     case unused c: IntResult => { return 0; }

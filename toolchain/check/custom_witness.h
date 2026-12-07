@@ -42,7 +42,7 @@ auto MakeBuiltinOperatorFunction(Context& context, SemIR::LocId loc_id,
     -> SemIR::InstId;
 
 // Builds a witness that the given type is trivially destroyable.
-auto BuildTrivialDestroyWitness(
+auto BuildTrivialSubobjectDestroyWitness(
     Context& context, SemIR::LocId loc_id,
     SemIR::ConstantId query_self_const_id,
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId;
@@ -58,9 +58,11 @@ auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool;
 
 // Returns true if destroying a value of the given concrete, complete type is
 // trivially a no-op. This is the destroy machinery's own `DestroyFormat`
-// classification (`CanDestroyType`, behind `LookupDestroyWitness`) extended
+// classification (`CanDestroyType`, behind `LookupSubobjectDestroyWitness`)
+// extended
 // through composition: that query answers `NonTrivial` for every destroyable
-// aggregate because its synthesized `Destroy.Op` is a placeholder, so this
+// aggregate because its synthesized `SubobjectDestroy.Op` is a placeholder, so
+// this
 // walk recurses where it would look up member witnesses and keeps its scalar
 // `Trivial` arm as the base case. C++-owned classes (destroyed by their
 // imported destructor), choice types, classes failing
@@ -110,17 +112,6 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
                          SemIR::ConstantId query_self_const_id,
                          SemIR::SpecificInterface query_specific_interface,
                          bool build_witness) -> std::optional<SemIR::InstId>;
-
-// Builds a witness for the `Destroy` interface.
-//
-// `op_id` refers to the synthesised `Destroy.Op` and is generated differently
-// based on whether the specific is a Carbon type or a C++ type.
-auto BuildDestroyWitness(Context& context, SemIR::LocId loc_id,
-                         SemIR::TypeId self_type_id,
-                         SemIR::ConstantId query_self_const_id,
-                         SemIR::SpecificInterface query_specific_interface,
-                         SemIR::InstId subobject_destroy_fn_id)
-    -> SemIR::InstId;
 
 }  // namespace Carbon::Check
 

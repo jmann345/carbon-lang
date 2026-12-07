@@ -107,23 +107,24 @@ sorted.
 
 ## Generated sources and how each is reproduced
 
-1.  `common/version.cpp`, `version_nostamp.cpp`, `version_stamp.cpp` (`expand_version_build_info`
-    in common/BUILD, bazel/version/rules.bzl): ninja rules that run the real
-    tool, `python3 -I $REPO/bazel/version/gen_tmpl.py --template=...
-    --output=... --substitution=K=V ...` with the exact argument list the rule
-    computes under `--nostamp`: `VERSION=0.0.0-0.dev` (compute_version.bzl:
-    version_base "0.0.0", pre_release flag default "dev"),
-    `GIT_COMMIT_SHA=unknown`, `GIT_DIRTY_SUFFIX=` (empty), `BUILD_*=unknown`,
-    `MAKE_WEAK=0` (1 for version_nostamp.cpp); `stamp = -1` resolves to 0
-    because `//bazel/version:internal_stamp_flag_detect` (`values = {"stamp":
-    "1"}`) is false. Result: `Version::String == "0.0.0-0.dev+unknown"`,
-    identical in the weak and strong definitions, so which one the linker picks
-    is irrelevant. Golden dependence: none. `grep -rn "0\.0\.0\|+unknown"
-    toolchain/*/testdata` finds nothing; `toolchain/driver/testdata/
-    fail_llvm_fuzzing.carbon` passes `--version` to `llvm ar` but the golden
-    only checks the fuzzing refusal; `Version::String` is printed by `carbon
-    version` (no golden) and used in the runtimes cache directory name
-    (toolchain/driver/runtimes_cache.cpp, "runtimes-0.0.0-0.dev+unknown-...").
+1.  `common/version.cpp`, `version_nostamp.cpp`, `version_stamp.cpp`
+    (`expand_version_build_info` in common/BUILD, bazel/version/rules.bzl):
+    ninja rules that run the real tool,
+    `python3 -I $REPO/bazel/version/gen_tmpl.py --template=... --output=... --substitution=K=V ...`
+    with the exact argument list the rule computes under `--nostamp`:
+    `VERSION=0.0.0-0.dev` (compute_version.bzl: version_base "0.0.0",
+    pre_release flag default "dev"), `GIT_COMMIT_SHA=unknown`,
+    `GIT_DIRTY_SUFFIX=` (empty), `BUILD_*=unknown`, `MAKE_WEAK=0` (1 for
+    version_nostamp.cpp); `stamp = -1` resolves to 0 because
+    `//bazel/version:internal_stamp_flag_detect` (`values = {"stamp": "1"}`) is
+    false. Result: `Version::String == "0.0.0-0.dev+unknown"`, identical in the
+    weak and strong definitions, so which one the linker picks is irrelevant.
+    Golden dependence: none. `grep -rn "0\.0\.0\|+unknown" toolchain/*/testdata`
+    finds nothing; `toolchain/driver/testdata/ fail_llvm_fuzzing.carbon` passes
+    `--version` to `llvm ar` but the golden only checks the fuzzing refusal;
+    `Version::String` is printed by `carbon version` (no golden) and used in the
+    runtimes cache directory name (toolchain/driver/runtimes_cache.cpp,
+    "runtimes-0.0.0-0.dev+unknown-...").
 2.  `toolchain/base/llvm_tools.def` (`generate_llvm_tools_def`,
     toolchain/base/llvm_tools.bzl): the rule's implementation is executed;
     written at gen time (3938 bytes; `Addr2Line` etc. come from Starlark's
@@ -137,9 +138,9 @@ sorted.
     `bazel-out/k8-opt/bin/ toolchain/install/...` plus the busybox),
     `install_data_manifest.txt` (2243), and `manifest_as_cpp` for
     `//toolchain/testing:file_test_autogen_manifest.cpp` (2047 entries,
-    workspace-relative source paths). All by running `_manifest`/`_manifest_as_cpp`
-    against the fake ctx; `Graph.manifest_text(label)` returns the text for
-    install.py.
+    workspace-relative source paths). All by running
+    `_manifest`/`_manifest_as_cpp` against the fake ctx;
+    `Graph.manifest_text(label)` returns the text for install.py.
 4.  `toolchain/base/runtimes_build_info.h`
     (generate_runtimes_build_info_cc_library) and
     `toolchain/install/bazel/runtimes_build_vars.bzl`
@@ -258,17 +259,18 @@ for generated sources, `external/llvm-project/...` for LLVM sources).
     is clang 21 (docs/project/contribution_tools.md), and a smoke compile of
     toolchain/lex/lex.cpp with clang 18 fails on `toolchain/base/kind_switch.h`
     ("non-static data member cannot be constexpr") and
-    `-Wmissing-field-initializers` on designated initializers (`-Wno-missing-designated-field-
-    initializers` only exists since clang 19). The CMake LLVM build cannot
-    supply a compiler: `CLANG_BUILD_TOOLS=OFF`. The release clang uses the
-    system libstdc++ (GCC 13) and lld 21 (also extracted). paths.sh: `CXX`
-    defaults to `$DEPS/llvm21/bin/clang++`; gen_ninja.py refuses a clang < 21
-    unless `CARBON_ALLOW_OLD_CLANG=1`. Break: a release tarball URL change (edit
-    `LLVM_RELEASE`/URL in get_clang.sh; any clang >= 21 works). Compatibility
-    with author B's deps (built with clang 18 against the same libstdc++): same
-    Itanium ABI and standard library, no issue expected; break: an ABI mismatch
-    would show as link errors or crashes in absl/gtest code, in which case
-    deps.sh should be re-run with `DEPS_CXX=$DEPS/llvm21/bin/clang++`.
+    `-Wmissing-field-initializers` on designated initializers
+    (`-Wno-missing-designated-field- initializers` only exists since clang 19).
+    The CMake LLVM build cannot supply a compiler: `CLANG_BUILD_TOOLS=OFF`. The
+    release clang uses the system libstdc++ (GCC 13) and lld 21 (also
+    extracted). paths.sh: `CXX` defaults to `$DEPS/llvm21/bin/clang++`;
+    gen_ninja.py refuses a clang < 21 unless `CARBON_ALLOW_OLD_CLANG=1`. Break:
+    a release tarball URL change (edit `LLVM_RELEASE`/URL in get_clang.sh; any
+    clang >= 21 works). Compatibility with author B's deps (built with clang 18
+    against the same libstdc++): same Itanium ABI and standard library, no issue
+    expected; break: an ABI mismatch would show as link errors or crashes in
+    absl/gtest code, in which case deps.sh should be re-run with
+    `DEPS_CXX=$DEPS/llvm21/bin/clang++`.
 -   D2 libstdc++, not libc++, and the default runtime library (libgcc). The
     CMake LLVM archives were built with the default standard library
     (`LLVM_ENABLE_LIBCXX=OFF`), so everything linked with them must use

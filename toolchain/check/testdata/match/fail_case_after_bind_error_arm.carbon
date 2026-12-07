@@ -20,29 +20,44 @@
 // behavior, pinned here — and the `default` stacks a dead-`default`
 // error the same way (W-078b; the covering prior is the bind-error arm).
 fn F(x: i32) -> i32 {
-  // CHECK:STDERR: fail_case_after_bind_error_arm.carbon:[[@LINE+7]]:10: error: cannot implicitly convert expression of type `i32` to `bool` [ConversionFailure]
-  // CHECK:STDERR:   match (x) {
-  // CHECK:STDERR:          ^
-  // CHECK:STDERR: fail_case_after_bind_error_arm.carbon:[[@LINE+4]]:10: note: type `i32` does not implement interface `Core.ImplicitAs(bool)` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:   match (x) {
-  // CHECK:STDERR:          ^
+  // CHECK:STDERR:        ╭─┤ fail_case_after_bind_error_arm.carbon:[[@LINE+10]]:10
+  // CHECK:STDERR: ->     │   match (x) {
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `i32` to
+  // CHECK:STDERR:        ·          │  ┃        `bool`
+  // CHECK:STDERR:        ·          │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ╰────┤ type `i32` does not implement interface `Core.ImplicitAs(bool)`
+  // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (x) {
     case b: bool => { if (b) { return 1; } return 2; }
-    // CHECK:STDERR: fail_case_after_bind_error_arm.carbon:[[@LINE+7]]:5: error: `case` pattern never matches; every value it can match is matched by a prior arm [MatchCaseNeverMatches]
-    // CHECK:STDERR:     case 5 => { return 3; }
-    // CHECK:STDERR:     ^~~~
-    // CHECK:STDERR: fail_case_after_bind_error_arm.carbon:[[@LINE-4]]:5: note: pattern is fully covered by this prior arm [MatchCaseNeverMatchesPriorArm]
-    // CHECK:STDERR:     case b: bool => { if (b) { return 1; } return 2; }
-    // CHECK:STDERR:     ^~~~
+    // CHECK:STDERR:        ╭─┤ fail_case_after_bind_error_arm.carbon:[[@LINE+13]]:5
+    // CHECK:STDERR:        │     case b: bool => { if (b) { return 1; } return 2; }
+    // CHECK:STDERR:        ·     ──┬─
+    // CHECK:STDERR:        ·       ╰──┤ pattern is fully covered by this prior arm
+    // CHECK:STDERR:        ·          │ [MatchCaseNeverMatchesPriorArm]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     case 5 => { return 3; }
+    // CHECK:STDERR:        ·     ┳━━━
+    // CHECK:STDERR:        ·     ┗━━┫ error: `case` pattern never matches; every value it can match is
+    // CHECK:STDERR:        ·        ┃        matched by a prior arm
+    // CHECK:STDERR:        ·        ┃        [MatchCaseNeverMatches]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case 5 => { return 3; }
-    // CHECK:STDERR: fail_case_after_bind_error_arm.carbon:[[@LINE+7]]:5: error: `default` arm never matches; every value of the scrutinee is matched by prior arms [MatchDefaultNeverMatches]
-    // CHECK:STDERR:     default => { return 0; }
-    // CHECK:STDERR:     ^~~~~~~
-    // CHECK:STDERR: fail_case_after_bind_error_arm.carbon:[[@LINE-12]]:5: note: every value is matched by this prior arm [MatchDefaultNeverMatchesPriorArm]
-    // CHECK:STDERR:     case b: bool => { if (b) { return 1; } return 2; }
-    // CHECK:STDERR:     ^~~~
+    // CHECK:STDERR:        ╭─┤ fail_case_after_bind_error_arm.carbon:[[@LINE+13]]:5
+    // CHECK:STDERR:        │     case b: bool => { if (b) { return 1; } return 2; }
+    // CHECK:STDERR:        ·     ──┬─
+    // CHECK:STDERR:        ·       ╰──┤ every value is matched by this prior arm
+    // CHECK:STDERR:        ·          │ [MatchDefaultNeverMatchesPriorArm]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     default => { return 0; }
+    // CHECK:STDERR:        ·     ┳━━━━━━
+    // CHECK:STDERR:        ·     ┗━━┫ error: `default` arm never matches; every value of the scrutinee is
+    // CHECK:STDERR:        ·        ┃        matched by prior arms
+    // CHECK:STDERR:        ·        ┃        [MatchDefaultNeverMatches]
+    // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     default => { return 0; }
   }

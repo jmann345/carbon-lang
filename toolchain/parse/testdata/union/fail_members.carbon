@@ -16,9 +16,11 @@
 
 union U {
   var a: i32;
-  // CHECK:STDERR: fail_nested_class.carbon:[[@LINE+4]]:3: error: unrecognized declaration introducer [UnrecognizedDecl]
-  // CHECK:STDERR:   class C {}
-  // CHECK:STDERR:   ^~~~~
+  // CHECK:STDERR:        ╭─┤ fail_nested_class.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   class C {}
+  // CHECK:STDERR:        ·   ━━┳━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: unrecognized declaration introducer [UnrecognizedDecl]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   class C {}
 }
@@ -27,9 +29,11 @@ union U {
 
 union U {
   var a: i32;
-  // CHECK:STDERR: fail_nested_choice.carbon:[[@LINE+4]]:3: error: unrecognized declaration introducer [UnrecognizedDecl]
-  // CHECK:STDERR:   choice C { X }
-  // CHECK:STDERR:   ^~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_nested_choice.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   choice C { X }
+  // CHECK:STDERR:        ·   ━━━┳━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: unrecognized declaration introducer [UnrecognizedDecl]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   choice C { X }
 }
@@ -38,9 +42,11 @@ union U {
 
 union U {
   var a: i32;
-  // CHECK:STDERR: fail_nested_union.carbon:[[@LINE+4]]:3: error: unrecognized declaration introducer [UnrecognizedDecl]
-  // CHECK:STDERR:   union Inner { var b: i32; }
-  // CHECK:STDERR:   ^~~~~
+  // CHECK:STDERR:        ╭─┤ fail_nested_union.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   union Inner { var b: i32; }
+  // CHECK:STDERR:        ·   ━━┳━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: unrecognized declaration introducer [UnrecognizedDecl]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   union Inner { var b: i32; }
 }
@@ -49,9 +55,11 @@ union U {
 
 union U {
   var a: i32;
-  // CHECK:STDERR: fail_adapt.carbon:[[@LINE+4]]:3: error: unrecognized declaration introducer [UnrecognizedDecl]
-  // CHECK:STDERR:   adapt i32;
-  // CHECK:STDERR:   ^~~~~
+  // CHECK:STDERR:        ╭─┤ fail_adapt.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   adapt i32;
+  // CHECK:STDERR:        ·   ━━┳━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: unrecognized declaration introducer [UnrecognizedDecl]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   adapt i32;
 }
@@ -62,9 +70,11 @@ base class B {}
 
 union U {
   var a: i32;
-  // CHECK:STDERR: fail_base.carbon:[[@LINE+4]]:10: error: unrecognized declaration introducer [UnrecognizedDecl]
-  // CHECK:STDERR:   extend base: B;
-  // CHECK:STDERR:          ^~~~
+  // CHECK:STDERR:        ╭─┤ fail_base.carbon:[[@LINE+6]]:10
+  // CHECK:STDERR: ->     │   extend base: B;
+  // CHECK:STDERR:        ·          ━━┳━
+  // CHECK:STDERR:        ·            ┗━━┫ error: unrecognized declaration introducer [UnrecognizedDecl]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   extend base: B;
 }
@@ -73,9 +83,11 @@ union U {
 
 union U {
   var a: i32;
-  // CHECK:STDERR: fail_interface.carbon:[[@LINE+4]]:3: error: unrecognized declaration introducer [UnrecognizedDecl]
-  // CHECK:STDERR:   interface I {}
-  // CHECK:STDERR:   ^~~~~~~~~
+  // CHECK:STDERR:        ╭─┤ fail_interface.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   interface I {}
+  // CHECK:STDERR:        ·   ━━━━┳━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: unrecognized declaration introducer [UnrecognizedDecl]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   interface I {}
 }

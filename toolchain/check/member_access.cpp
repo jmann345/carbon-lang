@@ -144,6 +144,13 @@ auto GetHighestAllowedAccess(Context& context,
               SemIR::NameScopeId::AllowHighestAccessLevel) {
         return SemIR::AccessKind::Private;
       }
+      auto& access_context_scope =
+          context.name_scopes().Get(access_context_scope_id);
+      auto access_const_id =
+          context.constant_values().Get(access_context_scope.inst_id());
+      if (class_info.friend_scopes.Lookup(access_const_id)) {
+        return SemIR::AccessKind::Private;
+      }
 
       const auto& scope = context.name_scopes().Get(access_context_scope_id);
       access_context_scope_id = scope.parent_scope_id();
@@ -198,7 +205,7 @@ static auto PerformImplWitnessAccessAndSubstitute(
       GetOrAddInst<SemIR::ImplWitnessAccess>(context, loc_id, access);
 
   if (!context.where_stack().empty()) {
-    if (auto result = context.where_stack().back().rewrites.Lookup(
+    if (auto result = context.where_stack().Peek().rewrites.Lookup(
             context.constant_values().Get(access_id))) {
       return GetOrAddInst<SemIR::ImplWitnessAccessSubstituted>(
           context, loc_id,
@@ -394,6 +401,10 @@ static auto LookupMemberNameInTypeScopesImpl(
     return SemIR::ErrorInst::InstId;
   }
 
+  if (!TryGetLookupResultInCurrentScope(context, loc_id, name_id, result)) {
+    return SemIR::ErrorInst::InstId;
+  }
+
   // Fork (SC-1, fork/structural/plan.md D-SC-20 as amended at fill round 5): a
   // requirement `fn` of a `template constraint` named with no self type
   // (`HasN.N`) is a value of a concrete type, not a function of the
@@ -413,8 +424,9 @@ static auto LookupMemberNameInTypeScopesImpl(
                context.insts().Get(result.scope_result.target_inst_id()));
 
   // If the named entity has a constant value that depends on its specific,
-  // store the specific too. A `WrapperBinding` member — such as a choice's
-  // payload-free alternative constant — is itself not a constant (it binds a
+  // store the specific too. A `WrapperBinding` member (the match lane's; a
+  // choice's payload-free alternative was one until upstream d50576ca1 made it
+  // an `AliasBinding`, UA-3) is itself not a constant (it binds a
   // value-category result), but the value it binds can be a symbolic constant
   // of the scope's generic; the specific applies to that bound value. Without
   // capturing it here the specific would be lost: consumers of the `NameRef`
@@ -713,12 +725,12 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
       // scopes directly on the facet type.
       if (!RequireCompleteType(
               context, base_type_id, SemIR::LocId(base_id), [&](auto& builder) {
-                CARBON_DIAGNOSTIC(
-                    IncompleteTypeInMemberAccessOfFacet, Context,
+                CARBON_DIAGNOSTIC_CONTEXT(
+                    IncompleteTypeInMemberAccessOfFacet,
                     "member access into facet of incomplete type {0}",
                     SemIR::TypeId);
-                builder.Context(base_id, IncompleteTypeInMemberAccessOfFacet,
-                                base_type_id);
+                builder.Attach(base_id, IncompleteTypeInMemberAccessOfFacet,
+                               base_type_id);
               })) {
         // If the scope is invalid in AppendLookupScopesForConstant we still
         // return true and proceed with lookup, just ignoring that scope.
@@ -757,11 +769,11 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
   // done to give a better error than "invalid use of" an incomplete type?
   if (!RequireCompleteType(
           context, base_type_id, SemIR::LocId(base_id), [&](auto& builder) {
-            CARBON_DIAGNOSTIC(
-                IncompleteTypeInMemberAccess, Context,
+            CARBON_DIAGNOSTIC_CONTEXT(
+                IncompleteTypeInMemberAccess,
                 "member access into object of incomplete type {0}",
                 TypeOfInstId);
-            builder.Context(base_id, IncompleteTypeInMemberAccess, base_id);
+            builder.Attach(base_id, IncompleteTypeInMemberAccess, base_id);
           })) {
     return SemIR::ErrorInst::InstId;
   }

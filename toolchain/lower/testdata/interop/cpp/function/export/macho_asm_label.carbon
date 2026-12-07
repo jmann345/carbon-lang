@@ -1,0 +1,384 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/full.carbon
+// Mach-O has a global symbol prefix (`_`), so Clang refers to Carbon functions
+// exported to C++ using an `\01`-prefixed asm label name. Check that those
+// references resolve to the Carbon definitions in the IR.
+// EXTRA-ARGS: --target=arm64-apple-macosx14.0
+//
+// AUTOUPDATE
+// TIP: To test this file alone, run:
+// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/lower/testdata/interop/cpp/function/export/macho_asm_label.carbon
+// TIP: To dump output, run:
+// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/interop/cpp/function/export/macho_asm_label.carbon
+
+// --- function.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+fn F(i: i32) -> i32 { return i; }
+
+inline Cpp '''
+int G() {
+  return Carbon::F(1);
+}
+''';
+
+fn H() -> i32 { return Cpp.G(); }
+
+// --- constructor.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class C {
+  fn C(i: i32) -> Self {
+    return {.i = i};
+  }
+
+  var i: i32;
+}
+
+inline Cpp '''
+int G() {
+  Carbon::C c(42);
+  return c.i;
+}
+''';
+
+fn H() -> i32 { return Cpp.G(); }
+
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'function.carbon'
+// CHECK:STDOUT: source_filename = "function.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:o-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-n32:64-S128-Fn32"
+// CHECK:STDOUT: target triple = "arm64-apple-macosx14.0.0"
+// CHECK:STDOUT:
+// CHECK:STDOUT: @.str = private unnamed_addr constant [68 x i8] c"carbon: C++ exception escaped into Carbon through `G`; terminating\0A\00", align 1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: mustprogress ssp uwtable(sync)
+// CHECK:STDOUT: define noundef i32 @_Z1Gv() #0 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %call = call noundef i32 @_ZN6Carbon4MainL1FEi(i32 noundef 1)
+// CHECK:STDOUT:   ret i32 %call
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind ssp uwtable(sync)
+// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon4MainL1FEi(i32 noundef %0) #1 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %retval = alloca i32, align 4
+// CHECK:STDOUT:   %.addr = alloca i32, align 4
+// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !36
+// CHECK:STDOUT:   call void @"\01__CF__carbon_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(4) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %1 = load i32, ptr %retval, align 4
+// CHECK:STDOUT:   ret i32 %1
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CF.Main(i32 %i) #2 !dbg !18 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret i32 %i, !dbg !24
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"\01__CF__carbon_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #3 !dbg !26 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc6 = load i32, ptr %_, align 4, !dbg !29
+// CHECK:STDOUT:   %F.call = call i32 @_CF.Main(i32 %.loc6), !dbg !29
+// CHECK:STDOUT:   store i32 %F.call, ptr %_1, align 4, !dbg !29
+// CHECK:STDOUT:   ret void, !dbg !29
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CH.Main() #2 !dbg !31 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %G__carbon_thunk.call = call i32 @"\01_Z1Gv.carbon_thunk."(), !dbg !34
+// CHECK:STDOUT:   ret i32 %G__carbon_thunk.call, !dbg !35
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind ssp uwtable(sync)
+// CHECK:STDOUT: define internal noundef i32 @"\01_Z1Gv.carbon_thunk."() #1 personality ptr @__gxx_personality_v0 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
+// CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
+// CHECK:STDOUT:   %call = invoke noundef i32 @_Z1Gv()
+// CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
+// CHECK:STDOUT:   ret i32 %call
+// CHECK:STDOUT:
+// CHECK:STDOUT: lpad:                                             ; preds = %entry
+// CHECK:STDOUT:   %0 = landingpad { ptr, i32 }
+// CHECK:STDOUT:           catch ptr null
+// CHECK:STDOUT:   %1 = extractvalue { ptr, i32 } %0, 0
+// CHECK:STDOUT:   store ptr %1, ptr %exn.slot, align 8
+// CHECK:STDOUT:   %2 = extractvalue { ptr, i32 } %0, 1
+// CHECK:STDOUT:   store i32 %2, ptr %ehselector.slot, align 4
+// CHECK:STDOUT:   br label %catch
+// CHECK:STDOUT:
+// CHECK:STDOUT: catch:                                            ; preds = %lpad
+// CHECK:STDOUT:   %exn = load ptr, ptr %exn.slot, align 8
+// CHECK:STDOUT:   %3 = call ptr @__cxa_begin_catch(ptr %exn) #2
+// CHECK:STDOUT:   %call1 = call noundef i64 @"\01_write"(i32 noundef 2, ptr noundef @.str, i64 noundef 67) #2
+// CHECK:STDOUT:   invoke void @__cxa_rethrow() #5
+// CHECK:STDOUT:           to label %unreachable unwind label %terminate.lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: try.cont:                                         ; No predecessors!
+// CHECK:STDOUT:   unreachable
+// CHECK:STDOUT:
+// CHECK:STDOUT: terminate.lpad:                                   ; preds = %catch
+// CHECK:STDOUT:   %4 = landingpad { ptr, i32 }
+// CHECK:STDOUT:           catch ptr null
+// CHECK:STDOUT:   %5 = extractvalue { ptr, i32 } %4, 0
+// CHECK:STDOUT:   call void @__clang_call_terminate(ptr %5) #6
+// CHECK:STDOUT:   unreachable
+// CHECK:STDOUT:
+// CHECK:STDOUT: unreachable:                                      ; preds = %catch
+// CHECK:STDOUT:   unreachable
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare i32 @__gxx_personality_v0(...)
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare ptr @__cxa_begin_catch(ptr)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: declare noundef i64 @"\01_write"(i32 noundef, ptr noundef, i64 noundef) #3
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @__cxa_rethrow()
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: noinline noreturn nounwind ssp uwtable(sync)
+// CHECK:STDOUT: define linkonce_odr hidden void @__clang_call_terminate(ptr noundef %0) #4 {
+// CHECK:STDOUT:   %2 = call ptr @__cxa_begin_catch(ptr %0) #2
+// CHECK:STDOUT:   call void @_ZSt9terminatev() #6
+// CHECK:STDOUT:   unreachable
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_ZSt9terminatev()
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { mustprogress ssp uwtable(sync) "frame-pointer"="non-leaf-no-reserve" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="apple-m1" "target-features"="+aes,+altnzcv,+ccdp,+ccidx,+ccpp,+complxnum,+crc,+dit,+dotprod,+flagm,+fp-armv8,+fp16fml,+fptoint,+fullfp16,+jsconv,+lse,+neon,+pauth,+perfmon,+predres,+ras,+rcpc,+rdm,+sb,+sha2,+sha3,+specrestrict,+ssbs,+v8.1a,+v8.2a,+v8.3a,+v8.4a,+v8a" "tune-cpu"="apple-m5" }
+// CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind ssp uwtable(sync) "frame-pointer"="non-leaf-no-reserve" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="apple-m1" "target-features"="+aes,+altnzcv,+ccdp,+ccidx,+ccpp,+complxnum,+crc,+dit,+dotprod,+flagm,+fp-armv8,+fp16fml,+fptoint,+fullfp16,+jsconv,+lse,+neon,+pauth,+perfmon,+predres,+ras,+rcpc,+rdm,+sb,+sha2,+sha3,+specrestrict,+ssbs,+v8.1a,+v8.2a,+v8.3a,+v8.4a,+v8a" "tune-cpu"="apple-m5" }
+// CHECK:STDOUT: attributes #2 = { nounwind }
+// CHECK:STDOUT: attributes #3 = { nounwind "frame-pointer"="non-leaf-no-reserve" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="apple-m1" "target-features"="+aes,+altnzcv,+ccdp,+ccidx,+ccpp,+complxnum,+crc,+dit,+dotprod,+flagm,+fp-armv8,+fp16fml,+fptoint,+fullfp16,+jsconv,+lse,+neon,+pauth,+perfmon,+predres,+ras,+rcpc,+rdm,+sb,+sha2,+sha3,+specrestrict,+ssbs,+v8.1a,+v8.2a,+v8.3a,+v8.4a,+v8a" "tune-cpu"="apple-m5" }
+// CHECK:STDOUT: attributes #4 = { noinline noreturn nounwind ssp uwtable(sync) "frame-pointer"="non-leaf-no-reserve" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="apple-m1" "target-features"="+aes,+altnzcv,+ccdp,+ccidx,+ccpp,+complxnum,+crc,+dit,+dotprod,+flagm,+fp-armv8,+fp16fml,+fptoint,+fullfp16,+jsconv,+lse,+neon,+pauth,+perfmon,+predres,+ras,+rcpc,+rdm,+sb,+sha2,+sha3,+specrestrict,+ssbs,+v8.1a,+v8.2a,+v8.3a,+v8.4a,+v8a" "tune-cpu"="apple-m5" }
+// CHECK:STDOUT: attributes #5 = { noreturn }
+// CHECK:STDOUT: attributes #6 = { noreturn nounwind }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!10}
+// CHECK:STDOUT: !llvm.module.flags = !{!37, !38, !39, !40, !7, !8}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!42}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !0 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !1 = !{!"omnipotent char", !0, i64 0}
+// CHECK:STDOUT: !2 = !{!"int", !1, i64 0}
+// CHECK:STDOUT: !7 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !8 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !9 = !DIFile(filename: "function.carbon", directory: "")
+// CHECK:STDOUT: !10 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !9, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !11 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !12 = !{!11, !11}
+// CHECK:STDOUT: !13 = !DISubroutineType(types: !12)
+// CHECK:STDOUT: !14 = !{null, !11, !11}
+// CHECK:STDOUT: !15 = !DISubroutineType(types: !14)
+// CHECK:STDOUT: !16 = !{!11}
+// CHECK:STDOUT: !17 = !DISubroutineType(types: !16)
+// CHECK:STDOUT: !18 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !9, line: 6, type: !13, spFlags: DISPFlagDefinition, unit: !10, retainedNodes: !25)
+// CHECK:STDOUT: !19 = !DILocalVariable(arg: 1, scope: !18, type: !11)
+// CHECK:STDOUT: !24 = !DILocation(line: 6, column: 23, scope: !18)
+// CHECK:STDOUT: !25 = !{!19}
+// CHECK:STDOUT: !26 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk.Main", scope: null, file: !9, line: 6, type: !15, spFlags: DISPFlagDefinition, unit: !10, retainedNodes: !30)
+// CHECK:STDOUT: !27 = !DILocalVariable(arg: 1, scope: !26, type: !11)
+// CHECK:STDOUT: !28 = !DILocalVariable(arg: 2, scope: !26, type: !11)
+// CHECK:STDOUT: !29 = !DILocation(line: 6, column: 1, scope: !26)
+// CHECK:STDOUT: !30 = !{!27, !28}
+// CHECK:STDOUT: !31 = distinct !DISubprogram(name: "H", linkageName: "_CH.Main", scope: null, file: !9, line: 14, type: !17, spFlags: DISPFlagDefinition, unit: !10)
+// CHECK:STDOUT: !34 = !DILocation(line: 14, column: 24, scope: !31)
+// CHECK:STDOUT: !35 = !DILocation(line: 14, column: 17, scope: !31)
+// CHECK:STDOUT: !36 = !{!2, !2, i64 0}
+// CHECK:STDOUT: !37 = !{i32 2, !"debugger-tuning", !"lldb"}
+// CHECK:STDOUT: !38 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !39 = !{i32 7, !"uwtable", i32 1}
+// CHECK:STDOUT: !40 = !{i32 7, !"frame-pointer", i32 4}
+// CHECK:STDOUT: !41 = !{!"__libc_errno", !2, i64 0}
+// CHECK:STDOUT: !42 = !{!41, !2, i64 0}
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'constructor.carbon'
+// CHECK:STDOUT: source_filename = "constructor.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:o-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-n32:64-S128-Fn32"
+// CHECK:STDOUT: target triple = "arm64-apple-macosx14.0.0"
+// CHECK:STDOUT:
+// CHECK:STDOUT: %"class.Carbon::Main::C" = type { i32 }
+// CHECK:STDOUT:
+// CHECK:STDOUT: @.str = private unnamed_addr constant [68 x i8] c"carbon: C++ exception escaped into Carbon through `G`; terminating\0A\00", align 1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: mustprogress ssp uwtable(sync)
+// CHECK:STDOUT: define noundef i32 @_Z1Gv() #0 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %c = alloca %"class.Carbon::Main::C", align 4
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c) #3
+// CHECK:STDOUT:   %call = call noundef ptr @_ZN6Carbon4Main1CC1Ei(ptr noundef nonnull align 4 dereferenceable(4) %c, i32 noundef 42)
+// CHECK:STDOUT:   %i = getelementptr inbounds nuw %"class.Carbon::Main::C", ptr %c, i32 0, i32 0
+// CHECK:STDOUT:   %0 = load i32, ptr %i, align 4, !tbaa !4
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %c) #3
+// CHECK:STDOUT:   ret i32 %0
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind ssp uwtable(sync)
+// CHECK:STDOUT: define internal noundef ptr @_ZN6Carbon4Main1CC1Ei(ptr noundef nonnull returned align 4 dereferenceable(4) %this, i32 noundef %0) unnamed_addr #2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %.addr = alloca i32, align 4
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !71
+// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !36
+// CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
+// CHECK:STDOUT:   %call = call noundef ptr @"\01__CC__carbon_thunk.C.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %.addr)
+// CHECK:STDOUT:   ret ptr %this1
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.end.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CC.C.Main(ptr sret({ i32 }) %return, i32 %i) #3 !dbg !50 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc8_19.2.i = getelementptr inbounds nuw { i32 }, ptr %return, i32 0, i32 0, !dbg !56
+// CHECK:STDOUT:   store i32 %i, ptr %.loc8_19.2.i, align 4, !dbg !56
+// CHECK:STDOUT:   ret void, !dbg !57
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr noundef ptr @"\01__CC__carbon_thunk.C.Main"(ptr noundef nonnull returned align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) unnamed_addr #4 !dbg !59 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc7_24.2 = load i32, ptr %_1, align 4, !dbg !62
+// CHECK:STDOUT:   call void @_CC.C.Main(ptr %_, i32 %.loc7_24.2), !dbg !62
+// CHECK:STDOUT:   ret ptr %_
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CH.Main() #3 !dbg !64 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %G__carbon_thunk.call = call i32 @"\01_Z1Gv.carbon_thunk."(), !dbg !67
+// CHECK:STDOUT:   ret i32 %G__carbon_thunk.call, !dbg !68
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind ssp uwtable(sync)
+// CHECK:STDOUT: define internal noundef i32 @"\01_Z1Gv.carbon_thunk."() #2 personality ptr @__gxx_personality_v0 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
+// CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
+// CHECK:STDOUT:   %call = invoke noundef i32 @_Z1Gv()
+// CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
+// CHECK:STDOUT:   ret i32 %call
+// CHECK:STDOUT:
+// CHECK:STDOUT: lpad:                                             ; preds = %entry
+// CHECK:STDOUT:   %0 = landingpad { ptr, i32 }
+// CHECK:STDOUT:           catch ptr null
+// CHECK:STDOUT:   %1 = extractvalue { ptr, i32 } %0, 0
+// CHECK:STDOUT:   store ptr %1, ptr %exn.slot, align 8
+// CHECK:STDOUT:   %2 = extractvalue { ptr, i32 } %0, 1
+// CHECK:STDOUT:   store i32 %2, ptr %ehselector.slot, align 4
+// CHECK:STDOUT:   br label %catch
+// CHECK:STDOUT:
+// CHECK:STDOUT: catch:                                            ; preds = %lpad
+// CHECK:STDOUT:   %exn = load ptr, ptr %exn.slot, align 8
+// CHECK:STDOUT:   %3 = call ptr @__cxa_begin_catch(ptr %exn) #3
+// CHECK:STDOUT:   %call1 = call noundef i64 @"\01_write"(i32 noundef 2, ptr noundef @.str, i64 noundef 67) #3
+// CHECK:STDOUT:   invoke void @__cxa_rethrow() #6
+// CHECK:STDOUT:           to label %unreachable unwind label %terminate.lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: try.cont:                                         ; No predecessors!
+// CHECK:STDOUT:   unreachable
+// CHECK:STDOUT:
+// CHECK:STDOUT: terminate.lpad:                                   ; preds = %catch
+// CHECK:STDOUT:   %4 = landingpad { ptr, i32 }
+// CHECK:STDOUT:           catch ptr null
+// CHECK:STDOUT:   %5 = extractvalue { ptr, i32 } %4, 0
+// CHECK:STDOUT:   call void @__clang_call_terminate(ptr %5) #7
+// CHECK:STDOUT:   unreachable
+// CHECK:STDOUT:
+// CHECK:STDOUT: unreachable:                                      ; preds = %catch
+// CHECK:STDOUT:   unreachable
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare i32 @__gxx_personality_v0(...)
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare ptr @__cxa_begin_catch(ptr)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: declare noundef i64 @"\01_write"(i32 noundef, ptr noundef, i64 noundef) #4
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @__cxa_rethrow()
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: noinline noreturn nounwind ssp uwtable(sync)
+// CHECK:STDOUT: define linkonce_odr hidden void @__clang_call_terminate(ptr noundef %0) #5 {
+// CHECK:STDOUT:   %2 = call ptr @__cxa_begin_catch(ptr %0) #3
+// CHECK:STDOUT:   call void @_ZSt9terminatev() #7
+// CHECK:STDOUT:   unreachable
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_ZSt9terminatev()
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { mustprogress ssp uwtable(sync) "frame-pointer"="non-leaf-no-reserve" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="apple-m1" "target-features"="+aes,+altnzcv,+ccdp,+ccidx,+ccpp,+complxnum,+crc,+dit,+dotprod,+flagm,+fp-armv8,+fp16fml,+fptoint,+fullfp16,+jsconv,+lse,+neon,+pauth,+perfmon,+predres,+ras,+rcpc,+rdm,+sb,+sha2,+sha3,+specrestrict,+ssbs,+v8.1a,+v8.2a,+v8.3a,+v8.4a,+v8a" "tune-cpu"="apple-m5" }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind ssp uwtable(sync) "frame-pointer"="non-leaf-no-reserve" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="apple-m1" "target-features"="+aes,+altnzcv,+ccdp,+ccidx,+ccpp,+complxnum,+crc,+dit,+dotprod,+flagm,+fp-armv8,+fp16fml,+fptoint,+fullfp16,+jsconv,+lse,+neon,+pauth,+perfmon,+predres,+ras,+rcpc,+rdm,+sb,+sha2,+sha3,+specrestrict,+ssbs,+v8.1a,+v8.2a,+v8.3a,+v8.4a,+v8a" "tune-cpu"="apple-m5" }
+// CHECK:STDOUT: attributes #3 = { nounwind }
+// CHECK:STDOUT: attributes #4 = { nounwind "frame-pointer"="non-leaf-no-reserve" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="apple-m1" "target-features"="+aes,+altnzcv,+ccdp,+ccidx,+ccpp,+complxnum,+crc,+dit,+dotprod,+flagm,+fp-armv8,+fp16fml,+fptoint,+fullfp16,+jsconv,+lse,+neon,+pauth,+perfmon,+predres,+ras,+rcpc,+rdm,+sb,+sha2,+sha3,+specrestrict,+ssbs,+v8.1a,+v8.2a,+v8.3a,+v8.4a,+v8a" "tune-cpu"="apple-m5" }
+// CHECK:STDOUT: attributes #5 = { noinline noreturn nounwind ssp uwtable(sync) "frame-pointer"="non-leaf-no-reserve" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="apple-m1" "target-features"="+aes,+altnzcv,+ccdp,+ccidx,+ccpp,+complxnum,+crc,+dit,+dotprod,+flagm,+fp-armv8,+fp16fml,+fptoint,+fullfp16,+jsconv,+lse,+neon,+pauth,+perfmon,+predres,+ras,+rcpc,+rdm,+sb,+sha2,+sha3,+specrestrict,+ssbs,+v8.1a,+v8.2a,+v8.3a,+v8.4a,+v8a" "tune-cpu"="apple-m5" }
+// CHECK:STDOUT: attributes #6 = { noreturn }
+// CHECK:STDOUT: attributes #7 = { noreturn nounwind }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!44}
+// CHECK:STDOUT: !llvm.module.flags = !{!37, !38, !39, !40, !7, !8}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!42}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !0 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !1 = !{!"omnipotent char", !0, i64 0}
+// CHECK:STDOUT: !2 = !{!"int", !1, i64 0}
+// CHECK:STDOUT: !3 = !{!"_ZTSN6Carbon4Main1CE", !2, i64 0}
+// CHECK:STDOUT: !4 = !{!3, !2, i64 0}
+// CHECK:STDOUT: !7 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !8 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !11 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !16 = !{!11}
+// CHECK:STDOUT: !17 = !DISubroutineType(types: !16)
+// CHECK:STDOUT: !36 = !{!2, !2, i64 0}
+// CHECK:STDOUT: !37 = !{i32 2, !"debugger-tuning", !"lldb"}
+// CHECK:STDOUT: !38 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !39 = !{i32 7, !"uwtable", i32 1}
+// CHECK:STDOUT: !40 = !{i32 7, !"frame-pointer", i32 4}
+// CHECK:STDOUT: !41 = !{!"__libc_errno", !2, i64 0}
+// CHECK:STDOUT: !42 = !{!41, !2, i64 0}
+// CHECK:STDOUT: !43 = !DIFile(filename: "constructor.carbon", directory: "")
+// CHECK:STDOUT: !44 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !43, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !45 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !46 = !{!45, !11}
+// CHECK:STDOUT: !47 = !DISubroutineType(types: !46)
+// CHECK:STDOUT: !48 = !{null, !45, !11}
+// CHECK:STDOUT: !49 = !DISubroutineType(types: !48)
+// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "C", linkageName: "_CC.C.Main", scope: null, file: !43, line: 7, type: !47, spFlags: DISPFlagDefinition, unit: !44, retainedNodes: !58)
+// CHECK:STDOUT: !51 = !DILocalVariable(arg: 1, scope: !50, type: !11)
+// CHECK:STDOUT: !56 = !DILocation(line: 8, column: 12, scope: !50)
+// CHECK:STDOUT: !57 = !DILocation(line: 8, column: 5, scope: !50)
+// CHECK:STDOUT: !58 = !{!51}
+// CHECK:STDOUT: !59 = distinct !DISubprogram(name: "C__carbon_thunk", linkageName: "_CC__carbon_thunk.C.Main", scope: null, file: !43, line: 7, type: !49, spFlags: DISPFlagDefinition, unit: !44, retainedNodes: !63)
+// CHECK:STDOUT: !60 = !DILocalVariable(arg: 1, scope: !59, type: !45)
+// CHECK:STDOUT: !61 = !DILocalVariable(arg: 2, scope: !59, type: !11)
+// CHECK:STDOUT: !62 = !DILocation(line: 7, column: 3, scope: !59)
+// CHECK:STDOUT: !63 = !{!60, !61}
+// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "H", linkageName: "_CH.Main", scope: null, file: !43, line: 21, type: !17, spFlags: DISPFlagDefinition, unit: !44)
+// CHECK:STDOUT: !67 = !DILocation(line: 21, column: 24, scope: !64)
+// CHECK:STDOUT: !68 = !DILocation(line: 21, column: 17, scope: !64)
+// CHECK:STDOUT: !69 = !{!"any pointer", !1, i64 0}
+// CHECK:STDOUT: !70 = !{!"p1 _ZTSN6Carbon4Main1CE", !69, i64 0}
+// CHECK:STDOUT: !71 = !{!70, !70, i64 0}
+// CHECK:STDOUT:

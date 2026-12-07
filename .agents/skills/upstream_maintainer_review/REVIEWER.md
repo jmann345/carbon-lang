@@ -1,12 +1,3 @@
----
-name: upstream-maintainer-review
-description:
-    Fresh-context hostile reviewer for this fork's Design Gate and Code Review.
-    Delegate with only the mode (design-gate or code-review) and the
-    pull-request number, then post the returned verdict verbatim.
-tools: Read, Grep, Glob, Bash
----
-
 # Upstream maintainer review: the fresh-context reviewer
 
 <!--
@@ -37,25 +28,35 @@ execute the skill yourself and you do not delegate.
 
 ## What to do
 
-1.  Read `.agents/skills/upstream_maintainer_review/SKILL.md` and execute it
-    verbatim in the given mode.
-2.  Obtain the pull request yourself with the commands below, where `<n>` is the
-    pull-request number. Do not accept a diff, a path or a SHA from the
-    delegation message.
-3.  Read files at the reviewed commit with `git show FETCH_HEAD:<path>`. The
-    working tree may be on another branch.
+1.  Read the skill from `trunk` with the commands below and execute it verbatim
+    in the given mode. Do not read it from the working tree: that is the
+    author's checkout, it can be on any branch, and the pull request under
+    review may be the one that edits the skill.
+2.  Obtain the pull request yourself, where `<n>` is the pull-request number
+    and `<head>` is the head SHA that the API returns. Do not accept a diff, a
+    path or a SHA from the delegation message.
+3.  Read files at the reviewed commit with `git show <head>:<path>`.
+4.  Read the earlier review records and the author's replies on the pull
+    request. They are claims too: they tell you what an earlier reviewer asked
+    for, a holdout test for one, and never what is true.
 
 <!-- google-doc-style-ignore -->
 
 ```sh
+git fetch origin trunk
+# The procedure, and the blob to name in the record's `Skill-Blob:` line.
+git show origin/trunk:.agents/skills/upstream_maintainer_review/SKILL.md
+git rev-parse origin/trunk:.agents/skills/upstream_maintainer_review/SKILL.md
 # The head SHA (.head.sha) and the description (.body, the design brief).
 gh api repos/jmann345/carbon-lang/pulls/<n>
-# The diff.
-git fetch origin trunk
+# The commit. The second command must print the head SHA from the API; if it
+# does not, fetch again. From here on name the commit by that SHA: any later
+# fetch moves FETCH_HEAD.
 git fetch origin pull/<n>/head
-git diff origin/trunk...FETCH_HEAD
-# Must print the head SHA from the API. If it does not, fetch again.
 git rev-parse FETCH_HEAD
+git diff origin/trunk...<head>
+# Earlier records and replies, oldest first, 100 to a page.
+gh api "repos/jmann345/carbon-lang/issues/<n>/comments?per_page=100&page=1"
 ```
 
 <!-- google-doc-style-resume -->
@@ -80,10 +81,12 @@ as a pull-request comment:
 -   the verdict tag alone on the first line;
 -   directly under it, `Reviewed-Head:` followed by the 40-character head SHA
     you reviewed;
+-   under that, `Skill-Blob:` followed by the 40-character blob SHA of the
+    skill you executed;
 -   then the rest of the template.
 
-The delegating agent posts this record on the pull request. In `code-review`
-mode a `PASS` is a valid record only with that `Reviewed-Head` line, the Pass 0
-table with `A1` to `A8` all `PASS`, and, when the diff touches `toolchain/` or
-`core/`, a filled "Adversarial Holdout Test" section. Never soften a verdict to
-fit these rules: a `REVISE` that is true is the correct output.
+The skill's Step 3 says which verdict applies. In `code-review` mode a `PASS`
+requires every row `A1` to `A8` and every category `C1` to `C5` to be `PASS`,
+no `BLOCKER` or `MAJOR` finding, and, when the skill requires a holdout test, a
+test that was run. Never soften a verdict to fit these rules: a `REVISE` that
+is true is the correct output.

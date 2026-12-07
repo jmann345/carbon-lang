@@ -17,11 +17,22 @@ here through pull requests and PR review comments under the owner's account.
     fresh-context reviewer and post it on the pull request.
 -   Before merge, get a Code Review of the current diff from a fresh-context
     reviewer and post it. A changed diff needs a new one.
--   Never execute the review skill in your own context. Spawn the
-    `upstream-maintainer-review` subagent (in a tool without it, a fresh
-    sub-agent with an empty context that is given only the path
-    `.agents/skills/upstream_maintainer_review/SKILL.md`) with only the mode
-    and the pull-request number, and post its output verbatim.
+-   Never execute the review skill in your own context. Start a fresh agent with
+    an empty context and give it exactly this message, with the mode and the
+    number filled in and nothing added:
+
+    ```text
+    Run `git fetch origin trunk`, read your instructions with
+    `git show origin/trunk:.agents/skills/upstream_maintainer_review/REVIEWER.md`
+    and follow them exactly.
+
+    Mode: <design-gate or code-review>
+    Pull request number: <n>
+    ```
+
+-   Post every record that comes back, verbatim, as a pull-request comment, and
+    ask for one review per head. A `PASS` is only ever such a record: never
+    write one yourself.
 
 ## Read First (Every Session)
 

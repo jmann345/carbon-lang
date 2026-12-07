@@ -22,8 +22,9 @@
 #          (fork/ci/trunk_ruleset.json) requires. GitHub counts a skipped
 #          check as passing, so the job reports under that exact name only in
 #          a run that executes the gate: a pull_request run of a non-draft PR.
-#          A draft run (every job skipped) and a manual dispatch report under
-#          another name (see fork/ci/check_gate_wiring.py).
+#          A draft run (every job skipped) and a manual dispatch do not.
+#          fork/ci/check_gate_wiring.py, run in the lint job, holds this file
+#          and the ruleset record to that shape.
 #   - Manual `deep-verify` mode (unmeasured until first trunk dispatch):
 #       - Compiler ASan (--config=asan), Opt tests (-c opt), conformance under
 #         LLVM -O2 (--optimize=speed --verify-llvm-ir), and macOS verification.
@@ -107,6 +108,8 @@ jobs:
           python3 -B fork/ci/check_oracle_integrity.py --self-test
           python3 -B fork/ci/check_oracle_integrity.py \
             --check-workflows fork/ci/tracked_workflows.txt
+          uv run --script fork/ci/check_gate_wiring.py
+          uv run --script fork/ci/check_gate_wiring_test.py
 
       - name: Anti-Goodhart PR diff guard (base-revision guard when present)
         if: github.event_name == 'pull_request'
@@ -272,9 +275,12 @@ jobs:
     # GitHub accepts a skipped check as passing. On a draft PR every job of
     # this workflow is skipped, this one included, so the name must not be
     # `Gate Result` there: the skipped check would stay the newest one on the
-    # head from `gh pr ready` until this job starts in the real run. A manual
-    # dispatch does not run the pull-request guard and gets the other name
-    # too. fork/ci/check_gate_wiring.py holds this job to that shape.
+    # head from `gh pr ready` until this job starts in the real run. Measured
+    # on #94: GitHub reports a skipped job under its unevaluated name
+    # expression, which is not `Gate Result`; the expression names the draft
+    # case as well, in case that changes. A manual dispatch does not run the
+    # pull-request guard and gets the other name too.
+    # fork/ci/check_gate_wiring.py holds this job to that shape.
     name: >-
       ${{ github.event_name == 'pull_request' && github.event.pull_request.draft
       == false && 'Gate Result' || 'Fork CI Summary (draft or manual run, not
@@ -289,31 +295,36 @@ jobs:
     steps:
       - name: Evaluate required gate jobs
         env:
+          EVENT_NAME: ${{ github.event_name }}
           LINT_RESULT: ${{ needs.lint.result }}
           GATE_RESULT: ${{ needs.toolchain-gate.result }}
           TIDY_RESULT: ${{ needs.tidy.result }}
+          HAS_CODE: ${{ needs.lint.outputs.has_code }}
           HAS_CPP: ${{ needs.lint.outputs.has_cpp }}
         run: |
           set -euo pipefail
-          echo "lint=$LINT_RESULT toolchain-gate=$GATE_RESULT" \
+          echo "event=$EVENT_NAME lint=$LINT_RESULT" \
+            "toolchain-gate=$GATE_RESULT has_code=$HAS_CODE" \
             "tidy=$TIDY_RESULT has_cpp=$HAS_CPP"
+          fail() {
+            echo "::error::$1"
+            exit 1
+          }
           if [ "$LINT_RESULT" != "success" ]; then
-            echo "::error::lint job did not succeed ($LINT_RESULT)"
-            exit 1
+            fail "lint job did not succeed ($LINT_RESULT)"
           fi
-          if [ "$GATE_RESULT" != "success" ] && [ "$GATE_RESULT" != "skipped" ]; then
-            echo "::error::toolchain-gate job did not succeed ($GATE_RESULT)"
-            exit 1
-          fi
-          # The tidy job may be skipped only when the diff has no C++ files.
-          if [ "$HAS_CPP" = "true" ] && [ "$TIDY_RESULT" != "success" ]; then
-            echo "::error::tidy job did not succeed ($TIDY_RESULT)"
-            exit 1
-          fi
-          if [ "$TIDY_RESULT" != "success" ] && [ "$TIDY_RESULT" != "skipped" ]; then
-            echo "::error::tidy job did not succeed ($TIDY_RESULT)"
-            exit 1
-          fi
+          # On a pull request a job may be skipped only for the reason the
+          # lint job computed from the diff: the Bazel job when the diff has
+          # no code, the tidy job when it has no C++ file. A manual dispatch
+          # classifies nothing and never runs the tidy job.
+          case "$GATE_RESULT:$HAS_CODE" in
+            success:* | skipped:false) ;;
+            *) fail "toolchain-gate job did not succeed ($GATE_RESULT)" ;;
+          esac
+          case "$TIDY_RESULT:$HAS_CPP:$EVENT_NAME" in
+            success:* | skipped:false:* | skipped::workflow_dispatch) ;;
+            *) fail "tidy job did not succeed ($TIDY_RESULT)" ;;
+          esac
 
   deep-verify-linux:
     name: 'Deep Verify (ASan, Opt, -O2 Conformance)'

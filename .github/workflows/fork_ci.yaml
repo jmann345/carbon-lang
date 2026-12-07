@@ -100,11 +100,18 @@ jobs:
           set -euo pipefail
           python3 -B fork/conformance/runner.py --self-test
           python3 -B fork/ci/check_oracle_integrity.py --self-test
+          python3 -B fork/ci/check_blockers_first.py --self-test
           python3 -B fork/ci/check_oracle_integrity.py \
             --check-workflows fork/ci/tracked_workflows.txt
 
-      - name: Anti-Goodhart PR diff guard (base-revision guard when present)
+      - name:
+          Anti-Goodhart, blockers-first, design-gate & WIP guard (base-revision)
         if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_NUM: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
           BASE="$(git rev-parse HEAD^1)"
@@ -117,6 +124,60 @@ jobs:
           python3 -B "$GUARD" \
             --check-diff "$BASE" HEAD \
             --check-workflows fork/ci/tracked_workflows.txt
+
+          BLOCKER_GUARD="fork/ci/check_blockers_first.py"
+          BLOCKER_MANIFEST="fork/blockers.json"
+          if git cat-file -e "$BASE:fork/ci/check_blockers_first.py" 2>/dev/null; then
+            git show "$BASE:fork/ci/check_blockers_first.py" \
+              > "$RUNNER_TEMP/base_blockers_guard.py"
+            BLOCKER_GUARD="$RUNNER_TEMP/base_blockers_guard.py"
+          fi
+          if git cat-file -e "$BASE:fork/blockers.json" 2>/dev/null; then
+            git show "$BASE:fork/blockers.json" \
+              > "$RUNNER_TEMP/base_blockers.json"
+            BLOCKER_MANIFEST="$RUNNER_TEMP/base_blockers.json"
+          fi
+          python3 -B "$BLOCKER_GUARD" \
+            --repo . \
+            --manifest "$BLOCKER_MANIFEST" \
+            --base-ref "$BASE" \
+            --head-ref HEAD \
+            "--check-branch=$HEAD_REF"
+          python3 -B "$BLOCKER_GUARD" \
+            --repo . \
+            --check-manifest-diff "$BASE" HEAD
+
+          gh api "repos/$GH_REPO/pulls/$PR_NUM" \
+            --jq '[{source: "pr_body", ts: "", body: (.body // "")}]' \
+            > "$RUNNER_TEMP/pr_body.json"
+          gh api --paginate \
+            "repos/$GH_REPO/issues/$PR_NUM/comments" \
+            --jq '[.[] | {source: "comment", ts: (.created_at // ""), body: (.body // "")}]' \
+            > "$RUNNER_TEMP/pr_comments.json"
+          gh api --paginate \
+            "repos/$GH_REPO/pulls/$PR_NUM/reviews" \
+            --jq '[.[] | select(.state != "DISMISSED" and .state != "PENDING" and (.submitted_at // "") != "") | {source: "review", ts: .submitted_at, body: (.body // "")}]' \
+            > "$RUNNER_TEMP/pr_reviews.json"
+          python3 -B "$BLOCKER_GUARD" \
+            --merge-discussion-json "$RUNNER_TEMP/pr_discussion.json" \
+            "$RUNNER_TEMP/pr_body.json" \
+            "$RUNNER_TEMP/pr_comments.json" \
+            "$RUNNER_TEMP/pr_reviews.json"
+
+          python3 -B "$BLOCKER_GUARD" \
+            --repo . \
+            --check-design-gate "$BASE" HEAD "$HEAD_REF" \
+            "$RUNNER_TEMP/pr_discussion.json"
+
+          gh pr list --repo "$GH_REPO" --base trunk --state open \
+            --limit 100 --json number,isDraft,headRefName \
+            > "$RUNNER_TEMP/open_prs.json"
+          python3 -B "$BLOCKER_GUARD" \
+            --repo . \
+            --manifest "$BLOCKER_MANIFEST" \
+            --base-ref "$BASE" \
+            "--pr-number=$PR_NUM" \
+            --check-wip-limit "$HEAD_REF" "$RUNNER_TEMP/open_prs.json"
 
       - name: Run prek on changed files (plus repo-wide check-links)
         if: github.event_name == 'pull_request'

@@ -18,7 +18,15 @@
 #       5. Diff-scoped clangd-tidy on added/modified C++ files, in its own job
 #          beside the Bazel job and in batches of 12 files per clangd server
 #          (a single server over a few hundred files exhausts the runner)
-#       6. Always-running `Gate Result` aggregator job for branch rulesets
+#       6. `Gate Result` aggregator job, the one check the `trunk` ruleset
+#          (fork/ci/trunk_ruleset.json) requires, on a branch that is up to
+#          date with `trunk`. Only a pull_request run reports under that exact
+#          name: a manual `gate` dispatch skips the guard step below, so its
+#          aggregator is named `Gate Result (manual dispatch, not a merge
+#          gate)`. The job does not run for a draft PR. The records the guard
+#          step reads are comments: it catches a forgotten or stale review,
+#          not a fabricated one (see "What is enforced where" in
+#          fork/process.md).
 #   - Manual `deep-verify` mode (unmeasured until first trunk dispatch):
 #       - Compiler ASan (--config=asan), Opt tests (-c opt), conformance under
 #         LLVM -O2 (--optimize=speed --verify-llvm-ir), and macOS verification.
@@ -100,11 +108,20 @@ jobs:
           set -euo pipefail
           python3 -B fork/conformance/runner.py --self-test
           python3 -B fork/ci/check_oracle_integrity.py --self-test
+          python3 -B fork/ci/check_blockers_first.py --self-test
           python3 -B fork/ci/check_oracle_integrity.py \
             --check-workflows fork/ci/tracked_workflows.txt
 
-      - name: Anti-Goodhart PR diff guard (base-revision guard when present)
+      - name:
+          Anti-Goodhart, blockers-first, design-gate, WIP & review-record guard
+          (base-revision)
         if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           BASE="$(git rev-parse HEAD^1)"
@@ -117,6 +134,80 @@ jobs:
           python3 -B "$GUARD" \
             --check-diff "$BASE" HEAD \
             --check-workflows fork/ci/tracked_workflows.txt
+
+          BLOCKER_GUARD="fork/ci/check_blockers_first.py"
+          BLOCKER_MANIFEST="fork/blockers.json"
+          if git cat-file -e "$BASE:fork/ci/check_blockers_first.py" 2>/dev/null; then
+            git show "$BASE:fork/ci/check_blockers_first.py" \
+              > "$RUNNER_TEMP/base_blockers_guard.py"
+            BLOCKER_GUARD="$RUNNER_TEMP/base_blockers_guard.py"
+          fi
+          if git cat-file -e "$BASE:fork/blockers.json" 2>/dev/null; then
+            git show "$BASE:fork/blockers.json" \
+              > "$RUNNER_TEMP/base_blockers.json"
+            BLOCKER_MANIFEST="$RUNNER_TEMP/base_blockers.json"
+          fi
+          python3 -B "$BLOCKER_GUARD" \
+            --repo . \
+            --manifest "$BLOCKER_MANIFEST" \
+            --base-ref "$BASE" \
+            --head-ref HEAD \
+            "--check-branch=$HEAD_REF"
+          python3 -B "$BLOCKER_GUARD" \
+            --repo . \
+            --check-manifest-diff "$BASE" HEAD
+
+          gh api "repos/$GH_REPO/pulls/$PR_NUM" \
+            --jq '[{source: "pr_body", ts: "", body: (.body // "")}]' \
+            > "$RUNNER_TEMP/pr_body.json"
+          gh api --paginate \
+            "repos/$GH_REPO/issues/$PR_NUM/comments" \
+            --jq '[.[] | {source: "comment", ts: (.created_at // ""), body: (.body // "")}]' \
+            > "$RUNNER_TEMP/pr_comments.json"
+          gh api --paginate \
+            "repos/$GH_REPO/pulls/$PR_NUM/reviews" \
+            --jq '[.[] | select(.state != "DISMISSED" and .state != "PENDING" and (.submitted_at // "") != "") | {source: "review", ts: .submitted_at, body: (.body // "")}]' \
+            > "$RUNNER_TEMP/pr_reviews.json"
+          python3 -B "$BLOCKER_GUARD" \
+            --merge-discussion-json "$RUNNER_TEMP/pr_discussion.json" \
+            "$RUNNER_TEMP/pr_body.json" \
+            "$RUNNER_TEMP/pr_comments.json" \
+            "$RUNNER_TEMP/pr_reviews.json"
+
+          python3 -B "$BLOCKER_GUARD" \
+            --repo . \
+            "--pr-number=$PR_NUM" \
+            --check-design-gate "$BASE" HEAD "$HEAD_REF" \
+            "$RUNNER_TEMP/pr_discussion.json"
+
+          gh pr list --repo "$GH_REPO" --base trunk --state open \
+            --limit 100 --json number,isDraft,headRefName \
+            > "$RUNNER_TEMP/open_prs.json"
+          python3 -B "$BLOCKER_GUARD" \
+            --repo . \
+            --manifest "$BLOCKER_MANIFEST" \
+            --base-ref "$BASE" \
+            --head-ref HEAD \
+            "--pr-number=$PR_NUM" \
+            --check-wip-limit "$HEAD_REF" "$RUNNER_TEMP/open_prs.json"
+
+          # Code Review record for the current diff. Last, so that every
+          # cheaper check reports first. The diff is the pull request's own
+          # head commit against its merge base, not the synthetic merge
+          # commit. A failure prints the steps that clear it; after the
+          # review is posted, re-run the failed job. A base revision whose
+          # script predates this check is bootstrapped with the pull
+          # request's own script.
+          REVIEW_GUARD="$BLOCKER_GUARD"
+          if ! grep -q -e '--check-review-record' "$BLOCKER_GUARD"; then
+            REVIEW_GUARD="fork/ci/check_blockers_first.py"
+          fi
+          python3 -B "$REVIEW_GUARD" \
+            --repo . \
+            --manifest "$BLOCKER_MANIFEST" \
+            "--pr-number=$PR_NUM" \
+            --check-review-record "$BASE" "$PR_HEAD_SHA" \
+            "$RUNNER_TEMP/pr_discussion.json"
 
       - name: Run prek on changed files (plus repo-wide check-links)
         if: github.event_name == 'pull_request'
@@ -263,7 +354,13 @@ jobs:
             uvx --with clangd-tidy==1.1.0.post2 clangd-tidy -p . -j 4
 
   gate-result:
-    name: 'Gate Result'
+    # The exact name `Gate Result` is reserved for pull_request runs, the only
+    # runs in which the guard step of the lint job executes. The `trunk`
+    # ruleset requires `Gate Result`, which therefore cannot be satisfied by a
+    # manual dispatch on the same commit.
+    name: >-
+      ${{ github.event_name == 'pull_request' && 'Gate Result' || 'Gate Result
+      (manual dispatch, not a merge gate)' }}
     needs: [lint, toolchain-gate, tidy]
     if: >-
       always() && ((github.event_name == 'workflow_dispatch' && inputs.mode ==

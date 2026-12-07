@@ -54,9 +54,22 @@ narrow feature gates). Follow upstream's **data-model-first** pattern instead:
 5.  **Avoid long narrative justifications.**
     -   If a workaround requires a multi-paragraph explanation for why
         surprising code is safe, simplify or fix the root cause instead.
+6.  **Treat `fork/conformance/` as a regression net, never the work target.**
+    -   Reverse-engineering a PR to un-skip one conformance file breeds
+        benchmark-maxxing, temporary shims, and detours around missing compiler
+        prerequisites. Scope from `docs/design/`, `proposals/`, and real
+        compiler invariants, and pass an isolated Design Gate before coding.
 
 ## Toolchain & Harness Gotchas
 
+-   **C++20 range-for temporary lifetime traps (ASan):** Never iterate
+    `llvm::reverse(FnReturningTemporary())` directly in a range-for loop — bind
+    the returned container to a local variable first or ASan fires
+    `stack-use-after-scope`.
+-   **Cross-OS integer ABI assumptions (Linux versus macOS ARM64):** `i64` maps
+    to the target's `int64_t` (`long` on Linux x86_64, `long long` on macOS
+    ARM64). Never write `7L` in C++ interop tests expecting an exact match for
+    Carbon `i64`; use a portable `int64_t` / `__INT64_TYPE__` expression.
 -   **`Core.PrintStr` does not link under `compile` + `link`.** Its body lives
     in `core/io.impl.carbon`, linked only by `carbon build` or Bazel
     `carbon_binary`. Use `Core.Print` / `Core.PrintChar` or `Cpp.std.cout` in

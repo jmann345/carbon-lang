@@ -23,6 +23,8 @@ This directory holds the lean governance, CI, and conformance harness for
     decisions (`F-001` through `F-021`).
 -   [gap-analysis.md](gap-analysis.md) — Status table of all 56 official 0.1
     milestone bullets (parsed directly by `fork/conformance/runner.py`).
+-   [BACKLOG.md](BACKLOG.md) — Capped list of deferred, evidenced gaps (at most
+    15 entries; not a work queue).
 -   [ci/](ci/README.md) — `check_oracle_integrity.py` (anti-Goodhart and
     monotonic scoreboard gate), `tracked_workflows.txt`, and an optional
     untested Google Cloud Build backup (`cloudbuild.yaml`, `Dockerfile`; primary

@@ -211,10 +211,11 @@ AGGREGATOR_IF = (
 AGGREGATOR_RUNS_ON = "ubuntu-22.04"
 AGGREGATOR_TIMEOUT_MINUTES = 5
 AGGREGATOR_STEP_NAME = "Evaluate required gate jobs"
-# A job with this condition never runs on a pull request.
+# A job with this condition never runs on a pull request, nor in a manual
+# `gate` run. GitHub compares strings without case, so `'Gate'` is `gate`.
 DISPATCH_ONLY_IF_RE = re.compile(
-    r"github\.event_name == 'workflow_dispatch' && inputs\.mode == '(?!gate')"
-    r"[\w-]+'"
+    r"github\.event_name == 'workflow_dispatch' && inputs\.mode == "
+    r"'(?!(?i:gate)')[\w-]+'"
 )
 TRIGGERS = frozenset({"pull_request", "workflow_dispatch"})
 PULL_REQUEST_BRANCHES = ["trunk"]
@@ -222,7 +223,7 @@ PULL_REQUEST_TYPES = frozenset(
     {"opened", "synchronize", "reopened", "ready_for_review"}
 )
 READ_ONLY_ACCESS = frozenset({"read", "none"})
-WORKFLOW_SUFFIXES = frozenset({".yml", ".yaml"})
+WORKFLOW_SUFFIXES = (".yml", ".yaml")
 
 # The fields of a ruleset that the record holds.
 RULESET_FIELDS = (
@@ -736,7 +737,8 @@ def load_workflows(repo: Path) -> dict[str, dict[str, Any]]:
     workflows: dict[str, dict[str, Any]] = {}
     directory = repo / ".github" / "workflows"
     for path in sorted(directory.iterdir()):
-        if path.is_file() and path.suffix.lower() in WORKFLOW_SUFFIXES:
+        # The name is compared: `Path(".yml").suffix` is empty.
+        if path.is_file() and path.name.lower().endswith(WORKFLOW_SUFFIXES):
             loaded = yaml.safe_load(path.read_text("utf-8"))
             workflows[path.relative_to(repo).as_posix()] = loaded or {}
     return workflows

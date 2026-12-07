@@ -396,16 +396,15 @@ class CheckoutTest(WorkflowTest):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp) / ".github" / "workflows"
             directory.mkdir(parents=True)
-            for name in ("a.yaml", "b.yml", "c.YAML", "d.Yml"):
+            # The last two have no stem: `Path(".yml").suffix` is empty.
+            names = ("a.yaml", "b.yml", "c.YAML", "d.Yml", ".yml", ".YAML")
+            for name in names:
                 (directory / name).write_text("jobs: {}\n", "utf-8")
             (directory / "README.md").write_text("x\n", "utf-8")
+            (directory / "yaml").write_text("x\n", "utf-8")
             found = wiring.load_workflows(Path(tmp))
         self.assertEqual(
-            sorted(found),
-            [
-                f".github/workflows/{n}"
-                for n in ("a.yaml", "b.yml", "c.YAML", "d.Yml")
-            ],
+            sorted(found), sorted(f".github/workflows/{n}" for n in names)
         )
 
 
@@ -669,6 +668,13 @@ class PolicyTableTest(WorkflowTest):
                 {
                     "if": "github.event_name == 'workflow_dispatch' && "
                     "inputs.mode == 'gate'"
+                },
+            ),
+            (
+                "gate dispatch in another case",
+                {
+                    "if": "github.event_name == 'workflow_dispatch' && "
+                    "inputs.mode == 'Gate'"
                 },
             ),
             (

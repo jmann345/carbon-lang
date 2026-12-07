@@ -35,8 +35,9 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     pull request and the check `Gate Result` on a branch that is up to date with
     `trunk`, merge commits only, no direct push, force push or deletion, no
     bypass. Only a pull-request run of a non-draft PR reports `Gate Result`; a
-    draft run and a manual dispatch do not, and `fork/ci/check_gate_wiring.py`
-    keeps the workflow that way. `deep-verify` (`--config=asan`, `-c opt`,
+    draft run and a manual dispatch do not. The job that reports it is generated
+    from the policy table in `fork/ci/check_gate_wiring.py`, which fails `lint`
+    when the workflow's copy differs. `deep-verify` (`--config=asan`, `-c opt`,
     `--optimize=speed`, `macos-26`) and `autoupdate` are unmeasured until their
     first live run on `trunk`. Never self-approve a degraded local build.
 -   **R3. Mechanically enforced anti-Goodhart and bullet graduation bar.**

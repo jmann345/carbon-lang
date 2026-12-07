@@ -13,34 +13,80 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # ///
 
 # The `trunk` ruleset (recorded in fork/ci/trunk_ruleset.json) requires one
-# status check, `Gate Result`. GitHub accepts a skipped check as passing, and
-# it matches the check by name alone, so the name is the gate. This script
-# reads every workflow file and the ruleset record and fails unless:
+# status check, `Gate Result`, reported by GitHub Actions. GitHub accepts a
+# skipped check as passing, and it matches the check by its name and the app
+# that reported it, not by workflow, job or pull request: any run on the same
+# commit can supply it. So the name is the gate.
 #
-#   - the only job that can report under that name is the aggregator of
-#     fork_ci.yaml, and only in a pull_request run of a non-draft pull request;
-#   - that job runs whenever such a run exists, waits for every job that can
-#     run on a pull request, and no job it waits for can mask a failure;
-#   - its script, run here with each combination of job results, passes only
-#     for the combinations the policy below allows;
-#   - the ruleset record requires exactly that check, with no bypass.
+# The aggregator job of fork_ci.yaml is the one job that may report under that
+# name. This script does not analyse that job: it generates it. The policy
+# table below says which jobs the gate waits for and when one of them may be
+# skipped, and the job in the workflow must be equal, key for key and
+# character for character, to the job generated from the table. To change
+# the gate, change the table and paste the output of `--print-aggregator`
+# over the job. The step that classifies the diff, whose two outputs excuse a
+# skipped job, is held to a fixed text in the same way (`--print-classifier`).
+#
+# The script fails unless:
+#
+#   - the aggregator job is the generated job;
+#   - the table names exactly the jobs of fork_ci.yaml that can run on a pull
+#     request, each of them has its steps in this file (no reusable workflow),
+#     and none sets `continue-on-error`;
+#   - the lint job has the fixed classifying step, and its two outputs that
+#     excuse a skipped job are that step's;
+#   - no job name in any workflow file contains the required name, and no
+#     other job name of fork_ci.yaml is an expression;
+#   - fork_ci.yaml's token is read-only, no job changes that, and the workflow
+#     sets no `defaults` or `env` for all jobs;
+#   - fork_ci.yaml is triggered only by a manual dispatch and by pull requests
+#     against `trunk`, for the four event types that include
+#     `ready_for_review`, with no path filter: a run against another base
+#     would put a `Gate Result` computed for that base on the same commit;
+#   - the ruleset record requires exactly that check from GitHub Actions on an
+#     up-to-date branch, with merge commits only and no bypass.
+#
+# The tests run the generated script as the runner runs a `run` step without
+# a `shell` key (`bash -e FILE`, read from the job log of run 47777230331), on
+# every combination of job results and outputs for three events, against
+# `policy_allows`.
 #
 # Measured on GitHub Actions (2026-12-07, pull request #94): a job skipped by
 # its `if` is reported with its name expression unevaluated, so a skipped
 # aggregator does not report as `Gate Result`. The expression also names the
 # draft case, so the same holds if GitHub starts to evaluate it.
 #
-# Not covered: a job whose name is built at run time (a matrix or `format()`),
-# and the live ruleset itself, which only the repository owner can read in
-# full.
+# This guards against weakening the gate by accident while editing the
+# workflow. It is not a defence against an author who sets out to cheat: this
+# file and the workflow can be edited in one pull request, and what keeps that
+# honest is the oracle guard's trailer on both files and the review.
 #
-# Usage: uv run --script fork/ci/check_gate_wiring.py [--repo DIR]
+# Not covered:
+#   - what the jobs the gate waits for do beyond the classifying step, and
+#     what the classifier itself computes (a job whose tests are removed
+#     still succeeds);
+#   - a job name built at run time, or a token with write access, in a
+#     workflow file other than fork_ci.yaml (the fork keeps those workflows
+#     disabled; fork/ci/tracked_workflows.txt lists them);
+#   - how GitHub reads YAML that PyYAML reads differently (duplicate keys,
+#     for one);
+#   - drift of the live ruleset. `--live FILE` compares the record with a
+#     ruleset fetched from the API, which shows `bypass_actors` only to a
+#     token with admin access; Fork CI does not run it.
+#
+# Usage:
+#   uv run --script fork/ci/check_gate_wiring.py [--repo DIR]
+#   uv run --script fork/ci/check_gate_wiring.py --print-aggregator
+#   uv run --script fork/ci/check_gate_wiring.py --print-classifier
+#   gh api repos/OWNER/REPO/rulesets/ID > live.json
+#   uv run --script fork/ci/check_gate_wiring.py --live live.json
 
 import argparse
 import json
 import re
-import subprocess
 import sys
+import textwrap
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -53,41 +99,230 @@ RULESET_RECORD = "fork/ci/trunk_ruleset.json"
 # The GitHub Actions app: the required check must come from a workflow run.
 ACTIONS_INTEGRATION_ID = 15368
 
-NAME_RE = re.compile(
-    r"\$\{\{ github\.event_name == 'pull_request' && "
-    r"github\.event\.pull_request\.draft == false && "
-    r"'" + re.escape(REQUIRED_CHECK) + r"' \|\| '([^']+)' \}\}"
+
+@dataclass(frozen=True)
+class GateJob:
+    """One job the gate waits for."""
+
+    # The aggregator's variable for the job's result.
+    result_var: str
+    # `(job, output, variable)`: on a pull request the job may be skipped
+    # when this output is exactly "false". Without one, it must succeed.
+    skip_excuse: tuple[str, str, str] | None = None
+    # The job never runs on a manual dispatch, where a skip is expected.
+    pull_request_only: bool = False
+
+
+# The gate's policy: every job of fork_ci.yaml that can run on a pull request,
+# in the order the aggregator reports them.
+GATE_JOBS: dict[str, GateJob] = {
+    "lint": GateJob("LINT_RESULT"),
+    "toolchain-gate": GateJob(
+        "TOOLCHAIN_GATE_RESULT", ("lint", "has_code", "HAS_CODE")
+    ),
+    "tidy": GateJob(
+        "TIDY_RESULT", ("lint", "has_cpp", "HAS_CPP"), pull_request_only=True
+    ),
+}
+
+# The step of the lint job that classifies the diff, with the base revision's
+# copy of the oracle guard when the base has one, and the two outputs of the
+# lint job that excuse a skipped job. Both are fixed text.
+CLASSIFIER_JOB = "lint"
+CLASSIFIER_STEP: dict[str, str] = {
+    "name": "Classify PR changes (default-on code gate + clangd-tidy list)",
+    "id": "changes",
+    "if": "github.event_name == 'pull_request'",
+    "run": (
+        "set -euo pipefail\n"
+        'BASE="$(git rev-parse HEAD^1)"\n'
+        'GUARD="fork/ci/check_oracle_integrity.py"\n'
+        'if git cat-file -e "$BASE:fork/ci/check_oracle_integrity.py" '
+        "2>/dev/null; then\n"
+        '  git show "$BASE:fork/ci/check_oracle_integrity.py" \\\n'
+        '    > "$RUNNER_TEMP/base_guard.py"\n'
+        '  GUARD="$RUNNER_TEMP/base_guard.py"\n'
+        "fi\n"
+        'python3 -B "$GUARD" \\\n'
+        '  --classify-changes "$BASE" HEAD \\\n'
+        '  --github-output "$GITHUB_OUTPUT"\n'
+    ),
+}
+EXCUSE_OUTPUTS: dict[tuple[str, str], str] = {
+    ("lint", "has_code"): "${{ steps.changes.outputs.code }}",
+    ("lint", "has_cpp"): "${{ steps.changes.outputs.cpp }}",
+}
+
+OTHER_NAME = "Fork CI Summary (draft or manual run, not the merge gate)"
+AGGREGATOR_NAME = (
+    "${{ github.event_name == 'pull_request' && "
+    "github.event.pull_request.draft == false && "
+    f"'{REQUIRED_CHECK}' || '{OTHER_NAME}' }}}}"
 )
 AGGREGATOR_IF = (
     "always() && ((github.event_name == 'workflow_dispatch' && "
     "inputs.mode == 'gate') || (github.event_name == 'pull_request' && "
     "github.event.pull_request.draft == false))"
 )
+AGGREGATOR_RUNS_ON = "ubuntu-22.04"
+AGGREGATOR_TIMEOUT_MINUTES = 5
+AGGREGATOR_STEP_NAME = "Evaluate required gate jobs"
 # A job with this condition never runs on a pull request.
 DISPATCH_ONLY_IF_RE = re.compile(
     r"github\.event_name == 'workflow_dispatch' && inputs\.mode == '(?!gate')"
     r"[\w-]+'"
 )
-REQUIRED_PR_TYPES = frozenset(
+TRIGGERS = frozenset({"pull_request", "workflow_dispatch"})
+PULL_REQUEST_BRANCHES = ["trunk"]
+PULL_REQUEST_TYPES = frozenset(
     {"opened", "synchronize", "reopened", "ready_for_review"}
 )
+READ_ONLY_ACCESS = frozenset({"read", "none"})
+WORKFLOW_SUFFIXES = frozenset({".yml", ".yaml"})
 
-# The gate's policy. Every job the aggregator waits for must succeed, except
-# that a job listed here may be skipped when the named output of another job
-# is exactly "false" (the diff has no code, or no C++ file).
-SKIP_ALLOWED_WHEN: dict[str, tuple[str, str]] = {
-    "toolchain-gate": ("lint", "has_code"),
-    "tidy": ("lint", "has_cpp"),
-}
-
-RESULT_ENV_RE = re.compile(r"\$\{\{ needs\.([\w-]+)\.result \}\}")
-OUTPUT_ENV_RE = re.compile(r"\$\{\{ needs\.([\w-]+)\.outputs\.(\w+) \}\}")
-EVENT_ENV = "${{ github.event_name }}"
+# The fields of a ruleset that the record holds.
+RULESET_FIELDS = (
+    "name",
+    "target",
+    "enforcement",
+    "conditions",
+    "bypass_actors",
+    "rules",
+)
 
 
-def _flat(value: Any) -> str:
-    """Return a scalar as one line with single spaces."""
-    return " ".join(str(value).split())
+def policy_allows(
+    results: dict[str, str], outputs: dict[tuple[str, str], str], event: str
+) -> bool:
+    """Return whether the gate's policy passes these job results."""
+    for job_id, job in GATE_JOBS.items():
+        result = results.get(job_id, "")
+        if result == "success":
+            continue
+        if result != "skipped":
+            return False
+        if event == "pull_request":
+            excuse = job.skip_excuse
+            if excuse is None or outputs.get(excuse[:2], "") != "false":
+                return False
+        elif not (event == "workflow_dispatch" and job.pull_request_only):
+            return False
+    return True
+
+
+def aggregator_env() -> dict[str, str]:
+    """Return the generated `env` of the aggregator's step."""
+    env = {"EVENT_NAME": "${{ github.event_name }}"}
+    for job_id, job in GATE_JOBS.items():
+        env[job.result_var] = f"${{{{ needs.{job_id}.result }}}}"
+    for job in GATE_JOBS.values():
+        if job.skip_excuse is not None:
+            source, output, var = job.skip_excuse
+            env[var] = f"${{{{ needs.{source}.outputs.{output} }}}}"
+    return env
+
+
+def aggregator_script() -> str:
+    """Return the generated script of the aggregator's step.
+
+    It names no variable but those of `aggregator_env`. Variables that change
+    how bash itself starts (`BASH_ENV`, `SHELLOPTS`) are kept out by the
+    checks that allow no `env` above the step and no other key on it.
+    """
+    lines = [
+        "# Generated by fork/ci/check_gate_wiring.py --print-aggregator from",
+        "# its policy table. Do not edit: change the table and regenerate.",
+        "set -euo pipefail",
+        "# require JOB RESULT EXCUSE PULL_REQUEST_ONLY: the job must have",
+        "# succeeded. It may be skipped on a pull request when EXCUSE, the",
+        '# lint job\'s classification of the diff, is "false", and on a',
+        '# manual dispatch when PULL_REQUEST_ONLY is "yes".',
+        "require() {",
+        '  echo "$1=$2"',
+        '  if [ "$2" = success ]; then',
+        "    return 0",
+        "  fi",
+        '  if [ "$2" = skipped ]; then',
+        '    if [ "$EVENT_NAME" = pull_request ] && [ "$3" = false ]; then',
+        "      return 0",
+        "    fi",
+        '    if [ "$EVENT_NAME" = workflow_dispatch ] && [ "$4" = yes ]; then',
+        "      return 0",
+        "    fi",
+        "  fi",
+        '  echo "::error::$1 job did not succeed ($2)"',
+        "  exit 1",
+        "}",
+        'echo "event=$EVENT_NAME"',
+    ]
+    for job_id, job in GATE_JOBS.items():
+        excuse = f'"${job.skip_excuse[2]}"' if job.skip_excuse else "no-excuse"
+        only = "yes" if job.pull_request_only else "no"
+        lines.append(f'require {job_id} "${job.result_var}" {excuse} {only}')
+    return "\n".join(lines) + "\n"
+
+
+def canonical_aggregator() -> dict[str, Any]:
+    """Return the aggregator job as the parsed workflow must hold it."""
+    return {
+        "name": AGGREGATOR_NAME,
+        "needs": list(GATE_JOBS),
+        "if": AGGREGATOR_IF,
+        "runs-on": AGGREGATOR_RUNS_ON,
+        "timeout-minutes": AGGREGATOR_TIMEOUT_MINUTES,
+        "steps": [
+            {
+                "name": AGGREGATOR_STEP_NAME,
+                "env": aggregator_env(),
+                "run": aggregator_script(),
+            }
+        ],
+    }
+
+
+def _folded(key: str, text: str, indent: str) -> list[str]:
+    """Return `key: >-` and the text folded at spaces, as YAML lines."""
+    body = textwrap.wrap(
+        text, width=80 - len(indent) - 2, break_long_words=False
+    )
+    return [f"{indent}{key}: >-"] + [f"{indent}  {line}" for line in body]
+
+
+def _block(key: str, text: str, indent: str) -> list[str]:
+    """Return `key: |` and the text as a literal block, as YAML lines."""
+    return [f"{indent}{key}: |"] + [
+        f"{indent}  {line}" for line in text.splitlines()
+    ]
+
+
+def print_aggregator() -> str:
+    """Return the generated job as it is written in the workflow file."""
+    job = canonical_aggregator()
+    step = job["steps"][0]
+    out = [f"  {AGGREGATOR}:"]
+    out += _folded("name", job["name"], "    ")
+    out.append(f"    needs: [{', '.join(job['needs'])}]")
+    out += _folded("if", job["if"], "    ")
+    out.append(f"    runs-on: {job['runs-on']}")
+    out.append(f"    timeout-minutes: {job['timeout-minutes']}")
+    out.append("    steps:")
+    out.append(f"      - name: {step['name']}")
+    out.append("        env:")
+    out += [f"          {var}: {value}" for var, value in step["env"].items()]
+    out += _block("run", step["run"], "        ")
+    return "\n".join(out) + "\n"
+
+
+def print_classifier() -> str:
+    """Return the fixed classifying step as it is written in the workflow."""
+    step = CLASSIFIER_STEP
+    out = [
+        f"      - name: {step['name']}",
+        f"        id: {step['id']}",
+        f"        if: {step['if']}",
+    ]
+    out += _block("run", step["run"], "        ")
+    return "\n".join(out) + "\n"
 
 
 def _triggers(workflow: dict[Any, Any]) -> dict[str, Any]:
@@ -100,18 +335,208 @@ def _triggers(workflow: dict[Any, Any]) -> dict[str, Any]:
     return raw if isinstance(raw, dict) else {}
 
 
-def _needs(job: dict[str, Any]) -> list[str]:
-    raw = job.get("needs", [])
-    return [raw] if isinstance(raw, str) else list(raw)
-
-
 def _masks_failure(job: dict[str, Any]) -> bool:
     if "continue-on-error" in job:
         return True
     return any(
         isinstance(step, dict) and "continue-on-error" in step
-        for step in job.get("steps", [])
+        for step in job.get("steps") or []
     )
+
+
+def _comparable(text: str) -> str:
+    """Return text with one spacing and one case, to compare names loosely."""
+    return " ".join(text.split()).casefold()
+
+
+def check_aggregator(job: dict[str, Any]) -> list[str]:
+    """Return how the aggregator job differs from the generated one."""
+    want = canonical_aggregator()
+    errors: list[str] = []
+    for key in sorted(set(job) | set(want)):
+        if key == "steps":
+            continue
+        if key not in want:
+            errors.append(f"[aggregator] unexpected key `{key}`")
+        elif (
+            job.get(key) != want[key]
+            # `5.0` and `True` compare equal to numbers they are not.
+            or type(job.get(key)) is not type(want[key])
+        ):
+            tag = key if key in ("name", "if", "needs") else "aggregator"
+            errors.append(
+                f"[{tag}] `{key}` must be exactly {want[key]!r}; it is "
+                f"{job.get(key)!r}"
+            )
+    steps = job.get("steps")
+    step = want["steps"][0]
+    if (
+        not isinstance(steps, list)
+        or len(steps) != 1
+        or not isinstance(steps[0], dict)
+    ):
+        errors.append("[script] the aggregator must be exactly one step")
+        return errors
+    for key in sorted(set(steps[0]) | set(step)):
+        if key not in step:
+            errors.append(f"[script] unexpected key `{key}` on the step")
+        elif steps[0].get(key) != step[key]:
+            errors.append(
+                f"[script] the step's `{key}` differs from the generated "
+                "one; paste the output of `check_gate_wiring.py "
+                "--print-aggregator`"
+            )
+    return errors
+
+
+def check_classifier(jobs: dict[str, dict[str, Any]]) -> list[str]:
+    """Return what is wrong with the classifying step and its outputs."""
+    errors: list[str] = []
+    job = jobs.get(CLASSIFIER_JOB) or {}
+    steps = [
+        step
+        for step in job.get("steps") or []
+        if isinstance(step, dict) and step.get("id") == CLASSIFIER_STEP["id"]
+    ]
+    if len(steps) != 1 or steps[0] != CLASSIFIER_STEP:
+        errors.append(
+            f"[classifier] job `{CLASSIFIER_JOB}` must have exactly one step "
+            f"with the id `{CLASSIFIER_STEP['id']}`, equal to the fixed "
+            "classifying step; paste the output of `check_gate_wiring.py "
+            "--print-classifier`"
+        )
+    for (source, output), expression in sorted(EXCUSE_OUTPUTS.items()):
+        outputs = (jobs.get(source) or {}).get("outputs") or {}
+        if outputs.get(output) != expression:
+            errors.append(
+                f"[outputs] output `{output}` of job `{source}` must be "
+                f"`{expression}`: it excuses a skipped job; it is "
+                f"{outputs.get(output)!r}"
+            )
+    return errors
+
+
+def check_triggers(gate: dict[Any, Any]) -> list[str]:
+    """Return what is wrong with the events that start the workflow."""
+    errors: list[str] = []
+    triggers = _triggers(gate)
+    if set(triggers) != TRIGGERS:
+        errors.append(
+            f"[triggers] {GATE_WORKFLOW} must be triggered by exactly "
+            f"{sorted(TRIGGERS)}; it has {sorted(map(str, triggers))}"
+        )
+    pull_request = triggers.get("pull_request")
+    if not isinstance(pull_request, dict):
+        pull_request = {}
+    extra = sorted(set(pull_request) - {"branches", "types"})
+    if extra:
+        errors.append(
+            f"[triggers] `pull_request` may have only `branches` and "
+            f"`types`; it also has {extra}"
+        )
+    if pull_request.get("branches") != PULL_REQUEST_BRANCHES:
+        errors.append(
+            f"[triggers] `pull_request.branches` must be exactly "
+            f"{PULL_REQUEST_BRANCHES}: a run against another base would put "
+            f"its `{REQUIRED_CHECK}` on the same commit; it is "
+            f"{pull_request.get('branches')!r}"
+        )
+    types = pull_request.get("types")
+    if not isinstance(types, list) or set(types) != PULL_REQUEST_TYPES:
+        errors.append(
+            "[triggers] `pull_request.types` must be exactly "
+            f"{sorted(PULL_REQUEST_TYPES)} (without `ready_for_review` no "
+            f"run follows `gh pr ready`); it is {types!r}"
+        )
+    return errors
+
+
+def check_workflows(workflows: dict[str, dict[str, Any]]) -> list[str]:
+    """Return what is wrong with the workflow files (path -> parsed YAML)."""
+    errors: list[str] = []
+    gate = workflows.get(GATE_WORKFLOW)
+    if gate is None:
+        return [f"[workflow] {GATE_WORKFLOW} is missing"]
+
+    # No job but the aggregator may carry the required name. A job without a
+    # `name` reports under its id, which cannot hold a space.
+    for path, workflow in sorted(workflows.items()):
+        for job_id, job in (workflow.get("jobs") or {}).items():
+            if (path, job_id) == (GATE_WORKFLOW, AGGREGATOR):
+                continue
+            name = str((job or {}).get("name", ""))
+            if _comparable(REQUIRED_CHECK) in _comparable(name):
+                errors.append(
+                    f"[other-job] job `{job_id}` of {path} is named `{name}`: "
+                    f"only `{AGGREGATOR}` of {GATE_WORKFLOW} may report as "
+                    f"`{REQUIRED_CHECK}`"
+                )
+            elif path == GATE_WORKFLOW and "${{" in name:
+                errors.append(
+                    f"[other-job] the name of job `{job_id}` is an "
+                    "expression: only the aggregator's name may be built at "
+                    "run time"
+                )
+
+    # No step may be able to create a check: the token stays read-only.
+    permissions = gate.get("permissions")
+    if not isinstance(permissions, dict) or any(
+        access not in READ_ONLY_ACCESS for access in permissions.values()
+    ):
+        errors.append(
+            f"[permissions] {GATE_WORKFLOW} must set `permissions` to a "
+            f"mapping of read-only scopes; it has {permissions!r}"
+        )
+    for job_id, job in sorted((gate.get("jobs") or {}).items()):
+        if "permissions" in (job or {}):
+            errors.append(
+                f"[permissions] job `{job_id}` sets its own `permissions`"
+            )
+    # Nothing above the aggregator's step may change how its script runs.
+    for key in ("defaults", "env"):
+        if key in gate:
+            errors.append(
+                f"[script] {GATE_WORKFLOW} sets `{key}` for every job, which "
+                "would change how the aggregator's script runs"
+            )
+    errors.extend(check_triggers(gate))
+
+    jobs: dict[str, dict[str, Any]] = gate.get("jobs") or {}
+    can_run_on_pull_request = sorted(
+        job_id
+        for job_id, other in jobs.items()
+        if job_id != AGGREGATOR
+        and DISPATCH_ONLY_IF_RE.fullmatch(str((other or {}).get("if", "")))
+        is None
+    )
+    if can_run_on_pull_request != sorted(GATE_JOBS):
+        errors.append(
+            f"[needs] the policy table names {sorted(GATE_JOBS)}, and the "
+            "jobs that can run on a pull request are "
+            f"{can_run_on_pull_request}: every such job belongs in "
+            "`GATE_JOBS`"
+        )
+    for job_id in sorted(set(GATE_JOBS) & set(jobs)):
+        job = jobs[job_id] or {}
+        if _masks_failure(job):
+            errors.append(
+                f"[masking] job `{job_id}` sets `continue-on-error`, which "
+                "hides a failure from the aggregator"
+            )
+        if "uses" in job:
+            errors.append(
+                f"[masking] job `{job_id}` calls a reusable workflow: a job "
+                "the gate waits for must have its steps in this file, where "
+                "`continue-on-error` can be seen"
+            )
+    errors.extend(check_classifier(jobs))
+
+    job = jobs.get(AGGREGATOR)
+    if job is None:
+        return errors + [f"[workflow] job `{AGGREGATOR}` is missing"]
+    if _masks_failure(job):
+        errors.append(f"[masking] job `{AGGREGATOR}` sets `continue-on-error`")
+    return errors + check_aggregator(job)
 
 
 def check_ruleset(ruleset: dict[str, Any]) -> list[str]:
@@ -167,198 +592,32 @@ def check_ruleset(ruleset: dict[str, Any]) -> list[str]:
     return errors
 
 
-def _script_cases(
-    needs: list[str],
-) -> list[tuple[str, dict[str, str], dict[tuple[str, str], str], bool]]:
-    """Return (label, job results, job outputs, must pass) for the policy."""
-    all_ok = {job: "success" for job in needs}
-    flags = {flag: "true" for flag in SKIP_ALLOWED_WHEN.values()}
-    cases = [("every job succeeds", all_ok, flags, True)]
-    for job in needs:
-        for bad in ("failure", "cancelled", ""):
-            label = f"{job} is `{bad}`" if bad else f"{job} has no result"
-            cases.append((label, {**all_ok, job: bad}, flags, False))
-        skipped = {**all_ok, job: "skipped"}
-        cases.append((f"{job} is skipped", skipped, flags, False))
-        flag = SKIP_ALLOWED_WHEN.get(job)
-        if flag is not None:
-            name = flag[1]
-            cases.append(
-                (
-                    f"{job} is skipped and {name} is false",
-                    skipped,
-                    {**flags, flag: "false"},
-                    True,
-                )
-            )
-            cases.append(
-                (
-                    f"{job} is skipped and {name} is empty",
-                    skipped,
-                    {**flags, flag: ""},
-                    False,
-                )
-            )
-    return cases
+def compare_with_live(
+    record: dict[str, Any], live: dict[str, Any]
+) -> list[str]:
+    """Return the fields in which the record and a fetched ruleset differ."""
 
+    def canonical(field: str, value: Any) -> str:
+        if field == "rules" and isinstance(value, list):
+            value = sorted(value, key=lambda rule: str(rule.get("type")))
+        return json.dumps(value, sort_keys=True)
 
-def check_aggregator_script(job: dict[str, Any], needs: list[str]) -> list[str]:
-    """Run the aggregator's script against the policy; return the failures."""
-    steps = [s for s in job.get("steps", []) if isinstance(s, dict)]
-    if len(steps) != 1 or "run" not in steps[0] or "uses" in steps[0]:
-        return ["[script] the aggregator must be exactly one `run` step"]
-    step = steps[0]
-    if step.get("shell", "bash") != "bash" or "if" in step:
-        return ["[script] the aggregator's step must run in bash, with no `if`"]
-
-    result_vars: dict[str, str] = {}
-    output_vars: dict[tuple[str, str], str] = {}
-    event_vars: list[str] = []
     errors: list[str] = []
-    for var, raw in (step.get("env") or {}).items():
-        value = _flat(raw)
-        result = RESULT_ENV_RE.fullmatch(value)
-        output = OUTPUT_ENV_RE.fullmatch(value)
-        if result is not None:
-            result_vars[result.group(1)] = var
-        elif output is not None:
-            output_vars[(output.group(1), output.group(2))] = var
-        elif value == EVENT_ENV:
-            event_vars.append(var)
-        else:
+    for field in RULESET_FIELDS:
+        if field not in live:
+            # Only a token with admin access is shown `bypass_actors`.
             errors.append(
-                f"[env] `{var}` is `{value}`: the aggregator may read only "
-                "job results, job outputs and the event name"
+                f"[live] the fetched ruleset has no `{field}`: fetch it with "
+                "a token that can read the whole ruleset"
             )
-    for needed in needs:
-        if needed not in result_vars:
+        elif canonical(field, record.get(field)) != canonical(
+            field, live[field]
+        ):
             errors.append(
-                f"[env] the result of `{needed}` does not reach the "
-                "aggregator's step"
+                f"[live] `{field}` differs: the record has "
+                f"{canonical(field, record.get(field))} and the live ruleset "
+                f"has {canonical(field, live[field])}"
             )
-    for flag in SKIP_ALLOWED_WHEN.values():
-        if flag not in output_vars:
-            errors.append(
-                f"[env] the output `{flag[1]}` of `{flag[0]}` does not reach "
-                "the aggregator's step"
-            )
-    if errors:
-        return errors
-
-    for label, results, outputs, must_pass in _script_cases(needs):
-        env = {"PATH": "/usr/bin:/bin"}
-        env.update({var: "pull_request" for var in event_vars})
-        env.update(
-            {var: results.get(job, "") for job, var in result_vars.items()}
-        )
-        env.update(
-            {var: outputs.get(key, "") for key, var in output_vars.items()}
-        )
-        try:
-            done = subprocess.run(
-                ["bash", "-c", step["run"]],
-                env=env,
-                capture_output=True,
-                text=True,
-                timeout=30,
-                check=False,
-            )
-        except subprocess.TimeoutExpired:
-            errors.append(f"[script] timed out when {label}")
-            continue
-        if (done.returncode == 0) != must_pass:
-            want = "pass" if must_pass else "fail"
-            errors.append(
-                f"[script] the aggregator must {want} when {label}, and it "
-                f"exited {done.returncode}"
-            )
-    return errors
-
-
-def check_workflows(workflows: dict[str, dict[str, Any]]) -> list[str]:
-    """Return what is wrong with the workflow files (path -> parsed YAML)."""
-    errors: list[str] = []
-    gate = workflows.get(GATE_WORKFLOW)
-    if gate is None:
-        return [f"[workflow] {GATE_WORKFLOW} is missing"]
-
-    # No job but the aggregator may carry the required name.
-    for path, workflow in sorted(workflows.items()):
-        for job_id, job in (workflow.get("jobs") or {}).items():
-            if (path, job_id) == (GATE_WORKFLOW, AGGREGATOR):
-                continue
-            name = _flat((job or {}).get("name", job_id))
-            if REQUIRED_CHECK in name:
-                errors.append(
-                    f"[other-job] job `{job_id}` of {path} is named `{name}`: "
-                    f"only `{AGGREGATOR}` of {GATE_WORKFLOW} may report as "
-                    f"`{REQUIRED_CHECK}`"
-                )
-
-    triggers = _triggers(gate)
-    if "pull_request_target" in triggers:
-        errors.append("[triggers] `pull_request_target` must not be used")
-    pull_request = triggers.get("pull_request") or {}
-    missing = REQUIRED_PR_TYPES - set(pull_request.get("types") or [])
-    if missing:
-        errors.append(
-            "[triggers] `pull_request` must list the types "
-            f"{sorted(REQUIRED_PR_TYPES)}; missing {sorted(missing)} (without "
-            "`ready_for_review` no run follows `gh pr ready`)"
-        )
-
-    jobs: dict[str, dict[str, Any]] = gate.get("jobs") or {}
-    job = jobs.get(AGGREGATOR)
-    if job is None:
-        return errors + [f"[workflow] job `{AGGREGATOR}` is missing"]
-
-    name = _flat(job.get("name", AGGREGATOR))
-    match = NAME_RE.fullmatch(name)
-    if match is None:
-        errors.append(
-            f"[name] the aggregator's name is `{name}`. It must be the "
-            f"expression that yields `{REQUIRED_CHECK}` only in a "
-            "pull_request run of a non-draft pull request: "
-            "${{ github.event_name == 'pull_request' && "
-            "github.event.pull_request.draft == false && "
-            f"'{REQUIRED_CHECK}' || '<another name>' }}}}"
-        )
-    elif REQUIRED_CHECK in match.group(1):
-        errors.append(
-            f"[name] the aggregator's other name `{match.group(1)}` must not "
-            f"contain `{REQUIRED_CHECK}`"
-        )
-
-    if _flat(job.get("if", "")) != AGGREGATOR_IF:
-        errors.append(
-            f"[if] the aggregator's `if` must be `{AGGREGATOR_IF}`, so that "
-            "it runs in every run that can report the required name"
-        )
-
-    needs = _needs(job)
-    expected = sorted(
-        job_id
-        for job_id, other in jobs.items()
-        if job_id != AGGREGATOR
-        and DISPATCH_ONLY_IF_RE.fullmatch(_flat((other or {}).get("if", "")))
-        is None
-    )
-    if sorted(needs) != expected:
-        errors.append(
-            f"[needs] the aggregator needs {sorted(needs)}, and the jobs that "
-            f"can run on a pull request are {expected}"
-        )
-    for job_id in sorted(set(needs) | {AGGREGATOR}):
-        if _masks_failure(jobs.get(job_id) or {}):
-            errors.append(
-                f"[masking] job `{job_id}` sets `continue-on-error`, which "
-                "hides a failure from the aggregator"
-            )
-    unknown = sorted(set(SKIP_ALLOWED_WHEN) - set(needs))
-    if unknown:
-        errors.append(f"[needs] the skip policy names unknown job(s) {unknown}")
-    if not any(error.startswith("[needs]") for error in errors):
-        errors.extend(check_aggregator_script(job, needs))
     return errors
 
 
@@ -366,9 +625,10 @@ def load_workflows(repo: Path) -> dict[str, dict[str, Any]]:
     """Parse every workflow file of the checkout."""
     workflows: dict[str, dict[str, Any]] = {}
     directory = repo / ".github" / "workflows"
-    for path in sorted(directory.glob("*.y*ml")):
-        loaded = yaml.safe_load(path.read_text("utf-8"))
-        workflows[path.relative_to(repo).as_posix()] = loaded or {}
+    for path in sorted(directory.iterdir()):
+        if path.is_file() and path.suffix.lower() in WORKFLOW_SUFFIXES:
+            loaded = yaml.safe_load(path.read_text("utf-8"))
+            workflows[path.relative_to(repo).as_posix()] = loaded or {}
     return workflows
 
 
@@ -377,11 +637,37 @@ def main() -> int:
     parser.add_argument(
         "--repo", type=Path, default=Path(__file__).resolve().parents[2]
     )
+    parser.add_argument(
+        "--print-aggregator",
+        action="store_true",
+        help="print the generated aggregator job and exit",
+    )
+    parser.add_argument(
+        "--print-classifier",
+        action="store_true",
+        help="print the fixed classifying step of the lint job and exit",
+    )
+    parser.add_argument(
+        "--live",
+        type=Path,
+        metavar="FILE",
+        help="also compare the record with a ruleset fetched from the API",
+    )
     args = parser.parse_args()
+    if args.print_aggregator or args.print_classifier:
+        if args.print_aggregator:
+            sys.stdout.write(print_aggregator())
+        if args.print_classifier:
+            sys.stdout.write(print_classifier())
+        return 0
     errors = check_workflows(load_workflows(args.repo))
-    record = args.repo / RULESET_RECORD
-    if record.is_file():
-        errors.extend(check_ruleset(json.loads(record.read_text("utf-8"))))
+    record_path = args.repo / RULESET_RECORD
+    if record_path.is_file():
+        record = json.loads(record_path.read_text("utf-8"))
+        errors.extend(check_ruleset(record))
+        if args.live is not None:
+            live = json.loads(args.live.read_text("utf-8"))
+            errors.extend(compare_with_live(record, live))
     else:
         errors.append(f"[ruleset] {RULESET_RECORD} is missing")
     for error in errors:
@@ -389,8 +675,9 @@ def main() -> int:
     if errors:
         return 1
     print(
-        f"check_gate_wiring: OK (`{REQUIRED_CHECK}` can come only from a "
-        "non-draft pull_request run that waited for every gate job)"
+        f"check_gate_wiring: OK (`{REQUIRED_CHECK}` can come only from the "
+        "generated aggregator job, in a non-draft pull_request run)"
+        + ("; the record matches the live ruleset" if args.live else "")
     )
     return 0
 

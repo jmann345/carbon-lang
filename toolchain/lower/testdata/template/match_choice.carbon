@@ -15,11 +15,8 @@
 // compares its own discriminant and reads its payload at its own offset, and
 // an integer of a template-dependent width compares at its own width.
 
-// --- fail_todo_designator_arm.carbon
+// --- designator_arm.carbon
 library "[[@TEST_NAME]]";
-// TODO: since TP-2 (W-374) `Opt(T)` is a deferred `call_action`, so a
-// `match` on it reports the scrutinee TODO and nothing is lowered (fork work
-// item W-397).
 
 choice Opt(T: type) {
   Some(value: T),
@@ -75,9 +72,8 @@ fn Use(x: i32) -> i32 {
   return Outer(i32).Get(x, true);
 }
 
-// --- fail_todo_let_else_payload.carbon
+// --- let_else_payload.carbon
 library "[[@TEST_NAME]]";
-// TODO: as fail_todo_designator_arm (W-397).
 
 choice Opt(T: type) {
   Some(value: T),

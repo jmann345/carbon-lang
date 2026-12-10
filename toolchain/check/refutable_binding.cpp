@@ -12,10 +12,12 @@
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/cpp/sum_type.h"
+#include "toolchain/check/deduce.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/literal.h"
 #include "toolchain/check/pattern.h"
 #include "toolchain/check/pattern_match.h"
+#include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/lex/token_kind.h"
@@ -135,6 +137,139 @@ auto IsSupportedScrutineeType(Context& context, SemIR::TypeId type_id) -> bool {
   return true;
 }
 
+// Attempts to resolve a deferred generic-class type expression (such as
+// `Opt(T)` or `Core.Int(N)`) when it appears as the scrutinee type of a
+// refutable pattern inside a template definition. Keeping generic-class calls
+// deferred in general preserves template instantiation semantics, while
+// resolving a complete choice or integer-adapter class here exposes its
+// alternatives or adapted integer type to refutable pattern checking in the
+// definition. Returns `None` if `type_id` is not such a deferred call or if
+// deduction does not succeed in the definition.
+static auto TryResolveDeferredGenericClassScrutineeType(Context& context,
+                                                        SemIR::LocId loc_id,
+                                                        SemIR::TypeId type_id)
+    -> SemIR::TypeId {
+  if (!type_id.has_value() || type_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::TypeId::None;
+  }
+  auto [unqualified_type_id, quals] =
+      context.types().GetUnqualifiedTypeAndQualifiers(type_id);
+  if (OperandDependence(context, unqualified_type_id) !=
+      SemIR::ConstantDependence::Template) {
+    return SemIR::TypeId::None;
+  }
+
+  // Unwrap `SpliceInst` and conversion-action wrappers produced by `ExprAsType`
+  // around a deferred `CallAction`.
+  auto inst_id =
+      SemIR::InstId(context.types().GetTypeInstId(unqualified_type_id));
+  std::optional<SemIR::CallAction> call_action;
+  for (int depth = 0; depth < 8 && inst_id.has_value(); ++depth) {
+    auto inst = context.insts().Get(inst_id);
+    if (auto splice = inst.TryAs<SemIR::SpliceInst>()) {
+      inst_id = splice->inst_id;
+      continue;
+    }
+    if (auto convert_to_value = inst.TryAs<SemIR::ConvertToValueAction>()) {
+      inst_id = convert_to_value->inst_id;
+      continue;
+    }
+    if (auto convert_action = inst.TryAs<SemIR::ConvertAction>()) {
+      inst_id = convert_action->inst_id;
+      continue;
+    }
+    if (auto call = inst.TryAs<SemIR::CallAction>()) {
+      call_action = *call;
+    }
+    break;
+  }
+  if (!call_action) {
+    return SemIR::TypeId::None;
+  }
+
+  auto inst_ids = context.inst_blocks().Get(call_action->inst_block_id);
+  if (inst_ids.empty()) {
+    return SemIR::TypeId::None;
+  }
+  auto callee_id = inst_ids[0];
+  auto arg_ids = inst_ids.slice(1);
+
+  auto generic_class = context.types().TryGetAs<SemIR::GenericClassType>(
+      context.insts().Get(callee_id).type_id());
+  if (!generic_class) {
+    return SemIR::TypeId::None;
+  }
+
+  const auto& class_info = context.classes().Get(generic_class->class_id);
+  if (!class_info.is_complete() || !class_info.generic_id.has_value()) {
+    return SemIR::TypeId::None;
+  }
+
+  // Only resolve complete choices and classes directly adapting a builtin
+  // integer type (such as `Core.Int(N)` and `Core.UInt(N)`).
+  bool is_supported_generic_class = class_info.is_choice;
+  if (!is_supported_generic_class && class_info.adapt_id.has_value()) {
+    auto self_specific_id =
+        context.generics().GetSelfSpecific(class_info.generic_id);
+    auto adapted_type_id =
+        class_info.GetAdaptedType(context.sem_ir(), self_specific_id);
+    is_supported_generic_class =
+        adapted_type_id.has_value() &&
+        context.types().Is<SemIR::IntType>(adapted_type_id);
+  }
+  if (!is_supported_generic_class) {
+    return SemIR::TypeId::None;
+  }
+
+  // Require matching arity and non-template-dependent argument types before
+  // probing deduction in the definition.
+  auto param_patterns =
+      context.inst_blocks().GetOrEmpty(class_info.param_patterns_id);
+  if (arg_ids.size() != param_patterns.size()) {
+    return SemIR::TypeId::None;
+  }
+  for (auto arg_id : arg_ids) {
+    if (OperandDependence(context, context.insts().Get(arg_id).type_id()) ==
+        SemIR::ConstantDependence::Template) {
+      return SemIR::TypeId::None;
+    }
+  }
+
+  // Probe argument deduction in a scratch block and fresh generic region so a
+  // failing constraint check leaves no diagnostics, instructions, or cleanups
+  // behind.
+  auto cleanup_depth = context.scope_stack().cleanup_scope_depth();
+  context.inst_block_stack().Push();
+  context.generic_region_stack().Push({.generic_id = SemIR::GenericId::None});
+
+  auto probed_specific_id = DeduceGenericCallArguments(
+      context, loc_id, class_info.generic_id,
+      generic_class->enclosing_specific_id,
+      class_info.implicit_param_patterns_id, class_info.param_patterns_id,
+      /*self_id=*/SemIR::InstId::None, arg_ids, /*diagnose=*/false);
+
+  context.generic_region_stack().Pop();
+  context.inst_block_stack().PopAndDiscard();
+  context.scope_stack().DiscardCleanupsSince(cleanup_depth);
+
+  if (!probed_specific_id.has_value()) {
+    return SemIR::TypeId::None;
+  }
+
+  // Perform the call in the enclosing generic region so the resulting
+  // `ClassType` attaches to its eval block.
+  auto resolved_inst_id = PerformAction(context, loc_id, *call_action);
+  if (resolved_inst_id == SemIR::ErrorInst::InstId) {
+    return SemIR::TypeId::None;
+  }
+  auto resolved_type_id =
+      context.types().TryGetTypeIdForTypeInstId(resolved_inst_id);
+  if (!resolved_type_id.has_value()) {
+    return SemIR::TypeId::None;
+  }
+  return GetQualifiedType(context, resolved_type_id, quals);
+}
+
 auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
                              SemIR::InstId scrutinee_id,
                              llvm::StringLiteral todo_string) -> SemIR::InstId {
@@ -172,6 +307,17 @@ auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
   // completed (see handle_choice.cpp), so its destruction is a no-op, and a
   // tuple or struct of such members destroys trivially too.
   auto scrutinee_type_id = context.insts().Get(scrutinee_id).type_id();
+
+  if (auto resolved_type_id = TryResolveDeferredGenericClassScrutineeType(
+          context, SemIR::LocId(node_id), scrutinee_type_id);
+      resolved_type_id.has_value()) {
+    scrutinee_id = ConvertToValueOfType(context, SemIR::LocId(node_id),
+                                        scrutinee_id, resolved_type_id);
+    if (scrutinee_id == SemIR::ErrorInst::InstId) {
+      return SemIR::InstId::None;
+    }
+    scrutinee_type_id = resolved_type_id;
+  }
 
   // Force the scrutinee's type complete before the shape checks below read
   // its object representation. For a specific of a generic choice this

@@ -24,11 +24,8 @@
 // definition, such as the template parameter itself (proposal 2200's `match`
 // on a dependent value, TR-13), stays a `semantics TODO`.
 
-// --- fail_todo_designator_arm.carbon
+// --- designator_arm.carbon
 library "[[@TEST_NAME]]";
-// TODO: since TP-2 (W-374) `Opt(T)` is a deferred `call_action`, so a
-// `match` on it reports the scrutinee TODO, as trunk did before TP-1's round
-// 10 (fork work item W-397).
 
 choice Opt(T: type) {
   Some(value: T),
@@ -118,9 +115,8 @@ fn Use() -> i32 {
   return Outer(i32).Get(x, true);
 }
 
-// --- fail_todo_value_param.carbon
+// --- value_param.carbon
 library "[[@TEST_NAME]]";
-// TODO: as fail_todo_designator_arm (W-397).
 
 choice V(N: i32) {
   A,
@@ -179,9 +175,8 @@ fn Use(s: Opt(i64)) -> i32 {
   return Inner(s, 1);
 }
 
-// --- fail_todo_guard.carbon
+// --- guard.carbon
 library "[[@TEST_NAME]]";
-// TODO: as fail_todo_designator_arm (W-397).
 
 choice Opt(T: type) {
   Some(value: T),
@@ -299,10 +294,8 @@ fn Use(a: i8, b: i64) -> i32 {
   return Kind(b);
 }
 
-// --- fail_todo_unknown_alternative.carbon
+// --- fail_unknown_alternative.carbon
 library "[[@TEST_NAME]]";
-// TODO: since TP-2 (W-374) the scrutinee TODO replaces the diagnostic this
-// split pinned (fork work item W-397).
 
 choice Opt(T: type) {
   Some(value: T),
@@ -392,9 +385,8 @@ class Outer(template T: type) {
   }
 }
 
-// --- fail_todo_nonexhaustive.carbon
+// --- fail_nonexhaustive.carbon
 library "[[@TEST_NAME]]";
-// TODO: as fail_todo_unknown_alternative (W-397).
 
 choice Opt(T: type) {
   Some(value: T),
@@ -415,9 +407,8 @@ fn Conv[template T: type](s: Opt(T)) -> i32 {
   return 1;
 }
 
-// --- fail_todo_never_matches.carbon
+// --- fail_never_matches.carbon
 library "[[@TEST_NAME]]";
-// TODO: as fail_todo_unknown_alternative (W-397).
 
 choice Opt(T: type) {
   Some(value: T),
@@ -440,9 +431,8 @@ fn Conv[template T: type](s: Opt(T)) -> i32 {
   return 3;
 }
 
-// --- fail_todo_int_never_matches.carbon
+// --- fail_int_never_matches.carbon
 library "[[@TEST_NAME]]";
-// TODO: as fail_todo_unknown_alternative, for `Core.Int(N)` (W-397).
 
 fn Kind[template N: Core.IntLiteral](x: Core.Int(N)) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_todo_int_never_matches.carbon:[[@LINE+7]]:9
@@ -481,9 +471,8 @@ fn Use(a: i8) -> i32 {
   return Kind(a);
 }
 
-// --- fail_todo_payload_literal_on_instantiation.carbon
+// --- fail_payload_literal_on_instantiation.carbon
 library "[[@TEST_NAME]]";
-// TODO: as fail_todo_unknown_alternative (W-397).
 
 choice Opt(T: type) {
   Some(value: T),
@@ -509,9 +498,8 @@ fn Use() -> i32 {
   return Conv(true);
 }
 
-// --- fail_todo_guard_on_instantiation.carbon
+// --- fail_guard_on_instantiation.carbon
 library "[[@TEST_NAME]]";
-// TODO: as fail_todo_unknown_alternative (W-397).
 
 choice Opt(T: type) {
   Some(value: T),
@@ -538,9 +526,8 @@ fn Use() -> i32 {
   return Conv(a);
 }
 
-// --- fail_todo_payload_not_trivial_on_instantiation.carbon
+// --- fail_payload_not_trivial_on_instantiation.carbon
 library "[[@TEST_NAME]]";
-// TODO: as fail_todo_unknown_alternative (W-397).
 
 choice Opt(T: type) {
   Some(value: T),

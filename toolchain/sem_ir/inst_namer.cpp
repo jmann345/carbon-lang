@@ -1504,10 +1504,11 @@ auto InstNamer::NamingContext::NameInst() -> void {
       return;
     }
     case CARBON_KIND(PackExpansionStatement inst): {
-      // Fork (VA-2, D-VA2-11): a body with control flow is a region of blocks,
-      // whose labels its branches add.
-      for (auto block_id : llvm::reverse(
-               GetPackExpansionBodyBlocks(sem_ir(), inst.body_block_id))) {
+      // A pack expansion body with control flow forms a region of blocks; push
+      // them in reverse so the LIFO worklist visits them in forward order.
+      auto body_blocks =
+          GetPackExpansionBodyBlocks(sem_ir(), inst.body_block_id);
+      for (auto block_id : llvm::reverse(body_blocks)) {
         PushBlockId(scope_id_, block_id);
       }
       return;

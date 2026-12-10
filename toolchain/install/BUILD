@@ -376,6 +376,12 @@ filegroup(
     ],
 )
 
+toolchain_files(
+    name = "installed_cmake_files",
+    srcs = ["//cmake:cmake_modules"],
+    prefix = "cmake/",
+)
+
 filegroup(
     name = "all_data_files",
     srcs = [
@@ -385,6 +391,7 @@ filegroup(
         ":core_library",
         ":install_marker",
         ":installed_bazel_files",
+        ":installed_cmake_files",
         ":libc_internal_libcxx_hdrs",
         ":libcxx_all_srcs",
         ":libcxx_hdrs",

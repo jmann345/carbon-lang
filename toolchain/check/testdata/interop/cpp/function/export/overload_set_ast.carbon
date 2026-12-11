@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // INCLUDE-FILE: toolchain/testing/testdata/min_prelude/full.carbon
-// EXTRA-ARGS: --dump-cpp-ast
+// EXTRA-ARGS: --dump-cpp-ast --target=x86_64-linux-gnu
 // SET-CHECK-SUBSET
 //
 // AUTOUPDATE
@@ -16,15 +16,15 @@
 // CHECK:STDOUT: |-NamespaceDecl {{0x[a-f0-9]+}} <<invalid sloc>> <invalid sloc> Carbon external-linkage
 // CHECK:STDOUT: | `-NamespaceDecl {{0x[a-f0-9]+}} <<invalid sloc>> <invalid sloc> Main external-linkage
 
-// The C++ AST an exported Carbon `overload fn` set produces (fork decision
-// F-009; fork/overload/plan.md OV-3): C++ name lookup receives one declaration
-// per member under the shared name — two `FunctionDecl`s in `namespace
-// Carbon`, or two `CXXMethodDecl`s of the exported class, lvalue-ref-qualified
-// (`&`) for `ref self` members — each an inline function whose body calls the
-// member's own Carbon thunk (`F__carbon_thunk`, two same-named declarations
-// told apart by their parameter types and by the asm labels
-// `_CF__carbon_thunk:overload<N>...`). The sibling `overload_set.carbon` pins
-// the Carbon side's selections; this file pins what Clang is handed.
+// The C++ AST an exported Carbon `overload fn` set produces: C++ name lookup
+// receives one declaration per member under the shared name — two
+// `FunctionDecl`s in `namespace Carbon`, or two `CXXMethodDecl`s of the
+// exported class, lvalue-ref-qualified (`&`) for `ref self` members — each an
+// inline function whose body calls the member's own Carbon thunk
+// (`F__carbon_thunk`, two same-named declarations told apart by their parameter
+// types and by the asm labels `_CF__carbon_thunk:overload<N>...`). The sibling
+// `overload_set.carbon` pins the Carbon side's selections; this file pins what
+// Clang is handed.
 
 // --- overload_set.carbon
 
@@ -136,10 +136,12 @@ overload fn F(unused b: bool) -> i32 { return 2; }
 
 inline Cpp '''
 inline int CallBool() { return Carbon::F(true); }
-inline int CallWithLong() { return Carbon::F(7L); }
+inline int CallWithInt64() {
+  return Carbon::F(static_cast<__INT64_TYPE__>(7));
+}
 ''';
 
-fn Use() -> i32 { return Cpp.CallBool() + Cpp.CallWithLong(); }
+fn Use() -> i32 { return Cpp.CallBool() + Cpp.CallWithInt64(); }
 
 // --- method_set.carbon
 

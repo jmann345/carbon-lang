@@ -114,3 +114,19 @@ deliberations are archived in git history at commit `cb7821735`.
     lookup at the statement finds an impl; every other assignment is direct.
     Consequences: the fork-status note in `docs/design/assignment.md`. Prune
     when built-in types have impls and an assignment with no impl is an error.
+
+### F-023: Simple assignment to an imported C++ class calls its `operator=` (2026-12-14)
+
+-   Shipping default: `x = y` with `x` a class, struct or union imported from
+    C++ and `y` of a type that is not symbolic calls the `operator=` that C++
+    overload resolution selects. C++ decides which right operands are
+    accepted: a conversion to the class that only a Carbon `ImplicitAs` impl
+    provides is not applied (`y as Cpp.C` applies it), and a right operand
+    whose type has no C++ mapping is an error. A field of such a type in an
+    imported union is assigned the same way, which for a non-trivial
+    `operator=` needs the field to be the active member, as in C++
+    (`docs/design/unions.md`, "Writes"). Assigned directly, as before: a C++
+    enum (its C++ candidates are built-in ones, which the operator import does
+    not build for `=`), a Carbon class that adapts a C++ class, and a symbolic
+    right operand. Prune when `Core.AssignWith` is a core interface kind and
+    the direct path is gone.

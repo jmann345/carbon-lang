@@ -226,7 +226,7 @@ fn F() {
   //@dump-sem-ir-end
 }
 
-// --- fail_todo_import_assignment.carbon
+// --- import_assignment.carbon
 
 library "[[@TEST_NAME]]";
 

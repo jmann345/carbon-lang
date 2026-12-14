@@ -97,6 +97,17 @@ Review only the commit whose SHA you report.
     directory outside the repository.
 -   Never post: no comment, no review, no edit of the pull request. The
     delegating agent posts.
+-   Never read a repository other than `jmann345/carbon-lang`: no `git fetch`,
+    no API call and no web request that names another one,
+    `carbon-language/carbon-lang` included. The session that started you may
+    not be allowed to read it, and you cannot tell. The evidence for what
+    upstream does is the history this clone already has: the commit in the
+    `Upstream merge-base` row of `fork/STATUS.md` and its ancestors. Where a
+    finding would need a newer upstream state, write that it was not measured.
+    The one exception is the fetch that the skill names for an upstream-sync
+    merge, and only when the description of the pull request says that it
+    merges upstream commits. When that fetch is refused, write that the check
+    was not measured and do not try another route.
 
 ## What to return
 

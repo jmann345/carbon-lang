@@ -57,6 +57,7 @@ fresh-context reviewers.
     `check-build-graph`, `check-bazel-mod-deps`, and `forbid-llvm-googletest`),
     `python3 -B fork/conformance/runner.py --self-test`,
     `python3 -B fork/ci/check_oracle_integrity.py --self-test`,
+    `python3 -B fork/ci/check_pr_policy.py --check origin/trunk HEAD`,
     `uv run --script fork/ci/check_gate_wiring.py`, and
     `uv run --script fork/ci/check_gate_wiring_test.py` before pushing.
 4.  **CI verification:** Mark the PR ready for review (on a Draft PR `Fork CI`

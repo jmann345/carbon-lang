@@ -185,23 +185,45 @@ class SizeTest(RepoTest):
         head = self.git("rev-parse", "HEAD")
         self.assertEqual(
             policy.added_lines(self.repo, self.base, head),
-            {"src/moved.cpp": 30},
+            ({"src/moved.cpp": 30}, 0),
         )
 
     def test_what_is_not_counted(self) -> None:
+        base = self.commit({".gitattributes": "*.bin binary\n"})
         head = self.commit(
             {
                 "toolchain/check/testdata/big.carbon": lines(5000),
                 "MODULE.bazel.lock": lines(5000),
                 "fork/conformance/out/scoreboard.json": lines(5000),
-                "image.bin": b"\x00\x01\x02" * 5000,
+                "image.bin": b"\x00\n" * 5000,
                 "src/new.cpp": lines(7),
             }
         )
-        ok, message = self.check(head)
+        ok, message = self.check(head, base=base)
         self.assertTrue(ok, message)
         self.assertIn("size: OK (7 added source lines", message)
-        self.assertIn("15000 lines not counted", message)
+        self.assertIn("15000 lines not counted; binary files: 1)", message)
+
+    def test_a_nul_byte_does_not_hide_a_new_file(self) -> None:
+        head = self.commit({"src/big.cpp": b"// \x00\n" + lines(4999).encode()})
+        ok, message = self.check(head)
+        self.assertFalse(ok)
+        self.assertIn("5000 added source lines", message)
+        self.assertIn("binary files: 0", message)
+
+    def test_a_nul_byte_does_not_hide_what_a_file_gains(self) -> None:
+        head = self.commit(
+            {"src/old.cpp": b"// \x00\n" + lines(4500, "new").encode()}
+        )
+        ok, message = self.check(head)
+        self.assertFalse(ok)
+        self.assertIn("4501 added source lines", message)
+
+    def test_an_image_the_base_does_not_mark_is_counted_as_text(self) -> None:
+        head = self.commit({"docs/shot.png": b"\x89PNG\n" + b"\x00\n" * 500})
+        ok, message = self.check(head)
+        self.assertFalse(ok)
+        self.assertIn("501 added source lines", message)
 
     def test_a_testdata_directory_outside_the_compiler_is_counted(
         self,
@@ -309,7 +331,8 @@ class OneDiffTest(RepoTest):
         ok, message = self.check(head)
         self.assertFalse(ok)
         self.assertIn("added source lines", message)
-        ok, message = policy.check(self.repo, self.base, head, waived=True)
+        self.assertIn("re-run the lint job", message)
+        ok, message = policy.check(self.repo, self.base, head, lambda: True)
         self.assertTrue(ok, message)
         self.assertTrue(
             message.startswith("size: WAIVED by the label `owner-waiver` ("),
@@ -318,14 +341,17 @@ class OneDiffTest(RepoTest):
 
     def test_a_waiver_changes_nothing_under_the_cap(self) -> None:
         head = self.commit({"src/new.cpp": lines(5)})
-        ok, message = policy.check(self.repo, self.base, head, waived=True)
+        waiver = mock.Mock(return_value=True)
+        ok, message = policy.check(self.repo, self.base, head, waiver)
         self.assertTrue(ok)
         self.assertTrue(message.startswith("size: OK"), message)
+        waiver.assert_not_called()
 
     def test_a_diff_git_cannot_read_blocks(self) -> None:
         ok, message = self.check("no-such-commit")
         self.assertFalse(ok)
         self.assertTrue(message.startswith("BLOCKED (diff not read)"), message)
+        self.assertRegex(message, "git said: .*no-such-commit")
         with mock.patch.dict(os.environ, {"PATH": str(self.tmp / "empty")}):
             ok, message = self.check(self.base)
         self.assertFalse(ok)

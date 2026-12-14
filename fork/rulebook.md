@@ -61,7 +61,8 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     (`fork/ci/check_pr_policy.py` says what is counted). Split a PR instead of
     growing it. A change that cannot be made smaller, an upstream-sync merge
     for one, needs the label `owner-waiver`, which only the owner sets: ask
-    with an `[ESCALATION - OWNER DECISION NEEDED]` comment. Do not stack
+    with an `[ESCALATION - OWNER DECISION NEEDED]` comment, and re-run the
+    `lint` job once the label is set (setting it starts no run). Do not stack
     multi-PR queues. Add C++ `*_test.cpp` unit tests for
     new compiler invariants alongside `file_test` and conformance coverage.
 -   **R5. Keep compiler source free of fork paperwork.** Never add `D-xxx`,

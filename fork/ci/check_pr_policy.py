@@ -21,20 +21,30 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #   - Not counted: a path under `toolchain/` with a `testdata` directory in
 #     it (golden test data, which the oracle guard watches),
 #     `MODULE.bazel.lock` and `fork/conformance/out/scoreboard.json`
-#     (generated), and a binary file.
+#     (generated), and a file that the merge base marks binary.
 #   - Test lines: a file named `*_test.*`, and every path under
 #     `fork/conformance/programs/`.
 #   - Source lines: everything else, prose included.
 #
-# What is binary is decided by the attributes of the merge base, not by a
-# `.gitattributes` that the pull request brings.
+# A file is binary only when the `.gitattributes` of the merge base marks it
+# (`binary` or `-diff`). Every other file is counted as text whatever bytes
+# it holds, so a NUL byte hides nothing, and neither does a `.gitattributes`
+# that the pull request brings. Trunk marks nothing binary today: an image
+# counts one source line for each newline byte in it, and a pull request that
+# needs a large one lands the attribute line in a pull request before it.
 #
 # The cap is lifted for a pull request that carries the label `owner-waiver`:
 # an upstream-sync merge, or another change that cannot be made smaller. The
 # label is read with `gh api` when the step names the pull request
-# (`GITHUB_REPOSITORY`, `PR_NUMBER`), and only when a cap is exceeded.
+# (`GITHUB_REPOSITORY`, `PR_NUMBER`), and only when a cap is exceeded. Setting
+# the label starts no run: re-run the lint job after it is set.
 #
 # Not covered:
+#   - what a line is: git counts the text that ends in a newline, so a file
+#     that has only CR line ends counts 1, and so does a submodule link;
+#   - how much golden test data a pull request adds: every file in a
+#     `testdata` directory under `toolchain/` is uncounted, of any type and
+#     any size;
 #   - who set the label: the agents post under the owner's account, so this
 #     holds that the waiver is a visible act on the pull request, not that
 #     the owner made it;
@@ -51,6 +61,8 @@ import json
 import os
 import re
 import subprocess
+import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 SOURCE_LINE_CAP = 400
@@ -62,6 +74,9 @@ UNCOUNTED_FILES = frozenset(
 GOLDEN_ROOT = "toolchain/"
 TEST_PREFIX = "fork/conformance/programs/"
 TEST_NAME_RE = re.compile(r".+_test\..+")
+# Read below the `.gitattributes` of the merge base: a path that those say
+# nothing about is text.
+TEXT_UNLESS_MARKED = "* diff\n"
 
 
 def git(repo: Path, args: list[str]) -> subprocess.CompletedProcess[str]:
@@ -90,34 +105,44 @@ def kind(path: str) -> str:
     return "source"
 
 
-def added_lines(repo: Path, base: str, head: str) -> dict[str, int] | None:
-    """Return the lines the pull request adds, per path, or None.
+def added_lines(
+    repo: Path, base: str, head: str
+) -> tuple[dict[str, int], int] | str:
+    """Return the lines added per path and the number of binary files.
 
-    One diff, from the merge base of `base` and `head` to `head`. A binary
-    file counts 0. Returns None when git fails.
+    One diff, from the merge base of `base` and `head` to `head`. A file
+    that the merge base marks binary counts 0. Returns what git said when
+    git fails.
     """
     found = git(repo, ["merge-base", base, head])
     if found.returncode != 0:
-        return None
+        return found.stderr.strip() or "the two commits have no merge base"
     merge_base = found.stdout.strip()
-    stat = git(
-        repo,
-        [
-            # The base decides what is binary, not the pull request.
-            f"--attr-source={merge_base}",
-            "diff",
-            "--numstat",
-            "-z",
-            "-M",
-            "--no-ext-diff",
-            "--no-textconv",
-            merge_base,
-            head,
-        ],
-    )
+    with tempfile.TemporaryDirectory() as tmp:
+        unmarked = Path(tmp) / "attributes"
+        unmarked.write_text(TEXT_UNLESS_MARKED, "utf-8")
+        stat = git(
+            repo,
+            [
+                # The merge base decides what is binary: not the bytes of a
+                # file, and not the pull request's `.gitattributes`.
+                "-c",
+                f"core.attributesFile={unmarked}",
+                f"--attr-source={merge_base}",
+                "diff",
+                "--numstat",
+                "-z",
+                "-M",
+                "--no-ext-diff",
+                "--no-textconv",
+                merge_base,
+                head,
+            ],
+        )
     if stat.returncode != 0:
-        return None
+        return stat.stderr.strip() or f"git diff exited {stat.returncode}"
     lines: dict[str, int] = {}
+    binary = 0
     fields = iter(stat.stdout.split("\0"))
     for entry in fields:
         if not entry:
@@ -129,10 +154,13 @@ def added_lines(repo: Path, base: str, head: str) -> dict[str, int] | None:
             path = next(fields, "")
         # A binary file has `-` for its counts.
         lines[path] = int(added) if added.isdigit() else 0
-    return lines
+        binary += not added.isdigit()
+    return lines, binary
 
 
-def size_rule(lines: dict[str, int], waived: bool) -> tuple[bool, str]:
+def size_rule(
+    lines: dict[str, int], binary: int, waived: bool
+) -> tuple[bool, str]:
     """Return `(ok, message)` for the size cap."""
     totals = {"source": 0, "test": 0, "uncounted": 0}
     for path, count in lines.items():
@@ -145,7 +173,8 @@ def size_rule(lines: dict[str, int], waived: bool) -> tuple[bool, str]:
     if totals["source"] <= SOURCE_LINE_CAP and totals["test"] <= TEST_LINE_CAP:
         return (
             True,
-            f"size: OK ({counts}; {totals['uncounted']} lines not counted)",
+            f"size: OK ({counts}; {totals['uncounted']} lines not counted; "
+            f"binary files: {binary})",
         )
     if waived:
         return (
@@ -168,7 +197,7 @@ def size_rule(lines: dict[str, int], waived: bool) -> tuple[bool, str]:
         + "\n"
         f"  not counted: {totals['uncounted']} lines of golden test data "
         "under toolchain/, MODULE.bazel.lock and "
-        "fork/conformance/out/scoreboard.json\n"
+        f"fork/conformance/out/scoreboard.json; binary files: {binary}\n"
         "What to do next: split it. Cut out the part that can land first (a "
         "refactoring, a prerequisite, the support code of the tests), land "
         "it as its own pull request and merge trunk into this branch: lines "
@@ -177,7 +206,8 @@ def size_rule(lines: dict[str, int], waived: bool) -> tuple[bool, str]:
         "the part to cut out. A change that cannot be made smaller (an "
         "upstream-sync merge) needs the owner: ask in a comment that starts "
         f"`[ESCALATION - OWNER DECISION NEEDED]` for the label "
-        f"`{WAIVER_LABEL}` on this pull request.",
+        f"`{WAIVER_LABEL}` on this pull request. Setting the label starts "
+        "no run: re-run the lint job once it is set.",
     )
 
 
@@ -201,17 +231,40 @@ def has_waiver(slug: str, number: str) -> bool | None:
 
 
 def check(
-    repo: Path, base: str, head: str, waived: bool = False
+    repo: Path,
+    base: str,
+    head: str,
+    waiver: Callable[[], bool | None] = lambda: False,
 ) -> tuple[bool, str]:
-    """Return `(ok, message)` for the pull request from `base` to `head`."""
-    lines = added_lines(repo, base, head)
-    if lines is None:
+    """Return `(ok, message)` for the pull request from `base` to `head`.
+
+    `waiver` says whether the pull request carries the label, or None when
+    the labels cannot be read. It is asked only when a cap is exceeded.
+    """
+    diff = added_lines(repo, base, head)
+    if isinstance(diff, str):
         return (
             False,
             "BLOCKED (diff not read): check_pr_policy could not read the "
-            f"pull request's diff from {base} to {head}.",
+            f"pull request's diff from {base} to {head}.\n"
+            f"  git said: {diff}\n"
+            "The usual causes: a clone that does not hold the merge base "
+            "(fetch the whole history of both branches), and a git older "
+            "than 2.40, which has no `--attr-source`.",
         )
-    return size_rule(lines, waived)
+    lines, binary = diff
+    ok, message = size_rule(lines, binary, waived=False)
+    if ok:
+        return ok, message
+    waived = waiver()
+    if waived is None:
+        message += (
+            "\nThe labels of the pull request could not be read, so a "
+            "waiver was not looked for. Re-run this job."
+        )
+    elif waived:
+        return size_rule(lines, binary, waived=True)
+    return ok, message
 
 
 def main() -> int:
@@ -224,19 +277,14 @@ def main() -> int:
     )
     args = parser.parse_args()
     base, head = args.check
-    ok, message = check(args.repo, base, head)
     slug = os.environ.get("GITHUB_REPOSITORY", "")
     number = os.environ.get("PR_NUMBER", "")
-    if not ok and message.startswith("BLOCKED (size)") and slug and number:
-        # The label matters only to a pull request that is over a cap.
-        waived = has_waiver(slug, number)
-        if waived is None:
-            message += (
-                "\nThe labels of the pull request could not be read, so a "
-                "waiver was not looked for. Re-run this job."
-            )
-        elif waived:
-            ok, message = check(args.repo, base, head, waived=True)
+
+    def waiver() -> bool | None:
+        # Without the pull request's name there is no label to read.
+        return has_waiver(slug, number) if slug and number else False
+
+    ok, message = check(args.repo, base, head, waiver)
     print(message)
     return 0 if ok else 1
 

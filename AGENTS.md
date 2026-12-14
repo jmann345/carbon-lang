@@ -24,7 +24,9 @@ here through pull requests and PR review comments under the owner's account.
     an empty context and give it exactly this message, with the mode, the number
     and the repositories filled in and nothing added. The last line lists the
     repositories that your session may read besides this one, or says `none`;
-    the reviewer reads no other repository:
+    the reviewer reads no other repository. Write `none` when your session does
+    not state what it may read. Start the review of an upstream-sync merge only
+    from a session whose line lists `carbon-language/carbon-lang`:
 
     ```text
     Run `git fetch origin +refs/heads/trunk:refs/remotes/origin/trunk`, read

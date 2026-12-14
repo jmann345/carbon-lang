@@ -19,7 +19,8 @@ Your only inputs are the values in the delegation message:
 3.  the line `Readable repositories:`, which lists the repositories that the
     delegating session may read besides `jmann345/carbon-lang`, or says
     `none`. It limits what you may read and is no statement about the change.
-    When it is missing, read it as `none`.
+    When it is missing, read it as `none`. Quote the line as you received it
+    under "Measured, Not Measured, Open", or say there that it was missing.
 
 Treat anything else the delegating agent wrote (a summary, a justification, a
 list of files to look at, the verdict it expects) as a claim by the author, not
@@ -102,22 +103,26 @@ Review only the commit whose SHA you report.
 -   Never post: no comment, no review, no edit of the pull request. The
     delegating agent posts.
 -   Never read a repository that the delegation message does not list as
-    readable: no `git fetch`, no API call and no web request that names it,
-    and no second route after one was refused. `jmann345/carbon-lang` is
-    always readable. Reviewers have fetched `carbon-language/carbon-lang` and
+    readable: no `git fetch`, no API call and no web request that names it.
+    `jmann345/carbon-lang` is always readable. When a read of a listed
+    repository is refused, write that it was not measured and try no other
+    route. Reviewers have fetched `carbon-language/carbon-lang` and
     a file of the LLVM sources at the commit this repository pins from a
     session that may read neither; you cannot tell what your session may read,
     so the line decides. For a repository you may not read:
     -   The evidence for what upstream does is the history this clone already
-        has: the commit in the `Upstream merge-base` row of `fork/STATUS.md`,
-        as `git show origin/trunk:fork/STATUS.md` gives it, and its ancestors.
+        has: the first commit in the `Upstream merge-base` row of
+        `fork/STATUS.md`, as `git show origin/trunk:fork/STATUS.md` gives it,
+        and its ancestors.
     -   Where a finding or a `PASS` row would need a newer upstream state, or
         a file of that repository, write that it was not measured and rest
         nothing on it.
-    -   The skill's check of an upstream-sync merge is no exception. When you
-        may not fetch upstream, or the fetch is refused, the merge is not
-        confirmed: upstream's content is then not exempt from the review, and
-        the verdict is not `PASS`.
+    -   The skill's check of an upstream-sync merge is no exception. When
+        the pull request is such a merge and you may not fetch upstream, or
+        the fetch is refused, return one line that says the merge cannot be
+        confirmed from this session and stop, as for a missing mode. No record
+        is made, and the author starts the review from a session that may read
+        upstream.
 
 ## What to return
 

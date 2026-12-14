@@ -50,7 +50,7 @@ overload fn F(unused x: i64) -> i32 { return 1; }
 // CHECK:STDOUT: |   | |     `-DeclRefExpr {{0x[a-f0-9]+}} <col:37> 'int' lvalue Var {{0x[a-f0-9]+}} 'return_storage' 'int'
 // CHECK:STDOUT: |   | |-AlwaysInlineAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit always_inline
 // CHECK:STDOUT: |   | `-InternalLinkageAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit
-// CHECK:STDOUT: |   `-FunctionDecl {{0x[a-f0-9]+}} <line:106:38> col:38 used F 'int (bool)' inline internal-linkage
+// CHECK:STDOUT: |   `-FunctionDecl {{0x[a-f0-9]+}} <line:108:38> col:38 used F 'int (bool)' inline internal-linkage
 // CHECK:STDOUT: |     |-ParmVarDecl {{0x[a-f0-9]+}} <col:38> col:38 used 'bool'
 // CHECK:STDOUT: |     |-CompoundStmt {{0x[a-f0-9]+}} <col:38>
 // CHECK:STDOUT: |     | |-DeclStmt {{0x[a-f0-9]+}} <col:38>
@@ -68,7 +68,7 @@ overload fn F(unused x: i64) -> i32 { return 1; }
 // CHECK:STDOUT: |     |-AlwaysInlineAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit always_inline
 // CHECK:STDOUT: |     `-InternalLinkageAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit
 // CHECK:STDOUT: |-NamespaceDecl {{0x[a-f0-9]+}} <<invalid sloc>> <invalid sloc> referenced Carbon external-linkage
-// CHECK:STDOUT: |-FunctionDecl {{0x[a-f0-9]+}} <line:109:1, col:49> col:12 in overload_set.carbon hidden used CallBool 'int ()' inline external-linkage
+// CHECK:STDOUT: |-FunctionDecl {{0x[a-f0-9]+}} <line:111:1, col:49> col:12 in overload_set.carbon hidden used CallBool 'int ()' inline external-linkage
 // CHECK:STDOUT: | `-CompoundStmt {{0x[a-f0-9]+}} <col:23, col:49>
 // CHECK:STDOUT: |   `-ReturnStmt {{0x[a-f0-9]+}} <col:25, col:46>
 // CHECK:STDOUT: |     `-CallExpr {{0x[a-f0-9]+}} <col:32, col:46> 'int'
@@ -76,9 +76,9 @@ overload fn F(unused x: i64) -> i32 { return 1; }
 // CHECK:STDOUT: |       | `-DeclRefExpr {{0x[a-f0-9]+}} <col:32, col:40> 'int (bool)' lvalue Function {{0x[a-f0-9]+}} 'F' 'int (bool)'
 // CHECK:STDOUT: |       |   `-NestedNameSpecifier Namespace {{0x[a-f0-9]+}} 'Carbon'
 // CHECK:STDOUT: |       `-CXXBoolLiteralExpr {{0x[a-f0-9]+}} <col:42> 'bool' true
-// CHECK:STDOUT: |-FunctionDecl {{0x[a-f0-9]+}} <line:110:1, line:112:1> line:110:12 in overload_set.carbon hidden used CallWithInt64 'int ()' inline external-linkage
-// CHECK:STDOUT: | `-CompoundStmt {{0x[a-f0-9]+}} <col:28, line:112:1>
-// CHECK:STDOUT: |   `-ReturnStmt {{0x[a-f0-9]+}} <line:111:3, col:50>
+// CHECK:STDOUT: |-FunctionDecl {{0x[a-f0-9]+}} <line:112:1, line:114:1> line:112:12 in overload_set.carbon hidden used CallWithInt64 'int ()' inline external-linkage
+// CHECK:STDOUT: | `-CompoundStmt {{0x[a-f0-9]+}} <col:28, line:114:1>
+// CHECK:STDOUT: |   `-ReturnStmt {{0x[a-f0-9]+}} <line:113:3, col:50>
 // CHECK:STDOUT: |     `-CallExpr {{0x[a-f0-9]+}} <col:10, col:50> 'int'
 // CHECK:STDOUT: |       |-ImplicitCastExpr {{0x[a-f0-9]+}} <col:10, col:18> 'int (*)(long)' <FunctionToPointerDecay>
 // CHECK:STDOUT: |       | `-DeclRefExpr {{0x[a-f0-9]+}} <col:10, col:18> 'int (long)' lvalue Function {{0x[a-f0-9]+}} 'F' 'int (long)'
@@ -86,7 +86,7 @@ overload fn F(unused x: i64) -> i32 { return 1; }
 // CHECK:STDOUT: |       `-CXXStaticCastExpr {{0x[a-f0-9]+}} <col:20, col:49> 'long' static_cast<long> <NoOp>
 // CHECK:STDOUT: |         `-ImplicitCastExpr {{0x[a-f0-9]+}} <col:48> 'long' <IntegralCast> part_of_explicit_cast
 // CHECK:STDOUT: |           `-IntegerLiteral {{0x[a-f0-9]+}} <col:48> 'int' 7
-// CHECK:STDOUT: |-FunctionDecl {{0x[a-f0-9]+}} <line:109:12> col:12 in overload_set.carbon hidden CallBool__carbon_thunk 'int () noexcept' inline internal-linkage
+// CHECK:STDOUT: |-FunctionDecl {{0x[a-f0-9]+}} <line:111:12> col:12 in overload_set.carbon hidden CallBool__carbon_thunk 'int () noexcept' inline internal-linkage
 // CHECK:STDOUT: | |-CXXTryStmt {{0x[a-f0-9]+}} <col:12>
 // CHECK:STDOUT: | | |-CompoundStmt {{0x[a-f0-9]+}} <col:12>
 // CHECK:STDOUT: | | | `-ReturnStmt {{0x[a-f0-9]+}} <col:12>
@@ -109,7 +109,7 @@ overload fn F(unused x: i64) -> i32 { return 1; }
 // CHECK:STDOUT: | |-ParmVarDecl {{0x[a-f0-9]+}} <col:12> col:12 in overload_set.carbon hidden 'int'
 // CHECK:STDOUT: | |-ParmVarDecl {{0x[a-f0-9]+}} <col:12> col:12 in overload_set.carbon hidden 'const void *'
 // CHECK:STDOUT: | `-AsmLabelAttr {{0x[a-f0-9]+}} <col:12> Implicit "write"
-// CHECK:STDOUT: |-FunctionDecl {{0x[a-f0-9]+}} <line:110:12> col:12 in overload_set.carbon hidden CallWithInt64__carbon_thunk 'int () noexcept' inline internal-linkage
+// CHECK:STDOUT: |-FunctionDecl {{0x[a-f0-9]+}} <line:112:12> col:12 in overload_set.carbon hidden CallWithInt64__carbon_thunk 'int () noexcept' inline internal-linkage
 // CHECK:STDOUT: | |-CXXTryStmt {{0x[a-f0-9]+}} <col:12>
 // CHECK:STDOUT: | | |-CompoundStmt {{0x[a-f0-9]+}} <col:12>
 // CHECK:STDOUT: | | | `-ReturnStmt {{0x[a-f0-9]+}} <col:12>
@@ -129,7 +129,7 @@ overload fn F(unused x: i64) -> i32 { return 1; }
 // CHECK:STDOUT: | |-AlwaysInlineAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit always_inline
 // CHECK:STDOUT: | |-InternalLinkageAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit
 // CHECK:STDOUT: | `-AsmLabelAttr {{0x[a-f0-9]+}} <col:12> Implicit "_Z13CallWithInt64v.carbon_thunk."
-// CHECK:STDOUT: `-ImportDecl {{0x[a-f0-9]+}} <line:115:65> col:65 in overload_set.carbon implicit overload_set.carbon
+// CHECK:STDOUT: `-ImportDecl {{0x[a-f0-9]+}} <line:117:65> col:65 in overload_set.carbon implicit overload_set.carbon
 // CHECK:STDOUT: TranslationUnitDecl {{0x[a-f0-9]+}} <<invalid sloc>> <invalid sloc>
 // CHECK:STDOUT: |-EmptyDecl {{0x[a-f0-9]+}} <<carbon Cpp imports>:1:1> col:1
 // CHECK:STDOUT: |-NamespaceDecl {{0x[a-f0-9]+}} <<invalid sloc>> <invalid sloc> Carbon external-linkage

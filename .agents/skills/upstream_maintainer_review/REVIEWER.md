@@ -45,7 +45,13 @@ execute the skill yourself and you do not delegate.
     request. They are claims too: they tell you what an earlier reviewer asked
     for, a holdout test for one, and never what is true. When two or more of
     them are `REVISE` records, say so in your findings: rulebook R6 caps the
-    fix rounds at 2.
+    fix rounds at 2. When one of them is a Code Review with the verdict
+    `SPLIT_INTO_PREREQUISITES` or `REDESIGN_FROM_SCRATCH`, say in your findings
+    whether that verdict was followed: the record names prerequisites and they
+    have landed on `trunk` as their own pull requests, or the approach it
+    rejects is gone from the own diff. When neither is so, list that as a
+    `MAJOR` finding: under rulebook R6 such a verdict is followed, not patched
+    around.
 
 <!-- google-doc-style-ignore -->
 
@@ -55,7 +61,8 @@ git fetch origin +refs/heads/trunk:refs/remotes/origin/trunk
 # The procedure, and the blob to name in the record's `Skill-Blob:` line.
 git show origin/trunk:.agents/skills/upstream_maintainer_review/SKILL.md
 git rev-parse origin/trunk:.agents/skills/upstream_maintainer_review/SKILL.md
-# The head SHA (.head.sha) and the description (.body, the design brief).
+# The head SHA (.head.sha) and the description (.body). The design brief is
+# its section under the heading "## Design brief".
 gh api repos/jmann345/carbon-lang/pulls/<n>
 # The commit. The second command must print the head SHA from the API. If it
 # does not, the pull request changed between the two commands: read the API

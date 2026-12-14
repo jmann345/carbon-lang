@@ -59,8 +59,11 @@ You have zero attachment to the author's code, sunk cost, or shipping velocity.
 Select the mode matching the review stage:
 
 1.  **Design Gate (`mode=design-gate`):** Invoked _before_ implementation begins
-    on the design brief, which is the pull request's description. The record
-    quotes the brief in full, and that quoted text is the approved design.
+    on the design brief: the section of the pull request's description under
+    the heading `## Design brief`, up to the next heading of the first or
+    second level outside a code fence, or to the end of the description. The
+    record quotes that section in full, and the quoted text is the approved
+    design. A description without the section has no brief (Step 3, rule 3).
     Emits one of:
     -   `<!-- design-gate: verdict=APPROVE -->`
     -   `<!-- design-gate: verdict=SPLIT_INTO_PREREQUISITES -->`
@@ -87,11 +90,24 @@ Before forming any opinion:
 2.  In `design-gate` mode, look at what the pull request already changes
     (`git diff --stat origin/trunk...<head> -- toolchain core`). Code under
     `toolchain/` or `core/` that is there before the gate is named in the
-    findings and earns the design no credit.
+    findings and earns the design no credit. A new gate for a brief that
+    changed after an `APPROVE` is judged the same way: the code that the
+    earlier record allowed is named as such.
 3.  In `code-review` mode, inspect the complete diff
     (`git diff origin/trunk...<head>`) and every modified golden/testdata file.
     Verify the implementation actually matches the approved design brief rather
     than silently drifting into a hack.
+    -   **No Design Gate.** When the pull request's own changes touch a file
+        under `toolchain/` or `core/` other than documentation (`*.md`), it is
+        not an upstream-sync merge, and no `APPROVE` record is on it, list
+        that as a `MAJOR` finding: rulebook R6 puts the gate before the code.
+        The review still runs in full. The author clears the finding with a
+        Design Gate of the brief, which gives the design no credit for the
+        code (item 2).
+    -   **Brief changed after the gate.** When the `## Design brief` section
+        of the description has changed since the latest `APPROVE` record
+        quoted it, list that as a `MAJOR` finding: a change to that section
+        needs a new gate. The review still runs in full, on the quoted brief.
     -   **Upstream-sync merge.** A pull request that merges upstream commits
         says so in its description. Confirm it: a merge commit of the pull
         request (`git log --merges origin/trunk..<head>`) has a parent that is
@@ -142,7 +158,7 @@ and prescribe the exact ground-up architecture or prerequisite PRs required.
 | A1 | Wrong type / IR shape | The change models semantics with the wrong SemIR instruction, type representation, or ABI shape (e.g., forcing a C++ calling convention into a Carbon signature, or treating a template-deduced construct as a non-template special case). Even if mechanically clean, demand the right representation. |
 | A2 | Symptom patch over data model | The change adds a side table, special-case branch, sentinel flag, or duplicate lookup path instead of fixing the shared data model or unifying the canonical compiler phase. |
 | A3 | Benchmark-maxxing / test chasing | Scope is reverse-engineered from one skipped conformance test (hardcoding cases, narrowly satisfying one program, or adding temporary shims to raise the scoreboard). Always `REDESIGN_FROM_SCRATCH`. |
-| A4 | Detour around prerequisites | The change invents a temporary protocol, ad-hoc fallback, or partial workaround because a real compiler prerequisite is missing. Always `SPLIT_INTO_PREREQUISITES`, naming the prerequisite PRs to land first. |
+| A4 | Detour around prerequisites | The change invents a temporary protocol, ad-hoc fallback, or partial workaround because a real compiler prerequisite is missing. `SPLIT_INTO_PREREQUISITES`, naming the prerequisite PRs to land first, unless a row fails for another reason too (Step 3, rule 2). |
 | A5 | Compiler hardcoding vs. `Core` | Behavior that belongs in `core/prelude/` is hardcoded in C++ (`toolchain/check/` or `toolchain/lower/`), or a transitional `Core` interface/constraint exposes extra surface area that later breaks compatibility. |
 | A6 | Unapproved semantic policy | The change silently bakes in an unsettled language rule (e.g., suppressing diagnostics on all non-trivial types) without design backing or a narrow, documented mechanism/policy seam. |
 | A7 | Dual paths and flag bloat | A new CLI flag, boolean mode toggle, or secondary checking/lowering path is added where the canonical path should simply be fixed or made the default. |
@@ -211,8 +227,9 @@ and record an explicit `PASS` or `FAIL` for each:
     shared by peer functions. Comments must describe what the code _is_, never
     narrate what used to be there.
 -   **Cross-platform portability:** Keep `#ifdef`s inside function bodies rather
-    than duplicating platform APIs. Reject Linux-only LP64 assumptions (such as
-    assuming `long` equals `int64_t`, which fails on Darwin/macOS ARM64).
+    than duplicating platform APIs. Reject an assumption about which builtin
+    type a fixed-width typedef names: `int64_t` is `long` on Linux x86-64 and
+    `long long` on macOS ARM64, and both are LP64.
 
 #### C3. Performance and algorithmic soundness
 
@@ -282,9 +299,9 @@ and record an explicit `PASS` or `FAIL` for each:
             the Bazel job is green on the reviewed head, and quotes its
             check-run id.
     2.  **With a toolchain someone else built from the reviewed head**, when
-        one is available to you, for example an artifact of a `Fork CI` run on
-        that head. Run the test in a temporary directory outside the
-        repository and quote the command and its output.
+        one is available to you. No `Fork CI` run publishes one today. Run
+        the test in a temporary directory outside the repository and quote
+        the command and its output.
 
     If neither is possible the verdict is `REVISE`, never a `PASS` with a test
     that was not run.
@@ -312,10 +329,10 @@ Choose the verdict by these rules, in order:
 
 1.  The change is too large or too mixed to audit (Step 0, item 5):
     `SPLIT_INTO_PREREQUISITES`.
-2.  A kill-switch of Pass 0 triggered: `SPLIT_INTO_PREREQUISITES` when what is
-    wrong is a missing prerequisite (`A4`, always), otherwise
-    `REDESIGN_FROM_SCRATCH` (`A3`, always). When rows of both kinds fail,
-    `REDESIGN_FROM_SCRATCH`.
+2.  A kill-switch of Pass 0 triggered: `SPLIT_INTO_PREREQUISITES` when every
+    failed row fails for a missing prerequisite, which a failed `A4` always
+    does. Otherwise `REDESIGN_FROM_SCRATCH`: a failed `A3` always fails for
+    another reason, so `A3` and `A4` together are `REDESIGN_FROM_SCRATCH`.
 3.  Otherwise, in `mode=design-gate`: a brief that lacks the invariant, the
     data model or the upstream evidence it follows is `REDESIGN_FROM_SCRATCH`,
     with what is missing. A brief that has them and no workable split into
@@ -328,22 +345,34 @@ Choose the verdict by these rules, in order:
 What a record covers:
 
 -   A Code Review record covers the pull request's own diff at the reviewed
-    head, `git diff $(git merge-base origin/trunk <head>) <head>`. It still
-    covers a later head when the reviewed commit is an ancestor of that head
-    and the own diff there is byte for byte the same, which
-    `git patch-id --verbatim` of the two diffs shows. A clean merge of `trunk`
-    keeps a record. Any other commit, a merge with a hand-resolved conflict
-    included, needs a new review.
--   A Design Gate record covers the brief it quotes. A brief that changes needs
-    a new gate; a new head does not.
+    head, `git diff $(git merge-base origin/trunk <head>) <head>`. It covers a
+    later head when the reviewed commit is an ancestor of that head and the own
+    diff has the same id at both commits. The id of a commit is the first field
+    that
+    `git diff $(git merge-base origin/trunk <commit>) <commit> | git patch-id --verbatim`
+    prints, with both ids computed in one clone. That comparison is the whole
+    rule: a head with the same id keeps the record and a head with another id
+    needs a new review, whichever commits lie between. An empty commit leaves
+    the id as it was. A merge of `trunk` can change it without any conflict, so
+    compute the id after a merge.
+-   A Design Gate record covers the brief it quotes: the `## Design brief`
+    section as it was when it was reviewed. A change to that section needs a
+    new gate. A new head needs none, and neither does an edit of the
+    description outside the section.
 
 Always end your review with the exact structure below. Never omit the verdict
 comment tag, the `Reviewed-Head` and `Skill-Blob` lines or the Pass 0 table.
 `Skill-Blob` is the blob of this file that you executed, from
 `git rev-parse origin/trunk:.agents/skills/upstream_maintainer_review/SKILL.md`:
 it shows a reader which version of the procedure produced the record, and a
-record whose blob was never this file's on `trunk` does not count. Write each
+`PASS` counts only when its blob is one this file had on `trunk`
+([fork/process.md](/fork/process.md), "Which `PASS` counts"). Write each
 Pass 0 evidence cell without a `|` character, which would split the table row.
+Keep every heading of the structure. Under a heading that does not apply to
+this review, write the one line `Not applicable: <reason>.` Two headings
+differ. Pass 1 takes the line that the structure gives under it. The holdout
+section of an upstream-sync merge that needs no holdout test (C4) takes the
+`Not applicable` line and, under it, the quote that C4 asks for.
 
 ```markdown
 <!-- design-gate: verdict=APPROVE | SPLIT_INTO_PREREQUISITES | REDESIGN_FROM_SCRATCH -->
@@ -384,17 +413,19 @@ SPLIT_INTO_PREREQUISITES: specify the exact upstream-aligned data model or
 ordered prerequisite PRs to land first.)
 
 ## Reviewed Brief
-(Design-gate mode only: the pull request's description as you reviewed it,
-quoted in full inside a code fence. This is the design that an APPROVE
-approves.)
+(Design-gate mode only: the `## Design brief` section of the description as
+you reviewed it, from its heading line to its last line, quoted inside a code
+fence that is longer than any run of backticks in the section and at least
+four backticks long. This is the design that an APPROVE approves.)
 
 ## Adversarial Holdout Test
 (Mandatory in code-review mode whenever C4 requires a holdout test. Either the
 test you ask the author to add: its path, its source and the behaviour each
 case must show. Or the test that was run: its path in the diff with the id of
 the green Bazel check run on the reviewed head, or the command and the quoted
-output of your own run. A PASS for such a diff with this section empty is not
-a valid record.)
+output of your own run. A PASS for such a diff is a valid record only when
+this section gives the test that was run: an empty section, a
+`Not applicable` line or a test that is only asked for does not make one.)
 
 ## Measured, Not Measured, Open
 (What you ran and observed, what you could not check, and what stays open:

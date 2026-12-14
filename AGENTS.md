@@ -13,8 +13,9 @@ here through pull requests and PR review comments under the owner's account.
 
 ## Reviews (Every Pull Request)
 
--   Before writing code under `toolchain/` or `core/`, get a Design Gate from a
-    fresh-context reviewer and post it on the pull request.
+-   Before writing code under `toolchain/` or `core/`, get a Design Gate
+    `APPROVE` from a fresh-context reviewer, with the record posted on the pull
+    request. An upstream-sync merge needs none.
 -   Before merge, get a Code Review from a fresh-context reviewer and post it.
     Merge only when `Gate Result` is green and the latest review record is a
     fresh-context `PASS` that covers the head
@@ -35,8 +36,9 @@ here through pull requests and PR review comments under the owner's account.
 
 -   Post every record that comes back, verbatim, as a pull-request comment.
     Ask again only after something changed that the last record judged: the
-    diff, the description, or a check that had not finished. A `PASS` is only
-    ever such a record: never write one yourself.
+    diff, the description, a check that had not finished, or a Design Gate
+    `APPROVE` that the last Code Review found missing and that is now posted.
+    A `PASS` is only ever such a record: never write one yourself.
 
 ## Read First (Every Session)
 

@@ -30,17 +30,23 @@ fresh-context reviewers.
     `Touches:`, your agent/session id, and a concise plan (under 100 lines) in
     the PR body. Do not commit `fork/*/plan.md` files.
 2.  **Design brief and Design Gate (before code under `toolchain/` or
-    `core/`):** Put a design brief in the Draft PR body: the invariant the
-    change establishes, the data model, the upstream evidence it follows
-    (`docs/design/`, `proposals/`, upstream code or tests) and the split into
-    small PRs. Then get a Design Gate from the fresh-context reviewer
-    ([Who reviews](#who-reviews)) in `mode=design-gate` and post its output
-    verbatim as a PR comment. The record quotes the brief, and the quoted text
-    is the approved design. Write no compiler or library code before
+    `core/`):** Put a design brief in the Draft PR body, as a section headed
+    `## Design brief`: the invariant the change establishes, the data model,
+    the upstream evidence it follows (`docs/design/`, `proposals/`, upstream
+    code or tests) and the split into small PRs. Give what follows it in the
+    description, the closing section of rulebook R10 included, a `##` heading
+    of its own, so that it is outside the section. Then get a Design Gate from
+    the fresh-context reviewer ([Who reviews](#who-reviews)) in
+    `mode=design-gate` and post its output verbatim as a PR comment. The
+    record quotes that section, and the quoted text is the approved design.
+    Write no compiler or library code before
     `<!-- design-gate: verdict=APPROVE -->`: after any other verdict, revise
-    the brief in the same Draft PR and ask again (at most 2 rounds, rulebook
-    R6). A brief that changes after `APPROVE` needs a new gate. Upstream-sync
-    merges need no Design Gate.
+    the brief in the same Draft PR and ask again (rulebook R6 caps the gates
+    that do not approve at 2). A change to that section after `APPROVE` needs
+    a new gate; an edit of the description outside it, such as the `Touches:`
+    line or the closing section, needs none. Upstream-sync merges need no
+    Design Gate. Code under `toolchain/` or `core/` is, for this gate, every
+    file there other than documentation (`*.md`).
 3.  **Implement & self-check:** Follow [fork/rulebook.md](/fork/rulebook.md) and
     [fork/LESSONS.md](/fork/LESSONS.md). Keep feature PRs focused (~400 C++
     lines target; upstream syncs exempt), include C++ unit tests for compiler
@@ -67,9 +73,11 @@ fresh-context reviewers.
     a holdout test that was run, not only proposed. The record starts with
     `<!-- review: verdict=PASS | REVISE | SPLIT_INTO_PREREQUISITES | REDESIGN_FROM_SCRATCH -->`,
     a `Reviewed-Head:` line and a `Skill-Blob:` line. It covers the PR's own
-    diff at that head, and a later head whose own diff is the same: a clean
-    merge of `trunk` keeps it, and any other commit needs a new review (the
-    skill's Step 3 gives the test).
+    diff at that head, and a later head that descends from it and at which the
+    own diff has the same `git patch-id --verbatim` (the skill's Step 3 gives
+    the command, which is the whole rule). A later head with another id needs a
+    new review. A merge of `trunk` can change the id without any conflict, so
+    compute it after a merge.
 6.  **Fix, redesign or escalate:**
     -   `REVISE`: address `BLOCKER` and `MAJOR` findings with new commits
         (never force-pushing or rewriting history), reply with
@@ -80,12 +88,15 @@ fresh-context reviewers.
         do not rely on `@jmann345` self-mentions). The first `REVISE` of a
         PR whose only `BLOCKER` or `MAJOR` finding is a holdout test to add
         is not a fix round: add the test as given and get the next review.
-    -   `SPLIT_INTO_PREREQUISITES` or `REDESIGN_FROM_SCRATCH`: the PR does not
-        merge. Do not patch it into shape. Land the prerequisites the verdict
-        names as their own PRs, or discard the approach and start again from
-        the design brief, with a new Design Gate where step 2 requires one.
+    -   `SPLIT_INTO_PREREQUISITES` or `REDESIGN_FROM_SCRATCH`: the diff that
+        was reviewed does not merge, and it is not patched into shape. Land
+        the prerequisites the verdict names as their own PRs, or discard the
+        approach and start again from the design brief, with a new Design
+        Gate where step 2 requires one. What is then left in this PR, or
+        replaces it, gets a new Code Review, and its `PASS` counts like any
+        other ("Which `PASS` counts" below).
 7.  **Merge:** Once `Fork CI` (`Gate Result`) is green AND the latest review
-    record on the PR is a fresh-context reviewer's `PASS` that covers the head,
+    record on the PR is a `PASS` that counts ("Which `PASS` counts" below),
     merge into `trunk` with a merge commit (never squash). Update
     `fork/STATUS.md` when landing a baseline,
     scoreboard, or milestone change. Refresh
@@ -116,13 +127,18 @@ having is the reviewer's empty context.
     nothing of its own added and nothing edited or shortened (a footer that
     the posting tool appends is not part of the record). It posts every record
     that comes back. It asks again only after something changed that the last
-    record judged: the diff, the description, or a check that had not
-    finished. A reviewer that returns no record has not reviewed, and another
-    is started.
+    record judged: the diff, the description, a check that had not finished,
+    or a Design Gate `APPROVE` that the last Code Review found missing and
+    that is now posted. A reviewer that returns no record has not reviewed,
+    and another is started.
 -   **Which `PASS` counts.** The latest review record on the PR, when it is a
-    fresh-context reviewer's `PASS` that covers the head and its `Skill-Blob`
-    is a blob the skill had on `trunk`. Any agent may post a blocking record
-    at any time, a comment that starts with a `REVISE`,
+    fresh-context reviewer's `PASS` that covers the head, its `Skill-Blob` is
+    a blob the skill had on `trunk`, and, where the skill requires a holdout
+    test, its holdout section gives the test that was run. Design Gate
+    records and Code Review records are both review records: after a Design
+    Gate record that is posted later than that `PASS`, whatever its verdict,
+    the PR needs a new Code Review before it merges. Any agent may post a
+    blocking record at any time, a comment that starts with a `REVISE`,
     `SPLIT_INTO_PREREQUISITES` or `REDESIGN_FROM_SCRATCH` tag and gives its
     findings. It blocks the merge until it is addressed and a newer
     fresh-context `PASS` that covers the head follows. No agent writes a

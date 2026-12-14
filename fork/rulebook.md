@@ -66,9 +66,9 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     comments matching upstream Carbon style.
 -   **R6. Fresh-context reviews, with anti-spiral caps.** Put plans in the PR
     description (at most 100 lines); do not commit `fork/*/plan.md` files. The
-    Design Gate (before code under `toolchain/` or `core/`) and the Code Review
-    (before merge) are performed by a freshly spawned agent with an empty
-    context that executes
+    Design Gate (before code under `toolchain/` or `core/`; upstream-sync
+    merges need none) and the Code Review (before merge) are performed by a
+    freshly spawned agent with an empty context that executes
     [upstream_maintainer_review](/.agents/skills/upstream_maintainer_review/SKILL.md),
     never by an agent that wrote, planned or discussed the change. Every
     record that comes back is posted verbatim, a new review is asked for only
@@ -77,10 +77,12 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     merges only when the latest review record is a fresh-context `PASS` that
     covers its head. After a Design Gate that does not `APPROVE`, no code is
     written until a revised brief is approved; after a Code Review of
-    `SPLIT_INTO_PREREQUISITES` or `REDESIGN_FROM_SCRATCH`, the PR does not
-    merge. Cap the Design Gate at 2 rounds per topic and the Code Review at 2
-    fix rounds (the first `REVISE` of a PR that only asks for a holdout test
-    is not a round); past either cap, stop and post an
+    `SPLIT_INTO_PREREQUISITES` or `REDESIGN_FROM_SCRATCH`, the diff that was
+    reviewed does not merge: the verdict is followed, not patched around, and
+    what results needs a new `PASS` like any other diff. Cap the Design Gate
+    at 2 rounds per topic, counting the gates that did not `APPROVE`, and the
+    Code Review at 2 fix rounds (the first `REVISE` of a PR that only asks
+    for a holdout test is not a round); past either cap, stop and post an
     `[ESCALATION - OWNER DECISION NEEDED]` comment with a 5-line decision
     summary.
 -   **R7. Clean git and branch hygiene.** Cut a short-lived `dev/<topic>` branch

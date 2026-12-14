@@ -121,6 +121,7 @@ jobs:
             --check-workflows fork/ci/tracked_workflows.txt
           uv run --script fork/ci/check_gate_wiring.py
           uv run --script fork/ci/check_gate_wiring_test.py
+          python3 -B fork/ci/check_pr_policy_test.py
 
       - name: Anti-Goodhart PR diff guard (base-revision guard when present)
         if: github.event_name == 'pull_request'
@@ -136,6 +137,28 @@ jobs:
           python3 -B "$GUARD" \
             --check-diff "$BASE" HEAD \
             --check-workflows fork/ci/tracked_workflows.txt
+
+      - name: Pull request size cap (base-revision script when present)
+        if: github.event_name == 'pull_request'
+        env:
+          # For a pull request over the cap, the script reads its labels
+          # with `gh api` to look for the owner's waiver.
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          # The base and the pull request's own head are the two parents of
+          # the merge that the default checkout leaves. The base revision's
+          # script judges the pull request when the base has one: a pull
+          # request cannot edit the script that judges it.
+          BASE="$(git rev-parse HEAD^1)"
+          HEAD_SHA="$(git rev-parse HEAD^2)"
+          CHECK="fork/ci/check_pr_policy.py"
+          if git cat-file -e "$BASE:$CHECK" 2>/dev/null; then
+            git show "$BASE:$CHECK" > "$RUNNER_TEMP/base_check_pr_policy.py"
+            CHECK="$RUNNER_TEMP/base_check_pr_policy.py"
+          fi
+          python3 -B "$CHECK" --repo . --check "$BASE" "$HEAD_SHA"
 
       - name: Run prek on changed files (plus repo-wide check-links)
         if: github.event_name == 'pull_request'

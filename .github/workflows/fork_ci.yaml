@@ -30,10 +30,10 @@
 #   - Manual `deep-verify` mode:
 #       - Compiler ASan (--config=asan), Opt tests (-c opt), conformance under
 #         LLVM -O2 (--optimize=speed --verify-llvm-ir), and macOS verification.
-#   - Manual `autoupdate` mode:
+#   - Manual `autoupdate` mode (run on branches; never dispatched on `trunk`):
 #       - Regenerates golden CHECK lines and uploads autoupdate.patch artifact.
-#   Both manual modes run on the ref they are dispatched on, so a branch can
-#   be verified before it merges.
+#   A manual dispatch runs on the ref it is dispatched on, so a branch can be
+#   verified before it merges.
 #
 # Triggers only on PRs against `trunk` and on a manual `workflow_dispatch`
 # (never `push` or `schedule`). A draft PR starts a run in which every job is
@@ -398,6 +398,11 @@ jobs:
           # this 4-CPU runner `//toolchain/testing:file_test` ran 943 of its
           # 2,115 tests in that time (run 49215688896), next to the compile
           # actions that the read-only remote cache does not hold.
+          # The four values are the limits for `short`, `moderate`, `long`
+          # and `eternal` tests; the first and the last repeat `.bazelrc`.
+          # `moderate` is sized against the 1,428 seconds the test took when
+          # it passed (run 49222908410), and `long` rises only to stay above
+          # `moderate`.
           ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
             test --config=asan --test_timeout=120,2400,3600,-1 \
             //toolchain/... //common/...

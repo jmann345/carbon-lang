@@ -119,8 +119,8 @@ static auto IsAssignedWithInterface(Context& context, SemIR::LocId loc_id,
     return false;
   }
   return ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::AssignWith,
-                                 lhs_type_id, rhs_type_id) ==
-         OperatorImplProbe::Found;
+                                 lhs_type_id,
+                                 rhs_type_id) == OperatorImplProbe::Found;
 }
 
 auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)

@@ -74,8 +74,8 @@ static auto LiteralSubscriptTargetType(Context& context, Parse::NodeId node_id,
     -> std::optional<SemIR::TypeId> {
   auto loc_id = SemIR::LocId(node_id);
   if (ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::IndexWith,
-                              operand_type_id, literal_type_id) !=
-      OperatorImplProbe::Missing) {
+                              operand_type_id,
+                              literal_type_id) != OperatorImplProbe::Missing) {
     return std::nullopt;
   }
   // `i64` is the class `Core.Int(64)`; forming it needs `Core.Int`. Probe
@@ -114,18 +114,17 @@ static auto LiteralSubscriptTargetType(Context& context, Parse::NodeId node_id,
   // the result; this one follows the `Core.Int` lookup so that the names the
   // rule loads into `Core` keep their order (`IndexWith`, `Int`,
   // `IndirectIndexWith`), and with it every SemIR dump's `imports`.
-  if (ProbeBinaryOperatorImpl(context, loc_id,
-                              CoreIdentifier::IndirectIndexWith,
-                              operand_type_id, literal_type_id) !=
-      OperatorImplProbe::Missing) {
+  if (ProbeBinaryOperatorImpl(
+          context, loc_id, CoreIdentifier::IndirectIndexWith, operand_type_id,
+          literal_type_id) != OperatorImplProbe::Missing) {
     return std::nullopt;
   }
   // `IndexWith(i64)` is also implemented by `IndirectIndexWith`'s blanket
   // `final` impl when the element is `Copy`; probe `IndirectIndexWith(i64)`
   // first so that a non-`Copy` element is admitted too.
-  auto i64_impl = ProbeBinaryOperatorImpl(
-      context, loc_id, CoreIdentifier::IndirectIndexWith, operand_type_id,
-      i64_type_id);
+  auto i64_impl = ProbeBinaryOperatorImpl(context, loc_id,
+                                          CoreIdentifier::IndirectIndexWith,
+                                          operand_type_id, i64_type_id);
   if (i64_impl == OperatorImplProbe::Missing) {
     i64_impl =
         ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::IndexWith,

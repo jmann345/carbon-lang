@@ -49,13 +49,12 @@ auto BuildBinaryOperator(
     DiagnosticContextFn missing_impl_diagnostic_context = nullptr)
     -> SemIR::InstId;
 
-// Fork (SL-1, fork/slices/plan.md R-5; shared with simple assignment).
-// Returns whether `self_type_id` implements
-// `Core.<interface_name>(arg_type_id)`, from an impl lookup that does not
-// diagnose, or `nullopt` when the question cannot be asked without diagnosing:
-// no such interface in `Core`, or one that is not a generic interface over a
-// single `type` parameter. A dispatch through `BuildBinaryOperator` then
-// reports that exactly once.
+// Fork (shared by indexing and simple assignment). Returns whether
+// `self_type_id` implements `Core.<interface_name>(arg_type_id)`, from an impl
+// lookup that does not diagnose, or `nullopt` when the question cannot be asked
+// without diagnosing: no such interface in `Core`, or one that is not a generic
+// interface over a single `type` parameter. A dispatch through
+// `BuildBinaryOperator` then reports that exactly once.
 //
 // The probe emits nothing and leaves no instructions: the facet type is built
 // from the interface and a specific (a constant), and the lookup's scratch

@@ -8,10 +8,7 @@
 #include "toolchain/check/action.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
-#include "toolchain/check/facet_type.h"
-#include "toolchain/check/generic.h"
 #include "toolchain/check/handle.h"
-#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/literal.h"
 #include "toolchain/check/name_lookup.h"
@@ -76,10 +73,9 @@ static auto LiteralSubscriptTargetType(Context& context, Parse::NodeId node_id,
                                        SemIR::TypeId literal_type_id)
     -> std::optional<SemIR::TypeId> {
   auto loc_id = SemIR::LocId(node_id);
-  auto has_literal_impl =
-      HasBinaryOperatorImpl(context, loc_id, CoreIdentifier::IndexWith,
-                            operand_type_id, literal_type_id);
-  if (!has_literal_impl || *has_literal_impl) {
+  if (ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::IndexWith,
+                              operand_type_id, literal_type_id) !=
+      OperatorImplProbe::Missing) {
     return std::nullopt;
   }
   // `i64` is the class `Core.Int(64)`; forming it needs `Core.Int`. Probe
@@ -118,24 +114,24 @@ static auto LiteralSubscriptTargetType(Context& context, Parse::NodeId node_id,
   // the result; this one follows the `Core.Int` lookup so that the names the
   // rule loads into `Core` keep their order (`IndexWith`, `Int`,
   // `IndirectIndexWith`), and with it every SemIR dump's `imports`.
-  auto has_literal_ref_impl =
-      HasBinaryOperatorImpl(context, loc_id, CoreIdentifier::IndirectIndexWith,
-                            operand_type_id, literal_type_id);
-  if (!has_literal_ref_impl || *has_literal_ref_impl) {
+  if (ProbeBinaryOperatorImpl(context, loc_id,
+                              CoreIdentifier::IndirectIndexWith,
+                              operand_type_id, literal_type_id) !=
+      OperatorImplProbe::Missing) {
     return std::nullopt;
   }
   // `IndexWith(i64)` is also implemented by `IndirectIndexWith`'s blanket
   // `final` impl when the element is `Copy`; probe `IndirectIndexWith(i64)`
   // first so that a non-`Copy` element is admitted too.
-  auto has_i64_impl =
-      HasBinaryOperatorImpl(context, loc_id, CoreIdentifier::IndirectIndexWith,
-                            operand_type_id, i64_type_id);
-  if (has_i64_impl && !*has_i64_impl) {
-    has_i64_impl =
-        HasBinaryOperatorImpl(context, loc_id, CoreIdentifier::IndexWith,
-                              operand_type_id, i64_type_id);
+  auto i64_impl = ProbeBinaryOperatorImpl(
+      context, loc_id, CoreIdentifier::IndirectIndexWith, operand_type_id,
+      i64_type_id);
+  if (i64_impl == OperatorImplProbe::Missing) {
+    i64_impl =
+        ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::IndexWith,
+                                operand_type_id, i64_type_id);
   }
-  if (!has_i64_impl || !*has_i64_impl) {
+  if (i64_impl != OperatorImplProbe::Found) {
     return std::nullopt;
   }
   return i64_type_id;

@@ -102,26 +102,25 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
 // interface. The caller handles every other assignment directly.
 //
 // Whether a template-dependent type implements the interface is known only
-// when the template is instantiated, where a failed impl lookup is an error
-// and not an answer, so such an assignment is handled directly.
+// when the template is instantiated, so the probe does not answer for one and
+// such an assignment is handled directly.
 // TODO: Decide a template-dependent assignment when the template is
 // instantiated, as `IndexAction` does for indexing.
+// TODO: An assignment that is handled directly pays one impl lookup that finds
+// nothing, which is not cached and leaves one unreferenced instruction. Measure
+// it, and cache or poison a failed lookup if it shows.
 static auto IsAssignedWithInterface(Context& context, SemIR::LocId loc_id,
                                     SemIR::InstId lhs_id, SemIR::InstId rhs_id)
     -> bool {
   auto lhs_type_id = context.insts().Get(lhs_id).type_id();
   auto rhs_type_id = context.insts().Get(rhs_id).type_id();
   if (lhs_type_id == SemIR::ErrorInst::TypeId ||
-      rhs_type_id == SemIR::ErrorInst::TypeId ||
-      OperandDependence(context.sem_ir(), lhs_type_id) ==
-          SemIR::ConstantDependence::Template ||
-      OperandDependence(context.sem_ir(), rhs_type_id) ==
-          SemIR::ConstantDependence::Template) {
+      rhs_type_id == SemIR::ErrorInst::TypeId) {
     return false;
   }
-  return HasBinaryOperatorImpl(context, loc_id, CoreIdentifier::AssignWith,
-                               lhs_type_id, rhs_type_id)
-      .value_or(false);
+  return ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::AssignWith,
+                                 lhs_type_id, rhs_type_id) ==
+         OperatorImplProbe::Found;
 }
 
 auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)

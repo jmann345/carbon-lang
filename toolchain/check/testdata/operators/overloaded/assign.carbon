@@ -203,6 +203,8 @@ library "[[@TEST_NAME]]";
 
 import library "types";
 
+// TODO: Once the left operand is rejected, the statement should get no second
+// error. The copy of `b` is still checked, as it was before `Core.AssignWith`.
 fn F(a: C, b: C) {
   // CHECK:STDERR:        ╭─┤ fail_not_assignable.carbon:[[@LINE+14]]:3
   // CHECK:STDERR: ->     │   a = b;

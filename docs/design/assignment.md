@@ -283,8 +283,10 @@ Given `var x: T` and `y: U`:
 > directly from any other right-hand type that converts to it; a checked
 > generic that does not require `AssignWith`, and a template, assign directly
 > whatever type they are given; and an assignment above the declaration of its
-> impl in the same file is direct and is not diagnosed. See fork decision
-> [F-022](/fork/decision-log.md).
+> impl in the same file is direct and is not diagnosed. The first includes a
+> right operand of type `const C` where the impl is for `AssignWith(C)`: `U` is
+> `const C`, as it is for the other operators, and no test pins that instance
+> yet. See fork decision [F-022](/fork/decision-log.md).
 
 ### Arithmetic
 

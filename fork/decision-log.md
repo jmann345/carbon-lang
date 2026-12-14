@@ -110,16 +110,7 @@ deliberations are archived in git history at commit `cb7821735`.
 
 ### F-022: Simple assignment — `Core.AssignWith` where an impl exists (2026-12-14)
 
--   Shipping default: `x = y` calls `Core.AssignWith(U).Op` when impl lookup at
-    the statement finds an impl for the type of `x`, with `U` the type of `y`
-    as written. Every other assignment is performed directly, as before.
-    Upstream's design asks for an impl for every assignment and has not settled
-    tuples, structs and classes (leads issue 686).
--   Consequences until pruned, each pinned by a split of
-    `toolchain/check/testdata/operators/overloaded/assign.carbon`: a type with
-    an impl for one right-hand type is assigned directly from any other; a
-    checked generic that does not require `Core.AssignWith`, and a template,
-    assign directly whatever type they are given; an assignment above its impl
-    in the same file is direct and is not diagnosed.
--   Prune when built-in types have impls and an assignment with no impl is an
-    error (`docs/design/assignment.md`, "Extensibility").
+-   Shipping default: `x = y` calls `Core.AssignWith(U).Op` only where impl
+    lookup at the statement finds an impl; every other assignment is direct.
+    Consequences: the fork-status note in `docs/design/assignment.md`. Prune
+    when built-in types have impls and an assignment with no impl is an error.

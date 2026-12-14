@@ -7,6 +7,7 @@
 #include <optional>
 
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/check/action.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
@@ -162,31 +163,37 @@ auto BuildBinaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
                      /*is_desugared=*/true);
 }
 
-auto HasBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
-                           CoreIdentifier interface_name,
-                           SemIR::TypeId self_type_id,
-                           SemIR::TypeId arg_type_id) -> std::optional<bool> {
+auto ProbeBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
+                             CoreIdentifier interface_name,
+                             SemIR::TypeId self_type_id,
+                             SemIR::TypeId arg_type_id) -> OperatorImplProbe {
+  if (OperandDependence(context.sem_ir(), self_type_id) ==
+          SemIR::ConstantDependence::Template ||
+      OperandDependence(context.sem_ir(), arg_type_id) ==
+          SemIR::ConstantDependence::Template) {
+    return OperatorImplProbe::NotAnswered;
+  }
   auto interface_inst_id = TryLookupNameInCore(context, loc_id, interface_name);
   if (!interface_inst_id.has_value()) {
-    return std::nullopt;
+    return OperatorImplProbe::NotAnswered;
   }
   auto generic_interface =
       context.types().TryGetAs<SemIR::GenericInterfaceType>(
           context.insts().Get(interface_inst_id).type_id());
   if (!generic_interface ||
       generic_interface->enclosing_specific_id.has_value()) {
-    return std::nullopt;
+    return OperatorImplProbe::NotAnswered;
   }
   const auto& interface =
       context.interfaces().Get(generic_interface->interface_id);
   if (!interface.generic_id.has_value()) {
-    return std::nullopt;
+    return OperatorImplProbe::NotAnswered;
   }
   auto bindings = context.inst_blocks().Get(
       context.generics().Get(interface.generic_id).bindings_id);
   if (bindings.size() != 1 ||
       context.insts().Get(bindings[0]).type_id() != SemIR::TypeType::TypeId) {
-    return std::nullopt;
+    return OperatorImplProbe::NotAnswered;
   }
 
   context.inst_block_stack().Push();
@@ -200,7 +207,9 @@ auto HasBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
                                   context.types().GetConstantId(self_type_id),
                                   facet_type_const_id, /*diagnose=*/false);
   context.inst_block_stack().PopAndDiscard();
-  return result.has_value() && !result.has_error_value();
+  return result.has_value() && !result.has_error_value()
+             ? OperatorImplProbe::Found
+             : OperatorImplProbe::Missing;
 }
 
 }  // namespace Carbon::Check

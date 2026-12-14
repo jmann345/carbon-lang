@@ -31,6 +31,8 @@ PROTECTED_HARNESS_PATHS = frozenset(
         "fork/ci/check_gate_wiring.py",
         "fork/ci/check_gate_wiring_test.py",
         "fork/ci/check_oracle_integrity.py",
+        "fork/ci/check_pr_policy.py",
+        "fork/ci/check_pr_policy_test.py",
         "fork/ci/tracked_workflows.txt",
         "fork/ci/trunk_ruleset.json",
         "fork/conformance/runner.py",

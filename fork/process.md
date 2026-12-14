@@ -48,13 +48,16 @@ fresh-context reviewers.
     Design Gate. Code under `toolchain/` or `core/` is, for this gate, every
     file there other than documentation (`*.md`).
 3.  **Implement & self-check:** Follow [fork/rulebook.md](/fork/rulebook.md) and
-    [fork/LESSONS.md](/fork/LESSONS.md). Keep feature PRs focused (~400 C++
-    lines target; upstream syncs exempt), include C++ unit tests for compiler
+    [fork/LESSONS.md](/fork/LESSONS.md). Keep every PR under the size cap of
+    rulebook R4 (400 added source lines and 1,200 added test lines, checked
+    by `Fork CI`; an upstream sync needs the owner's waiver label), include
+    C++ unit tests for compiler
     invariants and conformance programs (with `.diff.cpp` oracles where
     applicable), and run non-Bazel `prek` (skipping `fix-cc-deps`,
     `check-build-graph`, `check-bazel-mod-deps`, and `forbid-llvm-googletest`),
     `python3 -B fork/conformance/runner.py --self-test`,
     `python3 -B fork/ci/check_oracle_integrity.py --self-test`,
+    `python3 -B fork/ci/check_pr_policy.py --check origin/trunk HEAD`,
     `uv run --script fork/ci/check_gate_wiring.py`, and
     `uv run --script fork/ci/check_gate_wiring_test.py` before pushing.
 4.  **CI verification:** Mark the PR ready for review (on a Draft PR `Fork CI`

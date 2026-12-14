@@ -23,12 +23,12 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # table below says which jobs the gate waits for and when one of them may be
 # skipped, and the job in the workflow must be equal as parsed YAML, key for
 # key and value for value with their types, to the job generated from the
-# table (other YAML text for the same values passes). To change
-# the gate, change the table (and `EXCUSE_OUTPUTS`, for a new excuse),
-# replace the job in the workflow with the output of `--print-aggregator`,
-# and change the copy of the table that the tests hold. The step that
-# classifies the diff, whose two outputs excuse a skipped job, and the
-# checkout before it are fixed in the same way (`--print-classifier`).
+# table (other YAML text for the same values passes). To change the gate,
+# change the table, replace the job in the workflow with the output of
+# `--print-aggregator`, and change the copy of the table that the tests hold.
+# The step that classifies the diff, whose two outputs excuse a skipped job,
+# and the checkout before it are fixed in the same way
+# (`--print-classifier`).
 #
 # The script fails unless:
 #
@@ -44,8 +44,10 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #     that excuse a skipped job are the classifying step's. That step takes
 #     `HEAD^1` as the base revision, which holds only in the checkout a
 #     pull_request run gets by default;
-#   - no job name in any workflow file contains the required name, and no
-#     other job name of fork_ci.yaml is an expression;
+#   - no other job name in any workflow file holds the required name as
+#     whole words, in any case and spacing (`Gate Result (lint)` does;
+#     `Gate Results` and `Aggregate Result` do not), and no other job name of
+#     fork_ci.yaml is an expression;
 #   - fork_ci.yaml's token is read-only, no job changes that, and the workflow
 #     sets no `defaults` or `env` for all jobs;
 #   - fork_ci.yaml is triggered only by a manual dispatch and by pull requests
@@ -117,14 +119,37 @@ ACTIONS_INTEGRATION_ID = 15368
 
 
 @dataclass(frozen=True)
+class Excuse:
+    """An output of the classifying step that excuses a skipped job."""
+
+    # The output of the classifying step.
+    step_output: str
+    # The output of the classifier's job that carries it to the other jobs.
+    job_output: str
+    # The aggregator's variable for it.
+    variable: str
+
+    @property
+    def key(self) -> tuple[str, str]:
+        """Return the `(job, output)` under which the policy reads it."""
+        return (CLASSIFIER_JOB, self.job_output)
+
+    @property
+    def expression(self) -> str:
+        """Return what the job's output must be set to in the workflow."""
+        step = CLASSIFIER_STEP["id"]
+        return f"${{{{ steps.{step}.outputs.{self.step_output} }}}}"
+
+
+@dataclass(frozen=True)
 class GateJob:
     """One job the gate waits for."""
 
     # The aggregator's variable for the job's result.
     result_var: str
-    # `(job, output, variable)`: on a pull request the job may be skipped
-    # when this output is exactly "false". Without one, it must succeed.
-    skip_excuse: tuple[str, str, str] | None = None
+    # On a pull request the job may be skipped when this output is exactly
+    # "false". Without one, it must succeed.
+    skip_excuse: Excuse | None = None
     # The job never runs on a manual dispatch, where a skip is expected.
     pull_request_only: bool = False
 
@@ -134,10 +159,12 @@ class GateJob:
 GATE_JOBS: dict[str, GateJob] = {
     "lint": GateJob("LINT_RESULT"),
     "toolchain-gate": GateJob(
-        "TOOLCHAIN_GATE_RESULT", ("lint", "has_code", "HAS_CODE")
+        "TOOLCHAIN_GATE_RESULT", Excuse("code", "has_code", "HAS_CODE")
     ),
     "tidy": GateJob(
-        "TIDY_RESULT", ("lint", "has_cpp", "HAS_CPP"), pull_request_only=True
+        "TIDY_RESULT",
+        Excuse("cpp", "has_cpp", "HAS_CPP"),
+        pull_request_only=True,
     ),
 }
 
@@ -171,8 +198,7 @@ CLASSIFIER_JOB_ACTIONS = frozenset(
     }
 )
 # The job's second step, which classifies the diff with the base revision's
-# copy of the oracle guard when the base has one, and the two outputs of the
-# job that excuse a skipped job. All of it is fixed.
+# copy of the oracle guard when the base has one. Every key of it is fixed.
 CLASSIFIER_STEP: dict[str, str] = {
     "name": "Classify PR changes (default-on code gate + clangd-tidy list)",
     "id": "changes",
@@ -191,10 +217,6 @@ CLASSIFIER_STEP: dict[str, str] = {
         '  --classify-changes "$BASE" HEAD \\\n'
         '  --github-output "$GITHUB_OUTPUT"\n'
     ),
-}
-EXCUSE_OUTPUTS: dict[tuple[str, str], str] = {
-    ("lint", "has_code"): "${{ steps.changes.outputs.code }}",
-    ("lint", "has_cpp"): "${{ steps.changes.outputs.cpp }}",
 }
 
 OTHER_NAME = "Fork CI Summary (draft or manual run, not the merge gate)"
@@ -248,11 +270,20 @@ def policy_allows(
             return False
         if event == "pull_request":
             excuse = job.skip_excuse
-            if excuse is None or outputs.get(excuse[:2], "") != "false":
+            if excuse is None or outputs.get(excuse.key, "") != "false":
                 return False
         elif not (event == "workflow_dispatch" and job.pull_request_only):
             return False
     return True
+
+
+def excuses() -> list[Excuse]:
+    """Return the excuses of the table, each once, in the table's order."""
+    found: list[Excuse] = []
+    for job in GATE_JOBS.values():
+        if job.skip_excuse is not None and job.skip_excuse not in found:
+            found.append(job.skip_excuse)
+    return found
 
 
 def aggregator_env() -> dict[str, str]:
@@ -260,10 +291,10 @@ def aggregator_env() -> dict[str, str]:
     env = {"EVENT_NAME": "${{ github.event_name }}"}
     for job_id, job in GATE_JOBS.items():
         env[job.result_var] = f"${{{{ needs.{job_id}.result }}}}"
-    for job in GATE_JOBS.values():
-        if job.skip_excuse is not None:
-            source, output, var = job.skip_excuse
-            env[var] = f"${{{{ needs.{source}.outputs.{output} }}}}"
+    for excuse in excuses():
+        env[excuse.variable] = (
+            f"${{{{ needs.{CLASSIFIER_JOB}.outputs.{excuse.job_output} }}}}"
+        )
     return env
 
 
@@ -301,7 +332,9 @@ def aggregator_script() -> str:
         'echo "event=$EVENT_NAME"',
     ]
     for job_id, job in GATE_JOBS.items():
-        excuse = f'"${job.skip_excuse[2]}"' if job.skip_excuse else "no-excuse"
+        excuse = (
+            f'"${job.skip_excuse.variable}"' if job.skip_excuse else "no-excuse"
+        )
         only = "yes" if job.pull_request_only else "no"
         lines.append(f'require {job_id} "${job.result_var}" {excuse} {only}')
     return "\n".join(lines) + "\n"
@@ -507,21 +540,14 @@ def check_classifier(jobs: dict[str, dict[str, Any]]) -> list[str]:
                 "first step, so the job may use only "
                 f"{sorted(CLASSIFIER_JOB_ACTIONS)}"
             )
-    for job_id, gate_job in GATE_JOBS.items():
-        excuse = gate_job.skip_excuse
-        if excuse is not None and excuse[:2] not in EXCUSE_OUTPUTS:
+    outputs = job.get("outputs") or {}
+    for excuse in excuses():
+        if outputs.get(excuse.job_output) != excuse.expression:
             errors.append(
-                f"[outputs] the table excuses a skipped `{job_id}` by the "
-                f"output `{excuse[1]}` of job `{excuse[0]}`, which "
-                "`EXCUSE_OUTPUTS` does not hold to a fixed expression"
-            )
-    for (source, output), expression in sorted(EXCUSE_OUTPUTS.items()):
-        outputs = (jobs.get(source) or {}).get("outputs") or {}
-        if outputs.get(output) != expression:
-            errors.append(
-                f"[outputs] output `{output}` of job `{source}` must be "
-                f"`{expression}`: it excuses a skipped job; it is "
-                f"{outputs.get(output)!r}"
+                f"[outputs] output `{excuse.job_output}` of job "
+                f"`{CLASSIFIER_JOB}` must be `{excuse.expression}`: it "
+                "excuses a skipped job; it is "
+                f"{outputs.get(excuse.job_output)!r}"
             )
     return errors
 
@@ -569,13 +595,20 @@ def check_workflows(workflows: dict[str, dict[str, Any]]) -> list[str]:
         return [f"[workflow] {GATE_WORKFLOW} is missing"]
 
     # No job but the aggregator may carry the required name. A job without a
-    # `name` reports under its id, which cannot hold a space.
+    # `name` reports under its id, which cannot hold a space. The name is
+    # looked for as whole words, in any case and spacing: a letter, a digit
+    # or an underscore next to it, of any script, makes it another word. That
+    # finds a copy of the aggregator's name expression, and it leaves alone a
+    # job that an upstream workflow might name `Aggregate Result`.
+    required = re.compile(
+        rf"(?<!\w){re.escape(_comparable(REQUIRED_CHECK))}(?!\w)"
+    )
     for path, workflow in sorted(workflows.items()):
         for job_id, job in (workflow.get("jobs") or {}).items():
             if (path, job_id) == (GATE_WORKFLOW, AGGREGATOR):
                 continue
             name = str((job or {}).get("name", ""))
-            if _comparable(REQUIRED_CHECK) in _comparable(name):
+            if required.search(_comparable(name)):
                 errors.append(
                     f"[other-job] job `{job_id}` of {path} is named `{name}`: "
                     f"only `{AGGREGATOR}` of {GATE_WORKFLOW} may report as "
@@ -790,9 +823,9 @@ def main() -> int:
     print(
         f"check_gate_wiring: OK ({GATE_WORKFLOW} holds the generated "
         "aggregator job, the fixed checkout and classifying step, the fixed "
-        "triggers and a read-only token; no other literal job name in the "
-        f"{len(workflows)} workflow files contains `{REQUIRED_CHECK}`; the "
-        "ruleset record requires that check"
+        "triggers and a read-only token; no other job name in the "
+        f"{len(workflows)} workflow files holds `{REQUIRED_CHECK}` as whole "
+        "words; the ruleset record requires that check"
         + ("; the record matches the live ruleset" if args.live else "")
         + ")"
     )

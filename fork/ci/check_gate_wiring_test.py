@@ -77,12 +77,20 @@ class PolicyTest(unittest.TestCase):
         self.assertEqual(tuple(wiring.GATE_JOBS), GATE_JOBS)
         self.assertEqual(
             {
-                j: job.skip_excuse and job.skip_excuse[:2]
+                j: job.skip_excuse and job.skip_excuse.key
                 for j, job in wiring.GATE_JOBS.items()
             },
             {"lint": None, "toolchain-gate": HAS_CODE, "tidy": HAS_CPP},
         )
-        self.assertEqual(set(wiring.EXCUSE_OUTPUTS), {HAS_CODE, HAS_CPP})
+        # Each excuse is an output of the classifying step, carried by an
+        # output of the lint job.
+        self.assertEqual(
+            {excuse.key: excuse.expression for excuse in wiring.excuses()},
+            {
+                HAS_CODE: "${{ steps.changes.outputs.code }}",
+                HAS_CPP: "${{ steps.changes.outputs.cpp }}",
+            },
+        )
 
     def test_pull_request(self) -> None:
         ok = {job: "success" for job in GATE_JOBS}
@@ -124,6 +132,10 @@ class PolicyTest(unittest.TestCase):
         )
         # A job that is missing from the results did not succeed.
         self.assertFalse(allows({"lint": "success"}, none, "pull_request"))
+        # Nor does an output that is missing excuse a skip.
+        skipped = {**ok, "toolchain-gate": "skipped"}
+        self.assertFalse(allows(skipped, {HAS_CPP: "false"}, "pull_request"))
+        self.assertFalse(allows(skipped, {}, "pull_request"))
 
     def test_manual_dispatch_and_other_events(self) -> None:
         ok = {job: "success" for job in GATE_JOBS}
@@ -231,7 +243,7 @@ class GeneratedScriptTest(unittest.TestCase):
 
     def test_every_combination(self) -> None:
         jobs = list(wiring.GATE_JOBS)
-        flags = sorted(wiring.EXCUSE_OUTPUTS)
+        flags = sorted(excuse.key for excuse in wiring.excuses())
         cases = [
             (dict(zip(jobs, results)), dict(zip(flags, values)), event)
             for results in itertools.product(RESULTS, repeat=len(jobs))
@@ -262,7 +274,7 @@ class GeneratedScriptTest(unittest.TestCase):
     def test_a_variable_that_is_not_set_fails(self) -> None:
         ok = self.variables(
             {job: "success" for job in wiring.GATE_JOBS},
-            {flag: "true" for flag in wiring.EXCUSE_OUTPUTS},
+            {excuse.key: "true" for excuse in wiring.excuses()},
             "pull_request",
         )
         self.assertEqual(self.run_step(ok), 0)
@@ -611,17 +623,19 @@ class AggregatorTest(WorkflowTest):
         start = "set -euo pipefail\n"
         self.assertEqual(self.step["run"], script)
         self.assertEqual(script.count(start), 1)
-        # The holdout of the first review of this check: an early exit for a
-        # diff without C++ files, which passed a failed Bazel job.
-        review_holdout = (
+        # An early exit for a diff without C++ files, which would pass a
+        # failed Bazel job. Running the script on sample inputs need not hit
+        # that case, which is why the text is compared with the generated
+        # one and any difference is an error.
+        early_exit = (
             'case "$TIDY_RESULT:$HAS_CPP" in\n'
             '  skipped:false) echo "no C++ file in the diff"; exit 0 ;;\n'
             "esac\n"
         )
         for label, value in (
             (
-                "the review's holdout",
-                script.replace(start, start + review_holdout),
+                "an early exit before the jobs are read",
+                script.replace(start, start + early_exit),
             ),
             # Scripts that behave on the runner as they do not in a test.
             (
@@ -756,22 +770,38 @@ class PolicyTableTest(WorkflowTest):
         del self.jobs["lint"]["outputs"]
         self.assert_caught("outputs")
 
-    def test_excuse_of_the_table_that_no_fixed_output_backs(self) -> None:
-        # The table is changed to excuse a skipped Bazel job by a new output
-        # of the lint job, the job is regenerated, and the output is a
-        # constant. Only `EXCUSE_OUTPUTS` holds an output to the classifier.
+    def test_a_new_excuse_of_the_table_is_held_like_the_others(self) -> None:
+        # The table is changed to excuse a skipped Bazel job by another
+        # output, and the job is regenerated. The lint job's output of that
+        # name must then be the classifying step's: a constant is rejected.
         changed = wiring.GateJob(
-            "TOOLCHAIN_GATE_RESULT", ("lint", "docs_only", "HAS_CODE")
+            "TOOLCHAIN_GATE_RESULT",
+            wiring.Excuse("docs", "docs_only", "HAS_CODE"),
         )
         with mock.patch.dict(wiring.GATE_JOBS, {"toolchain-gate": changed}):
             self.jobs[wiring.AGGREGATOR] = wiring.canonical_aggregator()
-            self.jobs["lint"]["outputs"]["docs_only"] = "false"
-            self.assert_caught(
-                "outputs", "the output `docs_only` of job `lint`"
-            )
+            outputs = self.jobs["lint"]["outputs"]
+            outputs["docs_only"] = "false"
+            self.assert_caught("outputs", "output `docs_only` of job `lint`")
             self.assertEqual(len(self.errors()), 1, self.errors())
+            outputs["docs_only"] = "${{ steps.changes.outputs.docs }}"
+            self.assertEqual(self.errors(), [])
+            self.assertEqual(
+                self.jobs[wiring.AGGREGATOR]["steps"][0]["env"]["HAS_CODE"],
+                "${{ needs.lint.outputs.docs_only }}",
+            )
         self.setUp()
         self.assertEqual(self.errors(), [])
+
+    def test_an_excuse_two_jobs_share_is_one_variable(self) -> None:
+        shared = wiring.Excuse("code", "has_code", "HAS_CODE")
+        table = {
+            "toolchain-gate": wiring.GateJob("TOOLCHAIN_GATE_RESULT", shared),
+            "tidy": wiring.GateJob("TIDY_RESULT", shared, True),
+        }
+        with mock.patch.dict(wiring.GATE_JOBS, table):
+            self.assertEqual(wiring.excuses(), [shared])
+            self.assertNotIn("HAS_CPP", wiring.aggregator_env())
 
     def test_the_two_outputs_are_not_exchanged(self) -> None:
         outputs = self.jobs["lint"]["outputs"]
@@ -802,9 +832,9 @@ class ClassifierTest(WorkflowTest):
         self.assertLessEqual(set(self.lint), wiring.CLASSIFIER_JOB_KEYS)
 
     def test_checkout_of_the_head_instead_of_the_merge(self) -> None:
-        # The second review's holdout. `HEAD^1` is then the previous commit
-        # of the branch, and a last commit that touches only documentation
-        # classifies the whole pull request as documentation.
+        # `HEAD^1` is then the previous commit of the branch, and a last
+        # commit that touches only documentation classifies the whole pull
+        # request as documentation.
         self.checkout["with"]["ref"] = (
             "${{ github.event.pull_request.head.sha }}"
         )
@@ -859,8 +889,8 @@ class ClassifierTest(WorkflowTest):
             "name": "Prepare",
             "run": 'echo "$PWD/fork/ci" >> "$GITHUB_PATH"\n',
         }
-        # A step between the checkout and the classifier (the second review's
-        # holdout: it puts a directory of the checkout on the PATH).
+        # A step between the checkout and the classifier. This one puts a
+        # directory of the checkout on the PATH.
         self.steps.insert(1, dict(setup))
         self.assert_caught("classifier", "must start with the fixed checkout")
         # A step in front of the checkout.
@@ -913,8 +943,10 @@ class ClassifierTest(WorkflowTest):
         self.assertEqual(self.errors(), [])
 
     def test_job_keys_that_change_how_a_step_runs(self) -> None:
-        # The second review's holdout: each of these was accepted, and with
-        # `BASH_ENV` the fixed step text reports `code=false`.
+        # A key outside the allowed ones is refused whatever its value, the
+        # empty `env` included. Most of these change how the fixed steps run:
+        # with `BASH_ENV` set to a file that defines a function `python3`, the
+        # classifying step reports `code=false` for a diff with code.
         for key, value in (
             ("env", {"BASH_ENV": "fork/ci/profile.sh"}),
             ("env", {"PYTHONPATH": "fork/ci"}),
@@ -1050,14 +1082,50 @@ class OtherNamesTest(WorkflowTest):
             "Gate  Result",
             "gate result",
             "GATE RESULT",
-            "Gate Result",
+            # A no-break space between the words.
+            "Gate\u00a0Result",
             "Gate Result (lint)",
             "The Gate Result",
+            "'Gate Result'",
+            "lint/Gate Result",
+            # Punctuation next to the name does not make it another word.
+            "Gate Result.",
+            "Gate Result-2",
+            "(Gate Result)",
         ):
             with self.subTest(name=name):
                 self.setUp()
                 self.jobs["lint"]["name"] = name
                 self.assert_caught("other-job", "job `lint`")
+
+    def test_names_that_only_hold_the_letters_of_the_required_name(
+        self,
+    ) -> None:
+        # The name is looked for as whole words. Upstream's workflow files
+        # are read too, and a job of theirs named like one of these must not
+        # fail the lint job here. A letter, a digit or an underscore next to
+        # the name makes it another word, on either side and in any script.
+        for name in (
+            "Aggregate Result",
+            "Gate Results",
+            "Gate Result2",
+            "2Gate Result",
+            "Gate Result_",
+            "_Gate Result",
+            "Gate Result\u00e9",
+            "\u00e9Gate Result",
+        ):
+            with self.subTest(name=name):
+                self.setUp()
+                self.jobs["lint"]["name"] = name
+                self.workflows[OTHER_WORKFLOW]["jobs"]["build"]["name"] = name
+                self.assertEqual(self.errors(), [])
+
+    def test_copy_of_the_aggregator_in_another_workflow(self) -> None:
+        self.workflows[OTHER_WORKFLOW]["jobs"]["build"] = copy.deepcopy(
+            self.aggregator
+        )
+        self.assert_caught("other-job", f"job `build` of {OTHER_WORKFLOW}")
 
     def test_other_workflow_with_the_required_name(self) -> None:
         self.assertEqual(self.errors(), [])
@@ -1417,7 +1485,8 @@ class CommandLineTest(unittest.TestCase):
         self.assertIn("check_gate_wiring: OK", done.stdout)
         # The line says what was read, and how many files.
         self.assertIn(
-            f"in the {len(_WORKFLOWS)} workflow files contains `Gate Result`",
+            f"in the {len(_WORKFLOWS)} workflow files holds `Gate Result` as "
+            "whole words",
             done.stdout,
         )
         self.assertNotIn("live ruleset", done.stdout)

@@ -12,11 +12,13 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # Usage: python3 -B fork/ci/check_pr_policy_test.py
 
+import json
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -279,6 +281,282 @@ class OwnChangesTest(RepoTest):
         ok, message = self.check(self.base)
         self.assertTrue(ok, message)
         self.assertIn("0 source lines", message)
+
+
+NOW = datetime(2026, 12, 14, 12, 0, 0, tzinfo=timezone.utc)
+
+
+def stamp(hours_ago: float) -> str:
+    """Return the GitHub timestamp of a moment that many hours before NOW."""
+    return (NOW - timedelta(hours=hours_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def facts(
+    number: int = 50,
+    hours_old: float = 1,
+    others: tuple[tuple[int, float, bool], ...] = (),
+) -> policy.Facts:
+    """Return facts for pull request `number`; `others` are open pull
+    requests as `(number, hours old, draft)`."""
+    return policy.facts_from(
+        {
+            "pull": {"number": number, "created_at": stamp(hours_old)},
+            "open": [
+                {"number": n, "created_at": stamp(age), "draft": draft}
+                for n, age, draft in ((number, hours_old, False), *others)
+            ],
+        },
+        NOW,
+    )
+
+
+class AgeTest(unittest.TestCase):
+    def test_the_cap_is_this(self) -> None:
+        self.assertEqual(policy.AGE_CAP_HOURS, 168)
+
+    def test_at_the_cap_and_one_second_over(self) -> None:
+        ok, message = policy.age_rule(facts(hours_old=168))
+        self.assertTrue(ok, message)
+        self.assertIn("age: OK (created 2026-12-07T12:00:00Z", message)
+        self.assertIn("after 2026-12-14T12:00:00Z fails", message)
+        ok, message = policy.age_rule(facts(hours_old=168 + 1 / 3600))
+        self.assertFalse(ok)
+        self.assertTrue(message.startswith("BLOCKED (expired)"), message)
+        self.assertIn("168 hours ago", message)
+        self.assertIn("close it", message)
+        self.assertIn("More commits here cannot clear this", message)
+
+    def test_a_young_and_an_old_pull_request(self) -> None:
+        self.assertTrue(policy.age_rule(facts(hours_old=0))[0])
+        ok, message = policy.age_rule(facts(hours_old=300))
+        self.assertFalse(ok)
+        self.assertIn("300 hours ago", message)
+
+    def test_timestamps(self) -> None:
+        self.assertEqual(
+            policy.parse_time("2026-12-07T08:09:10Z"),
+            datetime(2026, 12, 7, 8, 9, 10, tzinfo=timezone.utc),
+        )
+        for bad in ("2026-12-07T08:09:10", "2026-12-07", "", None, 5, "Z"):
+            with self.subTest(value=bad):
+                with self.assertRaises(policy.FactsError):
+                    policy.parse_time(bad)
+
+
+class InFlightTest(unittest.TestCase):
+    WORK = ["toolchain/check/x.cpp"]
+
+    def rule(self, *others: tuple[int, float, bool], number: int = 50):
+        return policy.in_flight_rule(
+            facts(number=number, others=others), self.WORK
+        )
+
+    def test_the_cap_is_this(self) -> None:
+        self.assertEqual(policy.IN_FLIGHT_CAP, 4)
+
+    def test_three_older_pass_and_four_block(self) -> None:
+        three = ((41, 5, False), (42, 5, True), (43, 5, False))
+        ok, message = self.rule(*three)
+        self.assertTrue(ok, message)
+        self.assertIn("in flight: OK (3 older", message)
+        ok, message = self.rule(*three, (44, 5, True))
+        self.assertFalse(ok)
+        self.assertTrue(message.startswith("BLOCKED (in flight): 4"), message)
+        for line in (
+            "#41  ready  5 h old",
+            "#42  draft  5 h old",
+            "#44  draft",
+        ):
+            self.assertIn(line, message)
+        self.assertIn("This pull request is #50", message)
+
+    def test_newer_pull_requests_do_not_count(self) -> None:
+        # Ten newer ones, whatever their state: an older one keeps its place.
+        newer = tuple((n, 1, n % 2 == 0) for n in range(51, 61))
+        ok, message = self.rule((41, 5, False), *newer)
+        self.assertTrue(ok, message)
+        self.assertIn("(1 older", message)
+
+    def test_ten_marked_ready_newest_first_do_not_all_pass(self) -> None:
+        # Each is judged at its own run against all the others, drafts
+        # included: only the four oldest pass.
+        everyone = tuple((n, 2, True) for n in range(41, 51))
+        passing = [
+            n
+            for n in range(50, 40, -1)
+            if policy.in_flight_rule(
+                facts(number=n, others=tuple(o for o in everyone if o[0] != n)),
+                self.WORK,
+            )[0]
+        ]
+        self.assertEqual(passing, [44, 43, 42, 41])
+
+    def test_an_expired_pull_request_holds_no_place(self) -> None:
+        old = tuple((n, 169, False) for n in range(41, 47))
+        ok, message = self.rule(*old, (47, 168, False))
+        self.assertTrue(ok, message)
+        self.assertIn("(1 older", message)
+
+    def test_record_and_harness_changes_are_not_held(self) -> None:
+        four = tuple((n, 5, False) for n in range(41, 45))
+        for paths, held in (
+            (["fork/STATUS.md"], False),
+            (["fork/ci/check_pr_policy.py", "AGENTS.md"], False),
+            (
+                [".github/workflows/fork_ci.yaml", ".claude/settings.json"],
+                False,
+            ),
+            ([".agents/skills/x/SKILL.md", "fork/rulebook.md"], False),
+            (["fork/STATUS.md", "toolchain/check/x.cpp"], True),
+            (["fork/conformance/programs/a.carbon"], True),
+            (["fork/ci"], True),
+            (["fork/STATUS.md.bak"], True),
+            ([".github/workflows/other.yaml"], True),
+            ([], True),
+        ):
+            with self.subTest(paths=paths):
+                ok, message = policy.in_flight_rule(facts(others=four), paths)
+                self.assertEqual(ok, not held, message)
+        ok, message = policy.in_flight_rule(facts(others=four), ["AGENTS.md"])
+        self.assertIn("changes only record or harness files", message)
+
+
+class FactsTest(RepoTest):
+    FAKE_GH = """#!/usr/bin/env python3
+import json, os, sys, urllib.parse
+root = os.environ["FAKE_GH_DIR"]
+with open(os.path.join(root, "calls.log"), "a") as log:
+    log.write(" ".join(sys.argv[1:]) + "\\n")
+url = urllib.parse.urlsplit(sys.argv[2])
+query = dict(urllib.parse.parse_qsl(url.query))
+path = os.path.join(root, url.path.replace("/", "_") + ".json")
+if not os.path.exists(path):
+    sys.exit("gh: Not Found (HTTP 404)")
+data = json.load(open(path))
+if "page" in query:
+    size, page = int(query["per_page"]), int(query["page"])
+    data = data[(page - 1) * size : page * size]
+print(json.dumps(data))
+"""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.api = self.tmp / "api"
+        self.api.mkdir()
+        bin_dir = self.tmp / "bin"
+        bin_dir.mkdir()
+        (bin_dir / "gh").write_text(self.FAKE_GH, "utf-8")
+        (bin_dir / "gh").chmod(0o755)
+        self.env = {
+            **os.environ,
+            "PATH": f"{bin_dir}:{os.environ.get('PATH', '/usr/bin:/bin')}",
+            "FAKE_GH_DIR": str(self.api),
+            "GITHUB_REPOSITORY": "o/r",
+            "PR_NUMBER": "50",
+        }
+        self.head = self.commit({"src/new.cpp": lines(5)})
+
+    def respond(self, hours_old: float, others: int) -> None:
+        now = datetime.now(timezone.utc)
+
+        def at(hours: float) -> str:
+            return (now - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        pull = {
+            "number": 50,
+            "created_at": at(hours_old),
+            "base": {"ref": "trunk"},
+        }
+        listing = [pull] + [
+            {"number": n, "created_at": at(1), "draft": True}
+            for n in range(1, others + 1)
+        ]
+        (self.api / "repos_o_r_pulls_50.json").write_text(
+            json.dumps(pull), "utf-8"
+        )
+        (self.api / "repos_o_r_pulls.json").write_text(
+            json.dumps(listing), "utf-8"
+        )
+
+    def run_script(self, *args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, "-I", "-B", str(SCRIPT), "--repo", str(self.repo)]
+            + ["--check", self.base, self.head, *args],
+            capture_output=True,
+            text=True,
+            env=self.env,
+            check=False,
+        )
+
+    def test_all_three_caps_are_printed(self) -> None:
+        self.respond(hours_old=2, others=2)
+        done = self.run_script()
+        self.assertEqual(done.returncode, 0, done)
+        for line in ("size: OK", "age: OK", "in flight: OK (2 older"):
+            self.assertIn(line, done.stdout)
+        calls = (self.api / "calls.log").read_text("utf-8").splitlines()
+        self.assertEqual(
+            calls,
+            [
+                "api repos/o/r/pulls/50",
+                "api repos/o/r/pulls?state=open&base=trunk&per_page=100&page=1",
+            ],
+        )
+
+    def test_an_old_pull_request_fails_and_still_prints_the_others(
+        self,
+    ) -> None:
+        self.respond(hours_old=200, others=0)
+        done = self.run_script()
+        self.assertEqual(done.returncode, 1, done)
+        self.assertIn("size: OK", done.stdout)
+        self.assertIn("BLOCKED (expired)", done.stdout)
+        self.assertIn("in flight: OK", done.stdout)
+
+    def test_every_page_of_open_pull_requests_is_read(self) -> None:
+        self.respond(hours_old=2, others=120)
+        done = self.run_script()
+        self.assertEqual(done.returncode, 1, done)
+        self.assertIn("BLOCKED (in flight): 49 pull requests", done.stdout)
+        calls = (self.api / "calls.log").read_text("utf-8").splitlines()
+        self.assertEqual(len(calls), 3, calls)
+
+    def test_facts_that_cannot_be_read_block(self) -> None:
+        done = self.run_script()
+        self.assertEqual(done.returncode, 1, done)
+        self.assertIn("BLOCKED (facts not read)", done.stdout)
+        self.assertIn("Re-run this job", done.stdout)
+        self.respond(hours_old=2, others=0)
+        (self.api / "repos_o_r_pulls.json").write_text('{"x": 1}', "utf-8")
+        done = self.run_script()
+        self.assertEqual(done.returncode, 1, done)
+        self.assertIn("BLOCKED (facts not read)", done.stdout)
+
+    def test_without_a_pull_request_only_the_size_is_checked(self) -> None:
+        del self.env["PR_NUMBER"]
+        done = self.run_script()
+        self.assertEqual(done.returncode, 0, done)
+        self.assertEqual(done.stdout.count("\n"), 1, done.stdout)
+        self.assertIn("size: OK", done.stdout)
+
+    def test_facts_from_a_file(self) -> None:
+        path = self.tmp / "facts.json"
+        path.write_text(
+            json.dumps(
+                {
+                    "pull": {"number": 9, "created_at": "2020-01-01T00:00:00Z"},
+                    "open": [],
+                }
+            ),
+            "utf-8",
+        )
+        done = self.run_script("--facts", str(path))
+        self.assertEqual(done.returncode, 1, done)
+        self.assertIn("BLOCKED (expired)", done.stdout)
+        path.write_text('{"pull": {}}', "utf-8")
+        done = self.run_script("--facts", str(path))
+        self.assertEqual(done.returncode, 1, done)
+        self.assertIn("BLOCKED (facts not read)", done.stdout)
 
 
 class CommandLineTest(RepoTest):

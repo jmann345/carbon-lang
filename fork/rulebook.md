@@ -59,8 +59,11 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
 -   **R4. Small, orthogonal PRs with real unit tests.** A PR's own changes hold
     at most 400 source lines and 1,200 test lines: `Fork CI` fails above that
     (`fork/ci/check_pr_policy.py` says what is counted; the commits that an
-    upstream-sync merge brings are not). Split a PR instead of growing it. Do
-    not stack multi-PR queues. Add C++ `*_test.cpp` unit tests for
+    upstream-sync merge brings are not). Split a PR instead of growing it. A
+    PR has 168 hours from its creation to land, and at most 4 are in flight
+    at once, drafts included (the same script; a PR past its time is closed
+    and the work continues in a new, smaller one). Do not stack multi-PR
+    queues. Add C++ `*_test.cpp` unit tests for
     new compiler invariants alongside `file_test` and conformance coverage.
 -   **R5. Keep compiler source free of fork paperwork.** Never add `D-xxx`,
     `W-nnn`/`W-nnnn`, `F-nnn`, or `fork/.../plan.md` citations inside

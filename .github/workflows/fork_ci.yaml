@@ -138,8 +138,13 @@ jobs:
             --check-diff "$BASE" HEAD \
             --check-workflows fork/ci/tracked_workflows.txt
 
-      - name: Pull request size cap (base-revision script when present)
+      - name: Pull request caps (base-revision script when present)
         if: github.event_name == 'pull_request'
+        env:
+          # The script reads the pull request's age and the open pull
+          # requests with `gh api` when it is told which one it judges.
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
           # The base and the pull request's own head are the two parents of

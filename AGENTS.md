@@ -21,8 +21,10 @@ here through pull requests and PR review comments under the owner's account.
     fresh-context `PASS` that covers the head
     ([fork/process.md](/fork/process.md), "Who reviews").
 -   Never execute the review skill in your own context. Start a fresh agent with
-    an empty context and give it exactly this message, with the mode and the
-    number filled in and nothing added:
+    an empty context and give it exactly this message, with the mode, the number
+    and the repositories filled in and nothing added. The last line lists the
+    repositories that your session may read besides this one, or says `none`;
+    the reviewer reads no other repository:
 
     ```text
     Run `git fetch origin +refs/heads/trunk:refs/remotes/origin/trunk`, read
@@ -32,6 +34,7 @@ here through pull requests and PR review comments under the owner's account.
 
     Mode: <design-gate or code-review>
     Pull request number: <n>
+    Readable repositories: <owner/name, ... or none>
     ```
 
 -   Post every record that comes back, verbatim, as a pull-request comment.

@@ -98,9 +98,9 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     or another agent's branch. Use merge commits only — never squash, rebase,
     amend, or force-push pushed PR history.
 -   **R8. Disjoint lane locking.** Open PRs' `Touches:` lines are the live file
-    lock. Before writing code, check open PRs to confirm no active PR owns the
-    files you need, then open a Draft PR listing `Touches:` paths to claim your
-    lane.
+    lock; a PR past the 168 hours of R4 holds none. Before writing code, check
+    open PRs to confirm no active PR owns the files you need, then open a Draft
+    PR listing `Touches:` paths to claim your lane.
 -   **R9. Never use the owner's machine for builds; keep upstream workflows
     untouched.** Heavy C++/LLVM/Bazel builds run exclusively on GitHub-hosted
     `Fork CI` (or optional Google Cloud Build backup in `fork/ci/README.md`).

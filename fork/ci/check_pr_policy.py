@@ -70,11 +70,14 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #     trailer and the review have to catch;
 #   - whether a file named `*_test.*` is a test, and generated files that are
 #     not listed above;
+#   - a clone's own `$GIT_DIR/info/attributes`, which also decides what git
+#     takes as binary. A fresh clone in CI has none;
 #   - the time between the last run and the merge, the age of a branch before
 #     its pull request is opened, and work on a branch that has no pull
 #     request;
 #   - the same work opened again as a new pull request, which starts a new
-#     168 hours: the review of the new one has to ask what was cut.
+#     168 hours: the new one names the one it continues, and its review asks
+#     what was cut (Step 0 of the review skill).
 #
 # Usage:
 #   check_pr_policy.py [--repo DIR] --check BASE HEAD
@@ -109,9 +112,10 @@ IN_FLIGHT_CAP = 4
 # A pull request that changes nothing else is not held by the in-flight cap:
 # the records and the harness must always be repairable. The list is the
 # record files directly under `fork/`, `AGENTS.md`, and the harness files
-# that `check_oracle_integrity.py` protects outside `fork/ci/`. It is kept
-# in step with that list by hand: this file runs alone, from the base
-# revision, and imports nothing of the repository.
+# that `check_oracle_integrity.py` protects outside `fork/ci/`. This file
+# runs alone, from the base revision, and imports nothing of the repository,
+# so the list is a copy: a test holds that every path the guard protects is
+# in it.
 HARNESS_FILES = frozenset(
     {
         ".github/workflows/fork_ci.yaml",
@@ -263,10 +267,12 @@ def added_lines(
         return (
             "git took these files as binary by their content, and the merge "
             f"base does not mark them binary: {', '.join(by_content)}\n"
-            "The `.gitattributes` of the merge base gives these paths a "
-            "diff driver or `!diff`, so git tests the content. Remove the "
-            "NUL bytes, or land a pull request first that marks the paths "
-            "`binary`."
+            "One of two causes. The `.gitattributes` of the merge base "
+            "gives the path a diff driver or `!diff`, so git tests the "
+            "content: remove the NUL bytes. Or the merge base marks the "
+            "file binary under the name this pull request moves it away "
+            "from: keep the name. In both cases a pull request that lands "
+            "first can mark the new paths `binary`."
         )
     return lines, len(binary), moved_from
 
@@ -361,9 +367,11 @@ def age_rule(facts: Facts) -> tuple[bool, str]:
         f"has {AGE_CAP_HOURS} hours to land.\n"
         "What to do next: close it. Decide what the smallest next step of "
         "this work is and open a new pull request for that step alone; it "
-        "needs its own review. If this one stayed open because new problems "
-        "kept turning up, each of them is a pull request of its own. More "
-        "commits here cannot clear this, and no label does.",
+        "names this one and needs its own review. If this one stayed open "
+        "because new problems kept turning up, each of them is a pull "
+        "request of its own. More commits here cannot clear this, and no "
+        "label does. Past its time this pull request holds no `Touches:` "
+        "lock (rulebook R8).",
     )
 
 
@@ -415,11 +423,13 @@ def in_flight_rule(facts: Facts, paths: list[str]) -> tuple[bool, str]:
         f"This pull request is #{facts.number}. It passes once fewer than "
         f"{IN_FLIGHT_CAP} of them remain: one stops counting when it merges, "
         f"is closed, or is {AGE_CAP_HOURS} hours old.\n"
-        "What to do next: help one of them land (review it, fix its failing "
-        "check), or close one that is abandoned, then re-run this job. If "
-        "they wait for this pull request, close one of them until this one "
-        "lands; a reopened pull request keeps its number. Do not add work "
-        "to this pull request while it waits.",
+        "What to do next: if one of them is yours, land it or close it, "
+        "then re-run this job; one of yours that waits for this pull "
+        "request can be closed until this one lands, and a reopened pull "
+        "request keeps its number. If none is yours, review one of them or "
+        "ask on it: do not push to another agent's branch (rulebook R7) "
+        "and do not close another agent's pull request. Do not add work to "
+        "this pull request while it waits.",
     )
 
 
@@ -480,6 +490,8 @@ def fetch_facts(slug: str, number: str, now: datetime) -> Facts:
         base = pull["base"]["ref"]
     except (KeyError, TypeError) as error:
         raise FactsError("the pull request has no base branch") from error
+    if not isinstance(base, str) or not base:
+        raise FactsError("the pull request has no base branch")
     open_pulls: list[Any] = []
     page = 1
     while True:

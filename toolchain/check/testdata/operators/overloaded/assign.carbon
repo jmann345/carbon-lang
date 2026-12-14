@@ -84,10 +84,9 @@ library "[[@TEST_NAME]]";
 
 import library "types";
 
-fn F(ref p: Plain, ref n: i32, ref t: (i32, i32)) {
+fn F(ref p: Plain, ref t: (i32, i32)) {
   //@dump-sem-ir-begin
   p = {.n = 1};
-  n = 2;
   t = (3, 4);
   //@dump-sem-ir-end
 }
@@ -244,7 +243,7 @@ fn F(ref a: C, x: X) {
   a = x;
 }
 
-// --- fail_todo_builtin_type_does_not_impl_assign.carbon
+// --- builtin_type_impls_assign.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -252,7 +251,7 @@ fn AssignSame[T: Core.Assign](ref dst: T, src: T) {
   dst = src;
 }
 
-// TODO: The design provides impls for built-in types, so this call is valid.
+// `i32` implements `Core.AssignWith(i32)`, so it satisfies `Core.Assign`.
 fn F(ref n: i32) {
   // CHECK:STDERR:        ╭─┤ fail_todo_builtin_type_does_not_impl_assign.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │ fn AssignSame[T: Core.Assign](ref dst: T, src: T) {

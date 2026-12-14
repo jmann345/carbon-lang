@@ -253,6 +253,29 @@ class SizeTest(RepoTest):
         self.assertFalse(ok)
         self.assertIn("4501 added source lines", message)
 
+    def test_a_diff_driver_in_the_base_does_not_hide_a_file(self) -> None:
+        for line in ("*.cpp diff=cpp", "*.cpp diff=nosuch", "*.cpp !diff"):
+            with self.subTest(attributes=line):
+                base = self.commit(
+                    {".gitattributes": line + "\n"}, parent=self.base
+                )
+                head = self.commit(
+                    {"src/big.cpp": b"// \x00\n" + lines(4999).encode()},
+                    parent=base,
+                )
+                ok, message = self.check(head, base=base)
+                self.assertFalse(ok)
+                self.assertTrue(
+                    message.startswith("BLOCKED (diff not read)"), message
+                )
+                self.assertIn("binary by their content", message)
+                self.assertIn("src/big.cpp", message)
+                # Without the NUL byte the file is counted as it is.
+                head = self.commit({"src/big.cpp": lines(5000)}, parent=base)
+                self.assertIn(
+                    "5000 added source lines", self.check(head, base=base)[1]
+                )
+
     def test_an_image_the_base_does_not_mark_is_counted_as_text(self) -> None:
         head = self.commit({"docs/shot.png": b"\x89PNG\n" + b"\x00\n" * 500})
         ok, message = self.check(head)
@@ -605,6 +628,15 @@ class CommandLineTest(RepoTest):
         done = self.run_script(self.big, GITHUB_REPOSITORY="o/r")
         self.assertEqual(done.returncode, 1, done)
         self.assertEqual(self.calls(), [])
+
+    def test_a_name_that_is_not_utf8_is_printed(self) -> None:
+        name = os.fsdecode(b"src/\xfcber.cpp")
+        head = self.commit({name: lines(500)}, parent=self.base)
+        # In a UTF-8 locale Python encodes what it prints strictly.
+        done = self.run_script(head, LC_ALL="C.UTF-8")
+        self.assertEqual(done.returncode, 1, done)
+        self.assertIn("BLOCKED (size)", done.stdout)
+        self.assertIn("ber.cpp 500", done.stdout)
 
     def test_all_three_caps_are_printed(self) -> None:
         self.respond(others=2)

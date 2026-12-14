@@ -29,7 +29,9 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # A file is binary only when the `.gitattributes` of the merge base marks it
 # (`binary` or `-diff`). Every other file is counted as text whatever bytes
 # it holds, so a NUL byte hides nothing, and neither does a `.gitattributes`
-# that the pull request brings. Trunk marks nothing binary today: an image
+# that the pull request brings. Where the merge base gives a path a diff
+# driver, git tests the content again: a file it then takes as binary fails
+# the run. Trunk marks nothing binary today: an image
 # counts one source line for each newline byte in it, and a pull request that
 # needs a large one lands the attribute line in a pull request before it.
 #
@@ -76,10 +78,12 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #   check_pr_policy.py [--repo DIR] --check BASE HEAD
 
 import argparse
+import io
 import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -173,57 +177,87 @@ def kind(path: str) -> str:
     return "source"
 
 
+def git_failure(done: subprocess.CompletedProcess[str]) -> str:
+    """Return what a failed git command said, and the usual causes."""
+    return (
+        f"git said: {done.stderr.strip() or f'exit status {done.returncode}'}\n"
+        "The usual causes: a clone that does not hold the merge base (fetch "
+        "the whole history of both branches), and a git older than 2.41, "
+        "which has no `--attr-source`."
+    )
+
+
 def added_lines(
     repo: Path, base: str, head: str
 ) -> tuple[dict[str, int], int] | str:
     """Return the lines added per path and the number of binary files.
 
     One diff, from the merge base of `base` and `head` to `head`. A file
-    that the merge base marks binary counts 0. Returns what git said when
-    git fails.
+    that the merge base marks binary counts 0. Returns the cause when the
+    diff cannot be read.
     """
     found = git(repo, ["merge-base", base, head])
     if found.returncode != 0:
-        return found.stderr.strip() or "the two commits have no merge base"
+        return git_failure(found)
     merge_base = found.stdout.strip()
     with tempfile.TemporaryDirectory() as tmp:
         unmarked = Path(tmp) / "attributes"
         unmarked.write_text(TEXT_UNLESS_MARKED, "utf-8")
+        # The merge base decides what is binary: not the bytes of a file,
+        # and not the pull request's `.gitattributes`.
+        attributes = [
+            "-c",
+            f"core.attributesFile={unmarked}",
+            f"--attr-source={merge_base}",
+        ]
         stat = git(
             repo,
-            [
-                # The merge base decides what is binary: not the bytes of a
-                # file, and not the pull request's `.gitattributes`.
-                "-c",
-                f"core.attributesFile={unmarked}",
-                f"--attr-source={merge_base}",
-                "diff",
-                "--numstat",
-                "-z",
-                "-M",
-                "--no-ext-diff",
-                "--no-textconv",
-                merge_base,
-                head,
-            ],
+            [*attributes, "diff", "--numstat", "-z", "-M", "--no-ext-diff"]
+            + ["--no-textconv", merge_base, head],
         )
-    if stat.returncode != 0:
-        return stat.stderr.strip() or f"git diff exited {stat.returncode}"
-    lines: dict[str, int] = {}
-    binary = 0
-    fields = iter(stat.stdout.split("\0"))
-    for entry in fields:
-        if not entry:
-            continue
-        added, _, path = entry.split("\t", 2)
-        if not path:
-            # A moved file: the old name and the new one follow.
-            next(fields, "")
-            path = next(fields, "")
-        # A binary file has `-` for its counts.
-        lines[path] = int(added) if added.isdigit() else 0
-        binary += not added.isdigit()
-    return lines, binary
+        if stat.returncode != 0:
+            return git_failure(stat)
+        lines: dict[str, int] = {}
+        binary: list[str] = []
+        fields = iter(stat.stdout.split("\0"))
+        for entry in fields:
+            if not entry:
+                continue
+            added, _, path = entry.split("\t", 2)
+            if not path:
+                # A moved file: the old name and the new one follow.
+                next(fields, "")
+                path = next(fields, "")
+            # A binary file has `-` for its counts.
+            lines[path] = int(added) if added.isdigit() else 0
+            if not added.isdigit():
+                binary.append(path)
+        if not binary:
+            return lines, 0
+        # A diff driver that the merge base gives a path makes git test the
+        # content after all. Only `binary` or `-diff` there counts.
+        marked = git(
+            repo, [*attributes, "check-attr", "-z", "diff", "--", *binary]
+        )
+    if marked.returncode != 0:
+        return git_failure(marked)
+    # Each answer is a path, the attribute and its value.
+    values = marked.stdout.split("\0")[2::3]
+    if len(values) != len(binary):
+        return "git check-attr did not answer for every binary file"
+    by_content = [
+        path for path, value in zip(binary, values) if value != "unset"
+    ]
+    if by_content:
+        return (
+            "git took these files as binary by their content, and the merge "
+            f"base does not mark them binary: {', '.join(by_content)}\n"
+            "The `.gitattributes` of the merge base gives these paths a "
+            "diff driver or `!diff`, so git tests the content. Remove the "
+            "NUL bytes, or land a pull request first that marks the paths "
+            "`binary`."
+        )
+    return lines, len(binary)
 
 
 def size_rule(
@@ -449,11 +483,7 @@ def check(
         return (
             False,
             "BLOCKED (diff not read): check_pr_policy could not read the "
-            f"pull request's diff from {base} to {head}.\n"
-            f"  git said: {diff}\n"
-            "The usual causes: a clone that does not hold the merge base "
-            "(fetch the whole history of both branches), and a git older "
-            "than 2.40, which has no `--attr-source`.",
+            f"pull request's diff from {base} to {head}.\n  {diff}",
         )
     lines, binary = diff
     results = [size_rule(lines, binary, facts is not None and facts.waived)]
@@ -475,6 +505,9 @@ def main() -> int:
         "--check", nargs=2, metavar=("BASE", "HEAD"), required=True
     )
     args = parser.parse_args()
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        # A message can hold a file name that is not UTF-8.
+        sys.stdout.reconfigure(errors="backslashreplace")
     base, head = args.check
     slug = os.environ.get("GITHUB_REPOSITORY", "")
     number = os.environ.get("PR_NUMBER", "")

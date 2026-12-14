@@ -163,7 +163,9 @@ Sync `upstream/trunk` roughly every 2 weeks in clean staging PRs. When upstream
 and fork work overlap, replace the fork's version with upstream's (rulebook R1).
 The PR's description says which upstream commit it merges. Where a conflict is
 not resolved to upstream's side, the merge commit's message gives the reason,
-path by path.
+path by path. A sync is over the size cap of rulebook R4: ask the owner for the
+label `owner-waiver` when the PR is opened, because the Bazel job waits for the
+`lint` job, which fails until the label is set.
 After any sync that adds an upstream workflow file under `.github/workflows/`,
 add the filename to `fork/ci/tracked_workflows.txt` in the PR and run
 `gh workflow list --all` followed by `gh workflow disable` on every workflow

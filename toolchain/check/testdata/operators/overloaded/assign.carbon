@@ -115,6 +115,88 @@ fn F(ref e: E, d: D) {
   //@dump-sem-ir-end
 }
 
+// --- todo_assigned_above_impl.carbon
+
+library "[[@TEST_NAME]]";
+
+class C {
+  var n: i32;
+}
+
+fn MakeC() -> C { return {.n = 1}; }
+
+// TODO: Impl lookup does not find the impl below from here, so this assignment
+// is performed directly and is not diagnosed. A use of any other operator above
+// its impl is an error.
+fn Before(ref c: C) {
+  //@dump-sem-ir-begin
+  c = MakeC();
+  //@dump-sem-ir-end
+}
+
+impl C as Core.AssignWith(C) {
+  fn Op(ref self, other: C) { self.n = other.n; }
+}
+
+fn After(ref c: C) {
+  //@dump-sem-ir-begin
+  c = MakeC();
+  //@dump-sem-ir-end
+}
+
+// --- copyable.carbon
+
+library "[[@TEST_NAME]]";
+
+class K {
+  var n: i32;
+
+  impl as Core.Copy {
+    fn Op(self) -> Self { return {.n = self.n}; }
+  }
+}
+
+impl K as Core.AssignWith(K) {
+  fn Op(ref self, other: K) { self.n = other.n; }
+}
+
+// --- todo_generic_without_assign_constraint.carbon
+
+library "[[@TEST_NAME]]";
+
+import library "copyable";
+
+// TODO: `T` is not required to implement `Core.AssignWith(T)`, so the design
+// rejects this assignment. It is performed directly, also when `T` is `K`.
+fn CopyInto[T: Core.Copy](ref dst: T, src: T) {
+  //@dump-sem-ir-begin
+  dst = src;
+  //@dump-sem-ir-end
+}
+
+fn F(ref a: K, b: K) {
+  CopyInto(ref a, b);
+}
+
+// --- todo_template_dependent.carbon
+
+library "[[@TEST_NAME]]";
+
+import library "copyable";
+
+// TODO: Whether `T` implements `Core.AssignWith(T)` is known when the template
+// is instantiated. The assignment is performed directly for every `T`, also
+// when `T` is `K`.
+fn AssignTemplate[template T: type](ref dst: T, src: T) {
+  //@dump-sem-ir-begin
+  dst = src;
+  //@dump-sem-ir-end
+}
+
+fn F(ref a: K, b: K) {
+  AssignTemplate(ref a, b);
+}
+
 // --- fail_not_assignable.carbon
 
 library "[[@TEST_NAME]]";

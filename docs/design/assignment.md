@@ -273,6 +273,19 @@ Given `var x: T` and `y: U`:
 
 -   The statement `x = y;` is rewritten to `x.(AssignWith(U).Op)(y);`.
 
+> **Fork status (2026-12-14).** The 0.1 toolchain performs this rewrite when
+> impl lookup, at the statement, finds an impl of `AssignWith(U)` for the type
+> of `x`, with `U` the type of `y` as written. Every other assignment is
+> performed directly: the left operand is initialized in place from the right
+> operand, converted to its type. Built-in types have no impls yet, so `i32`
+> does not satisfy `Assign`. Three consequences differ from the rule above and
+> are pinned by tests: a type with an impl for one `U` is still assigned
+> directly from any other right-hand type that converts to it; a checked
+> generic that does not require `AssignWith`, and a template, assign directly
+> whatever type they are given; and an assignment above the declaration of its
+> impl in the same file is direct and is not diagnosed. See fork decision
+> [F-022](/fork/decision-log.md).
+
 ### Arithmetic
 
 ```

@@ -123,8 +123,10 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
 
     // Assignment.
     case CoreIdentifier::AssignWith: {
-      // TODO: This is not yet reached because we don't use the `AssignWith`
-      // interface for assignment yet.
+      // This is reached for an assignment that has a `Core.AssignWith` impl
+      // and a C++ class operand.
+      // TODO: Use this for every assignment to a C++ class, so that its
+      // `operator=` is called.
       CARBON_CHECK(op_name == CoreIdentifier::Op);
       return clang::OO_Equal;
     }

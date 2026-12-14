@@ -29,12 +29,15 @@ fresh-context reviewers.
     lock), cut `dev/<topic>` from `trunk`, and open a Draft PR listing
     `Touches:`, your agent/session id, and a concise plan (under 100 lines) in
     the PR body. Do not commit `fork/*/plan.md` files. Opening the PR, as a
-    draft too, starts the 168 hours of rulebook R4 and takes one of the 4
-    places in flight. When `Fork CI` reports `BLOCKED (expired)`, the author
-    closes the PR, which ends its `Touches:` lock, and continues in a new,
-    smaller PR. A PR that waits for the owner (an escalation, the waiver
-    label of an upstream sync) is closed the same way when its time runs out
-    and opened anew once the owner has answered.
+    draft too, starts the 168 hours of rulebook R4. While 4 older PRs are open
+    and within their time, `Fork CI` holds a new one that is not harness-only,
+    and its 168 hours run while it waits: open it when it can be worked on. A
+    PR past its 168 hours holds no `Touches:` lock and cannot pass `Fork CI`,
+    whether or not a run has reported `BLOCKED (expired)` (a draft runs no
+    job). Its author closes it and continues in a new, smaller PR that names
+    it. A PR that waits for the owner (an escalation, the waiver label of an
+    upstream sync) is closed the same way when its time runs out and opened
+    anew once the owner has answered.
 2.  **Design brief and Design Gate (before code under `toolchain/` or
     `core/`):** Put a design brief in the Draft PR body, as a section headed
     `## Design brief`: the invariant the change establishes, the data model,

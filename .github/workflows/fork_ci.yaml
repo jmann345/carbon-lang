@@ -27,11 +27,13 @@
 #          job, holds the policy table, requires the job below to equal the
 #          one generated from it, and checks the triggers, the checkout and
 #          the step that classify the diff, and the ruleset record.
-#   - Manual `deep-verify` mode (unmeasured until first trunk dispatch):
+#   - Manual `deep-verify` mode:
 #       - Compiler ASan (--config=asan), Opt tests (-c opt), conformance under
 #         LLVM -O2 (--optimize=speed --verify-llvm-ir), and macOS verification.
-#   - Manual `autoupdate` mode (unmeasured until first trunk dispatch):
+#   - Manual `autoupdate` mode:
 #       - Regenerates golden CHECK lines and uploads autoupdate.patch artifact.
+#   Both manual modes run on the ref they are dispatched on, so a branch can
+#   be verified before it merges.
 #
 # Triggers only on PRs against `trunk` and on a manual `workflow_dispatch`
 # (never `push` or `schedule`). A draft PR starts a run in which every job is

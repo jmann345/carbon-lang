@@ -121,8 +121,10 @@ deliberations are archived in git history at commit `cb7821735`.
     C++ and `y` of a type that is not symbolic calls the `operator=` that C++
     overload resolution selects. C++ decides which right operands are
     accepted: a conversion to the class that only a Carbon `ImplicitAs` impl
-    provides is not applied (`y as Cpp.C` applies it), and a right operand
-    whose type has no C++ mapping is an error. A field of such a type in an
+    provides is not applied (`y as Cpp.C` applies it). When C++ has no
+    candidate, which includes a right operand whose type has no C++ mapping, a
+    Carbon impl of `Core.AssignWith` for the pair is called if there is one,
+    and the statement is an error otherwise. A field of such a type in an
     imported union is assigned the same way, which for a non-trivial
     `operator=` needs the field to be the active member, as in C++
     (`docs/design/unions.md`, "Writes"). Assigned directly, as before: a C++

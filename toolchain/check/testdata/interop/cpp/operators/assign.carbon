@@ -243,11 +243,16 @@ impl Cpp.N as Core.AssignWith(bool) {
   fn Op(ref self, other: bool) { self.n = if other then 1 else 0; }
 }
 
-// C++ has no `operator=` of `N` that takes a `bool`, and the Carbon impl is
-// called.
-fn F(ref a: Cpp.N) {
+impl Cpp.N as Core.AssignWith((i32, i32)) {
+  fn Op(ref self, other: (i32, i32)) { self.n = other.0; }
+}
+
+// C++ has no `operator=` of `N` that takes a `bool`, and a tuple object has no
+// C++ type, so C++ has no candidate for either. The Carbon impl is called.
+fn F(ref a: Cpp.N, t: (i32, i32)) {
   //@dump-sem-ir-begin
   a = true;
+  a = t;
   //@dump-sem-ir-end
 }
 
@@ -671,7 +676,8 @@ struct N {
 };
 ''';
 
-// A tuple object has no C++ type.
+// A tuple object has no C++ type, so C++ has no candidate, and there is no
+// Carbon impl.
 fn F(ref a: Cpp.N, t: (i32, i32)) {
   // CHECK:STDERR:        ╭─┤ fail_right_operand_without_cpp_type.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   a = t;

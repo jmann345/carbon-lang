@@ -281,7 +281,9 @@ Given `var x: T` and `y: U`:
 > ([operator interoperability](interoperability/README.md#the-operator-interoperability-model)).
 > C++ decides which right operands that assignment accepts: a conversion to
 > the class that only a Carbon `ImplicitAs` impl provides is not applied, and
-> `x = y as Cpp.C` applies it. Every other assignment is
+> `x = y as Cpp.C` applies it. When C++ has no candidate, an impl of
+> `AssignWith(U)` for the C++ type is called if there is one. Every other
+> assignment is
 > performed directly: the left operand is initialized in place from the right
 > operand, converted to its type. Built-in types have no impls yet, so `i32`
 > does not satisfy `Assign`. Three consequences differ from the rule above and

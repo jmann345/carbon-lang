@@ -348,7 +348,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: @const.anon = internal constant { ptr, i64 } { ptr @0, i64 57 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @"_Cfn:enclosed.ea29aa373c324d66"() #0 !dbg !88 {
+// CHECK:STDOUT: define i32 @"_Cfn:enclosed.372106884e0e05a1"() #0 !dbg !88 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %a.var = alloca [3 x i32], align 4, !dbg !91
 // CHECK:STDOUT:   %j.var = alloca i32, align 4, !dbg !94
@@ -527,7 +527,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !133 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %fn.call = call i32 @"_Cfn:enclosed.ea29aa373c324d66"(), !dbg !134
+// CHECK:STDOUT:   %fn.call = call i32 @"_Cfn:enclosed.372106884e0e05a1"(), !dbg !134
 // CHECK:STDOUT:   store i32 %fn.call, ptr @_Cn.Main, align 4, !dbg !135
 // CHECK:STDOUT:   ret void, !dbg !136
 // CHECK:STDOUT: }
@@ -651,7 +651,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: !45 = !DISubroutineType(types: !44)
 // CHECK:STDOUT: !86 = !DIFile(filename: "for_in_local_fn.carbon", directory: "")
 // CHECK:STDOUT: !87 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !86, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !88 = distinct !DISubprogram(linkageName: "_Cfn:enclosed.ea29aa373c324d66", scope: null, file: !86, line: 3, type: !22, spFlags: DISPFlagDefinition, unit: !87)
+// CHECK:STDOUT: !88 = distinct !DISubprogram(linkageName: "_Cfn:enclosed.372106884e0e05a1", scope: null, file: !86, line: 3, type: !22, spFlags: DISPFlagDefinition, unit: !87)
 // CHECK:STDOUT: !91 = !DILocation(line: 4, column: 3, scope: !88)
 // CHECK:STDOUT: !92 = !DILocation(line: 4, column: 26, scope: !88)
 // CHECK:STDOUT: !94 = !DILocation(line: 5, column: 3, scope: !88)

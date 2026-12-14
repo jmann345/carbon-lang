@@ -18,15 +18,24 @@
 #       5. Diff-scoped clangd-tidy on added/modified C++ files, in its own job
 #          beside the Bazel job and in batches of 12 files per clangd server
 #          (a single server over a few hundred files exhausts the runner)
-#       6. Always-running `Gate Result` aggregator job for branch rulesets
+#       6. `Gate Result` aggregator job, the one check the `trunk` ruleset
+#          (fork/ci/trunk_ruleset.json) requires. GitHub counts a skipped
+#          check as passing, so the job reports under that exact name only in
+#          a run that executes the gate: a pull_request run of a non-draft PR.
+#          A draft run (every job skipped) and a manual dispatch do not.
+#          The job is generated: fork/ci/check_gate_wiring.py, run in the lint
+#          job, holds the policy table, requires the job below to equal the
+#          one generated from it, and checks the triggers, the checkout and
+#          the step that classify the diff, and the ruleset record.
 #   - Manual `deep-verify` mode (unmeasured until first trunk dispatch):
 #       - Compiler ASan (--config=asan), Opt tests (-c opt), conformance under
 #         LLVM -O2 (--optimize=speed --verify-llvm-ir), and macOS verification.
 #   - Manual `autoupdate` mode (unmeasured until first trunk dispatch):
 #       - Regenerates golden CHECK lines and uploads autoupdate.patch artifact.
 #
-# Triggers ONLY on non-draft PRs against `trunk` and manual `workflow_dispatch`
-# (never `push` or `schedule`), and never runs `git push` from CI.
+# Triggers only on PRs against `trunk` and on a manual `workflow_dispatch`
+# (never `push` or `schedule`). A draft PR starts a run in which every job is
+# skipped. CI never runs `git push`.
 
 name: 'Fork CI'
 
@@ -67,6 +76,14 @@ jobs:
       has_cpp: ${{ steps.changes.outputs.cpp }}
       cpp_files: ${{ steps.changes.outputs.cpp_files }}
     steps:
+      # The `code` and `cpp` outputs of the second step excuse a skipped Bazel
+      # or tidy job in `gate-result`, and that step takes `HEAD^1` as the base
+      # revision, which holds only in this default checkout of the merge.
+      # fork/ci/check_gate_wiring.py requires both steps to equal, as parsed
+      # YAML, the fixed ones (`--print-classifier`), in this place. It allows
+      # this job no `env`, `defaults`, `container`, `strategy` or `services`,
+      # and no action but the two pinned here: an action's `pre` hook would
+      # run before the checkout.
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -102,6 +119,8 @@ jobs:
           python3 -B fork/ci/check_oracle_integrity.py --self-test
           python3 -B fork/ci/check_oracle_integrity.py \
             --check-workflows fork/ci/tracked_workflows.txt
+          uv run --script fork/ci/check_gate_wiring.py
+          uv run --script fork/ci/check_gate_wiring_test.py
 
       - name: Anti-Goodhart PR diff guard (base-revision guard when present)
         if: github.event_name == 'pull_request'
@@ -263,7 +282,26 @@ jobs:
             uvx --with clangd-tidy==1.1.0.post2 clangd-tidy -p . -j 4
 
   gate-result:
-    name: 'Gate Result'
+    # The `trunk` ruleset requires a check named exactly `Gate Result`, and
+    # GitHub accepts a skipped check as passing. On a draft PR every job of
+    # this workflow is skipped, this one included, so the name must not be
+    # `Gate Result` there: the skipped check would stay the newest one on the
+    # head from `gh pr ready` until this job starts in the real run. Measured
+    # on 2026-12-07: GitHub reports a skipped job under its unevaluated name
+    # expression, which is not `Gate Result`; the expression names the draft
+    # case as well, in case that changes. A manual dispatch does not run the
+    # pull-request guard and gets the other name too.
+    #
+    # Do not edit this job by hand. fork/ci/check_gate_wiring.py requires it
+    # to equal, as parsed YAML, the job generated from its policy table: to add
+    # a job to the gate or change when one may be skipped, change the table
+    # there, replace this job with the output of
+    # `check_gate_wiring.py --print-aggregator` (keeping these comments), and
+    # change the copy of the table in check_gate_wiring_test.py.
+    name: >-
+      ${{ github.event_name == 'pull_request' && github.event.pull_request.draft
+      == false && 'Gate Result' || 'Fork CI Summary (draft or manual run, not
+      the merge gate)' }}
     needs: [lint, toolchain-gate, tidy]
     if: >-
       always() && ((github.event_name == 'workflow_dispatch' && inputs.mode ==
@@ -274,31 +312,40 @@ jobs:
     steps:
       - name: Evaluate required gate jobs
         env:
+          EVENT_NAME: ${{ github.event_name }}
           LINT_RESULT: ${{ needs.lint.result }}
-          GATE_RESULT: ${{ needs.toolchain-gate.result }}
+          TOOLCHAIN_GATE_RESULT: ${{ needs.toolchain-gate.result }}
           TIDY_RESULT: ${{ needs.tidy.result }}
+          HAS_CODE: ${{ needs.lint.outputs.has_code }}
           HAS_CPP: ${{ needs.lint.outputs.has_cpp }}
         run: |
+          # Generated by fork/ci/check_gate_wiring.py --print-aggregator from
+          # its policy table. Do not edit: change the table and regenerate.
           set -euo pipefail
-          echo "lint=$LINT_RESULT toolchain-gate=$GATE_RESULT" \
-            "tidy=$TIDY_RESULT has_cpp=$HAS_CPP"
-          if [ "$LINT_RESULT" != "success" ]; then
-            echo "::error::lint job did not succeed ($LINT_RESULT)"
+          # require JOB RESULT EXCUSE PULL_REQUEST_ONLY: the job must have
+          # succeeded. It may be skipped on a pull request when EXCUSE, the
+          # lint job's classification of the diff, is "false", and on a
+          # manual dispatch when PULL_REQUEST_ONLY is "yes".
+          require() {
+            echo "$1=$2"
+            if [ "$2" = success ]; then
+              return 0
+            fi
+            if [ "$2" = skipped ]; then
+              if [ "$EVENT_NAME" = pull_request ] && [ "$3" = false ]; then
+                return 0
+              fi
+              if [ "$EVENT_NAME" = workflow_dispatch ] && [ "$4" = yes ]; then
+                return 0
+              fi
+            fi
+            echo "::error::$1 job did not succeed ($2)"
             exit 1
-          fi
-          if [ "$GATE_RESULT" != "success" ] && [ "$GATE_RESULT" != "skipped" ]; then
-            echo "::error::toolchain-gate job did not succeed ($GATE_RESULT)"
-            exit 1
-          fi
-          # The tidy job may be skipped only when the diff has no C++ files.
-          if [ "$HAS_CPP" = "true" ] && [ "$TIDY_RESULT" != "success" ]; then
-            echo "::error::tidy job did not succeed ($TIDY_RESULT)"
-            exit 1
-          fi
-          if [ "$TIDY_RESULT" != "success" ] && [ "$TIDY_RESULT" != "skipped" ]; then
-            echo "::error::tidy job did not succeed ($TIDY_RESULT)"
-            exit 1
-          fi
+          }
+          echo "event=$EVENT_NAME"
+          require lint "$LINT_RESULT" no-excuse no
+          require toolchain-gate "$TOOLCHAIN_GATE_RESULT" "$HAS_CODE" no
+          require tidy "$TIDY_RESULT" "$HAS_CPP" yes
 
   deep-verify-linux:
     name: 'Deep Verify (ASan, Opt, -O2 Conformance)'

@@ -145,6 +145,10 @@ Before forming any opinion:
     -   If overlapping changes exist across stacked or parallel PRs without one
         authoritative PR, reject until deduplicated. A PR past the 168 hours of
         rulebook R4 holds no lock (R8) and does not count as one of them.
+    -   If the description names a PR that this one continues (rulebook R4),
+        read that PR's last review record and say in your findings what this
+        one cut. A `MAJOR` or `BLOCKER` finding of that record that still
+        holds for this diff is a finding here, at the same severity.
 
 ### Step 1: Pass 0 — Ruthless ground-up architectural veto (PRIMARY)
 

@@ -30,14 +30,17 @@ fresh-context reviewers.
     `Touches:`, your agent/session id, and a concise plan (under 100 lines) in
     the PR body. Do not commit `fork/*/plan.md` files. Opening the PR, as a
     draft too, starts the 168 hours of rulebook R4. While 4 older PRs are open
-    and within their time, `Fork CI` holds a new one that is not harness-only,
-    and its 168 hours run while it waits: open it when it can be worked on. A
-    PR past its 168 hours holds no `Touches:` lock and cannot pass `Fork CI`,
-    whether or not a run has reported `BLOCKED (expired)` (a draft runs no
-    job). Its author closes it and continues in a new, smaller PR that names
-    it. A PR that waits for the owner (an escalation, the waiver label of an
-    upstream sync) is closed the same way when its time runs out and opened
-    anew once the owner has answered.
+    and within their time, `Fork CI` fails a new one unless it changes only
+    record or harness files (`fork/ci/check_pr_policy.py` lists them), and its
+    168 hours run meanwhile: do not open a PR that would fail this way. A PR
+    past its 168 hours has no `Touches:` lock, cannot pass a new run of
+    `Fork CI` and is not merged on an earlier green one, whether or not a run
+    has reported `BLOCKED (expired)` (a draft runs no job). Its author closes
+    it and continues in a new, smaller PR that names it. No review record
+    carries over: the new PR needs its own Design Gate and Code Review, and
+    the fix rounds of R6 start anew. A PR that waits for the owner (an
+    escalation, the waiver label of an upstream sync) is closed the same way
+    when its time runs out and opened anew once the owner has answered.
 2.  **Design brief and Design Gate (before code under `toolchain/` or
     `core/`):** Put a design brief in the Draft PR body, as a section headed
     `## Design brief`: the invariant the change establishes, the data model,

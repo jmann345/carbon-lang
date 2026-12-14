@@ -207,7 +207,7 @@ class SizeTest(RepoTest):
         self.assertIn("Nothing in this pull request can raise the cap", message)
 
     def test_a_name_git_would_quote(self) -> None:
-        name = os.fsdecode(b'src/caf\xe9 "x".cpp')
+        name = os.fsdecode(b'src/\xfcber "x".cpp')
         head = self.commit({name: lines(401)})
         ok, message = self.check(head)
         self.assertFalse(ok)

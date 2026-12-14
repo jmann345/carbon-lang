@@ -152,6 +152,7 @@ fn Run() {
 // CHECK:STDOUT:   %Main.Cycle = import_ref Main//a, Cycle, unloaded
 // CHECK:STDOUT:   %Main.a: ref %struct_type.b = import_ref Main//a, a, loaded [concrete = %a.var]
 // CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
+// CHECK:STDOUT:     .AssignWith = <poisoned>
 // CHECK:STDOUT:     .Copy = %Core.Copy
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...

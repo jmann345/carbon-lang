@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 # Fork Decision Log (Active Summary)
 
-Compact registry of active fork design decisions (`F-001` through `F-021`). Keep
+Compact registry of active fork design decisions (`F-001` through `F-022`). Keep
 each entry concise (under 5 lines). Full pre-reset historical transcripts and
 deliberations are archived in git history at commit `cb7821735`.
 
@@ -107,3 +107,10 @@ deliberations are archived in git history at commit `cb7821735`.
 -   **F-021 (C++ templates on symbolic Carbon types):** Per-specific
     instantiation of imported C++ templates on Carbon generic/template type
     arguments.
+
+### F-022: Simple assignment — `Core.AssignWith` where an impl exists (2026-12-14)
+
+-   Shipping default: `x = y` calls `Core.AssignWith(U).Op` only where impl
+    lookup at the statement finds an impl; every other assignment is direct.
+    Consequences: the fork-status note in `docs/design/assignment.md`. Prune
+    when built-in types have impls and an assignment with no impl is an error.

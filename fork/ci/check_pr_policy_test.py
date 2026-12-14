@@ -219,7 +219,7 @@ class SizeTest(RepoTest):
         head = self.git("rev-parse", "HEAD")
         self.assertEqual(
             policy.added_lines(self.repo, self.base, head),
-            ({"src/moved.cpp": 30}, 0),
+            ({"src/moved.cpp": 30}, 0, ["src/old.cpp"]),
         )
 
     def test_what_is_not_counted(self) -> None:
@@ -527,8 +527,14 @@ class InFlightTest(unittest.TestCase):
                 False,
             ),
             ([".agents/skills/x/SKILL.md", "fork/rulebook.md"], False),
+            (
+                ["fork/conformance/runner.py", "fork/gap-analysis.md"],
+                False,
+            ),
+            (["fork/conformance/out/scoreboard.json"], False),
             (["fork/STATUS.md", "toolchain/check/x.cpp"], True),
             (["fork/conformance/programs/a.carbon"], True),
+            (["fork/BACKLOG.md"], True),
             (["fork/ci"], True),
             (["fork/STATUS.md.bak"], True),
             ([".github/workflows/other.yaml"], True),
@@ -539,6 +545,62 @@ class InFlightTest(unittest.TestCase):
                 self.assertEqual(ok, not held, message)
         ok, message = policy.in_flight_rule(facts(others=four), ["AGENTS.md"])
         self.assertIn("changes only record or harness files", message)
+
+    def test_a_pull_request_listed_twice_counts_once(self) -> None:
+        listed = [
+            {"number": n, "created_at": stamp(5), "draft": False}
+            for n in (41, 42, 43, 41)
+        ]
+        pull = {"number": 50, "created_at": stamp(1), "labels": []}
+        found = policy.facts_from(pull, listed, NOW)
+        self.assertEqual(
+            sorted(other.number for other in found.open_pulls), [41, 42, 43]
+        )
+        self.assertIn("(3 older", policy.in_flight_rule(found, self.WORK)[1])
+
+
+class InFlightDiffTest(RepoTest):
+    """The in-flight cap on real commits, with 4 older pull requests."""
+
+    FOUR = facts(others=tuple((n, 5, False) for n in range(41, 45)))
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.base = self.commit(
+            {
+                "toolchain/check/import.cpp": lines(40, "import"),
+                "fork/ci/tool.py": lines(40, "tool"),
+                "fork/STATUS.md": "status\n",
+            }
+        )
+
+    def in_flight(self) -> str:
+        head = self.git("rev-parse", "HEAD")
+        return policy.check(self.repo, self.base, head, self.FOUR)[1]
+
+    def test_a_file_moved_out_of_the_compiler_is_held(self) -> None:
+        self.git("mv", "toolchain/check/import.cpp", "fork/ci/import.cpp")
+        self.git("commit", "-q", "-m", "move")
+        self.assertIn("BLOCKED (in flight)", self.in_flight())
+
+    def test_a_deleted_compiler_file_is_held(self) -> None:
+        self.git("rm", "-q", "toolchain/check/import.cpp")
+        (self.repo / "fork/ci/tool.py").write_text(lines(41, "tool"), "utf-8")
+        self.git("commit", "-q", "-a", "-m", "delete and edit")
+        self.assertIn("BLOCKED (in flight)", self.in_flight())
+
+    def test_harness_changes_are_not_held(self) -> None:
+        self.git("mv", "fork/ci/tool.py", "fork/ci/renamed.py")
+        self.git("commit", "-q", "-m", "move inside the harness")
+        self.assertIn(
+            "in flight: OK (changes only record or harness files",
+            self.in_flight(),
+        )
+        self.commit({"fork/STATUS.md": "new status\n"}, parent=self.base)
+        self.assertIn(
+            "in flight: OK (changes only record or harness files",
+            self.in_flight(),
+        )
 
 
 FAKE_GH = """#!/usr/bin/env python3
@@ -551,11 +613,12 @@ query = dict(urllib.parse.parse_qsl(url.query))
 path = os.path.join(root, url.path.replace("/", "_") + ".json")
 if not os.path.exists(path):
     sys.exit("gh: Not Found (HTTP 404)")
-data = json.load(open(path))
+data = json.load(open(path, encoding="utf-8"))
 if "page" in query and isinstance(data, list):
     size, page = int(query["per_page"]), int(query["page"])
     data = data[(page - 1) * size : page * size]
-print(json.dumps(data))
+# As GitHub does: UTF-8, whatever the locale is.
+sys.stdout.buffer.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
 """
 PULL_FILE = "repos_o_r_pulls_50.json"
 LIST_FILE = "repos_o_r_pulls.json"
@@ -585,27 +648,33 @@ class CommandLineTest(RepoTest):
         others: int = 0,
         labels: tuple[str, ...] = (),
     ) -> None:
-        """Make GitHub answer for pull request 50 and `others` older drafts."""
+        """Make GitHub answer for pull request 50 and for the drafts 1 to
+        `others`, listed newest first as GitHub lists them."""
         now = datetime.now(timezone.utc)
         pull = {
             "number": 50,
+            "title": "Gr\u00f6\u00dfe \u2014 \u00fcber",
             "created_at": stamp(hours_old, now),
             "base": {"ref": "trunk"},
             "labels": [{"name": name} for name in labels],
         }
-        listing = [pull] + [
+        drafts = [
             {"number": n, "created_at": stamp(1, now), "draft": True}
             for n in range(1, others + 1)
+            if n != 50
         ]
+        listing = sorted(
+            [pull, *drafts], key=lambda item: item["number"], reverse=True
+        )
         (self.api / PULL_FILE).write_text(json.dumps(pull), "utf-8")
         (self.api / LIST_FILE).write_text(json.dumps(listing), "utf-8")
 
     def run_script(
-        self, head: str, **env: str
+        self, head: str, flags: tuple[str, ...] = ("-I",), **env: str
     ) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            [sys.executable, "-I", "-B", str(SCRIPT), "--repo", str(self.repo)]
-            + ["--check", self.base, head],
+            [sys.executable, *flags, "-B", str(SCRIPT)]
+            + ["--repo", str(self.repo), "--check", self.base, head],
             capture_output=True,
             text=True,
             env={**self.env, **env},
@@ -682,11 +751,27 @@ class CommandLineTest(RepoTest):
         self.assertIn("in flight: OK", done.stdout)
 
     def test_every_page_of_open_pull_requests_is_read(self) -> None:
+        # Newest first: the first page holds 120 down to 22, so 21 of the
+        # 49 older pull requests are on the second page alone.
         self.respond(others=120)
         done = self.run_script(self.small, **self.CI)
         self.assertEqual(done.returncode, 1, done)
         self.assertIn("BLOCKED (in flight): 49 pull requests", done.stdout)
         self.assertEqual(len(self.calls()), 3, self.calls())
+
+    def test_the_answer_is_read_as_utf8_in_an_ascii_locale(self) -> None:
+        self.respond(others=2)
+        # Without `-I`, so that the two variables take effect.
+        done = self.run_script(
+            self.small,
+            flags=(),
+            LC_ALL="C",
+            PYTHONCOERCECLOCALE="0",
+            PYTHONUTF8="0",
+            **self.CI,
+        )
+        self.assertEqual(done.returncode, 0, done)
+        self.assertIn("in flight: OK (2 older", done.stdout)
 
     def test_facts_that_cannot_be_read_block(self) -> None:
         done = self.run_script(self.small, **self.CI)

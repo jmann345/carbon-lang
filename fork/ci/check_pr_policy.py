@@ -50,10 +50,12 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #   - In flight: fewer than 4 older pull requests are open against the base
 #     branch and not past the age cap. Drafts count, and the order is the
 #     pull request number, which nothing changes later. A pull request that
-#     changes only record or harness files is not held by this cap.
+#     changes only record or harness files is not held by this cap; a moved
+#     file counts under its old name and under its new one.
 #
-# Every cap is evaluated and the output holds one result for each. Without
-# the name of a pull request (a run by hand) only the size is checked.
+# The output holds one result for each cap. When the diff or the facts
+# cannot be read, it holds that alone and no cap is evaluated. Without the
+# name of a pull request (a run by hand) only the size is checked.
 #
 # Not covered:
 #   - what a line is: git counts the text that ends in a newline, so a file
@@ -105,16 +107,23 @@ TEXT_UNLESS_MARKED = "* diff\n"
 AGE_CAP_HOURS = 168
 IN_FLIGHT_CAP = 4
 # A pull request that changes nothing else is not held by the in-flight cap:
-# the records and the harness must always be repairable.
+# the records and the harness must always be repairable. The list is the
+# record files directly under `fork/`, `AGENTS.md`, and the harness files
+# that `check_oracle_integrity.py` protects outside `fork/ci/`. It is kept
+# in step with that list by hand: this file runs alone, from the base
+# revision, and imports nothing of the repository.
 HARNESS_FILES = frozenset(
     {
         ".github/workflows/fork_ci.yaml",
         "AGENTS.md",
-        "fork/BACKLOG.md",
         "fork/LESSONS.md",
+        "fork/ORCHESTRATION.md",
         "fork/README.md",
         "fork/STATUS.md",
+        "fork/conformance/out/scoreboard.json",
+        "fork/conformance/runner.py",
         "fork/decision-log.md",
+        "fork/gap-analysis.md",
         "fork/process.md",
         "fork/rulebook.md",
     }
@@ -189,12 +198,13 @@ def git_failure(done: subprocess.CompletedProcess[str]) -> str:
 
 def added_lines(
     repo: Path, base: str, head: str
-) -> tuple[dict[str, int], int] | str:
-    """Return the lines added per path and the number of binary files.
+) -> tuple[dict[str, int], int, list[str]] | str:
+    """Return the lines added per path, the number of binary files and the
+    old names of the moved files.
 
     One diff, from the merge base of `base` and `head` to `head`. A file
-    that the merge base marks binary counts 0. Returns the cause when the
-    diff cannot be read.
+    that the merge base marks binary counts 0. A moved file counts under
+    its new name. Returns the cause when the diff cannot be read.
     """
     found = git(repo, ["merge-base", base, head])
     if found.returncode != 0:
@@ -219,6 +229,7 @@ def added_lines(
             return git_failure(stat)
         lines: dict[str, int] = {}
         binary: list[str] = []
+        moved_from: list[str] = []
         fields = iter(stat.stdout.split("\0"))
         for entry in fields:
             if not entry:
@@ -226,14 +237,14 @@ def added_lines(
             added, _, path = entry.split("\t", 2)
             if not path:
                 # A moved file: the old name and the new one follow.
-                next(fields, "")
+                moved_from.append(next(fields, ""))
                 path = next(fields, "")
             # A binary file has `-` for its counts.
             lines[path] = int(added) if added.isdigit() else 0
             if not added.isdigit():
                 binary.append(path)
         if not binary:
-            return lines, 0
+            return lines, 0, moved_from
         # A diff driver that the merge base gives a path makes git test the
         # content after all. Only `binary` or `-diff` there counts.
         marked = git(
@@ -257,7 +268,7 @@ def added_lines(
             "NUL bytes, or land a pull request first that marks the paths "
             "`binary`."
         )
-    return lines, len(binary)
+    return lines, len(binary), moved_from
 
 
 def size_rule(
@@ -357,7 +368,11 @@ def age_rule(facts: Facts) -> tuple[bool, str]:
 
 
 def harness_only(paths: list[str]) -> bool:
-    """Return True if every changed path is a record or harness file."""
+    """Return True if every changed path is a record or harness file.
+
+    `paths` holds every name the diff touches: a deleted file, and both
+    names of a moved one.
+    """
     return bool(paths) and all(
         path in HARNESS_FILES or path.startswith(HARNESS_PREFIXES)
         for path in paths
@@ -401,8 +416,10 @@ def in_flight_rule(facts: Facts, paths: list[str]) -> tuple[bool, str]:
         f"{IN_FLIGHT_CAP} of them remain: one stops counting when it merges, "
         f"is closed, or is {AGE_CAP_HOURS} hours old.\n"
         "What to do next: help one of them land (review it, fix its failing "
-        "check), or close one that is abandoned, then re-run this job. Do "
-        "not add work to this pull request while it waits.",
+        "check), or close one that is abandoned, then re-run this job. If "
+        "they wait for this pull request, close one of them until this one "
+        "lands; a reopened pull request keeps its number. Do not add work "
+        "to this pull request while it waits.",
     )
 
 
@@ -416,13 +433,17 @@ def facts_from(pull: Any, open_pulls: Any, now: datetime) -> Facts:
             waived=any(
                 label["name"] == WAIVER_LABEL for label in pull["labels"]
             ),
+            # Keyed by number: a list that shifts between two pages can
+            # hold a pull request twice.
             open_pulls=tuple(
-                Pull(
-                    int(other["number"]),
-                    parse_time(other["created_at"]),
-                    bool(other.get("draft")),
-                )
-                for other in open_pulls
+                {
+                    int(other["number"]): Pull(
+                        int(other["number"]),
+                        parse_time(other["created_at"]),
+                        bool(other.get("draft")),
+                    )
+                    for other in open_pulls
+                }.values()
             ),
         )
     except (AttributeError, KeyError, TypeError, ValueError) as error:
@@ -432,8 +453,13 @@ def facts_from(pull: Any, open_pulls: Any, now: datetime) -> Facts:
 def gh_api(path: str) -> Any:
     """Return the parsed response of `gh api PATH`."""
     try:
+        # GitHub answers in UTF-8, whatever the locale of the runner is.
         done = subprocess.run(
-            ["gh", "api", path], capture_output=True, text=True, check=False
+            ["gh", "api", path],
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
         )
     except OSError as error:
         raise FactsError(f"`gh` could not be run: {error}") from error
@@ -475,8 +501,9 @@ def check(
 ) -> tuple[bool, str]:
     """Return `(ok, message)` for the pull request from `base` to `head`.
 
-    Every cap is evaluated, and the message holds one result for each. The
-    age and in-flight caps are evaluated when `facts` is given.
+    The message holds one result for each cap, or the reason the diff could
+    not be read. The age and in-flight caps are evaluated when `facts` is
+    given.
     """
     diff = added_lines(repo, base, head)
     if isinstance(diff, str):
@@ -485,11 +512,11 @@ def check(
             "BLOCKED (diff not read): check_pr_policy could not read the "
             f"pull request's diff from {base} to {head}.\n  {diff}",
         )
-    lines, binary = diff
+    lines, binary, moved_from = diff
     results = [size_rule(lines, binary, facts is not None and facts.waived)]
     if facts is not None:
         results.append(age_rule(facts))
-        results.append(in_flight_rule(facts, sorted(lines)))
+        results.append(in_flight_rule(facts, sorted({*lines, *moved_from})))
     return (
         all(ok for ok, _ in results),
         "\n".join(message for _, message in results),

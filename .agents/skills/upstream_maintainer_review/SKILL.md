@@ -143,7 +143,8 @@ Before forming any opinion:
         features into a diff too large to audit without skimming, stop and
         require splitting it into small, single-concern PRs.
     -   If overlapping changes exist across stacked or parallel PRs without one
-        authoritative PR, reject until deduplicated.
+        authoritative PR, reject until deduplicated. A PR past the 168 hours of
+        rulebook R4 holds no lock (R8) and does not count as one of them.
 
 ### Step 1: Pass 0 — Ruthless ground-up architectural veto (PRIMARY)
 

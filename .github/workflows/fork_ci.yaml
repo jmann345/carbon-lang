@@ -369,8 +369,13 @@ jobs:
           BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
         run: |
           set -euo pipefail
+          # `.bazelrc` gives a `moderate` test 600 seconds under ASan. On
+          # this 4-CPU runner `//toolchain/testing:file_test` ran 943 of its
+          # 2,115 tests in that time (run 49215688896), next to the compile
+          # actions that the read-only remote cache does not hold.
           ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
-            test --config=asan //toolchain/... //common/...
+            test --config=asan --test_timeout=120,2400,3600,-1 \
+            //toolchain/... //common/...
 
       - name: Test compiler in Opt mode (-c opt)
         env:

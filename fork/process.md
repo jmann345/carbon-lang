@@ -28,7 +28,13 @@ fresh-context reviewers.
     file lock — do not edit `fork/STATUS.md` in parallel PRs just to claim a
     lock), cut `dev/<topic>` from `trunk`, and open a Draft PR listing
     `Touches:`, your agent/session id, and a concise plan (under 100 lines) in
-    the PR body. Do not commit `fork/*/plan.md` files.
+    the PR body. Do not commit `fork/*/plan.md` files. Opening the PR, as a
+    draft too, starts the 168 hours of rulebook R4 and takes one of the 4
+    places in flight. When `Fork CI` reports `BLOCKED (expired)`, the author
+    closes the PR, which ends its `Touches:` lock, and continues in a new,
+    smaller PR. A PR that waits for the owner (an escalation, the waiver
+    label of an upstream sync) is closed the same way when its time runs out
+    and opened anew once the owner has answered.
 2.  **Design brief and Design Gate (before code under `toolchain/` or
     `core/`):** Put a design brief in the Draft PR body, as a section headed
     `## Design brief`: the invariant the change establishes, the data model,
@@ -163,7 +169,9 @@ Sync `upstream/trunk` roughly every 2 weeks in clean staging PRs. When upstream
 and fork work overlap, replace the fork's version with upstream's (rulebook R1).
 The PR's description says which upstream commit it merges. Where a conflict is
 not resolved to upstream's side, the merge commit's message gives the reason,
-path by path.
+path by path. A sync is over the size cap of rulebook R4: ask the owner for the
+label `owner-waiver` when the PR is opened, because the Bazel job waits for the
+`lint` job, which fails until the label is set.
 After any sync that adds an upstream workflow file under `.github/workflows/`,
 add the filename to `fork/ci/tracked_workflows.txt` in the PR and run
 `gh workflow list --all` followed by `gh workflow disable` on every workflow

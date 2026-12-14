@@ -95,10 +95,10 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: $__clang_call_terminate = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: $_Z12CallWithLongv = comdat any
+// CHECK:STDOUT: $_Z13CallWithInt64v = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.str = private unnamed_addr constant [75 x i8] c"carbon: C++ exception escaped into Carbon through `CallBool`; terminating\0A\00", align 1
-// CHECK:STDOUT: @.str.1 = private unnamed_addr constant [79 x i8] c"carbon: C++ exception escaped into Carbon through `CallWithLong`; terminating\0A\00", align 1
+// CHECK:STDOUT: @.str.1 = private unnamed_addr constant [80 x i8] c"carbon: C++ exception escaped into Carbon through `CallWithInt64`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CF:overload0.Main"(i64 %x) #0 !dbg !19 {
@@ -134,14 +134,14 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !43 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %F.call.loc14_29 = call i32 @"_CF:overload0.Main"(i64 7), !dbg !46
-// CHECK:STDOUT:   %F.call.loc14_39 = call i32 @"_CF:overload1.Main"(i1 true), !dbg !47
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc14_31 = add i32 %F.call.loc14_29, %F.call.loc14_39, !dbg !46
+// CHECK:STDOUT:   %F.call.loc16_29 = call i32 @"_CF:overload0.Main"(i64 7), !dbg !46
+// CHECK:STDOUT:   %F.call.loc16_39 = call i32 @"_CF:overload1.Main"(i1 true), !dbg !47
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc16_31 = add i32 %F.call.loc16_29, %F.call.loc16_39, !dbg !46
 // CHECK:STDOUT:   %CallBool__carbon_thunk.call = call i32 @_Z8CallBoolv.carbon_thunk.(), !dbg !48
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc14_41 = add i32 %Int.as.AddWith.impl.Op.call.loc14_31, %CallBool__carbon_thunk.call, !dbg !46
-// CHECK:STDOUT:   %CallWithLong__carbon_thunk.call = call i32 @_Z12CallWithLongv.carbon_thunk.(), !dbg !49
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc14_58 = add i32 %Int.as.AddWith.impl.Op.call.loc14_41, %CallWithLong__carbon_thunk.call, !dbg !46
-// CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call.loc14_58, !dbg !50
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc16_41 = add i32 %Int.as.AddWith.impl.Op.call.loc16_31, %CallBool__carbon_thunk.call, !dbg !46
+// CHECK:STDOUT:   %CallWithInt64__carbon_thunk.call = call i32 @_Z13CallWithInt64v.carbon_thunk.(), !dbg !49
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc16_58 = add i32 %Int.as.AddWith.impl.Op.call.loc16_41, %CallWithInt64__carbon_thunk.call, !dbg !46
+// CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call.loc16_58, !dbg !50
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -186,11 +186,11 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_Z12CallWithLongv.carbon_thunk.() #2 personality ptr @__gxx_personality_v0 {
+// CHECK:STDOUT: define internal noundef i32 @_Z13CallWithInt64v.carbon_thunk.() #2 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   %call = invoke noundef i32 @_Z12CallWithLongv()
+// CHECK:STDOUT:   %call = invoke noundef i32 @_Z13CallWithInt64v()
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
 // CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
@@ -208,7 +208,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: catch:                                            ; preds = %lpad
 // CHECK:STDOUT:   %exn = load ptr, ptr %exn.slot, align 8
 // CHECK:STDOUT:   %3 = call ptr @__cxa_begin_catch(ptr %exn) #0
-// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str.1, i64 noundef 78) #0
+// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str.1, i64 noundef 79) #0
 // CHECK:STDOUT:   invoke void @__cxa_rethrow() #5
 // CHECK:STDOUT:           to label %unreachable unwind label %terminate.lpad
 // CHECK:STDOUT:
@@ -264,7 +264,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress uwtable
-// CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z12CallWithLongv() #3 comdat {
+// CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z13CallWithInt64v() #3 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %call = call noundef i32 @_ZN6Carbon4MainL1FEl(i64 noundef 7)
 // CHECK:STDOUT:   ret i32 %call
@@ -335,12 +335,12 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: !40 = !DILocalVariable(arg: 2, scope: !38, type: !7)
 // CHECK:STDOUT: !41 = !DILocation(line: 7, column: 1, scope: !38)
 // CHECK:STDOUT: !42 = !{!39, !40}
-// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !4, line: 14, type: !18, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !46 = !DILocation(line: 14, column: 26, scope: !43)
-// CHECK:STDOUT: !47 = !DILocation(line: 14, column: 33, scope: !43)
-// CHECK:STDOUT: !48 = !DILocation(line: 14, column: 43, scope: !43)
-// CHECK:STDOUT: !49 = !DILocation(line: 14, column: 60, scope: !43)
-// CHECK:STDOUT: !50 = !DILocation(line: 14, column: 19, scope: !43)
+// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !4, line: 16, type: !18, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !46 = !DILocation(line: 16, column: 26, scope: !43)
+// CHECK:STDOUT: !47 = !DILocation(line: 16, column: 33, scope: !43)
+// CHECK:STDOUT: !48 = !DILocation(line: 16, column: 43, scope: !43)
+// CHECK:STDOUT: !49 = !DILocation(line: 16, column: 60, scope: !43)
+// CHECK:STDOUT: !50 = !DILocation(line: 16, column: 19, scope: !43)
 // CHECK:STDOUT: !51 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !52 = !{!"omnipotent char", !51, i64 0}
 // CHECK:STDOUT: !53 = !{!"bool", !52, i64 0}

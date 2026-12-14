@@ -165,12 +165,6 @@ struct N {
 
 class Wrapper {
   impl as Core.ImplicitAs(Cpp.N) {
-    // CHECK:STDERR:        ╭─┤ explicit_conversion.carbon:[[@LINE+6]]:16
-    // CHECK:STDERR: ->     │     fn Convert(self) -> Cpp.N { return Cpp.N.Make(); }
-    // CHECK:STDERR:        ·                ━━┳━
-    // CHECK:STDERR:        ·                  ┗━━┫ warning: binding `self` unused [UnusedBinding]
-    // CHECK:STDERR:        ╰────
-    // CHECK:STDERR:
     fn Convert(unused self) -> Cpp.N { return Cpp.N.Make(); }
   }
 }
@@ -266,7 +260,7 @@ fn F(ref a: Cpp.N, t: (i32, i32)) {
 library "[[@TEST_NAME]]";
 
 import Cpp inline '''c++
-// CHECK:STDERR:        ╭─┤ struct_literal_to_aggregate.carbon:[[@LINE+12]]:8
+// CHECK:STDERR:        ╭─┤ fail_todo_struct_literal_to_aggregate.carbon:[[@LINE+12]]:8
 // CHECK:STDERR: ->     │ struct P {
 // CHECK:STDERR:        ·        ┳
 // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type
@@ -379,7 +373,7 @@ class W {
 // The assignment is the direct one, which copies `b`, and an adapter does not
 // get the `Core.Copy` impl of the class that it adapts.
 fn F(ref a: W, b: W) {
-  // CHECK:STDERR:        ╭─┤ todo_adapter_is_assigned_directly.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR:        ╭─┤ fail_adapter_is_assigned_directly.carbon:[[@LINE+8]]:7
   // CHECK:STDERR: ->     │   a = b;
   // CHECK:STDERR:        ·       ┳
   // CHECK:STDERR:        ·       ┗━━┫ error: cannot copy value of type `W` [CopyOfUncopyableType]
@@ -641,12 +635,6 @@ struct N {
 
 class Wrapper {
   impl as Core.ImplicitAs(Cpp.N) {
-    // CHECK:STDERR:        ╭─┤ fail_todo_carbon_conversion_is_not_applied.carbon:[[@LINE+6]]:16
-    // CHECK:STDERR: ->     │     fn Convert(self) -> Cpp.N { return Cpp.N.Make(); }
-    // CHECK:STDERR:        ·                ━━┳━
-    // CHECK:STDERR:        ·                  ┗━━┫ warning: binding `self` unused [UnusedBinding]
-    // CHECK:STDERR:        ╰────
-    // CHECK:STDERR:
     fn Convert(unused self) -> Cpp.N { return Cpp.N.Make(); }
   }
 }
@@ -1007,56 +995,37 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %N.531: type = class_type @N [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %AssignWith.type.019: type = facet_type <@AssignWith, @AssignWith(bool)> [concrete]
-// CHECK:STDOUT:   %AssignWith.impl_witness: <witness> = impl_witness @N.as.AssignWith.impl.%AssignWith.impl_witness_table [concrete]
-// CHECK:STDOUT:   %N.as.AssignWith.impl.Op.type: type = fn_type @N.as.AssignWith.impl.Op [concrete]
-// CHECK:STDOUT:   %N.as.AssignWith.impl.Op: %N.as.AssignWith.impl.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %AssignWith.facet: %AssignWith.type.019 = facet_value %N.531, (%AssignWith.impl_witness) [concrete]
-// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.a8f: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(bool, %AssignWith.facet) [concrete]
+// CHECK:STDOUT:   %AssignWith.impl_witness.33e: <witness> = impl_witness @N.as.AssignWith.impl.df5.%AssignWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %N.as.AssignWith.impl.Op.type.66daca.1: type = fn_type @N.as.AssignWith.impl.Op.loc11 [concrete]
+// CHECK:STDOUT:   %N.as.AssignWith.impl.Op.980f8e.1: %N.as.AssignWith.impl.Op.type.66daca.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %AssignWith.facet.d0d: %AssignWith.type.019 = facet_value %N.531, (%AssignWith.impl_witness.33e) [concrete]
+// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.a8f: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(bool, %AssignWith.facet.d0d) [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %tuple.type.35f: type = tuple_type (%i32, %i32) [concrete]
+// CHECK:STDOUT:   %AssignWith.type.d5c: type = facet_type <@AssignWith, @AssignWith(%tuple.type.35f)> [concrete]
+// CHECK:STDOUT:   %AssignWith.impl_witness.117: <witness> = impl_witness @N.as.AssignWith.impl.083.%AssignWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %N.as.AssignWith.impl.Op.type.66daca.2: type = fn_type @N.as.AssignWith.impl.Op.loc15 [concrete]
+// CHECK:STDOUT:   %N.as.AssignWith.impl.Op.980f8e.2: %N.as.AssignWith.impl.Op.type.66daca.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %AssignWith.facet.337: %AssignWith.type.d5c = facet_value %N.531, (%AssignWith.impl_witness.117) [concrete]
+// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.648: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%tuple.type.35f, %AssignWith.facet.337) [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
-// CHECK:STDOUT:   %.bc9: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.a8f, %AssignWith.facet [concrete]
+// CHECK:STDOUT:   %.bc9: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.a8f, %AssignWith.facet.d0d [concrete]
+// CHECK:STDOUT:   %.61c: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.648, %AssignWith.facet.337 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @F(%a.param: ref %N.531) {
+// CHECK:STDOUT: fn @F(%a.param: ref %N.531, %t.param: %tuple.type.35f) {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %a.ref: ref %N.531 = name_ref a, %a
+// CHECK:STDOUT:   %a.ref.loc22: ref %N.531 = name_ref a, %a
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete = constants.%true]
-// CHECK:STDOUT:   %impl.elem0: %.bc9 = impl_witness_access constants.%AssignWith.impl_witness, element0 [concrete = constants.%N.as.AssignWith.impl.Op]
-// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem0
-// CHECK:STDOUT:   %N.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%a.ref, %true)
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: --- struct_literal_to_aggregate.carbon = $struct_literal_to_aggregate
-// CHECK:STDOUT:
-// CHECK:STDOUT: constants {
-// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
-// CHECK:STDOUT:   %P: type = class_type @P [concrete]
-// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete]
-// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete]
-// CHECK:STDOUT:   %struct_type.x.y: type = struct_type {.x: Core.IntLiteral, .y: Core.IntLiteral} [concrete]
-// CHECK:STDOUT:   %struct: %struct_type.x.y = struct_value (%int_1, %int_2) [concrete]
-// CHECK:STDOUT:   %ptr.e3e: type = ptr_type %P [concrete]
-// CHECK:STDOUT:   %operator_Equal__carbon_thunk.type: type = fn_type @operator_Equal__carbon_thunk [concrete]
-// CHECK:STDOUT:   %operator_Equal__carbon_thunk: %operator_Equal__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %operator_Equal__carbon_thunk.decl: %operator_Equal__carbon_thunk.type = fn_decl @operator_Equal__carbon_thunk [concrete = constants.%operator_Equal__carbon_thunk] {
-// CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:   } {
-// CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:   }
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @F(%a.param: ref %P) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %a.ref: ref %P = name_ref a, %a
-// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
-// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2]
-// CHECK:STDOUT:   %.loc13: %struct_type.x.y = struct_literal (%int_1, %int_2) [concrete = constants.%struct]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %addr: %ptr.e3e = addr_of <error> [concrete = <error>]
-// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call: ref %P = call imports.%operator_Equal__carbon_thunk.decl(%a.ref, %addr)
+// CHECK:STDOUT:   %impl.elem0.loc22: %.bc9 = impl_witness_access constants.%AssignWith.impl_witness.33e, element0 [concrete = constants.%N.as.AssignWith.impl.Op.980f8e.1]
+// CHECK:STDOUT:   %bound_method.loc22: <bound method> = bound_method %a.ref.loc22, %impl.elem0.loc22
+// CHECK:STDOUT:   %N.as.AssignWith.impl.Op.call.loc22: init %empty_tuple.type = call %bound_method.loc22(%a.ref.loc22, %true)
+// CHECK:STDOUT:   %a.ref.loc23: ref %N.531 = name_ref a, %a
+// CHECK:STDOUT:   %t.ref: %tuple.type.35f = name_ref t, %t
+// CHECK:STDOUT:   %impl.elem0.loc23: %.61c = impl_witness_access constants.%AssignWith.impl_witness.117, element0 [concrete = constants.%N.as.AssignWith.impl.Op.980f8e.2]
+// CHECK:STDOUT:   %bound_method.loc23: <bound method> = bound_method %a.ref.loc23, %impl.elem0.loc23
+// CHECK:STDOUT:   %N.as.AssignWith.impl.Op.call.loc23: init %empty_tuple.type = call %bound_method.loc23(%a.ref.loc23, %t.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1296,21 +1265,6 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %b.ref, %impl.elem0 [concrete = constants.%Copy.WithSelf.Op.bound]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %E = call %bound_method(%b.ref) [concrete = constants.%int_1]
 // CHECK:STDOUT:   assign %e.ref, %Copy.WithSelf.Op.call
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: --- todo_adapter_is_assigned_directly.carbon = $todo_adapter_is_assigned_directly
-// CHECK:STDOUT:
-// CHECK:STDOUT: constants {
-// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
-// CHECK:STDOUT:   %W: type = class_type @W [concrete]
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @F(%a.param: ref %W, %b.param: %W) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %a.ref: ref %W = name_ref a, %a
-// CHECK:STDOUT:   %b.ref: %W = name_ref b, %b
-// CHECK:STDOUT:   assign %a.ref, <error>
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

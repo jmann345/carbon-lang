@@ -24,6 +24,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import check_oracle_integrity as guard  # noqa: E402
 import check_pr_policy as policy  # noqa: E402
 
 SCRIPT = Path(policy.__file__).resolve()
@@ -276,6 +277,19 @@ class SizeTest(RepoTest):
                     "5000 added source lines", self.check(head, base=base)[1]
                 )
 
+    def test_a_file_moved_away_from_its_binary_name_blocks(self) -> None:
+        base = self.commit(
+            {".gitattributes": "*.bin binary\n", "data/a.bin": lines(30)},
+            parent=self.base,
+        )
+        self.git("mv", "data/a.bin", "data/a.txt")
+        self.git("commit", "-q", "-m", "c")
+        ok, message = self.check(self.git("rev-parse", "HEAD"), base=base)
+        self.assertFalse(ok)
+        self.assertTrue(message.startswith("BLOCKED (diff not read)"), message)
+        self.assertIn("data/a.txt", message)
+        self.assertIn("moves it away from", message)
+
     def test_an_image_the_base_does_not_mark_is_counted_as_text(self) -> None:
         head = self.commit({"docs/shot.png": b"\x89PNG\n" + b"\x00\n" * 500})
         ok, message = self.check(head)
@@ -432,7 +446,9 @@ class AgeTest(unittest.TestCase):
         self.assertTrue(message.startswith("BLOCKED (expired)"), message)
         self.assertIn("168 hours ago", message)
         self.assertIn("close it", message)
+        self.assertIn("it names this one", message)
         self.assertIn("More commits here cannot clear this", message)
+        self.assertIn("holds no `Touches:` lock", message)
 
     def test_a_young_and_an_old_pull_request(self) -> None:
         self.assertTrue(policy.age_rule(facts(hours_old=0))[0])
@@ -545,6 +561,22 @@ class InFlightTest(unittest.TestCase):
                 self.assertEqual(ok, not held, message)
         ok, message = policy.in_flight_rule(facts(others=four), ["AGENTS.md"])
         self.assertIn("changes only record or harness files", message)
+
+    def test_every_path_the_guard_protects_is_exempt(self) -> None:
+        self.assertTrue(guard.PROTECTED_HARNESS_PATHS)
+        for path in sorted(guard.PROTECTED_HARNESS_PATHS):
+            with self.subTest(path=path):
+                self.assertTrue(policy.harness_only([path]))
+
+    def test_the_advice_does_not_send_an_agent_to_another_agents_work(
+        self,
+    ) -> None:
+        four = tuple((n, 5, False) for n in range(41, 45))
+        ok, message = self.rule(*four)
+        self.assertFalse(ok)
+        self.assertIn("if one of them is yours", message)
+        self.assertIn("do not close another agent's pull request", message)
+        self.assertNotIn("abandoned", message)
 
     def test_a_pull_request_listed_twice_counts_once(self) -> None:
         listed = [
@@ -789,6 +821,15 @@ class CommandLineTest(RepoTest):
             (PULL_FILE, json.dumps(no_labels)),
             (PULL_FILE, json.dumps({**no_labels, "labels": 5})),
             (PULL_FILE, json.dumps({**no_labels, "labels": ["owner-waiver"]})),
+            (PULL_FILE, json.dumps({**no_labels, "labels": [], "base": {}})),
+            (
+                PULL_FILE,
+                json.dumps({**no_labels, "labels": [], "base": {"ref": None}}),
+            ),
+            (
+                PULL_FILE,
+                json.dumps({**no_labels, "labels": [], "base": {"ref": ""}}),
+            ),
             (LIST_FILE, '{"x": 1}'),
             (LIST_FILE, '[{"number": 3}]'),
         ):

@@ -71,8 +71,14 @@ gh api repos/jmann345/carbon-lang/pulls/<n>
 git fetch origin pull/<n>/head
 git rev-parse FETCH_HEAD
 git diff origin/trunk...<head>
-# Earlier records and replies, oldest first, 100 to a page.
+# Earlier records and replies, oldest first, 100 to a page. The same call
+# with another number reads the records of a pull request that this one
+# continues.
 gh api "repos/jmann345/carbon-lang/issues/<n>/comments?per_page=100&page=1"
+# The open pull requests with their creation times: one created more than
+# 168 hours ago holds no `Touches:` lock.
+gh api "repos/jmann345/carbon-lang/pulls?state=open&base=trunk&per_page=100" \
+  --jq '.[] | "\(.number) \(.created_at) draft=\(.draft)"'
 # The check runs on the head, and the log of one job (the id of a check run
 # of `Fork CI` is its job id).
 gh api "repos/jmann345/carbon-lang/commits/<head>/check-runs?per_page=100"

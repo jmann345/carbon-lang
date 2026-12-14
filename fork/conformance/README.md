@@ -403,6 +403,7 @@ fails if this table is stale):
 | `interop/cpp_iterate_generic_adl_range.carbon` | Stdlib C++ interop: transparent iteration-abstraction mapping | run |
 | `interop/cpp_iterate_generic_member_range.carbon` | Stdlib C++ interop: transparent iteration-abstraction mapping | run |
 | `interop/cpp_iterate_sentinel_range_for.carbon` | Stdlib C++ interop: transparent iteration-abstraction mapping | run |
+| `interop/cpp_operator_assign_copy_move.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | run |
 | `interop/cpp_operator_export.carbon` | Type system: C++ interop — exporting Carbon operator overloads into C++ | SKIP |
 | `interop/cpp_operator_import_arithmetic.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | run |
 | `interop/cpp_operator_import_assignment.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | SKIP |

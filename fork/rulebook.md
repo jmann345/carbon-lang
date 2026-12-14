@@ -62,7 +62,10 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     growing it. A change that cannot be made smaller, an upstream-sync merge
     for one, needs the label `owner-waiver`, which only the owner sets: ask
     with an `[ESCALATION - OWNER DECISION NEEDED]` comment, and re-run the
-    `lint` job once the label is set (setting it starts no run). Do not stack
+    `lint` job once the label is set (setting it starts no run). A PR has 168
+    hours from its creation to land, and at most 4 are in flight at once,
+    drafts included (the same script; a PR past its time is closed and the
+    work continues in a new, smaller one). Do not stack
     multi-PR queues. Add C++ `*_test.cpp` unit tests for
     new compiler invariants alongside `file_test` and conformance coverage.
 -   **R5. Keep compiler source free of fork paperwork.** Never add `D-xxx`,

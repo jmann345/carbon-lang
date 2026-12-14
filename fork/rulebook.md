@@ -56,11 +56,13 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     programs, at least 1 `.diff.cpp` oracle (or bidirectional interop test),
     negative diagnostic `file_test` coverage, and clean `--optimize=speed`
     execution (plus multi-OS verification where claimed).
--   **R4. Small, orthogonal PRs with real unit tests.** A PR's own changes hold
-    at most 400 source lines and 1,200 test lines: `Fork CI` fails above that
-    (`fork/ci/check_pr_policy.py` says what is counted; the commits that an
-    upstream-sync merge brings are not). Split a PR instead of growing it. Do
-    not stack multi-PR queues. Add C++ `*_test.cpp` unit tests for
+-   **R4. Small, orthogonal PRs with real unit tests.** A PR adds at most 400
+    source lines and 1,200 test lines: `Fork CI` fails above that
+    (`fork/ci/check_pr_policy.py` says what is counted). Split a PR instead of
+    growing it. A change that cannot be made smaller, an upstream-sync merge
+    for one, needs the label `owner-waiver`, which only the owner sets: ask
+    with an `[ESCALATION - OWNER DECISION NEEDED]` comment. Do not stack
+    multi-PR queues. Add C++ `*_test.cpp` unit tests for
     new compiler invariants alongside `file_test` and conformance coverage.
 -   **R5. Keep compiler source free of fork paperwork.** Never add `D-xxx`,
     `W-nnn`/`W-nnnn`, `F-nnn`, or `fork/.../plan.md` citations inside

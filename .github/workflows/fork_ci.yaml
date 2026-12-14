@@ -140,12 +140,17 @@ jobs:
 
       - name: Pull request size cap (base-revision script when present)
         if: github.event_name == 'pull_request'
+        env:
+          # For a pull request over the cap, the script reads its labels
+          # with `gh api` to look for the owner's waiver.
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
           # The base and the pull request's own head are the two parents of
           # the merge that the default checkout leaves. The base revision's
           # script judges the pull request when the base has one: a pull
-          # request cannot raise the cap that judges it.
+          # request cannot edit the script that judges it.
           BASE="$(git rev-parse HEAD^1)"
           HEAD_SHA="$(git rev-parse HEAD^2)"
           CHECK="fork/ci/check_pr_policy.py"

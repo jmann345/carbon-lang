@@ -751,7 +751,7 @@ class CommandLineTest(RepoTest):
         self.assertIn("in flight: OK", done.stdout)
 
     def test_every_page_of_open_pull_requests_is_read(self) -> None:
-        # Newest first: the first page holds 120 down to 22, so 21 of the
+        # Newest first: the first page holds 120 down to 21, so 20 of the
         # 49 older pull requests are on the second page alone.
         self.respond(others=120)
         done = self.run_script(self.small, **self.CI)

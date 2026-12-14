@@ -161,7 +161,7 @@ fn F[U: type, ... each T: type](unused u: U, ... each x: each T) {
 //@dump-sem-ir-end
 
 fn Call() {
-  F(1 as i64, true, 2 as i32);
+  F(1 as i32, true, 2 as i64);
 }
 
 // --- generic_caller.carbon
@@ -1284,8 +1284,11 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %pattern_type.dc0: type = pattern_type Core.IntLiteral [concrete]
 // CHECK:STDOUT:   %i32.72395b.1: type = class_type @Int, @Int(%int_32.be027e.1) [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32.72395b.1 [concrete]
 // CHECK:STDOUT:   %One.type: type = fn_type @One [concrete]
 // CHECK:STDOUT:   %One: %One.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32.be027e.1 [concrete]
+// CHECK:STDOUT:   %complete_type.f8a: <witness> = complete_type_witness %i32.builtin [concrete]
 // CHECK:STDOUT:   %Consume.type: type = fn_type @Consume [concrete]
 // CHECK:STDOUT:   %Consume: %Consume.type = struct_value () [concrete]
 // CHECK:STDOUT:   %U.patt: %pattern_type.9a5 = symbolic_binding_pattern U, 0 [symbolic]
@@ -1323,29 +1326,26 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %.cf0: %.892 = splice_inst @F.%.loc11_46.4 [template]
 // CHECK:STDOUT:   %require_complete.1d5: <witness> = require_complete_type %.892 [template]
 // CHECK:STDOUT:   %.035: %.892 = splice_inst @F.%.loc11_46.7 [template]
+// CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
 // CHECK:STDOUT:   %int_64: Core.IntLiteral = int_value 64 [concrete]
 // CHECK:STDOUT:   %i64: type = class_type @Int, @Int(%int_64) [concrete]
-// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
-// CHECK:STDOUT:   %complete_type.4a1: <witness> = complete_type_witness %i64.builtin [concrete]
-// CHECK:STDOUT:   %pattern_type.c0e: type = pattern_type %i64 [concrete]
-// CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
 // CHECK:STDOUT:   %pack_type.8f6: type = pack_type type, %int_2.ecc [concrete]
-// CHECK:STDOUT:   %.e14: %pack_type.8f6 = pack_value (bool, %i32.72395b.1) [concrete]
+// CHECK:STDOUT:   %.a2f: %pack_type.8f6 = pack_value (bool, %i64) [concrete]
 // CHECK:STDOUT:   %pattern_type.b37: type = pattern_type %pack_type.8f6 [concrete]
 // CHECK:STDOUT:   %T.patt.56f: %pattern_type.b37 = symbolic_binding_pattern T, 2 [symbolic]
 // CHECK:STDOUT:   %.4c2: %pattern_type.b37 = pack_expansion_pattern %T.patt.56f, %arity.patt [symbolic]
-// CHECK:STDOUT:   %u.param_patt.4dd: %pattern_type.c0e = value_param_pattern [concrete]
-// CHECK:STDOUT:   %u.patt.e30: %pattern_type.c0e = wrapper_binding_pattern u, %u.param_patt.4dd [concrete]
-// CHECK:STDOUT:   %.6db: type = pack_element %.e14, %.4ee [symbolic]
-// CHECK:STDOUT:   %pack_type.ca7: type = pack_type %.e14, %int_2.ecc [concrete]
-// CHECK:STDOUT:   %pattern_type.9f9: type = pattern_type %pack_type.ca7 [concrete]
-// CHECK:STDOUT:   %x.param_patt.517: %pattern_type.9f9 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %x.patt.633: %pattern_type.9f9 = wrapper_binding_pattern x, %x.param_patt.517 [concrete]
-// CHECK:STDOUT:   %.41b: %pattern_type.9f9 = pack_expansion_pattern %x.patt.633, invalid [concrete]
-// CHECK:STDOUT:   %complete_type.e2b: <witness> = complete_type_witness %pack_type.ca7 [concrete]
+// CHECK:STDOUT:   %u.param_patt.68b: %pattern_type.d94 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %u.patt.5ff: %pattern_type.d94 = wrapper_binding_pattern u, %u.param_patt.68b [concrete]
+// CHECK:STDOUT:   %.06e: type = pack_element %.a2f, %.4ee [symbolic]
+// CHECK:STDOUT:   %pack_type.1d8: type = pack_type %.a2f, %int_2.ecc [concrete]
+// CHECK:STDOUT:   %pattern_type.5b1: type = pattern_type %pack_type.1d8 [concrete]
+// CHECK:STDOUT:   %x.param_patt.5cd: %pattern_type.5b1 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %x.patt.f8d: %pattern_type.5b1 = wrapper_binding_pattern x, %x.param_patt.5cd [concrete]
+// CHECK:STDOUT:   %.f63: %pattern_type.5b1 = pack_expansion_pattern %x.patt.f8d, invalid [concrete]
+// CHECK:STDOUT:   %complete_type.00f: <witness> = complete_type_witness %pack_type.1d8 [concrete]
 // CHECK:STDOUT:   %Traits: type = class_type @Traits [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.a13917.1: type = splice_block imports.%Traits.decl [concrete = %Traits] {}
+// CHECK:STDOUT:     %.245782.1: type = splice_block imports.%Traits.decl [concrete = %Traits] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %const: type = const_type %i32.72395b.1 [concrete]
 // CHECK:STDOUT:   %pattern_type.a76: type = pattern_type %const [concrete]
@@ -1357,15 +1357,15 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %size.ref.0ba6bb.3: ref %const = name_ref size, imports.%size.var [concrete = imports.%size.var]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %One.specific_fn.e53: <specific function> = specific_function %One, @One(%.6db) [symbolic]
+// CHECK:STDOUT:   %One.specific_fn.ba3: <specific function> = specific_function %One, @One(%.06e) [symbolic]
 // CHECK:STDOUT:   %size.var: ref %i32.72395b.1 = var_storage imports.%size.var_patt [concrete]
-// CHECK:STDOUT:   %int_8: %i32.72395b.1 = int_value 8 [concrete]
+// CHECK:STDOUT:   %int_4: %i32.72395b.1 = int_value 4 [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.232564.1: init %empty_tuple.type = splice_block %Consume.call.cab5f1.3 {
 // CHECK:STDOUT:       %.4d5a83.3: ref %i32.72395b.1 = as_compatible imports.%size.var [concrete = %size.var]
 // CHECK:STDOUT:       %.423348.3: ref %i32.72395b.1 = converted imports.%size.var, %.4d5a83.3 [concrete = %size.var]
 // CHECK:STDOUT:       <elided>
-// CHECK:STDOUT:       %.c0f1a5.3: %i32.72395b.1 = acquire_value %.423348.3 [concrete = %int_8]
+// CHECK:STDOUT:       %.c0f1a5.3: %i32.72395b.1 = acquire_value %.423348.3 [concrete = %int_4]
 // CHECK:STDOUT:       %.6f960c.3: %i32.72395b.1 = value_of_initializer @F.%One.call
 // CHECK:STDOUT:       %.16226c.3: %i32.72395b.1 = converted @F.%One.call, %.6f960c.3
 // CHECK:STDOUT:       %Consume.call.cab5f1.3: init %empty_tuple.type = call %Consume(%.c0f1a5.3, %.16226c.3)
@@ -1514,38 +1514,38 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %.loc10_46.2 => constants.%.1ed
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @F(constants.%i64, constants.%int_2.ecc, constants.%.e14) {
+// CHECK:STDOUT: specific @F(constants.%i32.72395b.1, constants.%int_2.ecc, constants.%.a2f) {
 // CHECK:STDOUT:   %U.patt.loc10_7.2 => constants.%U.patt
-// CHECK:STDOUT:   %U.loc10_7.1 => constants.%i64
+// CHECK:STDOUT:   %U.loc10_7.1 => constants.%i32.72395b.1
 // CHECK:STDOUT:   %arity.patt.loc10_15.2 => constants.%arity.patt
 // CHECK:STDOUT:   %arity.loc10_15.1 => constants.%int_2.ecc
 // CHECK:STDOUT:   %pack_type.loc10_25 => constants.%pack_type.8f6
 // CHECK:STDOUT:   %pattern_type.loc10_25 => constants.%pattern_type.b37
 // CHECK:STDOUT:   %T.patt.loc10_25.2 => constants.%T.patt.56f
-// CHECK:STDOUT:   %T.loc10_25.1 => constants.%.e14
+// CHECK:STDOUT:   %T.loc10_25.1 => constants.%.a2f
 // CHECK:STDOUT:   %.loc10_15.2 => constants.%.4c2
-// CHECK:STDOUT:   %pattern_type.loc10_41 => constants.%pattern_type.c0e
-// CHECK:STDOUT:   %u.param_patt.loc10_41.2 => constants.%u.param_patt.4dd
-// CHECK:STDOUT:   %u.patt.loc10_41.2 => constants.%u.patt.e30
+// CHECK:STDOUT:   %pattern_type.loc10_41 => constants.%pattern_type.d94
+// CHECK:STDOUT:   %u.param_patt.loc10_41.2 => constants.%u.param_patt.68b
+// CHECK:STDOUT:   %u.patt.loc10_41.2 => constants.%u.patt.5ff
 // CHECK:STDOUT:   %.loc10_58.1 => constants.%.4ee
-// CHECK:STDOUT:   %.loc10_58.2 => constants.%.6db
-// CHECK:STDOUT:   %pack_type.loc10_56 => constants.%pack_type.ca7
-// CHECK:STDOUT:   %pattern_type.loc10_56 => constants.%pattern_type.9f9
-// CHECK:STDOUT:   %x.param_patt.loc10_56.2 => constants.%x.param_patt.517
-// CHECK:STDOUT:   %x.patt.loc10_56.2 => constants.%x.patt.633
-// CHECK:STDOUT:   %.loc10_46.2 => constants.%.41b
+// CHECK:STDOUT:   %.loc10_58.2 => constants.%.06e
+// CHECK:STDOUT:   %pack_type.loc10_56 => constants.%pack_type.1d8
+// CHECK:STDOUT:   %pattern_type.loc10_56 => constants.%pattern_type.5b1
+// CHECK:STDOUT:   %x.param_patt.loc10_56.2 => constants.%x.param_patt.5cd
+// CHECK:STDOUT:   %x.patt.loc10_56.2 => constants.%x.patt.f8d
+// CHECK:STDOUT:   %.loc10_46.2 => constants.%.f63
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc10_41 => constants.%complete_type.4a1
-// CHECK:STDOUT:   %require_complete.loc10_56 => constants.%complete_type.e2b
-// CHECK:STDOUT:   %.loc11_26.2 => constants.%i64
+// CHECK:STDOUT:   %require_complete.loc10_41 => constants.%complete_type.f8a
+// CHECK:STDOUT:   %require_complete.loc10_56 => constants.%complete_type.00f
+// CHECK:STDOUT:   %.loc11_26.2 => constants.%i32.72395b.1
 // CHECK:STDOUT:   %.loc11_27.3 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc11_27.4 => type
 // CHECK:STDOUT:   %.loc11_27.5 => constants.%Traits
 // CHECK:STDOUT:   %.loc11_28.3 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc11_28.4 => constants.%const
 // CHECK:STDOUT:   %.loc11_28.5 => imports.%size.var
-// CHECK:STDOUT:   %One.specific_fn.loc11_35.2 => constants.%One.specific_fn.e53
+// CHECK:STDOUT:   %One.specific_fn.loc11_35.2 => constants.%One.specific_fn.ba3
 // CHECK:STDOUT:   %.loc11_46.4 => constants.%inst.splice_block.426619.3
 // CHECK:STDOUT:   %.loc11_46.5 => constants.%empty_tuple.type
 // CHECK:STDOUT:   %.loc11_46.6 => <not constant>

@@ -11,9 +11,8 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/function/export/overload_set.carbon
 
-// Exporting a Carbon `overload fn` set to C++ (fork decision F-009;
-// fork/overload/plan.md OV-3, §1.C, §4.C). C++ name lookup of the set's name
-// receives every exportable member as its own declaration, so C++ sees an
+// Exporting a Carbon `overload fn` set to C++. C++ name lookup of the set's
+// name receives every exportable member as its own declaration, so C++ sees an
 // ordinary C++ overload set and resolves calls to it under C++'s rules —
 // best viable match — while Carbon call sites resolve the same set by
 // declaration-order first-match. The divergence is documented, not prevented
@@ -32,17 +31,21 @@ import Cpp;
 overload fn F(unused x: i64) -> i32 { return 1; }
 overload fn F(unused b: bool) -> i32 { return 2; }
 
-// `true` is an exact match for `F(bool)`, and `7L` for `F(long)` — `i64` maps
-// to `long`. A plain `7` is NOT passed here: under C++ rules `int -> long`
-// and `int -> bool` are both Conversion rank, so `Carbon::F(7)` is ambiguous
-// (`fail_cpp_ambiguous` below), where Carbon's first-match selects `F(i64)`.
+// `true` is an exact match for `F(bool)`, and `static_cast<__INT64_TYPE__>(7)`
+// for `F(int64_t)` — `i64` maps to the target's `int64_t` (`long` on Linux
+// LP64, `long long` on Darwin LP64). A plain `7` is NOT passed here: under C++
+// rules `int -> int64_t` and `int -> bool` are both Conversion rank, so
+// `Carbon::F(7)` is ambiguous (`fail_cpp_ambiguous` below), where Carbon's
+// first-match selects `F(i64)`.
 inline Cpp '''
 inline int CallBool() { return Carbon::F(true); }
-inline int CallWithLong() { return Carbon::F(7L); }
+inline int CallWithInt64() {
+  return Carbon::F(static_cast<__INT64_TYPE__>(7));
+}
 ''';
 
 //@dump-sem-ir-begin
-fn Use() -> i32 { return F(7) + F(true) + Cpp.CallBool() + Cpp.CallWithLong(); }
+fn Use() -> i32 { return F(7) + F(true) + Cpp.CallBool() + Cpp.CallWithInt64(); }
 //@dump-sem-ir-end
 
 // --- divergence.carbon
@@ -53,7 +56,7 @@ import Cpp;
 
 // The two sides select DIFFERENT members for the same argument type: Carbon
 // takes the first member (`i32` widens to `i64`, an implicit conversion), C++
-// takes `Pick(int)` (an exact match outranks the `int -> long` conversion).
+// takes `Pick(int)` (an exact match outranks the `int -> int64_t` conversion).
 overload fn Pick(unused x: i64) -> i32 { return 1; }
 overload fn Pick(unused x: i32) -> i32 { return 2; }
 
@@ -103,7 +106,7 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 // The "whether" half of the divergence: Carbon's first-match accepts `F(7)`
-// (the literal converts to `i64`), while under C++ rules `int -> long` and
+// (the literal converts to `i64`), while under C++ rules `int -> int64_t` and
 // `int -> bool` are both Conversion rank ([over.ics.rank]/4.1 demotes only
 // pointer and member-pointer conversions to `bool`), so Clang rejects
 // `Carbon::F(7)` as ambiguous.
@@ -143,7 +146,7 @@ import Cpp;
 // semantics TODO, which is an error: the unit is rejected until the member
 // maps. The mappable member is still delivered to Clang, so the TODO is the
 // only diagnostic — `Carbon::F(7)` resolves and no "no member named 'F'"
-// cascade follows (sub-fork F-009i, fork/overload/plan.md §1.C.1).
+// cascade follows.
 overload fn F(unused x: i32) -> i32 { return 1; }
 // CHECK:STDERR:        ╭─┤ fail_todo_partial_export.carbon:[[@LINE+7]]:1
 // CHECK:STDERR: ->     │ overload fn F(unused p: (i32, i32)) -> i32 { return 2; }
@@ -167,14 +170,14 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// A set in a generic class (OV-2) reached from C++ through a specialization
+// A set in a generic class reached from C++ through a specialization
 // of the exported class template: the per-function export path stops at the
 // generic class's scope with a semantics TODO for EVERY member it is asked
 // to export — one diagnostic per member, as `constructor.carbon`'s
 // `fail_todo_call_generic_class_constructor` gets one for its one function —
 // and the empty list is the single-function "no declarations" outcome, so
 // Clang then reports the missing member. The N-fold TODO is recorded
-// residue, not a diagnostic of OV-3's own.
+// residue, not an overload-export diagnostic.
 class Box(T: type) {
   var total: i32;
   // CHECK:STDERR:        ╭─┤ fail_todo_generic_class_set.carbon:[[@LINE+8]]:3
@@ -260,16 +263,16 @@ inline void Drive(Carbon::Box<int>& b) { b.Add(1); }
 // CHECK:STDOUT:   %CallBool.cpp_overload_set.value: %CallBool.cpp_overload_set.type = cpp_overload_set_value @CallBool.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %CallBool__carbon_thunk.type: type = fn_type @CallBool__carbon_thunk [concrete]
 // CHECK:STDOUT:   %CallBool__carbon_thunk: %CallBool__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %CallWithLong.cpp_overload_set.type: type = cpp_overload_set_type @CallWithLong.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %CallWithLong.cpp_overload_set.value: %CallWithLong.cpp_overload_set.type = cpp_overload_set_value @CallWithLong.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %CallWithLong__carbon_thunk.type: type = fn_type @CallWithLong__carbon_thunk [concrete]
-// CHECK:STDOUT:   %CallWithLong__carbon_thunk: %CallWithLong__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %CallWithInt64.cpp_overload_set.type: type = cpp_overload_set_type @CallWithInt64.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %CallWithInt64.cpp_overload_set.value: %CallWithInt64.cpp_overload_set.type = cpp_overload_set_value @CallWithInt64.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %CallWithInt64__carbon_thunk.type: type = fn_type @CallWithInt64__carbon_thunk [concrete]
+// CHECK:STDOUT:   %CallWithInt64__carbon_thunk: %CallWithInt64__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
 // CHECK:STDOUT:     .CallBool = %CallBool.cpp_overload_set.value
-// CHECK:STDOUT:     .CallWithLong = %CallWithLong.cpp_overload_set.value
+// CHECK:STDOUT:     .CallWithInt64 = %CallWithInt64.cpp_overload_set.value
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
@@ -283,8 +286,8 @@ inline void Drive(Carbon::Box<int>& b) { b.Add(1); }
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %CallWithLong.cpp_overload_set.value: %CallWithLong.cpp_overload_set.type = cpp_overload_set_value @CallWithLong.cpp_overload_set [concrete = constants.%CallWithLong.cpp_overload_set.value]
-// CHECK:STDOUT:   %CallWithLong__carbon_thunk.decl: %CallWithLong__carbon_thunk.type = fn_decl @CallWithLong__carbon_thunk [concrete = constants.%CallWithLong__carbon_thunk] {
+// CHECK:STDOUT:   %CallWithInt64.cpp_overload_set.value: %CallWithInt64.cpp_overload_set.type = cpp_overload_set_value @CallWithInt64.cpp_overload_set [concrete = constants.%CallWithInt64.cpp_overload_set.value]
+// CHECK:STDOUT:   %CallWithInt64__carbon_thunk.decl: %CallWithInt64__carbon_thunk.type = fn_decl @CallWithInt64__carbon_thunk [concrete = constants.%CallWithInt64__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -297,7 +300,7 @@ inline void Drive(Carbon::Box<int>& b) { b.Add(1); }
 // CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc19_13: Core.Form = init_form %i32 [concrete = constants.%.0b3]
+// CHECK:STDOUT:     %.loc23_13: Core.Form = init_form %i32 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %return.param: ref %i32 = out_param call_param0
 // CHECK:STDOUT:     %return: ref %i32 = return_slot %return.param
 // CHECK:STDOUT:   }
@@ -305,55 +308,55 @@ inline void Drive(Carbon::Box<int>& b) { b.Add(1); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Use() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %F.ref.loc19_26: %F.overload_set.type = name_ref F, file.%F.overload_set.value [concrete = constants.%F.overload_set.value]
+// CHECK:STDOUT:   %F.ref.loc23_26: %F.overload_set.type = name_ref F, file.%F.overload_set.value [concrete = constants.%F.overload_set.value]
 // CHECK:STDOUT:   %int_7: Core.IntLiteral = int_value 7 [concrete = constants.%int_7.29f]
-// CHECK:STDOUT:   %F.ref.loc19_29: %F.type.eb3ec9.1 = name_ref F, file.%F.decl.loc6 [concrete = constants.%F.7088cc.1]
+// CHECK:STDOUT:   %F.ref.loc23_29: %F.type.eb3ec9.1 = name_ref F, file.%F.decl.loc6 [concrete = constants.%F.7088cc.1]
 // CHECK:STDOUT:   %impl.elem0: %.7ee = impl_witness_access constants.%ImplicitAs.impl_witness.b1b, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.dcd]
-// CHECK:STDOUT:   %bound_method.loc19_28.1: <bound method> = bound_method %int_7, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.cbc]
-// CHECK:STDOUT:   %specific_fn.loc19_28: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.099]
-// CHECK:STDOUT:   %bound_method.loc19_28.2: <bound method> = bound_method %int_7, %specific_fn.loc19_28 [concrete = constants.%bound_method.38b]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i64 = call %bound_method.loc19_28.2(%int_7) [concrete = constants.%int_7.240]
-// CHECK:STDOUT:   %.loc19_28.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_7.240]
-// CHECK:STDOUT:   %.loc19_28.2: %i64 = converted %int_7, %.loc19_28.1 [concrete = constants.%int_7.240]
-// CHECK:STDOUT:   %F.call.loc19_29: init %i32 = call %F.ref.loc19_29(%.loc19_28.2)
-// CHECK:STDOUT:   %F.ref.loc19_33: %F.overload_set.type = name_ref F, file.%F.overload_set.value [concrete = constants.%F.overload_set.value]
+// CHECK:STDOUT:   %bound_method.loc23_28.1: <bound method> = bound_method %int_7, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.cbc]
+// CHECK:STDOUT:   %specific_fn.loc23_28: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.099]
+// CHECK:STDOUT:   %bound_method.loc23_28.2: <bound method> = bound_method %int_7, %specific_fn.loc23_28 [concrete = constants.%bound_method.38b]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i64 = call %bound_method.loc23_28.2(%int_7) [concrete = constants.%int_7.240]
+// CHECK:STDOUT:   %.loc23_28.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_7.240]
+// CHECK:STDOUT:   %.loc23_28.2: %i64 = converted %int_7, %.loc23_28.1 [concrete = constants.%int_7.240]
+// CHECK:STDOUT:   %F.call.loc23_29: init %i32 = call %F.ref.loc23_29(%.loc23_28.2)
+// CHECK:STDOUT:   %F.ref.loc23_33: %F.overload_set.type = name_ref F, file.%F.overload_set.value [concrete = constants.%F.overload_set.value]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete = constants.%true]
-// CHECK:STDOUT:   %F.ref.loc19_39: %F.type.eb3ec9.2 = name_ref F, file.%F.decl.loc7 [concrete = constants.%F.7088cc.2]
-// CHECK:STDOUT:   %F.call.loc19_39: init %i32 = call %F.ref.loc19_39(%true)
-// CHECK:STDOUT:   %impl.elem1.loc19_31: %.abe = impl_witness_access constants.%AddWith.impl_witness.d3a, element1 [concrete = constants.%Int.as.AddWith.impl.Op.f9e]
-// CHECK:STDOUT:   %bound_method.loc19_31.1: <bound method> = bound_method %F.call.loc19_29, %impl.elem1.loc19_31
-// CHECK:STDOUT:   %specific_fn.loc19_31: <specific function> = specific_function %impl.elem1.loc19_31, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.3df]
-// CHECK:STDOUT:   %bound_method.loc19_31.2: <bound method> = bound_method %F.call.loc19_29, %specific_fn.loc19_31
-// CHECK:STDOUT:   %.loc19_29.1: %i32 = value_of_initializer %F.call.loc19_29
-// CHECK:STDOUT:   %.loc19_29.2: %i32 = converted %F.call.loc19_29, %.loc19_29.1
-// CHECK:STDOUT:   %.loc19_39.1: %i32 = value_of_initializer %F.call.loc19_39
-// CHECK:STDOUT:   %.loc19_39.2: %i32 = converted %F.call.loc19_39, %.loc19_39.1
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc19_31: init %i32 = call %bound_method.loc19_31.2(%.loc19_29.2, %.loc19_39.2)
-// CHECK:STDOUT:   %Cpp.ref.loc19_43: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %F.ref.loc23_39: %F.type.eb3ec9.2 = name_ref F, file.%F.decl.loc7 [concrete = constants.%F.7088cc.2]
+// CHECK:STDOUT:   %F.call.loc23_39: init %i32 = call %F.ref.loc23_39(%true)
+// CHECK:STDOUT:   %impl.elem1.loc23_31: %.abe = impl_witness_access constants.%AddWith.impl_witness.d3a, element1 [concrete = constants.%Int.as.AddWith.impl.Op.f9e]
+// CHECK:STDOUT:   %bound_method.loc23_31.1: <bound method> = bound_method %F.call.loc23_29, %impl.elem1.loc23_31
+// CHECK:STDOUT:   %specific_fn.loc23_31: <specific function> = specific_function %impl.elem1.loc23_31, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.3df]
+// CHECK:STDOUT:   %bound_method.loc23_31.2: <bound method> = bound_method %F.call.loc23_29, %specific_fn.loc23_31
+// CHECK:STDOUT:   %.loc23_29.1: %i32 = value_of_initializer %F.call.loc23_29
+// CHECK:STDOUT:   %.loc23_29.2: %i32 = converted %F.call.loc23_29, %.loc23_29.1
+// CHECK:STDOUT:   %.loc23_39.1: %i32 = value_of_initializer %F.call.loc23_39
+// CHECK:STDOUT:   %.loc23_39.2: %i32 = converted %F.call.loc23_39, %.loc23_39.1
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc23_31: init %i32 = call %bound_method.loc23_31.2(%.loc23_29.2, %.loc23_39.2)
+// CHECK:STDOUT:   %Cpp.ref.loc23_43: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %CallBool.ref: %CallBool.cpp_overload_set.type = name_ref CallBool, imports.%CallBool.cpp_overload_set.value [concrete = constants.%CallBool.cpp_overload_set.value]
 // CHECK:STDOUT:   %CallBool__carbon_thunk.call: init %i32 = call imports.%CallBool__carbon_thunk.decl()
-// CHECK:STDOUT:   %impl.elem1.loc19_41: %.abe = impl_witness_access constants.%AddWith.impl_witness.d3a, element1 [concrete = constants.%Int.as.AddWith.impl.Op.f9e]
-// CHECK:STDOUT:   %bound_method.loc19_41.1: <bound method> = bound_method %Int.as.AddWith.impl.Op.call.loc19_31, %impl.elem1.loc19_41
-// CHECK:STDOUT:   %specific_fn.loc19_41: <specific function> = specific_function %impl.elem1.loc19_41, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.3df]
-// CHECK:STDOUT:   %bound_method.loc19_41.2: <bound method> = bound_method %Int.as.AddWith.impl.Op.call.loc19_31, %specific_fn.loc19_41
-// CHECK:STDOUT:   %.loc19_31.1: %i32 = value_of_initializer %Int.as.AddWith.impl.Op.call.loc19_31
-// CHECK:STDOUT:   %.loc19_31.2: %i32 = converted %Int.as.AddWith.impl.Op.call.loc19_31, %.loc19_31.1
-// CHECK:STDOUT:   %.loc19_56.1: %i32 = value_of_initializer %CallBool__carbon_thunk.call
-// CHECK:STDOUT:   %.loc19_56.2: %i32 = converted %CallBool__carbon_thunk.call, %.loc19_56.1
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc19_41: init %i32 = call %bound_method.loc19_41.2(%.loc19_31.2, %.loc19_56.2)
-// CHECK:STDOUT:   %Cpp.ref.loc19_60: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
-// CHECK:STDOUT:   %CallWithLong.ref: %CallWithLong.cpp_overload_set.type = name_ref CallWithLong, imports.%CallWithLong.cpp_overload_set.value [concrete = constants.%CallWithLong.cpp_overload_set.value]
-// CHECK:STDOUT:   %CallWithLong__carbon_thunk.call: init %i32 = call imports.%CallWithLong__carbon_thunk.decl()
-// CHECK:STDOUT:   %impl.elem1.loc19_58: %.abe = impl_witness_access constants.%AddWith.impl_witness.d3a, element1 [concrete = constants.%Int.as.AddWith.impl.Op.f9e]
-// CHECK:STDOUT:   %bound_method.loc19_58.1: <bound method> = bound_method %Int.as.AddWith.impl.Op.call.loc19_41, %impl.elem1.loc19_58
-// CHECK:STDOUT:   %specific_fn.loc19_58: <specific function> = specific_function %impl.elem1.loc19_58, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.3df]
-// CHECK:STDOUT:   %bound_method.loc19_58.2: <bound method> = bound_method %Int.as.AddWith.impl.Op.call.loc19_41, %specific_fn.loc19_58
-// CHECK:STDOUT:   %.loc19_41.1: %i32 = value_of_initializer %Int.as.AddWith.impl.Op.call.loc19_41
-// CHECK:STDOUT:   %.loc19_41.2: %i32 = converted %Int.as.AddWith.impl.Op.call.loc19_41, %.loc19_41.1
-// CHECK:STDOUT:   %.loc19_77.1: %i32 = value_of_initializer %CallWithLong__carbon_thunk.call
-// CHECK:STDOUT:   %.loc19_77.2: %i32 = converted %CallWithLong__carbon_thunk.call, %.loc19_77.1
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc19_58: init %i32 = call %bound_method.loc19_58.2(%.loc19_41.2, %.loc19_77.2)
-// CHECK:STDOUT:   return %Int.as.AddWith.impl.Op.call.loc19_58
+// CHECK:STDOUT:   %impl.elem1.loc23_41: %.abe = impl_witness_access constants.%AddWith.impl_witness.d3a, element1 [concrete = constants.%Int.as.AddWith.impl.Op.f9e]
+// CHECK:STDOUT:   %bound_method.loc23_41.1: <bound method> = bound_method %Int.as.AddWith.impl.Op.call.loc23_31, %impl.elem1.loc23_41
+// CHECK:STDOUT:   %specific_fn.loc23_41: <specific function> = specific_function %impl.elem1.loc23_41, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.3df]
+// CHECK:STDOUT:   %bound_method.loc23_41.2: <bound method> = bound_method %Int.as.AddWith.impl.Op.call.loc23_31, %specific_fn.loc23_41
+// CHECK:STDOUT:   %.loc23_31.1: %i32 = value_of_initializer %Int.as.AddWith.impl.Op.call.loc23_31
+// CHECK:STDOUT:   %.loc23_31.2: %i32 = converted %Int.as.AddWith.impl.Op.call.loc23_31, %.loc23_31.1
+// CHECK:STDOUT:   %.loc23_56.1: %i32 = value_of_initializer %CallBool__carbon_thunk.call
+// CHECK:STDOUT:   %.loc23_56.2: %i32 = converted %CallBool__carbon_thunk.call, %.loc23_56.1
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc23_41: init %i32 = call %bound_method.loc23_41.2(%.loc23_31.2, %.loc23_56.2)
+// CHECK:STDOUT:   %Cpp.ref.loc23_60: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %CallWithInt64.ref: %CallWithInt64.cpp_overload_set.type = name_ref CallWithInt64, imports.%CallWithInt64.cpp_overload_set.value [concrete = constants.%CallWithInt64.cpp_overload_set.value]
+// CHECK:STDOUT:   %CallWithInt64__carbon_thunk.call: init %i32 = call imports.%CallWithInt64__carbon_thunk.decl()
+// CHECK:STDOUT:   %impl.elem1.loc23_58: %.abe = impl_witness_access constants.%AddWith.impl_witness.d3a, element1 [concrete = constants.%Int.as.AddWith.impl.Op.f9e]
+// CHECK:STDOUT:   %bound_method.loc23_58.1: <bound method> = bound_method %Int.as.AddWith.impl.Op.call.loc23_41, %impl.elem1.loc23_58
+// CHECK:STDOUT:   %specific_fn.loc23_58: <specific function> = specific_function %impl.elem1.loc23_58, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.3df]
+// CHECK:STDOUT:   %bound_method.loc23_58.2: <bound method> = bound_method %Int.as.AddWith.impl.Op.call.loc23_41, %specific_fn.loc23_58
+// CHECK:STDOUT:   %.loc23_41.1: %i32 = value_of_initializer %Int.as.AddWith.impl.Op.call.loc23_41
+// CHECK:STDOUT:   %.loc23_41.2: %i32 = converted %Int.as.AddWith.impl.Op.call.loc23_41, %.loc23_41.1
+// CHECK:STDOUT:   %.loc23_78.1: %i32 = value_of_initializer %CallWithInt64__carbon_thunk.call
+// CHECK:STDOUT:   %.loc23_78.2: %i32 = converted %CallWithInt64__carbon_thunk.call, %.loc23_78.1
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc23_58: init %i32 = call %bound_method.loc23_58.2(%.loc23_41.2, %.loc23_78.2)
+// CHECK:STDOUT:   return %Int.as.AddWith.impl.Op.call.loc23_58
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- divergence.carbon = $divergence

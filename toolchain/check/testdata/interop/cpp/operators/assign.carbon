@@ -165,7 +165,13 @@ struct N {
 
 class Wrapper {
   impl as Core.ImplicitAs(Cpp.N) {
-    fn Convert(self) -> Cpp.N { return Cpp.N.Make(); }
+    // CHECK:STDERR:        ╭─┤ explicit_conversion.carbon:[[@LINE+6]]:16
+    // CHECK:STDERR: ->     │     fn Convert(self) -> Cpp.N { return Cpp.N.Make(); }
+    // CHECK:STDERR:        ·                ━━┳━
+    // CHECK:STDERR:        ·                  ┗━━┫ warning: binding `self` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    fn Convert(unused self) -> Cpp.N { return Cpp.N.Make(); }
   }
 }
 
@@ -250,21 +256,37 @@ fn F(ref a: Cpp.N) {
 // a temporary of the class is built from it and assigned.
 // ============================================================================
 
-// --- struct_literal_to_aggregate.carbon
+// --- fail_todo_struct_literal_to_aggregate.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp inline '''c++
+// CHECK:STDERR:        ╭─┤ struct_literal_to_aggregate.carbon:[[@LINE+12]]:8
+// CHECK:STDERR: ->     │ struct P {
+// CHECK:STDERR:        ·        ┳
+// CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type
+// CHECK:STDERR:        ·        │  ┃        `{.x: Core.IntLiteral, .y: Core.IntLiteral}` to `Cpp.P`
+// CHECK:STDERR:        ·        │  ┃        [ConversionFailure]
+// CHECK:STDERR:        ·        ╰────┤ initializing function parameter [InCallToFunctionParam]
+// CHECK:STDERR:        ·        ╰──────┤ type `{.x: Core.IntLiteral, .y: Core.IntLiteral}` does not
+// CHECK:STDERR:        ·               │ implement interface `Core.ImplicitAs(Cpp.P)`
+// CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 struct P {
   int x;
   int y;
 };
 ''';
 
+// TODO: C++ accepts the braced initializer list, and Carbon cannot build the
+// temporary yet: a struct literal does not convert to an imported C++ class
+// that has fields (`fail_todo_aggregate_from_struct.carbon` in
+// `impls/implicit_as.carbon`). The error is reported at the C++ class, which is
+// the location of the parameter of its implicit `operator=`, and not at the
+// right operand.
 fn F(ref a: Cpp.P) {
-  //@dump-sem-ir-begin
   a = {.x = 1, .y = 2};
-  //@dump-sem-ir-end
 }
 
 // --- empty_struct_literal.carbon
@@ -333,7 +355,7 @@ fn F(ref e: Cpp.E) {
   //@dump-sem-ir-end
 }
 
-// --- todo_adapter_is_assigned_directly.carbon
+// --- fail_adapter_is_assigned_directly.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -348,12 +370,19 @@ class W {
   extend adapt Cpp.C;
 }
 
-// TODO: The type of `a` is a Carbon class, so the C++ object in it is
-// initialized over and its `operator=` is not called.
+// The type of `a` is a Carbon class, so no C++ `operator=` is looked up for it.
+// The assignment is the direct one, which copies `b`, and an adapter does not
+// get the `Core.Copy` impl of the class that it adapts.
 fn F(ref a: W, b: W) {
-  //@dump-sem-ir-begin
+  // CHECK:STDERR:        ╭─┤ todo_adapter_is_assigned_directly.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   a = b;
+  // CHECK:STDERR:        ·       ┳
+  // CHECK:STDERR:        ·       ┗━━┫ error: cannot copy value of type `W` [CopyOfUncopyableType]
+  // CHECK:STDERR:        ·       ╰────┤ type `W` does not implement interface `Core.Copy`
+  // CHECK:STDERR:        ·            │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   a = b;
-  //@dump-sem-ir-end
 }
 
 // --- todo_symbolic_right_operand_is_assigned_directly.carbon
@@ -415,6 +444,17 @@ struct D {
 ''';
 
 fn F(ref a: Cpp.D, b: Cpp.D) {
+  // CHECK:STDERR:        ╭─┤ fail_deleted.carbon:[[@LINE+11]]:5
+  // CHECK:STDERR:        │   auto operator=(const D&) -> D& = delete;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function has been explicitly deleted [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   a = b;
+  // CHECK:STDERR:        ·     ┳
+  // CHECK:STDERR:        ·     ┗━━┫ error: overload resolution selected deleted operator '='
+  // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   a = b;
 }
 
@@ -430,6 +470,19 @@ struct K {
 
 // A `const` member deletes the implicit `operator=`.
 fn F(ref a: Cpp.K, b: Cpp.K) {
+  // CHECK:STDERR:        ╭─┤ fail_implicitly_deleted.carbon:[[@LINE+13]]:5
+  // CHECK:STDERR:        │ struct K {
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function (the implicit copy assignment operator) has been
+  // CHECK:STDERR:        ·           │ implicitly deleted
+  // CHECK:STDERR:        ·           │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   a = b;
+  // CHECK:STDERR:        ·     ┳
+  // CHECK:STDERR:        ·     ┗━━┫ error: overload resolution selected deleted operator '='
+  // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   a = b;
 }
 
@@ -446,6 +499,25 @@ struct M {
 ''';
 
 fn F(ref a: Cpp.M, ref b: Cpp.M) {
+  // CHECK:STDERR:        ╭─┤ fail_move_only_from_variable.carbon:[[@LINE+19]]:5
+  // CHECK:STDERR:        │ struct M {
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function (the implicit copy assignment operator) has been
+  // CHECK:STDERR:        ·           │ implicitly deleted
+  // CHECK:STDERR:        ·           │ [CppInteropParseNote]
+  // CHECK:STDERR:        │   M(M&&);
+  // CHECK:STDERR:        │   auto operator=(M&&) -> M&;
+  // CHECK:STDERR:        ·        ┬         ─┬─
+  // CHECK:STDERR:        ·        ╰─────────────┤ candidate function not viable [CppInteropParseNote]
+  // CHECK:STDERR:        ·                   ╰────┤ expects an rvalue for 1st argument
+  // CHECK:STDERR:        ·                        │ [CppInteropParseNoteReason]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   a = b;
+  // CHECK:STDERR:        ·     ┳
+  // CHECK:STDERR:        ·     ┗━━┫ error: overload resolution selected deleted operator '='
+  // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   a = b;
 }
 
@@ -461,6 +533,14 @@ struct NC {
 
 // A value is a `const` object in C++ and does not bind to `NC&`.
 fn F(ref a: Cpp.NC, b: Cpp.NC) {
+  // CHECK:STDERR:        ╭─┤ fail_non_const_reference_parameter_from_value.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   a = b;
+  // CHECK:STDERR:        ·   ┳━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `Core.AssignWith(Cpp.NC)` in
+  // CHECK:STDERR:        ·      ┃        type `Cpp.NC` that does not implement that interface
+  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   a = b;
 }
 
@@ -476,6 +556,17 @@ class V {
 ''';
 
 fn F(ref a: Cpp.V, b: Cpp.V) {
+  // CHECK:STDERR:        ╭─┤ fail_private.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │   auto operator=(const V&) -> V&;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   a = b;
+  // CHECK:STDERR:        ·   ━━┳━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `<C++ operator>` of type `Cpp.V`
+  // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   a = b;
 }
 
@@ -491,6 +582,21 @@ struct G {
 ''';
 
 fn F(ref a: Cpp.G, n: i32) {
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous.carbon:[[@LINE+15]]:5
+  // CHECK:STDERR:        │   auto operator=(long) -> G&;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        │   auto operator=(unsigned) -> G&;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   a = n;
+  // CHECK:STDERR:        ·     ┳
+  // CHECK:STDERR:        ·     ┗━━┫ error: use of overloaded operator '=' is ambiguous (with operand types
+  // CHECK:STDERR:        ·        ┃        'G' and 'int')
+  // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   a = n;
 }
 
@@ -506,6 +612,14 @@ struct N {
 
 // No C++ `operator=` takes a `bool`, and there is no Carbon impl.
 fn F(ref a: Cpp.N) {
+  // CHECK:STDERR:        ╭─┤ fail_no_candidate.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   a = true;
+  // CHECK:STDERR:        ·   ┳━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `Core.AssignWith(bool)` in type
+  // CHECK:STDERR:        ·      ┃        `Cpp.N` that does not implement that interface
+  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   a = true;
 }
 
@@ -522,7 +636,13 @@ struct N {
 
 class Wrapper {
   impl as Core.ImplicitAs(Cpp.N) {
-    fn Convert(self) -> Cpp.N { return Cpp.N.Make(); }
+    // CHECK:STDERR:        ╭─┤ fail_todo_carbon_conversion_is_not_applied.carbon:[[@LINE+6]]:16
+    // CHECK:STDERR: ->     │     fn Convert(self) -> Cpp.N { return Cpp.N.Make(); }
+    // CHECK:STDERR:        ·                ━━┳━
+    // CHECK:STDERR:        ·                  ┗━━┫ warning: binding `self` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    fn Convert(unused self) -> Cpp.N { return Cpp.N.Make(); }
   }
 }
 
@@ -530,6 +650,14 @@ class Wrapper {
 // operands are accepted, and to C++ `Wrapper` is a class with no conversion to
 // `N`, so no `operator=` is viable. `a = w as Cpp.N;` works.
 fn F(ref a: Cpp.N, w: Wrapper) {
+  // CHECK:STDERR:        ╭─┤ fail_todo_carbon_conversion_is_not_applied.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   a = w;
+  // CHECK:STDERR:        ·   ┳━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `Core.AssignWith(Wrapper)` in
+  // CHECK:STDERR:        ·      ┃        type `Cpp.N` that does not implement that interface
+  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   a = w;
 }
 
@@ -545,6 +673,14 @@ struct N {
 
 // A tuple object has no C++ type.
 fn F(ref a: Cpp.N, t: (i32, i32)) {
+  // CHECK:STDERR:        ╭─┤ fail_right_operand_without_cpp_type.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   a = t;
+  // CHECK:STDERR:        ·   ┳━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `Core.AssignWith((i32, i32))` in
+  // CHECK:STDERR:        ·      ┃        type `Cpp.N` that does not implement that interface
+  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   a = t;
 }
 
@@ -558,7 +694,26 @@ struct Cell {
 };
 ''';
 
+// The left operand is diagnosed before any `operator=` is looked up. The second
+// error is from the direct assignment, which is still checked after the first.
 fn F(c: const Cpp.Cell*) {
+  // CHECK:STDERR:        ╭─┤ fail_const_left_operand.carbon:[[@LINE+17]]:3
+  // CHECK:STDERR: ->     │   *c = 42;
+  // CHECK:STDERR:        ·   ━┳
+  // CHECK:STDERR:        ·    ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_const_left_operand.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR: ->     │   *c = 42;
+  // CHECK:STDERR:        ·   ┳━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Core.IntLiteral` to
+  // CHECK:STDERR:        ·   │  ┃        `const Cpp.Cell`
+  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ╰────┤ type `Core.IntLiteral` does not implement interface
+  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(const Cpp.Cell)`
+  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   *c = 42;
 }
 
@@ -580,5 +735,733 @@ class Point {
 // `Point` does not implement `Core.Copy`. The copy assignment that C++ would
 // give its declaration of `Point` is not used.
 fn F(ref b: Cpp.Box(Point), q: Point) {
+  // CHECK:STDERR:        ╭─┤ fail_carbon_class_seen_by_cpp_without_copy.carbon:[[@LINE+8]]:13
+  // CHECK:STDERR: ->     │   b.value = q;
+  // CHECK:STDERR:        ·             ┳
+  // CHECK:STDERR:        ·             ┗━━┫ error: cannot copy value of type `Point` [CopyOfUncopyableType]
+  // CHECK:STDERR:        ·             ╰────┤ type `Point` does not implement interface `Core.Copy`
+  // CHECK:STDERR:        ·                  │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   b.value = q;
 }
+
+// CHECK:STDOUT: --- converting.carbon = $converting
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Cell: type = class_type @Cell [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %int_42.20e: Core.IntLiteral = int_value 42 [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.type: type = fn_type @operator_Equal__carbon_thunk [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk: %operator_Equal__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.6b0: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
+// CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%To) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.d73: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.f53, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.6b0 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.d73) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.58f: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.33a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.58f, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_42.20e, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_42.20e, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_42.db5: %i32 = int_value 42 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.decl: %operator_Equal__carbon_thunk.type = fn_decl @operator_Equal__carbon_thunk [concrete = constants.%operator_Equal__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl.6b6 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%c.param: ref %Cell, %n.param: %i32) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %c.ref.loc13: ref %Cell = name_ref c, %c
+// CHECK:STDOUT:   %int_42: Core.IntLiteral = int_value 42 [concrete = constants.%int_42.20e]
+// CHECK:STDOUT:   %impl.elem0: %.33a = impl_witness_access constants.%ImplicitAs.impl_witness.d73, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
+// CHECK:STDOUT:   %bound_method.loc13_7.1: <bound method> = bound_method %int_42, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc13_7.2: <bound method> = bound_method %int_42, %specific_fn [concrete = constants.%bound_method]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc13_7.2(%int_42) [concrete = constants.%int_42.db5]
+// CHECK:STDOUT:   %.loc13_7.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_42.db5]
+// CHECK:STDOUT:   %.loc13_7.2: %i32 = converted %int_42, %.loc13_7.1 [concrete = constants.%int_42.db5]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.loc13: ref %Cell = call imports.%operator_Equal__carbon_thunk.decl(%c.ref.loc13, %.loc13_7.2)
+// CHECK:STDOUT:   %c.ref.loc14: ref %Cell = name_ref c, %c
+// CHECK:STDOUT:   %n.ref: %i32 = name_ref n, %n
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.loc14: ref %Cell = call imports.%operator_Equal__carbon_thunk.decl(%c.ref.loc14, %n.ref)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- copy_and_move.carbon = $copy_and_move
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %C: type = class_type @C [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %const: type = const_type %C [concrete]
+// CHECK:STDOUT:   %ptr.0d3: type = ptr_type %const [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.type.9c11d0.1: type = fn_type @operator_Equal__carbon_thunk.1 [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.1cf7eb.1: %operator_Equal__carbon_thunk.type.9c11d0.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.0a2: type = ptr_type %C [concrete]
+// CHECK:STDOUT:   %C.Make.cpp_overload_set.type: type = cpp_overload_set_type @C.Make.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %C.Make.cpp_overload_set.value: %C.Make.cpp_overload_set.type = cpp_overload_set_value @C.Make.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %Make__carbon_thunk.type: type = fn_type @Make__carbon_thunk [concrete]
+// CHECK:STDOUT:   %Make__carbon_thunk: %Make__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.type.9c11d0.2: type = fn_type @operator_Equal__carbon_thunk.2 [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.1cf7eb.2: %operator_Equal__carbon_thunk.type.9c11d0.2 = struct_value () [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
+// CHECK:STDOUT:     .C = %C.decl
+// CHECK:STDOUT:     import Cpp//...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.decl.e10cd4.1: %operator_Equal__carbon_thunk.type.9c11d0.1 = fn_decl @operator_Equal__carbon_thunk.1 [concrete = constants.%operator_Equal__carbon_thunk.1cf7eb.1] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %C.Make.cpp_overload_set.value: %C.Make.cpp_overload_set.type = cpp_overload_set_value @C.Make.cpp_overload_set [concrete = constants.%C.Make.cpp_overload_set.value]
+// CHECK:STDOUT:   %Make__carbon_thunk.decl: %Make__carbon_thunk.type = fn_decl @Make__carbon_thunk [concrete = constants.%Make__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.decl.e10cd4.2: %operator_Equal__carbon_thunk.type.9c11d0.2 = fn_decl @operator_Equal__carbon_thunk.2 [concrete = constants.%operator_Equal__carbon_thunk.1cf7eb.2] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%a.param: ref %C, %value.param: %C, %variable.param: ref %C) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %a.ref.loc19: ref %C = name_ref a, %a
+// CHECK:STDOUT:   %value.ref: %C = name_ref value, %value
+// CHECK:STDOUT:   %.loc19_7: ref %C = value_as_ref %value.ref
+// CHECK:STDOUT:   %addr.loc19: %ptr.0a2 = addr_of %.loc19_7
+// CHECK:STDOUT:   %.loc19_5.1: %ptr.0d3 = as_compatible %addr.loc19
+// CHECK:STDOUT:   %.loc19_5.2: %ptr.0d3 = converted %addr.loc19, %.loc19_5.1
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.loc19: ref %C = call imports.%operator_Equal__carbon_thunk.decl.e10cd4.1(%a.ref.loc19, %.loc19_5.2)
+// CHECK:STDOUT:   %a.ref.loc20: ref %C = name_ref a, %a
+// CHECK:STDOUT:   %variable.ref: ref %C = name_ref variable, %variable
+// CHECK:STDOUT:   %.loc20_7.1: %C = acquire_value %variable.ref
+// CHECK:STDOUT:   %.loc20_7.2: ref %C = value_as_ref %.loc20_7.1
+// CHECK:STDOUT:   %addr.loc20: %ptr.0a2 = addr_of %.loc20_7.2
+// CHECK:STDOUT:   %.loc20_5.1: %ptr.0d3 = as_compatible %addr.loc20
+// CHECK:STDOUT:   %.loc20_5.2: %ptr.0d3 = converted %addr.loc20, %.loc20_5.1
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.loc20: ref %C = call imports.%operator_Equal__carbon_thunk.decl.e10cd4.1(%a.ref.loc20, %.loc20_5.2)
+// CHECK:STDOUT:   %a.ref.loc21: ref %C = name_ref a, %a
+// CHECK:STDOUT:   %Cpp.ref.loc21: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %C.ref.loc21: type = name_ref C, imports.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:   %Make.ref: %C.Make.cpp_overload_set.type = name_ref Make, imports.%C.Make.cpp_overload_set.value [concrete = constants.%C.Make.cpp_overload_set.value]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %addr.loc21_18: %ptr.0a2 = addr_of %_.var
+// CHECK:STDOUT:   %Make__carbon_thunk.call: init %empty_tuple.type = call imports.%Make__carbon_thunk.decl(%addr.loc21_18)
+// CHECK:STDOUT:   %.loc21: init %C to %_.var = mark_in_place_init %Make__carbon_thunk.call
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %addr.loc21_5: %ptr.0a2 = addr_of %_.var
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.loc21: ref %C = call imports.%operator_Equal__carbon_thunk.decl.e10cd4.2(%a.ref.loc21, %addr.loc21_5)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- implicit.carbon = $implicit
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %P: type = class_type @P [concrete]
+// CHECK:STDOUT:   %const: type = const_type %P [concrete]
+// CHECK:STDOUT:   %ptr.437: type = ptr_type %const [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.type: type = fn_type @operator_Equal__carbon_thunk [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk: %operator_Equal__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.e3e: type = ptr_type %P [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.decl: %operator_Equal__carbon_thunk.type = fn_decl @operator_Equal__carbon_thunk [concrete = constants.%operator_Equal__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%a.param: ref %P, %b.param: %P) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %a.ref: ref %P = name_ref a, %a
+// CHECK:STDOUT:   %b.ref: %P = name_ref b, %b
+// CHECK:STDOUT:   %.loc14_7: ref %P = value_as_ref %b.ref
+// CHECK:STDOUT:   %addr: %ptr.e3e = addr_of %.loc14_7
+// CHECK:STDOUT:   %.loc14_5.1: %ptr.437 = as_compatible %addr
+// CHECK:STDOUT:   %.loc14_5.2: %ptr.437 = converted %addr, %.loc14_5.1
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call: ref %P = call imports.%operator_Equal__carbon_thunk.decl(%a.ref, %.loc14_5.2)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- member_of_union.carbon = $member_of_union
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %U.316: type = class_type @U [concrete]
+// CHECK:STDOUT:   %Trivial: type = class_type @Trivial [concrete]
+// CHECK:STDOUT:   %NonTrivial: type = class_type @NonTrivial [concrete]
+// CHECK:STDOUT:   %U.elem.d70: type = unbound_element_type %U.316, %Trivial [concrete]
+// CHECK:STDOUT:   %U.elem.ba1: type = unbound_element_type %U.316, %NonTrivial [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %U.elem.ac3: type = unbound_element_type %U.316, %i32 [concrete]
+// CHECK:STDOUT:   %const.f26: type = const_type %Trivial [concrete]
+// CHECK:STDOUT:   %ptr.af2: type = ptr_type %const.f26 [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.type.9c11d0.1: type = fn_type @operator_Equal__carbon_thunk.1 [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.1cf7eb.1: %operator_Equal__carbon_thunk.type.9c11d0.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.0ff: type = ptr_type %Trivial [concrete]
+// CHECK:STDOUT:   %const.b38: type = const_type %NonTrivial [concrete]
+// CHECK:STDOUT:   %ptr.d7a: type = ptr_type %const.b38 [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.type.9c11d0.2: type = fn_type @operator_Equal__carbon_thunk.2 [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.1cf7eb.2: %operator_Equal__carbon_thunk.type.9c11d0.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.94d: type = ptr_type %NonTrivial [concrete]
+// CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.6b0: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
+// CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%To) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.d73: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.f53, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.6b0 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.d73) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.58f: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.33a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.58f, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.decl.e10cd4.1: %operator_Equal__carbon_thunk.type.9c11d0.1 = fn_decl @operator_Equal__carbon_thunk.1 [concrete = constants.%operator_Equal__carbon_thunk.1cf7eb.1] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.decl.e10cd4.2: %operator_Equal__carbon_thunk.type.9c11d0.2 = fn_decl @operator_Equal__carbon_thunk.2 [concrete = constants.%operator_Equal__carbon_thunk.1cf7eb.2] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl.6b6 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%u.param: ref %U.316, %t.param: %Trivial, %s.param: %NonTrivial) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %u.ref.loc24: ref %U.316 = name_ref u, %u
+// CHECK:STDOUT:   %t.ref.loc24_4: %U.elem.d70 = name_ref t, @U.%field_decl.1 [concrete = @U.%field_decl.1]
+// CHECK:STDOUT:   %.loc24_4: ref %Trivial = class_element_access %u.ref.loc24, element0
+// CHECK:STDOUT:   %t.ref.loc24_9: %Trivial = name_ref t, %t
+// CHECK:STDOUT:   %.loc24_9: ref %Trivial = value_as_ref %t.ref.loc24_9
+// CHECK:STDOUT:   %addr.loc24: %ptr.0ff = addr_of %.loc24_9
+// CHECK:STDOUT:   %.loc24_7.1: %ptr.af2 = as_compatible %addr.loc24
+// CHECK:STDOUT:   %.loc24_7.2: %ptr.af2 = converted %addr.loc24, %.loc24_7.1
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.loc24: ref %Trivial = call imports.%operator_Equal__carbon_thunk.decl.e10cd4.1(%.loc24_4, %.loc24_7.2)
+// CHECK:STDOUT:   %u.ref.loc25: ref %U.316 = name_ref u, %u
+// CHECK:STDOUT:   %s.ref.loc25_4: %U.elem.ba1 = name_ref s, @U.%field_decl.2 [concrete = @U.%field_decl.2]
+// CHECK:STDOUT:   %.loc25_4: ref %NonTrivial = class_element_access %u.ref.loc25, element1
+// CHECK:STDOUT:   %s.ref.loc25_9: %NonTrivial = name_ref s, %s
+// CHECK:STDOUT:   %.loc25_9: ref %NonTrivial = value_as_ref %s.ref.loc25_9
+// CHECK:STDOUT:   %addr.loc25: %ptr.94d = addr_of %.loc25_9
+// CHECK:STDOUT:   %.loc25_7.1: %ptr.d7a = as_compatible %addr.loc25
+// CHECK:STDOUT:   %.loc25_7.2: %ptr.d7a = converted %addr.loc25, %.loc25_7.1
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.loc25: ref %NonTrivial = call imports.%operator_Equal__carbon_thunk.decl.e10cd4.2(%.loc25_4, %.loc25_7.2)
+// CHECK:STDOUT:   %u.ref.loc26: ref %U.316 = name_ref u, %u
+// CHECK:STDOUT:   %i.ref: %U.elem.ac3 = name_ref i, @U.%field_decl.3 [concrete = @U.%field_decl.3]
+// CHECK:STDOUT:   %.loc26_4: ref %i32 = class_element_access %u.ref.loc26, element2
+// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
+// CHECK:STDOUT:   %impl.elem0: %.33a = impl_witness_access constants.%ImplicitAs.impl_witness.d73, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
+// CHECK:STDOUT:   %bound_method.loc26_7.1: <bound method> = bound_method %int_1, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc26_7.2: <bound method> = bound_method %int_1, %specific_fn [concrete = constants.%bound_method]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc26_7.2(%int_1) [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc26_7: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   assign %.loc26_4, %.loc26_7
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- carbon_impl_where_cpp_has_no_candidate.carbon = $carbon_impl_where_cpp_has_no_candidate
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %N.531: type = class_type @N [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %AssignWith.type.019: type = facet_type <@AssignWith, @AssignWith(bool)> [concrete]
+// CHECK:STDOUT:   %AssignWith.impl_witness: <witness> = impl_witness @N.as.AssignWith.impl.%AssignWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %N.as.AssignWith.impl.Op.type: type = fn_type @N.as.AssignWith.impl.Op [concrete]
+// CHECK:STDOUT:   %N.as.AssignWith.impl.Op: %N.as.AssignWith.impl.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %AssignWith.facet: %AssignWith.type.019 = facet_value %N.531, (%AssignWith.impl_witness) [concrete]
+// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.a8f: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(bool, %AssignWith.facet) [concrete]
+// CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
+// CHECK:STDOUT:   %.bc9: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.a8f, %AssignWith.facet [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%a.param: ref %N.531) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %a.ref: ref %N.531 = name_ref a, %a
+// CHECK:STDOUT:   %true: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:   %impl.elem0: %.bc9 = impl_witness_access constants.%AssignWith.impl_witness, element0 [concrete = constants.%N.as.AssignWith.impl.Op]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem0
+// CHECK:STDOUT:   %N.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%a.ref, %true)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- struct_literal_to_aggregate.carbon = $struct_literal_to_aggregate
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %P: type = class_type @P [concrete]
+// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete]
+// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete]
+// CHECK:STDOUT:   %struct_type.x.y: type = struct_type {.x: Core.IntLiteral, .y: Core.IntLiteral} [concrete]
+// CHECK:STDOUT:   %struct: %struct_type.x.y = struct_value (%int_1, %int_2) [concrete]
+// CHECK:STDOUT:   %ptr.e3e: type = ptr_type %P [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.type: type = fn_type @operator_Equal__carbon_thunk [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk: %operator_Equal__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.decl: %operator_Equal__carbon_thunk.type = fn_decl @operator_Equal__carbon_thunk [concrete = constants.%operator_Equal__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%a.param: ref %P) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %a.ref: ref %P = name_ref a, %a
+// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
+// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2]
+// CHECK:STDOUT:   %.loc13: %struct_type.x.y = struct_literal (%int_1, %int_2) [concrete = constants.%struct]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %addr: %ptr.e3e = addr_of <error> [concrete = <error>]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call: ref %P = call imports.%operator_Equal__carbon_thunk.decl(%a.ref, %addr)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- empty_struct_literal.carbon = $empty_struct_literal
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Empty: type = class_type @Empty [concrete]
+// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
+// CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.f35: type = ptr_type %Empty [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.type: type = fn_type @operator_Equal__carbon_thunk [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk: %operator_Equal__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Empty.val: %Empty = struct_value () [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.decl: %operator_Equal__carbon_thunk.type = fn_decl @operator_Equal__carbon_thunk [concrete = constants.%operator_Equal__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%e.param: ref %Empty) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %e.ref: ref %Empty = name_ref e, %e
+// CHECK:STDOUT:   %.loc10_8.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %.loc10_8.2: init %Empty to %_.var = class_init () [concrete = constants.%Empty.val]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %addr: %ptr.f35 = addr_of %_.var
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call: ref %Empty = call imports.%operator_Equal__carbon_thunk.decl(%e.ref, %addr)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- tuple_literal.carbon = $tuple_literal
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Pt: type = class_type @Pt [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
+// CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
+// CHECK:STDOUT:   %tuple.type.f94: type = tuple_type (Core.IntLiteral, Core.IntLiteral) [concrete]
+// CHECK:STDOUT:   %tuple: %tuple.type.f94 = tuple_value (%int_1.5b8, %int_2.ecc) [concrete]
+// CHECK:STDOUT:   %const.a49: type = const_type %Pt [concrete]
+// CHECK:STDOUT:   %ptr.11c: type = ptr_type %const.a49 [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.type: type = fn_type @operator_Equal__carbon_thunk [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk: %operator_Equal__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %ptr.bf0: type = ptr_type %Pt [concrete]
+// CHECK:STDOUT:   %Pt__carbon_thunk.type: type = fn_type @Pt__carbon_thunk [concrete]
+// CHECK:STDOUT:   %Pt__carbon_thunk: %Pt__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.6b0: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
+// CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%To) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.d73: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.f53, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.6b0 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.d73) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.58f: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.33a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.58f, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.282: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %bound_method.3bd: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.8a6: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
+// CHECK:STDOUT:   %bound_method.a55: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_2.2e0: %i32 = int_value 2 [concrete]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
+// CHECK:STDOUT:   %Pt.cpp_destructor.type: type = fn_type @Pt.cpp_destructor [concrete]
+// CHECK:STDOUT:   %Pt.cpp_destructor: %Pt.cpp_destructor.type = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.fe1: <witness> = custom_witness (%Pt.cpp_destructor), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.eaa: %SubobjectDestroy.type = facet_value %Pt, (%custom_witness.fe1) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.72d: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.eaa) [concrete]
+// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %Pt, (%DestroyImpl.impl_witness.72d, %custom_witness.fe1) [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.decl: %operator_Equal__carbon_thunk.type = fn_decl @operator_Equal__carbon_thunk [concrete = constants.%operator_Equal__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Pt__carbon_thunk.decl: %Pt__carbon_thunk.type = fn_decl @Pt__carbon_thunk [concrete = constants.%Pt__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl.6b6 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%p.param: ref %Pt) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %p.ref: ref %Pt = name_ref p, %p
+// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
+// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:   %.loc13_12.1: %tuple.type.f94 = tuple_literal (%int_1, %int_2) [concrete = constants.%tuple]
+// CHECK:STDOUT:   %.loc13_12.2: ref %Pt = temporary_storage
+// CHECK:STDOUT:   %impl.elem0.loc13_8: %.33a = impl_witness_access constants.%ImplicitAs.impl_witness.d73, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
+// CHECK:STDOUT:   %bound_method.loc13_8.1: <bound method> = bound_method %int_1, %impl.elem0.loc13_8 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.282]
+// CHECK:STDOUT:   %specific_fn.loc13_8: <specific function> = specific_function %impl.elem0.loc13_8, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc13_8.2: <bound method> = bound_method %int_1, %specific_fn.loc13_8 [concrete = constants.%bound_method.3bd]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13_8: init %i32 = call %bound_method.loc13_8.2(%int_1) [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc13_8.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13_8 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc13_8.2: %i32 = converted %int_1, %.loc13_8.1 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %impl.elem0.loc13_11: %.33a = impl_witness_access constants.%ImplicitAs.impl_witness.d73, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
+// CHECK:STDOUT:   %bound_method.loc13_11.1: <bound method> = bound_method %int_2, %impl.elem0.loc13_11 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.8a6]
+// CHECK:STDOUT:   %specific_fn.loc13_11: <specific function> = specific_function %impl.elem0.loc13_11, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc13_11.2: <bound method> = bound_method %int_2, %specific_fn.loc13_11 [concrete = constants.%bound_method.a55]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13_11: init %i32 = call %bound_method.loc13_11.2(%int_2) [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %.loc13_11.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13_11 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %.loc13_11.2: %i32 = converted %int_2, %.loc13_11.1 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %addr.loc13_12: %ptr.bf0 = addr_of %.loc13_12.2
+// CHECK:STDOUT:   %Pt__carbon_thunk.call: init %empty_tuple.type = call imports.%Pt__carbon_thunk.decl(%.loc13_8.2, %.loc13_11.2, %addr.loc13_12)
+// CHECK:STDOUT:   %.loc13_12.3: init %Pt to %.loc13_12.2 = mark_in_place_init %Pt__carbon_thunk.call
+// CHECK:STDOUT:   %.loc13_12.4: init %Pt = converted %.loc13_12.1, %.loc13_12.3
+// CHECK:STDOUT:   %.loc13_12.5: ref %Pt = temporary %.loc13_12.2, %.loc13_12.4
+// CHECK:STDOUT:   %.loc13_12.6: %Pt = acquire_value %.loc13_12.5
+// CHECK:STDOUT:   %.loc13_12.7: ref %Pt = value_as_ref %.loc13_12.6
+// CHECK:STDOUT:   %addr.loc13_5: %ptr.bf0 = addr_of %.loc13_12.7
+// CHECK:STDOUT:   %.loc13_5.1: %ptr.11c = as_compatible %addr.loc13_5
+// CHECK:STDOUT:   %.loc13_5.2: %ptr.11c = converted %addr.loc13_5, %.loc13_5.1
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call: ref %Pt = call imports.%operator_Equal__carbon_thunk.decl(%p.ref, %.loc13_5.2)
+// CHECK:STDOUT:   %Destroy.facet.loc13_12.1: %Destroy.type = facet_value constants.%Pt, (constants.%DestroyImpl.impl_witness.72d, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc13_12.8: %Destroy.type = converted constants.%Pt, %Destroy.facet.loc13_12.1 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc13_12.2: %Destroy.type = facet_value constants.%Pt, (constants.%DestroyImpl.impl_witness.72d, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc13_12.9: %Destroy.type = converted constants.%Pt, %Destroy.facet.loc13_12.2 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc13_12.5)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- struct_literal_to_union.carbon = $struct_literal_to_union
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %IntOrFloat: type = class_type @IntOrFloat [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
+// CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: Core.IntLiteral} [concrete]
+// CHECK:STDOUT:   %struct: %struct_type.a = struct_value (%int_1.5b8) [concrete]
+// CHECK:STDOUT:   %ptr.8dd: type = ptr_type %IntOrFloat [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.type: type = fn_type @operator_Equal__carbon_thunk [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk: %operator_Equal__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.6b0: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
+// CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%To) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.d73: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.f53, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.6b0 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.d73) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.58f: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.33a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.58f, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.decl: %operator_Equal__carbon_thunk.type = fn_decl @operator_Equal__carbon_thunk [concrete = constants.%operator_Equal__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl.6b6 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%u.param: ref %IntOrFloat) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %u.ref: ref %IntOrFloat = name_ref u, %u
+// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
+// CHECK:STDOUT:   %.loc13_14.1: %struct_type.a = struct_literal (%int_1) [concrete = constants.%struct]
+// CHECK:STDOUT:   %impl.elem0: %.33a = impl_witness_access constants.%ImplicitAs.impl_witness.d73, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
+// CHECK:STDOUT:   %bound_method.loc13_14.1: <bound method> = bound_method %int_1, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc13_14.2: <bound method> = bound_method %int_1, %specific_fn [concrete = constants.%bound_method]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc13_14.2(%int_1) [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc13_14.2: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %.loc13_14.3: ref %i32 = class_element_access %_.var, element0
+// CHECK:STDOUT:   %.loc13_14.4: init %i32 to %.loc13_14.3 = in_place_init %.loc13_14.2 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc13_14.5: init %IntOrFloat to %_.var = class_init (%.loc13_14.4)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %addr: %ptr.8dd = addr_of %_.var
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call: ref %IntOrFloat = call imports.%operator_Equal__carbon_thunk.decl(%u.ref, %addr)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- enum_is_assigned_directly.carbon = $enum_is_assigned_directly
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %E: type = class_type @E [concrete]
+// CHECK:STDOUT:   %int_1: %E = int_value 1 [concrete]
+// CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.2 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.facet.d00: %Copy.type = facet_value %E, (%custom_witness.bab) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.60f: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.d00) [concrete]
+// CHECK:STDOUT:   %.320: type = fn_type_with_self_type %Copy.WithSelf.Op.type.60f, %Copy.facet.d00 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %int_1, %Copy.WithSelf.Op.416 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
+// CHECK:STDOUT:     .E = %E.decl
+// CHECK:STDOUT:     import Cpp//...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %E.decl: type = class_decl @E [concrete = constants.%E] {} {}
+// CHECK:STDOUT:   %int_1: %E = int_value 1 [concrete = constants.%int_1]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%e.param: ref %E) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %e.ref: ref %E = name_ref e, %e
+// CHECK:STDOUT:   %Cpp.ref.loc10: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %E.ref.loc10: type = name_ref E, imports.%E.decl [concrete = constants.%E]
+// CHECK:STDOUT:   %b.ref: %E = name_ref b, imports.%int_1 [concrete = constants.%int_1]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %impl.elem0: %.320 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %b.ref, %impl.elem0 [concrete = constants.%Copy.WithSelf.Op.bound]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %E = call %bound_method(%b.ref) [concrete = constants.%int_1]
+// CHECK:STDOUT:   assign %e.ref, %Copy.WithSelf.Op.call
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- todo_adapter_is_assigned_directly.carbon = $todo_adapter_is_assigned_directly
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %W: type = class_type @W [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%a.param: ref %W, %b.param: %W) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %a.ref: ref %W = name_ref a, %a
+// CHECK:STDOUT:   %b.ref: %W = name_ref b, %b
+// CHECK:STDOUT:   assign %a.ref, <error>
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- todo_symbolic_right_operand_is_assigned_directly.carbon = $todo_symbolic_right_operand_is_assigned_directly
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %C: type = class_type @C [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.62e: type = facet_type <@ImplicitAs, @ImplicitAs(%C)> [concrete]
+// CHECK:STDOUT:   %pattern_type.c0f: type = pattern_type %ImplicitAs.type.62e [concrete]
+// CHECK:STDOUT:   %T.patt.393: %pattern_type.c0f = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.be9: %ImplicitAs.type.62e = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.0a7: type = facet_access_type %T.be9 [symbolic]
+// CHECK:STDOUT:   %pattern_type.791: type = pattern_type %T.as_type.0a7 [symbolic]
+// CHECK:STDOUT:   %t.param_patt: %pattern_type.791 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %t.patt: %pattern_type.791 = wrapper_binding_pattern t, %t.param_patt [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.lookup_impl_witness.ee4: <witness> = lookup_impl_witness %T.be9, @ImplicitAs, @ImplicitAs(%C) [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.2ba: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%C, %T.be9) [symbolic]
+// CHECK:STDOUT:   %.8f7: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.2ba, %T.be9 [symbolic]
+// CHECK:STDOUT:   %impl.elem0.42b: %.8f7 = impl_witness_access %ImplicitAs.lookup_impl_witness.ee4, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.adb: <specific function> = specific_impl_function %impl.elem0.42b, @ImplicitAs.WithSelf.Convert(%C, %T.be9) [symbolic]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: generic fn @F(%T.loc14_7.2: %ImplicitAs.type.62e) {
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:
+// CHECK:STDOUT: !definition:
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(constants.%C, %T.loc14_7.1) [symbolic = %ImplicitAs.WithSelf.Convert.type (constants.%ImplicitAs.WithSelf.Convert.type.2ba)]
+// CHECK:STDOUT:   %.loc16_5.2: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type, %T.loc14_7.1 [symbolic = %.loc16_5.2 (constants.%.8f7)]
+// CHECK:STDOUT:   %ImplicitAs.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc14_7.1, @ImplicitAs, @ImplicitAs(constants.%C) [symbolic = %ImplicitAs.lookup_impl_witness (constants.%ImplicitAs.lookup_impl_witness.ee4)]
+// CHECK:STDOUT:   %impl.elem0.loc16_5.2: @F.%.loc16_5.2 (%.8f7) = impl_witness_access %ImplicitAs.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc16_5.2 (constants.%impl.elem0.42b)]
+// CHECK:STDOUT:   %specific_impl_fn.loc16_5.2: <specific function> = specific_impl_function %impl.elem0.loc16_5.2, @ImplicitAs.WithSelf.Convert(constants.%C, %T.loc14_7.1) [symbolic = %specific_impl_fn.loc16_5.2 (constants.%specific_impl_fn.adb)]
+// CHECK:STDOUT:
+// CHECK:STDOUT:   fn(%c.param: ref %C, %t.param: @F.%T.as_type.loc14_50.1 (%T.as_type.0a7)) {
+// CHECK:STDOUT:   !entry:
+// CHECK:STDOUT:     %c.ref: ref %C = name_ref c, %c
+// CHECK:STDOUT:     %t.ref: @F.%T.as_type.loc14_50.1 (%T.as_type.0a7) = name_ref t, %t
+// CHECK:STDOUT:     %impl.elem0.loc16_5.1: @F.%.loc16_5.2 (%.8f7) = impl_witness_access constants.%ImplicitAs.lookup_impl_witness.ee4, element0 [symbolic = %impl.elem0.loc16_5.2 (constants.%impl.elem0.42b)]
+// CHECK:STDOUT:     %bound_method.loc16_5.1: <bound method> = bound_method %t.ref, %impl.elem0.loc16_5.1
+// CHECK:STDOUT:     %specific_impl_fn.loc16_5.1: <specific function> = specific_impl_function %impl.elem0.loc16_5.1, @ImplicitAs.WithSelf.Convert(constants.%C, constants.%T.be9) [symbolic = %specific_impl_fn.loc16_5.2 (constants.%specific_impl_fn.adb)]
+// CHECK:STDOUT:     %bound_method.loc16_5.2: <bound method> = bound_method %t.ref, %specific_impl_fn.loc16_5.1
+// CHECK:STDOUT:     %.loc16_3: ref %C = splice_block %c.ref {}
+// CHECK:STDOUT:     %ImplicitAs.WithSelf.Convert.call: init %C to %.loc16_3 = call %bound_method.loc16_5.2(%t.ref)
+// CHECK:STDOUT:     %.loc16_5.1: init %C = converted %t.ref, %ImplicitAs.WithSelf.Convert.call
+// CHECK:STDOUT:     assign %c.ref, %.loc16_5.1
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @F(constants.%T.be9) {
+// CHECK:STDOUT:   %T.patt.loc14_7.2 => constants.%T.patt.393
+// CHECK:STDOUT:   %T.loc14_7.1 => constants.%T.be9
+// CHECK:STDOUT:   %T.as_type.loc14_50.1 => constants.%T.as_type.0a7
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.791
+// CHECK:STDOUT:   %t.param_patt.loc14_48.2 => constants.%t.param_patt
+// CHECK:STDOUT:   %t.patt.loc14_48.2 => constants.%t.patt
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- carbon_class_seen_by_cpp_is_assigned_directly.carbon = $carbon_class_seen_by_cpp_is_assigned_directly
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Point: type = class_type @Point [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %Box: type = class_type @Box [concrete]
+// CHECK:STDOUT:   %Box.elem: type = unbound_element_type %Box, %Point [concrete]
+// CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
+// CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
+// CHECK:STDOUT:   %struct_type.x.y.4cf: type = struct_type {.x: Core.IntLiteral, .y: Core.IntLiteral} [concrete]
+// CHECK:STDOUT:   %struct.004: %struct_type.x.y.4cf = struct_value (%int_1.5b8, %int_2.ecc) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.6b0: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
+// CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%To) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.d73: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.f53, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.6b0 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.d73) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.58f: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.33a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.58f, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.6b6(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.282: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %bound_method.3bd: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.8a6: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
+// CHECK:STDOUT:   %bound_method.a55: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_2.2e0: %i32 = int_value 2 [concrete]
+// CHECK:STDOUT:   %Point.val.fc5: %Point = struct_value (%int_1.68a, %int_2.2e0) [concrete]
+// CHECK:STDOUT:   %int_3.1ba: Core.IntLiteral = int_value 3 [concrete]
+// CHECK:STDOUT:   %int_4.0c1: Core.IntLiteral = int_value 4 [concrete]
+// CHECK:STDOUT:   %struct.a0d: %struct_type.x.y.4cf = struct_value (%int_3.1ba, %int_4.0c1) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.b3c: <bound method> = bound_method %int_3.1ba, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
+// CHECK:STDOUT:   %bound_method.fb0: <bound method> = bound_method %int_3.1ba, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_3.9f3: %i32 = int_value 3 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.776: <bound method> = bound_method %int_4.0c1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
+// CHECK:STDOUT:   %bound_method.7fa: <bound method> = bound_method %int_4.0c1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_4.6bf: %i32 = int_value 4 [concrete]
+// CHECK:STDOUT:   %Point.val.860: %Point = struct_value (%int_3.9f3, %int_4.6bf) [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl.6b6 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%b.param: ref %Box, %p.param: ref %Point) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %p.ref: ref %Point = name_ref p, %p
+// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
+// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:   %.loc19_22.1: %struct_type.x.y.4cf = struct_literal (%int_1, %int_2) [concrete = constants.%struct.004]
+// CHECK:STDOUT:   %impl.elem0.loc19_22.1: %.33a = impl_witness_access constants.%ImplicitAs.impl_witness.d73, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
+// CHECK:STDOUT:   %bound_method.loc19_22.1: <bound method> = bound_method %int_1, %impl.elem0.loc19_22.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.282]
+// CHECK:STDOUT:   %specific_fn.loc19_22.1: <specific function> = specific_function %impl.elem0.loc19_22.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc19_22.2: <bound method> = bound_method %int_1, %specific_fn.loc19_22.1 [concrete = constants.%bound_method.3bd]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.1: init %i32 = call %bound_method.loc19_22.2(%int_1) [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc19_22.2: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.1 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc19_22.3: ref %i32 = class_element_access %p.ref, element0
+// CHECK:STDOUT:   %.loc19_22.4: init %i32 to %.loc19_22.3 = in_place_init %.loc19_22.2 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %impl.elem0.loc19_22.2: %.33a = impl_witness_access constants.%ImplicitAs.impl_witness.d73, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
+// CHECK:STDOUT:   %bound_method.loc19_22.3: <bound method> = bound_method %int_2, %impl.elem0.loc19_22.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.8a6]
+// CHECK:STDOUT:   %specific_fn.loc19_22.2: <specific function> = specific_function %impl.elem0.loc19_22.2, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc19_22.4: <bound method> = bound_method %int_2, %specific_fn.loc19_22.2 [concrete = constants.%bound_method.a55]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.2: init %i32 = call %bound_method.loc19_22.4(%int_2) [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %.loc19_22.5: init %i32 = converted %int_2, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.2 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %.loc19_22.6: ref %i32 = class_element_access %p.ref, element1
+// CHECK:STDOUT:   %.loc19_22.7: init %i32 to %.loc19_22.6 = in_place_init %.loc19_22.5 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %.loc19_22.8: init %Point to %p.ref = class_init (%.loc19_22.4, %.loc19_22.7) [concrete = constants.%Point.val.fc5]
+// CHECK:STDOUT:   %.loc19_5: init %Point = converted %.loc19_22.1, %.loc19_22.8 [concrete = constants.%Point.val.fc5]
+// CHECK:STDOUT:   assign %p.ref, %.loc19_5
+// CHECK:STDOUT:   %b.ref: ref %Box = name_ref b, %b
+// CHECK:STDOUT:   %value.ref: %Box.elem = name_ref value, @Box.%field_decl [concrete = @Box.%field_decl]
+// CHECK:STDOUT:   %.loc20_4: ref %Point = class_element_access %b.ref, element0
+// CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
+// CHECK:STDOUT:   %int_4: Core.IntLiteral = int_value 4 [concrete = constants.%int_4.0c1]
+// CHECK:STDOUT:   %.loc20_28.1: %struct_type.x.y.4cf = struct_literal (%int_3, %int_4) [concrete = constants.%struct.a0d]
+// CHECK:STDOUT:   %impl.elem0.loc20_28.1: %.33a = impl_witness_access constants.%ImplicitAs.impl_witness.d73, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
+// CHECK:STDOUT:   %bound_method.loc20_28.1: <bound method> = bound_method %int_3, %impl.elem0.loc20_28.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.b3c]
+// CHECK:STDOUT:   %specific_fn.loc20_28.1: <specific function> = specific_function %impl.elem0.loc20_28.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc20_28.2: <bound method> = bound_method %int_3, %specific_fn.loc20_28.1 [concrete = constants.%bound_method.fb0]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.1: init %i32 = call %bound_method.loc20_28.2(%int_3) [concrete = constants.%int_3.9f3]
+// CHECK:STDOUT:   %.loc20_28.2: init %i32 = converted %int_3, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.1 [concrete = constants.%int_3.9f3]
+// CHECK:STDOUT:   %.loc20_28.3: ref %i32 = class_element_access %.loc20_4, element0
+// CHECK:STDOUT:   %.loc20_28.4: init %i32 to %.loc20_28.3 = in_place_init %.loc20_28.2 [concrete = constants.%int_3.9f3]
+// CHECK:STDOUT:   %impl.elem0.loc20_28.2: %.33a = impl_witness_access constants.%ImplicitAs.impl_witness.d73, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
+// CHECK:STDOUT:   %bound_method.loc20_28.3: <bound method> = bound_method %int_4, %impl.elem0.loc20_28.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.776]
+// CHECK:STDOUT:   %specific_fn.loc20_28.2: <specific function> = specific_function %impl.elem0.loc20_28.2, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc20_28.4: <bound method> = bound_method %int_4, %specific_fn.loc20_28.2 [concrete = constants.%bound_method.7fa]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.2: init %i32 = call %bound_method.loc20_28.4(%int_4) [concrete = constants.%int_4.6bf]
+// CHECK:STDOUT:   %.loc20_28.5: init %i32 = converted %int_4, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.2 [concrete = constants.%int_4.6bf]
+// CHECK:STDOUT:   %.loc20_28.6: ref %i32 = class_element_access %.loc20_4, element1
+// CHECK:STDOUT:   %.loc20_28.7: init %i32 to %.loc20_28.6 = in_place_init %.loc20_28.5 [concrete = constants.%int_4.6bf]
+// CHECK:STDOUT:   %.loc20_28.8: init %Point to %.loc20_4 = class_init (%.loc20_28.4, %.loc20_28.7) [concrete = constants.%Point.val.860]
+// CHECK:STDOUT:   %.loc20_11: init %Point = converted %.loc20_28.1, %.loc20_28.8 [concrete = constants.%Point.val.860]
+// CHECK:STDOUT:   assign %.loc20_4, %.loc20_11
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:

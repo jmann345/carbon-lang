@@ -236,17 +236,6 @@ fn F() {
   var c: Cpp.BinaryC = {};
 
   // Simple assignment.
-  // CHECK:STDERR:        ╭─┤ fail_todo_import_assignment.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR: ->     │   c = 42;
-  // CHECK:STDERR:        ·   ┳━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Core.IntLiteral` to
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.BinaryC`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Core.IntLiteral` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.BinaryC)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   c = 42;
 }
 

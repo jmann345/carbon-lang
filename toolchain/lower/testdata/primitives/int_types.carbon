@@ -128,8 +128,8 @@ fn ImplicitWidenUnsignedCustom(a: Core.UInt(4)) -> Core.UInt(5) { return a; }
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc11_25.2 = load i16, ptr %p, align 2, !dbg !84
 // CHECK:STDOUT:   %.loc11_25.21 = trunc i16 %.loc11_25.2 to i13, !dbg !84
-// CHECK:STDOUT:   %0 = zext i13 %n to i16, !dbg !88
-// CHECK:STDOUT:   store i16 %0, ptr %p, align 2, !dbg !88
+// CHECK:STDOUT:   %Int.as.AssignWith.impl.Op.call = zext i13 %n to i16, !dbg !88
+// CHECK:STDOUT:   store i16 %Int.as.AssignWith.impl.Op.call, ptr %p, align 2, !dbg !88
 // CHECK:STDOUT:   ret i13 %.loc11_25.21, !dbg !91
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -95,28 +95,65 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
                               CoreIdentifier::BitXorAssignWith);
 }
 
+// Fork (docs/design/assignment.md, "Simple assignment"). Returns whether the
+// simple assignment `lhs_id = rhs_id` is performed by `Core.AssignWith`. Per
+// the assignment design, `x = y` with `y: U` is
+// `x.(Core.AssignWith(U).Op)(y)`, and it is for a type that implements that
+// interface. The caller handles every other assignment directly.
+//
+// Whether a template-dependent type implements the interface is known only
+// when the template is instantiated, where a failed impl lookup is an error
+// and not an answer, so such an assignment is handled directly.
+// TODO: Decide a template-dependent assignment when the template is
+// instantiated, as `IndexAction` does for indexing.
+static auto IsAssignedWithInterface(Context& context, SemIR::LocId loc_id,
+                                    SemIR::InstId lhs_id, SemIR::InstId rhs_id)
+    -> bool {
+  auto lhs_type_id = context.insts().Get(lhs_id).type_id();
+  auto rhs_type_id = context.insts().Get(rhs_id).type_id();
+  if (lhs_type_id == SemIR::ErrorInst::TypeId ||
+      rhs_type_id == SemIR::ErrorInst::TypeId ||
+      OperandDependence(context.sem_ir(), lhs_type_id) ==
+          SemIR::ConstantDependence::Template ||
+      OperandDependence(context.sem_ir(), rhs_type_id) ==
+          SemIR::ConstantDependence::Template) {
+    return false;
+  }
+  return HasBinaryOperatorImpl(context, loc_id, CoreIdentifier::AssignWith,
+                               lhs_type_id, rhs_type_id)
+      .value_or(false);
+}
+
 auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
     -> bool {
-  // TODO: Switch to using assignment interface for most assignment. Some cases
-  // may need to be handled directly.
-  //
-  //   return HandleBinaryOperator(context, node_id,
-  //                               CoreIdentifier::AssignWith);
-
   auto [rhs_node, rhs_id] = context.node_stack().PopExprWithNodeId();
   auto [lhs_node, lhs_id] = context.node_stack().PopExprWithNodeId();
   auto lhs_type_id = context.insts().Get(lhs_id).type_id();
   auto lhs_quals =
       context.types().GetUnqualifiedTypeAndQualifiers(lhs_type_id).second;
-  if (auto lhs_cat = SemIR::GetExprCategory(context.sem_ir(), lhs_id);
-      (lhs_cat != SemIR::ExprCategory::Dependent &&
+  auto lhs_cat = SemIR::GetExprCategory(context.sem_ir(), lhs_id);
+  if ((lhs_cat != SemIR::ExprCategory::Dependent &&
        lhs_cat != SemIR::ExprCategory::DurableRef &&
        lhs_cat != SemIR::ExprCategory::Error) ||
       lhs_quals.HasAnyOf(SemIR::TypeQualifiers::Const)) {
     CARBON_DIAGNOSTIC(AssignmentToNonAssignable, Error,
                       "expression is not assignable");
     context.emitter().Emit(lhs_node, AssignmentToNonAssignable);
+  } else if (lhs_cat == SemIR::ExprCategory::DurableRef &&
+             IsAssignedWithInterface(context, node_id, lhs_id, rhs_id)) {
+    SemIR::InstId args[] = {
+        context.types().GetTypeInstId(context.insts().Get(rhs_id).type_id())};
+    auto call_id =
+        BuildBinaryOperator(context, node_id,
+                            {.interface_name = CoreIdentifier::AssignWith,
+                             .interface_args_ref = args},
+                            lhs_id, rhs_id);
+    context.node_stack().Push(node_id, call_id);
+    return true;
   }
+  // TODO: Use the assignment interface for every assignment, with impls for
+  // built-in types, as the design describes. Until then, a type with no
+  // `Core.AssignWith` impl for the right-hand type is assigned directly.
   // TODO: Destroy the old value before reinitializing. This will require
   // building the destruction code before we build the RHS subexpression.
   rhs_id = InitializeExisting(context, node_id, lhs_id, rhs_id);

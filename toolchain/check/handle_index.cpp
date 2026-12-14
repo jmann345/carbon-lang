@@ -51,65 +51,6 @@ static auto PerformIndexOperator(Context& context, SemIR::LocId loc_id,
 }
 
 // Fork (SL-1, fork/slices/plan.md R-5, amended 2026-10-05; DR-1, amended
-// 2026-10-22). Returns whether `operand_type_id` implements
-// `Core.<interface_name>(subscript_type_id)`, where `interface_name` is
-// `IndexWith` or `IndirectIndexWith`, from a non-diagnosing impl lookup, or
-// `nullopt` when the question cannot be asked without diagnosing: no such
-// interface in `Core`, or one that is not a generic interface over a single
-// `type` parameter (the shapes operators/overloaded/index.carbon pins), which
-// the ordinary dispatch then reports exactly once. The probe emits nothing
-// and leaves no instructions: the facet type is built from the interface and
-// a specific (a constant), and the lookup's scratch instructions are
-// discarded. It does share the dispatch's file-level footprint — the name
-// lookup loads (or poisons) that name in the `Core` scope exactly as
-// `GetOperatorOpFunction` does — so callers probe only where the dispatch
-// itself looks names up in `Core` (never for an erroneous operand, which
-// `BuildBinaryOperator` rejects before any lookup). A name probed there that
-// the dispatch then does not look up stays loaded all the same; the literal
-// rule's footprint comment below says where for its `Core.IndexWith` probe.
-static auto HasIndexWithImpl(Context& context, SemIR::LocId loc_id,
-                             CoreIdentifier interface_name,
-                             SemIR::TypeId operand_type_id,
-                             SemIR::TypeId subscript_type_id)
-    -> std::optional<bool> {
-  auto interface_inst_id = TryLookupNameInCore(context, loc_id, interface_name);
-  if (!interface_inst_id.has_value()) {
-    return std::nullopt;
-  }
-  auto generic_interface =
-      context.types().TryGetAs<SemIR::GenericInterfaceType>(
-          context.insts().Get(interface_inst_id).type_id());
-  if (!generic_interface ||
-      generic_interface->enclosing_specific_id.has_value()) {
-    return std::nullopt;
-  }
-  const auto& interface =
-      context.interfaces().Get(generic_interface->interface_id);
-  if (!interface.generic_id.has_value()) {
-    return std::nullopt;
-  }
-  auto bindings = context.inst_blocks().Get(
-      context.generics().Get(interface.generic_id).bindings_id);
-  if (bindings.size() != 1 ||
-      context.insts().Get(bindings[0]).type_id() != SemIR::TypeType::TypeId) {
-    return std::nullopt;
-  }
-
-  context.inst_block_stack().Push();
-  SemIR::InstId args[] = {context.types().GetTypeInstId(subscript_type_id)};
-  auto specific_id = MakeSpecific(context, loc_id, interface.generic_id, args);
-  auto facet_type_const_id = EvalOrAddInst<SemIR::FacetType>(
-      context, loc_id,
-      FacetTypeFromInterface(context, generic_interface->interface_id,
-                             specific_id));
-  auto result = LookupImplWitness(
-      context, loc_id, context.types().GetConstantId(operand_type_id),
-      facet_type_const_id, /*diagnose=*/false);
-  context.inst_block_stack().PopAndDiscard();
-  return result.has_value() && !result.has_error_value();
-}
-
-// Fork (SL-1, fork/slices/plan.md R-5, amended 2026-10-05; DR-1, amended
 // 2026-10-22): the literal-subscript rule. An integer literal subscript on an
 // operand that implements `IndirectIndexWith(i64)` or `IndexWith(i64)` and has
 // no `IndirectIndexWith(Core.IntLiteral)` or `IndexWith(Core.IntLiteral)` impl
@@ -136,8 +77,8 @@ static auto LiteralSubscriptTargetType(Context& context, Parse::NodeId node_id,
     -> std::optional<SemIR::TypeId> {
   auto loc_id = SemIR::LocId(node_id);
   auto has_literal_impl =
-      HasIndexWithImpl(context, loc_id, CoreIdentifier::IndexWith,
-                       operand_type_id, literal_type_id);
+      HasBinaryOperatorImpl(context, loc_id, CoreIdentifier::IndexWith,
+                            operand_type_id, literal_type_id);
   if (!has_literal_impl || *has_literal_impl) {
     return std::nullopt;
   }
@@ -178,8 +119,8 @@ static auto LiteralSubscriptTargetType(Context& context, Parse::NodeId node_id,
   // rule loads into `Core` keep their order (`IndexWith`, `Int`,
   // `IndirectIndexWith`), and with it every SemIR dump's `imports`.
   auto has_literal_ref_impl =
-      HasIndexWithImpl(context, loc_id, CoreIdentifier::IndirectIndexWith,
-                       operand_type_id, literal_type_id);
+      HasBinaryOperatorImpl(context, loc_id, CoreIdentifier::IndirectIndexWith,
+                            operand_type_id, literal_type_id);
   if (!has_literal_ref_impl || *has_literal_ref_impl) {
     return std::nullopt;
   }
@@ -187,11 +128,12 @@ static auto LiteralSubscriptTargetType(Context& context, Parse::NodeId node_id,
   // `final` impl when the element is `Copy`; probe `IndirectIndexWith(i64)`
   // first so that a non-`Copy` element is admitted too.
   auto has_i64_impl =
-      HasIndexWithImpl(context, loc_id, CoreIdentifier::IndirectIndexWith,
-                       operand_type_id, i64_type_id);
+      HasBinaryOperatorImpl(context, loc_id, CoreIdentifier::IndirectIndexWith,
+                            operand_type_id, i64_type_id);
   if (has_i64_impl && !*has_i64_impl) {
-    has_i64_impl = HasIndexWithImpl(context, loc_id, CoreIdentifier::IndexWith,
-                                    operand_type_id, i64_type_id);
+    has_i64_impl =
+        HasBinaryOperatorImpl(context, loc_id, CoreIdentifier::IndexWith,
+                              operand_type_id, i64_type_id);
   }
   if (!has_i64_impl || !*has_i64_impl) {
     return std::nullopt;

@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_OPERATOR_H_
 #define CARBON_TOOLCHAIN_CHECK_OPERATOR_H_
 
+#include <optional>
+
 #include "toolchain/check/context.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/parse/node_ids.h"
@@ -46,6 +48,32 @@ auto BuildBinaryOperator(
     SemIR::InstId rhs_id, bool diagnose = true,
     DiagnosticContextFn missing_impl_diagnostic_context = nullptr)
     -> SemIR::InstId;
+
+// Fork (SL-1, fork/slices/plan.md R-5; shared with simple assignment).
+// Returns whether `self_type_id` implements
+// `Core.<interface_name>(arg_type_id)`, from an impl lookup that does not
+// diagnose, or `nullopt` when the question cannot be asked without diagnosing:
+// no such interface in `Core`, or one that is not a generic interface over a
+// single `type` parameter. A dispatch through `BuildBinaryOperator` then
+// reports that exactly once.
+//
+// The probe emits nothing and leaves no instructions: the facet type is built
+// from the interface and a specific (a constant), and the lookup's scratch
+// instructions are discarded. It does share the dispatch's file-level
+// footprint: the name lookup loads (or poisons) that name in the `Core` scope
+// exactly as `BuildBinaryOperator` does. Callers therefore probe only where a
+// dispatch through the interface could follow, and never for an erroneous
+// operand, which `BuildBinaryOperator` rejects before any lookup. A name
+// probed there that the dispatch then does not look up stays loaded all the
+// same.
+//
+// An impl lookup that depends on a template parameter is resolved when the
+// template is instantiated, where a failed lookup is an error and not an
+// answer, so callers must not probe a template-dependent type.
+auto HasBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
+                           CoreIdentifier interface_name,
+                           SemIR::TypeId self_type_id,
+                           SemIR::TypeId arg_type_id) -> std::optional<bool>;
 
 // Builds `<object>.(Destroy.SelfDestruct)()`, converting adapters to their
 // underlying types in the process.

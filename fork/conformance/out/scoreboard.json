@@ -1,15 +1,18 @@
 {
-  "generated": "2026-11-30T08:10:52.118880+00:00",
+  "generated": "2026-12-15T14:49:45.525784+00:00",
   "toolchain": "/home/runner/work/_temp/conformance-toolchain/carbon_toolchain-0.0.0-0.dev/lib/carbon/carbon-busybox",
-  "elapsed_seconds": 97.6,
+  "extra_compile_args": [
+    "--verify-llvm-ir"
+  ],
+  "elapsed_seconds": 69.7,
   "totals": {
-    "PASS": 226,
+    "PASS": 234,
     "COMPILE-FAIL": 0,
     "LINK-FAIL": 0,
     "RUN-FAIL": 0,
     "OUTPUT-MISMATCH": 0,
     "DIFF-MISMATCH": 0,
-    "SKIP": 15
+    "SKIP": 12
   },
   "programs": [
     {
@@ -785,10 +788,18 @@
       "external_build": false
     },
     {
+      "path": "interop/cpp_adl_swap_diff.carbon",
+      "bullet": "Functions: C++ interop \u2014 open overload sets as extension points (swap etc.)",
+      "status": "PASS",
+      "detail": "",
+      "differential": true,
+      "external_build": false
+    },
+    {
       "path": "interop/cpp_adl_swap_extension_point.carbon",
       "bullet": "Functions: C++ interop \u2014 open overload sets as extension points (swap etc.)",
-      "status": "SKIP",
-      "detail": "feature gap, the missing slice of this PARTIAL bullet: only the `begin`/`end` overload set gets extension-point treatment \u2014 BuildCppRangeForIterateWitness in toolchain/check/cpp/impl_lookup.cpp special-cases exactly the identifiers \"begin\" and \"end\" (member lookup, then ADL via AddArgumentDependentLookupCandidates) into the prelude's private CppRangeForIterate interface, and LookupCppImpl's switch covers only that plus operator interfaces (Inc/EqWith/AddWith/...). There is no swap-style heuristic import: no Swap interface exists anywhere in the arbiter's shipped prelude (grep -ri swap over carbon_toolchain-0.0.0-0.nightly.2026.07.19/lib/carbon/core/ finds nothing), so the `Core.Swap` bound and `.(Core.Swap.Op)` call below have no real spelling to compile against. ADL coverage is itself partial: on this arbiter a mutable-reference ADL range (`friend auto begin(MutRange&)`) fails to iterate with `error: facet type ... can not be identified` / `note: value expression passed to reference parameter` while building the thunk for `fn Begin(self)` (matches fail_todo_adl_returns_same_types_mutable.carbon in check/testdata/interop/cpp/impls/cpp_range_for_iterate.carbon). Verified by hand on this arbiter: the direct qualified call `Cpp.ext.swap(ref a, ref b)` on this exact Box type compiles, links, runs and prints 2 then 1 \u2014 but that is plain imported-function overload resolution (the importing/calling bullet), not the overload set surfaced as an extension point for Carbon generic code. Promote out of SKIP when a swap-style synthesized interface lands; the working begin/end slice is arbitrated by the two PASSing cpp_range_*_iterate.carbon siblings.",
+      "status": "PASS",
+      "detail": "",
       "differential": false,
       "external_build": false
     },
@@ -929,6 +940,14 @@
       "external_build": false
     },
     {
+      "path": "interop/cpp_operator_assign_copy_move.carbon",
+      "bullet": "Type system: C++ interop \u2014 synthesizing Carbon overloads for imported C++ types",
+      "status": "PASS",
+      "detail": "",
+      "differential": false,
+      "external_build": false
+    },
+    {
       "path": "interop/cpp_operator_export.carbon",
       "bullet": "Type system: C++ interop \u2014 exporting Carbon operator overloads into C++",
       "status": "SKIP",
@@ -947,8 +966,8 @@
     {
       "path": "interop/cpp_operator_import_assignment.carbon",
       "bullet": "Type system: C++ interop \u2014 synthesizing Carbon overloads for imported C++ types",
-      "status": "SKIP",
-      "detail": "assignment-operator import is the bullet's known-missing slice (audit: fail_todo): C++ `operator=(int)` is not imported, so `c = 42;` fails to compile with: error: cannot implicitly convert expression of type `Core.IntLiteral` to `Cpp.Cell` / note: type `Core.IntLiteral` does not implement interface `Core.ImplicitAs(Cpp.Cell)` \u2014 exact error verified against this toolchain; matches upstream check/testdata/interop/cpp/operators/operators.carbon (fail_todo_import_assignment.carbon).",
+      "status": "PASS",
+      "detail": "",
       "differential": false,
       "external_build": false
     },
@@ -1546,6 +1565,22 @@
       "external_build": false
     },
     {
+      "path": "stdlib/assign_builtin_generic_diff.carbon",
+      "bullet": "Stdlib: interfaces powering language syntax (operators, conversions)",
+      "status": "PASS",
+      "detail": "",
+      "differential": true,
+      "external_build": false
+    },
+    {
+      "path": "stdlib/assign_with_diff.carbon",
+      "bullet": "Stdlib: interfaces powering language syntax (operators, conversions)",
+      "status": "PASS",
+      "detail": "",
+      "differential": true,
+      "external_build": false
+    },
+    {
       "path": "stdlib/conversion_interfaces.carbon",
       "bullet": "Stdlib: interfaces powering language syntax (operators, conversions)",
       "status": "PASS",
@@ -1676,8 +1711,8 @@
     {
       "path": "stdlib/optional_pointer_compare.carbon",
       "bullet": "Stdlib: Optional",
-      "status": "SKIP",
-      "detail": "known-missing slice of W-174 (filed under \"Stdlib: pointer types\"; it does not bound this bullet's row, fork/optional/plan.md D-OP-13): `Core.Optional(T*)` compares exactly when `T*` is `Core.Eq` (the conditional `Optional(T) as EqWith(Optional(T))` impl, core/prelude/types/optional.carbon, OP-1), and the prelude gives the built-in pointer type `i32*` no `==` (no `T* as EqWith(T*)` impl in core/prelude, and docs/design/expressions/comparison_operators.md:479-505 gives no pointer comparison); `a == b` on two Core.Optional(i32*) values fails with \"error: cannot access member of interface `Core.EqWith(Core.Optional(i32* as Core.OptionalStorage))` in type `Core.Optional(i32* as Core.OptionalStorage)` that does not implement that interface\" (W-174)",
+      "status": "PASS",
+      "detail": "",
       "differential": false,
       "external_build": false
     },
@@ -1695,6 +1730,14 @@
       "status": "PASS",
       "detail": "",
       "differential": false,
+      "external_build": false
+    },
+    {
+      "path": "stdlib/pointer_eq_diff.carbon",
+      "bullet": "Stdlib: pointer types",
+      "status": "PASS",
+      "detail": "",
+      "differential": true,
       "external_build": false
     },
     {
@@ -2048,6 +2091,7 @@
       "status": "PASS",
       "gap_status": "PARTIAL",
       "programs": [
+        "interop/cpp_operator_assign_copy_move.carbon",
         "interop/cpp_operator_import_arithmetic.carbon",
         "interop/cpp_operator_import_assignment.carbon",
         "interop/cpp_operator_import_compare.carbon",
@@ -2234,6 +2278,7 @@
       "status": "PASS",
       "gap_status": "PARTIAL",
       "programs": [
+        "interop/cpp_adl_swap_diff.carbon",
         "interop/cpp_adl_swap_extension_point.carbon",
         "interop/cpp_range_adl_begin_end_iterate.carbon",
         "interop/cpp_range_member_begin_end_iterate.carbon"
@@ -2364,6 +2409,7 @@
       "gap_status": "DONE",
       "programs": [
         "project/design_docs_cpp_pointers.carbon",
+        "stdlib/pointer_eq_diff.carbon",
         "stdlib/pointers.carbon"
       ]
     },
@@ -2371,6 +2417,8 @@
       "status": "PASS",
       "gap_status": "DONE",
       "programs": [
+        "stdlib/assign_builtin_generic_diff.carbon",
+        "stdlib/assign_with_diff.carbon",
         "stdlib/conversion_interfaces.carbon",
         "stdlib/iterate_interface.carbon",
         "stdlib/operator_interfaces.carbon"

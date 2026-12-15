@@ -1227,10 +1227,12 @@ a checked generic that requires `Core.Assign` or `Core.AssignWith(U)` accepts
 the class and calls that `operator=`, also for a temporary argument. A Carbon
 value is a `const` object to C++, so for a class that declares the usual copy
 and move assignments this is copy assignment, not move assignment, and a
-template `operator=` can be selected instead. A generic whose constraint does
-not require `Core.AssignWith`, and a template, assign a C++ class directly: the
-object is initialized over with a copy of the right operand and its `operator=`
-is not called.
+template `operator=` can be selected instead. A template decides an assignment
+whose operands depend on its parameters when it is instantiated, so it calls the
+`operator=` that concrete code would call for the same operands. A checked
+generic whose constraint does not require `Core.AssignWith` assigns a C++ class
+directly: the object is initialized over with a copy of the right operand and
+its `operator=` is not called.
 
 ```carbon
 import Core library "io";

@@ -34,12 +34,12 @@ Last updated: 2026-12-15
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| None open | Next lane: template-dependent operands of `=` (action 1) | Not started |
+| None open | Next lane: one type-based C++ operator lookup (action 1) | Not started |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
-(`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109
-(`30ac10653`), PR 111 (`065de6b38`), PR 112 (`0b6686afe`), PR 113
-(`efbd06eff`) and PR 114 (`770fde569`). The 14 pull requests opened from
+(`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
+PR 111 (`065de6b38`), PR 112 (`0b6686afe`), PR 113 (`efbd06eff`), PR 114
+(`770fde569`) and PR 115 (`5f6674835`). The 14 pull requests opened from
 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
 2026-12-15, past the 168-hour age cap; work still wanted is cut again under the
 caps (action 6).
@@ -52,15 +52,14 @@ caps (action 6).
     accepts a C++ class and calls the `operator=` that C++ selects for a
     `const` value: copy assignment for a class with the usual ones, or a
     template `operator=`. A generic without that constraint still assigns a
-    C++ class directly (F-022). Untested: whether concrete code, when the
-    lookup for the operands as written finds no candidate, reaches the
-    witness built for a value operand. Next:
-    template-dependent operands, decided when the template is instantiated,
-    and one type-based C++ operator lookup in place of the two that
-    `operators.cpp` now has. Code Review 2 of PR 105
-    left three follow-ups: point the aggregate error at the operand, report
-    one error rather than two on a `const` left operand, and test `*p = *q` on
-    a forward-declared C++ class.
+    C++ class directly (F-022). PR 116 decides an assignment with
+    template-dependent operands per specific. Untested: whether concrete code,
+    when the lookup for the operands as written finds no candidate, reaches
+    the witness built for a value operand. Next: one type-based C++ operator
+    lookup in place of the two that `operators.cpp` now has. Code Review 2 of
+    PR 105 left three follow-ups: point the aggregate error at the operand,
+    report one error rather than two on a `const` left operand, and test
+    `*p = *q` on a forward-declared C++ class.
 2.  **Witness builders on incomplete C++ classes:** PR 112 landed. The
     three upstream builders that read members of a class that nothing
     completes (`BuildCppUnsafeDerefWitness`, `BuildDefaultWitness`,

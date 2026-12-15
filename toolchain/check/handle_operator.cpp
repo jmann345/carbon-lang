@@ -11,6 +11,7 @@
 #include "toolchain/check/handle.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/operator.h"
+#include "toolchain/check/pending_block.h"
 #include "toolchain/check/pointer_dereference.h"
 #include "toolchain/check/type.h"
 #include "toolchain/diagnostics/emitter.h"
@@ -154,9 +155,14 @@ static auto IsAssignedWithInterface(Context& context, SemIR::LocId loc_id,
 // exactly as concrete code decides it for the specific's operands. What does
 // not depend on the template, such as a `const` or value left operand, is
 // diagnosed here.
+//
+// `lhs_block` is null in concrete code. In a specific, it holds the
+// instruction that refers to the left operand, `lhs_id`, which is not yet in
+// any block; see `PerformAction` below.
 static auto PerformAssignment(Context& context, SemIR::LocId loc_id,
                               SemIR::LocId lhs_loc_id, SemIR::InstId lhs_id,
-                              SemIR::InstId rhs_id) -> SemIR::InstId {
+                              SemIR::InstId rhs_id, PendingBlock* lhs_block)
+    -> SemIR::InstId {
   auto lhs_type_id = context.insts().Get(lhs_id).type_id();
   auto rhs_type_id = context.insts().Get(rhs_id).type_id();
   auto lhs_quals =
@@ -174,6 +180,9 @@ static auto PerformAssignment(Context& context, SemIR::LocId loc_id,
                  SemIR::ConstantDependence::Template ||
              OperandDependence(context.sem_ir(), rhs_type_id) ==
                  SemIR::ConstantDependence::Template) {
+    if (lhs_block) {
+      lhs_block->InsertHere();
+    }
     return AddDependentActionSplice<SemIR::AssignAction>(
         context, loc_id,
         {.type_id = SemIR::InstType::TypeId,
@@ -182,6 +191,9 @@ static auto PerformAssignment(Context& context, SemIR::LocId loc_id,
         SemIR::TypeInstId::None);
   } else if (lhs_cat == SemIR::ExprCategory::DurableRef &&
              IsAssignedWithInterface(context, loc_id, lhs_id, rhs_id)) {
+    if (lhs_block) {
+      lhs_block->InsertHere();
+    }
     SemIR::InstId args[] = {context.types().GetTypeInstId(rhs_type_id)};
     return BuildBinaryOperator(context, loc_id,
                                {.interface_name = CoreIdentifier::AssignWith,
@@ -196,6 +208,18 @@ static auto PerformAssignment(Context& context, SemIR::LocId loc_id,
   // accepts.
   // TODO: Destroy the old value before reinitializing. This will require
   // building the destruction code before we build the RHS subexpression.
+  if (lhs_block) {
+    // In a specific, the left operand's instruction does not dominate the
+    // right operand, so it is spliced in where the right operand needs it.
+    auto init_result =
+        Initialize(context, loc_id,
+                   // NOLINTNEXTLINE(performance-move-const-arg)
+                   std::move(lhs_id), std::move(*lhs_block), rhs_id);
+    AddInst<SemIR::Assign>(
+        context, loc_id,
+        {.lhs_id = init_result.storage_id, .rhs_id = init_result.init_id});
+    return init_result.storage_id;
+  }
   rhs_id = InitializeExisting(context, loc_id, lhs_id, rhs_id);
   AddInst<SemIR::Assign>(context, loc_id, {.lhs_id = lhs_id, .rhs_id = rhs_id});
   // We model assignment as an expression, so we need to produce a value for
@@ -205,10 +229,20 @@ static auto PerformAssignment(Context& context, SemIR::LocId loc_id,
   return lhs_id;
 }
 
-auto PerformAction(Context& context, SemIR::LocId loc_id,
-                   SemIR::AssignAction action) -> SemIR::InstId {
-  return PerformAssignment(context, loc_id, SemIR::LocId(action.lhs_id),
-                           action.lhs_id, action.rhs_id);
+// The right operand is evaluated before this action, and assigning it directly
+// can write the left operand's storage over the right operand's storage
+// argument. So the left operand is referred to by an instruction in a pending
+// block, which that initialization places before the right operand, as
+// `InitializeAction` does for its storage.
+auto PerformAction(Context& context, SemIR::SpecificId specific_id,
+                   SemIR::LocId loc_id, SemIR::AssignAction action)
+    -> SemIR::InstId {
+  PendingBlock lhs_block(&context);
+  auto lhs_id =
+      AddSpecificInstToPendingBlock(lhs_block, action.lhs_id, specific_id);
+  auto rhs_id = AddSpecificInst(context, action.rhs_id, specific_id);
+  return PerformAssignment(context, loc_id, SemIR::LocId(action.lhs_id), lhs_id,
+                           rhs_id, &lhs_block);
 }
 
 auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
@@ -216,7 +250,8 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
   auto [rhs_node, rhs_id] = context.node_stack().PopExprWithNodeId();
   auto [lhs_node, lhs_id] = context.node_stack().PopExprWithNodeId();
   context.node_stack().Push(
-      node_id, PerformAssignment(context, node_id, lhs_node, lhs_id, rhs_id));
+      node_id, PerformAssignment(context, node_id, lhs_node, lhs_id, rhs_id,
+                                 /*lhs_block=*/nullptr));
   return true;
 }
 

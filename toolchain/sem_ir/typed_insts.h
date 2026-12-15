@@ -237,6 +237,7 @@ struct AssignAction {
       {.ir_name = "assign_action",
        .expr_category = ActionExprCategory(ExprCategory::Dependent),
        .constant_kind = InstConstantKind::InstAction,
+       .action_needs_specific_id = true,
        .is_lowered = false});
 
   TypeId type_id;

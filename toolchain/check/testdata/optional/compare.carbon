@@ -75,8 +75,8 @@ class C {
   var v: i32;
 }
 
-// Allowed in this library because `C` is local; the prelude gives `C*` no
-// `==`, so this impl is what makes `Core.Optional(C*)` comparable.
+// Allowed in this library because `C` is local. It is more specific than the
+// prelude's impl for every pointer type, so `Core.Optional(C*)` uses it.
 impl C* as Core.EqWith(C*) {
   fn Equal(self, other: C*) -> bool { return self->v == other->v; }
   fn NotEqual(self, other: C*) -> bool { return self->v != other->v; }

@@ -10,9 +10,9 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/optional/fail_compare.carbon
 
-// Fork (OP-1, fork/optional/plan.md §4): what `Core.Optional(T)` comparison
-// does not accept (D-OP-1..D-OP-3, W-174, W-176, W-178), and one subsumed
-// specialization that compiles today although p5337 makes it an error.
+// Fork: what `Core.Optional(T)` comparison does not accept, the built-in
+// pointer payload that compares through the prelude's pointer equality, and one
+// subsumed specialization that compiles although p5337 makes it an error.
 
 // --- fail_not_eq.carbon
 
@@ -39,7 +39,7 @@ fn F(a: Core.Optional(NoEq), b: Core.Optional(NoEq)) -> bool {
   return a == b;
 }
 
-// --- fail_pointer.carbon
+// --- pointer.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -170,6 +170,31 @@ impl Core.Optional(Q) as Core.EqWith(Core.Optional(Q)) {
 }
 
 fn F(a: Core.Optional(Q), b: Core.Optional(Q)) -> bool {
+  return a == b;
+}
+
+// --- fail_specialize_pointer_payload.carbon
+
+library "[[@TEST_NAME]]";
+
+class C {
+  var v: i32;
+}
+
+// `C*` is `Core.Eq` through the prelude's impl for every pointer type, so the
+// prelude's `final` impl for `Core.Optional(T)` matches `Core.Optional(C*)` and
+// the impl below is never selected. A library changes `==` on
+// `Core.Optional(C*)` with `impl C* as Core.EqWith(C*)`.
+impl Core.Optional(C*) as Core.EqWith(Core.Optional(C*)) {
+  fn Equal(self, unused other: Core.Optional(C*)) -> bool {
+    return self.HasValue();
+  }
+  fn NotEqual(self, unused other: Core.Optional(C*)) -> bool {
+    return not self.HasValue();
+  }
+}
+
+fn F(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
   return a == b;
 }
 

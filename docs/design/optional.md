@@ -101,9 +101,7 @@ pointer, and generic code names `Core.Copy & Core.Destroy` for its `T` (W-176).
 Not provided, on purpose or as a filed limit: `.Some` and `.None` patterns and
 `match` over an Optional (W-177); an explicit `as` between Optionals of
 different payloads (W-175); comparison with a bare `T` or with `Cpp.nullptr`
-(W-178); comparison of a pointer-niche Optional whose pointer type is not
-`Core.Eq`, which is every built-in pointer (W-174); declaring a non-pointer
-Optional without an initializer (W-200).
+(W-178); declaring a non-pointer Optional without an initializer (W-200).
 
 ### The API
 
@@ -304,10 +302,14 @@ A checked generic may also compare a `Core.Optional(T)` that it creates, such
 as `Core.Optional(T).Some(a) == b` or a `let` of that type: every storage type
 is `Core.Destroy`, so the generic can destroy the Optional it made.
 
-A pointer-niche `Core.Optional(T*)` compares exactly when `T*` is `Core.Eq`. The
-prelude gives the built-in pointer types no `==` (W-174), so
-`Core.Optional(i32*)` does not compare; a library that owns a class `C` may
-implement `C* as Core.EqWith(C*)`, and `Core.Optional(C*)` then compares.
+A pointer-niche `Core.Optional(T*)` compares exactly when `T*` is `Core.Eq`,
+which every pointer type is: the prelude implements `T* as Core.EqWith(T*)` by
+address for every `T`
+([Built-in comparisons and implicit conversions](expressions/comparison_operators.md#built-in-comparisons-and-implicit-conversions),
+F-025), so two `Core.Optional(i32*)` values are equal when both are empty or
+both hold the same address. A library that owns a class `C` may implement
+`C* as Core.EqWith(C*)`; that impl is used for `C*` instead of the prelude's,
+and `Core.Optional(C*)` then compares through it.
 `Core.Optional(bool)` and `Core.Optional(Core.Optional(U*))` compare, and are
 read and copied, like any other payload. For a payload that exists only at
 compile time, such as `Core.IntLiteral`, comparing two `Core.Optional(T)` values
@@ -315,8 +317,8 @@ passes check and then crashes the compiler in lowering, as a checked generic's
 `==` on `Core.IntLiteral` does without Optional (W-195).
 
 For example, with a library's own pointer equality, which compares the objects
-the pointers refer to, `Core.Optional(C*)` values compare through the null
-niche:
+the pointers refer to instead of their addresses, `Core.Optional(C*)` values
+compare through the null niche:
 
 ```carbon
 class C {
@@ -355,8 +357,12 @@ integer comparisons (`Int(N)` with `Int(M)`) and floating-point comparisons,
 which are `final` too. A
 payload that is not `Core.Eq` is not matched by the final impl, so its library
 may still implement `Core.Optional(Q) as Core.EqWith(Core.Optional(Q))` and
-define `==` on its Optionals. The prelude may declare these `final` impls
-because it declares the root of their `Self` type
+define `==` on its Optionals. Every pointer type is `Core.Eq`, so the final impl
+matches every `Core.Optional(C*)`: a library changes `==` on `Core.Optional(C*)`
+only through `impl C* as Core.EqWith(C*)`, and its own
+`impl Core.Optional(C*) as Core.EqWith(Core.Optional(C*))` is the subsumed impl
+that the paragraph above makes an error. The prelude may declare these `final`
+impls because it declares the root of their `Self` type
 ([Libraries that can contain a `final` impl](generics/details.md#libraries-that-can-contain-a-final-impl)).
 
 An accepted design already presupposes this equality: in
@@ -486,8 +492,8 @@ as a choice comes from this design.
 
 A nullable C++ `T*` imports as `Core.Optional(T*)`, and `Core.Optional(T*)`
 exports as `T*`; the null niche makes the two the same bits. `Cpp.nullptr`
-converts to `Optional(T*).None()`. Comparing two C++ pointers in Carbon, and
-therefore two `Core.Optional(T*)` values for a built-in `T*`, needs W-174.
+converts to `Optional(T*).None()`. Two C++ pointers of the same type compare by
+address in Carbon, and so do two `Core.Optional(T*)` values that hold them.
 
 An imported C++ class can be held, and `Some`, `HasValue()` and `Get()` work;
 destroying a non-empty Optional of one runs the class's C++ destructor on the
@@ -519,11 +525,6 @@ Each limit is a filed fork work item, with the condition under which it closes:
     `Core.Optional(f64).Some(2.5)` is an example; bind a typed value first
     (`let f: f64 = 2.5;`). Closes when the toolchain handles literal types
     there.
--   **W-174: the built-in pointer types have no `==`.** So `Core.Optional(T*)`
-    compares only when a library gives `T*` an equality. Closes when the
-    prelude gives `T*` an `EqWith(T*)` impl, whose design must say whether it
-    is `final` and what happens to a library's own pointer equality, and
-    optional_pointer_compare.carbon passes.
 -   **W-175: no explicit `as` between Optionals of different payloads.**
     Closes with the design's own example,
     `impl forall [U: type, T: As(U)] Optional(T) as As(Optional(U))`; the
@@ -587,10 +588,9 @@ Each limit is a filed fork work item, with the condition under which it closes:
     operand type would also make `Optional(Optional(T)) == Optional(T)`
     ambiguous between nesting levels.
 -   **A comparison member in `OptionalStorage`, or a builtin.** It changes the
-    private interface that every storage implements and needs pointer equality
-    for the niche (W-174); the in-place comparison (W-352) instead adds two
-    private interfaces over the storage type, whose fallback compares the values
-    `T.Get` returns.
+    private interface that every storage implements; the in-place comparison
+    (W-352) instead adds two private interfaces over the storage type, whose
+    fallback compares the values `T.Get` returns.
 -   **Rebuilding `Optional` as a `choice` now.** The pointer ABI, the `Try`
     signature, the names the toolchain's `for` calls until `Core.Optional` is
     matchable (W-320) and the C++ mapping's name all constrain it, and
@@ -612,8 +612,8 @@ Each limit is a filed fork work item, with the condition under which it closes:
     same-type comparison defines `NotEqual` itself, and C++ uses the contained
     type's `!=`; for a `T` whose `!=` is not the negation of its `==`, the
     default would disagree with that rule.
--   **A pointer `==` in this design.** It is its own design (W-174), and is not
-    needed for comparison.
+-   **A pointer `==` in this design.** It is its own design (F-025), which
+    this design uses through `T*`'s `Core.Eq`.
 
 ## References
 

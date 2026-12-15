@@ -893,7 +893,12 @@ type `Optional(T*)`.
 > **Fork amendment (2026-10-13, F-015).** `Core.Optional(T)` is designed in
 > [Optional](optional.md). `Optional(T*)` stores the null pointer as its empty
 > value, so it has a C++ pointer's ABI; `Optional(T*)` compares exactly when
-> `T*` is `Core.Eq`, and the built-in pointer types have no `==` yet (W-174).
+> `T*` is `Core.Eq`, which every pointer type is.
+
+> **Fork note (2026-12-15, F-025).** Two pointers of the same type also compare
+> with `==` and `!=`, by address: the prelude implements `T* as Core.EqWith(T*)`
+> for every `T`, not `final`, and pointers have no `<`
+> ([Built-in comparisons and implicit conversions](expressions/comparison_operators.md#built-in-comparisons-and-implicit-conversions)).
 
 **Future work:** Perhaps Carbon will have
 [stricter pointer provenance](https://www.ralfj.de/blog/2022/04/11/provenance-exposed.html)

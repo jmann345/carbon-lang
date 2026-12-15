@@ -145,11 +145,11 @@ deliberations are archived in git history at commit `cb7821735`.
     prvalue for a class type), selects an `operator=`; `Op` calls it. So a
     checked generic that requires `Core.Assign` or `Core.AssignWith(U)`
     accepts `C` and calls that `operator=`, also from a temporary: the copy
-    assignment where `C` declares the usual ones, where concrete code
-    move-assigns, or a template `operator=` that takes a `const C`. `C` and a
-    class `U` are completed first, and a failed completion means no impl,
-    with no diagnostic. A selected
-    `operator=` that is deleted or inaccessible, and an ambiguity, are
+    assignment where `C` declares the usual ones (concrete code move-assigns
+    from a temporary), or a template `operator=` instantiated for
+    `T = const C`. `C` and a class `U` are completed first, and a failed
+    completion means no impl, with no diagnostic. A selected `operator=` that
+    is deleted or inaccessible, and an ambiguity, are
     errors at every query of the impl, a speculative one included (C++'s
     `std::is_copy_assignable` answers `false` instead), as for the compound
     assignments. Access is checked from the scope of the first query, and
@@ -157,6 +157,13 @@ deliberations are archived in git history at commit `cb7821735`.
     type gets a C++ witness: a C++ enum, a pointer, a Carbon class exported
     to C++ and a Carbon type with a C++ member keep their Carbon or prelude
     impl, or none.
+-   Amended (2026-12-15, PR 117): in a template, an assignment whose left
+    operand has dependent category or whose operand type is
+    template-dependent is decided per specific by an `AssignAction`, by the
+    rules above and F-022 applied to the specific's operands, so a template
+    given a C++ class calls its `operator=`. Only a checked generic that does
+    not require `Core.AssignWith`, and a symbolic right operand, still assign
+    a C++ class directly.
 
 ### F-024: Built-in types implement `Core.AssignWith` with a `primitive_assign` builtin (2026-12-15)
 
@@ -174,10 +181,9 @@ deliberations are archived in git history at commit `cb7821735`.
     classes, the literal types and `type`; tuples, structs, choice types and
     classes without an impl, for which no accepted proposal states the rules
     (leads issue 686); and for the five families, a right operand that only a
-    conversion built into the compiler accepts (`Base* = Derived*`),
-    template-dependent operands, and code checked against a `Core` without
-    `AssignWith` (the minimal preludes that tests use, and prelude libraries
-    that do not import the assign library).
+    conversion built into the compiler accepts (`Base* = Derived*`), and code
+    checked against a `Core` without `AssignWith` (the minimal preludes that
+    tests use, and prelude libraries that do not import the assign library).
 -   Rejected: a custom witness built in C++ for these types. Upstream's
     `LookupCustomWitness` builds witnesses only for destruction and the "fits
     in" constraints, and its C++ interop lookup builds a `Core.Copy` witness

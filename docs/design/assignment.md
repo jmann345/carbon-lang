@@ -286,12 +286,14 @@ Given `var x: T` and `y: U`:
 > `AssignWith(U)` through impl lookup, by the `operator=` that C++ selects for a
 > non-const lvalue of the class and a value of type `U`, so a checked generic
 > that requires `Assign` or `AssignWith(U)` accepts it and calls that
-> `operator=`, also for a temporary argument. A Carbon value is a `const`
-> object to C++, so for a class that declares the usual copy and move
-> assignments this is copy assignment, and a template `operator=` can be
-> selected instead. Every other assignment is performed directly: the left
-> operand is initialized in place from the right operand, converted to its
-> type. `Core.Int(N)`, `Core.UInt(N)`,
+> `operator=`, also for a temporary argument. A Carbon value is a `const` object
+> to C++, so for a class that declares the usual copy and move assignments this
+> is copy assignment, and a template `operator=` can be selected instead. In a
+> template, an assignment whose left operand or the type of either operand
+> depends on a template parameter is decided when the template is instantiated,
+> by these same rules applied to the specific's operands. Every other assignment
+> is performed directly: the left operand is initialized in place from the right
+> operand, converted to its type. `Core.Int(N)`, `Core.UInt(N)`,
 > `Core.Float(N)`, `bool` and every pointer type implement `AssignWith(Self)`,
 > with a `final` impl, and `AssignWith(U)` for every `U` that implicitly
 > converts to them, so they satisfy `Assign`. Other built-in types, such as
@@ -299,13 +301,12 @@ Given `var x: T` and `y: U`:
 > no impl and are assigned directly. Three consequences differ from the rule
 > above and are pinned by tests: a type with an impl for one `U` is still
 > assigned directly from any other right-hand type that converts to it; a
-> checked generic that does not require `AssignWith`, and a template, assign
-> directly whatever type they are given; and an assignment above the declaration
-> of its impl in the same file is direct and is not diagnosed. The first
-> includes a right operand of type `const C` where the impl is for
-> `AssignWith(C)`: `U` is `const C`, as it is for the other operators, and no
-> test pins that instance yet. See fork decisions [F-022, F-023 and
-> F-024](/fork/decision-log.md).
+> checked generic that does not require `AssignWith` assigns directly whatever
+> type it is given; and an assignment above the declaration of its impl in the
+> same file is direct and is not diagnosed. The first includes a right operand
+> of type `const C` where the impl is for `AssignWith(C)`: `U` is `const C`, as
+> it is for the other operators, and no test pins that instance yet. See fork
+> decisions [F-022, F-023 and F-024](/fork/decision-log.md).
 
 ### Arithmetic
 

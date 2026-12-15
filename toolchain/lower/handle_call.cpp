@@ -381,6 +381,19 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
       return;
     }
 
+    case SemIR::BuiltinFunctionKind::PrimitiveAssign: {
+      // Fork (docs/design/assignment.md, "Built-in types"): store the value of
+      // the second argument in the object that the first refers to. This is
+      // the copy that an `assign` instruction of the same type performs
+      // (`FunctionContext::InitializeStorage`, the `ByCopy` arm).
+      context.CopyValue(context.GetTypeIdOfInst(arg_ids[0]), arg_ids[1],
+                        arg_ids[0]);
+      // TODO: Add a helper to get a "no value representation" value.
+      context.SetLocal(inst_id,
+                       llvm::PoisonValue::get(context.GetTypeOfInst(inst_id)));
+      return;
+    }
+
     case SemIR::BuiltinFunctionKind::PrintChar: {
       auto* i32_type = llvm::IntegerType::getInt32Ty(context.llvm_context());
       llvm::Value* arg_value = context.builder().CreateSExtOrTrunc(

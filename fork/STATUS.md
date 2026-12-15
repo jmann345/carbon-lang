@@ -22,8 +22,8 @@ Last updated: 2026-12-15
 | Authoritative CI gate | GitHub-hosted `.github/workflows/fork_ci.yaml` (`Gate Result`); it is the only active workflow, the other 14 are `disabled_manually` (API, 2026-12-14) |
 | Branch protection (`trunk`) | Ruleset enabled (API, 2026-12-14): `Gate Result` required on an up-to-date branch, merge commits only, no deletion, no force push |
 | Pull-request policy | The size, age and in-flight caps of rulebook R4, checked by the lint job with the base revision's `fork/ci/check_pr_policy.py` |
-| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `234 PASS / 0 FAIL / 12 SKIP` over 246 programs, from the gate run `49562633319` on `trunk` `065de6b38` (Bazel job `152606653875`, generated 2026-12-15T14:49:45Z, SHA-256 `452e6dea…`), read from the job log |
-| Measured on `trunk` `065de6b38` | `234 PASS / 0 FAIL / 12 SKIP` over 246 programs and 95 of 95 Bazel tests, in the dispatched gate run `49562633319` (job `152606653875`, 2026-12-15); 51 of 56 gap-analysis bullets PASS |
+| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `235 PASS / 0 FAIL / 12 SKIP` over 247 programs, from the gate run `49614475949` on the head `d47fbd672` of PR 114, whose tree `trunk` `770fde569` merged unchanged (Bazel job `152793029744`, generated 2026-12-15T18:46:16Z, SHA-256 `9ea850fc…`), read from the job log |
+| Measured on `trunk` `770fde569` | `235 PASS / 0 FAIL / 12 SKIP` over 247 programs and 95 of 95 Bazel tests, in the gate run `49614475949` on the same tree (job `152793029744`, 2026-12-15); 51 of 56 gap-analysis bullets PASS |
 | `deep-verify`, Linux | Green in run `49494340309` on `trunk` `9cd3a1c47` (job `152368466815`, 2026-12-15): ASan 88 of 88 tests, `-c opt` 55 of 55 tests, `--optimize=speed` conformance `229 / 0 / 14` |
 | `deep-verify`, macOS | Green in run `49229241459` on `trunk` `1e8949210`, the merge of PR 99 (job `151449003558`, 52 of 52 tests, 2026-12-14). No later `trunk` commit is measured: the macOS job got no hosted runner in run `49242727170` (two attempts), in run `49260265373` on `trunk` `6be1c8418` (job `151552205060`, cancelled) and in run `49494340309` on `trunk` `9cd3a1c47` (job `152368467406`, cancelled after 15 minutes with no step run) |
 | `autoupdate` | In use on pull-request branches. Since PR 108 (`5d09cf0bf`) the job also prints the patch, gzip-compressed and base64-encoded with its SHA-256, into the job log, and the Bazel job prints the scoreboard the same way, so a session that cannot download artifacts reads them from `actions/jobs/<id>/logs` (`fork/process.md`). The author applies the patch unedited |
@@ -34,11 +34,12 @@ Last updated: 2026-12-15
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 112 (`dev/review-followups`) | Complete a C++ class before member lookup in the range-for and contiguous-range witnesses (crash on an uninstantiated specialization), and test and wording follow-ups of PRs 109 and 111 | Design Gate 3 `APPROVE` on 2026-12-15; expected output being generated |
+| None open | Next lane: template-dependent operands of `=` (action 1) | Not started |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109
-(`30ac10653`) and PR 111 (`065de6b38`). The 14 pull requests opened from
+(`30ac10653`), PR 111 (`065de6b38`), PR 112 (`0b6686afe`), PR 113
+(`efbd06eff`) and PR 114 (`770fde569`). The 14 pull requests opened from
 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
 2026-12-15, past the 168-hour age cap; work still wanted is cut again under the
 caps (action 6).
@@ -48,15 +49,19 @@ caps (action 6).
 1.  **Assignment through `Core.AssignWith`:** steps 1 (PR 101), 2 (PR 105) and
     3 (PR 106) landed. PR 114 makes `Core.AssignWith` a core interface kind,
     so a checked generic that requires `Core.Assign` or `Core.AssignWith(U)`
-    accepts a C++ class and calls its copy assignment. A generic without
-    that constraint still assigns a C++ class directly (F-022). Next:
+    accepts a C++ class and calls the `operator=` that C++ selects for a
+    `const` value: copy assignment for a class with the usual ones, or a
+    template `operator=`. A generic without that constraint still assigns a
+    C++ class directly (F-022). Untested: whether concrete code, when the
+    lookup for the operands as written finds no candidate, reaches the
+    witness built for a value operand. Next:
     template-dependent operands, decided when the template is instantiated,
     and one type-based C++ operator lookup in place of the two that
     `operators.cpp` now has. Code Review 2 of PR 105
     left three follow-ups: point the aggregate error at the operand, report
     one error rather than two on a `const` left operand, and test `*p = *q` on
     a forward-declared C++ class.
-2.  **Witness builders on incomplete C++ classes:** land PR 112. Then the
+2.  **Witness builders on incomplete C++ classes:** PR 112 landed. The
     three upstream builders that read members of a class that nothing
     completes (`BuildCppUnsafeDerefWitness`, `BuildDefaultWitness`,
     `BuildCppSubobjectDestroyWitness` in `toolchain/check/cpp/impl_lookup.cpp`)

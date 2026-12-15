@@ -286,9 +286,12 @@ Given `var x: T` and `y: U`:
 > `AssignWith(U)` through impl lookup, by the `operator=` that C++ selects for a
 > non-const lvalue of the class and a value of type `U`, so a checked generic
 > that requires `Assign` or `AssignWith(U)` accepts it and calls that
-> `operator=`: copy assignment, also for a temporary argument. Every other
-> assignment is performed directly: the left operand is initialized in place
-> from the right operand, converted to its type. `Core.Int(N)`, `Core.UInt(N)`,
+> `operator=`, also for a temporary argument. A Carbon value is a `const`
+> object to C++, so for a class that declares the usual copy and move
+> assignments this is copy assignment, and a template `operator=` can be
+> selected instead. Every other assignment is performed directly: the left
+> operand is initialized in place from the right operand, converted to its
+> type. `Core.Int(N)`, `Core.UInt(N)`,
 > `Core.Float(N)`, `bool` and every pointer type implement `AssignWith(Self)`,
 > with a `final` impl, and `AssignWith(U)` for every `U` that implicitly
 > converts to them, so they satisfy `Assign`. Other built-in types, such as

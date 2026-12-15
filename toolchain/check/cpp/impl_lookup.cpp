@@ -81,6 +81,29 @@ static auto TypeAsClassDecl(Context& context,
       TypeAsTagDecl(context, query_self_const_id));
 }
 
+// Returns the C++ class declaration for the given type, completed so that
+// `LookupCppMethod` can look into it, or nullptr if the type is not a C++ class
+// or cannot be completed. Completing a class template specialization
+// instantiates it, and an ill-formed instantiation is diagnosed by Clang. A
+// type for which this returns nullptr implements neither
+// `Core.CppRangeForIterate` nor `Core.CppContiguousRange`, the interfaces whose
+// witnesses read members with `LookupCppMethod`. That is not diagnosed, as an
+// incomplete type is not destroyable in `custom_witness.cpp`.
+static auto TryGetCompleteCppClassDecl(Context& context, SemIR::LocId loc_id,
+                                       SemIR::ConstantId query_self_const_id)
+    -> clang::CXXRecordDecl* {
+  auto* class_decl = TypeAsClassDecl(context, query_self_const_id);
+  if (!class_decl) {
+    return nullptr;
+  }
+  auto self_type_id =
+      context.types().GetTypeIdForTypeConstantId(query_self_const_id);
+  if (!TryToCompleteType(context, self_type_id, loc_id)) {
+    return nullptr;
+  }
+  return class_decl;
+}
+
 namespace {
 struct DeclInfo {
   // If null, no C++ decl was found and no witness can be created.
@@ -389,12 +412,17 @@ static auto BuildCppComparisonWitness(
                             query_specific_interface, operators);
 }
 
+// Looks up the member function `name_info` of `class_decl`. `class_decl` must
+// be a complete class, as `TryGetCompleteCppClassDecl` returns, because Clang's
+// qualified lookup requires one.
 static auto LookupCppMethod(Context& context, clang::Sema& clang_sema,
                             SemIR::LocId loc_id,
                             const clang::DeclarationNameInfo& name_info,
                             clang::CXXRecordDecl* class_decl,
                             SemIR::ConstantId /*query_self_const_id*/)
     -> SemIR::InstId {
+  CARBON_CHECK(class_decl && class_decl->hasDefinition(),
+               "C++ member lookup in a class that is not complete");
   constexpr auto LookupKind = clang::Sema::LookupMemberName;
   auto lookup_info = clang::LookupResult(clang_sema, name_info, LookupKind);
   clang_sema.LookupQualifiedName(lookup_info, class_decl);
@@ -565,7 +593,11 @@ static auto BuildCppRangeForIterateWitness(
     Context& context, SemIR::LocId loc_id,
     SemIR::ConstantId query_self_const_id,
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
-  auto* class_decl = TypeAsClassDecl(context, query_self_const_id);
+  auto* class_decl =
+      TryGetCompleteCppClassDecl(context, loc_id, query_self_const_id);
+  if (!class_decl) {
+    return SemIR::InstId::None;
+  }
   if (auto with_members = BuildCppRangeForIterateWitnessImpl(
           context, loc_id, LookupCppMethod, class_decl, query_self_const_id,
           query_specific_interface);
@@ -614,10 +646,10 @@ static auto LookupCppMemberWithResultType(Context& context, SemIR::LocId loc_id,
   return {fn_id, result_type_id};
 }
 
-// Builds the witness for `Core.CppContiguousRange` (fork/slices/plan.md
-// §1.B.3, D-SL-9): a C++ class with member functions `data()` and `size()`
-// -- the owning containers `std::vector`, `std::array`, `std::string` -- is a
-// contiguous range whose elements the prelude views as a `Core.Slice`.
+// Builds the witness for `Core.CppContiguousRange`: a complete C++ class with
+// member functions `data()` and `size()`, such as the owning containers
+// `std::vector`, `std::array` and `std::string`, is a contiguous range whose
+// elements the prelude views as a `Core.Slice`.
 // Members only: when several overloads exist `LookupCppMethod` keeps the
 // `const`-qualified one, so a `std::vector<int>` yields `data() const` and
 // `Core.Slice(const i32)`. ADL `data`/`size` sources are not consulted (a
@@ -628,7 +660,8 @@ static auto BuildCppContiguousRangeWitness(
     Context& context, SemIR::LocId loc_id,
     SemIR::ConstantId query_self_const_id,
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
-  auto* class_decl = TypeAsClassDecl(context, query_self_const_id);
+  auto* class_decl =
+      TryGetCompleteCppClassDecl(context, loc_id, query_self_const_id);
   if (!class_decl) {
     return SemIR::InstId::None;
   }

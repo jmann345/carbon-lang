@@ -10,9 +10,10 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/optional/fail_compare.carbon
 
-// Fork: what `Core.Optional(T)` comparison does not accept, a built-in pointer
-// payload, two subsumed specializations diagnosed where used, and one unused
-// subsumed specialization that compiles although p5337 makes it an error.
+// Fork: what `Core.Optional(T)` comparison does not accept; a built-in pointer
+// payload, which it accepts; two subsumed specializations, diagnosed where
+// used; and one unused subsumed specialization that compiles although p5337
+// makes it an error.
 
 // --- fail_not_eq.carbon
 

@@ -191,9 +191,14 @@ deliberations are archived in git history at commit `cb7821735`.
     `default.carbon:30`, `operators/as.carbon:53` at `50b740eec`). Non-final
     keeps a library's `impl C* as Core.EqWith(C*)` for its own class valid and
     selected for `C*`, also in a checked generic over `T*` and inside
-    `Core.Optional(C*)`. Consequence: every `Core.Optional(T*)` is matched by
-    the prelude's `final` Optional comparison impl, so a library changes `==`
-    on `Core.Optional(C*)` only through `impl C* as Core.EqWith(C*)`, and its
+    `Core.Optional(C*)`. The library's impl must be declared in the same file
+    before any use that looks up `C* as Core.EqWith(C*)`, such as `==` or `!=`
+    on two `C*`; a use before it selects the prelude's impl and is diagnosed
+    at that use (`fail_library_impl_after_use` in
+    `toolchain/check/testdata/pointer/equality.carbon`). Consequence: every
+    `Core.Optional(T*)` is matched by the prelude's `final` Optional
+    comparison impl, so a library changes `==` on `Core.Optional(C*)` only
+    through `impl C* as Core.EqWith(C*)`, and its
     `impl Core.Optional(C*) as Core.EqWith(Core.Optional(C*))` is the subsumed
     impl that p5337 makes an error.
 -   Prune when upstream gives pointers an equality (adopt upstream's impl and

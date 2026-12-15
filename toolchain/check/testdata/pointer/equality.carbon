@@ -175,6 +175,45 @@ class B {}
 // CHECK:STDERR:
 fn F(p: A*, q: B*) -> bool { return p == q; }
 
+// --- fail_library_impl_after_use.carbon
+
+library "[[@TEST_NAME]]";
+
+class C {
+  var v: i32;
+}
+
+// `==` on two `C*` before the library's impl is declared selects the prelude's
+// impl for every pointer type. The impl declared after it would have changed
+// that answer, so the use is diagnosed, with notes at both impls.
+// CHECK:STDERR:        ╭─┤ fail_library_impl_after_use.carbon:[[@LINE+21]]:40
+// CHECK:STDERR: ->     │ fn Same(p: C*, q: C*) -> bool { return p == q; }
+// CHECK:STDERR:        ·                                        ┳━━━━━
+// CHECK:STDERR:        ·                                        ┗━━┫ error: found `impl` that would
+// CHECK:STDERR:        ·                                           ┃        change the result of an
+// CHECK:STDERR:        ·                                           ┃        earlier use of
+// CHECK:STDERR:        ·                                           ┃        `C* as Core.EqWith(C*)`
+// CHECK:STDERR:        ·                                           ┃        [PoisonedImplLookupConcreteResult]
+// CHECK:STDERR:        │
+// CHECK:STDERR:        │ impl C* as Core.EqWith(C*) {
+// CHECK:STDERR:        · ──────────────┬─────────────
+// CHECK:STDERR:        ·               ╰──┤ the use would select the `impl` here but it was not found yet
+// CHECK:STDERR:        ·                  │ [PoisonedImplLookupConcreteResultNoteBadImpl]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ {{.*}}/prelude/operators/comparison.carbon
+// CHECK:STDERR:        │ impl forall [T: type] T* as EqWith(Self) {
+// CHECK:STDERR:        · ─────────────────────┬────────────────────
+// CHECK:STDERR:        ·                      ╰──┤ the use had selected the `impl` here
+// CHECK:STDERR:        ·                         │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn Same(p: C*, q: C*) -> bool { return p == q; }
+
+impl C* as Core.EqWith(C*) {
+  fn Equal(self, other: C*) -> bool { return self->v == other->v; }
+  fn NotEqual(self, other: C*) -> bool { return self->v != other->v; }
+}
+
 // --- fail_ordering.carbon
 
 library "[[@TEST_NAME]]";

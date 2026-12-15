@@ -309,7 +309,9 @@ address for every `T`
 F-025), so two `Core.Optional(i32*)` values are equal when both are empty or
 both hold the same address. A library that owns a class `C` may implement
 `C* as Core.EqWith(C*)`; that impl is used for `C*` instead of the prelude's,
-and `Core.Optional(C*)` then compares through it.
+and `Core.Optional(C*)` then compares through it. That impl must be declared
+in the same file before any use that looks up `C* as Core.EqWith(C*)`, such as
+`==` or `!=` on two `C*`; a use before it is an error.
 `Core.Optional(bool)` and `Core.Optional(Core.Optional(U*))` compare, and are
 read and copied, like any other payload. For a payload that exists only at
 compile time, such as `Core.IntLiteral`, comparing two `Core.Optional(T)` values

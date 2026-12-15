@@ -241,8 +241,10 @@ impl Cpp.N as Core.AssignWith((i32, i32)) {
   fn Op(ref self, other: (i32, i32)) { self.n = other.0; }
 }
 
-// C++ has no `operator=` of `N` that takes a `bool`, and a tuple object has no
-// C++ type, so C++ has no candidate for either. The Carbon impl is called.
+// C++ has no `operator=` of `N` that takes a `bool`. A tuple object is offered
+// to C++ as a braced list of its elements, and `N` has one field, so no
+// `operator=` of `N` is viable for a list of two either. The Carbon impl is
+// called for both.
 fn F(ref a: Cpp.N, t: (i32, i32)) {
   //@dump-sem-ir-begin
   a = true;
@@ -337,7 +339,8 @@ fn F(ref u: Cpp.IntOrFloat) {
 }
 
 // ============================================================================
-// Assigned directly, as before.
+// Assigned directly: the left operand is initialized over from the right
+// operand, and no `operator=` is called.
 // ============================================================================
 
 // --- enum_is_assigned_directly.carbon
@@ -401,6 +404,81 @@ struct C {
 fn F[T: Core.ImplicitAs(Cpp.C)](ref c: Cpp.C, t: T) {
   //@dump-sem-ir-begin
   c = t;
+  //@dump-sem-ir-end
+}
+
+// --- todo_generic_type_parameter_is_assigned_directly.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct C {
+  C(const C&);
+  auto operator=(const C&) -> C&;
+};
+''';
+
+// TODO: Decide this when the generic is given its type. The type of `dst` is
+// symbolic at the statement, so no C++ `operator=` is looked up for it, and
+// `dst` is initialized over with a copy of `src`, also when `T` is `Cpp.C`.
+fn CopyInto[T: Core.Copy](ref dst: T, src: T) {
+  //@dump-sem-ir-begin
+  dst = src;
+  //@dump-sem-ir-end
+}
+
+fn F(ref a: Cpp.C, b: Cpp.C) {
+  CopyInto(ref a, b);
+}
+
+// --- todo_template_dependent_is_assigned_directly.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct C {
+  C(const C&);
+  auto operator=(const C&) -> C&;
+};
+''';
+
+// TODO: Decide this when the template is instantiated. The type of `dst` is
+// template-dependent at the statement, so no C++ `operator=` is looked up for
+// it, and `dst` is initialized over with a copy of `src`, also when `T` is
+// `Cpp.C`.
+fn AssignTemplate[template T: type](ref dst: T, src: T) {
+  //@dump-sem-ir-begin
+  dst = src;
+  //@dump-sem-ir-end
+}
+
+fn F(ref a: Cpp.C, b: Cpp.C) {
+  AssignTemplate(ref a, b);
+}
+
+// --- carbon_type_with_cpp_member_is_assigned_directly.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct C {
+  C(const C&);
+  auto operator=(const C&) -> C&;
+};
+''';
+
+class Holder {
+  var c: Cpp.C;
+}
+
+// The left operand is a Carbon struct, tuple or class, so no C++ `operator=` is
+// looked up for the statement. Its member of type `Cpp.C` is initialized over
+// with a copy of `c`, and the `operator=` of `C` is not called.
+fn F(ref s: {.c: Cpp.C}, ref t: (Cpp.C, i32), ref h: Holder, c: Cpp.C) {
+  //@dump-sem-ir-begin
+  s = {.c = c};
+  t = (c, 1);
+  h = {.c = c};
   //@dump-sem-ir-end
 }
 
@@ -654,7 +732,7 @@ fn F(ref a: Cpp.N, w: Wrapper) {
   a = w;
 }
 
-// --- fail_right_operand_without_cpp_type.carbon
+// --- fail_tuple_object_that_cpp_does_not_accept.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -664,8 +742,9 @@ struct N {
 };
 ''';
 
-// A tuple object has no C++ type, so C++ has no candidate, and there is no
-// Carbon impl.
+// A tuple object is offered to C++ as a braced list of its elements. `N` has
+// one field, so no `operator=` of `N` is viable for a list of two, and there is
+// no Carbon impl.
 fn F(ref a: Cpp.N, t: (i32, i32)) {
   // CHECK:STDERR:        ╭─┤ fail_right_operand_without_cpp_type.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   a = t;

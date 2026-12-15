@@ -107,11 +107,13 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
 // selects for the operands as written, and uses a `Core.AssignWith` impl only
 // when C++ has no viable candidate. The probe is not asked for such a type,
 // because impl lookup knows no C++ operator. C++ lookup needs concrete types,
-// so an assignment from a symbolic type is left to the probe. A C++ enum is not
-// such a type: the C++ candidates for its assignment are built-in ones, which
-// the operator import does not build for `=`, and it is assigned directly.
-// TODO: Decide an assignment to a C++ class from a symbolic type when the
-// generic is given its type.
+// so an assignment in which the type of either operand is symbolic is left to
+// the probe. A C++ enum is not such a type: the C++ candidates for its
+// assignment are built-in ones, which the operator import does not build for
+// `=`, and it is assigned directly.
+// TODO: Decide an assignment in which the type of an operand is symbolic when
+// the generic is given its types, so that one to a C++ class calls its
+// `operator=`.
 //
 // Whether a template-dependent type implements the interface is known only
 // when the template is instantiated, so the probe does not answer for one and
@@ -130,7 +132,8 @@ static auto IsAssignedWithInterface(Context& context, SemIR::LocId loc_id,
       rhs_type_id == SemIR::ErrorInst::TypeId) {
     return false;
   }
-  if (!rhs_type_id.is_symbolic() && IsImportedCppRecord(context, lhs_type_id)) {
+  if (!lhs_type_id.is_symbolic() && !rhs_type_id.is_symbolic() &&
+      IsImportedCppRecord(context, lhs_type_id)) {
     return true;
   }
   return ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::AssignWith,

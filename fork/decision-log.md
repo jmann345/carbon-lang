@@ -118,17 +118,23 @@ deliberations are archived in git history at commit `cb7821735`.
 ### F-023: Simple assignment to an imported C++ class calls its `operator=` (2026-12-14)
 
 -   Shipping default: `x = y` with `x` a class, struct or union imported from
-    C++ and `y` of a type that is not symbolic calls the `operator=` that C++
+    C++ and neither operand of a symbolic type calls the `operator=` that C++
     overload resolution selects. C++ decides which right operands are
     accepted: a conversion to the class that only a Carbon `ImplicitAs` impl
-    provides is not applied (`y as Cpp.C` applies it). When C++ has no
-    candidate, which includes a right operand whose type has no C++ mapping, a
-    Carbon impl of `Core.AssignWith` for the pair is called if there is one,
-    and the statement is an error otherwise. A field of such a type in an
-    imported union is assigned the same way, which for a non-trivial
-    `operator=` needs the field to be the active member, as in C++
-    (`docs/design/unions.md`, "Writes"). Assigned directly, as before: a C++
-    enum (its C++ candidates are built-in ones, which the operator import does
-    not build for `=`), a Carbon class that adapts a C++ class, and a symbolic
-    right operand. Prune when `Core.AssignWith` is a core interface kind and
-    the direct path is gone.
+    provides is not applied (`y as Cpp.C` applies it). A right operand of
+    tuple or struct type, a literal or an object, is offered to C++ as a
+    braced list of its elements. A Carbon impl of `Core.AssignWith` for the
+    pair is called only when C++ has no viable `operator=` for the operands,
+    and without such an impl the statement is an error. A right operand of
+    any other type that has no C++ mapping is an error at the C++ lookup, and
+    no Carbon impl is reached from it. A field of such a type in an imported
+    union is assigned the same way, which for a non-trivial `operator=` needs
+    the field to be the active member, as in C++ (`docs/design/unions.md`,
+    "Writes"). Assigned directly, with no `operator=` called: a C++ enum (its
+    C++ candidates are built-in ones, which the operator import does not
+    build for `=`); a Carbon class that adapts a C++ class; a Carbon struct,
+    tuple or class that has a C++ member and is assigned as a whole; a
+    symbolic right operand; and an assignment inside a generic or a template
+    whose type parameter is later a C++ class, where the type of the left
+    operand is symbolic or template-dependent at the statement. Prune when
+    `Core.AssignWith` is a core interface kind and the direct path is gone.

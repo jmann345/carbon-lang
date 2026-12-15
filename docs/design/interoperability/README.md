@@ -1186,7 +1186,11 @@ An assignment to a C++ class, struct or union calls the `operator=` that C++
 overload resolution selects for the operands, the implicit one included: copy
 assignment from a variable or a value, move assignment from a temporary, and a
 converting operator from another type. A deleted, ambiguous or inaccessible
-`operator=` is an error, as it is in C++. A C++ enum is assigned directly.
+`operator=` is an error, as it is in C++. A C++ enum is assigned directly. So is
+an assignment inside a generic or a template whose type parameter is later a C++
+class: the type of the left operand is not known to be a C++ class at the
+statement, so the object is initialized over with a copy of the right operand
+and its `operator=` is not called.
 
 ```carbon
 import Core library "io";

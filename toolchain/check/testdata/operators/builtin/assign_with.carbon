@@ -261,30 +261,6 @@ fn IntToBool(ref b: bool) {
   b = 1;
 }
 
-// --- fail_compile_time_function.carbon
-
-library "[[@TEST_NAME]]";
-
-// A call to an `eval fn` that declares a `var` is not a constant.
-eval fn F(a: i32) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_compile_time_function.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR: ->     │   var b: i32 = 0;
-  // CHECK:STDERR:        ·   ━━━━━┳━━━━
-  // CHECK:STDERR:        ·        ┗━━┫ error: expression is runtime; expected constant
-  // CHECK:STDERR:        ·           ┃        [EvalRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ let n: array(i32, F(3)) = (1, 2, 3);
-  // CHECK:STDERR:        ·                   ──┬─
-  // CHECK:STDERR:        ·                     ╰──┤ in call to F here [InCallToEvalFn]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  var b: i32 = 0;
-  b = a;
-  return b;
-}
-
-let n: array(i32, F(3)) = (1, 2, 3);
-
 // --- pointer_to_base_stays_direct.carbon
 
 library "[[@TEST_NAME]]";

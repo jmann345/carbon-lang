@@ -88,7 +88,7 @@ caps (action 6).
     -   PR 82: C++ multiple, virtual and diamond inheritance conversions.
     -   PR 83: deducing template arguments through deferred generic class
         calls.
-    -   PR 84: exporting Carbon operator overloads to C++ (action 6, `W-054`).
+    -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`).
     -   PR 85: exporting non-type integer and `bool` generic parameters to C++
         templates.
     -   PR 86: exporting Carbon interfaces and constraints as C++20 concepts.

@@ -119,11 +119,8 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
 // operand is symbolic, when the generic is given its types, so that one to a
 // C++ class calls its `operator=` too.
 //
-// Whether a template-dependent type implements the interface is known only
-// when the template is instantiated, so the probe does not answer for one and
-// such an assignment is handled directly.
-// TODO: Decide a template-dependent assignment when the template is
-// instantiated, as `IndexAction` does for indexing.
+// An assignment with a template-dependent operand does not reach this
+// function: `PerformAssignment` decides it when the template is instantiated.
 // TODO: An assignment that is handled directly pays one impl lookup that finds
 // nothing, which is not cached and leaves one unreferenced instruction. Measure
 // it, and cache or poison a failed lookup if it shows.
@@ -145,11 +142,23 @@ static auto IsAssignedWithInterface(Context& context, SemIR::LocId loc_id,
                                  rhs_type_id) == OperatorImplProbe::Found;
 }
 
-auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
-    -> bool {
-  auto [rhs_node, rhs_id] = context.node_stack().PopExprWithNodeId();
-  auto [lhs_node, lhs_id] = context.node_stack().PopExprWithNodeId();
+// Performs the simple assignment `lhs_id = rhs_id`, and returns the
+// expression that the assignment produces: the call of `Core.AssignWith(U).Op`
+// or of a C++ `operator=`, or the left operand when it is assigned directly.
+// `lhs_loc_id` locates the diagnostic for a left operand that is not
+// assignable.
+//
+// Whether an operand with a template-dependent type, or a left operand of
+// dependent category, is assignable, and how, is known only when the template
+// is instantiated. Such an assignment is decided then, by an `AssignAction`,
+// exactly as concrete code decides it for the specific's operands. What does
+// not depend on the template, such as a `const` or value left operand, is
+// diagnosed here.
+static auto PerformAssignment(Context& context, SemIR::LocId loc_id,
+                              SemIR::LocId lhs_loc_id, SemIR::InstId lhs_id,
+                              SemIR::InstId rhs_id) -> SemIR::InstId {
   auto lhs_type_id = context.insts().Get(lhs_id).type_id();
+  auto rhs_type_id = context.insts().Get(rhs_id).type_id();
   auto lhs_quals =
       context.types().GetUnqualifiedTypeAndQualifiers(lhs_type_id).second;
   auto lhs_cat = SemIR::GetExprCategory(context.sem_ir(), lhs_id);
@@ -159,18 +168,25 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
       lhs_quals.HasAnyOf(SemIR::TypeQualifiers::Const)) {
     CARBON_DIAGNOSTIC(AssignmentToNonAssignable, Error,
                       "expression is not assignable");
-    context.emitter().Emit(lhs_node, AssignmentToNonAssignable);
+    context.emitter().Emit(lhs_loc_id, AssignmentToNonAssignable);
+  } else if (lhs_cat == SemIR::ExprCategory::Dependent ||
+             OperandDependence(context.sem_ir(), lhs_type_id) ==
+                 SemIR::ConstantDependence::Template ||
+             OperandDependence(context.sem_ir(), rhs_type_id) ==
+                 SemIR::ConstantDependence::Template) {
+    return AddDependentActionSplice<SemIR::AssignAction>(
+        context, loc_id,
+        {.type_id = SemIR::InstType::TypeId,
+         .lhs_id = lhs_id,
+         .rhs_id = rhs_id},
+        SemIR::TypeInstId::None);
   } else if (lhs_cat == SemIR::ExprCategory::DurableRef &&
-             IsAssignedWithInterface(context, node_id, lhs_id, rhs_id)) {
-    SemIR::InstId args[] = {
-        context.types().GetTypeInstId(context.insts().Get(rhs_id).type_id())};
-    auto call_id =
-        BuildBinaryOperator(context, node_id,
-                            {.interface_name = CoreIdentifier::AssignWith,
-                             .interface_args_ref = args},
-                            lhs_id, rhs_id);
-    context.node_stack().Push(node_id, call_id);
-    return true;
+             IsAssignedWithInterface(context, loc_id, lhs_id, rhs_id)) {
+    SemIR::InstId args[] = {context.types().GetTypeInstId(rhs_type_id)};
+    return BuildBinaryOperator(context, loc_id,
+                               {.interface_name = CoreIdentifier::AssignWith,
+                                .interface_args_ref = args},
+                               lhs_id, rhs_id);
   }
   // TODO: Use the assignment interface for every assignment, as the design
   // describes. Until then, a type that is not an imported C++ class, struct or
@@ -180,14 +196,27 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
   // accepts.
   // TODO: Destroy the old value before reinitializing. This will require
   // building the destruction code before we build the RHS subexpression.
-  rhs_id = InitializeExisting(context, node_id, lhs_id, rhs_id);
-  AddInst<SemIR::Assign>(context, node_id,
-                         {.lhs_id = lhs_id, .rhs_id = rhs_id});
-  // We model assignment as an expression, so we need to push a value for
+  rhs_id = InitializeExisting(context, loc_id, lhs_id, rhs_id);
+  AddInst<SemIR::Assign>(context, loc_id, {.lhs_id = lhs_id, .rhs_id = rhs_id});
+  // We model assignment as an expression, so we need to produce a value for
   // it, even though it doesn't produce a value.
   // TODO: Consider changing our parse tree to model assignment as a
   // different kind of statement than an expression statement.
-  context.node_stack().Push(node_id, lhs_id);
+  return lhs_id;
+}
+
+auto PerformAction(Context& context, SemIR::LocId loc_id,
+                   SemIR::AssignAction action) -> SemIR::InstId {
+  return PerformAssignment(context, loc_id, SemIR::LocId(action.lhs_id),
+                           action.lhs_id, action.rhs_id);
+}
+
+auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
+    -> bool {
+  auto [rhs_node, rhs_id] = context.node_stack().PopExprWithNodeId();
+  auto [lhs_node, lhs_id] = context.node_stack().PopExprWithNodeId();
+  context.node_stack().Push(
+      node_id, PerformAssignment(context, node_id, lhs_node, lhs_id, rhs_id));
   return true;
 }
 

@@ -199,3 +199,37 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Prune when upstream gives pointers an equality (adopt upstream's impl and
     builtins), or decides that a prelude `EqWith` impl for a built-in type is
     `final` (make this one `final`, which ends library pointer impls).
+
+### F-026: `Core.Swap`, implemented by a C++ type through the `swap` that ADL finds (2026-12-15)
+
+-   Shipping default: the prelude declares `interface Swap { fn Op(ref self,
+    ref other: Self); }` (`core/prelude/swap.carbon`). A complete imported C++
+    class or enumeration type `C` implements it when the unqualified call
+    `swap(a, b)` on two lvalues of `C`, with the candidates that
+    argument-dependent lookup alone finds, selects one viable function that
+    returns `void`; `Op` calls that function. A deleted best candidate is an
+    error at the use; no candidate, none viable, ambiguity, a non-`void`
+    return, or an incomplete type (completion is attempted and its failure is
+    silent) means no impl. A member `swap` is not consulted. Carbon types
+    implement `Core.Swap` only with their own `impl`; there is no blanket impl.
+-   Invented here, since upstream has no `Swap` interface and no rule for
+    importing `swap` (`docs/design/README.md:3626`,
+    `docs/design/generics/goals.md:605` at upstream `50b740eec` say only that
+    `swap` will correspond to a Carbon interface): the name, home and
+    signature; the `void` restriction (`std::ranges::swap` discards the
+    result); and the absence of the move-exchange fallback of
+    `std::ranges::swap`, which needs `Core.AssignWith` as a core interface kind
+    (F-023).
+-   No poison pill: `std::ranges::swap` adds a deleted
+    `template<class T> void swap(T&, T&)` to the candidates, so that an
+    unconstrained template found by ADL, such as `std::swap` when `std` is an
+    associated namespace, is ambiguous with it, is not called, and the
+    move-exchange is used instead. Here no such candidate is added, so that
+    template is selected and called; for the types `std::swap` accepts, both
+    paths move-exchange.
+-   Same type on both sides (`Swap`, not `SwapWith(U)`): no 0.1 item needs a
+    heterogeneous swap. If upstream chooses that shape, impls of `Core.Swap`
+    change spelling.
+-   Prune when upstream ships a swap interface or a rule for importing C++
+    `swap` (adopt upstream's name and rule), or when `Core.AssignWith` is a
+    core interface kind (add the move-exchange fallback and the poison pill).

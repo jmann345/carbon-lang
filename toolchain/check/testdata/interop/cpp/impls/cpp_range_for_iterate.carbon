@@ -223,6 +223,31 @@ fn Test() {
   Core.AssertIsRange(Cpp.N.ConstRangeWithSentinel);
 }
 
+// --- adl_nested_template.carbon
+library "[[@TEST_NAME]]";
+
+import Core library "cpp_range_for_iterate";
+
+// Argument-dependent lookup for `begin` and `end` on `Holder<Holder<int>>`
+// also searches the associated class `Holder<int>`, which Clang instantiates
+// for that, so the lookup needs a valid point of instantiation.
+import Cpp inline '''c++
+namespace N {
+template <typename T>
+class Holder {
+  struct Iterator {};
+public:
+  friend auto begin(const Holder&) -> Iterator { return {}; }
+  friend auto end(const Holder&) -> Iterator { return {}; }
+};
+using NestedHolder = Holder<Holder<int>>;
+} // namespace N
+''';
+
+fn Test() {
+  Core.AssertIsRange(Cpp.N.NestedHolder);
+}
+
 // --- fail_todo_adl_returns_different_types_mutable.carbon
 library "[[@TEST_NAME]]";
 

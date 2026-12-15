@@ -175,6 +175,24 @@ class B {}
 // CHECK:STDERR:
 fn F(p: A*, q: B*) -> bool { return p == q; }
 
+// --- fail_library_impl_after_use.carbon
+
+library "[[@TEST_NAME]]";
+
+class C {
+  var v: i32;
+}
+
+// `==` on two `C*` before the library's impl is declared selects the prelude's
+// impl for every pointer type. The impl declared after it would have changed
+// that answer, so the use is diagnosed, with notes at both impls.
+fn Same(p: C*, q: C*) -> bool { return p == q; }
+
+impl C* as Core.EqWith(C*) {
+  fn Equal(self, other: C*) -> bool { return self->v == other->v; }
+  fn NotEqual(self, other: C*) -> bool { return self->v != other->v; }
+}
+
 // --- fail_ordering.carbon
 
 library "[[@TEST_NAME]]";

@@ -155,6 +155,32 @@ fn Test() {
   Core.AssertIsNotContiguous(Cpp.Fwd);
 }
 
+// --- undefined_template_not_contiguous.carbon
+library "[[@TEST_NAME]]";
+
+import Core library "cpp_contiguous_range";
+
+import Cpp inline '''c++
+template <typename T> class UndefinedVec;
+using UndefinedVecInt = UndefinedVec<int>;
+
+template <typename T>
+class Vec2 {
+ public:
+  const T* _Nonnull data() const;
+  unsigned long size() const;
+};
+template <> class Vec2<char>;
+using Vec2Char = Vec2<char>;
+''';
+
+// Neither type can be completed, so neither is contiguous, with no
+// diagnostic. No dump range (see the header).
+fn Test() {
+  Core.AssertIsNotContiguous(Cpp.UndefinedVecInt);
+  Core.AssertIsNotContiguous(Cpp.Vec2Char);
+}
+
 // --- non_const_only.carbon
 library "[[@TEST_NAME]]";
 

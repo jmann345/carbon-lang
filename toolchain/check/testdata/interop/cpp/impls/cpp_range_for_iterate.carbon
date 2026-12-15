@@ -345,6 +345,58 @@ fn Test() {
   Core.AssertIsNotRange(Cpp.BInt);
 }
 
+// --- fail_instantiation_error_with_members.carbon
+library "[[@TEST_NAME]]";
+
+import Core library "cpp_range_for_iterate";
+
+// Completing `BadRange<int>` instantiates it, and the instantiation is
+// ill-formed, but the class does have const member `begin` and `end`.
+import Cpp inline '''c++
+template <typename T>
+class BadRange {
+  static_assert(sizeof(T) == 0, "BadRange cannot be instantiated");
+  struct Iterator {};
+ public:
+  auto begin() const -> Iterator;
+  auto end() const -> Iterator;
+};
+using BadRangeInt = BadRange<int>;
+''';
+
+fn Test() {
+  Core.AssertIsRange(Cpp.BadRangeInt);
+  Core.AssertIsRange(Cpp.BadRangeInt);
+}
+
+// --- undefined_template_not_range.carbon
+library "[[@TEST_NAME]]";
+
+import Core library "cpp_range_for_iterate";
+
+// `Undefined<int>` names a template that has no definition, and `R<char>`
+// names an explicit specialization that is declared but not defined, although
+// the primary template is a range. Neither can be completed.
+import Cpp inline '''c++
+template <typename T> class Undefined;
+using UndefinedInt = Undefined<int>;
+
+template <typename T>
+class R {
+  struct Iterator {};
+ public:
+  auto begin() const -> Iterator;
+  auto end() const -> Iterator;
+};
+template <> class R<char>;
+using RChar = R<char>;
+''';
+
+fn Test() {
+  Core.AssertIsNotRange(Cpp.UndefinedInt);
+  Core.AssertIsNotRange(Cpp.RChar);
+}
+
 // --- fail_todo_adl_returns_different_types_mutable.carbon
 library "[[@TEST_NAME]]";
 

@@ -118,6 +118,43 @@ fn Test() {
 }
 //@dump-sem-ir-end
 
+// --- template_specialization.carbon
+library "[[@TEST_NAME]]";
+
+import Core library "cpp_contiguous_range";
+
+import Cpp inline '''c++
+template <typename T>
+class Vec {
+ public:
+  const T* _Nonnull data() const;
+  unsigned long size() const;
+};
+using VecInt = Vec<int>;
+''';
+
+// Nothing instantiates `Vec<int>` before the query, so the witness completes
+// it before it looks for member `data` and `size`. No dump range (see the
+// header): a clean PASS writes nothing.
+fn Test() {
+  Core.AssertIsContiguous(Cpp.VecInt);
+}
+
+// --- incomplete_not_contiguous.carbon
+library "[[@TEST_NAME]]";
+
+import Core library "cpp_contiguous_range";
+
+import Cpp inline '''c++
+class Fwd;
+''';
+
+// A class that cannot be completed is not contiguous, with no diagnostic. No
+// dump range (see the header): a clean PASS writes nothing.
+fn Test() {
+  Core.AssertIsNotContiguous(Cpp.Fwd);
+}
+
 // --- non_const_only.carbon
 library "[[@TEST_NAME]]";
 

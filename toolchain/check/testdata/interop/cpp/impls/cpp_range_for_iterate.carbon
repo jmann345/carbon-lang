@@ -248,6 +248,83 @@ fn Test() {
   Core.AssertIsRange(Cpp.N.NestedHolder);
 }
 
+// --- methods_template_specialization.carbon
+library "[[@TEST_NAME]]";
+
+import Core library "cpp_range_for_iterate";
+
+// Nothing instantiates `R<int>` before the query, so the witness completes it
+// before it looks for member `begin` and `end`.
+import Cpp inline '''c++
+template <typename T>
+class R {
+  struct Iterator {};
+public:
+  auto begin() const -> Iterator;
+  auto end() const -> Iterator;
+};
+using RInt = R<int>;
+''';
+
+fn Test() {
+  Core.AssertIsRange(Cpp.RInt);
+}
+
+// --- incomplete_not_range.carbon
+library "[[@TEST_NAME]]";
+
+import Core library "cpp_range_for_iterate";
+
+import Cpp inline '''c++
+class Fwd;
+''';
+
+fn Test() {
+  Core.AssertIsNotRange(Cpp.Fwd);
+}
+
+// --- todo_enum_adl_not_range.carbon
+library "[[@TEST_NAME]]";
+
+import Core library "cpp_range_for_iterate";
+
+// TODO: C++ range `for` finds `begin` and `end` for an enum through
+// argument-dependent lookup, so this enum is a range in C++. Only a C++ class
+// is considered here, as the interoperability design states for 0.1.
+import Cpp inline '''c++
+namespace E {
+enum class Color { Red };
+struct Iterator {};
+auto begin(Color) -> Iterator;
+auto end(Color) -> Iterator;
+} // namespace E
+''';
+
+fn Test() {
+  Core.AssertIsNotRange(Cpp.E.Color);
+}
+
+// --- fail_instantiation_error.carbon
+library "[[@TEST_NAME]]";
+
+import Core library "cpp_range_for_iterate";
+
+// Completing `B<int>` instantiates it, and the instantiation is ill-formed.
+// `B` has no `begin` or `end`, so it is not a range either way. The second
+// query records whether the class is diagnosed again.
+import Cpp inline '''c++
+template <typename T>
+struct B {
+  static_assert(sizeof(T) == 0, "B cannot be instantiated");
+};
+using BInt = B<int>;
+''';
+
+fn Test() {
+  Core.AssertIsNotRange(Cpp.BInt);
+  Core.AssertIsNotRange(Cpp.BInt);
+}
+
 // --- fail_todo_adl_returns_different_types_mutable.carbon
 library "[[@TEST_NAME]]";
 

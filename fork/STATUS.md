@@ -47,11 +47,12 @@ caps (action 6).
 
 1.  **Assignment through `Core.AssignWith`:** steps 1 (PR 101), 2 (PR 105) and
     3 (PR 106) landed. PR 114 makes `Core.AssignWith` a core interface kind,
-    so a checked generic that requires `Core.Assign` accepts a C++ class and
-    calls its `operator=`; until it lands, such a generic rejects a C++
-    class. A generic without that constraint still assigns a C++ class
-    directly (F-022). Next: template-dependent operands, decided when the
-    template is instantiated. Code Review 2 of PR 105
+    so a checked generic that requires `Core.Assign` or `Core.AssignWith(U)`
+    accepts a C++ class and calls its copy assignment. A generic without
+    that constraint still assigns a C++ class directly (F-022). Next:
+    template-dependent operands, decided when the template is instantiated,
+    and one type-based C++ operator lookup in place of the two that
+    `operators.cpp` now has. Code Review 2 of PR 105
     left three follow-ups: point the aggregate error at the operand, report
     one error rather than two on a `const` left operand, and test `*p = *q` on
     a forward-declared C++ class.

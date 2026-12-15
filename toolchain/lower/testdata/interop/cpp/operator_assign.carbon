@@ -46,6 +46,14 @@ struct G {
   auto operator=(int) -> G&;
   ~G();
 };
+struct CopyAndMove {
+  auto operator=(const CopyAndMove&) -> CopyAndMove&;
+  auto operator=(CopyAndMove&&) -> CopyAndMove&;
+};
+struct MemberTemplate {
+  template <typename T>
+  auto operator=(T&&) -> MemberTemplate&;
+};
 ''';
 
 fn AssignSame[T: Core.Assign](ref dst: T, src: T) {
@@ -57,9 +65,15 @@ fn AssignFrom[U: type, T: Core.AssignWith(U)](ref dst: T, src: U) {
 }
 
 // The specifics for `Cpp.G` call `operator=(const G&)` and `operator=(int)`.
-fn Use(ref a: Cpp.G, b: Cpp.G, n: i32) {
+// The right operand is a `const` prvalue, so the specific for
+// `Cpp.CopyAndMove` calls the copy assignment, and the one for
+// `Cpp.MemberTemplate` calls the template with `T = const MemberTemplate`.
+fn Use(ref a: Cpp.G, b: Cpp.G, n: i32, ref c: Cpp.CopyAndMove,
+       d: Cpp.CopyAndMove, ref e: Cpp.MemberTemplate, f: Cpp.MemberTemplate) {
   AssignSame(ref a, b);
   AssignFrom(ref a, n);
+  AssignSame(ref c, d);
+  AssignSame(ref e, f);
 }
 
 // --- implicit.carbon

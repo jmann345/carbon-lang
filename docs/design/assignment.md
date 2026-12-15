@@ -277,8 +277,8 @@ Given `var x: T` and `y: U`:
 > impl lookup, at the statement, finds an impl of `AssignWith(U)` for the type
 > of `x`, with `U` the type of `y` as written. An assignment to a class, struct
 > or union imported from C++ calls the `operator=` that C++ overload resolution
-> selects ([operator
-> interoperability](interoperability/README.md#the-operator-interoperability-model)).
+> selects
+> ([operator interoperability](interoperability/README.md#the-operator-interoperability-model)).
 > C++ decides which right operands that assignment accepts: a conversion to the
 > class that only a Carbon `ImplicitAs` impl provides is not applied, and `x = y
 > as Cpp.C` applies it. When C++ has no candidate, an impl of `AssignWith(U)`

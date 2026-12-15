@@ -124,7 +124,8 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
     // Assignment.
     case CoreIdentifier::AssignWith: {
       // This is reached for an assignment to a C++ class, struct or union,
-      // and for one that has a `Core.AssignWith` impl and a C++ class operand.
+      // for one that has a `Core.AssignWith` impl and a C++ class operand, and
+      // for impl lookup's `Core.AssignWith(U)` witness for a C++ class.
       CARBON_CHECK(op_name == CoreIdentifier::Op);
       return clang::OO_Equal;
     }
@@ -784,7 +785,7 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
   Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
                                                     [](auto& /*builder*/) {});
 
-  CARBON_CHECK(operands.size() == 1 || operands.size() == 2,
+  CARBON_CHECK(operands.size() == 2,
                "C++ operator lookup with {0} operands", operands.size());
   auto op_kind =
       GetClangOperatorKind(context, loc_id, op.interface_name, op.op_name);

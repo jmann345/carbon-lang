@@ -164,8 +164,8 @@ library "[[@TEST_NAME]]";
 import library "generic";
 import Cpp library "types.h";
 
-// `src` is a value, a `const` prvalue to C++, so copy assignment is selected,
-// also when the argument is a temporary.
+// `src` is a value, a `const` prvalue to C++, so copy assignment is selected.
+// The lowering test shows which function is called.
 fn F(ref a: Cpp.CopyAndMove, b: Cpp.CopyAndMove) {
   //@dump-sem-ir-begin
   AssignSame(ref a, b);
@@ -186,7 +186,9 @@ impl Cpp.NoBool as Core.AssignWith(bool) {
 // C++ has no viable `operator=` for a `bool` right operand, so the Carbon impl
 // is used.
 fn F(ref a: Cpp.NoBool) {
+  //@dump-sem-ir-begin
   AssignFrom(ref a, true);
+  //@dump-sem-ir-end
 }
 
 // --- pointer_to_cpp_class.carbon
@@ -199,8 +201,10 @@ import Cpp library "types.h";
 // The left operand is a pointer, not a C++ class, so no C++ witness is built
 // and the prelude's impl for pointers is used, in the generic and directly.
 fn F(ref p: Cpp.Copyable*, q: Cpp.Copyable*) {
+  //@dump-sem-ir-begin
   AssignSame(ref p, q);
   p = q;
+  //@dump-sem-ir-end
 }
 
 // --- member_template.carbon
@@ -213,7 +217,8 @@ import Cpp library "types.h";
 // For a `const MemberTemplate` prvalue the template deduces
 // `T = const MemberTemplate`, so its parameter is `const MemberTemplate&&`,
 // which binds the rvalue better than the implicit copy assignment's
-// `const MemberTemplate&` does, and the template is selected.
+// `const MemberTemplate&` does, and the template is selected. The lowering test
+// shows which function is called.
 fn F(ref a: Cpp.MemberTemplate, b: Cpp.MemberTemplate) {
   //@dump-sem-ir-begin
   AssignSame(ref a, b);
@@ -283,7 +288,7 @@ library "[[@TEST_NAME]]";
 import library "generic";
 import Cpp library "types.h";
 
-// A C++ enum gets no C++ witness; its assignment stays direct (F-023).
+// A C++ enum gets no C++ witness, and its assignment stays direct.
 fn F() {
   AssertNotAssignableFrom(Cpp.E, Cpp.E);
 }

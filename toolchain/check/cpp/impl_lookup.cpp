@@ -440,7 +440,8 @@ static auto LookupCppMethod(Context& context, clang::Sema& clang_sema,
 // of the type `query_self_const_id`, over the candidates that
 // argument-dependent lookup alone finds. Returns the imported function, or
 // `InstId::None` when no candidate is viable or the call is ambiguous. A
-// deleted best candidate is diagnosed.
+// deleted best candidate is diagnosed, and then `ErrorInst::InstId` is
+// returned.
 static auto LookupCppAdlCall(Context& context, clang::Sema& clang_sema,
                              SemIR::LocId loc_id,
                              const clang::DeclarationNameInfo& name_info,

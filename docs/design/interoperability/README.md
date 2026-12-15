@@ -1143,9 +1143,10 @@ function template found through the type's namespace all count. Otherwise:
 -   A type without a `swap` of its own is not exchanged by moves, as
     `std::ranges::swap` would.
 
-The conformance program `fork/conformance/programs/interop/cpp_adl_swap_diff.carbon`
-calls `Core.Swap` from a checked generic for each of these kinds of `swap` and
-compares the output with a C++ program that calls `std::ranges::swap`.
+The conformance program
+`fork/conformance/programs/interop/cpp_adl_swap_diff.carbon` calls `Core.Swap`
+from a checked generic for each of these kinds of `swap` and compares the
+output with a C++ program that makes the same calls as unqualified `swap(a, b)`.
 
 ## Threads, atomics, and the memory model
 

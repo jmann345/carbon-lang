@@ -398,9 +398,9 @@ struct C {
 };
 ''';
 
-// TODO: Decide this when the generic is given its type. C++ operator lookup
-// needs a concrete type, so `t` is converted to `Cpp.C` and `c` is
-// initialized over.
+// TODO: `Cpp.C` is not known to implement `Core.AssignWith(T)` here, so the
+// design rejects this assignment. It is performed directly: `t` is converted to
+// `Cpp.C` and `c` is initialized over, with no `operator=` called.
 fn F[T: Core.ImplicitAs(Cpp.C)](ref c: Cpp.C, t: T) {
   //@dump-sem-ir-begin
   c = t;
@@ -418,9 +418,10 @@ struct C {
 };
 ''';
 
-// TODO: Decide this when the generic is given its type. The type of `dst` is
-// symbolic at the statement, so no C++ `operator=` is looked up for it, and
-// `dst` is initialized over with a copy of `src`, also when `T` is `Cpp.C`.
+// TODO: `T` is not required to implement `Core.AssignWith(T)`, so the design
+// rejects this assignment. It is performed directly, also when `T` is `Cpp.C`:
+// `dst` is initialized over with a copy of `src`, with no `operator=` called.
+// With `T: Core.Assign`, `C::operator=` is called (`impls/assign_with.carbon`).
 fn CopyInto[T: Core.Copy](ref dst: T, src: T) {
   //@dump-sem-ir-begin
   dst = src;

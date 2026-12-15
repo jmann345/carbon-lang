@@ -35,6 +35,33 @@ fn Assign(ref a: Cpp.C, ref b: Cpp.C) {
   a = 42;
 }
 
+// --- generic.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct G {
+  G(const G&);
+  auto operator=(const G&) -> G&;
+  auto operator=(int) -> G&;
+  ~G();
+};
+''';
+
+fn AssignSame[T: Core.Assign](ref dst: T, src: T) {
+  dst = src;
+}
+
+fn AssignFrom[U: type, T: Core.AssignWith(U)](ref dst: T, src: U) {
+  dst = src;
+}
+
+// The specifics for `Cpp.G` call `operator=(const G&)` and `operator=(int)`.
+fn Use(ref a: Cpp.G, b: Cpp.G, n: i32) {
+  AssignSame(ref a, b);
+  AssignFrom(ref a, n);
+}
+
 // --- implicit.carbon
 
 library "[[@TEST_NAME]]";

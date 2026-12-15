@@ -8,7 +8,8 @@
 // Differential test for an assignment whose operands have template-dependent
 // types. It is decided when the template is instantiated, as the same
 // statement is in concrete code: a C++ class calls the `operator=` that C++
-// selects (copy assignment for a value, a converting operator for `i32`), a
+// selects (copy assignment for a value, move assignment for a temporary made
+// in the template, a converting operator for `i32`), a
 // Carbon class calls its `Core.AssignWith` impl, and a Carbon class with no
 // impl is assigned directly. The operators count their calls.
 
@@ -80,6 +81,10 @@ fn AssignFromTemplate[template U: type, template T: type](ref dst: T, src: U) {
   dst = src;
 }
 
+fn AssignMade[template T: type](ref dst: T) {
+  dst = T.Make(8);
+}
+
 fn Run() -> i32 {
   var a: Cpp.Counted = Cpp.Counted.Make(1);
   var b: Cpp.Counted = Cpp.Counted.Make(2);
@@ -92,6 +97,9 @@ fn Run() -> i32 {
 
   let n: i32 = 42;
   AssignFromTemplate(ref a, n);
+  Core.Print(a.value);
+
+  AssignMade(ref a);
   Core.Print(a.value);
 
   var c1: CarbonBox = CarbonBox.Make(3);

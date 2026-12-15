@@ -45,9 +45,10 @@ struct CarbonBox {
   int v;
   int assigns;
   static auto Make(int x) -> CarbonBox { return CarbonBox{x, 0}; }
-  auto AssignFrom(const CarbonBox& other) -> void {
+  auto operator=(const CarbonBox& other) -> CarbonBox& {
     v = other.v;
     assigns = assigns + 1;
+    return *this;
   }
 };
 
@@ -65,6 +66,11 @@ static auto AssignFromTemplate(T& dst, const U& src) -> void {
   dst = src;
 }
 
+template <typename T>
+static auto AssignMade(T& dst) -> void {
+  dst = T::Make(8);
+}
+
 auto main() -> int {
   auto a = Counted::Make(1);
   auto b = Counted::Make(2);
@@ -79,9 +85,12 @@ auto main() -> int {
   AssignFromTemplate(a, n);
   std::printf("%d\n", a.value);
 
+  AssignMade(a);
+  std::printf("%d\n", a.value);
+
   auto c1 = CarbonBox::Make(3);
   auto c2 = CarbonBox::Make(9);
-  c1.AssignFrom(c2);
+  AssignTemplate(c1, c2);
   std::printf("%d\n", c1.v);
 
   Plain p1{4};

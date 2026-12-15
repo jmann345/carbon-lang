@@ -1839,6 +1839,7 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
                                            build_witness);
     case SemIR::CoreInterface::AddAssignWith:
     case SemIR::CoreInterface::AddWith:
+    case SemIR::CoreInterface::AssignWith:
     case SemIR::CoreInterface::CppContiguousRange:
     case SemIR::CoreInterface::CppRangeForIterate:
     case SemIR::CoreInterface::CppUnsafeDeref:

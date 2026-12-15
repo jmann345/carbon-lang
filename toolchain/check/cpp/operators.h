@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_OPERATORS_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_OPERATORS_H_
 
+#include <cstdint>
+
 #include "toolchain/check/context.h"
 #include "toolchain/check/operator.h"
 #include "toolchain/sem_ir/ids.h"
@@ -25,6 +27,32 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
 // AST based on the types it is provided.
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
+    -> SemIR::InstId;
+
+// The value category that a type-based C++ operator lookup gives an operand.
+enum class CppOperandCategory : uint8_t {
+  // A non-const lvalue, as for the object that a `ref self` parameter binds.
+  NonConstLValue,
+  // A Carbon value: a `const` prvalue of a class type and a prvalue of any
+  // other type, as a value argument of a call to C++ is modeled.
+  Value,
+};
+
+// An operand of a type-based C++ operator lookup.
+struct CppOperatorOperand {
+  SemIR::TypeId type_id;
+  CppOperandCategory category;
+};
+
+// Like the type-based `LookupCppOperator`, but each operand has the value
+// category that it names, rather than every operand being a non-const prvalue.
+// The operand types are not completed here: an incomplete operand type is
+// passed to overload resolution as it is, so a caller that requires complete
+// types completes them first. Returns `None` if an operand type does not map
+// to C++ or if no candidate is viable.
+auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
+                                  Operator op,
+                                  llvm::ArrayRef<CppOperatorOperand> operands)
     -> SemIR::InstId;
 
 // Returns whether the decl is an operator member function.

@@ -729,6 +729,44 @@ static auto BuildCppSwapWitness(
                             query_specific_interface, {fn_id});
 }
 
+// Builds the witness for `Core.AssignWith(U)`. A class, struct or union
+// imported from C++ implements it when C++ overload resolution for `c = u`
+// selects an `operator=`, where `c` is a non-const lvalue of the class type and
+// `u` is a Carbon value of type `U`. Both types are completed first, and if
+// either cannot be completed there is no impl and no diagnostic. A deleted,
+// inaccessible or ambiguous selection is diagnosed, as for the compound
+// assignments. Any other `Self`, including a Carbon class exported to C++,
+// gets no C++ witness here, so that its Carbon or prelude impl is used.
+static auto BuildCppAssignWithWitness(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ConstantId query_self_const_id,
+    SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
+  auto self_type_id =
+      context.types().GetTypeIdForTypeConstantId(query_self_const_id);
+  if (!IsImportedCppRecord(context, self_type_id)) {
+    return SemIR::InstId::None;
+  }
+  auto args = context.inst_blocks().Get(
+      context.specifics().Get(query_specific_interface.specific_id).args_id);
+  CARBON_CHECK(args.size() == 1, "`AssignWith` missing an argument");
+  auto arg_type_id = context.types().GetTypeIdForTypeInstId(args.front());
+  if (!TryToCompleteType(context, self_type_id, loc_id) ||
+      !TryToCompleteType(context, arg_type_id, loc_id)) {
+    return SemIR::InstId::None;
+  }
+
+  auto fn_id = LookupCppOperatorForOperands(
+      context, loc_id, {.interface_name = CoreIdentifier::AssignWith},
+      {{.type_id = self_type_id,
+        .category = CppOperandCategory::NonConstLValue},
+       {.type_id = arg_type_id, .category = CppOperandCategory::Value}});
+  if (fn_id == SemIR::InstId::None || fn_id == SemIR::ErrorInst::InstId) {
+    return fn_id;
+  }
+  return BuildCustomWitness(context, loc_id, query_self_const_id,
+                            query_specific_interface, {fn_id});
+}
+
 auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
                    SemIR::CoreInterface core_interface,
                    SemIR::ConstantId query_self_const_id,
@@ -769,6 +807,9 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
                                            /*has_associated_result_type=*/false,
                                            query_self_const_id,
                                            query_specific_interface);
+    case SemIR::CoreInterface::AssignWith:
+      return BuildCppAssignWithWitness(context, loc_id, query_self_const_id,
+                                       query_specific_interface);
     case SemIR::CoreInterface::EqWith:
       return BuildCppComparisonWitness(
           context, loc_id, CoreIdentifier::EqWith,

@@ -776,6 +776,47 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                            {&arg0.expression, &arg1.expression});
 }
 
+auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
+                                  Operator op,
+                                  llvm::ArrayRef<CppOperatorOperand> operands)
+    -> SemIR::InstId {
+  // Register an annotation scope to flush any Clang diagnostics when we return.
+  Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
+                                                    [](auto& /*builder*/) {});
+
+  CARBON_CHECK(operands.size() == 1 || operands.size() == 2,
+               "C++ operator lookup with {0} operands", operands.size());
+  auto op_kind =
+      GetClangOperatorKind(context, loc_id, op.interface_name, op.op_name);
+  if (!op_kind) {
+    return SemIR::ErrorInst::InstId;
+  }
+
+  llvm::SmallVector<clang::Expr*, 2> arg_exprs;
+  for (auto operand : operands) {
+    auto cpp_type = MapToCppType(context, operand.type_id);
+    if (cpp_type.isNull()) {
+      return SemIR::InstId::None;
+    }
+    cpp_type = cpp_type.getNonReferenceType();
+    auto value_kind = clang::VK_PRValue;
+    switch (operand.category) {
+      case CppOperandCategory::NonConstLValue:
+        value_kind = clang::VK_LValue;
+        break;
+      case CppOperandCategory::Value:
+        // Non-class prvalues can't be const-qualified in C++.
+        if (cpp_type->isRecordType()) {
+          cpp_type = context.ast_context().getConstType(cpp_type);
+        }
+        break;
+    }
+    arg_exprs.push_back(new (context.ast_context()) clang::OpaqueValueExpr(
+        clang::SourceLocation(), cpp_type, value_kind));
+  }
+  return FindClangOperator(context, loc_id, *op_kind, arg_exprs);
+}
+
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::InstId> arg_ids) -> SemIR::InstId {
   // Register an annotation scope to flush any Clang diagnostics when we return.

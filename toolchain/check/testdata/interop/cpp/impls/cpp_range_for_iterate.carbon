@@ -315,11 +315,12 @@ import Core library "cpp_range_for_iterate";
 import Cpp inline '''c++
 template <typename T>
 struct B {
-  // CHECK:STDERR:        ╭─┤ fail_instantiation_error.carbon:[[@LINE+20]]:17
+  // CHECK:STDERR:        ╭─┤ fail_instantiation_error.carbon:[[@LINE+21]]:17
   // CHECK:STDERR:        │ struct B {
   // CHECK:STDERR:        ·        ┬
   // CHECK:STDERR:        ·        ╰──┤ in instantiation of template class 'B<int>' requested here
   // CHECK:STDERR:        ·           │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   static_assert(sizeof(T) == 0, "B cannot be instantiated");
   // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                 ┗━━┫ error: static assertion failed due to requirement
@@ -355,6 +356,26 @@ import Core library "cpp_range_for_iterate";
 import Cpp inline '''c++
 template <typename T>
 class BadRange {
+  // CHECK:STDERR:        ╭─┤ fail_instantiation_error_with_members.carbon:[[@LINE+20]]:17
+  // CHECK:STDERR:        │ class BadRange {
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ in instantiation of template class 'BadRange<int>' requested here
+  // CHECK:STDERR:        ·          │ [CppInteropParseNote]
+  // CHECK:STDERR: ->     │   static_assert(sizeof(T) == 0, "BadRange cannot be instantiated");
+  // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: static assertion failed due to requirement
+  // CHECK:STDERR:        ·                 │  ┃        'sizeof(int) == 0': BadRange cannot be instantiated
+  // CHECK:STDERR:        ·                 │  ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ·                 ╰────┤ expression evaluates to '4 == 0' [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ cpp_range_for_iterate.carbon
+  // CHECK:STDERR:        │ fn AssertIsRange(unused generic R: IsRange where .Result = true) {}
+  // CHECK:STDERR:        ·                                 ┬──────────────────────────────
+  // CHECK:STDERR:        ·                                 ╰──┤ initializing generic parameter `R` declared
+  // CHECK:STDERR:        ·                                    │ here
+  // CHECK:STDERR:        ·                                    │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   static_assert(sizeof(T) == 0, "BadRange cannot be instantiated");
   struct Iterator {};
  public:
@@ -365,7 +386,37 @@ using BadRangeInt = BadRange<int>;
 ''';
 
 fn Test() {
+  // CHECK:STDERR:        ╭─┤ fail_instantiation_error_with_members.carbon:[[@LINE+15]]:3
+  // CHECK:STDERR: ->     │   Core.AssertIsRange(Cpp.BadRangeInt);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `BadRangeInt` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.IsRange where .(Core.IsRange.Result) = true`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ cpp_range_for_iterate.carbon
+  // CHECK:STDERR:        │ fn AssertIsRange(unused generic R: IsRange where .Result = true) {}
+  // CHECK:STDERR:        ·                                 ┬──────────────────────────────
+  // CHECK:STDERR:        ·                                 ╰──┤ initializing generic parameter `R` declared
+  // CHECK:STDERR:        ·                                    │ here
+  // CHECK:STDERR:        ·                                    │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   Core.AssertIsRange(Cpp.BadRangeInt);
+  // CHECK:STDERR:        ╭─┤ fail_instantiation_error_with_members.carbon:[[@LINE+15]]:3
+  // CHECK:STDERR: ->     │   Core.AssertIsRange(Cpp.BadRangeInt);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `BadRangeInt` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.IsRange where .(Core.IsRange.Result) = true`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ cpp_range_for_iterate.carbon
+  // CHECK:STDERR:        │ fn AssertIsRange(unused generic R: IsRange where .Result = true) {}
+  // CHECK:STDERR:        ·                                 ┬──────────────────────────────
+  // CHECK:STDERR:        ·                                 ╰──┤ initializing generic parameter `R` declared
+  // CHECK:STDERR:        ·                                    │ here
+  // CHECK:STDERR:        ·                                    │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   Core.AssertIsRange(Cpp.BadRangeInt);
 }
 

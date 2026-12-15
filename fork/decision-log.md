@@ -168,3 +168,34 @@ deliberations are archived in git history at commit `cb7821735`.
     libraries, so the impls are written in the prelude.
 -   Prune when upstream ships assignment impls for built-in types, or when an
     assignment with no impl is an error.
+
+### F-025: Pointer equality — `T* as Core.EqWith(T*)` by address, not `final` (2026-12-15)
+
+-   Shipping default: for every type `T`, the prelude implements
+    `T* as Core.EqWith(T*)` (`core/prelude/operators/comparison.carbon`) on the
+    runtime-only builtins `"pointer.eq"` and `"pointer.neq"`: `p == q` is true
+    exactly when the two pointers hold the same address, reads neither pointee
+    and is never a constant. Same type on both sides only: `T*` against
+    `const T*` (a `fail_todo_` test until a later step) or a pointer to another
+    type has no impl, and pointers have no `<`. Invented here: the rule and the
+    two builtin names (after upstream's `pointer.is_null`); upstream's design
+    has no pointer comparison, and its examples in `docs/design/classes.md`
+    ("Alias") and `docs/design/generics/details.md` ("Is a derived class") use
+    `==` on two pointers as identity.
+-   Not `final`, which upstream's practice does not settle. For `final`: every
+    parameterized `EqWith` impl of upstream's prelude is `final`
+    (`core/prelude/types/int.carbon:93`, `uint.carbon:125`, `float.carbon:165`
+    at upstream `50b740eec`), the reason `docs/design/optional.md` gives for
+    the `Core.Optional` comparison impls. For non-final: upstream's blanket
+    impls for `T*` are not `final` (`core/prelude/copy.carbon:46`,
+    `default.carbon:30`, `operators/as.carbon:53` at `50b740eec`). Non-final
+    keeps a library's `impl C* as Core.EqWith(C*)` for its own class valid and
+    selected for `C*`, also in a checked generic over `T*` and inside
+    `Core.Optional(C*)`. Consequence: every `Core.Optional(T*)` is matched by
+    the prelude's `final` Optional comparison impl, so a library changes `==`
+    on `Core.Optional(C*)` only through `impl C* as Core.EqWith(C*)`, and its
+    `impl Core.Optional(C*) as Core.EqWith(Core.Optional(C*))` is the subsumed
+    impl that p5337 makes an error.
+-   Prune when upstream gives pointers an equality (adopt upstream's impl and
+    builtins), or decides that a prelude `EqWith` impl for a built-in type is
+    `final` (make this one `final`, which ends library pointer impls).

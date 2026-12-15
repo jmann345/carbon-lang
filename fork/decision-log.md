@@ -194,7 +194,7 @@ deliberations are archived in git history at commit `cb7821735`.
     `Core.Optional(C*)`. The library's impl must be declared in the same file
     before any use that looks up `C* as Core.EqWith(C*)`, such as `==` or `!=`
     on two `C*`; a use before it selects the prelude's impl and is diagnosed
-    when the library's impl is declared (`fail_library_impl_after_use` in
+    at that use (`fail_library_impl_after_use` in
     `toolchain/check/testdata/pointer/equality.carbon`). Consequence: every
     `Core.Optional(T*)` is matched by the prelude's `final` Optional
     comparison impl, so a library changes `==` on `Core.Optional(C*)` only

@@ -124,7 +124,8 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
     // Assignment.
     case CoreIdentifier::AssignWith: {
       // This is reached for an assignment to a C++ class, struct or union,
-      // and for one that has a `Core.AssignWith` impl and a C++ class operand.
+      // for one that has a `Core.AssignWith` impl and a C++ class operand, and
+      // for impl lookup's `Core.AssignWith(U)` witness for a C++ class.
       CARBON_CHECK(op_name == CoreIdentifier::Op);
       return clang::OO_Equal;
     }
@@ -774,6 +775,47 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
   auto arg1 = Operand(cpp_type);
   return FindClangOperator(context, loc_id, *op_kind,
                            {&arg0.expression, &arg1.expression});
+}
+
+auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
+                                  Operator op,
+                                  llvm::ArrayRef<CppOperatorOperand> operands)
+    -> SemIR::InstId {
+  // Register an annotation scope to flush any Clang diagnostics when we return.
+  Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
+                                                    [](auto& /*builder*/) {});
+
+  CARBON_CHECK(operands.size() == 2, "C++ operator lookup with {0} operands",
+               operands.size());
+  auto op_kind =
+      GetClangOperatorKind(context, loc_id, op.interface_name, op.op_name);
+  if (!op_kind) {
+    return SemIR::ErrorInst::InstId;
+  }
+
+  llvm::SmallVector<clang::Expr*, 2> arg_exprs;
+  for (auto operand : operands) {
+    auto cpp_type = MapToCppType(context, operand.type_id);
+    if (cpp_type.isNull()) {
+      return SemIR::InstId::None;
+    }
+    cpp_type = cpp_type.getNonReferenceType();
+    auto value_kind = clang::VK_PRValue;
+    switch (operand.category) {
+      case CppOperandCategory::NonConstLValue:
+        value_kind = clang::VK_LValue;
+        break;
+      case CppOperandCategory::Value:
+        // Non-class prvalues can't be const-qualified in C++.
+        if (cpp_type->isRecordType()) {
+          cpp_type = context.ast_context().getConstType(cpp_type);
+        }
+        break;
+    }
+    arg_exprs.push_back(new (context.ast_context()) clang::OpaqueValueExpr(
+        clang::SourceLocation(), cpp_type, value_kind));
+  }
+  return FindClangOperator(context, loc_id, *op_kind, arg_exprs);
 }
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,

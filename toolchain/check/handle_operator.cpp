@@ -106,14 +106,18 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
 // too: `BuildBinaryOperator` calls the `operator=` that C++ overload resolution
 // selects for the operands as written, and uses a `Core.AssignWith` impl only
 // when C++ has no viable candidate. The probe is not asked for such a type,
-// because impl lookup knows no C++ operator. C++ lookup needs concrete types,
-// so an assignment in which the type of either operand is symbolic is left to
-// the probe. A C++ enum is not such a type: the C++ candidates for its
-// assignment are built-in ones, which the operator import does not build for
-// `=`, and it is assigned directly.
-// TODO: Decide an assignment in which the type of an operand is symbolic when
-// the generic is given its types, so that one to a C++ class calls its
-// `operator=`.
+// so that `operator=` is selected for the operands as written and a temporary
+// right operand is move-assigned. Impl lookup also finds a `Core.AssignWith`
+// impl for such a type, which models the right operand as a value; that is
+// the impl a generic constrained by `Core.Assign` or `Core.AssignWith(U)`
+// uses. C++ lookup needs concrete types, so an assignment in which the type of
+// either operand is symbolic is left to the probe. A C++ enum is not such a
+// type: the C++ candidates for its assignment are built-in ones, which the
+// operator import does not build for `=`, and it is assigned directly.
+// TODO: A generic constrained by `Core.AssignWith` already calls `operator=`.
+// Decide an assignment in an unconstrained generic, in which the type of an
+// operand is symbolic, when the generic is given its types, so that one to a
+// C++ class calls its `operator=` too.
 //
 // Whether a template-dependent type implements the interface is known only
 // when the template is instantiated, so the probe does not answer for one and

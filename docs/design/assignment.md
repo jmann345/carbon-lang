@@ -273,7 +273,7 @@ Given `var x: T` and `y: U`:
 
 -   The statement `x = y;` is rewritten to `x.(AssignWith(U).Op)(y);`.
 
-> **Fork status (2026-12-14).** The 0.1 toolchain performs this rewrite when
+> **Fork status (2026-12-15).** The 0.1 toolchain performs this rewrite when
 > impl lookup, at the statement, finds an impl of `AssignWith(U)` for the type
 > of `x`, with `U` the type of `y` as written. An assignment to a class, struct
 > or union imported from C++ calls the `operator=` that C++ overload resolution
@@ -282,9 +282,13 @@ Given `var x: T` and `y: U`:
 > C++ decides which right operands that assignment accepts: a conversion to the
 > class that only a Carbon `ImplicitAs` impl provides is not applied, and `x = y
 > as Cpp.C` applies it. When C++ has no candidate, an impl of `AssignWith(U)`
-> for the C++ type is called if there is one. Every other assignment is
-> performed directly: the left operand is initialized in place from the right
-> operand, converted to its type. `Core.Int(N)`, `Core.UInt(N)`,
+> for the C++ type is called if there is one. Such a class also implements
+> `AssignWith(U)` through impl lookup, by the `operator=` that C++ selects for a
+> non-const lvalue of the class and a value of type `U`, so a checked generic
+> that requires `Assign` or `AssignWith(U)` accepts it and calls that
+> `operator=`: copy assignment, also for a temporary argument. Every other
+> assignment is performed directly: the left operand is initialized in place
+> from the right operand, converted to its type. `Core.Int(N)`, `Core.UInt(N)`,
 > `Core.Float(N)`, `bool` and every pointer type implement `AssignWith(Self)`,
 > with a `final` impl, and `AssignWith(U)` for every `U` that implicitly
 > converts to them, so they satisfy `Assign`. Other built-in types, such as

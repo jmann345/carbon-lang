@@ -78,7 +78,11 @@ fresh-context reviewers.
     Result` (`lint`, full Bazel tests, monotonic conformance against base
     `scoreboard.json`, diff-scoped `clangd-tidy`). If goldens need updating,
     dispatch `Fork CI` with `mode=autoupdate`, download `autoupdate.patch`, and
-    apply it — never hand-edit `CHECK` lines.
+    apply it — never hand-edit `CHECK` lines. A session that cannot reach the
+    artifact store reads the same bytes from the job log: the job prints the
+    patch, and the Bazel job prints `scoreboard.json`, as gzip then base64
+    between a `BEGIN` and an `END` line, with the SHA-256 of the file above
+    them. Check the decoded file against that SHA-256 before using it.
 5.  **Code Review (PR comment):** Get a Code Review from the fresh-context
     reviewer ([Who reviews](#who-reviews)) in `mode=code-review` and post its
     output verbatim as a PR comment. The reviewer executes

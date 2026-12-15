@@ -410,6 +410,13 @@ constexpr BuiltinInfo PrimitiveCopy = {
     "primitive_copy",
     ValidateSignature<auto(PrimitiveCopyParamT)->PrimitiveCopyParamT>};
 
+// "primitive_assign": stores the second argument in the object that the first
+// refers to, for a type that supports primitive copy.
+constexpr BuiltinInfo PrimitiveAssign = {
+    "primitive_assign",
+    ValidateSignature<
+        auto(ByRef<PrimitiveCopyParamT>, PrimitiveCopyParamT)->NoReturn>};
+
 // Prints a single character.
 constexpr BuiltinInfo PrintChar = {
     "print.char", ValidateSignature<auto(AnySizedInt)->AnySizedInt>};

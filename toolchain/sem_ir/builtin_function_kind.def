@@ -29,6 +29,10 @@ CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(MakeUninitialized)
 // the same.
 CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PrimitiveCopy)
 
+// A primitive assignment for the same types: stores a value in an existing
+// object.
+CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PrimitiveAssign)
+
 // Temporary builtins for primitive IO.
 CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PrintChar)
 CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PrintInt)

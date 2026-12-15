@@ -1135,8 +1135,8 @@ the first direction: a Carbon operator expression with a C++ operand looks up
 the C++ operator functions, members and non-members, and resolves among them
 with C++ overload resolution (proposal 6254, "Operator calls"). Imported this
 way are the binary arithmetic, bitwise, shift, and relational operators, `==`
-and `!=`, compound assignment, indexing, unary `-`, prefix `++` and `--`, and
-`^x` for C++'s `operator~` (pinned by
+and `!=`, simple and compound assignment, indexing, unary `-`, prefix `++` and
+`--`, and `^x` for C++'s `operator~` (pinned by
 `toolchain/check/testdata/interop/cpp/operators/`).
 
 ```carbon
@@ -1174,17 +1174,27 @@ fn Run() -> i32 {
 ```
 
 This prints `42`, `-72`, and `1`. Not imported in 0.1 (fork work item W-045):
-`operator=`, C++20's rewritten comparisons (`!=` from `==`, ordering from
-`<=>`), operators whose result is not `bool` where Carbon needs a `bool`, and a
-set of several `operator*` overloads. Some C++ operators have no Carbon
-operator to map to, by design: unary `+`, postfix `++` and `--`, `!`, `&&`,
-`||`, and the comma operator, since Carbon's logical operators are `not`,
-`and`, and `or` on `bool`; the
-[language overview](../README.md#operator-overloading-1) keeps operators like
-these C++-only. Because `operator=` is not imported, assigning an `int` to a
-C++ class through its `operator=(int)` fails:
+C++20's rewritten comparisons (`!=` from `==`, ordering from `<=>`), operators
+whose result is not `bool` where Carbon needs a `bool`, and a set of several
+`operator*` overloads. Some C++ operators have no Carbon operator to map to, by
+design: unary `+`, postfix `++` and `--`, `!`, `&&`, `||`, and the comma
+operator, since Carbon's logical operators are `not`, `and`, and `or` on
+`bool`; the [language overview](../README.md#operator-overloading-1) keeps
+operators like these C++-only.
+
+An assignment to a C++ class, struct or union calls the `operator=` that C++
+overload resolution selects for the operands, the implicit one included: copy
+assignment from a variable or a value, move assignment from a temporary, and a
+converting operator from another type. A deleted, ambiguous or inaccessible
+`operator=` is an error, as it is in C++. A C++ enum is assigned directly. So is
+an assignment inside a generic or a template whose type parameter is later a C++
+class: the type of the left operand is not known to be a C++ class at the
+statement, so the object is initialized over with a copy of the right operand
+and its `operator=` is not called.
 
 ```carbon
+import Core library "io";
+
 import Cpp inline '''c++
 struct Cell {
   int value;
@@ -1196,17 +1206,18 @@ struct Cell {
 };
 ''';
 
-fn F() -> i32 {
+fn Run() -> i32 {
   var c: Cpp.Cell = Cpp.Cell.Make(1);
+  // Calls `Cell::operator=(int)`.
   c = 42;
-  return c.value;
+  Core.Print(c.value);
+  return 0;
 }
 ```
 
-The toolchain reports ``cannot implicitly convert expression of type
-`Core.IntLiteral` to `Cpp.Cell` ``. The other direction is not implemented: a
-Carbon type's operator interface implementations are not exported as C++
-operators (fork work item W-054).
+The program prints `42`. The other direction is not implemented: a Carbon
+type's operator interface implementations are not exported as C++ operators
+(fork work item W-054).
 
 ## References
 

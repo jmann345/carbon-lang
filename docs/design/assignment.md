@@ -275,18 +275,30 @@ Given `var x: T` and `y: U`:
 
 > **Fork status (2026-12-14).** The 0.1 toolchain performs this rewrite when
 > impl lookup, at the statement, finds an impl of `AssignWith(U)` for the type
-> of `x`, with `U` the type of `y` as written. Every other assignment is
+> of `x`, with `U` the type of `y` as written. An assignment to a class, struct
+> or union imported from C++ calls the `operator=` that C++ overload resolution
+> selects
+> ([operator interoperability](interoperability/README.md#the-operator-interoperability-model)).
+> C++ decides which right operands that assignment accepts: a conversion to the
+> class that only a Carbon `ImplicitAs` impl provides is not applied, and `x = y
+> as Cpp.C` applies it. When C++ has no candidate, an impl of `AssignWith(U)`
+> for the C++ type is called if there is one. Every other assignment is
 > performed directly: the left operand is initialized in place from the right
-> operand, converted to its type. Built-in types have no impls yet, so `i32`
-> does not satisfy `Assign`. Three consequences differ from the rule above and
-> are pinned by tests: a type with an impl for one `U` is still assigned
-> directly from any other right-hand type that converts to it; a checked
-> generic that does not require `AssignWith`, and a template, assign directly
-> whatever type they are given; and an assignment above the declaration of its
-> impl in the same file is direct and is not diagnosed. The first includes a
-> right operand of type `const C` where the impl is for `AssignWith(C)`: `U` is
-> `const C`, as it is for the other operators, and no test pins that instance
-> yet. See fork decision [F-022](/fork/decision-log.md).
+> operand, converted to its type. `Core.Int(N)`, `Core.UInt(N)`,
+> `Core.Float(N)`, `bool` and every pointer type implement `AssignWith(Self)`,
+> with a `final` impl, and `AssignWith(U)` for every `U` that implicitly
+> converts to them, so they satisfy `Assign`. Other built-in types, such as
+> `Core.Char` and the literal types, and tuples, structs and choice types have
+> no impl and are assigned directly. Three consequences differ from the rule
+> above and are pinned by tests: a type with an impl for one `U` is still
+> assigned directly from any other right-hand type that converts to it; a
+> checked generic that does not require `AssignWith`, and a template, assign
+> directly whatever type they are given; and an assignment above the declaration
+> of its impl in the same file is direct and is not diagnosed. The first
+> includes a right operand of type `const C` where the impl is for
+> `AssignWith(C)`: `U` is `const C`, as it is for the other operators, and no
+> test pins that instance yet. See fork decisions [F-022, F-023 and
+> F-024](/fork/decision-log.md).
 
 ### Arithmetic
 

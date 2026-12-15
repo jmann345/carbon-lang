@@ -974,7 +974,13 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.type: type = fn_type @bool.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op: %bool.as.Copy.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
-// CHECK:STDOUT:   %bool.as.Copy.impl.Op.bound.84b: <bound method> = bound_method %false, %bool.as.Copy.impl.Op [concrete]
+// CHECK:STDOUT:   %AssignWith.type.019: type = facet_type <@AssignWith, @AssignWith(bool)> [concrete]
+// CHECK:STDOUT:   %AssignWith.impl_witness.b47: <witness> = impl_witness imports.%AssignWith.impl_witness_table.22d [concrete]
+// CHECK:STDOUT:   %AssignWith.facet.51b: %AssignWith.type.019 = facet_value bool, (%AssignWith.impl_witness.b47) [concrete]
+// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.d9e: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(bool, %AssignWith.facet.51b) [concrete]
+// CHECK:STDOUT:   %.5a9: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.d9e, %AssignWith.facet.51b [concrete]
+// CHECK:STDOUT:   %bool.as.AssignWith.impl.Op.type.43d: type = fn_type @bool.as.AssignWith.impl.Op.3 [concrete]
+// CHECK:STDOUT:   %bool.as.AssignWith.impl.Op.cc7: %bool.as.AssignWith.impl.Op.type.43d = struct_value () [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.6b0: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
@@ -1021,20 +1027,22 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT:   %RefBinding: %RefBinding.type = struct_value () [concrete]
 // CHECK:STDOUT:   %x.patt.2ed: %pattern_type.831 = ref_binding_pattern x [concrete]
 // CHECK:STDOUT:   %x.var_patt: %pattern_type.831 = var_pattern %x.patt.2ed [concrete]
-// CHECK:STDOUT:   %bool.as.Copy.impl.Op.bound.1b3: <bound method> = bound_method %true, %bool.as.Copy.impl.Op [concrete]
+// CHECK:STDOUT:   %bool.as.Copy.impl.Op.bound: <bound method> = bound_method %true, %bool.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %r.patt: %pattern_type.831 = ref_binding_pattern r [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Core.import_ref.9c3475.1: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
 // CHECK:STDOUT:   %Copy.impl_witness_table.bda = impl_witness_table (%Core.import_ref.9c3475.1), @bool.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.9c3475.2: %bool.as.AssignWith.impl.Op.type.43d = import_ref Core//prelude/operators/assign, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.AssignWith.impl.Op.cc7]
+// CHECK:STDOUT:   %AssignWith.impl_witness_table.22d = impl_witness_table (%Core.import_ref.9c3475.2), @bool.as.AssignWith.impl.ca5 [concrete]
 // CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl.6b6 [concrete]
 // CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.abd = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.9c3475.2: %Core.IntLiteral.as.Negate.impl.Op.type = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [concrete = constants.%Core.IntLiteral.as.Negate.impl.Op]
-// CHECK:STDOUT:   %Negate.impl_witness_table = impl_witness_table (%Core.import_ref.abd, %Core.import_ref.9c3475.2), @Core.IntLiteral.as.Negate.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.9c3475.3: %Core.IntLiteral.as.Negate.impl.Op.type = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [concrete = constants.%Core.IntLiteral.as.Negate.impl.Op]
+// CHECK:STDOUT:   %Negate.impl_witness_table = impl_witness_table (%Core.import_ref.abd, %Core.import_ref.9c3475.3), @Core.IntLiteral.as.Negate.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1077,16 +1085,15 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT:   %v.var: ref bool = var_storage %v.var_patt
 // CHECK:STDOUT:   %impl.elem0.loc10: %.68a = impl_witness_access constants.%Copy.impl_witness.5e1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
 // CHECK:STDOUT:   %bound_method.loc10: <bound method> = bound_method %b.ref, %impl.elem0.loc10
-// CHECK:STDOUT:   %bool.as.Copy.impl.Op.call.loc10: init bool = call %bound_method.loc10(%b.ref)
-// CHECK:STDOUT:   assign %v.var, %bool.as.Copy.impl.Op.call.loc10
+// CHECK:STDOUT:   %bool.as.Copy.impl.Op.call: init bool = call %bound_method.loc10(%b.ref)
+// CHECK:STDOUT:   assign %v.var, %bool.as.Copy.impl.Op.call
 // CHECK:STDOUT:   %.loc11_17: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:   %v: ref bool = wrapper_binding v, %v.var
 // CHECK:STDOUT:   %v.ref.loc11_27: ref bool = name_ref v, %v
 // CHECK:STDOUT:   %false: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   %impl.elem0.loc11_31: %.68a = impl_witness_access constants.%Copy.impl_witness.5e1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
-// CHECK:STDOUT:   %bound_method.loc11_31: <bound method> = bound_method %false, %impl.elem0.loc11_31 [concrete = constants.%bool.as.Copy.impl.Op.bound.84b]
-// CHECK:STDOUT:   %bool.as.Copy.impl.Op.call.loc11: init bool = call %bound_method.loc11_31(%false) [concrete = constants.%false]
-// CHECK:STDOUT:   assign %v.ref.loc11_27, %bool.as.Copy.impl.Op.call.loc11
+// CHECK:STDOUT:   %impl.elem0.loc11_29: %.5a9 = impl_witness_access constants.%AssignWith.impl_witness.b47, element0 [concrete = constants.%bool.as.AssignWith.impl.Op.cc7]
+// CHECK:STDOUT:   %bound_method.loc11_29: <bound method> = bound_method %v.ref.loc11_27, %impl.elem0.loc11_29
+// CHECK:STDOUT:   %bool.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc11_29(%v.ref.loc11_27, %false)
 // CHECK:STDOUT:   %v.ref.loc11_42: ref bool = name_ref v, %v
 // CHECK:STDOUT:   %.loc11_42: bool = acquire_value %v.ref.loc11_42
 // CHECK:STDOUT:   if %.loc11_42 br !if.then else br !if.else
@@ -1149,9 +1156,9 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT:   %x.var: ref bool = var_storage %x.var_patt
 // CHECK:STDOUT:   %true.loc17: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:   %impl.elem0.loc17: %.68a = impl_witness_access constants.%Copy.impl_witness.5e1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
-// CHECK:STDOUT:   %bound_method.loc17: <bound method> = bound_method %true.loc17, %impl.elem0.loc17 [concrete = constants.%bool.as.Copy.impl.Op.bound.1b3]
-// CHECK:STDOUT:   %bool.as.Copy.impl.Op.call.loc17: init bool = call %bound_method.loc17(%true.loc17) [concrete = constants.%true]
-// CHECK:STDOUT:   assign %x.var, %bool.as.Copy.impl.Op.call.loc17
+// CHECK:STDOUT:   %bound_method.loc17: <bound method> = bound_method %true.loc17, %impl.elem0.loc17 [concrete = constants.%bool.as.Copy.impl.Op.bound]
+// CHECK:STDOUT:   %bool.as.Copy.impl.Op.call: init bool = call %bound_method.loc17(%true.loc17) [concrete = constants.%true]
+// CHECK:STDOUT:   assign %x.var, %bool.as.Copy.impl.Op.call
 // CHECK:STDOUT:   %.loc17_10: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:   %x: ref bool = wrapper_binding x, %x.var
 // CHECK:STDOUT:   name_binding_decl {
@@ -1170,10 +1177,9 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT:   %r: ref bool = wrapper_binding r, %x.ref.loc18
 // CHECK:STDOUT:   %r.ref: ref bool = name_ref r, %r
 // CHECK:STDOUT:   %false: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   %impl.elem0.loc19: %.68a = impl_witness_access constants.%Copy.impl_witness.5e1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
-// CHECK:STDOUT:   %bound_method.loc19: <bound method> = bound_method %false, %impl.elem0.loc19 [concrete = constants.%bool.as.Copy.impl.Op.bound.84b]
-// CHECK:STDOUT:   %bool.as.Copy.impl.Op.call.loc19: init bool = call %bound_method.loc19(%false) [concrete = constants.%false]
-// CHECK:STDOUT:   assign %r.ref, %bool.as.Copy.impl.Op.call.loc19
+// CHECK:STDOUT:   %impl.elem0.loc19: %.5a9 = impl_witness_access constants.%AssignWith.impl_witness.b47, element0 [concrete = constants.%bool.as.AssignWith.impl.Op.cc7]
+// CHECK:STDOUT:   %bound_method.loc19: <bound method> = bound_method %r.ref, %impl.elem0.loc19
+// CHECK:STDOUT:   %bool.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc19(%r.ref, %false)
 // CHECK:STDOUT:   br !match.done
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else:

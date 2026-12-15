@@ -114,3 +114,57 @@ deliberations are archived in git history at commit `cb7821735`.
     lookup at the statement finds an impl; every other assignment is direct.
     Consequences: the fork-status note in `docs/design/assignment.md`. Prune
     when built-in types have impls and an assignment with no impl is an error.
+
+### F-023: Simple assignment to an imported C++ class calls its `operator=` (2026-12-14)
+
+-   Shipping default: `x = y` with `x` a class, struct or union imported from
+    C++ and neither operand of a symbolic type calls the `operator=` that C++
+    overload resolution selects. C++ decides which right operands are
+    accepted: a conversion to the class that only a Carbon `ImplicitAs` impl
+    provides is not applied (`y as Cpp.C` applies it). A right operand of
+    tuple or struct type, a literal or an object, is offered to C++ as a
+    braced list of its elements. A Carbon impl of `Core.AssignWith` for the
+    pair is called only when C++ has no viable `operator=` for the operands,
+    and without such an impl the statement is an error. A right operand of
+    any other type that has no C++ mapping is an error at the C++ lookup, and
+    no Carbon impl is reached from it. A field of such a type in an imported
+    union is assigned the same way, which for a non-trivial `operator=` needs
+    the field to be the active member, as in C++ (`docs/design/unions.md`,
+    "Writes"). Assigned directly, with no `operator=` called: a C++ enum (its
+    C++ candidates are built-in ones, which the operator import does not
+    build for `=`); a Carbon class that adapts a C++ class; a Carbon struct,
+    tuple or class that has a C++ member and is assigned as a whole; a
+    symbolic right operand; and an assignment inside a generic or a template
+    whose type parameter is later a C++ class, where the type of the left
+    operand is symbolic or template-dependent at the statement. Prune when
+    `Core.AssignWith` is a core interface kind and the direct path is gone.
+
+### F-024: Built-in types implement `Core.AssignWith` with a `primitive_assign` builtin (2026-12-15)
+
+-   Shipping default: `Core.Int(N)`, `Core.UInt(N)`, `Core.Float(N)`, `bool`
+    and every `T*` implement `Core.AssignWith(Self)` with a `final` impl and
+    `Core.AssignWith(U)` for every `U: Core.ImplicitAs` to the type, each with
+    the body `"primitive_assign"` (`(ref T, T) -> ()` for a type that supports
+    a primitive copy, lowered to one `store`). So each satisfies `Core.Assign`.
+    Invented here: the builtin's name and one builtin for all five families
+    (after `"primitive_copy"`); `Float(N)` accepting a convertible right
+    operand, which `float.carbon` does for no other operator; `final` on the
+    same-type impls only, so a library can add `i32 as Core.AssignWith(T)` and
+    cannot change `i32 = i32`.
+-   Still assigned directly: `Core.Char`, the C++-compatibility integer
+    classes, the literal types and `type`; tuples, structs, choice types and
+    classes without an impl, for which no accepted proposal states the rules
+    (leads issue 686); and for the five families, a right operand that only a
+    conversion built into the compiler accepts (`Base* = Derived*`),
+    template-dependent operands, and code checked against a `Core` without
+    `AssignWith` (the minimal preludes that tests use, and prelude libraries
+    that do not import the assign library).
+-   Rejected: a custom witness built in C++ for these types. Upstream's
+    `LookupCustomWitness` builds witnesses only for destruction and the "fits
+    in" constraints, and its C++ interop lookup builds a `Core.Copy` witness
+    around `"primitive_copy"` for a C++ function-pointer type and for a C++
+    enum (`toolchain/check/cpp/impl_lookup.cpp` at `7a3608bab`), types that
+    have no Carbon library to hold an impl. These five families have such
+    libraries, so the impls are written in the prelude.
+-   Prune when upstream ships assignment impls for built-in types, or when an
+    assignment with no impl is an error.

@@ -260,6 +260,23 @@ jobs:
               "$BASE_SB" \
               "$RUNNER_TEMP/conformance-out/scoreboard.json"
 
+      # The artifact below holds the scoreboard. This step repeats its bytes
+      # in the job log, for the same reason as the patch of the autoupdate
+      # job. Decode with `base64 -d | gunzip` and compare the SHA-256.
+      - name: Print the scoreboard into the job log (gzip, base64)
+        if: always()
+        run: |
+          set -euo pipefail
+          SCOREBOARD="$RUNNER_TEMP/conformance-out/scoreboard.json"
+          if [ ! -f "$SCOREBOARD" ]; then
+            echo "No scoreboard was written."
+            exit 0
+          fi
+          echo "scoreboard.json SHA-256: $(sha256sum < "$SCOREBOARD" | cut -d' ' -f1)"
+          echo '-----BEGIN CONFORMANCE SCOREBOARD-----'
+          gzip -9 -c "$SCOREBOARD" | base64 -w 76
+          echo '-----END CONFORMANCE SCOREBOARD-----'
+
       - name: Upload conformance scoreboard and failure logs
         if: always()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
@@ -506,6 +523,19 @@ jobs:
           git diff -- ':(glob)toolchain/**/testdata/**' \
             > "$RUNNER_TEMP/autoupdate.patch"
           echo "Patch lines: $(wc -l < "$RUNNER_TEMP/autoupdate.patch")"
+
+      # The artifact below is the patch. This step repeats its bytes in the
+      # job log, which the API serves to a session whose network settings do
+      # not reach the artifact store. Decode with `base64 -d | gunzip` and
+      # compare the SHA-256.
+      - name: Print the patch into the job log (gzip, base64)
+        run: |
+          set -euo pipefail
+          PATCH="$RUNNER_TEMP/autoupdate.patch"
+          echo "autoupdate.patch SHA-256: $(sha256sum < "$PATCH" | cut -d' ' -f1)"
+          echo '-----BEGIN AUTOUPDATE PATCH-----'
+          gzip -9 -c "$PATCH" | base64 -w 76
+          echo '-----END AUTOUPDATE PATCH-----'
 
       - name: Upload golden autoupdate patch
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0

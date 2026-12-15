@@ -94,7 +94,6 @@ narrow feature gates). Follow upstream's **data-model-first** pattern instead:
     `actions/jobs/<id>/logs`; since PR 108 the autoupdate patch and the
     scoreboard are printed there with their SHA-256. Check the hash before
     applying, and take the second marker pair: the first is the script echo.
--   **Commit or record a helper's work as it goes.** On 2026-12-15 four helper
-    sessions stopped at a usage limit mid-task and left uncommitted,
-    unreviewed files in their worktrees. A finding that lives only in a
-    helper's working tree is lost or must be checked again from scratch.
+-   **Commit or record a helper's work as it goes.** A helper session can stop
+    mid-task, at a usage limit or otherwise. A finding that lives only in its
+    working tree is lost or must be checked again from scratch.

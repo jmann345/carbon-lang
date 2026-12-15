@@ -22,13 +22,13 @@ Last updated: 2026-12-15
 | Authoritative CI gate | GitHub-hosted `.github/workflows/fork_ci.yaml` (`Gate Result`); it is the only active workflow, the other 14 are `disabled_manually` (API, 2026-12-14) |
 | Branch protection (`trunk`) | Ruleset enabled (API, 2026-12-14): `Gate Result` required on an up-to-date branch, merge commits only, no deletion, no force push |
 | Pull-request policy | The size, age and in-flight caps of rulebook R4, checked by the lint job with the base revision's `fork/ci/check_pr_policy.py` |
-| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `226 PASS / 0 FAIL / 15 SKIP` over 241 programs (generated 2026-11-30). Behind `trunk` by two programs and one SKIP: refresh owed |
-| Measured on the tree of `trunk` `9cd3a1c47` | `229 PASS / 0 FAIL / 14 SKIP` over 243 programs and 95 of 95 Bazel tests, in the gate run of PR 105 at `2eac3a600` (job `152347113080`, 2026-12-15), whose tree `trunk` merged unchanged |
+| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `226 PASS / 0 FAIL / 15 SKIP` over 241 programs (generated 2026-11-30). Behind `trunk` by three programs (226 → 230 PASS, 15 → 14 SKIP): refresh owed |
+| Measured on the tree of `trunk` `ff7346992` | `230 PASS / 0 FAIL / 14 SKIP` over 244 programs and 95 of 95 Bazel tests, in the gate run of PR 106 at `ac56703c2` (job `152398922121`, 2026-12-15), whose tree `trunk` merged unchanged |
 | `deep-verify`, Linux | Green in run `49494340309` on `trunk` `9cd3a1c47` (job `152368466815`, 2026-12-15): ASan 88 of 88 tests, `-c opt` 55 of 55 tests, `--optimize=speed` conformance `229 / 0 / 14` |
 | `deep-verify`, macOS | Green in run `49229241459` on `trunk` `1e8949210`, the merge of PR 99 (job `151449003558`, 52 of 52 tests, 2026-12-14). No later `trunk` commit is measured: the macOS job got no hosted runner in run `49242727170` (two attempts), in run `49260265373` on `trunk` `6be1c8418` (job `151552205060`, cancelled) and in run `49494340309` on `trunk` `9cd3a1c47` (job `152368467406`, cancelled after 15 minutes with no step run) |
 | `autoupdate` | In use on pull-request branches. Since PR 108 (`5d09cf0bf`) the job also prints the patch, gzip-compressed and base64-encoded with its SHA-256, into the job log, and the Bazel job prints the scoreboard the same way, so a session that cannot download artifacts reads them from `actions/jobs/<id>/logs` (`fork/process.md`). The author applies the patch unedited |
 | Gap-analysis table (`fork/gap-analysis.md`) | **37 DONE / 17 PARTIAL / 2 MISSING / 0 DESIGN-ONLY** |
-| Last biweekly owner digest | 2026-12-15 (covers 2026-12-01 to 2026-12-15), posted in the owner's chat and in the description of the pull request that set this line. Next cycle: 2026-12-29 |
+| Last biweekly owner digest | 2026-12-15 (covers 2026-12-01 to 2026-12-15), in the description of PR 110, which set this line. Next cycle: 2026-12-29 |
 
 ## Active Strategic Lanes (Reference Only — Open PR `Touches:` Is the Lock)
 
@@ -60,7 +60,8 @@ caps (action 7).
 4.  **Upstream sync step 2:** merge the 124 commits after `7a3608bab` (observed
     2026-12-15). The merge was recorded as adding `benchmarks.yaml`, which
     rulebook R9 requires to be listed and disabled. `fork/tools/carbonbuild/` is
-    still in the tree; step 1 was to retire it. Needs the owner-waiver label.
+    still in the tree; step 1 was to retire it. Needs the owner-waiver label
+    and a session whose repository scope includes `carbon-language/carbon-lang`.
 5.  **macOS:** run `deep-verify` on a `trunk` later than `1e8949210` until its
     macOS job gets a runner.
 6.  **Root blockers (nothing out of scope, R1):**
@@ -68,8 +69,8 @@ caps (action 7).
         Clang Sema lookup isolation cleanly instead of parking.
     -   Fresh post-`bound` safe-Carbon design (`F-013`): resolve or isolate the
         C++-boundary aliasing policy cleanly behind a modular boundary.
-    -   C++ interop depth: multiple/virtual inheritance export, open overload
-        sets / ADL `swap`, C++20 concept export, non-type generic export.
+    -   C++ interop depth: open overload sets beyond ADL `swap` (the
+        inheritance, `swap`, concept and non-type generic work is in action 7).
     -   Generics & variadics depth: cross-library templates (`W-250`),
         multi-pack/class-pack variadics (`W-013`), `template constraint`
         requirements.

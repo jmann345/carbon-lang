@@ -256,6 +256,9 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
                  SemIR::ExprCategory::DurableRef &&
              IsAssignedWithInterface(context, loc_id, lhs_id, rhs_id)) {
     lhs_block.InsertHere();
+    // A call can't convert an initializer whose storage is a splice, as for a
+    // parameter of class type passed by value, so materialize it first.
+    rhs_id = MaterializeIfSpliceStorageArg(context, loc_id, rhs_id);
     result_ids[0] = BuildAssignWithCall(context, loc_id, lhs_id, rhs_id);
   } else {
     // A storage argument of the right operand that is a splice receives the

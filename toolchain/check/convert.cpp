@@ -3168,6 +3168,21 @@ static auto CloneStorageAccessChain(Context& context, SemIR::LocId loc_id,
       SemIR::ConstantDependence::None));
 }
 
+auto MaterializeIfSpliceStorageArg(Context& context, SemIR::LocId loc_id,
+                                  SemIR::InstId expr_id) -> SemIR::InstId {
+  auto& sem_ir = context.sem_ir();
+  if (!SemIR::IsInitializerCategory(SemIR::GetExprCategory(sem_ir, expr_id))) {
+    return expr_id;
+  }
+  auto storage_arg_id = FindStorageArgForInitializer(sem_ir, expr_id);
+  if (!storage_arg_id.has_value() ||
+      GetStorageArgKind(sem_ir, storage_arg_id).kind !=
+          StorageArgKind::Splice) {
+    return expr_id;
+  }
+  return MaterializeTemporary(context, loc_id, expr_id);
+}
+
 auto GetTemplateInitActionType(Context& context, const ConversionTarget& target,
                                SemIR::InstId init_id) -> SemIR::TypeId {
   int32_t num_storage_args = 0;

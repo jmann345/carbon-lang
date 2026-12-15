@@ -401,7 +401,7 @@ fn Test() {
   // CHECK:STDERR:        ·                                    │ [InitializingGenericParam]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  Core.AssertIsRange(Cpp.BadRangeInt);
+  Core.AssertIsNotRange(Cpp.BadRangeInt);
   // CHECK:STDERR:        ╭─┤ fail_instantiation_error_with_members.carbon:[[@LINE+15]]:3
   // CHECK:STDERR: ->     │   Core.AssertIsRange(Cpp.BadRangeInt);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -417,7 +417,7 @@ fn Test() {
   // CHECK:STDERR:        ·                                    │ [InitializingGenericParam]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  Core.AssertIsRange(Cpp.BadRangeInt);
+  Core.AssertIsNotRange(Cpp.BadRangeInt);
 }
 
 // --- undefined_template_not_range.carbon

@@ -50,7 +50,10 @@ struct CppOperatorOperand {
 // passed to overload resolution as it is, so a caller that requires complete
 // types completes them first. Returns `None` if an operand type does not map
 // to C++ or if no candidate is viable. Returns `ErrorInst::InstId` after
-// diagnosing a deleted, ambiguous, inaccessible or unsupported operator.
+// diagnosing a deleted, ambiguous or unsupported operator. An inaccessible
+// operator is diagnosed and still returned. If the best candidate is a
+// built-in operator, returns what `TryBuildBuiltinOperator` builds; C++ has no
+// built-in `=` candidate for a class left operand.
 auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
                                   Operator op,
                                   llvm::ArrayRef<CppOperatorOperand> operands)

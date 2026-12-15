@@ -785,8 +785,8 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
   Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
                                                     [](auto& /*builder*/) {});
 
-  CARBON_CHECK(operands.size() == 2,
-               "C++ operator lookup with {0} operands", operands.size());
+  CARBON_CHECK(operands.size() == 2, "C++ operator lookup with {0} operands",
+               operands.size());
   auto op_kind =
       GetClangOperatorKind(context, loc_id, op.interface_name, op.op_name);
   if (!op_kind) {

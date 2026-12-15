@@ -76,6 +76,33 @@ fn Use(ref a: Cpp.G, b: Cpp.G, n: i32, ref c: Cpp.CopyAndMove,
   AssignSame(ref e, f);
 }
 
+// --- template.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct G {
+  G(const G&);
+  auto operator=(const G&) -> G&;
+  auto operator=(int) -> G&;
+  ~G();
+};
+''';
+
+fn AssignTemplate[template T: type](ref dst: T, src: T) {
+  dst = src;
+}
+
+fn AssignFromTemplate[template U: type, template T: type](ref dst: T, src: U) {
+  dst = src;
+}
+
+// The specifics for `Cpp.G` call `operator=(const G&)` and `operator=(int)`.
+fn Use(ref a: Cpp.G, b: Cpp.G, n: i32) {
+  AssignTemplate(ref a, b);
+  AssignFromTemplate(ref a, n);
+}
+
 // --- implicit.carbon
 
 library "[[@TEST_NAME]]";

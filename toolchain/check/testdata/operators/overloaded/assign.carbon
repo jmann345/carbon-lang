@@ -33,6 +33,14 @@ class Plain {
   var n: i32;
 }
 
+// A class with no `Core.AssignWith` impl that can be copied.
+class Copyable {
+  var n: i32;
+  impl as Core.Copy {
+    fn Op(self) -> Self { return {.n = self.n}; }
+  }
+}
+
 // --- same_type.carbon
 
 library "[[@TEST_NAME]]";
@@ -177,15 +185,15 @@ fn F(ref a: K, b: K) {
   CopyInto(ref a, b);
 }
 
-// --- todo_template_dependent.carbon
+// --- template_dependent_uses_impl.carbon
 
 library "[[@TEST_NAME]]";
 
 import library "copyable";
 
-// TODO: Whether `T` implements `Core.AssignWith(T)` is known when the template
-// is instantiated. The assignment is performed directly for every `T`, also
-// when `T` is `K`.
+// Whether `T` implements `Core.AssignWith(T)` is known when the template is
+// instantiated, so the assignment is decided then. The specific for `K` calls
+// the `Op` of its `Core.AssignWith(K)` impl.
 fn AssignTemplate[template T: type](ref dst: T, src: T) {
   //@dump-sem-ir-begin
   dst = src;
@@ -193,6 +201,40 @@ fn AssignTemplate[template T: type](ref dst: T, src: T) {
 }
 
 fn F(ref a: K, b: K) {
+  AssignTemplate(ref a, b);
+}
+
+// --- template_no_impl_assigns_directly.carbon
+
+library "[[@TEST_NAME]]";
+
+import library "types";
+
+// `Copyable` has no `Core.AssignWith` impl, so the specific for `Copyable`
+// copies the right operand into the left one directly, as concrete code does.
+fn AssignTemplate[template T: type](ref dst: T, src: T) {
+  //@dump-sem-ir-begin
+  dst = src;
+  //@dump-sem-ir-end
+}
+
+fn F(ref a: Copyable, b: Copyable) {
+  AssignTemplate(ref a, b);
+}
+
+// --- fail_template_uncopyable_on_instantiation.carbon
+
+library "[[@TEST_NAME]]";
+
+import library "types";
+
+// `Plain` has neither a `Core.AssignWith` impl nor a `Core.Copy` impl, so the
+// specific for `Plain` fails as the same statement does in concrete code.
+fn AssignTemplate[template T: type](ref dst: T, src: T) {
+  dst = src;
+}
+
+fn F(ref a: Plain, b: Plain) {
   AssignTemplate(ref a, b);
 }
 

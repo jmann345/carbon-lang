@@ -28,7 +28,7 @@ fn G() {
   F(ref c);
 }
 
-// --- todo_fail_assign_const.carbon
+// --- fail_assign_const.carbon
 library "[[@TEST_NAME]]";
 
 class C {
@@ -59,7 +59,7 @@ fn G() {
   F(A);
 }
 
-// --- todo_fail_assign_let.carbon
+// --- fail_assign_let.carbon
 library "[[@TEST_NAME]]";
 
 fn F(template T: type) {

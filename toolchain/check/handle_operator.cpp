@@ -239,6 +239,11 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
   // The right operand is evaluated before this action. When its storage is
   // made in this specific, the left operand must be placed where that storage
   // is, so it is referred to from a pending block.
+  // A temporary made here, such as a right operand materialized for a call, is
+  // destroyed at the end of the assignment, as it is at the end of the
+  // full-expression in concrete code. This scope keeps those cleanups out of
+  // any scope that is open while the specific is formed.
+  context.scope_stack().PushForSameRegion(ScopeStack::CleanupScopeKind::Owned);
   PendingBlock lhs_block(&context);
   auto lhs_id =
       AddSpecificInstToPendingBlock(lhs_block, action.lhs_id, specific_id);
@@ -280,6 +285,8 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
   }
   FillTemplateStorageArgs(context, specific_id, loc_id, target, action.rhs_id,
                           result_ids);
+  AddAndDiscardTemporaryCleanups(context);
+  context.scope_stack().Pop();
   return result_ids;
 }
 

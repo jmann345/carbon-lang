@@ -137,7 +137,24 @@ deliberations are archived in git history at commit `cb7821735`.
     symbolic right operand; and an assignment inside a generic or a template
     whose type parameter is later a C++ class, where the type of the left
     operand is symbolic or template-dependent at the statement. Prune when
-    `Core.AssignWith` is a core interface kind and the direct path is gone.
+    the direct path is gone.
+-   Amended (2026-12-15, PR 114): `Core.AssignWith` is a core interface kind.
+    A complete imported C++ class, struct or union `C` implements
+    `Core.AssignWith(U)` when C++ overload resolution for `c = u`, with `c` a
+    non-const lvalue of `C` and `u` a Carbon value of type `U` (a `const`
+    prvalue for a class type), selects an `operator=`; `Op` calls it. So a
+    checked generic that requires `Core.Assign` or `Core.AssignWith(U)`
+    accepts `C` and copy-assigns through it, also from a temporary, where
+    concrete code move-assigns. `C` and a class `U` are completed first, and
+    a failed completion means no impl, with no diagnostic. A selected
+    `operator=` that is deleted or inaccessible, and an ambiguity, are
+    errors at every query of the impl, a speculative one included (C++'s
+    `std::is_copy_assignable` answers `false` instead), as for the compound
+    assignments. Access is checked from the scope of the first query, and
+    the impl-lookup cache answers later queries with that result. No other
+    type gets a C++ witness: a C++ enum, a pointer, a Carbon class exported
+    to C++ and a Carbon type with a C++ member keep their Carbon or prelude
+    impl, or none.
 
 ### F-024: Built-in types implement `Core.AssignWith` with a `primitive_assign` builtin (2026-12-15)
 
@@ -236,5 +253,8 @@ deliberations are archived in git history at commit `cb7821735`.
     heterogeneous swap. If upstream chooses that shape, impls of `Core.Swap`
     change spelling.
 -   Prune when upstream ships a swap interface or a rule for importing C++
-    `swap` (adopt upstream's name and rule), or when `Core.AssignWith` is a
-    core interface kind (add the move-exchange fallback and the poison pill).
+    `swap` (adopt upstream's name and rule), or when a checked generic can
+    move-assign a C++ class (add the move-exchange fallback and the poison
+    pill). `Core.AssignWith` is a core interface kind since PR 114, but its
+    C++ witness copy-assigns from a value, so it provides no move assignment
+    for the fallback.

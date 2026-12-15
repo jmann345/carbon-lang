@@ -46,11 +46,12 @@ caps (action 6).
 ## Prioritized Next Actions
 
 1.  **Assignment through `Core.AssignWith`:** steps 1 (PR 101), 2 (PR 105) and
-    3 (PR 106) landed. Next: symbolic and template-dependent operands,
-    decided when the generic gets its types. Until then an assignment to a C++
-    class in a checked generic is performed directly, while the same statement
-    in concrete code calls `operator=`. Then `Core.AssignWith` as a core
-    interface kind. Code Review 2 of PR 105
+    3 (PR 106) landed. PR 114 makes `Core.AssignWith` a core interface kind,
+    so a checked generic that requires `Core.Assign` accepts a C++ class and
+    calls its `operator=`; until it lands, such a generic rejects a C++
+    class. A generic without that constraint still assigns a C++ class
+    directly (F-022). Next: template-dependent operands, decided when the
+    template is instantiated. Code Review 2 of PR 105
     left three follow-ups: point the aggregate error at the operand, report
     one error rather than two on a `const` left operand, and test `*p = *q` on
     a forward-declared C++ class.

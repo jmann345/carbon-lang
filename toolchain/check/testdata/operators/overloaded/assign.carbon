@@ -177,15 +177,15 @@ fn F(ref a: K, b: K) {
   CopyInto(ref a, b);
 }
 
-// --- todo_template_dependent.carbon
+// --- template_dependent_uses_impl.carbon
 
 library "[[@TEST_NAME]]";
 
 import library "copyable";
 
-// TODO: Whether `T` implements `Core.AssignWith(T)` is known when the template
-// is instantiated. The assignment is performed directly for every `T`, also
-// when `T` is `K`.
+// Whether `T` implements `Core.AssignWith(T)` is known when the template is
+// instantiated, so the assignment is decided then. The specific for `K` calls
+// the `Op` of its `Core.AssignWith(K)` impl.
 fn AssignTemplate[template T: type](ref dst: T, src: T) {
   //@dump-sem-ir-begin
   dst = src;
@@ -193,6 +193,24 @@ fn AssignTemplate[template T: type](ref dst: T, src: T) {
 }
 
 fn F(ref a: K, b: K) {
+  AssignTemplate(ref a, b);
+}
+
+// --- template_no_impl_assigns_directly.carbon
+
+library "[[@TEST_NAME]]";
+
+import library "types";
+
+// `Plain` has no `Core.AssignWith` impl, so the specific for `Plain` assigns
+// it directly, as concrete code does.
+fn AssignTemplate[template T: type](ref dst: T, src: T) {
+  //@dump-sem-ir-begin
+  dst = src;
+  //@dump-sem-ir-end
+}
+
+fn F(ref a: Plain, b: Plain) {
   AssignTemplate(ref a, b);
 }
 

@@ -432,7 +432,7 @@ fn F(ref a: Cpp.C, b: Cpp.C) {
   CopyInto(ref a, b);
 }
 
-// --- todo_template_dependent_is_assigned_directly.carbon
+// --- template_dependent_calls_operator.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -443,10 +443,9 @@ struct C {
 };
 ''';
 
-// TODO: Decide this when the template is instantiated. The type of `dst` is
-// template-dependent at the statement, so no C++ `operator=` is looked up for
-// it, and `dst` is initialized over with a copy of `src`, also when `T` is
-// `Cpp.C`.
+// The type of `dst` is template-dependent, so the assignment is decided when
+// the template is instantiated. In the specific for `Cpp.C` it calls
+// `C::operator=`, as concrete code does.
 fn AssignTemplate[template T: type](ref dst: T, src: T) {
   //@dump-sem-ir-begin
   dst = src;
@@ -455,6 +454,136 @@ fn AssignTemplate[template T: type](ref dst: T, src: T) {
 
 fn F(ref a: Cpp.C, b: Cpp.C) {
   AssignTemplate(ref a, b);
+}
+
+// --- template_right_operand_only.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct Cell {
+  int value;
+  auto operator=(int n) -> Cell&;
+};
+''';
+
+// Only the right operand is template-dependent. The specific for `i32` calls
+// `Cell::operator=(int)`.
+fn AssignFrom[template U: type](ref dst: Cpp.Cell, src: U) {
+  //@dump-sem-ir-begin
+  dst = src;
+  //@dump-sem-ir-end
+}
+
+fn F(ref c: Cpp.Cell, n: i32) {
+  AssignFrom(ref c, n);
+}
+
+// --- template_converting_operator.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct Source {
+  int value;
+};
+struct Target {
+  int value;
+  auto operator=(const Source& s) -> Target&;
+};
+''';
+
+// Both operands are template-dependent and of different types. The specific
+// calls the converting `Target::operator=`.
+fn AssignFrom[template T: type, template U: type](ref dst: T, src: U) {
+  //@dump-sem-ir-begin
+  dst = src;
+  //@dump-sem-ir-end
+}
+
+fn F(ref t: Cpp.Target, s: Cpp.Source) {
+  AssignFrom(ref t, s);
+}
+
+// --- template_temporary_right_operand_move_assigns.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct C {
+  C(const C&);
+  C(C&&);
+  auto operator=(const C&) -> C&;
+  auto operator=(C&&) -> C&;
+  ~C();
+  static auto Make() -> C;
+};
+''';
+
+// The right operand is a temporary in the specific, so the specific selects
+// move assignment, as concrete code does in `copy_and_move.carbon`.
+fn AssignMade[template T: type](ref dst: T) {
+  //@dump-sem-ir-begin
+  dst = T.Make();
+  //@dump-sem-ir-end
+}
+
+fn F(ref a: Cpp.C) {
+  AssignMade(ref a);
+}
+
+// --- template_builtin_left_operand.carbon
+
+library "[[@TEST_NAME]]";
+
+// Only the right operand is template-dependent and the left one is an `i32`.
+// The specific for `i32` calls the `Core.AssignWith` impl of `i32`, as concrete
+// code does.
+fn AssignInt[template U: type](ref n: i32, x: U) {
+  //@dump-sem-ir-begin
+  n = x;
+  //@dump-sem-ir-end
+}
+
+fn F(ref n: i32, m: i32) {
+  AssignInt(ref n, m);
+}
+
+// --- fail_template_deleted_on_instantiation.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct D {
+  auto operator=(const D&) -> D& = delete;
+};
+''';
+
+fn AssignTemplate[template T: type](ref dst: T, src: T) {
+  dst = src;
+}
+
+fn F(ref a: Cpp.D, b: Cpp.D) {
+  AssignTemplate(ref a, b);
+}
+
+// --- fail_template_no_candidate_on_instantiation.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct N {
+  int n;
+};
+''';
+
+// No C++ `operator=` takes a `bool`, and there is no Carbon impl.
+fn AssignFrom[template U: type](ref dst: Cpp.N, src: U) {
+  dst = src;
+}
+
+fn F(ref a: Cpp.N) {
+  AssignFrom(ref a, true);
 }
 
 // --- carbon_type_with_cpp_member_is_assigned_directly.carbon

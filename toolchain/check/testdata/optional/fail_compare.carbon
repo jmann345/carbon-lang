@@ -44,16 +44,6 @@ fn F(a: Core.Optional(NoEq), b: Core.Optional(NoEq)) -> bool {
 library "[[@TEST_NAME]]";
 
 fn F(a: Core.Optional(i32*), b: Core.Optional(i32*)) -> bool {
-  // CHECK:STDERR:        ╭─┤ fail_pointer.carbon:[[@LINE+10]]:10
-  // CHECK:STDERR: ->     │   return a == b;
-  // CHECK:STDERR:        ·          ┳━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot access member of interface
-  // CHECK:STDERR:        ·             ┃        `Core.EqWith(Core.Optional(i32* as Core.OptionalStorage))`
-  // CHECK:STDERR:        ·             ┃        in type `Core.Optional(i32* as Core.OptionalStorage)` that
-  // CHECK:STDERR:        ·             ┃        does not implement that interface
-  // CHECK:STDERR:        ·             ┃        [MissingImplInMemberAccess]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return a == b;
 }
 
@@ -185,6 +175,19 @@ class C {
 // prelude's `final` impl for `Core.Optional(T)` matches `Core.Optional(C*)` and
 // the impl below is never selected. A library changes `==` on
 // `Core.Optional(C*)` with `impl C* as Core.EqWith(C*)`.
+// CHECK:STDERR:        ╭─┤ fail_specialize_pointer_payload.carbon:[[@LINE+13]]:1
+// CHECK:STDERR: ->     │ impl Core.Optional(C*) as Core.EqWith(Core.Optional(C*)) {
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                              ┗━━┫ error: `impl` will never be used
+// CHECK:STDERR:        ·                                 ┃        [ImplFinalOverlapsNonFinal]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/optional.carbon
+// CHECK:STDERR:        │ final impl forall [T: Destroy & OptionalStorage & Eq]
+// CHECK:STDERR:        · ────────────────────┬────────────────────────────────
+// CHECK:STDERR:        ·                     ╰──┤ `final impl` declared here would always be used instead
+// CHECK:STDERR:        ·                        │ [ImplFinalOverlapsNonFinalNote]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 impl Core.Optional(C*) as Core.EqWith(Core.Optional(C*)) {
   fn Equal(self, unused other: Core.Optional(C*)) -> bool {
     return self.HasValue();

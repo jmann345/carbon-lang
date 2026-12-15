@@ -43,6 +43,15 @@ impl bool as EqWith(Self) {
   fn NotEqual(self, other: Self) -> bool = "bool.neq";
 }
 
+// Equality comparison for pointers: two pointers of the same type are equal
+// when they hold the same address. Note that this must be provided in this
+// library as pointer types don't have any associated libraries of their own.
+// The impl is not `final`, so a library can implement `EqWith` for a pointer to
+// a type of its own, and that impl is used for that pointer type.
+impl forall [T: type] T* as EqWith(Self) {
+  fn Equal(self, other: Self) -> bool = "pointer.eq";
+  fn NotEqual(self, other: Self) -> bool = "pointer.neq";
+}
 
 // Operations for IntLiteral. These need to be here because IntLiteral has no
 // associated library of its own.

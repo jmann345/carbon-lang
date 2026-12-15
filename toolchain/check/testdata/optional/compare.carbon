@@ -75,8 +75,8 @@ class C {
   var v: i32;
 }
 
-// Allowed in this library because `C` is local; the prelude gives `C*` no
-// `==`, so this impl is what makes `Core.Optional(C*)` comparable.
+// Allowed in this library because `C` is local. It is more specific than the
+// prelude's impl for every pointer type, so `Core.Optional(C*)` uses it.
 impl C* as Core.EqWith(C*) {
   fn Equal(self, other: C*) -> bool { return self->v == other->v; }
   fn NotEqual(self, other: C*) -> bool { return self->v != other->v; }
@@ -1173,15 +1173,15 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
 // CHECK:STDOUT:   %return.param_patt.5a1: %pattern_type.831 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %.f34: Core.Form = init_form bool [concrete]
-// CHECK:STDOUT:   %EqWith.impl_witness.55e: <witness> = impl_witness @ptr.as.EqWith.impl.%EqWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %EqWith.impl_witness.55e: <witness> = impl_witness @ptr.as.EqWith.impl.2b3.%EqWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %return.patt.c0c: %pattern_type.831 = return_slot_pattern %return.param_patt.5a1, bool [concrete]
+// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %ptr.e8f: type = ptr_type %T.67d [symbolic]
 // CHECK:STDOUT:   %Optional.type: type = parameterized_class_name_type @Optional [concrete]
 // CHECK:STDOUT:   %Optional.generic: %Optional.type = struct_value () [concrete]
 // CHECK:STDOUT:   %OptionalStorage.type: type = facet_type <@OptionalStorage> [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %ptr.e8f: type = ptr_type %T.67d [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.61e: <witness> = lookup_impl_witness %ptr.e8f, @SubobjectDestroy [symbolic]
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.18b: <witness> = lookup_impl_witness %ptr.e8f, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet.5f3: %Destroy.type = facet_value %ptr.e8f, (%SubobjectDestroy.lookup_impl_witness.61e, %DestroyImpl.lookup_impl_witness.18b) [symbolic]

@@ -125,6 +125,20 @@ Built-in comparisons are permitted in the following cases:
 In each case, the result is the mathematically-correct answer. This applies even
 when comparing `Int(n)` with `Unsigned(m)`.
 
+> **Fork note (2026-12-15).** This list gives no comparison of pointers, and no
+> accepted design gives one. In 0.1, two pointers of the same type `T*` compare
+> with `==` and `!=` by address: the prelude implements `T* as Core.EqWith(T*)`
+> for every type `T` (`core/prelude/operators/comparison.carbon`), and `p == q`
+> is true exactly when `p` and `q` hold the same address, as `==` means in the
+> pointer examples of [Alias](../classes.md#alias) and
+> [Is a derived class](../generics/details.md#is-a-derived-class). Neither
+> pointee is read, and the comparison is evaluated at run time only. `T*` does
+> not compare with `const T*` or with a pointer to another type, and pointers
+> have no `<`, `<=`, `>` or `>=`. The impl is not `final`: a library can
+> implement `C* as Core.EqWith(C*)` for a class `C` of its own, and `==` on `C*`
+> then uses that impl, also in a checked generic over `T*` whose `T` is `C`
+> (fork decision F-025).
+
 For example:
 
 ```carbon

@@ -211,6 +211,19 @@ fn AssignTemplate[template T: type](ref dst: T, src: T) {
 }
 
 fn F(ref a: Plain, b: Plain) {
+  // CHECK:STDERR:        ╭─┤ template_no_impl_assigns_directly.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │   dst = src;
+  // CHECK:STDERR:        ·         ─┬─
+  // CHECK:STDERR:        ·          ╰──┤ cannot copy value of type `Plain` [CopyOfUncopyableType]
+  // CHECK:STDERR:        ·          ╰────┤ type `Plain` does not implement interface `Core.Copy`
+  // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AssignTemplate(ref a, b);
+  // CHECK:STDERR:        ·   ━━━━━━━┳━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `AssignTemplate(Plain)`
+  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AssignTemplate(ref a, b);
 }
 
@@ -818,20 +831,23 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %specific_impl_fn.loc10_9.2 => constants.%K.as.Copy.impl.Op
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- todo_template_dependent.carbon = $todo_template_dependent
+// CHECK:STDOUT: --- template_dependent_uses_impl.carbon = $template_dependent_uses_impl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %T.patt.3a0592.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template]
 // CHECK:STDOUT:   %T.67db0b.1: type = symbolic_binding T, 0, template [template]
-// CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T.67db0b.1 [template]
-// CHECK:STDOUT:   %dst.param_patt.2ba: %pattern_type.51d = ref_param_pattern [template]
-// CHECK:STDOUT:   %dst.patt.7e5: %pattern_type.51d = wrapper_binding_pattern dst, %dst.param_patt.2ba [template]
-// CHECK:STDOUT:   %src.param_patt.b14: %pattern_type.51d = value_param_pattern [template]
-// CHECK:STDOUT:   %src.patt.e98: %pattern_type.51d = wrapper_binding_pattern src, %src.param_patt.b14 [template]
-// CHECK:STDOUT:   %tuple.type.f7a: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.38e: %T.67db0b.1 = splice_inst @AssignTemplate.%tuple.elem0 [template]
+// CHECK:STDOUT:   %pattern_type.51d1c4.1: type = pattern_type %T.67db0b.1 [template]
+// CHECK:STDOUT:   %dst.param_patt.2ba: %pattern_type.51d1c4.1 = ref_param_pattern [template]
+// CHECK:STDOUT:   %dst.patt.7e5: %pattern_type.51d1c4.1 = wrapper_binding_pattern dst, %dst.param_patt.2ba [template]
+// CHECK:STDOUT:   %src.param_patt.b14: %pattern_type.51d1c4.1 = value_param_pattern [template]
+// CHECK:STDOUT:   %src.patt.e98: %pattern_type.51d1c4.1 = wrapper_binding_pattern src, %src.param_patt.b14 [template]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %.a73: type = type_of_inst @AssignTemplate.%.loc11_7.4 [template]
+// CHECK:STDOUT:   %.96e: %.a73 = splice_inst @AssignTemplate.%.loc11_7.4 [template]
+// CHECK:STDOUT:   %require_complete.cda: <witness> = require_complete_type %.a73 [template]
+// CHECK:STDOUT:   %.eab: %.a73 = splice_inst @AssignTemplate.%.loc11_7.7 [template]
 // CHECK:STDOUT:   %K: type = class_type @K [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
@@ -842,28 +858,31 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %dst.patt.057: %pattern_type.b70 = wrapper_binding_pattern dst, %dst.param_patt.88c [concrete]
 // CHECK:STDOUT:   %src.param_patt.dad: %pattern_type.b70 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %src.patt.067: %pattern_type.b70 = wrapper_binding_pattern src, %src.param_patt.dad [concrete]
-// CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Copy.impl_witness.c87: <witness> = impl_witness imports.%Copy.impl_witness_table.4d4 [concrete]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %K, (%Copy.impl_witness.c87) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.68f: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.49b: type = fn_type_with_self_type %Copy.WithSelf.Op.type.68f, %Copy.facet [concrete]
-// CHECK:STDOUT:   %K.as.Copy.impl.Op.type: type = fn_type @K.as.Copy.impl.Op [concrete]
-// CHECK:STDOUT:   %K.as.Copy.impl.Op: %K.as.Copy.impl.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %inst.splice_block: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.343: init %K = splice_block %K.as.Copy.impl.Op.call {
+// CHECK:STDOUT:   %AssignWith.type.383: type = facet_type <@AssignWith, @AssignWith(%K)> [concrete]
+// CHECK:STDOUT:   %AssignWith.impl_witness.f5e: <witness> = impl_witness imports.%AssignWith.impl_witness_table.f4d [concrete]
+// CHECK:STDOUT:   %AssignWith.facet.404: %AssignWith.type.383 = facet_value %K, (%AssignWith.impl_witness.f5e) [concrete]
+// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.c91: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%K, %AssignWith.facet.404) [concrete]
+// CHECK:STDOUT:   %.f05: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.c91, %AssignWith.facet.404 [concrete]
+// CHECK:STDOUT:   %K.as.AssignWith.impl.Op.type: type = fn_type @K.as.AssignWith.impl.Op [concrete]
+// CHECK:STDOUT:   %K.as.AssignWith.impl.Op: %K.as.AssignWith.impl.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.67a: init %empty_tuple.type = splice_block %K.as.AssignWith.impl.Op.call {
 // CHECK:STDOUT:       %.153: %K = specific_inst @AssignTemplate.%src.ref, @AssignTemplate(%K)
-// CHECK:STDOUT:       %impl.elem0.032: %.49b = impl_witness_access %Copy.impl_witness.c87, element0 [concrete = %K.as.Copy.impl.Op]
-// CHECK:STDOUT:       %bound_method: <bound method> = bound_method %.153, %impl.elem0.032
 // CHECK:STDOUT:       %.afa: ref %K = specific_inst @AssignTemplate.%dst.ref, @AssignTemplate(%K)
-// CHECK:STDOUT:       %K.as.Copy.impl.Op.call: init %K to %.afa = call %bound_method(%.153)
+// CHECK:STDOUT:       %impl.elem0.c55: %.f05 = impl_witness_access %AssignWith.impl_witness.f5e, element0 [concrete = %K.as.AssignWith.impl.Op]
+// CHECK:STDOUT:       %bound_method: <bound method> = bound_method %.afa, %impl.elem0.c55
+// CHECK:STDOUT:       %K.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.afa, %.153)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple.242: %tuple.type.f7a = tuple_value (%inst.splice_block) [concrete]
+// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.d35: init %empty_tuple.type = splice_block %.67a {}
+// CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Main.import_ref.7b3: %K.as.Copy.impl.Op.type = import_ref Main//copyable, loc8_25, loaded [concrete = constants.%K.as.Copy.impl.Op]
-// CHECK:STDOUT:   %Copy.impl_witness_table.4d4 = impl_witness_table (%Main.import_ref.7b3), @K.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Main.import_ref.b97: %K.as.AssignWith.impl.Op.type = import_ref Main//copyable, loc13_29, loaded [concrete = constants.%K.as.AssignWith.impl.Op]
+// CHECK:STDOUT:   %AssignWith.impl_witness_table.f4d = impl_witness_table (%Main.import_ref.b97), @K.as.AssignWith.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @AssignTemplate(%T.loc9_29.2: type) {
@@ -871,16 +890,20 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %.loc11_7.2: %tuple.type.f7a = initialize_action %src.ref, %T.loc9_29.1, %dst.ref, none, false [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc11_7.2, element0 [template]
-// CHECK:STDOUT:   %.loc11_7.3: @AssignTemplate.%T.loc9_29.1 (%T.67db0b.1) = splice_inst %tuple.elem0 [template = %.loc11_7.3 (constants.%.38e)]
+// CHECK:STDOUT:   %.loc11_7.4: <instruction> = assign_action %dst.ref, %src.ref [template]
+// CHECK:STDOUT:   %.loc11_7.5: type = type_of_inst %.loc11_7.4 [template = %.loc11_7.5 (constants.%.a73)]
+// CHECK:STDOUT:   %.loc11_7.6: @AssignTemplate.%.loc11_7.5 (%.a73) = splice_inst %.loc11_7.4 [template = %.loc11_7.6 (constants.%.96e)]
+// CHECK:STDOUT:   %require_complete.loc11: <witness> = require_complete_type %.loc11_7.5 [template = %require_complete.loc11 (constants.%require_complete.cda)]
+// CHECK:STDOUT:   %.loc11_7.7: <instruction> = convert_to_category_action %.loc11_7.2, element9 [template]
+// CHECK:STDOUT:   %.loc11_7.8: @AssignTemplate.%.loc11_7.5 (%.a73) = splice_inst %.loc11_7.7 [template = %.loc11_7.8 (constants.%.eab)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%dst.param: ref @AssignTemplate.%T.loc9_29.1 (%T.67db0b.1), %src.param: @AssignTemplate.%T.loc9_29.1 (%T.67db0b.1)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %dst.ref: ref @AssignTemplate.%T.loc9_29.1 (%T.67db0b.1) = name_ref dst, %dst
 // CHECK:STDOUT:     %src.ref: @AssignTemplate.%T.loc9_29.1 (%T.67db0b.1) = name_ref src, %src
-// CHECK:STDOUT:     %.loc11_7.1: @AssignTemplate.%T.loc9_29.1 (%T.67db0b.1) = splice_inst %tuple.elem0 [template = %.loc11_7.3 (constants.%.38e)]
-// CHECK:STDOUT:     assign %dst.ref, %.loc11_7.1
+// CHECK:STDOUT:     %.loc11_7.1: type = type_of_inst %.loc11_7.4 [template = %.loc11_7.5 (constants.%.a73)]
+// CHECK:STDOUT:     %.loc11_7.2: @AssignTemplate.%.loc11_7.5 (%.a73) = splice_inst %.loc11_7.4 [template = %.loc11_7.6 (constants.%.96e)]
+// CHECK:STDOUT:     %.loc11_7.3: @AssignTemplate.%.loc11_7.5 (%.a73) = splice_inst %.loc11_7.7 [template = %.loc11_7.8 (constants.%.eab)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -888,7 +911,7 @@ fn F(ref n: i32) {
 // CHECK:STDOUT: specific @AssignTemplate(constants.%T.67db0b.1) {
 // CHECK:STDOUT:   %T.patt.loc9_29.2 => constants.%T.patt.3a0592.1
 // CHECK:STDOUT:   %T.loc9_29.1 => constants.%T.67db0b.1
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d1c4.1
 // CHECK:STDOUT:   %dst.param_patt.loc9_44.2 => constants.%dst.param_patt.2ba
 // CHECK:STDOUT:   %dst.patt.loc9_44.2 => constants.%dst.patt.7e5
 // CHECK:STDOUT:   %src.param_patt.loc9_52.2 => constants.%src.param_patt.b14
@@ -905,9 +928,99 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %src.patt.loc9_52.2 => constants.%src.patt.067
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%complete_type.31e
-// CHECK:STDOUT:   %.loc11_7.2 => constants.%tuple.242
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block
-// CHECK:STDOUT:   %.loc11_7.3 => <not constant>
+// CHECK:STDOUT:   %require_complete.loc9 => constants.%complete_type.31e
+// CHECK:STDOUT:   %.loc11_7.4 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc11_7.5 => constants.%empty_tuple.type
+// CHECK:STDOUT:   %.loc11_7.6 => <not constant>
+// CHECK:STDOUT:   %require_complete.loc11 => constants.%complete_type.782
+// CHECK:STDOUT:   %.loc11_7.7 => constants.%inst.splice_block.426619.2
+// CHECK:STDOUT:   %.loc11_7.8 => <not constant>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- template_no_impl_assigns_directly.carbon = $template_no_impl_assigns_directly
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
+// CHECK:STDOUT:   %T.patt.3a0592.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template]
+// CHECK:STDOUT:   %T.67db0b.1: type = symbolic_binding T, 0, template [template]
+// CHECK:STDOUT:   %pattern_type.51d1c4.1: type = pattern_type %T.67db0b.1 [template]
+// CHECK:STDOUT:   %dst.param_patt.2ba: %pattern_type.51d1c4.1 = ref_param_pattern [template]
+// CHECK:STDOUT:   %dst.patt.7e5: %pattern_type.51d1c4.1 = wrapper_binding_pattern dst, %dst.param_patt.2ba [template]
+// CHECK:STDOUT:   %src.param_patt.b14: %pattern_type.51d1c4.1 = value_param_pattern [template]
+// CHECK:STDOUT:   %src.patt.e98: %pattern_type.51d1c4.1 = wrapper_binding_pattern src, %src.param_patt.b14 [template]
+// CHECK:STDOUT:   %.a73: type = type_of_inst @AssignTemplate.%.loc10_7.4 [template]
+// CHECK:STDOUT:   %.96e: %.a73 = splice_inst @AssignTemplate.%.loc10_7.4 [template]
+// CHECK:STDOUT:   %require_complete.cda: <witness> = require_complete_type %.a73 [template]
+// CHECK:STDOUT:   %.eab: %.a73 = splice_inst @AssignTemplate.%.loc10_7.7 [template]
+// CHECK:STDOUT:   %Plain: type = class_type @Plain [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %struct_type.n: type = struct_type {.n: %i32} [concrete]
+// CHECK:STDOUT:   %complete_type.31e: <witness> = complete_type_witness %struct_type.n [concrete]
+// CHECK:STDOUT:   %pattern_type.791: type = pattern_type %Plain [concrete]
+// CHECK:STDOUT:   %dst.param_patt.131: %pattern_type.791 = ref_param_pattern [concrete]
+// CHECK:STDOUT:   %dst.patt.f8c: %pattern_type.791 = wrapper_binding_pattern dst, %dst.param_patt.131 [concrete]
+// CHECK:STDOUT:   %src.param_patt.6ec: %pattern_type.791 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %src.patt.f29: %pattern_type.791 = wrapper_binding_pattern src, %src.param_patt.6ec [concrete]
+// CHECK:STDOUT:   %inst.splice_block: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.f73: <error> = splice_block <error> [concrete = <error>] {
+// CHECK:STDOUT:       %.8b3: %Plain = specific_inst @AssignTemplate.%src.ref, @AssignTemplate(%Plain)
+// CHECK:STDOUT:       %.d8f: ref %Plain = specific_inst @AssignTemplate.%dst.ref, @AssignTemplate(%Plain)
+// CHECK:STDOUT:       assign <error>, <error>
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: generic fn @AssignTemplate(%T.loc8_29.2: type) {
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:
+// CHECK:STDOUT: !definition:
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %.loc10_7.4: <instruction> = assign_action %dst.ref, %src.ref [template]
+// CHECK:STDOUT:   %.loc10_7.5: type = type_of_inst %.loc10_7.4 [template = %.loc10_7.5 (constants.%.a73)]
+// CHECK:STDOUT:   %.loc10_7.6: @AssignTemplate.%.loc10_7.5 (%.a73) = splice_inst %.loc10_7.4 [template = %.loc10_7.6 (constants.%.96e)]
+// CHECK:STDOUT:   %require_complete.loc10: <witness> = require_complete_type %.loc10_7.5 [template = %require_complete.loc10 (constants.%require_complete.cda)]
+// CHECK:STDOUT:   %.loc10_7.7: <instruction> = convert_to_category_action %.loc10_7.2, element9 [template]
+// CHECK:STDOUT:   %.loc10_7.8: @AssignTemplate.%.loc10_7.5 (%.a73) = splice_inst %.loc10_7.7 [template = %.loc10_7.8 (constants.%.eab)]
+// CHECK:STDOUT:
+// CHECK:STDOUT:   fn(%dst.param: ref @AssignTemplate.%T.loc8_29.1 (%T.67db0b.1), %src.param: @AssignTemplate.%T.loc8_29.1 (%T.67db0b.1)) {
+// CHECK:STDOUT:   !entry:
+// CHECK:STDOUT:     %dst.ref: ref @AssignTemplate.%T.loc8_29.1 (%T.67db0b.1) = name_ref dst, %dst
+// CHECK:STDOUT:     %src.ref: @AssignTemplate.%T.loc8_29.1 (%T.67db0b.1) = name_ref src, %src
+// CHECK:STDOUT:     %.loc10_7.1: type = type_of_inst %.loc10_7.4 [template = %.loc10_7.5 (constants.%.a73)]
+// CHECK:STDOUT:     %.loc10_7.2: @AssignTemplate.%.loc10_7.5 (%.a73) = splice_inst %.loc10_7.4 [template = %.loc10_7.6 (constants.%.96e)]
+// CHECK:STDOUT:     %.loc10_7.3: @AssignTemplate.%.loc10_7.5 (%.a73) = splice_inst %.loc10_7.7 [template = %.loc10_7.8 (constants.%.eab)]
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @AssignTemplate(constants.%T.67db0b.1) {
+// CHECK:STDOUT:   %T.patt.loc8_29.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.loc8_29.1 => constants.%T.67db0b.1
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d1c4.1
+// CHECK:STDOUT:   %dst.param_patt.loc8_44.2 => constants.%dst.param_patt.2ba
+// CHECK:STDOUT:   %dst.patt.loc8_44.2 => constants.%dst.patt.7e5
+// CHECK:STDOUT:   %src.param_patt.loc8_52.2 => constants.%src.param_patt.b14
+// CHECK:STDOUT:   %src.patt.loc8_52.2 => constants.%src.patt.e98
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @AssignTemplate(constants.%Plain) {
+// CHECK:STDOUT:   %T.patt.loc8_29.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.loc8_29.1 => constants.%Plain
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.791
+// CHECK:STDOUT:   %dst.param_patt.loc8_44.2 => constants.%dst.param_patt.131
+// CHECK:STDOUT:   %dst.patt.loc8_44.2 => constants.%dst.patt.f8c
+// CHECK:STDOUT:   %src.param_patt.loc8_52.2 => constants.%src.param_patt.6ec
+// CHECK:STDOUT:   %src.patt.loc8_52.2 => constants.%src.patt.f29
+// CHECK:STDOUT:
+// CHECK:STDOUT: !definition:
+// CHECK:STDOUT:   %require_complete.loc8 => constants.%complete_type.31e
+// CHECK:STDOUT:   %.loc10_7.4 => constants.%inst.splice_block
+// CHECK:STDOUT:   %.loc10_7.5 => <error>
+// CHECK:STDOUT:   %.loc10_7.6 => <error>
+// CHECK:STDOUT:   %require_complete.loc10 => <error>
+// CHECK:STDOUT:   %.loc10_7.7 => <error>
+// CHECK:STDOUT:   %.loc10_7.8 => <error>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -366,6 +366,20 @@ Given the 0.1 [field rules](#field-rules-in-01), a write never needs to destroy
 a previous value (destruction is trivial for every permissible field type), so
 there is no operation on a union that can leak or double-destroy.
 
+> **Fork status (2026-12-14).** One kind of field is written differently: a
+> field of an [imported C++ union](#importing-c-unions) whose own type is a
+> class, struct or union imported from C++. It is assigned with its C++
+> `operator=`, as every object of such a type is
+> ([operator interoperability](interoperability/README.md#the-operator-interoperability-model),
+> fork decision [F-023](/fork/decision-log.md)). For a trivially copyable type
+> that is the store described above. For a type with a non-trivial `operator=`
+> the write is valid only while that field is the active member, as in C++,
+> and does not make it the active member; a union gets an active member of
+> such a type when it is
+> [initialized from a struct literal](#initialization-and-assignment) that
+> designates the field. The field rules admit no such field in a union
+> declared in Carbon.
+
 ### Reads
 
 Reading a field of a union is **defined byte reinterpretation**. The exact rule:
@@ -543,7 +557,9 @@ determinations preserved as described below.
 -   `Cpp.U` names the imported union; imports work at any nesting depth
     (namespaces, member unions of classes).
 -   Fields are readable and writable from Carbon under the
-    [read](#reads)/[write](#writes) semantics above. Note that Carbon's
+    [read](#reads)/[write](#writes) semantics above; a field whose type is an
+    imported C++ class, struct or union is written with its C++ `operator=`,
+    as [Writes](#writes) says. Note that Carbon's
     byte-reinterpretation read rule is _stronger_ than the C++ rule that governs
     the same bytes on the C++ side of the program; this is sound because it
     constrains the Carbon compiler, and asks nothing new of the C++ side.

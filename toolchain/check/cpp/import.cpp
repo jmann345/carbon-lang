@@ -3131,25 +3131,41 @@ auto GetAsClangVarDecl(Context& context, SemIR::InstId inst_id)
   return nullptr;
 }
 
-auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
-    -> bool {
+// Returns the Clang declaration of `class_info` when it is a class, struct or
+// union imported from C++, and null otherwise. An imported C++ enum is also a
+// class in a C++ scope, and its declaration is not a record.
+static auto GetImportedCppRecordDecl(Context& context,
+                                     const SemIR::Class& class_info)
+    -> clang::CXXRecordDecl* {
   if (!class_info.scope_id.has_value() ||
       !context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
-    return false;
+    return nullptr;
   }
   // An imported class maps its first declaration to the Clang declaration
   // (`ImportTagDecl`), which need not be the definition.
   const auto* clang_decl =
       context.clang_decls().Lookup(class_info.first_decl_id());
   if (!clang_decl) {
-    return false;
+    return nullptr;
   }
-  auto* record_decl = dyn_cast<clang::CXXRecordDecl>(clang_decl->decl());
+  return dyn_cast<clang::CXXRecordDecl>(clang_decl->decl());
+}
+
+auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
+    -> bool {
+  auto* record_decl = GetImportedCppRecordDecl(context, class_info);
   if (!record_decl) {
     return false;
   }
   auto* record_def = record_decl->getDefinition();
   return record_def && record_def->isAggregate();
+}
+
+auto IsImportedCppRecord(Context& context, SemIR::TypeId type_id) -> bool {
+  auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
+  return class_type &&
+         GetImportedCppRecordDecl(
+             context, context.classes().Get(class_type->class_id)) != nullptr;
 }
 
 }  // namespace Carbon::Check

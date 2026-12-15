@@ -7,6 +7,7 @@
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/core_identifier.h"
+#include "toolchain/check/cpp/import.h"
 #include "toolchain/check/handle.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/operator.h"
@@ -101,6 +102,19 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
 // `x.(Core.AssignWith(U).Op)(y)`, and it is for a type that implements that
 // interface. The caller handles every other assignment directly.
 //
+// An assignment to an imported C++ class, struct or union is performed that way
+// too: `BuildBinaryOperator` calls the `operator=` that C++ overload resolution
+// selects for the operands as written, and uses a `Core.AssignWith` impl only
+// when C++ has no viable candidate. The probe is not asked for such a type,
+// because impl lookup knows no C++ operator. C++ lookup needs concrete types,
+// so an assignment in which the type of either operand is symbolic is left to
+// the probe. A C++ enum is not such a type: the C++ candidates for its
+// assignment are built-in ones, which the operator import does not build for
+// `=`, and it is assigned directly.
+// TODO: Decide an assignment in which the type of an operand is symbolic when
+// the generic is given its types, so that one to a C++ class calls its
+// `operator=`.
+//
 // Whether a template-dependent type implements the interface is known only
 // when the template is instantiated, so the probe does not answer for one and
 // such an assignment is handled directly.
@@ -117,6 +131,10 @@ static auto IsAssignedWithInterface(Context& context, SemIR::LocId loc_id,
   if (lhs_type_id == SemIR::ErrorInst::TypeId ||
       rhs_type_id == SemIR::ErrorInst::TypeId) {
     return false;
+  }
+  if (!lhs_type_id.is_symbolic() && !rhs_type_id.is_symbolic() &&
+      IsImportedCppRecord(context, lhs_type_id)) {
+    return true;
   }
   return ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::AssignWith,
                                  lhs_type_id,
@@ -151,8 +169,9 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
     return true;
   }
   // TODO: Use the assignment interface for every assignment, with impls for
-  // built-in types, as the design describes. Until then, a type with no
-  // `Core.AssignWith` impl for the right-hand type is assigned directly.
+  // built-in types, as the design describes. Until then, a type that is not
+  // an imported C++ class, struct or union and has no `Core.AssignWith` impl
+  // for the right-hand type is assigned directly.
   // TODO: Destroy the old value before reinitializing. This will require
   // building the destruction code before we build the RHS subexpression.
   rhs_id = InitializeExisting(context, node_id, lhs_id, rhs_id);

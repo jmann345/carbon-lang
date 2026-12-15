@@ -183,6 +183,11 @@ auto AddIdentifierName(Context& context, llvm::StringRef name) -> SemIR::NameId;
 // imported from C++, for an import with no definition, and for a non-aggregate.
 auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
     -> bool;
+
+// Returns whether `type_id` is a class, struct or union imported from C++.
+// Returns false for an imported C++ enum, which is also a class in a C++
+// scope, and for a Carbon class that adapts or extends a C++ class.
+auto IsImportedCppRecord(Context& context, SemIR::TypeId type_id) -> bool;
 }  // namespace Carbon::Check
 
 #endif  // CARBON_TOOLCHAIN_CHECK_CPP_IMPORT_H_

@@ -39,6 +39,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [`std::string_view` and `str`](#stdstring_view-and-str)
     -   [`std::span` and `Core.Slice`](#stdspan-and-coreslice)
     -   [C++ ranges in `for` loops](#c-ranges-in-for-loops)
+    -   [C++ `swap`](#c-swap)
 -   [Threads, atomics, and the memory model](#threads-atomics-and-the-memory-model)
 -   [The operator interoperability model](#the-operator-interoperability-model)
 -   [References](#references)
@@ -1114,6 +1115,37 @@ fn Run() -> i32 {
 
 The toolchain reports ``cannot access member of interface `Core.Iterate` in type
 `Cpp.Digits` that does not implement that interface`` (fork work item W-053).
+
+### C++ `swap`
+
+The prelude declares `Core.Swap`, whose one function `Op(ref self, ref other:
+Self)` exchanges the values of two objects of the same type (fork decision
+[F-026](/fork/decision-log.md)). A Carbon type
+implements it only with its own `impl`; no built-in type implements it, and
+there is no blanket impl.
+
+An imported C++ class or enumeration type `C` implements `Core.Swap` when the
+unqualified call `swap(a, b)` on two lvalues of type `C`, with the candidates
+that argument-dependent lookup finds, selects one viable function that returns
+`void`. `Op` calls that function. This is how C++ itself finds a type's `swap`
+for `std::ranges::swap`, so a namespace-scope `swap`, a hidden `friend`, and a
+function template found through the type's namespace all count. Otherwise:
+
+-   A member `void swap(C&)` is not consulted, so a class that has only a
+    member `swap` does not implement `Core.Swap`.
+-   No candidate, no viable candidate, or two equally good candidates: `C` does
+    not implement `Core.Swap`, and a generic call with `C` fails as it does for
+    any type without an impl.
+-   A best candidate that is deleted is an error at the use.
+-   A `swap` that returns a value is not used, so `C` does not implement
+    `Core.Swap`.
+-   An incomplete type does not implement `Core.Swap`.
+-   A type without a `swap` of its own is not exchanged by moves, as
+    `std::ranges::swap` would.
+
+The conformance program `fork/conformance/programs/interop/cpp_adl_swap_diff.carbon`
+calls `Core.Swap` from a checked generic for each of these kinds of `swap` and
+compares the output with a C++ program that calls `std::ranges::swap`.
 
 ## Threads, atomics, and the memory model
 

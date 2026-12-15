@@ -51,7 +51,7 @@ targets passing).
 | Functions: C++ interop — importing/calling C++ functions and methods | DONE | Free functions, methods, constructors, and `extern "C"` import with ABI thunks, verified end to end. |
 | Functions: C++ interop — exporting Carbon functions/methods to C++ | DONE | Reverse interop exports Carbon functions, methods, and statics to C++ with `linkonce_odr`/`weak_odr` thunks. |
 | Functions: C++ interop — importing C++ overload sets | DONE | Clang Sema overload resolution including default arguments and literal conversions tested in `check/cpp/`. |
-| Functions: C++ interop — open overload sets as extension points (swap etc.) | PARTIAL | Only ADL `begin`/`end` maps to `Core.Iterate`; general `swap`-style extension points remain unimplemented. |
+| Functions: C++ interop — open overload sets as extension points (swap etc.) | PARTIAL | ADL `begin`/`end` maps to `Core.Iterate`, and ADL `swap` returning `void` maps to `Core.Swap` (F-026). Other open overload sets, a non-`void` `swap`, and the move-exchange fallback remain unimplemented. |
 | Control flow: conditions | DONE | `if`/`else` statements and expressions checked and lowered with golden and conformance coverage. |
 | Control flow: loops incl. range-based and C/C++ loop equivalents | DONE | `while`, `for`-in over arrays/ranges/C++ ranges (`Core.Iterate.Next` taking `ref cursor`), `break`, and `continue` work end to end; `for` desugaring through `Core.Match` waits on `W-320`. |
 | Control flow: matching — good switch equivalents | DONE | `match` supports ints, bools, choices, tuples, bindings, guards, exhaustiveness, and dead-arm checks (11/11 conformance programs PASS); fork struct-pattern layer will adopt upstream `c6b54b57e` at sync. |

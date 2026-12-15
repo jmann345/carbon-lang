@@ -265,7 +265,7 @@ fn IntToBool(ref b: bool) {
 
 library "[[@TEST_NAME]]";
 
-// An assignment is not evaluated at compile time, as before.
+// A call to an `eval fn` that declares a `var` is not a constant.
 eval fn F(a: i32) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_compile_time_function.carbon:[[@LINE+11]]:3
   // CHECK:STDERR: ->     │   var b: i32 = 0;

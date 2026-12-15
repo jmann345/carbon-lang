@@ -315,6 +315,26 @@ import Core library "cpp_range_for_iterate";
 import Cpp inline '''c++
 template <typename T>
 struct B {
+  // CHECK:STDERR:        ╭─┤ fail_instantiation_error.carbon:[[@LINE+20]]:17
+  // CHECK:STDERR:        │ struct B {
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ in instantiation of template class 'B<int>' requested here
+  // CHECK:STDERR:        ·           │ [CppInteropParseNote]
+  // CHECK:STDERR: ->     │   static_assert(sizeof(T) == 0, "B cannot be instantiated");
+  // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: static assertion failed due to requirement
+  // CHECK:STDERR:        ·                 │  ┃        'sizeof(int) == 0': B cannot be instantiated
+  // CHECK:STDERR:        ·                 │  ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ·                 ╰────┤ expression evaluates to '4 == 0' [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ cpp_range_for_iterate.carbon
+  // CHECK:STDERR:        │ fn AssertIsNotRange(unused generic S: IsRange where .Result = false) {}
+  // CHECK:STDERR:        ·                                    ┬───────────────────────────────
+  // CHECK:STDERR:        ·                                    ╰──┤ initializing generic parameter `S`
+  // CHECK:STDERR:        ·                                       │ declared here
+  // CHECK:STDERR:        ·                                       │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   static_assert(sizeof(T) == 0, "B cannot be instantiated");
 };
 using BInt = B<int>;

@@ -144,9 +144,11 @@ deliberations are archived in git history at commit `cb7821735`.
     non-const lvalue of `C` and `u` a Carbon value of type `U` (a `const`
     prvalue for a class type), selects an `operator=`; `Op` calls it. So a
     checked generic that requires `Core.Assign` or `Core.AssignWith(U)`
-    accepts `C` and copy-assigns through it, also from a temporary, where
-    concrete code move-assigns. `C` and a class `U` are completed first, and
-    a failed completion means no impl, with no diagnostic. A selected
+    accepts `C` and calls that `operator=`, also from a temporary: the copy
+    assignment where `C` declares the usual ones, where concrete code
+    move-assigns, or a template `operator=` that takes a `const C`. `C` and a
+    class `U` are completed first, and a failed completion means no impl,
+    with no diagnostic. A selected
     `operator=` that is deleted or inaccessible, and an ambiguity, are
     errors at every query of the impl, a speculative one included (C++'s
     `std::is_copy_assignable` answers `false` instead), as for the compound

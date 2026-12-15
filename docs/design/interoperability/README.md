@@ -1224,11 +1224,13 @@ converting operator from another type. A deleted, ambiguous or inaccessible
 A C++ class, struct or union implements `Core.AssignWith(U)` by the `operator=`
 that C++ selects for a non-const lvalue of the class and a value of type `U`. So
 a checked generic that requires `Core.Assign` or `Core.AssignWith(U)` accepts
-the class and calls that `operator=`, which is copy assignment even for a
-temporary argument, since a Carbon value is a `const` object to C++. A generic
-whose constraint does not require `Core.AssignWith`, and a template, assign a
-C++ class directly: the object is initialized over with a copy of the right
-operand and its `operator=` is not called.
+the class and calls that `operator=`, also for a temporary argument. A Carbon
+value is a `const` object to C++, so for a class that declares the usual copy
+and move assignments this is copy assignment, not move assignment, and a
+template `operator=` can be selected instead. A generic whose constraint does
+not require `Core.AssignWith`, and a template, assign a C++ class directly: the
+object is initialized over with a copy of the right operand and its `operator=`
+is not called.
 
 ```carbon
 import Core library "io";

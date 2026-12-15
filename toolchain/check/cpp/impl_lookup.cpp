@@ -447,9 +447,12 @@ static auto LookupCppAdlCall(Context& context, clang::Sema& clang_sema,
                              const clang::DeclarationNameInfo& name_info,
                              SemIR::ConstantId query_self_const_id,
                              int num_args) -> SemIR::InstId {
+  // Argument-dependent lookup can instantiate an associated class template
+  // specialization, such as `Holder<int>` for an argument of type
+  // `Holder<Holder<int>>`, which needs a valid point of instantiation.
+  auto loc = GetCppLocation(context, loc_id);
   auto candidate_set = clang::OverloadCandidateSet(
-      clang::SourceLocation(),
-      clang::OverloadCandidateSet::CandidateSetKind::CSK_Normal);
+      loc, clang::OverloadCandidateSet::CandidateSetKind::CSK_Normal);
 
   auto self_type_id =
       context.types().GetTypeIdForTypeConstantId(query_self_const_id);
@@ -463,8 +466,8 @@ static auto LookupCppAdlCall(Context& context, clang::Sema& clang_sema,
   // Every argument is an lvalue of the same type, so one expression serves for
   // all of them.
   llvm::SmallVector<clang::Expr*, 2> args(num_args, &synthesised_expr);
-  clang_sema.AddArgumentDependentLookupCandidates(name_info.getName(), {}, args,
-                                                  {}, candidate_set);
+  clang_sema.AddArgumentDependentLookupCandidates(name_info.getName(), loc,
+                                                  args, {}, candidate_set);
 
   if (candidate_set.empty()) {
     return SemIR::InstId::None;
@@ -472,13 +475,12 @@ static auto LookupCppAdlCall(Context& context, clang::Sema& clang_sema,
 
   auto* best_candidate = clang::OverloadCandidateSet::iterator();
   auto overload_result =
-      candidate_set.BestViableFunction(clang_sema, {}, best_candidate);
+      candidate_set.BestViableFunction(clang_sema, loc, best_candidate);
   switch (overload_result) {
     case clang::OR_No_Viable_Function:
     case clang::OR_Ambiguous:
       return SemIR::InstId::None;
     case clang::OR_Deleted: {
-      auto loc = GetCppLocation(context, loc_id);
       clang_sema.DiagnoseUseOfDeletedFunction(
           loc, clang::SourceRange(loc, loc), name_info.getName(), candidate_set,
           best_candidate->Function, args);

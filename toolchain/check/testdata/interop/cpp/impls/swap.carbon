@@ -56,9 +56,6 @@ struct Ambiguous {};
 void swap(Ambiguous& a, Ambiguous& b, int = 0);
 void swap(Ambiguous& a, Ambiguous& b, char = 0);
 
-struct Deleted {};
-void swap(Deleted& a, Deleted& b) = delete;
-
 struct Incomplete;
 void swap(Incomplete& a, Incomplete& b);
 
@@ -66,6 +63,15 @@ struct NonVoid {};
 auto swap(NonVoid& a, NonVoid& b) -> int;
 
 }  // namespace ns
+
+// In a namespace of its own, so that argument-dependent lookup finds only the
+// deleted candidate.
+namespace del {
+
+struct Deleted {};
+void swap(Deleted& a, Deleted& b) = delete;
+
+}  // namespace del
 
 // --- generic.carbon
 
@@ -194,7 +200,7 @@ import library "generic";
 import Cpp library "types.h";
 
 // One error, for the deleted function.
-fn Test(ref a: Cpp.ns.Deleted, ref b: Cpp.ns.Deleted) {
+fn Test(ref a: Cpp.del.Deleted, ref b: Cpp.del.Deleted) {
   SwapAny(ref a, ref b);
 }
 

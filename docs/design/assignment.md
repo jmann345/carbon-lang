@@ -275,7 +275,15 @@ Given `var x: T` and `y: U`:
 
 > **Fork status (2026-12-14).** The 0.1 toolchain performs this rewrite when
 > impl lookup, at the statement, finds an impl of `AssignWith(U)` for the type
-> of `x`, with `U` the type of `y` as written. Every other assignment is
+> of `x`, with `U` the type of `y` as written. An assignment to a class,
+> struct or union imported from C++ calls the `operator=` that C++ overload
+> resolution selects
+> ([operator interoperability](interoperability/README.md#the-operator-interoperability-model)).
+> C++ decides which right operands that assignment accepts: a conversion to
+> the class that only a Carbon `ImplicitAs` impl provides is not applied, and
+> `x = y as Cpp.C` applies it. When C++ has no candidate, an impl of
+> `AssignWith(U)` for the C++ type is called if there is one. Every other
+> assignment is
 > performed directly: the left operand is initialized in place from the right
 > operand, converted to its type. Built-in types have no impls yet, so `i32`
 > does not satisfy `Assign`. Three consequences differ from the rule above and
@@ -286,7 +294,7 @@ Given `var x: T` and `y: U`:
 > impl in the same file is direct and is not diagnosed. The first includes a
 > right operand of type `const C` where the impl is for `AssignWith(C)`: `U` is
 > `const C`, as it is for the other operators, and no test pins that instance
-> yet. See fork decision [F-022](/fork/decision-log.md).
+> yet. See fork decisions [F-022 and F-023](/fork/decision-log.md).
 
 ### Arithmetic
 

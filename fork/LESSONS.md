@@ -89,3 +89,11 @@ narrow feature gates). Follow upstream's **data-model-first** pattern instead:
     `<!-- google-doc-style-resume -->` markers.
 -   **Differential `.diff.cpp` oracles are excluded from `clangd-tidy`** because
     they are compiled at runtime by the conformance runner, not Bazel.
+-   **Read CI outputs from the job log when artifacts are out of reach.** A
+    session whose network blocks the artifact download host can still read
+    `actions/jobs/<id>/logs`; since PR 108 the autoupdate patch and the
+    scoreboard are printed there with their SHA-256. Check the hash before
+    applying, and take the second marker pair: the first is the script echo.
+-   **Commit or record a helper's work as it goes.** A helper session can stop
+    mid-task, at a usage limit or otherwise. A finding that lives only in its
+    working tree is lost or must be checked again from scratch.

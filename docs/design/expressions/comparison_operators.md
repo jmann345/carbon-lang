@@ -154,7 +154,9 @@ let eq: bool = float == integer;
 > `>` or `>=`. The impl is not `final`: a library can implement `C* as
 > Core.EqWith(C*)` for a class `C` of its own, and `==` on `C*` then uses that
 > impl, also in a checked generic over `T*` whose `T` is `C` (fork decision
-> F-025).
+> F-025). That impl must be declared in the same file before any use that
+> looks up `C* as Core.EqWith(C*)`, such as `==` or `!=` on two `C*`; a use
+> before it is an error.
 
 Comparisons involving integer and floating-point constants are not covered by
 these rules and are [discussed separately](#comparisons-with-constants).

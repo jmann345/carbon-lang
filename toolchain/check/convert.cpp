@@ -3169,7 +3169,7 @@ static auto CloneStorageAccessChain(Context& context, SemIR::LocId loc_id,
 }
 
 auto MaterializeIfSpliceStorageArg(Context& context, SemIR::LocId loc_id,
-                                  SemIR::InstId expr_id) -> SemIR::InstId {
+                                   SemIR::InstId expr_id) -> SemIR::InstId {
   auto& sem_ir = context.sem_ir();
   if (!SemIR::IsInitializerCategory(SemIR::GetExprCategory(sem_ir, expr_id))) {
     return expr_id;

@@ -296,6 +296,25 @@ import library "generic";
 import Cpp library "types.h";
 
 fn F(ref a: Cpp.Deleted, b: Cpp.Deleted) {
+  // CHECK:STDERR:        ╭─┤ fail_deleted.carbon:[[@LINE+19]]:22
+  // CHECK:STDERR: ->     │   AssignSame(ref a, b);
+  // CHECK:STDERR:        ·                      ┳
+  // CHECK:STDERR:        ·                      ┗━━┫ error: overload resolution selected deleted operator
+  // CHECK:STDERR:        ·                         ┃        '='
+  // CHECK:STDERR:        ·                         ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./types.h
+  // CHECK:STDERR:        │   auto operator=(const Deleted&) -> Deleted& = delete;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function has been explicitly deleted [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ generic.carbon
+  // CHECK:STDERR:        │ fn AssignSame[T: Core.Assign](ref dst: T, src: T) {
+  // CHECK:STDERR:        · ─────────────────────────┬─────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AssignSame(ref a, b);
 }
 
@@ -309,6 +328,34 @@ import Cpp library "types.h";
 // The implicitly deleted copy assignment is selected for a `const MoveOnly`
 // prvalue, as in the concrete `fail_move_only_from_variable`.
 fn F(ref a: Cpp.MoveOnly, ref b: Cpp.MoveOnly) {
+  // CHECK:STDERR:        ╭─┤ fail_move_only.carbon:[[@LINE+28]]:22
+  // CHECK:STDERR: ->     │   AssignSame(ref a, b);
+  // CHECK:STDERR:        ·                      ┳
+  // CHECK:STDERR:        ·                      ┗━━┫ error: overload resolution selected deleted operator
+  // CHECK:STDERR:        ·                         ┃        '='
+  // CHECK:STDERR:        ·                         ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./types.h
+  // CHECK:STDERR:        │ struct MoveOnly {
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function (the implicit copy assignment operator) has been
+  // CHECK:STDERR:        ·           │ implicitly deleted
+  // CHECK:STDERR:        ·           │ [CppInteropParseNote]
+  // CHECK:STDERR:        │   MoveOnly(MoveOnly&&);
+  // CHECK:STDERR:        │   auto operator=(MoveOnly&&) -> MoveOnly&;
+  // CHECK:STDERR:        ·        ┬         ┬─────────
+  // CHECK:STDERR:        ·        ╰────────────┤ candidate function not viable [CppInteropParseNote]
+  // CHECK:STDERR:        ·                  ╰────┤ 1st argument ('const MoveOnly') would lose const
+  // CHECK:STDERR:        ·                       │ qualifier
+  // CHECK:STDERR:        ·                       │ [CppInteropParseNoteReason]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ generic.carbon
+  // CHECK:STDERR:        │ fn AssignSame[T: Core.Assign](ref dst: T, src: T) {
+  // CHECK:STDERR:        · ─────────────────────────┬─────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AssignSame(ref a, b);
 }
 
@@ -320,6 +367,28 @@ import library "generic";
 import Cpp library "types.h";
 
 fn F(ref a: Cpp.Ambiguous, n: i32) {
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous.carbon:[[@LINE+22]]:22
+  // CHECK:STDERR: ->     │   AssignFrom(ref a, n);
+  // CHECK:STDERR:        ·                      ┳
+  // CHECK:STDERR:        ·                      ┗━━┫ error: use of overloaded operator '=' is ambiguous
+  // CHECK:STDERR:        ·                         ┃        (with operand types 'Ambiguous' and 'int')
+  // CHECK:STDERR:        ·                         ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./types.h
+  // CHECK:STDERR:        │   auto operator=(long) -> Ambiguous&;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        │   auto operator=(unsigned) -> Ambiguous&;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ generic.carbon
+  // CHECK:STDERR:        │ fn AssignFrom[U: type, T: Core.AssignWith(U)](ref dst: T, src: U) {
+  // CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AssignFrom(ref a, n);
 }
 
@@ -333,6 +402,25 @@ import Cpp library "types.h";
 // Access is checked from the scope of the first query, as for the compound
 // assignments.
 fn F(ref a: Cpp.Private, b: Cpp.Private) {
+  // CHECK:STDERR:        ╭─┤ fail_private.carbon:[[@LINE+19]]:3
+  // CHECK:STDERR: ->     │   AssignSame(ref a, b);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access private member `<C++ operator>` of type
+  // CHECK:STDERR:        ·      ┃        `Cpp.Private`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./types.h
+  // CHECK:STDERR:        │   auto operator=(const Private&) -> Private&;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ generic.carbon
+  // CHECK:STDERR:        │ fn AssignSame[T: Core.Assign](ref dst: T, src: T) {
+  // CHECK:STDERR:        · ─────────────────────────┬─────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AssignSame(ref a, b);
 }
 
@@ -346,5 +434,147 @@ import Cpp library "types.h";
 // The query only asks whether the impl exists, and still reports the deleted
 // `operator=`, where C++'s `std::is_copy_assignable` would answer `false`.
 fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_speculative_deleted.carbon:[[@LINE+21]]:51
+  // CHECK:STDERR: ->     │   AssertNotAssignableFrom(Cpp.Deleted, Cpp.Deleted);
+  // CHECK:STDERR:        ·                                                   ┳
+  // CHECK:STDERR:        ·                                                   ┗━━┫ error: overload
+  // CHECK:STDERR:        ·                                                      ┃        resolution
+  // CHECK:STDERR:        ·                                                      ┃        selected deleted
+  // CHECK:STDERR:        ·                                                      ┃        operator '='
+  // CHECK:STDERR:        ·                                                      ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./types.h
+  // CHECK:STDERR:        │   auto operator=(const Deleted&) -> Deleted& = delete;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function has been explicitly deleted [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ generic.carbon
+  // CHECK:STDERR:        │ fn AssertNotAssignableFrom(generic U: type,
+  // CHECK:STDERR:        · ─────────────────────┬─────────────────────
+  // CHECK:STDERR:        ·                      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AssertNotAssignableFrom(Cpp.Deleted, Cpp.Deleted);
 }
+
+// CHECK:STDOUT: --- assign_same.carbon = $assign_same
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Copyable: type = class_type @Copyable [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %AssignSame.type: type = fn_type @AssignSame [concrete]
+// CHECK:STDOUT:   %AssignSame: %AssignSame.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Assign.type: type = facet_type <@Assign> [concrete]
+// CHECK:STDOUT:   %Copyable.Op.type: type = fn_type @Copyable.Op [concrete]
+// CHECK:STDOUT:   %Copyable.Op: %Copyable.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.fea: <witness> = custom_witness (%Copyable.Op), @AssignWith, @AssignWith(%Copyable) [concrete]
+// CHECK:STDOUT:   %Assign.facet: %Assign.type = facet_value %Copyable, (%custom_witness.fea) [concrete]
+// CHECK:STDOUT:   %AssignSame.specific_fn: <specific function> = specific_function %AssignSame, @AssignSame(%Assign.facet) [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Main.AssignSame: %AssignSame.type = import_ref Main//generic, AssignSame, loaded [concrete = constants.%AssignSame]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%a.param: ref %Copyable, %b.param: %Copyable) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %AssignSame.ref: %AssignSame.type = name_ref AssignSame, imports.%Main.AssignSame [concrete = constants.%AssignSame]
+// CHECK:STDOUT:   %a.ref: ref %Copyable = name_ref a, %a
+// CHECK:STDOUT:   %.loc11_14: %Copyable = ref_tag %a.ref
+// CHECK:STDOUT:   %b.ref: %Copyable = name_ref b, %b
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %Assign.facet.loc11_22.1: %Assign.type = facet_value constants.%Copyable, (constants.%custom_witness.fea) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %.loc11_22.1: %Assign.type = converted constants.%Copyable, %Assign.facet.loc11_22.1 [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc11_22.2: %Assign.type = facet_value constants.%Copyable, (constants.%custom_witness.fea) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %.loc11_22.2: %Assign.type = converted constants.%Copyable, %Assign.facet.loc11_22.2 [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc11_22.3: %Assign.type = facet_value constants.%Copyable, (constants.%custom_witness.fea) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %.loc11_22.3: %Assign.type = converted constants.%Copyable, %Assign.facet.loc11_22.3 [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc11_22.4: %Assign.type = facet_value constants.%Copyable, (constants.%custom_witness.fea) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %.loc11_22.4: %Assign.type = converted constants.%Copyable, %Assign.facet.loc11_22.4 [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %AssignSame.specific_fn: <specific function> = specific_function %AssignSame.ref, @AssignSame(constants.%Assign.facet) [concrete = constants.%AssignSame.specific_fn]
+// CHECK:STDOUT:   %AssignSame.call: init %empty_tuple.type = call %AssignSame.specific_fn(%a.ref, %b.ref)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- copy_and_move.carbon = $copy_and_move
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %CopyAndMove: type = class_type @CopyAndMove [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %AssignSame.type: type = fn_type @AssignSame [concrete]
+// CHECK:STDOUT:   %AssignSame: %AssignSame.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Assign.type: type = facet_type <@Assign> [concrete]
+// CHECK:STDOUT:   %CopyAndMove.Op.type: type = fn_type @CopyAndMove.Op [concrete]
+// CHECK:STDOUT:   %CopyAndMove.Op: %CopyAndMove.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.c9e: <witness> = custom_witness (%CopyAndMove.Op), @AssignWith, @AssignWith(%CopyAndMove) [concrete]
+// CHECK:STDOUT:   %Assign.facet: %Assign.type = facet_value %CopyAndMove, (%custom_witness.c9e) [concrete]
+// CHECK:STDOUT:   %AssignSame.specific_fn: <specific function> = specific_function %AssignSame, @AssignSame(%Assign.facet) [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Main.AssignSame: %AssignSame.type = import_ref Main//generic, AssignSame, loaded [concrete = constants.%AssignSame]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%a.param: ref %CopyAndMove, %b.param: %CopyAndMove) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %AssignSame.ref: %AssignSame.type = name_ref AssignSame, imports.%Main.AssignSame [concrete = constants.%AssignSame]
+// CHECK:STDOUT:   %a.ref: ref %CopyAndMove = name_ref a, %a
+// CHECK:STDOUT:   %.loc11_14: %CopyAndMove = ref_tag %a.ref
+// CHECK:STDOUT:   %b.ref: %CopyAndMove = name_ref b, %b
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %Assign.facet.loc11_22.1: %Assign.type = facet_value constants.%CopyAndMove, (constants.%custom_witness.c9e) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %.loc11_22.1: %Assign.type = converted constants.%CopyAndMove, %Assign.facet.loc11_22.1 [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc11_22.2: %Assign.type = facet_value constants.%CopyAndMove, (constants.%custom_witness.c9e) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %.loc11_22.2: %Assign.type = converted constants.%CopyAndMove, %Assign.facet.loc11_22.2 [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc11_22.3: %Assign.type = facet_value constants.%CopyAndMove, (constants.%custom_witness.c9e) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %.loc11_22.3: %Assign.type = converted constants.%CopyAndMove, %Assign.facet.loc11_22.3 [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc11_22.4: %Assign.type = facet_value constants.%CopyAndMove, (constants.%custom_witness.c9e) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %.loc11_22.4: %Assign.type = converted constants.%CopyAndMove, %Assign.facet.loc11_22.4 [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %AssignSame.specific_fn: <specific function> = specific_function %AssignSame.ref, @AssignSame(constants.%Assign.facet) [concrete = constants.%AssignSame.specific_fn]
+// CHECK:STDOUT:   %AssignSame.call: init %empty_tuple.type = call %AssignSame.specific_fn(%a.ref, %b.ref)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- member_template.carbon = $member_template
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %MemberTemplate: type = class_type @MemberTemplate [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %AssignSame.type: type = fn_type @AssignSame [concrete]
+// CHECK:STDOUT:   %AssignSame: %AssignSame.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Assign.type: type = facet_type <@Assign> [concrete]
+// CHECK:STDOUT:   %MemberTemplate.Op.type: type = fn_type @MemberTemplate.Op [concrete]
+// CHECK:STDOUT:   %MemberTemplate.Op: %MemberTemplate.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.6e8: <witness> = custom_witness (%MemberTemplate.Op), @AssignWith, @AssignWith(%MemberTemplate) [concrete]
+// CHECK:STDOUT:   %Assign.facet: %Assign.type = facet_value %MemberTemplate, (%custom_witness.6e8) [concrete]
+// CHECK:STDOUT:   %AssignSame.specific_fn: <specific function> = specific_function %AssignSame, @AssignSame(%Assign.facet) [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Main.AssignSame: %AssignSame.type = import_ref Main//generic, AssignSame, loaded [concrete = constants.%AssignSame]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%a.param: ref %MemberTemplate, %b.param: %MemberTemplate) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %AssignSame.ref: %AssignSame.type = name_ref AssignSame, imports.%Main.AssignSame [concrete = constants.%AssignSame]
+// CHECK:STDOUT:   %a.ref: ref %MemberTemplate = name_ref a, %a
+// CHECK:STDOUT:   %.loc13_14: %MemberTemplate = ref_tag %a.ref
+// CHECK:STDOUT:   %b.ref: %MemberTemplate = name_ref b, %b
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %Assign.facet.loc13_22.1: %Assign.type = facet_value constants.%MemberTemplate, (constants.%custom_witness.6e8) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %.loc13_22.1: %Assign.type = converted constants.%MemberTemplate, %Assign.facet.loc13_22.1 [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc13_22.2: %Assign.type = facet_value constants.%MemberTemplate, (constants.%custom_witness.6e8) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %.loc13_22.2: %Assign.type = converted constants.%MemberTemplate, %Assign.facet.loc13_22.2 [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc13_22.3: %Assign.type = facet_value constants.%MemberTemplate, (constants.%custom_witness.6e8) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %.loc13_22.3: %Assign.type = converted constants.%MemberTemplate, %Assign.facet.loc13_22.3 [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc13_22.4: %Assign.type = facet_value constants.%MemberTemplate, (constants.%custom_witness.6e8) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %.loc13_22.4: %Assign.type = converted constants.%MemberTemplate, %Assign.facet.loc13_22.4 [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %AssignSame.specific_fn: <specific function> = specific_function %AssignSame.ref, @AssignSame(constants.%Assign.facet) [concrete = constants.%AssignSame.specific_fn]
+// CHECK:STDOUT:   %AssignSame.call: init %empty_tuple.type = call %AssignSame.specific_fn(%a.ref, %b.ref)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:

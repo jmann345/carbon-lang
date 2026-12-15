@@ -179,10 +179,10 @@ fn F(ref a: C, b: C) {
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %AssignWith.type.43e: type = facet_type <@AssignWith, @AssignWith(%D)> [concrete]
-// CHECK:STDOUT:   %AssignWith.impl_witness: <witness> = impl_witness imports.%AssignWith.impl_witness_table [concrete]
-// CHECK:STDOUT:   %AssignWith.facet: %AssignWith.type.43e = facet_value %C, (%AssignWith.impl_witness) [concrete]
-// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.6b4: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%D, %AssignWith.facet) [concrete]
-// CHECK:STDOUT:   %.949: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.6b4, %AssignWith.facet [concrete]
+// CHECK:STDOUT:   %AssignWith.impl_witness.cd3: <witness> = impl_witness imports.%AssignWith.impl_witness_table.4c9 [concrete]
+// CHECK:STDOUT:   %AssignWith.facet.700: %AssignWith.type.43e = facet_value %C, (%AssignWith.impl_witness.cd3) [concrete]
+// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.6b4: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%D, %AssignWith.facet.700) [concrete]
+// CHECK:STDOUT:   %.949: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.6b4, %AssignWith.facet.700 [concrete]
 // CHECK:STDOUT:   %C.as.AssignWith.impl.Op.type: type = fn_type @C.as.AssignWith.impl.Op [concrete]
 // CHECK:STDOUT:   %C.as.AssignWith.impl.Op: %C.as.AssignWith.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
@@ -201,7 +201,7 @@ fn F(ref a: C, b: C) {
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.MakeD: %MakeD.type = import_ref Main//middle, MakeD, loaded [concrete = constants.%MakeD]
 // CHECK:STDOUT:   %Main.import_ref.b97: %C.as.AssignWith.impl.Op.type = import_ref Main//rhs, loc10_36, loaded [concrete = constants.%C.as.AssignWith.impl.Op]
-// CHECK:STDOUT:   %AssignWith.impl_witness_table = impl_witness_table (%Main.import_ref.b97), @C.as.AssignWith.impl [concrete]
+// CHECK:STDOUT:   %AssignWith.impl_witness_table.4c9 = impl_witness_table (%Main.import_ref.b97), @C.as.AssignWith.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
@@ -212,7 +212,7 @@ fn F(ref a: C, b: C) {
 // CHECK:STDOUT:   %MakeD.ref: %MakeD.type = name_ref MakeD, imports.%Main.MakeD [concrete = constants.%MakeD]
 // CHECK:STDOUT:   %.loc10_13.1: ref %D = temporary_storage
 // CHECK:STDOUT:   %MakeD.call: init %D to %.loc10_13.1 = call %MakeD.ref()
-// CHECK:STDOUT:   %impl.elem0: %.949 = impl_witness_access constants.%AssignWith.impl_witness, element0 [concrete = constants.%C.as.AssignWith.impl.Op]
+// CHECK:STDOUT:   %impl.elem0: %.949 = impl_witness_access constants.%AssignWith.impl_witness.cd3, element0 [concrete = constants.%C.as.AssignWith.impl.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %c.ref, %impl.elem0
 // CHECK:STDOUT:   %.loc10_13.2: ref %D = temporary %.loc10_13.1, %MakeD.call
 // CHECK:STDOUT:   %.loc10_13.3: %D = acquire_value %.loc10_13.2
@@ -281,7 +281,7 @@ fn F(ref a: C, b: C) {
 // CHECK:STDOUT:   %src.param_patt.cdf: %pattern_type.d1b = value_param_pattern [concrete]
 // CHECK:STDOUT:   %src.patt.413: %pattern_type.d1b = wrapper_binding_pattern src, %src.param_patt.cdf [concrete]
 // CHECK:STDOUT:   %AssignWith.type.875: type = facet_type <@AssignWith, @AssignWith(%Box.c70)> [concrete]
-// CHECK:STDOUT:   %AssignWith.impl_witness.964: <witness> = impl_witness imports.%AssignWith.impl_witness_table, @Box.as.AssignWith.impl(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %AssignWith.impl_witness.964: <witness> = impl_witness imports.%AssignWith.impl_witness_table.305, @Box.as.AssignWith.impl(%Copy.facet) [concrete]
 // CHECK:STDOUT:   %AssignWith.assoc_type.0ac: type = assoc_entity_type @AssignWith, @AssignWith(%Box.c70) [concrete]
 // CHECK:STDOUT:   %assoc0.cdc: %AssignWith.assoc_type.0ac = assoc_entity element0, imports.%Core.import_ref.d62 [concrete]
 // CHECK:STDOUT:   %AssignWith.facet.870: %AssignWith.type.875 = facet_value %Box.c70, (%AssignWith.impl_witness.964) [concrete]
@@ -297,7 +297,7 @@ fn F(ref a: C, b: C) {
 // CHECK:STDOUT:   %Core.import_ref.7929: @AssignWith.WithSelf.%AssignWith.assoc_type (%AssignWith.assoc_type.e61) = import_ref Core//prelude/operators/assign, loc{{\d+_\d+}}, loaded [symbolic = @AssignWith.WithSelf.%assoc0 (constants.%assoc0.45b)]
 // CHECK:STDOUT:   %Core.import_ref.d62: @AssignWith.WithSelf.%AssignWith.WithSelf.Op.type (%AssignWith.WithSelf.Op.type.e84) = import_ref Core//prelude/operators/assign, loc{{\d+_\d+}}, loaded [symbolic = @AssignWith.WithSelf.%AssignWith.WithSelf.Op (constants.%AssignWith.WithSelf.Op.018)]
 // CHECK:STDOUT:   %Main.import_ref.cdc: @Box.as.AssignWith.impl.%Box.as.AssignWith.impl.Op.type (%Box.as.AssignWith.impl.Op.type.7f9) = import_ref Main//box, loc9_34, loaded [symbolic = @Box.as.AssignWith.impl.%Box.as.AssignWith.impl.Op (constants.%Box.as.AssignWith.impl.Op.476)]
-// CHECK:STDOUT:   %AssignWith.impl_witness_table = impl_witness_table (%Main.import_ref.cdc), @Box.as.AssignWith.impl [concrete]
+// CHECK:STDOUT:   %AssignWith.impl_witness_table.305 = impl_witness_table (%Main.import_ref.cdc), @Box.as.AssignWith.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.5cb = import_ref Core//prelude/operators/assign, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.72f: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.a1d) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.3c1)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.f44 = impl_witness_table (%Core.import_ref.72f), @Int.as.Copy.impl [concrete]

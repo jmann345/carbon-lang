@@ -138,3 +138,33 @@ deliberations are archived in git history at commit `cb7821735`.
     whose type parameter is later a C++ class, where the type of the left
     operand is symbolic or template-dependent at the statement. Prune when
     `Core.AssignWith` is a core interface kind and the direct path is gone.
+
+### F-024: Built-in types implement `Core.AssignWith` with a `primitive_assign` builtin (2026-12-15)
+
+-   Shipping default: `Core.Int(N)`, `Core.UInt(N)`, `Core.Float(N)`, `bool`
+    and every `T*` implement `Core.AssignWith(Self)` with a `final` impl and
+    `Core.AssignWith(U)` for every `U: Core.ImplicitAs` to the type, each with
+    the body `"primitive_assign"` (`(ref T, T) -> ()` for a type that supports
+    a primitive copy, lowered to one `store`). So each satisfies `Core.Assign`.
+    Invented here: the builtin's name and one builtin for all five families
+    (after `"primitive_copy"`); `Float(N)` accepting a convertible right
+    operand, which `float.carbon` does for no other operator; `final` on the
+    same-type impls only, so a library can add `i32 as Core.AssignWith(T)` and
+    cannot change `i32 = i32`.
+-   Still assigned directly: `Core.Char`, the C++-compatibility integer
+    classes, the literal types and `type`; tuples, structs, choice types and
+    classes without an impl, for which no accepted proposal states the rules
+    (leads issue 686); and for the five families, a right operand that only a
+    conversion built into the compiler accepts (`Base* = Derived*`),
+    template-dependent operands, and code checked against a `Core` without
+    `AssignWith` (the minimal preludes that tests use, and prelude libraries
+    that do not import the assign library).
+-   Rejected: a custom witness built in C++ for these types. Upstream's
+    `LookupCustomWitness` builds witnesses only for destruction and the "fits
+    in" constraints, and its C++ interop lookup builds a `Core.Copy` witness
+    around `"primitive_copy"` for a C++ function-pointer type and for a C++
+    enum (`toolchain/check/cpp/impl_lookup.cpp` at `7a3608bab`), types that
+    have no Carbon library to hold an impl. These five families have such
+    libraries, so the impls are written in the prelude.
+-   Prune when upstream ships assignment impls for built-in types, or when an
+    assignment with no impl is an error.

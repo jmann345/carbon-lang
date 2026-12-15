@@ -168,10 +168,12 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
     context.node_stack().Push(node_id, call_id);
     return true;
   }
-  // TODO: Use the assignment interface for every assignment, with impls for
-  // built-in types, as the design describes. Until then, a type that is not
-  // an imported C++ class, struct or union and has no `Core.AssignWith` impl
-  // for the right-hand type is assigned directly.
+  // TODO: Use the assignment interface for every assignment, as the design
+  // describes. Until then, a type that is not an imported C++ class, struct or
+  // union and has no `Core.AssignWith` impl for the right-hand type is
+  // assigned directly. That includes tuples, structs, classes without an impl,
+  // and a right operand that only a conversion built into the compiler
+  // accepts.
   // TODO: Destroy the old value before reinitializing. This will require
   // building the destruction code before we build the RHS subexpression.
   rhs_id = InitializeExisting(context, node_id, lhs_id, rhs_id);

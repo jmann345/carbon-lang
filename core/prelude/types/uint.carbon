@@ -460,3 +460,15 @@ impl forall [N: IntLiteral] UInt(N) as Inc {
     self += AsUInt(1);
   }
 }
+
+// Simple assignment.
+
+final impl forall [N: IntLiteral]
+    UInt(N) as AssignWith(Self) {
+  fn Op(ref self, other: Self) = "primitive_assign";
+}
+
+impl forall [N: IntLiteral, U: ImplicitAs(UInt(N))]
+    UInt(N) as AssignWith(U) {
+  fn Op(ref self, other: Self) = "primitive_assign";
+}

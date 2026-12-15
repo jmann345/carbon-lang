@@ -481,6 +481,7 @@ fails if this table is stale):
 | `project/safe_carbon_design.carbon` | Project: detailed and concrete design for safe Carbon (type/init/spatial/temporal/mutation + safe-Rust-interop analysis) | SKIP |
 | `project/safety_strategy_doc.carbon` | Project: detailed safety strategy | SKIP |
 | `stdlib/arith_widths_diff.carbon` | Stdlib: fundamental types (bool, iN, fN) | differential |
+| `stdlib/assign_builtin_generic_diff.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | differential |
 | `stdlib/assign_with_diff.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | differential |
 | `stdlib/conversion_interfaces.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | run |
 | `stdlib/fundamental_types.carbon` | Stdlib: fundamental types (bool, iN, fN) | run |

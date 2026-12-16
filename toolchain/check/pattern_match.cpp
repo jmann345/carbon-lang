@@ -1769,6 +1769,37 @@ auto MatchContext::DoVarPreWorkImpl(State state,
       auto storage_id = storage_block.AddInstWithCleanup<SemIR::VarStorage>(
           SemIR::LocId(entry.pattern_id),
           {.type_id = scrutinee_type_id, .pattern_id = entry.pattern_id});
+      if (auto action_storage_args =
+              GetActionStorageArgs(context_, scrutinee_id);
+          !action_storage_args.empty()) {
+        // An action performed in a specific is building this call, and the
+        // argument has a storage argument of the action's: the action's result
+        // receives this parameter's storage.
+        auto init_id =
+            Convert(context_, SemIR::LocId(entry.pattern_id), scrutinee_id,
+                    {.kind = ConversionTarget::Initializing,
+                     .type_id = scrutinee_type_id,
+                     .storage_id = storage_id,
+                     .storage_access_block = &storage_block,
+                     .template_storage_args = action_storage_args});
+        storage_block.InsertHere();
+        if (init_id == SemIR::ErrorInst::InstId) {
+          storage_id = SemIR::ErrorInst::InstId;
+        } else if (auto storage_arg_id = SemIR::FindStorageArgForInitializer(
+                       context_.sem_ir(), init_id);
+                   storage_arg_id.has_value() &&
+                   !llvm::is_contained(
+                       context_.action_storage_scope()->storage_arg_ids(),
+                       storage_arg_id)) {
+          // As in `Initialize`, the conversion may have written the storage
+          // over a temporary storage argument. A storage argument of the
+          // action's is the template's splice, which `storage_id` fills.
+          storage_id = storage_arg_id;
+        }
+        AddInst<SemIR::Assign>(context_, SemIR::LocId(entry.pattern_id),
+                               {.lhs_id = storage_id, .rhs_id = init_id});
+        return storage_id;
+      }
       auto init_result = Initialize(
           context_, SemIR::LocId(entry.pattern_id),
           // Disable broken lint that suggests a "fix" that doesn't compile.

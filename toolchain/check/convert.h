@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CONVERT_H_
 #define CARBON_TOOLCHAIN_CHECK_CONVERT_H_
 
+#include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/pending_block.h"
 #include "toolchain/sem_ir/entity_with_params_base.h"
@@ -320,6 +322,54 @@ auto FillTemplateStorageArgs(Context& context, SemIR::SpecificId specific_id,
                              SemIR::InstId template_init_id,
                              llvm::MutableArrayRef<SemIR::InstId> result_ids)
     -> void;
+
+// While such an action builds a call in a specific, gives the storage of a
+// `var` parameter to the action's results when the parameter's argument has a
+// storage argument of the action's initializer, so that the argument is
+// initialized in the parameter as in concrete code. The result receives the
+// parameter's `VarStorage`, or the element of it that the storage argument
+// initializes. A call's argument is converted with a target of its own, so
+// the results reach that conversion only through this scope, which the action
+// owns for the duration of its conversion and which `GetActionStorageArgs`
+// consults.
+//
+// A delayed action that is performed meanwhile, by `PerformDelayedAction`,
+// holds an empty scope, so it never sees the outer action's results. An action
+// that is performed immediately while a call is built still sees them, but
+// its initializers are not instructions of the outer action's template, so
+// none of its storage arguments matches one of them.
+class ActionStorageScope {
+ public:
+  // Makes no scope active until destroyed.
+  explicit ActionStorageScope(Context& context);
+  // Makes the storage arguments of `template_init_id`, an initializer in a
+  // template, active with the results that receive their storage.
+  ActionStorageScope(Context& context, SemIR::InstId template_init_id,
+                     llvm::MutableArrayRef<SemIR::InstId> result_ids);
+  ActionStorageScope(const ActionStorageScope&) = delete;
+  auto operator=(const ActionStorageScope&) -> ActionStorageScope& = delete;
+  ~ActionStorageScope();
+
+  auto storage_arg_ids() const -> llvm::ArrayRef<SemIR::InstId> {
+    return storage_arg_ids_;
+  }
+  auto result_ids() const -> llvm::MutableArrayRef<SemIR::InstId> {
+    return result_ids_;
+  }
+
+ private:
+  Context* context_;
+  ActionStorageScope* previous_;
+  llvm::SmallVector<SemIR::InstId> storage_arg_ids_;
+  llvm::MutableArrayRef<SemIR::InstId> result_ids_;
+};
+
+// Returns the active scope's results if a storage argument of `init_id`, or of
+// an element of a tuple or struct literal that it is, is one of the scope's
+// storage arguments. Otherwise, including when no scope is active, returns an
+// empty array.
+auto GetActionStorageArgs(Context& context, SemIR::InstId init_id)
+    -> llvm::MutableArrayRef<SemIR::InstId>;
 
 }  // namespace Carbon::Check
 

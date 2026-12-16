@@ -152,19 +152,23 @@ static auto OverwriteTemporaryStorageArg(SemIR::File& sem_ir,
 // compound form that contains initializing expressions, and visits each storage
 // argument found therein.
 static auto VisitAllTemporaryStorageArgs(
-    Context& context, const ConversionTarget& target,
-    SemIR::InstId outer_init_id,
+    Context& context, SemIR::InstId outer_init_id,
     llvm::function_ref<auto(SemIR::InstId)->void> visit) -> void {
-  CARBON_CHECK(target.is_initializer());
-
   llvm::SmallVector<SemIR::InstId> worklist = {outer_init_id};
   while (!worklist.empty()) {
     auto init_id = worklist.pop_back_val();
 
-    // For a tuple or struct literal, visit its elements.
+    // For a tuple or struct literal, visit its elements. In a specific, an
+    // action refers to a literal of the template's body through a
+    // `SpecificInst`, and the literal's elements are instructions of the body.
+    auto literal_id = init_id;
+    if (auto specific_inst =
+            context.insts().TryGetAsIfValid<SemIR::SpecificInst>(init_id)) {
+      literal_id = specific_inst->inst_id;
+    }
     if (auto compound_lit_inst =
             context.insts().TryGetAsIfValid<SemIR::AnyCompoundLiteral>(
-                init_id)) {
+                literal_id)) {
       // Reverse the elements so we pop them in order.
       llvm::append_range(worklist, llvm::reverse(context.inst_blocks().Get(
                                        compound_lit_inst->elements_id)));
@@ -3170,10 +3174,10 @@ static auto CloneStorageAccessChain(Context& context, SemIR::LocId loc_id,
 
 auto GetTemplateInitActionType(Context& context, const ConversionTarget& target,
                                SemIR::InstId init_id) -> SemIR::TypeId {
+  CARBON_CHECK(target.is_initializer());
   int32_t num_storage_args = 0;
   VisitAllTemporaryStorageArgs(
-      context, target, init_id,
-      [&](SemIR::InstId /*inst_id*/) { ++num_storage_args; });
+      context, init_id, [&](SemIR::InstId /*inst_id*/) { ++num_storage_args; });
   llvm::SmallVector<SemIR::InstId> action_type_elements_id(
       num_storage_args + 1, SemIR::InstType::TypeInstId);
   return GetTupleType(context, action_type_elements_id);
@@ -3194,8 +3198,9 @@ auto SpliceTemplateStorageArgs(Context& context, SemIR::LocId loc_id,
 
   // Walk the initializer, find all storage arguments, and replace each of
   // them with a splice.
+  CARBON_CHECK(target.is_initializer());
   VisitAllTemporaryStorageArgs(
-      context, target, init_id, [&](SemIR::InstId storage_arg_id) {
+      context, init_id, [&](SemIR::InstId storage_arg_id) {
         // Find the storage instructions in the action result.
         auto storage_inst_id =
             AddTemplateConstantInstToEvalBlock<SemIR::TupleAccess>(
@@ -3234,9 +3239,10 @@ auto FillTemplateStorageArgs(Context& context, SemIR::SpecificId specific_id,
                              SemIR::InstId template_init_id,
                              llvm::MutableArrayRef<SemIR::InstId> result_ids)
     -> void {
+  CARBON_CHECK(target.is_initializer());
   int next_result_index = 1;
   VisitAllTemporaryStorageArgs(
-      context, target, template_init_id, [&](SemIR::InstId storage_arg_id) {
+      context, template_init_id, [&](SemIR::InstId storage_arg_id) {
         // TODO: We shouldn't need to do this. Instead, we should turn off
         // rewriting of `action.inst_id` and map into the specific ourselves
         // where needed.
@@ -3258,6 +3264,42 @@ auto FillTemplateStorageArgs(Context& context, SemIR::SpecificId specific_id,
         ++next_result_index;
       });
   CARBON_CHECK(next_result_index == static_cast<int>(result_ids.size()));
+}
+
+ActionStorageScope::ActionStorageScope(Context& context)
+    : context_(&context), previous_(context.action_storage_scope()) {
+  context.action_storage_scope() = nullptr;
+}
+
+ActionStorageScope::ActionStorageScope(
+    Context& context, SemIR::InstId template_init_id,
+    llvm::MutableArrayRef<SemIR::InstId> result_ids)
+    : context_(&context),
+      previous_(context.action_storage_scope()),
+      result_ids_(result_ids) {
+  VisitAllTemporaryStorageArgs(context, template_init_id,
+                               [&](SemIR::InstId storage_arg_id) {
+                                 storage_arg_ids_.push_back(storage_arg_id);
+                               });
+  context.action_storage_scope() = this;
+}
+
+ActionStorageScope::~ActionStorageScope() {
+  context_->action_storage_scope() = previous_;
+}
+
+auto GetActionStorageArgs(Context& context, SemIR::InstId init_id)
+    -> llvm::MutableArrayRef<SemIR::InstId> {
+  const auto* scope = context.action_storage_scope();
+  if (!scope || scope->storage_arg_ids().empty()) {
+    return {};
+  }
+  bool found = false;
+  VisitAllTemporaryStorageArgs(
+      context, init_id, [&](SemIR::InstId storage_arg_id) {
+        found |= llvm::is_contained(scope->storage_arg_ids(), storage_arg_id);
+      });
+  return found ? scope->result_ids() : llvm::MutableArrayRef<SemIR::InstId>();
 }
 
 // If the conversion from `expr_id` to `target` is template-dependent, adds and
@@ -3535,8 +3577,11 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
   // Form a specific initializer and initialize from it. As a side effect,
   // this will update `result_ids` to refer to parts of storage_id.
   auto expr_id = AddSpecificInst(context, action.init_id, specific_id);
-  result_ids[0] =
-      PerformTemplateInitialization(context, loc_id, expr_id, target);
+  {
+    ActionStorageScope storage_scope(context, action.init_id, result_ids);
+    result_ids[0] =
+        PerformTemplateInitialization(context, loc_id, expr_id, target);
+  }
   FillTemplateStorageArgs(context, specific_id, loc_id, target, action.init_id,
                           result_ids);
 

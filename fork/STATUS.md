@@ -103,7 +103,13 @@ to 120.
     and a session whose repository scope includes `carbon-language/carbon-lang`.
     Keep PR 126's golden for `fail_error_in_witness_table` in
     `toolchain/check/testdata/facet/validate_rewrite_constraints.carbon`: one
-    error, where upstream also reports `ConversionFailureTypeToFacet`.
+    error, where upstream also reports `ConversionFailureTypeToFacet`. Keep
+    PR 127's goldens for an assignment to a left operand that is not
+    assignable: one error, and no conversion of the right operand, where
+    upstream also converts it (`index/fail_expr_category.carbon`,
+    `interop/cpp/const/access.carbon` and
+    `operators/builtin/fail_assignment_to_non_assignable.carbon` under
+    `toolchain/check/testdata/`).
 4.  **macOS:** run `deep-verify` on a `trunk` later than `1e8949210` until its
     macOS job gets a runner.
 5.  **Root blockers (nothing out of scope, R1):**

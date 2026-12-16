@@ -1204,6 +1204,12 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
                                                   subst_witnesses_callbacks);
     auto rhs = equiv.rhs.SubstIdentifiedWitnesses(context, loc_id,
                                                   subst_witnesses_callbacks);
+    if (lhs == SemIR::ErrorInst::ConstantId ||
+        rhs == SemIR::ErrorInst::ConstantId) {
+      // A side that reads an erroneous witness was already diagnosed; the
+      // requirement cannot be checked, so it is not reported again.
+      return SemIR::InstBlockIdOrError::MakeError();
+    }
     if (lhs != rhs) {
       // TODO: Provide a diagnostic note and location for which rewrite
       // constraint was not satisfied, if a diagnostic is going to be
@@ -1219,6 +1225,11 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
                                                     subst_witnesses_callbacks);
     auto rhs = rewrite.rhs.SubstIdentifiedWitnesses(context, loc_id,
                                                     subst_witnesses_callbacks);
+    if (lhs == SemIR::ErrorInst::ConstantId ||
+        rhs == SemIR::ErrorInst::ConstantId) {
+      // As for an equivalence above.
+      return SemIR::InstBlockIdOrError::MakeError();
+    }
     if (lhs != rhs) {
       // TODO: Provide a diagnostic note and location for which rewrite
       // constraint was not satisfied, if a diagnostic is going to be

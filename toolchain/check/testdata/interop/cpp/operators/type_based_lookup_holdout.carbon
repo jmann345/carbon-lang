@@ -148,6 +148,9 @@ library "[[@TEST_NAME]]";
 
 import Cpp library "ambiguous.h";
 
+// One error, the ambiguity. The `.Result` rewrite is not checked against the
+// failed witness, so it is not reported as well.
+
 fn AddWith[
   Result: Core.Destroy,
   U: Core.Destroy,

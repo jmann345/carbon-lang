@@ -284,11 +284,11 @@ auto UnsafeUndoConvert(Context& context, SemIR::LocId loc_id,
     -> SemIR::InstId;
 
 // The storage protocol of an action that initializes from an initializer in a
-// template and is performed in each specific, as `InitializeAction` is. Each
-// storage argument of the initializer is an instruction of the template's
-// body, which every specific shares, so the action has one result for each of
-// them, and the template's storage argument is replaced by a splice of that
-// result.
+// template and is performed in each specific, as `InitializeAction` and
+// `AssignAction` are. Each storage argument of the initializer is an
+// instruction of the template's body, which every specific shares, so the
+// action has one result for each of them, and the template's storage argument
+// is replaced by a splice of that result.
 
 // Returns the type of such an action: a tuple of `InstType`s, one for the
 // action's own result and one for each storage argument of `init_id`.
@@ -323,15 +323,15 @@ auto FillTemplateStorageArgs(Context& context, SemIR::SpecificId specific_id,
                              llvm::MutableArrayRef<SemIR::InstId> result_ids)
     -> void;
 
-// While such an action builds a call in a specific, gives the storage of a
-// `var` parameter to the action's results when the parameter's argument has a
-// storage argument of the action's initializer, so that the argument is
-// initialized in the parameter as in concrete code. The result receives the
-// parameter's `VarStorage`, or the element of it that the storage argument
-// initializes. A call's argument is converted with a target of its own, so
-// the results reach that conversion only through this scope, which the action
-// owns for the duration of its conversion and which `GetActionStorageArgs`
-// consults.
+// While an action that initializes from a template initializer builds a call in
+// a specific, gives the storage of a `var` parameter to the action's results
+// when the parameter's argument has a storage argument of the action's
+// initializer, so that the argument is initialized in the parameter as in
+// concrete code. The result receives the parameter's `VarStorage`, or the
+// element of it that the storage argument initializes. A call's argument is
+// converted with a target of its own, so the results reach that conversion only
+// through this scope, which the action owns for the duration of its conversion
+// and which `GetActionStorageArgs` consults.
 //
 // A delayed action that is performed meanwhile, by `PerformDelayedAction`,
 // holds an empty scope, so it never sees the outer action's results. An action

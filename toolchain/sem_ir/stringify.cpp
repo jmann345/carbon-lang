@@ -966,6 +966,10 @@ class Stringifier {
     PushPostfix(InstId(inst.base_id), ".(", member_id, ")");
   }
 
+  auto StringifyInst(InstId /*inst_id*/, AssignAction inst) -> void {
+    PushPostfix(InstId(inst.lhs_id), " = ", InstId(inst.rhs_id));
+  }
+
   auto StringifyInst(InstId /*inst_id*/, IndexAction inst) -> void {
     PushPostfix(InstId(inst.operand_id), "[", InstId(inst.index_id), "]");
   }

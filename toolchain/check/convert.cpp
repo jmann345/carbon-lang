@@ -3277,10 +3277,18 @@ ActionStorageScope::ActionStorageScope(
     : context_(&context),
       previous_(context.action_storage_scope()),
       result_ids_(result_ids) {
-  VisitAllTemporaryStorageArgs(context, template_init_id,
-                               [&](SemIR::InstId storage_arg_id) {
-                                 storage_arg_ids_.push_back(storage_arg_id);
-                               });
+  VisitAllTemporaryStorageArgs(
+      context, template_init_id, [&](SemIR::InstId storage_arg_id) {
+        // Only a splice is a storage argument of the action's. An operand that
+        // depends on the template is already its value in this specific, such
+        // as the result of a call that another action built, and its storage
+        // arguments are instructions of this specific, which a conversion
+        // overwrites in place.
+        if (GetStorageArgKind(context.sem_ir(), storage_arg_id).kind ==
+            StorageArgKind::Splice) {
+          storage_arg_ids_.push_back(storage_arg_id);
+        }
+      });
   context.action_storage_scope() = this;
 }
 
@@ -3845,6 +3853,8 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
   // have a storage argument that points to the possibly-rewritten storage
   // instruction, and we can use that. Otherwise, the storage access block will
   // have been inserted above, and we can use `storage_id` unchanged.
+  // `MatchContext::DoVarPreWorkImpl` repeats this for a `var` parameter that
+  // an action gives its storage, so change both together.
   auto storage_arg_id =
       SemIR::FindStorageArgForInitializer(context.sem_ir(), result_id);
   return {

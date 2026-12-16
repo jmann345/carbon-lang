@@ -27,6 +27,15 @@ struct U {
 };
 auto CreateU() -> U* _Nonnull;
 
+// An ambiguous `operator-` beside an `operator+` that takes an `int` and is
+// not ambiguous.
+struct M {
+  auto operator-() const -> M;
+  auto operator+(int) const -> M;
+};
+auto operator-(const M&) -> M;
+auto CreateM() -> M* _Nonnull;
+
 // --- fail_ambiguous_unary_concrete.carbon
 
 library "[[@TEST_NAME]]";
@@ -98,6 +107,58 @@ fn NegatePtr[T: Core.Negate](unused p: T*) {}
 
 fn H() {
   NegatePtr(Cpp.CreateU());
+}
+
+// --- fail_ambiguous_unary_witness_rewrite.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "ambiguous.h";
+
+// One error, the ambiguity. The `.Result` rewrite is not checked against the
+// failed witness, so it is not reported as well.
+fn NegatePtrTo[Result: type, T: Core.Negate where .Result = Result](
+    unused r: Result*, unused p: T*) {}
+
+fn G() {
+  NegatePtrTo(Cpp.CreateS(), Cpp.CreateS());
+}
+
+// --- fail_ambiguous_unary_witness_equivalent.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "ambiguous.h";
+
+// A rewrite in a `require` of a named constraint is checked as an equivalence.
+constraint NegatesTo(R: type) {
+  require impls Core.Negate where .Result = R;
+}
+
+// One error, the ambiguity, as for a rewrite.
+fn NegatePtrVia[Result: type, T: NegatesTo(Result)](
+    unused r: Result*, unused p: T*) {}
+
+fn G() {
+  NegatePtrVia(Cpp.CreateS(), Cpp.CreateS());
+}
+
+// --- fail_ambiguous_unary_independent_mismatch.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "ambiguous.h";
+
+// Two errors: the ambiguity of `-`, and, independently, the `.Result` of
+// `M + i32`, which is `M`, not `U`.
+fn NegateAndAddPtr[
+  Result: type,
+  T: Core.Negate & Core.AddWith(i32)
+     where .(Core.AddWith(i32).Result) = Result
+](unused r: Result*, unused p: T*) {}
+
+fn G() {
+  NegateAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
 }
 
 // --- holdout.h

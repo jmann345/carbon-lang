@@ -57,10 +57,7 @@ struct CppOperatorOperand {
 // passed to overload resolution as it is, so a caller that requires complete
 // types completes them first. Returns `None` if an operand type does not map to
 // C++ or if no candidate is viable. Returns `ErrorInst::InstId` after
-// diagnosing a deleted, ambiguous or unsupported operator, except that an
-// ambiguous lookup with one operand is not handled yet: the ambiguity
-// diagnostic indexes a second operand, out of bounds, which fails an assertion
-// in an assertions build and is undefined behaviour otherwise. An inaccessible
+// diagnosing a deleted, ambiguous or unsupported operator. An inaccessible
 // operator is diagnosed and still returned. If the best candidate is a built-in
 // operator, returns what `TryBuildBuiltinOperator` builds; C++ has no built-in
 // `=` candidate for a class left operand.

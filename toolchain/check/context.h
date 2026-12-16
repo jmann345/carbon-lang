@@ -48,6 +48,8 @@
 
 namespace Carbon::Check {
 
+class ActionStorageScope;
+
 // Context stored during check.
 //
 // This file stores state, and members objects may provide an API. Other files
@@ -678,6 +680,13 @@ class Context {
   // requirement is added for them (deduce.cpp, convert.cpp).
   auto delayed_action_depth() -> int& { return delayed_action_depth_; }
 
+  // The scope through which an action performed in a specific gives the storage
+  // of a call's `var` parameter to its results, or null. See
+  // `ActionStorageScope`.
+  auto action_storage_scope() -> ActionStorageScope*& {
+    return action_storage_scope_;
+  }
+
   auto eval_impl_lookup_to_identified_witness() -> int32_t& {
     return eval_impl_lookup_to_identified_witness_;
   }
@@ -1050,6 +1059,9 @@ class Context {
 
   // Fork (SC-1, W-139): see `delayed_action_depth()`.
   int delayed_action_depth_ = 0;
+
+  // See `action_storage_scope()`.
+  ActionStorageScope* action_storage_scope_ = nullptr;
 
   // Declared return form for the in-progress function declaration, if any.
   std::optional<FormExpr> return_form_expr_;

@@ -6,6 +6,7 @@
 #define CARBON_TOOLCHAIN_CHECK_ACTION_H_
 
 #include "toolchain/check/context.h"
+#include "toolchain/check/convert.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/pending_block.h"
 #include "toolchain/sem_ir/ids.h"
@@ -250,6 +251,8 @@ auto PerformDelayedAction(Context& context, SemIR::SpecificId specific_id,
   if (!ActionIsPerformable(context, action_inst, specific_id)) {
     return SemIR::InstId::None;
   }
+  // The action never sees the storage of an action that is building a call.
+  ActionStorageScope storage_scope(context);
   Internal::BeginPerformDelayedAction(context);
   auto inst_id =
       Internal::CallPerformAction(context, specific_id, loc_id, action_inst);
@@ -264,6 +267,8 @@ auto PerformDelayedAction(Context& context, SemIR::SpecificId specific_id,
   if (!ActionIsPerformable(context, action_inst, specific_id)) {
     return {};
   }
+  // As above.
+  ActionStorageScope storage_scope(context);
   Internal::BeginPerformDelayedAction(context);
   auto inst_ids =
       Internal::CallPerformAction(context, specific_id, loc_id, action_inst);

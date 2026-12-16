@@ -94,6 +94,80 @@ fn Outer[template T: type](ref d: T, s: T) { Inner(ref d, s); }
 
 fn Use(ref a: Cpp.C, b: Cpp.C) { Outer(ref a, b); }
 
+// --- by_value_operator_converted_temporary.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct Part {
+  int n;
+  static auto Make() -> Part;
+};
+struct V {
+  V(Part);
+  V(const V&);
+  V(V&&);
+  auto operator=(V) -> V&;
+  ~V();
+};
+''';
+
+class HolderA { var v: Cpp.V; var pad: i32; }
+class HolderB { var pad: i32; var v: Cpp.V; }
+
+fn SetV[template T: type](ref t: T) {
+  t.v = Cpp.Part.Make();
+}
+
+fn UseTemplate(ref a: HolderA, ref b: HolderB) {
+  SetV(ref a);
+  SetV(ref b);
+}
+
+fn UseConcrete(ref a: HolderA) {
+  a.v = Cpp.Part.Make();
+}
+
+// --- struct_literal_to_var_parameter.carbon
+library "[[@TEST_NAME]]";
+
+class K {
+  var n: i32;
+  fn Make(n: i32) -> Self { return {.n = n}; }
+  impl as Core.Copy {
+    fn Op(self) -> Self { return {.n = self.n}; }
+  }
+}
+
+class W {
+  var n: i32;
+  impl as Core.AssignWith({.a: K, .b: K}) {
+    fn Op(ref self, var other: {.a: K, .b: K}) { self.n = other.b.n; }
+  }
+}
+
+class HolderA { var w: W; var k: K; }
+class HolderB { var k: K; var w: W; }
+
+fn SetW[template T: type](ref t: T) {
+  t.w = {.a = K.Make(1), .b = K.Make(2)};
+}
+
+fn SetWDependent[template T: type](ref t: T) {
+  t.w = {.a = K.Make(3), .b = t.k};
+}
+
+fn UseTemplate(ref a: HolderA, ref b: HolderB) {
+  SetW(ref a);
+  SetW(ref b);
+  SetWDependent(ref a);
+}
+
+fn UseConcrete(ref a: HolderA) {
+  a.w = {.a = K.Make(1), .b = K.Make(2)};
+  a.w = {.a = K.Make(3), .b = a.k};
+}
+
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'non_dependent_initializer_two_specifics.carbon'
 // CHECK:STDOUT: source_filename = "non_dependent_initializer_two_specifics.carbon"

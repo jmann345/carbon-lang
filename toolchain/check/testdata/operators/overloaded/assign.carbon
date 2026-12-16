@@ -257,21 +257,13 @@ library "[[@TEST_NAME]]";
 
 import library "types";
 
-// TODO: Once the left operand is rejected, the statement should get no second
-// error. The copy of `b` is still checked, as it was before `Core.AssignWith`.
+// The left operand is rejected, and the statement gets no second error: the
+// copy of `b` is not checked.
 fn F(a: C, b: C) {
-  // CHECK:STDERR:        ╭─┤ fail_not_assignable.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        ╭─┤ fail_not_assignable.carbon:[[@LINE+6]]:3
   // CHECK:STDERR: ->     │   a = b;
   // CHECK:STDERR:        ·   ┳
   // CHECK:STDERR:        ·   ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_not_assignable.carbon:[[@LINE+8]]:7
-  // CHECK:STDERR: ->     │   a = b;
-  // CHECK:STDERR:        ·       ┳
-  // CHECK:STDERR:        ·       ┗━━┫ error: cannot copy value of type `C` [CopyOfUncopyableType]
-  // CHECK:STDERR:        ·       ╰────┤ type `C` does not implement interface `Core.Copy`
-  // CHECK:STDERR:        ·            │ [MissingImplInMemberAccessInContext]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   a = b;

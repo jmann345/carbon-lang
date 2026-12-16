@@ -964,27 +964,65 @@ struct Cell {
 };
 ''';
 
-// The left operand is diagnosed before any `operator=` is looked up. The second
-// error is from the direct assignment, which is still checked after the first.
+// The left operand is diagnosed before any `operator=` is looked up, and the
+// assignment is not checked further, so there is one error.
 fn F(c: const Cpp.Cell*) {
-  // CHECK:STDERR:        ╭─┤ fail_const_left_operand.carbon:[[@LINE+17]]:3
+  // CHECK:STDERR:        ╭─┤ fail_const_left_operand.carbon:[[@LINE+6]]:3
   // CHECK:STDERR: ->     │   *c = 42;
   // CHECK:STDERR:        ·   ━┳
   // CHECK:STDERR:        ·    ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_const_left_operand.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR: ->     │   *c = 42;
-  // CHECK:STDERR:        ·   ┳━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Core.IntLiteral` to
-  // CHECK:STDERR:        ·   │  ┃        `const Cpp.Cell`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Core.IntLiteral` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(const Cpp.Cell)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  *c = 42;
+}
+
+// --- fail_const_left_operand_initializing_right.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct Cell {
+  ~Cell();
+  auto operator=(const Cell& other) -> Cell&;
+};
+auto MakeCell() -> Cell;
+''';
+
+// The right operand initializes a temporary with a destructor. The left operand
+// is diagnosed, and the right operand is not converted.
+fn F(c: const Cpp.Cell*) {
+  // CHECK:STDERR:        ╭─┤ fail_const_left_operand_initializing_right.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   *c = Cpp.MakeCell();
+  // CHECK:STDERR:        ·   ━┳
+  // CHECK:STDERR:        ·    ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  *c = 42;
+  *c = Cpp.MakeCell();
+}
+
+// --- fail_incomplete_left_operand.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+class Fwd;
+''';
+
+// The class is incomplete, so looking up its `operator=` is diagnosed as a
+// lookup with an incomplete operand type.
+fn F(p: Cpp.Fwd*, q: Cpp.Fwd*) {
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_left_operand.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │ class Fwd;
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   *p = *q;
+  // CHECK:STDERR:        ·   ━━┳━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: looking up a C++ operator with incomplete operand type `Cpp.Fwd`
+  // CHECK:STDERR:        ·        ┃        [IncompleteOperandTypeInCppOperatorLookup]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  *p = *q;
 }
 
 // --- fail_carbon_class_seen_by_cpp_without_copy.carbon

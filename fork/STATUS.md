@@ -34,7 +34,7 @@ Last updated: 2026-12-16
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| None open | Next lane: one type-based C++ operator lookup (action 1) | Not started |
+| None open | Next lane: diagnose an ambiguous unary C++ operator (action 1) | Not started |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -44,7 +44,8 @@ PR 111 (`065de6b38`), PR 112 (`0b6686afe`), PR 113 (`efbd06eff`), PR 114
 and PR 122 (`a6aaeb358`). The 14 pull requests opened from 2026-12-01 to
 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on 2026-12-15,
 past the 168-hour age cap; work still wanted is cut again under the caps
-(action 6).
+(action 6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were
+closed unmerged; their work landed as PRs 118 to 120.
 
 ## Prioritized Next Actions
 
@@ -71,8 +72,14 @@ past the 168-hour age cap; work still wanted is cut again under the caps
     conversion gets one error, at instantiation
     (`var_param_storage_dependent_holdout.carbon`). Untested: whether concrete
     code, when the lookup for the operands as written finds no candidate,
-    reaches the witness built for a value operand. Next: one type-based C++
-    operator lookup in place of the two that `operators.cpp` now has. Code
+    reaches the witness built for a value operand. PR 124 makes the type-based
+    `LookupCppOperator` a call of `LookupCppOperatorForOperands` with the
+    `AsMappedPRValue` category, so `operators.cpp` has one type-based lookup.
+    Next: `FindClangOperator`'s ambiguity diagnostic reads `arg_exprs[1]` for
+    one operand too, so an ambiguous unary C++ operator, such as a member
+    `operator-() const` beside a free `operator-(const S&)`, likely crashes
+    (Design Gate 1 of PR 124, by reading the code); diagnose it with the unary
+    message and test it concrete and through `Core.Negate`. Code
     Review 2 of PR 105 left three follow-ups: point the aggregate error at the
     operand, report one error rather than two on a `const` left operand, and
     test `*p = *q` on a forward-declared C++ class.

@@ -24,7 +24,9 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
 // instruction.
 //
 // This overload synthesises objects in an unevaluated context within the Clang
-// AST based on the types it is provided.
+// AST based on the types it is provided. It requires each operand type to be
+// complete, diagnosing an incomplete one, and then performs
+// `LookupCppOperatorForOperands` with each operand as an `AsMappedPRValue`.
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
     -> SemIR::InstId;
@@ -36,6 +38,11 @@ enum class CppOperandCategory : uint8_t {
   // A Carbon value: a `const` prvalue of a class type and a prvalue of any
   // other type, as a value argument of a call to C++ is modeled.
   Value,
+  // A prvalue of the operand type as it maps to C++. Unlike `Value`, no
+  // `const` is added to a class type, so a non-const member operator that is
+  // unqualified or `&&`-qualified is viable. This is the model of the
+  // type-based `LookupCppOperator`.
+  AsMappedPRValue,
 };
 
 // An operand of a type-based C++ operator lookup.
@@ -44,16 +51,19 @@ struct CppOperatorOperand {
   CppOperandCategory category;
 };
 
-// Like the type-based `LookupCppOperator`, but each operand has the value
-// category that it names, rather than every operand being a non-const prvalue.
+// Looks up a C++ operator for one or two operands, each modeled with the value
+// category that it names, after any reference is removed from the mapped type.
 // The operand types are not completed here: an incomplete operand type is
 // passed to overload resolution as it is, so a caller that requires complete
-// types completes them first. Returns `None` if an operand type does not map
-// to C++ or if no candidate is viable. Returns `ErrorInst::InstId` after
-// diagnosing a deleted, ambiguous or unsupported operator. An inaccessible
-// operator is diagnosed and still returned. If the best candidate is a
-// built-in operator, returns what `TryBuildBuiltinOperator` builds; C++ has no
-// built-in `=` candidate for a class left operand.
+// types completes them first. Returns `None` if an operand type does not map to
+// C++ or if no candidate is viable. Returns `ErrorInst::InstId` after
+// diagnosing a deleted, ambiguous or unsupported operator, except that an
+// ambiguous lookup with one operand is not handled yet: the ambiguity
+// diagnostic indexes a second operand, out of bounds, which fails an assertion
+// in an assertions build and is undefined behaviour otherwise. An inaccessible
+// operator is diagnosed and still returned. If the best candidate is a built-in
+// operator, returns what `TryBuildBuiltinOperator` builds; C++ has no built-in
+// `=` candidate for a class left operand.
 auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
                                   Operator op,
                                   llvm::ArrayRef<CppOperatorOperand> operands)

@@ -964,8 +964,8 @@ struct Cell {
 };
 ''';
 
-// The left operand is diagnosed before any `operator=` is looked up. The second
-// error is from the direct assignment, which is still checked after the first.
+// The left operand is diagnosed before any `operator=` is looked up, and the
+// assignment is not checked further, so there is one error.
 fn F(c: const Cpp.Cell*) {
   // CHECK:STDERR:        ╭─┤ fail_const_left_operand.carbon:[[@LINE+17]]:3
   // CHECK:STDERR: ->     │   *c = 42;
@@ -985,6 +985,36 @@ fn F(c: const Cpp.Cell*) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   *c = 42;
+}
+
+// --- fail_const_left_operand_initializing_right.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct Cell {
+  ~Cell();
+  auto operator=(const Cell& other) -> Cell&;
+};
+auto MakeCell() -> Cell;
+''';
+
+// The right operand initializes a temporary with a destructor. The left operand
+// is diagnosed, and the right operand is not converted.
+fn F(c: const Cpp.Cell*) {
+  *c = Cpp.MakeCell();
+}
+
+// --- fail_incomplete_left_operand.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+class Fwd;
+''';
+
+fn F(p: Cpp.Fwd*, q: Cpp.Fwd*) {
+  *p = *q;
 }
 
 // --- fail_carbon_class_seen_by_cpp_without_copy.carbon

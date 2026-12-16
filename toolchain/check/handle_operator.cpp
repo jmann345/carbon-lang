@@ -303,13 +303,18 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
     -> bool {
   auto [rhs_node, rhs_id] = context.node_stack().PopExprWithNodeId();
   auto [lhs_node, lhs_id] = context.node_stack().PopExprWithNodeId();
-  bool assignable = CheckAssignable(context, lhs_node, lhs_id);
-  if (assignable && IsAssignmentTemplateDependent(context, lhs_id, rhs_id)) {
+  if (!CheckAssignable(context, lhs_node, lhs_id)) {
+    // The left operand was diagnosed, so the assignment is not checked
+    // further. The right operand is left unconverted, as in the template
+    // path.
+    context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
+    return true;
+  }
+  if (IsAssignmentTemplateDependent(context, lhs_id, rhs_id)) {
     context.node_stack().Push(
         node_id, AddAssignAction(context, node_id, lhs_id, rhs_id));
     return true;
-  } else if (assignable &&
-             SemIR::GetExprCategory(context.sem_ir(), lhs_id) ==
+  } else if (SemIR::GetExprCategory(context.sem_ir(), lhs_id) ==
                  SemIR::ExprCategory::DurableRef &&
              IsAssignedWithInterface(context, node_id, lhs_id, rhs_id)) {
     context.node_stack().Push(

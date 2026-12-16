@@ -157,7 +157,7 @@ deliberations are archived in git history at commit `cb7821735`.
     type gets a C++ witness: a C++ enum, a pointer, a Carbon class exported
     to C++ and a Carbon type with a C++ member keep their Carbon or prelude
     impl, or none.
--   Amended (2026-12-15, PR 117): in a template, an assignment whose left
+-   Amended (2026-12-16, PR 120): in a template, an assignment whose left
     operand has dependent category or whose operand type is
     template-dependent is decided per specific by an `AssignAction`, by the
     rules above and F-022 applied to the specific's operands, so a template

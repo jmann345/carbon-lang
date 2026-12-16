@@ -303,13 +303,13 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
     -> bool {
   auto [rhs_node, rhs_id] = context.node_stack().PopExprWithNodeId();
   auto [lhs_node, lhs_id] = context.node_stack().PopExprWithNodeId();
-  if (!CheckAssignable(context, lhs_node, lhs_id)) {
-    // Assigned directly below, as before.
-  } else if (IsAssignmentTemplateDependent(context, lhs_id, rhs_id)) {
+  bool assignable = CheckAssignable(context, lhs_node, lhs_id);
+  if (assignable && IsAssignmentTemplateDependent(context, lhs_id, rhs_id)) {
     context.node_stack().Push(
         node_id, AddAssignAction(context, node_id, lhs_id, rhs_id));
     return true;
-  } else if (SemIR::GetExprCategory(context.sem_ir(), lhs_id) ==
+  } else if (assignable &&
+             SemIR::GetExprCategory(context.sem_ir(), lhs_id) ==
                  SemIR::ExprCategory::DurableRef &&
              IsAssignedWithInterface(context, node_id, lhs_id, rhs_id)) {
     context.node_stack().Push(

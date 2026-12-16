@@ -244,6 +244,25 @@ struct Agg {
   E e;
 };
 
+// CHECK:STDERR:        ╷ ╭── included from: fail_param_rvalue_ref_from_struct_literal.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./param_rvalue_ref_aggregate.h:[[@LINE+18]]:26
+// CHECK:STDERR: ->     │ auto TakesAggRValue(Agg&&) -> void;
+// CHECK:STDERR:        ·                          ┳
+// CHECK:STDERR:        ·                          ┗━━┫ error: cannot implicitly convert expression of
+// CHECK:STDERR:        ·                          │  ┃        type `{.e: Cpp.E}` to `Cpp.Agg`
+// CHECK:STDERR:        ·                          │  ┃        [ConversionFailure]
+// CHECK:STDERR:        ·                          ╰────┤ initializing function parameter
+// CHECK:STDERR:        ·                          │    │ [InCallToFunctionParam]
+// CHECK:STDERR:        ·                          ╰──────┤ type `{.e: Cpp.E}` does not implement
+// CHECK:STDERR:        ·                                 │ interface `Core.ImplicitAs(Cpp.Agg)`
+// CHECK:STDERR:        ·                                 │ [MissingImplInMemberAccessInContext]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_param_rvalue_ref_from_struct_literal.carbon
+// CHECK:STDERR:        │   Cpp.TakesAggRValue({.e = {} as Cpp.E});
+// CHECK:STDERR:        ·                      ─────────┬────────
+// CHECK:STDERR:        ·                               ╰──┤ argument passed here [InCallArgForVarParam]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 auto TakesAggRValue(Agg&&) -> void;
 
 // --- fail_param_rvalue_ref_from_struct_literal.carbon

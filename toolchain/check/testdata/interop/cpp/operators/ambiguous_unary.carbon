@@ -245,6 +245,49 @@ fn G() {
   NegateAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
 }
 
+// --- fail_ambiguous_unary_erroneous_equivalence_and_mismatch.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "ambiguous.h";
+
+constraint NegatesTo(R: type) {
+  require impls Core.Negate where .Result = R;
+}
+
+// The equivalence from `NegatesTo` reads the failed `-` witness. The rewrite
+// on `Core.AddWith(i32)` does not, and fails on its own: `M + i32` is `M`,
+// not `U`.
+fn NegateViaAndAddPtr[
+    Result: type,
+    T: NegatesTo(Result) & (Core.AddWith(i32) where .Result = Result)](
+    unused r: Result*, unused p: T*) {}
+
+fn G() {
+  NegateViaAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
+}
+
+// --- fail_ambiguous_unary_erroneous_rewrite_and_mismatch.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "ambiguous.h";
+
+constraint AddsTo(R: type) {
+  require impls Core.AddWith(i32) where .Result = R;
+}
+
+// The rewrite on `Core.Negate` reads the failed `-` witness. The equivalence
+// from `AddsTo` does not, and fails on its own: `M + i32` is `M`, not `U`.
+fn NegateToAndAddPtr[
+    Result: type,
+    T: (Core.Negate where .Result = Result) & AddsTo(Result)](
+    unused r: Result*, unused p: T*) {}
+
+fn G() {
+  NegateToAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
+}
+
 // --- holdout.h
 
 // Prefix `++`: the member's implicit object parameter (`P&`) and the free

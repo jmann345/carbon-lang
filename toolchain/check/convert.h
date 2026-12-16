@@ -310,15 +310,6 @@ auto PerformTemplateInitialization(Context& context, SemIR::LocId loc_id,
                                    SemIR::InstId expr_id,
                                    ConversionTarget target) -> SemIR::InstId;
 
-// In a specific, materializes `expr_id` as a temporary if it is an initializer
-// whose storage argument is a splice of an action's result. Such an
-// initializer can be converted only by a target that has
-// `template_storage_args`; once materialized, it is an ephemeral reference
-// that any conversion accepts, and the action fills the storage argument's
-// result with a temporary. Otherwise returns `expr_id`.
-auto MaterializeIfSpliceStorageArg(Context& context, SemIR::LocId loc_id,
-                                   SemIR::InstId expr_id) -> SemIR::InstId;
-
 // In a specific, puts a temporary in each result for a storage argument of
 // `template_init_id` that is still empty. `result_ids[0]` is the action's own
 // result. `result_ids` has at most one element for each storage argument plus

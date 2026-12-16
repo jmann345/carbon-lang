@@ -11,6 +11,7 @@
 #include "common/map.h"
 #include "common/ostream.h"
 #include "common/set.h"
+#include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/base/canonical_value_store.h"
 #include "toolchain/base/int.h"
@@ -212,6 +213,19 @@ class Context {
   }
 
   auto global_init() -> GlobalInit& { return global_init_; }
+
+  // While an action is performed for a specific: the initializer of the
+  // template's body whose spliced storage arguments the action fills, and the
+  // results that receive their storage. A conversion that meets one of those
+  // storage arguments and is not given the results, such as the argument of a
+  // call that the action builds, uses them.
+  struct TemplateStorageArgs {
+    SemIR::InstId template_init_id = SemIR::InstId::None;
+    llvm::MutableArrayRef<SemIR::InstId> result_ids;
+  };
+  auto template_storage_args() -> TemplateStorageArgs& {
+    return template_storage_args_;
+  }
 
   auto imports() -> llvm::SmallVector<SemIR::InstId>& { return imports_; }
 
@@ -946,6 +960,9 @@ class Context {
 
   // State for global initialization.
   GlobalInit global_init_;
+
+  // See `template_storage_args()`.
+  TemplateStorageArgs template_storage_args_;
 
   // Instructions which are generated as a result of imports; both `ImportRef`s
   // and instructions they generate. For example, when a name reference resolves

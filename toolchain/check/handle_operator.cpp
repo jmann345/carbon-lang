@@ -2,6 +2,8 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include <utility>
+
 #include "toolchain/check/action.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
@@ -261,10 +263,13 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
                  SemIR::ExprCategory::DurableRef &&
              IsAssignedWithInterface(context, loc_id, lhs_id, rhs_id)) {
     lhs_block.InsertHere();
-    // A call can't convert an initializer whose storage is a splice, as for a
-    // parameter of class type passed by value, so materialize it first.
-    rhs_id = MaterializeIfSpliceStorageArg(context, loc_id, rhs_id);
+    // The call's argument conversion places the right operand's spliced
+    // storage, as for a parameter passed by value, as in concrete code.
+    auto outer_args = std::exchange(
+        context.template_storage_args(),
+        {.template_init_id = action.rhs_id, .result_ids = result_ids});
     result_ids[0] = BuildAssignWithCall(context, loc_id, lhs_id, rhs_id);
+    context.template_storage_args() = outer_args;
   } else {
     // A storage argument of the right operand that is a splice receives the
     // left operand in `result_ids`, so the template's body is not changed.
@@ -281,7 +286,12 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
     }
     AddInst<SemIR::Assign>(context, loc_id,
                            {.lhs_id = storage_id, .rhs_id = init_id});
-    result_ids[0] = storage_id;
+    // A spliced storage argument is an instruction of the template's body. The
+    // result must be one of this specific: the left operand, now in its slot.
+    result_ids[0] = context.insts().Is<SemIR::SpliceInst>(storage_id) ||
+                            context.insts().Is<SemIR::SpliceBlock>(storage_id)
+                        ? lhs_id
+                        : storage_id;
   }
   FillTemplateStorageArgs(context, specific_id, loc_id, target, action.rhs_id,
                           result_ids);

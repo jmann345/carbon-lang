@@ -188,6 +188,24 @@ static auto VisitAllTemporaryStorageArgs(
   }
 }
 
+// Returns the results that receive the storage of `init_id`'s storage argument
+// if it is one that the action being performed fills
+// (`Context::template_storage_args`). Otherwise returns an empty array.
+static auto GetActionStorageArgs(Context& context,
+                                 const ConversionTarget& target,
+                                 SemIR::InstId init_id)
+    -> llvm::MutableArrayRef<SemIR::InstId> {
+  auto [template_init_id, result_ids] = context.template_storage_args();
+  auto storage_arg_id = FindStorageArgForInitializer(context.sem_ir(), init_id);
+  bool found = false;
+  if (template_init_id.has_value() && storage_arg_id.has_value()) {
+    VisitAllTemporaryStorageArgs(
+        context, target, template_init_id,
+        [&](SemIR::InstId inst_id) { found |= inst_id == storage_arg_id; });
+  }
+  return found ? result_ids : llvm::MutableArrayRef<SemIR::InstId>();
+}
+
 // Materializes and returns a temporary initialized from the initializer
 // `init_id`. If `init_id` has a storage arg, it must be a `TemporaryStorage`;
 // if not, this function allocates one for it.
@@ -2948,8 +2966,13 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
         // Overwrite the initializer's storage argument with the inst currently
         // at target_.storage_id, if both are present and the storage argument
         // hasn't already been set.
+        auto storage_target = target_;
+        if (storage_target.template_storage_args.empty()) {
+          storage_target.template_storage_args =
+              GetActionStorageArgs(context_, target_, expr_id);
+        }
         auto new_storage_id =
-            OverwriteTemporaryStorageArg(sem_ir_, expr_id, target_);
+            OverwriteTemporaryStorageArg(sem_ir_, expr_id, storage_target);
 
         // If in-place initialization was requested, and it hasn't already
         // happened, ensure it happens now.
@@ -3166,21 +3189,6 @@ static auto CloneStorageAccessChain(Context& context, SemIR::LocId loc_id,
   return context.constant_values().GetInstId(context.constants().GetOrAdd(
       SemIR::InstValue{.type_id = SemIR::InstType::TypeId, .inst_id = block_id},
       SemIR::ConstantDependence::None));
-}
-
-auto MaterializeIfSpliceStorageArg(Context& context, SemIR::LocId loc_id,
-                                   SemIR::InstId expr_id) -> SemIR::InstId {
-  auto& sem_ir = context.sem_ir();
-  if (!SemIR::IsInitializerCategory(SemIR::GetExprCategory(sem_ir, expr_id))) {
-    return expr_id;
-  }
-  auto storage_arg_id = FindStorageArgForInitializer(sem_ir, expr_id);
-  if (!storage_arg_id.has_value() ||
-      GetStorageArgKind(sem_ir, storage_arg_id).kind !=
-          StorageArgKind::Splice) {
-    return expr_id;
-  }
-  return MaterializeTemporary(context, loc_id, expr_id);
 }
 
 auto GetTemplateInitActionType(Context& context, const ConversionTarget& target,
@@ -3817,6 +3825,13 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
   // have been inserted above, and we can use `storage_id` unchanged.
   auto storage_arg_id =
       SemIR::FindStorageArgForInitializer(context.sem_ir(), result_id);
+  // A spliced storage argument is an instruction of a template's body, filled
+  // with `storage_id` (`Context::template_storage_args`).
+  if (storage_arg_id.has_value() &&
+      GetStorageArgKind(context.sem_ir(), storage_arg_id).kind ==
+          StorageArgKind::Splice) {
+    storage_arg_id = SemIR::InstId::None;
+  }
   return {
       .storage_id = storage_arg_id.has_value() ? storage_arg_id : storage_id,
       .init_id = result_id};

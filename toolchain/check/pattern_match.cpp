@@ -1794,6 +1794,8 @@ auto MatchContext::DoVarPreWorkImpl(State state,
           // As in `Initialize`, the conversion may have written the storage
           // over a temporary storage argument. A storage argument of the
           // action's is the template's splice, which `storage_id` fills.
+          CARBON_CHECK(storage_arg_id == storage_id,
+                       "PROBE temporary overwrite reached");
           storage_id = storage_arg_id;
         }
         AddInst<SemIR::Assign>(context_, SemIR::LocId(entry.pattern_id),

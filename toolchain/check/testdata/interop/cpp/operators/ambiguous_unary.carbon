@@ -99,3 +99,59 @@ fn NegatePtr[T: Core.Negate](unused p: T*) {}
 fn H() {
   NegatePtr(Cpp.CreateU());
 }
+
+// --- holdout.h
+
+// Prefix `++`: the member's implicit object parameter (`P&`) and the free
+// function's parameter (`P&`) both bind an lvalue `P` by identity.
+struct P {
+  auto operator++() -> P&;
+};
+auto operator++(P&) -> P&;
+
+// Prefix `--`, both `const`, so that a prvalue `Q` binds both equally.
+struct Q {
+  auto operator--() const -> const Q&;
+};
+auto operator--(const Q&) -> const Q&;
+auto CreateQ() -> Q* _Nonnull;
+
+// No user-declared `operator-`; unary minus has only built-in candidates,
+// reached through two conversion functions that no candidate ranks apart.
+struct V {
+  operator int() const;
+  operator double() const;
+};
+
+// --- fail_holdout_ambiguous_inc_concrete.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "holdout.h";
+
+fn F() {
+  var p: Cpp.P = Cpp.P.P();
+  ++p;
+}
+
+// --- fail_holdout_ambiguous_dec_witness.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "holdout.h";
+
+fn DecPtr[T: Core.Dec](unused p: T*) {}
+
+fn G() {
+  DecPtr(Cpp.CreateQ());
+}
+
+// --- fail_holdout_ambiguous_builtin_negate.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "holdout.h";
+
+fn H(v: Cpp.V) {
+  -v;
+}

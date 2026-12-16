@@ -264,6 +264,44 @@ fn NegateViaAndAddPtr[
     unused r: Result*, unused p: T*) {}
 
 fn G() {
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_erroneous_equivalence_and_mismatch.carbon:[[@LINE+38]]:50
+  // CHECK:STDERR:        │ fn NegateViaAndAddPtr[
+  // CHECK:STDERR:        · ───────────┬──────────
+  // CHECK:STDERR:        ·            ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·               │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NegateViaAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
+  // CHECK:STDERR:        ·                                                  ┳
+  // CHECK:STDERR:        ·                                                  ┗━━┫ error: use of overloaded
+  // CHECK:STDERR:        ·                                                     ┃        operator '-' is
+  // CHECK:STDERR:        ·                                                     ┃        ambiguous (operand
+  // CHECK:STDERR:        ·                                                     ┃        type 'M')
+  // CHECK:STDERR:        ·                                                     ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./ambiguous.h
+  // CHECK:STDERR:        │   auto operator-() const -> M;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ auto operator-(const M&) -> M;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_erroneous_equivalence_and_mismatch.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        │ fn NegateViaAndAddPtr[
+  // CHECK:STDERR:        · ───────────┬──────────
+  // CHECK:STDERR:        ·            ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·               │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NegateViaAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot convert type `Cpp.M` into type implementing
+  // CHECK:STDERR:        · ┃        `Core.AddWith(i32) & NegatesTo(Cpp.U) where .(Core.AddWith(i32).Result) = Cpp.U`
+  // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NegateViaAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
 }
 
@@ -285,6 +323,43 @@ fn NegateToAndAddPtr[
     unused r: Result*, unused p: T*) {}
 
 fn G() {
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_erroneous_rewrite_and_mismatch.carbon:[[@LINE+37]]:49
+  // CHECK:STDERR:        │ fn NegateToAndAddPtr[
+  // CHECK:STDERR:        · ──────────┬──────────
+  // CHECK:STDERR:        ·           ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·              │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NegateToAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
+  // CHECK:STDERR:        ·                                                 ┳
+  // CHECK:STDERR:        ·                                                 ┗━━┫ error: use of overloaded
+  // CHECK:STDERR:        ·                                                    ┃        operator '-' is
+  // CHECK:STDERR:        ·                                                    ┃        ambiguous (operand
+  // CHECK:STDERR:        ·                                                    ┃        type 'M')
+  // CHECK:STDERR:        ·                                                    ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./ambiguous.h
+  // CHECK:STDERR:        │   auto operator-() const -> M;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ auto operator-(const M&) -> M;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_erroneous_rewrite_and_mismatch.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │ fn NegateToAndAddPtr[
+  // CHECK:STDERR:        · ──────────┬──────────
+  // CHECK:STDERR:        ·           ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·              │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NegateToAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.M` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Negate & AddsTo(Cpp.U) where .(Core.Negate.Result) = Cpp.U`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NegateToAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
 }
 

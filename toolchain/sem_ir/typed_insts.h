@@ -229,6 +229,26 @@ struct Assign {
   InstId rhs_id;
 };
 
+// An action that performs a simple assignment, `lhs = rhs`, in which the left
+// operand has dependent category or the type of an operand is
+// template-dependent.
+struct AssignAction {
+  static constexpr auto Kind = InstKind::AssignAction.Define<Parse::NodeId>(
+      {.ir_name = "assign_action",
+       .expr_category = ActionExprCategory(ExprCategory::Dependent),
+       .constant_kind = InstConstantKind::MultiInstAction,
+       .action_needs_specific_id = true,
+       .is_lowered = false});
+
+  // A tuple of InstTypes: one for the expression that the assignment produces,
+  // then one for each of the storage arguments in the right operand.
+  TypeId type_id;
+  // The left operand.
+  MetaInstId lhs_id;
+  // The right operand.
+  MetaInstId rhs_id;
+};
+
 // An associated constant declaration in an interface, such as `let T: type;`.
 struct AssociatedConstantDecl {
   static constexpr auto Kind =

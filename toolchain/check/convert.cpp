@@ -3845,6 +3845,8 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
   // have a storage argument that points to the possibly-rewritten storage
   // instruction, and we can use that. Otherwise, the storage access block will
   // have been inserted above, and we can use `storage_id` unchanged.
+  // `MatchContext::DoVarPreWorkImpl` repeats this for a `var` parameter that
+  // an action gives its storage, so change both together.
   auto storage_arg_id =
       SemIR::FindStorageArgForInitializer(context.sem_ir(), result_id);
   return {

@@ -99,6 +99,9 @@ to 120.
     rulebook R9 requires to be listed and disabled. `fork/tools/carbonbuild/` is
     still in the tree; step 1 was to retire it. Needs the owner-waiver label
     and a session whose repository scope includes `carbon-language/carbon-lang`.
+    Keep PR 126's golden for `fail_error_in_witness_table` in
+    `toolchain/check/testdata/facet/validate_rewrite_constraints.carbon`: one
+    error, where upstream also reports `ConversionFailureTypeToFacet`.
 4.  **macOS:** run `deep-verify` on a `trunk` later than `1e8949210` until its
     macOS job gets a runner.
 5.  **Root blockers (nothing out of scope, R1):**

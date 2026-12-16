@@ -314,9 +314,10 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
     context.node_stack().Push(
         node_id, AddAssignAction(context, node_id, lhs_id, rhs_id));
     return true;
-  } else if (SemIR::GetExprCategory(context.sem_ir(), lhs_id) ==
-                 SemIR::ExprCategory::DurableRef &&
-             IsAssignedWithInterface(context, node_id, lhs_id, rhs_id)) {
+  }
+  if (SemIR::GetExprCategory(context.sem_ir(), lhs_id) ==
+          SemIR::ExprCategory::DurableRef &&
+      IsAssignedWithInterface(context, node_id, lhs_id, rhs_id)) {
     context.node_stack().Push(
         node_id, BuildAssignWithCall(context, node_id, lhs_id, rhs_id));
     return true;

@@ -303,14 +303,17 @@ auto SpliceTemplateStorageArgs(Context& context, SemIR::LocId loc_id,
 
 // In a specific, converts `expr_id` to the initializer `target`, whose
 // `template_storage_args` receives the storage of each spliced storage
-// argument that the conversion fills.
+// argument that the conversion fills. As `Convert` does, it first diagnoses
+// an `expr_id` that names or holds a structural requirement and converts an
+// error in its place.
 auto PerformTemplateInitialization(Context& context, SemIR::LocId loc_id,
                                    SemIR::InstId expr_id,
                                    ConversionTarget target) -> SemIR::InstId;
 
 // In a specific, puts a temporary in each result for a storage argument of
 // `template_init_id` that is still empty. `result_ids[0]` is the action's own
-// result.
+// result. `result_ids` has at most one element for each storage argument plus
+// one; a storage argument beyond its end is skipped.
 auto FillTemplateStorageArgs(Context& context, SemIR::SpecificId specific_id,
                              SemIR::LocId loc_id,
                              const ConversionTarget& target,

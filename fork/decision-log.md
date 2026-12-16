@@ -280,6 +280,9 @@ deliberations are archived in git history at commit `cb7821735`.
     `a = {.x = 1, .y = 2};`, now points at its right operand.
 -   Upstream code gains a diagnostic note; no behaviour changes. A value or
     reference parameter already reports at the argument and is unchanged.
+-   The note is `Info`, not a primary label at the argument, because the
+    same scope also annotates diagnostics that are not about the argument's
+    type, such as `StructuralRequirementUsed`.
 -   Known redundancy: when the argument and the parameter share a location,
     as for the `var` parameter of an interface function called through a
     generic (`VarParam(w.f)`), the note repeats the error's range.

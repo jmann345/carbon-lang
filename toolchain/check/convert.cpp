@@ -3168,6 +3168,98 @@ static auto CloneStorageAccessChain(Context& context, SemIR::LocId loc_id,
       SemIR::ConstantDependence::None));
 }
 
+auto GetTemplateInitActionType(Context& context, const ConversionTarget& target,
+                               SemIR::InstId init_id) -> SemIR::TypeId {
+  int32_t num_storage_args = 0;
+  VisitAllTemporaryStorageArgs(
+      context, target, init_id,
+      [&](SemIR::InstId /*inst_id*/) { ++num_storage_args; });
+  llvm::SmallVector<SemIR::InstId> action_type_elements_id(
+      num_storage_args + 1, SemIR::InstType::TypeInstId);
+  return GetTupleType(context, action_type_elements_id);
+}
+
+auto SpliceTemplateStorageArgs(Context& context, SemIR::LocId loc_id,
+                               const ConversionTarget& target,
+                               SemIR::InstId init_id, SemIR::InstId action_id)
+    -> SemIR::InstId {
+  // Extract the first result: this is the instruction that performs the
+  // initialization and produces the result.
+  int32_t index = 0;
+  auto result_id = AddTemplateConstantInstToEvalBlock<SemIR::TupleAccess>(
+      context, loc_id,
+      {.type_id = SemIR::InstType::TypeId,
+       .tuple_id = action_id,
+       .index = SemIR::ElementIndex(index++)});
+
+  // Walk the initializer, find all storage arguments, and replace each of
+  // them with a splice.
+  VisitAllTemporaryStorageArgs(
+      context, target, init_id, [&](SemIR::InstId storage_arg_id) {
+        // Find the storage instructions in the action result.
+        auto storage_inst_id =
+            AddTemplateConstantInstToEvalBlock<SemIR::TupleAccess>(
+                context, loc_id,
+                {.type_id = SemIR::InstType::TypeId,
+                 .tuple_id = action_id,
+                 .index = SemIR::ElementIndex(index++)});
+
+        // Create new storage and replace the current storage argument with
+        // it.
+        auto type_id = context.insts().Get(storage_arg_id).type_id();
+        auto storage_id =
+            target.storage_access_block->AddInst<SemIR::SpliceInst>(
+                loc_id, {.type_id = type_id, .inst_id = storage_inst_id});
+        target.storage_access_block->MergeReplacing(storage_arg_id, storage_id);
+      });
+  return result_id;
+}
+
+auto PerformTemplateInitialization(Context& context, SemIR::LocId loc_id,
+                                   SemIR::InstId expr_id,
+                                   ConversionTarget target) -> SemIR::InstId {
+  // As in `Convert`.
+  if (!CheckValueIsNotStructuralRequirement(context, loc_id, expr_id,
+                                            /*diagnose=*/true)) {
+    expr_id = SemIR::ErrorInst::InstId;
+  }
+  expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
+  expr_id = PerformUserDefinedConversion(context, loc_id, expr_id, target);
+  return PerformCategoryConversion(context, loc_id, expr_id, target);
+}
+
+auto FillTemplateStorageArgs(Context& context, SemIR::SpecificId specific_id,
+                             SemIR::LocId loc_id,
+                             const ConversionTarget& target,
+                             SemIR::InstId template_init_id,
+                             llvm::MutableArrayRef<SemIR::InstId> result_ids)
+    -> void {
+  int next_result_index = 1;
+  VisitAllTemporaryStorageArgs(
+      context, target, template_init_id, [&](SemIR::InstId storage_arg_id) {
+        // TODO: We shouldn't need to do this. Instead, we should turn off
+        // rewriting of `action.inst_id` and map into the specific ourselves
+        // where needed.
+        if (next_result_index >= static_cast<int>(result_ids.size())) {
+          return;
+        }
+        if (!result_ids[next_result_index].has_value()) {
+          // The storage argument is an instruction of the generic, whose
+          // type can be symbolic there, such as a Carbon generic call's `T`
+          // result stored into a member of `Cpp.Box(T)`; the temporary has
+          // its type in this specific.
+          result_ids[next_result_index] =
+              AddInstInNoBlock<SemIR::TemporaryStorage>(
+                  context,
+                  GetInstLocationOrFallback(context, storage_arg_id, loc_id),
+                  {.type_id = SemIR::GetTypeOfInstInSpecific(
+                       context.sem_ir(), specific_id, storage_arg_id)});
+        }
+        ++next_result_index;
+      });
+  CARBON_CHECK(next_result_index == static_cast<int>(result_ids.size()));
+}
+
 // If the conversion from `expr_id` to `target` is template-dependent, adds and
 // returns a conversion action. Otherwise, returns InstId::None.
 static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
@@ -3203,15 +3295,7 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
   // nested storage arguments within the initializer, but we don't know what to
   // update them to yet, so create placeholders.
   if (target.storage_id.has_value()) {
-    // Compute the return type of the action: this is a tuple of N+1 InstTypes,
-    // where N is the number of storage arguments in the initializer.
-    int32_t num_storage_args = 0;
-    VisitAllTemporaryStorageArgs(
-        context, target, expr_id,
-        [&](SemIR::InstId /*inst_id*/) { ++num_storage_args; });
-    llvm::SmallVector<SemIR::InstId> action_type_elements_id(
-        num_storage_args + 1, SemIR::InstType::TypeInstId);
-    auto action_type_id = GetTupleType(context, action_type_elements_id);
+    auto action_type_id = GetTemplateInitActionType(context, target, expr_id);
 
     // The action carries its own copy of the
     // instructions that compute `target.storage_id` from the pending storage
@@ -3242,36 +3326,8 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
       return action_id;
     }
 
-    // Extract the first result: this is the instruction that performs the
-    // initialization and produces the result.
-    int32_t index = 0;
-    auto result_id = AddTemplateConstantInstToEvalBlock<SemIR::TupleAccess>(
-        context, loc_id,
-        {.type_id = SemIR::InstType::TypeId,
-         .tuple_id = action_id,
-         .index = SemIR::ElementIndex(index++)});
-
-    // Walk the initializer, find all storage arguments, and replace each of
-    // them with a splice.
-    VisitAllTemporaryStorageArgs(
-        context, target, expr_id, [&](SemIR::InstId storage_arg_id) {
-          // Find the storage instructions in the action result.
-          auto storage_inst_id =
-              AddTemplateConstantInstToEvalBlock<SemIR::TupleAccess>(
-                  context, loc_id,
-                  {.type_id = SemIR::InstType::TypeId,
-                   .tuple_id = action_id,
-                   .index = SemIR::ElementIndex(index++)});
-
-          // Create new storage and replace the current storage argument with
-          // it.
-          auto type_id = context.insts().Get(storage_arg_id).type_id();
-          auto storage_id =
-              target.storage_access_block->AddInst<SemIR::SpliceInst>(
-                  loc_id, {.type_id = type_id, .inst_id = storage_inst_id});
-          target.storage_access_block->MergeReplacing(storage_arg_id,
-                                                      storage_id);
-        });
+    auto result_id =
+        SpliceTemplateStorageArgs(context, loc_id, target, expr_id, action_id);
     return AddSpliceInst(context, result_id, target_type_inst_id);
   }
 
@@ -3476,46 +3532,13 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
                              .storage_access_block = &target_block,
                              .template_storage_args = result_ids};
 
-  // Form a specific initializer and initialize from it.
+  // Form a specific initializer and initialize from it. As a side effect,
+  // this will update `result_ids` to refer to parts of storage_id.
   auto expr_id = AddSpecificInst(context, action.init_id, specific_id);
-  // Fork (SC-1, D-SC-20): as in `Convert`.
-  if (!CheckValueIsNotStructuralRequirement(context, loc_id, expr_id,
-                                            /*diagnose=*/true)) {
-    expr_id = SemIR::ErrorInst::InstId;
-  }
-
-  // Perform the initialization. As a side effect, this will update
-  // `result_ids` to refer to parts of storage_id.
-  expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
-  expr_id = PerformUserDefinedConversion(context, loc_id, expr_id, target);
-  result_ids[0] = PerformCategoryConversion(context, loc_id, expr_id, target);
-
-  // Put a temporary in any storage argument that we didn't explicitly
-  // initialize.
-  int next_result_index = 1;
-  VisitAllTemporaryStorageArgs(
-      context, target, action.init_id, [&](SemIR::InstId storage_arg_id) {
-        // TODO: We shouldn't need to do this. Instead, we should turn off
-        // rewriting of `action.inst_id` and map into the specific ourselves
-        // where needed.
-        if (next_result_index >= static_cast<int>(result_ids.size())) {
-          return;
-        }
-        if (!result_ids[next_result_index].has_value()) {
-          // The storage argument is an instruction of the generic, whose
-          // type can be symbolic there, such as a Carbon generic call's `T`
-          // result stored into a member of `Cpp.Box(T)`; the temporary has
-          // its type in this specific.
-          result_ids[next_result_index] =
-              AddInstInNoBlock<SemIR::TemporaryStorage>(
-                  context,
-                  GetInstLocationOrFallback(context, storage_arg_id, loc_id),
-                  {.type_id = SemIR::GetTypeOfInstInSpecific(
-                       context.sem_ir(), specific_id, storage_arg_id)});
-        }
-        ++next_result_index;
-      });
-  CARBON_CHECK(next_result_index == static_cast<int>(result_ids.size()));
+  result_ids[0] =
+      PerformTemplateInitialization(context, loc_id, expr_id, target);
+  FillTemplateStorageArgs(context, specific_id, loc_id, target, action.init_id,
+                          result_ids);
 
   return result_ids;
 }

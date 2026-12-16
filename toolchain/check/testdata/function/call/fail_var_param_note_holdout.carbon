@@ -21,6 +21,46 @@ class C {
   impl as J {
     // A compiler-made thunk forwards the interface's `b: bool` into the `var`
     // parameter `b: Self`, whose initialization fails.
+    // CHECK:STDERR:        ╭─┤ fail_thunk_into_var_param.carbon:[[@LINE+40]]:22
+    // CHECK:STDERR:        │ interface J { fn F(self: bool, b: bool) -> bool; }
+    // CHECK:STDERR:        ·               ─┬────────────────────────────────
+    // CHECK:STDERR:        ·                ╰──┤ while building thunk to match the signature of this function
+    // CHECK:STDERR:        ·                   │ [ThunkSignature]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     fn F(self: bool, var b: Self) -> bool;
+    // CHECK:STDERR:        ·     ─────────────────┳━━━━━━━━━━──────────
+    // CHECK:STDERR:        ·                      ┗━━┫ error: cannot implicitly convert expression of type
+    // CHECK:STDERR:        ·                      │  ┃        `bool` to `C`
+    // CHECK:STDERR:        ·                      │  ┃        [ConversionFailure]
+    // CHECK:STDERR:        ·                      ╰────┤ argument passed here [InCallArgForVarParam]
+    // CHECK:STDERR:        ·                      ╰──────┤ initializing function parameter
+    // CHECK:STDERR:        ·                      │      │ [InCallToFunctionParam]
+    // CHECK:STDERR:        ·                      ╰────────┤ type `bool` does not implement interface
+    // CHECK:STDERR:        ·                               │ `Core.ImplicitAs(C)`
+    // CHECK:STDERR:        ·                               │ [MissingImplInMemberAccessInContext]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    // CHECK:STDERR: ->     ╭─┤ fail_imported_var_param.carbon
+    // CHECK:STDERR:        · ┗━━┫ error: cannot implicitly convert expression of type `Core.FloatLiteral` to
+    // CHECK:STDERR:        ·    ┃        `i32`
+    // CHECK:STDERR:        ·    ┃        [ConversionFailure]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR:        │   TakeVar(1.0);
+    // CHECK:STDERR:        ·           ─┬─
+    // CHECK:STDERR:        ·            ╰──┤ argument passed here [InCallArgForVarParam]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR:        ├─┤ fail_imported_var_param.carbon
+    // CHECK:STDERR:        · ╰──┤ type `Core.FloatLiteral` does not implement interface
+    // CHECK:STDERR:        ·    │ `Core.ImplicitAs(i32)`
+    // CHECK:STDERR:        ·    │ [MissingImplInMemberAccessInContext]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR:        ├─┤ var_param_lib.carbon
+    // CHECK:STDERR:        │ fn TakeVar(unused var a: i32) {}
+    // CHECK:STDERR:        ·                   ─────┬────
+    // CHECK:STDERR:        ·                        ╰──┤ initializing function parameter
+    // CHECK:STDERR:        ·                           │ [InCallToFunctionParam]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
     fn F(self: bool, var b: Self) -> bool;
   }
 }
@@ -48,5 +88,11 @@ library "[[@TEST_NAME]]";
 fn G(unused var a: i32) {}
 
 fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_error_argument_to_var_param.carbon:[[@LINE+6]]:5
+  // CHECK:STDERR: ->     │   G(undeclared);
+  // CHECK:STDERR:        ·     ━━━━━┳━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: name `undeclared` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   G(undeclared);
 }

@@ -97,6 +97,15 @@ struct C { ~C(); static auto Make() -> C; };
 ''';
 
 fn UseConcrete() {
+  // CHECK:STDERR:        ╭─┤ fail_dependent_initializer_no_conversion.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR: ->     │   var unused b: Cpp.B = Cpp.C.Make();
+  // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot implicitly convert expression of type `Cpp.C` to `Cpp.B`
+  // CHECK:STDERR:        ·      │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·      ╰────┤ type `Cpp.C` does not implement interface `Core.ImplicitAs(Cpp.B)`
+  // CHECK:STDERR:        ·           │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   var unused b: Cpp.B = Cpp.C.Make();
 }
 
@@ -105,5 +114,18 @@ fn F(template T: type) {
 }
 
 fn UseTemplate() {
+  // CHECK:STDERR:        ╭─┤ fail_dependent_initializer_no_conversion.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │   var unused b: Cpp.B = T.Make();
+  // CHECK:STDERR:        ·   ─────┬─────────────
+  // CHECK:STDERR:        ·        ╰──┤ cannot implicitly convert expression of type `Cpp.C` to `Cpp.B`
+  // CHECK:STDERR:        ·        │  │ [ConversionFailure]
+  // CHECK:STDERR:        ·        ╰────┤ type `Cpp.C` does not implement interface `Core.ImplicitAs(Cpp.B)`
+  // CHECK:STDERR:        ·             │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(Cpp.C);
+  // CHECK:STDERR:        ·   ┳
+  // CHECK:STDERR:        ·   ┗━━┫ error: unable to monomorphize specific `F(Cpp.C)` [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   F(Cpp.C);
 }

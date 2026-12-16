@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-15T18:46:16.058393+00:00",
+  "generated": "2026-12-16T11:14:56.159989+00:00",
   "toolchain": "/home/runner/work/_temp/conformance-toolchain/carbon_toolchain-0.0.0-0.dev/lib/carbon/carbon-busybox",
   "extra_compile_args": [
     "--verify-llvm-ir"
   ],
-  "elapsed_seconds": 63.0,
+  "elapsed_seconds": 93.5,
   "totals": {
-    "PASS": 235,
+    "PASS": 236,
     "COMPILE-FAIL": 0,
     "LINK-FAIL": 0,
     "RUN-FAIL": 0,
@@ -801,6 +801,14 @@
       "status": "PASS",
       "detail": "",
       "differential": false,
+      "external_build": false
+    },
+    {
+      "path": "interop/cpp_assign_template_diff.carbon",
+      "bullet": "Type system: C++ interop \u2014 synthesizing Carbon overloads for imported C++ types",
+      "status": "PASS",
+      "detail": "",
+      "differential": true,
       "external_build": false
     },
     {
@@ -2099,6 +2107,7 @@
       "status": "PASS",
       "gap_status": "PARTIAL",
       "programs": [
+        "interop/cpp_assign_template_diff.carbon",
         "interop/cpp_assign_with_generic_diff.carbon",
         "interop/cpp_operator_assign_copy_move.carbon",
         "interop/cpp_operator_import_arithmetic.carbon",

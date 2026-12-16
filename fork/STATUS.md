@@ -22,8 +22,8 @@ Last updated: 2026-12-16
 | Authoritative CI gate | GitHub-hosted `.github/workflows/fork_ci.yaml` (`Gate Result`); it is the only active workflow, the other 14 are `disabled_manually` (API, 2026-12-14) |
 | Branch protection (`trunk`) | Ruleset enabled (API, 2026-12-14): `Gate Result` required on an up-to-date branch, merge commits only, no deletion, no force push |
 | Pull-request policy | The size, age and in-flight caps of rulebook R4, checked by the lint job with the base revision's `fork/ci/check_pr_policy.py` |
-| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `235 PASS / 0 FAIL / 12 SKIP` over 247 programs, from the gate run `49614475949` on the head `d47fbd672` of PR 114, whose tree `trunk` `770fde569` merged unchanged (Bazel job `152793029744`, generated 2026-12-15T18:46:16Z, SHA-256 `9ea850fc…`), read from the job log |
-| Measured on `trunk` `770fde569` | `235 PASS / 0 FAIL / 12 SKIP` over 247 programs and 95 of 95 Bazel tests, in the gate run `49614475949` on the same tree (job `152793029744`, 2026-12-15); 51 of 56 gap-analysis bullets PASS |
+| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `236 PASS / 0 FAIL / 12 SKIP` over 248 programs, from the gate run `49777821893` on the head `4d7fc0f7e` of PR 122, whose tree `trunk` `a6aaeb358` merged unchanged (Bazel job `153353670901`, generated 2026-12-16T11:14:56Z, SHA-256 `24dfe0f2…`), read from the job log; the program added since the last refresh is PR 120's `interop/cpp_assign_template_diff.carbon` |
+| Measured on `trunk` `a6aaeb358` | `236 PASS / 0 FAIL / 12 SKIP` over 248 programs and 95 of 95 Bazel tests, in the gate run `49777821893` on the same tree (job `153353670901`, 2026-12-16); 51 of 56 gap-analysis bullets PASS |
 | `deep-verify`, Linux | Green in run `49494340309` on `trunk` `9cd3a1c47` (job `152368466815`, 2026-12-15): ASan 88 of 88 tests, `-c opt` 55 of 55 tests, `--optimize=speed` conformance `229 / 0 / 14` |
 | `deep-verify`, macOS | Green in run `49229241459` on `trunk` `1e8949210`, the merge of PR 99 (job `151449003558`, 52 of 52 tests, 2026-12-14). No later `trunk` commit is measured: the macOS job got no hosted runner in run `49242727170` (two attempts), in run `49260265373` on `trunk` `6be1c8418` (job `151552205060`, cancelled) and in run `49494340309` on `trunk` `9cd3a1c47` (job `152368467406`, cancelled after 15 minutes with no step run) |
 | `autoupdate` | In use on pull-request branches. Since PR 108 (`5d09cf0bf`) the job also prints the patch, gzip-compressed and base64-encoded with its SHA-256, into the job log, and the Bazel job prints the scoreboard the same way, so a session that cannot download artifacts reads them from `actions/jobs/<id>/logs` (`fork/process.md`). The author applies the patch unedited |
@@ -39,10 +39,12 @@ Last updated: 2026-12-16
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
 PR 111 (`065de6b38`), PR 112 (`0b6686afe`), PR 113 (`efbd06eff`), PR 114
-(`770fde569`) and PR 115 (`5f6674835`). The 14 pull requests opened from
-2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
-2026-12-15, past the 168-hour age cap; work still wanted is cut again under the
-caps (action 6).
+(`770fde569`) and PR 115 (`5f6674835`). Landed on 2026-12-16: PR 118
+(`80460c210`), PR 119 (`662f71def`), PR 120 (`66701a559`), PR 121 (`f26c75974`)
+and PR 122 (`a6aaeb358`). The 14 pull requests opened from 2026-12-01 to
+2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on 2026-12-15,
+past the 168-hour age cap; work still wanted is cut again under the caps
+(action 6).
 
 ## Prioritized Next Actions
 
@@ -64,14 +66,16 @@ caps (action 6).
     calls as the concrete statement, apart from destruction, for a C++ by-value
     constructor with a move-only and with a copy-only argument type and for
     `ImplicitAs.Convert(var self: Self)`, also from inside another template's
-    specific and for two specifics of one template; an invalid conversion gets
-    one error, at instantiation. Untested: whether concrete code, when the
-    lookup for the operands as written finds no candidate, reaches the witness
-    built for a value operand. Next: one type-based C++ operator lookup in place
-    of the two that `operators.cpp` now has. Code Review 2 of PR 105 left three
-    follow-ups: point the aggregate error at the operand, report one error
-    rather than two on a `const` left operand, and test `*p = *q` on a
-    forward-declared C++ class.
+    specific and for two specifics of one template
+    (`var_param_storage_dependent_holdout_lowering.carbon`); an invalid
+    conversion gets one error, at instantiation
+    (`var_param_storage_dependent_holdout.carbon`). Untested: whether concrete
+    code, when the lookup for the operands as written finds no candidate,
+    reaches the witness built for a value operand. Next: one type-based C++
+    operator lookup in place of the two that `operators.cpp` now has. Code
+    Review 2 of PR 105 left three follow-ups: point the aggregate error at the
+    operand, report one error rather than two on a `const` left operand, and
+    test `*p = *q` on a forward-declared C++ class.
 2.  **Witness builders on incomplete C++ classes:** PR 112 landed. The
     three upstream builders that read members of a class that nothing
     completes (`BuildCppUnsafeDerefWitness`, `BuildDefaultWitness`,

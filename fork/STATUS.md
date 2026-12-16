@@ -93,6 +93,9 @@ to 120.
     parameter fails, which covers a C++ `T&&` parameter such as that of the
     implicit move `operator=`: the struct-literal error on a C++ aggregate
     stays at the class and now also marks the right operand (F-027).
+    Untested and open: when initializing a `var` parameter of an imported
+    function fails, the error has no source line of its own; the note marks
+    the argument (`function/call/fail_var_param_note_holdout.carbon`).
 2.  **Witness builders on incomplete C++ classes:** PR 112 landed. The
     three upstream builders that read members of a class that nothing
     completes (`BuildCppUnsafeDerefWitness`, `BuildDefaultWitness`,

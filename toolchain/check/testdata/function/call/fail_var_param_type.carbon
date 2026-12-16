@@ -34,4 +34,3 @@ fn F() {
   // marks the argument.
   G(1.0);
 }
-

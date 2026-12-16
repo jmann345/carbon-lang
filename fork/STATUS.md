@@ -63,12 +63,14 @@ caps (action 6).
     by-value parameter of the call that a conversion builds lowers to the same
     calls as the concrete statement, apart from destruction, for a C++ by-value
     constructor with a move-only and with a copy-only argument type and for
-    `ImplicitAs.Convert(var self: Self)`. Untested: whether concrete code, when
-    the lookup for the operands as written finds no candidate, reaches the
-    witness built for a value operand. Next: one type-based C++ operator lookup
-    in place of the two that `operators.cpp` now has. Code Review 2 of PR 105
-    left three follow-ups: point the aggregate error at the operand, report one
-    error rather than two on a `const` left operand, and test `*p = *q` on a
+    `ImplicitAs.Convert(var self: Self)`, also from inside another template's
+    specific and for two specifics of one template; an invalid conversion gets
+    one error, at instantiation. Untested: whether concrete code, when the
+    lookup for the operands as written finds no candidate, reaches the witness
+    built for a value operand. Next: one type-based C++ operator lookup in place
+    of the two that `operators.cpp` now has. Code Review 2 of PR 105 left three
+    follow-ups: point the aggregate error at the operand, report one error
+    rather than two on a `const` left operand, and test `*p = *q` on a
     forward-declared C++ class.
 2.  **Witness builders on incomplete C++ classes:** PR 112 landed. The
     three upstream builders that read members of a class that nothing

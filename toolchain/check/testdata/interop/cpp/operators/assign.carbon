@@ -262,7 +262,7 @@ fn F(ref a: Cpp.N, t: (i32, i32)) {
 library "[[@TEST_NAME]]";
 
 import Cpp inline '''c++
-// CHECK:STDERR:        ╭─┤ fail_todo_struct_literal_to_aggregate.carbon:[[@LINE+12]]:8
+// CHECK:STDERR:        ╭─┤ fail_todo_struct_literal_to_aggregate.carbon:[[@LINE+16]]:8
 // CHECK:STDERR: ->     │ struct P {
 // CHECK:STDERR:        ·        ┳
 // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type
@@ -272,6 +272,10 @@ import Cpp inline '''c++
 // CHECK:STDERR:        ·        ╰──────┤ type `{.x: Core.IntLiteral, .y: Core.IntLiteral}` does not
 // CHECK:STDERR:        ·               │ implement interface `Core.ImplicitAs(Cpp.P)`
 // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   a = {.x = 1, .y = 2};
+// CHECK:STDERR:        ·       ────────┬───────
+// CHECK:STDERR:        ·               ╰──┤ argument passed here [InCallArgForVarParam]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 struct P {

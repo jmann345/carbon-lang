@@ -238,9 +238,10 @@ fn F() {
 
 // --- param_rvalue_ref_aggregate.h
 
+struct E {};
+
 struct Agg {
-  int x;
-  int y;
+  E e;
 };
 
 auto TakesAggRValue(Agg&&) -> void;
@@ -254,7 +255,7 @@ import Cpp library "param_rvalue_ref_aggregate.h";
 fn F() {
   // A `T&&` parameter is a `var` parameter, which is initialized at the
   // parameter's location, so a note marks the argument.
-  Cpp.TakesAggRValue({.x = 1, .y = 2});
+  Cpp.TakesAggRValue({.e = {} as Cpp.E});
 }
 
 // ============================================================================

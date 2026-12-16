@@ -75,7 +75,7 @@ fn F(ref p: Cpp.Pt, t: (i32, i32)) {
 library "[[@TEST_NAME]]";
 
 import Cpp inline '''c++
-// CHECK:STDERR:        ╭─┤ fail_todo_tuple_object_selects_cpp_aggregate_over_carbon_impl.carbon:[[@LINE+12]]:8
+// CHECK:STDERR:        ╭─┤ fail_todo_tuple_object_selects_cpp_aggregate_over_carbon_impl.carbon:[[@LINE+16]]:8
 // CHECK:STDERR: ->     │ struct P {
 // CHECK:STDERR:        ·        ┳
 // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type `(i32, i32)` to
@@ -85,6 +85,10 @@ import Cpp inline '''c++
 // CHECK:STDERR:        ·        ╰──────┤ type `(i32, i32)` does not implement interface
 // CHECK:STDERR:        ·               │ `Core.ImplicitAs(Cpp.P)`
 // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   a = t;
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ argument passed here [InCallArgForVarParam]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 struct P {

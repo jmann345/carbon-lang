@@ -1239,7 +1239,7 @@ fn VarParam(var x: typeof(HasN.N)) { Ref(ref x); }
 
 fn CallVarParam() {
   var w: W;
-  // CHECK:STDERR:        ╭─┤ fail_requirement_typeof_value.carbon:[[@LINE+17]]:12
+  // CHECK:STDERR:        ╭─┤ fail_requirement_typeof_value.carbon:[[@LINE+18]]:12
   // CHECK:STDERR:        │   fn N() -> i32;
   // CHECK:STDERR:        ·   ───────┬──────
   // CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
@@ -1252,8 +1252,9 @@ fn CallVarParam() {
   // CHECK:STDERR: ->     │   VarParam(w.f);
   // CHECK:STDERR:        ·            ┳━━
   // CHECK:STDERR:        ·            ┗━━┫ error: requirement `N` of template constraint `HasN` can only be
-  // CHECK:STDERR:        ·               ┃        used through a type that satisfies it
-  // CHECK:STDERR:        ·               ┃        [StructuralRequirementUsed]
+  // CHECK:STDERR:        ·            │  ┃        used through a type that satisfies it
+  // CHECK:STDERR:        ·            │  ┃        [StructuralRequirementUsed]
+  // CHECK:STDERR:        ·            ╰────┤ argument passed here [InCallArgForVarParam]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   VarParam(w.f);

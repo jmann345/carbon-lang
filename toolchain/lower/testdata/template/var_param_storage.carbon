@@ -125,12 +125,12 @@ fn UseTemplate() -> i32 {
 // CHECK:STDOUT: define void @_CUseConcrete.Main() #0 !dbg !13 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %b.var = alloca [1 x i8], align 1, !dbg !14
-// CHECK:STDOUT:   %.loc9_29.1.temp = alloca [1 x i8], align 1, !dbg !15
+// CHECK:STDOUT:   %.loc15_29.1.temp = alloca [1 x i8], align 1, !dbg !15
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !14
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc9_29.1.temp), !dbg !15
-// CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %.loc9_29.1.temp), !dbg !15
-// CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk._(ptr %.loc9_29.1.temp, ptr %b.var), !dbg !14
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.e885b4b34ded440e(ptr %.loc9_29.1.temp), !dbg !15
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_29.1.temp), !dbg !15
+// CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %.loc15_29.1.temp), !dbg !15
+// CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk._(ptr %.loc15_29.1.temp, ptr %b.var), !dbg !14
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.e885b4b34ded440e(ptr %.loc15_29.1.temp), !dbg !15
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.b993e18582fc56e0(ptr %b.var), !dbg !14
 // CHECK:STDOUT:   ret void, !dbg !17
 // CHECK:STDOUT: }
@@ -339,12 +339,12 @@ fn UseTemplate() -> i32 {
 // CHECK:STDOUT: !9 = !{null, !8}
 // CHECK:STDOUT: !10 = !DISubroutineType(types: !9)
 // CHECK:STDOUT: !13 = distinct !DISubprogram(name: "UseConcrete", linkageName: "_CUseConcrete.Main", scope: null, file: !4, line: 8, type: !7, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !14 = !DILocation(line: 9, column: 3, scope: !13)
-// CHECK:STDOUT: !15 = !DILocation(line: 9, column: 18, scope: !13)
+// CHECK:STDOUT: !14 = !DILocation(line: 15, column: 3, scope: !13)
+// CHECK:STDOUT: !15 = !DILocation(line: 15, column: 18, scope: !13)
 // CHECK:STDOUT: !17 = !DILocation(line: 8, column: 1, scope: !13)
-// CHECK:STDOUT: !18 = distinct !DISubprogram(name: "UseTemplate", linkageName: "_CUseTemplate.Main", scope: null, file: !4, line: 16, type: !7, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !19 = !DILocation(line: 17, column: 3, scope: !18)
-// CHECK:STDOUT: !20 = !DILocation(line: 16, column: 1, scope: !18)
+// CHECK:STDOUT: !18 = distinct !DISubprogram(name: "UseTemplate", linkageName: "_CUseTemplate.Main", scope: null, file: !4, line: 28, type: !7, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !19 = !DILocation(line: 29, column: 3, scope: !18)
+// CHECK:STDOUT: !20 = !DILocation(line: 28, column: 1, scope: !18)
 // CHECK:STDOUT: !21 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
 // CHECK:STDOUT: !22 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.e885b4b34ded440e", scope: null, file: !21, line: 36, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !28)
 // CHECK:STDOUT: !23 = !DILocalVariable(arg: 1, scope: !22, type: !8)
@@ -356,10 +356,10 @@ fn UseTemplate() -> i32 {
 // CHECK:STDOUT: !33 = !DILocation(line: 38, column: 5, scope: !29)
 // CHECK:STDOUT: !34 = !DILocation(line: 36, column: 1, scope: !29)
 // CHECK:STDOUT: !35 = !{!30}
-// CHECK:STDOUT: !36 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.a4574bdcfae803ef", scope: null, file: !4, line: 12, type: !7, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !37 = !DILocation(line: 13, column: 3, scope: !36)
-// CHECK:STDOUT: !38 = !DILocation(line: 13, column: 14, scope: !36)
-// CHECK:STDOUT: !40 = !DILocation(line: 12, column: 1, scope: !36)
+// CHECK:STDOUT: !36 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.a4574bdcfae803ef", scope: null, file: !4, line: 18, type: !7, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !37 = !DILocation(line: 25, column: 3, scope: !36)
+// CHECK:STDOUT: !38 = !DILocation(line: 25, column: 14, scope: !36)
+// CHECK:STDOUT: !40 = !DILocation(line: 18, column: 1, scope: !36)
 // CHECK:STDOUT: !41 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !42 = !{!"omnipotent char", !41, i64 0}
 // CHECK:STDOUT: !43 = !{!"any pointer", !42, i64 0}

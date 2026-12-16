@@ -1773,9 +1773,8 @@ auto MatchContext::DoVarPreWorkImpl(State state,
               GetActionStorageArgs(context_, scrutinee_id);
           !action_storage_args.empty()) {
         // An action performed in a specific is building this call, and the
-        // argument's storage argument is one of the action's: the action's
-        // result receives this parameter's storage, and the parameter is that
-        // storage, not the template's splice.
+        // argument has a storage argument of the action's: the action's result
+        // receives this parameter's storage.
         auto init_id =
             Convert(context_, SemIR::LocId(entry.pattern_id), scrutinee_id,
                     {.kind = ConversionTarget::Initializing,
@@ -1786,6 +1785,16 @@ auto MatchContext::DoVarPreWorkImpl(State state,
         storage_block.InsertHere();
         if (init_id == SemIR::ErrorInst::InstId) {
           storage_id = SemIR::ErrorInst::InstId;
+        } else if (auto storage_arg_id = SemIR::FindStorageArgForInitializer(
+                       context_.sem_ir(), init_id);
+                   storage_arg_id.has_value() &&
+                   !llvm::is_contained(
+                       context_.action_storage_scope()->storage_arg_ids(),
+                       storage_arg_id)) {
+          // As in `Initialize`, the conversion may have written the storage
+          // over a temporary storage argument. A storage argument of the
+          // action's is the template's splice, which `storage_id` fills.
+          storage_id = storage_arg_id;
         }
         AddInst<SemIR::Assign>(context_, SemIR::LocId(entry.pattern_id),
                                {.lhs_id = storage_id, .rhs_id = init_id});

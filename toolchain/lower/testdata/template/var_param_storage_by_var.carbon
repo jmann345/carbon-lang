@@ -1,0 +1,73 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/full.carbon
+// EXTRA-ARGS: --target=x86_64-linux-gnu
+//
+// AUTOUPDATE
+// TIP: To test this file alone, run:
+// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/lower/testdata/template/var_param_storage_by_var.carbon
+// TIP: To dump output, run:
+// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/template/var_param_storage_by_var.carbon
+
+// --- by_var_ctor.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct A { A(A&&); A(const A&) = delete; ~A(); static auto Make() -> A; };
+struct B { B(A); ~B(); };
+''';
+
+fn UseConcrete() {
+  var unused b: Cpp.B = Cpp.A.Make();
+}
+
+fn F(template T: type) {
+  var unused b: T = Cpp.A.Make();
+}
+
+fn UseTemplate() {
+  F(Cpp.B);
+}
+
+// --- by_var_ctor_tuple.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct A { A(A&&); A(const A&) = delete; ~A(); static auto Make() -> A; };
+struct B { B(A); ~B(); };
+''';
+
+fn UseConcrete() {
+  var unused t: (Cpp.B, Cpp.B) = (Cpp.A.Make(), Cpp.A.Make());
+}
+
+fn F(template T: type) {
+  var unused t: T = (Cpp.A.Make(), Cpp.A.Make());
+}
+
+fn UseTemplate() {
+  F((Cpp.B, Cpp.B));
+}
+
+// --- by_var_converted_arg.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct A { A(A&&); A(const A&) = delete; ~A(); static auto Make() -> A; };
+struct C { C(A); C(C&&); ~C(); };
+struct D { D(C); ~D(); };
+''';
+
+fn UseConcrete() {
+  var unused d: Cpp.D = Cpp.A.Make();
+}
+
+fn F(template T: type) {
+  var unused d: T = Cpp.A.Make();
+}
+
+fn UseTemplate() {
+  F(Cpp.D);
+}

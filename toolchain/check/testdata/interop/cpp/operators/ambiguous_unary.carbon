@@ -131,6 +131,22 @@ import Cpp library "holdout.h";
 
 fn F() {
   var p: Cpp.P = Cpp.P.P();
+  // CHECK:STDERR:        ╭─┤ fail_holdout_ambiguous_inc_concrete.carbon:[[@LINE+16]]:3
+  // CHECK:STDERR: ->     │   ++p;
+  // CHECK:STDERR:        ·   ┳
+  // CHECK:STDERR:        ·   ┗━━┫ error: use of overloaded operator '++' is ambiguous (operand type 'P')
+  // CHECK:STDERR:        ·      ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./holdout.h
+  // CHECK:STDERR:        │   auto operator++() -> P&;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        │ };
+  // CHECK:STDERR:        │ auto operator++(P&) -> P&;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   ++p;
 }
 
@@ -143,6 +159,28 @@ import Cpp library "holdout.h";
 fn DecPtr[T: Core.Dec](unused p: T*) {}
 
 fn G() {
+  // CHECK:STDERR:        ╭─┤ fail_holdout_ambiguous_dec_witness.carbon:[[@LINE+22]]:23
+  // CHECK:STDERR:        │ fn DecPtr[T: Core.Dec](unused p: T*) {}
+  // CHECK:STDERR:        · ───────────────────┬──────────────────
+  // CHECK:STDERR:        ·                    ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                       │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   DecPtr(Cpp.CreateQ());
+  // CHECK:STDERR:        ·                       ┳
+  // CHECK:STDERR:        ·                       ┗━━┫ error: use of overloaded operator '--' is ambiguous
+  // CHECK:STDERR:        ·                          ┃        (operand type 'Q')
+  // CHECK:STDERR:        ·                          ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./holdout.h
+  // CHECK:STDERR:        │   auto operator--() const -> const Q&;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        │ };
+  // CHECK:STDERR:        │ auto operator--(const Q&) -> const Q&;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   DecPtr(Cpp.CreateQ());
 }
 
@@ -153,5 +191,41 @@ library "[[@TEST_NAME]]";
 import Cpp library "holdout.h";
 
 fn H(v: Cpp.V) {
+  // CHECK:STDERR:        ╭─┤ fail_holdout_ambiguous_builtin_negate.carbon:[[@LINE+36]]:3
+  // CHECK:STDERR: ->     │   -v;
+  // CHECK:STDERR:        ·   ┳
+  // CHECK:STDERR:        ·   ┗━━┫ error: use of overloaded operator '-' is ambiguous (operand type 'const
+  // CHECK:STDERR:        ·   │  ┃        V')
+  // CHECK:STDERR:        ·   │  ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ·   ╰────┤ because of ambiguity in conversion of 'const V' to 'float'
+  // CHECK:STDERR:        ·   │    │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·   ╰──────┤ built-in candidate operator-(float) [CppInteropParseNote]
+  // CHECK:STDERR:        ·   ╰────────┤ built-in candidate operator-(double) [CppInteropParseNote]
+  // CHECK:STDERR:        ·   ╰──────────┤ built-in candidate operator-(long double) [CppInteropParseNote]
+  // CHECK:STDERR:        ·   ╰────────────┤ built-in candidate operator-(__float128) [CppInteropParseNote]
+  // CHECK:STDERR:        ·   ╰──────────────┤ built-in candidate operator-(int) [CppInteropParseNote]
+  // CHECK:STDERR:        ·   ╰────────────────┤ built-in candidate operator-(long) [CppInteropParseNote]
+  // CHECK:STDERR:        ·   ╰──────────────────┤ built-in candidate operator-(long long)
+  // CHECK:STDERR:        ·   │                  │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·   ╰────────────────────┤ built-in candidate operator-(__int128)
+  // CHECK:STDERR:        ·   │                    │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·   ╰──────────────────────┤ built-in candidate operator-(unsigned int)
+  // CHECK:STDERR:        ·   │                      │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·   ╰────────────────────────┤ built-in candidate operator-(unsigned long)
+  // CHECK:STDERR:        ·   │                        │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·   ╰──────────────────────────┤ built-in candidate operator-(unsigned long long)
+  // CHECK:STDERR:        ·   │                          │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·   ╰────────────────────────────┤ built-in candidate operator-(unsigned __int128)
+  // CHECK:STDERR:        ·                                │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./holdout.h
+  // CHECK:STDERR:        │   operator int() const;
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        │   operator double() const;
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   -v;
 }

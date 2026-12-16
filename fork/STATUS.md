@@ -34,7 +34,7 @@ Last updated: 2026-12-16
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| None open | Next lane: the aggregate error location left by Code Review 2 of PR 105 (action 1) | Not started |
+| None open | Next lane: test the three witness builders on an uninstantiated C++ class template specialization (action 2) | Not started |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -42,7 +42,7 @@ PR 111 (`065de6b38`), PR 112 (`0b6686afe`), PR 113 (`efbd06eff`), PR 114
 (`770fde569`) and PR 115 (`5f6674835`). Landed on 2026-12-16: PR 118
 (`80460c210`), PR 119 (`662f71def`), PR 120 (`66701a559`), PR 121 (`f26c75974`),
 PR 122 (`a6aaeb358`), PR 123 (`3dad49397`), PR 124 (`dc6213110`), PR 125
-(`5f5f9fa0b`) and PR 126 (`1c0f37a4e`). The 14
+(`5f5f9fa0b`), PR 126 (`1c0f37a4e`) and PR 127 (`0bdfd724b`). The 14
 pull requests opened from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and
 90) were closed unmerged on 2026-12-15, past the 168-hour age cap; work still
 wanted is cut again under the caps (action 6). PR 116 (closed 2026-12-15) and
@@ -88,9 +88,11 @@ to 120.
     (`ambiguous_unary.carbon`, `type_based_lookup_holdout.carbon`). PR 127
     reports one error for an assignment to a left operand that is not
     assignable, and tests `*p = *q` on a forward-declared C++ class
-    (`toolchain/check/testdata/interop/cpp/operators/assign.carbon`). Code
-    Review 2 of PR 105 left one follow-up: point the aggregate error at the
-    operand.
+    (`toolchain/check/testdata/interop/cpp/operators/assign.carbon`). PR 128
+    adds the note "argument passed here" when initializing a `var`
+    parameter fails, which covers a C++ `T&&` parameter such as that of the
+    implicit move `operator=`: the struct-literal error on a C++ aggregate
+    stays at the class and now also marks the right operand (F-027).
 2.  **Witness builders on incomplete C++ classes:** PR 112 landed. The
     three upstream builders that read members of a class that nothing
     completes (`BuildCppUnsafeDerefWitness`, `BuildDefaultWitness`,

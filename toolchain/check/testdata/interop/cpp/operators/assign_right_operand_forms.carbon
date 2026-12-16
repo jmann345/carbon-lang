@@ -102,7 +102,9 @@ impl Cpp.P as Core.AssignWith((i32, i32)) {
 
 // TODO: C++ accepts the braced list of the elements of `t` for the implicit
 // `operator=` of the aggregate `P`, so that operator is selected and the impl
-// is not reached. Carbon cannot build the `P` temporary from a tuple yet.
+// is not reached. Carbon cannot build the `P` temporary from a tuple yet. The
+// error is at the C++ class, the location of that operator's `var` parameter,
+// and a note marks the right operand.
 fn F(ref a: Cpp.P, t: (i32, i32)) {
   a = t;
 }

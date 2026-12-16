@@ -236,6 +236,27 @@ fn F() {
   //@dump-sem-ir-end
 }
 
+// --- param_rvalue_ref_aggregate.h
+
+struct Agg {
+  int x;
+  int y;
+};
+
+auto TakesAggRValue(Agg&&) -> void;
+
+// --- fail_param_rvalue_ref_from_struct_literal.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "param_rvalue_ref_aggregate.h";
+
+fn F() {
+  // A `T&&` parameter is a `var` parameter, which is initialized at the
+  // parameter's location, so a note marks the argument.
+  Cpp.TakesAggRValue({.x = 1, .y = 2});
+}
+
 // ============================================================================
 // Const reference as a parameter type
 // ============================================================================

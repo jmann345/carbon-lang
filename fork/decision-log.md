@@ -277,7 +277,9 @@ deliberations are archived in git history at commit `cb7821735`.
     parameter, where `var` parameter initialization reports it upstream. This
     covers a C++ `T&&` parameter, which is imported as a `var` parameter, so a
     failed implicit move `operator=` of an imported C++ aggregate, such as
-    `a = {.x = 1, .y = 2};`, now points at its right operand.
+    `a = {.x = 1, .y = 2};`, now points at its right operand. An argument
+    with no location of its own, such as the parameter a thunk forwards, gets
+    no note.
 -   Upstream code gains a diagnostic note; no behaviour changes. A value or
     reference parameter already reports at the argument and is unchanged.
 -   The note is `Info`, not a primary label at the argument, because the

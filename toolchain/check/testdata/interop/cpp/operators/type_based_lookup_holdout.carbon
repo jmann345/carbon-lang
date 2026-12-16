@@ -47,6 +47,14 @@ fn AddInt[
   x + y;
 }
 
+// CHECK:STDERR:        ╭─┤ ref_qualified_witness.carbon:[[@LINE+8]]:1
+// CHECK:STDERR: ->     │ fn Run(x: Cpp.RefQualified) {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: invalid parameters for `Main.Run` function; expected `()` or
+// CHECK:STDERR:        ·    ┃        `(argc: i32, argv: Core.Optional(char*)*)`
+// CHECK:STDERR:        ·    ┃        [InvalidMainRunParameters]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn Run(x: Cpp.RefQualified) {
   Negate(Cpp.RvalueResult.RvalueResult(), x);
   AddInt(Cpp.RvalueResult.RvalueResult(), x, 1);
@@ -72,10 +80,74 @@ fn AddInt[
   x + y;
 }
 
+// CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+8]]:1
+// CHECK:STDERR: ->     │ fn Run(x: Cpp.RefQualified) {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: invalid parameters for `Main.Run` function; expected `()` or
+// CHECK:STDERR:        ·    ┃        `(argc: i32, argv: Core.Optional(char*)*)`
+// CHECK:STDERR:        ·    ┃        [InvalidMainRunParameters]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn Run(x: Cpp.RefQualified) {
+  // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        │ fn Negate[
+  // CHECK:STDERR:        · ─────┬────
+  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Negate(Cpp.ConstResult.ConstResult(), x);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot convert type `Cpp.RefQualified` into type implementing
+  // CHECK:STDERR:        · ┃        `Core.Negate & Core.Destroy where .(Core.Negate.Result) = Cpp.ConstResult`
+  // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   Negate(Cpp.ConstResult.ConstResult(), x);
+  // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        │ fn Negate[
+  // CHECK:STDERR:        · ─────┬────
+  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Negate(Cpp.LvalueResult.LvalueResult(), x);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot convert type `Cpp.RefQualified` into type implementing
+  // CHECK:STDERR:        · ┃        `Core.Negate & Core.Destroy where .(Core.Negate.Result) = Cpp.LvalueResult`
+  // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   Negate(Cpp.LvalueResult.LvalueResult(), x);
+  // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        │ fn AddInt[
+  // CHECK:STDERR:        · ─────┬────
+  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AddInt(Cpp.ConstResult.ConstResult(), x, 1);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot convert type `Cpp.RefQualified` into type implementing
+  // CHECK:STDERR:        · ┃        `Core.AddWith(i32) & Core.Destroy where .(Core.AddWith(i32).Result) = Cpp.ConstResult`
+  // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AddInt(Cpp.ConstResult.ConstResult(), x, 1);
+  // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        │ fn AddInt[
+  // CHECK:STDERR:        · ─────┬────
+  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AddInt(Cpp.LvalueResult.LvalueResult(), x, 1);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot convert type `Cpp.RefQualified` into type implementing
+  // CHECK:STDERR:        · ┃        `Core.AddWith(i32) & Core.Destroy where .(Core.AddWith(i32).Result) = Cpp.LvalueResult`
+  // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AddInt(Cpp.LvalueResult.LvalueResult(), x, 1);
 }
 
@@ -100,7 +172,53 @@ fn AddWith[
   x + y;
 }
 
+// CHECK:STDERR:        ╭─┤ fail_ambiguous_binary_witness.carbon:[[@LINE+8]]:1
+// CHECK:STDERR: ->     │ fn Run(a: Cpp.AmbMember) {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: invalid parameters for `Main.Run` function; expected `()` or
+// CHECK:STDERR:        ·    ┃        `(argc: i32, argv: Core.Optional(char*)*)`
+// CHECK:STDERR:        ·    ┃        [InvalidMainRunParameters]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn Run(a: Cpp.AmbMember) {
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_binary_witness.carbon:[[@LINE+38]]:42
+  // CHECK:STDERR:        │ fn AddWith[
+  // CHECK:STDERR:        · ─────┬─────
+  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AddWith(Cpp.AmbMember.AmbMember(), a, a);
+  // CHECK:STDERR:        ·                                          ┳
+  // CHECK:STDERR:        ·                                          ┗━━┫ error: use of overloaded operator
+  // CHECK:STDERR:        ·                                             ┃        '+' is ambiguous (with
+  // CHECK:STDERR:        ·                                             ┃        operand types 'AmbMember'
+  // CHECK:STDERR:        ·                                             ┃        and 'AmbMember')
+  // CHECK:STDERR:        ·                                             ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./ambiguous.h
+  // CHECK:STDERR:        │   auto operator+(const AmbMember&) const -> AmbMember;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        │ };
+  // CHECK:STDERR:        │ auto operator+(const AmbMember&, const AmbMember&) -> AmbMember;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_binary_witness.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        │ fn AddWith[
+  // CHECK:STDERR:        · ─────┬─────
+  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AddWith(Cpp.AmbMember.AmbMember(), a, a);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot convert type `Cpp.AmbMember` into type implementing
+  // CHECK:STDERR:        · ┃        `Core.AddWith(Cpp.AmbMember) & Core.Destroy where .(Core.AddWith(Cpp.AmbMember).Result) = Cpp.AmbMember`
+  // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AddWith(Cpp.AmbMember.AmbMember(), a, a);
 }
 
@@ -119,5 +237,24 @@ import Cpp library "incomplete.h";
 fn NegatePtr[T: Core.Negate](unused p: T*) {}
 
 fn Run() {
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_witness.carbon:[[@LINE+19]]:3
+  // CHECK:STDERR:        │ fn NegatePtr[T: Core.Negate](unused p: T*) {}
+  // CHECK:STDERR:        · ──────────────────────┬─────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NegatePtr(Cpp.CreateIncomplete());
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: looking up a C++ operator with incomplete operand type
+  // CHECK:STDERR:        ·      ┃        `Cpp.Incomplete`
+  // CHECK:STDERR:        ·      ┃        [IncompleteOperandTypeInCppOperatorLookup]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ ╭── included from: fail_incomplete_witness.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./incomplete.h
+  // CHECK:STDERR:        │ class Incomplete;
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NegatePtr(Cpp.CreateIncomplete());
 }

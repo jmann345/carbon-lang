@@ -55,7 +55,7 @@ fn AddInt[
 // CHECK:STDERR:        ·    ┃        [InvalidMainRunParameters]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-fn Run(x: Cpp.RefQualified) {
+fn Use(x: Cpp.RefQualified) {
   Negate(Cpp.RvalueResult.RvalueResult(), x);
   AddInt(Cpp.RvalueResult.RvalueResult(), x, 1);
 }
@@ -88,7 +88,7 @@ fn AddInt[
 // CHECK:STDERR:        ·    ┃        [InvalidMainRunParameters]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-fn Run(x: Cpp.RefQualified) {
+fn Use(x: Cpp.RefQualified) {
   // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+14]]:3
   // CHECK:STDERR:        │ fn Negate[
   // CHECK:STDERR:        · ─────┬────
@@ -180,7 +180,7 @@ fn AddWith[
 // CHECK:STDERR:        ·    ┃        [InvalidMainRunParameters]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-fn Run(a: Cpp.AmbMember) {
+fn Use(a: Cpp.AmbMember) {
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_binary_witness.carbon:[[@LINE+38]]:42
   // CHECK:STDERR:        │ fn AddWith[
   // CHECK:STDERR:        · ─────┬─────

@@ -34,6 +34,23 @@ library "[[@TEST_NAME]]";
 import Cpp library "ambiguous.h";
 
 fn F(s: Cpp.S) {
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_concrete.carbon:[[@LINE+17]]:3
+  // CHECK:STDERR: ->     │   -s;
+  // CHECK:STDERR:        ·   ┳
+  // CHECK:STDERR:        ·   ┗━━┫ error: use of overloaded operator '-' is ambiguous (operand type 'const
+  // CHECK:STDERR:        ·      ┃        S')
+  // CHECK:STDERR:        ·      ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./ambiguous.h
+  // CHECK:STDERR:        │   auto operator-() const -> S;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        │ };
+  // CHECK:STDERR:        │ auto operator-(const S&) -> S;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   -s;
 }
 
@@ -46,6 +63,28 @@ import Cpp library "ambiguous.h";
 fn NegatePtr[T: Core.Negate](unused p: T*) {}
 
 fn G() {
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_witness.carbon:[[@LINE+22]]:26
+  // CHECK:STDERR:        │ fn NegatePtr[T: Core.Negate](unused p: T*) {}
+  // CHECK:STDERR:        · ──────────────────────┬─────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NegatePtr(Cpp.CreateS());
+  // CHECK:STDERR:        ·                          ┳
+  // CHECK:STDERR:        ·                          ┗━━┫ error: use of overloaded operator '-' is ambiguous
+  // CHECK:STDERR:        ·                             ┃        (operand type 'S')
+  // CHECK:STDERR:        ·                             ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./ambiguous.h
+  // CHECK:STDERR:        │   auto operator-() const -> S;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        │ };
+  // CHECK:STDERR:        │ auto operator-(const S&) -> S;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NegatePtr(Cpp.CreateS());
 }
 

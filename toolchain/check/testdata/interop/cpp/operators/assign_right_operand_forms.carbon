@@ -75,7 +75,7 @@ fn F(ref p: Cpp.Pt, t: (i32, i32)) {
 library "[[@TEST_NAME]]";
 
 import Cpp inline '''c++
-// CHECK:STDERR:        ╭─┤ fail_todo_tuple_object_selects_cpp_aggregate_over_carbon_impl.carbon:[[@LINE+12]]:8
+// CHECK:STDERR:        ╭─┤ fail_todo_tuple_object_selects_cpp_aggregate_over_carbon_impl.carbon:[[@LINE+16]]:8
 // CHECK:STDERR: ->     │ struct P {
 // CHECK:STDERR:        ·        ┳
 // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type `(i32, i32)` to
@@ -85,6 +85,10 @@ import Cpp inline '''c++
 // CHECK:STDERR:        ·        ╰──────┤ type `(i32, i32)` does not implement interface
 // CHECK:STDERR:        ·               │ `Core.ImplicitAs(Cpp.P)`
 // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   a = t;
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ argument passed here [InCallArgForVarParam]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 struct P {
@@ -102,7 +106,9 @@ impl Cpp.P as Core.AssignWith((i32, i32)) {
 
 // TODO: C++ accepts the braced list of the elements of `t` for the implicit
 // `operator=` of the aggregate `P`, so that operator is selected and the impl
-// is not reached. Carbon cannot build the `P` temporary from a tuple yet.
+// is not reached. Carbon cannot build the `P` temporary from a tuple yet. The
+// error is at the C++ class, the location of that operator's `var` parameter,
+// and a note marks the right operand.
 fn F(ref a: Cpp.P, t: (i32, i32)) {
   a = t;
 }

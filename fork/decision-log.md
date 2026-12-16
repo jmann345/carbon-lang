@@ -268,3 +268,25 @@ deliberations are archived in git history at commit `cb7821735`.
     pill). `Core.AssignWith` is a core interface kind since PR 114, but its
     C++ witness copy-assigns from a value, so it provides no move assignment
     for the fallback.
+
+### F-027: A failed `var` parameter initialization also notes the argument (2026-12-16)
+
+-   Shipping default: when a call initializes a `var` parameter, any diagnostic
+    from that initialization gains the note "argument passed here"
+    (`InCallArgForVarParam`) at the argument. The error itself stays at the
+    parameter, where `var` parameter initialization reports it upstream. This
+    covers a C++ `T&&` parameter, which is imported as a `var` parameter, so a
+    failed implicit move `operator=` of an imported C++ aggregate, such as
+    `a = {.x = 1, .y = 2};`, now points at its right operand. An argument
+    with no location of its own, such as the parameter a thunk forwards, gets
+    no note.
+-   Upstream code gains a diagnostic note; no behaviour changes. A value or
+    reference parameter already reports at the argument and is unchanged.
+-   The note is `Info`, not a primary label at the argument, because the
+    same scope also annotates diagnostics that are not about the argument's
+    type, such as `StructuralRequirementUsed`.
+-   Known redundancy: when the argument and the parameter share a location,
+    as for the `var` parameter of an interface function called through a
+    generic (`VarParam(w.f)`), the note repeats the error's range.
+-   Prune when upstream reports `var` parameter initialization diagnostics at
+    the argument, or notes the call site itself.

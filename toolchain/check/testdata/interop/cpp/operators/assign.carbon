@@ -262,7 +262,7 @@ fn F(ref a: Cpp.N, t: (i32, i32)) {
 library "[[@TEST_NAME]]";
 
 import Cpp inline '''c++
-// CHECK:STDERR:        ╭─┤ fail_todo_struct_literal_to_aggregate.carbon:[[@LINE+12]]:8
+// CHECK:STDERR:        ╭─┤ fail_todo_struct_literal_to_aggregate.carbon:[[@LINE+16]]:8
 // CHECK:STDERR: ->     │ struct P {
 // CHECK:STDERR:        ·        ┳
 // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type
@@ -272,6 +272,10 @@ import Cpp inline '''c++
 // CHECK:STDERR:        ·        ╰──────┤ type `{.x: Core.IntLiteral, .y: Core.IntLiteral}` does not
 // CHECK:STDERR:        ·               │ implement interface `Core.ImplicitAs(Cpp.P)`
 // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   a = {.x = 1, .y = 2};
+// CHECK:STDERR:        ·       ────────┬───────
+// CHECK:STDERR:        ·               ╰──┤ argument passed here [InCallArgForVarParam]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 struct P {
@@ -283,8 +287,9 @@ struct P {
 // TODO: C++ accepts the braced initializer list, and Carbon cannot build the
 // temporary yet: a struct literal does not convert to an imported C++ class
 // that has fields (`fail_todo_aggregate_from_struct.carbon` in
-// `impls/implicit_as.carbon`). The error is reported at the C++ class, which is
-// the location of the parameter of its implicit `operator=`, and not at the
+// `impls/implicit_as.carbon`). The implicit move `operator=` is selected, and
+// its `P&&` parameter is a `var` parameter, which is initialized at the
+// parameter's location: the error is at the C++ class, and a note marks the
 // right operand.
 fn F(ref a: Cpp.P) {
   a = {.x = 1, .y = 2};

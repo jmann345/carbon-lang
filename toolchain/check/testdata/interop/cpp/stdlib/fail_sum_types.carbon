@@ -377,7 +377,7 @@ fn U() {
 #include "sum.h"
 
 // CHECK:STDERR:        ╷ ╭── included from: fail_todo_rvalue_ref_param.carbon [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./sink.h:[[@LINE+11]]:45
+// CHECK:STDERR:        ├─┤ ./sink.h:[[@LINE+17]]:45
 // CHECK:STDERR: ->     │ inline auto TakeRvalue(std::optional<int>&& o) -> int {
 // CHECK:STDERR:        ·                                             ┳
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
@@ -386,6 +386,12 @@ fn U() {
 // CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ·                                             ╰──┤ initializing function parameter
 // CHECK:STDERR:        ·                                                │ [InCallToFunctionParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_todo_rvalue_ref_param.carbon
+// CHECK:STDERR:        │   return Cpp.TakeRvalue(Core.CppCompat.StdOptional(i32).Some(5));
+// CHECK:STDERR:        ·                         ───────────────────┬───────────────────
+// CHECK:STDERR:        ·                                            ╰──┤ argument passed here
+// CHECK:STDERR:        ·                                               │ [InCallArgForVarParam]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 inline auto TakeRvalue(std::optional<int>&& o) -> int {
@@ -397,7 +403,7 @@ inline auto Put(const std::optional<int>& o) -> int {
 }
 
 // CHECK:STDERR:        ╷ ╭── included from: fail_todo_rvalue_ref_param.carbon [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./sink.h:[[@LINE+11]]:38
+// CHECK:STDERR:        ├─┤ ./sink.h:[[@LINE+16]]:38
 // CHECK:STDERR: ->     │ inline auto Put(std::optional<int>&& o) -> int {
 // CHECK:STDERR:        ·                                      ┳
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
@@ -406,6 +412,11 @@ inline auto Put(const std::optional<int>& o) -> int {
 // CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ·                                      ╰──┤ initializing function parameter
 // CHECK:STDERR:        ·                                         │ [InCallToFunctionParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_todo_rvalue_ref_param.carbon
+// CHECK:STDERR:        │   return Cpp.Put(Core.Optional(i32).Some(6));
+// CHECK:STDERR:        ·                  ─────────────┬────────────
+// CHECK:STDERR:        ·                               ╰──┤ argument passed here [InCallArgForVarParam]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 inline auto Put(std::optional<int>&& o) -> int {

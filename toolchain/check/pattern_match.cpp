@@ -1762,6 +1762,20 @@ auto MatchContext::DoVarPreWorkImpl(State state,
       return storage_id;
     }
     case CARBON_KIND(CallerState* _): {
+      // The argument initializes the parameter's storage at the parameter's
+      // location, so a diagnostic from that also notes the argument. An
+      // argument with no location of its own, such as one a thunk forwards,
+      // gets no note.
+      auto arg_loc_id = context_.insts().GetCanonicalLocId(scrutinee_id);
+      Diagnostics::AnnotationScope annotate_diagnostics(
+          &context_.emitter(), [&](auto& builder) {
+            if (!arg_loc_id.has_value()) {
+              return;
+            }
+            CARBON_DIAGNOSTIC_LABEL(InCallArgForVarParam, Info,
+                                    "argument passed here");
+            builder.Attach(arg_loc_id, InCallArgForVarParam);
+          });
       // TODO: This variable's lifetime should end at the end of the call or the
       // full-expression. We don't use a temporary here, because temporaries are
       // treated as being immutable.

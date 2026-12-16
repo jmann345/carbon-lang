@@ -4,9 +4,12 @@
 
 #include "toolchain/check/cpp/operators.h"
 
+#include <optional>
+
 #include "clang/Sema/Initialization.h"
 #include "clang/Sema/Overload.h"
 #include "clang/Sema/Sema.h"
+#include "llvm/ADT/STLExtras.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/core_identifier.h"
@@ -731,12 +734,6 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
     return SemIR::ErrorInst::InstId;
   }
 
-  auto op_kind =
-      GetClangOperatorKind(context, loc_id, op.interface_name, op.op_name);
-  if (!op_kind) {
-    return SemIR::ErrorInst::InstId;
-  }
-
   for (SemIR::TypeId arg_type_id : arg_type_ids) {
     if (!RequireCompleteType(context, arg_type_id, loc_id,
                              DiagnoseIncompleteOperandTypeInCppOperatorLookup{
@@ -747,34 +744,12 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
     }
   }
 
-  struct Operand {
-    using enum clang::ExprValueKind;
-    explicit Operand(clang::QualType type)
-        : type(type),
-          expression({}, type,
-                     type->isLValueReferenceType()   ? VK_LValue
-                     : type->isRValueReferenceType() ? VK_XValue
-                                                     : VK_PRValue) {}
-    clang::QualType type;
-    clang::OpaqueValueExpr expression;
-  };
-
-  auto cpp_type = MapToCppType(context, arg_type_ids[0]);
-  if (cpp_type.isNull()) {
-    return SemIR::InstId::None;
+  llvm::SmallVector<CppOperatorOperand, 2> operands;
+  for (SemIR::TypeId arg_type_id : arg_type_ids) {
+    operands.push_back({.type_id = arg_type_id,
+                        .category = CppOperandCategory::AsMappedPRValue});
   }
-  auto arg0 = Operand(cpp_type);
-  if (arg_type_ids.size() == 1) {
-    return FindClangOperator(context, loc_id, *op_kind, {&arg0.expression});
-  }
-  CARBON_CHECK(arg_type_ids.size() == 2);
-  cpp_type = MapToCppType(context, arg_type_ids[1]);
-  if (cpp_type.isNull()) {
-    return SemIR::InstId::None;
-  }
-  auto arg1 = Operand(cpp_type);
-  return FindClangOperator(context, loc_id, *op_kind,
-                           {&arg0.expression, &arg1.expression});
+  return LookupCppOperatorForOperands(context, loc_id, op, operands);
 }
 
 auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
@@ -785,16 +760,19 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
   Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
                                                     [](auto& /*builder*/) {});
 
-  CARBON_CHECK(operands.size() == 2, "C++ operator lookup with {0} operands",
-               operands.size());
+  CARBON_CHECK(operands.size() == 1 || operands.size() == 2,
+               "C++ operator lookup with {0} operands", operands.size());
   auto op_kind =
       GetClangOperatorKind(context, loc_id, op.interface_name, op.op_name);
   if (!op_kind) {
     return SemIR::ErrorInst::InstId;
   }
 
+  // The operand expressions are only used during this overload resolution, so
+  // they live on the stack rather than in the `ASTContext`.
+  std::optional<clang::OpaqueValueExpr> operand_exprs[2];
   llvm::SmallVector<clang::Expr*, 2> arg_exprs;
-  for (auto operand : operands) {
+  for (auto [operand, operand_expr] : llvm::zip(operands, operand_exprs)) {
     auto cpp_type = MapToCppType(context, operand.type_id);
     if (cpp_type.isNull()) {
       return SemIR::InstId::None;
@@ -811,9 +789,11 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
           cpp_type = context.ast_context().getConstType(cpp_type);
         }
         break;
+      case CppOperandCategory::AsMappedPRValue:
+        break;
     }
-    arg_exprs.push_back(new (context.ast_context()) clang::OpaqueValueExpr(
-        clang::SourceLocation(), cpp_type, value_kind));
+    arg_exprs.push_back(&operand_expr.emplace(clang::SourceLocation(), cpp_type,
+                                              value_kind));
   }
   return FindClangOperator(context, loc_id, *op_kind, arg_exprs);
 }

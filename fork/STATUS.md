@@ -57,17 +57,21 @@ caps (action 6).
     that this delayed action makes in a cleanup scope of its own. Follow-up:
     upstream's other delayed actions make temporaries while a specific is
     formed, where no cleanup scope is open, so those temporaries are never
-    destroyed; give delayed actions one cleanup scope. Untested: an
-    `InitializeAction` whose initializer depends on the template and reaches a
-    by-value `var` parameter of a call, which `ActionStorageScope` leaves to the
-    specific because it counts only spliced storage arguments (`file_test`
-    wanted). Untested: whether concrete code, when the lookup for the operands
-    as written finds no candidate, reaches the witness built for a value
-    operand. Next: one type-based C++ operator lookup in place of the two that
-    `operators.cpp` now has. Code Review 2 of PR 105 left three follow-ups:
-    point the aggregate error at the operand, report one error rather than two
-    on a `const` left operand, and test `*p = *q` on a forward-declared C++
-    class.
+    destroyed; give delayed actions one cleanup scope. Tested (PR 122,
+    `toolchain/lower/testdata/template/var_param_storage_dependent.carbon`): an
+    initializer that depends on the template, such as `T.Make()`, and reaches a
+    by-value parameter of the call that a conversion builds lowers to the same
+    calls as the concrete statement, apart from destruction, for a C++ by-value
+    constructor with a move-only and with a copy-only argument type and for
+    `ImplicitAs.Convert(var self: Self)`, also from inside another template's
+    specific and for two specifics of one template; an invalid conversion gets
+    one error, at instantiation. Untested: whether concrete code, when the
+    lookup for the operands as written finds no candidate, reaches the witness
+    built for a value operand. Next: one type-based C++ operator lookup in place
+    of the two that `operators.cpp` now has. Code Review 2 of PR 105 left three
+    follow-ups: point the aggregate error at the operand, report one error
+    rather than two on a `const` left operand, and test `*p = *q` on a
+    forward-declared C++ class.
 2.  **Witness builders on incomplete C++ classes:** PR 112 landed. The
     three upstream builders that read members of a class that nothing
     completes (`BuildCppUnsafeDerefWitness`, `BuildDefaultWitness`,

@@ -160,7 +160,7 @@ fn AddWith[
 }
 
 fn Use(a: Cpp.AmbMember) {
-  // CHECK:STDERR:        ╭─┤ fail_ambiguous_binary_witness.carbon:[[@LINE+38]]:42
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_binary_witness.carbon:[[@LINE+24]]:42
   // CHECK:STDERR:        │ fn AddWith[
   // CHECK:STDERR:        · ─────┬─────
   // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
@@ -182,20 +182,6 @@ fn Use(a: Cpp.AmbMember) {
   // CHECK:STDERR:        │ auto operator+(const AmbMember&, const AmbMember&) -> AmbMember;
   // CHECK:STDERR:        ·      ┬
   // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_ambiguous_binary_witness.carbon:[[@LINE+14]]:3
-  // CHECK:STDERR:        │ fn AddWith[
-  // CHECK:STDERR:        · ─────┬─────
-  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   AddWith(Cpp.AmbMember.AmbMember(), a, a);
-  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: cannot convert type `Cpp.AmbMember` into type implementing
-  // CHECK:STDERR:        · ┃        `Core.AddWith(Cpp.AmbMember) & Core.Destroy where .(Core.AddWith(Cpp.AmbMember).Result) = Cpp.AmbMember`
-  // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   AddWith(Cpp.AmbMember.AmbMember(), a, a);

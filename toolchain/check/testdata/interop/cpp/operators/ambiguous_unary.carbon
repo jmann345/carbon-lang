@@ -121,6 +121,29 @@ fn NegatePtrTo[Result: type, T: Core.Negate where .Result = Result](
     unused r: Result*, unused p: T*) {}
 
 fn G() {
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_witness_rewrite.carbon:[[@LINE+23]]:43
+  // CHECK:STDERR:        │ fn NegatePtrTo[Result: type, T: Core.Negate where .Result = Result](
+  // CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NegatePtrTo(Cpp.CreateS(), Cpp.CreateS());
+  // CHECK:STDERR:        ·                                           ┳
+  // CHECK:STDERR:        ·                                           ┗━━┫ error: use of overloaded operator
+  // CHECK:STDERR:        ·                                              ┃        '-' is ambiguous (operand
+  // CHECK:STDERR:        ·                                              ┃        type 'S')
+  // CHECK:STDERR:        ·                                              ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./ambiguous.h
+  // CHECK:STDERR:        │   auto operator-() const -> S;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        │ };
+  // CHECK:STDERR:        │ auto operator-(const S&) -> S;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NegatePtrTo(Cpp.CreateS(), Cpp.CreateS());
 }
 
@@ -140,6 +163,29 @@ fn NegatePtrVia[Result: type, T: NegatesTo(Result)](
     unused r: Result*, unused p: T*) {}
 
 fn G() {
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_witness_equivalent.carbon:[[@LINE+23]]:44
+  // CHECK:STDERR:        │ fn NegatePtrVia[Result: type, T: NegatesTo(Result)](
+  // CHECK:STDERR:        · ─────────────────────────┬──────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NegatePtrVia(Cpp.CreateS(), Cpp.CreateS());
+  // CHECK:STDERR:        ·                                            ┳
+  // CHECK:STDERR:        ·                                            ┗━━┫ error: use of overloaded
+  // CHECK:STDERR:        ·                                               ┃        operator '-' is ambiguous
+  // CHECK:STDERR:        ·                                               ┃        (operand type 'S')
+  // CHECK:STDERR:        ·                                               ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./ambiguous.h
+  // CHECK:STDERR:        │   auto operator-() const -> S;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        │ };
+  // CHECK:STDERR:        │ auto operator-(const S&) -> S;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NegatePtrVia(Cpp.CreateS(), Cpp.CreateS());
 }
 
@@ -159,6 +205,43 @@ fn NegateAndAddPtr[Result: type, T: Core.Negate & AddsTo(Result)](
     unused r: Result*, unused p: T*) {}
 
 fn G() {
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_independent_mismatch.carbon:[[@LINE+37]]:47
+  // CHECK:STDERR:        │ fn NegateAndAddPtr[Result: type, T: Core.Negate & AddsTo(Result)](
+  // CHECK:STDERR:        · ─────────────────────────┬────────────────────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NegateAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
+  // CHECK:STDERR:        ·                                               ┳
+  // CHECK:STDERR:        ·                                               ┗━━┫ error: use of overloaded
+  // CHECK:STDERR:        ·                                                  ┃        operator '-' is
+  // CHECK:STDERR:        ·                                                  ┃        ambiguous (operand
+  // CHECK:STDERR:        ·                                                  ┃        type 'M')
+  // CHECK:STDERR:        ·                                                  ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./ambiguous.h
+  // CHECK:STDERR:        │   auto operator-() const -> M;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ auto operator-(const M&) -> M;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_independent_mismatch.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │ fn NegateAndAddPtr[Result: type, T: Core.Negate & AddsTo(Result)](
+  // CHECK:STDERR:        · ─────────────────────────┬────────────────────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NegateAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.M` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Negate & AddsTo(Cpp.U)`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NegateAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
 }
 

@@ -149,13 +149,14 @@ library "[[@TEST_NAME]]";
 
 import Cpp library "ambiguous.h";
 
+constraint AddsTo(R: type) {
+  require impls Core.AddWith(i32) where .Result = R;
+}
+
 // Two errors: the ambiguity of `-`, and, independently, the `.Result` of
 // `M + i32`, which is `M`, not `U`.
-fn NegateAndAddPtr[
-  Result: type,
-  T: Core.Negate & Core.AddWith(i32)
-     where .(Core.AddWith(i32).Result) = Result
-](unused r: Result*, unused p: T*) {}
+fn NegateAndAddPtr[Result: type, T: Core.Negate & AddsTo(Result)](
+    unused r: Result*, unused p: T*) {}
 
 fn G() {
   NegateAndAddPtr(Cpp.CreateU(), Cpp.CreateM());

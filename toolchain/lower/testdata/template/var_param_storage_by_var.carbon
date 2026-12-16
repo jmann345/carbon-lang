@@ -61,7 +61,7 @@ struct D { D(C); ~D(); };
 ''';
 
 fn UseConcrete() {
-  // CHECK:STDERR:        ╭─┤ by_var_converted_arg.carbon:[[@LINE+20]]:3
+  // CHECK:STDERR:        ╭─┤ fail_by_var_converted_arg.carbon:[[@LINE+20]]:3
   // CHECK:STDERR:        │ struct A { A(A&&); A(const A&) = delete; ~A(); static auto Make() -> A; };
   // CHECK:STDERR:        ·                    ┬
   // CHECK:STDERR:        ·                    ╰──┤ 'A' has been explicitly marked deleted here
@@ -72,7 +72,7 @@ fn UseConcrete() {
   // CHECK:STDERR:        ·   ┗━━┫ error: attempt to use a deleted function [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ by_var_converted_arg.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_by_var_converted_arg.carbon:[[@LINE+9]]:3
   // CHECK:STDERR: ->     │   var unused d: Cpp.D = Cpp.A.Make();
   // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·      ┗━━┫ error: cannot implicitly convert expression of type `Cpp.A` to `Cpp.D`
@@ -89,7 +89,7 @@ fn F(template T: type) {
 }
 
 fn UseTemplate() {
-  // CHECK:STDERR:        ╭─┤ by_var_converted_arg.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        ╭─┤ fail_by_var_converted_arg.carbon:[[@LINE+13]]:3
   // CHECK:STDERR:        │   var unused d: T = Cpp.A.Make();
   // CHECK:STDERR:        ·   ─────┬─────────
   // CHECK:STDERR:        ·        ╰──┤ cannot implicitly convert expression of type `Cpp.A` to `Cpp.D`

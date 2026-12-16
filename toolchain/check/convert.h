@@ -331,10 +331,10 @@ auto FillTemplateStorageArgs(Context& context, SemIR::SpecificId specific_id,
 // element of it that the storage argument initializes. An operand that depends
 // on the template is already its value in the specific, so its storage
 // arguments are instructions of the specific, which a conversion overwrites in
-// place, and the scope does not hold them. A call's argument is
-// converted with a target of its own, so the results reach that conversion only
-// through this scope, which the action owns for the duration of its conversion
-// and which `GetActionStorageArgs` consults.
+// place, and the scope does not hold them. A call's argument is converted with
+// a target of its own, so the results reach that conversion only through this
+// scope, which the action owns for the duration of its conversion and which
+// `GetActionStorageArgs` consults.
 //
 // A delayed action that is performed meanwhile, by `PerformDelayedAction`,
 // holds an empty scope, so it never sees the outer action's results. An action

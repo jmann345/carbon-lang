@@ -58,17 +58,16 @@ caps (action 6).
     upstream's other delayed actions make temporaries while a specific is
     formed, where no cleanup scope is open, so those temporaries are never
     destroyed; give delayed actions one cleanup scope. Untested: an
-    `InitializeAction` whose initializer depends on the template and reaches
-    a by-value `var` parameter of a call, which `ActionStorageScope` now
-    leaves to the specific because it counts only spliced storage arguments
-    (`file_test` wanted). Untested: whether
-    concrete code, when the lookup for the operands as written finds no
-    candidate, reaches the witness built for a value operand. Next: one
-    type-based C++ operator lookup in place of the two that
-    `operators.cpp` now has. Code Review 2 of
-    PR 105 left three follow-ups: point the aggregate error at the operand,
-    report one error rather than two on a `const` left operand, and test
-    `*p = *q` on a forward-declared C++ class.
+    `InitializeAction` whose initializer depends on the template and reaches a
+    by-value `var` parameter of a call, which `ActionStorageScope` leaves to the
+    specific because it counts only spliced storage arguments (`file_test`
+    wanted). Untested: whether concrete code, when the lookup for the operands
+    as written finds no candidate, reaches the witness built for a value
+    operand. Next: one type-based C++ operator lookup in place of the two that
+    `operators.cpp` now has. Code Review 2 of PR 105 left three follow-ups:
+    point the aggregate error at the operand, report one error rather than two
+    on a `const` left operand, and test `*p = *q` on a forward-declared C++
+    class.
 2.  **Witness builders on incomplete C++ classes:** PR 112 landed. The
     three upstream builders that read members of a class that nothing
     completes (`BuildCppUnsafeDerefWitness`, `BuildDefaultWitness`,

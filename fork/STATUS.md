@@ -57,10 +57,11 @@ caps (action 6).
     that this delayed action makes in a cleanup scope of its own. Follow-up:
     upstream's other delayed actions make temporaries while a specific is
     formed, where no cleanup scope is open, so those temporaries are never
-    destroyed; give delayed actions one cleanup scope. Untested: whether concrete code,
-    when the lookup for the operands as written finds no candidate, reaches
-    the witness built for a value operand. Next: one type-based C++ operator
-    lookup in place of the two that `operators.cpp` now has. Code Review 2 of
+    destroyed; give delayed actions one cleanup scope. Untested: whether
+    concrete code, when the lookup for the operands as written finds no
+    candidate, reaches the witness built for a value operand. Next: one
+    type-based C++ operator lookup in place of the two that
+    `operators.cpp` now has. Code Review 2 of
     PR 105 left three follow-ups: point the aggregate error at the operand,
     report one error rather than two on a `const` left operand, and test
     `*p = *q` on a forward-declared C++ class.

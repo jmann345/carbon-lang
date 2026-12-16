@@ -17,6 +17,12 @@ library "[[@TEST_NAME]]";
 // the assignment is rejected when the template is checked and no assignment
 // action is made: neither specific diagnoses it again.
 fn F[template T: type](t: T, u: T) {
+  // CHECK:STDERR:        ╭─┤ fail_value_parameter.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   t = u;
+  // CHECK:STDERR:        ·   ┳
+  // CHECK:STDERR:        ·   ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   t = u;
 }
 
@@ -33,6 +39,12 @@ library "[[@TEST_NAME]]";
 // The left operand is a durable reference of template-dependent type, but its
 // type is `const`, which is known when the template is checked.
 fn F[template T: type](p: const T*, u: T) {
+  // CHECK:STDERR:        ╭─┤ fail_const_pointee.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   *p = u;
+  // CHECK:STDERR:        ·   ━┳
+  // CHECK:STDERR:        ·    ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   *p = u;
 }
 

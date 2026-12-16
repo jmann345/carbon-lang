@@ -47,14 +47,6 @@ fn AddInt[
   x + y;
 }
 
-// CHECK:STDERR:        ╭─┤ ref_qualified_witness.carbon:[[@LINE+8]]:1
-// CHECK:STDERR: ->     │ fn Run(x: Cpp.RefQualified) {
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: invalid parameters for `Main.Run` function; expected `()` or
-// CHECK:STDERR:        ·    ┃        `(argc: i32, argv: Core.Optional(char*)*)`
-// CHECK:STDERR:        ·    ┃        [InvalidMainRunParameters]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn Use(x: Cpp.RefQualified) {
   Negate(Cpp.RvalueResult.RvalueResult(), x);
   AddInt(Cpp.RvalueResult.RvalueResult(), x, 1);
@@ -80,14 +72,6 @@ fn AddInt[
   x + y;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+8]]:1
-// CHECK:STDERR: ->     │ fn Run(x: Cpp.RefQualified) {
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: invalid parameters for `Main.Run` function; expected `()` or
-// CHECK:STDERR:        ·    ┃        `(argc: i32, argv: Core.Optional(char*)*)`
-// CHECK:STDERR:        ·    ┃        [InvalidMainRunParameters]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn Use(x: Cpp.RefQualified) {
   // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+14]]:3
   // CHECK:STDERR:        │ fn Negate[
@@ -172,14 +156,6 @@ fn AddWith[
   x + y;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_ambiguous_binary_witness.carbon:[[@LINE+8]]:1
-// CHECK:STDERR: ->     │ fn Run(a: Cpp.AmbMember) {
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: invalid parameters for `Main.Run` function; expected `()` or
-// CHECK:STDERR:        ·    ┃        `(argc: i32, argv: Core.Optional(char*)*)`
-// CHECK:STDERR:        ·    ┃        [InvalidMainRunParameters]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn Use(a: Cpp.AmbMember) {
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_binary_witness.carbon:[[@LINE+38]]:42
   // CHECK:STDERR:        │ fn AddWith[

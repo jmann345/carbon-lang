@@ -51,7 +51,7 @@ fn UseTemplate() {
   F((Cpp.B, Cpp.B));
 }
 
-// --- by_var_converted_arg.carbon
+// --- fail_by_var_converted_arg.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp inline '''c++

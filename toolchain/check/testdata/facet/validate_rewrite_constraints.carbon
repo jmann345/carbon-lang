@@ -329,19 +329,6 @@ class C;
 impl C as I where .X1 = () {}
 
 fn G() {
-  // CHECK:STDERR:        ╭─┤ fail_error_in_witness_table.carbon:[[@LINE+13]]:3
-  // CHECK:STDERR:        │ fn F(unused generic T: I where .X1 = .X2) {}
-  // CHECK:STDERR:        ·                     ───────┬────────────
-  // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `T` declared here
-  // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   F(C);
-  // CHECK:STDERR:        ·   ┳━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `C` into type implementing
-  // CHECK:STDERR:        ·      ┃        `I where .(I.X1) = .(I.X2)`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   F(C);
 }
 

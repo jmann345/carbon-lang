@@ -1199,11 +1199,20 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
   // by real witnesses by this point.
   SubstMatchingWitnessesFromImplLookup subst_witnesses_callbacks(
       &context, req_impls, result_witness_ids);
+  // A requirement with a side that is an error, such as one that reads an
+  // erroneous witness, was already diagnosed, so it cannot be checked and is
+  // not reported. The other requirements are still checked.
+  bool requirement_error = false;
   for (auto equiv : required_identified.equivalents()) {
     auto lhs = equiv.lhs.SubstIdentifiedWitnesses(context, loc_id,
                                                   subst_witnesses_callbacks);
     auto rhs = equiv.rhs.SubstIdentifiedWitnesses(context, loc_id,
                                                   subst_witnesses_callbacks);
+    if (lhs == SemIR::ErrorInst::ConstantId ||
+        rhs == SemIR::ErrorInst::ConstantId) {
+      requirement_error = true;
+      continue;
+    }
     if (lhs != rhs) {
       // TODO: Provide a diagnostic note and location for which rewrite
       // constraint was not satisfied, if a diagnostic is going to be
@@ -1219,6 +1228,11 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
                                                     subst_witnesses_callbacks);
     auto rhs = rewrite.rhs.SubstIdentifiedWitnesses(context, loc_id,
                                                     subst_witnesses_callbacks);
+    if (lhs == SemIR::ErrorInst::ConstantId ||
+        rhs == SemIR::ErrorInst::ConstantId) {
+      requirement_error = true;
+      continue;
+    }
     if (lhs != rhs) {
       // TODO: Provide a diagnostic note and location for which rewrite
       // constraint was not satisfied, if a diagnostic is going to be
@@ -1238,7 +1252,7 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
     return SemIR::InstBlockId::None;
   }
 
-  if (structural_error) {
+  if (structural_error || requirement_error) {
     return SemIR::InstBlockIdOrError::MakeError();
   }
   return context.inst_blocks().AddCanonical(result_witness_ids);

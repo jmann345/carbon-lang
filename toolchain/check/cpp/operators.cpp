@@ -925,12 +925,19 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
     }
     case clang::OverloadingResult::OR_Ambiguous: {
       const char* spelling = clang::getOperatorSpelling(op_kind);
-      candidate_set.NoteCandidates(
-          clang::PartialDiagnosticAt(
-              loc, sema.PDiag(clang::diag::err_ovl_ambiguous_oper_binary)
-                       << spelling << arg_exprs[0]->getType()
-                       << arg_exprs[1]->getType()),
-          sema, clang::OCD_AmbiguousCandidates, arg_exprs, spelling, loc);
+      // As in Clang's `CreateOverloadedUnaryOp` and `CreateOverloadedBinOp`,
+      // the message names one operand type or two.
+      clang::PartialDiagnostic diag =
+          arg_exprs.size() == 1
+              ? sema.PDiag(clang::diag::err_ovl_ambiguous_oper_unary)
+              : sema.PDiag(clang::diag::err_ovl_ambiguous_oper_binary);
+      diag << spelling << arg_exprs[0]->getType();
+      if (arg_exprs.size() == 2) {
+        diag << arg_exprs[1]->getType();
+      }
+      candidate_set.NoteCandidates(clang::PartialDiagnosticAt(loc, diag), sema,
+                                   clang::OCD_AmbiguousCandidates, arg_exprs,
+                                   spelling, loc);
       return SemIR::ErrorInst::InstId;
     }
     case clang::OverloadingResult::OR_Deleted:

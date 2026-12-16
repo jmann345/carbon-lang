@@ -34,18 +34,19 @@ Last updated: 2026-12-16
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| None open | Next lane: diagnose an ambiguous unary C++ operator (action 1) | Not started |
+| None open | Next lane: one error, not two, after an ambiguous C++ witness under `where .Result =` (action 1) | Not started |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
 PR 111 (`065de6b38`), PR 112 (`0b6686afe`), PR 113 (`efbd06eff`), PR 114
 (`770fde569`) and PR 115 (`5f6674835`). Landed on 2026-12-16: PR 118
-(`80460c210`), PR 119 (`662f71def`), PR 120 (`66701a559`), PR 121 (`f26c75974`)
-and PR 122 (`a6aaeb358`). The 14 pull requests opened from 2026-12-01 to
-2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on 2026-12-15,
-past the 168-hour age cap; work still wanted is cut again under the caps
-(action 6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were
-closed unmerged; their work landed as PRs 118 to 120.
+(`80460c210`), PR 119 (`662f71def`), PR 120 (`66701a559`), PR 121 (`f26c75974`),
+PR 122 (`a6aaeb358`), PR 123 (`3dad49397`) and PR 124 (`dc6213110`). The 14
+pull requests opened from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and
+90) were closed unmerged on 2026-12-15, past the 168-hour age cap; work still
+wanted is cut again under the caps (action 6). PR 116 (closed 2026-12-15) and
+PR 117 (closed 2026-12-16) were closed unmerged; their work landed as PRs 118
+to 120.
 
 ## Prioritized Next Actions
 
@@ -75,11 +76,14 @@ closed unmerged; their work landed as PRs 118 to 120.
     reaches the witness built for a value operand. PR 124 makes the type-based
     `LookupCppOperator` a call of `LookupCppOperatorForOperands` with the
     `AsMappedPRValue` category, so `operators.cpp` has one type-based lookup.
-    Next: `FindClangOperator`'s ambiguity diagnostic reads `arg_exprs[1]` for
-    one operand too, so an ambiguous unary C++ operator, such as a member
-    `operator-() const` beside a free `operator-(const S&)`, likely crashes
-    (Design Gate 1 of PR 124, by reading the code); diagnose it with the unary
-    message and test it concrete and through `Core.Negate`. Code
+    PR 125 diagnoses an ambiguous one-operand C++ operator with Clang's unary
+    message, where `FindClangOperator` read a second operand before
+    (`toolchain/check/testdata/interop/cpp/operators/ambiguous_unary.carbon`,
+    concrete and through `Core.Negate`). Follow-up (Code Review 2 of PR 124): an
+    ambiguous C++ witness under a `where .Result =` constraint also reports
+    `ConversionFailureTypeToFacet` for the rewrite, a second error for one
+    fault (`type_based_lookup_holdout.carbon`, `fail_ambiguous_binary_witness`);
+    suppress the rewrite's error after an error witness. Code
     Review 2 of PR 105 left three follow-ups: point the aggregate error at the
     operand, report one error rather than two on a `const` left operand, and
     test `*p = *q` on a forward-declared C++ class.

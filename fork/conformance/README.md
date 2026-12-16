@@ -387,6 +387,7 @@ fails if this table is stale):
 | `generics/variadics_tuple_param.carbon` | Generics: Definition-checked variadics | run |
 | `interop/cpp_adl_swap_diff.carbon` | Functions: C++ interop — open overload sets as extension points (swap etc.) | differential |
 | `interop/cpp_adl_swap_extension_point.carbon` | Functions: C++ interop — open overload sets as extension points (swap etc.) | run |
+| `interop/cpp_assign_template_diff.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | differential |
 | `interop/cpp_assign_with_generic_diff.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | differential |
 | `interop/cpp_atomic_carbon_class_diff.carbon` | C++ interop: threading, atomics, memory model, synchronization | differential |
 | `interop/cpp_atomic_global_counter_diff.carbon` | C++ interop: threading, atomics, memory model, synchronization | differential |

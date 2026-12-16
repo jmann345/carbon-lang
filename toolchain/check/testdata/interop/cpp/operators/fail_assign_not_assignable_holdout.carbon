@@ -134,7 +134,7 @@ fn F(c: const Cpp.Cell*, d: Cpp.Cell*) {
 // CHECK:STDOUT:   fn(%c.param: %ptr, %src.param: @F.%U.loc14_16.1 (%U)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %c.ref: %ptr = name_ref c, %c
-// CHECK:STDOUT:     %.loc16: ref %const = deref %c.ref
+// CHECK:STDOUT:     %.loc22: ref %const = deref %c.ref
 // CHECK:STDOUT:     %src.ref: @F.%U.loc14_16.1 (%U) = name_ref src, %src
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
@@ -223,34 +223,34 @@ fn F(c: const Cpp.Cell*, d: Cpp.Cell*) {
 // CHECK:STDOUT: fn @F(%c.param: %ptr.c25, %d.param: %ptr.d86) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %c.ref: %ptr.c25 = name_ref c, %c
-// CHECK:STDOUT:   %.loc15_3: ref %const = deref %c.ref
-// CHECK:STDOUT:   %Cpp.ref.loc15: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
-// CHECK:STDOUT:   %MakeCell.ref.loc15: %MakeCell.cpp_overload_set.type = name_ref MakeCell, imports.%MakeCell.cpp_overload_set.value [concrete = constants.%MakeCell.cpp_overload_set.value]
-// CHECK:STDOUT:   %.loc15_21.1: ref %Cell = temporary_storage
-// CHECK:STDOUT:   %addr.loc15: %ptr.d86 = addr_of %.loc15_21.1
-// CHECK:STDOUT:   %MakeCell__carbon_thunk.call.loc15: init %empty_tuple.type = call imports.%MakeCell__carbon_thunk.decl(%addr.loc15)
-// CHECK:STDOUT:   %.loc15_21.2: init %Cell to %.loc15_21.1 = mark_in_place_init %MakeCell__carbon_thunk.call.loc15
+// CHECK:STDOUT:   %.loc21_3: ref %const = deref %c.ref
+// CHECK:STDOUT:   %Cpp.ref.loc21: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %MakeCell.ref.loc21: %MakeCell.cpp_overload_set.type = name_ref MakeCell, imports.%MakeCell.cpp_overload_set.value [concrete = constants.%MakeCell.cpp_overload_set.value]
+// CHECK:STDOUT:   %.loc21_21.1: ref %Cell = temporary_storage
+// CHECK:STDOUT:   %addr.loc21: %ptr.d86 = addr_of %.loc21_21.1
+// CHECK:STDOUT:   %MakeCell__carbon_thunk.call.loc21: init %empty_tuple.type = call imports.%MakeCell__carbon_thunk.decl(%addr.loc21)
+// CHECK:STDOUT:   %.loc21_21.2: init %Cell to %.loc21_21.1 = mark_in_place_init %MakeCell__carbon_thunk.call.loc21
 // CHECK:STDOUT:   %d.ref: %ptr.d86 = name_ref d, %d
-// CHECK:STDOUT:   %.loc16_3: ref %Cell = deref %d.ref
-// CHECK:STDOUT:   %Cpp.ref.loc16: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
-// CHECK:STDOUT:   %MakeCell.ref.loc16: %MakeCell.cpp_overload_set.type = name_ref MakeCell, imports.%MakeCell.cpp_overload_set.value [concrete = constants.%MakeCell.cpp_overload_set.value]
-// CHECK:STDOUT:   %.loc16_21.1: ref %Cell = temporary_storage
-// CHECK:STDOUT:   %addr.loc16_21: %ptr.d86 = addr_of %.loc16_21.1
-// CHECK:STDOUT:   %MakeCell__carbon_thunk.call.loc16: init %empty_tuple.type = call imports.%MakeCell__carbon_thunk.decl(%addr.loc16_21)
-// CHECK:STDOUT:   %.loc16_21.2: init %Cell to %.loc16_21.1 = mark_in_place_init %MakeCell__carbon_thunk.call.loc16
-// CHECK:STDOUT:   %.loc16_21.3: ref %Cell = temporary %.loc16_21.1, %.loc16_21.2
-// CHECK:STDOUT:   %.loc16_21.4: %Cell = acquire_value %.loc16_21.3
-// CHECK:STDOUT:   %.loc16_21.5: ref %Cell = value_as_ref %.loc16_21.4
-// CHECK:STDOUT:   %addr.loc16_6: %ptr.d86 = addr_of %.loc16_21.5
-// CHECK:STDOUT:   %.loc16_6.1: %ptr.c25 = as_compatible %addr.loc16_6
-// CHECK:STDOUT:   %.loc16_6.2: %ptr.c25 = converted %addr.loc16_6, %.loc16_6.1
-// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call: ref %Cell = call imports.%operator_Equal__carbon_thunk.decl(%.loc16_3, %.loc16_6.2)
-// CHECK:STDOUT:   %Destroy.facet.loc16_21.1: %Destroy.type = facet_value constants.%Cell, (constants.%DestroyImpl.impl_witness.71d, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc16_21.6: %Destroy.type = converted constants.%Cell, %Destroy.facet.loc16_21.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc16_21.2: %Destroy.type = facet_value constants.%Cell, (constants.%DestroyImpl.impl_witness.71d, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc16_21.7: %Destroy.type = converted constants.%Cell, %Destroy.facet.loc16_21.2 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc22_3: ref %Cell = deref %d.ref
+// CHECK:STDOUT:   %Cpp.ref.loc22: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %MakeCell.ref.loc22: %MakeCell.cpp_overload_set.type = name_ref MakeCell, imports.%MakeCell.cpp_overload_set.value [concrete = constants.%MakeCell.cpp_overload_set.value]
+// CHECK:STDOUT:   %.loc22_21.1: ref %Cell = temporary_storage
+// CHECK:STDOUT:   %addr.loc22_21: %ptr.d86 = addr_of %.loc22_21.1
+// CHECK:STDOUT:   %MakeCell__carbon_thunk.call.loc22: init %empty_tuple.type = call imports.%MakeCell__carbon_thunk.decl(%addr.loc22_21)
+// CHECK:STDOUT:   %.loc22_21.2: init %Cell to %.loc22_21.1 = mark_in_place_init %MakeCell__carbon_thunk.call.loc22
+// CHECK:STDOUT:   %.loc22_21.3: ref %Cell = temporary %.loc22_21.1, %.loc22_21.2
+// CHECK:STDOUT:   %.loc22_21.4: %Cell = acquire_value %.loc22_21.3
+// CHECK:STDOUT:   %.loc22_21.5: ref %Cell = value_as_ref %.loc22_21.4
+// CHECK:STDOUT:   %addr.loc22_6: %ptr.d86 = addr_of %.loc22_21.5
+// CHECK:STDOUT:   %.loc22_6.1: %ptr.c25 = as_compatible %addr.loc22_6
+// CHECK:STDOUT:   %.loc22_6.2: %ptr.c25 = converted %addr.loc22_6, %.loc22_6.1
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call: ref %Cell = call imports.%operator_Equal__carbon_thunk.decl(%.loc22_3, %.loc22_6.2)
+// CHECK:STDOUT:   %Destroy.facet.loc22_21.1: %Destroy.type = facet_value constants.%Cell, (constants.%DestroyImpl.impl_witness.71d, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc22_21.6: %Destroy.type = converted constants.%Cell, %Destroy.facet.loc22_21.1 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc22_21.2: %Destroy.type = facet_value constants.%Cell, (constants.%DestroyImpl.impl_witness.71d, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc22_21.7: %Destroy.type = converted constants.%Cell, %Destroy.facet.loc22_21.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc16_21.3)
+// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc22_21.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

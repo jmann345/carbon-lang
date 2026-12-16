@@ -163,7 +163,9 @@ deliberations are archived in git history at commit `cb7821735`.
     rules above and F-022 applied to the specific's operands, so a template
     given a C++ class calls its `operator=`. Only a checked generic that does
     not require `Core.AssignWith`, and a symbolic right operand, still assign
-    a C++ class directly.
+    a C++ class directly. A `const` left operand gets one error on
+    instantiation, where concrete code reports two, because the specific
+    attempts no direct assignment after the first.
 
 ### F-024: Built-in types implement `Core.AssignWith` with a `primitive_assign` builtin (2026-12-15)
 

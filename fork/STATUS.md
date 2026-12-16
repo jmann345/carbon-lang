@@ -53,7 +53,11 @@ caps (action 6).
     `const` value: copy assignment for a class with the usual ones, or a
     template `operator=`. A generic without that constraint still assigns a
     C++ class directly (F-022). PR 117 decides an assignment with
-    template-dependent operands per specific. Untested: whether concrete code,
+    template-dependent operands per specific, and destroys the temporaries
+    that this delayed action makes in a cleanup scope of its own. Follow-up:
+    upstream's other delayed actions make temporaries while a specific is
+    formed, where no cleanup scope is open, so those temporaries are never
+    destroyed; give delayed actions one cleanup scope. Untested: whether concrete code,
     when the lookup for the operands as written finds no candidate, reaches
     the witness built for a value operand. Next: one type-based C++ operator
     lookup in place of the two that `operators.cpp` now has. Code Review 2 of

@@ -792,8 +792,8 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
       case CppOperandCategory::AsMappedPRValue:
         break;
     }
-    arg_exprs.push_back(&operand_expr.emplace(clang::SourceLocation(), cpp_type,
-                                              value_kind));
+    arg_exprs.push_back(
+        &operand_expr.emplace(clang::SourceLocation(), cpp_type, value_kind));
   }
   return FindClangOperator(context, loc_id, *op_kind, arg_exprs);
 }

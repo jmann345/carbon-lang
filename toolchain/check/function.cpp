@@ -210,9 +210,9 @@ static auto MakeFunctionSignature(Context& context, SemIR::LocId loc_id,
     insts.return_pattern_id =
         AddReturnPattern(context, loc_id, args.return_form);
   } else if (args.return_type_id.has_value()) {
-    // Fork: build the return form from a type here, inside the generic
-    // declaration region that `MakeGeneratedFunctionDecl` opens when
-    // `build_generic` is set. We always use an initializing form for now.
+    // Build the return form from a type here, inside the generic declaration
+    // region that `MakeGeneratedFunctionDecl` opens when `build_generic` is
+    // set. We always use an initializing form for now.
     SemIR::InstId return_type_expr_id =
         context.types().GetTypeInstId(args.return_type_id);
     if (args.build_generic &&
@@ -327,9 +327,8 @@ auto CheckFunctionReturnTypeMatches(Context& context,
       prev_function.GetDeclaredReturnType(context.sem_ir(), prev_specific_id);
   if (new_return_type_id == SemIR::ErrorInst::TypeId ||
       prev_return_type_id == SemIR::ErrorInst::TypeId) {
-    // Fork (SC-1, fork/structural/plan.md D-SC-9 as amended at fill rounds 12
-    // and 13): in the errors-match mode, an error return type matches any
-    // return type, though not the absence of one.
+    // In the errors-match mode, an error return type matches any return type,
+    // though not the absence of one.
     if (found_error && new_return_type_id.has_value() &&
         prev_return_type_id.has_value()) {
       *found_error = true;
@@ -424,7 +423,6 @@ static auto CheckFunctionEvaluationModeMatches(
   return false;
 }
 
-// Fork (SC-1, fork/structural/plan.md D-SC-9 as amended at fill round 12):
 // `found_error` passes the errors-match mode through (see function.h).
 auto CheckFunctionTypeMatches(Context& context,
                               const SemIR::Function& new_function,
@@ -828,7 +826,7 @@ static auto CheckDefaults(Context& context, SemIR::Function& function)
                 wrapper_binding_pattern.subpattern_id);
             break;
           }
-          // Fork (VA-1): a pack expansion pattern's operand is its element.
+          // A pack expansion pattern's operand is its element.
           case CARBON_KIND(
               SemIR::PackExpansionPattern pack_expansion_pattern): {
             state->pattern_work_list.push_back(

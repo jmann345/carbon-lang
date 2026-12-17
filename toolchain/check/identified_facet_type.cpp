@@ -91,9 +91,9 @@ IdentifiedFacetType::IdentifiedFacetType(
   equivalents_.assign(equivalents);
   SortAndDeduplicate(equivalents_, EquivalentLess);
 
-  // Fork (SC-1): keep identification order (the order requirements are
-  // reported in) and drop exact duplicates, such as one template constraint
-  // reached through two named constraints.
+  // Keep identification order (the order requirements are reported in) and drop
+  // exact duplicates, such as one template constraint reached through two named
+  // constraints.
   for (const auto& requirement : structural) {
     if (!llvm::is_contained(structural_requirements_, requirement)) {
       structural_requirements_.push_back(requirement);

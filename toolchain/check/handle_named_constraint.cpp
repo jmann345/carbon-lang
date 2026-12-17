@@ -43,8 +43,7 @@ static auto BuildNamedConstraintDecl(Context& context,
   context.node_stack()
       .PopAndDiscardSoloNodeId<Parse::NodeKind::NamedConstraintIntroducer>();
 
-  // Process modifiers. `template` marks a template constraint (fork decision
-  // F-010 / SC-1, D-SC-1).
+  // Process modifiers. `template` marks a template constraint.
   auto [_, parent_scope_inst] =
       context.name_scopes().GetInstIfValid(name_context.parent_scope_id);
   auto introducer =
@@ -82,10 +81,10 @@ static auto BuildNamedConstraintDecl(Context& context,
                      is_definition)) {
     auto& prev_constraint_info =
         context.named_constraints().Get(constraint_decl.named_constraint_id);
-    // Redeclarations must agree on `template` (D-SC-16). `MergeDefinition`
-    // leaves the stored flag alone, so a disagreement is still visible here.
-    // Recover as a template constraint, the permissive mode: a `fn` member of
-    // the definition is then a requirement rather than a cascade of
+    // Redeclarations must agree on `template`. `MergeDefinition` leaves the
+    // stored flag alone, so a disagreement is still visible here. Recover as a
+    // template constraint, the permissive mode: a `fn` member of the definition
+    // is then a requirement rather than a cascade of
     // `FunctionInNonTemplateConstraint`.
     if (prev_constraint_info.is_template != is_template) {
       DiagnoseNamedConstraintTemplateMismatch(
@@ -126,12 +125,10 @@ auto HandleParseNode(Context& context,
   auto& constraint_info = context.named_constraints().Get(named_constraint_id);
 
   // TODO: Support for `template constraint`.
-  // Fork (SC-1, fork/structural/plan.md D-SC-10 as restated at fill round 8):
   // `Self` is a checked-phase binding in a `template constraint` too, since a
   // template-phase `Self` made the names of the body that depend on it
   // template-dependent in non-template code. A requirement's signature is
-  // therefore checked at the definition as an interface member's is (W-169);
-  // the template phase is SC-B2's prerequisite (W-028).
+  // therefore checked at the definition as an interface member's is.
   bool is_template = false;
 
   // Track that this declaration is the definition.
@@ -206,11 +203,10 @@ auto HandleParseNode(Context& context,
   return true;
 }
 
-// Returns the kind of the first parameter of `function` that is a tuple
-// pattern or an expression pattern, directly or under `var` or a default value
-// (fill round 11, review finding MINOR-1: a `DefaultValuePattern` wraps its
-// subpattern as `var` does; fill round 15, round 14's review 1 finding MAJOR-1:
-// an expression pattern, W-238), or `std::nullopt` if there is none.
+// Returns the kind of the first parameter of `function` that is a tuple pattern
+// or an expression pattern, directly or under `var` or a default value (a
+// `DefaultValuePattern` wraps its subpattern as `var` does), or `std::nullopt`
+// if there is none.
 static auto GetRefusedParamPatternKind(Context& context,
                                        const SemIR::Function& function)
     -> std::optional<SemIR::InstKind> {
@@ -240,16 +236,15 @@ static auto GetRefusedParamPatternKind(Context& context,
 
 // Collects the structural member requirements of a `template constraint` at
 // its `}`: the `FunctionDecl` instructions of its with-self body block, in
-// declaration order (D-SC-15). A declaration is a requirement only if it is
-// declared directly in the constraint-with-self scope and has no compile-time
-// parameters of its own beyond the with-self generic's (a parameterized
-// requirement is diagnosed as a TODO by `BuildFunctionDecl` and is not
-// collected, D-SC-2 / review fold A12). D-SC-2 as amended at fill rounds 10
-// and 15: a requirement with a tuple pattern or an expression pattern parameter
-// is diagnosed as a TODO here and is not collected, since the signature
-// comparison fails fatally on a `TuplePattern` or an `ExprPattern` pair
-// (merge.cpp `CheckRedeclParam`, as upstream's does for an impl of an interface
-// with such a member; W-234, W-238).
+// declaration order. A declaration is a requirement only if it is declared
+// directly in the constraint-with-self scope and has no compile-time parameters
+// of its own beyond the with-self generic's (a parameterized requirement is
+// diagnosed as a TODO by `BuildFunctionDecl` and is not collected). A
+// requirement with a tuple pattern or an expression pattern parameter is
+// diagnosed as a TODO here and is not collected, since the signature comparison
+// fails fatally on a `TuplePattern` or an `ExprPattern` pair (merge.cpp
+// `CheckRedeclParam`, as it does for an impl of an interface with such a
+// member).
 static auto CollectStructuralMembers(
     Context& context, const SemIR::NamedConstraint& constraint_info)
     -> SemIR::InstBlockId {

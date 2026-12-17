@@ -57,11 +57,10 @@ auto CheckAssociatedFunctionImplementation(
   auto impl_type_id = context.insts().Get(impl_decl_id).type_id();
   auto impl_function_type =
       context.types().TryGetAs<SemIR::FunctionType>(impl_type_id);
-  // Fork (SC-1, fork/structural/plan.md D-SC-5(c) as amended at fill round 3,
-  // review finding BLOCKER-1): a requirement `fn` of a `template constraint`
-  // is a declaration of the constraint, not a function a thunk can call, so
-  // `alias F = HasGet.Get` implements nothing, as `alias F = I2.Get` does not.
-  // Named with no self type, it has a `StructuralRequirementType` (D-SC-20).
+  // A requirement `fn` of a `template constraint` is a declaration of the
+  // constraint, not a function a thunk can call, so `alias F = HasGet.Get`
+  // implements nothing, as `alias F = I2.Get` does not. Named with no self
+  // type, it has a `StructuralRequirementType`.
   auto requirement_function_id =
       GetStructuralRequirementOfType(context, impl_type_id);
   if (!impl_function_type || requirement_function_id.has_value()) {
@@ -857,7 +856,7 @@ auto FinishImplWitness(Context& context, const SemIR::Impl& impl) -> void {
 }
 
 namespace {
-// Fork (SC-1): what a `CheckInterfaceRequire` call checks of one `require`.
+// What a `CheckInterfaceRequire` call checks of one `require`.
 enum class InterfaceRequirePhase : uint8_t {
   // At the impl definition: the whole `require`, except that the structural
   // part of one whose self is a class still being defined waits for that
@@ -868,12 +867,11 @@ enum class InterfaceRequirePhase : uint8_t {
 };
 }  // namespace
 
-// Fork (SC-1, fork/structural/plan.md D-SC-8(iii), amended at fill rounds 2
-// to 4): structural satisfaction reads the members of a complete type
-// (D-SC-5(a)), and a class is incomplete within its definition, so a
-// `require` whose facet type names a `template constraint` and whose self is a
-// class or union still being defined is checked when that definition ends.
-// Returns that class, or `None` for any other `require`.
+// Structural satisfaction reads the members of a complete type, and a class is
+// incomplete within its definition, so a `require` whose facet type names a
+// `template constraint` and whose self is a class or union still being defined
+// is checked when that definition ends. Returns that class, or `None` for any
+// other `require`.
 static auto GetRequireSelfClassBeingDefined(
     Context& context, SemIR::ConstantId req_self_const_id,
     SemIR::ConstantId req_facet_type_const_id) -> SemIR::ClassId {
@@ -893,11 +891,10 @@ static auto GetRequireSelfClassBeingDefined(
   return class_type->class_id;
 }
 
-// Fork (SC-1, D-SC-8(iii) as amended at fill round 3): the interfaces that the
-// facet type of a `require` waiting for its self's class names besides its
-// `template constraint`s are looked up now, as for a nominal `require`, so
-// that `require impls HasGet & J` orders `J`'s impl as `require impls J`
-// does. Returns the first failed lookup, or an empty block.
+// The interfaces that the facet type of a `require` waiting for its self's
+// class names besides its `template constraint`s are looked up now, as for a
+// nominal `require`, so that `require impls HasGet & J` orders `J`'s impl as
+// `require impls J` does. Returns the first failed lookup, or an empty block.
 static auto LookupRequireInterfaces(Context& context, SemIR::LocId loc_id,
                                     SemIR::ConstantId req_self_const_id,
                                     SemIR::ConstantId req_facet_type_const_id)
@@ -1118,8 +1115,7 @@ auto CheckRequireDeclsSatisfied(Context& context, SemIR::LocId loc_id,
 
 auto CheckDeferredRequireDeclsAtClassEnd(Context& context,
                                          SemIR::ClassId class_id) -> void {
-  // Taken off the list before any is checked (fill round 3, review finding
-  // F8).
+  // Taken off the list before any is checked.
   auto& pending = context.deferred_structural_requires();
   auto* ready_begin = std::stable_partition(
       pending.begin(), pending.end(),

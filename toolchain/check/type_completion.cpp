@@ -448,7 +448,7 @@ auto TypeCompleter::AddNestedIncompleteTypes(SemIR::Inst type_inst) -> bool {
       break;
     }
     case CARBON_KIND(SemIR::PackType inst): {
-      // Fork (VA-2): a pack of different types needs each of its types.
+      // A pack of different types needs each of its types.
       if (IsHeterogeneousPackType(*context_, inst)) {
         if (auto arity = context_->sem_ir().GetZExtIntValue(inst.arity_id)) {
           for (auto index : llvm::seq(*arity)) {
@@ -656,11 +656,11 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
     return MakeEmptyTypeInfo();
   }
 
-  // Fork (VA-2, D-VA2-8): a tuple type with a pack segment, `(... each T)`,
-  // has as many elements as its segment's arity, which only a specific knows,
-  // so its value and initializing representations depend on the specific, as
-  // a symbolic binding's type does. (A segment of known arity and element
-  // types was already replaced by its elements, "Pack expansion splitting".)
+  // A tuple type with a pack segment, `(... each T)`, has as many elements as
+  // its segment's arity, which only a specific knows, so its value and
+  // initializing representations depend on the specific, as a symbolic
+  // binding's type does. (A segment of known arity and element types was
+  // already replaced by its elements, "Pack expansion splitting".)
   if (llvm::any_of(elements, [&](SemIR::InstId element_id) {
         return context_->insts().Is<SemIR::PackType>(element_id);
       })) {
@@ -723,16 +723,16 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
           .object_layout = layout};
 }
 
-// Fork (VA-1, D-VA-3): a pack is a sequence of values, so a value of a pack
-// type holds the value representations of its elements, as a tuple value does
+// A pack is a sequence of values, so a value of a pack type holds the value
+// representations of its elements, as a tuple value does
 // (`BuildStructOrTupleValueRepr`): binding an element never copies it. It is
 // always passed by address, like an array, so that it can be indexed by the
 // pack index.
 auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
                                      SemIR::PackType pack_type) const
     -> SemIR::CompleteTypeInfo {
-  // Fork (VA-2): a pack of different types holds each element's value
-  // representation, as a tuple value does.
+  // A pack of different types holds each element's value representation, as a
+  // tuple value does.
   if (IsHeterogeneousPackType(*context_, pack_type)) {
     auto arity = context_->sem_ir().GetZExtIntValue(pack_type.arity_id);
     bool same_as_object_rep = true;
@@ -1124,9 +1124,8 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
   llvm::SmallVector<IdentifiedFacetType::RequiredImpl> impls;
   llvm::SmallVector<IdentifiedFacetType::Rewrite> rewrites;
   llvm::SmallVector<IdentifiedFacetType::Equivalent> equivalents;
-  // Structural requirements of `template constraint`s (fork decision F-010 /
-  // SC-1, D-SC-15), filled by the three named-constraint loops below and never
-  // from an interface's `require` block (D-SC-6).
+  // Structural requirements of `template constraint`s, filled by the three
+  // named-constraint loops below and never from an interface's `require` block.
   llvm::SmallVector<IdentifiedFacetType::StructuralRequirement> structural;
 
   while (!work.empty()) {

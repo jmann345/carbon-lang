@@ -20,11 +20,11 @@ auto HandleParseNode(Context& context, Parse::IfConditionStartId node_id)
   return true;
 }
 
-// `if (let P = e)` / `while (let P = e)` and their `var` spellings
-// (W-012, fork/design-sprint/if-let.md Option A): the condition is a
-// refutable pattern binding, checked on the `match` case-arm machinery
-// (refutable_binding.h). The pattern is checked BEFORE its initializer, so
-// the refutable context starts here with an unknown scrutinee type.
+// `if (let P = e)` / `while (let P = e)` and their `var` spellings: the
+// condition is a refutable pattern binding, checked on the `match` case-arm
+// machinery (refutable_binding.h). The pattern is checked BEFORE its
+// initializer, so the refutable context starts here with an unknown scrutinee
+// type.
 auto HandleParseNode(Context& context,
                      Parse::PatternConditionIntroducerId node_id) -> bool {
   if (context.node_stack()

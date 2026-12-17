@@ -298,7 +298,7 @@ static auto MakeDiscriminantLiteral(
 // ```
 // When the choice carries a payload region, the conversion fills the payload
 // field of the constant with an uninitialized value; see the
-// `NameId::ChoicePayload` case in `ConvertStructToStructOrClass` (fork, B1/B2).
+// `NameId::ChoicePayload` case in `ConvertStructToStructOrClass`.
 static auto MakeBinding(Context& context, const ChoiceInfo& choice_info,
                         int alternative_index,
                         const Context::ChoiceDeferredBinding& binding) -> void {
@@ -377,8 +377,8 @@ static auto InitializeElementInPlace(Context& context, SemIR::LocId loc_id,
 // ```
 // The body initializes the return slot directly: it stores the alternative's
 // index into the `.discriminant` field, and the parameters into this
-// alternative's payload tuple field of the overlapping `.payload` region
-// (offset zero per the F-007k storage contract in docs/design/unions.md).
+// alternative's payload tuple field of the overlapping `.payload` region, at
+// offset zero (docs/design/unions.md, "Relationship to choice types").
 static auto BuildAlternativeConstructor(
     Context& context, const ChoiceInfo& choice_info, int alternative_index,
     const ChoiceAlternativeFunctionInfo& alt,
@@ -495,8 +495,8 @@ static auto BuildAlternativeConstructor(
       //    overwrites the copied region (lower/constant.cpp,
       //    `EmitAsConstant(UninitializedValue)`).
       // 2. Update: the parameters are stored raw into the payload tuple. The
-      //    SF-6 payload restriction guarantees every admissible specific's
-      //    element types are trivially copyable (enforced per specific at
+      //    choice payload rule guarantees every admissible specific's element
+      //    types are trivially copyable (enforced per specific at
       //    monomorphization, `EvalConstantInst` for `CustomLayoutType`), so a
       //    store of each parameter's value representation IS the copy.
       //
@@ -672,10 +672,9 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
 
   // Classify and validate the alternatives, and collect the payload region's
   // fields: one field per payload-carrying alternative, holding that
-  // alternative's payload tuple type. Per the F-007k storage contract
-  // (docs/design/unions.md, "Relationship to choice types"), all payload
-  // tuples overlap at a common offset in storage sized and aligned by the
-  // max-of-fields rule.
+  // alternative's payload tuple type. All payload tuples overlap at a common
+  // offset in storage sized and aligned by the max-of-fields rule
+  // (docs/design/unions.md, "Relationship to choice types").
   llvm::SmallVector<ChoiceAlternativeFunctionInfo> function_alternatives;
   llvm::SmallVector<SemIR::StructTypeField> payload_fields;
   auto payload_size = SemIR::ObjectSize::Zero();
@@ -698,7 +697,7 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
 
     // Keep a rejected alternative's name diagnosable: enter an error binding
     // so a later reference reports against a diagnostic already produced, not
-    // a phantom missing member (silent-dropout hazard, plan risk R-13).
+    // a phantom missing member (silent-dropout hazard).
     auto add_error_binding = [&] {
       context.name_scopes()
           .Get(choice_scope_id)
@@ -751,7 +750,7 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
       }
       if (context.types().GetConstantId(param_type_id).is_symbolic()) {
         // A symbolic payload type in a generic choice: the layout and the
-        // SF-6 payload restriction are resolved per specific at
+        // choice payload rule are resolved per specific at
         // monomorphization (`EvalConstantInst` for `CustomLayoutType`,
         // eval_inst.cpp).
         info.param_type_ids.push_back(param_type_id);
@@ -803,7 +802,7 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
   SemIR::TypeId payload_type_id = SemIR::TypeId::None;
   if (!payload_fields.empty()) {
     // Build the payload region: an explicit-layout type with every payload
-    // tuple at offset zero, sized/aligned by the max-of-fields rule (F-007k).
+    // tuple at offset zero, sized/aligned by the max-of-fields rule.
     // Payload-free choices don't get here, keeping their representation
     // bit-identical to before.
     llvm::SmallVector<SemIR::ObjectSize> layout;

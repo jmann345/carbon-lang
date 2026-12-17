@@ -81,7 +81,7 @@ static auto GetImportName(const SemIR::File& import_sem_ir,
 
     case CARBON_KIND(SemIR::OverloadSetValue overload_set_value): {
       // An `overload fn` set is exported under its name; import_ref.cpp
-      // localizes the value with its whole member list (OV-2).
+      // localizes the value with its whole member list.
       return GetImportNameForEntity(import_sem_ir.overload_sets().Get(
           overload_set_value.overload_set_id));
     }
@@ -387,10 +387,10 @@ static auto AddImportRefOrMerge(Context& context, SemIR::ImportIRId ir_id,
     } else if (auto overload_set_value =
                    import_sem_ir.insts().TryGetAs<SemIR::OverloadSetValue>(
                        import_inst_id)) {
-      // The members of an `overload fn` set are exported through the set
-      // value (fork/overload/plan.md §1.B.3); loading the set loads every
-      // member, so a non-owning member owned by this library is checked by
-      // `CheckRequiredDeclarations` as a plain function is.
+      // The members of an `overload fn` set are exported through the set value;
+      // loading the set loads every member, so a non-owning member owned by
+      // this library is checked by `CheckRequiredDeclarations` as a plain
+      // function is.
       for (auto member_decl_id : import_sem_ir.overload_sets()
                                      .Get(overload_set_value->overload_set_id)
                                      .member_decl_ids) {

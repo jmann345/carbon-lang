@@ -96,10 +96,9 @@ auto BuildClassOrUnionDecl(Context& context, Parse::AnyClassDeclId node_id,
 
   DiagnoseIfGenericMissingExplicitParameters(context, class_info);
 
-  // Merge into a previous declaration through upstream's `TryMergeRedecl`
-  // (D-UA-6); the `class`/`union` flip check (D-UN-6) and the `union`
-  // diagnostic spelling live inside the template, keyed on
-  // `class_info.is_union`.
+  // Merge into a previous declaration through `TryMergeRedecl`; the
+  // `class`/`union` flip check and the `union` diagnostic spelling live inside
+  // the template, keyed on `class_info.is_union`.
   SemIR::ScopeLookupResult lookup_result =
       context.decl_name_stack().LookupOrAddName(
           name_context, class_decl_id, introducer.modifier_set.GetAccessKind());
@@ -600,8 +599,8 @@ static auto CheckCompleteUnionType(
   // layout that depends on its arguments; the only symbolic-layout recompute
   // today is the choice payload hook (`EvalConstantInst` for
   // `CustomLayoutType`), which asserts tuple fields and the choice payload
-  // allowlist. Concrete unions only in 0.1 (docs/design/unions.md,
-  // "Declaring a union"; fork/unions/plan.md D-UN-3).
+  // allowlist. Concrete unions only in 0.1 (docs/design/unions.md, "Declaring a
+  // union").
   if (class_info.generic_id.has_value()) {
     context.TODO(class_info.definition_id, "generic union");
     return SemIR::ErrorInst::InstId;

@@ -424,8 +424,8 @@ auto HandleParseNode(Context& context, Parse::ClassDefinitionId node_id)
                          context.vtable_stack().PeekCurrentBlockContents(),
                          context.inst_block_stack().PeekCurrentBlockContents());
 
-  // Fork (SC-1, fork/structural/plan.md D-SC-8(iii)): now that the class is
-  // complete, check the `template constraint` requirements that wait for it.
+  // Now that the class is complete, check the `template constraint`
+  // requirements that wait for it.
   CheckDeferredRequireDeclsAtClassEnd(context, class_id);
 
   context.inst_block_stack().Pop();

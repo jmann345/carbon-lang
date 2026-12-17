@@ -619,12 +619,12 @@ auto HandleParseNode(Context& context, Parse::WhereExprId node_id) -> bool {
   // block here) will be added as dependent instructions of the facet type in
   // the enclosing generic.
   //
-  // Fork (TP-1, UA-3): a template action created inside the `where`, such as
-  // the `T.Item` of `HasItem where .Item = T.Item` in a template class, must
-  // be performed in each specific of the enclosing generic, so the region's
-  // generic-dependent instructions are re-attached there instead of being
-  // discarded (`DiscardGenericDeclIntoEnclosingGeneric` keeps the
-  // period-self-only ones out, as this discard does).
+  // A template action created inside the `where`, such as the `T.Item` of
+  // `HasItem where .Item = T.Item` in a template class, must be performed in
+  // each specific of the enclosing generic, so the region's generic-dependent
+  // instructions are re-attached there instead of being discarded
+  // (`DiscardGenericDeclIntoEnclosingGeneric` keeps the period-self-only ones
+  // out, as this discard does).
   DiscardGenericDeclIntoEnclosingGeneric(context);
 
   AddInstAndPush<SemIR::WhereExpr>(

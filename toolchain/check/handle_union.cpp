@@ -78,10 +78,9 @@ auto HandleParseNode(Context& context, Parse::UnionDefinitionStartId node_id)
   // vtable (`virtual` is forbidden for a final class), and
   // `ComputeUnionObjectRepr` checks the block stays empty.
   context.vtable_stack().Push();
-  // Fork (UN-1; UA-3, review fold A-M1): `friend` declarations in a union
-  // body (upstream 5fed32a9a) follow the class rules; `HandleParseNode(
-  // FriendDecl)` appends to this array and the end handler moves it into the
-  // class, as handle_class.cpp does.
+  // `friend` declarations in a union body follow the class rules;
+  // `HandleParseNode(FriendDecl)` appends to this array and the end handler
+  // moves it into the class, as handle_class.cpp does.
   context.friend_scopes_stack().PushArray();
 
   class_info.body_block_id = context.inst_block_stack().PeekOrAdd();
@@ -98,9 +97,8 @@ auto HandleParseNode(Context& context, Parse::UnionDefinitionId node_id)
                          context.field_decls_stack().PeekArray(),
                          context.vtable_stack().PeekCurrentBlockContents());
 
-  // Fork (SC-1, fork/structural/plan.md D-SC-8(iii) as amended at fill round
-  // 4): a union is a class, so the `template constraint` requirements that
-  // wait for it are checked here, as at a class's end.
+  // A union is a class, so the `template constraint` requirements that wait for
+  // it are checked here, as at a class's end.
   CheckDeferredRequireDeclsAtClassEnd(context, class_id);
 
   context.inst_block_stack().Pop();

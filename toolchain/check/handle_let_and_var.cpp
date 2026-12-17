@@ -67,8 +67,8 @@ static auto EndAssociatedConstantDeclRegion(Context& context,
 template <Lex::TokenKind::RawEnumType Kind>
 static auto HandleIntroducer(Context& context, Parse::NodeId node_id) -> bool {
   // Field and associated-constant requirements in a `template constraint` are
-  // deferred (fork decision F-010 / SC-1, D-SC-2); a plain constraint's
-  // members are upstream's TODO and are left as they are (D-SC-18).
+  // deferred. A plain constraint's members are not supported yet and are left
+  // as they are.
   if (auto constraint_decl =
           context.scope_stack()
               .TryGetCurrentScopeAs<SemIR::NamedConstraintWithSelfDecl>();
@@ -115,13 +115,12 @@ auto HandleParseNode(Context& context, Parse::VariableIntroducerId node_id)
   return HandleIntroducer<Lex::TokenKind::Var>(context, node_id);
 }
 
-// `let P = e else { ... }` / `var P = e else { ... }` (W-012,
-// fork/design-sprint/if-let.md Option A): a refutable pattern binding whose
-// else block must not complete normally, with the bindings landing in the
-// ENCLOSING scope. Checked on the `match` case-arm machinery
+// `let P = e else { ... }` / `var P = e else { ... }`: a refutable pattern
+// binding whose else block must not complete normally, with the bindings
+// landing in the ENCLOSING scope. Checked on the `match` case-arm machinery
 // (refutable_binding.h): the pattern is checked first, with an unknown
-// scrutinee type; the initializer follows; `LetElse` tests and branches;
-// the else block is checked; and `LetElseDecl` binds on the success path.
+// scrutinee type; the initializer follows; `LetElse` tests and branches; the
+// else block is checked; and `LetElseDecl` binds on the success path.
 auto HandleParseNode(Context& context, Parse::LetElseIntroducerId node_id)
     -> bool {
   // The else block must `return`, `break` or `continue`, none of which exists
@@ -199,11 +198,10 @@ auto HandleParseNode(Context& context, Parse::VariablePatternId node_id)
       // match arms have no pattern initializer, so the frame-indexed
       // storage lookup `add_local_var()` feeds is unusable — the bind pass
       // emits `VarStorage` on demand instead, in the arm's body block, so
-      // each arm gets its own object (W-008 plan §2.4;
-      // docs/design/pattern_matching.md, "Pattern match control flow"). The
-      // binding-free spelling, such as `case var 5`, stays behind its own
-      // gate: there is nothing to bind, so the on-demand storage design
-      // has no lane for it (W-008 plan §2.4).
+      // each arm gets its own object (docs/design/pattern_matching.md, "Pattern
+      // match control flow"). The binding-free spelling, such as `case var 5`,
+      // stays behind its own gate: there is nothing to bind, so the on-demand
+      // storage design has no lane for it.
       if (!MatchCasePatternHasBindings(context, subpattern_id)) {
         return context.TODO(
             context.match_case_stack().back().introducer_node_id,
@@ -507,10 +505,9 @@ auto HandleParseNode(Context& context, Parse::LetElseId node_id) -> bool {
       !(context.node_stack().PeekNextIs(Parse::NodeKind::LetInitializer) ||
         context.node_stack().PeekNextIs(
             Parse::NodeKind::VariableInitializer))) {
-    // `let P else { ... }`: the design's grammar requires `= e`
-    // (fork/design-sprint/if-let.md). Diagnose as a `let` without an
-    // initializer and abort: the pattern's tombstones were never armed, so
-    // the declaration cannot be completed.
+    // `let P else { ... }`: the design's grammar requires `= e`. Diagnose as a
+    // `let` without an initializer and abort: the pattern's tombstones were
+    // never armed, so the declaration cannot be completed.
     DiagnoseExpectedInitializerAfterLet(context, node_id);
     return false;
   }
@@ -564,11 +561,10 @@ auto HandleParseNode(Context& context, Parse::LetElseDeclId node_id) -> bool {
   auto [else_node_id, then_block_id] =
       context.node_stack().PopWithNodeId<Parse::NodeKind::LetElse>();
 
-  // Divergence = the reachability predicate (F-011a): the end of the else
-  // block must be unreachable — every path through it ends in `return`,
-  // `break` or `continue` (each of which ends its block and pushes an
-  // unreachable one). Diagnose and proceed; the branch keeps the CFG
-  // well-formed either way.
+  // Divergence is the reachability predicate: the end of the else block must be
+  // unreachable — every path through it ends in `return`, `break` or `continue`
+  // (each of which ends its block and pushes an unreachable one). Diagnose and
+  // proceed; the branch keeps the CFG well-formed either way.
   if (IsCurrentPositionReachable(context)) {
     CARBON_DIAGNOSTIC(LetElseBlockFallsThrough, Error,
                       "`else` block of a `let`-`else` declaration must not "

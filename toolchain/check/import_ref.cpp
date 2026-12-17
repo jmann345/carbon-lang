@@ -2036,7 +2036,7 @@ static auto AddAssociatedEntities(ImportContext& context,
 }
 
 // Given a block ID for the structural member requirements of a `template
-// constraint` (`FunctionDecl` instructions in its with-self scope, D-SC-15),
+// constraint` (`FunctionDecl` instructions in its with-self scope),
 // returns a version localized to the current IR: a block of import-refs, one
 // per requirement, in the same order. As in `AddAssociatedEntities`, an entry
 // may itself be an import-ref when the imported IR localized the block from a
@@ -2855,17 +2855,17 @@ struct LocalOverloadSetResult {
 };
 }  // namespace
 
-// Localizes an imported `overload fn` set (fork/overload/plan.md §1.B.1, the
-// two-phase shape of `FunctionDecl`): every member's declaration and the
-// parent scope are required dependencies, so a set is never partially
-// imported (p000998's closed set). On the phase where every dependency is
-// resolved, the local `OverloadSet` is created with the localized member
-// declarations in the imported order, and `Function::overload_set_id` is
-// written on each local member here (the member's own resolver cannot, as the
-// set may not exist yet; `overload_index` was mirrored by `ImportFunctionDecl`,
-// which is what keeps a member's `:overload<N>` mangling stable across files,
-// D-OV-5). The set type and value resolvers both come through here, so the
-// second one finds the set already recorded on the first member.
+// Localizes an imported `overload fn` set, with the two-phase shape of
+// `FunctionDecl`: every member's declaration and the parent scope are required
+// dependencies, so a set is never partially imported (proposals/p000998, a
+// closed set). On the phase where every dependency is resolved, the local
+// `OverloadSet` is created with the localized member declarations in the
+// imported order, and `Function::overload_set_id` is written on each local
+// member here (the member's own resolver cannot, as the set may not exist yet;
+// `overload_index` was mirrored by `ImportFunctionDecl`, which is what keeps a
+// member's `:overload<N>` mangling stable across files). The set type and value
+// resolvers both come through here, so the second one finds the set already
+// recorded on the first member.
 static auto GetLocalOverloadSet(ImportRefResolver& resolver,
                                 SemIR::OverloadSetId import_overload_set_id)
     -> LocalOverloadSetResult {
@@ -3064,8 +3064,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
        .arity_pattern_id = AddLoadedImportRef(resolver, arity_pattern)});
 }
 
-// Fork (VA-2): the pack index, an each-name of a compile-time pack and a pack
-// of constants appear in an imported variadic generic's eval blocks.
+// The pack index, an each-name of a compile-time pack and a pack of constants
+// appear in an imported variadic generic's eval blocks.
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::PackIndex inst) -> ResolveResult {
   auto type_id = GetLocalConstantId(resolver, inst.type_id);
@@ -3092,8 +3092,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
        .index_id = index_id});
 }
 
-// Fork (VA-2, RR1-1-M1): a pack of facets converted to another facet type
-// appears in the eval block of an imported generic that forwards its pack.
+// A pack of facets converted to another facet type appears in the eval block of
+// an imported generic that forwards its pack.
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::PackFacetValue inst) -> ResolveResult {
   auto type_id = GetLocalConstantId(resolver, inst.type_id);
@@ -3649,8 +3649,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                      resolver, inst.specific_id, specific_data)});
 }
 
-// Fork (SC-1, fork/structural/plan.md D-SC-20): resolves the type of a
-// requirement named with no self type that satisfies it, as `FunctionType`.
+// Resolves the type of a requirement named with no self type that satisfies it,
+// as `FunctionType`.
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::StructuralRequirementType inst)
     -> ResolveResult {
@@ -4644,8 +4644,7 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   local_constraint.complete = import_constraint.complete;
   // The structural member requirements of a `template constraint` live in the
   // with-self scope, so their import-refs are built here, inside the pushed
-  // block, the way an interface's associated entities are (fork decision
-  // F-010 / SC-1, D-SC-15).
+  // block, the way an interface's associated entities are.
   if (import_constraint.structural_members_id.has_value()) {
     local_constraint.structural_members_id =
         AddStructuralMembers(resolver, local_constraint.scope_with_self_id,

@@ -56,7 +56,7 @@ static auto GetCurrentReturnedVar(Context& context) -> SemIR::InstId {
 }
 
 // Produces a note that the given function has no explicit return type.
-// Fork (EH-A): exported through return.h for `?` (handle_question.cpp).
+// Exported through return.h for `?` (handle_question.cpp).
 auto NoteNoReturnTypeProvided(DiagnosticBuilder& diag,
                               const SemIR::Function& function) -> void {
   CARBON_DIAGNOSTIC_LABEL(ReturnTypeOmittedNote, Info,
@@ -76,7 +76,7 @@ auto NoteReturnType(DiagnosticBuilder& diag, const SemIR::Function& function)
 
 // Produces a note that the return type of the given function is deduced, for a
 // function whose return type has not been deduced yet.
-// Fork (EH-A; UA-3): exported through return.h for `?` (handle_question.cpp).
+// Exported through return.h for `?` (handle_question.cpp).
 auto NoteReturnTypeIsDeduced(DiagnosticBuilder& diag,
                              const SemIR::Function& function) -> void {
   CARBON_DIAGNOSTIC_LABEL(ReturnTypeIsDeducedNote, Info,
@@ -85,7 +85,7 @@ auto NoteReturnTypeIsDeduced(DiagnosticBuilder& diag,
 }
 
 // Produces a note pointing at the declared return form of the given function.
-// Fork (EH-A): exported through return.h for `?` (handle_question.cpp).
+// Exported through return.h for `?` (handle_question.cpp).
 auto NoteReturnForm(DiagnosticBuilder& diag, const SemIR::Function& function)
     -> void {
   CARBON_DIAGNOSTIC_LABEL(ReturnFormHereNote, Info,

@@ -43,8 +43,8 @@ auto TypeStructure::CompareStructure(CompareTest test,
     if (lhs_cursor == lhs.end() || rhs_cursor == rhs.end()) {
       return false;
     }
-    // Fork (VA-2, D-VA2-8): a pack segment matches a run of the other side's
-    // elements, including the other side's own segment.
+    // A pack segment matches a run of the other side's elements, including the
+    // other side's own segment.
     if (*rhs_cursor == Structural::SymbolicRun) {
       if (!ConsumeSymbolicRun(lhs_cursor, lhs.end(), lhs_concrete_cursor,
                               rhs_cursor, rhs.end(), lhs.begin(), ranking)) {
@@ -306,7 +306,7 @@ class TypeStructureBuilder {
     symbolic_type_indices_.push_back(structure_.size());
     structure_.push_back(TypeStructure::Structural::Symbolic);
   }
-  // Fork (VA-2, D-VA2-8): a tuple's pack segment.
+  // A tuple's pack segment.
   auto AppendStructuralSymbolicRun() -> void {
     symbolic_type_indices_.push_back(structure_.size());
     structure_.push_back(TypeStructure::Structural::SymbolicRun);
@@ -345,7 +345,7 @@ auto TypeStructureBuilder::Build(SemIR::TypeIterator type_iter)
         break;
       }
       case CARBON_KIND(Step::SymbolicType symbolic): {
-        // Fork (VA-2): a tuple's pack segment.
+        // A tuple's pack segment.
         if (symbolic.facet.has_value() &&
             context_->insts().Is<SemIR::PackType>(symbolic.facet)) {
           AppendStructuralSymbolicRun();
@@ -393,9 +393,9 @@ auto TypeStructureBuilder::Build(SemIR::TypeIterator type_iter)
         break;
       }
       case CARBON_KIND(Step::TupleStartOnly _): {
-        // Fork (VA-2, D-VA2-8): the empty tuple is an empty group, as a
-        // tuple of elements is a group of them, so that a pack segment
-        // `(...?)` matches it with an empty run.
+        // The empty tuple is an empty group, as a tuple of elements is a group
+        // of them, so that a pack segment `(...?)` matches it with an empty
+        // run.
         AppendStructuralConcreteOpenParen(
             TypeStructure::ConcreteTypeStart::Tuple);
         AppendStructuralConcreteCloseParen();

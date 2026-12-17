@@ -190,9 +190,9 @@ class EvalContext {
     return GetTypeOfInstInSpecific(sem_ir(), specific_id_, inst_id);
   }
 
-  // Fork (VA-2): the pack index of the iteration being evaluated, when the
-  // eval block of a specific's definition is evaluated once per iteration of
-  // its pack expansions.
+  // The pack index of the iteration being evaluated, when the eval block of a
+  // specific's definition is evaluated once per iteration of its pack
+  // expansions.
   auto pack_index() const -> std::optional<uint64_t> { return pack_index_; }
   auto set_pack_index(std::optional<uint64_t> pack_index) -> void {
     pack_index_ = pack_index;
@@ -279,7 +279,7 @@ class EvalContext {
   std::optional<LocalEvalInfo> local_eval_info_;
   // Runtime values already diagnosed where a constant is required.
   Set<SemIR::InstId> diagnosed_non_constant_ids_;
-  // Fork (VA-2): see `pack_index()`.
+  // See `pack_index()`.
   std::optional<uint64_t> pack_index_;
 };
 }  // namespace
@@ -1004,7 +1004,7 @@ auto AddImportedConstant(Context& context, SemIR::Inst inst)
   // We ignore the return value of ReplaceAllFieldsWithConstantValues and just
   // propagate runtime and error constant values into the resulting ConstantId.
   ReplaceAllFieldsWithConstantValues(eval_context, &inst, &phase);
-  // Fork (VA-2): the pack index is symbolic without symbolic operands.
+  // The pack index is symbolic without symbolic operands.
   if (inst.Is<SemIR::PackIndex>()) {
     phase = LatestPhase(phase, Phase::CheckedSymbolic);
   }
@@ -3402,11 +3402,10 @@ auto TryEvalTypedInst<SemIR::SymbolicBinding>(EvalContext& eval_context,
   return MakeConstantResult(eval_context.context(), bind, phase);
 }
 
-// Fork (VA-2): the pack index `$I` is a constant within one iteration of a
-// pack expansion, and otherwise a symbolic constant that depends only on the
-// iteration (docs/design/variadics.md, "Execution Semantics": "Although the
-// value of `$I` can vary during execution, it is nevertheless treated as a
-// constant").
+// The pack index `$I` is a constant within one iteration of a pack expansion,
+// and otherwise a symbolic constant that depends only on the iteration
+// (docs/design/variadics.md, "Execution Semantics": "Although the value of `$I`
+// can vary during execution, it is nevertheless treated as a constant").
 template <>
 auto TryEvalTypedInst<SemIR::PackIndex>(EvalContext& eval_context,
                                         SemIR::InstId /*inst_id*/,

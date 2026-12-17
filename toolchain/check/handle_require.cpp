@@ -300,9 +300,8 @@ auto HandleParseNode(Context& context, Parse::RequireDeclId node_id) -> bool {
   }
 
   auto [identified_facet_type] = *validated;
-  // Fork (SC-1, fork/structural/plan.md D-SC-8(iii)): a `template constraint`'s
-  // structural requirements are actual constraints even when it requires no
-  // interface, so `require impls HasGet` is kept for
+  // A `template constraint`'s structural requirements are actual constraints
+  // even when it requires no interface, so `require impls HasGet` is kept for
   // `CheckRequireDeclsSatisfied` and for identification of an enclosing named
   // constraint.
   if (identified_facet_type->required_impls().empty() &&

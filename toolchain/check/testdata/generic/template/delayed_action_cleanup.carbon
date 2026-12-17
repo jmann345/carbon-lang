@@ -126,6 +126,59 @@ fn F(ref c: Cpp.C) -> i32 {
   return n;
 }
 
+// --- caller_temporary_in_same_statement.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct C {
+  C(const C&);
+  ~C();
+  auto Get() const -> int;
+  static auto Make() -> C;
+};
+''';
+
+fn Deduced[template T: type](ref a: T) -> auto {
+  T.Make().Get();
+  return a.Get();
+}
+
+// `F`'s statement makes a temporary of its own before it forms the specific,
+// and still destroys it.
+fn F(ref c: Cpp.C) -> i32 {
+  //@dump-sem-ir-begin
+  let n: i32 = Cpp.C.Make().Get() + Deduced(ref c);
+  //@dump-sem-ir-end
+  return n;
+}
+
+// --- deduced_return_with_temporary_in_return.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct C {
+  C(const C&);
+  ~C();
+  auto Get() const -> int;
+  static auto Make() -> C;
+};
+''';
+
+fn Deduced[template T: type](unused ref a: T) -> auto {
+  //@dump-sem-ir-begin
+  return T.Make().Get();
+  //@dump-sem-ir-end
+}
+
+fn F(ref c: Cpp.C) -> i32 {
+  //@dump-sem-ir-begin
+  let n: i32 = Deduced(ref c);
+  //@dump-sem-ir-end
+  return n;
+}
+
 // --- todo_discarded_temporary_not_destroyed.carbon
 
 library "[[@TEST_NAME]]";

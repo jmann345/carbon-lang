@@ -3700,22 +3700,39 @@ static auto FindAccessContext(Context& context, const SemIR::Generic& generic)
 // which discards those cleanups in both cases, and the cleanups of the
 // enclosing statement are not visible to the actions.
 //
+// `CleanupScopeKind::None` is documented for scopes that hold only constants.
+// This one also holds the runtime instructions of the actions, such as calls
+// and their temporaries, and uses `None` so that their cleanups are discarded
+// rather than tracked.
+//
+// While a file's imports are processed, no scope is open yet. A specific formed
+// then has no enclosing cleanup scope to be isolated from, and pushing a scope
+// would give the package scope a later index, so none is pushed.
+//
 // TODO: Destroy the temporaries that the delayed actions make at the end of
 // their full-expression in the specific. Until then they are not destroyed.
 namespace {
 class SpecificEvalCleanupScope {
  public:
-  explicit SpecificEvalCleanupScope(Context& context) : context_(&context) {
-    context_->scope_stack().PushForSameRegion(
-        ScopeStack::CleanupScopeKind::None);
+  explicit SpecificEvalCleanupScope(Context& context)
+      : context_(&context), pushed_(!context.scope_stack().IsEmpty()) {
+    if (pushed_) {
+      context_->scope_stack().PushForSameRegion(
+          ScopeStack::CleanupScopeKind::None);
+    }
   }
   SpecificEvalCleanupScope(const SpecificEvalCleanupScope&) = delete;
   auto operator=(const SpecificEvalCleanupScope&)
       -> SpecificEvalCleanupScope& = delete;
-  ~SpecificEvalCleanupScope() { context_->scope_stack().Pop(); }
+  ~SpecificEvalCleanupScope() {
+    if (pushed_) {
+      context_->scope_stack().Pop();
+    }
+  }
 
  private:
   Context* context_;
+  bool pushed_;
 };
 }  // namespace
 

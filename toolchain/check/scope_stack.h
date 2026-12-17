@@ -329,6 +329,9 @@ class ScopeStack {
   // Runs verification that the processing cleanly finished.
   auto VerifyOnFinish() const -> void;
 
+  // Returns whether no scope is open, as while a file's imports are processed.
+  auto IsEmpty() const -> bool { return scope_stack_.empty(); }
+
   // Returns whether this is a scope in which cleanups are tracked.
   auto IsCleanupScope() const -> bool {
     return Peek().cleanup_scope_kind != CleanupScopeKind::None;

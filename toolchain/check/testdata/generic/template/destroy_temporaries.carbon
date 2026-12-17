@@ -2144,7 +2144,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %require_complete.804: <witness> = require_complete_type %.c54775.2 [template]
 // CHECK:STDOUT:   %tuple.type.f7a: type = tuple_type (<instruction>) [concrete]
 // CHECK:STDOUT:   %.9cc: %.c54775.2 = splice_inst @Pack.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.6a9: %empty_tuple.type = splice_inst @Pack.%.loc29_17.6 [template]
+// CHECK:STDOUT:   %.3d6: %empty_tuple.type = splice_inst @Pack.%.loc29_17.6 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
@@ -2303,8 +2303,8 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc29_17.4: %tuple.type.f7a = initialize_action %.loc29_16.2, %.loc29_16.5, %return.param, none, false [template]
 // CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc29_17.4, element0 [template]
 // CHECK:STDOUT:   %.loc29_17.5: @Pack.%.loc29_16.5 (%.c54775.2) = splice_inst %tuple.elem0 [template = %.loc29_17.5 (constants.%.9cc)]
-// CHECK:STDOUT:   %.loc29_17.6: <instruction> = destroy_temporaries_action (%.loc29_17.4), invalid [template]
-// CHECK:STDOUT:   %.loc29_17.7: %empty_tuple.type = splice_inst %.loc29_17.6 [template = %.loc29_17.7 (constants.%.6a9)]
+// CHECK:STDOUT:   %.loc29_17.6: <instruction> = destroy_temporaries_action (%.loc29_17.4, %.loc29_16.4, %.loc29_11.3), invalid [template]
+// CHECK:STDOUT:   %.loc29_17.7: %empty_tuple.type = splice_inst %.loc29_17.6 [template = %.loc29_17.7 (constants.%.3d6)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%u.param: ref @Pack.%U.loc26_19.1 (%U.67db0b.1), %x.param: @Pack.%pack_type.loc26_65 (%pack_type.c70)) -> out %return.param: @Pack.%.loc29_16.5 (%.c54775.2) [deduced] {
 // CHECK:STDOUT:   !entry:
@@ -2345,7 +2345,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     %.loc29_16.2: @Pack.%.loc29_16.5 (%.c54775.2) = splice_inst %.loc29_16.4 [template = %.loc29_16.6 (constants.%.4247b2.2)]
 // CHECK:STDOUT:     %.loc29_17.1: @Pack.%.loc29_16.5 (%.c54775.2) = splice_block %.loc29_17.2 [template = %.loc29_17.5 (constants.%.9cc)] {
 // CHECK:STDOUT:       %.loc29_17.2: @Pack.%.loc29_16.5 (%.c54775.2) = splice_inst %tuple.elem0 [template = %.loc29_17.5 (constants.%.9cc)]
-// CHECK:STDOUT:       %.loc29_17.3: %empty_tuple.type = splice_inst %.loc29_17.6 [template = %.loc29_17.7 (constants.%.6a9)]
+// CHECK:STDOUT:       %.loc29_17.3: %empty_tuple.type = splice_inst %.loc29_17.6 [template = %.loc29_17.7 (constants.%.3d6)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc29_16.3: %empty_tuple.type = splice_inst %.loc29_16.7 [template = %.loc29_16.8 (constants.%.fa9)]
 // CHECK:STDOUT:     return %.loc29_17.1 to %return.param

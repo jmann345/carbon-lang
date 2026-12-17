@@ -285,8 +285,8 @@ deliberations are archived in git history at commit `cb7821735`.
 -   The note is `Info`, not a primary label at the argument, because the
     same scope also annotates diagnostics that are not about the argument's
     type, such as `StructuralRequirementUsed`.
--   Known redundancy: when the argument and the parameter share a location,
-    as for the `var` parameter of an interface function called through a
-    generic (`VarParam(w.f)`), the note repeats the error's range.
+-   Known redundancy: when the diagnostic is already reported at the
+    argument, as `StructuralRequirementUsed` is for `VarParam(w.f)`, the note
+    repeats the error's range.
 -   Prune when upstream reports `var` parameter initialization diagnostics at
     the argument, or notes the call site itself.

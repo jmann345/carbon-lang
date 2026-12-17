@@ -766,6 +766,24 @@ static auto ConvertPackLiteralToPack(Context& context,
        .elements_id = context.inst_blocks().Add(value_ids)});
 }
 
+// Returns whether a cleanup other than a delayed action's was registered since
+// `depth`, in the body of a pack element conversion. The cleanups of delayed
+// actions are dropped: the body is performed once per element, so they would
+// be destroyed for the last element only, and the temporaries of an action in
+// a pack expansion are not destroyed (`AddActionCleanupIfInFunctionBody`).
+static auto HasCleanupsBesidesActionsSince(Context& context,
+                                           ScopeStack::CleanupScopeDepth depth)
+    -> bool {
+  auto cleanup_ids = context.scope_stack().GetCleanupsSince(depth);
+  if (!llvm::all_of(cleanup_ids, [&](SemIR::InstId cleanup_id) {
+        return context.insts().Get(cleanup_id).kind().is_action();
+      })) {
+    return true;
+  }
+  context.scope_stack().DiscardCleanupsSince(depth);
+  return false;
+}
+
 // Fork (VA-1, D-VA-3): converts a pack value of type `«U; N»`, such as the
 // value of a pack expansion argument, to `«T; N»` when `U` converts to `T`
 // (docs/design/variadics.md, "Expansion convertibility"). The result is a pack
@@ -814,8 +832,7 @@ static auto ConvertPackToPack(Context& context, SemIR::LocId loc_id,
   CARBON_CHECK(context.inst_block_stack().is_current_block_reachable() &&
                    context.inst_block_stack().PeekOrAdd() == body_block_id,
                "Control flow in a pack element conversion");
-  bool needs_cleanup =
-      context.scope_stack().cleanup_scope_depth() != cleanup_depth;
+  bool needs_cleanup = HasCleanupsBesidesActionsSince(context, cleanup_depth);
   context.inst_block_stack().Pop();
   if (result_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
@@ -921,8 +938,7 @@ static auto InitializeTupleSegment(Context& context, SemIR::PackType src_pack,
   bool is_straight_line =
       context.inst_block_stack().is_current_block_reachable() &&
       context.inst_block_stack().PeekOrAdd() == body_block_id;
-  bool needs_cleanup =
-      context.scope_stack().cleanup_scope_depth() != cleanup_depth;
+  bool needs_cleanup = HasCleanupsBesidesActionsSince(context, cleanup_depth);
   context.inst_block_stack().Pop();
   if (init_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
@@ -3378,6 +3394,7 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
 
     auto result_id =
         SpliceTemplateStorageArgs(context, loc_id, target, expr_id, action_id);
+    AddActionCleanupIfInFunctionBody(context, action_id, target_type_inst_id);
     return AddSpliceInst(context, result_id, target_type_inst_id);
   }
 

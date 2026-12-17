@@ -251,7 +251,10 @@ static auto CompletePendingReturns(Context& context,
         ScopeStack::CleanupScopeKind::Owned);
     auto converted =
         ConvertReturnExpr(context, loc_id, function, pending_return.expr_id);
-    AddAndDiscardScopeCleanups(context);
+    // Destroy only the temporaries of the conversion. Temporaries of the
+    // `return` statement itself may still be on the cleanup stack below this
+    // scope, and `BuildPendingReturn` already destroyed them.
+    AddAndDiscardTemporaryCleanups(context);
     context.scope_stack().Pop();
     auto block_id = context.inst_block_stack().Pop();
 

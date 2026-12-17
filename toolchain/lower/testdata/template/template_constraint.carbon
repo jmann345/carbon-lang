@@ -1427,6 +1427,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.29d69a.2.temp), !dbg !498
 // CHECK:STDOUT:   call void @"_CDo.C.Main:Conv.9522ff908e97e267.Main"(ptr %.29d69a.2.temp, ptr %x), !dbg !498
 // CHECK:STDOUT:   %C.V.call.882 = call i32 @_CV.C.Main(ptr %.29d69a.2.temp), !dbg !498
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.356af3b6aef18564(ptr %.29d69a.2.temp), !dbg !498
 // CHECK:STDOUT:   ret i32 %C.V.call.882, !dbg !499
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1437,6 +1438,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.29d69a.1.temp), !dbg !506
 // CHECK:STDOUT:   call void @_CGet.C.Main(ptr %.29d69a.1.temp, ptr %x), !dbg !506
 // CHECK:STDOUT:   %C.V.call.ce0 = call i32 @_CV.C.Main(ptr %.29d69a.1.temp), !dbg !506
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.356af3b6aef18564(ptr %.29d69a.1.temp), !dbg !506
 // CHECK:STDOUT:   ret i32 %C.V.call.ce0, !dbg !507
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1452,6 +1454,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.356af3b6aef18564, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.f127f30143696d51, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

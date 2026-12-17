@@ -680,6 +680,17 @@ class Context {
   // requirement is added for them (deduce.cpp, convert.cpp).
   auto delayed_action_depth() -> int& { return delayed_action_depth_; }
 
+  // While a specific's eval block is evaluated, the temporaries that its
+  // delayed actions made so far, by the action's instruction in the eval
+  // block: a block of the instructions whose cleanups `MaybeAddCleanupForInst`
+  // registered while the action was performed (`EndPerformDelayedAction`). A
+  // `DestroyTemporariesAction` later in the same eval block destroys them.
+  // Owned by the evaluation (`TryEvalBlockForSpecific` in `eval.cpp`); null
+  // otherwise.
+  auto delayed_action_cleanups() -> Map<SemIR::InstId, SemIR::InstBlockId>*& {
+    return delayed_action_cleanups_;
+  }
+
   // The scope through which an action performed in a specific gives the storage
   // of a call's `var` parameter to its results, or null. See
   // `ActionStorageScope`.
@@ -1059,6 +1070,9 @@ class Context {
 
   // Fork (SC-1, W-139): see `delayed_action_depth()`.
   int delayed_action_depth_ = 0;
+
+  // See `delayed_action_cleanups()`.
+  Map<SemIR::InstId, SemIR::InstBlockId>* delayed_action_cleanups_ = nullptr;
 
   // See `action_storage_scope()`.
   ActionStorageScope* action_storage_scope_ = nullptr;

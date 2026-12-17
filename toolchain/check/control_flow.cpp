@@ -7,11 +7,15 @@
 #include <initializer_list>
 
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/check/action.h"
 #include "toolchain/check/call.h"
+#include "toolchain/check/eval.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
 #include "toolchain/check/scope_stack.h"
+#include "toolchain/check/type.h"
+#include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -148,16 +152,126 @@ auto MaybeAddCleanupForInst(Context& context, SemIR::InstId inst_id) -> void {
   context.scope_stack().PushCleanupFor(inst_id);
 }
 
-// Adds cleanups for variables added after `depth`.
-static auto AddCleanups(Context& context, ScopeStack::CleanupScopeDepth depth)
-    -> void {
-  for (auto destroy_id :
-       llvm::reverse(context.scope_stack().GetCleanupsSince(depth))) {
+// Returns whether a cleanup registered on the scope stack is a delayed action
+// in a template, whose temporaries are known only in a specific, rather than an
+// instruction to destroy (`AddActionCleanupIfInFunctionBody`).
+static auto IsActionCleanup(Context& context, SemIR::InstId cleanup_id)
+    -> bool {
+  return context.insts().Get(cleanup_id).kind().is_action();
+}
+
+// Adds a `DestroyTemporariesAction` for `action_ids`, which are in the order in
+// which their temporaries are destroyed. `value_type_inst_id` is as in the
+// action. Its location is `loc_id`, or that of the last action added if none.
+static auto AddDestroyTemporariesAction(
+    Context& context, llvm::ArrayRef<SemIR::InstId> action_ids,
+    SemIR::TypeInstId value_type_inst_id, SemIR::LocId loc_id) -> void {
+  if (!loc_id.has_value()) {
+    loc_id = context.insts().GetLocIdForDesugaring(action_ids.front());
+  }
+  AddDependentActionSplice(
+      context,
+      SemIR::LocIdAndInst::RuntimeVerified(
+          context.sem_ir(), loc_id,
+          SemIR::DestroyTemporariesAction{
+              .type_id = SemIR::InstType::TypeId,
+              .actions_id = SemIR::AbsoluteInstBlockId(
+                  context.inst_blocks().Add(action_ids)),
+              .value_type_inst_id = value_type_inst_id}),
+      context.types().GetTypeInstId(GetTupleType(context, {})));
+}
+
+// Adds cleanups for variables added after `depth`. Delayed actions among them
+// are destroyed by `DestroyTemporariesAction`s, given `value_type_inst_id` and
+// located at `loc_id` if it has a value.
+static auto AddCleanups(
+    Context& context, ScopeStack::CleanupScopeDepth depth,
+    SemIR::TypeInstId value_type_inst_id = SemIR::TypeInstId::None,
+    SemIR::LocId loc_id = SemIR::LocId::None) -> void {
+  // Adding a `DestroyTemporariesAction` changes the instructions of the file,
+  // so the cleanups are copied first.
+  llvm::SmallVector<SemIR::InstId> cleanup_ids(
+      context.scope_stack().GetCleanupsSince(depth));
+  // The delayed actions met since the last instruction destroyed, in the order
+  // in which their temporaries are destroyed. One `DestroyTemporariesAction`
+  // destroys the temporaries of a run of actions.
+  llvm::SmallVector<SemIR::InstId> action_ids;
+  for (auto destroy_id : llvm::reverse(cleanup_ids)) {
+    if (IsActionCleanup(context, destroy_id)) {
+      action_ids.push_back(destroy_id);
+      continue;
+    }
+    if (!action_ids.empty()) {
+      AddDestroyTemporariesAction(context, action_ids, value_type_inst_id,
+                                  loc_id);
+      action_ids.clear();
+    }
     // TODO: This does the `Destroy` lookup and call at every cleanup block.
     // Control flow can lead to the same variable being destroyed by multiple
     // cleanup blocks, so we'll want to avoid this in the future.
     BuildSelfDestructCall(context, destroy_id);
   }
+  if (!action_ids.empty()) {
+    AddDestroyTemporariesAction(context, action_ids, value_type_inst_id,
+                                loc_id);
+  }
+}
+
+// Returns whether a value of `type_id` is passed by copy, so that it does not
+// refer into the temporaries of the expression that produced it.
+static auto IsValuePassedByCopy(Context& context, SemIR::TypeId type_id)
+    -> bool {
+  auto value_repr = SemIR::ValueRepr::ForType(context.sem_ir(), type_id);
+  return value_repr.kind == SemIR::ValueRepr::Copy ||
+         value_repr.kind == SemIR::ValueRepr::None;
+}
+
+auto PerformAction(Context& context, SemIR::SpecificId specific_id,
+                   SemIR::LocId loc_id, SemIR::DestroyTemporariesAction action)
+    -> SemIR::InstId {
+  auto unit_value = [&] {
+    return context.constant_values().GetInstId(TryEvalInst(
+        context, SemIR::TupleValue{.type_id = GetTupleType(context, {}),
+                                   .elements_id = SemIR::InstBlockId::Empty}));
+  };
+  auto* records = context.delayed_action_cleanups();
+  if (!records) {
+    return unit_value();
+  }
+  llvm::SmallVector<SemIR::InstId> destroy_ids;
+  for (auto action_id : context.inst_blocks().Get(action.actions_id)) {
+    // An action that failed, or made nothing to destroy, has no record.
+    auto cleanups = records->Lookup(action_id);
+    if (!cleanups) {
+      continue;
+    }
+    for (auto destroy_id :
+         llvm::reverse(context.inst_blocks().Get(cleanups.value()))) {
+      destroy_ids.push_back(destroy_id);
+    }
+  }
+  if (destroy_ids.empty()) {
+    return unit_value();
+  }
+  if (action.value_type_inst_id.has_value()) {
+    auto type_const_id = SemIR::GetConstantValueInSpecific(
+        context.sem_ir(), specific_id, action.value_type_inst_id);
+    auto type_id = context.types().GetTypeIdForTypeConstantId(type_const_id);
+    if (type_id != SemIR::ErrorInst::TypeId &&
+        !IsValuePassedByCopy(context, type_id)) {
+      // As for concrete code (`EndConditionalExprOperand`). The temporaries
+      // are not destroyed.
+      context.TODO(loc_id,
+                   "destroying temporaries of a conditionally evaluated "
+                   "operand whose value is not passed by copy");
+      return unit_value();
+    }
+  }
+  auto result_id = SemIR::InstId::None;
+  for (auto destroy_id : destroy_ids) {
+    result_id = BuildSelfDestructCall(context, destroy_id);
+  }
+  return result_id;
 }
 
 auto AddAndDiscardTemporaryCleanups(Context& context) -> void {
@@ -194,25 +308,32 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
   if (!context.scope_stack().IsInFunctionScope()) {
     return true;
   }
-  bool has_cleanups =
-      !context.scope_stack()
-           .GetCleanupsSince(
-               context.scope_stack().ambient_cleanup_scope_depth())
-           .empty();
-  if (has_cleanups && value_id != SemIR::ErrorInst::InstId) {
-    auto value_repr = SemIR::ValueRepr::ForType(
-        context.sem_ir(), context.insts().Get(value_id).type_id());
-    if (value_repr.kind != SemIR::ValueRepr::Copy &&
-        value_repr.kind != SemIR::ValueRepr::None) {
-      // The scopes are left unbalanced: a `false` return ends checking of
-      // this file before anything verifies them.
-      return context.TODO(
-          node_id,
-          "destroying temporaries of a conditionally evaluated operand whose "
-          "value is not passed by copy");
+  auto depth = context.scope_stack().ambient_cleanup_scope_depth();
+  auto cleanup_ids = context.scope_stack().GetCleanupsSince(depth);
+  // The operand's value must not refer into the temporaries that are
+  // destroyed at the end of the operand.
+  auto value_type_inst_id = SemIR::TypeInstId::None;
+  if (!cleanup_ids.empty() && value_id != SemIR::ErrorInst::InstId) {
+    auto value_type_id = context.insts().Get(value_id).type_id();
+    if (!IsValuePassedByCopy(context, value_type_id)) {
+      if (!llvm::all_of(cleanup_ids, [&](SemIR::InstId cleanup_id) {
+            return IsActionCleanup(context, cleanup_id);
+          })) {
+        // The scopes are left unbalanced: a `false` return ends checking of
+        // this file before anything verifies them.
+        return context.TODO(
+            node_id,
+            "destroying temporaries of a conditionally evaluated operand "
+            "whose value is not passed by copy");
+      }
+      // The temporaries of delayed actions alone: whether the value is a copy
+      // is decided again in the specific, where a template-dependent type is
+      // known.
+      value_type_inst_id = context.types().GetTypeInstId(value_type_id);
     }
   }
-  AddAndDiscardTemporaryCleanups(context);
+  AddCleanups(context, depth, value_type_inst_id, SemIR::LocId(node_id));
+  context.scope_stack().DiscardCleanupsSince(depth);
   context.scope_stack().Pop();
   return true;
 }

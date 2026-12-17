@@ -185,6 +185,23 @@ static auto OperandDependenceInSpecific(const SemIR::File& sem_ir,
 
 auto ActionIsPerformable(Context& context, SemIR::Inst action_inst,
                          SemIR::SpecificId specific_id) -> bool {
+  // An action that destroys the temporaries of other actions is performable
+  // once those actions have been performed and the type of the value it guards,
+  // if any, is known. The actions are named, not used as values.
+  if (auto destroy = action_inst.TryAs<SemIR::DestroyTemporariesAction>()) {
+    auto performed = [&](SemIR::InstId inst_id) {
+      return OperandDependenceInSpecific(context.sem_ir(), specific_id,
+                                         SemIR::MetaInstId(inst_id)) <
+             SemIR::ConstantDependence::Template;
+    };
+    return llvm::all_of(context.inst_blocks().Get(destroy->actions_id),
+                        performed) &&
+           (!destroy->value_type_inst_id.has_value() ||
+            OperandDependenceInSpecific(context.sem_ir(), specific_id,
+                                        destroy->value_type_inst_id) <
+                SemIR::ConstantDependence::Template);
+  }
+
   // A form-parameterized action is performable if we can see at least the top
   // level of its form's structure (i.e. it is not an action or a splice).
   // TODO: Can we represent this as a different operand type instead?
@@ -361,6 +378,15 @@ static auto RefineOperand(Context& context, SemIR::LocId loc_id,
 // instructions that don't have template-dependent types.
 static auto RefineOperands(Context& context, SemIR::LocId loc_id,
                            SemIR::Inst action) -> SemIR::Inst {
+  // The actions that a `DestroyTemporariesAction` names are keys, not values,
+  // so they are left as they are; see `DestroyTemporariesAction::actions_id`.
+  if (auto destroy = action.TryAs<SemIR::DestroyTemporariesAction>()) {
+    if (destroy->value_type_inst_id.has_value()) {
+      destroy->value_type_inst_id =
+          RefineTypedOperand(context, loc_id, destroy->value_type_inst_id);
+    }
+    return *destroy;
+  }
   auto arg0 = RefineOperand(context, loc_id, action.arg0_and_kind());
   auto arg1 = RefineOperand(context, loc_id, action.arg1_and_kind());
   action.SetArgs(arg0, arg1);
@@ -518,6 +544,37 @@ auto AddDependentActionInst(Context& context, SemIR::LocIdAndInst action)
   return AddTemplateConstantInstToEvalBlock(context, action);
 }
 
+auto AddActionCleanupIfInFunctionBody(Context& context, SemIR::InstId action_id,
+                                      SemIR::TypeInstId result_type_inst_id)
+    -> void {
+  // A type has no temporaries to destroy.
+  if (result_type_inst_id.has_value() &&
+      context.types().GetTypeIdForTypeInstId(result_type_inst_id) ==
+          SemIR::TypeType::TypeId) {
+    return;
+  }
+  // Not done for an action in a pack expansion, which is performed once per
+  // element; nor unless the innermost pending generic region is the definition
+  // of a generic. Scratch regions whose blocks are discarded push a region
+  // with no generic or a declaration region (`deduce.cpp`,
+  // `handle_question.cpp`, `custom_witness.cpp`, `cpp/thunk.cpp`), so an
+  // action that they splice is not registered and no destroy can name an
+  // instruction that is never in the function body.
+  if (context.insts().Is<SemIR::DestroyTemporariesAction>(action_id) ||
+      context.delayed_action_depth() != 0 ||
+      !context.scope_stack().IsInFunctionScope() ||
+      !context.scope_stack().IsCleanupScope() ||
+      !context.pack_expansion_stack().empty() ||
+      context.generic_region_stack().Empty()) {
+    return;
+  }
+  auto pending = context.generic_region_stack().PeekPendingGeneric();
+  if (pending.generic_id.has_value() &&
+      pending.region == SemIR::GenericInstIndex::Region::Definition) {
+    context.scope_stack().PushCleanupFor(action_id);
+  }
+}
+
 auto AddDependentActionSplice(Context& context, SemIR::LocIdAndInst action,
                               SemIR::TypeInstId result_type_inst_id)
     -> SemIR::InstId {
@@ -528,6 +585,7 @@ auto AddDependentActionSplice(Context& context, SemIR::LocIdAndInst action,
   if (inst_id == SemIR::ErrorInst::InstId) {
     return inst_id;
   }
+  AddActionCleanupIfInFunctionBody(context, inst_id, result_type_inst_id);
   return AddSpliceInst(context, inst_id, result_type_inst_id);
 }
 
@@ -680,9 +738,18 @@ auto Internal::BeginPerformDelayedAction(Context& context) -> void {
   StartGenericDecl(context);
   // Fork (SC-1, W-139): see `Context::delayed_action_depth`.
   ++context.delayed_action_depth();
+
+  // Collect the cleanups of the temporaries the action makes, so that a
+  // `DestroyTemporariesAction` can destroy them. No scope is open while a
+  // file's imports are processed; see `SpecificEvalCleanupScope` in `eval.cpp`.
+  if (!context.scope_stack().IsEmpty()) {
+    context.scope_stack().PushForSameRegion(
+        ScopeStack::CleanupScopeKind::Owned);
+  }
 }
 
 auto Internal::EndPerformDelayedAction(Context& context,
+                                       SemIR::InstId action_id,
                                        SemIR::InstId result_id)
     -> SemIR::InstId {
   --context.delayed_action_depth();
@@ -714,6 +781,22 @@ auto Internal::EndPerformDelayedAction(Context& context,
                          SemIR::SpliceBlock{.type_id = result.inst.type_id(),
                                             .block_id = block_id,
                                             .result_id = result_id});
+  }
+
+  // Record the cleanups of the temporaries the action made, under the action,
+  // and leave them to a `DestroyTemporariesAction`. A record replaces the one
+  // from the previous element of a pack expansion.
+  if (!context.scope_stack().IsEmpty()) {
+    auto depth = context.scope_stack().ambient_cleanup_scope_depth();
+    if (auto* records = context.delayed_action_cleanups();
+        records && action_id.has_value()) {
+      auto cleanups = context.scope_stack().GetCleanupsSince(depth);
+      records->Update(action_id, cleanups.empty()
+                                     ? SemIR::InstBlockId::Empty
+                                     : context.inst_blocks().Add(cleanups));
+    }
+    context.scope_stack().DiscardCleanupsSince(depth);
+    context.scope_stack().Pop();
   }
 
   // Discard the generic region pushed by `BeginPerformDelayedAction`. This is

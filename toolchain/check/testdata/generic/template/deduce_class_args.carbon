@@ -594,6 +594,7 @@ fn Use(h: Box(i32)) -> i32 {
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %Holder.type: type = parameterized_class_name_type @Holder [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Holder.generic: %Holder.type = struct_value () [concrete]
 // CHECK:STDOUT:   %T.patt.3a0592.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template]
 // CHECK:STDOUT:   %T.67db0b.2: type = symbolic_binding T, 0, template [template]
@@ -623,6 +624,7 @@ fn Use(h: Box(i32)) -> i32 {
 // CHECK:STDOUT:   %.1f3: %.1d9 = splice_inst @GetTemplate.%.loc11_11.3 [template]
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (<instruction>) [concrete]
 // CHECK:STDOUT:   %.38e: %T.67db0b.2 = splice_inst @GetTemplate.%tuple.elem0 [template]
+// CHECK:STDOUT:   %.e84: %empty_tuple.type = splice_inst @GetTemplate.%.loc11_16.5 [template]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -676,16 +678,19 @@ fn Use(h: Box(i32)) -> i32 {
 // CHECK:STDOUT:   %.loc11_11.3: <instruction> = access_member_action %h.ref, item [template]
 // CHECK:STDOUT:   %.loc11_11.4: type = type_of_inst %.loc11_11.3 [template = %.loc11_11.4 (constants.%.1d9)]
 // CHECK:STDOUT:   %.loc11_11.5: @GetTemplate.%.loc11_11.4 (%.1d9) = splice_inst %.loc11_11.3 [template = %.loc11_11.5 (constants.%.1f3)]
-// CHECK:STDOUT:   %.loc11_16.2: %tuple.type = initialize_action %.loc11_11.2, %T.loc10_26.1, %return.param, none, false [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc11_16.2, element0 [template]
-// CHECK:STDOUT:   %.loc11_16.3: @GetTemplate.%T.loc10_26.1 (%T.67db0b.2) = splice_inst %tuple.elem0 [template = %.loc11_16.3 (constants.%.38e)]
+// CHECK:STDOUT:   %.loc11_16.3: %tuple.type = initialize_action %.loc11_11.2, %T.loc10_26.1, %return.param, none, false [template]
+// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc11_16.3, element0 [template]
+// CHECK:STDOUT:   %.loc11_16.4: @GetTemplate.%T.loc10_26.1 (%T.67db0b.2) = splice_inst %tuple.elem0 [template = %.loc11_16.4 (constants.%.38e)]
+// CHECK:STDOUT:   %.loc11_16.5: <instruction> = destroy_temporaries_action (%.loc11_16.3, %.loc11_11.3), invalid [template]
+// CHECK:STDOUT:   %.loc11_16.6: %empty_tuple.type = splice_inst %.loc11_16.5 [template = %.loc11_16.6 (constants.%.e84)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%h.param: @GetTemplate.%.loc10_45.5 (%.5372ba.1)) -> out %return.param: @GetTemplate.%T.loc10_26.1 (%T.67db0b.2) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %h.ref: @GetTemplate.%.loc10_45.5 (%.5372ba.1) = name_ref h, %h
 // CHECK:STDOUT:     %.loc11_11.1: type = type_of_inst %.loc11_11.3 [template = %.loc11_11.4 (constants.%.1d9)]
 // CHECK:STDOUT:     %.loc11_11.2: @GetTemplate.%.loc11_11.4 (%.1d9) = splice_inst %.loc11_11.3 [template = %.loc11_11.5 (constants.%.1f3)]
-// CHECK:STDOUT:     %.loc11_16.1: @GetTemplate.%T.loc10_26.1 (%T.67db0b.2) = splice_inst %tuple.elem0 [template = %.loc11_16.3 (constants.%.38e)]
+// CHECK:STDOUT:     %.loc11_16.1: @GetTemplate.%T.loc10_26.1 (%T.67db0b.2) = splice_inst %tuple.elem0 [template = %.loc11_16.4 (constants.%.38e)]
+// CHECK:STDOUT:     %.loc11_16.2: %empty_tuple.type = splice_inst %.loc11_16.5 [template = %.loc11_16.6 (constants.%.e84)]
 // CHECK:STDOUT:     return %.loc11_16.1 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

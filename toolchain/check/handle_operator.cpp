@@ -228,7 +228,11 @@ static auto AddAssignAction(Context& context, SemIR::LocId loc_id,
       SpliceTemplateStorageArgs(context, loc_id, target, rhs_id, action_id);
   storage_block.InsertHere();
   // The result is the call of `operator=` or `Op`, or the left operand, so its
-  // type is known only in the specific.
+  // type is known only in the specific. The action is not registered for a
+  // `DestroyTemporariesAction` (`AddActionCleanupIfInFunctionBody`): it
+  // destroys its own temporaries at the end of the assignment, in a scope that
+  // it pushes inside the one that `BeginPerformDelayedAction` pushes, so it
+  // would leave nothing to record.
   return AddSpliceInst(context, result_id, SemIR::TypeInstId::None);
 }
 

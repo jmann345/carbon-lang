@@ -3271,7 +3271,7 @@ static auto TryEvalTypedInst(EvalContext& eval_context, SemIR::InstId inst_id,
       return MakeConstantResult(eval_context.context(), inst, phase);
     } else if constexpr (ConstantKind == SemIR::InstConstantKind::InstAction) {
       auto result_inst_id = PerformDelayedAction(
-          eval_context.context(), eval_context.specific_id(),
+          eval_context.context(), eval_context.specific_id(), inst_id,
           SemIR::LocId(inst_id), inst.As<InstT>());
       if (result_inst_id.has_value()) {
         // The result is an instruction.
@@ -3287,7 +3287,7 @@ static auto TryEvalTypedInst(EvalContext& eval_context, SemIR::InstId inst_id,
     } else if constexpr (ConstantKind ==
                          SemIR::InstConstantKind::MultiInstAction) {
       auto result_inst_ids = PerformDelayedAction(
-          eval_context.context(), eval_context.specific_id(),
+          eval_context.context(), eval_context.specific_id(), inst_id,
           SemIR::LocId(inst_id), inst.As<InstT>());
       if (!result_inst_ids.empty()) {
         // The result is a tuple of instruction values.
@@ -3711,13 +3711,22 @@ static auto FindAccessContext(Context& context, const SemIR::Generic& generic)
 // no action making a temporary before the package scope exists:
 // `MaybeAddCleanupForInst` needs an open scope.
 //
-// TODO: Destroy the temporaries that the delayed actions make at the end of
-// their full-expression in the specific. Until then they are not destroyed.
+// Each delayed action also collects its own cleanups in a scope of its own
+// (`BeginPerformDelayedAction`) and records them in a table that this object
+// owns for the evaluation (`Context::delayed_action_cleanups`), so that a
+// `DestroyTemporariesAction` later in the eval block can destroy them where
+// concrete code would. No action's cleanup then reaches this scope; it still
+// keeps the caller's cleanups out of the actions' reach. An action in a pack
+// expansion gets no `DestroyTemporariesAction`, so its temporaries are still
+// not destroyed.
 namespace {
 class SpecificEvalCleanupScope {
  public:
   explicit SpecificEvalCleanupScope(Context& context)
-      : context_(&context), pushed_(!context.scope_stack().IsEmpty()) {
+      : context_(&context),
+        pushed_(!context.scope_stack().IsEmpty()),
+        outer_cleanups_(context.delayed_action_cleanups()) {
+    context_->delayed_action_cleanups() = &cleanups_;
     if (pushed_) {
       context_->scope_stack().PushForSameRegion(
           ScopeStack::CleanupScopeKind::None);
@@ -3730,11 +3739,14 @@ class SpecificEvalCleanupScope {
     if (pushed_) {
       context_->scope_stack().Pop();
     }
+    context_->delayed_action_cleanups() = outer_cleanups_;
   }
 
  private:
   Context* context_;
   bool pushed_;
+  Map<SemIR::InstId, SemIR::InstBlockId>* outer_cleanups_;
+  Map<SemIR::InstId, SemIR::InstBlockId> cleanups_;
 };
 }  // namespace
 

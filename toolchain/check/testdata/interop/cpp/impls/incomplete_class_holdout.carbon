@@ -134,11 +134,12 @@ library "[[@TEST_NAME]]";
 import Cpp inline '''c++
 template <typename T>
 class Inv {
-  // CHECK:STDERR:        ╭─┤ fail_invalid_instantiation.carbon:[[@LINE+17]]:12
+  // CHECK:STDERR:        ╭─┤ fail_invalid_instantiation.carbon:[[@LINE+18]]:12
   // CHECK:STDERR:        │ class Inv {
   // CHECK:STDERR:        ·       ┬
   // CHECK:STDERR:        ·       ╰──┤ in instantiation of template class 'Inv<int>' requested here
   // CHECK:STDERR:        ·          │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   typename T::type member;
   // CHECK:STDERR:        ·            ┳
   // CHECK:STDERR:        ·            ┗━━┫ error: type 'int' cannot be used prior to '::' because it has no

@@ -544,8 +544,7 @@ auto AddDependentActionInst(Context& context, SemIR::LocIdAndInst action)
   return AddTemplateConstantInstToEvalBlock(context, action);
 }
 
-auto AddActionCleanupIfInFunctionBody(Context& context,
-                                      SemIR::InstId action_id,
+auto AddActionCleanupIfInFunctionBody(Context& context, SemIR::InstId action_id,
                                       SemIR::TypeInstId result_type_inst_id)
     -> void {
   // A type has no temporaries to destroy.

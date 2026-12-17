@@ -145,8 +145,7 @@ auto AddDependentActionInst(Context& context, LocT loc, InstT inst)
 // cleanups are added. Does nothing for a type-valued result, outside a function
 // scope or a cleanup scope, outside a template's definition region, inside a
 // pack expansion, or while a delayed action is performed.
-auto AddActionCleanupIfInFunctionBody(Context& context,
-                                      SemIR::InstId action_id,
+auto AddActionCleanupIfInFunctionBody(Context& context, SemIR::InstId action_id,
                                       SemIR::TypeInstId result_type_inst_id)
     -> void;
 

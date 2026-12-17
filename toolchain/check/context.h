@@ -687,8 +687,7 @@ class Context {
   // `DestroyTemporariesAction` later in the same eval block destroys them.
   // Owned by the evaluation (`TryEvalBlockForSpecific` in `eval.cpp`); null
   // otherwise.
-  auto delayed_action_cleanups()
-      -> Map<SemIR::InstId, SemIR::InstBlockId>*& {
+  auto delayed_action_cleanups() -> Map<SemIR::InstId, SemIR::InstBlockId>*& {
     return delayed_action_cleanups_;
   }
 

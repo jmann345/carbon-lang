@@ -119,25 +119,25 @@ deliberations are archived in git history at commit `cb7821735`.
 
 -   Shipping default: `x = y` with `x` a class, struct or union imported from
     C++ and neither operand of a symbolic type calls the `operator=` that C++
-    overload resolution selects. C++ decides which right operands are
-    accepted: a conversion to the class that only a Carbon `ImplicitAs` impl
-    provides is not applied (`y as Cpp.C` applies it). A right operand of
-    tuple or struct type, a literal or an object, is offered to C++ as a
-    braced list of its elements. A Carbon impl of `Core.AssignWith` for the
-    pair is called only when C++ has no viable `operator=` for the operands,
-    and without such an impl the statement is an error. A right operand of
-    any other type that has no C++ mapping is an error at the C++ lookup, and
-    no Carbon impl is reached from it. A field of such a type in an imported
-    union is assigned the same way, which for a non-trivial `operator=` needs
-    the field to be the active member, as in C++ (`docs/design/unions.md`,
-    "Writes"). Assigned directly, with no `operator=` called: a C++ enum (its
-    C++ candidates are built-in ones, which the operator import does not
-    build for `=`); a Carbon class that adapts a C++ class; a Carbon struct,
-    tuple or class that has a C++ member and is assigned as a whole; a
-    symbolic right operand; and an assignment inside a generic or a template
-    whose type parameter is later a C++ class, where the type of the left
-    operand is symbolic or template-dependent at the statement. Prune when
-    the direct path is gone.
+    overload resolution selects. C++ decides which right operands are accepted:
+    a conversion to the class that only a Carbon `ImplicitAs` impl provides is
+    not applied (`y as Cpp.C` applies it), but see the PR 130 amendment for a
+    right operand that C++ accepts only as a value. A right operand of tuple or
+    struct type, a literal or an object, is offered to C++ as a braced list of
+    its elements. A Carbon impl of `Core.AssignWith` for the pair is called only
+    when C++ has no viable `operator=` for the operands, and without such an
+    impl the statement is an error. A right operand of any other type that has
+    no C++ mapping is an error at the C++ lookup, and no Carbon impl is reached
+    from it. A field of such a type in an imported union is assigned the same
+    way, which for a non-trivial `operator=` needs the field to be the active
+    member, as in C++ (`docs/design/unions.md`, "Writes"). Assigned directly,
+    with no `operator=` called: a C++ enum (its C++ candidates are built-in
+    ones, which the operator import does not build for `=`); a Carbon class that
+    adapts a C++ class; a Carbon struct, tuple or class that has a C++ member
+    and is assigned as a whole; a symbolic right operand; and an assignment
+    inside a generic or a template whose type parameter is later a C++ class,
+    where the type of the left operand is symbolic or template-dependent at the
+    statement. Prune when the direct path is gone.
 -   Amended (2026-12-15, PR 114): `Core.AssignWith` is a core interface kind.
     A complete imported C++ class, struct or union `C` implements
     `Core.AssignWith(U)` when C++ overload resolution for `c = u`, with `c` a
@@ -166,6 +166,21 @@ deliberations are archived in git history at commit `cb7821735`.
     a C++ class directly. A `const` left operand gets one error on
     instantiation, where concrete code reports two, because the specific
     attempts no direct assignment after the first.
+-   Amended (2026-12-17, PR 130): the Carbon impl in the first bullet is reached
+    only when C++ also has no viable `operator=` for a value right operand. When
+    the lookup for the operands as written finds no viable candidate, the
+    statement looks up `Core.AssignWith(U)`, and impl lookup selects the C++
+    impl of the PR 114 amendment ahead of any Carbon impl, as it does for every
+    core interface with a C++ impl (upstream code; the TODO in `LookupCppImpl`
+    to compare type structures). So concrete code calls an `operator=(const
+    U&&)` for a right operand that names a variable, which C++ rejects, and a
+    deleted, inaccessible or ambiguous selection for a value is one error at the
+    statement, in concrete code and when a generic is given the type, and the
+    Carbon impl is not reached. Concrete code and a generic constrained by
+    `Core.AssignWith(U)` call the same `operator=` there, and upstream's
+    compound assignments have the same two steps (`BuildBinaryOperator`). Prune
+    when upstream settles the TODO in `LookupCppImpl` to compare type
+    structures; a golden that then flips is that question settling.
 
 ### F-024: Built-in types implement `Core.AssignWith` with a `primitive_assign` builtin (2026-12-15)
 

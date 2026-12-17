@@ -317,46 +317,46 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: ref %C) -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %Cpp.ref.loc22: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
-// CHECK:STDOUT:   %C.ref.loc22: type = name_ref C, imports.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:   %Cpp.ref.loc35: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %C.ref.loc35: type = name_ref C, imports.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %Make.ref: %C.Make.cpp_overload_set.type = name_ref Make, imports.%C.Make.cpp_overload_set.value [concrete = constants.%C.Make.cpp_overload_set.value]
-// CHECK:STDOUT:   %.loc22_27.1: ref %C = temporary_storage
-// CHECK:STDOUT:   %addr: %ptr.0a2 = addr_of %.loc22_27.1
+// CHECK:STDOUT:   %.loc35_27.1: ref %C = temporary_storage
+// CHECK:STDOUT:   %addr: %ptr.0a2 = addr_of %.loc35_27.1
 // CHECK:STDOUT:   %Make__carbon_thunk.call: init %empty_tuple.type = call imports.%Make__carbon_thunk.decl(%addr)
-// CHECK:STDOUT:   %.loc22_27.2: init %C to %.loc22_27.1 = mark_in_place_init %Make__carbon_thunk.call
-// CHECK:STDOUT:   %.loc22_27.3: ref %C = temporary %.loc22_27.1, %.loc22_27.2
+// CHECK:STDOUT:   %.loc35_27.2: init %C to %.loc35_27.1 = mark_in_place_init %Make__carbon_thunk.call
+// CHECK:STDOUT:   %.loc35_27.3: ref %C = temporary %.loc35_27.1, %.loc35_27.2
 // CHECK:STDOUT:   %Get.ref: %C.Get.cpp_overload_set.type = name_ref Get, imports.%C.Get.cpp_overload_set.value [concrete = constants.%C.Get.cpp_overload_set.value]
-// CHECK:STDOUT:   %bound_method.loc22_28: <bound method> = bound_method %.loc22_27.3, %Get.ref
-// CHECK:STDOUT:   %.loc22_27.4: %C = acquire_value %.loc22_27.3
-// CHECK:STDOUT:   %Get__carbon_thunk.call: init %i32 = call imports.%Get__carbon_thunk.decl(%.loc22_27.4)
+// CHECK:STDOUT:   %bound_method.loc35_28: <bound method> = bound_method %.loc35_27.3, %Get.ref
+// CHECK:STDOUT:   %.loc35_27.4: %C = acquire_value %.loc35_27.3
+// CHECK:STDOUT:   %Get__carbon_thunk.call: init %i32 = call imports.%Get__carbon_thunk.decl(%.loc35_27.4)
 // CHECK:STDOUT:   %Bad.ref: %Bad.type = name_ref Bad, file.%Bad.decl [concrete = constants.%Bad]
 // CHECK:STDOUT:   %c.ref: ref %C = name_ref c, %c
-// CHECK:STDOUT:   %.loc22_41: %C = ref_tag %c.ref
+// CHECK:STDOUT:   %.loc35_41: %C = ref_tag %c.ref
 // CHECK:STDOUT:   %Bad.specific_fn: <specific function> = specific_function %Bad.ref, @Bad(constants.%C) [concrete = constants.%Bad.specific_fn]
 // CHECK:STDOUT:   %Bad.call: init %i32 = call %Bad.specific_fn(%c.ref)
 // CHECK:STDOUT:   %impl.elem1: %.abe = impl_witness_access constants.%AddWith.impl_witness.d3a, element1 [concrete = constants.%Int.as.AddWith.impl.Op.f9e]
-// CHECK:STDOUT:   %bound_method.loc22_35.1: <bound method> = bound_method %Get__carbon_thunk.call, %impl.elem1
-// CHECK:STDOUT:   %specific_fn.loc22: <specific function> = specific_function %impl.elem1, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.3df]
-// CHECK:STDOUT:   %bound_method.loc22_35.2: <bound method> = bound_method %Get__carbon_thunk.call, %specific_fn.loc22
-// CHECK:STDOUT:   %.loc22_33.1: %i32 = value_of_initializer %Get__carbon_thunk.call
-// CHECK:STDOUT:   %.loc22_33.2: %i32 = converted %Get__carbon_thunk.call, %.loc22_33.1
-// CHECK:STDOUT:   %.loc22_46.1: %i32 = value_of_initializer %Bad.call
-// CHECK:STDOUT:   %.loc22_46.2: %i32 = converted %Bad.call, %.loc22_46.1
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call: init %i32 = call %bound_method.loc22_35.2(%.loc22_33.2, %.loc22_46.2)
-// CHECK:STDOUT:   %.loc22_35.1: %i32 = value_of_initializer %Int.as.AddWith.impl.Op.call
-// CHECK:STDOUT:   %.loc22_35.2: %i32 = converted %Int.as.AddWith.impl.Op.call, %.loc22_35.1
-// CHECK:STDOUT:   %i32.loc22: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   %n: %i32 = wrapper_binding n, %.loc22_35.2
+// CHECK:STDOUT:   %bound_method.loc35_35.1: <bound method> = bound_method %Get__carbon_thunk.call, %impl.elem1
+// CHECK:STDOUT:   %specific_fn.loc35: <specific function> = specific_function %impl.elem1, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.3df]
+// CHECK:STDOUT:   %bound_method.loc35_35.2: <bound method> = bound_method %Get__carbon_thunk.call, %specific_fn.loc35
+// CHECK:STDOUT:   %.loc35_33.1: %i32 = value_of_initializer %Get__carbon_thunk.call
+// CHECK:STDOUT:   %.loc35_33.2: %i32 = converted %Get__carbon_thunk.call, %.loc35_33.1
+// CHECK:STDOUT:   %.loc35_46.1: %i32 = value_of_initializer %Bad.call
+// CHECK:STDOUT:   %.loc35_46.2: %i32 = converted %Bad.call, %.loc35_46.1
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call: init %i32 = call %bound_method.loc35_35.2(%.loc35_33.2, %.loc35_46.2)
+// CHECK:STDOUT:   %.loc35_35.1: %i32 = value_of_initializer %Int.as.AddWith.impl.Op.call
+// CHECK:STDOUT:   %.loc35_35.2: %i32 = converted %Int.as.AddWith.impl.Op.call, %.loc35_35.1
+// CHECK:STDOUT:   %i32.loc35: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:   %n: %i32 = wrapper_binding n, %.loc35_35.2
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %n.patt: %pattern_type.d94 = value_binding_pattern n [concrete = constants.%n.patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Destroy.facet.loc22_27.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.eb3, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc22_27.5: %Destroy.type = converted constants.%C, %Destroy.facet.loc22_27.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc22_27.2: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.eb3, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc22_27.6: %Destroy.type = converted constants.%C, %Destroy.facet.loc22_27.2 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc35_27.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.eb3, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc35_27.5: %Destroy.type = converted constants.%C, %Destroy.facet.loc35_27.1 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc35_27.2: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.eb3, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc35_27.6: %Destroy.type = converted constants.%C, %Destroy.facet.loc35_27.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc22_27.3)
+// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc35_27.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

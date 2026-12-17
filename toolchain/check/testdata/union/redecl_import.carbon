@@ -91,7 +91,7 @@ union V;
 // CHECK:STDERR:        │ union V;
 // CHECK:STDERR:        · ────┬───
 // CHECK:STDERR:        ·     ╰──┤ name is previously declared here [NameDeclPrevious]
-// CHECK:STDERR:        │
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ class V {
 // CHECK:STDERR:        ·       ┳
 // CHECK:STDERR:        ·       ┗━━┫ error: duplicate name `V` being declared in the same scope
@@ -106,10 +106,11 @@ class V {
 library "[[@TEST_NAME]]";
 
 union W;
-// CHECK:STDERR:        ╭─┤ fail_redundant.carbon:[[@LINE+9]]:1
+// CHECK:STDERR:        ╭─┤ fail_redundant.carbon:[[@LINE+10]]:1
 // CHECK:STDERR:        │ union W;
 // CHECK:STDERR:        · ────┬───
 // CHECK:STDERR:        ·     ╰──┤ previously declared here [RedeclPrevDecl]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ union W;
 // CHECK:STDERR:        · ━━━━┳━━━
 // CHECK:STDERR:        ·     ┗━━┫ error: redeclaration of `union W` is redundant [RedeclRedundant]

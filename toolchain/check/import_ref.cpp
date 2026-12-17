@@ -2857,14 +2857,15 @@ struct LocalOverloadSetResult {
 
 // Localizes an imported `overload fn` set, with the two-phase shape of
 // `FunctionDecl`: every member's declaration and the parent scope are required
-// dependencies, so a set is never partially imported. On the phase where every
-// dependency is resolved, the local `OverloadSet` is created with the localized
-// member declarations in the imported order, and `Function::overload_set_id` is
-// written on each local member here (the member's own resolver cannot, as the
-// set may not exist yet; `overload_index` was mirrored by `ImportFunctionDecl`,
-// which is what keeps a member's `:overload<N>` mangling stable across files).
-// The set type and value resolvers both come through here, so the second one
-// finds the set already recorded on the first member.
+// dependencies, so a set is never partially imported (proposals/p000998, a
+// closed set). On the phase where every dependency is resolved, the local
+// `OverloadSet` is created with the localized member declarations in the
+// imported order, and `Function::overload_set_id` is written on each local
+// member here (the member's own resolver cannot, as the set may not exist yet;
+// `overload_index` was mirrored by `ImportFunctionDecl`, which is what keeps a
+// member's `:overload<N>` mangling stable across files). The set type and value
+// resolvers both come through here, so the second one finds the set already
+// recorded on the first member.
 static auto GetLocalOverloadSet(ImportRefResolver& resolver,
                                 SemIR::OverloadSetId import_overload_set_id)
     -> LocalOverloadSetResult {

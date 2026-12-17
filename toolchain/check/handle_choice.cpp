@@ -495,8 +495,8 @@ static auto BuildAlternativeConstructor(
       //    overwrites the copied region (lower/constant.cpp,
       //    `EmitAsConstant(UninitializedValue)`).
       // 2. Update: the parameters are stored raw into the payload tuple. The
-      //    choice payload rule guarantees every admissible specific's
-      //    element types are trivially copyable (enforced per specific at
+      //    choice payload rule guarantees every admissible specific's element
+      //    types are trivially copyable (enforced per specific at
       //    monomorphization, `EvalConstantInst` for `CustomLayoutType`), so a
       //    store of each parameter's value representation IS the copy.
       //
@@ -697,7 +697,7 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
 
     // Keep a rejected alternative's name diagnosable: enter an error binding
     // so a later reference reports against a diagnostic already produced, not
-    // a phantom missing member (silent-dropout hazard, plan risk R-13).
+    // a phantom missing member (silent-dropout hazard).
     auto add_error_binding = [&] {
       context.name_scopes()
           .Get(choice_scope_id)

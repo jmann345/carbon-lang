@@ -152,7 +152,7 @@ static auto EmitCarrierPayloadExtraction(Context& context,
 static auto CheckQuestionPreflight(Context& context,
                                    Parse::PostfixOperatorQuestionId node_id)
     -> QuestionPreflight {
-  // D4: `?` targets the innermost enclosing function's declared return type.
+  // `?` targets the innermost enclosing function's declared return type.
   // File scope and global initializers have no function scope.
   if (!context.scope_stack().IsInFunctionScope()) {
     CARBON_DIAGNOSTIC(QuestionOutsideFunction, Error,
@@ -205,8 +205,8 @@ static auto CheckQuestionPreflight(Context& context,
   auto return_type_id = return_type_is_pending
                             ? SemIR::TypeId::None
                             : function.GetDeclaredReturnType(context.sem_ir());
-  // D4: no auto-return functions — `?` needs a declared return type to
-  // rebuild through `FromBreak`.
+  // No auto-return functions — `?` needs a declared return type to rebuild
+  // through `FromBreak`.
   if (!return_type_id.has_value()) {
     CARBON_DIAGNOSTIC(QuestionNoDeclaredReturnType, Error,
                       "`?` requires the enclosing function to have a declared "
@@ -413,11 +413,11 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
   // access on the return type takes the non-instance branch under the
   // pre-flight's witness guarantee; the defensive `ErrorInst` bail is
   // retained, and `BuildReturnWithExpr` still terminates the block on that
-  // path. The argument conversion in `PerformCall` is the `ImplicitAs`
-  // error conversion (D3); `BuildReturnWithExpr` forwards the initializing
-  // call result into the return slot and discharges every enclosing cleanup
-  // (`AddReturnInstWithCleanups`) — the continue path discharges the same
-  // set at statement end, and the paths are exclusive.
+  // path. The argument conversion in `PerformCall` is the `ImplicitAs` error
+  // conversion; `BuildReturnWithExpr` forwards the initializing call result
+  // into the return slot and discharges every enclosing cleanup
+  // (`AddReturnInstWithCleanups`) — the continue path discharges the same set
+  // at statement end, and the paths are exclusive.
   context.inst_block_stack().Pop();
   context.inst_block_stack().Push(break_block_id);
   context.region_stack().AddToRegion(break_block_id, node_id);

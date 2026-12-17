@@ -3691,6 +3691,34 @@ static auto FindAccessContext(Context& context, const SemIR::Generic& generic)
   return function.parent_scope_id;
 }
 
+// While a specific's eval block is evaluated, a delayed action that makes a
+// temporary registers its cleanup in the innermost cleanup scope. That scope
+// belongs to whatever is being checked when the specific is formed: a
+// statement of the function whose call forms it, when the specific's return
+// type is deduced, or no cleanup scope at all, when the specific is formed at
+// the end of the file. So the eval block is evaluated in a scope of its own,
+// which discards those cleanups in both cases, and the cleanups of the
+// enclosing statement are not visible to the actions.
+//
+// TODO: Destroy the temporaries that the delayed actions make at the end of
+// their full-expression in the specific. Until then they are not destroyed.
+namespace {
+class SpecificEvalCleanupScope {
+ public:
+  explicit SpecificEvalCleanupScope(Context& context) : context_(&context) {
+    context_->scope_stack().PushForSameRegion(
+        ScopeStack::CleanupScopeKind::None);
+  }
+  SpecificEvalCleanupScope(const SpecificEvalCleanupScope&) = delete;
+  auto operator=(const SpecificEvalCleanupScope&)
+      -> SpecificEvalCleanupScope& = delete;
+  ~SpecificEvalCleanupScope() { context_->scope_stack().Pop(); }
+
+ private:
+  Context* context_;
+};
+}  // namespace
+
 auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
                              SemIR::SpecificId specific_id,
                              SemIR::GenericInstIndex::Region region) -> void {
@@ -3712,6 +3740,7 @@ auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
 
   CheckedSaveAndRestore access_context(context.access_context(),
                                        FindAccessContext(context, generic));
+  SpecificEvalCleanupScope cleanup_scope(context);
 
   // TODO: There are now 3 things being set-and-restored. Can this be refactored
   // to make this a more clear pattern?
@@ -3849,6 +3878,7 @@ auto TryEvalPackIterationsForSpecific(Context& context, SemIR::LocId loc_id,
 
   CheckedSaveAndRestore access_context(context.access_context(),
                                        FindAccessContext(context, generic));
+  SpecificEvalCleanupScope cleanup_scope(context);
   EvalContext eval_context(&context, loc_id, specific_id);
   for (auto index : llvm::seq(count)) {
     eval_context.set_pack_index(index);

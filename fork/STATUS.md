@@ -34,7 +34,7 @@ Last updated: 2026-12-17
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| None open | Next lane: give upstream's other delayed actions one cleanup scope, so the temporaries they make while a specific is formed are destroyed (action 1) | Not started |
+| PR 131 `dev/delayed-action-cleanup` | Evaluate a specific's delayed actions in a cleanup scope of their own, so forming a specific inside a caller's statement no longer crashes (action 1) | Draft |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -43,19 +43,24 @@ PR 111 (`065de6b38`), PR 112 (`0b6686afe`), PR 113 (`efbd06eff`), PR 114
 (`80460c210`), PR 119 (`662f71def`), PR 120 (`66701a559`), PR 121 (`f26c75974`),
 PR 122 (`a6aaeb358`), PR 123 (`3dad49397`), PR 124 (`dc6213110`), PR 125
 (`5f5f9fa0b`), PR 126 (`1c0f37a4e`), PR 127 (`0bdfd724b`) and PR 128
-(`494e12b48`). Landed on 2026-12-17: PR 129 (`f790d388c`). The 14 pull requests
-opened from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed
-unmerged on 2026-12-15, past the 168-hour age cap; work still wanted is cut
-again under the caps (action 6). PR 116 (closed 2026-12-15) and PR 117 (closed
-2026-12-16) were closed unmerged; their work landed as PRs 118 to 120.
+(`494e12b48`). Landed on 2026-12-17: PR 129 (`f790d388c`) and PR 130
+(`0a31f5506`). The 14 pull requests opened from 2026-12-01 to 2026-12-06 (74,
+75, 76, 79 to 88 and 90) were closed unmerged on 2026-12-15, past the 168-hour
+age cap; work still wanted is cut again under the caps (action 6). PR 116
+(closed 2026-12-15) and PR 117 (closed 2026-12-16) were closed unmerged; their
+work landed as PRs 118 to 120.
 
 ## Prioritized Next Actions
 
 1.  **Assignment through `Core.AssignWith`:** landed in PRs 101, 105, 106, 114,
     120, 122 to 128 and 130 (`git log`; decisions F-022 to F-027). Open:
     upstream's other delayed actions make temporaries while a specific is
-    formed, where no cleanup scope is open, so those temporaries are never
-    destroyed; give delayed actions one cleanup scope. When the lookup for the
+    formed, and those temporaries are never destroyed (lowering probe run
+    49988548125). When a deduced return type forms the specific inside a
+    caller's statement, the caller destroys them with an instruction of the
+    specific and the check crashes (probe run 49986714796); PR 131 gives the
+    actions a cleanup scope of their own, which fixes the crash and leaves the
+    destroy open. When the lookup for the
     operands as written finds no viable candidate, concrete code calls the
     `operator=` that C++ selects for a value operand, ahead of a Carbon impl,
     and a deleted, inaccessible or ambiguous selection for a value is an error

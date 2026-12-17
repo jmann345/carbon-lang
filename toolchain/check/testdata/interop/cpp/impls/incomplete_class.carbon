@@ -64,9 +64,60 @@ fn NeedSubobjectDestroy(generic _: Core.SubobjectDestroy) {}
 fn NeedDestroy(generic _: Core.Destroy) {}
 
 fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_forward_declared.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn NeedDefault(generic _: Core.Default) {}
+  // CHECK:STDERR:        ·                        ────┬──────────
+  // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `_` declared here
+  // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NeedDefault(Cpp.Fwd);
+  // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `Fwd` into type implementing `Core.Default`
+  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NeedDefault(Cpp.Fwd);
+  // CHECK:STDERR:        ╭─┤ fail_forward_declared.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │ fn NeedDeref(generic _: Core.CppUnsafeDeref) {}
+  // CHECK:STDERR:        ·                      ──────┬───────────────
+  // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `_` declared here
+  // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NeedDeref(Cpp.Fwd);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Fwd` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.CppUnsafeDeref`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NeedDeref(Cpp.Fwd);
+  // CHECK:STDERR:        ╭─┤ fail_forward_declared.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        │ fn NeedSubobjectDestroy(generic _: Core.SubobjectDestroy) {}
+  // CHECK:STDERR:        ·                                 ┬───────────────────────
+  // CHECK:STDERR:        ·                                 ╰──┤ initializing generic parameter `_` declared
+  // CHECK:STDERR:        ·                                    │ here
+  // CHECK:STDERR:        ·                                    │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NeedSubobjectDestroy(Cpp.Fwd);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Fwd` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.SubobjectDestroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NeedSubobjectDestroy(Cpp.Fwd);
+  // CHECK:STDERR:        ╭─┤ fail_forward_declared.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn NeedDestroy(generic _: Core.Destroy) {}
+  // CHECK:STDERR:        ·                        ────┬──────────
+  // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `_` declared here
+  // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NeedDestroy(Cpp.Fwd);
+  // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `Fwd` into type implementing `Core.Destroy`
+  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NeedDestroy(Cpp.Fwd);
 }
 
@@ -76,6 +127,24 @@ library "[[@TEST_NAME]]";
 import Cpp inline '''c++
 template <typename T>
 class Bad {
+  // CHECK:STDERR:        ╭─┤ fail_ill_formed_instantiation.carbon:[[@LINE+18]]:17
+  // CHECK:STDERR:        │ class Bad {
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ in instantiation of template class 'Bad<int>' requested here
+  // CHECK:STDERR:        ·          │ [CppInteropParseNote]
+  // CHECK:STDERR: ->     │   static_assert(sizeof(T) == 0);
+  // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: static assertion failed due to requirement
+  // CHECK:STDERR:        ·                 │  ┃        'sizeof(int) == 0'
+  // CHECK:STDERR:        ·                 │  ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ·                 ╰────┤ expression evaluates to '4 == 0' [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn NeedDefault(generic _: Core.Default) {}
+  // CHECK:STDERR:        ·                        ────┬──────────
+  // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `_` declared here
+  // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   static_assert(sizeof(T) == 0);
 
  public:

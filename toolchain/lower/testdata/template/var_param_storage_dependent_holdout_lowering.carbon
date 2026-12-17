@@ -13,9 +13,8 @@
 
 // The first two splits of var_param_storage_dependent_holdout.carbon, apart
 // from its third, which is rejected, so that their lowering is checked. Each
-// template should make the same calls as its concrete twin. The template does
-// not yet destroy the temporaries and parameters that the concrete one
-// destroys: delayed actions have no cleanup scope of their own yet.
+// template should make the same calls as its concrete twin, destroying the
+// temporaries and parameters that it destroys.
 
 // --- nested_template_by_value_ctor.carbon
 library "[[@TEST_NAME]]";

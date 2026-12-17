@@ -162,12 +162,13 @@ static auto IsActionCleanup(Context& context, SemIR::InstId cleanup_id)
 
 // Adds a `DestroyTemporariesAction` for `action_ids`, which are in the order in
 // which their temporaries are destroyed. `value_type_inst_id` is as in the
-// action.
-static auto AddDestroyTemporariesAction(Context& context,
-                                        llvm::ArrayRef<SemIR::InstId> action_ids,
-                                        SemIR::TypeInstId value_type_inst_id)
-    -> void {
-  auto loc_id = context.insts().GetLocIdForDesugaring(action_ids.front());
+// action. Its location is `loc_id`, or that of the last action added if none.
+static auto AddDestroyTemporariesAction(
+    Context& context, llvm::ArrayRef<SemIR::InstId> action_ids,
+    SemIR::TypeInstId value_type_inst_id, SemIR::LocId loc_id) -> void {
+  if (!loc_id.has_value()) {
+    loc_id = context.insts().GetLocIdForDesugaring(action_ids.front());
+  }
   AddDependentActionSplice(
       context,
       SemIR::LocIdAndInst::RuntimeVerified(
@@ -181,12 +182,14 @@ static auto AddDestroyTemporariesAction(Context& context,
 }
 
 // Adds cleanups for variables added after `depth`. Delayed actions among them
-// are destroyed by `DestroyTemporariesAction`s, given `value_type_inst_id`.
+// are destroyed by `DestroyTemporariesAction`s, given `value_type_inst_id` and
+// located at `loc_id` if it has a value.
 static auto AddCleanups(
     Context& context, ScopeStack::CleanupScopeDepth depth,
-    SemIR::TypeInstId value_type_inst_id = SemIR::TypeInstId::None) -> void {
-  // Adding a `DestroyTemporariesAction` changes the instructions of the file, so
-  // the cleanups are copied first.
+    SemIR::TypeInstId value_type_inst_id = SemIR::TypeInstId::None,
+    SemIR::LocId loc_id = SemIR::LocId::None) -> void {
+  // Adding a `DestroyTemporariesAction` changes the instructions of the file,
+  // so the cleanups are copied first.
   llvm::SmallVector<SemIR::InstId> cleanup_ids(
       context.scope_stack().GetCleanupsSince(depth));
   // The delayed actions met since the last instruction destroyed, in the order
@@ -199,7 +202,8 @@ static auto AddCleanups(
       continue;
     }
     if (!action_ids.empty()) {
-      AddDestroyTemporariesAction(context, action_ids, value_type_inst_id);
+      AddDestroyTemporariesAction(context, action_ids, value_type_inst_id,
+                                  loc_id);
       action_ids.clear();
     }
     // TODO: This does the `Destroy` lookup and call at every cleanup block.
@@ -208,7 +212,8 @@ static auto AddCleanups(
     BuildSelfDestructCall(context, destroy_id);
   }
   if (!action_ids.empty()) {
-    AddDestroyTemporariesAction(context, action_ids, value_type_inst_id);
+    AddDestroyTemporariesAction(context, action_ids, value_type_inst_id,
+                                loc_id);
   }
 }
 
@@ -327,7 +332,7 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
       value_type_inst_id = context.types().GetTypeInstId(value_type_id);
     }
   }
-  AddCleanups(context, depth, value_type_inst_id);
+  AddCleanups(context, depth, value_type_inst_id, SemIR::LocId(node_id));
   context.scope_stack().DiscardCleanupsSince(depth);
   context.scope_stack().Pop();
   return true;

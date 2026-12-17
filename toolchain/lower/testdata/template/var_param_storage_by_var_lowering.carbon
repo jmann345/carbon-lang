@@ -13,9 +13,8 @@
 
 // The first two splits of var_param_storage_by_var.carbon, apart from its
 // third, whose concrete twin is rejected, so that their lowering is checked:
-// the argument is initialized in the by-value parameter's storage. The
-// template does not yet destroy the parameter: delayed actions have no cleanup
-// scope of their own yet.
+// the argument is initialized in the by-value parameter's storage, and the
+// template destroys the parameter as the concrete code does.
 
 // --- by_var_ctor.carbon
 library "[[@TEST_NAME]]";

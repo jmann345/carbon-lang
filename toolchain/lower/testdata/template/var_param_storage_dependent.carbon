@@ -14,9 +14,7 @@
 // An initializer that depends on the template, and whose value initializes a
 // by-value parameter of the call that the conversion builds. Each template
 // should make the same calls as its concrete twin (template generics,
-// p2200). The template does not yet destroy the temporaries and parameters
-// that the concrete one destroys: delayed actions have no cleanup scope of
-// their own yet.
+// p2200), destroying the temporaries and parameters that it destroys.
 
 // --- dependent_initializer_by_value_ctor.carbon
 library "[[@TEST_NAME]]";

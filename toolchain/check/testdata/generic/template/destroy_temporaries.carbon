@@ -156,15 +156,19 @@ template constraint HasGet {
   fn Get(self) -> i32;
 }
 
-fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
+class Holder(template T: HasGet) {
+  var n: i32;
+}
 
-// Converting the template-dependent argument to `HasGet` adds an action that
-// only checks the conversion again in the specific. It has no splice in the
-// body, so the statement's destroy does not name it.
+// Converting `T` to `HasGet` for `Holder(T)` adds an action that only checks
+// the conversion again in the specific. It has no splice in the body, so the
+// statement's destroy does not name it, though it names the actions of
+// `T.Make().Get()`.
 fn Template[template T: type](unused ref a: T) -> i32 {
   //@dump-sem-ir-begin
-  return CallGet(T.Make());
+  var h: Holder(T) = {.n = T.Make().Get()};
   //@dump-sem-ir-end
+  return h.n;
 }
 
 fn F(ref c: Cpp.C) -> i32 {

@@ -744,7 +744,8 @@ auto Internal::BeginPerformDelayedAction(Context& context) -> void {
   // `DestroyTemporariesAction` can destroy them. No scope is open while a
   // file's imports are processed; see `SpecificEvalCleanupScope` in `eval.cpp`.
   if (!context.scope_stack().IsEmpty()) {
-    context.scope_stack().PushForSameRegion(ScopeStack::CleanupScopeKind::Owned);
+    context.scope_stack().PushForSameRegion(
+        ScopeStack::CleanupScopeKind::Owned);
   }
 }
 

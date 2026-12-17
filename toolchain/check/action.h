@@ -142,9 +142,9 @@ auto AddDependentActionInst(Context& context, LocT loc, InstT inst)
 // would destroy its own: `AddCleanups` (`control_flow.cpp`) turns each run of
 // registered actions into a `DestroyTemporariesAction`. Every action so
 // registered has a splice in the body that dominates the places where its
-// cleanups are added. Does nothing for a type-valued result, outside a
-// template's definition region, inside a pack expansion, or while a delayed
-// action is performed.
+// cleanups are added. Does nothing for a type-valued result, outside a function
+// scope or a cleanup scope, outside a template's definition region, inside a
+// pack expansion, or while a delayed action is performed.
 auto AddActionCleanupIfInFunctionBody(Context& context,
                                       SemIR::InstId action_id,
                                       SemIR::TypeInstId result_type_inst_id)

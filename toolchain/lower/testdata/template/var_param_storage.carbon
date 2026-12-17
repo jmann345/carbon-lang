@@ -12,9 +12,8 @@
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/template/var_param_storage.carbon
 
 // An initialization in a template that builds a call with a by-value
-// parameter makes the same calls as the concrete initialization. The template
-// does not yet destroy the temporaries and parameters that the concrete one
-// destroys: delayed actions have no cleanup scope of their own yet.
+// parameter makes the same calls as the concrete initialization, and destroys
+// the temporaries and parameters that the concrete one destroys.
 
 // --- by_value_ctor.carbon
 library "[[@TEST_NAME]]";

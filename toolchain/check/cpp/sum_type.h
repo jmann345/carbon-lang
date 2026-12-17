@@ -13,7 +13,8 @@ namespace Carbon::Check {
 
 // The Carbon sum type that a C++ `std::optional` or `std::variant`
 // specialization maps to by value: the `Core.CppCompat` choice
-// `StdOptional(T')` or `StdVariant<N>(T0', ..., T<N-1>')`.
+// `StdOptional(T')` or `StdVariant<N>(T0', ..., T<N-1>')`. The design is in
+// `docs/design/sum_types.md`, "C++ `std::optional` and `std::variant`".
 struct CppSumType {
   enum Status : uint8_t {
     // The type is not a `std::optional` or `std::variant` specialization.

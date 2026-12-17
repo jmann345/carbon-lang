@@ -116,7 +116,7 @@ static auto GetOrCreateCxaCurrentPrimaryExceptionDecl(
 
 // Returns the synthesized declaration of POSIX `write(2)` used by the fenced
 // thunks' boundary diagnostic (docs/design/error_handling.md, "The fenced
-// boundary"; fork/eh/plan.md D-EH-5, §1.B.8):
+// boundary"):
 //
 //   long __carbon_boundary_write(int, const void*, __SIZE_TYPE__)
 //       asm("<user label prefix>write");
@@ -400,8 +400,8 @@ auto IsCppThunkRequired(Context& context,
                         const CppCalleeFunctionInfo& callee_info) -> bool {
   auto* decl = cast<clang::FunctionDecl>(callee_info.decl);
 
-  // Fork (EH-B, D-UA-7 component 3): with C++ exceptions enabled, every
-  // potentially-throwing callee crosses the boundary through a fenced thunk
+  // With C++ exceptions enabled, every potentially-throwing callee crosses the
+  // boundary through a fenced thunk
   // (docs/design/error_handling.md#the-fenced-boundary-terminate-semantics),
   // even when its ABI would not need one.
   if (IsCppThunkFenceRequired(context, callee_info.function_type, decl)) {
@@ -842,8 +842,7 @@ static auto BuildReturnValueStore(CppContext& cpp_context, clang::Sema& sema,
   return sema.ActOnExprStmt(placement_new, /*DiscardedValue=*/true);
 }
 
-// Wraps the fenced thunk's statement in the boundary-identifying diagnostic
-// (fork/eh/plan.md D-EH-5, SF-1):
+// Wraps the fenced thunk's statement in the boundary-identifying diagnostic:
 //
 //   try { <stmt> } catch (...) {
 //     __carbon_boundary_write(2, "<message>", <length>);
@@ -939,7 +938,7 @@ static auto BuildThunkBody(CppContext& cpp_context, clang::Sema& sema,
 }
 
 // Builds the body of a catching thunk (docs/design/error_handling.md,
-// "Catching imports"; fork/eh/plan.md §1.B.2):
+// "Catching imports"):
 //
 //   try {
 //     new (return) T(<call>);   // or `<call>;` for a `void` callee
@@ -1204,15 +1203,15 @@ auto GetOrBuildCppCatchingThunkDecl(Context& context, SemIR::LocId loc_id,
 }
 
 // Returns whether the call located at `loc_id` is the direct operand of a
-// postfix `?` (docs/design/error_handling.md, "Catching imports"; fork/eh/
-// plan.md D-EH-4, §1.B.1). The test is on the parse tree's postorder: a
-// `PostfixOperatorQuestion` has exactly one child, so the node following a
-// complete `CallExpr` subtree is its parent iff that parent is the `?`. A
-// `ParenExpr` also has exactly one expression child (plus its bracket), so the
-// walk steps UP through parentheses: `(Cpp.f())?` and `((Cpp.f()))?` select
-// the catching thunk — `?` binds to the value, not the spelling. Nested calls
-// are safe: an argument's `CallExpr` is followed by more argument nodes, never
-// directly by `?`. An import- or desugar-located call has no node.
+// postfix `?` (docs/design/error_handling.md, "Catching imports"). The test is
+// on the parse tree's postorder: a `PostfixOperatorQuestion` has exactly one
+// child, so the node following a complete `CallExpr` subtree is its parent iff
+// that parent is the `?`. A `ParenExpr` also has exactly one expression child
+// (plus its bracket), so the walk steps UP through parentheses: `(Cpp.f())?`
+// and `((Cpp.f()))?` select the catching thunk — `?` binds to the value, not
+// the spelling. Nested calls are safe: an argument's `CallExpr` is followed by
+// more argument nodes, never directly by `?`. An import- or desugar-located
+// call has no node.
 static auto IsCatchingCallSite(Context& context, SemIR::LocId loc_id) -> bool {
   // A desugared location is still `Kind::NodeId`; only a call the user wrote
   // at that node is a candidate.
@@ -1262,7 +1261,7 @@ static auto ImplementsCoreTry(Context& context, SemIR::LocId loc_id,
 }
 
 // Returns whether `success_type_id` is admitted as the success payload of a
-// catching import's `Core.Result(S, Cpp.Exception)`: the check side's own SF-6
+// catching import's `Core.Result(S, Cpp.Exception)`: the check side's own
 // choice-payload predicate (`IsInSliceChoicePayloadType`, type.cpp — int,
 // float, bool, pointer after the adapter walk, and `()`), evaluated BEFORE the
 // specific is formed. The type is completed first (without diagnosing) so an
@@ -1285,11 +1284,10 @@ static auto GetCalleeResultType(Context& context,
                                     : GetTupleType(context, {});
 }
 
-// Builds the Carbon side of a catching call (fork/eh/plan.md §1.B.3): the
-// value is `Core.Result(S, Cpp.Exception)`, where `S` is the callee's mapped
-// return type. Returns `None` when the catching thunk could not be built (the
-// caller then falls back to the fenced thunk) and `ErrorInst` after a
-// diagnosed error.
+// Builds the Carbon side of a catching call: the value is
+// `Core.Result(S, Cpp.Exception)`, where `S` is the callee's mapped return
+// type. Returns `None` when the catching thunk could not be built (the caller
+// then falls back to the fenced thunk) and `ErrorInst` after a diagnosed error.
 static auto PerformCppCatchingThunkCall(
     Context& context, SemIR::LocId loc_id, SemIR::FunctionId callee_function_id,
     llvm::ArrayRef<SemIR::InstId> callee_arg_ids) -> SemIR::InstId {
@@ -1312,9 +1310,9 @@ static auto PerformCppCatchingThunkCall(
   }
   CARBON_CHECK(callee_arg_ids.size() == callee_function_params.size());
 
-  // The SF-6 bound on the success type (fork/eh/plan.md §1.B.1): a non-scalar
-  // `S` — a class, `std::string`, a constructor's class — cannot be a payload
-  // of `Core.Result(S, Cpp.Exception)`. It is diagnosed HERE, naming the C++
+  // The scalar choice-payload bound on the success type: a non-scalar `S` — a
+  // class, `std::string`, a constructor's class — cannot be a payload of
+  // `Core.Result(S, Cpp.Exception)`. It is diagnosed HERE, naming the C++
   // callee, before the specific is formed: forming it would leave a
   // complete-with-error-layout class behind whose every later use (the `?`
   // desugar's `Branch`, the alternative constructors) cascades into
@@ -1333,12 +1331,12 @@ static auto PerformCppCatchingThunkCall(
 
   // Form `Core.Result(S, Cpp.Exception)` the way `MakeOptionalType` forms
   // `Core.Optional(T)`, and complete it here. The predicate above IS the
-  // specific's own SF-6 admission rule (`ChoicePayloadNotTrivialInSpecific`,
-  // eval_inst.cpp, tests `IsInSliceChoicePayloadType` too), so the specific
-  // cannot fail to complete; a drift between the two would be a toolchain
-  // invariant violation, checked loudly rather than diagnosed (a rejected
-  // specific completes with an error-valued layout, so `GetObjectRepr` is
-  // tested as well).
+  // specific's own choice-payload admission rule
+  // (`ChoicePayloadNotTrivialInSpecific`, eval_inst.cpp, tests
+  // `IsInSliceChoicePayloadType` too), so the specific cannot fail to complete;
+  // a drift between the two would be a toolchain invariant violation, checked
+  // loudly rather than diagnosed (a rejected specific completes with an
+  // error-valued layout, so `GetObjectRepr` is tested as well).
   auto exception_type = ExprAsType(
       context, loc_id,
       LookupNameInCore(context, loc_id,
@@ -1472,18 +1470,18 @@ static auto PerformCppCatchingThunkCall(
   auto cond_id = ConvertToBoolValue(context, node_id, eq_id);
 
   // ONE shared storage for the `Result`, minted before the branch so it
-  // dominates both initializers (fork/eh/plan.md §1.B.3). Each block
-  // initializes it in place through `InitializeExisting` — the `var x: T =
-  // init;` retargeting path (pattern_match.cpp; convert.cpp's
-  // `OverwriteTemporaryStorageArg` makes the alternative constructor's call
-  // write this storage instead of its own temporary) — consumed by an `Assign`
-  // exactly as that path does (lowering of an `Assign` from an in-place
-  // initializer is a no-op). A `Temporary` is NOT used: it consumes exactly one
-  // initializer, and here there are two, one per block. The result is read
-  // from the storage after the convergence, as `ret` is read from the return
-  // slot below. A block-argument convergence of two `Result` VALUES does not
-  // lower: a value of a type with a pointer value representation is a `ptr`,
-  // while `GetBlockArg` types the `phi` by the object type.
+  // dominates both initializers. Each block initializes it in place through
+  // `InitializeExisting` — the `var x: T = init;` retargeting path
+  // (pattern_match.cpp; convert.cpp's `OverwriteTemporaryStorageArg` makes the
+  // alternative constructor's call write this storage instead of its own
+  // temporary) — consumed by an `Assign` exactly as that path does (lowering
+  // of an `Assign` from an in-place initializer is a no-op). A `Temporary` is
+  // NOT used: it consumes exactly one initializer, and here there are two, one
+  // per block. The result is read from the storage after the convergence, as
+  // `ret` is read from the return slot below. A block-argument convergence of
+  // two `Result` VALUES does not lower: a value of a type with a pointer value
+  // representation is a `ptr`, while `GetBlockArg` types the `phi` by the
+  // object type.
   auto result_storage_id = AddInst<SemIR::TemporaryStorage>(
       context, loc_id, {.type_id = result_type.type_id});
   auto initialize_result = [&](SemIR::InstId init_id) -> bool {
@@ -1554,22 +1552,21 @@ auto PerformCppThunkCall(Context& context, SemIR::LocId loc_id,
                          SemIR::FunctionId callee_function_id,
                          llvm::ArrayRef<SemIR::InstId> callee_arg_ids,
                          SemIR::InstId thunk_callee_id) -> SemIR::InstId {
-  // Catching selection (docs/design/error_handling.md, "Catching imports";
-  // fork/eh/plan.md D-EH-4): `?` applied directly to a call of a
-  // fence-required callee whose mapped return type does not itself implement
-  // `Core.Try` selects the CATCHING thunk, and the call has type
-  // `Core.Result(S, Cpp.Exception)`. A `noexcept` callee, or `none` mode,
-  // never reaches this branch, so `?` then diagnoses the usual non-`Try`
-  // operand error.
+  // Catching selection (docs/design/error_handling.md, "Catching imports"): `?`
+  // applied directly to a call of a fence-required callee whose mapped return
+  // type does not itself implement `Core.Try` selects the CATCHING thunk, and
+  // the call has type `Core.Result(S, Cpp.Exception)`. A `noexcept` callee, or
+  // `none` mode, never reaches this branch, so `?` then diagnoses the usual
+  // non-`Try` operand error.
   if (IsCatchingCallSite(context, loc_id)) {
     const auto& callee_function = context.functions().Get(callee_function_id);
     clang::FunctionDecl* callee_function_decl =
         TryGetCalleeClangDecl(context, callee_function);
     if (!callee_function_decl) {
-      // A call through a C++ function pointer (D-UA-7): the catching thunk
-      // is built from the callee's Clang declaration, which a pointer's
-      // `__invoke` function has none of. Gated in 0.1; the call falls through
-      // to the fenced thunk below, and `?` then diagnoses its operand.
+      // A call through a C++ function pointer: the catching thunk is built from
+      // the callee's Clang declaration, which a pointer's `__invoke` function
+      // has none of. Gated in 0.1; the call falls through to the fenced thunk
+      // below, and `?` then diagnoses its operand.
       context.TODO(loc_id,
                    "Unsupported: catching thunk for a C++ function pointer");
     } else if (IsCppThunkFenceRequired(context, callee_function_decl) &&

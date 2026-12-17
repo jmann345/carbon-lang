@@ -79,7 +79,7 @@ auto ImportCppDecl(Context& context, SemIR::LocId loc_id,
 // `Core.Slice(T')`, `std::string_view` -> `str`; custom_type_mapping.h) maps
 // to the mapped Carbon type's inst, not to a `ClassDecl` of its own, which is
 // how a caller tells whether the importer applied the mapping to a given
-// specialization (fork, SL-2).
+// specialization.
 auto LookupClangDeclInstId(Context& context, SemIR::ClangDeclKey key)
     -> SemIR::InstId;
 

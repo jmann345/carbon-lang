@@ -541,8 +541,8 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
 
   auto* decl_context =
       ExportNameScopeToCpp(context, loc_id, class_info.parent_scope_id);
-  // Fork (ST-1, fork/string/plan.md D-ST-12): the parent scope could not be
-  // exported and that has been diagnosed, as the other callers check.
+  // The parent scope could not be exported and that has been diagnosed, as the
+  // other callers check.
   if (!decl_context) {
     return nullptr;
   }
@@ -1754,12 +1754,11 @@ static auto BuildCarbonToCarbonThunk(Context& context, SemIR::LocId loc_id,
 
   // The members of an `overload fn` set share a name, and this thunk is a
   // generated function of its own — not a set member — so the member's
-  // `:overload<N>` mangling marker (D-OV-5) does not reach the thunk's symbol
-  // by itself: two members' thunks would mangle equal, and lowering's
-  // `GetOrCreateFunction` would silently reuse the first member's thunk for
-  // the second (fork/overload/plan.md R-4, R-10; the additive hunk D-OV-9
-  // allows). Carry the member's set-relative index on the thunk so the
-  // mangler keys it the same way it keys the member (`_CF__carbon_thunk:
+  // `:overload<N>` mangling marker does not reach the thunk's symbol by itself:
+  // two members' thunks would mangle equal, and lowering's
+  // `GetOrCreateFunction` would silently reuse the first member's thunk for the
+  // second. Carry the member's set-relative index on the thunk so the mangler
+  // keys it the same way it keys the member (`_CF__carbon_thunk:
   // overload<N>...`, unspellable in Carbon source). The thunk is not a set
   // member, so `overload_set_id` stays unset.
   context.functions().Get(carbon_thunk_function_id).overload_index =
@@ -2012,8 +2011,8 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
       context.TODO(loc_id, "support exporting generic member functions");
       return nullptr;
     }
-    // Fork (VA-1, D-VA-5): a variadic function would be a function template
-    // over a parameter pack; its deduced arity has no name to export.
+    // A variadic function would be a function template over a parameter pack;
+    // its deduced arity has no name to export.
     if (llvm::any_of(
             context.inst_blocks().GetOrEmpty(
                 target->function.param_patterns_id),
@@ -2182,13 +2181,12 @@ auto IsTriviallyCopyableForExport(Context& context,
   // Bases, dynamic classes, and abstract classes have non-trivial special
   // members or need the (possibly pure-virtual) destructor declaration. The
   // shape gate is shared with the nested-class recursion inside
-  // `IsTriviallyDestructible`, so nested class fields pass the same checks
-  // (fork/f008/plan.md §2.2).
+  // `IsTriviallyDestructible`, so nested class fields pass the same checks.
   if (!HasTrivialClassShapeForExport(class_info)) {
     return false;
   }
-  // The destroy half rides the destroy machinery's own classification
-  // (W-006 risk 7: one predicate, not a parallel walk).
+  // The destroy half rides the destroy machinery's own classification (one
+  // predicate, not a parallel walk).
   return IsTriviallyDestructible(context, class_info.self_type_id);
 }
 

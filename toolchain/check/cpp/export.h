@@ -150,8 +150,8 @@ auto ExportFunctionSpecializationToCpp(
 // (`IsTriviallyDestructible`, check/custom_witness.cpp; nested class fields
 // pass the same shape gate). A qualifying class is exported WITHOUT a
 // destructor, so Clang's implicitly-declared special members stay trivial and
-// `__is_trivially_copyable` computes true — the TA-D2 fix (W-021,
-// fork/f008/plan.md §2.2). Everything else keeps the thunk-bodied destructor.
+// `__is_trivially_copyable` computes true. Everything else keeps the
+// thunk-bodied destructor.
 auto IsTriviallyCopyableForExport(Context& context,
                                   const SemIR::Class& class_info,
                                   SemIR::ClassType class_type) -> bool;

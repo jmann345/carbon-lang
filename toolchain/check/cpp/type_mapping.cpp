@@ -331,7 +331,7 @@ static auto TryMapClassType(Context& context, SemIR::ClassType class_type)
       // `Cpp.Exception` crosses the boundary as the support header's
       // layout-identical wrapper `Carbon::Exception`, whose `.ptr()` is the
       // `std::exception_ptr` (docs/design/error_handling.md, "Exporting
-      // fallible Carbon functions"; fork/eh/plan.md §1.B.5-1.B.6).
+      // fallible Carbon functions").
       return LookupCppType(context, {"Carbon", "Exception"});
     }
     case SemIR::RecognizedTypeInfo::Optional: {
@@ -412,10 +412,9 @@ static auto TryMapClassType(Context& context, SemIR::ClassType class_type)
       // `Core.Slice(T)` maps to the dynamic-extent `std::span<T'>` found by
       // name in the TU and instantiated on the recursively mapped element
       // type: both are a pointer followed by a size, so the mapping is a
-      // reinterpretation, as for `str` and `std::string_view`
-      // (fork/slices/plan.md D-SL-8). A TU without `<span>` maps to the null
-      // type, which the callers' existing "failed to map Carbon type to C++"
-      // paths report.
+      // reinterpretation, as for `str` and `std::string_view`. A TU without
+      // `<span>` maps to the null type, which the callers' existing "failed to
+      // map Carbon type to C++" paths report.
       auto args = context.inst_blocks().GetOrEmpty(type_info.args_id);
       if (args.size() != 1) {
         break;
@@ -718,12 +717,11 @@ static auto InventPrimitiveClangArg(Context& context, SemIR::FormInfo form)
     }
   }
 
-  // Fork (SV-1, F-020): a `Core.CppCompat` sum type argument, or a
-  // `Core.Optional(T)` with a mapped non-pointer payload, is offered to
-  // overload resolution as the C++ class it converts to; the argument is
-  // converted by value when the call converts it to the parameter's type,
-  // which must be that class. Before `MapToCppType`, which would try, and
-  // diagnose, exporting the prelude type itself.
+  // A `Core.CppCompat` sum type argument, or a `Core.Optional(T)` with a mapped
+  // non-pointer payload, is offered to overload resolution as the C++ class it
+  // converts to; the argument is converted by value when the call converts it
+  // to the parameter's type, which must be that class. Before `MapToCppType`,
+  // which would try, and diagnose, exporting the prelude type itself.
   if (arg_cpp_type.isNull()) {
     arg_cpp_type = MapCarbonSumTypeToCpp(context, form.loc_id, form.type_id);
   }

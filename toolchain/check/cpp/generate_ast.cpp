@@ -263,17 +263,16 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(LookupResult lookup)
       // namespace, a member function in the mapped class — so C++ sees an
       // ordinary C++ overload set and resolves calls to it under C++'s rules.
       // That is the documented divergence from Carbon's declaration-order
-      // first-match (fork decision F-009; docs/design/functions_overloading.md
-      // "Documented divergence"; fork/overload/plan.md §1.C, D-OV-9): the two
-      // sides may select different members, or C++ may reject a call Carbon
-      // accepts, but each member is its own declaration with its own symbol,
-      // so no call crosses the boundary with the wrong ABI. A member whose
-      // signature has no C++ mapping is dropped from the list after the
-      // per-function export path has emitted its semantics TODO (an error:
-      // the unit is rejected until the member maps); the mappable members
-      // are still delivered to Clang, so that TODO is the only diagnostic
-      // and no spurious "no member named" cascade follows (sub-fork F-009i).
-      // An empty list is the single-function "no declarations" outcome.
+      // first-match (docs/design/functions_overloading.md, "Documented
+      // divergence"): the two sides may select different members, or C++ may
+      // reject a call Carbon accepts, but each member is its own declaration
+      // with its own symbol, so no call crosses the boundary with the wrong
+      // ABI. A member whose signature has no C++ mapping is dropped from the
+      // list after the per-function export path has emitted its semantics TODO
+      // (an error: the unit is rejected until the member maps); the mappable
+      // members are still delivered to Clang, so that TODO is the only
+      // diagnostic and no spurious "no member named" cascade follows. An empty
+      // list is the single-function "no declarations" outcome.
       const auto& overload_set =
           context_->overload_sets().Get(set_value.overload_set_id);
       NamedDeclList member_decls;
@@ -542,8 +541,8 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   // If the Carbon class is final, mark the C++ class as also being `final`.
   // Abstract classes are handled when generating the destructor declaration.
   // A `union` is always `Final` on the Carbon side, but `final` is meaningless
-  // on a C++ union, so the attribute is not added (fork/unions/plan.md
-  // D-UN-8): C++ sees an ordinary trivial union.
+  // on a C++ union, so the attribute is not added: C++ sees an ordinary trivial
+  // union.
   if (class_info.inheritance_kind == SemIR::Class::InheritanceKind::Final &&
       !class_info.is_union) {
     // TODO: Find the location of the `final` modifier and use it here.
@@ -582,9 +581,8 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     // A class that is trivially copyable for export gets NO destructor
     // declaration: Clang's implicitly-declared special members then stay
     // trivial, so `__is_trivially_copyable` genuinely holds and libc++'s
-    // `std::atomic<T>` triviality gate accepts the class (defect TA-D2,
-    // W-021, fork/f008/plan.md §2.2). Other classes keep the thunk-bodied
-    // destructor calling the Carbon `Destroy` operator.
+    // `std::atomic<T>` triviality gate accepts the class. Other classes keep
+    // the thunk-bodied destructor calling the Carbon `Destroy` operator.
     if (!IsTriviallyCopyableForExport(*context_, class_info, class_type)) {
       class_decl->addDecl(
           ExportDestructorToCpp(*context_, class_info, class_decl));

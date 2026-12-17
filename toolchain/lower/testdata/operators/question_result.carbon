@@ -522,14 +522,14 @@ fn Unit(n: i32) -> Core.Result((), i32) {
 // CHECK:STDOUT: !168 = !DILocation(line: 36, column: 1, scope: !163)
 // CHECK:STDOUT: !169 = !{!164}
 // CHECK:STDOUT: !170 = !DIFile(filename: "{{.*}}/prelude/try.carbon", directory: "")
-// CHECK:STDOUT: !171 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.0f3e15a21cc8e963", scope: null, file: !170, line: 21, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !175)
+// CHECK:STDOUT: !171 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.0f3e15a21cc8e963", scope: null, file: !170, line: 19, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !175)
 // CHECK:STDOUT: !172 = !DILocalVariable(arg: 1, scope: !171, type: !6)
-// CHECK:STDOUT: !173 = !DILocation(line: 21, column: 1, scope: !171)
-// CHECK:STDOUT: !174 = !DILocation(line: 22, column: 21, scope: !171)
+// CHECK:STDOUT: !173 = !DILocation(line: 19, column: 1, scope: !171)
+// CHECK:STDOUT: !174 = !DILocation(line: 20, column: 21, scope: !171)
 // CHECK:STDOUT: !175 = !{!172}
-// CHECK:STDOUT: !176 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.0f3e15a21cc8e963", scope: null, file: !170, line: 21, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !179)
+// CHECK:STDOUT: !176 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.0f3e15a21cc8e963", scope: null, file: !170, line: 19, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !179)
 // CHECK:STDOUT: !177 = !DILocalVariable(arg: 1, scope: !176, type: !6)
-// CHECK:STDOUT: !178 = !DILocation(line: 21, column: 1, scope: !176)
+// CHECK:STDOUT: !178 = !DILocation(line: 19, column: 1, scope: !176)
 // CHECK:STDOUT: !179 = !{!177}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
@@ -923,11 +923,11 @@ fn Unit(n: i32) -> Core.Result((), i32) {
 // CHECK:STDOUT: !321 = !DILocation(line: 38, column: 5, scope: !317)
 // CHECK:STDOUT: !322 = !DILocation(line: 36, column: 1, scope: !317)
 // CHECK:STDOUT: !323 = !{!318}
-// CHECK:STDOUT: !324 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.e1061524bf6d3ff6", scope: null, file: !170, line: 21, type: !191, spFlags: DISPFlagDefinition, unit: !181)
-// CHECK:STDOUT: !325 = !DILocation(line: 21, column: 1, scope: !324)
-// CHECK:STDOUT: !326 = !DILocation(line: 22, column: 21, scope: !324)
-// CHECK:STDOUT: !327 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.e1061524bf6d3ff6", scope: null, file: !170, line: 21, type: !10, spFlags: DISPFlagDefinition, unit: !181, retainedNodes: !330)
+// CHECK:STDOUT: !324 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.e1061524bf6d3ff6", scope: null, file: !170, line: 19, type: !191, spFlags: DISPFlagDefinition, unit: !181)
+// CHECK:STDOUT: !325 = !DILocation(line: 19, column: 1, scope: !324)
+// CHECK:STDOUT: !326 = !DILocation(line: 20, column: 21, scope: !324)
+// CHECK:STDOUT: !327 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.e1061524bf6d3ff6", scope: null, file: !170, line: 19, type: !10, spFlags: DISPFlagDefinition, unit: !181, retainedNodes: !330)
 // CHECK:STDOUT: !328 = !DILocalVariable(arg: 1, scope: !327, type: !6)
-// CHECK:STDOUT: !329 = !DILocation(line: 21, column: 1, scope: !327)
+// CHECK:STDOUT: !329 = !DILocation(line: 19, column: 1, scope: !327)
 // CHECK:STDOUT: !330 = !{!328}
 // CHECK:STDOUT:

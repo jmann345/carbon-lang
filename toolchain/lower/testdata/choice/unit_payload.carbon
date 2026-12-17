@@ -383,12 +383,12 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT: !94 = !DILocation(line: 23, column: 3, scope: !78)
 // CHECK:STDOUT: !95 = !{!79}
 // CHECK:STDOUT: !96 = !DIFile(filename: "{{.*}}/prelude/try.carbon", directory: "")
-// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.33be65c75a759405", scope: null, file: !96, line: 21, type: !12, spFlags: DISPFlagDefinition, unit: !60)
-// CHECK:STDOUT: !98 = !DILocation(line: 21, column: 1, scope: !97)
-// CHECK:STDOUT: !99 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.33be65c75a759405", scope: null, file: !96, line: 21, type: !14, spFlags: DISPFlagDefinition, unit: !60, retainedNodes: !103)
+// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.33be65c75a759405", scope: null, file: !96, line: 19, type: !12, spFlags: DISPFlagDefinition, unit: !60)
+// CHECK:STDOUT: !98 = !DILocation(line: 19, column: 1, scope: !97)
+// CHECK:STDOUT: !99 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.33be65c75a759405", scope: null, file: !96, line: 19, type: !14, spFlags: DISPFlagDefinition, unit: !60, retainedNodes: !103)
 // CHECK:STDOUT: !100 = !DILocalVariable(arg: 1, scope: !99, type: !6)
-// CHECK:STDOUT: !101 = !DILocation(line: 21, column: 1, scope: !99)
-// CHECK:STDOUT: !102 = !DILocation(line: 22, column: 21, scope: !99)
+// CHECK:STDOUT: !101 = !DILocation(line: 19, column: 1, scope: !99)
+// CHECK:STDOUT: !102 = !DILocation(line: 20, column: 21, scope: !99)
 // CHECK:STDOUT: !103 = !{!100}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---

@@ -34,7 +34,7 @@ Last updated: 2026-12-17
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 132 `dev/destroy-template-temporaries` | Destroy the temporaries that template code makes, where concrete code would (action 1) | In code review |
+| PR 133 `dev/destroy-temporaries-followups` | Code Review 2 notes of PR 132, a `returned var` test of its deduced-return fix, and the record of that upstream bug (action 1, F-029) | In design gate |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -44,7 +44,7 @@ PR 111 (`065de6b38`), PR 112 (`0b6686afe`), PR 113 (`efbd06eff`), PR 114
 PR 122 (`a6aaeb358`), PR 123 (`3dad49397`), PR 124 (`dc6213110`), PR 125
 (`5f5f9fa0b`), PR 126 (`1c0f37a4e`), PR 127 (`0bdfd724b`) and PR 128
 (`494e12b48`). Landed on 2026-12-17: PR 129 (`f790d388c`), PR 130
-(`0a31f5506`) and PR 131 (`d561db090`). The 14 pull requests opened from
+(`0a31f5506`), PR 131 (`d561db090`) and PR 132 (`4174cfcb3`). The 14 pull requests opened from
 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
 2026-12-15, past the 168-hour age cap; work still wanted is cut again under the
 caps (action 6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were
@@ -58,7 +58,11 @@ closed unmerged; their work landed as PRs 118 to 120.
     formed, and those temporaries are never destroyed (lowering probe runs
     49988548125 and 50013439355). PR 131 gave the actions a cleanup scope of
     their own, which fixed a crash when a caller's statement forms the
-    specific; PR 132 destroys the temporaries. When the lookup for the
+    specific; PR 132 destroys them where concrete code would, apart from an
+    action in a pack expansion and a specific formed while imports are
+    processed. PR 132 also fixed a double destroy in concrete code: a `return`
+    in a function with `-> auto` destroyed its temporaries twice, a bug
+    upstream still has (F-029). When the lookup for the
     operands as written finds no viable candidate, concrete code calls the
     `operator=` that C++ selects for a value operand, ahead of a Carbon impl,
     and a deleted, inaccessible or ambiguous selection for a value is an error

@@ -326,3 +326,21 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Prune when upstream completes the class in those three builders. An
     upstream sync that also brings `BuildCppTrivialDestroyWitness` keeps the
     completion step in all three.
+
+### F-029: A deduced return's conversion destroys only its own temporaries (2026-12-17)
+
+-   Shipping default: `CompletePendingReturns` in
+    `toolchain/check/return.cpp`, which converts each `return` of a function
+    with `-> auto` once its return type is known, destroys only the
+    temporaries that the conversion made (`AddAndDiscardTemporaryCleanups`,
+    PR 132, `e57735e63`).
+-   Upstream calls `AddAndDiscardScopeCleanups` there, in the merge base
+    `7a3608bab` and in upstream `trunk` `1088a56` (2026-12-17, read with
+    `git fetch`). It destroys every cleanup since the start of the enclosing
+    scope inside the spliced conversion. That includes the `return`
+    statement's own temporaries, which `BuildPendingReturn` already destroyed:
+    `return Cpp.C.Make().Get();` in a function with `-> auto` destroyed its
+    temporary twice, in concrete code and in a template's specific
+    (autoupdate run 50034364723). This is an upstream bug worth reporting.
+-   The divergence is one call and a comment. Prune when upstream changes
+    that call.

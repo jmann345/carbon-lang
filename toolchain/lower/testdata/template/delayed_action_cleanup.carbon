@@ -23,6 +23,7 @@ struct C {
 };
 ''';
 
+// TODO: Destroy the temporary that `T.Make()` makes.
 fn Deduced[template T: type](ref a: T) -> auto {
   T.Make().Get();
   return a.Get();

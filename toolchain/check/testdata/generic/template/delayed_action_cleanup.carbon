@@ -166,6 +166,7 @@ struct C {
 };
 ''';
 
+// TODO: Destroy the temporary that `T.Make()` makes.
 fn Deduced[template T: type](unused ref a: T) -> auto {
   //@dump-sem-ir-begin
   return T.Make().Get();

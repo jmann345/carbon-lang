@@ -34,7 +34,7 @@ Last updated: 2026-12-17
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 131 `dev/delayed-action-cleanup` | Evaluate a specific's delayed actions in a cleanup scope of their own, so forming a specific inside a caller's statement no longer crashes (action 1) | Draft |
+| PR 131 `dev/delayed-action-cleanup` | Evaluate a specific's delayed actions in a cleanup scope of their own, so forming a specific inside a caller's statement no longer crashes (action 1) | Open, in review |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),

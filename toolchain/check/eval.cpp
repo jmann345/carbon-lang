@@ -3707,7 +3707,9 @@ static auto FindAccessContext(Context& context, const SemIR::Generic& generic)
 //
 // While a file's imports are processed, no scope is open yet. A specific formed
 // then has no enclosing cleanup scope to be isolated from, and pushing a scope
-// would give the package scope a later index, so none is pushed.
+// would give the package scope a later index, so none is pushed. This relies on
+// no action making a temporary before the package scope exists:
+// `MaybeAddCleanupForInst` needs an open scope.
 //
 // TODO: Destroy the temporaries that the delayed actions make at the end of
 // their full-expression in the specific. Until then they are not destroyed.

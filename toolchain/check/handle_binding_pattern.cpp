@@ -317,12 +317,10 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
   // A non-generic template binding is diagnosed by the parser.
   is_template &= is_generic;
 
-  // Fork (SC-1, fork/structural/plan.md D-SC-8(i)): a `template constraint`
-  // can only constrain a `template` binding. A checked binding whose facet
-  // type mentions one, directly or through a named constraint's `require`
-  // block, is diagnosed here and gets an error type, as an invalid binding
-  // type does, so no use of the binding cascades (fill round 2, review
-  // findings MAJOR-2 / F1).
+  // A `template constraint` can only constrain a `template` binding. A checked
+  // binding whose facet type mentions one, directly or through a named
+  // constraint's `require` block, is diagnosed here and gets an error type, as
+  // an invalid binding type does, so no use of the binding cascades.
   if (is_generic && !is_template) {
     if (auto constraint_id = FacetTypeHasStructuralRequirements(
             context, type_expr.type_component_id);
@@ -392,20 +390,19 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
     context.emitter().Emit(name_node, PackExpansionBindingWithoutEach, name_id);
     return false;
   } else if (is_each) {
-    // Fork (VA-1, D-VA-5; VA-2): a pack's elements are values or compile-time
-    // bindings, such as `... each T: I` in an implicit parameter list, and the
-    // operand declares one each-name.
+    // A pack's elements are values or compile-time bindings, such as
+    // `... each T: I` in an implicit parameter list, and the operand declares
+    // one each-name.
     if ((node_kind != Parse::NodeKind::LetBindingPattern &&
          node_kind != Parse::NodeKind::CompileTimeBindingPattern) ||
         is_ref || is_template) {
       return context.TODO(name_node,
                           "each-name binding that is ref, var or template");
     }
-    // Fork (VA-2, D-VA2-4): a compile-time pack is declared by "an implicit
-    // parameter list element of the form `...` pattern" of a function or an
-    // impl. A pack among a class's or an interface's parameters, whose
-    // expansions in the members have fixed arity, and an explicit `generic`
-    // pack are not implemented.
+    // A compile-time pack is declared by "an implicit parameter list element of
+    // the form `...` pattern" of a function or an impl. A pack among a class's
+    // or an interface's parameters, whose expansions in the members have fixed
+    // arity, and an explicit `generic` pack are not implemented.
     if (node_kind == Parse::NodeKind::CompileTimeBindingPattern) {
       auto introducer_kind =
           context.decl_introducer_state_stack().innermost().kind;
@@ -427,11 +424,11 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
   // The type of an each-name binding's pack is `«E; N»` for the declared
   // element type `E` and the pack's deduced arity `N`: "each X: T" becomes
   // "each X: «T; __N»" (docs/design/variadics.md, "Explicit deduced
-  // arities"). A value of that type holds the elements' values (fork VA-1,
-  // D-VA-3). Fork (VA-2): "if `T` does not contain an each-name"; when `T` is
-  // the each-name `each U` of a compile-time pack, the binding's type is the
-  // pack `⟬each U⟭` and its arity is `U`'s, so no arity is introduced ("If this
-  // does not introduce any usages of `__N`, we remove its declaration").
+  // arities"). A value of that type holds the elements' values. The rule
+  // applies "if `T` does not contain an each-name"; when `T` is the each-name
+  // `each U` of a compile-time pack, the binding's type is the pack `⟬each U⟭`
+  // and its arity is `U`'s, so no arity is introduced ("If this does not
+  // introduce any usages of `__N`, we remove its declaration").
   if (is_each) {
     bool is_error = type_expr.type_component_id == SemIR::ErrorInst::TypeId;
     SemIR::TypeId pack_type_id = SemIR::TypeId::None;
@@ -448,33 +445,32 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
         pack_scope->arity_binding_id = arity.value();
       }
     } else if (!is_error && pack_scope->arity_id.has_value()) {
-      // Fork (VA-2, D-VA2-3): a binding type computed from an each-name, such
-      // as `Optional(each T)`, is a different type in each iteration, which
-      // needs the design's "Pack expanding" reduction
-      // (docs/design/variadics.md, "Reduction rules").
+      // A binding type computed from an each-name, such as `Optional(each T)`,
+      // is a different type in each iteration, which needs the design's "Pack
+      // expanding" reduction (docs/design/variadics.md, "Reduction rules").
       return context.TODO(type_expr.node_id,
                           "pack expansion pattern whose binding type is "
                           "computed from an each-name");
     } else if (context.full_pattern_stack().CurrentKind() ==
                FullPatternStack::Kind::NameBindingDecl) {
-      // Fork (VA-2, D-VA2-9): a `let`'s pack expansion pattern has the fixed
-      // arity of the pack its binding's type names; a deduced arity, from
-      // the scrutinee, is not implemented ("Typechecking patterns").
+      // A `let`'s pack expansion pattern has the fixed arity of the pack its
+      // binding's type names; a deduced arity, from the scrutinee, is not
+      // implemented ("Typechecking patterns").
       if (!is_error) {
         return context.TODO(pack_scope->start_node_id,
                             "pack expansion pattern with deduced arity "
                             "outside a parameter list");
       }
-      // Fork (VA-2, RR1-1-m1): the binding's type was diagnosed, and may have
-      // named the pack whose arity the pattern would have: the pattern has
-      // the error type, with no second diagnostic (D-VA2-4).
+      // The binding's type was diagnosed, and may have named the pack whose
+      // arity the pattern would have: the pattern has the error type, with no
+      // second diagnostic.
       pack_type_id = SemIR::ErrorInst::TypeId;
     } else {
-      // Fork (VA-2, D-VA2-4): every pack of a generic, and of the generics
-      // that enclose it, shares one deduced arity, so the pack index of a
-      // specific has one range; an expansion pattern that would add a second
-      // arity ("each pack expansion pattern introduces a deduced arity") is a
-      // TODO until packs of independent arities are implemented.
+      // Every pack of a generic, and of the generics that enclose it, shares
+      // one deduced arity, so the pack index of a specific has one range; an
+      // expansion pattern that would add a second arity ("each pack expansion
+      // pattern introduces a deduced arity") is a TODO until packs of
+      // independent arities are implemented.
       auto arity_bind_id = SemIR::InstId::None;
       for (auto bind_id :
            context.scope_stack().compile_time_binding_stack().PeekAllValues()) {
@@ -510,8 +506,8 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
         arity_bind_id = arity.bind_id;
       }
       pack_scope->arity_binding_id = arity_bind_id;
-      // An invalid element type was diagnosed; the pack keeps its arity, as
-      // in VA-1, and the binding its error type.
+      // An invalid element type was diagnosed; the pack keeps its arity, and
+      // the binding its error type.
       pack_type_id = GetPackType(
           context,
           is_error ? SemIR::InstId::None : type_expr.type_component_inst_id,
@@ -719,9 +715,9 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
           result_inst_id =
               make_binding_pattern(SemIR::SymbolicBindingPattern::Kind);
           if (is_each) {
-            // Fork (VA-2): a compile-time pack, such as the pack of types
-            // `T` of `[... each T: I]`, which the types of later bindings
-            // name by its constant value.
+            // A compile-time pack, such as the pack of types `T` of
+            // `[... each T: I]`, which the types of later bindings name by its
+            // constant value.
             pack_scope->each_binding_pattern_id = result_inst_id;
             auto bind_id = context.bind_name_map()
                                .Lookup(result_inst_id)
@@ -758,16 +754,15 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
     case FullPatternStack::Kind::MatchCaseArm:
       // A binding in a `match` `case` pattern checks like a `let` binding:
       // bare `name: type` is irrefutable and binds the scrutinee's value in
-      // the arm's scope (re-platform plan S2b); a `var`-mode binding becomes
-      // a `RefBindingPattern` under the arm's `VarPattern`, whose per-arm
-      // storage the bind pass emits on demand (W-008 plan §2.4); and a
-      // `ref` binding binds the scrutinee itself, which must be a durable
-      // reference — the conversion machinery diagnoses a value scrutinee
-      // (docs/design/pattern_matching.md, "`ref` binding patterns"). Form
-      // bindings in case arms stay behind their own gate, pinned to the
-      // arm's `case` token: upstream has no local form bindings in ANY
-      // context (`support local form bindings` below), so this is not
-      // match residue (W-008 plan §0 R5).
+      // the arm's scope; a `var`-mode binding becomes a `RefBindingPattern`
+      // under the arm's `VarPattern`, whose per-arm storage the bind pass emits
+      // on demand; and a `ref` binding binds the scrutinee itself, which must
+      // be a durable reference — the conversion machinery diagnoses a value
+      // scrutinee (docs/design/pattern_matching.md, "`ref` binding patterns").
+      // Form bindings in case arms stay behind their own gate, pinned to the
+      // arm's `case` token: upstream has no local form bindings in ANY context
+      // (`support local form bindings` below), so this gate is not specific to
+      // `match`.
       if (node_kind == Parse::NodeKind::FormBindingPattern) {
         return context.TODO(
             context.match_case_stack().back().introducer_node_id,
@@ -808,8 +803,8 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
       auto binding_pattern_id = make_binding_pattern(
           GetLeafBindingPatternInstKind(node_kind, is_ref));
       if (is_each) {
-        // Fork (VA-2, D-VA2-9): the pack of a `let`'s pack expansion
-        // pattern, whose each-names have its type's pack's arity.
+        // The pack of a `let`'s pack expansion pattern, whose each-names have
+        // its type's pack's arity.
         pack_scope->each_binding_pattern_id = binding_pattern_id;
         context.pack_binding_arities().Insert(context.bind_name_map()
                                                   .Lookup(binding_pattern_id)
@@ -935,8 +930,8 @@ auto HandleParseNode(Context& context,
   // Gate `match` case-arm bindings before the introducer-dependent logic
   // below, which would otherwise emit the generic-`let` TODO for them; the
   // case arm's implicit introducer is a `let`. A compile-time binding
-  // against a runtime match scrutinee is design-open (W-008 plan §1.4), so
-  // the gate is a TODO, not a rejection.
+  // against a runtime match scrutinee is design-open, so the gate is a TODO,
+  // not a rejection.
   if (context.full_pattern_stack().CurrentKind() ==
       FullPatternStack::Kind::MatchCaseArm) {
     return context.TODO(context.match_case_stack().back().introducer_node_id,

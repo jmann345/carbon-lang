@@ -90,8 +90,9 @@ static auto GetSelfIfInstanceMethod(const SemIR::File& sem_ir,
     }
 
     case CARBON_KIND(SemIR::CalleeOverloadSet overload): {
-      // Every member of a 0.1 set agrees on whether it has `self` (D-OV-6 gate
-      // (x)), so the first member decides whether the set binds a receiver.
+      // Every member of a 0.1 set agrees on whether it has `self`
+      // (docs/design/functions_overloading.md, "0.1 limits", (x)), so the first
+      // member decides whether the set binds a receiver.
       const auto& overload_set =
           sem_ir.overload_sets().Get(overload.overload_set_id);
       for (auto member_decl_id : overload_set.member_decl_ids) {
@@ -284,9 +285,8 @@ static auto PerformImplLookup(
   auto interface_type_id =
       GetInterfaceType(context, assoc_type.interface_id,
                        assoc_type.interface_without_self_specific_id);
-  // Fork (SC-1, fork/structural/plan.md R-7): a non-diagnosing lookup (an
-  // overload probe or the structural check) must not emit through the witness
-  // lookup either.
+  // A non-diagnosing lookup (an overload probe or the structural check) must
+  // not emit through the witness lookup either.
   auto lookup_result =
       LookupImplWitness(context, loc_id, type_const_id,
                         interface_type_id.AsConstantId(), diagnose);
@@ -329,8 +329,7 @@ static auto PerformImplLookup(
 }
 
 namespace {
-// Fork (SC-1): a requirement `fn` of a `template constraint`, as named by a
-// member access.
+// A requirement `fn` of a `template constraint`, as named by a member access.
 struct StructuralRequirementRef {
   // The requirement function.
   const SemIR::Function* function;
@@ -338,7 +337,7 @@ struct StructuralRequirementRef {
   SemIR::NamedConstraintId named_constraint_id;
   // The requirement's enclosing specific: the constraint-with-self specific,
   // whose last argument is `Self`. `None` for a requirement named with no self
-  // type (D-SC-20), which has a `StructuralRequirementType`.
+  // type, which has a `StructuralRequirementType`.
   SemIR::SpecificId with_self_specific_id;
   // For a requirement named with no self type, the constraint's specific
   // without `Self`, from its `StructuralRequirementType`.
@@ -346,8 +345,8 @@ struct StructuralRequirementRef {
 };
 }  // namespace
 
-// Fork (SC-1): returns the requirement `fn` of a `template constraint` that
-// `member_id` names, or `nullopt` if it names anything else.
+// Returns the requirement `fn` of a `template constraint` that `member_id`
+// names, or `nullopt` if it names anything else.
 static auto GetStructuralRequirementRef(Context& context,
                                         SemIR::InstId member_id)
     -> std::optional<StructuralRequirementRef> {
@@ -405,8 +404,7 @@ static auto LookupMemberNameInTypeScopesImpl(
     return SemIR::ErrorInst::InstId;
   }
 
-  // Fork (SC-1, fork/structural/plan.md D-SC-20 as amended at fill round 5): a
-  // requirement `fn` of a `template constraint` named with no self type
+  // A requirement `fn` of a `template constraint` named with no self type
   // (`HasN.N`) is a value of a concrete type, not a function of the
   // constraint's `Self`.
   if (auto requirement_name_id = MakeStructuralRequirementName(
@@ -424,14 +422,12 @@ static auto LookupMemberNameInTypeScopesImpl(
                context.insts().Get(result.scope_result.target_inst_id()));
 
   // If the named entity has a constant value that depends on its specific,
-  // store the specific too. A `WrapperBinding` member (the match lane's; a
-  // choice's payload-free alternative was one until upstream d50576ca1 made it
-  // an `AliasBinding`, UA-3) is itself not a constant (it binds a
-  // value-category result), but the value it binds can be a symbolic constant
-  // of the scope's generic; the specific applies to that bound value. Without
-  // capturing it here the specific would be lost: consumers of the `NameRef`
-  // (in particular lowering's binding peek-through) only know the enclosing
-  // function's specific, not this scope's.
+  // store the specific too. A `WrapperBinding` member is itself not a constant
+  // (it binds a value-category result), but the value it binds can be a
+  // symbolic constant of the scope's generic; the specific applies to that
+  // bound value. Without capturing it here the specific would be lost:
+  // consumers of the `NameRef` (in particular lowering's binding peek-through)
+  // only know the enclosing function's specific, not this scope's.
   if (result.specific_id.has_value()) {
     auto target_inst_id = result.scope_result.target_inst_id();
     auto specific_value_id = SemIR::InstId::None;
@@ -500,19 +496,19 @@ auto LookupMemberNameInTypeScopes(Context& context, SemIR::LocId loc_id,
       context, loc_id, base_id, name_id, name_scope_const_id, lookup_scopes,
       lookup_in_type_of_base, required, access_info, diagnose, out_info);
 
-  // Fork (SC-1, fork/structural/plan.md D-SC-4): a requirement `fn` of a
-  // `template constraint` found for a CONCRETE self -- `T.Make` once a
-  // template's `T` is the facet value of a class `C`, or `(C as HasMake).Make`
-  // -- names the self type's own member: the type's member set is the
-  // structural witness, as an impl's members are an interface's (the impl
-  // lookup above). The self's conversion to the constraint already ran the
-  // structural check. A symbolic self keeps the requirement: a template's
-  // dependent access is an action replayed with the concrete self, and a
-  // checked binding of a template constraint is rejected (D-SC-8(i)). A self
-  // whose own scopes find only the requirement again (its class extends an
-  // interface whose `extend require` names the constraint) also keeps it: such
-  // a self does not satisfy the constraint (`CheckRequirementFunction`), and a
-  // requirement is never called (`CheckCalleeIsNotStructuralRequirement`).
+  // A requirement `fn` of a `template constraint` found for a CONCRETE self --
+  // `T.Make` once a template's `T` is the facet value of a class `C`, or
+  // `(C as HasMake).Make` -- names the self type's own member: the type's
+  // member set is the structural witness, as an impl's members are an
+  // interface's (the impl lookup above). The self's conversion to the
+  // constraint already ran the structural check. A symbolic self keeps the
+  // requirement: a template's dependent access is an action replayed with the
+  // concrete self, and a checked binding of a template constraint is rejected.
+  // A self whose own scopes find only the requirement again (its class extends
+  // an interface whose `extend require` names the constraint) also keeps it:
+  // such a self does not satisfy the constraint (`CheckRequirementFunction`),
+  // and a requirement is never called
+  // (`CheckCalleeIsNotStructuralRequirement`).
   auto requirement = GetStructuralRequirementRef(context, member_id);
   if (!requirement || !requirement->with_self_specific_id.has_value()) {
     return member_id;
@@ -928,9 +924,9 @@ static auto LookupMemberInTemplateConstraint(Context& context,
   if (member_id == SemIR::ErrorInst::InstId) {
     return member_id;
   }
-  // Fork (TP-1 over SC-1): a member requirement of a `template constraint` is
-  // satisfied by the type's own member of that name (structural conformance),
-  // so it names the same entity as the lookup in the type, which decides.
+  // A member requirement of a `template constraint` is satisfied by the type's
+  // own member of that name (structural conformance), so it names the same
+  // entity as the lookup in the type, which decides.
   if (GetStructuralRequirementOfType(context,
                                      context.insts().Get(member_id).type_id())
           .has_value()) {
@@ -1086,14 +1082,13 @@ auto GetAssociatedValue(Context& context, SemIR::LocId loc_id,
                                 specific_interface);
 }
 
-// Fork (SC-1, fork/structural/plan.md D-SC-4): if `member_id` names a
-// requirement `fn` of a `template constraint`, converts the requirement's self
-// type (the base's type for a method, the base itself for an associated
-// function) to the constraint's facet type (the structural check) and returns
-// that type's own member of the requirement's name, to be instance-bound by
-// the caller.
+// If `member_id` names a requirement `fn` of a `template constraint`, converts
+// the requirement's self type (the base's type for a method, the base itself
+// for an associated function) to the constraint's facet type (the structural
+// check) and returns that type's own member of the requirement's name, to be
+// instance-bound by the caller.
 // Returns `ErrorInst` if the conversion or the lookup failed (diagnosed when
-// `diagnose`; silent otherwise, R-7), and `None` if `member_id` is not such a
+// `diagnose`; silent otherwise), and `None` if `member_id` is not such a
 // requirement.
 static auto RedirectStructuralRequirementAccess(
     Context& context, SemIR::LocId loc_id, SemIR::InstId base_id,
@@ -1136,8 +1131,7 @@ static auto RedirectStructuralRequirementAccess(
   // performs impl lookup in the base's type; for an associated function it is
   // the base itself, a type or a facet (`C.(HasMake.Make)`, or `T` in
   // `T.(HasMake.Make)` once a template's `T` is concrete), as Step 2b converts
-  // the base itself (`GetAssociatedValueImpl`; fill round 2, review finding
-  // MAJOR-1).
+  // the base itself (`GetAssociatedValueImpl`).
   auto lookup_const_id = SemIR::ConstantId::None;
   auto self_type_const_id = SemIR::ConstantId::None;
   bool is_method = function.self_param_id.has_value();
@@ -1268,11 +1262,11 @@ static auto PerformCompoundMemberAccessAction(
     }
   }
 
-  // Fork (SC-1, fork/structural/plan.md D-SC-4 / §1.B.3): a member that is a
-  // requirement of a `template constraint` (`x.(HasGet.Get)`) is redirected to
-  // the base type's OWN member of that name, after converting the base type to
-  // the constraint's facet type (the structural check, with its diagnostics).
-  // There is no witness table; the type's member set is the witness.
+  // A member that is a requirement of a `template constraint`
+  // (`x.(HasGet.Get)`) is redirected to the base type's OWN member of that
+  // name, after converting the base type to the constraint's facet type (the
+  // structural check, with its diagnostics). There is no witness table; the
+  // type's member set is the witness.
   if (auto redirected_id = RedirectStructuralRequirementAccess(
           context, loc_id, base_id, member_id, diagnose);
       redirected_id.has_value()) {
@@ -1347,9 +1341,9 @@ auto PerformTupleAccess(Context& context, SemIR::LocId loc_id,
         SemIR::TypeInstId::None);
   }
   tuple_inst_id = ConvertToValueOrRefExpr(context, tuple_inst_id);
-  // Fork (SC-1, fork/structural/plan.md D-SC-20): a base whose conversion
-  // failed has been diagnosed, as when `Convert` refuses a value that holds a
-  // `template constraint` requirement (`(HasN.N, 1).1`).
+  // A base whose conversion failed has been diagnosed, as when `Convert`
+  // refuses a value that holds a `template constraint` requirement
+  // (`(HasN.N, 1).1`).
   if (tuple_inst_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
   }
@@ -1392,11 +1386,11 @@ auto PerformTupleAccess(Context& context, SemIR::LocId loc_id,
   auto index_literal =
       context.constant_values().GetInstAs<SemIR::IntValue>(index_const_id);
   auto type_block = context.inst_blocks().Get(tuple_type->type_elements_id);
-  // Fork (VA-2, D-VA2-8): a pack segment whose arity only a specific knows,
-  // such as the one element of `(... each T)`, has no fixed position for the
-  // elements at and after it; indexing them needs the design's "Pack
-  // expansion splitting" and "Tuple indexing" reductions for an integer index
-  // (docs/design/variadics.md, "Reduction rules").
+  // A pack segment whose arity only a specific knows, such as the one element
+  // of `(... each T)`, has no fixed position for the elements at and after it;
+  // indexing them needs the design's "Pack expansion splitting" and "Tuple
+  // indexing" reductions for an integer index (docs/design/variadics.md,
+  // "Reduction rules").
   const auto* segment = llvm::find_if(type_block, [&](SemIR::InstId id) {
     return context.insts().Is<SemIR::PackType>(id);
   });

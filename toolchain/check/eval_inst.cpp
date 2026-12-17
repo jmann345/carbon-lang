@@ -159,11 +159,10 @@ auto EvalConstantInst(Context& context, SemIR::ClassInit inst)
   // fields overlap, and a folded `ClassInit` becomes a `StructValue` whose
   // lowering is an `llvm::ConstantStruct` over the class's LLVM type, which
   // for a union is a byte array (lower/type.cpp). Union initializers are
-  // therefore always runtime stores (docs/design/unions.md, "Initialization
-  // and assignment"; fork/unions/plan.md D-UN-4). The gate is the
-  // representation, not the flag alone: an empty imported C++ union keeps the
-  // empty `StructType` representation, which lowers to an empty struct and
-  // folds as before.
+  // therefore always runtime stores (docs/design/unions.md, "Initialization and
+  // assignment"). The gate is the representation, not the flag alone: an empty
+  // imported C++ union keeps the empty `StructType` representation, which
+  // lowers to an empty struct and folds as before.
   if (auto class_type =
           context.types().TryGetAs<SemIR::ClassType>(inst.type_id)) {
     const auto& class_info = context.classes().Get(class_type->class_id);
@@ -208,10 +207,10 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
                       SemIR::CustomLayoutType inst) -> ConstantEvalResult {
   // A layout with a nonzero alignment word is final: a Clang-computed layout
   // of an imported C++ class, or a choice payload region whose fields were
-  // concrete at the definition. It passes through unchanged — the
-  // max-of-fields rebuild below is the choice-payload rule (the F-007k
-  // storage contract), and applying it to a Clang layout would corrupt its
-  // field offsets.
+  // concrete at the definition. It passes through unchanged — the max-of-fields
+  // rebuild below is the choice payload layout (docs/design/unions.md,
+  // "Relationship to choice types"), and applying it to a Clang layout would
+  // corrupt its field offsets.
   const auto& layout = context.custom_layouts().Get(inst.layout_id);
   if (layout[SemIR::CustomLayoutId::AlignIndex] != SemIR::ObjectSize::Zero()) {
     return ConstantEvalResult::NewSamePhase(inst);
@@ -230,11 +229,11 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
     }
   }
 
-  // All field types are concrete: enforce the payload restriction on the
-  // substituted element types (SF-6, deferred from the definition for
-  // symbolic payloads), complete each alternative's payload tuple, and
-  // rebuild the layout with real max-of-fields numbers. Every payload tuple
-  // sits at offset zero of the region.
+  // All field types are concrete: enforce the choice payload rule on the
+  // substituted element types (deferred from the definition for symbolic
+  // payloads), complete each alternative's payload tuple, and rebuild the
+  // layout with real max-of-fields numbers. Every payload tuple sits at offset
+  // zero of the region.
   auto diagnose_not_trivial = [&](SemIR::TypeId element_type_id) {
     CARBON_DIAGNOSTIC(ChoicePayloadNotTrivialInSpecific, Error,
                       "choice alternative payload type {0} is not "
@@ -255,19 +254,19 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
         context.inst_blocks().Get(tuple_type.type_elements_id);
     auto element_type_ids = context.types().GetBlockAsTypeIds(element_inst_ids);
 
-    // Structural SF-6 pre-filter, run BEFORE completing the tuple: completing
-    // an SF-6-disallowed aggregate can recurse into this specific's own
-    // in-progress resolution — mutual by-value generic recursion, e.g.
-    // `choice P(T: type) { A(x: G(T)) }` with `class G(T: type) { var p:
-    // P(T); }`, where completing `G(i32)` completes its field `P(i32)`, whose
-    // published-but-unfinished definition region then reads a
-    // not-yet-evaluated entry and dies on the forward-reference CHECK
-    // (`GetConstantInSpecific`). The kind classification needs no
-    // completeness except through an adapter's foundation walk, so the kinds
-    // classifiable incompletely — a defined non-adapter class, and every
-    // non-class kind — are rejected here with the real diagnostic; adapters
-    // and not-yet-defined classes fall through to the completion below, which
-    // resolves the foundation walk (or diagnoses incompleteness) ahead of the
+    // Structural pre-filter for the choice payload rule, run BEFORE completing
+    // the tuple: completing an aggregate that the rule disallows can recurse
+    // into this specific's own in-progress resolution — mutual by-value generic
+    // recursion, e.g. `choice P(T: type) { A(x: G(T)) }` with
+    // `class G(T: type) { var p: P(T); }`, where completing `G(i32)` completes
+    // its field `P(i32)`, whose published-but-unfinished definition region then
+    // reads a not-yet-evaluated entry and dies on the forward-reference CHECK
+    // (`GetConstantInSpecific`). The kind classification needs no completeness
+    // except through an adapter's foundation walk, so the kinds classifiable
+    // incompletely — a defined non-adapter class, and every non-class kind —
+    // are rejected here with the real diagnostic; adapters and not-yet-defined
+    // classes fall through to the completion below, which resolves the
+    // foundation walk (or diagnoses incompleteness) ahead of the
     // post-completion check.
     for (auto element_type_id : element_type_ids) {
       auto unqual_type_id = context.types().GetUnqualifiedType(element_type_id);
@@ -291,9 +290,8 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
 
     // Complete the substituted payload tuple, bracketed with the
     // monomorphization diagnostic context the way the `RequireCompleteType`
-    // hook is (plan §2.2's "diagnostic-context scope included"): {0} is the
-    // definition-time (symbolic) payload tuple type, {1} its substituted
-    // evaluation.
+    // hook is: {0} is the definition-time (symbolic) payload tuple type, {1}
+    // its substituted evaluation.
     {
       Diagnostics::ContextScope diagnostic_context(
           &context.emitter(), [&](auto& builder) {
@@ -311,8 +309,8 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       }
     }
 
-    // Post-completion SF-6 check: adapters classify through their foundation
-    // walk only once completion has resolved it.
+    // Post-completion check of the choice payload rule: adapters classify
+    // through their foundation walk only once completion has resolved it.
     for (auto element_type_id : element_type_ids) {
       if (!IsInSliceChoicePayloadType(context, element_type_id)) {
         diagnose_not_trivial(element_type_id);
@@ -806,8 +804,8 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
   return ConstantEvalResult::NewSamePhase(inst);
 }
 
-// Fork (VA-2): a tuple type's pack segment of known arity is replaced by the
-// pack's element types: `(A, ... «B; 2», ... ⟬C, D⟭)` is `(A, B, B, C, D)`
+// A tuple type's pack segment of known arity is replaced by the pack's element
+// types: `(A, ... «B; 2», ... ⟬C, D⟭)` is `(A, B, B, C, D)`
 // (docs/design/variadics.md, "Reduction rules": "Pack expansion splitting",
 // "Singular expansion removal").
 auto EvalConstantInst(Context& context, SemIR::TupleType inst)
@@ -844,8 +842,8 @@ auto EvalConstantInst(Context& context, SemIR::TupleType inst)
       context.types().GetConstantId(GetTupleType(context, flat_ids)));
 }
 
-// Fork (VA-2): a tuple value's pack segment that is a known pack value is
-// replaced by the pack's elements, as its type's segment is.
+// A tuple value's pack segment that is a known pack value is replaced by the
+// pack's elements, as its type's segment is.
 auto EvalConstantInst(Context& context, SemIR::TupleValue inst)
     -> ConstantEvalResult {
   auto elements = context.inst_blocks().Get(inst.elements_id);
@@ -867,8 +865,8 @@ auto EvalConstantInst(Context& context, SemIR::TupleValue inst)
   return ConstantEvalResult::NewSamePhase(inst);
 }
 
-// Fork (VA-2, RR1-1-M1): the element type `E` of the pack type `«E; N»`, or
-// `None` for a pack of different types.
+// The element type `E` of the pack type `«E; N»`, or `None` for a pack of
+// different types.
 static auto GetHomogeneousPackElementType(Context& context,
                                           SemIR::PackType pack_type)
     -> SemIR::TypeId {
@@ -881,12 +879,11 @@ static auto GetHomogeneousPackElementType(Context& context,
           SemIR::TypeInstId::UnsafeMake(pack_type.element_id)));
 }
 
-// Fork (VA-2, RR1-1-M1): converts `element_id`, the constant element of a
-// compile-time pack of types or facets, to a facet of `facet_type_id`, as
-// `PerformBuiltinConversion` converts a type or facet to a facet type: to its
-// type for `type`, and otherwise to a `FacetValue` of that type, whose
-// witnesses impl lookup finds. Returns `None` if the element does not satisfy
-// the facet type.
+// Converts `element_id`, the constant element of a compile-time pack of types
+// or facets, to a facet of `facet_type_id`, as `PerformBuiltinConversion`
+// converts a type or facet to a facet type: to its type for `type`, and
+// otherwise to a `FacetValue` of that type, whose witnesses impl lookup finds.
+// Returns `None` if the element does not satisfy the facet type.
 static auto ConvertPackElementToFacet(Context& context, SemIR::LocId loc_id,
                                       SemIR::InstId element_id,
                                       SemIR::TypeId facet_type_id)
@@ -920,13 +917,12 @@ static auto ConvertPackElementToFacet(Context& context, SemIR::LocId loc_id,
                         .witnesses_block_id = witnesses.inst_block_id()});
 }
 
-// Fork (VA-2, RR1-1-M1): a compile-time pack of types or facets converted to a
-// pack of another facet type is, once the pack's elements are known, the pack
-// of its elements each converted to that facet type ("Expansion
-// convertibility", and the "Pack expanding" reduction of `⟬A, B⟭ as F` to
-// `⟬A as F, B as F⟭`, docs/design/variadics.md, "Reduction rules"). A pack
-// converted twice is its source converted once, and a pack converted to its
-// own type is itself.
+// A compile-time pack of types or facets converted to a pack of another facet
+// type is, once the pack's elements are known, the pack of its elements each
+// converted to that facet type ("Expansion convertibility", and the "Pack
+// expanding" reduction of `⟬A, B⟭ as F` to `⟬A as F, B as F⟭`,
+// docs/design/variadics.md, "Reduction rules"). A pack converted twice is its
+// source converted once, and a pack converted to its own type is itself.
 auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
                       SemIR::PackFacetValue inst) -> ConstantEvalResult {
   bool changed = false;
@@ -965,10 +961,10 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
           .elements_id = context.inst_blocks().AddCanonical(element_ids)}));
 }
 
-// Fork (VA-2, RR1-1-M1): a pack type whose element is a pack of facets
-// converted to another facet type, `⟬each U⟭` for `U` the pack `T` as `F`, is
-// the pack type of the source pack, `⟬each T⟭`: converting a facet to a facet
-// type keeps its type, so each element has the same type.
+// A pack type whose element is a pack of facets converted to another facet
+// type, `⟬each U⟭` for `U` the pack `T` as `F`, is the pack type of the source
+// pack, `⟬each T⟭`: converting a facet to a facet type keeps its type, so each
+// element has the same type.
 auto EvalConstantInst(Context& context, SemIR::PackType inst)
     -> ConstantEvalResult {
   if (!inst.element_id.has_value()) {
@@ -984,13 +980,13 @@ auto EvalConstantInst(Context& context, SemIR::PackType inst)
                  : ConstantEvalResult::NewSamePhase(inst);
 }
 
-// Fork (VA-2): an each-name of a compile-time pack, such as `each T` of
-// `[... each T: I]`, is the `$I`th element of the pack once the pack and the
-// pack index are known (docs/design/variadics.md, "Execution Semantics": "An
-// each-name evaluates to the `$I`th value of the pack it refers to").
-// Fork (VA-2, RR1-1-M1): the element of a pack of facets converted to a facet
-// type is the source pack's element converted to that facet type, so that
-// `each U` for `U` the pack `T` as `F` is `each T as F`.
+// An each-name of a compile-time pack, such as `each T` of `[... each T: I]`,
+// is the `$I`th element of the pack once the pack and the pack index are known
+// (docs/design/variadics.md, "Execution Semantics": "An each-name evaluates to
+// the `$I`th value of the pack it refers to").
+// The element of a pack of facets converted to a facet type is the source
+// pack's element converted to that facet type, so that `each U` for `U` the
+// pack `T` as `F` is `each T as F`.
 auto EvalConstantInst(Context& context, SemIR::PackElement inst)
     -> ConstantEvalResult {
   if (auto conversion =
@@ -1138,9 +1134,9 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       fn.GetBuiltinFunctionKind(context.sem_ir()) !=
           SemIR::BuiltinFunctionKind::NoOp &&
       fn.virtual_modifier != SemIR::Function::VirtualModifier::Abstract &&
-      // Fork (SC-1, W-139): nor a template's specific for a checked-symbolic
-      // argument whose structural requirements wait for a concrete argument;
-      // the caller's specific for that argument requires its definition.
+      // Nor is a template's specific for a checked-symbolic argument whose
+      // structural requirements wait for a concrete argument: the caller's
+      // specific for that argument requires its definition.
       !SpecificDefersStructuralChecks(context, inst.specific_id)) {
     // This is not an associated function. Those will be required to be defined
     // as part of checking that the impl is complete.

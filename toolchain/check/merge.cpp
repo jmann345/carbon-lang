@@ -219,25 +219,22 @@ static auto EntityHasParamError(Context& context, const DeclParams& info)
   return false;
 }
 
-// Fork (SC-1, fork/structural/plan.md D-SC-9 as amended at fill round 13): a
-// parameter pattern as declared, for the errors-match mode of
+// A parameter pattern as declared, for the errors-match mode of
 // `CheckRedeclParam`.
 struct DeclaredParamPattern {
   SemIR::InstKind kind;
   // The pattern this one wraps: the subpattern of a `DefaultValuePattern`, of a
   // `var` pattern or of a `WrapperBindingPattern`; `None` for any other.
   SemIR::InstId subpattern_id = SemIR::InstId::None;
-  // Fork (SC-1, fork/structural/plan.md D-SC-9 as amended at fill rounds 16
-  // and 17): whether the pattern this one wraps is a `TuplePattern` or an
-  // `ExprPattern` of an import IR, the kinds that no requirement has (W-234,
-  // W-238). It is not imported, as upstream cannot import an `ExprPattern` or
-  // a `TuplePattern` that holds one; `subpattern_id` is then `None`.
+  // Whether the pattern this one wraps is a `TuplePattern` or an `ExprPattern`
+  // of an import IR, the kinds that no requirement has. It is not imported, as
+  // upstream cannot import an `ExprPattern` or a `TuplePattern` that holds one;
+  // `subpattern_id` is then `None`.
   bool wraps_unimported_pattern = false;
 };
 
-// Fork (SC-1, fork/structural/plan.md D-SC-9 as amended at fill rounds 13, 14,
-// 16 and 17): returns the parameter pattern `pattern_id`, whose constant value
-// is `const_inst`, as declared. A pattern with an error has the error as its
+// Returns the parameter pattern `pattern_id`, whose constant value is
+// `const_inst`, as declared. A pattern with an error has the error as its
 // constant value, so it is read from the instruction that declares it, and the
 // subpattern of an imported one is imported in turn, unless it is a
 // `TuplePattern` or an `ExprPattern` (see `wraps_unimported_pattern`). Returns
@@ -291,16 +288,15 @@ static auto GetDeclaredParamPattern(Context& context, SemIR::InstId pattern_id,
   }
   // Any other pattern is compared by its kind and type alone: a leaf parameter
   // pattern, or a member's `TuplePattern` or `ExprPattern`, which no
-  // requirement has (W-234, W-238), so that it matches only a parameter that is
-  // the error itself.
+  // requirement has, so that it matches only a parameter that is the error
+  // itself.
   return DeclaredParamPattern{.kind = inst.kind()};
 }
 
 // Returns false if a param differs for a redeclaration. The caller is expected
 // to provide a diagnostic.
 //
-// Fork (SC-1, fork/structural/plan.md D-SC-9 as amended at fill rounds 12 to
-// 14): `found_error`, when not null, selects the errors-match mode that
+// `found_error`, when not null, selects the errors-match mode that
 // `CheckRedeclParamsMatch` describes.
 static auto CheckRedeclParam(Context& context, bool is_implicit_param,
                              int32_t param_index,
@@ -351,11 +347,10 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
     // be an `ImportRefLoaded`. What we want is the canonical instruction for
     // the new pattern regardless.
     //
-    // Fork (SC-1, fork/structural/plan.md D-SC-5(d)): when `new_specific_id`
-    // is specified the new pattern is a member of that generic specific, and
-    // is read in it exactly as the previous pattern is read in
-    // `prev_specific_id`, so both sides are compared with their generic's
-    // bindings substituted.
+    // When `new_specific_id` is specified the new pattern is a member of that
+    // generic specific, and is read in it exactly as the previous pattern is
+    // read in `prev_specific_id`, so both sides are compared with their
+    // generic's bindings substituted.
     auto new_param_pattern =
         new_specific_id.has_value()
             ? context.constant_values().GetInst(
@@ -373,19 +368,18 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
     auto prev_param_pattern =
         context.constant_values().GetInst(prev_param_const_id);
 
-    // Fork (SC-1, fork/structural/plan.md D-SC-9 as amended at fill rounds 12
-    // to 14): in the errors-match mode, a pair of patterns of which either
-    // has an error is compared as declared, with only an erroneous type or
-    // default value counted as equal to the type or default value in its place
-    // in the other. A pattern's type is the error when its parameter's type
-    // has an error anywhere in it, and its constant value is then the error
-    // too, as is the default value converted to that type; its constant value
-    // alone is the error when its default value is. The kind of each pattern
-    // (so the binding form, `var` or `ref`, and whether a default value is
-    // there) and each type without an error are compared as without the error.
-    // A parameter declared with a form that has an error is the error itself,
-    // its binding form included, so only whether a default value is there is
-    // compared with it. Types are read in each pattern's own specific.
+    // In the errors-match mode, a pair of patterns of which either has an error
+    // is compared as declared, with only an erroneous type or default value
+    // counted as equal to the type or default value in its place in the other.
+    // A pattern's type is the error when its parameter's type has an error
+    // anywhere in it, and its constant value is then the error too, as is the
+    // default value converted to that type; its constant value alone is the
+    // error when its default value is. The kind of each pattern (so the binding
+    // form, `var` or `ref`, and whether a default value is there) and each type
+    // without an error are compared as without the error. A parameter declared
+    // with a form that has an error is the error itself, its binding form
+    // included, so only whether a default value is there is compared with it.
+    // Types are read in each pattern's own specific.
     if (found_error) {
       auto new_type_id = SemIR::GetTypeOfInstInSpecific(
           context.sem_ir(), new_specific_id, patterns.new_id);
@@ -418,11 +412,10 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
                                                         prev_type_id)) {
           return false;
         }
-        // Fork (SC-1, fork/structural/plan.md D-SC-9 as amended at fill rounds
-        // 16 and 17): an imported `TuplePattern` or `ExprPattern` that one
-        // wraps is compared with the pattern in its place in the other by its
-        // kind alone, as a local one is. No requirement has one (W-234,
-        // W-238), so it matches only a pattern that is the error itself.
+        // An imported `TuplePattern` or `ExprPattern` that one wraps is
+        // compared with the pattern in its place in the other by its kind
+        // alone, as a local one is. No requirement has one, so it matches only
+        // a pattern that is the error itself.
         if (new_declared->wraps_unimported_pattern ||
             prev_declared->wraps_unimported_pattern) {
           auto [other_id, other_specific_id] =
@@ -570,7 +563,6 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
 // Returns false if any pair of corresponding parameter patterns differs for a
 // redeclaration. The two lists must have the same size.
 //
-// Fork (SC-1, fork/structural/plan.md D-SC-9 as amended at fill round 12):
 // `found_error` passes the errors-match mode through to `CheckRedeclParam`.
 static auto CheckRedeclParamLists(
     Context& context, llvm::ArrayRef<SemIR::InstId> new_param_pattern_ids,
@@ -593,7 +585,6 @@ static auto CheckRedeclParamLists(
 
 // Returns false if the param refs differ for a redeclaration.
 //
-// Fork (SC-1, fork/structural/plan.md D-SC-9 as amended at fill round 12):
 // `found_error` passes the errors-match mode through to `CheckRedeclParam`.
 static auto CheckRedeclParams(
     Context& context, SemIR::LocId new_decl_loc_id,
@@ -603,9 +594,8 @@ static auto CheckRedeclParams(
     SemIR::SpecificId new_specific_id, bool* found_error) -> bool {
   // This will often occur for empty params.
   //
-  // Fork (SC-1, fork/structural/plan.md D-SC-5(d)): with a `new_specific_id`,
-  // one present block read in two different specifics can differ, so it is
-  // compared below (fill round 2, review finding F2).
+  // With a `new_specific_id`, one present block read in two different specifics
+  // can differ, so it is compared below.
   if (new_param_patterns_id == prev_param_patterns_id &&
       (!new_param_patterns_id.has_value() || !new_specific_id.has_value() ||
        new_specific_id == prev_specific_id)) {
@@ -791,10 +781,11 @@ static auto CheckRedeclParamSyntax(Context& context,
 
 // Returns the explicit parameter patterns of an `overload fn` member with each
 // top-level default value looked through: `overload fn` member identity is
-// parameter-type equality (D-OV-3), and a default value is not part of a
-// parameter's type. A declaration that differs from a member only in its
-// default values therefore redeclares that member, and the ordinary
-// redeclaration check diagnoses the difference.
+// parameter-type equality (docs/design/functions_overloading.md, "New member
+// versus redeclaration"), and a default value is not part of a parameter's
+// type. A declaration that differs from a member only in its default values
+// therefore redeclares that member, and the ordinary redeclaration check
+// diagnoses the difference.
 static auto GetOverloadMemberParamPatterns(Context& context,
                                            SemIR::InstBlockId param_patterns_id)
     -> llvm::SmallVector<SemIR::InstId> {
@@ -882,8 +873,7 @@ auto CheckRedeclParamsMatch(Context& context, const DeclParams& new_entity,
                             bool check_syntax,
                             SemIR::SpecificId new_specific_id,
                             bool* found_error) -> bool {
-  // Fork (SC-1, fork/structural/plan.md D-SC-9 as amended at fill round 12):
-  // in the errors-match mode, a parameter with an error is compared where it
+  // In the errors-match mode, a parameter with an error is compared where it
   // is, by `CheckRedeclParam`.
   if (!found_error && (EntityHasParamError(context, new_entity) ||
                        EntityHasParamError(context, prev_entity))) {
@@ -1144,8 +1134,8 @@ auto TryMergeRedecl(Context& context,
   }();
 
   if constexpr (IsClass) {
-    // Fork (D-UN-6): a redeclaration that changes between `class` and `union`
-    // is a duplicate name, not a merge.
+    // A redeclaration that changes between `class` and `union` is a duplicate
+    // name, not a merge.
     if (prev_entity.is_union != entity_info.new_entity.is_union) {
       DiagnoseDuplicateName(context, name_context.name_id, name_context.loc_id,
                             SemIR::LocId(prev_id));
@@ -1185,7 +1175,7 @@ auto TryMergeRedecl(Context& context,
 
   auto decl_token_kind = MergeRedeclEntityInfo<EntityT>::DeclTokenKind;
   if constexpr (IsClass) {
-    // Fork (D-UN-6): name a union's redeclaration as `union` in diagnostics.
+    // Name a union's redeclaration as `union` in diagnostics.
     if (entity_info.new_entity.is_union) {
       decl_token_kind = Lex::TokenKind::Union;
     }

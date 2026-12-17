@@ -947,7 +947,6 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %.1260e6.2.temp), !dbg !191
 // CHECK:STDOUT:   %Get__carbon_thunk.call.6931e2.2 = call i32 @_ZNK1C3GetEv.carbon_thunk._(ptr %.1260e6.2.temp), !dbg !191
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.4d2f117a5a2332f0(ptr %.1260e6.2.temp), !dbg !191
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4d2f117a5a2332f0(ptr %.1260e6.2.temp), !dbg !191
 // CHECK:STDOUT:   ret i32 %Get__carbon_thunk.call.6931e2.2, !dbg !192
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -977,7 +976,7 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT: uselistorder ptr @_ZN1C4MakeEv.carbon_thunk., { 0, 1, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @_ZNK1C3GetEv.carbon_thunk._, { 0, 1, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 3, 2 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.4d2f117a5a2332f0, { 0, 1, 2, 4, 3 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.4d2f117a5a2332f0, { 0, 1, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 1, 2, 0 }
 // CHECK:STDOUT: uselistorder ptr @write, { 1, 0 }

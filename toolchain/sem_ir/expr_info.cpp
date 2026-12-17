@@ -394,9 +394,9 @@ auto FindStorageArgForInitializerInSpecific(const File& sem_ir, InstId init_id,
         auto [const_sem_ir, const_id] = GetConstantValueInSpecific(
             specific_sem_ir, specific_id, *ir, inst.inst_id);
         if (!const_id.is_concrete() || const_id == ErrorInst::ConstantId) {
-          // Fork (TP-1): the action that produces the spliced instruction has
-          // not been performed: in a template's definition, the initializer
-          // and its storage argument are known only on instantiation.
+          // The action that produces the spliced instruction has not been
+          // performed: in a template's definition, the initializer and its
+          // storage argument are known only on instantiation.
           return {ir, InstId::None};
         }
         ir = const_sem_ir;

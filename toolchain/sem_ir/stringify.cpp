@@ -1160,9 +1160,9 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId /*inst_id*/, PackType inst) -> void {
-    // Fork (VA-2, D-VA2-3): a pack of different types prints as the pack
-    // literal of its types, `⟬A, B⟭`, or as `⟬each T⟭` while its pack of
-    // types `T` is symbolic; a pack of one element type prints as `«E; N»`
+    // A pack of different types prints as the pack literal of its types,
+    // `⟬A, B⟭`, or as `⟬each T⟭` while its pack of types `T` is
+    // symbolic; a pack of one element type prints as `«E; N»`
     // (docs/design/variadics.md, "Tuples, packs, segments, and shapes").
     if (sem_ir_->types().Is<PackType>(
             sem_ir_->insts().Get(inst.element_id).type_id())) {
@@ -1178,10 +1178,10 @@ class Stringifier {
     step_stack_->Push(inst.element_id, "; ", inst.arity_id, "»");
   }
 
-  // Fork (VA-2, D-VA2-3): a concrete pack, such as the pack of types that a
-  // specific of `[... each T: I]` gives `T`, prints as the pack literal of its
-  // elements, `⟬A, B⟭` (docs/design/variadics.md, "Tuples, packs, segments,
-  // and shapes").
+  // A concrete pack, such as the pack of types that a specific of
+  // `[... each T: I]` gives `T`, prints as the pack literal of its elements,
+  // `⟬A, B⟭` (docs/design/variadics.md, "Tuples, packs, segments, and
+  // shapes").
   auto StringifyInst(InstId /*inst_id*/, PackValue inst) -> void {
     *out_ << "⟬";
     step_stack_->PushString("⟭");
@@ -1192,9 +1192,8 @@ class Stringifier {
     }
   }
 
-  // Fork (VA-2, RR1-1-M1): a compile-time pack of facets converted to another
-  // facet type prints as the pack literal of its converted element,
-  // `⟬each T as F⟭`.
+  // A compile-time pack of facets converted to another facet type prints as the
+  // pack literal of its converted element, `⟬each T as F⟭`.
   auto StringifyInst(InstId /*inst_id*/, PackFacetValue inst) -> void {
     *out_ << "⟬each ";
     step_stack_->Push(inst.pack_id, " as ",
@@ -1202,8 +1201,8 @@ class Stringifier {
                       "⟭");
   }
 
-  // Fork (VA-2, D-VA2-6): the scalar component of a pack of types at the pack
-  // index, which the source spells `each T`.
+  // The scalar component of a pack of types at the pack index, which the source
+  // spells `each T`.
   auto StringifyInst(InstId /*inst_id*/, PackElement inst) -> void {
     *out_ << "each ";
     step_stack_->PushInstId(inst.pack_id);
@@ -1261,10 +1260,10 @@ class Stringifier {
     }
   }
 
-  // Fork (SC-1, D-SC-20): `<type of HasN.N>`. The type is only formed for a
-  // requirement, a function whose parent scope is a template constraint's
-  // with-self scope (check/structural_conformance.cpp
-  // `MakeStructuralRequirementName`, and its import).
+  // `<type of HasN.N>`. The type is only formed for a requirement, a function
+  // whose parent scope is a template constraint's with-self scope
+  // (check/structural_conformance.cpp `MakeStructuralRequirementName`, and its
+  // import).
   auto StringifyInst(InstId /*inst_id*/, StructuralRequirementType inst)
       -> void {
     const auto& fn = sem_ir_->functions().Get(inst.function_id);
@@ -1318,9 +1317,8 @@ class Stringifier {
     }
     llvm::ListSeparator sep;
     for (auto ref : llvm::reverse(refs)) {
-      // Fork (VA-2, D-VA2-8): a pack segment prints as the expansion that
-      // spells it (docs/design/variadics.md, "Tuples, packs, segments, and
-      // shapes").
+      // A pack segment prints as the expansion that spells it
+      // (docs/design/variadics.md, "Tuples, packs, segments, and shapes").
       if (auto pack = sem_ir_->insts().TryGetAs<PackType>(ref);
           pack &&
           sem_ir_->types().Is<PackType>(

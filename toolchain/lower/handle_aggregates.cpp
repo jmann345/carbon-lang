@@ -119,10 +119,10 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::TupleValue inst) -> void {
-  // Fork (VA-2, D-VA2-9): the value of a tuple of one pack segment, such as
-  // `(... each x)`, is the pack's: both are the address of the elements' value
-  // representations. A 1-tuple holds its element's value representation by
-  // copy, which the pack holds at the same layout.
+  // The value of a tuple of one pack segment, such as `(... each x)`, is the
+  // pack's: both are the address of the elements' value representations. A
+  // 1-tuple holds its element's value representation by copy, which the pack
+  // holds at the same layout.
   auto elements = context.sem_ir().inst_blocks().Get(inst.elements_id);
   if (elements.size() == 1) {
     auto element_type = context.GetTypeIdOfInst(elements.front());

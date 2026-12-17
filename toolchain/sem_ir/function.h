@@ -207,16 +207,16 @@ struct FunctionFields {
   // `param_patterns_id` (from EntityWithParamsBase).
   InstId self_param_id = InstId::None;
 
-  // The `overload fn` set this function is a member of, if any. Not set on
-  // an imported member: the set itself is not imported (its value and type
-  // resolve to a semantics TODO until OV-2), only its members are, so the
-  // mangler keys on `overload_index` instead.
+  // The `overload fn` set this function is a member of, if any. On an
+  // imported member it is set only when the set itself is imported, which can
+  // be after the member's own declaration, so the mangler keys on
+  // `overload_index` instead.
   OverloadSetId overload_set_id = OverloadSetId::None;
 
   // The function's position in its `overload fn` set's `member_decl_ids`, or
   // -1 if it is not a member. Assigned when the member is appended to the set
-  // and mirrored on import, so a member's mangled name (`:overload<N>`,
-  // D-OV-5) is the same in every file that reaches it.
+  // and mirrored on import, so a member's mangled name (`:overload<N>`) is the
+  // same in every file that reaches it.
   int32_t overload_index = -1;
 
   // Data that is specific to the special function kind. Use
@@ -557,12 +557,11 @@ auto DecomposeVirtualFunction(const File& sem_ir, InstId fn_decl_id,
                               SpecificId base_class_specific_id)
     -> DecomposedVirtualFunction;
 
-// Fork (VA-2, D-VA2-11): returns the blocks of the body of a statement pack
-// expansion whose first block is `entry_block_id`: that block, followed by
-// the blocks that its branches reach, in lexical order. The body of an
-// expression statement is its first block alone; the body of an `if`
-// statement is a region of blocks whose exits end in `PackExpansionNext` or
-// return from the function.
+// Returns the blocks of the body of a statement pack expansion whose first
+// block is `entry_block_id`: that block, followed by the blocks that its
+// branches reach, in lexical order. The body of an expression statement is its
+// first block alone; the body of an `if` statement is a region of blocks whose
+// exits end in `PackExpansionNext` or return from the function.
 auto GetPackExpansionBodyBlocks(const File& sem_ir, InstBlockId entry_block_id)
     -> llvm::SmallVector<InstBlockId>;
 

@@ -185,9 +185,8 @@ class DominatorTreeBuilder {
   explicit DominatorTreeBuilder(const File& file, const Function& function)
       : DominatorTreeBuilder(file, function, function.body_block_ids) {}
 
-  // Fork (VA-2, D-VA2-11): builds the tree of a region of `function`'s body
-  // whose first block is the region's entry, such as the body of a statement
-  // pack expansion.
+  // Builds the tree of a region of `function`'s body whose first block is the
+  // region's entry, such as the body of a statement pack expansion.
   explicit DominatorTreeBuilder(const File& file, const Function& function,
                                 llvm::ArrayRef<InstBlockId> blocks)
       : file_(file), function_(function), body_blocks_(blocks) {}
@@ -510,20 +509,20 @@ auto DominanceVerifier::VerifyAndRecordInst(InstId root_inst_id,
     // `evaluated_order_` before its body; otherwise -1. The body runs once per
     // element, so nothing it evaluates dominates the code after the expansion.
     int finish_pack_expansion_scope = -1;
-    // Fork (VA-2, D-VA2-11): for a step that enters a block of the body region
-    // of a statement pack expansion, the block's `BlockIndex` in the region;
-    // for a step that leaves one, `BlockIndex::None`, with the size of
-    // `evaluated_order_` when it was entered in `leave_region_block_scope`.
+    // For a step that enters a block of the body region of a statement pack
+    // expansion, the block's `BlockIndex` in the region; for a step that leaves
+    // one, `BlockIndex::None`, with the size of `evaluated_order_` when it was
+    // entered in `leave_region_block_scope`.
     BlockIndex region_block_index = BlockIndex::None;
     int leave_region_block_scope = -1;
   };
 
-  // Fork (VA-2, D-VA2-11): the blocks of the body region of the statement pack
-  // expansion being verified, if its body has control flow, and their
-  // dominator tree. The region is verified as a function body is, nested in
-  // the expansion: an evaluation in one of its blocks dominates the blocks
-  // below it in the region's tree, and nothing after the expansion. Pack
-  // expansions don't nest, so there is at most one region at a time.
+  // The blocks of the body region of the statement pack expansion being
+  // verified, if its body has control flow, and their dominator tree. The
+  // region is verified as a function body is, nested in the expansion: an
+  // evaluation in one of its blocks dominates the blocks below it in the
+  // region's tree, and nothing after the expansion. Pack expansions don't nest,
+  // so there is at most one region at a time.
   llvm::SmallVector<InstBlockId> region_blocks;
   DominatorTree region_dom_tree;
 
@@ -604,8 +603,8 @@ auto DominanceVerifier::VerifyAndRecordInst(InstId root_inst_id,
     if (auto statement = inst.TryAs<PackExpansionStatement>()) {
       CARBON_RETURN_IF_ERROR(
           VerifyOperand(inst_id, statement->arity_id, block_index));
-      // Fork (VA-2, D-VA2-11): a body with control flow is a region of
-      // blocks, whose dominator tree is walked from its entry.
+      // A body with control flow is a region of blocks, whose dominator tree is
+      // walked from its entry.
       auto body_blocks =
           GetPackExpansionBodyBlocks(file_, statement->body_block_id);
       if (body_blocks.size() > 1) {
@@ -626,8 +625,8 @@ auto DominanceVerifier::VerifyAndRecordInst(InstId root_inst_id,
       push_pack_expansion_body(worklist, inst_id, expansion->body_block_id);
       continue;
     }
-    // Fork (VA-2): a `PackSegmentInit` initializes each element of its
-    // destination by evaluating its body in place, once per element.
+    // A `PackSegmentInit` initializes each element of its destination by
+    // evaluating its body in place, once per element.
     if (auto init = inst.TryAs<PackSegmentInit>()) {
       CARBON_RETURN_IF_ERROR(
           VerifyOperand(inst_id, init->dest_id, block_index));

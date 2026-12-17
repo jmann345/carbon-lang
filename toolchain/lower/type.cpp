@@ -746,14 +746,14 @@ static auto BuildStructType(FileContext& context,
                             llvm::ArrayRef<SemIR::ObjectLayout> layouts)
     -> LoweredTypes;
 
-// Fork (VA-1, D-VA-3): a pack type `«E; N»` is laid out as `N` objects of type
-// `E`. A value of a pack type is the address of a pack of its elements' value
-// representations, whose type is lowered the same way.
+// A pack type `«E; N»` is laid out as `N` objects of type `E`. A value of a
+// pack type is the address of a pack of its elements' value representations,
+// whose type is lowered the same way.
 static auto BuildTypeForInst(FileContext& context, SemIR::PackType inst)
     -> LoweredTypes {
   auto arity = context.sem_ir().GetZExtIntValue(inst.arity_id);
   CARBON_CHECK(arity, "Lowering pack type of unknown arity");
-  // Fork (VA-2): a pack of different types is laid out as a tuple of them.
+  // A pack of different types is laid out as a tuple of them.
   if (context.sem_ir().types().Is<SemIR::PackType>(
           context.sem_ir().insts().Get(inst.element_id).type_id())) {
     llvm::SmallVector<llvm::Type*> subtypes;
@@ -766,10 +766,9 @@ static auto BuildTypeForInst(FileContext& context, SemIR::PackType inst)
     }
     return BuildStructType(context, subtypes, layouts);
   }
-  // Fork (VA-2, D-VA2-7): a pack of one type is laid out as an array of it,
-  // each element at the array stride of its type, as `BuildTypeForInst` for
-  // an `ArrayType` lays out its elements and `ObjectLayout::ForArray` computes
-  // the pack's size.
+  // A pack of one type is laid out as an array of it, each element at the array
+  // stride of its type, as `BuildTypeForInst` for an `ArrayType` lays out its
+  // elements and `ObjectLayout::ForArray` computes the pack's size.
   auto elem_type_id = context.sem_ir().types().GetTypeIdForTypeInstId(
       context.sem_ir().constant_values().GetConstantTypeInstId(
           SemIR::TypeInstId::UnsafeMake(inst.element_id)));

@@ -17,7 +17,8 @@ namespace Carbon::SemIR {
 // A closed set of Carbon functions declared with the `overload fn` marker
 // under one name in one scope. Name lookup of the overloaded name resolves to
 // an `OverloadSetValue` of type `OverloadSetType`; calls are resolved by
-// declaration-order first-match over `member_decl_ids`.
+// declaration-order first-match over `member_decl_ids`. The design is in
+// `docs/design/functions_overloading.md`.
 struct OverloadSet : public Printable<OverloadSet> {
   // The set's name.
   NameId name_id;

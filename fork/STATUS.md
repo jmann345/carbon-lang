@@ -34,7 +34,7 @@ Last updated: 2026-12-17
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 135 `dev/r5-comment-cleanup-2` | Rulebook R5: fork bookkeeping citations out of compiler comments, batch 2 (`lower/` and `sem_ir/`); batch 1 was PR 134; later batches take `check/cpp/`, the `.cpp` files directly under `check/` and `install/` | Design Gate 1 |
+| PR 135 `dev/r5-comment-cleanup-2` | Rulebook R5: fork bookkeeping citations out of compiler comments, batch 2 (`lower/` and `sem_ir/`); batch 1 was PR 134; later batches take `check/cpp/`, the `.cpp` files directly under `check/` and `install/` | Design Gate 1 `APPROVE`; Code Review 1 (fix round 0 of 2) |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),

@@ -43,7 +43,9 @@ struct NamedConstraintFields {
   // structural member requirements, in declaration order. `None` for a plain
   // constraint and for a template constraint still being defined; `Empty` for
   // a complete template constraint without requirements. Function declarations
-  // with their own compile-time parameters are not collected.
+  // with their own compile-time parameters are not collected, because
+  // parameterized member requirements are deferred; see
+  // `docs/design/generics/template_constraints.md`.
   InstBlockId structural_members_id = InstBlockId::None;
   bool complete = false;
 };

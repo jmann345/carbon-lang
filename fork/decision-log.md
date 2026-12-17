@@ -326,3 +326,35 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Prune when upstream completes the class in those three builders. An
     upstream sync that also brings `BuildCppTrivialDestroyWitness` keeps the
     completion step in all three.
+
+### F-029: A deduced return's conversion destroys only its own temporaries (2026-12-17)
+
+-   Shipping default: `CompletePendingReturns` in
+    `toolchain/check/return.cpp`, which converts each `return` of a function
+    with `-> auto` once its return type is known, destroys only the
+    temporaries that the conversion made (`AddAndDiscardTemporaryCleanups`,
+    PR 132, `e57735e63`).
+-   Upstream calls `AddAndDiscardScopeCleanups` there, in the merge base
+    `7a3608bab` and in upstream `trunk` `1088a56` (2026-12-17, read with
+    `git fetch`). It destroys the cleanups above the ambient depth of the
+    scope around the conversion. A `let`'s temporary is below that depth and
+    out of reach, but the temporaries of an earlier `return` in the same scope
+    are not: `BuildPendingReturn` destroyed them without removing them from the
+    stack. Upstream destroys them again, in the splice of the first pending
+    `return`, and removes them. With one `return`, that is a second destroy on
+    the same path: `return Cpp.C.Make().Get();` in a function with `-> auto`
+    destroyed its temporary twice, in concrete code and in a template's
+    specific (autoupdate run 50034364723). With several `return`s the destroy
+    can land on another path (read, not measured). This is an upstream bug
+    worth reporting.
+-   The same holds where a `returned var` fixes the return type. In
+    `fn F() -> auto { return Cpp.C.Make().Get(); returned var r: i32 = 0;
+    return var; }`, the `return`'s temporary is destroyed twice on its one
+    reachable path under upstream's call (autoupdate run 50055307440) and once
+    under the fork's (run 50058290709): split
+    `return_then_returned_var` of
+    `lower/testdata/function/definition/deduced_return_destroy.carbon`.
+    A `let`'s temporary is destroyed once per path under either call (the
+    same file's two `let_before_*` splits).
+-   The divergence is one call and a comment. Prune when upstream changes
+    that call.

@@ -290,12 +290,12 @@ static auto IsPackElementOrProjection(Context& context, SemIR::InstId value_id)
 // TODO when it cannot. It cannot outside a function body -- a file-scope
 // initializer (a limit that every branching expression shares) or a conversion
 // that a template defers to its instantiation, which is performed outside any
-// function body -- nor where the conversion has no source
-// expression to attribute its blocks to. These are limits of the toolchain, not
-// of the types, so a non-diagnosing caller does not test them: an `overload fn`
-// probe accepts the pair, and the committed call emits the TODO, so which
-// member a call selects does not depend on where the call is. `value_id` is the
-// value converted, if any.
+// function body -- nor where the conversion has no source expression to
+// attribute its blocks to. These are limits of the toolchain, not of the types,
+// so a non-diagnosing caller does not test them: an `overload fn` probe accepts
+// the pair, and the committed call emits the TODO, so which member a call
+// selects does not depend on where the call is. `value_id` is the value
+// converted, if any.
 static auto CanBuildBranches(Context& context, SemIR::LocId loc_id,
                              SemIR::InstId value_id) -> bool {
   if (!context.scope_stack().IsInFunctionScope()) {

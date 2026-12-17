@@ -2246,8 +2246,8 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
         &context.emitter(),
         [&](auto& builder) { NoteInCppThunk(builder, loc_id); });
     DefineAsThunkCall(context, loc_id, callee_info, imported_function);
-    // A potentially-throwing callee must not fall back to an unfenced direct
-    // call
+    // A potentially-throwing callee must not fall back to an unfenced
+    // direct call
     // (docs/design/error_handling.md#the-fenced-boundary-terminate-semantics),
     // so a failed fence-thunk build is an error, not a fallback.
     //

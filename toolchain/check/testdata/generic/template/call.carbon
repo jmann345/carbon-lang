@@ -51,17 +51,4 @@ fn F(template T: type) {
   T.Take({.a = ()});
 }
 
-// CHECK:STDERR:        ╭─┤ dependent_call_struct_literal_arg_with_field_default.carbon:[[@LINE+13]]:17
-// CHECK:STDERR:        │   T.Take({.a = ()});
-// CHECK:STDERR:        ·          ┬────────
-// CHECK:STDERR:        ·          ╰──┤ `Core.SelfDestruct` implicitly referenced here, but package `Core`
-// CHECK:STDERR:        ·             │ not found
-// CHECK:STDERR:        ·             │ [CoreNotFound]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn GoodCall() { F(K); }
-// CHECK:STDERR:        ·                 ┳
-// CHECK:STDERR:        ·                 ┗━━┫ error: unable to monomorphize specific `F(K)`
-// CHECK:STDERR:        ·                    ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn GoodCall() { F(K); }

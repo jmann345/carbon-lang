@@ -99,6 +99,7 @@ fn UseBool() -> ((i32, i32), (i32, i32)) {
 // CHECK:STDOUT:   %tuple.3df: %tuple.type.693 = tuple_value (%T.67db0b.1, %T.67db0b.1) [template]
 // CHECK:STDOUT:   %tuple.type.07a: type = tuple_type (%T.67db0b.1, %T.67db0b.1) [template]
 // CHECK:STDOUT:   %Pair.type: type = fn_type @Pair [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Pair: %Pair.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.9443dd.1: <witness> = require_complete_type %T.67db0b.1 [template]
 // CHECK:STDOUT:   %require_complete.22a: <witness> = require_complete_type %tuple.type.07a [template]
@@ -152,6 +153,7 @@ fn UseBool() -> ((i32, i32), (i32, i32)) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.03e045.2: %tuple.type.07a = splice_inst @Mix.%tuple.elem0.loc9_30.2 [template]
 // CHECK:STDOUT:   %tuple.f4b: %tuple.type.7ca = tuple_value (%.03e045.1, %int_0.753, %.03e045.2) [template]
+// CHECK:STDOUT:   %.987: %empty_tuple.type = splice_inst @Mix.%.loc9_30.12 [template]
 // CHECK:STDOUT:   %struct_type.a.b: type = struct_type {.a: %i32, .b: %i32} [concrete]
 // CHECK:STDOUT:   %tuple.be9: %tuple.type.693 = tuple_value (%i32, %i32) [concrete]
 // CHECK:STDOUT:   %tuple.30b: %tuple.type.c71 = tuple_value (%tuple.be9, %i32, %tuple.be9) [concrete]
@@ -229,9 +231,13 @@ fn UseBool() -> ((i32, i32), (i32, i32)) {
 // CHECK:STDOUT:     %.df8: init %tuple.type.35f = splice_block %.732 {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.24243e.2: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.8) [concrete]
+// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %complete_type.eb8: <witness> = complete_type_witness %struct_type.a.b [concrete]
 // CHECK:STDOUT:   %complete_type.97f: <witness> = complete_type_witness %tuple.type.f3e [concrete]
-// CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:   %inst.splice_block.426619.10: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.174: init %tuple.type.d2a = splice_block %Pair.call.26b {
 // CHECK:STDOUT:       %.24dccd.2: %struct_type.a.b = specific_inst @Mix.%x.ref.loc9_16, @Mix(%struct_type.a.b)
 // CHECK:STDOUT:       <elided>
@@ -242,7 +248,7 @@ fn UseBool() -> ((i32, i32), (i32, i32)) {
 // CHECK:STDOUT:       %Pair.call.26b: init %tuple.type.d2a to %.87e = call %Pair.specific_fn.441cb2.3(%.24dccd.2)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.splice_block.426619.10: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:   %inst.splice_block.426619.11: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.793: init %tuple.type.d2a = splice_block %Pair.call.ee3 {
 // CHECK:STDOUT:       %.24dccd.1: %struct_type.a.b = specific_inst @Mix.%x.ref.loc9_28, @Mix(%struct_type.a.b)
 // CHECK:STDOUT:       <elided>
@@ -255,14 +261,17 @@ fn UseBool() -> ((i32, i32), (i32, i32)) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.type.84a: type = tuple_type (%tuple.type.d2a, Core.IntLiteral, %tuple.type.d2a) [concrete]
 // CHECK:STDOUT:   %complete_type.2b5: <witness> = complete_type_witness %tuple.type.d2a [concrete]
-// CHECK:STDOUT:   %inst.splice_block.426619.11: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:   %inst.splice_block.426619.12: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.b6c: init %tuple.type.d2a = splice_block %.174 {}
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple.24243e.3: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.11) [concrete]
-// CHECK:STDOUT:   %inst.splice_block.426619.12: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:   %tuple.24243e.3: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.12) [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.13: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.b5e: init %tuple.type.d2a = splice_block %.793 {}
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple.24243e.4: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.12) [concrete]
+// CHECK:STDOUT:   %tuple.24243e.4: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.13) [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.14: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -375,13 +384,15 @@ fn UseBool() -> ((i32, i32), (i32, i32)) {
 // CHECK:STDOUT:   %tuple.type.loc9: type = tuple_type (%.loc9_17.4, Core.IntLiteral, %.loc9_29.4) [template = %tuple.type.loc9 (constants.%tuple.type.904)]
 // CHECK:STDOUT:   %tuple.loc9_30.1: @Mix.%tuple.type.loc9 (%tuple.type.904) = tuple_value (%.loc9_17.5, constants.%int_0.5c6, %.loc9_29.5) [template = %tuple.loc9_30.1 (constants.%tuple.bb8)]
 // CHECK:STDOUT:   %require_complete.loc9: <witness> = require_complete_type %tuple.type.loc8_55.1 [template = %require_complete.loc9 (constants.%require_complete.22a)]
-// CHECK:STDOUT:   %.loc9_30.7: %tuple.type.f7a = initialize_action %.loc9_17.2, %tuple.type.loc8_55.1, <unexpected>.inst{{[0-9A-F]+}}.loc9_30, constants.%inst.splice_block.426619.3, true [template]
-// CHECK:STDOUT:   %tuple.elem0.loc9_30.1: <instruction> = tuple_access %.loc9_30.7, element0 [template]
-// CHECK:STDOUT:   %.loc9_30.8: @Mix.%tuple.type.loc8_55.1 (%tuple.type.07a) = splice_inst %tuple.elem0.loc9_30.1 [template = %.loc9_30.8 (constants.%.03e045.1)]
-// CHECK:STDOUT:   %.loc9_30.9: %tuple.type.f7a = initialize_action %.loc9_29.2, %tuple.type.loc8_55.1, <unexpected>.inst{{[0-9A-F]+}}.loc9_30, constants.%inst.splice_block.426619.4, true [template]
-// CHECK:STDOUT:   %tuple.elem0.loc9_30.2: <instruction> = tuple_access %.loc9_30.9, element0 [template]
-// CHECK:STDOUT:   %.loc9_30.10: @Mix.%tuple.type.loc8_55.1 (%tuple.type.07a) = splice_inst %tuple.elem0.loc9_30.2 [template = %.loc9_30.10 (constants.%.03e045.2)]
-// CHECK:STDOUT:   %tuple.loc9_30.2: @Mix.%tuple.type.loc8_55.2 (%tuple.type.7ca) = tuple_value (%.loc9_30.8, constants.%int_0.753, %.loc9_30.10) [template = %tuple.loc9_30.2 (constants.%tuple.f4b)]
+// CHECK:STDOUT:   %.loc9_30.8: %tuple.type.f7a = initialize_action %.loc9_17.2, %tuple.type.loc8_55.1, <unexpected>.inst{{[0-9A-F]+}}.loc9_30, constants.%inst.splice_block.426619.3, true [template]
+// CHECK:STDOUT:   %tuple.elem0.loc9_30.1: <instruction> = tuple_access %.loc9_30.8, element0 [template]
+// CHECK:STDOUT:   %.loc9_30.9: @Mix.%tuple.type.loc8_55.1 (%tuple.type.07a) = splice_inst %tuple.elem0.loc9_30.1 [template = %.loc9_30.9 (constants.%.03e045.1)]
+// CHECK:STDOUT:   %.loc9_30.10: %tuple.type.f7a = initialize_action %.loc9_29.2, %tuple.type.loc8_55.1, <unexpected>.inst{{[0-9A-F]+}}.loc9_30, constants.%inst.splice_block.426619.4, true [template]
+// CHECK:STDOUT:   %tuple.elem0.loc9_30.2: <instruction> = tuple_access %.loc9_30.10, element0 [template]
+// CHECK:STDOUT:   %.loc9_30.11: @Mix.%tuple.type.loc8_55.1 (%tuple.type.07a) = splice_inst %tuple.elem0.loc9_30.2 [template = %.loc9_30.11 (constants.%.03e045.2)]
+// CHECK:STDOUT:   %tuple.loc9_30.2: @Mix.%tuple.type.loc8_55.2 (%tuple.type.7ca) = tuple_value (%.loc9_30.9, constants.%int_0.753, %.loc9_30.11) [template = %tuple.loc9_30.2 (constants.%tuple.f4b)]
+// CHECK:STDOUT:   %.loc9_30.12: <instruction> = destroy_temporaries_action (%.loc9_30.10, %.loc9_30.8, %.loc9_29.3, %.loc9_17.3), invalid [template]
+// CHECK:STDOUT:   %.loc9_30.13: %empty_tuple.type = splice_inst %.loc9_30.12 [template = %.loc9_30.13 (constants.%.987)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @Mix.%T.loc8_18.1 (%T.67db0b.1)) -> out %return.param: @Mix.%tuple.type.loc8_55.2 (%tuple.type.7ca) {
 // CHECK:STDOUT:   !entry:
@@ -395,7 +406,7 @@ fn UseBool() -> ((i32, i32), (i32, i32)) {
 // CHECK:STDOUT:     %.loc9_29.1: type = type_of_inst %.loc9_29.3 [template = %.loc9_29.4 (constants.%.a0c7b2.2)]
 // CHECK:STDOUT:     %.loc9_29.2: @Mix.%.loc9_29.4 (%.a0c7b2.2) = splice_inst %.loc9_29.3 [template = %.loc9_29.5 (constants.%.33e74b.2)]
 // CHECK:STDOUT:     %.loc9_30.1: @Mix.%tuple.type.loc9 (%tuple.type.904) = tuple_literal (%.loc9_17.2, %int_0, %.loc9_29.2) [template = %tuple.loc9_30.1 (constants.%tuple.bb8)]
-// CHECK:STDOUT:     %.loc9_30.2: @Mix.%tuple.type.loc8_55.1 (%tuple.type.07a) = splice_inst %tuple.elem0.loc9_30.1 [template = %.loc9_30.8 (constants.%.03e045.1)]
+// CHECK:STDOUT:     %.loc9_30.2: @Mix.%tuple.type.loc8_55.1 (%tuple.type.07a) = splice_inst %tuple.elem0.loc9_30.1 [template = %.loc9_30.9 (constants.%.03e045.1)]
 // CHECK:STDOUT:     %impl.elem0: %.33a = impl_witness_access constants.%ImplicitAs.impl_witness.d73, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
 // CHECK:STDOUT:     %bound_method.loc9_30.1: <bound method> = bound_method %int_0, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -404,9 +415,10 @@ fn UseBool() -> ((i32, i32), (i32, i32)) {
 // CHECK:STDOUT:     %.loc9_30.3: init %i32 = converted %int_0, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_0.753]
 // CHECK:STDOUT:     %tuple.elem1: ref %i32 = tuple_access %return.param, element1
 // CHECK:STDOUT:     %.loc9_30.4: init %i32 to %tuple.elem1 = in_place_init %.loc9_30.3 [concrete = constants.%int_0.753]
-// CHECK:STDOUT:     %.loc9_30.5: @Mix.%tuple.type.loc8_55.1 (%tuple.type.07a) = splice_inst %tuple.elem0.loc9_30.2 [template = %.loc9_30.10 (constants.%.03e045.2)]
+// CHECK:STDOUT:     %.loc9_30.5: @Mix.%tuple.type.loc8_55.1 (%tuple.type.07a) = splice_inst %tuple.elem0.loc9_30.2 [template = %.loc9_30.11 (constants.%.03e045.2)]
 // CHECK:STDOUT:     %.loc9_30.6: init @Mix.%tuple.type.loc8_55.2 (%tuple.type.7ca) to %return.param = tuple_init (%.loc9_30.2, %.loc9_30.4, %.loc9_30.5) [template = %tuple.loc9_30.2 (constants.%tuple.f4b)]
 // CHECK:STDOUT:     %.loc9_31: init @Mix.%tuple.type.loc8_55.2 (%tuple.type.7ca) = converted %.loc9_30.1, %.loc9_30.6 [template = %tuple.loc9_30.2 (constants.%tuple.f4b)]
+// CHECK:STDOUT:     %.loc9_30.7: %empty_tuple.type = splice_inst %.loc9_30.12 [template = %.loc9_30.13 (constants.%.987)]
 // CHECK:STDOUT:     return %.loc9_31 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -482,13 +494,15 @@ fn UseBool() -> ((i32, i32), (i32, i32)) {
 // CHECK:STDOUT:   %tuple.type.loc9 => constants.%tuple.type.fa4
 // CHECK:STDOUT:   %tuple.loc9_30.1 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc9 => constants.%complete_type.fa7
-// CHECK:STDOUT:   %.loc9_30.7 => constants.%tuple.24243e.1
+// CHECK:STDOUT:   %.loc9_30.8 => constants.%tuple.24243e.1
 // CHECK:STDOUT:   %tuple.elem0.loc9_30.1 => constants.%inst.splice_block.426619.7
-// CHECK:STDOUT:   %.loc9_30.8 => <not constant>
-// CHECK:STDOUT:   %.loc9_30.9 => constants.%tuple.24243e.2
+// CHECK:STDOUT:   %.loc9_30.9 => <not constant>
+// CHECK:STDOUT:   %.loc9_30.10 => constants.%tuple.24243e.2
 // CHECK:STDOUT:   %tuple.elem0.loc9_30.2 => constants.%inst.splice_block.426619.8
-// CHECK:STDOUT:   %.loc9_30.10 => <not constant>
+// CHECK:STDOUT:   %.loc9_30.11 => <not constant>
 // CHECK:STDOUT:   %tuple.loc9_30.2 => <not constant>
+// CHECK:STDOUT:   %.loc9_30.12 => constants.%inst.splice_block.426619.9
+// CHECK:STDOUT:   %.loc9_30.13 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Mix(constants.%struct_type.a.b) {
@@ -509,21 +523,23 @@ fn UseBool() -> ((i32, i32), (i32, i32)) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc8_27 => constants.%complete_type.eb8
 // CHECK:STDOUT:   %require_complete.loc8_32 => constants.%complete_type.97f
-// CHECK:STDOUT:   %.loc9_17.3 => constants.%inst.splice_block.426619.9
+// CHECK:STDOUT:   %.loc9_17.3 => constants.%inst.splice_block.426619.10
 // CHECK:STDOUT:   %.loc9_17.4 => constants.%tuple.type.d2a
 // CHECK:STDOUT:   %.loc9_17.5 => <not constant>
-// CHECK:STDOUT:   %.loc9_29.3 => constants.%inst.splice_block.426619.10
+// CHECK:STDOUT:   %.loc9_29.3 => constants.%inst.splice_block.426619.11
 // CHECK:STDOUT:   %.loc9_29.4 => constants.%tuple.type.d2a
 // CHECK:STDOUT:   %.loc9_29.5 => <not constant>
 // CHECK:STDOUT:   %tuple.type.loc9 => constants.%tuple.type.84a
 // CHECK:STDOUT:   %tuple.loc9_30.1 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc9 => constants.%complete_type.2b5
-// CHECK:STDOUT:   %.loc9_30.7 => constants.%tuple.24243e.3
-// CHECK:STDOUT:   %tuple.elem0.loc9_30.1 => constants.%inst.splice_block.426619.11
-// CHECK:STDOUT:   %.loc9_30.8 => <not constant>
-// CHECK:STDOUT:   %.loc9_30.9 => constants.%tuple.24243e.4
-// CHECK:STDOUT:   %tuple.elem0.loc9_30.2 => constants.%inst.splice_block.426619.12
-// CHECK:STDOUT:   %.loc9_30.10 => <not constant>
+// CHECK:STDOUT:   %.loc9_30.8 => constants.%tuple.24243e.3
+// CHECK:STDOUT:   %tuple.elem0.loc9_30.1 => constants.%inst.splice_block.426619.12
+// CHECK:STDOUT:   %.loc9_30.9 => <not constant>
+// CHECK:STDOUT:   %.loc9_30.10 => constants.%tuple.24243e.4
+// CHECK:STDOUT:   %tuple.elem0.loc9_30.2 => constants.%inst.splice_block.426619.13
+// CHECK:STDOUT:   %.loc9_30.11 => <not constant>
 // CHECK:STDOUT:   %tuple.loc9_30.2 => <not constant>
+// CHECK:STDOUT:   %.loc9_30.12 => constants.%inst.splice_block.426619.14
+// CHECK:STDOUT:   %.loc9_30.13 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

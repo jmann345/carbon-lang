@@ -228,6 +228,7 @@ fn UseTemplate() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !39
 // CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %_.var), !dbg !40
 // CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk.v(ptr %_.var, ptr %b.var), !dbg !38
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.e885b4b34ded440e(ptr %_.var), !dbg !39
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.b993e18582fc56e0(ptr %b.var), !dbg !38
 // CHECK:STDOUT:   ret void, !dbg !42
 // CHECK:STDOUT: }
@@ -526,6 +527,8 @@ fn UseTemplate() {
 // CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk.v(ptr %_.var.7bc42c.1, ptr %tuple.elem0.tuple.elem), !dbg !101
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw { [1 x i8], [1 x i8] }, ptr %t.var, i32 0, i32 1, !dbg !101
 // CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk.v(ptr %_.var.7bc42c.2, ptr %tuple.elem1.tuple.elem), !dbg !101
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.e885b4b34ded440e(ptr %_.var.7bc42c.2), !dbg !98
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.e885b4b34ded440e(ptr %_.var.7bc42c.1), !dbg !98
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.b371b351990bf6d0(ptr %t.var), !dbg !97
 // CHECK:STDOUT:   ret void, !dbg !103
 // CHECK:STDOUT: }
@@ -559,7 +562,7 @@ fn UseTemplate() {
 // CHECK:STDOUT: uselistorder ptr @_ZN1BC1E1A.carbon_thunk.v, { 0, 1, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @_ZN1AD1Ev, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 2, 5, 4, 3 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.e885b4b34ded440e, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.e885b4b34ded440e, { 0, 1, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.b993e18582fc56e0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 1, 2, 0 }

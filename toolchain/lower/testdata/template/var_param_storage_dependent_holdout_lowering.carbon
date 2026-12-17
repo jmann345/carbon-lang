@@ -266,6 +266,7 @@ fn UseTemplate() -> i32 {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !43
 // CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %_.var), !dbg !42
 // CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk.v(ptr %_.var, ptr %b.var), !dbg !41
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.e885b4b34ded440e(ptr %_.var), !dbg !43
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.b993e18582fc56e0(ptr %b.var), !dbg !41
 // CHECK:STDOUT:   ret void, !dbg !45
 // CHECK:STDOUT: }
@@ -579,6 +580,8 @@ fn UseTemplate() -> i32 {
 // CHECK:STDOUT:   call void @"_CConvert.Part.Main:ImplicitAs.efea104058052f62.Core"(ptr %o.var, ptr %self.var.6f0), !dbg !199
 // CHECK:STDOUT:   %.loc35_11.1.n = getelementptr inbounds nuw { i32 }, ptr %o.var, i32 0, i32 0, !dbg !203
 // CHECK:STDOUT:   %.loc35_11.2 = load i32, ptr %.loc35_11.1.n, align 4, !dbg !203
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bf4ed607decec4e2(ptr %self.var.6f0), !dbg !201
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bf4ed607decec4e2(ptr %.40a.temp), !dbg !200
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.6804c0187df0ed58(ptr %o.var), !dbg !199
 // CHECK:STDOUT:   ret i32 %.loc35_11.2, !dbg !204
 // CHECK:STDOUT: }
@@ -599,6 +602,8 @@ fn UseTemplate() -> i32 {
 // CHECK:STDOUT:   call void @"_CConvert.Part2.Main:ImplicitAs.efea104058052f62.Core"(ptr %o.var, ptr %self.var.41e), !dbg !208
 // CHECK:STDOUT:   %.loc35_11.1.n = getelementptr inbounds nuw { i32 }, ptr %o.var, i32 0, i32 0, !dbg !212
 // CHECK:STDOUT:   %.loc35_11.2 = load i32, ptr %.loc35_11.1.n, align 4, !dbg !212
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.96734557e444bf27(ptr %self.var.41e), !dbg !210
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.96734557e444bf27(ptr %.71c.temp), !dbg !209
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.6804c0187df0ed58(ptr %o.var), !dbg !208
 // CHECK:STDOUT:   ret i32 %.loc35_11.2, !dbg !213
 // CHECK:STDOUT: }
@@ -606,9 +611,9 @@ fn UseTemplate() -> i32 {
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 2, 3, 4, 5, 6, 7, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.bf4ed607decec4e2, { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.bf4ed607decec4e2, { 0, 1, 4, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.f127f30143696d51, { 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.96734557e444bf27, { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.96734557e444bf27, { 0, 1, 4, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.6804c0187df0ed58, { 0, 1, 3, 2 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

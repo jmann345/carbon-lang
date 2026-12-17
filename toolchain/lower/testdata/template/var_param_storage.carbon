@@ -279,6 +279,7 @@ fn UseTemplate() -> i32 {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.ac6.temp), !dbg !37
 // CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %.ac6.temp), !dbg !38
 // CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk._(ptr %.ac6.temp, ptr %b.var), !dbg !37
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.e885b4b34ded440e(ptr %.ac6.temp), !dbg !38
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.b993e18582fc56e0(ptr %b.var), !dbg !37
 // CHECK:STDOUT:   ret void, !dbg !40
 // CHECK:STDOUT: }
@@ -513,13 +514,15 @@ fn UseTemplate() -> i32 {
 // CHECK:STDOUT:   call void @"_CConvert.Part.Main:ImplicitAs.efea104058052f62.Core"(ptr %o.var, ptr %self.var), !dbg !147
 // CHECK:STDOUT:   %.c0f.n = getelementptr inbounds nuw { i32 }, ptr %o.var, i32 0, i32 0, !dbg !151
 // CHECK:STDOUT:   %.056 = load i32, ptr %.c0f.n, align 4, !dbg !151
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bf4ed607decec4e2(ptr %self.var), !dbg !149
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bf4ed607decec4e2(ptr %.40a.temp), !dbg !148
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.6804c0187df0ed58(ptr %o.var), !dbg !147
 // CHECK:STDOUT:   ret i32 %.056, !dbg !152
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 2, 3, 8, 7, 6, 5, 4 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.bf4ed607decec4e2, { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.bf4ed607decec4e2, { 0, 1, 4, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.f127f30143696d51, { 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -724,6 +727,7 @@ fn UseTemplate() -> i32 {
 // CHECK:STDOUT:   call void @_CFrom.Other.Main(ptr %o.var, ptr %p.var), !dbg !233
 // CHECK:STDOUT:   %.c0f.n = getelementptr inbounds nuw { i32 }, ptr %o.var, i32 0, i32 0, !dbg !235
 // CHECK:STDOUT:   %.056 = load i32, ptr %.c0f.n, align 4, !dbg !235
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bf4ed607decec4e2(ptr %p.var), !dbg !231
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.6804c0187df0ed58(ptr %o.var), !dbg !230
 // CHECK:STDOUT:   ret i32 %.056, !dbg !236
 // CHECK:STDOUT: }

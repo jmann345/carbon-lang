@@ -65,6 +65,7 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:   %T.patt: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0, template [template]
 // CHECK:STDOUT:   %Class.type: type = parameterized_class_name_type @Class [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Class.generic: %Class.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Class: type = class_type @Class, @Class(%T) [template]
 // CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T [template]
@@ -114,6 +115,7 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:   %require_complete.cb0614.2: <witness> = require_complete_type %.5372ba.2 [template]
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (<instruction>) [concrete]
 // CHECK:STDOUT:   %.5d6323.1: %.5372ba.2 = splice_inst @Class.F.loc25.%tuple.elem0 [template]
+// CHECK:STDOUT:   %.b56: %empty_tuple.type = splice_inst @Class.F.loc25.%.loc26_11.5 [template]
 // CHECK:STDOUT:   %.eff391.4: type = type_of_inst @Class.G.loc41.%.loc41_40.1 [template]
 // CHECK:STDOUT:   %.b66113.4: %.eff391.4 = splice_inst @Class.G.loc41.%.loc41_40.1 [template]
 // CHECK:STDOUT:   %.5372ba.4: type = splice_inst @Class.G.loc41.%.loc41_40.4 [template]
@@ -128,6 +130,7 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:   %.237: type = type_of_inst @Class.G.loc41.%.loc42_14.3 [template]
 // CHECK:STDOUT:   %.f96: %.237 = splice_inst @Class.G.loc41.%.loc42_14.3 [template]
 // CHECK:STDOUT:   %.5d6323.2: %.5372ba.4 = splice_inst @Class.G.loc41.%tuple.elem0 [template]
+// CHECK:STDOUT:   %.309: %empty_tuple.type = splice_inst @Class.G.loc41.%.loc42_16.5 [template]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -313,14 +316,17 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc25_31: <witness> = require_complete_type %.loc25_34.5 [template = %require_complete.loc25_31 (constants.%require_complete.cb0614.1)]
 // CHECK:STDOUT:   %require_complete.loc25_38: <witness> = require_complete_type %.loc25_42.5 [template = %require_complete.loc25_38 (constants.%require_complete.cb0614.2)]
-// CHECK:STDOUT:   %.loc26_11.2: %tuple.type = initialize_action %n.ref, %.loc25_42.5, %return.param, none, false [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc26_11.2, element0 [template]
-// CHECK:STDOUT:   %.loc26_11.3: @Class.F.loc25.%.loc25_42.5 (%.5372ba.2) = splice_inst %tuple.elem0 [template = %.loc26_11.3 (constants.%.5d6323.1)]
+// CHECK:STDOUT:   %.loc26_11.3: %tuple.type = initialize_action %n.ref, %.loc25_42.5, %return.param, none, false [template]
+// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc26_11.3, element0 [template]
+// CHECK:STDOUT:   %.loc26_11.4: @Class.F.loc25.%.loc25_42.5 (%.5372ba.2) = splice_inst %tuple.elem0 [template = %.loc26_11.4 (constants.%.5d6323.1)]
+// CHECK:STDOUT:   %.loc26_11.5: <instruction> = destroy_temporaries_action (%.loc26_11.3), invalid [template]
+// CHECK:STDOUT:   %.loc26_11.6: %empty_tuple.type = splice_inst %.loc26_11.5 [template = %.loc26_11.6 (constants.%.b56)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%n.param: @Class.F.loc25.%.loc25_34.5 (%.5372ba.1)) -> out %return.param: @Class.F.loc25.%.loc25_42.5 (%.5372ba.2) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %n.ref: @Class.F.loc25.%.loc25_34.5 (%.5372ba.1) = name_ref n, %n
-// CHECK:STDOUT:     %.loc26_11.1: @Class.F.loc25.%.loc25_42.5 (%.5372ba.2) = splice_inst %tuple.elem0 [template = %.loc26_11.3 (constants.%.5d6323.1)]
+// CHECK:STDOUT:     %.loc26_11.1: @Class.F.loc25.%.loc25_42.5 (%.5372ba.2) = splice_inst %tuple.elem0 [template = %.loc26_11.4 (constants.%.5d6323.1)]
+// CHECK:STDOUT:     %.loc26_11.2: %empty_tuple.type = splice_inst %.loc26_11.5 [template = %.loc26_11.6 (constants.%.b56)]
 // CHECK:STDOUT:     return %.loc26_11.1 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -347,16 +353,19 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:   %.loc42_14.3: <instruction> = access_member_action %self.ref, n [template]
 // CHECK:STDOUT:   %.loc42_14.4: type = type_of_inst %.loc42_14.3 [template = %.loc42_14.4 (constants.%.237)]
 // CHECK:STDOUT:   %.loc42_14.5: @Class.G.loc41.%.loc42_14.4 (%.237) = splice_inst %.loc42_14.3 [template = %.loc42_14.5 (constants.%.f96)]
-// CHECK:STDOUT:   %.loc42_16.2: %tuple.type = initialize_action %.loc42_14.2, %.loc41_40.5, %return.param, none, false [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc42_16.2, element0 [template]
-// CHECK:STDOUT:   %.loc42_16.3: @Class.G.loc41.%.loc41_40.5 (%.5372ba.4) = splice_inst %tuple.elem0 [template = %.loc42_16.3 (constants.%.5d6323.2)]
+// CHECK:STDOUT:   %.loc42_16.3: %tuple.type = initialize_action %.loc42_14.2, %.loc41_40.5, %return.param, none, false [template]
+// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc42_16.3, element0 [template]
+// CHECK:STDOUT:   %.loc42_16.4: @Class.G.loc41.%.loc41_40.5 (%.5372ba.4) = splice_inst %tuple.elem0 [template = %.loc42_16.4 (constants.%.5d6323.2)]
+// CHECK:STDOUT:   %.loc42_16.5: <instruction> = destroy_temporaries_action (%.loc42_16.3, %.loc42_14.3), invalid [template]
+// CHECK:STDOUT:   %.loc42_16.6: %empty_tuple.type = splice_inst %.loc42_16.5 [template = %.loc42_16.6 (constants.%.309)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%self.param: @Class.G.loc41.%Class (%Class)) -> out %return.param: @Class.G.loc41.%.loc41_40.5 (%.5372ba.4) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %self.ref: @Class.G.loc41.%Class (%Class) = name_ref self, %self
 // CHECK:STDOUT:     %.loc42_14.1: type = type_of_inst %.loc42_14.3 [template = %.loc42_14.4 (constants.%.237)]
 // CHECK:STDOUT:     %.loc42_14.2: @Class.G.loc41.%.loc42_14.4 (%.237) = splice_inst %.loc42_14.3 [template = %.loc42_14.5 (constants.%.f96)]
-// CHECK:STDOUT:     %.loc42_16.1: @Class.G.loc41.%.loc41_40.5 (%.5372ba.4) = splice_inst %tuple.elem0 [template = %.loc42_16.3 (constants.%.5d6323.2)]
+// CHECK:STDOUT:     %.loc42_16.1: @Class.G.loc41.%.loc41_40.5 (%.5372ba.4) = splice_inst %tuple.elem0 [template = %.loc42_16.4 (constants.%.5d6323.2)]
+// CHECK:STDOUT:     %.loc42_16.2: %empty_tuple.type = splice_inst %.loc42_16.5 [template = %.loc42_16.6 (constants.%.309)]
 // CHECK:STDOUT:     return %.loc42_16.1 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

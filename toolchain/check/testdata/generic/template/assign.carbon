@@ -74,6 +74,7 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Copyable: type = class_type @Copyable [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %Copyable.Make.type: type = fn_type @Copyable.Make [concrete]
 // CHECK:STDOUT:   %Copyable.Make: %Copyable.Make.type = struct_value () [concrete]
@@ -104,7 +105,8 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:   %.5aa: type = type_of_inst @SetC.%tuple.elem0 [template]
 // CHECK:STDOUT:   %.e0d: %.5aa = splice_inst @SetC.%tuple.elem0 [template]
 // CHECK:STDOUT:   %require_complete.13c: <witness> = require_complete_type %.5aa [template]
-// CHECK:STDOUT:   %.1a0: %.5aa = splice_inst @SetC.%.loc18_7.9 [template]
+// CHECK:STDOUT:   %.1a0: %.5aa = splice_inst @SetC.%.loc18_7.10 [template]
+// CHECK:STDOUT:   %.bfa: %empty_tuple.type = splice_inst @SetC.%.loc18_7.12 [template]
 // CHECK:STDOUT:   %pattern_type.8cd: type = pattern_type %HolderA [concrete]
 // CHECK:STDOUT:   %pattern_type.092: type = pattern_type %HolderB [concrete]
 // CHECK:STDOUT:   %t.param_patt.116: %pattern_type.8cd = ref_param_pattern [concrete]
@@ -130,24 +132,31 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.f43: ref %Copyable = splice_block %.061 {}
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.3d4: ref %Copyable = splice_block %.40b {
 // CHECK:STDOUT:       %.23c: ref %HolderB = specific_inst @SetC.%t.ref, @SetC(%HolderB)
 // CHECK:STDOUT:       %c.ref.1b5: %HolderB.elem.1bf = name_ref c, @HolderB.%field_decl.loc12_36 [concrete = @HolderB.%field_decl.loc12_36]
 // CHECK:STDOUT:       %.40b: ref %Copyable = class_element_access %.23c, element1
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.3b6: ref %Copyable = splice_block %.3d4 {
 // CHECK:STDOUT:       assign @SetC.%.loc18_7.1, @SetC.%Copyable.Make.call
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.a0c: ref %Copyable = splice_block %.3d4 {}
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple.37beae.2: %tuple.type.413 = tuple_value (%inst.splice_block.426619.6, %inst.splice_block.426619.7) [concrete]
-// CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:   %tuple.37beae.2: %tuple.type.413 = tuple_value (%inst.splice_block.426619.7, %inst.splice_block.426619.8) [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.3ab: ref %Copyable = splice_block %.3b6 {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.10: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -180,15 +189,17 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:   %.loc18_4.3: <instruction> = access_member_action %t.ref, c [template]
 // CHECK:STDOUT:   %.loc18_4.4: type = type_of_inst %.loc18_4.3 [template = %.loc18_4.4 (constants.%.872)]
 // CHECK:STDOUT:   %.loc18_4.5: @SetC.%.loc18_4.4 (%.872) = splice_inst %.loc18_4.3 [template = %.loc18_4.5 (constants.%.dcd)]
-// CHECK:STDOUT:   %.loc18_7.5: %tuple.type.413 = assign_action %.loc18_4.2, %Copyable.Make.call [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc18_7.5, element0 [template]
-// CHECK:STDOUT:   %tuple.elem1: <instruction> = tuple_access %.loc18_7.5, element1 [template]
-// CHECK:STDOUT:   %.loc18_7.6: %Copyable = splice_inst %tuple.elem1 [template = %.loc18_7.6 (constants.%.b4a)]
-// CHECK:STDOUT:   %.loc18_7.7: type = type_of_inst %tuple.elem0 [template = %.loc18_7.7 (constants.%.5aa)]
-// CHECK:STDOUT:   %.loc18_7.8: @SetC.%.loc18_7.7 (%.5aa) = splice_inst %tuple.elem0 [template = %.loc18_7.8 (constants.%.e0d)]
-// CHECK:STDOUT:   %require_complete.loc18: <witness> = require_complete_type %.loc18_7.7 [template = %require_complete.loc18 (constants.%require_complete.13c)]
-// CHECK:STDOUT:   %.loc18_7.9: <instruction> = convert_to_category_action %.loc18_7.3, element9 [template]
-// CHECK:STDOUT:   %.loc18_7.10: @SetC.%.loc18_7.7 (%.5aa) = splice_inst %.loc18_7.9 [template = %.loc18_7.10 (constants.%.1a0)]
+// CHECK:STDOUT:   %.loc18_7.6: %tuple.type.413 = assign_action %.loc18_4.2, %Copyable.Make.call [template]
+// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc18_7.6, element0 [template]
+// CHECK:STDOUT:   %tuple.elem1: <instruction> = tuple_access %.loc18_7.6, element1 [template]
+// CHECK:STDOUT:   %.loc18_7.7: %Copyable = splice_inst %tuple.elem1 [template = %.loc18_7.7 (constants.%.b4a)]
+// CHECK:STDOUT:   %.loc18_7.8: type = type_of_inst %tuple.elem0 [template = %.loc18_7.8 (constants.%.5aa)]
+// CHECK:STDOUT:   %.loc18_7.9: @SetC.%.loc18_7.8 (%.5aa) = splice_inst %tuple.elem0 [template = %.loc18_7.9 (constants.%.e0d)]
+// CHECK:STDOUT:   %require_complete.loc18: <witness> = require_complete_type %.loc18_7.8 [template = %require_complete.loc18 (constants.%require_complete.13c)]
+// CHECK:STDOUT:   %.loc18_7.10: <instruction> = convert_to_category_action %.loc18_7.3, element9 [template]
+// CHECK:STDOUT:   %.loc18_7.11: @SetC.%.loc18_7.8 (%.5aa) = splice_inst %.loc18_7.10 [template = %.loc18_7.11 (constants.%.1a0)]
+// CHECK:STDOUT:   %.loc18_7.12: <instruction> = destroy_temporaries_action (%.loc18_7.10, %.loc18_4.3), invalid [template]
+// CHECK:STDOUT:   %.loc18_7.13: %empty_tuple.type = splice_inst %.loc18_7.12 [template = %.loc18_7.13 (constants.%.bfa)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%t.param: ref @SetC.%T.loc17_19.1 (%T.67db0b.2)) {
 // CHECK:STDOUT:   !entry:
@@ -197,11 +208,12 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:     %.loc18_4.2: @SetC.%.loc18_4.4 (%.872) = splice_inst %.loc18_4.3 [template = %.loc18_4.5 (constants.%.dcd)]
 // CHECK:STDOUT:     %Copyable.ref: type = name_ref Copyable, file.%Copyable.decl [concrete = constants.%Copyable]
 // CHECK:STDOUT:     %Make.ref: %Copyable.Make.type = name_ref Make, @Copyable.%Copyable.Make.decl [concrete = constants.%Copyable.Make]
-// CHECK:STDOUT:     %.loc18_7.1: %Copyable = splice_inst %tuple.elem1 [template = %.loc18_7.6 (constants.%.b4a)]
+// CHECK:STDOUT:     %.loc18_7.1: %Copyable = splice_inst %tuple.elem1 [template = %.loc18_7.7 (constants.%.b4a)]
 // CHECK:STDOUT:     %Copyable.Make.call: init %Copyable to %.loc18_7.1 = call %Make.ref()
-// CHECK:STDOUT:     %.loc18_7.2: type = type_of_inst %tuple.elem0 [template = %.loc18_7.7 (constants.%.5aa)]
-// CHECK:STDOUT:     %.loc18_7.3: @SetC.%.loc18_7.7 (%.5aa) = splice_inst %tuple.elem0 [template = %.loc18_7.8 (constants.%.e0d)]
-// CHECK:STDOUT:     %.loc18_7.4: @SetC.%.loc18_7.7 (%.5aa) = splice_inst %.loc18_7.9 [template = %.loc18_7.10 (constants.%.1a0)]
+// CHECK:STDOUT:     %.loc18_7.2: type = type_of_inst %tuple.elem0 [template = %.loc18_7.8 (constants.%.5aa)]
+// CHECK:STDOUT:     %.loc18_7.3: @SetC.%.loc18_7.8 (%.5aa) = splice_inst %tuple.elem0 [template = %.loc18_7.9 (constants.%.e0d)]
+// CHECK:STDOUT:     %.loc18_7.4: @SetC.%.loc18_7.8 (%.5aa) = splice_inst %.loc18_7.10 [template = %.loc18_7.11 (constants.%.1a0)]
+// CHECK:STDOUT:     %.loc18_7.5: %empty_tuple.type = splice_inst %.loc18_7.12 [template = %.loc18_7.13 (constants.%.bfa)]
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -226,15 +238,17 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:   %.loc18_4.3 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc18_4.4 => constants.%Copyable
 // CHECK:STDOUT:   %.loc18_4.5 => <not constant>
-// CHECK:STDOUT:   %.loc18_7.5 => constants.%tuple.37beae.1
+// CHECK:STDOUT:   %.loc18_7.6 => constants.%tuple.37beae.1
 // CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %tuple.elem1 => constants.%inst.splice_block.426619.3
-// CHECK:STDOUT:   %.loc18_7.6 => <not constant>
-// CHECK:STDOUT:   %.loc18_7.7 => constants.%Copyable
-// CHECK:STDOUT:   %.loc18_7.8 => <not constant>
+// CHECK:STDOUT:   %.loc18_7.7 => <not constant>
+// CHECK:STDOUT:   %.loc18_7.8 => constants.%Copyable
+// CHECK:STDOUT:   %.loc18_7.9 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc18 => constants.%complete_type.31e
-// CHECK:STDOUT:   %.loc18_7.9 => constants.%inst.splice_block.426619.4
-// CHECK:STDOUT:   %.loc18_7.10 => <not constant>
+// CHECK:STDOUT:   %.loc18_7.10 => constants.%inst.splice_block.426619.4
+// CHECK:STDOUT:   %.loc18_7.11 => <not constant>
+// CHECK:STDOUT:   %.loc18_7.12 => constants.%inst.splice_block.426619.5
+// CHECK:STDOUT:   %.loc18_7.13 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @SetC(constants.%HolderB) {
@@ -246,17 +260,19 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc17 => constants.%complete_type.298
-// CHECK:STDOUT:   %.loc18_4.3 => constants.%inst.splice_block.426619.5
+// CHECK:STDOUT:   %.loc18_4.3 => constants.%inst.splice_block.426619.6
 // CHECK:STDOUT:   %.loc18_4.4 => constants.%Copyable
 // CHECK:STDOUT:   %.loc18_4.5 => <not constant>
-// CHECK:STDOUT:   %.loc18_7.5 => constants.%tuple.37beae.2
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.6
-// CHECK:STDOUT:   %tuple.elem1 => constants.%inst.splice_block.426619.7
-// CHECK:STDOUT:   %.loc18_7.6 => <not constant>
-// CHECK:STDOUT:   %.loc18_7.7 => constants.%Copyable
-// CHECK:STDOUT:   %.loc18_7.8 => <not constant>
+// CHECK:STDOUT:   %.loc18_7.6 => constants.%tuple.37beae.2
+// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.7
+// CHECK:STDOUT:   %tuple.elem1 => constants.%inst.splice_block.426619.8
+// CHECK:STDOUT:   %.loc18_7.7 => <not constant>
+// CHECK:STDOUT:   %.loc18_7.8 => constants.%Copyable
+// CHECK:STDOUT:   %.loc18_7.9 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc18 => constants.%complete_type.31e
-// CHECK:STDOUT:   %.loc18_7.9 => constants.%inst.splice_block.426619.8
-// CHECK:STDOUT:   %.loc18_7.10 => <not constant>
+// CHECK:STDOUT:   %.loc18_7.10 => constants.%inst.splice_block.426619.9
+// CHECK:STDOUT:   %.loc18_7.11 => <not constant>
+// CHECK:STDOUT:   %.loc18_7.12 => constants.%inst.splice_block.426619.10
+// CHECK:STDOUT:   %.loc18_7.13 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -85,10 +85,11 @@ static auto TypeAsClassDecl(Context& context,
 // `LookupCppMethod` can look into it, or nullptr if the type is not a C++ class
 // or cannot be completed. Completing a class template specialization
 // instantiates it, and an ill-formed instantiation is diagnosed by Clang. A
-// type for which this returns nullptr implements neither
-// `Core.CppRangeForIterate` nor `Core.CppContiguousRange`, the interfaces whose
-// witnesses read members with `LookupCppMethod`. That is not diagnosed, as an
-// incomplete type is not destroyable in `custom_witness.cpp`.
+// type for which this returns nullptr implements none of the interfaces whose
+// witnesses read its members: `Core.CppRangeForIterate`,
+// `Core.CppContiguousRange`, `Core.CppUnsafeDeref` and `Core.Default`. That is
+// not diagnosed, as an incomplete type is not destroyable in
+// `custom_witness.cpp`.
 static auto TryGetCompleteCppClassDecl(Context& context, SemIR::LocId loc_id,
                                        SemIR::ConstantId query_self_const_id)
     -> clang::CXXRecordDecl* {
@@ -207,7 +208,8 @@ static auto BuildCppUnsafeDerefWitness(
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
   auto& clang_sema = context.clang_sema();
 
-  auto* class_decl = TypeAsClassDecl(context, query_self_const_id);
+  auto* class_decl =
+      TryGetCompleteCppClassDecl(context, loc_id, query_self_const_id);
   if (!class_decl) {
     return SemIR::InstId::None;
   }
@@ -251,7 +253,8 @@ static auto BuildDefaultWitness(
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
   auto& clang_sema = context.clang_sema();
 
-  auto* class_decl = TypeAsClassDecl(context, query_self_const_id);
+  auto* class_decl =
+      TryGetCompleteCppClassDecl(context, loc_id, query_self_const_id);
   if (!class_decl) {
     return SemIR::InstId::None;
   }
@@ -282,6 +285,13 @@ static auto BuildCppSubobjectDestroyWitness(
 
   auto* tag_decl = TypeAsTagDecl(context, query_self_const_id);
   if (!tag_decl) {
+    return SemIR::InstId::None;
+  }
+  // The destructor of a class can be looked up only once the class is
+  // complete. An incomplete type is not destroyable.
+  auto self_type_id =
+      context.types().GetTypeIdForTypeConstantId(query_self_const_id);
+  if (!TryToCompleteType(context, self_type_id, loc_id)) {
     return SemIR::InstId::None;
   }
   auto* class_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl);

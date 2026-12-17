@@ -11,7 +11,7 @@ file into an append-only journal (git log holds history). Update this file only
 when landing baseline, scoreboard, or milestone transitions — open PRs'
 `Touches:` lines are the live file lock (rulebook R8).
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 ## Baseline & Upstream Sync
 
@@ -34,7 +34,7 @@ Last updated: 2026-12-16
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| None open | Next lane: test the three witness builders on an uninstantiated C++ class template specialization (action 2) | Not started |
+| None open | Next lane: test whether concrete code reaches the witness built for a value operand when the lookup for the operands as written finds no candidate (action 1) | Not started |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -42,65 +42,31 @@ PR 111 (`065de6b38`), PR 112 (`0b6686afe`), PR 113 (`efbd06eff`), PR 114
 (`770fde569`) and PR 115 (`5f6674835`). Landed on 2026-12-16: PR 118
 (`80460c210`), PR 119 (`662f71def`), PR 120 (`66701a559`), PR 121 (`f26c75974`),
 PR 122 (`a6aaeb358`), PR 123 (`3dad49397`), PR 124 (`dc6213110`), PR 125
-(`5f5f9fa0b`), PR 126 (`1c0f37a4e`) and PR 127 (`0bdfd724b`). The 14
-pull requests opened from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and
-90) were closed unmerged on 2026-12-15, past the 168-hour age cap; work still
-wanted is cut again under the caps (action 6). PR 116 (closed 2026-12-15) and
-PR 117 (closed 2026-12-16) were closed unmerged; their work landed as PRs 118
-to 120.
+(`5f5f9fa0b`), PR 126 (`1c0f37a4e`), PR 127 (`0bdfd724b`) and PR 128
+(`494e12b48`). The 14 pull requests opened from 2026-12-01 to 2026-12-06 (74,
+75, 76, 79 to 88 and 90) were closed unmerged on 2026-12-15, past the 168-hour
+age cap; work still wanted is cut again under the caps (action 6). PR 116
+(closed 2026-12-15) and PR 117 (closed 2026-12-16) were closed unmerged; their
+work landed as PRs 118 to 120.
 
 ## Prioritized Next Actions
 
-1.  **Assignment through `Core.AssignWith`:** steps 1 (PR 101), 2 (PR 105) and
-    3 (PR 106) landed. PR 114 makes `Core.AssignWith` a core interface kind,
-    so a checked generic that requires `Core.Assign` or `Core.AssignWith(U)`
-    accepts a C++ class and calls the `operator=` that C++ selects for a
-    `const` value: copy assignment for a class with the usual ones, or a
-    template `operator=`. A generic without that constraint still assigns a
-    C++ class directly (F-022). PR 120 decides an assignment with
-    template-dependent operands per specific, and destroys the temporaries
-    that this delayed action makes in a cleanup scope of its own. Follow-up:
+1.  **Assignment through `Core.AssignWith`:** landed in PRs 101, 105, 106,
+    114, 120 and 122 to 128 (`git log`; decisions F-022 to F-027). Open:
     upstream's other delayed actions make temporaries while a specific is
     formed, where no cleanup scope is open, so those temporaries are never
-    destroyed; give delayed actions one cleanup scope. Tested (PR 122,
-    `toolchain/lower/testdata/template/var_param_storage_dependent.carbon`): an
-    initializer that depends on the template, such as `T.Make()`, and reaches a
-    by-value parameter of the call that a conversion builds lowers to the same
-    calls as the concrete statement, apart from destruction, for a C++ by-value
-    constructor with a move-only and with a copy-only argument type and for
-    `ImplicitAs.Convert(var self: Self)`, also from inside another template's
-    specific and for two specifics of one template
-    (`var_param_storage_dependent_holdout_lowering.carbon`); an invalid
-    conversion gets one error, at instantiation
-    (`var_param_storage_dependent_holdout.carbon`). Untested: whether concrete
-    code, when the lookup for the operands as written finds no candidate,
-    reaches the witness built for a value operand. PR 124 makes the type-based
-    `LookupCppOperator` a call of `LookupCppOperatorForOperands` with the
-    `AsMappedPRValue` category, so `operators.cpp` has one type-based lookup.
-    PR 125 diagnoses an ambiguous one-operand C++ operator with Clang's unary
-    message, where `FindClangOperator` read a second operand before
-    (`toolchain/check/testdata/interop/cpp/operators/ambiguous_unary.carbon`,
-    concrete and through `Core.Negate`, also prefix `++` concrete, `--` through
-    `Core.Dec` and an ambiguity among built-in candidates). PR 126 reports one
-    error, not two, when an erroneous witness, such as an ambiguous C++
-    operator, meets a `where` rewrite or equivalence on its interface; a
-    mismatch that does not read the erroneous witness is still reported
-    (`ambiguous_unary.carbon`, `type_based_lookup_holdout.carbon`). PR 127
-    reports one error for an assignment to a left operand that is not
-    assignable, and tests `*p = *q` on a forward-declared C++ class
-    (`toolchain/check/testdata/interop/cpp/operators/assign.carbon`). PR 128
-    adds the note "argument passed here" when initializing a `var`
-    parameter fails, which covers a C++ `T&&` parameter such as that of the
-    implicit move `operator=`: the struct-literal error on a C++ aggregate
-    stays at the class and now also marks the right operand (F-027).
-    Open: when initializing a `var` parameter of an imported
-    function fails, the error has no source line of its own; the note marks
-    the argument (`function/call/fail_var_param_note_holdout.carbon`).
-2.  **Witness builders on incomplete C++ classes:** PR 112 landed. The
-    three upstream builders that read members of a class that nothing
-    completes (`BuildCppUnsafeDerefWitness`, `BuildDefaultWitness`,
-    `BuildCppSubobjectDestroyWitness` in `toolchain/check/cpp/impl_lookup.cpp`)
-    need a test on an uninstantiated class template specialization.
+    destroyed; give delayed actions one cleanup scope. Untested: whether
+    concrete code, when the lookup for the operands as written finds no
+    candidate, reaches the witness built for a value operand. When initializing
+    a `var` parameter of an imported function fails, the error has no source
+    line of its own; the note marks the argument
+    (`function/call/fail_var_param_note_holdout.carbon`).
+2.  **Witness builders on incomplete C++ classes:** PR 112 and PR 129 landed.
+    Every C++ witness builder that reads a class's members completes the class
+    first, so a class template specialization that nothing instantiated works
+    and a class that cannot be completed implements none of those interfaces
+    (F-028,
+    `toolchain/check/testdata/interop/cpp/impls/incomplete_class.carbon`).
 3.  **Upstream sync step 2:** merge the 125 commits after `7a3608bab` (observed
     2026-12-15). The merge was recorded as adding `benchmarks.yaml`, which
     rulebook R9 requires to be listed and disabled. `fork/tools/carbonbuild/` is

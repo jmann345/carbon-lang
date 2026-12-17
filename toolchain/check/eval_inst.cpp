@@ -1134,8 +1134,8 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       fn.GetBuiltinFunctionKind(context.sem_ir()) !=
           SemIR::BuiltinFunctionKind::NoOp &&
       fn.virtual_modifier != SemIR::Function::VirtualModifier::Abstract &&
-      // nor a template's specific for a checked-symbolic argument whose
-      // structural requirements wait for a concrete argument; the caller's
+      // Nor is a template's specific for a checked-symbolic argument whose
+      // structural requirements wait for a concrete argument: the caller's
       // specific for that argument requires its definition.
       !SpecificDefersStructuralChecks(context, inst.specific_id)) {
     // This is not an associated function. Those will be required to be defined

@@ -565,7 +565,7 @@ auto EmitRefutableBindingBind(Context& context, Parse::NodeId node_id,
     auto field_ref_id = EmitChoicePayloadFieldAccess(
         context, SemIR::LocId(node_id), scrutinee_id,
         alternative->payload_field_index);
-    // All-binding, `var`-free, struct-free payload trees keep the landed
+    // All-binding, `var`-free, struct-free payload trees keep the plain
     // `LocalPatternMatch` path; trees with expression subpatterns need the
     // match-bind pruning, trees with `var` patterns need its on-demand
     // storage (the frame-indexed lookup is unusable here), and trees with

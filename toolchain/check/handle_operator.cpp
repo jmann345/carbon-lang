@@ -105,17 +105,17 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
 //
 // An assignment to an imported C++ class, struct or union is performed that way
 // too: `BuildBinaryOperator` calls the `operator=` that C++ overload resolution
-// selects for the operands as written. When C++ has no viable candidate, it
-// looks up a `Core.AssignWith` impl, and impl lookup selects the C++ impl
-// described below, which models the right operand as a value, ahead of a
-// Carbon impl. So an `operator=` that C++ selects only for a value, such as one
-// taking `const U&&`, is called for a right operand that is a reference
-// expression, as a generic calls it. The probe is not asked for such a type,
+// selects for the operands as written. The probe is not asked for such a type,
 // so that `operator=` is selected for the operands as written and a temporary
 // right operand is move-assigned. Impl lookup also finds a `Core.AssignWith`
 // impl for such a type, which models the right operand as a value; that is
 // the impl a generic constrained by `Core.Assign` or `Core.AssignWith(U)`
-// uses. C++ lookup needs concrete types, so an assignment in which the type of
+// uses. When C++ has no viable candidate for the operands as written,
+// `BuildBinaryOperator` looks up `Core.AssignWith`, and impl lookup selects
+// that C++ impl ahead of a Carbon impl. So an `operator=` that C++ selects only
+// for a value, such as one taking `const U&&`, is called for a right operand
+// that is a reference expression, and a deleted, inaccessible or ambiguous
+// selection for a value is diagnosed. C++ lookup needs concrete types, so an assignment in which the type of
 // either operand is symbolic is left to the probe. A C++ enum is not such a
 // type: the C++ candidates for its assignment are built-in ones, which the
 // operator import does not build for `=`, and it is assigned directly.

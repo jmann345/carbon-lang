@@ -167,15 +167,16 @@ deliberations are archived in git history at commit `cb7821735`.
     instantiation, where concrete code reports two, because the specific
     attempts no direct assignment after the first.
 -   Amended (2026-12-17, PR 130): the Carbon impl in the first bullet is
-    reached only when C++ also selects no `operator=` for a value right
+    reached only when C++ also has no viable `operator=` for a value right
     operand. When the lookup for the operands as written finds no viable
     candidate, the statement looks up `Core.AssignWith(U)`, and impl lookup
     selects the C++ impl of the PR 114 amendment ahead of any Carbon impl, as
     it does for every core interface with a C++ impl (upstream code; the TODO
     in `LookupCppImpl` to compare type structures). So concrete code calls an
     `operator=(const U&&)` for a right operand that names a variable, which
-    C++ rejects, and a deleted `operator=` selected for a value is one error
-    at the statement. Concrete code and a generic constrained by
+    C++ rejects, and a deleted, inaccessible or ambiguous selection for a
+    value is one error at the statement, in concrete code and when a generic
+    is given the type, and the Carbon impl is not reached. Concrete code and a generic constrained by
     `Core.AssignWith(U)` call the same `operator=` there, and upstream's
     compound assignments have the same two steps (`BuildBinaryOperator`).
     Prune when upstream settles the TODO in `LookupCppImpl` to compare type

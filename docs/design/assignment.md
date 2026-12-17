@@ -288,13 +288,14 @@ Given `var x: T` and `y: U`:
 > `AssignWith(U)` accepts it and calls that `operator=`, also for a temporary
 > argument. A Carbon value is a `const` object to C++, so for a class that
 > declares the usual copy and move assignments this is copy assignment, and a
-> template `operator=` can be selected instead. When C++ has no candidate for
-> the operands as written, the statement looks up `AssignWith(U)`, and that C++
-> impl is selected ahead of a Carbon impl of `AssignWith(U)` for the C++ type:
-> the Carbon impl is called only when C++ selects no `operator=` for a value
-> either. So an `operator=` that takes only `const U&&` is called for a right
-> operand that names a variable, which C++ itself rejects. In a template, an
-> assignment whose left operand or the type of either operand depends on a
+> template `operator=` can be selected instead. When C++ has no viable candidate
+> for the operands as written, the statement looks up `AssignWith(U)`, and that
+> C++ impl is selected ahead of a Carbon impl of `AssignWith(U)` for the C++
+> type: the Carbon impl is called only when C++ has no viable `operator=` for a
+> value either, and a deleted, inaccessible or ambiguous selection for a value
+> is an error. So an `operator=` that takes only `const U&&` is called for a
+> right operand that names a variable, which C++ itself rejects. In a template,
+> an assignment whose left operand or the type of either operand depends on a
 > template parameter is decided when the template is instantiated, by these same
 > rules applied to the specific's operands. Every other assignment is performed
 > directly: the left operand is initialized in place from the right operand,

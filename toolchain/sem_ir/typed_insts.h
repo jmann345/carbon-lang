@@ -810,6 +810,36 @@ struct Deref {
   InstId pointer_id;
 };
 
+// An action, in a template, that destroys the temporaries that the given
+// actions made, at a point where concrete code would destroy them, such as the
+// end of the full-expression that the actions are part of. Which temporaries
+// an action makes is known only once it is performed in a specific.
+struct DestroyTemporariesAction {
+  static constexpr auto Kind =
+      InstKind::DestroyTemporariesAction.Define<Parse::NodeId>(
+          {.ir_name = "destroy_temporaries_action",
+           .expr_category = ActionExprCategory(ExprCategory::Dependent),
+           .constant_kind = InstConstantKind::InstAction,
+           .action_needs_specific_id = true,
+           .is_lowered = false});
+
+  TypeId type_id;
+  // The actions whose temporaries are destroyed, in the order they are
+  // destroyed, which is the reverse of the order they were added. These are
+  // not operands whose values are used, so they are not refined, and they are
+  // not required to dominate this action. They are the keys under which the
+  // actions' temporaries are recorded in a specific; an `AbsoluteInstBlockId`
+  // operand is not replaced by its value when the action is evaluated, as an
+  // `InstBlockId` operand would be, so the keys reach `PerformAction` as they
+  // are.
+  AbsoluteInstBlockId actions_id;
+  // For the end of an operand of a conditional expression, the type of the
+  // operand's value. The temporaries are destroyed only if a value of that
+  // type is a copy, so that it does not refer into them; otherwise checking
+  // the specific reports that this is not supported. `None` elsewhere.
+  TypeInstId value_type_inst_id;
+};
+
 // A reference to the class instance which has `element_id` at index `index`.
 struct EnclosingClassAccess {
   static constexpr auto Kind =

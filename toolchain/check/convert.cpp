@@ -3378,6 +3378,7 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
 
     auto result_id =
         SpliceTemplateStorageArgs(context, loc_id, target, expr_id, action_id);
+    AddActionCleanupIfInFunctionBody(context, action_id, target_type_inst_id);
     return AddSpliceInst(context, result_id, target_type_inst_id);
   }
 

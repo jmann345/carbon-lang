@@ -166,7 +166,6 @@ struct C {
 };
 ''';
 
-// TODO: Destroy the temporary that `T.Make()` makes.
 fn Deduced[template T: type](unused ref a: T) -> auto {
   //@dump-sem-ir-begin
   return T.Make().Get();
@@ -180,7 +179,7 @@ fn F(ref c: Cpp.C) -> i32 {
   return n;
 }
 
-// --- todo_discarded_temporary_not_destroyed.carbon
+// --- discarded_temporary_destroyed.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -199,7 +198,6 @@ fn Concrete() {
   //@dump-sem-ir-end
 }
 
-// TODO: Destroy the temporaries that `T.Make()` makes, as `Concrete` does.
 fn Discard[template T: type](unused ref a: T) {
   //@dump-sem-ir-begin
   T.Make();

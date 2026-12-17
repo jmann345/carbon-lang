@@ -13,8 +13,8 @@ namespace Carbon::Check {
 
 // A Carbon type that has a custom mapping from C++, together with the payload
 // the mapping needs. A struct rather than a bare enum so that a mapping can
-// carry a type argument (fork/slices/plan.md §1.B.1: `std::span<T>` maps to
-// `Core.Slice(T')`, which needs `T`).
+// carry a type argument (`std::span<T>` maps to `Core.Slice(T')`, which needs
+// `T`).
 struct CustomCppTypeMapping {
   enum Kind : uint8_t {
     // None.

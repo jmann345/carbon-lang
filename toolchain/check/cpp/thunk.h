@@ -194,7 +194,7 @@ auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info)
     -> clang::FunctionDecl*;
 
 // Given a callee function, builds the CATCHING C++ thunk for it
-// (docs/design/error_handling.md, "Catching imports"; fork/eh/plan.md §1.B.2):
+// (docs/design/error_handling.md, "Catching imports"):
 // a `noexcept` thunk that calls the callee inside `try`, stores the return
 // value through an out-pointer, and on `catch (...)` stores the primary
 // exception object pointer through a trailing `void**` out-parameter,
@@ -221,7 +221,7 @@ auto GetOrBuildCppCatchingThunkDecl(Context& context, SemIR::LocId loc_id,
 // When the call is the direct operand of a postfix `?`, the callee is
 // fence-required, and its mapped return type does not implement `Core.Try`,
 // the call is emitted through the CATCHING thunk instead and has type
-// `Core.Result(S, Cpp.Exception)` (fork/eh/plan.md D-EH-4, §1.B.1).
+// `Core.Result(S, Cpp.Exception)`.
 auto PerformCppThunkCall(Context& context, SemIR::LocId loc_id,
                          SemIR::FunctionId callee_function_id,
                          llvm::ArrayRef<SemIR::InstId> callee_arg_ids,

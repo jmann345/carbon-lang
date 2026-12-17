@@ -108,7 +108,7 @@ static auto AnyType(clang::QualType /*type*/) -> bool { return true; }
 // integral value `std::dynamic_extent`, which is `static_cast<size_t>(-1)` --
 // all ones -- in every standard library implementation. A static extent
 // (`std::span<T, 3>`) has a different representation (`{T*}` only) and is not
-// mapped (fork/slices/plan.md D-SL-8).
+// mapped.
 static auto DynamicExtent(clang::TemplateArgument arg) -> bool {
   return arg.getKind() == clang::TemplateArgument::Integral &&
          arg.getAsIntegral().isAllOnes();

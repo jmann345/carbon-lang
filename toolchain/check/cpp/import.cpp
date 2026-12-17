@@ -2246,8 +2246,8 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
         &context.emitter(),
         [&](auto& builder) { NoteInCppThunk(builder, loc_id); });
     DefineAsThunkCall(context, loc_id, callee_info, imported_function);
-    // Fork (EH-B, D-UA-7): a potentially-throwing callee must not fall back to
-    // an unfenced direct call
+    // A potentially-throwing callee must not fall back to an unfenced
+    // direct call
     // (docs/design/error_handling.md#the-fenced-boundary-terminate-semantics),
     // so a failed fence-thunk build is an error, not a fallback.
     //
@@ -2368,8 +2368,8 @@ auto ImportFunctionPointerInvoke(
                              .function_id;
     auto& invoke_function = context.functions().Get(result.function_id);
     DefineAsThunkCall(context, loc_id, callee_info, invoke_function);
-    // Fork (EH-B, D-UA-7): the pointer's `__invoke` is fenced through its
-    // thunk (`CreateThunkFunctionDecl`'s `noexcept` spec and `BuildThunkBody`'s
+    // The pointer's `__invoke` is fenced through its thunk
+    // (`CreateThunkFunctionDecl`'s `noexcept` spec and `BuildThunkBody`'s
     // boundary wrap key on `callee_info.function_type`, with no declaration).
     // Lowering calls the pointer DIRECTLY when the thunk is absent
     // (lower/handle_call.cpp, `CppFunctionPointerThunk`), which for a
@@ -2809,11 +2809,10 @@ static auto LookupBuiltinName(Context& context, SemIR::LocId loc_id,
     if (*name == "Exception") {
       // `Cpp.Exception` is the synthesized, file-less representation of a
       // caught C++ exception (docs/design/error_handling.md,
-      // "`Cpp.Exception`"; fork/eh/plan.md D-EH-3): the prelude class
-      // `Core.CppCompat.Exception`, an adapter over the Itanium primary
-      // exception object pointer. `ImportNameFromCpp` reserves this name
-      // before Clang lookup, so a header's own `Exception` never reaches
-      // here.
+      // "`Cpp.Exception`"): the prelude class `Core.CppCompat.Exception`, an
+      // adapter over the Itanium primary exception object pointer.
+      // `ImportNameFromCpp` reserves this name before Clang lookup, so a
+      // header's own `Exception` never reaches here.
       return MakeCppCompatType(context, loc_id, CoreIdentifier::Exception)
           .inst_id;
     }

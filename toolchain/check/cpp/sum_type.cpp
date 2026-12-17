@@ -57,8 +57,8 @@ static auto GetCppClassDecl(Context& context, SemIR::TypeId type_id)
 }
 
 // Returns the Carbon payload type of one C++ alternative, or `None` when it is
-// not admitted: `std::monostate` is `()`, and any other type must map to a
-// type the choice payload rule admits (`IsInSliceChoicePayloadType`, SF-6).
+// not admitted: `std::monostate` is `()`, and any other type must map to a type
+// the choice payload rule admits (`IsInSliceChoicePayloadType`).
 static auto MapAlternative(Context& context, SemIR::LocId loc_id,
                            clang::QualType type) -> SemIR::TypeId {
   if (IsStdMonostate(type)) {
@@ -145,10 +145,10 @@ auto GetCppSumType(Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id)
   }
   llvm::SmallVector<SemIR::InstId> arg_ids;
   for (auto [index, alternative] : llvm::enumerate(mapping.alternative_types)) {
-    // A qualified or reference alternative has no by-value payload (SV-1
-    // D-SV-3): `std::variant<const int, double>`, `std::variant<int&>`. Two
-    // C++ classes would otherwise share one sum type, and the reverse
-    // conversion could reach only one of them.
+    // A qualified or reference alternative has no by-value payload:
+    // `std::variant<const int, double>`, `std::variant<int&>`. Two C++ classes
+    // would otherwise share one sum type, and the reverse conversion could
+    // reach only one of them.
     if (alternative.hasQualifiers() || alternative->isReferenceType()) {
       result.reason = CppSumType::QualifiedAlternative;
       result.bad_alternative = index;
@@ -256,8 +256,8 @@ auto DiagnoseCppSumTypeNotMapped(Context& context, SemIR::LocId loc_id,
   builder.Emit();
 }
 
-// Returns whether `value_id` is a VA-1 pack element, or is projected from one
-// by the element, field and category steps of a conversion.
+// Returns whether `value_id` is a pack element, or is projected from one by the
+// element, field and category steps of a conversion.
 static auto IsPackElementOrProjection(Context& context, SemIR::InstId value_id)
     -> bool {
   while (value_id.has_value()) {
@@ -288,14 +288,14 @@ static auto IsPackElementOrProjection(Context& context, SemIR::InstId value_id)
 
 // Returns whether a branching conversion can be built at `loc_id`, and emits a
 // TODO when it cannot. It cannot outside a function body -- a file-scope
-// initializer (W-036's limit, which every branching expression shares) or a
-// conversion that a template defers to its instantiation, which is performed
-// outside any function body -- nor where the conversion has no source
-// expression to attribute its blocks to. These are limits of the toolchain, not
-// of the types, so a non-diagnosing caller does not test them: an `overload fn`
-// probe accepts the pair, and the committed call emits the TODO, so which
-// member a call selects does not depend on where the call is. `value_id` is the
-// value converted, if any.
+// initializer (a limit that every branching expression shares) or a conversion
+// that a template defers to its instantiation, which is performed outside any
+// function body -- nor where the conversion has no source expression to
+// attribute its blocks to. These are limits of the toolchain, not of the types,
+// so a non-diagnosing caller does not test them: an `overload fn` probe accepts
+// the pair, and the committed call emits the TODO, so which member a call
+// selects does not depend on where the call is. `value_id` is the value
+// converted, if any.
 static auto CanBuildBranches(Context& context, SemIR::LocId loc_id,
                              SemIR::InstId value_id) -> bool {
   if (!context.scope_stack().IsInFunctionScope()) {
@@ -312,8 +312,8 @@ static auto CanBuildBranches(Context& context, SemIR::LocId loc_id,
                  "with no source expression");
     return false;
   }
-  // A pack element (VA-1) is converted in a block that runs once per element
-  // -- an expansion body, or convert.cpp `ConvertPackToPack` -- and is one
+  // A pack element is converted in a block that runs once per element -- an
+  // expansion body, or convert.cpp `ConvertPackToPack` -- and is one
   // straight-line block, which cannot hold branches. The value is the element,
   // or what a tuple, struct, array, class or adapter conversion projects from
   // it.
@@ -720,10 +720,10 @@ static auto ClassifyCarbonSumType(Context& context, SemIR::TypeId type_id)
   return name->starts_with("StdVariant") ? 2 : 0;
 }
 
-// The `Core.CppCompat.StdOptional(T)` bridge of a `Core.Optional(T)` (SV-1,
-// F-020): the choice that a `Core.Optional(T)` converts through to and from a
-// C++ `std::optional<T'>`, by value, through `HasValue()` and `Get()`. It is
-// not a `match` view (DR-1 D-DR-15, W-322: retired under R32 (d)).
+// The `Core.CppCompat.StdOptional(T)` bridge of a `Core.Optional(T)`: the
+// choice that a `Core.Optional(T)` converts through to and from a C++
+// `std::optional<T'>`, by value, through `HasValue()` and `Get()`. It is not a
+// `match` view.
 struct CoreOptionalView {
   enum Status : uint8_t {
     // The type is not a `Core.Optional` specific.
@@ -733,7 +733,7 @@ struct CoreOptionalView {
     // Its payload type is symbolic: the bridge's payload check would happen
     // only at monomorphization, so it is not formed.
     SymbolicPayload,
-    // Its payload type is not a 0.1 choice payload type (SF-6).
+    // Its payload type is not a 0.1 choice payload type.
     PayloadNotAdmitted,
   };
   Status status = NotCoreOptional;
@@ -804,8 +804,8 @@ static auto GetCoreOptionalView(Context& context, SemIR::LocId loc_id,
   if (view.status != CoreOptionalView::Mapped) {
     return view;
   }
-  // The payload is admitted, so forming `StdOptional(T)` cannot fail SF-6's
-  // per-specific check.
+  // The payload is admitted, so forming `StdOptional(T)` cannot fail the scalar
+  // choice-payload rule's per-specific check.
   view.view_type_id = FormCarbonSumType(
       context, loc_id, GetCarbonSumTypeName(/*is_optional=*/true, 1),
       {context.types().GetTypeInstId(view.payload_type_id)});

@@ -399,9 +399,9 @@ static auto ConvertAggregateElement(
   }
 
   // If we're performing a conversion rather than an initialization, we won't
-  // have or need a target. Fork (SV-1): the element conversion inherits the
-  // aggregate conversion's `diagnose`, so that a conversion a caller only tests
-  // (an `overload fn` probe) tests its elements without diagnosing either.
+  // have or need a target. The element conversion inherits the aggregate
+  // conversion's `diagnose`, so that a conversion a caller only tests (an
+  // `overload fn` probe) tests its elements without diagnosing either.
   ConversionTarget target = {
       .kind = kind, .type_id = target_elem_type, .diagnose = diagnose};
   if (!target.is_initializer()) {
@@ -727,13 +727,13 @@ static auto ConvertTupleToArray(Context& context, SemIR::LocId loc_id,
                                     .dest_id = return_slot_arg_id});
 }
 
-// Fork (VA-1, D-VA-3): converts the pack literal of a call's run of arguments
-// to the value of the pack that it initializes. Each argument is converted to
-// a value of the element type, and a pack value holds its elements' values as
-// they are, so no element is copied: "the Nth iteration of the pack expansion
-// will initialize the Nth element of the named pack from the Nth scrutinee"
-// (docs/design/variadics.md, "Pack expansion patterns"). This only converts
-// the type, and produces a value.
+// Converts the pack literal of a call's run of arguments to the value of the
+// pack that it initializes. Each argument is converted to a value of the
+// element type, and a pack value holds its elements' values as they are, so no
+// element is copied: "the Nth iteration of the pack expansion will initialize
+// the Nth element of the named pack from the Nth scrutinee"
+// (docs/design/variadics.md, "Pack expansion patterns"). This only converts the
+// type, and produces a value.
 static auto ConvertPackLiteralToPack(Context& context,
                                      SemIR::PackLiteral literal,
                                      SemIR::PackType pack_type,
@@ -748,8 +748,8 @@ static auto ConvertPackLiteralToPack(Context& context,
   llvm::SmallVector<SemIR::InstId> value_ids;
   value_ids.reserve(elements.size());
   for (auto [index, element_id] : llvm::enumerate(elements)) {
-    // Fork (VA-2): the `index`th element of a pack of different types has the
-    // `index`th type of its pack of types.
+    // The `index`th element of a pack of different types has the `index`th type
+    // of its pack of types.
     auto element_type_id = GetPackElementTypeId(context, pack_type, index);
     auto converted_id = Convert(context, SemIR::LocId(element_id), element_id,
                                 {.kind = ConversionTarget::Value,
@@ -785,20 +785,20 @@ static auto HasCleanupsBesidesActionsSince(Context& context,
   return false;
 }
 
-// Fork (VA-1, D-VA-3): converts a pack value of type `«U; N»`, such as the
-// value of a pack expansion argument, to `«T; N»` when `U` converts to `T`
-// (docs/design/variadics.md, "Expansion convertibility"). The result is a pack
-// expansion whose body converts the source's element at the pack index; like
-// the argument's own expansion, it runs once per element. This only converts
-// the type, and produces a value.
+// Converts a pack value of type `«U; N»`, such as the value of a pack expansion
+// argument, to `«T; N»` when `U` converts to `T` (docs/design/variadics.md,
+// "Expansion convertibility"). The result is a pack expansion whose body
+// converts the source's element at the pack index; like the argument's own
+// expansion, it runs once per element. This only converts the type, and
+// produces a value.
 static auto ConvertPackToPack(Context& context, SemIR::LocId loc_id,
                               SemIR::PackType src_type,
                               SemIR::PackType target_type,
                               SemIR::InstId value_id, ConversionTarget target)
     -> SemIR::InstId {
   SemIR::LocId value_loc_id(value_id);
-  // Fork (VA-2, RR1-1-M1): a compile-time pack that deduction converts is a
-  // constant with no location of its own; its conversion is the call's.
+  // A compile-time pack that deduction converts is a constant with no location
+  // of its own; its conversion is the call's.
   if (!context.insts().GetCanonicalLocId(value_id).has_value()) {
     value_loc_id = loc_id;
   }
@@ -816,8 +816,7 @@ static auto ConvertPackToPack(Context& context, SemIR::LocId loc_id,
       context, value_loc_id,
       {.type_id =
            GetSingletonType(context, SemIR::IntLiteralType::TypeInstId)});
-  // Fork (VA-2): the element types of a pack of different types depend on
-  // the pack index.
+  // The element types of a pack of different types depend on the pack index.
   auto src_element_type_id =
       GetPackElementType(context, value_loc_id, src_type);
   auto target_element_type_id =
@@ -838,8 +837,8 @@ static auto ConvertPackToPack(Context& context, SemIR::LocId loc_id,
   if (result_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
   }
-  // Fork (VA-1, D-VA-6): a temporary in an element conversion would need to be
-  // destroyed once per element.
+  // A temporary in an element conversion would need to be destroyed once per
+  // element.
   if (needs_cleanup) {
     if (target.diagnose) {
       context.TODO(value_loc_id,
@@ -847,11 +846,11 @@ static auto ConvertPackToPack(Context& context, SemIR::LocId loc_id,
     }
     return SemIR::ErrorInst::InstId;
   }
-  // Fork (VA-2, RR1-1-M1): a compile-time pack of types or facets, such as
-  // the pack `T` of `[... each T: I & J]` that deduction converts to the type
-  // of a callee's or an impl's `[... each U: I]`, converts as a facet does to
-  // a facet type, to a compile-time pack: the pack of facets whose element is
-  // the element conversion checked above, which is a constant.
+  // A compile-time pack of types or facets, such as the pack `T` of
+  // `[... each T: I & J]` that deduction converts to the type of a callee's or
+  // an impl's `[... each U: I]`, converts as a facet does to a facet type, to a
+  // compile-time pack: the pack of facets whose element is the element
+  // conversion checked above, which is a constant.
   if (context.constant_values().Get(value_id).is_constant() &&
       context.constant_values().Get(result_id).is_constant() &&
       context.types().Is<SemIR::FacetType>(src_element_type_id) &&
@@ -883,13 +882,13 @@ static auto ConvertFunctionToCppPointer(
        .function_id = src_type.function_id});
 }
 
-// Fork (VA-2, D-VA2-9): initializes a tuple of one pack segment of type
-// `dest_pack` from `value_id`, a tuple of one segment of type `src_pack`, or
-// the literal of one pack whose elements `literal` holds: "`...` in a tuple
-// literal behaves like a series of comma-separated tuple elements"
-// (docs/design/variadics.md, "Pack expansion expressions and statements"), so
-// each element of the destination is initialized from the source's element at
-// the pack index, once per element, by the element type's own initialization.
+// Initializes a tuple of one pack segment of type `dest_pack` from `value_id`,
+// a tuple of one segment of type `src_pack`, or the literal of one pack whose
+// elements `literal` holds: "`...` in a tuple literal behaves like a series of
+// comma-separated tuple elements" (docs/design/variadics.md, "Pack expansion
+// expressions and statements"), so each element of the destination is
+// initialized from the source's element at the pack index, once per element, by
+// the element type's own initialization.
 static auto InitializeTupleSegment(Context& context, SemIR::PackType src_pack,
                                    SemIR::PackType dest_pack,
                                    SemIR::InstId value_id,
@@ -934,8 +933,8 @@ static auto InitializeTupleSegment(Context& context, SemIR::PackType src_pack,
                           .storage_access_block = &elem_storage_block,
                           .diagnose = target.diagnose});
   elem_storage_block.InsertHere();
-  // Fork (VA-1, D-VA-6): the body runs as one straight-line block per element,
-  // with no temporary to destroy.
+  // The body runs as one straight-line block per element, with no temporary to
+  // destroy.
   bool is_straight_line =
       context.inst_block_stack().is_current_block_reachable() &&
       context.inst_block_stack().PeekOrAdd() == body_block_id;
@@ -984,13 +983,13 @@ static auto ConvertTupleToTuple(Context& context, SemIR::LocId loc_id,
     value_id = MaterializeIfInitializer(context, loc_id, value_id);
   }
 
-  // Fork (VA-2, D-VA2-9): a tuple of one pack segment converts to a tuple of
-  // the same one segment, whose elements are as many as the segment's arity:
-  // it is initialized by one pack segment initialization, and its value is
-  // converted element by element below, its one element being the pack.
-  // Matching a segment with other elements or with another arity, "merging"
-  // segments (docs/design/variadics.md, "Typechecking pattern matches"), is
-  // not implemented.
+  // A tuple of one pack segment converts to a tuple of the same one segment,
+  // whose elements are as many as the segment's arity: it is initialized by one
+  // pack segment initialization, and its value is converted element by element
+  // below, its one element being the pack. Matching a segment with other
+  // elements or with another arity, "merging" segments
+  // (docs/design/variadics.md, "Typechecking pattern matches"), is not
+  // implemented.
   auto is_segment = [&](SemIR::InstId elem_type_id) {
     return sem_ir.insts().Is<SemIR::PackType>(elem_type_id);
   };
@@ -1122,8 +1121,8 @@ static auto ConvertTupleToType(Context& context, SemIR::LocId loc_id,
         tuple_inst_id =
             GetOrAddInstWithSpecificConstantValue(context, tuple_inst_id);
       }
-      // Fork (VA-2): a segment that is a compile-time pack of types or
-      // facets, `... each T`, is the type segment `...⟬each T⟭`.
+      // A segment that is a compile-time pack of types or facets, `... each T`,
+      // is the type segment `...⟬each T⟭`.
       if (auto pack_type = context.types().TryGetAs<SemIR::PackType>(
               context.insts().Get(tuple_inst_id).type_id())) {
         type_inst_ids.push_back(context.types().GetTypeInstId(
@@ -2174,9 +2173,10 @@ static auto CanRemoveQualifiers(SemIR::TypeQualifiers quals,
 
 // Diagnoses a failed conversion of `expr_id` to the facet type
 // `target_type_id`. `query_self_const_id` is the self that impl lookup was
-// queried with; fork (SC-1, fork/structural/plan.md D-SC-9): the error carries
-// notes explaining the first unsatisfied structural requirement of a
-// `template constraint`, if that is why lookup failed.
+// queried with. The error carries notes explaining the first unsatisfied
+// structural requirement of a `template constraint`, if that is why lookup
+// failed (docs/design/generics/template_constraints.md, "Diagnostics: no
+// SFINAE").
 static auto DiagnoseConversionFailureToConstraintValue(
     Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
     SemIR::ConstantId query_self_const_id, SemIR::TypeId target_type_id)
@@ -2376,9 +2376,8 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
         if ((removed_quals & SemIR::TypeQualifiers::MaybeUnformed) !=
                 SemIR::TypeQualifiers::None &&
             category == SemIR::ExprCategory::Value) {
-          // Fork (OP-2, fork/optional2/plan.md D-OP2-2, W-171): the
-          // `MaybeUnformed(T)` operand's representation is the one that can be
-          // a pointer when the two differ, so the CHECK below tests it.
+          // The `MaybeUnformed(T)` operand's representation is the one that can
+          // be a pointer when the two differ, so the CHECK below tests it.
           auto unformed_value_rep =
               SemIR::ValueRepr::ForType(context.sem_ir(), value_type_id);
           auto value_rep =
@@ -2477,17 +2476,17 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
     }
   }
 
-  // Fork (VA-1, D-VA-3): a call's pack literal of types (T1, T2, ..., Tn)
-  // converts to the pack «T; n» if each Ti converts to T, and a pack «U; N»
-  // converts to «T; N» if U converts to T.
+  // A call's pack literal of types (T1, T2, ..., Tn) converts to the pack «T;
+  // n» if each Ti converts to T, and a pack «U; N» converts to «T; N» if U
+  // converts to T.
   if (auto target_pack_type = target_type_inst.TryAs<SemIR::PackType>()) {
     if (auto literal = value.TryAs<SemIR::PackLiteral>()) {
       return ConvertPackLiteralToPack(context, *literal, *target_pack_type,
                                       value_id, target);
     }
-    // Fork (VA-2): a pack value of known arity, such as a compile-time pack of
-    // types deduced for `T` in `[... each T: I]`, converts element by
-    // element, so that a pack of constants converts to a pack of constants.
+    // A pack value of known arity, such as a compile-time pack of types deduced
+    // for `T` in `[... each T: I]`, converts element by element, so that a pack
+    // of constants converts to a pack of constants.
     if (auto pack_value = value.TryAs<SemIR::PackValue>();
         pack_value && sem_ir.GetZExtIntValue(target_pack_type->arity_id)) {
       auto elements = sem_ir.inst_blocks().Get(pack_value->elements_id);
@@ -2527,10 +2526,10 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
     }
   }
 
-  // Fork (SV-1, F-020): a C++ `std::optional` or `std::variant` converts by
-  // value to its `Core.CppCompat` sum type (and a `std::optional` to the
-  // `Core.Optional` of its payload), and those back to it. A non-diagnosing
-  // conversion, which the caller only tests, builds no control flow.
+  // A C++ `std::optional` or `std::variant` converts by value to its
+  // `Core.CppCompat` sum type (and a `std::optional` to the `Core.Optional` of
+  // its payload), and those back to it. A non-diagnosing conversion, which the
+  // caller only tests, builds no control flow.
   if (auto sum_id = TryConvertCppSumType(context, loc_id, value_id,
                                          target.type_id, target.diagnose);
       sum_id.has_value()) {
@@ -2701,12 +2700,12 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       if (lookup_result.has_error_value()) {
         return SemIR::ErrorInst::InstId;
       } else {
-        // Fork (SC-1, W-139; D-SC-19): the structural requirements of a
-        // template-dependent self were deferred, so the conversion is
-        // performed again, as an action, in each specific of the enclosing
-        // generic, where the self is concrete and a failure is diagnosed. A
-        // delayed action adds none: its specific's concrete counterparts
-        // perform it again (`Context::delayed_action_depth`).
+        // The structural requirements of a template-dependent self were
+        // deferred, so the conversion is performed again, as an action, in each
+        // specific of the enclosing generic, where the self is concrete and a
+        // failure is diagnosed. A delayed action adds none: its specific's
+        // concrete counterparts perform it again
+        // (`Context::delayed_action_depth`).
         if (target.diagnose &&
             context.constant_values().GetDependence(
                 sem_ir.constant_values().Get(type_inst_id)) ==
@@ -3388,7 +3387,7 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
                  .storage_access_block_id = storage_access_block_id,
                  .in_place = SemIR::BoolValue::From(
                      target.kind == ConversionTarget::InPlaceInitializing)})});
-    // Fork (VA-2, D-VA2-14): the action was refused.
+    // The action was refused.
     if (action_id == SemIR::ErrorInst::InstId) {
       return action_id;
     }
@@ -3446,16 +3445,16 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
   return SemIR::InstId::None;
 }
 
-// Fork (SC-1, fork/structural/plan.md D-SC-20 as amended at fill rounds 4 to
-// 7): a value or an initializer that names or holds a `template constraint`
+// A value or an initializer that names or holds a `template constraint`
 // requirement, by its type or as a bound method, is refused
-// (`CheckValueIsNotStructuralRequirement`). A reference kept a reference reads
-// no value, as taking its address does not, and is not refused: bound to a
-// `ref` parameter or binding (the callee's own `ref self` and the storage of a
-// `var` pattern or parameter included), used as a member access base, or
-// discarded. So a class, tuple, struct or array with an element of a
-// requirement's type is destroyed through the `ref self` of its synthesized
-// `Destroy.Op` (custom_witness.cpp `MakeSubobjectDestroyOpBody`).
+// (`CheckValueIsNotStructuralRequirement`;
+// docs/design/generics/template_constraints.md, "Name lookup"). A reference
+// kept a reference reads no value, as taking its address does not, and is not
+// refused: bound to a `ref` parameter or binding (the callee's own `ref self`
+// and the storage of a `var` pattern or parameter included), used as a member
+// access base, or discarded. So a class, tuple, struct or array with an element
+// of a requirement's type is destroyed through the `ref self` of its
+// synthesized `Destroy.Op` (custom_witness.cpp `MakeSubobjectDestroyOpBody`).
 static auto CheckConversionIsNotOfStructuralRequirement(
     Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
     ConversionTarget::Kind kind, bool diagnose) -> bool {
@@ -3486,7 +3485,7 @@ static auto CheckConversionIsNotOfStructuralRequirement(
 auto PerformAction(Context& context, SemIR::LocId loc_id,
                    SemIR::ConvertAction action) -> SemIR::InstId {
   const auto& target_bundle = context.bundles().Get(action.target_id);
-  // Fork (SC-1, D-SC-20): as in `Convert`.
+  // As in `Convert`.
   if (!CheckConversionIsNotOfStructuralRequirement(
           context, loc_id, action.inst_id,
           ConversionTarget::Kind(target_bundle.conversion_kind.index),
@@ -3513,7 +3512,7 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
 
 auto PerformAction(Context& context, SemIR::LocId loc_id,
                    SemIR::ConvertToCategoryAction action) -> SemIR::InstId {
-  // Fork (SC-1, D-SC-20): as in `Convert`.
+  // As in `Convert`.
   if (!CheckConversionIsNotOfStructuralRequirement(
           context, loc_id, action.inst_id,
           ConversionTarget::Kind(action.conversion_kind.index),
@@ -3534,7 +3533,7 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
 
 auto PerformAction(Context& context, SemIR::LocId loc_id,
                    SemIR::ConvertToValueAction action) -> SemIR::InstId {
-  // Fork (SC-1, D-SC-20): as in `Convert`.
+  // As in `Convert`.
   if (!CheckValueIsNotStructuralRequirement(context, loc_id, action.inst_id,
                                             /*diagnose=*/true)) {
     return SemIR::ErrorInst::InstId;
@@ -3669,9 +3668,10 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
     return SemIR::ErrorInst::InstId;
   }
 
-  // An `overload fn` set is only usable as the callee of a call (F-009,
-  // D-OV-4 step 6): whatever the target, converting the set value is an error.
-  // The callee of a call never passes through here, so calls are unaffected.
+  // An `overload fn` set is only usable as the callee of a call
+  // (docs/design/functions_overloading.md, "Naming an overload set"): whatever
+  // the target, converting the set value is an error. The callee of a call
+  // never passes through here, so calls are unaffected.
   if (auto overload_set_type =
           sem_ir.types().TryGetAsIfValid<SemIR::OverloadSetType>(
               sem_ir.insts().Get(expr_id).type_id())) {
@@ -3688,12 +3688,11 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
     return SemIR::ErrorInst::InstId;
   }
 
-  // Fork (SC-1, fork/structural/plan.md D-SC-20 as amended at fill rounds 4
-  // to 7): a value or an initializer that names or holds a `template
-  // constraint` requirement is refused, and a reference kept a reference is
-  // not (`CheckConversionIsNotOfStructuralRequirement`). A template replays
-  // this check when it converts at instantiation (the `PerformAction`
-  // overloads above).
+  // A value or an initializer that names or holds a `template constraint`
+  // requirement is refused, and a reference kept a reference is not
+  // (`CheckConversionIsNotOfStructuralRequirement`). A template replays this
+  // check when it converts at instantiation (the `PerformAction` overloads
+  // above).
   if (!CheckConversionIsNotOfStructuralRequirement(
           context, loc_id, expr_id, target.kind, target.diagnose)) {
     return SemIR::ErrorInst::InstId;

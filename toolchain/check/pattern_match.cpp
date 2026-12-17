@@ -100,8 +100,7 @@ struct LocalState {
   // the arm pops before the bind pass runs (see `DoVarPreWorkImpl`). `let`
   // and `var` behavior is unchanged when this is false.
   bool in_match_case_bind = false;
-  // Whether the pattern match is the initializer of a global `let` or `var`
-  // (upstream d50576ca1).
+  // Whether the pattern match is the initializer of a global `let` or `var`.
   bool in_global_init;
 };
 
@@ -463,12 +462,12 @@ static auto InsertHere(Context& context, SemIR::ExprRegionId region_id)
 
 // The shared representation walk behind the choice-scrutinee queries below:
 // if `type_id` is a complete choice class type — entity truth via
-// `Class::is_choice` — whose object representation upholds the F-007k
-// storage contract (a `StructType` whose field 0 is `.discriminant`),
-// returns the discriminant field's type, whatever that type is; returns
-// nullopt otherwise, including for the error-recovery repr of a choice all
-// of whose payloads were rejected (its object repr is the error type, not a
-// `StructType`).
+// `Class::is_choice` — whose object representation has the choice storage
+// layout (a `StructType` whose field 0 is `.discriminant`;
+// docs/design/unions.md, "Relationship to choice types"), returns the
+// discriminant field's type, whatever that type is; returns nullopt otherwise,
+// including for the error-recovery repr of a choice all of whose payloads were
+// rejected (its object repr is the error type, not a `StructType`).
 static auto GetChoiceDiscriminantFieldType(Context& context,
                                            SemIR::TypeId type_id)
     -> std::optional<SemIR::TypeId> {
@@ -512,9 +511,9 @@ auto IsMatchableChoiceType(Context& context, SemIR::TypeId type_id) -> bool {
     return false;
   }
   // Two or more alternatives dispatch on an integer discriminant; fewer than
-  // two have the empty-tuple discriminant field (handle_choice.cpp) —
-  // nothing to test at dispatch, but a matchable scrutinee (W-068). Any
-  // other field type is not a shape `handle_choice.cpp` produces; fail safe.
+  // two have the empty-tuple discriminant field (handle_choice.cpp) — nothing
+  // to test at dispatch, but a matchable scrutinee. Any other field type is not
+  // a shape `handle_choice.cpp` produces; fail safe.
   return context.types().TryGetIntTypeInfo(*disc_type_id).has_value() ||
          *disc_type_id == GetTupleType(context, {});
 }
@@ -623,12 +622,12 @@ auto MatchCaseAlternativePatternMatch(Context& context,
 
   if (!disc_type_id) {
     // A single-alternative choice: its discriminant is the empty tuple
-    // (handle_choice.cpp), so there is nothing to test (W-068) and any
-    // payload conditions are the arm's whole condition — the one
-    // alternative is always active, so its payload region reads are total
-    // without a dominating discriminant test. The binding extraction in
-    // the arm's bind pass (`EmitCaseArmTestAndBind`, handle_match.cpp)
-    // stays real. The scrutinee gate admits only choice shapes here.
+    // (handle_choice.cpp), so there is nothing to test and any payload
+    // conditions are the arm's whole condition — the one alternative is always
+    // active, so its payload region reads are total without a dominating
+    // discriminant test. The binding extraction in the arm's bind pass
+    // (`EmitCaseArmTestAndBind`, handle_match.cpp) stays real. The scrutinee
+    // gate admits only choice shapes here.
     CARBON_CHECK(IsMatchableChoiceType(context, scrutinee_type_id),
                  "Alternative pattern with non-choice scrutinee");
     if (!payload_is_refutable) {
@@ -653,9 +652,9 @@ auto MatchCaseAlternativePatternMatch(Context& context,
   // payload-region read and compare is strictly dominated by the
   // discriminant test: the payload region of a non-active alternative is
   // uninitialized storage, and a hoisted load would feed poison to a branch
-  // (W-008 plan §4 R-2 — the dominance is correctness, not style). The
-  // discriminant's failure edge carries `false` to the merge block, so the
-  // arm's condition stays a single bool.
+  // (the dominance is correctness, not style). The discriminant's failure edge
+  // carries `false` to the merge block, so the arm's condition stays a single
+  // bool.
   CARBON_CHECK(alternative.payload_field_index >= 0,
                "Refutable payload without payload field");
   auto false_id = MakeBoolLiteral(context, SemIR::LocId(case_node_id),
@@ -1084,9 +1083,9 @@ auto EmitChoicePayloadFieldAccess(Context& context, SemIR::LocId loc_id,
 // `BranchIf`/`block_arg` shape of the `and` operator
 // (handle_operator.cpp), built after every condition was emitted eagerly
 // into the entry block. This is observationally equivalent to the design's
-// left-to-right short-circuit because in-slice element reads are total and
-// in-slice case expressions are constants (W-008 plan §2.1(a); recorded
-// approximation, re-examined when either premise falls).
+// left-to-right short-circuit because the supported element reads are total and
+// the supported case expressions are constants (an approximation, to be
+// re-examined when either premise falls).
 static auto FoldMatchCaseConditions(Context& context, Parse::NodeId node_id,
                                     llvm::ArrayRef<SemIR::InstId> cond_ids)
     -> SemIR::InstId {
@@ -1448,12 +1447,12 @@ auto MatchContext::DoMatchCaseExprPattern(
                        context_.types().GetUnqualifiedType(scrutinee_type_id),
                    "Alternative constant type differs from scrutinee type");
       if (!case_context.alternative) {
-        // An alternative without name-to-index metadata, such as in a
-        // generic context, is out of slice; see decision-log W5-S1. The
-        // scrutinee gate rejects those shapes already, so this is
-        // defense-in-depth: diagnose rather than crash. Named for the
-        // pattern, not the scrutinee: the scrutinee passed its gate, and it
-        // is this case pattern's alternative that has no usable shape.
+        // An alternative without name-to-index metadata, such as in a generic
+        // context, is not supported yet. The scrutinee gate rejects those
+        // shapes already, so this is defense-in-depth: diagnose rather than
+        // crash. Named for the pattern, not the scrutinee: the scrutinee passed
+        // its gate, and it is this case pattern's alternative that has no
+        // usable shape.
         context_.TODO(
             case_node_id,
             "match case pattern on unsupported choice alternative shape");
@@ -1464,8 +1463,8 @@ auto MatchContext::DoMatchCaseExprPattern(
           GetChoiceDiscriminantType(context_, scrutinee_type_id);
       if (!disc_type_id) {
         // A single-alternative choice has the empty-tuple discriminant —
-        // nothing to test, so the arm is always taken (W-068), the same
-        // constant-true condition an irrefutable binding arm contributes.
+        // nothing to test, so the arm is always taken, the same constant-true
+        // condition an irrefutable binding arm contributes.
         return MakeBoolLiteral(context_, SemIR::LocId(case_node_id),
                                SemIR::BoolValue::True);
       }
@@ -1477,15 +1476,15 @@ auto MatchContext::DoMatchCaseExprPattern(
         context_.types().GetUnqualifiedType(result_type_id) ==
             context_.types().GetUnqualifiedType(scrutinee_type_id)) {
       // For example `case IntResult.Failure`: only the leading-dot spelling is
-      // in-slice (SF-4); the qualified form is a recorded work item.
+      // supported; the qualified form is not implemented yet.
       context_.TODO(introducer_node_id,
                     "qualified alternative pattern in match case");
       return SemIR::InstId::None;
     }
-    // Any other expression pattern against a choice scrutinee — for
-    // example `case 5` — names no alternative of the scrutinee's choice
-    // type. The design compares it with `==`, which in-slice choices do
-    // not implement (W-008 plan §1.3); it stays behind a dedicated TODO.
+    // Any other expression pattern against a choice scrutinee — for example
+    // `case 5` — names no alternative of the scrutinee's choice type. The
+    // design compares it with `==`, which the supported choices do not
+    // implement; it stays behind a dedicated TODO.
     context_.TODO(introducer_node_id,
                   "match case expression pattern on a choice scrutinee that "
                   "is not an alternative");
@@ -1497,34 +1496,29 @@ auto MatchContext::DoMatchCaseExprPattern(
   // scrutinee.
   if (context_.insts().Get(result_id).type_id() == SemIR::ErrorInst::TypeId &&
       pattern_id != match_case_state.root_pattern_id) {
-    // A NON-ROOT pattern expression failed to check; a diagnostic was
-    // already produced (for example a payload designator without `.Self`).
-    // The errored leaf poisons the arm's condition and checking continues.
-    // A ROOT case expression must instead fall through to the
-    // constant-integer TODO below, which aborts checking — the pre-W8a
-    // behavior operators/fail_question.carbon pins.
+    // A non-root pattern expression failed to check; a diagnostic was already
+    // produced (for example a payload designator without `.Self`). The errored
+    // leaf poisons the arm's condition and checking continues. A root case
+    // expression must instead fall through to the constant-integer TODO below,
+    // which aborts checking — the behavior operators/fail_question.carbon pins.
     InsertHere(context_, expr_pattern.expr_region_id);
     return SemIR::ErrorInst::InstId;
   }
 
   // Any case expression whose constant value is a concrete `IntValue` or
-  // `BoolLiteral` is admitted (plan RF-4; W-076 §2.5 widened the set with
-  // bool constants), whatever its declared type:
-  // classification is by the checked expression's constant representation,
-  // never its syntax, so `case -1` and `case 2 + 3` work the same way as
-  // `case 5`, and a constant of an int-adapter class type is admitted too —
-  // if its type is not `EqWith`-compatible with the scrutinee, the comparison
-  // below produces a real missing-impl operator diagnostic. The same holds
-  // for a TYPE-mismatched bool/int constant (`case true` on an `i32`
-  // scrutinee, `case 5` on a bool scrutinee): it reaches the `==` build and
-  // diagnoses the missing `EqWith` impl, RF-4's recorded behavior, not a
-  // TODO. Everything else —
-  // non-constant expressions, symbolic constants, and constants not
-  // represented as `IntValue` or `BoolLiteral` — stays behind the
-  // SemanticsTodo. Note that
-  // `let` bindings bind value-category results and so are not constants (see
-  // `WrapperBinding` in eval_inst.cpp); a case naming one stays behind it
-  // too.
+  // `BoolLiteral` is admitted, whatever its declared type: classification is by
+  // the checked expression's constant representation, never its syntax, so
+  // `case -1` and `case 2 + 3` work the same way as `case 5`, and a constant of
+  // an int-adapter class type is admitted too — if its type is not
+  // `EqWith`-compatible with the scrutinee, the comparison below produces a
+  // real missing-impl operator diagnostic. The same holds for a TYPE-mismatched
+  // bool/int constant (`case true` on an `i32` scrutinee, `case 5` on a bool
+  // scrutinee): it reaches the `==` build and diagnoses the missing `EqWith`
+  // impl, by design, not a TODO. Everything else — non-constant expressions,
+  // symbolic constants, and constants not represented as `IntValue` or
+  // `BoolLiteral` — stays behind the SemanticsTodo. Note that `let` bindings
+  // bind value-category results and so are not constants (see `WrapperBinding`
+  // in eval_inst.cpp); a case naming one stays behind it too.
   auto pattern_const_id = context_.constant_values().Get(result_id);
   auto const_inst_id = context_.constant_values().GetInstId(pattern_const_id);
   if (!pattern_const_id.is_concrete() ||
@@ -1646,9 +1640,9 @@ auto MatchContext::DoPreWork(State state, SemIR::VarPattern var_pattern,
     // `var` subtree's own scrutinee type by conversion, and for a
     // field-subset struct subtree that storage type drops scrutinee
     // fields, so `ConvertStructToStructOrClass` could only produce the
-    // design-contradicting unexpected-field error (W-077 plan §1.5).
-    // Field-level `var` bindings (`.a = var n: i32`) stay in-slice: their
-    // storage is the field's own scalar type, no aggregate conversion.
+    // design-contradicting unexpected-field error. Field-level `var` bindings
+    // (`.a = var n: i32`) are supported: their storage is the field's own
+    // scalar type, no aggregate conversion.
     if (MatchCasePatternHasStructPattern(context_, entry.pattern_id)) {
       context_.TODO(context_.match_case_stack().back().introducer_node_id,
                     "match `case` pattern other than an integer literal, or "
@@ -1656,13 +1650,12 @@ auto MatchContext::DoPreWork(State state, SemIR::VarPattern var_pattern,
       results_stack_.AppendToTop(SemIR::InstId::None);
       return;
     }
-    // An admitted `var` case pattern wraps a wholly irrefutable subtree,
-    // which belongs to the bind pass (storage is emitted on demand there;
-    // see `DoVarPreWorkImpl`). The test pass descends WITHOUT emitting
-    // anything: the subtree's bindings prune and contribute no condition,
-    // so the walk's only job below is the scrutinee-typed tuple shape
-    // checks — non-tuple scrutinee and arity — which a bare tuple root
-    // gets from this same walk (W8b fix round 1).
+    // An admitted `var` case pattern wraps a wholly irrefutable subtree, which
+    // belongs to the bind pass (storage is emitted on demand there; see
+    // `DoVarPreWorkImpl`). The test pass descends WITHOUT emitting anything:
+    // the subtree's bindings prune and contribute no condition, so the walk's
+    // only job below is the scrutinee-typed tuple shape checks — non-tuple
+    // scrutinee and arity — which a bare tuple root gets from this same walk.
     AddWork({.pattern_id = var_pattern.subpattern_id,
              .work = PreWork{.scrutinee_id = scrutinee_id},
              .allow_unmarked_ref = true});
@@ -1675,11 +1668,11 @@ auto MatchContext::DoPreWork(State state, SemIR::VarPattern var_pattern,
     // irrefutable `var` ELEMENT is pruned by the TEST pass before its
     // `DoPreWork` ever runs, so the `MatchCaseState` gate above is never
     // reached for it, and without this gate `DoVarPreWorkImpl` below would
-    // build on-demand storage typed by the subset struct type and diagnose
-    // the wrong, design-contradicting unexpected-field conversion error
-    // (W-077 plan §1.5). Same W4 TODO string; located at the offending
-    // subpattern, because an unguarded arm's case context is already
-    // popped when its bind pass runs (see `DoMatchCaseTuplePreWork`).
+    // build on-demand storage typed by the subset struct type and diagnose the
+    // wrong, design-contradicting unexpected-field conversion error. Same TODO
+    // string as the gate above; located at the offending subpattern, because an
+    // unguarded arm's case context is already popped when its bind pass runs
+    // (see `DoMatchCaseTuplePreWork`).
     context_.TODO(entry.pattern_id,
                   "match `case` pattern other than an integer literal, or "
                   "a case guard");
@@ -1713,14 +1706,13 @@ auto MatchContext::DoVarPreWorkImpl(State state,
     }
     case CARBON_KIND(LocalState* local_state): {
       // In a `var`/`let` declaration, the `VarStorage` inst is created before
-      // we start pattern matching. In the match-bind pass of a `match`
-      // `case` arm it is instead emitted here, on demand: the arm's
-      // full-pattern frame is popped before the bind pass runs and match
-      // arms have no pattern initializer to arm the frame's storage index,
-      // so the frame-indexed lookup is unusable (W-008 plan §2.4). The
-      // storage lands in the arm's body block, giving each arm its own
-      // object — `var` case bindings are not aliased across arms
-      // (docs/design/pattern_matching.md, "Pattern match control flow") —
+      // we start pattern matching. In the match-bind pass of a `match` `case`
+      // arm it is instead emitted here, on demand: the arm's full-pattern frame
+      // is popped before the bind pass runs and match arms have no pattern
+      // initializer to arm the frame's storage index, so the frame-indexed
+      // lookup is unusable. The storage lands in the arm's body block, giving
+      // each arm its own object — `var` case bindings are not aliased across
+      // arms (docs/design/pattern_matching.md, "Pattern match control flow") —
       // destroyed with the arm scope's cleanups.
       auto storage_id = local_state->in_match_case_bind
                             ? GetOrAddVarStorage(context_, entry.pattern_id,
@@ -1739,8 +1731,7 @@ auto MatchContext::DoVarPreWorkImpl(State state,
           // emits fresh initialization insts here — after the storage,
           // which therefore dominates them — and never back-patches the
           // scrutinee's own storage argument (convert.h's dominance
-          // requirement). The CHECK's false positive, not a dominance bug
-          // (W-008 plan §2.4, W8b fix round 1).
+          // requirement). The CHECK's false positive, not a dominance bug.
           PendingBlock target_block(&context_);
           init_id =
               Convert(context_, SemIR::LocId(entry.pattern_id), scrutinee_id,
@@ -1915,10 +1906,10 @@ auto MatchContext::DoPreWork(State state, SemIR::TuplePattern tuple_pattern,
     return;
   }
 
-  // Fork (VA-2, D-VA2-9): a `let`'s tuple pattern of one pack expansion
-  // pattern, `let (... each x: each T) = t;`, binds the pack to the elements
-  // of `t`, a tuple of the one segment `⟬each T⟭`: its scrutinee is the pack
-  // whose element at the pack index is `t`'s ("Tuple indexing",
+  // A `let`'s tuple pattern of one pack expansion pattern,
+  // `let (... each x: each T) = t;`, binds the pack to the elements of `t`, a
+  // tuple of the one segment `⟬each T⟭`: its scrutinee is the pack whose
+  // element at the pack index is `t`'s ("Tuple indexing",
   // docs/design/variadics.md, "Reduction rules"), so no element is copied.
   if (llvm::any_of(subpattern_ids, [&](SemIR::InstId subpattern_id) {
         return context_.insts().Is<SemIR::PackExpansionPattern>(subpattern_id);
@@ -2003,20 +1994,19 @@ auto MatchContext::DoMatchCaseTuplePreWork(SemIR::TuplePattern tuple_pattern,
   if (!tuple_type) {
     // A nested tuple pattern against a non-tuple element (the root shape is
     // classified before the engine runs; see `EmitCaseArmTestAndBind` in
-    // handle_match.cpp). A real
-    // pattern-type error in the design; in-slice it stays behind the W4
-    // slice gate, like the same shape at the root. BOTH passes diagnose —
-    // here and at the arity mismatch below — and never both for one
-    // subtree: a failing shape the test pass reaches aborts checking (the
-    // `None` fold result) or errors the arm's condition, and the
-    // bind-dispatch guards (`EmitCaseArmTestAndBind`, handle_match.cpp)
-    // then skip the bind pass for that arm, so the bind pass
-    // reaches a failing shape only inside a subtree the test pass pruned
-    // as wholly irrefutable — which would otherwise silently bind nothing.
-    // The bind-pass diagnostic is located at the offending subpattern, not
-    // the arm's introducer: an unguarded arm's case context is already
-    // popped when its bind pass runs, and a guarded arm's — kept alive to
-    // carry the arm's else block — is never read by the bind pass.
+    // handle_match.cpp). A real pattern-type error in the design; for now it
+    // stays behind the `case`-pattern TODO, like the same shape at the root.
+    // BOTH passes diagnose — here and at the arity mismatch below — and never
+    // both for one subtree: a failing shape the test pass reaches aborts
+    // checking (the `None` fold result) or errors the arm's condition, and the
+    // bind-dispatch guards (`EmitCaseArmTestAndBind`, handle_match.cpp) then
+    // skip the bind pass for that arm, so the bind pass reaches a failing shape
+    // only inside a subtree the test pass pruned as wholly irrefutable — which
+    // would otherwise silently bind nothing. The bind-pass diagnostic is
+    // located at the offending subpattern, not the arm's introducer: an
+    // unguarded arm's case context is already popped when its bind pass runs,
+    // and a guarded arm's — kept alive to carry the arm's else block — is never
+    // read by the bind pass.
     if (is_test_pass) {
       context_.TODO(
           context_.match_case_stack().back().introducer_node_id,
@@ -2100,13 +2090,13 @@ auto MatchContext::DoMatchCaseStructPreWork(SemIR::StructPattern struct_pattern,
   if (!struct_type) {
     // A nested struct pattern against a non-struct element (the root shape
     // is classified before the engine runs; see `EmitCaseArmTestAndBind` in
-    // handle_match.cpp). A real pattern-type error in the design; in-slice
-    // it stays behind the W4 slice gate, like the same shape at the root
-    // and like the tuple twin above, with the same emission-disjointness
-    // argument and the same per-pass locations: BOTH passes diagnose,
-    // never both for one subtree, and the bind-pass diagnostic sits at the
-    // offending subpattern because an unguarded arm's case context is
-    // popped before its bind pass runs.
+    // handle_match.cpp). A real pattern-type error in the design; for now it
+    // stays behind the `case`-pattern TODO, like the same shape at the root and
+    // like the tuple twin above, with the same emission-disjointness argument
+    // and the same per-pass locations: BOTH passes diagnose, never both for one
+    // subtree, and the bind-pass diagnostic sits at the offending subpattern
+    // because an unguarded arm's case context is popped before its bind pass
+    // runs.
     if (is_test_pass) {
       context_.TODO(
           context_.match_case_stack().back().introducer_node_id,
@@ -2505,12 +2495,12 @@ auto MatchContext::DoPreWork(State state,
            .allow_unmarked_ref = entry.allow_unmarked_ref});
 }
 
-// Fork (VA-1): a pack expansion pattern matches the run of arguments that the
-// call grouped into its scrutinee by matching its operand, the each-name
-// binding, against it (docs/design/variadics.md, "Pattern matching"); the
-// operand's parameter converts the run to the value of the pack. The pack's
-// arity is a deduced parameter ("Explicit deduced arities"), so the callee
-// binds it like an implicit parameter, before the pack itself.
+// A pack expansion pattern matches the run of arguments that the call grouped
+// into its scrutinee by matching its operand, the each-name binding, against it
+// (docs/design/variadics.md, "Pattern matching"); the operand's parameter
+// converts the run to the value of the pack. The pack's arity is a deduced
+// parameter ("Explicit deduced arities"), so the callee binds it like an
+// implicit parameter, before the pack itself.
 auto MatchContext::DoPreWork(State state,
                              SemIR::PackExpansionPattern pack_pattern,
                              SemIR::InstId scrutinee_id, WorkItem entry)
@@ -2518,7 +2508,7 @@ auto MatchContext::DoPreWork(State state,
   AddWork({.pattern_id = pack_pattern.subpattern_id,
            .work = PreWork{.scrutinee_id = scrutinee_id},
            .allow_unmarked_ref = entry.allow_unmarked_ref});
-  // Fork (VA-2): a pack whose type is an each-name has no arity of its own.
+  // A pack whose type is an each-name has no arity of its own.
   if (std::holds_alternative<CalleeState*>(state) &&
       pack_pattern.arity_pattern_id.has_value()) {
     AddWork({.pattern_id = pack_pattern.arity_pattern_id,

@@ -511,17 +511,17 @@ fn F(ref a: Cpp.A, ref u: Cpp.U) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %AssignGeneric.ref: %AssignGeneric.type = name_ref AssignGeneric, file.%AssignGeneric.decl [concrete = constants.%AssignGeneric]
 // CHECK:STDOUT:   %h.ref: ref %H = name_ref h, %h
-// CHECK:STDOUT:   %.loc24_17: %H = ref_tag %h.ref
+// CHECK:STDOUT:   %.loc50_17: %H = ref_tag %h.ref
 // CHECK:STDOUT:   %x.ref: ref %X = name_ref x, %x
-// CHECK:STDOUT:   %.loc24_24: %X = ref_tag %x.ref
-// CHECK:STDOUT:   %AssignWith.facet.loc24_29.1: %AssignWith.type.b1a = facet_value constants.%H, (<error>) [concrete = <error>]
-// CHECK:STDOUT:   %.loc24_29.1: %AssignWith.type.b1a = converted constants.%H, %AssignWith.facet.loc24_29.1 [concrete = <error>]
-// CHECK:STDOUT:   %AssignWith.facet.loc24_29.2: %AssignWith.type.b1a = facet_value constants.%H, (<error>) [concrete = <error>]
-// CHECK:STDOUT:   %.loc24_29.2: %AssignWith.type.b1a = converted constants.%H, %AssignWith.facet.loc24_29.2 [concrete = <error>]
+// CHECK:STDOUT:   %.loc50_24: %X = ref_tag %x.ref
+// CHECK:STDOUT:   %AssignWith.facet.loc50_29.1: %AssignWith.type.b1a = facet_value constants.%H, (<error>) [concrete = <error>]
+// CHECK:STDOUT:   %.loc50_29.1: %AssignWith.type.b1a = converted constants.%H, %AssignWith.facet.loc50_29.1 [concrete = <error>]
+// CHECK:STDOUT:   %AssignWith.facet.loc50_29.2: %AssignWith.type.b1a = facet_value constants.%H, (<error>) [concrete = <error>]
+// CHECK:STDOUT:   %.loc50_29.2: %AssignWith.type.b1a = converted constants.%H, %AssignWith.facet.loc50_29.2 [concrete = <error>]
 // CHECK:STDOUT:   %AssignGeneric.specific_fn: <specific function> = specific_function %AssignGeneric.ref, @AssignGeneric(<error>) [concrete = <error>]
-// CHECK:STDOUT:   %.loc24_29.3: %empty_tuple.type = call %AssignGeneric.specific_fn(<error>, %x.ref)
+// CHECK:STDOUT:   %.loc50_29.3: %empty_tuple.type = call %AssignGeneric.specific_fn(<error>, %x.ref)
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc24_29.4: %empty_tuple.type = converted %.loc24_29.3, %empty_tuple [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc50_29.4: %empty_tuple.type = converted %.loc50_29.3, %empty_tuple [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

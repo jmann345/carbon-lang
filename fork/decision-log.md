@@ -290,3 +290,24 @@ deliberations are archived in git history at commit `cb7821735`.
     repeats the error's range.
 -   Prune when upstream reports `var` parameter initialization diagnostics at
     the argument, or notes the call site itself.
+
+### F-028: C++ witness builders complete the class before reading its members (2026-12-17)
+
+-   Shipping default: `BuildCppUnsafeDerefWitness`, `BuildDefaultWitness` and
+    `BuildCppSubobjectDestroyWitness` in `toolchain/check/cpp/impl_lookup.cpp`
+    complete the C++ class first, as the range builders do (PR 112). A class
+    template specialization that nothing has instantiated is instantiated and
+    then implements `Core.CppUnsafeDeref`, `Core.Default` or
+    `Core.SubobjectDestroy` as its members allow. A class that cannot be
+    completed, such as one that is only declared, implements none of them,
+    with no error of its own.
+-   Upstream code gains the completion step. Upstream asserts in Clang's
+    special member lookup on such a class for `Core.Default` and
+    `Core.SubobjectDestroy`, and finds no `operator*` for `Core.CppUnsafeDeref`.
+-   Coherence: `TryToCompleteType` is avoided where a type may become complete
+    later. An imported C++ class's completeness is fixed once its headers are
+    parsed, apart from template instantiation, which this call performs, so an
+    earlier "no" cannot become a later "yes" for the same type.
+-   Prune when upstream completes the class in those three builders. An
+    upstream sync that also brings `BuildCppTrivialDestroyWitness` keeps the
+    completion step in all three.

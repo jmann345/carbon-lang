@@ -34,7 +34,7 @@ Last updated: 2026-12-17
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 129 (`dev/witness-template-spec`) | Complete a C++ class before the `Core.CppUnsafeDeref` and `Core.Default` witnesses read its members (action 2) | Design Gate 1 |
+| PR 129 (`dev/witness-template-spec`) | Complete a C++ class before the `Core.CppUnsafeDeref`, `Core.Default` and `Core.SubobjectDestroy` witnesses read its members (action 2) | Design Gate 1 |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -61,11 +61,11 @@ work landed as PRs 118 to 120.
     a `var` parameter of an imported function fails, the error has no source
     line of its own; the note marks the argument
     (`function/call/fail_var_param_note_holdout.carbon`).
-2.  **Witness builders on incomplete C++ classes:** PR 112 landed. The
-    three upstream builders that read members of a class that nothing
-    completes (`BuildCppUnsafeDerefWitness`, `BuildDefaultWitness`,
-    `BuildCppSubobjectDestroyWitness` in `toolchain/check/cpp/impl_lookup.cpp`)
-    need a test on an uninstantiated class template specialization.
+2.  **Witness builders on incomplete C++ classes:** PR 112 and PR 129 landed.
+    Every C++ witness builder that reads a class's members completes the class
+    first, so a class template specialization that nothing instantiated works
+    and a class that cannot be completed implements none of those interfaces
+    (F-028, `toolchain/check/testdata/interop/cpp/impls/incomplete_class.carbon`).
 3.  **Upstream sync step 2:** merge the 125 commits after `7a3608bab` (observed
     2026-12-15). The merge was recorded as adding `benchmarks.yaml`, which
     rulebook R9 requires to be listed and disabled. `fork/tools/carbonbuild/` is

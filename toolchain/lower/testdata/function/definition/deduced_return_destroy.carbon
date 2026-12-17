@@ -90,6 +90,59 @@ fn Use() -> i32 {
   return F(true);
 }
 
+// --- two_returns_temporary_last.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct C {
+  C(const C&);
+  ~C();
+  auto Get() const -> int;
+  static auto Make() -> C;
+};
+''';
+
+// The return type is deduced at the end of the function, from both `return`s.
+// Only the second `return` makes a temporary, and it is destroyed once, on its
+// own path.
+fn F(b: bool) -> auto {
+  if (b) {
+    return 1 as i32;
+  }
+  return Cpp.C.Make().Get();
+}
+
+fn Use() -> i32 {
+  return F(true);
+}
+
+// --- template_two_returns.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct C {
+  C(const C&);
+  ~C();
+  auto Get() const -> int;
+  static auto Make() -> C;
+};
+''';
+
+// Each `return` makes its own temporary in the specific. Each is destroyed
+// once, on its own path.
+fn Template[template T: type](unused ref a: T, b: bool) -> auto {
+  if (b) {
+    return T.Make().Get();
+  }
+  return T.Make().Get();
+}
+
+fn Use(ref c: Cpp.C) -> i32 {
+  return Template(ref c, true);
+}
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'return_then_returned_var.carbon'
 // CHECK:STDOUT: source_filename = "return_then_returned_var.carbon"

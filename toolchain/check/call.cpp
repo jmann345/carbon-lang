@@ -234,17 +234,17 @@ static auto BuildCalleeSpecificFunction(
   return callee_id;
 }
 
-// Fork (SL-1, fork/slices/plan.md §1.A.1 row 3, R-1): requires the pointee
-// type that a builtin call's lowering must size to be complete at the call.
-// `pointer.offset` strides by the pointee of its first parameter and
-// `heap.allocate` multiplies the count by the pointee of its result's inner
-// pointer; lowering represents an incomplete type as an opaque LLVM struct with
-// no size (`FileContext::GetTypeAndDIType`), which nothing downstream can
-// recover from. Nothing else at such a call completes the pointee: a pointer
-// type is complete without its pointee, so `fn A(n: i64) -> MaybeUnformed(i32*)
-// { return Alloc(i32, n); }` otherwise never completes `i32`. For a symbolic
-// pointee this records a `RequireCompleteType` in the enclosing generic, so the
-// requirement is enforced on each specific, in the specific's file.
+// Requires the pointee type that a builtin call's lowering must size to be
+// complete at the call. `pointer.offset` strides by the pointee of its first
+// parameter and `heap.allocate` multiplies the count by the pointee of its
+// result's inner pointer; lowering represents an incomplete type as an opaque
+// LLVM struct with no size (`FileContext::GetTypeAndDIType`), which nothing
+// downstream can recover from. Nothing else at such a call completes the
+// pointee: a pointer type is complete without its pointee, so
+// `fn A(n: i64) -> MaybeUnformed(i32*) { return Alloc(i32, n); }` otherwise
+// never completes `i32`. For a symbolic pointee this records a
+// `RequireCompleteType` in the enclosing generic, so the requirement is
+// enforced on each specific, in the specific's file.
 static auto RequireBuiltinCallPointeeComplete(
     Context& context, SemIR::LocId loc_id, const SemIR::Function& callee,
     SemIR::TypeId return_type_id, SemIR::InstBlockId args_id) -> void {
@@ -334,13 +334,12 @@ static auto FindPackExpansionParam(Context& context,
   return std::nullopt;
 }
 
-// Fork (VA-1): matches a call's arguments against a variadic callee's
-// parameters (docs/design/variadics.md, "Pattern matching"). The arguments
-// before and after the pack expansion pattern match the parameters before and
-// after it one to one, and the run of arguments between them becomes the
-// pattern's single scrutinee: a `PackLiteral` of those arguments, or a
-// forwarded pack expansion argument on its own (D-VA-4). Returns `false` after
-// diagnosing.
+// Matches a call's arguments against a variadic callee's parameters
+// (docs/design/variadics.md, "Pattern matching"). The arguments before and
+// after the pack expansion pattern match the parameters before and after it one
+// to one, and the run of arguments between them becomes the pattern's single
+// scrutinee: a `PackLiteral` of those arguments, or a forwarded pack expansion
+// argument on its own. Returns `false` after diagnosing.
 static auto GroupPackArguments(
     Context& context, SemIR::LocId loc_id, const SemIR::Function& function,
     SemIR::InstId self_id, llvm::ArrayRef<SemIR::InstId> arg_ids,
@@ -412,8 +411,8 @@ static auto GroupPackArguments(
   auto pack_arg_ids = arg_ids.drop_front(num_before).drop_back(num_after);
   auto pack_arg_id = SemIR::InstId::None;
   if (llvm::any_of(pack_arg_ids, is_expansion)) {
-    // Fork (VA-1, D-VA-4): merging a pack expansion argument with other
-    // arguments would deduce an arity `N + k`, and the arity has no `+` yet.
+    // Merging a pack expansion argument with other arguments would deduce an
+    // arity `N + k`, and the arity has no `+` yet.
     if (pack_arg_ids.size() != 1) {
       context.TODO(loc_id,
                    "pack expansion argument merged with other arguments for "
@@ -620,8 +619,7 @@ static auto GetExplicitArityRange(Context& context,
     // list reach this: that `self` is diagnosed (`SelfInImplicitParamList`)
     // and still found by `FindSelfPattern`, but it is not one of the explicit
     // parameters the receiver is counted against. `ResolveCalleeInCall` would
-    // abort on this member for every argument count (W-363), so it accepts
-    // none.
+    // abort on this member for every argument count, so it accepts none.
     return {1, 0};
   }
   return {expected_args_size - default_value_arity, expected_args_size};
@@ -652,12 +650,14 @@ static auto GetLeafParamPattern(Context& context, SemIR::InstId pattern_id)
   }
 }
 
-// D-OV-4 step 2(e)'s literal pre-test: returns false when `arg_id` is an
-// integer literal constant that does not fit `param_type_id`. Constant
-// evaluation of `int.convert_checked` diagnoses an out-of-range literal
-// unconditionally and still produces a value, so a bare non-diagnosing
-// conversion would both accept the member and diagnose; the pre-test rejects
-// the member silently instead, through the same range checks the builtin uses.
+// The integer-literal pre-test of the overload candidate probe
+// (docs/design/functions_overloading.md, "The candidate match test"): returns
+// false when `arg_id` is an integer literal constant that does not fit
+// `param_type_id`. Constant evaluation of `int.convert_checked` diagnoses an
+// out-of-range literal unconditionally and still produces a value, so a bare
+// non-diagnosing conversion would both accept the member and diagnose; the
+// pre-test rejects the member silently instead, through the same range checks
+// the builtin uses.
 static auto IntLiteralArgFitsParam(Context& context, SemIR::InstId arg_id,
                                    SemIR::TypeId param_type_id) -> bool {
   auto const_inst_id = context.constant_values().GetConstantInstId(arg_id);
@@ -681,11 +681,11 @@ static auto IntLiteralArgFitsParam(Context& context, SemIR::InstId arg_id,
   return IntFitsInIntType(value, param_int_info->is_signed, width);
 }
 
-// The body of `ProbeOverloadCandidate`, run inside its scratch scope: deduces
-// a generic member's arguments (D-OV-4 step 2(d)), then converts each supplied
-// argument to its parameter type in the resulting specific (step 2(e)).
-// Parameters whose arguments the call omits have default values and are not
-// probed: the commit's `CallerPatternMatch` supplies their defaults.
+// The body of `ProbeOverloadCandidate`, run inside its scratch scope: deduces a
+// generic member's arguments, then converts each supplied argument to its
+// parameter type in the resulting specific. Parameters whose arguments the call
+// omits have default values and are not probed: the commit's
+// `CallerPatternMatch` supplies their defaults.
 static auto ProbeOverloadCandidateInScratchScope(
     Context& context, SemIR::LocId loc_id, const SemIR::Function& function,
     SemIR::SpecificId enclosing_specific_id, SemIR::InstId self_id,
@@ -734,7 +734,8 @@ static auto ProbeOverloadCandidateInScratchScope(
       // assumes (an imported member's `self_param_id` is a distinct import
       // ref from the entry in its parameter block, so position, not identity,
       // identifies it). A by-value `self` is a value conversion; a `ref self`
-      // or `addr self` receiver is D-OV-6 gate (xii).
+      // or `addr self` receiver is a 0.1 limit
+      // (docs/design/functions_overloading.md, "0.1 limits", (xii)).
       auto leaf_id = GetLeafParamPattern(context, param_pattern_id);
       if (!leaf_id.has_value() ||
           !context.insts().Is<SemIR::ValueParamPattern>(leaf_id)) {
@@ -761,12 +762,12 @@ static auto ProbeOverloadCandidateInScratchScope(
 // Probes whether a call's arguments select `function` — deducing a generic
 // member's arguments and converting every supplied argument to the
 // corresponding parameter — without diagnosing and without leaving any
-// instruction, cleanup, or generic-region state behind (D-OV-4 steps 2(d) and
-// 2(e)). `arg_ids` is `self` (if bound) followed by the explicit arguments,
-// zipped against the function's leading parameter patterns; the trailing
-// parameters the call omits have default values, which the commit's
-// `CallerPatternMatch` supplies. A bound receiver is never converted here: its
-// presence was checked by the caller, and binding it is the commit's job.
+// instruction, cleanup, or generic-region state behind. `arg_ids` is `self` (if
+// bound) followed by the explicit arguments, zipped against the function's
+// leading parameter patterns; the trailing parameters the call omits have
+// default values, which the commit's `CallerPatternMatch` supplies. A bound
+// receiver is never converted here: its presence was checked by the caller, and
+// binding it is the commit's job.
 static auto ProbeOverloadCandidate(Context& context, SemIR::LocId loc_id,
                                    const SemIR::Function& function,
                                    SemIR::SpecificId enclosing_specific_id,
@@ -801,7 +802,8 @@ static auto ProbeOverloadCandidate(Context& context, SemIR::LocId loc_id,
 
 // Performs a call where the callee is a Carbon `overload fn` set: resolves the
 // call to the first member, in declaration order, that accepts the arguments
-// (F-009, D-OV-4), then performs the ordinary call to that member.
+// (docs/design/functions_overloading.md, "First match in declaration order"),
+// then performs the ordinary call to that member.
 static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
                                      const SemIR::CalleeOverloadSet& overload,
                                      llvm::ArrayRef<SemIR::InstId> arg_ids,
@@ -812,8 +814,8 @@ static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::InstId;
   }
 
-  // Fork (VA-1, D-VA-4): a variadic member or a pack expansion argument would
-  // need the probe to group the arguments for each member.
+  // A variadic member or a pack expansion argument would need the probe to
+  // group the arguments for each member.
   if (llvm::any_of(arg_ids, [&](SemIR::InstId arg_id) {
         return IsPackExpansionArg(context, arg_id);
       })) {
@@ -822,8 +824,9 @@ static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::InstId;
   }
 
-  // D-OV-6 gate (xi): resolution over template-dependent arguments happens
-  // after substitution, which is not supported yet.
+  // A 0.1 limit (docs/design/functions_overloading.md, "0.1 limits", (xi)):
+  // resolution over template-dependent arguments happens after substitution,
+  // which is not supported yet.
   for (auto arg_id : arg_ids) {
     auto type_dependence = context.constant_values().GetDependence(
         context.types().GetConstantId(context.insts().Get(arg_id).type_id()));
@@ -865,7 +868,7 @@ static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
       continue;
     }
 
-    // Fork (VA-1, D-VA-4): see above.
+    // A variadic member is not probed; see above.
     if (FindPackExpansionParam(context, function)) {
       context.TODO(loc_id, "variadic member of an overload set");
       return SemIR::ErrorInst::InstId;
@@ -990,8 +993,8 @@ static auto PerformCallToNonFunction(Context& context, SemIR::LocId loc_id,
           SemIR::TypeInstId::None);
     }
     case CARBON_KIND(SemIR::StructuralRequirementType requirement_type): {
-      // Fork (SC-1, fork/structural/plan.md D-SC-4 / D-SC-20): a requirement
-      // named with no self type that satisfies it is never called.
+      // A requirement named with no self type that satisfies it is never
+      // called.
       CheckCalleeIsNotStructuralRequirement(context, loc_id,
                                             requirement_type.function_id);
       return SemIR::ErrorInst::InstId;
@@ -1028,9 +1031,9 @@ static auto PerformCallToCppFunctionPointer(
       ImportFunctionPointerInvoke(context, loc_id, fn_ptr.function_type_id);
   if (pointer_info.decl_id == SemIR::ErrorInst::InstId) {
     // The pointer's `__invoke` function could not be imported (diagnosed), so
-    // there is no callee to call. A fence thunk that could not be built (fork
-    // D-UA-7) is diagnosed in `ImportFunctionPointerInvoke` and keeps the
-    // imported `__invoke`, so the call below still diagnoses its own shape.
+    // there is no callee to call. A fence thunk that could not be built is
+    // diagnosed in `ImportFunctionPointerInvoke` and keeps the imported
+    // `__invoke`, so the call below still diagnoses its own shape.
     return SemIR::ErrorInst::InstId;
   }
   SemIR::CalleeFunction callee_function = {
@@ -1083,8 +1086,8 @@ static auto PerformCallHelper(Context& context, SemIR::LocId loc_id,
   // Try treating the callee as a function first.
   auto callee = GetCallee(context.sem_ir(), callee_id);
 
-  // Fork (VA-1): only a Carbon function, or a member of an overload set, can
-  // have a pack expansion parameter to match a pack expansion argument.
+  // Only a Carbon function, or a member of an overload set, can have a pack
+  // expansion parameter to match a pack expansion argument.
   if (!std::holds_alternative<SemIR::CalleeFunction>(callee) &&
       !std::holds_alternative<SemIR::CalleeOverloadSet>(callee) &&
       !std::holds_alternative<SemIR::CalleeError>(callee)) {
@@ -1101,8 +1104,7 @@ static auto PerformCallHelper(Context& context, SemIR::LocId loc_id,
       return SemIR::ErrorInst::InstId;
     }
     case CARBON_KIND(SemIR::CalleeFunction fn): {
-      // Fork (SC-1, fork/structural/plan.md D-SC-4): a `template constraint`
-      // requirement `fn` is never the callee itself.
+      // A `template constraint` requirement `fn` is never the callee itself.
       if (!CheckCalleeIsNotStructuralRequirement(context, loc_id,
                                                  fn.function_id)) {
         return SemIR::ErrorInst::InstId;
@@ -1171,7 +1173,7 @@ static auto DeferCppCallOnSymbolicArgs(Context& context, SemIR::LocId loc_id,
   // that the call could take in a specific either, so the call is left to
   // `PerformCallHelper`, which reports that where the call is written. So is
   // a pack expansion argument, which a C++ function has no pack expansion
-  // parameter to match (D-VA-5).
+  // parameter to match.
   if (llvm::any_of(arg_ids, [&](SemIR::InstId arg_id) {
         return SemIR::GetExprCategory(context.sem_ir(), arg_id) ==
                    SemIR::ExprCategory::Dependent ||
@@ -1212,7 +1214,7 @@ auto PerformCall(Context& context, SemIR::LocId loc_id, SemIR::InstId callee_id,
     return PerformCallHelper(context, loc_id, callee_id, arg_ids, is_desugared);
   }
 
-  // Fork (VA-1, D-VA-5): packs are not template-dependent in this slice.
+  // Packs are not template-dependent yet.
   for (auto arg_id : arg_ids) {
     if (IsPackExpansionArg(context, arg_id)) {
       context.TODO(arg_id,

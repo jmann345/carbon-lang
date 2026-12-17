@@ -212,9 +212,9 @@ class DeductionContext {
   // argument list. Must not be called before deduction is complete.
   auto MakeSpecific() -> SemIR::SpecificId;
 
-  // Fork (SC-1, W-139): a call's deduction, not an impl's, defers the
-  // structural requirements of a checked-symbolic argument for a `template`
-  // binding to each specific (`ConvertBindingArg`).
+  // A call's deduction, not an impl's, defers the structural requirements of a
+  // checked-symbolic argument for a `template` binding to each specific
+  // (`ConvertBindingArg`).
   auto DeferStructuralChecksOfTemplateArgs() -> void {
     defer_structural_checks_of_template_args_ = true;
   }
@@ -242,10 +242,10 @@ class DeductionContext {
   SemIR::LocId loc_id_;
   SemIR::GenericId generic_id_;
   bool diagnose_;
-  // Fork (SC-1, W-139): see `DeferStructuralChecksOfTemplateArgs`.
+  // See `DeferStructuralChecksOfTemplateArgs`.
   bool defer_structural_checks_of_template_args_ = false;
-  // Fork (SC-1, W-139): the arguments and binding types whose structural
-  // requirements `ConvertBindingArg` deferred to each specific.
+  // The arguments and binding types whose structural requirements
+  // `ConvertBindingArg` deferred to each specific.
   llvm::SmallVector<std::pair<SemIR::ConstantId, SemIR::TypeId>>
       deferred_checks_;
 
@@ -460,10 +460,10 @@ auto DeductionContext::Deduce() -> bool {
       case CARBON_KIND(SemIR::PackType pack_type): {
         if (auto arg_pack_type =
                 context().insts().TryGetAs<SemIR::PackType>(arg_id)) {
-          // Fork (VA-2, D-VA2-5): forwarding a pack of different types to a
-          // pack of one element type, or the reverse, needs the design's
-          // "Expansion convertibility" between a pack of types and an arity
-          // coercion `«E; N»` (docs/design/variadics.md, "Reduction rules").
+          // Forwarding a pack of different types to a pack of one element type,
+          // or the reverse, needs the design's "Expansion convertibility"
+          // between a pack of types and an arity coercion `«E; N»`
+          // (docs/design/variadics.md, "Reduction rules").
           if (IsHeterogeneousPackType(context(), pack_type) !=
               IsHeterogeneousPackType(context(), *arg_pack_type)) {
             if (diagnose_) {
@@ -493,9 +493,9 @@ auto DeductionContext::Deduce() -> bool {
              .int_id = context().ints().Add(
                  static_cast<int64_t>(element_ids.size()))});
         Add(pack_type.arity_id, arity_id, /*want_value=*/true);
-        // Fork (VA-2): for `⟬each T⟭`, the pack of types `T` is deduced as the
-        // pack of the arguments' types, `⟬A1, ..., Ak⟭`, which deduction then
-        // converts to `T`'s type, such as `«I; k»`.
+        // For `⟬each T⟭`, the pack of types `T` is deduced as the pack of the
+        // arguments' types, `⟬A1, ..., Ak⟭`, which deduction then converts to
+        // `T`'s type, such as `«I; k»`.
         if (IsHeterogeneousPackType(context(), pack_type)) {
           auto types_type_id =
               GetPackType(context(), SemIR::TypeType::TypeInstId, arity_id);
@@ -513,12 +513,11 @@ auto DeductionContext::Deduce() -> bool {
         continue;
       }
 
-      // Fork (VA-2): a tuple type with one pack segment, such as the
-      // `(... each T)` of an impl, matches a tuple type whose elements before
-      // and after the segment match the elements around it, and whose
-      // remaining run of elements the segment matches as a pack literal of
-      // those types (docs/design/variadics.md, "Typechecking pattern
-      // matches").
+      // A tuple type with one pack segment, such as the `(... each T)` of an
+      // impl, matches a tuple type whose elements before and after the segment
+      // match the elements around it, and whose remaining run of elements the
+      // segment matches as a pack literal of those types
+      // (docs/design/variadics.md, "Typechecking pattern matches").
       case CARBON_KIND(SemIR::TupleType param_tuple): {
         auto param_elements =
             context().inst_blocks().Get(param_tuple.type_elements_id);
@@ -545,7 +544,7 @@ auto DeductionContext::Deduce() -> bool {
             })) {
           // A tuple type with a pack segment in the same position, such as the
           // impl's own self type, matches segment by segment; merging a pack
-          // segment with other elements is not supported (DR-37).
+          // segment with other elements is not supported.
           if (arg_elements.size() != param_elements.size() ||
               !context().insts().Is<SemIR::PackType>(
                   arg_elements[num_before])) {
@@ -746,8 +745,7 @@ auto DeductionContext::CheckDeductionIsComplete() -> bool {
   return true;
 }
 
-// Fork (SC-1, W-139): returns whether `binding_id` is a `template` binding or
-// binding pattern.
+// Returns whether `binding_id` is a `template` binding or binding pattern.
 static auto IsTemplateBinding(Context& context, SemIR::InstId binding_id)
     -> bool {
   auto entity_name_id = SemIR::EntityNameId::None;
@@ -766,21 +764,21 @@ static auto IsTemplateBinding(Context& context, SemIR::InstId binding_id)
 // Converts `arg_id`, the argument for the binding or binding pattern
 // `binding_id`, to `type_id`.
 //
-// Fork (SC-1, W-139; leads issue 2153): "We have decided to support passing a
-// symbolic constant to a template parameter" (generics/overview.md), and such
-// a call "relies on monomorphization" (generics/appendix-witness.md). The call
-// stays an ordinary call with a symbolic specific, as when the binding's
-// constraint is an interface: the deduced value is the argument converted at
-// the definition, a checked-symbolic facet value, so the callee's specific and
-// its declared return type stay checked-symbolic. A structural requirement can
-// be checked only for a concrete self (D-SC-6), so when a checked-symbolic
-// argument is converted for a `template` binding whose facet type has
-// structural requirements, the conversion defers them (the facet type's
-// interfaces are still checked here), and a separate requirement is added to
-// the eval block of the enclosing generic: a `ConvertToValueAction` on the
-// argument wrapped in a `TemplateInst`, so that it waits for a concrete
-// argument and is performed in each specific, where a failure is diagnosed.
-// That requirement is not the deduced value. OV-4's probe defers the same
+// "We have decided to support passing a symbolic constant to a template
+// parameter" (generics/overview.md, leads issue 2153), and such a call "relies
+// on monomorphization" (generics/appendix-witness.md). The call stays an
+// ordinary call with a symbolic specific, as when the binding's constraint is
+// an interface: the deduced value is the argument converted at the definition,
+// a checked-symbolic facet value, so the callee's specific and its declared
+// return type stay checked-symbolic. A structural requirement can be checked
+// only for a concrete self, so when a checked-symbolic argument is converted
+// for a `template` binding whose facet type has structural requirements, the
+// conversion defers them (the facet type's interfaces are still checked here),
+// and a separate requirement is added to the eval block of the enclosing
+// generic: a `ConvertToValueAction` on the argument wrapped in a
+// `TemplateInst`, so that it waits for a concrete argument and is performed in
+// each specific, where a failure is diagnosed. That requirement is not the
+// deduced value. Overload resolution's non-diagnosing probe defers the same
 // requirements without adding it, so that an `overload fn` set's member is
 // chosen as the single function would be, and its commit, which deduces again
 // diagnosing, adds it. A delayed action adds none: it is performed in the
@@ -847,9 +845,9 @@ auto DeduceGenericCallArguments(
     llvm::ArrayRef<SemIR::InstId> arg_ids, bool diagnose) -> SemIR::SpecificId {
   DeductionContext deduction(&context, loc_id, generic_id,
                              enclosing_specific_id, diagnose);
-  // Fork (SC-1, W-139): OV-4's probe, the only non-diagnosing call deduction,
-  // defers too, so that an overload set's first match is the member the call
-  // to a single function would accept (`ConvertBindingArg`).
+  // Overload resolution's probe, the only non-diagnosing call deduction, defers
+  // too, so that an overload set's first match is the member the call to a
+  // single function would accept (`ConvertBindingArg`).
   deduction.DeferStructuralChecksOfTemplateArgs();
 
   auto argument_count = arg_ids.size();
@@ -919,11 +917,12 @@ auto DeduceImplArguments(Context& context, SemIR::LocId loc_id,
   // instructions to any enclosing generic, so we push a fresh generic region.
   context.inst_block_stack().Push();
   context.generic_region_stack().Push({.generic_id = SemIR::GenericId::None});
-  // Fork (SC-1, W-139): impl deduction keeps D-SC-6. It may run inside a
-  // call's conversion of a checked-symbolic argument whose structural
-  // requirements are deferred (`ConvertBindingArg`); that deferral is the
-  // call's own binding's, so it is lifted here, and a blanket impl's
-  // `template` binding still rejects a checked-symbolic self.
+  // Impl deduction does not defer: a structural requirement still rejects a
+  // checked-symbolic self. It may run inside a call's conversion of a
+  // checked-symbolic argument whose structural requirements are deferred
+  // (`ConvertBindingArg`); that deferral is the call's own binding's, so it is
+  // lifted here, and a blanket impl's `template` binding still rejects a
+  // checked-symbolic self.
   auto* outer_deferrals =
       std::exchange(context.structural_check_deferrals(), nullptr);
 

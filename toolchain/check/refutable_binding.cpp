@@ -159,8 +159,8 @@ auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
   // Choice scrutinees: with two or more alternatives, dispatch compares the
   // alternative's index against the integer `.discriminant` field; with
   // fewer than two, the discriminant is the empty tuple and there is nothing
-  // to test (W-068) — a single-alternative arm is always taken, and an empty
-  // choice is vacuously exhaustive.
+  // to test — a single-alternative arm is always taken, and an empty choice is
+  // vacuously exhaustive.
   //
   // Tuple and struct scrutinees: tuples and structs of the above,
   // recursively and mixed — dispatch is elementwise/fieldwise
@@ -197,9 +197,9 @@ auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
     return SemIR::InstId::None;
   }
 
-  // Fork (SV-1, F-020): a C++ `std::optional` or `std::variant` scrutinee is
-  // matched as its `Core.CppCompat` sum type, converted by value through the
-  // C++ accessors; one with no sum type in 0.1 is diagnosed here.
+  // A C++ `std::optional` or `std::variant` scrutinee is matched as its
+  // `Core.CppCompat` sum type, converted by value through the C++ accessors;
+  // one with no sum type in 0.1 is diagnosed here.
   if (auto sum_type =
           GetCppSumType(context, SemIR::LocId(node_id), scrutinee_type_id);
       sum_type.status != CppSumType::NotSumType) {
@@ -233,8 +233,8 @@ auto ResolvePendingAlternative(Context& context, Parse::NodeId node_id,
   ResolvedAlternative result;
 
   // Only a choice scrutinee resolves leading-dot case patterns in its scope;
-  // on any other scrutinee such a pattern keeps the W4 slice-gate TODO,
-  // pinned to the introducer node.
+  // on any other scrutinee such a pattern keeps the `case`-pattern TODO, pinned
+  // to the introducer node.
   if (!IsMatchableChoiceType(context, scrutinee_type_id)) {
     context.TODO(context.match_case_stack().back().introducer_node_id,
                  "match `case` pattern other than an integer "
@@ -411,32 +411,30 @@ auto EmitRefutableBindingTest(Context& context, Parse::NodeId node_id,
   // Classify by the checked pattern inst: a parenthesized alternative
   // pattern's root (recorded in the case context) tests the scrutinee's
   // discriminant plus any payload-value conditions, and its payload
-  // bindings bind below; a `var` root wrapping that payload root (the
-  // var-alternative lane, decision R29a) is tested through the alternative
-  // the same way and bound through the payload field ref with on-demand
-  // storage — it is classified BEFORE `is_irrefutable_var_arm`, which
-  // excludes it, or an all-binding `var .Some(n: i32)` would fold to a
-  // constant `true` and never test the discriminant; other expression
-  // patterns (including error recovery) and tuple- or struct-pattern roots
-  // against a matching-shaped scrutinee are matched by the refutable
-  // engine, which returns the arm's condition — a struct root runs the
-  // engine whether refutable or not, so its field-set shape checks (unknown
-  // fields, unmentioned fields without `_`) run at the root even for
-  // all-binding patterns; a binding-pattern root — a value or `ref` binding
-  // — is irrefutable, so its test pass contributes no condition and the
-  // arm's condition is a constant `true` (the refutable engine prunes at
-  // binding patterns, whose `bind_name_map` entries belong to the bind pass
+  // bindings bind below; a `var` root wrapping that payload root is tested
+  // through the alternative the same way and bound through the payload field
+  // ref with on-demand storage — it is classified BEFORE
+  // `is_irrefutable_var_arm`, which excludes it, or an all-binding
+  // `var .Some(n: i32)` would fold to a constant `true` and never test the
+  // discriminant; other expression patterns (including error recovery) and
+  // tuple- or struct-pattern roots against a matching-shaped scrutinee are
+  // matched by the refutable engine, which returns the arm's condition — a
+  // struct root runs the engine whether refutable or not, so its field-set
+  // shape checks (unknown fields, unmentioned fields without `_`) run at the
+  // root even for all-binding patterns; a binding-pattern root — a value or
+  // `ref` binding — is irrefutable, so its test pass contributes no condition
+  // and the arm's condition is a constant `true` (the refutable engine prunes
+  // at binding patterns, whose `bind_name_map` entries belong to the bind pass
   // below); a `var` root wrapping a wholly irrefutable subtree also runs the
-  // refutable engine — its bindings all prune, so a shape-valid arm's
-  // condition folds to the same constant `true`, while the engine's
-  // scrutinee-typed tuple walk supplies the shape checks a bare tuple root
-  // gets: a non-tuple scrutinee stays behind the W4 slice gate and an arity
-  // mismatch diagnoses `MatchCaseTuplePatternWrongArity` (W8b fix round 1);
-  // every other pattern root — a tuple or struct pattern against a
-  // scrutinee of the other shape, and a `var` root wrapping a refutable
-  // subtree or any struct pattern, included — stays behind the W4
-  // slice-gate TODO. The TODO is pinned to the introducer node so the
-  // preserved diagnostics keep their location.
+  // refutable engine — its bindings all prune, so a shape-valid arm's condition
+  // folds to the same constant `true`, while the engine's scrutinee-typed tuple
+  // walk supplies the shape checks a bare tuple root gets: a non-tuple
+  // scrutinee stays behind the `case`-pattern TODO and an arity mismatch
+  // diagnoses `MatchCaseTuplePatternWrongArity`; every other pattern root — a
+  // tuple or struct pattern against a scrutinee of the other shape, and a `var`
+  // root wrapping a refutable subtree or any struct pattern, included — stays
+  // behind the `case`-pattern TODO. The TODO is pinned to the introducer node
+  // so the preserved diagnostics keep their location.
   auto scrutinee_type_id = context.insts().Get(scrutinee_id).type_id();
   test.is_binding_arm =
       context.insts().Is<SemIR::ValueBindingPattern>(pattern_id) ||
@@ -493,12 +491,11 @@ auto EmitRefutableBindingTest(Context& context, Parse::NodeId node_id,
     return std::nullopt;
   }
 
-  // The warn predicate (fork/w012/plan.md §1.10), for a sound pattern only:
-  // an alternative root cannot fail exactly when its choice has a single
-  // alternative (no discriminant to test) and its payload is irrefutable —
-  // the constant-`true` test above — and any other root cannot fail when
-  // the engine classifies it irrefutable. Kept separate from the flags
-  // `match` feeds into `has_irrefutable_arm`.
+  // The warn predicate, for a sound pattern only: an alternative root cannot
+  // fail exactly when its choice has a single alternative (no discriminant to
+  // test) and its payload is irrefutable — the constant-`true` test above — and
+  // any other root cannot fail when the engine classifies it irrefutable. Kept
+  // separate from the flags `match` feeds into `has_irrefutable_arm`.
   if (pattern_id != SemIR::ErrorInst::InstId &&
       test.cond_id != SemIR::ErrorInst::InstId) {
     if (test.is_alternative_payload_arm || test.is_var_alternative_arm) {
@@ -547,9 +544,9 @@ auto EmitRefutableBindingBind(Context& context, Parse::NodeId node_id,
     // initialized from the scrutinee where the arm has matched and
     // destroyed with the owning scope's cleanups. The match-bind walk is
     // required, not plain `LocalPatternMatch`: the frame-indexed storage
-    // lookup the `let`/`var` path uses is unusable in a refutable context
-    // (W-008 plan §2.4). An arm whose test errored (for example a
-    // tuple-arity mismatch under the `var`) has nothing sound to bind.
+    // lookup the `let`/`var` path uses is unusable in a refutable context. An
+    // arm whose test errored (for example a tuple-arity mismatch under the
+    // `var`) has nothing sound to bind.
     MatchCaseBindPatternMatch(context, pattern_id, scrutinee_id);
     context.scope_stack().DeferCleanups();
   } else if (test.is_alternative_payload_arm && has_sound_cond &&
@@ -557,27 +554,27 @@ auto EmitRefutableBindingBind(Context& context, Parse::NodeId node_id,
              MatchCasePatternHasBindings(context, pattern_id)) {
     // Extract this alternative's payload tuple from the scrutinee's payload
     // region — field 1 of the choice's object representation, with every
-    // alternative's payload tuple overlapping at offset zero (the F-007k
-    // storage contract) — and initialize the payload bindings from its
-    // elements through the tuple-pattern machinery. This re-extraction of a
-    // trivially copyable payload in the success block is dominated by the
-    // discriminant test, so the read is safe. A binding-free payload
-    // (`case .Success(42)`) has no bind-pass work, so nothing is extracted. An
-    // arm whose test errored (for example an errored payload element) has
-    // nothing sound to bind.
+    // alternative's payload tuple overlapping at offset zero
+    // (docs/design/unions.md, "Relationship to choice types") — and initialize
+    // the payload bindings from its elements through the tuple-pattern
+    // machinery. This re-extraction of a trivially copyable payload in the
+    // success block is dominated by the discriminant test, so the read is safe.
+    // A binding-free payload (`case .Success(42)`) has no bind-pass work, so
+    // nothing is extracted. An arm whose test errored (for example an errored
+    // payload element) has nothing sound to bind.
     auto field_ref_id = EmitChoicePayloadFieldAccess(
         context, SemIR::LocId(node_id), scrutinee_id,
         alternative->payload_field_index);
     // All-binding, `var`-free, struct-free payload trees keep the landed
     // `LocalPatternMatch` path; trees with expression subpatterns need the
     // match-bind pruning, trees with `var` patterns need its on-demand
-    // storage (the frame-indexed lookup is unusable here; W-008 plan §2.4),
-    // and trees with struct subpatterns need the match-bind walk too: a
-    // struct subpattern in payload position makes the payload irrefutable,
-    // and running it under plain `LocalState` would both attempt the
-    // impossible conversion to the pattern's subset type and hit the
-    // struct pre-work's non-match fatal (W-077 plan §1.8). Rerouted, the
-    // bind pass reaches the struct walk's non-struct-element W4 TODO.
+    // storage (the frame-indexed lookup is unusable here), and trees with
+    // struct subpatterns need the match-bind walk too: a struct subpattern in
+    // payload position makes the payload irrefutable, and running it under
+    // plain `LocalState` would both attempt the impossible conversion to the
+    // pattern's subset type and hit the struct pre-work's non-match fatal.
+    // Rerouted, the bind pass reaches the struct walk's non-struct-element
+    // `case`-pattern TODO.
     if (alternative->payload_is_irrefutable &&
         !MatchCasePatternHasVarPattern(context, pattern_id) &&
         !MatchCasePatternHasStructPattern(context, pattern_id)) {
@@ -590,14 +587,13 @@ auto EmitRefutableBindingBind(Context& context, Parse::NodeId node_id,
   } else if (test.is_var_alternative_arm && has_sound_cond &&
              alternative->payload_field_index >= 0 &&
              MatchCasePatternHasBindings(context, pattern_id)) {
-    // The var-alternative lane (decision R29a): the payload tuple is
-    // extracted exactly as above, and the match-bind walk meets the
-    // `VarPattern` root first, emitting one on-demand storage of the
-    // payload tuple's type, initialized from the field ref and destructured
-    // elementwise into the payload's bindings — the `case var (a: i32,
-    // b: i32)` shape over a payload. The payload of a binding-free
-    // `var .None` never reaches here: the `VariablePattern` handler gates
-    // it at pattern time.
+    // The var-alternative lane: the payload tuple is extracted exactly as
+    // above, and the match-bind walk meets the `VarPattern` root first,
+    // emitting one on-demand storage of the payload tuple's type, initialized
+    // from the field ref and destructured elementwise into the payload's
+    // bindings — the `case var (a: i32, b: i32)` shape over a payload. The
+    // payload of a binding-free `var .None` never reaches here: the
+    // `VariablePattern` handler gates it at pattern time.
     auto field_ref_id = EmitChoicePayloadFieldAccess(
         context, SemIR::LocId(node_id), scrutinee_id,
         alternative->payload_field_index);
@@ -609,10 +605,10 @@ auto EmitRefutableBindingBind(Context& context, Parse::NodeId node_id,
     // arm whose test errored (for example a tuple-arity mismatch) has
     // nothing sound to bind. A tree with `var` elements takes the
     // match-bind walk for its on-demand storage even when wholly
-    // irrefutable (W-008 plan §2.4), and a tree with a struct SUBPATTERN
-    // takes it too: the `LocalPatternMatch` path converts the scrutinee to
-    // the PATTERN's tuple type, and a field-subset struct element makes
-    // that conversion structurally impossible (W-077 plan §1.4).
+    // irrefutable, and a tree with a struct SUBPATTERN takes it too: the
+    // `LocalPatternMatch` path converts the scrutinee to the PATTERN's tuple
+    // type, and a field-subset struct element makes that conversion
+    // structurally impossible.
     if (test.is_irrefutable_tuple_arm &&
         !MatchCasePatternHasVarPattern(context, pattern_id) &&
         !MatchCasePatternHasStructPattern(context, pattern_id)) {
@@ -630,8 +626,8 @@ auto EmitRefutableBindingBind(Context& context, Parse::NodeId node_id,
     // and a field-subset pattern's type drops scrutinee fields, so
     // `ConvertStructToStructOrClass` would diagnose the
     // design-contradicting unexpected-field error instead of implementing
-    // the discard rule (W-077 plan §1.4). An arm whose test errored (for
-    // example a missing-fields shape error) has nothing sound to bind.
+    // the discard rule. An arm whose test errored (for example a missing-fields
+    // shape error) has nothing sound to bind.
     MatchCaseBindPatternMatch(context, pattern_id, scrutinee_id);
     context.scope_stack().DeferCleanups();
   }
@@ -642,11 +638,11 @@ auto CheckPatternConditionInitializer(Context& context, Parse::NodeId node_id,
                                       SemIR::InstId init_id)
     -> std::optional<PatternConditionResult> {
   // `and`/`or` at the top level of the initializer is reserved for pattern
-  // chaining (fork/design-sprint/if-let.md, "Not in 0.1"): the grammar keeps
-  // `)` right after the initializer so let-chains can be added later. No
-  // precedence group excludes only `and`/`or`, so the parse node kind is
-  // inspected; the parenthesized `(e and c)` is a `ParenExpr` root and
-  // passes. Diagnose and continue with the value.
+  // chaining (docs/design/pattern_matching.md, "Refutable pattern bindings"):
+  // the grammar keeps `)` right after the initializer so let-chains can be
+  // added later. No precedence group excludes only `and`/`or`, so the parse
+  // node kind is inspected; the parenthesized `(e and c)` is a `ParenExpr` root
+  // and passes. Diagnose and continue with the value.
   auto init_node_kind = context.parse_tree().node_kind(init_node_id);
   if (init_node_kind == Parse::NodeKind::ShortCircuitOperatorAnd ||
       init_node_kind == Parse::NodeKind::ShortCircuitOperatorOr) {

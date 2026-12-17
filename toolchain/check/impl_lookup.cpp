@@ -770,8 +770,8 @@ struct CandidateImpl {
 
   // Used for sorting the candidates to find the most-specialized match.
   TypeStructure type_structure;
-  // Fork (VA-2, D-VA2-8): the impl's ranking against the query, which sorts
-  // the candidates (`TypeStructure::IsBetterRanking`).
+  // The impl's ranking against the query, which sorts the candidates
+  // (`TypeStructure::IsBetterRanking`).
   llvm::SmallVector<int, 0> ranking;
   SemIR::InstId match_first_block;
   int match_first_position;
@@ -1047,14 +1047,13 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
     return SemIR::InstBlockIdOrError::MakeError();
   }
 
-  // Fork (SC-1, fork/structural/plan.md D-SC-3 / D-SC-5): the structural
-  // requirements of `template constraint`s are checked here, before the
-  // interface witnesses, so that a facet type with no interfaces is still
-  // satisfied only by a type with the required members. An unsatisfied
+  // The structural requirements of `template constraint`s are checked here,
+  // before the interface witnesses, so that a facet type with no interfaces is
+  // still satisfied only by a type with the required members. An unsatisfied
   // requirement is plain lookup failure (`None`), explained by the conversion's
-  // diagnostic (D-SC-9); a template-phase self is deferred (D-SC-19). After an
-  // error the interfaces are still looked up, so that one the type does not
-  // implement is reported (D-SC-9 as amended at fill round 10).
+  // diagnostic; a template-phase self is deferred. After an error the
+  // interfaces are still looked up, so that one the type does not implement is
+  // reported.
   bool structural_error = false;
   if (!context.identified_facet_types()
            .Get(required_identified_id)

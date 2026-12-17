@@ -111,9 +111,9 @@ auto HandleParseNode(Context& context, Parse::WhileConditionId node_id)
 
   if (context.node_stack().PeekIs(
           Parse::NodeKind::PatternConditionInitializer)) {
-    // while-let (W-012): the loop header re-evaluates the initializer and
-    // re-tests the pattern each iteration; the bindings are rebound in the
-    // body block and end with the loop scope (`FinishLoopBody` pops it).
+    // For `while (let ...)`, the loop header re-evaluates the initializer and
+    // re-tests the pattern each iteration; the bindings are rebound in the body
+    // block and end with the loop scope (`FinishLoopBody` pops it).
     auto result = CheckPatternConditionInitializer(context, node_id,
                                                    cond_node_id, cond_value_id);
     if (!result) {

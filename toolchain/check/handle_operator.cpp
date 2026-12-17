@@ -97,11 +97,11 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
                               CoreIdentifier::BitXorAssignWith);
 }
 
-// Fork (docs/design/assignment.md, "Simple assignment"). Returns whether the
-// simple assignment `lhs_id = rhs_id` is performed by `Core.AssignWith`. Per
-// the assignment design, `x = y` with `y: U` is
-// `x.(Core.AssignWith(U).Op)(y)`, and it is for a type that implements that
-// interface. The caller handles every other assignment directly.
+// Returns whether the simple assignment `lhs_id = rhs_id` is performed by
+// `Core.AssignWith`. Per the assignment design (docs/design/assignment.md,
+// "Simple assignment"), `x = y` with `y: U` is `x.(Core.AssignWith(U).Op)(y)`,
+// and it is for a type that implements that interface. The caller handles every
+// other assignment directly.
 //
 // An assignment to an imported C++ class, struct or union is performed that way
 // too: `BuildBinaryOperator` calls the `operator=` that C++ overload resolution

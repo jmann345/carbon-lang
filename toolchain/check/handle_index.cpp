@@ -47,27 +47,26 @@ static auto PerformIndexOperator(Context& context, SemIR::LocId loc_id,
                              index_inst_id, diagnose);
 }
 
-// Fork (SL-1, fork/slices/plan.md R-5, amended 2026-10-05; DR-1, amended
-// 2026-10-22): the literal-subscript rule. An integer literal subscript on an
-// operand that implements `IndirectIndexWith(i64)` or `IndexWith(i64)` and has
-// no `IndirectIndexWith(Core.IntLiteral)` or `IndexWith(Core.IntLiteral)` impl
+// The literal-subscript rule. An integer literal subscript on an operand that
+// implements `IndirectIndexWith(i64)` or `IndexWith(i64)` and has no
+// `IndirectIndexWith(Core.IntLiteral)` or `IndexWith(Core.IntLiteral)` impl
 // converts to `i64` before dispatch — the array arm's hardcoded subscript
 // conversion below, decided by impl lookup. Returns the target type, or
-// `nullopt` to dispatch the literal as written. A blanket `impl forall [U:
-// ImplicitAs(i64)] ... as IndexWith(U)`, or `as IndirectIndexWith(U)`, cannot
-// serve literals instead: `IntLiteral`'s `ImplicitAs(Int(To)).Convert` is
-// compile-time only (`int.convert_checked`), and a runtime `subscript: U` has
-// no constant in the `U = IntLiteral` specific, so that specific cannot lower
-// (lower/handle_call.cpp, "Missing constant value for call to comptime-only
-// function"); `Core.String`'s blanket impl lowers only because its `At` is
-// itself a builtin, lowered at the call site. Such a blanket impl still
-// answers one of this rule's literal probes, so the literal is dispatched as
-// written to that specific, as upstream's dispatch, which has no literal rule,
-// does, and an `At` or `Ref` that uses its subscript at run time aborts
-// lowering there. An operand with its own
+// `nullopt` to dispatch the literal as written. A blanket
+// `impl forall [U: ImplicitAs(i64)] ... as IndexWith(U)`, or
+// `as IndirectIndexWith(U)`, cannot serve literals instead: `IntLiteral`'s
+// `ImplicitAs(Int(To)).Convert` is compile-time only (`int.convert_checked`),
+// and a runtime `subscript: U` has no constant in the `U = IntLiteral`
+// specific, so that specific cannot lower (lower/handle_call.cpp, "Missing
+// constant value for call to comptime-only function"); `Core.String`'s blanket
+// impl lowers only because its `At` is itself a builtin, lowered at the call
+// site. Such a blanket impl still answers one of this rule's literal probes, so
+// the literal is dispatched as written to that specific, as a dispatch with no
+// literal rule does, and an `At` or `Ref` that uses its subscript at run time
+// aborts lowering there. An operand with its own
 // `IndirectIndexWith(Core.IntLiteral)` or `IndexWith(Core.IntLiteral)` impl,
-// and one with no impl for either subscript type, dispatch as written, so
-// their results and diagnostics are unchanged.
+// and one with no impl for either subscript type, dispatch as written, so their
+// results and diagnostics are unchanged.
 static auto LiteralSubscriptTargetType(Context& context, Parse::NodeId node_id,
                                        SemIR::TypeId operand_type_id,
                                        SemIR::TypeId literal_type_id)
@@ -101,9 +100,7 @@ static auto LiteralSubscriptTargetType(Context& context, Parse::NodeId node_id,
   // `IndirectIndexWith` attempt succeeds, with the literal as written or
   // converted to `i64` (`Core.Slice`, `Core.Buf`), and where its `IndexWith`
   // attempt finds a C++ `operator[]`. A dispatch that diagnoses
-  // `Core.IndexWith(Core.IntLiteral)` looks the name up itself. Disclosed in
-  // fork/slices/plan.md R-5 (round 4) and fork/direction/plan.md sections 1.3
-  // and 2.2.
+  // `Core.IndexWith(Core.IntLiteral)` looks the name up itself.
   context.inst_block_stack().Push();
   auto i64_type_id = MakeIntType(context, node_id, SemIR::IntKind::Signed,
                                  context.ints().Add(64));

@@ -470,13 +470,12 @@ auto TryGetCanonicalFacet(Context& context, SemIR::InstId inst_id)
   return SemIR::InstId::None;
 }
 
-// Fork (SV-1, D-SV-8): whether `type_id` is the pointer-niche
-// `Core.Optional(T*)`, the type a nullable C++ `T*` imports as. It adapts
-// `MaybeUnformed(T*)`, whose `MaybeUnformed` type qualifier stops the
-// unqualify-then-adapt walk short of the pointer, so it is admitted by name,
-// with the walk that strips qualifiers and adapters together required to reach
-// a pointer; no other qualified adapter is admitted (`Cpp.nullptr_t` and
-// `Core.MaybeUnformed(T)` are not).
+// Returns whether `type_id` is the pointer-niche `Core.Optional(T*)`, the type
+// a nullable C++ `T*` imports as. It adapts `MaybeUnformed(T*)`, whose
+// `MaybeUnformed` type qualifier stops the unqualify-then-adapt walk short of
+// the pointer, so it is admitted by name, with the walk that strips qualifiers
+// and adapters together required to reach a pointer; no other qualified adapter
+// is admitted (`Cpp.nullptr_t` and `Core.MaybeUnformed(T)` are not).
 static auto IsCoreOptionalOfPointer(Context& context, SemIR::TypeId type_id)
     -> bool {
   auto class_type = context.types().TryGetAs<SemIR::ClassType>(
@@ -501,14 +500,13 @@ auto IsInSliceChoicePayloadType(Context& context, SemIR::TypeId type_id)
       context.types().GetUnqualifiedType(type_id));
   auto inst = context.types().GetAsInst(adapted_type_id);
   if (auto tuple_type = inst.TryAs<SemIR::TupleType>()) {
-    // The zero-sized empty tuple `()` is admitted (W-070 option (a),
-    // fork/eh/plan.md D-EH-2): it is trivially copyable and destructible,
-    // adds nothing to the payload region, and is what `Try`'s unit break
-    // type (`Core.ControlFlow(T, ())`) and `Core.Result((), E)` spell. This
-    // is the one predicate all three SF-6 sites consult — the definition
-    // path (handle_choice.cpp) and the per-specific evaluation hook's
-    // pre-filter and post-completion checks (eval_inst.cpp) — so no site
-    // special-cases it.
+    // The zero-sized empty tuple `()` is admitted: it is trivially copyable and
+    // destructible, adds nothing to the payload region, and is what `Try`'s
+    // unit break type (`Core.ControlFlow(T, ())`) and `Core.Result((), E)`
+    // spell. This is the one predicate all three sites of the choice payload
+    // rule consult — the definition path (handle_choice.cpp) and the
+    // per-specific evaluation hook's pre-filter and post-completion checks
+    // (eval_inst.cpp) — so no site special-cases it.
     return context.inst_blocks().Get(tuple_type->type_elements_id).empty();
   }
   return inst.Is<SemIR::IntType>() || inst.Is<SemIR::FloatType>() ||

@@ -25,10 +25,9 @@
 
 namespace Carbon::Check {
 
-// The check desugar of the postfix `?` operator (fork/b1/plan.md §2.4;
-// docs/design/error_handling.md, "Semantics and desugaring"), built entirely
-// from existing machinery — no new inst kinds, no lowering changes. For
-// `expr?` in a function returning `R`:
+// The check desugar of the postfix `?` operator (docs/design/error_handling.md,
+// "Semantics and desugaring"), built entirely from existing machinery — no new
+// inst kinds, no lowering changes. For `expr?` in a function returning `R`:
 //
 //   1. Pre-flight (`CheckQuestionPreflight`): every enclosing-context
 //      requirement is diagnosed before the first inst is emitted.
@@ -40,10 +39,10 @@ namespace Carbon::Check {
 //      with the continue block as the fall-through.
 //   5. Break block: the `Break` payload is extracted (reference projection,
 //      no copy), passed to `R.(Core.Try.FromBreak)` — the argument
-//      conversion to `R`'s break type is the D3/F-006c `ImplicitAs` error
-//      conversion, applied by the ordinary call machinery — and the call
-//      result is returned with the whole-function cleanup discharge every
-//      `return` performs.
+//      conversion to `R`'s break type is an `ImplicitAs` error conversion,
+//      applied by the ordinary call machinery — and the call result is
+//      returned with the whole-function cleanup discharge every `return`
+//      performs.
 //   6. Continue block: the `Continue` payload, converted to a value, is the
 //      value of `expr?`; expression checking resumes in the continue block
 //      (the short-circuit `and`/`or` block-switch precedent). The break path
@@ -144,12 +143,12 @@ static auto EmitCarrierPayloadExtraction(Context& context,
 }
 
 // Diagnoses the enclosing-context requirements of `?` before any inst is
-// emitted (fork/b1/plan.md §2.4 step 1): a function scope, straight-line
-// body position (no captured expression region), a declared
-// initializing-form return type, no `returned var` in scope, and a return
-// type implementing `Core.Try`. Returns the declared return type (plus the
-// resolved `Core.Try` interface) on success, and a `None` return type after
-// diagnosing — or, for already-diagnosed error recovery, silently.
+// emitted: a function scope, straight-line body position (no captured
+// expression region), a declared initializing-form return type, no
+// `returned var` in scope, and a return type implementing `Core.Try`. Returns
+// the declared return type (plus the resolved `Core.Try` interface) on success,
+// and a `None` return type after diagnosing — or, for already-diagnosed error
+// recovery, silently.
 static auto CheckQuestionPreflight(Context& context,
                                    Parse::PostfixOperatorQuestionId node_id)
     -> QuestionPreflight {
@@ -162,28 +161,27 @@ static auto CheckQuestionPreflight(Context& context,
     return {.return_type_id = SemIR::TypeId::None};
   }
 
-  // The region-position policy (fork/b1/plan.md §2.4): the desugar emits a
-  // `ReturnExpr` terminator plus multi-block CFG, which captured expression
-  // regions — `case` guards, `case` expression patterns, and binding type
-  // expressions — do not support (their splice consumers assume
-  // branch-terminated, single-exit regions). The function body is region
-  // depth 1 and every captured region nests above it, so a depth greater
-  // than 1 is diagnosed and rejected up front. Ordinary statement, argument,
-  // and initializer positions run at depth 1 and are unaffected.
-  // A `case` guard has been checked inline in the arm's body block since
-  // the W8b guard reordering (fork/w008/plan.md §3.2 deviation note,
-  // 2026-09-25) — no captured region, so the depth test below no longer
-  // covers it. The ban is preserved deliberately: widening `?` into case
-  // guards is an SF-9 surface decision, not a bind-order side effect, and
-  // this keeps `case` and `default` guards symmetric (`default` guards
-  // still capture a region). A guarded case arm's context carries
-  // `else_block_id` for exactly the span of guard checking.
+  // The region-position policy: the desugar emits a `ReturnExpr` terminator
+  // plus multi-block CFG, which captured expression regions — `case` guards,
+  // `case` expression patterns, and binding type expressions — do not support
+  // (their splice consumers assume branch-terminated, single-exit regions). The
+  // function body is region depth 1 and every captured region nests above it,
+  // so a depth greater than 1 is diagnosed and rejected up front. Ordinary
+  // statement, argument, and initializer positions run at depth 1 and are
+  // unaffected.
+  // A `case` guard is checked inline in the arm's body block, with no captured
+  // region, so the depth test below does not cover it. The ban is kept
+  // deliberately: allowing `?` in case guards is a language design decision,
+  // not a side effect of the order of binding, and this keeps `case` and
+  // `default` guards symmetric (`default` guards still capture a region). A
+  // guarded case arm's context carries `else_block_id` for exactly the span of
+  // guard checking.
   bool in_case_guard =
       !context.match_case_stack().empty() &&
       context.match_case_stack().back().else_block_id.has_value();
-  // Fork (VA-2, D-VA2-11): the body of a statement pack expansion is a region
-  // of its own, nested in the function body's, that holds the blocks its
-  // control flow adds; it is a body position, not a captured region.
+  // The body of a statement pack expansion is a region of its own, nested in
+  // the function body's, that holds the blocks its control flow adds; it is a
+  // body position, not a captured region.
   int body_region_depth = 1;
   if (!context.pack_expansion_stack().empty() &&
       context.pack_expansion_stack().back().kind ==
@@ -199,11 +197,10 @@ static auto CheckQuestionPreflight(Context& context,
   }
 
   const auto& function = GetCurrentFunctionForReturn(context);
-  // Fork (EH-A, D4; UA-3 review fold RR1-M1): a return type that is still
-  // being deduced (`-> auto` or a terse `=>` body) is not a declared one, and
-  // the function's return information must not be queried while the deduction
-  // is pending (`GetDeclaredReturnType` CHECK-fails), as return.cpp's own
-  // guards do.
+  // A return type that is still being deduced (`-> auto` or a terse `=>` body)
+  // is not a declared one, and the function's return information must not be
+  // queried while the deduction is pending (`GetDeclaredReturnType`
+  // CHECK-fails), as return.cpp's own guards do.
   bool return_type_is_pending = function.has_pending_deduced_return_type();
   auto return_type_id = return_type_is_pending
                             ? SemIR::TypeId::None
@@ -269,15 +266,14 @@ static auto CheckQuestionPreflight(Context& context,
     return {.return_type_id = SemIR::TypeId::None};
   }
 
-  // The return-type `Try` witness pre-flight (fork/b1/plan.md §2.4, the A-1
-  // correction): `FromBreak` has no `self`, so the break path's compound
-  // access takes the non-instance branch, which never consults the
-  // missing-impl diagnostic hook — without this check a non-`Try` return
-  // type would surface as a note-less facet-conversion failure at the
-  // `FromBreak` access. The lookup runs in a discarded scratch block: only
-  // the yes/no answer is used here (the break path re-derives the witness
-  // through its own compound access), and constants persist independently,
-  // so the pre-flight emits nothing.
+  // The return-type `Try` witness pre-flight: `FromBreak` has no `self`, so the
+  // break path's compound access takes the non-instance branch, which never
+  // consults the missing-impl diagnostic hook — without this check a non-`Try`
+  // return type would surface as a note-less facet-conversion failure at the
+  // `FromBreak` access. The lookup runs in a discarded scratch block: only the
+  // yes/no answer is used here (the break path re-derives the witness through
+  // its own compound access), and constants persist independently, so the
+  // pre-flight emits nothing.
   auto implicit_loc_id =
       context.insts().GetLocIdForDesugaring(SemIR::LocId(node_id));
   context.inst_block_stack().Push();
@@ -352,16 +348,15 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
   }
 
   // Step 2: evaluate the operand exactly once, as a value or reference.
-  // Symbolic operand types are NOT gated (the W-071 discharge,
-  // fork/b2/plan.md §2.2-2.3): a symbolic CHOICE carrier specific is
-  // destroyable through `CanDestroyClass`'s choice clause
-  // (custom_witness.cpp), so the carrier temporary's standard cleanup
-  // discharge — the same one a `var` or a match scrutinee temporary of this
-  // type gets — resolves. An operand that is itself a temporary of a bare
-  // symbolic-binding type diagnoses the ordinary missing-`Core.Destroy`
-  // error, exactly like any other symbolic non-choice temporary — no `?`
-  // carve-out in either direction (the §2.3 uniformity policy, pinned by
-  // fail_question_generic.carbon's fail_symbolic_temporary_uniformity subfile).
+  // Symbolic operand types are NOT gated: a symbolic CHOICE carrier specific is
+  // destroyable through `CanDestroyClass`'s choice clause (custom_witness.cpp),
+  // so the carrier temporary's standard cleanup discharge — the same one a
+  // `var` or a match scrutinee temporary of this type gets — resolves. An
+  // operand that is itself a temporary of a bare symbolic-binding type
+  // diagnoses the ordinary missing-`Core.Destroy` error, exactly like any other
+  // symbolic non-choice temporary — no `?` carve-out in either direction
+  // (pinned by fail_question_generic.carbon's
+  // fail_symbolic_temporary_uniformity subfile).
   operand_id = ConvertToValueOrRefExpr(context, operand_id);
 
   // Step 3: `operand.(Core.Try.Branch)()`. `Branch` has `self`, so the

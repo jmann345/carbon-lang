@@ -509,16 +509,15 @@ auto CheckUnit::CheckRequiredDefinitions() -> bool {
   }
   context_.definitions_required_by_decl().clear();
 
-  // Fork (OV-2): every member of an `overload fn` set declared in the API
-  // file must be defined by the API file or this implementation file.
-  // Checked once, in the first resolution
-  // cycle (57bf903ef), since it does not depend on the cycles, with this
-  // function's diagnostic. The marker's contract is that a marked-signature
-  // typo across the two files is diagnosed, rather than silently declaring a
-  // member that is never defined and fails only at link time. The member's
-  // local function, if this file loaded it, is found through the constant of
-  // its API declaration (a `StructValue` of the function's type); a member
-  // this file never loaded has no definition here.
+  // Every member of an `overload fn` set declared in the API file must be
+  // defined by the API file or this implementation file. This is checked once,
+  // in the first resolution cycle, since it does not depend on the cycles, with
+  // this function's diagnostic. A typo in a member's signature across the two
+  // files is then diagnosed, rather than silently declaring a member that is
+  // never defined and fails only at link time. The member's local function, if
+  // this file loaded it, is found through the constant of its API declaration
+  // (a `StructValue` of the function's type); a member this file never loaded
+  // has no definition here.
   if (!overload_set_definitions_checked_) {
     overload_set_definitions_checked_ = true;
     if (const auto* api_ir =

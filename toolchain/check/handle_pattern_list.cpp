@@ -99,9 +99,9 @@ auto HandleParseNode(Context& context, Parse::ParenPatternId node_id) -> bool {
   context.param_and_arg_refs_stack().PopAndDiscard();
   context.node_stack()
       .PopAndDiscardSoloNodeId<Parse::NodeKind::TuplePatternStart>();
-  // Fork (VA-2, D-VA2-9): "if the nearest enclosing delimiters around a `...`
-  // are parentheses, they will be interpreted as forming a tuple rather than
-  // as grouping" (docs/design/variadics.md, "Pack expansions"), so
+  // The variadics design says that "if the nearest enclosing delimiters around
+  // a `...` are parentheses, they will be interpreted as forming a tuple rather
+  // than as grouping" (docs/design/variadics.md, "Pack expansions"), so
   // `(... each x: each T)` is a tuple pattern of one element.
   if (context.insts().Is<SemIR::PackExpansionPattern>(pattern_id)) {
     auto scrutinee_type_id = SemIR::ExtractScrutineeType(
@@ -350,9 +350,9 @@ auto HandleParseNode(Context& context, Parse::DefaultValuePatternId node_id)
   // place.
   auto pattern_inst_id = context.node_stack().PopPattern();
 
-  // Fork (VA-1, D-VA-5): the variadics design does not say how default values
-  // beside a pack bind, or what a default for a pack would be. A default
-  // before the pack is diagnosed by the pack expansion pattern.
+  // The variadics design does not say how default values beside a pack bind, or
+  // what a default for a pack would be. A default before the pack is diagnosed
+  // by the pack expansion pattern.
   auto is_pack_expansion = [&](SemIR::InstId inst_id) {
     return context.insts().Is<SemIR::PackExpansionPattern>(inst_id);
   };

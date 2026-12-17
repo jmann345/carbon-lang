@@ -79,8 +79,8 @@ auto Context::VerifyOnFinish() const -> void {
   CARBON_CHECK(pack_expansion_stack_.empty());
   CARBON_CHECK(impl_lookup_stack_.empty());
   CARBON_CHECK(declaring_impl_decls_.empty());
-  // Fork (SC-1): every waiting structural `require` is checked at its class's
-  // or union's end.
+  // Every waiting structural `require` is checked at its class's or union's
+  // end.
   CARBON_CHECK(deferred_structural_requires_.empty());
   CARBON_CHECK(eval_impl_lookup_to_identified_witness_ == 0);
   CARBON_CHECK(return_form_expr_ == std::nullopt);

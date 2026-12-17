@@ -394,8 +394,7 @@ static auto RefineOperands(Context& context, SemIR::LocId loc_id,
 }
 
 namespace {
-// Fork (VA-2, D-VA2-14): finds the pack index in a constant, without
-// substituting into it.
+// Finds the pack index in a constant, without substituting into it.
 class FindPackIndexCallbacks final : public SubstInstCallbacks {
  public:
   explicit FindPackIndexCallbacks(Context* context)
@@ -424,11 +423,11 @@ class FindPackIndexCallbacks final : public SubstInstCallbacks {
 };
 }  // namespace
 
-// Fork (VA-2, D-VA2-14): returns whether the value of `inst_id`, or its type,
-// depends on the pack index of an enclosing pack expansion, as an element of a
-// pack of different types does: `each T`, or `each x` of type `each T`, is a
-// different type or value in each iteration (docs/design/variadics.md,
-// "Iterative typechecking of pack expansions").
+// Returns whether the value of `inst_id`, or its type, depends on the pack
+// index of an enclosing pack expansion, as an element of a pack of different
+// types does: `each T`, or `each x` of type `each T`, is a different type or
+// value in each iteration (docs/design/variadics.md, "Iterative typechecking of
+// pack expansions").
 static auto DependsOnPackIndex(Context& context, SemIR::InstId inst_id)
     -> bool {
   if (!inst_id.has_value()) {
@@ -449,8 +448,8 @@ static auto DependsOnPackIndex(Context& context, SemIR::InstId inst_id)
           uses_pack_index(context.types().GetConstantId(type_id)));
 }
 
-// Fork (VA-2, D-VA2-14): returns whether `pred` holds for an instruction
-// operand of `action` or for an instruction in an operand block.
+// Returns whether `pred` holds for an instruction operand of `action` or for an
+// instruction in an operand block.
 static auto AnyOperand(Context& context, SemIR::Inst action,
                        llvm::function_ref<auto(SemIR::InstId)->bool> pred)
     -> bool {
@@ -470,10 +469,9 @@ static auto AnyOperand(Context& context, SemIR::Inst action,
   return any(action.arg0_and_kind()) || any(action.arg1_and_kind());
 }
 
-// Fork (VA-2, D-VA2-14): returns whether an operand of `action` depends on the
-// pack index of an enclosing pack expansion. A dependent action is performed
-// once for each specific, but such an operand differs between the
-// expansion's iterations.
+// Returns whether an operand of `action` depends on the pack index of an
+// enclosing pack expansion. A dependent action is performed once for each
+// specific, but such an operand differs between the expansion's iterations.
 static auto ActionDependsOnPackIndex(Context& context, SemIR::Inst action)
     -> bool {
   if (context.pack_expansion_stack().empty()) {
@@ -484,13 +482,13 @@ static auto ActionDependsOnPackIndex(Context& context, SemIR::Inst action)
   });
 }
 
-// Fork (VA-2, D-VA2-14): returns whether `inst_id` is a run-time tuple or
-// struct literal with a pack segment, such as `(... each x)`, directly or in a
-// nested literal. The segment is one element of the literal, of pack type,
-// but stands for the pack's elements in the tuple's type, so a specific that
-// performs an action on the literal as formed would find one element where
-// its tuple type has the segment's (docs/design/variadics.md, "Iterative
-// typechecking of pack expansions").
+// Returns whether `inst_id` is a run-time tuple or struct literal with a pack
+// segment, such as `(... each x)`, directly or in a nested literal. The segment
+// is one element of the literal, of pack type, but stands for the pack's
+// elements in the tuple's type, so a specific that performs an action on the
+// literal as formed would find one element where its tuple type has the
+// segment's (docs/design/variadics.md, "Iterative typechecking of pack
+// expansions").
 static auto IsLiteralWithPackSegment(Context& context, SemIR::InstId inst_id)
     -> bool {
   llvm::SmallVector<SemIR::InstId> worklist = {inst_id};
@@ -522,16 +520,16 @@ static auto IsLiteralWithPackSegment(Context& context, SemIR::InstId inst_id)
 
 auto AddDependentActionInst(Context& context, SemIR::LocIdAndInst action)
     -> SemIR::InstId {
-  // Fork (VA-2, D-VA2-14): an action on an element of a pack of different
-  // types would need to be performed once per iteration of the expansion.
+  // An action on an element of a pack of different types would need to be
+  // performed once per iteration of the expansion.
   if (ActionDependsOnPackIndex(context, action.inst)) {
     context.TODO(action.loc_id,
                  "C++ or template-dependent action on an element of a pack "
                  "of different types");
     return SemIR::ErrorInst::InstId;
   }
-  // Fork (VA-2, D-VA2-14): so would an action on a literal with a pack
-  // segment, once per element of the segment.
+  // So would an action on a literal with a pack segment, once per element of
+  // the segment.
   if (AnyOperand(context, action.inst, [&](SemIR::InstId inst_id) {
         return IsLiteralWithPackSegment(context, inst_id);
       })) {
@@ -581,7 +579,7 @@ auto AddDependentActionSplice(Context& context, SemIR::LocIdAndInst action,
   action.inst = RefineOperands(context, action.loc_id, action.inst);
 
   auto inst_id = AddDependentActionInst(context, action);
-  // Fork (VA-2, D-VA2-14): the action was refused.
+  // The action was refused.
   if (inst_id == SemIR::ErrorInst::InstId) {
     return inst_id;
   }
@@ -736,7 +734,7 @@ auto Internal::BeginPerformDelayedAction(Context& context) -> void {
   // middle of checking. Track them in a separate generic region, which
   // `EndPerformDelayedAction` discards, leaving them unattached.
   StartGenericDecl(context);
-  // Fork (SC-1, W-139): see `Context::delayed_action_depth`.
+  // See `Context::delayed_action_depth`.
   ++context.delayed_action_depth();
 
   // Collect the cleanups of the temporaries the action makes, so that a

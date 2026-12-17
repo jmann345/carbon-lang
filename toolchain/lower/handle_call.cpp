@@ -343,17 +343,15 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
     }
 
     case SemIR::BuiltinFunctionKind::PrimitiveCopy: {
-      // Fork (W-075, fork/w075/plan.md §2, amended 2026-08-18): a
-      // `PrimitiveCopy` call carries the return slot as the trailing arg
+      // A `PrimitiveCopy` call carries the return slot as the trailing arg
       // whenever the call was *built* with one (`PrimitiveCopy` declares
-      // exactly one parameter, so two args means a slot). That includes
-      // calls built against a symbolic `T: Core.Copy` in a generic body:
-      // the dependent init repr forces a slot even when the specific being
-      // lowered binds `T` to a by-copy type like `i32`. So arity alone
-      // cannot pick the lowering — dispatch on the CONCRETE type's init
-      // repr, the same discriminator the initialization consumers use
-      // (`FunctionContext::InitializeStorage`'s switch,
-      // function_context.cpp).
+      // exactly one parameter, so two args means a slot). That includes calls
+      // built against a symbolic `T: Core.Copy` in a generic body: the
+      // dependent init repr forces a slot even when the specific being lowered
+      // binds `T` to a by-copy type like `i32`. So arity alone cannot pick the
+      // lowering — dispatch on the CONCRETE type's init repr, the same
+      // discriminator the initialization consumers use
+      // (`FunctionContext::InitializeStorage`'s switch, function_context.cpp).
       //
       // InPlace (e.g. a pointer-rep payload-carrying choice): initialize
       // the slot here — `CopyValue(type, source, dest)` memcpys the object
@@ -362,14 +360,13 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
       // then treat the initialization as already done (the InPlace arm of
       // `InitializeStorage` emits nothing for a non-constant source).
       //
-      // Otherwise (ByCopy/None, including monomorphized copy-rep
-      // specifics): the pre-W75a lowering — the call's value is the source
-      // value, and the consumer's `InitializeStorage` (ByCopy arm,
-      // `CopyValue` -> `StoreObject`) performs the store into the
-      // destination storage itself; the unused slot arg needs no store
-      // here. Setting the slot pointer as the call's value instead would
-      // hand a pointer to value-expecting consumers (`StoreObject`'s
-      // `value->getType() == llvm_type` CHECK).
+      // Otherwise (ByCopy/None, including monomorphized copy-rep specifics):
+      // the call's value is the source value, and the consumer's
+      // `InitializeStorage` (ByCopy arm, `CopyValue` -> `StoreObject`) performs
+      // the store into the destination storage itself; the unused slot arg
+      // needs no store here. Setting the slot pointer as the call's value
+      // instead would hand a pointer to value-expecting consumers
+      // (`StoreObject`'s `value->getType() == llvm_type` CHECK).
       auto type = context.GetTypeIdOfInst(arg_ids[0]);
       if (arg_ids.size() == 2 &&
           context.GetInitRepr(type).kind == SemIR::InitRepr::InPlace) {
@@ -382,9 +379,9 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
     }
 
     case SemIR::BuiltinFunctionKind::PrimitiveAssign: {
-      // Fork (docs/design/assignment.md, "Built-in types"): store the value of
-      // the second argument in the object that the first refers to. This is
-      // the copy that an `assign` instruction of the same type performs
+      // Store the value of the second argument in the object that the first
+      // refers to (docs/design/assignment.md, "Built-in types"). This is the
+      // copy that an `assign` instruction of the same type performs
       // (`FunctionContext::InitializeStorage`, the `ByCopy` arm).
       context.CopyValue(context.GetTypeIdOfInst(arg_ids[0]), arg_ids[1],
                         arg_ids[0]);
@@ -686,10 +683,9 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
     }
 
     case SemIR::BuiltinFunctionKind::PointerOffset: {
-      // Fork (SL-1, fork/slices/plan.md D-SL-5): the address of the element
-      // `n` positions after `*p`. The element type is the pointee of the
-      // argument's pointer type, lowered as an array's element type is. The
-      // checker completes the pointee at the call
+      // The address of the element `n` positions after `*p`. The element type
+      // is the pointee of the argument's pointer type, lowered as an array's
+      // element type is. The checker completes the pointee at the call
       // (`RequireBuiltinCallPointeeComplete`, check/call.cpp): an incomplete
       // type lowers to the unsized opaque struct, which the LLVM verifier
       // rejects as a GEP source element type ("GEP into unsized type!").
@@ -708,13 +704,12 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
     }
 
     case SemIR::BuiltinFunctionKind::FailStop: {
-      // Fork (SL-1, fork/slices/plan.md D-SL-4): write the message to stderr,
-      // then abort. The `str` value is loaded as `StringAt` does above, and
-      // `write` is declared with the signature the `Core.Result` entry-point
-      // epilogue uses (lower/handle.cpp), so both sites share one module-level
-      // declaration. No terminator is emitted here: `abort` is `noreturn`, and
-      // the checker's own branch after the enclosing `if` body terminates the
-      // block.
+      // Write the message to stderr, then abort. The `str` value is loaded as
+      // `StringAt` does above, and `write` is declared with the signature the
+      // `Core.Result` entry-point epilogue uses (lower/handle.cpp), so both
+      // sites share one module-level declaration. No terminator is emitted
+      // here: `abort` is `noreturn`, and the checker's own branch after the
+      // enclosing `if` body terminates the block.
       auto string_inst_id = arg_ids[0];
       auto* string_type =
           context.GetType(context.GetTypeIdOfInst(string_inst_id));
@@ -745,10 +740,9 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
     }
 
     case SemIR::BuiltinFunctionKind::HeapAllocate: {
-      // Fork (SL-1, fork/slices/plan.md D-SL-6): `malloc(count * sizeof(T))`.
-      // The `generic T` of the declaration is not a call parameter, so the
-      // only argument is the count. The element type comes from the RESULT
-      // type, which in the prelude is the adapter class
+      // `malloc(count * sizeof(T))`. The `generic T` of the declaration is not
+      // a call parameter, so the only argument is the count. The element type
+      // comes from the RESULT type, which in the prelude is the adapter class
       // `Core.MaybeUnformed(T*)`: unwrap the adapters to the
       // `MaybeUnformedType`, then take the pointee of its inner pointer type.
       CARBON_CHECK(arg_ids.size() == 1,
@@ -816,7 +810,7 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
     }
 
     case SemIR::BuiltinFunctionKind::HeapFree: {
-      // Fork (SL-1): `free(p)`.
+      // `free(p)`.
       auto* ptr_type = llvm::PointerType::get(context.llvm_context(), 0);
       llvm::FunctionCallee free_fn = context.llvm_module().getOrInsertFunction(
           "free", llvm::Type::getVoidTy(context.llvm_context()), ptr_type);
@@ -916,8 +910,8 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   // Map to the callee in the specific. This might be in a different file than
   // the one we're currently lowering.
   if (context.specific_id().has_value()) {
-    // Fork (VA-2): within an iteration of a pack expansion, the callee is the
-    // one of that iteration.
+    // Within an iteration of a pack expansion, the callee is the one of that
+    // iteration.
     auto [const_file, const_id] = GetConstantValueInSpecific(
         context.specific_sem_ir(), context.specific_id(), context.sem_ir(),
         callee.inst_id, context.current_pack_index());

@@ -33,8 +33,7 @@ struct NamedConstraintFields {
   InstId self_param_id = InstId::None;
 
   // Whether this is a `template constraint`. Set at the first declaration;
-  // every redeclaration must agree (fork decision F-010 / SC-1, D-SC-15,
-  // D-SC-16).
+  // every redeclaration must agree.
   bool is_template = false;
 
   // The following members are set at the `}` of the constraint definition.
@@ -43,9 +42,8 @@ struct NamedConstraintFields {
   // For a `template constraint`, the `FunctionDecl` instructions of its
   // structural member requirements, in declaration order. `None` for a plain
   // constraint and for a template constraint still being defined; `Empty` for
-  // a complete template constraint without requirements (D-SC-15). Function
-  // declarations with their own compile-time parameters are not collected
-  // (D-SC-2).
+  // a complete template constraint without requirements. Function declarations
+  // with their own compile-time parameters are not collected.
   InstBlockId structural_members_id = InstBlockId::None;
   bool complete = false;
 };
@@ -88,7 +86,7 @@ struct NamedConstraint : public EntityWithParamsBase,
     // `is_template` is deliberately not copied, and not asserted equal: this
     // runs inside `TryMergeRedecl`, before `BuildNamedConstraintDecl` compares
     // the stored flag with the redeclaration's, diagnoses a disagreement and
-    // recovers as template (D-SC-16).
+    // recovers as template.
     require_impls_block_id = definition.require_impls_block_id;
     structural_members_id = definition.structural_members_id;
     complete = definition.complete;

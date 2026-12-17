@@ -233,8 +233,8 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::TupleValue inst)
       context, inst.elements_id, cast<llvm::StructType>(llvm_type));
 }
 
-// Fork (VA-2): a constant pack value, such as a specific's pack of types, is
-// laid out as its pack type is.
+// A constant pack value, such as a specific's pack of types, is laid out as its
+// pack type is.
 static auto EmitAsConstant(ConstantContext& context, SemIR::PackValue inst)
     -> llvm::Constant* {
   auto* llvm_type = context.GetType(inst.type_id);
@@ -281,15 +281,14 @@ static auto EmitAsConstant(ConstantContext& context,
   auto* aggr_type = context.GetType(
       context.sem_ir().insts().Get(inst.aggregate_id).type_id());
 
-  // Fork (SV-1, D-SV-9): an element access is a reference into its aggregate,
-  // but a `ClassElementAccess` on a constant class VALUE folds to the
-  // element's value constant (eval of a value-category base), and a further
-  // access into that folded constant -- the payload tuple of a constant
-  // `choice` alternative, `match (Opt(i32).None) { case .Some(v: i32) ... }`
-  // -- then finds a value representation where it needs an address. Address
-  // it the way function lowering addresses a value constant whose value
-  // representation is a pointer: the cached internal global of
-  // `FileContext::GetConstant`.
+  // An element access is a reference into its aggregate, but a
+  // `ClassElementAccess` on a constant class VALUE folds to the element's value
+  // constant (eval of a value-category base), and a further access into that
+  // folded constant -- the payload tuple of a constant `choice` alternative,
+  // `match (Opt(i32).None) { case .Some(v: i32) ... }` -- then finds a value
+  // representation where it needs an address. Address it the way function
+  // lowering addresses a value constant whose value representation is a
+  // pointer: the cached internal global of `FileContext::GetConstant`.
   if (!aggr_addr->getType()->isPointerTy()) {
     aggr_addr = context.GetValueConstantAddress(
         context.sem_ir().constant_values().Get(inst.aggregate_id));
@@ -448,10 +447,9 @@ static auto EmitAsConstant(ConstantContext& context,
   // the whole region when SROA promotes it to a scalar (partial defined bits
   // do not rescue a partially-poison integer), which licensed the optimizer
   // to replace a stored Failure payload with an unrelated value at any
-  // optimizing level (the question_generic_diff mixed-width miscompile,
-  // fork/b2/mixed-width-diagnosis.md). Zero bytes are defined under any
-  // partial overwrite; the cost is only lost UB-detection freedom for reads
-  // of genuinely uninitialized storage.
+  // optimizing level (the question_generic_diff mixed-width miscompile). Zero
+  // bytes are defined under any partial overwrite; the cost is only lost
+  // UB-detection freedom for reads of genuinely uninitialized storage.
   return llvm::Constant::getNullValue(context.GetType(inst.type_id));
 }
 

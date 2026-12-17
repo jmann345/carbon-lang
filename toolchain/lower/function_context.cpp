@@ -46,8 +46,8 @@ auto FunctionContext::GetBlock(SemIR::InstBlockId block_id)
     }
     return llvm::BasicBlock::Create(llvm_context(), label_name, function_);
   };
-  // Fork (VA-2, D-VA2-11): a block of the body region of a pack expansion is
-  // lowered once per iteration, each time to a block of its own.
+  // A block of the body region of a pack expansion is lowered once per
+  // iteration, each time to a block of its own.
   if (auto iteration_block = pack_iteration_blocks_.Lookup(block_id)) {
     if (!iteration_block.value()) {
       iteration_block.value() = create_block();
@@ -112,10 +112,10 @@ auto FunctionContext::LowerPackExpansionBody(
   // The arity is specific-dependent: two specifics whose bodies run a different
   // number of iterations must not be coalesced.
   AddIntToCurrentFingerprint(arity);
-  // Fork (VA-2, D-VA2-11): a body with control flow, such as an `if`
-  // statement, is a region of blocks, which each iteration lowers to blocks of
-  // its own. The first block is lowered where the iteration starts, and each
-  // `PackExpansionNext` branches to where the next iteration starts.
+  // A body with control flow, such as an `if` statement, is a region of blocks,
+  // which each iteration lowers to blocks of its own. The first block is
+  // lowered where the iteration starts, and each `PackExpansionNext` branches
+  // to where the next iteration starts.
   auto body_blocks = SemIR::GetPackExpansionBodyBlocks(sem_ir(), body_block_id);
   auto region_blocks = llvm::ArrayRef(body_blocks).drop_front();
   CARBON_CHECK(region_blocks.empty() || !finish_iteration,
@@ -186,7 +186,7 @@ static auto LowerInstHelper(FunctionContext& context, SemIR::InstId inst_id,
 
 // In a template's specific, a splice whose value is constant can splice a
 // block that also holds instructions that are not constant, such as the copy
-// of an in-place initializer's storage access chain (D-TP-3): the
+// of an in-place initializer's storage access chain: the
 // `tuple_access %return.param, element1` that the `1` of `return (x, 1);`
 // initializes. This lowers them where the splice is, as a non-template
 // function lowers the same instructions in its body, so that the aggregate
@@ -337,8 +337,8 @@ auto FunctionContext::GetValueServesConstantValueRep(SemIR::InstId inst_id)
   auto [const_ir, const_id] = GetConstantValueInSpecific(
       specific_sem_ir(), specific_id_, sem_ir(), inst_id, pack_index_);
   if (!const_id.is_concrete()) {
-    // The promoted file-scope `let` path (W-069) serves an address-derived
-    // value per its disposition, never a folded constant.
+    // The promoted file-scope `let` path serves an address-derived value per
+    // its disposition, never a folded constant.
     return false;
   }
   // The remaining lookups route to `FileContext::GetConstant`, which returns
@@ -463,8 +463,8 @@ auto FunctionContext::InitializeStorage(SemIR::InstId init_id) -> void {
 }
 
 auto FunctionContext::GetTypeIdOfInst(SemIR::InstId inst_id) -> TypeInFile {
-  // Fork (VA-2): within an iteration of a pack expansion, an instruction has
-  // its type in that iteration.
+  // Within an iteration of a pack expansion, an instruction has its type in
+  // that iteration.
   auto [file, type_id] = SemIR::GetTypeOfInstInSpecific(
       specific_sem_ir(), specific_id(), sem_ir(), inst_id, pack_index_);
   return {.file = file, .type_id = type_id};
@@ -537,7 +537,7 @@ auto FunctionContext::CopyValue(TypeInFile type, SemIR::InstId source_id,
                                 SemIR::InstId dest_id) -> void {
   auto value_repr = GetValueRepr(type).repr;
   if (value_repr.aggregate_kind == SemIR::ValueRepr::ValueAggregate) {
-    // Fork (VA-2): a constant is lowered to its value representation
+    // A constant is lowered to its value representation
     // (`FileContext::GetConstant`), which for this type holds its elements'
     // value representations, such as the address of the value of `(1, 2)` in
     // the value of `((1, 2), 3)`, so it is neither the object representation

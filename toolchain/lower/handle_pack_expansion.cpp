@@ -13,12 +13,11 @@
 
 namespace Carbon::Lower {
 
-// Fork (VA-1): a pack expansion's body is lowered once per element, the
-// compile-time loop of docs/design/variadics.md, "Execution Semantics", run at
-// monomorphization: each specific of a variadic function knows its arity. A
-// value of a pack type is the address of its elements' value representations
-// (D-VA-3), which `PackValue` and `PackExpansionExpr` write where they are
-// evaluated and `PackElement` reads.
+// A pack expansion's body is lowered once per element, the compile-time loop of
+// docs/design/variadics.md, "Execution Semantics", run at monomorphization:
+// each specific of a variadic function knows its arity. A value of a pack type
+// is the address of its elements' value representations, which `PackValue` and
+// `PackExpansionExpr` write where they are evaluated and `PackElement` reads.
 
 // Returns the address of the element at `index` of the pack value `storage`,
 // of type `pack_type`.
@@ -29,8 +28,8 @@ static auto GetPackElementAddr(FunctionContext& context,
   auto value_repr = context.GetValueRepr(pack_type);
   CARBON_CHECK(value_repr.repr.kind == SemIR::ValueRepr::Pointer,
                "Pack value not passed by address");
-  // Fork (VA-2): the index is a constant in each iteration, so this also
-  // indexes the tuple-like storage of a pack of different types.
+  // The index is a constant in each iteration, so this also indexes the
+  // tuple-like storage of a pack of different types.
   return context.builder().CreateConstInBoundsGEP2_32(
       context.GetType(value_repr.type().GetPointeeType()), storage, 0, index,
       "pack.elem");
@@ -58,8 +57,8 @@ static auto StorePackElement(FunctionContext& context,
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::PackElement inst) -> void {
-  // Fork (VA-2, D-VA2-9): an element of a tuple of one pack segment is read
-  // or addressed as a `TupleAccess` is, at the pack index.
+  // An element of a tuple of one pack segment is read or addressed as a
+  // `TupleAccess` is, at the pack index.
   auto aggregate_type = context.GetTypeIdOfInst(inst.pack_id);
   if (aggregate_type.file->types().Is<SemIR::TupleType>(
           aggregate_type.type_id)) {
@@ -89,10 +88,10 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::PackExpansionExpr inst) -> void {
-  // Fork (VA-2, D-VA2-9): a pack of the elements of a value of a tuple of one
-  // segment, as a `let` binds, is that value: both are the address of the
-  // elements' value representations, so no element is copied. A 1-tuple's
-  // value, held by copy, is stored element by element below.
+  // A pack of the elements of a value of a tuple of one segment, as a `let`
+  // binds, is that value: both are the address of the elements' value
+  // representations, so no element is copied. A 1-tuple's value, held by copy,
+  // is stored element by element below.
   if (auto element = context.sem_ir().insts().TryGetAs<SemIR::PackElement>(
           inst.result_id)) {
     auto source_type = context.GetTypeIdOfInst(element->pack_id);
@@ -136,17 +135,16 @@ auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
 
 auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
                 SemIR::PackExpansionNext /*inst*/) -> void {
-  // Fork (VA-2, D-VA2-11): the iteration ends, and control continues where the
-  // next one starts, or after the expansion.
+  // The iteration ends, and control continues where the next one starts, or
+  // after the expansion.
   context.builder().CreateBr(context.pack_expansion_next_block());
   context.builder().ClearInsertionPoint();
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::PackSegmentInit inst) -> void {
-  // Fork (VA-2, D-VA2-9): the body initializes the destination's element at
-  // the pack index, once per element of the specific's tuple, as a
-  // `TupleInit` initializes its elements.
+  // The body initializes the destination's element at the pack index, once per
+  // element of the specific's tuple, as a `TupleInit` initializes its elements.
   auto tuple_type = context.GetTypeIdOfInst(inst_id);
   auto elements = tuple_type.file->inst_blocks().Get(
       tuple_type.file->types()

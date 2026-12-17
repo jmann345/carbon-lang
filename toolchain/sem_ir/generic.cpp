@@ -110,8 +110,8 @@ static auto GetConstantInSpecific(
     // specific.
     return {&const_ir, const_ir.constant_values().Get(symbolic.inst_id)};
   }
-  // Fork (VA-2): within an iteration of a pack expansion, a constant of the
-  // definition region has the value it has in that iteration.
+  // Within an iteration of a pack expansion, a constant of the definition
+  // region has the value it has in that iteration.
   if (pack_index && specific.pack_iteration_block_id.has_value() &&
       *pack_index < static_cast<uint64_t>(specific.pack_iteration_count)) {
     auto iteration_values =

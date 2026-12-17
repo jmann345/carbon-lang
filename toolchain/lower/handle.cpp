@@ -79,10 +79,10 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   // their `in_place_init`s because they have constant values, and the array
   // initializes in place, so its `Assign` copies nothing: without this, the
   // constant elements of a mixed constant/runtime initializer such as
-  // `(F(), 2, 3)` were never stored (fork, SL-2 round 4; the shape has no
-  // golden upstream). This is `EmitAggregateInitializer`'s `InPlace` arm for
-  // struct, tuple and class inits. An all-constant `array_init` is itself a
-  // constant, never reaches here, and is copied whole by its `Assign`.
+  // `(F(), 2, 3)` were never stored (the shape has no golden upstream). This is
+  // `EmitAggregateInitializer`'s `InPlace` arm for struct, tuple and class
+  // inits. An all-constant `array_init` is itself a constant, never reaches
+  // here, and is copied whole by its `Assign`.
   for (auto init_id : context.sem_ir().inst_blocks().Get(inst.inits_id)) {
     if (context.IsConstant(init_id)) {
       auto [dest_sem_ir, dest_id] =
@@ -98,12 +98,12 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   context.SetLocal(inst_id, context.GetValue(inst.dest_id));
 }
 
-// Fork (OP-2, fork/optional2/plan.md D-OP2-1, W-171): `AsCompatible` below
-// loads or stores the value of a type with a copy value representation as an
-// object of that type, which is right only when the value's LLVM type is the
-// object's. It is not for a single-element aggregate of a pointer-represented
-// element, such as `(C,)` for a class `C`, whose value holds a pointer to the
-// element; fail loudly there rather than produce a value of the wrong type.
+// `AsCompatible` below loads or stores the value of a type with a copy value
+// representation as an object of that type, which is right only when the
+// value's LLVM type is the object's. It is not for a single-element aggregate
+// of a pointer-represented element, such as `(C,)` for a class `C`, whose value
+// holds a pointer to the element; fail loudly there rather than produce a value
+// of the wrong type.
 static auto CheckCopyValueIsObject(FunctionContext& context,
                                    FunctionContext::TypeInFile type,
                                    SemIR::ValueRepr repr) -> void {
@@ -120,12 +120,11 @@ static auto CheckCopyValueIsObject(FunctionContext& context,
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::AsCompatible inst) -> void {
   auto* value = context.GetValue(inst.source_id);
-  // Fork (OP-2, fork/optional2/plan.md D-OP2-1, W-171): compatible types share
-  // an object representation, but a value of one can still have a different
-  // value representation from a value of the other: `MaybeUnformed(T)` uses a
-  // pointer where `T` may use a copy (check/type_completion.cpp). In a
-  // generic, which applies is known only per specific, so a value is converted
-  // here.
+  // Compatible types share an object representation, but a value of one can
+  // still have a different value representation from a value of the other:
+  // `MaybeUnformed(T)` uses a pointer where `T` may use a copy
+  // (check/type_completion.cpp). In a generic, which applies is known only per
+  // specific, so a value is converted here.
   if (SemIR::GetExprCategory(context.sem_ir(), inst_id) ==
       SemIR::ExprCategory::Value) {
     auto source_type = context.GetTypeIdOfInst(inst.source_id);
@@ -555,8 +554,9 @@ auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
     }
 
     case ReturnKind::EntryPointInt32: {
-      // Fork (EH-A, D10): a `Result`-returning `Main.Run` initializes its
-      // result in place and returns the exit code it encodes.
+      // A `Result`-returning `Main.Run` initializes its result in place and
+      // returns the exit code it encodes (decision D10 of
+      // docs/design/error_handling.md).
       if (GetEntryPointResultTypeId(context.specific_sem_ir(),
                                     context.specific_sem_ir_function_id())
               .has_value()) {

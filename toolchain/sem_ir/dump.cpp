@@ -278,8 +278,8 @@ LLVM_DUMP_METHOD auto Dump(const File& file, CppOverloadSetId overload_set_id)
   return out.TakeStr();
 }
 
-// Fork (OV-1): the Carbon `overload fn` set, beside the C++ one; the
-// fingerprinter's cycle-detector dump visits both.
+// The Carbon `overload fn` set, beside the C++ one; the fingerprinter's
+// cycle-detector dump visits both.
 LLVM_DUMP_METHOD auto Dump(const File& file, OverloadSetId overload_set_id)
     -> std::string {
   RawStringOstream out;

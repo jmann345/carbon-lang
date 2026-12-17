@@ -248,8 +248,8 @@ auto FileContext::GetConstant(SemIR::ConstantId const_id,
   }
   if (value_rep.aggregate_kind == SemIR::ValueRepr::ValueAggregate &&
       const_value) {
-    // Fork (VA-2): the value representation is elementwise and is not the
-    // object representation that `const_value` holds.
+    // The value representation is elementwise and is not the object
+    // representation that `const_value` holds.
     if (auto* elementwise =
             GetElementwiseConstantValueRepr(const_inst_id, use_inst_id)) {
       return elementwise;
@@ -262,8 +262,8 @@ auto FileContext::GetConstant(SemIR::ConstantId const_id,
                                    use_inst_id);
 }
 
-// Fork (VA-2): the global variable that `GetConstant` makes for a constant
-// whose value representation is a pointer, split out so that
+// The global variable that `GetConstant` makes for a constant whose value
+// representation is a pointer, split out so that
 // `GetElementwiseConstantValueRepr` makes the same globals for the elements.
 auto FileContext::GetOrCreateConstantGlobal(SemIR::InstId const_inst_id,
                                             SemIR::ValueRepr value_rep,
@@ -304,10 +304,10 @@ auto FileContext::GetOrCreateConstantGlobal(SemIR::InstId const_inst_id,
   return global_variable;
 }
 
-// Fork (VA-2): builds the value representation of the constant tuple, struct
-// or pack value `const_inst_id` whose value representation holds its elements'
-// value representations (`ValueRepr::ValueAggregate`), such as `((1, 2), 3)`,
-// whose value holds the address of the value of `(1, 2)` where its object holds
+// Builds the value representation of the constant tuple, struct or pack value
+// `const_inst_id` whose value representation holds its elements' value
+// representations (`ValueRepr::ValueAggregate`), such as `((1, 2), 3)`, whose
+// value holds the address of the value of `(1, 2)` where its object holds
 // `(1, 2)` itself, from the elements' constants: the value itself, or the
 // address of a global that holds it if the value representation is a pointer.
 // An element of the same kind is built first, by a worklist rather than by
@@ -336,9 +336,9 @@ auto FileContext::GetElementwiseConstantValueRepr(SemIR::InstId const_inst_id,
     } else if (auto struct_value = inst.TryAs<SemIR::StructValue>()) {
       elements_id = struct_value->elements_id;
     } else if (auto pack = inst.TryAs<SemIR::PackValue>()) {
-      // Fork (VA-2, D-VA2-7): a constant pack of values, which
-      // `EmitAsConstant` lays out as its pack type, a pack of the elements'
-      // objects, while its value is a pack of their value representations.
+      // A constant pack of values, which `EmitAsConstant` lays out as its pack
+      // type, a pack of the elements' objects, while its value is a pack of
+      // their value representations.
       elements_id = pack->elements_id;
     } else {
       return std::nullopt;
@@ -1117,8 +1117,7 @@ auto FileContext::BuildNonCppGlobalVariableDecl(SemIR::VarStorage var_storage)
   // initializer added by `LowerGlobalVariables` and the references emitted at
   // use sites can end up on different objects — measured as
   // `undefined symbol: _Ctotal.Main.2` when linking a file-scope variable
-  // whose type is an imported C++ template specialization
-  // (fork/f008/plan.md §2.3 H1).
+  // whose type is an imported C++ template specialization.
   if (!mangled_name.empty()) {
     if (auto* existing = llvm_module().getGlobalVariable(
             mangled_name, /*AllowInternal=*/true)) {

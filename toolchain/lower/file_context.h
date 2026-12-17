@@ -288,19 +288,18 @@ class FileContext {
   auto BuildVtable(const SemIR::Vtable& vtable, SemIR::SpecificId specific_id)
       -> llvm::Constant*;
 
-  // Fork (VA-2): returns the global variable holding `value`, the constant
-  // `const_inst_id` in the pointee type of its pointer value representation
-  // `value_rep`, made on first use. Used by `GetConstant`.
+  // Returns the global variable holding `value`, the constant `const_inst_id`
+  // in the pointee type of its pointer value representation `value_rep`, made
+  // on first use. Used by `GetConstant`.
   auto GetOrCreateConstantGlobal(SemIR::InstId const_inst_id,
                                  SemIR::ValueRepr value_rep,
                                  llvm::Constant* value,
                                  SemIR::InstId use_inst_id)
       -> llvm::GlobalVariable*;
 
-  // Fork (VA-2): returns the value representation of a constant tuple,
-  // struct or pack value whose value representation holds its elements' value
-  // representations, or nullptr for any other constant. Used by
-  // `GetConstant`.
+  // Returns the value representation of a constant tuple, struct or pack value
+  // whose value representation holds its elements' value representations, or
+  // nullptr for any other constant. Used by `GetConstant`.
   auto GetElementwiseConstantValueRepr(SemIR::InstId const_inst_id,
                                        SemIR::InstId use_inst_id)
       -> llvm::Value*;

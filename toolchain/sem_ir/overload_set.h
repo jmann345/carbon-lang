@@ -15,10 +15,9 @@
 namespace Carbon::SemIR {
 
 // A closed set of Carbon functions declared with the `overload fn` marker
-// under one name in one scope (fork decision F-009, D-OV-2). Name lookup of
-// the overloaded name resolves to an `OverloadSetValue` of type
-// `OverloadSetType`; calls are resolved by declaration-order first-match over
-// `member_decl_ids`.
+// under one name in one scope. Name lookup of the overloaded name resolves to
+// an `OverloadSetValue` of type `OverloadSetType`; calls are resolved by
+// declaration-order first-match over `member_decl_ids`.
 struct OverloadSet : public Printable<OverloadSet> {
   // The set's name.
   NameId name_id;
@@ -28,7 +27,7 @@ struct OverloadSet : public Printable<OverloadSet> {
 
   // The `FunctionDecl` instruction of the first declaration of each member, in
   // declaration order. Append-only: a member's index is its position here and
-  // is part of its mangled name (D-OV-5).
+  // is part of its mangled name.
   llvm::SmallVector<InstId, 4> member_decl_ids;
 
   auto Print(llvm::raw_ostream& out) const -> void {

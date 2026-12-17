@@ -1581,7 +1581,6 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %.loc19_21.1.temp), !dbg !265
 // CHECK:STDOUT:   %Get__carbon_thunk.call = call i32 @_ZNK1C3GetEv.carbon_thunk._(ptr %.loc19_21.1.temp), !dbg !265
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.4d2f117a5a2332f0(ptr %.loc19_21.1.temp), !dbg !265
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4d2f117a5a2332f0(ptr %.loc19_21.1.temp), !dbg !265
 // CHECK:STDOUT:   ret i32 %Get__carbon_thunk.call, !dbg !266
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1701,7 +1700,6 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %.126.temp), !dbg !286
 // CHECK:STDOUT:   %Get__carbon_thunk.call = call i32 @_ZNK1C3GetEv.carbon_thunk._(ptr %.126.temp), !dbg !286
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.4d2f117a5a2332f0(ptr %.126.temp), !dbg !286
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4d2f117a5a2332f0(ptr %.126.temp), !dbg !286
 // CHECK:STDOUT:   ret i32 %Get__carbon_thunk.call, !dbg !287
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1728,7 +1726,6 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT: declare noundef i32 @_ZNK1C3GetEv(ptr noundef nonnull align 1 dereferenceable(1)) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.4d2f117a5a2332f0, { 0, 1, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 1, 2, 0 }
 // CHECK:STDOUT: uselistorder ptr @write, { 1, 0 }

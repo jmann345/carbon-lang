@@ -43,11 +43,11 @@ PR 111 (`065de6b38`), PR 112 (`0b6686afe`), PR 113 (`efbd06eff`), PR 114
 (`80460c210`), PR 119 (`662f71def`), PR 120 (`66701a559`), PR 121 (`f26c75974`),
 PR 122 (`a6aaeb358`), PR 123 (`3dad49397`), PR 124 (`dc6213110`), PR 125
 (`5f5f9fa0b`), PR 126 (`1c0f37a4e`), PR 127 (`0bdfd724b`) and PR 128
-(`494e12b48`). Landed on 2026-12-17: PR 129 (`f790d388c`), PR 130
-(`0a31f5506`), PR 131 (`d561db090`) and PR 132 (`4174cfcb3`). The 14 pull
-requests opened from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90)
-were closed unmerged on 2026-12-15, past the 168-hour age cap; work still
-wanted is cut again under the caps (action 6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were
+(`494e12b48`). Landed on 2026-12-17: PR 129 (`f790d388c`), PR 130 (`0a31f5506`),
+PR 131 (`d561db090`) and PR 132 (`4174cfcb3`). The 14 pull requests opened from
+2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
+2026-12-15, past the 168-hour age cap; work still wanted is cut again under the
+caps (action 6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were
 closed unmerged; their work landed as PRs 118 to 120.
 
 ## Prioritized Next Actions

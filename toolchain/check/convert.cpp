@@ -767,16 +767,17 @@ static auto ConvertPackLiteralToPack(Context& context,
 }
 
 // Returns whether a cleanup other than a delayed action's was registered since
-// `depth`, in the body of a pack element conversion. The cleanups of delayed
-// actions are dropped: the body is performed once per element, so they would
-// be destroyed for the last element only, and the temporaries of an action in
-// a pack expansion are not destroyed (`AddActionCleanupIfInFunctionBody`).
+// `depth`, in the body of a pack element conversion. If not, drops the cleanups
+// of delayed actions, so their temporaries are not destroyed: the body is
+// performed once per element, so they would be destroyed for the last element
+// only. No test reaches a delayed action here, because template each-bindings
+// are not supported yet.
 static auto HasCleanupsBesidesActionsSince(Context& context,
                                            ScopeStack::CleanupScopeDepth depth)
     -> bool {
   auto cleanup_ids = context.scope_stack().GetCleanupsSince(depth);
   if (!llvm::all_of(cleanup_ids, [&](SemIR::InstId cleanup_id) {
-        return context.insts().Get(cleanup_id).kind().is_action();
+        return IsActionCleanup(context, cleanup_id);
       })) {
     return true;
   }

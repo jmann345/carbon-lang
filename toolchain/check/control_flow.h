@@ -72,6 +72,11 @@ auto IsCurrentPositionReachable(Context& context) -> bool;
 // neither it nor its members have `destroy` functions.
 auto MaybeAddCleanupForInst(Context& context, SemIR::InstId inst_id) -> void;
 
+// Returns whether a cleanup registered on the scope stack is a delayed action
+// in a template, whose temporaries are known only in a specific, rather than an
+// instruction to destroy (`AddActionCleanupIfInFunctionBody`).
+auto IsActionCleanup(Context& context, SemIR::InstId cleanup_id) -> bool;
+
 // Adds an instruction that has cleanup associated.
 template <typename InstT, typename LocT>
   requires(InstT::Kind.has_cleanup() && std::convertible_to<LocT, SemIR::LocId>)

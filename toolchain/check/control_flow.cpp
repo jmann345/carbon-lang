@@ -152,11 +152,7 @@ auto MaybeAddCleanupForInst(Context& context, SemIR::InstId inst_id) -> void {
   context.scope_stack().PushCleanupFor(inst_id);
 }
 
-// Returns whether a cleanup registered on the scope stack is a delayed action
-// in a template, whose temporaries are known only in a specific, rather than an
-// instruction to destroy (`AddActionCleanupIfInFunctionBody`).
-static auto IsActionCleanup(Context& context, SemIR::InstId cleanup_id)
-    -> bool {
+auto IsActionCleanup(Context& context, SemIR::InstId cleanup_id) -> bool {
   return context.insts().Get(cleanup_id).kind().is_action();
 }
 

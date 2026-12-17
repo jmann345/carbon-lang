@@ -336,11 +336,16 @@ deliberations are archived in git history at commit `cb7821735`.
     PR 132, `e57735e63`).
 -   Upstream calls `AddAndDiscardScopeCleanups` there, in the merge base
     `7a3608bab` and in upstream `trunk` `1088a56` (2026-12-17, read with
-    `git fetch`). It destroys every cleanup since the start of the enclosing
-    scope inside the spliced conversion. That includes the `return`
-    statement's own temporaries, which `BuildPendingReturn` already destroyed:
-    `return Cpp.C.Make().Get();` in a function with `-> auto` destroyed its
-    temporary twice, in concrete code and in a template's specific
-    (autoupdate run 50034364723). This is an upstream bug worth reporting.
+    `git fetch`). It destroys the cleanups above the ambient depth of the
+    scope around the conversion. A `let`'s temporary is below that depth and
+    out of reach, but the temporaries of an earlier `return` in the same scope
+    are not: `BuildPendingReturn` destroyed them without removing them from the
+    stack. Upstream destroys them again, in the splice of the first pending
+    `return`, and removes them. With one `return`, that is a second destroy on
+    the same path: `return Cpp.C.Make().Get();` in a function with `-> auto`
+    destroyed its temporary twice, in concrete code and in a template's
+    specific (autoupdate run 50034364723). With several `return`s the destroy
+    can land on another path (read, not measured). This is an upstream bug
+    worth reporting.
 -   The divergence is one call and a comment. Prune when upstream changes
     that call.

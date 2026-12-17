@@ -685,8 +685,8 @@ class Context {
   // block: a block of the instructions whose cleanups `MaybeAddCleanupForInst`
   // registered while the action was performed (`EndPerformDelayedAction`). A
   // `DestroyTemporariesAction` later in the same eval block destroys them.
-  // Owned by the evaluation (`TryEvalBlockForSpecific` in `eval.cpp`); null
-  // otherwise.
+  // Owned by the evaluation (`TryEvalBlockForSpecific` and
+  // `TryEvalPackIterationsForSpecific` in `eval.cpp`); null otherwise.
   auto delayed_action_cleanups() -> Map<SemIR::InstId, SemIR::InstBlockId>*& {
     return delayed_action_cleanups_;
   }

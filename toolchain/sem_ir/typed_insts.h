@@ -826,8 +826,9 @@ struct DestroyTemporariesAction {
   TypeId type_id;
   // The actions whose temporaries are destroyed, in the order they are
   // destroyed, which is the reverse of the order they were added. These are
-  // not operands whose values are used, so they are not refined, and they are
-  // not required to dominate this action. They are the keys under which the
+  // not operands whose values are used, so they are not refined when the
+  // action is added (`RefineOperands` in `check/action.cpp`), and they are not
+  // required to dominate this action. They are the keys under which the
   // actions' temporaries are recorded in a specific; an `AbsoluteInstBlockId`
   // operand is not replaced by its value when the action is evaluated, as an
   // `InstBlockId` operand would be, so the keys reach `PerformAction` as they

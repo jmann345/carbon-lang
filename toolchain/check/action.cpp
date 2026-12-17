@@ -378,6 +378,15 @@ static auto RefineOperand(Context& context, SemIR::LocId loc_id,
 // instructions that don't have template-dependent types.
 static auto RefineOperands(Context& context, SemIR::LocId loc_id,
                            SemIR::Inst action) -> SemIR::Inst {
+  // The actions that a `DestroyTemporariesAction` names are keys, not values,
+  // so they are left as they are; see `DestroyTemporariesAction::actions_id`.
+  if (auto destroy = action.TryAs<SemIR::DestroyTemporariesAction>()) {
+    if (destroy->value_type_inst_id.has_value()) {
+      destroy->value_type_inst_id =
+          RefineTypedOperand(context, loc_id, destroy->value_type_inst_id);
+    }
+    return *destroy;
+  }
   auto arg0 = RefineOperand(context, loc_id, action.arg0_and_kind());
   auto arg1 = RefineOperand(context, loc_id, action.arg1_and_kind());
   action.SetArgs(arg0, arg1);

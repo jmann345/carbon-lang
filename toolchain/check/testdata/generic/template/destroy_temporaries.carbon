@@ -167,8 +167,8 @@ class Holder(template T: HasGet) {
 fn Template[template T: type](unused ref a: T) -> i32 {
   //@dump-sem-ir-begin
   var h: Holder(T) = {.n = T.Make().Get()};
-  //@dump-sem-ir-end
   return h.n;
+  //@dump-sem-ir-end
 }
 
 fn F(ref c: Cpp.C) -> i32 {

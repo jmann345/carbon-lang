@@ -56,14 +56,15 @@ again under the caps (action 6). PR 116 (closed 2026-12-15) and PR 117 (closed
     upstream's other delayed actions make temporaries while a specific is
     formed, where no cleanup scope is open, so those temporaries are never
     destroyed; give delayed actions one cleanup scope. When the lookup for the
-    operands as written finds no candidate, concrete code calls the `operator=`
-    that C++ selects for a value operand, ahead of a Carbon impl (PR 130,
-    F-023). Open: a Carbon impl of a core interface for a C++ class loses to any
-    C++ impl. Open: through that fallback, `c += u` passes `acquire_value` of
-    `c` as the object argument of `operator+=` (probe run 49961573027), so
-    whether the change reaches `c` is unknown. When initializing a `var`
-    parameter of an imported function fails, the error has no source line of its
-    own; the note marks the argument
+    operands as written finds no viable candidate, concrete code calls the
+    `operator=` that C++ selects for a value operand, ahead of a Carbon impl,
+    and a deleted, inaccessible or ambiguous selection for a value is an error
+    (PR 130, F-023). Open: a Carbon impl of a core interface for a C++ class
+    loses to any C++ impl. Open: through that fallback, `c += u` passes
+    `acquire_value` of `c` as the object argument of `operator+=` (probe run
+    49961573027), so whether the change reaches `c` is unknown. When
+    initializing a `var` parameter of an imported function fails, the error has
+    no source line of its own; the note marks the argument
     (`function/call/fail_var_param_note_holdout.carbon`).
 2.  **Witness builders on incomplete C++ classes:** PR 112 and PR 129 landed.
     Every C++ witness builder that reads a class's members completes the class

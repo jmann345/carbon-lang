@@ -50,6 +50,3 @@ final impl forall [T: type, E: type] Result(T, E) as Try
   }
   fn FromBreak(b: E) -> Self { return Result(T, E).Failure(b); }
 }
-
-// The alternatives have no `Ok`/`Err` aliases, which would be a second spelling
-// of upstream's mechanism.

@@ -5,7 +5,7 @@
 // `Carbon::expected<T, E>`: the C++ view of an exported Carbon function's
 // `Core.Result(T, E)` return type, and `Carbon::Exception`: the C++ view of
 // `Cpp.Exception` (docs/design/error_handling.md, "Exporting fallible Carbon
-// functions: `Carbon::expected`", decisions D7 and D8).
+// functions: `Carbon::expected`"; decisions F-006h, D7, D8).
 //
 // This header requires only C++17 and is installed at
 // `<install root>/include/carbon/expected.h`, which the Carbon toolchain adds
@@ -30,7 +30,7 @@
 // at offset zero. Here `disc_` is that byte and `payload_` — a union of `T` and
 // `E` at offset `alignof(union)` — is the region. Every payload type Carbon
 // admits in 0.1 is a scalar (int, float, bool, pointer, or an adapter over one;
-// the scalar choice-payload bound), for which P == sizeof(union) and A ==
+// the SF-6 choice-payload bound), for which P == sizeof(union) and A ==
 // alignof(union); the static assertions in `expected` pin exactly that, and
 // fail loudly if a future payload widening breaks the mirror.
 //

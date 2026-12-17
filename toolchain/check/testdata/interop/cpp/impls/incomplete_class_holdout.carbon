@@ -39,11 +39,89 @@ fn NeedDeref(generic _: Core.CppUnsafeDeref) {}
 fn NeedSubobjectDestroy(generic _: Core.SubobjectDestroy) {}
 
 fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_undefined_specialization.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn NeedDefault(generic _: Core.Default) {}
+  // CHECK:STDERR:        ·                        ────┬──────────
+  // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `_` declared here
+  // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NeedDefault(Cpp.UInt);
+  // CHECK:STDERR:        ·   ━━┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `UInt` into type implementing `Core.Default`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NeedDefault(Cpp.UInt);
+  // CHECK:STDERR:        ╭─┤ fail_undefined_specialization.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │ fn NeedDeref(generic _: Core.CppUnsafeDeref) {}
+  // CHECK:STDERR:        ·                      ──────┬───────────────
+  // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `_` declared here
+  // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NeedDeref(Cpp.UInt);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `UInt` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.CppUnsafeDeref`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NeedDeref(Cpp.UInt);
+  // CHECK:STDERR:        ╭─┤ fail_undefined_specialization.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        │ fn NeedSubobjectDestroy(generic _: Core.SubobjectDestroy) {}
+  // CHECK:STDERR:        ·                                 ┬───────────────────────
+  // CHECK:STDERR:        ·                                 ╰──┤ initializing generic parameter `_` declared
+  // CHECK:STDERR:        ·                                    │ here
+  // CHECK:STDERR:        ·                                    │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NeedSubobjectDestroy(Cpp.UInt);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `UInt` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.SubobjectDestroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NeedSubobjectDestroy(Cpp.UInt);
+  // CHECK:STDERR:        ╭─┤ fail_undefined_specialization.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn NeedDefault(generic _: Core.Default) {}
+  // CHECK:STDERR:        ·                        ────┬──────────
+  // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `_` declared here
+  // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NeedDefault(Cpp.VInt);
+  // CHECK:STDERR:        ·   ━━┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `VInt` into type implementing `Core.Default`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NeedDefault(Cpp.VInt);
+  // CHECK:STDERR:        ╭─┤ fail_undefined_specialization.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │ fn NeedDeref(generic _: Core.CppUnsafeDeref) {}
+  // CHECK:STDERR:        ·                      ──────┬───────────────
+  // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `_` declared here
+  // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NeedDeref(Cpp.VInt);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `VInt` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.CppUnsafeDeref`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NeedDeref(Cpp.VInt);
+  // CHECK:STDERR:        ╭─┤ fail_undefined_specialization.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        │ fn NeedSubobjectDestroy(generic _: Core.SubobjectDestroy) {}
+  // CHECK:STDERR:        ·                                 ┬───────────────────────
+  // CHECK:STDERR:        ·                                 ╰──┤ initializing generic parameter `_` declared
+  // CHECK:STDERR:        ·                                    │ here
+  // CHECK:STDERR:        ·                                    │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   NeedSubobjectDestroy(Cpp.VInt);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `VInt` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.SubobjectDestroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   NeedSubobjectDestroy(Cpp.VInt);
 }
 
@@ -56,6 +134,23 @@ library "[[@TEST_NAME]]";
 import Cpp inline '''c++
 template <typename T>
 class Inv {
+  // CHECK:STDERR:        ╭─┤ fail_invalid_instantiation.carbon:[[@LINE+17]]:12
+  // CHECK:STDERR:        │ class Inv {
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ in instantiation of template class 'Inv<int>' requested here
+  // CHECK:STDERR:        ·          │ [CppInteropParseNote]
+  // CHECK:STDERR: ->     │   typename T::type member;
+  // CHECK:STDERR:        ·            ┳
+  // CHECK:STDERR:        ·            ┗━━┫ error: type 'int' cannot be used prior to '::' because it has no
+  // CHECK:STDERR:        ·               ┃        members
+  // CHECK:STDERR:        ·               ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn NeedDefault(generic _: Core.Default) {}
+  // CHECK:STDERR:        ·                        ────┬──────────
+  // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `_` declared here
+  // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   typename T::type member;
  public:
   Inv();

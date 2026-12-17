@@ -64,11 +64,11 @@ class Buf(T: Copy & Destroy) {
 }
 
 // No `UnformedInit`: `Destroy` runs unconditionally on `var` storage, so an
-// unformed `Buf` would free a garbage pointer (D-SL-6).
+// unformed `Buf` would free a garbage pointer.
 
-// `IndirectIndexWith(i64)` with `i64` subscripts, as for `Slice` (DR-1
-// D-DR-7: `b[i] = v` writes the heap block, as `Set` does); `final` for the
-// same reason — `b[i]` on a `Buf(T)` in a generic body has type `T`.
+// `IndirectIndexWith(i64)` with `i64` subscripts, as for `Slice` (`b[i] = v`
+// writes the heap block, as `Set` does); `final` for the same reason — `b[i]`
+// on a `Buf(T)` in a generic body has type `T`.
 final impl forall [T: Copy & Destroy] Buf(T) as IndirectIndexWith(i64)
     where .ElementType = T {
   fn Ref(self, subscript: i64) -> ref T {

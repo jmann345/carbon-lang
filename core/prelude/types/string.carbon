@@ -37,8 +37,8 @@ impl forall [T: ImplicitAs(i64)] String as IndexWith(T) where .ElementType = Cha
   fn At(self, subscript: i64) -> Char = "string.at";
 }
 
-// Fork (ST-1, fork/string/plan.md): byte-wise equality and ordering, the
-// owning `StringBuf`, and concatenation with `+` and `+=`.
+// Byte-wise equality and ordering, the owning `StringBuf`, and concatenation
+// with `+` and `+=`.
 
 private fn PointerOffset[T: type](p: T*, n: i64) -> T* = "pointer.offset";
 private fn FailStop(message: str) = "fail_stop";

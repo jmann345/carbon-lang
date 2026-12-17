@@ -34,8 +34,7 @@ static auto HandleParenCondition(Context& context, NodeKind start_kind,
     // node carries no pattern prefix, so `match` falls through to the
     // expression path and diagnoses `let` as an expected expression. `let`
     // and `var` never begin an expression (`var` occurs only after `form(`),
-    // so a single-token peek is unambiguous (fork/design-sprint/if-let.md,
-    // "Implementation realities").
+    // so a single-token peek is unambiguous.
     auto introducer = context.Consume();
     context.AddLeafNode(NodeKind::PatternConditionIntroducer, introducer);
     context.PushState(StateKind::PatternConditionAfterPattern, introducer);

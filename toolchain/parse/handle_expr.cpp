@@ -344,7 +344,7 @@ auto HandleExprInPostfixLoop(Context& context) -> void {
       // expression parsed so far and continue the loop, so that `?` chains
       // with `.`, `->`, calls, indexing, and itself (`x??`). Like the other
       // suffix components here — and unlike the operators in `ExprLoop` —
-      // no whitespace/fixity check is performed (fork/b1/plan.md §2.3 C-1).
+      // no whitespace/fixity check is performed.
       // `has_error` attaches to the operator node and then resets, following
       // `ExprLoop`'s operator paths rather than the cascading convention of
       // the other suffix cases: the error was already diagnosed and marked.

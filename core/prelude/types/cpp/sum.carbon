@@ -11,14 +11,14 @@ import library "prelude/types/optional";
 import library "prelude/types/uint";
 
 // The Carbon sum types of C++ `std::optional<T>` and `std::variant<Ts...>`
-// (fork decision F-020; docs/design/sum_types.md, "C++ `std::optional` and
-// `std::variant`"). The C++ class stays imported as a class; where a `choice`
-// is expected -- a `match`, `if`-`let`, `while`-`let` or `let`-`else`
-// scrutinee, or a conversion to one of these types -- the toolchain converts
-// it through its C++ accessors (check/cpp/sum_type.cpp), and a value of one of
-// these types converts back to the C++ class through its default constructor
-// and `emplace`. Neither direction reads or writes the other side's bytes:
-// libc++'s layouts are not the `choice` layout.
+// (docs/design/sum_types.md, "C++ `std::optional` and `std::variant`"). The C++
+// class stays imported as a class; where a `choice` is expected -- a `match`,
+// `if`-`let`, `while`-`let` or `let`-`else` scrutinee, or a conversion to one
+// of these types -- the toolchain converts it through its C++ accessors
+// (check/cpp/sum_type.cpp), and a value of one of these types converts back to
+// the C++ class through its default constructor and `emplace`. Neither
+// direction reads or writes the other side's bytes: libc++'s layouts are not
+// the `choice` layout.
 //
 // `StdOptional(T)` is the docs/design/sum_types.md `Optional(T)` declaration.
 // A `std::variant` alternative has no name in C++, so `StdVariant<N>` names
@@ -101,7 +101,7 @@ choice CppCompat.StdVariant8(
 // representation is assumed (the pointer niche and the storage are
 // prelude/types/optional.carbon's). The toolchain converts a C++
 // `std::optional<T'>` to and from `Core.Optional(T)` through these impls and
-// matches no `Core.Optional(T)` scrutinee (fork/sumtype-interop/plan.md §1.7).
+// matches no `Core.Optional(T)` scrutinee.
 impl forall [T: Copy & Destroy]
     CppCompat.StdOptional(T) as ImplicitAs(Optional(T)) {
   fn Convert(self) -> Optional(T) {

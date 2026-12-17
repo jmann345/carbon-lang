@@ -10,8 +10,7 @@ import library "prelude/destroy";
 import library "prelude/operators";
 import library "prelude/types/array";
 import library "prelude/types/bool";
-// The owning-container helpers of the interop section at the end of this file
-// (fork/slices/plan.md §1.B.3, D-SL-9); this is the import line SL-1 reserved.
+// The owning-container helpers of the interop section at the end of this file.
 import library "prelude/types/cpp/slice";
 import library "prelude/types/int";
 import library "prelude/types/int_literal";
@@ -36,7 +35,7 @@ class Slice(T: Copy & Destroy) {
   // The raw pointer to element 0 (the twin of `std::span::data()`); no
   // arithmetic on it is possible from user code.
   fn Data(self) -> T* { return self.ptr; }
-  // Bounds-checked read; a violation fails-stop (D-SL-4).
+  // Bounds-checked read; a violation fails-stop.
   fn Get(self, i: i64) -> T {
     if (i < 0 or i >= self.size) {
       FailStop("carbon: Core.Slice index out of bounds; terminating\n");
@@ -62,10 +61,10 @@ class Slice(T: Copy & Destroy) {
 
 impl forall [T: Copy & Destroy] Slice(T) as UnformedInit {}
 
-// `IndirectIndexWith(i64)` (DR-1 D-DR-7, upstream 6d80ceb58): `Ref` returns
-// `ref T`, so `s[i]` is a durable reference and `s[i] = v` writes through;
-// `IndexWith(i64)` comes from index.carbon's blanket `final` impl. Subscripts
-// are `i64`: an integer literal converts at the index expression
+// `IndirectIndexWith(i64)` (upstream 6d80ceb58): `Ref` returns `ref T`, so
+// `s[i]` is a durable reference and `s[i] = v` writes through; `IndexWith(i64)`
+// comes from index.carbon's blanket `final` impl. Subscripts are `i64`: an
+// integer literal converts at the index expression
 // (check/handle_index.cpp, the literal-subscript rule). Not a blanket
 // `IndirectIndexWith(U: ImplicitAs(i64))` impl: for `U = IntLiteral` its `Ref`
 // would apply a compile-time-only conversion to a runtime `subscript`. `final`,
@@ -82,17 +81,16 @@ final impl forall [T: Copy & Destroy] Slice(T) as IndirectIndexWith(i64)
   }
 }
 
-// `const` can be added to the element type (D-SL-10).
+// `const` can be added to the element type.
 impl forall [T: Copy & Destroy] Slice(T) as ImplicitAs(Slice(const T)) {
   fn Convert(self) -> Slice(const T) {
     return Slice(const T).UnsafeMake(self.Data() as const T*, self.Size());
   }
 }
 
-// Owning C++ container -> view (D-SL-9; fork/slices/plan.md §1.B.3). A C++
-// class with `data()` and `size()` members implements `CppContiguousRange`
-// through the witness the toolchain synthesizes (the helpers are
-// prelude/types/cpp/slice.carbon's) and converts implicitly to
+// Owning C++ container -> view. A C++ class with `data()` and `size()` members
+// implements `CppContiguousRange` through the witness the toolchain synthesizes
+// (the helpers are prelude/types/cpp/slice.carbon's) and converts implicitly to
 // `Slice(Element)`, where `Element` is the pointee of `data()`'s result: when
 // the container has both a `const` and a non-`const` `data()`, the synthesized
 // witness selects the `const` one, so a `std::vector<int>` views as

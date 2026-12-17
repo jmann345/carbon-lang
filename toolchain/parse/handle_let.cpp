@@ -147,9 +147,8 @@ auto StartLetElse(Context& context, Context::State state,
   // `let P = e else { ... }`: a let-else declaration. Re-kind the introducer
   // so check sees the refutable context from the start. An unparenthesized
   // `if` expression initializer would swallow the `else`, so it is an
-  // error (fork/design-sprint/if-let.md, the initializer restriction); the
-  // check is gated on `!node_has_error` so a line `HandleIfExprFinishThen`
-  // already diagnosed gets exactly one diagnostic.
+  // error; the check is gated on `!node_has_error` so a line
+  // `HandleIfExprFinishThen` already diagnosed gets exactly one diagnostic.
   auto last = NodeId(context.tree().size() - 1);
   if (context.tree().node_kind(last) == NodeKind::IfExprElse &&
       !context.tree().node_has_error(last)) {

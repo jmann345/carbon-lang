@@ -24,7 +24,7 @@ private interface OptionalStorage {
   // copy, so that performs two copies.
   fn Copy(value: Type) -> Type;
 }
-// Fork amendment (2026-10-13, F-015): designed in docs/design/optional.md.
+// Designed in docs/design/optional.md.
 // TODO: We don't have an approved design for an `Optional` type yet, but it's
 // used by the design for `Iterate`. The API here is a placeholder.
 class Optional(T: OptionalStorage) {
@@ -38,14 +38,13 @@ class Optional(T: OptionalStorage) {
     return T.Has(self as T.Type);
   }
   fn Get(self) -> T;
-  // Defined at the end of this file, where an empty value fails-stop
-  // (fork, OP-2, W-173).
+  // Defined at the end of this file, where an empty value fails-stop.
 
   // TODO: Use `private adapt` or `unsafe adapt` once available.
   adapt T.Type;
 }
 
-// Only `Optional(T*)` is `UnformedInit`: see the end of this file (OP-2).
+// Only `Optional(T*)` is `UnformedInit`: see the end of this file.
 
 impl forall [T: OptionalStorage] Optional(T) as Copy {
   fn Op(self) -> Self {
@@ -62,10 +61,9 @@ impl forall [T: OptionalStorage] Optional(T) as Copy {
 // is what this placeholder class forces on `T`, and `Destroy` is required
 // because `Branch` moves a `T` payload into `ControlFlow` (the `ImplicitAs`
 // impls below need the same); the body dispatches through the placeholder
-// `HasValue()`/`Get()` API because `Optional` is not a choice
-// (fork/eh/plan.md D-EH-1) — the sketch's `match` form applies once an
-// approved `Optional` design makes it one, and is observationally the same
-// split.
+// `HasValue()`/`Get()` API because `Optional` is not a choice — the sketch's
+// `match` form applies once an approved `Optional` design makes it one, and is
+// observationally the same split.
 final impl forall [T: Destroy & OptionalStorage] Optional(T) as Try
     where .ContinueType = T and .BreakType = () {
   fn Branch(self) -> ControlFlow(T, ()) {
@@ -203,21 +201,20 @@ final impl forall [T: type] T* as OptionalStorage
   fn Copy(value: MaybeUnformed(T*)) -> MaybeUnformed(T*) = "primitive_copy";
 }
 
-// Fork (OP-1, F-015, docs/design/optional.md): comparison when `T` compares,
-// with the semantics of C++ `std::optional`'s relational operators and Rust's
-// `Option`. Two empty values are equal; an empty and a non-empty value are
-// not; two non-empty values compare as their values do under `T`'s own
-// operator; and an empty value orders before every non-empty one. Each
-// function tests `HasValue()` before it reads a value, so the storage of an
-// empty operand is never read.
+// Comparison when `T` compares (docs/design/optional.md), with the semantics of
+// C++ `std::optional`'s relational operators and Rust's `Option`. Two empty
+// values are equal; an empty and a non-empty value are not; two non-empty
+// values compare as their values do under `T`'s own operator; and an empty
+// value orders before every non-empty one. Each function tests `HasValue()`
+// before it reads a value, so the storage of an empty operand is never read.
 //
-// Fork (OP-1, W-352): the payloads are compared in place, with no `Copy` or
-// `Destroy` of `T` per operand, as comparison_operators.md asks of `EqWith`
-// and `OrderedWith` ("should have no observable side-effects"). Each storage
-// compares through these private interfaces: the default storage reads its
-// `MaybeUnformed(T)` field as a `T` value; any other storage, which in 0.1 is
-// only the pointer niche, compares the values `T.Get` returns, a primitive
-// copy of the pointer, when the program makes the pointer type comparable.
+// The payloads are compared in place, with no `Copy` or `Destroy` of `T` per
+// operand, as comparison_operators.md asks of `EqWith` and `OrderedWith`
+// ("should have no observable side-effects"). Each storage compares through
+// these private interfaces: the default storage reads its `MaybeUnformed(T)`
+// field as a `T` value; any other storage, which in 0.1 is only the pointer
+// niche, compares the values `T.Get` returns, a primitive copy of the pointer,
+// when the program makes the pointer type comparable.
 private interface OptionalStorageEq(T: Destroy & OptionalStorage & Eq) {
   fn PayloadEqual(a: Self, b: Self) -> bool;
   fn PayloadNotEqual(a: Self, b: Self) -> bool;
@@ -345,12 +342,12 @@ final impl forall [T: Destroy & OptionalStorage & Ordered]
   }
 }
 
-// Fork (OP-2, F-015, docs/design/optional.md): an Optional owns the value it
-// holds. The default storage destroys its value when it holds one, and the
-// `Optional` adapter is destroyed as its storage. The pointer niche's
-// `MaybeUnformed(T*)` declares no `Destroy`, so `Optional(T*)` stays trivially
-// destructible and a union may hold one. `OptionalStorage.Type` is `Destroy`
-// so that a checked generic can destroy an `Optional(T)` it creates.
+// An Optional owns the value it holds (docs/design/optional.md). The default
+// storage destroys its value when it holds one, and the `Optional` adapter is
+// destroyed as its storage. The pointer niche's `MaybeUnformed(T*)` declares no
+// `Destroy`, so `Optional(T*)` stays trivially destructible and a union may
+// hold one. `OptionalStorage.Type` is `Destroy` so that a checked generic can
+// destroy an `Optional(T)` it creates.
 impl forall [T: Copy & Destroy] DefaultOptionalStorage(T) as DestroyImpl {
   fn Op(ref self) {
     if (self.has_value) {
@@ -361,15 +358,14 @@ impl forall [T: Copy & Destroy] DefaultOptionalStorage(T) as DestroyImpl {
 
 // An unformed default storage would leave `has_value` uninitialized, and its
 // `Destroy` reads it, so only the pointer niche is `UnformedInit`: as for
-// `Buf` (buf.carbon), `var o: Optional(T);` is an error for a non-pointer `T`
-// (fork, OP-2).
+// `Buf` (buf.carbon), `var o: Optional(T);` is an error for a non-pointer `T`.
 impl forall [T: type] Optional(T*) as UnformedInit {}
 
 private fn FailStop(message: str) = "fail_stop";
 
 // `Get()` requires `HasValue()`. On an empty value it fails-stop, as a
 // `Core.Slice` bounds violation does, so it never reads unformed storage and
-// never returns the null pointer of the niche (fork, OP-2, W-173).
+// never returns the null pointer of the niche.
 fn Optional(T: OptionalStorage).Get(self) -> T {
   if (not self.HasValue()) {
     FailStop("carbon: Core.Optional.Get on an empty value; terminating\n");

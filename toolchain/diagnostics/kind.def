@@ -236,7 +236,7 @@ CARBON_DIAGNOSTIC_KIND(NestedWhereInsideWhere)
 
 CARBON_DIAGNOSTIC_KIND(SemanticsTodo)
 
-// Variadics checking (fork VA-1).
+// Variadics checking.
 CARBON_DIAGNOSTIC_KIND(EachBindingOutsidePackExpansion)
 CARBON_DIAGNOSTIC_KIND(EachNameNotPack)
 CARBON_DIAGNOSTIC_KIND(EachNameOutsidePackExpansion)
@@ -430,7 +430,7 @@ CARBON_DIAGNOSTIC_KIND(IdentifiedRequireImplsNotImplemented)
 CARBON_DIAGNOSTIC_KIND(InterfaceRequireImplsNotImplemented)
 CARBON_DIAGNOSTIC_KIND(RequireInWrongScope)
 
-// Structural conformance (fork decision F-010 / SC-1).
+// Structural conformance.
 CARBON_DIAGNOSTIC_KIND(StructuralRequirementUsed)
 CARBON_DIAGNOSTIC_KIND(TemplateConstraintOnNonTemplateBinding)
 

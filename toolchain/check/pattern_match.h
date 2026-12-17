@@ -115,11 +115,10 @@ auto LocalPatternMatch(Context& context, SemIR::LocId loc_id,
 // element's condition eagerly into the current block and folding the
 // collected conditions into one bool (observationally equivalent to the
 // design's short-circuit order because in-slice element reads are total and
-// case expressions are constants; W-008 plan §2.1(a)). An errored element
-// makes the whole condition `ErrorInst`. A `var` root wrapping a wholly
-// irrefutable subtree contributes no condition of its own: the walk
-// descends through it so the same scrutinee-typed shape checks run, and
-// its bindings prune (W8b fix round 1).
+// case expressions are constants). An errored element makes the whole condition
+// `ErrorInst`. A `var` root wrapping a wholly irrefutable subtree contributes
+// no condition of its own: the walk descends through it so the same
+// scrutinee-typed shape checks run, and its bindings prune.
 //
 // `case_node_id` is the `MatchCase` parse node for an unguarded arm, or the
 // `MatchCaseGuardIntroducer` node for a guarded arm (whose test pass runs
@@ -139,9 +138,8 @@ auto MatchCasePatternMatch(Context& context, SemIR::InstId pattern_id,
 // the arm's body block — and `VarStorage` for `var` patterns is emitted on
 // demand in the arm's body block, giving each arm its own storage (the
 // arm's full-pattern frame is popped before this runs, so the `let`/`var`
-// frame-indexed storage lookup is unusable; W-008 plan §2.4).
-// Wholly-binding, `var`-free trees take plain `LocalPatternMatch` instead,
-// byte-for-byte.
+// frame-indexed storage lookup is unusable). Wholly-binding, `var`-free trees
+// take plain `LocalPatternMatch` instead, byte-for-byte.
 auto MatchCaseBindPatternMatch(Context& context, SemIR::InstId pattern_id,
                                SemIR::InstId scrutinee_id) -> void;
 
@@ -153,8 +151,8 @@ auto MatchCaseBindPatternMatch(Context& context, SemIR::InstId pattern_id,
 // struct walk's shape checks error the arm before any binding could fail).
 // Expression subpatterns compare values, so any of them makes the tree
 // refutable. This is the classification exhaustiveness recording consumes
-// (`EmitCaseArmTestAndBind` in handle_match.cpp), and the one W-066's
-// usefulness work builds on.
+// (`EmitCaseArmTestAndBind` in handle_match.cpp), and the one the usefulness
+// check builds on.
 auto IsIrrefutableMatchCasePattern(Context& context, SemIR::InstId pattern_id)
     -> bool;
 
@@ -171,17 +169,17 @@ auto IsIrrefutableMatchCasePattern(Context& context, SemIR::InstId pattern_id)
 auto TryGetCaseBoolConstant(Context& context, SemIR::InstId pattern_id)
     -> std::optional<SemIR::BoolValue>;
 
-// Builds the usefulness key for a checked `match` `case` pattern (W-066):
-// the pattern lowered, in preorder over the scrutinee's shape, to the value
-// domain usefulness comparisons run over — `Wildcard` for irrefutable
-// subtrees (per `IsIrrefutableMatchCasePattern`), evaluated integer or bool
-// constants for expression leaves, the discriminant index plus payload
-// slots for an alternative root, and elementwise tuples (see
-// `Context::MatchStatementContext::UsefulnessKeyNode`). `alternative` is
-// the arm's resolved alternative when the pattern root is an alternative
-// pattern: the pattern insts alone do not carry the discriminant index, and
-// a bare `.Name` root's region constant is a choice value, not an
-// `IntValue`, so both spellings key through the resolved metadata.
+// Builds the usefulness key for a checked `match` `case` pattern: the pattern
+// lowered, in preorder over the scrutinee's shape, to the value domain
+// usefulness comparisons run over — `Wildcard` for irrefutable subtrees (per
+// `IsIrrefutableMatchCasePattern`), evaluated integer or bool constants for
+// expression leaves, the discriminant index plus payload slots for an
+// alternative root, and elementwise tuples (see
+// `Context::MatchStatementContext::UsefulnessKeyNode`). `alternative` is the
+// arm's resolved alternative when the pattern root is an alternative pattern:
+// the pattern insts alone do not carry the discriminant index, and a bare
+// `.Name` root's region constant is a choice value, not an `IntValue`, so both
+// spellings key through the resolved metadata.
 //
 // Runs only after the arm's test pass succeeded, so every shape it can meet
 // is one the engine just accepted; any unexpected shape yields nullopt —
@@ -222,15 +220,14 @@ auto MatchCasePatternHasVarPattern(Context& context, SemIR::InstId pattern_id)
 // design's discard rule. Consumers: the tuple and choice-payload bind
 // fast-path reroutes in handle_match.cpp (which fall back to
 // `MatchCaseBindPatternMatch`), and the `var` gates in the pattern-match
-// engine (which keep `var`-wrapping-struct subtrees behind the W4
-// slice-gate TODO).
+// engine (which keep `var`-wrapping-struct subtrees behind a semantics TODO).
 auto MatchCasePatternHasStructPattern(Context& context,
                                       SemIR::InstId pattern_id) -> bool;
 
 // Emits the extraction of one alternative's payload tuple from a choice
 // scrutinee: field 1 of the choice's object representation (the payload
 // region, with every alternative's payload tuple overlapping at offset zero
-// per the F-007k storage contract), then the alternative's payload tuple
+// per the choice storage contract), then the alternative's payload tuple
 // field within it. Returns the field reference. The caller is responsible
 // for emitting this only where the alternative is known active — under the
 // arm's discriminant test (see `MatchCaseAlternativePatternMatch`) or in
@@ -253,12 +250,12 @@ auto GetChoiceDiscriminantType(Context& context, SemIR::TypeId type_id)
     -> std::optional<SemIR::TypeId>;
 
 // Returns whether `type_id` is a complete choice type `match` can dispatch
-// on: its object representation upholds the F-007k `.discriminant` contract
+// on: its object representation upholds the choice `.discriminant` contract
 // and the discriminant field is either an integer (two or more alternatives;
 // `GetChoiceDiscriminantType` returns its type) or the empty tuple (fewer
 // than two alternatives — a single-alternative choice's one arm is always
 // taken with no discriminant test, and an empty choice is vacuously
-// exhaustive; W-068). The same completion/specific-resolution caveats as
+// exhaustive). The same completion/specific-resolution caveats as
 // `GetChoiceDiscriminantType` apply.
 auto IsMatchableChoiceType(Context& context, SemIR::TypeId type_id) -> bool;
 
@@ -273,7 +270,7 @@ auto LookupChoiceAlternative(Context& context, SemIR::TypeId type_id,
 // The types involved in extracting one alternative's payload from a choice
 // value: the payload region (the `CustomLayoutType` field of the object
 // representation, where every alternative's payload tuple overlaps at offset
-// zero per the F-007k storage contract) and the alternative's own payload
+// zero per the choice storage contract) and the alternative's own payload
 // tuple field within it.
 struct ChoicePayloadInfo {
   SemIR::TypeId payload_region_type_id;
@@ -294,7 +291,7 @@ auto GetChoicePayloadInfo(Context& context, SemIR::TypeId type_id,
 // discriminant value `alternative_index`, and returns the boolean condition.
 // The discriminant is read as field 0 of the choice's
 // `StructType{.discriminant, ...}` representation via `ClassElementAccess`
-// (the F-007k storage contract), and compared with `EqWith` on the
+// (the choice storage contract), and compared with `EqWith` on the
 // discriminant's integer type `disc_type_id` (`GetChoiceDiscriminantType`'s
 // result for the scrutinee's type). Shared between `match` `case`
 // alternative patterns and the postfix `?` desugar (handle_question.cpp).
@@ -316,13 +313,13 @@ auto EmitChoiceDiscriminantTest(Context& context, Parse::NodeId case_node_id,
 // payload block this function switches to explicitly BEFORE invoking the
 // refutable engine on the payload tree: the payload region of a non-active
 // alternative is uninitialized storage, so every payload read and compare
-// must be dominated by the discriminant test (W-008 plan §4 R-2; the block
-// dominance is correctness, not style). The discriminant and payload
-// conditions merge into one bool through the failure edge's `false`
-// block_arg. An errored payload condition still closes that merge (the CFG
-// stays well-formed) but the return value is `ErrorInst::InstId`, so the
-// caller records the error arm. Returns `None` after a "semantics TODO"
-// diagnostic on an unsupported payload shape, which aborts checking.
+// must be dominated by the discriminant test (the block dominance is
+// correctness, not style). The discriminant and payload conditions merge into
+// one bool through the failure edge's `false` block_arg. An errored payload
+// condition still closes that merge (the CFG stays well-formed) but the return
+// value is `ErrorInst::InstId`, so the caller records the error arm. Returns
+// `None` after a "semantics TODO" diagnostic on an unsupported payload shape,
+// which aborts checking.
 auto MatchCaseAlternativePatternMatch(Context& context,
                                       SemIR::InstId scrutinee_id,
                                       Parse::NodeId case_node_id)

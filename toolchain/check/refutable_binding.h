@@ -15,14 +15,14 @@
 
 namespace Carbon::Check {
 
-// The shared driver of the refutable pattern contexts: a `match` `case` arm,
-// a pattern condition (`if (let P = e)`, `while (let P = e)`), and a
-// `let`-`else` declaration (fork/w012/plan.md §2.2). Every context checks
-// its pattern under `FullPatternStack::Kind::MatchCaseArm` with a
-// `Context::MatchCaseContext` pushed, runs the refutable test pass against
-// the scrutinee (`EmitRefutableBindingTest`), owns its own control flow, and
-// runs the bind pass in its success block (`EmitRefutableBindingBind`). The
-// `match`-only usefulness and exhaustiveness work stays in handle_match.cpp.
+// The shared driver of the refutable pattern contexts: a `match` `case` arm, a
+// pattern condition (`if (let P = e)`, `while (let P = e)`), and a `let`-`else`
+// declaration. Every context checks its pattern under
+// `FullPatternStack::Kind::MatchCaseArm` with a `Context::MatchCaseContext`
+// pushed, runs the refutable test pass against the scrutinee
+// (`EmitRefutableBindingTest`), owns its own control flow, and runs the bind
+// pass in its success block (`EmitRefutableBindingBind`). The `match`-only
+// usefulness and exhaustiveness work stays in handle_match.cpp.
 //
 // The pattern-before-scrutinee order of the new forms (the parse tree visits
 // `let P` before `= e`) is what `MatchCaseContext::pending_alternative`
@@ -123,14 +123,13 @@ auto ResolvePendingAlternative(Context& context, Parse::NodeId node_id,
 // alternative's constant, or for an unknown name the standard member-access
 // diagnostic. The access is performed now, in the definition, even when the
 // scrutinee's type is template-dependent, such as a generic choice applied
-// to a template parameter (D-TP-11) or a choice declared in a class
-// template: a choice declares its alternatives once for every specific, so
-// lookup on instantiation could find nothing else, and the alternative's
-// metadata (`ResolvePendingAlternative`) is already resolved here. A
-// deferred access would leave a splice whose type is not the scrutinee's
-// where the refutable engine needs the constant
-// (`MatchContext::DoMatchCaseExprPattern`), and would put off the
-// unknown-name diagnostic to each instantiation.
+// to a template parameter or a choice declared in a class template: a choice
+// declares its alternatives once for every specific, so lookup on instantiation
+// could find nothing else, and the alternative's metadata
+// (`ResolvePendingAlternative`) is already resolved here. A deferred access
+// would leave a splice whose type is not the scrutinee's where the refutable
+// engine needs the constant (`MatchContext::DoMatchCaseExprPattern`), and would
+// put off the unknown-name diagnostic to each instantiation.
 auto PerformAlternativeAccess(Context& context, Parse::NodeId node_id,
                               SemIR::TypeId scrutinee_type_id,
                               SemIR::NameId name_id) -> SemIR::InstId;

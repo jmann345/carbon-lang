@@ -51,9 +51,7 @@ auto BuildTrivialSubobjectDestroyWitness(
 // no base class, no vtable, not dynamic, not abstract. Shared between the top
 // level of `IsTriviallyCopyableForExport` (check/cpp/export.cpp) and the
 // nested-class recursion inside `IsTriviallyDestructible`, so a nested class
-// field passes the same shape gate as the exported class itself
-// (fork/f008/plan.md §2.2: nested classes qualify "under the same
-// predicate").
+// field passes the same shape gate as the exported class itself.
 auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool;
 
 // Returns true if destroying a value of the given concrete, complete type is
@@ -75,8 +73,7 @@ auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool;
 // the union field rule (`ComputeUnionObjectRepr`, check/class.cpp) and the
 // C++ export triviality predicate
 // (`IsTriviallyCopyableForExport`, check/cpp/export.cpp) — the single
-// trivially-copyable predicate of W-006 coherence risk 7 (fork/f008/plan.md
-// §2.2).
+// trivially-copyable predicate.
 auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool;
 
 // Returns true if a value of the given concrete, complete type contains,

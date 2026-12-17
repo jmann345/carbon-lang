@@ -206,8 +206,8 @@ class CheckUnit {
   DiagnosticEmitter emitter_;
   Context context_;
 
-  // Fork (OV-2): whether the API file's `overload fn` set members have been
-  // checked for definitions, once, in the first resolution cycle of
+  // Whether the API file's `overload fn` set members have been checked for
+  // definitions, once, in the first resolution cycle of
   // `CheckRequiredDefinitions`.
   bool overload_set_definitions_checked_ = false;
 };

@@ -241,9 +241,9 @@ class Context {
     return bind_name_map_;
   }
 
-  // The catching C++ thunk declarations built for this file, keyed by the
-  // C++ callee they wrap (fork/eh/plan.md §1.B.2). C++ declarations are
-  // per-file, so this is not a `SemIR::Function` field.
+  // The catching C++ thunk declarations built for this file, keyed by the C++
+  // callee they wrap. C++ declarations are per-file, so this is not a
+  // `SemIR::Function` field.
   auto cpp_catching_thunk_decls() -> Map<SemIR::FunctionId, SemIR::InstId>& {
     return cpp_catching_thunk_decls_;
   }
@@ -431,14 +431,13 @@ class Context {
   // body, or in a lambda inside a case pattern's expression. Each `case` arm
   // records what its pattern covers when the arm's condition is emitted
   // (`MatchCase`); `MatchStatement` reads the accumulated coverage to decide
-  // whether a `match` without a `default` arm is exhaustive (SF-7).
+  // whether a `match` without a `default` arm is exhaustive.
   struct MatchStatementContext {
-    // One node of a `case` arm's usefulness key (W-066): the arm's checked
-    // pattern lowered to the value domain usefulness comparisons run over,
-    // one node per pattern position, stored in preorder over the
-    // scrutinee's shape. Built by `BuildMatchCaseUsefulnessKey`
-    // (pattern_match.h); compared slot-wise in `EmitCaseArmTestAndBind`
-    // (handle_match.cpp).
+    // One node of a `case` arm's usefulness key: the arm's checked pattern
+    // lowered to the value domain usefulness comparisons run over, one node per
+    // pattern position, stored in preorder over the scrutinee's shape. Built by
+    // `BuildMatchCaseUsefulnessKey` (pattern_match.h); compared slot-wise in
+    // `EmitCaseArmTestAndBind` (handle_match.cpp).
     struct UsefulnessKeyNode {
       enum class Kind : uint8_t {
         // The position is covered by an irrefutable subtree — a value or
@@ -493,7 +492,7 @@ class Context {
     // empty when the arm has a key at all.
     using UsefulnessKey = llvm::SmallVector<UsefulnessKeyNode>;
 
-    // A recorded prior arm for the usefulness check (W-066).
+    // A recorded prior arm for the usefulness check.
     struct UsefulArm {
       UsefulnessKey key;
       // The arm's introducer node, where the covering-arm note attaches.
@@ -513,12 +512,12 @@ class Context {
     llvm::SmallVector<int32_t> covered_alternatives;
     // The UNGUARDED, non-error, not-diagnosed-dead `case` arms so far, in
     // arm order, each with its usefulness key: the context set later arms'
-    // usefulness is checked against (W-066). Guarded arms are excluded — a
-    // prior arm's guard is assumed to evaluate to false, the same rule
+    // usefulness is checked against. Guarded arms are excluded — a prior
+    // arm's guard is assumed to evaluate to false, the same rule
     // `covered_alternatives` applies — and an arm with no key records
-    // nothing. An unguarded irrefutable arm's entry is an all-`Wildcard`
-    // key, which carries the arm location `has_irrefutable_arm` does not;
-    // the bool keeps its exhaustiveness role untouched.
+    // nothing. An unguarded irrefutable arm's entry is an all-`Wildcard` key,
+    // which carries the arm location `has_irrefutable_arm` does not; the bool
+    // keeps its exhaustiveness role untouched.
     llvm::SmallVector<UsefulArm> useful_arms;
     // Whether an unguarded arm's pattern is irrefutable (a binding-pattern
     // root), covering every scrutinee value.
@@ -544,17 +543,17 @@ class Context {
     Parse::PackExpansionStartId start_node_id;
     // For a statement or expression: the block that holds the body, the
     // cleanup depth on entry, and the arity of the packs that the body's
-    // each-names refer to, which is `None` until the first each-name. Fork
-    // (VA-2): for a pattern, `arity_id` is the arity of the packs that its
-    // binding's type names, if any.
+    // each-names refer to, which is `None` until the first each-name. For a
+    // pattern, `arity_id` is the arity of the packs that its binding's type
+    // names, if any.
     SemIR::InstBlockId body_block_id = SemIR::InstBlockId::None;
     ScopeStack::CleanupScopeDepth cleanup_depth =
         ScopeStack::CleanupScopeDepth::None;
     SemIR::InstId arity_id = SemIR::InstId::None;
     // For a pattern: the binding pattern and binding of the pack's deduced
     // arity, and the each-name binding pattern that the body declares with the
-    // pack's type, once checked. Fork (VA-2): a pattern whose binding's type
-    // is an each-name has that pack's arity and no arity binding of its own
+    // pack's type, once checked. A pattern whose binding's type is an each-name
+    // has that pack's arity and no arity binding of its own
     // (docs/design/variadics.md, "Explicit deduced arities").
     SemIR::InstId arity_pattern_id = SemIR::InstId::None;
     SemIR::InstId arity_binding_id = SemIR::InstId::None;
@@ -648,10 +647,9 @@ class Context {
     return declaring_impl_decls_;
   }
 
-  // Fork (SC-1, fork/structural/plan.md D-SC-8(iii)): a `require` naming a
-  // `template constraint`, of the interface implemented by `impl_id`, whose
-  // self is the class or union `class_id` still being defined; checked when
-  // that class's or union's definition ends.
+  // A `require` naming a `template constraint`, of the interface implemented by
+  // `impl_id`, whose self is the class or union `class_id` still being defined;
+  // checked when that class's or union's definition ends.
   struct DeferredStructuralRequire {
     SemIR::ClassId class_id;
     SemIR::ImplId impl_id;
@@ -662,22 +660,22 @@ class Context {
     return deferred_structural_requires_;
   }
 
-  // Fork (SC-1, W-139): while not null, `CheckStructuralRequirements` defers
-  // the structural requirements of a checked-symbolic self instead of
-  // rejecting them (D-SC-6), counting each deferral here. Set by deduction
-  // while it converts a checked-symbolic argument for a `template` binding,
-  // which it then checks again in each specific (deduce.cpp).
+  // While not null, `CheckStructuralRequirements` defers the structural
+  // requirements of a checked-symbolic self instead of rejecting them, counting
+  // each deferral here. Set by deduction while it converts a checked-symbolic
+  // argument for a `template` binding, which it then checks again in each
+  // specific (deduce.cpp).
   auto structural_check_deferrals() -> int*& {
     return structural_check_deferrals_;
   }
 
-  // Fork (SC-1, W-139): the number of delayed actions being performed
-  // (`PerformDelayedAction`). Such an action is performed in the resolution of
-  // a specific, so a checked-symbolic self it meets is an argument of that
-  // specific, and the specific for each concrete argument performs the action
-  // again: `CheckStructuralRequirements` defers that self's structural
-  // requirements instead of rejecting them (D-SC-6), and no per-specific
-  // requirement is added for them (deduce.cpp, convert.cpp).
+  // The number of delayed actions being performed (`PerformDelayedAction`).
+  // Such an action is performed in the resolution of a specific, so a
+  // checked-symbolic self it meets is an argument of that specific, and the
+  // specific for each concrete argument performs the action again:
+  // `CheckStructuralRequirements` defers that self's structural requirements
+  // instead of rejecting them, and no per-specific requirement is added for
+  // them (deduce.cpp, convert.cpp).
   auto delayed_action_depth() -> int& { return delayed_action_depth_; }
 
   // While a specific's eval block is evaluated, the temporaries that its
@@ -1062,13 +1060,13 @@ class Context {
   // IdentifiedFacetType before using the values there.
   int32_t eval_impl_lookup_to_identified_witness_ = 0;
 
-  // Fork (SC-1): see `deferred_structural_requires()`.
+  // See `deferred_structural_requires()`.
   llvm::SmallVector<DeferredStructuralRequire> deferred_structural_requires_;
 
-  // Fork (SC-1, W-139): see `structural_check_deferrals()`.
+  // See `structural_check_deferrals()`.
   int* structural_check_deferrals_ = nullptr;
 
-  // Fork (SC-1, W-139): see `delayed_action_depth()`.
+  // See `delayed_action_depth()`.
   int delayed_action_depth_ = 0;
 
   // See `delayed_action_cleanups()`.

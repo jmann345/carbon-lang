@@ -17,7 +17,7 @@ namespace Carbon::Check {
 // The two range checks of the checked integer conversion builtin
 // (`PerformCheckedIntConvert`), shared with the overload resolution probe so
 // that the probe's silent rejection of a candidate and the builtin's
-// diagnostics cannot drift apart (D-OV-4 step 2(e)).
+// diagnostics cannot drift apart.
 
 // Returns whether `value` is negative and the destination type is unsigned.
 auto IntIsNegativeInUnsignedType(const llvm::APInt& value, bool is_signed)
@@ -83,10 +83,10 @@ auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
                              SemIR::SpecificId specific_id,
                              SemIR::GenericInstIndex::Region region) -> void;
 
-// Fork (VA-2): evaluates the eval block for the definition of a specific once
-// per iteration of its pack expansions, when the definition depends on the
-// pack index and the specific's pack arities are known. Writes the
-// per-iteration values to the specific.
+// Evaluates the eval block for the definition of a specific once per iteration
+// of its pack expansions, when the definition depends on the pack index and the
+// specific's pack arities are known. Writes the per-iteration values to the
+// specific.
 auto TryEvalPackIterationsForSpecific(Context& context, SemIR::LocId loc_id,
                                       SemIR::SpecificId specific_id) -> void;
 

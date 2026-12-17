@@ -121,7 +121,7 @@ fn Element(s: Core.Optional(str)) -> Core.Optional(str) {
   // CHECK:STDERR:        ·                                │ [IncompleteReturnTypeHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/optional.carbon:73:14
+  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/optional.carbon:71:14
   // CHECK:STDERR: ->     │       return ControlFlow(T, ()).Continue(self.Get());
   // CHECK:STDERR:        ·              ━━━━┳━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                  ┗━━┫ error: unable to monomorphize specific `Core.Continue(())`
@@ -135,7 +135,7 @@ fn Element(s: Core.Optional(str)) -> Core.Optional(str) {
   // CHECK:STDERR:        ·    │ [ChoicePayloadNotTrivialInSpecific]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/optional.carbon:75:12
+  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/optional.carbon:73:12
   // CHECK:STDERR: ->     │     return ControlFlow(T, ()).Break(());
   // CHECK:STDERR:        ·            ━━━━━━━━━┳━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                     ┗━━┫ error: unable to monomorphize specific `Core.Break(())`

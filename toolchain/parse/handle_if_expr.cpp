@@ -40,14 +40,13 @@ auto HandleIfExprFinishThen(Context& context) -> void {
   // The `let`-`else` ambiguity: when this `if` expression is the whole
   // initializer of a `let`/`var` declaration and its `else` is followed by
   // a code block, the `else` belongs to a `let`-`else` declaration, and the
-  // design requires the `if` expression to be parenthesized
-  // (fork/design-sprint/if-let.md, the initializer restriction). Diagnose
-  // that, leave the `else` unconsumed for the declaration, and return the
-  // expression with an error, so the user gets one diagnostic and a sane
-  // tree instead of a struct-literal error. A `{` followed by `.` or `}`
-  // is a struct literal (`{.a = 1}`, `{}`), so `... else {.a = 1};` keeps
-  // parsing as an if-expression; a code block cannot begin with `.`, and
-  // an empty else block is an error in check anyway.
+  // design requires the `if` expression to be parenthesized. Diagnose that,
+  // leave the `else` unconsumed for the declaration, and return the expression
+  // with an error, so the user gets one diagnostic and a sane tree instead of a
+  // struct-literal error. A `{` followed by `.` or `}` is a struct literal
+  // (`{.a = 1}`, `{}`), so `... else {.a = 1};` keeps parsing as an
+  // if-expression; a code block cannot begin with `.`, and an empty else block
+  // is an error in check anyway.
   if (context.PositionIs(Lex::TokenKind::Else) &&
       context.PositionIs(Lex::TokenKind::OpenCurlyBrace,
                          Lookahead::NextToken)) {

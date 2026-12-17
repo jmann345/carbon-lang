@@ -11,13 +11,11 @@ import library "prelude/types/uint";
 
 // The branch carrier returned by `Try.Branch`: the value either continues
 // evaluation of the enclosing expression (`Continue`) or propagates to the
-// caller (`Break`). This is the postfix `?` operator's dispatch subject
-// (fork/b1/plan.md §2.2 option B): the alternative order fixes the
-// discriminants — `Continue` = 0, `Break` = 1 — which the `?` desugar's
-// discriminant test depends on. The parameter order is continue-first,
-// matching `Try`'s `(ContinueType, BreakType)` reading; this deliberately
-// diverges from Rust's break-first `ControlFlow<B, C>` (recorded in the B1
-// landing note's divergence-risk entries, fork/decision-log.md).
+// caller (`Break`). This is the postfix `?` operator's dispatch subject: the
+// alternative order fixes the discriminants — `Continue` = 0, `Break` = 1 —
+// which the `?` desugar's discriminant test depends on. The parameter order is
+// continue-first, matching `Try`'s `(ContinueType, BreakType)` reading; this
+// deliberately diverges from Rust's break-first `ControlFlow<B, C>`.
 choice ControlFlow(C: type, B: type) {
   Continue(value: C),
   Break(value: B)

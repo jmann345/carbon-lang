@@ -108,10 +108,9 @@ struct FunctionDeclArgs {
   llvm::ArrayRef<ParamPatternKind> param_kinds = {};
   // The return form, or `None` if the function doesn't declare a return form.
   Context::FormExpr return_form = Context::FormExpr::None;
-  // Fork (W-071 generic choice constructors): the return type, used in place
-  // of `return_form` when the form must be built inside the function's own
-  // generic declaration region (see `build_generic`). At most one of
-  // `return_form` and `return_type_id` may be set.
+  // The return type, used in place of `return_form` when the form must be built
+  // inside the function's own generic declaration region (see `build_generic`).
+  // At most one of `return_form` and `return_type_id` may be set.
   SemIR::TypeId return_type_id = SemIR::TypeId::None;
   // Whether to build a generic for the function. Required when any signature
   // type is symbolic — a generated member of a generic scope, such as a
@@ -132,15 +131,13 @@ auto MakeGeneratedFunctionDecl(Context& context, SemIR::LocId loc_id,
 // Prints a suitable diagnostic and returns false if not. Never checks for a
 // syntactic match.
 //
-// Fork (SC-1, fork/structural/plan.md D-SC-5(d)): `new_specific_id`, when
-// specified, is the specific version of `new_function` to compare — a member
-// of a generic class specific matched against a requirement declared outside
-// that generic.
+// `new_specific_id`, when specified, is the specific version of `new_function`
+// to compare — a member of a generic class specific matched against a
+// requirement declared outside that generic.
 //
-// Fork (SC-1, fork/structural/plan.md D-SC-9 as amended at fill rounds 12 and
-// 13): `found_error`, when not null, selects the errors-match mode, in which an
-// error return type matches any return type, though not the absence of one,
-// and sets `*found_error`.
+// `found_error`, when not null, selects the errors-match mode, in which an
+// error return type matches any return type, though not the absence of one, and
+// sets `*found_error`.
 auto CheckFunctionReturnTypeMatches(
     Context& context, const SemIR::Function& new_function,
     const SemIR::Function& prev_function, SemIR::SpecificId prev_specific_id,
@@ -156,11 +153,10 @@ auto CheckFunctionReturnTypeMatches(
 // implicit conversions from the original declaration. `new_specific_id` is as
 // for `CheckFunctionReturnTypeMatches`.
 //
-// Fork (SC-1, fork/structural/plan.md D-SC-9 as amended at fill round 12):
 // `found_error`, when not null, selects the errors-match mode of
-// `CheckRedeclParamsMatch` and `CheckFunctionReturnTypeMatches`: the
-// comparison is the same, except that a part with an error is compared as they
-// describe instead of failing it, and `*found_error` is set when one is.
+// `CheckRedeclParamsMatch` and `CheckFunctionReturnTypeMatches`: the comparison
+// is the same, except that a part with an error is compared as they describe
+// instead of failing it, and `*found_error` is set when one is.
 auto CheckFunctionTypeMatches(
     Context& context, const SemIR::Function& new_function,
     const SemIR::Function& prev_function, SemIR::SpecificId prev_specific_id,

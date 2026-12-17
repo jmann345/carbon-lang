@@ -34,7 +34,7 @@ Last updated: 2026-12-17
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 133 `dev/destroy-temporaries-followups` | Code Review 2 notes of PR 132, tests of its deduced-return fix, and the record of that upstream bug (action 1, F-029) | In code review |
+| PR 134 `dev/r5-comment-cleanup-1` | Rulebook R5: fork bookkeeping citations out of compiler and prelude comments, batch 1 (the headers directly under `check/`, `core/`, `parse/`, `diagnostics/kind.def`; `install/` waits for a C++ compile command for its header); later batches take `lower/`, `sem_ir/`, `check/cpp/` and the `.cpp` files directly under `check/` | Design Gate 3 `APPROVE`; Code Review 2 (fix round 1 of 2) |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -44,11 +44,11 @@ PR 111 (`065de6b38`), PR 112 (`0b6686afe`), PR 113 (`efbd06eff`), PR 114
 PR 122 (`a6aaeb358`), PR 123 (`3dad49397`), PR 124 (`dc6213110`), PR 125
 (`5f5f9fa0b`), PR 126 (`1c0f37a4e`), PR 127 (`0bdfd724b`) and PR 128
 (`494e12b48`). Landed on 2026-12-17: PR 129 (`f790d388c`), PR 130 (`0a31f5506`),
-PR 131 (`d561db090`) and PR 132 (`4174cfcb3`). The 14 pull requests opened from
-2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
-2026-12-15, past the 168-hour age cap; work still wanted is cut again under the
-caps (action 6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were
-closed unmerged; their work landed as PRs 118 to 120.
+PR 131 (`d561db090`), PR 132 (`4174cfcb3`) and PR 133 (`93952828a`). The 14 pull
+requests opened from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were
+closed unmerged on 2026-12-15, past the 168-hour age cap; work still wanted is
+cut again under the caps (action 6). PR 116 (closed 2026-12-15) and PR 117
+(closed 2026-12-16) were closed unmerged; their work landed as PRs 118 to 120.
 
 ## Prioritized Next Actions
 

@@ -82,9 +82,10 @@ auto PushRootPattern(Context& context, bool in_var_pattern) -> void {
   }
   // `.Name`, optionally followed by a parenthesized payload pattern list, is
   // a choice alternative pattern. Only the leading-dot spelling at the root
-  // of the pattern is an alternative pattern (root-position-only parse
-  // gating, the S2c recorded deviation (1) in decision-log's S2c landing
-  // note); any other leading token parses as an ordinary pattern.
+  // of the pattern is an alternative pattern; any other leading token parses
+  // as an ordinary pattern. This departs from "Alternative patterns" in
+  // `docs/design/pattern_matching.md`, where an alternative pattern may appear
+  // wherever a pattern may.
   if (context.PositionIs(Lex::TokenKind::Period) &&
       context.PositionKind(Lookahead::NextToken) ==
           Lex::TokenKind::Identifier) {

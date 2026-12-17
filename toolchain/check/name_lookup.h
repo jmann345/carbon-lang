@@ -36,10 +36,9 @@ struct LookupResult {
   // The result from the lookup in the scope.
   SemIR::ScopeLookupResult scope_result;
 
-  // Fork (SC-1, fork/structural/plan.md D-SC-5(b)): when `scope_result` is an
-  // error because the name was found only as a member whose access is
-  // prohibited from the access context, the declared access of the last such
-  // member; `nullopt` otherwise.
+  // When `scope_result` is an error because the name was found only as a member
+  // whose access is prohibited from the access context, the declared access of
+  // the last such member; `nullopt` otherwise.
   std::optional<SemIR::AccessKind> prohibited_access_kind = std::nullopt;
   // If the result was found in a lexical scope, the index of that scope.
   // `None` if the result was found in a non-lexical scope, such as a namespace
@@ -138,9 +137,9 @@ auto AppendLookupScopesForConstant(Context& context, SemIR::LocId loc_id,
 // Performs a qualified name lookup in a specified scopes and in scopes that
 // they extend, returning the referenced `InstId`.
 //
-// Fork (SC-1): when `diagnose` is false, nothing is emitted for a missing or
-// ambiguous name or for a prohibited access; the result then reads as an error
-// for the structural-conformance probe, which never puts it in SemIR.
+// When `diagnose` is false, nothing is emitted for a missing or ambiguous name
+// or for a prohibited access; the result then reads as an error for the
+// structural-conformance probe, which never puts it in SemIR.
 auto LookupQualifiedName(Context& context, SemIR::LocId loc_id,
                          SemIR::NameId name_id,
                          llvm::ArrayRef<LookupScope> lookup_scopes,
@@ -150,9 +149,9 @@ auto LookupQualifiedName(Context& context, SemIR::LocId loc_id,
 
 // Returns whether an access of a member with `access_kind` is prohibited by the
 // access modifiers from the context described by `access_info`. No access
-// information (`nullopt`) means nothing is prohibited. Fork (SC-1): exposed so
-// the structural-conformance check can apply the access decision to a lookup
-// result without a diagnostic (fork/structural/plan.md D-SC-5(b)).
+// information (`nullopt`) means nothing is prohibited. Exposed so the
+// structural-conformance check can apply the access decision to a lookup result
+// without a diagnostic.
 auto IsAccessProhibited(Context& context, std::optional<AccessInfo> access_info,
                         SemIR::AccessKind access_kind, bool is_parent_access)
     -> bool;
@@ -170,10 +169,10 @@ inline auto LookupNameInCore(Context& context, SemIR::LocId loc_id,
   return LookupNameInCore(context, loc_id, llvm::ArrayRef{identifier});
 }
 
-// Fork (SL-1): as `LookupNameInCore`, but returns `None` without diagnosing
-// when package `Core` or the name is not found. For probes whose caller
-// diagnoses (or re-looks the name up) itself; `loc_id` is used only for the
-// lookup's bookkeeping.
+// As `LookupNameInCore`, but returns `None` without diagnosing when package
+// `Core` or the name is not found. For probes whose caller diagnoses (or
+// re-looks the name up) itself; `loc_id` is used only for the lookup's
+// bookkeeping.
 auto TryLookupNameInCore(Context& context, SemIR::LocId loc_id,
                          llvm::ArrayRef<CoreIdentifier> qualifiers)
     -> SemIR::InstId;

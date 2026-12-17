@@ -64,9 +64,9 @@ enum class OperatorImplProbe : int8_t {
   Found,
 };
 
-// Fork (shared by indexing and simple assignment). Returns whether
-// `self_type_id` implements `Core.<interface_name>(arg_type_id)`, from an impl
-// lookup that does not diagnose.
+// Shared by indexing and simple assignment. Returns whether `self_type_id`
+// implements `Core.<interface_name>(arg_type_id)`, from an impl lookup that
+// does not diagnose.
 //
 // The probe emits no diagnostic and adds nothing to any block. Each call that
 // reaches impl lookup leaves one unreferenced `lookup_impl_witness`

@@ -20,11 +20,11 @@ import library "prelude/try";
 // The vocabulary type for fallible operations (docs/design/error_handling.md,
 // "The `Core.Result` type"): `Success` carries the success value, `Failure`
 // the error value, upstream's spellings (docs/design/README.md, the
-// choice-types section and "Generic choice types"; the history is at the end
-// of this file). The alternative order fixes the discriminants — `Success` =
-// 0, `Failure` = 1 — which the entry point's exit-code epilogue
-// (toolchain/lower/handle.cpp) and the C++ `Carbon::expected` layout mirror
-// rely on. `E` is unconstrained in 0.1; `Result((), E)` is the unit shape.
+// choice-types section and "Generic choice types"). The alternative order fixes
+// the discriminants — `Success` = 0, `Failure` = 1 — which the entry
+// point's exit-code epilogue (toolchain/lower/handle.cpp) and the C++
+// `Carbon::expected` layout mirror rely on. `E` is unconstrained in 0.1;
+// `Result((), E)` is the unit shape.
 choice Result(T: type, E: type) {
   Success(value: T),
   Failure(error: E)
@@ -50,13 +50,3 @@ final impl forall [T: type, E: type] Result(T, E) as Try
   }
   fn FromBreak(b: E) -> Self { return Result(T, E).Failure(b); }
 }
-
-// History (EH-C, W-346, 2026-11-09; fork/eh/ehc-plan.md D-EHC-1): from fork
-// decision F-006a (user, 2026-07-19) until EH-C the alternatives were spelled
-// `Ok`/`Err`, chosen over the README's `Success`/`Failure` as illustrative.
-// RG-1 (2026-10-28, D-RG-5) classified that a second spelling of upstream's
-// mechanism under fork/rulebook.md R32 (d): upstream's docs/design/README.md
-// (ca1898506) names `Result` as the error representation (:3858-3860) and
-// spells the result choice `Success(value: i32)` / `Failure(error: String)`
-// (:2176-2177) and `Success(value: T)` / `Failure(error: Error)`
-// (:3165-3166). No alias remains; the user may veto the reversal (R29).

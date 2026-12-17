@@ -446,12 +446,12 @@ fn Run() -> Core.Result(i32, i32) {
 // CHECK:STDOUT: !155 = !DILocation(line: 36, column: 1, scope: !150)
 // CHECK:STDOUT: !156 = !{!151}
 // CHECK:STDOUT: !157 = !DIFile(filename: "{{.*}}/prelude/try.carbon", directory: "")
-// CHECK:STDOUT: !158 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.e1061524bf6d3ff6", scope: null, file: !157, line: 21, type: !32, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !159 = !DILocation(line: 21, column: 1, scope: !158)
-// CHECK:STDOUT: !160 = !DILocation(line: 22, column: 21, scope: !158)
-// CHECK:STDOUT: !161 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.e1061524bf6d3ff6", scope: null, file: !157, line: 21, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !164)
+// CHECK:STDOUT: !158 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.e1061524bf6d3ff6", scope: null, file: !157, line: 19, type: !32, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !159 = !DILocation(line: 19, column: 1, scope: !158)
+// CHECK:STDOUT: !160 = !DILocation(line: 20, column: 21, scope: !158)
+// CHECK:STDOUT: !161 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.e1061524bf6d3ff6", scope: null, file: !157, line: 19, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !164)
 // CHECK:STDOUT: !162 = !DILocalVariable(arg: 1, scope: !161, type: !6)
-// CHECK:STDOUT: !163 = !DILocation(line: 21, column: 1, scope: !161)
+// CHECK:STDOUT: !163 = !DILocation(line: 19, column: 1, scope: !161)
 // CHECK:STDOUT: !164 = !{!162}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---

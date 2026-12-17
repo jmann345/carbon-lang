@@ -11,12 +11,12 @@ import library "prelude/types/int";
 import library "prelude/types/optional";
 import library "prelude/types/uint";
 
-// The helpers behind the owning C++ container -> `Core.Slice` view
-// (fork/slices/plan.md §1.B.3, D-SL-9). A C++ class with member functions
-// `data()` and `size()` -- an owning contiguous container such as
-// `std::vector<T>` or `std::array<T, N>` -- implements `CppContiguousRange`
-// through a witness the toolchain synthesizes (check/cpp/impl_lookup.cpp), the
-// `CppRangeForIterate` mechanism of prelude/iterate.carbon.
+// The helpers behind the owning C++ container -> `Core.Slice` view. A C++ class
+// with member functions `data()` and `size()` -- an owning contiguous container
+// such as `std::vector<T>` or `std::array<T, N>` -- implements
+// `CppContiguousRange` through a witness the toolchain synthesizes
+// (check/cpp/impl_lookup.cpp), the `CppRangeForIterate` mechanism of
+// prelude/iterate.carbon.
 //
 // The blanket `ImplicitAs(Slice(C.Element))` impl that uses these helpers
 // lives in prelude/types/slice.carbon, beside `Slice`, not here: the orphan
@@ -55,10 +55,10 @@ impl forall [T: type] Optional(T*) as CppDataPointer where .Element = T {
 // The `i64` size behind a C++ `size()` result. Two steps, `ImplicitAs(u64)`
 // then `As(i64)`, never `As(i64)` directly: `size_t` imports as `u64` where it
 // is `uint64_t` (LP64 Linux, where `unsigned long` is `uint64_t`; LLP64
-// Windows, where `unsigned long long` is), but as `CppCompat.ULong64` on
-// Darwin (`unsigned long` there is not `uint64_t`), and `ULong64` has
-// `ImplicitAs(u64)` but no `As(i64)` impl (D-SL-9). A signed `size()` (`int`,
-// the Qt shape) has no `ImplicitAs(u64)` and so no view; the conversion fails
+// Windows, where `unsigned long long` is), but as `CppCompat.ULong64` on Darwin
+// (`unsigned long` there is not `uint64_t`), and `ULong64` has
+// `ImplicitAs(u64)` but no `As(i64)` impl. A signed `size()` (`int`, the Qt
+// shape) has no `ImplicitAs(u64)` and so no view; the conversion fails
 // gracefully.
 interface CppSizeToI64 {
   fn Op(self) -> i64;

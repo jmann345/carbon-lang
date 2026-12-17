@@ -370,7 +370,7 @@ library "[[@TEST_NAME]]";
 // name it in a signature (fill round 8, round 7's review 1 finding MAJOR-1).
 // `Core.Slice(Self)` and `Core.Optional(Self)` need `Core.Copy &
 // Core.Destroy`, `Core.Optional` through its blanket `OptionalStorage` impl
-// (core/prelude/types/optional.carbon:148), so requiring that restores both
+// (in core/prelude/types/optional.carbon), so requiring that restores both
 // (fill round 9). An interface on trunk 0bdce60a5 rejects the same signatures
 // even with the `require`. A required template constraint does not help, since
 // a checked-symbolic self never satisfies one (D-SC-6). A member of an overload

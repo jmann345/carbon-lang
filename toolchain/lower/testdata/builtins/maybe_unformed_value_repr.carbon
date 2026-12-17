@@ -125,9 +125,9 @@ fn CallOptionalPointer(m: Core.MaybeUnformed(Core.Optional(i32*)))
 // CHECK:STDOUT: !34 = !DILocation(line: 14, column: 3, scope: !25)
 // CHECK:STDOUT: !35 = !{!26}
 // CHECK:STDOUT: !39 = !DIFile(filename: "{{.*}}/prelude/types/optional.carbon", directory: "")
-// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Optional.24b7347a93330e68.Core:Copy.Core.2313f7f09b1ddaea", scope: null, file: !39, line: 51, type: !8, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !48)
+// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Optional.24b7347a93330e68.Core:Copy.Core.2313f7f09b1ddaea", scope: null, file: !39, line: 50, type: !8, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !48)
 // CHECK:STDOUT: !41 = !DILocalVariable(arg: 1, scope: !40, type: !6)
-// CHECK:STDOUT: !47 = !DILocation(line: 52, column: 5, scope: !40)
+// CHECK:STDOUT: !47 = !DILocation(line: 51, column: 5, scope: !40)
 // CHECK:STDOUT: !48 = !{!41}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
@@ -229,8 +229,8 @@ fn CallOptionalPointer(m: Core.MaybeUnformed(Core.Optional(i32*)))
 // CHECK:STDOUT: !102 = !DILocation(line: 5, column: 10, scope: !97)
 // CHECK:STDOUT: !103 = !DILocation(line: 5, column: 3, scope: !97)
 // CHECK:STDOUT: !104 = !{!98}
-// CHECK:STDOUT: !105 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Optional.24b7347a93330e68.Core:Copy.Core.2313f7f09b1ddaea", scope: null, file: !39, line: 51, type: !8, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !113)
+// CHECK:STDOUT: !105 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Optional.24b7347a93330e68.Core:Copy.Core.2313f7f09b1ddaea", scope: null, file: !39, line: 50, type: !8, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !113)
 // CHECK:STDOUT: !106 = !DILocalVariable(arg: 1, scope: !105, type: !6)
-// CHECK:STDOUT: !112 = !DILocation(line: 52, column: 5, scope: !105)
+// CHECK:STDOUT: !112 = !DILocation(line: 51, column: 5, scope: !105)
 // CHECK:STDOUT: !113 = !{!106}
 // CHECK:STDOUT:

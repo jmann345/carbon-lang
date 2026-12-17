@@ -347,5 +347,13 @@ deliberations are archived in git history at commit `cb7821735`.
     specific (autoupdate run 50034364723). With several `return`s the destroy
     can land on another path (read, not measured). This is an upstream bug
     worth reporting.
+-   The same holds where a `returned var` fixes the return type. In
+    `fn F() -> auto { return Cpp.C.Make().Get(); returned var r: i32 = 0;
+    return var; }`, the `return`'s temporary is destroyed twice on its one
+    reachable path under upstream's call (autoupdate run 50055307440) and once
+    under the fork's (run 50058290709): split `return_then_returned_var` of
+    `toolchain/lower/testdata/function/definition/deduced_return_destroy.carbon`.
+    A `let`'s temporary is destroyed once per path under either call (the
+    same file's two `let_before_*` splits).
 -   The divergence is one call and a comment. Prune when upstream changes
     that call.

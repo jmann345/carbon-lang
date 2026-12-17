@@ -34,7 +34,7 @@ Last updated: 2026-12-17
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 133 `dev/destroy-temporaries-followups` | Code Review 2 notes of PR 132, tests of its deduced-return fix, and the record of that upstream bug (action 1, F-029) | In design gate |
+| PR 133 `dev/destroy-temporaries-followups` | Code Review 2 notes of PR 132, tests of its deduced-return fix, and the record of that upstream bug (action 1, F-029) | In code review |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),

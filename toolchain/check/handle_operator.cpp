@@ -105,8 +105,12 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
 //
 // An assignment to an imported C++ class, struct or union is performed that way
 // too: `BuildBinaryOperator` calls the `operator=` that C++ overload resolution
-// selects for the operands as written, and uses a `Core.AssignWith` impl only
-// when C++ has no viable candidate. The probe is not asked for such a type,
+// selects for the operands as written. When C++ has no viable candidate, it
+// looks up a `Core.AssignWith` impl, and impl lookup selects the C++ impl
+// described below, which models the right operand as a value, ahead of a
+// Carbon impl. So an `operator=` that C++ selects only for a value, such as one
+// taking `const U&&`, is called for a right operand that is a reference
+// expression, as a generic calls it. The probe is not asked for such a type,
 // so that `operator=` is selected for the operands as written and a temporary
 // right operand is move-assigned. Impl lookup also finds a `Core.AssignWith`
 // impl for such a type, which models the right operand as a value; that is

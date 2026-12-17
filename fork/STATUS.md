@@ -34,7 +34,7 @@ Last updated: 2026-12-17
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| None open | Next lane: test whether concrete code reaches the witness built for a value operand when the lookup for the operands as written finds no candidate (action 1) | Not started |
+| None open | Next lane: give upstream's other delayed actions one cleanup scope, so the temporaries they make while a specific is formed are destroyed (action 1) | Not started |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -51,15 +51,19 @@ again under the caps (action 6). PR 116 (closed 2026-12-15) and PR 117 (closed
 
 ## Prioritized Next Actions
 
-1.  **Assignment through `Core.AssignWith`:** landed in PRs 101, 105, 106,
-    114, 120 and 122 to 128 (`git log`; decisions F-022 to F-027). Open:
+1.  **Assignment through `Core.AssignWith`:** landed in PRs 101, 105, 106, 114,
+    120, 122 to 128 and 130 (`git log`; decisions F-022 to F-027). Open:
     upstream's other delayed actions make temporaries while a specific is
     formed, where no cleanup scope is open, so those temporaries are never
-    destroyed; give delayed actions one cleanup scope. Untested: whether
-    concrete code, when the lookup for the operands as written finds no
-    candidate, reaches the witness built for a value operand. When initializing
-    a `var` parameter of an imported function fails, the error has no source
-    line of its own; the note marks the argument
+    destroyed; give delayed actions one cleanup scope. When the lookup for the
+    operands as written finds no candidate, concrete code calls the `operator=`
+    that C++ selects for a value operand, ahead of a Carbon impl (PR 130,
+    F-023). Open: a Carbon impl of a core interface for a C++ class loses to any
+    C++ impl. Open: through that fallback, `c += u` passes `acquire_value` of
+    `c` as the object argument of `operator+=` (probe run 49961573027), so
+    whether the change reaches `c` is unknown. When initializing a `var`
+    parameter of an imported function fails, the error has no source line of its
+    own; the note marks the argument
     (`function/call/fail_var_param_note_holdout.carbon`).
 2.  **Witness builders on incomplete C++ classes:** PR 112 and PR 129 landed.
     Every C++ witness builder that reads a class's members completes the class

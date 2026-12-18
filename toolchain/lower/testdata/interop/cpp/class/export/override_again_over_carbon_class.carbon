@@ -46,7 +46,11 @@ fn Call(d: D*) {
   d->CallF();
 }
 
-// A C++ call to `f` through `Z` is a virtual call.
+// `Z`'s override of `f` is hidden in Carbon, so its C++ method is private. A
+// C++ call through a `Z` goes through `X`, and is a virtual call.
 inline Cpp '''
-void CallThroughZ(Carbon::Z& z) { z.f(); }
+void CallThroughZ(Carbon::Z& z) {
+  X& x = z;
+  x.f();
+}
 ''';

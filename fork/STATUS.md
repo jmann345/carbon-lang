@@ -34,7 +34,7 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 140 `dev/r5-comment-cleanup-7` | Rulebook R5: fork bookkeeping citations out of compiler comments, batch 7 (`handle_match.cpp` and `handle_pack_expansion.cpp` under `check/`, and `install/include/carbon/expected.h`); batches 1 to 6 were PRs 134 to 139; batch 8 takes `check/structural_conformance.cpp`, moved out of batch 7 by the size cap, and the leftovers named in the reviews | Design Gate 1 approved; Code Review pending |
+| PR 140 `dev/r5-comment-cleanup-7` | Rulebook R5: fork bookkeeping citations out of compiler comments, batch 7 (`handle_match.cpp` and `handle_pack_expansion.cpp` under `check/`); batches 1 to 6 were PRs 134 to 139; batch 8 takes `check/structural_conformance.cpp`, moved out of batch 7 by the size cap, and the leftovers named in the reviews; `install/include/carbon/expected.h` waits for a fix of the clangd-tidy job, which fails on any change to it | Code Review 1 fixes pushed; Code Review 2 pending |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),

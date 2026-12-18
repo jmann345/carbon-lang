@@ -128,10 +128,10 @@ namespace Carbon::Check {
 // `MatchNonexhaustiveBool`. An integer, tuple, or struct scrutinee's value
 // domain is open — integer expression patterns are never exhaustive per
 // docs/design/pattern_matching.md, and the aggregate root records no per-value
-// coverage (root-only) — so an unguarded irrefutable arm is the one way such a
-// `match` is exhaustive without a `default` arm; otherwise the missing coverage
-// diagnoses `MatchNonexhaustiveNoIrrefutableArm`, naming no missing values
-// because an open domain cannot enumerate theirs.
+// coverage — so an unguarded irrefutable arm is the one way such a `match` is
+// exhaustive without a `default` arm; otherwise the missing coverage diagnoses
+// `MatchNonexhaustiveNoIrrefutableArm`, naming no missing values because an
+// open domain cannot enumerate theirs.
 //
 // Usefulness: a `case` arm whose pattern can never match — every value it could
 // match is matched by prior arms — is an error at the arm, with a note at the
@@ -1093,11 +1093,12 @@ static auto DiagnoseDeadDefault(Context& context,
   // lane test gates it HERE, not at function entry: that placement is what
   // keeps `MatchDefaultNeverMatchesFullCoverage` structurally unreachable on an
   // integer, tuple, or struct scrutinee, whose open domain no union of constant
-  // arms can cover — a struct-of-bools' root is OPEN under the root-only record
-  // exactly as `(bool, bool)`'s is — and on whose type the
-  // `GetAs<SemIR::ClassType>` read inside `UnguardedArmsCoverWholeDomain` would
-  // CHECK-fail. `IsMatchableChoiceType` unqualifies internally, so passing the
-  // qualified id is not an asymmetry with the `BoolType` test.
+  // arms can cover — a struct-of-bools' root is OPEN exactly as
+  // `(bool, bool)`'s is, since only the root's coverage is recorded — and on
+  // whose type the `GetAs<SemIR::ClassType>` read inside
+  // `UnguardedArmsCoverWholeDomain` would CHECK-fail. `IsMatchableChoiceType`
+  // unqualifies internally, so passing the qualified id is not an asymmetry
+  // with the `BoolType` test.
   if (context.types().Is<SemIR::BoolType>(unqualified_type_id) ||
       IsMatchableChoiceType(context, scrutinee_type_id)) {
     if (UnguardedArmsCoverWholeDomain(context, unqualified_type_id,
@@ -1239,13 +1240,13 @@ auto HandleParseNode(Context& context, Parse::MatchHandlerId node_id) -> bool {
 // values. An integer, tuple, or struct scrutinee's domain is open — expression
 // patterns are never exhaustive, enumeration-based exhaustiveness is
 // design-rejected (docs/design/pattern_matching.md), and the aggregate root
-// records no per-value coverage (root-only) — so without an irrefutable arm the
-// `match` is nonexhaustive outright, diagnosed
-// `MatchNonexhaustiveNoIrrefutableArm` naming no missing values (an open domain
-// cannot enumerate its missing values, though for a struct the diagnostic still
-// names the scrutinee type, rendered with its field list). An arm whose pattern
-// contained an error suppresses the diagnostic — coverage is unknowable, and
-// the arm carries its own diagnostic already.
+// records no per-value coverage — so without an irrefutable arm the `match` is
+// nonexhaustive outright, diagnosed `MatchNonexhaustiveNoIrrefutableArm` naming
+// no missing values (an open domain cannot enumerate its missing values, though
+// for a struct the diagnostic still names the scrutinee type, rendered with its
+// field list). An arm whose pattern contained an error suppresses the
+// diagnostic — coverage is unknowable, and the arm carries its own diagnostic
+// already.
 static auto DiagnoseNonexhaustiveMatch(
     Context& context, Parse::NodeId node_id, SemIR::TypeId scrutinee_type_id,
     const Context::MatchStatementContext& match_context) -> void {
@@ -1256,13 +1257,13 @@ static auto DiagnoseNonexhaustiveMatch(
   auto unqualified_type_id =
       context.types().GetUnqualifiedType(scrutinee_type_id);
 
-  // An integer, tuple, or struct scrutinee (struct joins the same open-domain
-  // lane): no closed domain, no irrefutable arm (the early return above), so
-  // nonexhaustive outright, naming no missing values. This branch also keeps
-  // the `GetAs<SemIR::ClassType>` below reachable only for choice types, which
-  // would CHECK-fail on an integer type. `IsMatchableChoiceType` unqualifies
-  // internally, so passing the qualified id is not an asymmetry with the
-  // `BoolType` test.
+  // An integer, tuple, or struct scrutinee (a struct scrutinee is in the same
+  // open-domain lane): no closed domain, no irrefutable arm (the early return
+  // above), so nonexhaustive outright, naming no missing values. This branch
+  // also keeps the `GetAs<SemIR::ClassType>` below reachable only for choice
+  // types, which would CHECK-fail on an integer type. `IsMatchableChoiceType`
+  // unqualifies internally, so passing the qualified id is not an asymmetry
+  // with the `BoolType` test.
   if (!context.types().Is<SemIR::BoolType>(unqualified_type_id) &&
       !IsMatchableChoiceType(context, scrutinee_type_id)) {
     CARBON_DIAGNOSTIC(MatchNonexhaustiveNoIrrefutableArm, Error,

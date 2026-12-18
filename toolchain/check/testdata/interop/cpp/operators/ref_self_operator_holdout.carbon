@@ -36,6 +36,48 @@ fn Inc[T: Core.Inc](ref x: T) {
 }
 
 fn F(ref a: Cpp.A, n: i32) {
+  // CHECK:STDERR:        ╭─┤ fail_member_and_nonmember_ref_ambiguous.carbon:[[@LINE+21]]:21
+  // CHECK:STDERR:        │   A& operator+=(int);
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ A& operator+=(A&, int);
+  // CHECK:STDERR:        ·    ┬
+  // CHECK:STDERR:        ·    ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn AddAssign[U: type, T: Core.AddAssignWith(U)](ref x: T, y: U) {
+  // CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AddAssign(ref a, n);
+  // CHECK:STDERR:        ·                     ┳
+  // CHECK:STDERR:        ·                     ┗━━┫ error: use of overloaded operator '+=' is ambiguous
+  // CHECK:STDERR:        ·                        ┃        (with operand types 'A' and 'int')
+  // CHECK:STDERR:        ·                        ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AddAssign(ref a, n);
+  // CHECK:STDERR:        ╭─┤ fail_member_and_nonmember_ref_ambiguous.carbon:[[@LINE+21]]:12
+  // CHECK:STDERR:        │   A& operator++();
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ A& operator++(A&);
+  // CHECK:STDERR:        ·    ┬
+  // CHECK:STDERR:        ·    ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn Inc[T: Core.Inc](ref x: T) {
+  // CHECK:STDERR:        · ───────────────┬───────────────
+  // CHECK:STDERR:        ·                ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                   │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Inc(ref a);
+  // CHECK:STDERR:        ·            ┳
+  // CHECK:STDERR:        ·            ┗━━┫ error: use of overloaded operator '++' is ambiguous (operand
+  // CHECK:STDERR:        ·               ┃        type 'A')
+  // CHECK:STDERR:        ·               ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   Inc(ref a);
 }

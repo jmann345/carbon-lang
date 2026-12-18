@@ -382,6 +382,24 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     }
   }
 
+  // A class's virtual functions are exported when the class is completed, and
+  // are not added to its lookup table then. Return them for their name, rather
+  // than exporting the Carbon function of that name a second time.
+  if (isa<clang::CXXRecordDecl>(primary_context)) {
+    llvm::SmallVector<clang::NamedDecl*> virtual_decls;
+    for (auto* member : primary_context->noload_decls()) {
+      if (auto* method = dyn_cast<clang::CXXMethodDecl>(member);
+          method && method->isVirtual() && method->getDeclName() == decl_name) {
+        virtual_decls.push_back(method);
+      }
+    }
+    if (!virtual_decls.empty()) {
+      SetExternalVisibleDeclsForName(primary_context, decl_name,
+                                     virtual_decls);
+      return true;
+    }
+  }
+
   llvm::SmallVector<Check::LookupScope> lookup_scopes;
 
   // LocId::None seems fine here because we shouldn't produce any diagnostics
@@ -632,10 +650,6 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
       if (!method_decl) {
         continue;
       }
-      // Make the method visible to C++ name lookup in the class, so that a
-      // later lookup of its name finds it instead of exporting the Carbon
-      // function of that name a second time.
-      class_decl->makeDeclVisibleInContext(method_decl);
       context_->clang_sema().AddOverriddenMethods(class_decl, method_decl);
       context_->clang_decls().Add(
           {.key = SemIR::ClangDeclKey::ForFunctionDecl(

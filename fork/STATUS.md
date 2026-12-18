@@ -34,7 +34,7 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 141 `dev/clangd-install-headers` | clangd-tidy on `toolchain/install/include/`: a `.clangd` block parses those headers as C++17 (they have no compile command, so clangd read `install/include/carbon/expected.h` as C and failed on any change to it); `expected.h` meets the repository's clang-tidy checks and loses its 2 Rulebook R5 citations, which batch 7 (PR 140) left for this fix; batch 8 of the R5 lane follows | Design Gate 1 pending |
+| PR 141 `dev/clangd-install-headers` | clangd-tidy on `toolchain/install/include/`: a `.clangd` block parses those headers as C++17 (they have no compile command, so clangd read `install/include/carbon/expected.h` as C and failed on any change to it); `expected.h` meets the repository's clang-tidy checks and loses its 2 Rulebook R5 citations, which batch 7 (PR 140) left for this fix; batch 8 of the R5 lane follows | Code Review 1 fixes pushed; Code Review 2 pending |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),

@@ -1576,6 +1576,43 @@ static auto GetThisArg(clang::Sema& sema, clang::SourceLocation clang_loc,
       clang_loc, /*CanOverflow=*/false, clang::FPOptionsOverride());
 }
 
+// When the Carbon callee's `self` is a base class of the method's class, such
+// as the C++ class that declares a virtual function that a Carbon class
+// overrides, converts `this_arg` to that base. C++ lets a class override a
+// virtual function of a base that it cannot otherwise convert to, such as a
+// `private` base, and the this-adjustment of an override is not access checked,
+// so neither is this conversion. An ambiguous base is still diagnosed. This is
+// the conversion that a C-style cast to the base performs: Clang's
+// `SK_CastDerivedToBaseLValue` in SemaInit.cpp ignores base access for those
+// casts and builds the same `CK_DerivedToBase` cast. Returns the argument
+// unchanged when no derived-to-base conversion applies.
+static auto ConvertThisArgToCalleeSelfBase(clang::Sema& sema,
+                                           clang::SourceLocation clang_loc,
+                                           clang::Expr* this_arg,
+                                           const clang::ParmVarDecl* self_param)
+    -> clang::ExprResult {
+  clang::ASTContext& ast_context = sema.getASTContext();
+  clang::QualType derived_type = this_arg->getType();
+  clang::QualType base_type =
+      self_param->getType().getNonReferenceType().getUnqualifiedType();
+  const auto* derived_decl = derived_type->getAsCXXRecordDecl();
+  const auto* base_decl = base_type->getAsCXXRecordDecl();
+  if (!derived_decl || !base_decl || !derived_decl->isDerivedFrom(base_decl)) {
+    return this_arg;
+  }
+  clang::CXXCastPath path;
+  if (sema.CheckDerivedToBaseConversion(derived_type, base_type, clang_loc,
+                                        clang::SourceRange(clang_loc), &path,
+                                        /*IgnoreAccess=*/true)) {
+    return clang::ExprError();
+  }
+  clang::QualType cast_type =
+      ast_context.getQualifiedType(base_type, derived_type.getQualifiers());
+  return clang::ImplicitCastExpr::Create(
+      ast_context, cast_type, clang::CK_DerivedToBase, this_arg, &path,
+      clang::VK_LValue, clang::FPOptionsOverride());
+}
+
 // Create the body of a C++ thunk that calls a Carbon thunk. The
 // arguments are passed by reference to the callee.
 static auto BuildCppToCarbonThunkBody(Context& context,
@@ -1617,8 +1654,18 @@ static auto BuildCppToCarbonThunkBody(Context& context,
   llvm::SmallVector<clang::Expr*> call_args;
   // For methods, pass the `this` pointer as the first argument to the callee.
   if (target.self_param) {
-    call_args.push_back(
-        GetThisArg(sema, clang_loc, cast<clang::CXXMethodDecl>(function_decl)));
+    clang::Expr* this_arg =
+        GetThisArg(sema, clang_loc, cast<clang::CXXMethodDecl>(function_decl));
+    if (!target.export_as_constructor &&
+        callee_function_decl->getNumParams() > 0) {
+      clang::ExprResult converted = ConvertThisArgToCalleeSelfBase(
+          sema, clang_loc, this_arg, callee_function_decl->getParamDecl(0));
+      if (converted.isInvalid()) {
+        return clang::StmtError();
+      }
+      this_arg = converted.get();
+    }
+    call_args.push_back(this_arg);
   }
   for (auto* param : function_decl->parameters()) {
     clang::Expr* call_arg =
@@ -1666,7 +1713,9 @@ static auto BuildCppToCarbonThunkBody(Context& context,
         clang::VK_PRValue, clang_loc);
     clang::ExprResult call = sema.BuildCallExpr(
         nullptr, callee.get(), clang_loc, call_args, clang_loc);
-    CARBON_CHECK(call.isUsable());
+    if (!call.isUsable()) {
+      return clang::StmtError();
+    }
     stmts.push_back(call.get());
 
     if (has_return_value) {
@@ -1848,8 +1897,18 @@ static auto BuildCppToCarbonThunk(Context& context, SemIR::LocId loc_id,
   sema.ActOnStartOfFunctionDef(nullptr, thunk_function_decl);
   clang::StmtResult body = BuildCppToCarbonThunkBody(
       context, target, thunk_function_decl, carbon_function_decl);
+  if (body.isInvalid()) {
+    // Clang has diagnosed the failure. Finish the function with an empty body
+    // so that its scope is closed, and keep it out of code generation.
+    thunk_function_decl->setInvalidDecl();
+    clang::SourceLocation clang_loc = thunk_function_decl->getLocation();
+    body = clang::CompoundStmt::Create(sema.getASTContext(), {},
+                                       clang::FPOptionsOverride(), clang_loc,
+                                       clang_loc);
+    sema.ActOnFinishFunctionBody(thunk_function_decl, body.get());
+    return;
+  }
   sema.ActOnFinishFunctionBody(thunk_function_decl, body.get());
-  CARBON_CHECK(!body.isInvalid());
 
   context.clang_sema().getASTConsumer().HandleTopLevelDecl(
       clang::DeclGroupRef(thunk_function_decl));

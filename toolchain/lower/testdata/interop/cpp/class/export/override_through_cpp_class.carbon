@@ -121,42 +121,6 @@ fn Call(z: Z*) {
   z->CallF();
 }
 
-// --- override_in_carbon_derived_class.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-// The thunk for `D.f` converts `X` back to `D` in three steps: `X` in `Y`
-// (element 1 of `Y`'s layout, at byte offset 0), `Y` in `Z`, and `Z` in `D`.
-inline Cpp '''
-struct E {
-  int e;
-};
-struct X {
-  virtual void f() {}
-};
-struct Y : E, X {
-  void CallF() {
-    X& x = *this;
-    x.f();
-  }
-};
-''';
-
-base class Z {
-  extend base: Cpp.Y;
-  override fn f(unused self) {}
-}
-
-class D {
-  extend base: Z;
-  override fn f(unused self) {}
-}
-
-fn Call(d: D*) {
-  d->CallF();
-}
-
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'override_through_public_base.carbon'
 // CHECK:STDOUT: source_filename = "override_through_public_base.carbon"

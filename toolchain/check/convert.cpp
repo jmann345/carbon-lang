@@ -17,6 +17,7 @@
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/core_identifier.h"
+#include "toolchain/check/cpp/base_path.h"
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/sum_type.h"
@@ -1922,13 +1923,14 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
       get_default, is_partial ? nullptr : &dest_type);
 }
 
-// Represents an edge in the inheritance graph, created by a `base` declaration.
+// Represents an edge in the inheritance graph: a `base` declaration, or a base
+// of a class imported from C++.
 struct InheritanceEdge {
-  // The class type of the class containing the `base` declaration.
+  // The derived class type.
   SemIR::TypeId derived_type_id;
-  // The `base` declaration itself.
-  SemIR::InstId base_decl_id;
-  // The type of the `base` declaration.
+  // The position of the base class subobject in the derived class.
+  SemIR::ElementIndex index;
+  // The base class type.
   SemIR::TypeId base_type_id;
 };
 
@@ -1965,10 +1967,14 @@ static auto TryToCompleteClassType(Context& context, SemIR::TypeId type_id,
 }
 
 // Computes the inheritance path from class `derived_id` to class `base_id`.
-// Returns nullopt if `derived_id` is not a class derived from `base_id`.
+// Returns nullopt if `derived_id` is not a class derived from `base_id`. With
+// `use_cpp_base_paths`, the steps between classes imported from C++ follow
+// C++'s base paths, so they reach any base that is not ambiguous and is reached
+// without virtual inheritance; otherwise every step follows `base_id`.
 static auto ComputeInheritancePath(Context& context, SemIR::LocId loc_id,
                                    SemIR::TypeId derived_id,
-                                   SemIR::TypeId base_id)
+                                   SemIR::TypeId base_id,
+                                   bool use_cpp_base_paths)
     -> std::optional<InheritancePath> {
   if (!context.types().Is<SemIR::ClassType>(derived_id)) {
     // Don't try to complete non-class types.
@@ -1985,6 +1991,20 @@ static auto ComputeInheritancePath(Context& context, SemIR::LocId loc_id,
     return result;
   }
   while (derived_id != base_id) {
+    if (use_cpp_base_paths && IsImportedCppRecord(context, derived_id) &&
+        IsImportedCppRecord(context, base_id)) {
+      auto cpp_path = ComputeCppBasePath(context, loc_id, derived_id, base_id);
+      if (!cpp_path) {
+        result = std::nullopt;
+        break;
+      }
+      for (auto step : *cpp_path) {
+        result->push_back({.derived_type_id = step.derived_type_id,
+                           .index = step.index,
+                           .base_type_id = step.base_type_id});
+      }
+      break;
+    }
     auto derived_class_type =
         context.types().TryGetAs<SemIR::ClassType>(derived_id);
     if (!derived_class_type) {
@@ -1998,8 +2018,10 @@ static auto ComputeInheritancePath(Context& context, SemIR::LocId loc_id,
       result = std::nullopt;
       break;
     }
+    auto base_decl =
+        context.insts().GetAs<SemIR::BaseDecl>(derived_class.base_id);
     result->push_back({.derived_type_id = derived_id,
-                       .base_decl_id = derived_class.base_id,
+                       .index = base_decl.index,
                        .base_type_id = base_type_id});
     derived_id = base_type_id;
   }
@@ -2021,13 +2043,12 @@ static auto ConvertDerivedToBase(Context& context, SemIR::LocId loc_id,
                    .second;
 
   // Add a series of `.base` accesses.
-  for (auto [_, base_id, base_type_id] : path) {
-    auto base_decl = context.insts().GetAs<SemIR::BaseDecl>(base_id);
+  for (auto [_, index, base_type_id] : path) {
     value_id = AddInst<SemIR::ClassElementAccess>(
         context, loc_id,
         {.type_id = GetQualifiedType(context, base_type_id, quals),
          .base_id = value_id,
-         .index = base_decl.index});
+         .index = index});
   }
   return value_id;
 }
@@ -2351,7 +2372,8 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
             ? context.types().GetTransitiveUnqualifiedAdaptedType(value_type_id)
             : context.types().GetUnqualifiedTypeAndQualifiers(value_type_id);
     auto inheritance_path = ComputeInheritancePath(
-        context, loc_id, value_foundation_id, target_foundation_id);
+        context, loc_id, value_foundation_id, target_foundation_id,
+        /*use_cpp_base_paths=*/true);
     if (inheritance_path && inheritance_path->empty()) {
       inheritance_path = std::nullopt;
     }
@@ -2594,7 +2616,8 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
         // derived to base conversion.
         if (auto path = ComputeInheritancePath(context, loc_id,
                                                unqual_src_pointee_type_id,
-                                               unqual_target_pointee_type_id);
+                                               unqual_target_pointee_type_id,
+                                               /*use_cpp_base_paths=*/true);
             path && !path->empty()) {
           value_id = ConvertDerivedPointerToBasePointer(
               context, loc_id, *src_pointer_type, target.type_id, value_id,
@@ -4067,7 +4090,12 @@ auto UnsafeUndoConvert(Context& context, SemIR::LocId loc_id,
   // Preserve type qualifiers.
   auto quals =
       context.types().GetUnqualifiedTypeAndQualifiers(source_type_id).second;
-  auto path = ComputeInheritancePath(context, loc_id, type_id, source_type_id);
+  // A thunk for a virtual override undoes the conversion of its `self` to the
+  // class that declares the virtual function, which is found through
+  // `base_id`. Follow `base_id` here too: C++ can call that class an ambiguous
+  // base when a virtual base holds a second copy of it.
+  auto path = ComputeInheritancePath(context, loc_id, type_id, source_type_id,
+                                     /*use_cpp_base_paths=*/false);
   CARBON_CHECK(path.has_value(),
                "only derived-to-base conversions can currently be undone");
 
@@ -4103,12 +4131,11 @@ auto UnsafeUndoConvert(Context& context, SemIR::LocId loc_id,
 
   auto result_id = expr_id;
   for (auto edge : llvm::reverse(*path)) {
-    auto base_decl = context.insts().GetAs<SemIR::BaseDecl>(edge.base_decl_id);
     result_id = AddInst<SemIR::EnclosingClassAccess>(
         context, loc_id,
         {.type_id = GetQualifiedType(context, edge.derived_type_id, quals),
          .element_id = result_id,
-         .index = base_decl.index});
+         .index = edge.index});
   }
 
   if (source_category == SemIR::ExprCategory::Value) {

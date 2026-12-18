@@ -118,6 +118,8 @@ unmerged; their work landed as PRs 118 to 120.
         `Core.Swap` through argument-dependent lookup landed as PR 111
         (decision F-026).
     -   PR 82: C++ multiple, virtual and diamond inheritance conversions.
+        Slice 1, bases reached without virtual inheritance, is PR 145
+        (decision F-031); conversion to a virtual base remains.
     -   PR 83: deducing template arguments through deferred generic class
         calls.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`).

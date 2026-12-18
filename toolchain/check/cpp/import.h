@@ -22,6 +22,7 @@
 namespace clang {
 class ASTContext;
 class CompilerInvocation;
+class CXXRecordDecl;
 class IdentifierInfo;
 class VarDecl;
 }  // namespace clang
@@ -188,6 +189,12 @@ auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
 // Returns false for an imported C++ enum, which is also a class in a C++
 // scope, and for a Carbon class that adapts or extends a C++ class.
 auto IsImportedCppRecord(Context& context, SemIR::TypeId type_id) -> bool;
+
+// Returns the Clang declaration of `type_id` when it is a class, struct or
+// union imported from C++, and null otherwise. The declaration need not be the
+// definition.
+auto GetImportedCppRecordDecl(Context& context, SemIR::TypeId type_id)
+    -> clang::CXXRecordDecl*;
 }  // namespace Carbon::Check
 
 #endif  // CARBON_TOOLCHAIN_CHECK_CPP_IMPORT_H_

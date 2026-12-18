@@ -149,7 +149,7 @@ struct Polymorphic2 {
 struct OnePolymorphicBase : A, B, Polymorphic1, Empty1 {};
 struct TwoPolymorphicBases : Polymorphic1, Polymorphic2 {};
 
-// --- fail_todo_use_multiple_inheritance.carbon
+// --- use_multiple_inheritance.carbon
 
 library "[[@TEST_NAME]]";
 

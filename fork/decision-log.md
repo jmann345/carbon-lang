@@ -383,3 +383,30 @@ deliberations are archived in git history at commit `cb7821735`.
     and a non-member `E& operator++(E&)` still does not implement `Core.Inc` for
     it in a generic. Not changed here.
 -   Prune when upstream models the object of these interfaces as an lvalue.
+
+### F-031: A C++ class converts to any base that C++ reaches without virtual inheritance (2026-12-18)
+
+-   Shipping default: a derived-to-base conversion between two classes,
+    structs or unions imported from C++ follows the path that Clang finds
+    (`CXXRecordDecl::isDerivedFrom` with `CXXBasePaths`,
+    `toolchain/check/cpp/base_path.cpp`, PR 145). It converts when the base
+    is not ambiguous and no step of the path is a virtual base, and each step
+    is the `base` field that import made for that base subobject. Access is
+    not checked. A step from a Carbon class still follows its `extend base`.
+-   Upstream follows only the one base that import makes the Carbon base class,
+    the unique base of the most preferred kind (polymorphic, then non-empty,
+    then empty), and none when two bases tie (upstream `trunk` `eb019713b`,
+    `toolchain/check/convert.cpp:1194`, `toolchain/check/cpp/import.cpp:766`).
+    So it rejects a conversion to any other base, such as both bases of
+    `struct C : A, B {}` with `A` and `B` non-empty.
+-   The fork also rejects one conversion that upstream accepts: to a base that
+    C++ calls ambiguous but that the preferred-base walk reaches. For
+    `struct P : A { virtual void f(); }; struct B : A {}; struct E : P, B {};`,
+    upstream converts `E` to `A` through `P`, and the fork reports
+    `ConversionFailure`, as C++ rejects it.
+-   Undoing a conversion, in the thunk for a Carbon override of a C++ virtual
+    function, still follows the preferred-base walk, which is the path that the
+    overridden function's class was reached by. There, C++ can call that class
+    ambiguous when a virtual base holds a second copy of it.
+-   Prune when upstream converts to bases other than the preferred one, and
+    rejects an ambiguous base, by C++'s rules.

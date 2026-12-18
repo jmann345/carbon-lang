@@ -561,9 +561,15 @@ override its virtual functions, and C++ code can derive a class from an
 exported Carbon base class (the fork's conformance programs
 `fork/conformance/programs/interop/inherit_carbon_extends_cpp.carbon` and
 `fork/conformance/programs/interop/inherit_cpp_extends_carbon.carbon`).
-Multiple, virtual, and diamond
-inheritance, and exporting an abstract class whose destructor is not virtual,
-are fork work item W-046.
+
+An imported C++ class with several bases converts to any base that C++ reaches
+through non-virtual inheritance alone and does not find ambiguous, so a
+`Cpp.C*` for `struct C : A, B {}` converts to both `Cpp.A*` and `Cpp.B*`, and
+the members of both bases can be named on a `Cpp.C`
+(`fork/conformance/programs/interop/inherit_multiple_bases.carbon`). A base
+with two subobjects in the class does not convert, as in C++. Conversion to a
+virtual base, and so through the shared base of a diamond, and exporting an
+abstract class whose destructor is not virtual, are fork work item W-046.
 
 A C++ pointer to member cannot be used through compound member access,
 `a.(Cpp.p)`, in the 0.1 toolchain (fork work item W-194). For a pointer `p` to a

@@ -34,7 +34,7 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 142 `dev/scoreboard-after-141` | Tracked scoreboard refreshed to 237 PASS after PR 141 added a conformance program; STATUS baseline rows and landed list | Code Review pending |
+| PR 143 `dev/r5-batch-8b` | Rulebook R5 batch 8, the last for compiler and prelude source: `structural_conformance.cpp` and the review leftovers in 11 other files lose their fork citations, comments only; R5-style citations in test data (714 lines in 219 files by the wider search) are a separate lane | Design Gate pending |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -47,11 +47,11 @@ PR 122 (`a6aaeb358`), PR 123 (`3dad49397`), PR 124 (`dc6213110`), PR 125
 PR 131 (`d561db090`), PR 132 (`4174cfcb3`), PR 133 (`93952828a`), PR 134
 (`189ca70a4`), PR 135 (`0e56b5eba`), PR 136 (`fea2bf491`), PR 137 (`fc057d564`)
 and PR 138 (`ec1d533c3`). Landed on 2026-12-18: PR 139 (`251402aa3`), PR 140
-(`4792e7ae8`) and PR 141 (`42e40608d`). The 14 pull requests opened from
-2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
-2026-12-15, past the 168-hour age cap; work still wanted is cut again under the
-caps (action 6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were
-closed unmerged; their work landed as PRs 118 to 120.
+(`4792e7ae8`), PR 141 (`42e40608d`) and PR 142 (`f3faa3fd1`). The 14 pull
+requests opened from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were
+closed unmerged on 2026-12-15, past the 168-hour age cap; work still wanted is
+cut again under the caps (action 6). PR 116 (closed 2026-12-15) and PR 117
+(closed 2026-12-16) were closed unmerged; their work landed as PRs 118 to 120.
 
 ## Prioritized Next Actions
 

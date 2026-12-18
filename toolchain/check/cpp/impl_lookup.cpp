@@ -817,11 +817,10 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
   switch (core_interface) {
     case SemIR::CoreInterface::Inc:
     case SemIR::CoreInterface::Dec:
-      return BuildCppUnaryOperatorWitness(context, loc_id, core_interface,
-                                          /*has_associated_result_type=*/false,
-                                          /*ref_self=*/true,
-                                          query_self_const_id,
-                                          query_specific_interface);
+      return BuildCppUnaryOperatorWitness(
+          context, loc_id, core_interface,
+          /*has_associated_result_type=*/false,
+          /*ref_self=*/true, query_self_const_id, query_specific_interface);
     case SemIR::CoreInterface::Negate:
       return BuildCppUnaryOperatorWitness(
           context, loc_id, core_interface, /*has_associated_result_type=*/true,
@@ -831,21 +830,19 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
     case SemIR::CoreInterface::MulWith:
     case SemIR::CoreInterface::DivWith:
     case SemIR::CoreInterface::ModWith:
-      return BuildCppBinaryOperatorWitness(context, loc_id, core_interface,
-                                           /*has_associated_result_type=*/true,
-                                           /*ref_self=*/false,
-                                           query_self_const_id,
-                                           query_specific_interface);
+      return BuildCppBinaryOperatorWitness(
+          context, loc_id, core_interface,
+          /*has_associated_result_type=*/true,
+          /*ref_self=*/false, query_self_const_id, query_specific_interface);
     case SemIR::CoreInterface::AddAssignWith:
     case SemIR::CoreInterface::SubAssignWith:
     case SemIR::CoreInterface::MulAssignWith:
     case SemIR::CoreInterface::DivAssignWith:
     case SemIR::CoreInterface::ModAssignWith:
-      return BuildCppBinaryOperatorWitness(context, loc_id, core_interface,
-                                           /*has_associated_result_type=*/false,
-                                           /*ref_self=*/true,
-                                           query_self_const_id,
-                                           query_specific_interface);
+      return BuildCppBinaryOperatorWitness(
+          context, loc_id, core_interface,
+          /*has_associated_result_type=*/false,
+          /*ref_self=*/true, query_self_const_id, query_specific_interface);
     case SemIR::CoreInterface::AssignWith:
       return BuildCppAssignWithWitness(context, loc_id, query_self_const_id,
                                        query_specific_interface);

@@ -24,9 +24,9 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
 // instruction.
 //
 // This overload synthesises objects in an unevaluated context within the Clang
-// AST based on the types it is provided. It requires each operand type to be
-// complete, diagnosing an incomplete one, and then performs
-// `LookupCppOperatorForOperands` with each operand as an `AsMappedPRValue`.
+// AST based on the types it is provided: it performs
+// `LookupCppOperatorRequiringCompleteOperands` with each operand as an
+// `AsMappedPRValue`.
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
     -> SemIR::InstId;
@@ -65,6 +65,14 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
                                   Operator op,
                                   llvm::ArrayRef<CppOperatorOperand> operands)
     -> SemIR::InstId;
+
+// Completes each operand type, diagnosing one that cannot be completed and
+// returning `ErrorInst::InstId`, and then performs
+// `LookupCppOperatorForOperands`. An `ImplicitAs` or `As` operator is not yet
+// supported and is diagnosed as a TODO.
+auto LookupCppOperatorRequiringCompleteOperands(
+    Context& context, SemIR::LocId loc_id, Operator op,
+    llvm::ArrayRef<CppOperatorOperand> operands) -> SemIR::InstId;
 
 // Returns whether the decl is an operator member function.
 auto IsCppOperatorMethodDecl(clang::Decl* decl) -> bool;

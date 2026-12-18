@@ -1234,6 +1234,17 @@ generic whose constraint does not require `Core.AssignWith` assigns a C++ class
 directly: the object is initialized over with a copy of the right operand and
 its `operator=` is not called.
 
+A C++ class, struct or union implements `Core.Inc`, `Core.Dec` and the
+compound-assignment interfaces, such as `Core.AddAssignWith(U)`, by the operator
+that C++ selects for a non-const lvalue of the class, the object that their
+`ref self` binds. So a checked generic that requires one of them calls the
+operator on the caller's object itself, and accepts a class whose operator is a
+non-member that takes the class by `&`. An operator declared `&&` does not
+count, as in C++ for an lvalue. When C++ finds no operator for the operands of
+`c += u` as written, concrete code calls this impl too. An enum imported from
+C++ is not covered: its object is still a value to C++, so a non-member
+`E& operator++(E&)` does not implement `Core.Inc` for it.
+
 ```carbon
 import Core library "io";
 

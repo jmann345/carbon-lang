@@ -232,16 +232,16 @@ class expected {
                        : static_cast<T>(std::forward<U>(default_value));
   }
 
-  friend constexpr auto operator==(const expected& lhs,
-                                   const expected& rhs) -> bool {
+  friend constexpr auto operator==(const expected& lhs, const expected& rhs)
+      -> bool {
     if (lhs.disc_ != rhs.disc_) {
       return false;
     }
     return lhs.has_value() ? lhs.payload_.success == rhs.payload_.success
                            : lhs.payload_.failure == rhs.payload_.failure;
   }
-  friend constexpr auto operator!=(const expected& lhs,
-                                   const expected& rhs) -> bool {
+  friend constexpr auto operator!=(const expected& lhs, const expected& rhs)
+      -> bool {
     return !(lhs == rhs);
   }
 
@@ -320,15 +320,15 @@ class expected<void, E> {
   constexpr auto error() const -> const E& { return payload_.failure; }
   constexpr auto error() -> E& { return payload_.failure; }
 
-  friend constexpr auto operator==(const expected& lhs,
-                                   const expected& rhs) -> bool {
+  friend constexpr auto operator==(const expected& lhs, const expected& rhs)
+      -> bool {
     if (lhs.disc_ != rhs.disc_) {
       return false;
     }
     return lhs.has_value() || lhs.payload_.failure == rhs.payload_.failure;
   }
-  friend constexpr auto operator!=(const expected& lhs,
-                                   const expected& rhs) -> bool {
+  friend constexpr auto operator!=(const expected& lhs, const expected& rhs)
+      -> bool {
     return !(lhs == rhs);
   }
 

@@ -14,14 +14,9 @@
 // --- hierarchy.h
 #ifndef HIERARCHY_H
 #define HIERARCHY_H
-struct X {
+struct Y {
   virtual void f() {}
-};
-struct Y : X {
-  void CallF() {
-    X& x = *this;
-    x.f();
-  }
+  void CallF() { f(); }
 };
 #endif
 

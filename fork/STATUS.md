@@ -34,9 +34,9 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 147 `dev/cpp-override-base-access` | A Carbon override of a virtual function of a C++ base that the overriding class cannot reach by C++'s rules (a `private` base, or an ambiguous one) no longer crashes the C++ thunk export (action 6, PR 82 follow-up bug) | Code Review pending |
+| PR 148 `dev/cpp-override-lowering` | Lowering a Carbon override whose vtable thunk converts back through an imported C++ class no longer crashes in `GetEnclosingAggregate` (action 6, PR 82 follow-up bug) | Code Review pending |
 
-Landed from 2026-12-15 to 2026-12-18: PRs 105 to 115 and 118 to 146 (merge
+Landed from 2026-12-15 to 2026-12-18: PRs 105 to 115 and 118 to 147 (merge
 commits in `git log --first-parent trunk`). The 14 pull requests opened from
 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
 2026-12-15, past the 168-hour age cap; work still wanted is cut again under the
@@ -116,12 +116,19 @@ closed unmerged; their work landed as PRs 118 to 120.
         for the steps it appends (Code Review round 3 of PR 145). PR 147
         fixed the crash, found then, in the C++ thunk export when a Carbon
         override reaches its C++ base through a `private` or ambiguous path.
-        Open: lowering that override still crashes, `cast<llvm::StructType>`
-        in `GetEnclosingAggregate` (`toolchain/lower/aggregate.cpp`), because
-        the vtable thunk converts back through an imported C++ class, which
-        lowers to a byte array (autoupdate run `50317421819`, `private`
-        base). A `public` intermediate class is expected to crash the same
-        way (read, not measured). Next lane, with the dropped lowering test.
+        PR 148 fixed the lowering crash that followed, when the override's
+        vtable thunk converts back through an imported C++ class. Open: a C++
+        base at a non-zero offset on that path still stops at a
+        `CARBON_FATAL` in `GetEnclosingAggregate`; the one way found by
+        reading is a polymorphic base after a base whose type does not map.
+        Also open: with `--share-cpp-ast`, lowering a library that imports a
+        Carbon class whose override of a C++ virtual function was exported
+        fails `isDeclaration()` at `toolchain/lower/file_context.cpp:948` for
+        that class's `f__carbon_thunk` (autoupdate runs `50356816705` and
+        `50359850744`; in the second, `f` is declared in the direct C++ base).
+        Also open: overriding `f` again in a Carbon class derived from such a
+        class stops at a Clang vtable assertion (`VTableBuilder.cpp:1545`,
+        run `50362699382`), before any function body is lowered.
     -   PR 83: deducing template arguments through deferred generic class
         calls.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`).

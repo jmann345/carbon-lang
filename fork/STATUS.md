@@ -34,7 +34,7 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 147 `dev/cpp-override-base-access` | A Carbon override of a virtual function of a C++ base that the overriding class cannot reach by C++'s rules (a `private` base, or an ambiguous one) no longer crashes the C++ thunk export (action 6, PR 82 follow-up bug) | Design Gate pending |
+| PR 147 `dev/cpp-override-base-access` | A Carbon override of a virtual function of a C++ base that the overriding class cannot reach by C++'s rules (a `private` base, or an ambiguous one) no longer crashes the C++ thunk export (action 6, PR 82 follow-up bug) | Code Review pending |
 
 Landed from 2026-12-15 to 2026-12-18: PRs 105 to 115 and 118 to 146 (merge
 commits in `git log --first-parent trunk`). The 14 pull requests opened from
@@ -114,8 +114,14 @@ closed unmerged; their work landed as PRs 118 to 120.
         `W` extending `Cpp.C` and `C : A, B`, converting `D*` to `B*`), and
         say in the `TryAppendCppBasePath` comment that its conditions hold
         for the steps it appends (Code Review round 3 of PR 145). PR 147
-        fixed the crash, found then, when a Carbon override reaches its C++
-        base through a `private` or ambiguous path.
+        fixed the crash, found then, in the C++ thunk export when a Carbon
+        override reaches its C++ base through a `private` or ambiguous path.
+        Open: lowering that override still crashes, `cast<llvm::StructType>`
+        in `GetEnclosingAggregate` (`toolchain/lower/aggregate.cpp`), because
+        the vtable thunk converts back through an imported C++ class, which
+        lowers to a byte array (autoupdate run `50317421819`, `private`
+        base). A `public` intermediate class is expected to crash the same
+        way (read, not measured). Next lane, with the dropped lowering test.
     -   PR 83: deducing template arguments through deferred generic class
         calls.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`).

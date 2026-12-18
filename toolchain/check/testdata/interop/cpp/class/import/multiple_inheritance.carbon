@@ -92,6 +92,31 @@ library "[[@TEST_NAME]]";
 import Cpp library "ambiguous_base.h";
 
 fn ConvertEToA(p: Cpp.E*) -> Cpp.A* {
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_base.carbon:[[@LINE+25]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ━━━┳━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot implicitly convert expression of type `E*` to `Cpp.A*`
+  // CHECK:STDERR:        ·      │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·      ╰────┤ type `Cpp.E*` does not implement interface `Core.ImplicitAs(Cpp.A*)`
+  // CHECK:STDERR:        ·           │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR: ->     ╭─┤ <no location>
+  // CHECK:STDERR:        · ┗━━┫ error: non-static member 'a' found in multiple base-class subobjects of
+  // CHECK:STDERR:        ·    ┃        type 'A':     struct E -> P -> A     struct E -> B -> A
+  // CHECK:STDERR:        ·    ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./ambiguous_base.h:2:16
+  // CHECK:STDERR:        │ struct A { int a; };
+  // CHECK:STDERR:        ·                ┬
+  // CHECK:STDERR:        ·                ╰──┤ member found by ambiguous name lookup [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ fail_ambiguous_base.carbon
+  // CHECK:STDERR:        │   return e.a;
+  // CHECK:STDERR:        ·          ─┬─
+  // CHECK:STDERR:        ·           ╰──┤ in `Cpp` name lookup for `a` [InCppNameLookup]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 

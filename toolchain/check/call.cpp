@@ -824,9 +824,10 @@ static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::InstId;
   }
 
-  // A 0.1 limit (docs/design/functions_overloading.md, "0.1 limits", (xi)):
-  // resolution over template-dependent arguments happens after substitution,
-  // which is not supported yet.
+  // Resolution over template-dependent arguments happens after substitution
+  // (docs/design/functions_overloading.md, "0.1 limits", (xi)). An argument
+  // here belongs to a call that was not deferred, so a template-dependent one
+  // is not supported yet.
   for (auto arg_id : arg_ids) {
     auto type_dependence = context.constant_values().GetDependence(
         context.types().GetConstantId(context.insts().Get(arg_id).type_id()));

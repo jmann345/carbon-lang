@@ -781,7 +781,7 @@ auto BuildMatchCaseUsefulnessKey(
   // scrutinee type, threaded down so struct positions can normalize to the
   // SCRUTINEE's field set (never the pattern's own subset type) and tuple
   // positions can hand their elements' scrutinee types on. Alternative
-  // payload slots carry `TypeId::None`: no in-slice choice payload element
+  // payload slots carry `TypeId::None`: no admitted choice payload element
   // is tuple- or struct-typed (`IsInSliceChoicePayloadType`), so only
   // type-free node kinds are reachable below them, and the typed cases
   // treat a missing type as a defensive nullopt.
@@ -1624,7 +1624,7 @@ auto MatchContext::DoPreWork(State state, SemIR::VarPattern var_pattern,
                              SemIR::InstId scrutinee_id, WorkItem entry)
     -> void {
   if (std::holds_alternative<MatchCaseState*>(state)) {
-    // A `var` wrapping a refutable subtree is out of slice — pruning it
+    // A `var` wrapping a refutable subtree is not supported — pruning it
     // would silently skip its element tests — so it diagnoses here rather
     // than descending (binding-free `var` patterns are gated earlier, in
     // handle_let_and_var.cpp).
@@ -2188,7 +2188,7 @@ auto MatchContext::DoMatchCaseStructPreWork(SemIR::StructPattern struct_pattern,
   // get no field access at all. Sub-match order is pattern order against
   // each field's named scrutinee element; the flat-`and` fold's recorded
   // observational-equivalence premise carries over unchanged, because
-  // `StructAccess` on an in-slice scrutinee is total.
+  // `StructAccess` on a supported scrutinee is total.
   llvm::SmallVector<std::pair<SemIR::InstId, SemIR::InstId>> field_work;
   for (auto [subpattern_id, scrutinee_index] :
        llvm::zip_equal(subpattern_ids, element_scrutinee_indices)) {

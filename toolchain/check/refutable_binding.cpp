@@ -41,8 +41,7 @@ auto BeginRefutableBinding(Context& context, Parse::NodeId introducer_node_id)
 
   // Record the refutable context: the scrutinee's type, unknown until the
   // form's initializer is checked (`match` fills it right away), and the
-  // introducer node, which the engine's slice-gate diagnostics are pinned
-  // to.
+  // introducer node, which the `case`-pattern TODO diagnostics are pinned to.
   context.match_case_stack().push_back(
       {.scrutinee_type_id = SemIR::TypeId::None,
        .introducer_node_id = introducer_node_id});
@@ -162,15 +161,16 @@ auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
   // to test — a single-alternative arm is always taken, and an empty choice is
   // vacuously exhaustive.
   //
-  // Tuple and struct scrutinees: tuples and structs of the above,
-  // recursively and mixed — dispatch is elementwise/fieldwise
-  // (`IsSupportedScrutineeType`). The temporary
-  // cleanup handling below stays trivially correct for every shape as a type
-  // property, not a syntactic one: integer and bool values have no `destroy`
-  // functions, an in-slice choice's payloads are restricted to trivially
-  // copyable and destructible types when the choice's representation is
-  // completed (see handle_choice.cpp), so its destruction is a no-op, and a
-  // tuple or struct of such members destroys trivially too.
+  // Tuple and struct scrutinees: tuples and structs of the above, recursively
+  // and mixed — dispatch is elementwise/fieldwise (`IsSupportedScrutineeType`).
+  // The temporary cleanup handling below stays trivially correct for every
+  // shape as a type property, not a syntactic one: integer and bool values have
+  // no `destroy` functions; a supported choice's payloads are restricted by
+  // `IsInSliceChoicePayloadType` (type.h) when the choice's representation is
+  // completed (see handle_choice.cpp), so its destruction is a no-op while
+  // destroy-op synthesis is a placeholder (type.h's admitted exception is an
+  // adapter over a scalar with its own `Core.Destroy` impl); and a tuple or
+  // struct of such members destroys the same way.
   auto scrutinee_type_id = context.insts().Get(scrutinee_id).type_id();
 
   // Force the scrutinee's type complete before the shape checks below read

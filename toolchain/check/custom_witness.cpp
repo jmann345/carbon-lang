@@ -278,10 +278,10 @@ static auto CanDestroyClass(Context& context, SemIR::LocId loc_id,
 
   // A `choice` specific under a symbolic query is destroyable, answered
   // STRUCTURALLY rather than by the object-repr field walk below. The
-  // justification is the per-specific payload guarantee (docs/design/unions.md,
-  // "Relationship to choice types"): every INSTANTIABLE specific of a
-  // payload-carrying choice passes the scalar payload allowlist
-  // (`IsInSliceChoicePayloadType`), enforced at monomorphization by the
+  // justification is the per-specific payload rule: every INSTANTIABLE specific
+  // of a payload-carrying choice passes the scalar payload allowlist
+  // (`IsInSliceChoicePayloadType`), checked at the definition in
+  // handle_choice.cpp and enforced at monomorphization by the
   // `CustomLayoutType` eval hook (`ChoicePayloadNotTrivialInSpecific`), so the
   // elements the field walk would check are guaranteed destroyable in every
   // specific that can actually exist. The walk itself cannot run here: under
@@ -1132,9 +1132,11 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
       }
       case CARBON_KIND(SemIR::CustomLayoutType custom_layout_type): {
         // A native custom-layout type is a choice payload region or a union
-        // representation; its fields are restricted to trivially destructible
-        // types (docs/design/unions.md, "Field rules in 0.1"), so nothing runs,
-        // as a placeholder. TODO: choice-payload destroy synthesis.
+        // representation. A union's fields are trivially destructible
+        // (docs/design/unions.md, "Field rules in 0.1"); a choice payload's
+        // types pass the payload allowlist (`IsInSliceChoicePayloadType`).
+        // Nothing runs for either, as a placeholder. TODO: choice-payload
+        // destroy synthesis.
         (void)custom_layout_type;
         return;
       }
@@ -1524,7 +1526,7 @@ static auto LookupChoiceCopyWitness(
     // The choice can be copied, but we shouldn't make a witness right now: a
     // symbolic self defers building to each concrete monomorphization — the
     // same posture as `LookupSubobjectDestroyWitness` and `CanDestroyClass`'s
-    // choice clause, justified by the same per-specific payload guarantee.
+    // choice clause, justified by the same per-specific payload rule.
     return SemIR::InstId::None;
   }
 

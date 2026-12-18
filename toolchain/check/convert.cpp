@@ -2476,8 +2476,8 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
     }
   }
 
-  // A call's pack literal of types (T1, T2, ..., Tn) converts to the pack «T;
-  // n» if each Ti converts to T, and a pack «U; N» converts to «T; N» if U
+  // A call's pack literal of types (T1, T2, ..., Tn) converts to the pack
+  // «T; n» if each Ti converts to T, and a pack «U; N» converts to «T; N» if U
   // converts to T.
   if (auto target_pack_type = target_type_inst.TryAs<SemIR::PackType>()) {
     if (auto literal = value.TryAs<SemIR::PackLiteral>()) {

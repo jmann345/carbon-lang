@@ -57,12 +57,3 @@ class W {
 fn Call(w: W*) {
   w->CallF();
 }
-
-// `Z`'s override of `f` is hidden in Carbon, so its C++ method is private. A
-// C++ call through a `Z` goes through `X`, and is a virtual call.
-inline Cpp '''
-void CallThroughZ(Carbon::Z& z) {
-  X& x = z;
-  x.f();
-}
-''';

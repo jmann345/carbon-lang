@@ -45,3 +45,8 @@ class D {
 fn Call(d: D*) {
   d->CallF();
 }
+
+// A C++ call to `f` through `Z` is a virtual call.
+inline Cpp '''
+void CallThroughZ(Carbon::Z& z) { z.f(); }
+''';

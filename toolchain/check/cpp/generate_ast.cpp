@@ -382,6 +382,25 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     }
   }
 
+  // An external lookup never exports a second declaration for a name that the
+  // class already declares. Only the virtual functions that `CompleteType`
+  // exports for the vtable need a check here: they are declared hidden, so they
+  // are not in the lookup table, and they are keyed to the vtable entry's
+  // function, which can differ from the function that the lookup below finds.
+  if (isa<clang::CXXRecordDecl>(primary_context)) {
+    llvm::SmallVector<clang::NamedDecl*> virtual_decls;
+    for (auto* member : primary_context->noload_decls()) {
+      if (auto* method = dyn_cast<clang::CXXMethodDecl>(member);
+          method && method->isVirtual() && method->getDeclName() == decl_name) {
+        virtual_decls.push_back(method);
+      }
+    }
+    if (!virtual_decls.empty()) {
+      SetExternalVisibleDeclsForName(primary_context, decl_name, virtual_decls);
+      return true;
+    }
+  }
+
   llvm::SmallVector<Check::LookupScope> lookup_scopes;
 
   // LocId::None seems fine here because we shouldn't produce any diagnostics

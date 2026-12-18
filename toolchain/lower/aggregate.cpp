@@ -128,6 +128,25 @@ auto GetAggregateElement(FunctionContext& context, SemIR::InstId aggr_inst_id,
   }
 }
 
+// Returns the byte offset of the element at the given index within the
+// object representation of an aggregate.
+static auto GetElementOffset(FunctionContext& context,
+                             FunctionContext::TypeInFile object_repr,
+                             SemIR::ElementIndex idx) -> uint64_t {
+  if (object_repr.file->types().Is<SemIR::CustomLayoutType>(
+          object_repr.type_id)) {
+    // For custom layout types, such as imported C++ classes, the LLVM type is
+    // an array of i8, and the element index is already the byte offset.
+    return GetElementIndex(object_repr, idx);
+  }
+  auto* llvm_object_type =
+      llvm::cast<llvm::StructType>(context.GetType(object_repr));
+  return context.llvm_module()
+      .getDataLayout()
+      .getStructLayout(llvm_object_type)
+      ->getElementOffset(GetElementIndex(object_repr, idx));
+}
+
 auto GetEnclosingAggregate(FunctionContext& context,
                            FunctionContext::TypeInFile aggr_type,
                            SemIR::InstId element_id, SemIR::ElementIndex index)
@@ -135,13 +154,8 @@ auto GetEnclosingAggregate(FunctionContext& context,
   auto object_repr = FunctionContext::TypeInFile{
       .file = aggr_type.file,
       .type_id = aggr_type.file->types().GetObjectRepr(aggr_type.type_id)};
-  auto* llvm_object_type =
-      llvm::cast<llvm::StructType>(context.GetType(object_repr));
-  const auto* object_layout =
-      context.llvm_module().getDataLayout().getStructLayout(llvm_object_type);
-  llvm::APInt offset(
-      64, object_layout->getElementOffset(GetElementIndex(object_repr, index)),
-      /*isSigned=*/true);
+  llvm::APInt offset(64, GetElementOffset(context, object_repr, index),
+                     /*isSigned=*/true);
 
   auto* element_addr = context.GetValue(element_id);
   if (offset == 0) {

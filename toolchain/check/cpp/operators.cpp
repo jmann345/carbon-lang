@@ -721,6 +721,18 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
     -> SemIR::InstId {
+  llvm::SmallVector<CppOperatorOperand, 2> operands;
+  for (SemIR::TypeId arg_type_id : arg_type_ids) {
+    operands.push_back({.type_id = arg_type_id,
+                        .category = CppOperandCategory::AsMappedPRValue});
+  }
+  return LookupCppOperatorRequiringCompleteOperands(context, loc_id, op,
+                                                    operands);
+}
+
+auto LookupCppOperatorRequiringCompleteOperands(
+    Context& context, SemIR::LocId loc_id, Operator op,
+    llvm::ArrayRef<CppOperatorOperand> operands) -> SemIR::InstId {
   // Register an annotation scope to flush any Clang diagnostics when we return.
   // This is important to ensure that Clang diagnostics are properly interleaved
   // with Carbon diagnostics.
@@ -733,21 +745,16 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
     return SemIR::ErrorInst::InstId;
   }
 
-  for (SemIR::TypeId arg_type_id : arg_type_ids) {
-    if (!RequireCompleteType(context, arg_type_id, loc_id,
+  for (const CppOperatorOperand& operand : operands) {
+    if (!RequireCompleteType(context, operand.type_id, loc_id,
                              DiagnoseIncompleteOperandTypeInCppOperatorLookup{
                                  .context = context,
-                                 .arg_type_id = arg_type_id,
+                                 .arg_type_id = operand.type_id,
                                  .loc_id = loc_id})) {
       return SemIR::ErrorInst::InstId;
     }
   }
 
-  llvm::SmallVector<CppOperatorOperand, 2> operands;
-  for (SemIR::TypeId arg_type_id : arg_type_ids) {
-    operands.push_back({.type_id = arg_type_id,
-                        .category = CppOperandCategory::AsMappedPRValue});
-  }
   return LookupCppOperatorForOperands(context, loc_id, op, operands);
 }
 

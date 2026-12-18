@@ -358,3 +358,25 @@ deliberations are archived in git history at commit `cb7821735`.
     same file's two `let_before_*` splits).
 -   The divergence is one call and a comment. Prune when upstream changes
     that call.
+
+### F-030: C++ impls of `ref self` operator interfaces use a non-const lvalue object (2026-12-18)
+
+-   Shipping default: `Core.Inc`, `Core.Dec` and `Core.AddAssignWith` to
+    `Core.ModAssignWith`, whose `Op` takes `ref self`, are implemented by a
+    class, struct or union imported from C++ through the operator that C++
+    selects for a non-const lvalue object (`CppOperandCategory::NonConstLValue`,
+    `toolchain/check/cpp/impl_lookup.cpp`, PR 144). The other operand stays a
+    non-const prvalue. Any other `Self` keeps the prvalue object. A non-member
+    that takes the class by `&` is viable, a member declared `&&` is not, and
+    the object of a non-const member is passed by reference.
+-   Upstream models the object as a prvalue (type-based `LookupCppOperator`;
+    upstream `trunk` `eb019713b`,
+    `toolchain/check/cpp/impl_lookup.cpp:302-345`). The object of a non-const
+    member with no ref-qualifier is then passed by value
+    (`ComputePassingModeForReferenceBinding`), so `c += u` through the impl
+    called the operator on `acquire_value` of `c` (autoupdate run 49961573027),
+    and a non-member taking `C&` gave no impl.
+-   `Core.Negate` and the arithmetic `*With` interfaces, whose `Op` takes `self`
+    by value, keep the prvalue object, where a Carbon value is a `const` object
+    to C++. Not changed here.
+-   Prune when upstream models the object of these interfaces as an lvalue.

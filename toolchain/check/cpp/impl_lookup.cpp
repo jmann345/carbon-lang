@@ -311,16 +311,34 @@ static auto BuildCppSubobjectDestroyWitness(
                             query_specific_interface, {fn_id});
 }
 
-// Attempts to build a witness table entry for a C++ unary operator.
+// Returns the category in which a C++ operator lookup models the object of an
+// interface whose `Op` takes `ref self`. A class, struct or union imported from
+// C++ is a non-const lvalue, the object that `ref self` binds, so a member
+// operator takes it by reference and a non-member that takes `C&` is viable.
+// Any other `Self` keeps the prvalue model of the type-based
+// `LookupCppOperator`.
+static auto GetRefSelfCategory(Context& context, SemIR::TypeId self_type_id)
+    -> CppOperandCategory {
+  return IsImportedCppRecord(context, self_type_id)
+             ? CppOperandCategory::NonConstLValue
+             : CppOperandCategory::AsMappedPRValue;
+}
+
+// Attempts to build a witness table entry for a C++ unary operator. The object
+// is modeled as `ref_self` says: `Core.Inc` and `Core.Dec` take `ref self`, and
+// `Core.Negate` takes `self` by value.
 static auto BuildCppUnaryOperatorWitness(
     Context& context, SemIR::LocId loc_id, SemIR::CoreInterface core_interface,
-    bool has_associated_result_type, SemIR::ConstantId query_self_const_id,
+    bool has_associated_result_type, bool ref_self,
+    SemIR::ConstantId query_self_const_id,
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
   auto self_type_id =
       context.types().GetTypeIdForTypeConstantId(query_self_const_id);
-  auto fn_id = LookupCppOperator(
+  auto self_category = ref_self ? GetRefSelfCategory(context, self_type_id)
+                                : CppOperandCategory::AsMappedPRValue;
+  auto fn_id = LookupCppOperatorRequiringCompleteOperands(
       context, loc_id, {.interface_name = AsCoreIdentifier(core_interface)},
-      {self_type_id});
+      {{.type_id = self_type_id, .category = self_category}});
   if (fn_id == SemIR::ErrorInst::InstId || fn_id == SemIR::InstId::None) {
     return fn_id;
   }
@@ -342,10 +360,14 @@ static auto BuildCppUnaryOperatorWitness(
                             query_specific_interface, {fn_id});
 }
 
-// Attempts to build a witness table entry for a C++ binary operator.
+// Attempts to build a witness table entry for a C++ binary operator. The object
+// is modeled as `ref_self` says: the compound assignments take `ref self`, and
+// the arithmetic operators take `self` by value. The other operand is an
+// `AsMappedPRValue` either way.
 static auto BuildCppBinaryOperatorWitness(
     Context& context, SemIR::LocId loc_id, SemIR::CoreInterface core_interface,
-    bool has_associated_result_type, SemIR::ConstantId query_self_const_id,
+    bool has_associated_result_type, bool ref_self,
+    SemIR::ConstantId query_self_const_id,
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
   auto self_type_id =
       context.types().GetTypeIdForTypeConstantId(query_self_const_id);
@@ -353,9 +375,13 @@ static auto BuildCppBinaryOperatorWitness(
       context.specifics().Get(query_specific_interface.specific_id).args_id);
   CARBON_CHECK(args.size() == 1, "Binary operator missing an argument");
   auto arg_type_id = context.types().GetTypeIdForTypeInstId(args.front());
-  auto fn_id = LookupCppOperator(
+  auto self_category = ref_self ? GetRefSelfCategory(context, self_type_id)
+                                : CppOperandCategory::AsMappedPRValue;
+  auto fn_id = LookupCppOperatorRequiringCompleteOperands(
       context, loc_id, {.interface_name = AsCoreIdentifier(core_interface)},
-      {self_type_id, arg_type_id});
+      {{.type_id = self_type_id, .category = self_category},
+       {.type_id = arg_type_id,
+        .category = CppOperandCategory::AsMappedPRValue}});
   if (fn_id == SemIR::ErrorInst::InstId || fn_id == SemIR::InstId::None) {
     return fn_id;
   }
@@ -793,12 +819,13 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
     case SemIR::CoreInterface::Dec:
       return BuildCppUnaryOperatorWitness(context, loc_id, core_interface,
                                           /*has_associated_result_type=*/false,
+                                          /*ref_self=*/true,
                                           query_self_const_id,
                                           query_specific_interface);
     case SemIR::CoreInterface::Negate:
       return BuildCppUnaryOperatorWitness(
           context, loc_id, core_interface, /*has_associated_result_type=*/true,
-          query_self_const_id, query_specific_interface);
+          /*ref_self=*/false, query_self_const_id, query_specific_interface);
     case SemIR::CoreInterface::AddWith:
     case SemIR::CoreInterface::SubWith:
     case SemIR::CoreInterface::MulWith:
@@ -806,6 +833,7 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
     case SemIR::CoreInterface::ModWith:
       return BuildCppBinaryOperatorWitness(context, loc_id, core_interface,
                                            /*has_associated_result_type=*/true,
+                                           /*ref_self=*/false,
                                            query_self_const_id,
                                            query_specific_interface);
     case SemIR::CoreInterface::AddAssignWith:
@@ -815,6 +843,7 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
     case SemIR::CoreInterface::ModAssignWith:
       return BuildCppBinaryOperatorWitness(context, loc_id, core_interface,
                                            /*has_associated_result_type=*/false,
+                                           /*ref_self=*/true,
                                            query_self_const_id,
                                            query_specific_interface);
     case SemIR::CoreInterface::AssignWith:

@@ -34,7 +34,7 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 144 `dev/cpp-ref-self-operators` | A C++ class implements `Core.Inc`, `Core.Dec` and the five compound-assignment interfaces by the operator that C++ selects for a non-const lvalue object, as `Core.AssignWith` does, so `c += u` and a generic `x += y` change the object (action 1) | Design Gate pending |
+| PR 144 `dev/cpp-ref-self-operators` | A C++ class implements `Core.Inc`, `Core.Dec` and the five compound-assignment interfaces by the operator that C++ selects for a non-const lvalue object, as `Core.AssignWith` does, so `c += u` and a generic `x += y` change the object (action 1) | Design Gate approved (comment 7833820661); Code Review pending |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -61,21 +61,20 @@ work landed as PRs 118 to 120.
     upstream's other delayed actions make temporaries while a specific is
     formed, and those temporaries are never destroyed (lowering probe runs
     49988548125 and 50013439355). PR 131 gave the actions a cleanup scope of
-    their own, which fixed a crash when a caller's statement forms the
-    specific; PR 132 destroys them where concrete code would, apart from an
-    action in a pack expansion and a specific formed while imports are
-    processed. PR 132 also fixed a double destroy in concrete code: a `return`
-    in a function with `-> auto` destroyed its temporaries twice, a bug
-    upstream still has (F-029). When the lookup for the
-    operands as written finds no viable candidate, concrete code calls the
-    `operator=` that C++ selects for a value operand, ahead of a Carbon impl,
-    and a deleted, inaccessible or ambiguous selection for a value is an error
-    (PR 130, F-023). Open: a Carbon impl of a core interface for a C++ class
-    loses to any C++ impl. Open: through that fallback, `c += u` passes
-    `acquire_value` of `c` as the object argument of `operator+=` (probe run
-    49961573027), so whether the change reaches `c` is unknown. When
-    initializing a `var` parameter of an imported function fails, the error has
-    no source line of its own; the note marks the argument
+    their own, which fixed a crash when a caller's statement forms the specific;
+    PR 132 destroys them where concrete code would, apart from an action in a
+    pack expansion and a specific formed while imports are processed. PR 132
+    also fixed a double destroy in concrete code: a `return` in a function with
+    `-> auto` destroyed its temporaries twice, a bug upstream still has (F-029).
+    When the lookup for the operands as written finds no viable candidate,
+    concrete code calls the `operator=` that C++ selects for a value operand,
+    ahead of a Carbon impl, and a deleted, inaccessible or ambiguous selection
+    for a value is an error (PR 130, F-023). Open: a Carbon impl of a core
+    interface for a C++ class loses to any C++ impl. Through that fallback, and
+    in a generic, a C++ class's compound assignments, `++` and `--` act on the
+    object itself, a non-const lvalue to C++ (PR 144, F-030). When initializing
+    a `var` parameter of an imported function fails, the error has no source
+    line of its own; the note marks the argument
     (`function/call/fail_var_param_note_holdout.carbon`).
 2.  **Witness builders on incomplete C++ classes:** PR 112 and PR 129 landed.
     Every C++ witness builder that reads a class's members completes the class

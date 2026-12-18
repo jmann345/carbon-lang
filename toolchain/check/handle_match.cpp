@@ -32,17 +32,17 @@ namespace Carbon::Check {
 //
 // Pattern layer: each `case` pattern is checked into pattern SemIR inside a
 // per-arm full-pattern context (`MatchCaseIntroducer` through `MatchCase`),
-// mirroring the `for` loop's driving sequence in handle_loop_statement.cpp,
-// and the finished pattern block is attached to a `NameBindingDecl` in the
-// arm's test block — the same SemIR home `let` and `var` give their patterns.
-// The arm's refutable test is emitted by `MatchCasePatternMatch`
+// mirroring the `for` loop's driving sequence in handle_loop_statement.cpp, and
+// the finished pattern block is attached to a `NameBindingDecl` in the arm's
+// test block — the same SemIR home `let` and `var` give their patterns. The
+// arm's refutable test is emitted by `MatchCasePatternMatch`
 // (pattern_match.cpp), which returns a boolean condition inst. The context
 // setup, the scrutinee gate, the test pass and the bind pass are the shared
-// refutable-binding driver (refutable_binding.h), which the pattern
-// conditions `if (let P = e)` / `while (let P = e)` and the `let`-`else`
-// declaration (W-012) drive too: everything the match engine admits, they
-// admit, and everything it gates, they gate. Only the usefulness and
-// exhaustiveness work below is `match`-specific.
+// refutable-binding driver (refutable_binding.h), which the pattern conditions
+// `if (let P = e)` / `while (let P = e)` and the `let`-`else` declaration drive
+// too: everything the match engine admits, they admit, and everything it gates,
+// they gate. Only the usefulness and exhaustiveness work below is
+// `match`-specific.
 //
 // CFG layer (owned here): first-match-wins dispatch as an
 // `if`/`else if`/`else` chain — each arm's condition conditionally branches
@@ -50,43 +50,41 @@ namespace Carbon::Check {
 // the `default` body as the final `else` block and all arm bodies converging
 // on a single resumption block.
 //
-// Five scrutinee shapes are supported so far: integer scrutinees with
-// constant integer expression `case` patterns; bool scrutinees with
-// constant `true`/`false` expression `case` patterns — the design treats
-// `bool` like a choice type whose alternatives are `false` and `true`
-// (docs/design/pattern_matching.md), so the two values are a closed domain
-// for exhaustiveness and usefulness while dispatch stays on the expression
-// pattern's `==` lane; choice scrutinees with
-// leading-dot alternative patterns — payload-free (`case .Failure`), whose
-// discriminant is compared against the scrutinee's `.discriminant` field,
-// and payload-destructuring (`case .Success(value: i32)`, `case .Success(42)`),
-// whose payload subpatterns mix bindings, constant integer expressions, and
-// nested tuples of those: expression subpatterns contribute payload-value
-// conditions in a block dominated by the discriminant test, and binding
-// subpatterns initialize in the bind pass from the alternative's payload
-// tuple, extracted from the scrutinee's payload region; tuple
-// scrutinees (tuples of the above, recursively) with tuple `case` patterns
-// over the same element kinds, tested elementwise against the scrutinee's
-// own tuple type and folded into one condition; and struct scrutinees
-// (structs of the above, recursively, and mixed with tuples) with struct
-// `case` patterns — designated fields (`case {.a = 1, .b = b: i32}`),
-// shorthand fields (`b: i32` means `.b = b: i32`), reordered and
-// field-subset patterns with a trailing `_` discard — whose field
-// subpatterns resolve name-keyed against the scrutinee's own struct type
-// and test in pattern order against each field's same-named scrutinee
-// element (W-077). Against any shape, a bare
-// `name: type` binding pattern is also supported: it is irrefutable, so the
-// test pass contributes no real condition (the arm's condition is a
-// constant `true`), and a bind pass in the arm's body block initializes the
-// binding from the scrutinee through `LocalPatternMatch`, so the binding
-// exists only where the arm has matched. `var` and `ref` case bindings
-// check the same way — `case ref a: i32` binds the scrutinee itself, which
-// must be a durable reference, and `case var a: i32` (including the
-// composed `case var (a: i32, b: i32)` and element form
-// `case (var n: i32, 1)`) initializes per-arm storage the bind pass emits
-// on demand, so `var` bindings are not aliased across arms
-// (docs/design/pattern_matching.md, "Pattern match control flow").
-// Everything outside that subset produces a "semantics TODO" diagnostic.
+// Five scrutinee shapes are supported so far: integer scrutinees with constant
+// integer expression `case` patterns; bool scrutinees with constant
+// `true`/`false` expression `case` patterns — the design treats `bool` like a
+// choice type whose alternatives are `false` and `true`
+// (docs/design/pattern_matching.md), so the two values are a closed domain for
+// exhaustiveness and usefulness while dispatch stays on the expression
+// pattern's `==` lane; choice scrutinees with leading-dot alternative patterns
+// — payload-free (`case .Failure`), whose discriminant is compared against the
+// scrutinee's `.discriminant` field, and payload-destructuring
+// (`case .Success(value: i32)`, `case .Success(42)`), whose payload subpatterns
+// mix bindings, constant integer expressions, and nested tuples of those:
+// expression subpatterns contribute payload-value conditions in a block
+// dominated by the discriminant test, and binding subpatterns initialize in the
+// bind pass from the alternative's payload tuple, extracted from the
+// scrutinee's payload region; tuple scrutinees (tuples of the above,
+// recursively) with tuple `case` patterns over the same element kinds, tested
+// elementwise against the scrutinee's own tuple type and folded into one
+// condition; and struct scrutinees (structs of the above, recursively, and
+// mixed with tuples) with struct `case` patterns — designated fields
+// (`case {.a = 1, .b = b: i32}`), shorthand fields (`b: i32` means
+// `.b = b: i32`), reordered and field-subset patterns with a trailing `_`
+// discard — whose field subpatterns resolve name-keyed against the scrutinee's
+// own struct type and test in pattern order against each field's same-named
+// scrutinee element. Against any shape, a bare `name: type` binding pattern is
+// also supported: it is irrefutable, so the test pass contributes no real
+// condition (the arm's condition is a constant `true`), and a bind pass in the
+// arm's body block initializes the binding from the scrutinee through
+// `LocalPatternMatch`, so the binding exists only where the arm has matched.
+// `var` and `ref` case bindings check the same way — `case ref a: i32` binds
+// the scrutinee itself, which must be a durable reference, and
+// `case var a: i32` (including the composed `case var (a: i32, b: i32)` and
+// element form `case (var n: i32, 1)`) initializes per-arm storage the bind
+// pass emits on demand, so `var` bindings are not aliased across arms
+// (docs/design/pattern_matching.md, "Pattern match control flow"). Everything
+// outside that subset produces a "semantics TODO" diagnostic.
 //
 // A `case` arm may carry a guard (`case P if (E) => ...`): the guard
 // expression is checked in the arm's scope (its pattern's bindings are in
@@ -118,39 +116,36 @@ namespace Carbon::Check {
 // Because its guard can fail, a guarded `default` never discharges the
 // `default` requirement and records nothing toward exhaustiveness.
 //
-// Exhaustiveness (SF-7): a choice scrutinee's alternatives are a closed set,
-// so a `match` whose unguarded arms cover every alternative — one arm per
+// Exhaustiveness: a choice scrutinee's alternatives are a closed set, so a
+// `match` whose unguarded arms cover every alternative — one arm per
 // discriminant, or an irrefutable binding arm covering everything — needs no
-// `default` arm; a non-exhaustive choice `match` without `default` is an
-// error naming the uncovered alternatives. Guarded arms never count toward
-// coverage, because exhaustiveness assumes every guard can fail. A bool
-// scrutinee's domain is the closed pair `false`/`true` — the design treats
-// `bool` like a choice type (docs/design/pattern_matching.md) — so covering
-// both values with unguarded constant arms needs no `default`, and a
-// missing value diagnoses `MatchNonexhaustiveBool`. An integer, tuple, or
-// struct scrutinee's value domain is open — integer expression patterns
-// are never exhaustive per docs/design/pattern_matching.md, and the
-// aggregate root records no per-value coverage (root-only, the W-076
-// record) — so an unguarded irrefutable arm is the one way such a `match`
-// is exhaustive without a `default` arm (W-078b); otherwise the missing
-// coverage diagnoses `MatchNonexhaustiveNoIrrefutableArm`, naming no
-// missing values because an open domain cannot enumerate theirs.
+// `default` arm; a non-exhaustive choice `match` without `default` is an error
+// naming the uncovered alternatives. Guarded arms never count toward coverage,
+// because exhaustiveness assumes every guard can fail. A bool scrutinee's
+// domain is the closed pair `false`/`true` — the design treats `bool` like a
+// choice type (docs/design/pattern_matching.md) — so covering both values with
+// unguarded constant arms needs no `default`, and a missing value diagnoses
+// `MatchNonexhaustiveBool`. An integer, tuple, or struct scrutinee's value
+// domain is open — integer expression patterns are never exhaustive per
+// docs/design/pattern_matching.md, and the aggregate root records no per-value
+// coverage — so an unguarded irrefutable arm is the one way such a `match` is
+// exhaustive without a `default` arm; otherwise the missing coverage diagnoses
+// `MatchNonexhaustiveNoIrrefutableArm`, naming no missing values because an
+// open domain cannot enumerate theirs.
 //
-// Usefulness (W-066): a `case` arm whose pattern can never match — every
-// value it could match is matched by prior arms — is an error at the arm,
-// with a note at the covering prior arm, or, when a union of prior arms
-// fully covers a wildcard-rooted arm on a scrutinee with a finite root
-// domain — a choice's alternatives, or bool's `false`/`true` pair — one
-// statement-level note naming the scrutinee type. Comparison is
-// by evaluated constant value, never source form. A prior arm's guard is
-// assumed to evaluate to false, so guarded prior arms block nothing, while
-// a guarded arm whose own pattern is fully covered is still dead
-// (docs/design/pattern_matching.md, "Refutability, overlap, usefulness, and
-// exhaustiveness"). A `default` arm — guarded or not — is likewise an
-// error when a prior unguarded irrefutable arm covers every value (any
-// scrutinee lane, W-078b) or when the unguarded prior arms cover a choice
-// or bool scrutinee's whole closed domain (W-078a;
-// `DiagnoseDeadDefault`).
+// Usefulness: a `case` arm whose pattern can never match — every value it could
+// match is matched by prior arms — is an error at the arm, with a note at the
+// covering prior arm, or, when a union of prior arms fully covers a
+// wildcard-rooted arm on a scrutinee with a finite root domain — a choice's
+// alternatives, or bool's `false`/`true` pair — one statement-level note naming
+// the scrutinee type. Comparison is by evaluated constant value, never source
+// form. A prior arm's guard is assumed to evaluate to false, so guarded prior
+// arms block nothing, while a guarded arm whose own pattern is fully covered is
+// still dead (docs/design/pattern_matching.md, "Refutability, overlap,
+// usefulness, and exhaustiveness"). A `default` arm — guarded or not — is
+// likewise an error when a prior unguarded irrefutable arm covers every value
+// (any scrutinee lane) or when the unguarded prior arms cover a choice or bool
+// scrutinee's whole closed domain (`DiagnoseDeadDefault`).
 //
 // Choices with fewer than two alternatives have no integer discriminant —
 // their discriminant field is the empty tuple (handle_choice.cpp) — so
@@ -270,22 +265,21 @@ auto HandleParseNode(Context& context, Parse::AlternativePatternStartId node_id)
 // region: expression subpatterns compare in the test pass under the arm's
 // discriminant test, and bindings initialize in the bind pass.
 //
-// In a pattern condition or `let`-`else` the initializer follows the
-// pattern, so the scrutinee's type is `None` here (fork/w012/plan.md §1.6):
-// only the scrutinee-independent half runs — the payload root is
-// synthesized (an EMPTY `TuplePattern` for the bare spelling, so the root is
-// always a tuple pattern and the alternative-payload lane tests the
-// discriminant alone), its irrefutability is folded, and the name, parens
-// and root are recorded as `pending_alternative`, which the test pass
-// resolves once the scrutinee is checked. The designator lane is not
-// available there (it needs a pattern-time member access), and is not
-// needed: the empty root is the bare spelling's payload root.
+// In a pattern condition or `let`-`else` the initializer follows the pattern,
+// so the scrutinee's type is `None` here: only the scrutinee-independent half
+// runs — the payload root is synthesized (an EMPTY `TuplePattern` for the bare
+// spelling, so the root is always a tuple pattern and the alternative-payload
+// lane tests the discriminant alone), its irrefutability is folded, and the
+// name, parens and root are recorded as `pending_alternative`, which the test
+// pass resolves once the scrutinee is checked. The designator lane is not
+// available there (it needs a pattern-time member access), and is not needed:
+// the empty root is the bare spelling's payload root.
 auto HandleParseNode(Context& context, Parse::AlternativePatternId node_id)
     -> bool {
   // A root `.Name` parses in a plain `let`/`var` too (the parser cannot know
   // whether an `else` follows). Outside a refutable pattern context it stays
-  // behind a TODO, the disposition a refutable expression pattern root such
-  // as `let 5 = x;` has today (fork/w012/plan.md §1.13).
+  // behind a TODO, the disposition a refutable expression pattern root such as
+  // `let 5 = x;` has today.
   if (context.full_pattern_stack().CurrentKind() !=
       FullPatternStack::Kind::MatchCaseArm) {
     return context.TODO(node_id,
@@ -408,14 +402,13 @@ auto HandleParseNode(Context& context, Parse::AlternativePatternId node_id)
 
   // Payload subpatterns are bindings — value, `ref`, and `var`-mode alike —
   // constant-integer expressions, and nested tuples of those (compile-time
-  // bindings were already gated at the binding; out-of-slice expression
-  // shapes diagnose in the refutable engine). Classify the tree's
-  // refutability while the
-  // subpatterns are in hand: an unguarded arm covers its alternative for
-  // exhaustiveness only when the tree is wholly irrefutable — a `.Some(42)`
-  // arm compares values, can fail, and records nothing
-  // (docs/design/pattern_matching.md, "Refutability, overlap, usefulness,
-  // and exhaustiveness").
+  // bindings were already gated at the binding; unsupported expression shapes
+  // diagnose in the refutable engine). Classify the tree's refutability while
+  // the subpatterns are in hand: an unguarded arm covers its alternative for
+  // exhaustiveness only when the tree is wholly irrefutable — a `.Some(42)` arm
+  // compares values, can fail, and records nothing
+  // (docs/design/pattern_matching.md, "Refutability, overlap, usefulness, and
+  // exhaustiveness").
   bool payload_is_irrefutable = true;
   for (auto subpattern_id : subpattern_ids) {
     if (subpattern_id == SemIR::ErrorInst::InstId) {
@@ -596,22 +589,21 @@ static auto UsefulnessKeySubsumes(
 
 // Returns whether the unguarded arms recorded so far cover the scrutinee's
 // whole closed value domain. Only the finite root domains answer true:
-// `unqualified_scrutinee_type_id` must be plain `bool` — whose domain is
-// the `false`/`true` pair, recorded as 0/1 in `covered_alternatives`
-// (docs/design/pattern_matching.md: `bool` is treated like a choice type
-// whose alternatives are `false` and `true`) — or a matchable choice type,
-// whose every alternative index must be covered. The bool branch is
-// decided before and without the `GetAs<SemIR::ClassType>` read, which
-// would CHECK-fail on the bool singleton (W-076 plan §2.4). An empty
-// alternative table answers false, and the no-coverage answer is right for
-// both ways it arises: on an EMPTY choice there is nothing that covers,
-// and an all-rejected-alternatives error-recovery table makes coverage
-// unknowable — the same two-way answer `DiagnoseNonexhaustiveMatch`
-// records. The one coverage predicate shared by the step-3b full-coverage
-// usefulness rule (`EmitCaseArmTestAndBind`) and the dead-`default` check
-// (`DiagnoseDeadDefault`, W-078a), so the two rules cannot diverge;
-// `DiagnoseNonexhaustiveMatch` keeps its own per-value loops because it
-// must NAME the missing values.
+// `unqualified_scrutinee_type_id` must be plain `bool` — whose domain is the
+// `false`/`true` pair, recorded as 0/1 in `covered_alternatives`
+// (docs/design/pattern_matching.md: `bool` is treated like a choice type whose
+// alternatives are `false` and `true`) — or a matchable choice type, whose
+// every alternative index must be covered. The bool branch is decided before
+// and without the `GetAs<SemIR::ClassType>` read, which would CHECK-fail on the
+// bool singleton. An empty alternative table answers false, and the no-coverage
+// answer is right for both ways it arises: on an EMPTY choice there is nothing
+// that covers, and an all-rejected-alternatives error-recovery table makes
+// coverage unknowable — the same two-way answer `DiagnoseNonexhaustiveMatch`
+// records. The one coverage predicate shared by the full-coverage usefulness
+// rule (`EmitCaseArmTestAndBind`) and the dead-`default` check
+// (`DiagnoseDeadDefault`), so the two rules cannot diverge;
+// `DiagnoseNonexhaustiveMatch` keeps its own per-value loops because it must
+// NAME the missing values.
 static auto UnguardedArmsCoverWholeDomain(
     Context& context, SemIR::TypeId unqualified_scrutinee_type_id,
     const Context::MatchStatementContext& match_context) -> bool {
@@ -673,38 +665,34 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
   }
   const auto& alternative = test->alternative;
 
-  // Usefulness check (W-066): diagnose a `case` arm whose pattern is not
-  // useful in the context of the prior arms — every value it could match
-  // is matched by a prior arm — as an error at this arm with a note at
-  // the covering prior arm ("A pattern is not useful in the context of
-  // prior patterns", docs/design/pattern_matching.md, "Refutability,
-  // overlap, usefulness, and exhaustiveness"). Guarded and unguarded arms
-  // are checked alike — an arm whose pattern is fully covered is dead
-  // regardless of its guard, because control only reaches its test with
-  // values prior arms already consumed — but only UNGUARDED arms are
-  // recorded as context: a prior arm's guard is assumed to evaluate to
-  // false, the same rule the exhaustiveness recording below applies. An
-  // arm whose pattern or condition errored has unknowable coverage and is
-  // neither checked nor recorded, but — unlike exhaustiveness — a prior
-  // error arm does not suppress later arms' checks, which compare only
-  // against soundly recorded priors; an arm whose error surfaces only in
-  // the BIND pass (`case b: bool` on an i32 scrutinee) reaches this point
-  // with a non-error pattern and IS recorded as covering, matching
-  // `has_irrefutable_arm` below (W-066 plan §1.8). The check emits no
-  // insts, and a diagnosed arm still emits its normal SemIR
-  // (diagnose-and-proceed, like `MatchNonexhaustive`), so later arms are
-  // still checked. It runs BEFORE this arm's own coverage recording below,
-  // so the full-coverage step compares against prior arms only. `default`
-  // arms never reach this site; their own deadness check is
-  // `DiagnoseDeadDefault` (W-078a), which shares this site's
-  // `UnguardedArmsCoverWholeDomain` coverage predicate.
+  // Usefulness check: diagnose a `case` arm whose pattern is not useful in the
+  // context of the prior arms — every value it could match is matched by a
+  // prior arm — as an error at this arm with a note at the covering prior arm
+  // ("A pattern is not useful in the context of prior patterns",
+  // docs/design/pattern_matching.md, "Refutability, overlap, usefulness, and
+  // exhaustiveness"). Guarded and unguarded arms are checked alike — an arm
+  // whose pattern is fully covered is dead regardless of its guard, because
+  // control only reaches its test with values prior arms already consumed — but
+  // only UNGUARDED arms are recorded as context: a prior arm's guard is assumed
+  // to evaluate to false, the same rule the exhaustiveness recording below
+  // applies. An arm whose pattern or condition errored has unknowable coverage
+  // and is neither checked nor recorded, but — unlike exhaustiveness — a prior
+  // error arm does not suppress later arms' checks, which compare only against
+  // soundly recorded priors; an arm whose error surfaces only in the BIND pass
+  // (`case b: bool` on an i32 scrutinee) reaches this point with a non-error
+  // pattern and IS recorded as covering, matching `has_irrefutable_arm` below.
+  // The check emits no insts, and a diagnosed arm still emits its normal SemIR
+  // (diagnose-and-proceed, like `MatchNonexhaustive`), so later arms are still
+  // checked. It runs BEFORE this arm's own coverage recording below, so the
+  // full-coverage step compares against prior arms only. `default` arms never
+  // reach this site; their own deadness check is `DiagnoseDeadDefault`, which
+  // shares this site's `UnguardedArmsCoverWholeDomain` coverage predicate.
   if (pattern_id != SemIR::ErrorInst::InstId &&
       test->cond_id != SemIR::ErrorInst::InstId) {
-    // A `var`-wrapped alternative root keys through the alternative's
-    // payload root, not the `VarPattern`: the key builder's defensive
-    // check returns nullopt when the root is not the payload root, which
-    // left `case var .Some(n: i32)` silently unchecked and unrecorded
-    // (fork/w012/plan.md §1.1, re-review M1).
+    // A `var`-wrapped alternative root keys through the alternative's payload
+    // root, not the `VarPattern`: the key builder's defensive check returns
+    // nullopt when the root is not the payload root, which would leave
+    // `case var .Some(n: i32)` silently unchecked and unrecorded.
     auto key_pattern_id = test->is_var_alternative_arm
                               ? alternative->payload_pattern_id
                               : pattern_id;
@@ -740,15 +728,15 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
                                    UsefulnessKeyNode::Kind::Wildcard &&
           (is_bool_scrutinee ||
            IsMatchableChoiceType(context, scrutinee_type_id))) {
-        // A wildcard ROOT over a choice or bool scrutinee is the in-slice
-        // position whose value domain is finite, so a UNION of prior
-        // constant arms can cover it with no single prior subsuming it.
-        // The coverage semantics are `DiagnoseNonexhaustiveMatch`'s: a
-        // payload alternative counts only when covered with a wholly
-        // irrefutable payload (the recording below), and a prior
-        // irrefutable arm already diagnoses through the subsumption loop
-        // above. An empty or all-rejected alternative table stays silent
-        // (`UnguardedArmsCoverWholeDomain`'s two-way no-coverage answer).
+        // A wildcard root over a choice or bool scrutinee is the supported
+        // position whose value domain is finite, so a UNION of prior constant
+        // arms can cover it with no single prior subsuming it. The coverage
+        // semantics are `DiagnoseNonexhaustiveMatch`'s: a payload alternative
+        // counts only when covered with a wholly irrefutable payload (the
+        // recording below), and a prior irrefutable arm already diagnoses
+        // through the subsumption loop above. An empty or all-rejected
+        // alternative table stays silent (`UnguardedArmsCoverWholeDomain`'s
+        // two-way no-coverage answer).
         if (UnguardedArmsCoverWholeDomain(context, unqualified_type_id,
                                           match_context)) {
           // No single covering arm exists, so the note is one
@@ -780,26 +768,24 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
   }
 
   // Record what this arm contributes to the enclosing statement's
-  // exhaustiveness (SF-7). A guarded arm contributes nothing, whatever its
-  // pattern: exhaustiveness assumes every guard can evaluate to false
-  // (docs/design/pattern_matching.md, "Refutability, overlap, usefulness,
-  // and exhaustiveness"). An unguarded irrefutable arm — a binding root, an
-  // irrefutable `var` root, an all-binding tuple root, or an all-binding
-  // struct root (full-set or subset+`_`), each irrefutable given the
-  // arity/type or field set the checker enforced statically —
-  // covers every scrutinee value and discharges exhaustiveness on EVERY
-  // scrutinee lane: it is the one way an integer-, tuple-, or
-  // struct-scrutinee
-  // `match` is exhaustive without a `default` arm (W-078b); an
-  // unguarded alternative-pattern arm covers its alternative only when its
-  // payload tree is wholly irrefutable — a refutable payload such as
-  // `.Some(42)` records nothing (pattern_matching.md:589-594); an unguarded
+  // exhaustiveness. A guarded arm contributes nothing, whatever its pattern:
+  // exhaustiveness assumes every guard can evaluate to false
+  // (docs/design/pattern_matching.md, "Refutability, overlap, usefulness, and
+  // exhaustiveness"). An unguarded irrefutable arm — a binding root, an
+  // irrefutable `var` root, an all-binding tuple root, or an all-binding struct
+  // root (full-set or subset+`_`), each irrefutable given the arity/type or
+  // field set the checker enforced statically — covers every scrutinee value
+  // and discharges exhaustiveness on EVERY scrutinee lane: it is the one way an
+  // integer-, tuple-, or struct-scrutinee `match` is exhaustive without a
+  // `default` arm; an unguarded alternative-pattern arm covers its alternative
+  // only when its payload tree is wholly irrefutable — a refutable payload such
+  // as `.Some(42)` records nothing (pattern_matching.md:589-594); an unguarded
   // constant arm on a bool scrutinee covers its value, recorded as 0/1
   // (`SemIR::BoolValue`), the way an alternative's discriminant records —
   // `bool` is treated like a choice type whose alternatives are `false` and
-  // `true` (docs/design/pattern_matching.md). An arm whose
-  // pattern contained an error contributes unknowable coverage and
-  // suppresses the exhaustiveness diagnostic.
+  // `true` (docs/design/pattern_matching.md). An arm whose pattern contained an
+  // error contributes unknowable coverage and suppresses the exhaustiveness
+  // diagnostic.
   {
     auto& match_context = context.match_statement_stack().back();
     if (pattern_id == SemIR::ErrorInst::InstId ||
@@ -913,14 +899,14 @@ auto HandleParseNode(Context& context, Parse::MatchCaseGuardStartId node_id)
   return true;
 }
 
-// Branches on a guard condition: into a new dominated body block on
-// success, and to `else_block_id` on failure, destroying the arm's objects
-// on the failure edge (which leaves the arm's scope). Destroy insts cannot
-// sit inside a block's `BranchIf` + `Branch` terminator sequence, so when
-// the arm owns cleanups — on-demand `var` case-binding storage (W-008 plan
-// §2.4) is the first such object — the failure edge gets its own block; a
-// cleanup-free failure edge keeps the landed two-terminator shape
-// byte-for-byte. Pops the current block and leaves the body block pushed.
+// Branches on a guard condition: into a new dominated body block on success,
+// and to `else_block_id` on failure, destroying the arm's objects on the
+// failure edge (which leaves the arm's scope). Destroy insts cannot sit inside
+// a block's `BranchIf` + `Branch` terminator sequence, so when the arm owns
+// cleanups — on-demand `var` case-binding storage is the first such object —
+// the failure edge gets its own block; a cleanup-free failure edge keeps the
+// existing two-terminator shape byte-for-byte. Pops the current block and
+// leaves the body block pushed.
 static auto BranchOnGuard(Context& context, Parse::NodeId node_id,
                           SemIR::LocId guard_loc_id, SemIR::InstId cond_id,
                           SemIR::InstBlockId else_block_id) -> void {
@@ -1021,42 +1007,39 @@ auto HandleParseNode(Context& context, Parse::MatchDefaultIntroducerId node_id)
   return true;
 }
 
-// Diagnoses a `default` arm that can never match because the unguarded
-// prior arms already cover every scrutinee value (W-078a, W-078b): "in a
-// `match` statement, this happens if a pattern or
-// `default` cannot match because all cases it could cover are handled by
-// prior cases or a prior `default`" (docs/design/pattern_matching.md,
-// "Refutability, overlap, usefulness, and exhaustiveness"; the design
-// annotates a dead `default` "Error: unreachable."). Called from
-// `MatchDefault` and `MatchGuardedDefault` with the arm's introducer node,
-// after the `MatchDefaultIntroducer` entry is popped, so `PeekScrutinee`
-// sees the prior `MatchHandler` / `MatchStatementStart` protocol. Guarded
-// `default` arms are checked alike: deadness is arm reachability — the arm
-// under test's own guard is assumed true, while guards on prior arms are
-// assumed false, so guarded priors never cover (they are neither in
-// `useful_arms` nor in `covered_alternatives`) — the same two-sided
-// worst-case guard rule the case-arm usefulness check applies. Stage 1 —
-// a single `Wildcard`-root prior subsumes `default` — runs on every
-// scrutinee lane (W-078b); stage 2 — a UNION of unguarded priors
-// covering the whole domain — is gated on the choice and bool lanes,
-// the only closed root domains (see the union-stage comment below).
-// Invariant tying this check to `DiagnoseNonexhaustiveMatch` on the
-// integer/tuple/struct lane: `has_irrefutable_arm` is true iff
-// `useful_arms` holds a `Wildcard`-root entry. Forward: every arm that
-// sets the flag — binding, irrefutable `var`, all-binding tuple, and
-// all-binding struct roots alike —
-// keys as the single node `{Wildcard}` (pattern_match.cpp,
-// `BuildMatchCaseUsefulnessKey`, whose irrefutability first-check runs
-// before any `Struct` node is considered), and the FIRST such arm cannot
-// itself be diagnosed dead on this lane — no union coverage exists for an
-// open domain, so only a prior `Wildcard` arm could kill it — so it is
-// recorded. Backward: only irrefutable roots key `Wildcard`. The one
-// shared carve-out: a bind-pass-error arm (`case b: bool` on an `i32`
-// scrutinee) sets the flag AND is recorded as covering (W-066 §1.8), so
-// the two rules agree there too. A future pattern kind that is
-// irrefutable but keys non-`Wildcard` would split the two rules — keep
-// them aligned. Emits no insts, and the arm still emits its
-// normal SemIR (diagnose-and-proceed, like `MatchCaseNeverMatches`).
+// Diagnoses a `default` arm that can never match because the unguarded prior
+// arms already cover every scrutinee value: "in a `match` statement, this
+// happens if a pattern or `default` cannot match because all cases it could
+// cover are handled by prior cases or a prior `default`"
+// (docs/design/pattern_matching.md, "Refutability, overlap, usefulness, and
+// exhaustiveness"; the design annotates a dead `default` "Error:
+// unreachable."). Called from `MatchDefault` and `MatchGuardedDefault` with the
+// arm's introducer node, after the `MatchDefaultIntroducer` entry is popped, so
+// `PeekScrutinee` sees the prior `MatchHandler` / `MatchStatementStart`
+// protocol. Guarded `default` arms are checked alike: deadness is arm
+// reachability — the arm under test's own guard is assumed true, while guards
+// on prior arms are assumed false, so guarded priors never cover (they are
+// neither in `useful_arms` nor in `covered_alternatives`) — the same two-sided
+// worst-case guard rule the case-arm usefulness check applies. Stage 1 — a
+// single `Wildcard`-root prior subsumes `default` — runs on every scrutinee
+// lane; stage 2 — a UNION of unguarded priors covering the whole domain — is
+// gated on the choice and bool lanes, the only closed root domains (see the
+// union-stage comment below). Invariant tying this check to
+// `DiagnoseNonexhaustiveMatch` on the integer/tuple/struct lane:
+// `has_irrefutable_arm` is true iff `useful_arms` holds a `Wildcard`-root
+// entry. Forward: every arm that sets the flag — binding, irrefutable `var`,
+// all-binding tuple, and all-binding struct roots alike — keys as the single
+// node `{Wildcard}` (pattern_match.cpp, `BuildMatchCaseUsefulnessKey`, whose
+// irrefutability first-check runs before any `Struct` node is considered), and
+// the FIRST such arm cannot itself be diagnosed dead on this lane — no union
+// coverage exists for an open domain, so only a prior `Wildcard` arm could kill
+// it — so it is recorded. Backward: only irrefutable roots key `Wildcard`. The
+// one shared carve-out: a bind-pass-error arm (`case b: bool` on an `i32`
+// scrutinee) sets the flag AND is recorded as covering, so the two rules agree
+// there too. A future pattern kind that is irrefutable but keys non-`Wildcard`
+// would split the two rules — keep them aligned. Emits no insts, and the arm
+// still emits its normal SemIR (diagnose-and-proceed, like
+// `MatchCaseNeverMatches`).
 static auto DiagnoseDeadDefault(Context& context,
                                 Parse::NodeId introducer_node_id) -> void {
   auto scrutinee_id = PeekScrutinee(context);
@@ -1065,14 +1048,13 @@ static auto DiagnoseDeadDefault(Context& context,
       context.types().GetUnqualifiedType(scrutinee_type_id);
 
   const auto& match_context = context.match_statement_stack().back();
-  // Suppress on any prior error arm, as `DiagnoseNonexhaustiveMatch` does.
-  // This is a deliberate conservative DIVERGENCE from the case-arm
-  // usefulness rule, which does not suppress on prior error arms (it
-  // compares only against soundly recorded priors): the blanket
-  // suppression here is a known deterministic false negative — an error
-  // arm plus a `Wildcard`-root prior plus `default` stays silent where the
-  // analogous `case` arm in the `default`'s position would be diagnosed
-  // (W-078a plan §1.4; the asymmetry is pinned in
+  // Suppress on any prior error arm, as `DiagnoseNonexhaustiveMatch` does. This
+  // is a deliberate conservative DIVERGENCE from the case-arm usefulness rule,
+  // which does not suppress on prior error arms (it compares only against
+  // soundly recorded priors): the blanket suppression here is a known
+  // deterministic false negative — an error arm plus a `Wildcard`-root prior
+  // plus `default` stays silent where the analogous `case` arm in the
+  // `default`'s position would be diagnosed (the asymmetry is pinned in
   // usefulness_no_false_positive.carbon).
   if (match_context.has_error_arm) {
     return;
@@ -1103,22 +1085,20 @@ static auto DiagnoseDeadDefault(Context& context,
     }
   }
 
-  // Union stage: no single covering prior, but the unguarded arms cover
-  // the whole domain together, so the note is one statement-level note
-  // naming the scrutinee's unqualified type — for a bool scrutinee it
-  // reads "all alternatives of `bool`", licensed by the design's
-  // bool-as-choice rule (the landed W-076 wording). The stage exists only
-  // for the closed root domains — choice and bool — so the lane test
-  // gates it HERE, not at function entry: that placement is what keeps
-  // `MatchDefaultNeverMatchesFullCoverage` structurally unreachable on an
-  // integer, tuple, or struct scrutinee, whose open domain no union of
-  // constant arms can cover — a struct-of-bools' root is OPEN under the
-  // landed root-only record exactly as `(bool, bool)`'s is (W-076;
-  // W-078b §1.2/R-6: root-only, residue not defect) — and on whose type
-  // the `GetAs<SemIR::ClassType>` read
-  // inside `UnguardedArmsCoverWholeDomain` would CHECK-fail.
-  // `IsMatchableChoiceType` unqualifies internally, so passing the
-  // qualified id is not an asymmetry with the `BoolType` test.
+  // Union stage: no single covering prior, but the unguarded arms cover the
+  // whole domain together, so the note is one statement-level note naming the
+  // scrutinee's unqualified type — for a bool scrutinee it reads "all
+  // alternatives of `bool`", licensed by the design's bool-as-choice rule. The
+  // stage exists only for the closed root domains — choice and bool — so the
+  // lane test gates it HERE, not at function entry: that placement is what
+  // keeps `MatchDefaultNeverMatchesFullCoverage` structurally unreachable on an
+  // integer, tuple, or struct scrutinee, whose open domain no union of constant
+  // arms can cover — a struct-of-bools' root is OPEN exactly as
+  // `(bool, bool)`'s is, since only the root's coverage is recorded — and on
+  // whose type the `GetAs<SemIR::ClassType>` read inside
+  // `UnguardedArmsCoverWholeDomain` would CHECK-fail. `IsMatchableChoiceType`
+  // unqualifies internally, so passing the qualified id is not an asymmetry
+  // with the `BoolType` test.
   if (context.types().Is<SemIR::BoolType>(unqualified_type_id) ||
       IsMatchableChoiceType(context, scrutinee_type_id)) {
     if (UnguardedArmsCoverWholeDomain(context, unqualified_type_id,
@@ -1158,12 +1138,12 @@ auto HandleParseNode(Context& context, Parse::MatchGuardedDefaultId node_id)
   auto introducer_node_id =
       context.node_stack()
           .PopForSoloNodeId<Parse::NodeKind::MatchDefaultIntroducer>();
-  // A guarded `default` is checked for deadness like the unguarded one —
-  // its own guard is assumed true, so full prior coverage makes even the
-  // guarded arm unreachable — and mid-list timing is sound: the check
-  // compares against prior arms only, which is the definition of
-  // usefulness (`DiagnoseDeadDefault`; W-078a plan §1.2). The check emits
-  // nothing, so its ordering within this handler is free.
+  // A guarded `default` is checked for deadness like the unguarded one — its
+  // own guard is assumed true, so full prior coverage makes even the guarded
+  // arm unreachable — and mid-list timing is sound: the check compares against
+  // prior arms only, which is the definition of usefulness
+  // (`DiagnoseDeadDefault`). The check emits nothing, so its ordering within
+  // this handler is free.
   DiagnoseDeadDefault(context, introducer_node_id);
   // Copy: the case-arm context pushed by `MatchCaseGuardIntroducer` holds
   // only the guard `MatchCaseGuard` recorded; there is no pattern and no
@@ -1251,24 +1231,22 @@ auto HandleParseNode(Context& context, Parse::MatchHandlerId node_id) -> bool {
 }
 
 // Diagnoses a `match` statement with no `default` arm whose arms are not
-// exhaustive. No diagnostic when they are: an unguarded irrefutable arm
-// covers everything, on every scrutinee lane; otherwise only a choice or
-// bool scrutinee's closed value domain — a choice's alternatives, or
-// bool's `false`/`true` pair — can be covered, every alternative's
-// discriminant (or bool value, recorded as 0/1) by an unguarded arm (see
-// the coverage recording in `MatchCase`), and the diagnostic names the
-// uncovered alternatives or values. An integer, tuple, or struct
-// scrutinee's domain is open — expression patterns are never exhaustive,
-// enumeration-based exhaustiveness is design-rejected
-// (docs/design/pattern_matching.md), and the aggregate root records no
-// per-value coverage (root-only, W-076) — so without an irrefutable arm
-// the `match` is nonexhaustive outright, diagnosed
-// `MatchNonexhaustiveNoIrrefutableArm` naming no missing values (an open
-// domain cannot enumerate its missing values, though for a struct the
-// diagnostic still names the scrutinee type, rendered with its field
-// list). An arm whose pattern
-// contained an error suppresses the diagnostic — coverage is unknowable,
-// and the arm carries its own diagnostic already.
+// exhaustive. No diagnostic when they are: an unguarded irrefutable arm covers
+// everything, on every scrutinee lane; otherwise only a choice or bool
+// scrutinee's closed value domain — a choice's alternatives, or bool's
+// `false`/`true` pair — can be covered, every alternative's discriminant (or
+// bool value, recorded as 0/1) by an unguarded arm (see the coverage recording
+// in `MatchCase`), and the diagnostic names the uncovered alternatives or
+// values. An integer, tuple, or struct scrutinee's domain is open — expression
+// patterns are never exhaustive, enumeration-based exhaustiveness is
+// design-rejected (docs/design/pattern_matching.md), and the aggregate root
+// records no per-value coverage — so without an irrefutable arm the `match` is
+// nonexhaustive outright, diagnosed `MatchNonexhaustiveNoIrrefutableArm` naming
+// no missing values (an open domain cannot enumerate its missing values, though
+// for a struct the diagnostic still names the scrutinee type, rendered with its
+// field list). An arm whose pattern contained an error suppresses the
+// diagnostic — coverage is unknowable, and the arm carries its own diagnostic
+// already.
 static auto DiagnoseNonexhaustiveMatch(
     Context& context, Parse::NodeId node_id, SemIR::TypeId scrutinee_type_id,
     const Context::MatchStatementContext& match_context) -> void {
@@ -1279,14 +1257,13 @@ static auto DiagnoseNonexhaustiveMatch(
   auto unqualified_type_id =
       context.types().GetUnqualifiedType(scrutinee_type_id);
 
-  // An integer, tuple, or struct scrutinee (W-078b; struct joins the same
-  // open-domain lane, W-077): no closed domain, no
-  // irrefutable arm (the early return above), so nonexhaustive outright,
-  // naming no missing values. This branch also keeps the
-  // `GetAs<SemIR::ClassType>` below reachable only for choice types,
-  // which would CHECK-fail on an integer type. `IsMatchableChoiceType`
-  // unqualifies internally, so passing the qualified id is not an
-  // asymmetry with the `BoolType` test.
+  // An integer, tuple, or struct scrutinee (a struct scrutinee is in the same
+  // open-domain lane): no closed domain, no irrefutable arm (the early return
+  // above), so nonexhaustive outright, naming no missing values. This branch
+  // also keeps the `GetAs<SemIR::ClassType>` below reachable only for choice
+  // types, which would CHECK-fail on an integer type. `IsMatchableChoiceType`
+  // unqualifies internally, so passing the qualified id is not an asymmetry
+  // with the `BoolType` test.
   if (!context.types().Is<SemIR::BoolType>(unqualified_type_id) &&
       !IsMatchableChoiceType(context, scrutinee_type_id)) {
     CARBON_DIAGNOSTIC(MatchNonexhaustiveNoIrrefutableArm, Error,
@@ -1299,11 +1276,10 @@ static auto DiagnoseNonexhaustiveMatch(
   }
 
   if (context.types().Is<SemIR::BoolType>(unqualified_type_id)) {
-    // A bool scrutinee. This branch must precede the
-    // `GetAs<SemIR::ClassType>` below, which would CHECK-fail on the bool
-    // singleton (W-076 plan §2.3, R-1). Bool values are not named
-    // alternatives, so the missing values get their own diagnostic, spelled
-    // `false`/`true` in domain order — mirroring the alternative-table
+    // A bool scrutinee. This branch must precede the `GetAs<SemIR::ClassType>`
+    // below, which would CHECK-fail on the bool singleton. Bool values are not
+    // named alternatives, so the missing values get their own diagnostic,
+    // spelled `false`/`true` in domain order — mirroring the alternative-table
     // order the choice branch reports in.
     bool missing_false =
         !llvm::is_contained(match_context.covered_alternatives, 0);
@@ -1336,17 +1312,16 @@ static auto DiagnoseNonexhaustiveMatch(
   const auto& class_info = context.classes().Get(class_type.class_id);
   // An empty name-to-index table means there is nothing to cover, and the
   // no-diagnostic answer below is right for both ways it arises. An EMPTY
-  // choice (W-068) has a legitimately empty table: the match is vacuously
-  // exhaustive — the loop below would find nothing missing anyway. Under
-  // error recovery, a choice whose alternatives were ALL rejected with a
-  // diagnostic gets no table entries (`handle_choice.cpp` skips the push for
-  // each rejected alternative), yet the declared alternative count still
-  // sizes a real integer discriminant, so the class completes and the
-  // scrutinee passes its gate; coverage is then unknowable — bail without
-  // diagnosing, mirroring the `has_error_arm` suppression, since the
-  // declaration already carries its own diagnostics. A PARTIALLY-errored
-  // choice keeps entries for its surviving alternatives, so coverage is
-  // computed over those only — deliberate error-recovery behavior,
+  // choice has a legitimately empty table: the match is vacuously exhaustive —
+  // the loop below would find nothing missing anyway. Under error recovery, a
+  // choice whose alternatives were ALL rejected with a diagnostic gets no table
+  // entries (`handle_choice.cpp` skips the push for each rejected alternative),
+  // yet the declared alternative count still sizes a real integer discriminant,
+  // so the class completes and the scrutinee passes its gate; coverage is then
+  // unknowable — bail without diagnosing, mirroring the `has_error_arm`
+  // suppression, since the declaration already carries its own diagnostics. A
+  // PARTIALLY-errored choice keeps entries for its surviving alternatives, so
+  // coverage is computed over those only — deliberate error-recovery behavior,
   // consistent with how references to rejected alternatives resolve.
   if (class_info.choice_alternatives.empty()) {
     return;
@@ -1396,18 +1371,17 @@ auto HandleParseNode(Context& context, Parse::MatchStatementId node_id)
   auto match_context = context.match_statement_stack().pop_back_val();
 
   if (!has_default) {
-    // A `match` whose patterns are not exhaustive and that has no `default`
-    // is an error per docs/design/pattern_matching.md. Exhaustiveness is an
-    // unguarded irrefutable arm (any scrutinee lane, W-078b) or full
-    // coverage of a closed value domain — a choice's alternatives, or
-    // bool's `false`/`true` pair (choice and bool lanes only: an integer,
-    // tuple, or struct scrutinee has no closed domain, and
-    // enumeration-based
-    // exhaustiveness is design-rejected, docs/design/pattern_matching.md).
-    // Otherwise diagnose (`DiagnoseNonexhaustiveMatch`). Either way the
-    // statement converges below: the last arm's else edge — dynamically
-    // dead when the arms are exhaustive — branches to the resumption
-    // block, the same shape an empty `default` arm produces.
+    // A `match` whose patterns are not exhaustive and that has no `default` is
+    // an error per docs/design/pattern_matching.md. Exhaustiveness is an
+    // unguarded irrefutable arm (any scrutinee lane) or full coverage of a
+    // closed value domain — a choice's alternatives, or bool's `false`/`true`
+    // pair (choice and bool lanes only: an integer, tuple, or struct scrutinee
+    // has no closed domain, and enumeration-based exhaustiveness is
+    // design-rejected, docs/design/pattern_matching.md). Otherwise diagnose
+    // (`DiagnoseNonexhaustiveMatch`). Either way the statement converges below:
+    // the last arm's else edge — dynamically dead when the arms are exhaustive
+    // — branches to the resumption block, the same shape an empty `default` arm
+    // produces.
     DiagnoseNonexhaustiveMatch(context, node_id,
                                context.insts().Get(scrutinee_id).type_id(),
                                match_context);

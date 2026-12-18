@@ -3,36 +3,39 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // INCLUDE-FILE: toolchain/testing/testdata/min_prelude/int.carbon
-// EXTRA-ARGS: --share-cpp-ast --dump-sem-ir-ranges=ignore
+// EXTRA-ARGS: --clang-arg=-fno-exceptions
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
-// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/interop/cpp/class/export/probe_cross_library.carbon
+// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/lower/testdata/interop/cpp/class/export/override_again_over_carbon_class.carbon
 // TIP: To dump output, run:
-// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/class/export/probe_cross_library.carbon
+// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/interop/cpp/class/export/override_again_over_carbon_class.carbon
 
 // --- hierarchy.h
 #ifndef HIERARCHY_H
 #define HIERARCHY_H
+struct E {
+  int e;
+};
 struct X {
   virtual void f() {}
-  void CallF() { f(); }
+};
+struct Y : E, X {
+  void CallF() {
+    X& x = *this;
+    x.f();
+  }
 };
 #endif
 
-// --- base.carbon
-library "base";
+// --- one_file.carbon
+library "one_file";
 import Cpp library "hierarchy.h";
 
 base class Z {
-  extend base: Cpp.X;
+  extend base: Cpp.Y;
   override fn f(unused self) {}
 }
-
-// --- derived.carbon
-library "derived";
-import Cpp library "hierarchy.h";
-import library "base";
 
 class D {
   extend base: Z;

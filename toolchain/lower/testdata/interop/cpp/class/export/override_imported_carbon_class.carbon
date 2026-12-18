@@ -43,3 +43,17 @@ class D {
 fn Call(d: D*) {
   d->CallF();
 }
+
+// --- override_again.carbon
+library "override_again";
+import Cpp library "hierarchy.h";
+import library "base";
+
+class W {
+  extend base: Z;
+  override fn f(unused self) {}
+}
+
+fn Call(w: W*) {
+  w->CallF();
+}

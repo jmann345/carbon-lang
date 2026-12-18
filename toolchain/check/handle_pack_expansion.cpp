@@ -183,9 +183,9 @@ static auto InvalidateInnermostPackExpansion(Context& context) -> void {
 
 // Finishes the body of a statement or expression pack expansion, popping its
 // block, or, when `body_is_region`, the last block of its region. Returns
-// `nullopt` after diagnosing a body that is not supported yet, which
-// ends checking, or `InstBlockId::None` after diagnosing an invalid body, which
-// the caller recovers from.
+// `nullopt` after diagnosing a body that is not supported yet, which ends
+// checking, or `InstBlockId::None` after diagnosing an invalid body, which the
+// caller recovers from.
 static auto FinishPackExpansionBody(Context& context, Parse::NodeId node_id,
                                     const PackExpansionScope& scope,
                                     bool body_is_region = false)

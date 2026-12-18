@@ -81,8 +81,7 @@ struct MemberFailureInfo {
   // Whether the found function matches the requirement only because a part of
   // the requirement's declaration or its own with an error was compared by what
   // the error left of it (`Mismatch`;
-  // (docs/design/generics/template_constraints.md, "Definition-time
-  // checking")).
+  // docs/design/generics/template_constraints.md, "Definition-time checking").
   bool signature_error = false;
 };
 
@@ -137,10 +136,10 @@ static auto RequirementTargetIsComplete(
 // Finds the self type's own member named `name_id` through the member-access
 // lookup path, without diagnostics and without an access check (the access
 // decision is applied by the caller;
-// (docs/design/generics/template_constraints.md, "Member requirements")).
-// Returns `None` if the type has no such member, and the member's `NameRef`
-// otherwise. The lookup uses a desugared location so that the `NameRef` does
-// not land in the caller's block.
+// docs/design/generics/template_constraints.md, "Member requirements"). Returns
+// `None` if the type has no such member, and the member's `NameRef` otherwise.
+// The lookup uses a desugared location so that the `NameRef` does not land in
+// the caller's block.
 static auto FindStructuralMember(Context& context, SemIR::LocId loc_id,
                                  SemIR::TypeId self_type_id,
                                  SemIR::NameId name_id,

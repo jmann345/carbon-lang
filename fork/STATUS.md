@@ -113,12 +113,9 @@ closed unmerged; their work landed as PRs 118 to 120.
         after a Carbon class exported to C++ (`struct D : Carbon::W`, with
         `W` extending `Cpp.C` and `C : A, B`, converting `D*` to `B*`), and
         say in the `TryAppendCppBasePath` comment that its conditions hold
-        for the steps it appends (Code Review round 3 of PR 145). Follow-up
-        bug: a Carbon class that extends a C++ class and overrides a virtual
-        function of a base that C++ finds ambiguous (`struct Y : P, virtual V`
-        with `P` and `V` both deriving from `X`) crashes in the C++ thunk
-        export, `CHECK failure at toolchain/check/cpp/export.cpp:1669:
-        call.isUsable()`, seen in autoupdate run `50274966308`.
+        for the steps it appends (Code Review round 3 of PR 145). PR 147
+        fixed the crash, found then, when a Carbon override reaches its C++
+        base through a `private` or ambiguous path.
     -   PR 83: deducing template arguments through deferred generic class
         calls.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`).

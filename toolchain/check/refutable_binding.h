@@ -65,15 +65,14 @@ auto EndRefutablePatternRegion(Context& context) -> void;
 auto EndRefutableBindingPattern(Context& context) -> void;
 
 // Returns whether `type_id` is a scrutinee shape the refutable engine can
-// dispatch on: an integer shape, plain `bool`, a matchable choice, or a
-// tuple or struct whose element/field types are recursively in-slice
-// matchable (tuple and struct scrutinees dispatch elementwise/fieldwise, so
-// each element or field must itself be dispatchable, and a tuple or struct
-// of trivially destructible member types is trivially destructible — the
-// temporary-cleanup argument at the gate extends memberwise). Adapter
-// classes over struct types stay behind the scrutinee TODO, matching the
-// int/bool strictness. Iterative worklist (misc-no-recursion); nothing the
-// walk visits can form a cycle.
+// dispatch on: an integer shape, plain `bool`, a matchable choice, or a tuple
+// or struct whose element/field types are recursively matchable (tuple and
+// struct scrutinees dispatch elementwise/fieldwise, so each element or field
+// must itself be dispatchable, and a tuple or struct of trivially destructible
+// member types is trivially destructible — the temporary-cleanup argument at
+// the gate extends memberwise). Adapter classes over struct types stay behind
+// the scrutinee TODO, matching the int/bool strictness. Iterative worklist
+// (misc-no-recursion); nothing the walk visits can form a cycle.
 auto IsSupportedScrutineeType(Context& context, SemIR::TypeId type_id) -> bool;
 
 // The scrutinee gate shared by `match` and the new forms: converts the

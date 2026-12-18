@@ -34,7 +34,7 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 143 `dev/r5-batch-8b` | Rulebook R5 batch 8, the last for compiler and prelude source: `structural_conformance.cpp` and the review leftovers in 11 other files lose their fork citations, comments only; R5-style citations in test data (714 lines in 219 files by the wider search) are a separate lane | Design Gate pending |
+| PR 143 `dev/r5-batch-8b` | Rulebook R5 batch 8, the last for compiler and prelude source: `structural_conformance.cpp` and the review leftovers in 12 other files lose their fork citations, comments only; R5-style citations in test data are a separate lane | Design Gate approved (comment 7831021818); Code Review pending |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),

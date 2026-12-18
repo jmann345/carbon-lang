@@ -46,9 +46,9 @@ namespace {
 
 // How one run of the check reports. Check mode has `explain == nullptr` and
 // emits only completeness errors, and only when `diagnose`. Explain mode
-// (D-SC-9) has `diagnose == false` and attaches notes for the first
-// unsatisfied requirement to `*explain`. Both modes are one function so they
-// cannot drift.
+// (docs/design/generics/template_constraints.md, "Diagnostics: no SFINAE") has
+// `diagnose == false` and attaches notes for the first unsatisfied requirement
+// to `*explain`. Both modes are one function so they cannot drift.
 struct ReportMode {
   bool diagnose;
   DiagnosticBuilder* explain;
@@ -63,7 +63,7 @@ enum class MemberFailure : uint8_t {
   // The member is private or protected from here.
   Inaccessible,
   // The lookup found a requirement `fn`, which is not a member of the type
-  // (D-SC-5(c)).
+  // (docs/design/generics/template_constraints.md, "Member requirements").
   IsRequirement,
 };
 
@@ -79,14 +79,16 @@ struct MemberFailureInfo {
   // (`IsRequirement`).
   SemIR::NamedConstraintId found_constraint_id = SemIR::NamedConstraintId::None;
   // Whether the found function matches the requirement only because a part of
-  // the requirement's declaration or its own with an error was compared by
-  // what the error left of it (`Mismatch`; D-SC-9 as amended at fill round
-  // 12).
+  // the requirement's declaration or its own with an error was compared by what
+  // the error left of it (`Mismatch`;
+  // (docs/design/generics/template_constraints.md, "Definition-time
+  // checking")).
   bool signature_error = false;
 };
 
 // The specifics in which a requirement `fn` and a type's member function are
-// compared (D-SC-5(d)).
+// compared (docs/design/generics/template_constraints.md, "Member
+// requirements").
 struct ComparisonSpecifics {
   SemIR::SpecificId requirement_specific_id;
   SemIR::SpecificId member_specific_id;
@@ -94,19 +96,21 @@ struct ComparisonSpecifics {
 
 }  // namespace
 
-// D-SC-19: a template-phase self is deferred. At the `require` entry point
-// (`CheckRequireDeclsSatisfied`) it is checked at monomorphization; fork (SC-1,
-// W-139): a conversion of it to a facet type adds a requirement that each
-// specific performs (convert.cpp, `PerformBuiltinConversion`).
+// A template-phase self is deferred
+// (docs/design/generics/template_constraints.md, "When satisfaction is
+// checked"). At the `require` entry point (`CheckRequireDeclsSatisfied`) it is
+// checked at monomorphization, and a conversion of it to a facet type adds a
+// requirement that each specific performs (convert.cpp,
+// `PerformBuiltinConversion`).
 static auto SelfIsTemplatePhase(Context& context, SemIR::ConstantId self)
     -> bool {
   return context.constant_values().GetDependence(self) ==
          SemIR::ConstantDependence::Template;
 }
 
-// D-SC-5(a): the self type must be complete. In check mode with `diagnose`
-// this is an error with a context note; otherwise an incomplete type is
-// silently unsatisfied (R-7).
+// The self type must be complete (docs/design/generics/template_constraints.md,
+// "Completeness and caching"). In check mode with `diagnose` this is an error
+// with a context note; otherwise an incomplete type is silently unsatisfied.
 static auto RequirementTargetIsComplete(
     Context& context, SemIR::LocId loc_id, SemIR::TypeId self_type_id,
     const SemIR::NamedConstraint& constraint, ReportMode mode)
@@ -130,12 +134,13 @@ static auto RequirementTargetIsComplete(
              : StructuralCheckResult::Unsatisfied;
 }
 
-// D-SC-5(b): finds the self type's own member named `name_id` through the
-// member-access lookup path, without diagnostics and without an access check
-// (the access decision is applied by the caller). Returns `None` if the type
-// has no such member, and the member's `NameRef` otherwise. The lookup uses a
-// desugared location so that the `NameRef` does not land in the caller's
-// block (review fold A5(i)).
+// Finds the self type's own member named `name_id` through the member-access
+// lookup path, without diagnostics and without an access check (the access
+// decision is applied by the caller;
+// (docs/design/generics/template_constraints.md, "Member requirements")).
+// Returns `None` if the type has no such member, and the member's `NameRef`
+// otherwise. The lookup uses a desugared location so that the `NameRef` does
+// not land in the caller's block.
 static auto FindStructuralMember(Context& context, SemIR::LocId loc_id,
                                  SemIR::TypeId self_type_id,
                                  SemIR::NameId name_id,
@@ -178,26 +183,25 @@ static auto PassingModeForCppParameterType(clang::QualType type)
              : SemIR::ClangDeclSignature::PassingMode::ByVar;
 }
 
-// D-SC-5(c), extended at SC-1c (commit-2 review finding 2): an imported C++
-// method NAME resolves to a `cpp_overload_set_value`, never to a single
-// function, so a C++ overload set whose `candidate_functions` holds exactly
-// one member is looked through to that member, imported as a Carbon function
-// with the signature its declaration alone determines, and matched under
-// D-SC-5(d). A set with two or more candidates stays a mismatch. The `self`
-// passing mode mirrors the call-site import: a non-`const` method's object
-// parameter is `Self&` (so `ref self`, §0.1 row 19), a `const` method's is
-// `const Self&` (so value `self`) -- D-SC-11's spelling rule, refined.
+// An imported C++ method NAME resolves to a `cpp_overload_set_value`, never to
+// a single function, so a C++ overload set whose `candidate_functions` holds
+// exactly one member is looked through to that member, imported as a Carbon
+// function with the signature its declaration alone determines, and matched as
+// any member function (docs/design/generics/template_constraints.md, "Member
+// requirements"). A set with two or more candidates stays a mismatch. The
+// `self` passing mode mirrors the call-site import: a non-`const` method's
+// object parameter is `Self&` (so `ref self`), a `const` method's is
+// `const Self&` (so value `self`).
 //
-// The import is NOT `diagnose`-aware (R-7 residue, ledger W-151):
-// `ImportCppFunctionDecl` emits unconditionally -- cpp/import.cpp's
-// "Unsupported: Template function" and fenced-thunk TODOs, and the
-// parameter/return type-mapping TODOs under `CreateFunctionSignatureInsts` --
-// so a check-mode probe (`diagnose = false`) that reaches the import can emit.
-// The import is deliberately not gated on `diagnose`: the overload-set shape
-// the conformance programs use probes member 1 in check mode and MUST import
-// for a C++ class to satisfy at all. Closing the leak means threading
-// `diagnose` into `ImportCppDecl`, which touches check/cpp/ (untouched by
-// SC-1); pinned by the `fail_todo_probe_import_leak` split of
+// The import is NOT `diagnose`-aware: `ImportCppFunctionDecl` emits
+// unconditionally -- cpp/import.cpp's "Unsupported: Template function" and
+// fenced-thunk TODOs, and the parameter/return type-mapping TODOs under
+// `CreateFunctionSignatureInsts` -- so a check-mode probe (`diagnose = false`)
+// that reaches the import can emit. The import is deliberately not gated on
+// `diagnose`: the overload-set shape the conformance programs use probes member
+// 1 in check mode and MUST import for a C++ class to satisfy at all. Closing
+// the leak means threading `diagnose` into `ImportCppDecl`, in check/cpp/;
+// pinned by the `fail_todo_probe_import_leak` split of
 // interop/cpp/class/import/template_constraint.carbon.
 //
 // Returns the imported `FunctionDecl` inst, or `None` with `*out_failure` set.
@@ -221,8 +225,10 @@ static auto ImportSingleCppOverloadCandidate(
     return SemIR::InstId::None;
   }
 
-  // The access of the candidate as name lookup found it (D-SC-5(b)): Carbon
-  // code is never inside a C++ class, so a non-public member never satisfies.
+  // The access of the candidate as name lookup found it
+  // (docs/design/generics/template_constraints.md, "Member requirements"):
+  // Carbon code is never inside a C++ class, so a non-public member never
+  // satisfies.
   switch (candidate.getAccess()) {
     case clang::AS_private:
       *out_failure =
@@ -282,21 +288,21 @@ static auto ImportSingleCppOverloadCandidate(
   return fn_decl_id;
 }
 
-// D-SC-5(d): the member's signature must match the requirement's with `Self`
-// bound to the self: the thunk criterion (`CheckFunctionTypeMatches` with
-// `check_syntax` false), so parameter names need not agree and no thunk is
-// built. The requirement's specific is built exactly as for an interface
-// member, with no enclosing specific. The member is read in its OWN specific
-// (commit-2 review, MAJOR finding): a member of a generic class specific such
-// as `Box(i32).Get` declares `self: Box(T)`, and only the substituted
-// `Box(i32)` can equal the requirement's `Self := Box(i32)`. That specific is
-// of the member function's generic (`Box.Get` is generic over `T`), whose
-// bindings are its enclosing generic's followed by its own, so a member with no
-// compile-time parameters of its own has exactly its enclosing specific's
-// bindings and its specific is that specific copied to its generic
+// The member's signature must match the requirement's with `Self` bound to the
+// self (docs/design/generics/template_constraints.md, "Member requirements"):
+// the thunk criterion (`CheckFunctionTypeMatches` with `check_syntax` false),
+// so parameter names need not agree and no thunk is built. The requirement's
+// specific is built exactly as for an interface member, with no enclosing
+// specific. The member is read in its OWN specific: a member of a generic class
+// specific such as `Box(i32).Get` declares `self: Box(T)`, and only the
+// substituted `Box(i32)` can equal the requirement's `Self := Box(i32)`. That
+// specific is of the member function's generic (`Box.Get` is generic over `T`),
+// whose bindings are its enclosing generic's followed by its own, so a member
+// with no compile-time parameters of its own has exactly its enclosing
+// specific's bindings and its specific is that specific copied to its generic
 // (`CopySpecificToGeneric`), as a call forms it (call.cpp,
 // `DeduceGenericCallArguments`). A member with parameters of its own never
-// matches, since a requirement has none (D-SC-2, review fold A12).
+// matches, since a requirement has none.
 //
 // Returns the specifics the two signatures are compared in, or `nullopt` for a
 // member with compile-time parameters of its own.
@@ -431,9 +437,9 @@ static auto CheckRequirementFunction(
     return MemberFailureInfo{.failure = MemberFailure::Mismatch};
   }
 
-  // D-SC-5(b): the access decision, applied to the found member against the
-  // access allowed from here. A private member satisfies only from inside its
-  // own class.
+  // The access decision, applied to the found member against the access allowed
+  // from here (docs/design/generics/template_constraints.md, "Member
+  // requirements"). A private member satisfies only from inside its own class.
   auto self_type_const_id = context.types().GetConstantId(self_type_id);
   AccessInfo access_info = {.constant_id = self_type_const_id,
                             .highest_allowed_access = GetHighestAllowedAccess(
@@ -444,20 +450,20 @@ static auto CheckRequirementFunction(
                              .access_kind = info.access_kind};
   }
 
-  // D-SC-5(c): the member must be exactly one function. An overload set, a
-  // function pointer, a field, a class or a namespace does not satisfy a
-  // requirement (review fold A10); a C++ overload set does only when it holds
-  // exactly one candidate, which is imported and matched as that function
-  // (SC-1c).
+  // The member must be exactly one function
+  // (docs/design/generics/template_constraints.md, "Member requirements"). An
+  // overload set, a function pointer, a field, a class or a namespace does not
+  // satisfy a requirement; a C++ overload set does only when it holds exactly
+  // one candidate, which is imported and matched as that function.
   //
-  // D-SC-5(c): a requirement `fn` is a declaration of a constraint, not a
-  // member of the type, so a lookup in the type that finds one -- through
-  // `alias Get = HasGet.Get`, an `extend impl` of an interface whose `extend
-  // require` names the constraint, or a facet type as the self -- finds no
-  // member (fill round 2, review findings F2 / MINOR-1; reported as such since
-  // fill round 3, review finding F7). A requirement named with no self type has
-  // a `StructuralRequirementType` (D-SC-20); one found through a self has the
-  // requirement's `FunctionType`.
+  // A requirement `fn` is a declaration of a constraint, not a member of the
+  // type, so a lookup in the type that finds one -- through
+  // `alias Get = HasGet.Get`, an `extend impl` of an interface whose
+  // `extend require` names the constraint, or a facet type as the self -- finds
+  // no member, and is reported as such. A requirement named with no self type
+  // has a `StructuralRequirementType`
+  // (docs/design/generics/template_constraints.md, "Name lookup"); one found
+  // through a self has the requirement's `FunctionType`.
   if (auto requirement_type =
           context.types().TryGetAs<SemIR::StructuralRequirementType>(
               context.insts().Get(member_id).type_id())) {
@@ -494,33 +500,35 @@ static auto CheckRequirementFunction(
     return MemberFailureInfo{.failure = MemberFailure::Mismatch,
                              .member_decl_id = member_fn.latest_decl_id()};
   }
-  // D-SC-5(d) as amended at fill round 12: a requirement with `self` promises
-  // a call as `x.F(...)`, which only a member with `self` serves; one without
-  // `self` promises `T.F(...)`, which a method serves too, its `self` passed
-  // first. `CheckFunctionTypeMatches` compares a `self` parameter as any
-  // parameter of its type, so this is checked here.
+  // A requirement with `self` promises a call as `x.F(...)`, which only a
+  // member with `self` serves; one without `self` promises `T.F(...)`, which a
+  // method serves too, its `self` passed first
+  // (docs/design/generics/template_constraints.md, "Member requirements").
+  // `CheckFunctionTypeMatches` compares a `self` parameter as any parameter of
+  // its type, so this is checked here.
   if (requirement_fn.self_param_id.has_value() &&
       !member_fn.self_param_id.has_value()) {
     return MemberFailureInfo{.failure = MemberFailure::Mismatch,
                              .member_decl_id = member_fn.latest_decl_id()};
   }
-  // D-SC-9 as amended at fill rounds 12 to 14, the one rule for errors: a
-  // member satisfies a requirement exactly when D-SC-5(d)'s comparison holds.
-  // When it does not, nothing more is reported if the comparison would hold
-  // with each erroneous type and each erroneous default value of either
-  // declaration counted as equal to the type or default value in its place in
-  // the other: a type with an error anywhere in it is the error, and so is a
-  // default value of a parameter whose type is the error. A parameter declared
-  // with a form that has an error (`y:? form(ref Undefined)`) is the error
-  // itself and counts as equal to the parameter in its place, binding form
-  // included. Everything else is compared as without the error, including the
-  // binding form (`var`, `ref`) of any other parameter with an error and
-  // whether a default value or a return type is there (the errors-match mode of
-  // `CheckFunctionTypeMatches`). A member that fails is reported as without the
-  // error; one that matches only through such a part is skipped with no further
-  // diagnostic, as its error was diagnosed at its declaration, and the check's
-  // result is then an error, so such a silent failure is still a failure for a
-  // direct use, an overload probe and a blanket impl (W-233).
+  // The one rule for errors (docs/design/generics/template_constraints.md,
+  // "Definition-time checking"): a member satisfies a requirement exactly when
+  // the signature comparison holds. When it does not, nothing more is reported
+  // if the comparison would hold with each erroneous type and each erroneous
+  // default value of either declaration counted as equal to the type or default
+  // value in its place in the other: a type with an error anywhere in it is the
+  // error, and so is a default value of a parameter whose type is the error. A
+  // parameter declared with a form that has an error
+  // (`y:? form(ref Undefined)`) is the error itself and counts as equal to the
+  // parameter in its place, binding form included. Everything else is compared
+  // as without the error, including the binding form (`var`, `ref`) of any
+  // other parameter with an error and whether a default value or a return type
+  // is there (the errors-match mode of `CheckFunctionTypeMatches`). A member
+  // that fails is reported as without the error; one that matches only through
+  // such a part is skipped with no further diagnostic, as its error was
+  // diagnosed at its declaration, and the check's result is then an error, so
+  // such a silent failure is still a failure for a direct use, an overload
+  // probe and a blanket impl.
   bool found_error = false;
   if (!CheckFunctionTypeMatches(context, member_fn, requirement_fn,
                                 specifics->requirement_specific_id,
@@ -550,8 +558,8 @@ static auto CheckRequirements(Context& context, SemIR::LocId loc_id,
           .structural_requirements());
 
   // Whether a requirement was skipped because its member matches it only
-  // through a part of one of the two declarations with an error (D-SC-9 as
-  // amended at fill rounds 9 to 13).
+  // through a part of one of the two declarations with an error
+  // (docs/design/generics/template_constraints.md, "Definition-time checking").
   bool signature_error = false;
   for (const auto& requirement : requirements) {
     const auto& constraint = context.named_constraints().Get(
@@ -565,20 +573,21 @@ static auto CheckRequirements(Context& context, SemIR::LocId loc_id,
       return StructuralCheckResult::Unsatisfied;
     }
 
-    // D-SC-19: deferred for a template-phase self.
+    // Deferred for a template-phase self.
     if (SelfIsTemplatePhase(context, self)) {
       continue;
     }
 
-    // D-SC-6: a checked-symbolic self never satisfies a structural
-    // requirement. (A checked binding whose own facet type names a template
-    // constraint has an error type, D-SC-8(i), so it is not such a self.)
-    // Fork (SC-1, W-139): except when a call passes it to a `template`
-    // binding, whose requirements are checked in each specific of the caller
-    // instead (deduce.cpp, `ConvertBindingArg`), and in a delayed action, whose
-    // checked-symbolic self is an argument of the specific being resolved and
-    // is checked when the specific for a concrete argument performs the action
-    // again (`Context::delayed_action_depth`).
+    // A checked-symbolic self never satisfies a structural requirement
+    // (docs/design/generics/template_constraints.md, "Definition-time
+    // checking"). (A checked binding whose own facet type names a template
+    // constraint has an error type, so it is not such a self.) The exceptions:
+    // a call that passes it to a `template` binding, whose requirements are
+    // checked in each specific of the caller instead (deduce.cpp,
+    // `ConvertBindingArg`), and a delayed action, whose checked-symbolic self
+    // is an argument of the specific being resolved and is checked when the
+    // specific for a concrete argument performs the action again
+    // (`Context::delayed_action_depth`).
     if (self.is_symbolic()) {
       if (auto* deferrals = context.structural_check_deferrals()) {
         ++*deferrals;
@@ -606,8 +615,9 @@ static auto CheckRequirements(Context& context, SemIR::LocId loc_id,
       return StructuralCheckResult::Unsatisfied;
     }
 
-    // D-SC-5(a), review fold A11: a constraint still being defined has no
-    // members block yet and is treated as incomplete.
+    // A constraint still being defined has no members block yet and is treated
+    // as incomplete (docs/design/generics/template_constraints.md,
+    // "Completeness and caching").
     if (!constraint.structural_members_id.has_value()) {
       return StructuralCheckResult::Unsatisfied;
     }
@@ -617,8 +627,8 @@ static auto CheckRequirements(Context& context, SemIR::LocId loc_id,
       return result;
     }
 
-    // Each requirement `fn`, in declaration order (R-8: an imported
-    // requirement is an import-ref, loaded before its function is read).
+    // Each requirement `fn`, in declaration order. An imported requirement is
+    // an import-ref, so it is loaded before its function is read.
     for (auto requirement_decl_id :
          context.inst_blocks().Get(constraint.structural_members_id)) {
       LoadImportRef(context, requirement_decl_id);
@@ -638,13 +648,13 @@ static auto CheckRequirements(Context& context, SemIR::LocId loc_id,
       if (!failure) {
         continue;
       }
-      // D-SC-9 as amended at fill rounds 9 to 13: a member function that
-      // matches the requirement only through a part with an error is skipped
-      // with no further diagnostic, in both modes, since that error was
-      // diagnosed at its declaration; every other requirement is still
-      // checked, and every other failure, including a member that is not a
-      // function, is reported. The result is then an error, not a
-      // satisfaction (W-233).
+      // A member function that matches the requirement only through a part with
+      // an error is skipped with no further diagnostic, in both modes, since
+      // that error was diagnosed at its declaration
+      // (docs/design/generics/template_constraints.md, "Definition-time
+      // checking"); every other requirement is still checked, and every other
+      // failure, including a member that is not a function, is reported. The
+      // result is then an error, not a satisfaction.
       if (failure->signature_error) {
         signature_error = true;
         continue;
@@ -766,8 +776,8 @@ auto FacetTypeHasStructuralRequirements(Context& context, SemIR::TypeId type_id)
     if (constraint.is_template) {
       return constraint_id;
     }
-    // Only a complete constraint's `require` block is walked; an incomplete
-    // one is caught at its use (R-5).
+    // Only a complete constraint's `require` block is walked; an incomplete one
+    // is diagnosed where it is used.
     if (!constraint.is_complete()) {
       continue;
     }

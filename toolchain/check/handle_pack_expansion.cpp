@@ -69,10 +69,10 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStartId node_id)
                                   Parse::NodeKind::ImplicitParamListStart) &&
                               context.full_pattern_stack().CurrentKind() ==
                                   FullPatternStack::Kind::ImplicitParamList;
-      // And as the one element of the whole tuple pattern of a `let`, whose
-      // binding's type names a pack of an enclosing generic, so that the
-      // expansion has "fixed arity" (docs/design/variadics.md, "Typechecking
-      // patterns").
+      // It is also supported as the one element of the whole tuple pattern of a
+      // `let`, whose binding's type names a pack of an enclosing generic, so
+      // that the expansion has "fixed arity" (docs/design/variadics.md,
+      // "Typechecking patterns").
       bool in_let =
           context.node_stack().PeekIs(Parse::NodeKind::TuplePatternStart) &&
           context.node_stack().PeekNextIs(Parse::NodeKind::LetIntroducer) &&
@@ -183,7 +183,7 @@ static auto InvalidateInnermostPackExpansion(Context& context) -> void {
 
 // Finishes the body of a statement or expression pack expansion, popping its
 // block, or, when `body_is_region`, the last block of its region. Returns
-// `nullopt` after diagnosing a body that this slice does not support, which
+// `nullopt` after diagnosing a body that is not supported yet, which
 // ends checking, or `InstBlockId::None` after diagnosing an invalid body, which
 // the caller recovers from.
 static auto FinishPackExpansionBody(Context& context, Parse::NodeId node_id,

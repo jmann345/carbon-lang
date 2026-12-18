@@ -297,8 +297,8 @@ auto HandleParseNode(Context& context,
 
 auto HandleParseNode(Context& context, Parse::PatternListCommaId /*node_id*/)
     -> bool {
-  // A trailing comma after a struct pattern's `_` field
-  // (upstream 5ae3dcaa9) moves no element; the discard stays on the stack.
+  // A trailing comma after a struct pattern's `_` field moves no element; the
+  // discard stays on the stack.
   if (context.node_stack().PeekIs(
           Parse::NodeKind::PatternListUnderscoreField)) {
     return true;

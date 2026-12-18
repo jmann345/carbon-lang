@@ -114,7 +114,7 @@ auto LocalPatternMatch(Context& context, SemIR::LocId loc_id,
 // `Core.IntLiteral` and is never converted to — emitting each refutable
 // element's condition eagerly into the current block and folding the
 // collected conditions into one bool (observationally equivalent to the
-// design's short-circuit order because in-slice element reads are total and
+// design's short-circuit order because supported element reads are total and
 // case expressions are constants). An errored element makes the whole condition
 // `ErrorInst`. A `var` root wrapping a wholly irrefutable subtree contributes
 // no condition of its own: the walk descends through it so the same

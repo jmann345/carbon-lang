@@ -299,13 +299,14 @@ static auto CanDestroyClass(Context& context, SemIR::LocId loc_id,
   // This structural trust is valid exactly while the per-specific allowlist
   // holds and choice-payload destroy synthesis stays a placeholder (the
   // `is_choice` and `CustomLayoutType` clauses of
-  // `MakeSubobjectDestroyOpBody`). When the allowlist widens past trivially
-  // destructible payloads or real destroy synthesis lands, this clause must
-  // become a real per-element witness check under the symbolic arguments — and
-  // note the predicate keys on the ORIGINAL query constant while the class
-  // dispatch keys on the canonical facet-or-type value: unobservable while the
-  // answer is a bare yes/no, but the spot where yes/no and a real per-element
-  // walk could diverge once this clause does structural work.
+  // `MakeSubobjectDestroyOpBody`). When the allowlist widens past scalar
+  // payloads and adapters over them or real destroy synthesis lands, this
+  // clause must become a real per-element witness check under the symbolic
+  // arguments — and note the predicate keys on the ORIGINAL query constant
+  // while the class dispatch keys on the canonical facet-or-type value:
+  // unobservable while the answer is a bare yes/no, but the spot where yes/no
+  // and a real per-element walk could diverge once this clause does structural
+  // work.
   if (class_info.is_choice && query_is_symbolic) {
     return DestroyFormat::NonTrivial;
   }
@@ -1483,14 +1484,17 @@ auto BuildPrimitiveCopyWitness(
 // Core.Copy` written inside a union body (the custom-witness dispatch
 // precedes candidate-impl iteration).
 //
-// Every definable choice is trivially copyable — the payload check rejects any
-// payload "that is not trivially copyable and destructible"
-// (check/testdata/choice/fail_todo_nontrivial_payload.carbon) and enforces the
-// same allowlist per specific at monomorphization — so a choice self is
+// Every definable choice's payload passes the payload check
+// (`IsInSliceChoicePayloadType`, type.cpp): looked at through any adapters, it
+// is an integer, float, bool or pointer type, the empty tuple, or `Optional` of
+// a pointer. Anything else is rejected
+// (check/testdata/choice/fail_todo_nontrivial_payload.carbon), and the same
+// allowlist is enforced per specific at monomorphization, so a choice self is
 // answered with a primitive-copy witness, the sanctioned C++-enum pattern
 // (cpp/impl_lookup.cpp `BuildCopyWitness`: "it's an enum ... Perform a
-// primitive copy"). Classes stay fenced behind the `is_choice` predicate:
-// upstream is undecided on class copyability
+// primitive copy"). The check queries no impl, so a `Core.Copy` impl that a
+// payload adapter declares is not consulted. Classes stay fenced behind the
+// `is_choice` predicate: upstream is undecided on class copyability
 // (check/testdata/var/fail_not_copyable.carbon).
 //
 // Because the custom-witness dispatch precedes candidate-impl iteration at both
@@ -1500,9 +1504,9 @@ auto BuildPrimitiveCopyWitness(
 // choices; pinned by check/testdata/choice/alternative_copy.carbon.
 //
 // The triviality argument — concrete and symbolic alike — is valid exactly
-// while the payload check holds. When it widens past trivially copyable
-// payloads, this must become a real per-payload Copy walk, like destroy's field
-// walk.
+// while the payload check holds. When the check admits more payload types, or a
+// payload adapter's own `Core.Copy` impl must be honored, this must become a
+// real per-payload Copy walk, like destroy's field walk.
 static auto LookupChoiceCopyWitness(
     Context& context, SemIR::LocId loc_id,
     SemIR::ConstantId query_self_const_id,

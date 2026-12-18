@@ -375,7 +375,7 @@ deliberations are archived in git history at commit `cb7821735`.
     member with no ref-qualifier is then passed by value
     (`ComputePassingModeForReferenceBinding`), so `c += u` through the impl
     called the operator on `acquire_value` of `c` (autoupdate run 49961573027),
-    and a non-member taking `C&` gave no impl.
+    and a non-member taking `C&` was not viable (read, not measured).
 -   `Core.Negate` and the arithmetic `*With` interfaces, whose `Op` takes `self`
     by value, keep the prvalue object, where a Carbon value is a `const` object
     to C++. Not changed here.

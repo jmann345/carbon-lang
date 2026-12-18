@@ -38,6 +38,14 @@ struct G {
   G& operator+=(int);
   G& operator++();
 };
+// The overloads declared `&` are selected for an lvalue object.
+struct P {
+  int n;
+  P& operator+=(int) &;
+  P& operator+=(int) &&;
+  P& operator++() &;
+  P& operator++() &&;
+};
 ''';
 
 fn AddAssign[U: type, T: Core.AddAssignWith(U)](ref x: T, y: U) {
@@ -48,10 +56,12 @@ fn Inc[T: Core.Inc](ref x: T) {
   ++x;
 }
 
-// The address of `g` reaches each operator's object.
-fn Use(ref g: Cpp.G, n: i32) {
+// The address of `g` or `p` reaches each operator's object.
+fn Use(ref g: Cpp.G, ref p: Cpp.P, n: i32) {
   AddAssign(ref g, n);
   Inc(ref g);
+  AddAssign(ref p, n);
+  Inc(ref p);
 }
 
 // CHECK:STDOUT: ; ---

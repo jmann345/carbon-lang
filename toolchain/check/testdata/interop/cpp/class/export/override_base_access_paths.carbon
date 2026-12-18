@@ -76,6 +76,28 @@ struct Y : P, virtual V {};
 ''';
 
 base class Z {
+  // CHECK:STDERR:        ╭─┤ fail_override_ambiguous_base_returns_value.carbon:[[@LINE+8]]:16
+  // CHECK:STDERR: ->     │   extend base: Cpp.Y;
+  // CHECK:STDERR:        ·                ┳━━━━
+  // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `Y`; base type must be an
+  // CHECK:STDERR:        ·                   ┃        `abstract` or `base` class
+  // CHECK:STDERR:        ·                   ┃        [BaseIsFinal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   extend base: Cpp.Y;
+  // CHECK:STDERR:        ╭─┤ fail_override_ambiguous_base_returns_value.carbon:[[@LINE+14]]:41
+  // CHECK:STDERR: ->     │   override fn g(unused ref self) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                                         ┳
+  // CHECK:STDERR:        ·                                         ┗━━┫ error: ambiguous conversion from
+  // CHECK:STDERR:        ·                                            ┃        derived class
+  // CHECK:STDERR:        ·                                            ┃        'Carbon::Main::Z' to base
+  // CHECK:STDERR:        ·                                            ┃        class 'X':     class
+  // CHECK:STDERR:        ·                                            ┃        Carbon::Main::Z -> struct Y
+  // CHECK:STDERR:        ·                                            ┃        -> P -> X     class
+  // CHECK:STDERR:        ·                                            ┃        Carbon::Main::Z -> struct Y
+  // CHECK:STDERR:        ·                                            ┃        -> V -> X
+  // CHECK:STDERR:        ·                                            ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   override fn g(unused ref self) -> i32 { return 1; }
 }

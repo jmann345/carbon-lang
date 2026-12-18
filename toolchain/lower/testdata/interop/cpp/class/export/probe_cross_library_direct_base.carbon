@@ -7,20 +7,17 @@
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
-// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/lower/testdata/interop/cpp/class/export/override_through_cpp_class_import.carbon
+// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/lower/testdata/interop/cpp/class/export/probe_cross_library_direct_base.carbon
 // TIP: To dump output, run:
-// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/interop/cpp/class/export/override_through_cpp_class_import.carbon
+// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/interop/cpp/class/export/probe_cross_library_direct_base.carbon
 
 // --- hierarchy.h
 #ifndef HIERARCHY_H
 #define HIERARCHY_H
-struct E {
-  int e;
-};
 struct X {
   virtual void f() {}
 };
-struct Y : E, X {
+struct Y : X {
   void CallF() {
     X& x = *this;
     x.f();

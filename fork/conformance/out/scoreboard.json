@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-18T04:25:22.852089+00:00",
+  "generated": "2026-12-18T13:20:00.428676+00:00",
   "toolchain": "/home/runner/work/_temp/conformance-toolchain/carbon_toolchain-0.0.0-0.dev/lib/carbon/carbon-busybox",
   "extra_compile_args": [
     "--verify-llvm-ir"
   ],
-  "elapsed_seconds": 118.4,
+  "elapsed_seconds": 60.9,
   "totals": {
-    "PASS": 237,
+    "PASS": 238,
     "COMPILE-FAIL": 0,
     "LINK-FAIL": 0,
     "RUN-FAIL": 0,
     "OUTPUT-MISMATCH": 0,
     "DIFF-MISMATCH": 0,
-    "SKIP": 12
+    "SKIP": 11
   },
   "programs": [
     {
@@ -1238,8 +1238,8 @@
     {
       "path": "interop/inherit_multiple_bases.carbon",
       "bullet": "Type system: C++ interop \u2014 bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping",
-      "status": "SKIP",
-      "detail": "multiple-inheritance mapping is the bullet's known-missing slice: derived-to-base conversion for a C++ class with two bases fails on the 2026.07.19 toolchain with `error: cannot implicitly convert expression of type `Cpp.C*` to `Cpp.A*`` / note: type `Cpp.C*` does not implement interface `Core.ImplicitAs(Cpp.A*)` (and likewise for `Cpp.B*`), matching fail_todo_use_multiple_inheritance.carbon in toolchain/check/testdata/interop/cpp/class/import/base.carbon; virtual/diamond bases fail the same way (fail_todo_use_virtual_inheritance, fail_todo_use_diamond). Un-SKIP when multiple-base conversion lands.",
+      "status": "PASS",
+      "detail": "",
       "differential": false,
       "external_build": false
     },

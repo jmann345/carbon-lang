@@ -632,6 +632,10 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
       if (!method_decl) {
         continue;
       }
+      // Make the method visible to C++ name lookup in the class, so that a
+      // later lookup of its name finds it instead of exporting the Carbon
+      // function of that name a second time.
+      class_decl->makeDeclVisibleInContext(method_decl);
       context_->clang_sema().AddOverriddenMethods(class_decl, method_decl);
       context_->clang_decls().Add(
           {.key = SemIR::ClangDeclKey::ForFunctionDecl(

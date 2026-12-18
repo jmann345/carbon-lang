@@ -511,32 +511,6 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
   return decl_context;
 }
 
-// Returns the C++ declaration that the Carbon file that declares an imported
-// class exported for it, when that file shares this file's C++ AST. Returns
-// nullptr otherwise.
-static auto LookupClassExportedByImportedFile(Context& context,
-                                              const SemIR::Class& class_info)
-    -> clang::TagDecl* {
-  auto import_ir_inst =
-      GetCanonicalImportIRInst(context, class_info.first_decl_id());
-  if (!import_ir_inst.ir_id().has_value()) {
-    return nullptr;
-  }
-  const auto* import_ir =
-      context.import_irs().Get(import_ir_inst.ir_id()).sem_ir;
-  if (!context.sem_ir().cpp_file() || !import_ir->cpp_file() ||
-      context.sem_ir().cpp_file()->cpp_domain() !=
-          import_ir->cpp_file()->cpp_domain()) {
-    return nullptr;
-  }
-  const auto* clang_decl =
-      import_ir->clang_decls().Lookup(import_ir_inst.inst_id());
-  if (!clang_decl) {
-    return nullptr;
-  }
-  return cast<clang::TagDecl>(clang_decl->decl());
-}
-
 auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
     -> clang::TagDecl* {
   const auto& class_info = context.classes().Get(class_type.class_id);
@@ -565,21 +539,15 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
     return cast<clang::TagDecl>(clang_decl->decl());
   }
 
-  // A class imported from a file that shares this file's C++ AST keeps the
-  // declaration that file exported, so that C++ sees one class and each of its
-  // exported functions is defined once.
-  auto* record_decl = LookupClassExportedByImportedFile(context, class_info);
-  if (!record_decl) {
-    auto* decl_context =
-        ExportNameScopeToCpp(context, loc_id, class_info.parent_scope_id);
-    // The parent scope could not be exported and that has been diagnosed, as
-    // the other callers check.
-    if (!decl_context) {
-      return nullptr;
-    }
-    record_decl = ExportClassToCppInDeclContext(
-        context, decl_context, class_info, class_type.specific_id);
+  auto* decl_context =
+      ExportNameScopeToCpp(context, loc_id, class_info.parent_scope_id);
+  // The parent scope could not be exported and that has been diagnosed, as the
+  // other callers check.
+  if (!decl_context) {
+    return nullptr;
   }
+  auto* record_decl = ExportClassToCppInDeclContext(
+      context, decl_context, class_info, class_type.specific_id);
 
   auto key =
       SemIR::ClangDeclKey::ForNonFunctionDecl(cast<clang::Decl>(record_decl));

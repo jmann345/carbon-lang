@@ -34,7 +34,7 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 149 `dev/cpp-thunk-cross-library` | Overriding a C++ virtual function again in a Carbon class derived from a Carbon override no longer exports the first override twice and crashes (action 6, PR 82 follow-up bugs) | Design Gate pending |
+| PR 149 `dev/cpp-thunk-cross-library` | Overriding a C++ virtual function again in a Carbon class derived from a Carbon override no longer exports the first override twice and crashes (action 6, PR 82 follow-up bugs) | Code Review pending |
 
 Landed from 2026-12-15 to 2026-12-18: PRs 105 to 115 and 118 to 148 (merge
 commits in `git log --first-parent trunk`). The 14 pull requests opened from

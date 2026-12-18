@@ -121,14 +121,11 @@ closed unmerged; their work landed as PRs 118 to 120.
         base at a non-zero offset on that path still stops at a
         `CARBON_FATAL` in `GetEnclosingAggregate`; the one way found by
         reading is a polymorphic base after a base whose type does not map.
-        Also open: with `--share-cpp-ast`, lowering a library that imports a
-        Carbon class whose override of a C++ virtual function was exported
-        fails `isDeclaration()` at `toolchain/lower/file_context.cpp:948` for
-        that class's `f__carbon_thunk` (autoupdate runs `50356816705` and
-        `50359850744`; in the second, `f` is declared in the direct C++ base).
-        Also open: overriding `f` again in a Carbon class derived from such a
-        class stops at a Clang vtable assertion (`VTableBuilder.cpp:1545`,
-        run `50362699382`), before any function body is lowered.
+        PR 149 fixed two crashes when a Carbon class overrides a C++ virtual
+        function again over a Carbon class that overrides it: in another
+        library with `--share-cpp-ast` (`isDeclaration()` at
+        `toolchain/lower/file_context.cpp:948`), and in one library over a C++
+        class with several bases (`VTableBuilder.cpp:1545`).
     -   PR 83: deducing template arguments through deferred generic class
         calls.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`).

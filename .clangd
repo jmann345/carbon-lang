@@ -30,3 +30,16 @@ If:
 Diagnostics:
   Suppress:
     - undeclared_var_use
+
+---
+
+# Headers installed for C++ code that the toolchain compiles. No build rule
+# compiles them, so they have no compile command; clangd borrows one from
+# another file, which parsed `carbon/expected.h` as C. Parse them as C++
+# headers (`c++-header`, as clangd treats a header of a C++ file), at C++17, the
+# level they promise, and without exceptions, as the build compiles C++.
+If:
+  PathMatch: toolchain/install/include/.*
+CompileFlags:
+  Add: [-xc++-header, -std=c++17, -fno-exceptions]
+  Remove: [-std=*]

@@ -57,10 +57,10 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStartId node_id)
                               .start_node_id = node_id};
   switch (scope.kind) {
     case PackExpansionScope::Kind::Pattern: {
-      // Fork (VA-1, D-VA-5; VA-2): a pack expansion pattern is supported
-      // directly in a function's explicit parameter list and in an implicit
-      // parameter list ("An implicit parameter list element of the form `...`
-      // pattern", docs/design/variadics.md, "Pack expansions").
+      // A pack expansion pattern is supported directly in a function's explicit
+      // parameter list and in an implicit parameter list ("An implicit
+      // parameter list element of the form `...` pattern",
+      // docs/design/variadics.md, "Pack expansions").
       bool in_explicit_list = context.node_stack().PeekIs(
                                   Parse::NodeKind::ExplicitParamListStart) &&
                               context.full_pattern_stack().CurrentKind() ==
@@ -69,10 +69,10 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStartId node_id)
                                   Parse::NodeKind::ImplicitParamListStart) &&
                               context.full_pattern_stack().CurrentKind() ==
                                   FullPatternStack::Kind::ImplicitParamList;
-      // Fork (VA-2, D-VA2-9): and as the one element of the whole tuple
-      // pattern of a `let`, whose binding's type names a pack of an enclosing
-      // generic, so that the expansion has "fixed arity"
-      // (docs/design/variadics.md, "Typechecking patterns").
+      // And as the one element of the whole tuple pattern of a `let`, whose
+      // binding's type names a pack of an enclosing generic, so that the
+      // expansion has "fixed arity" (docs/design/variadics.md, "Typechecking
+      // patterns").
       bool in_let =
           context.node_stack().PeekIs(Parse::NodeKind::TuplePatternStart) &&
           context.node_stack().PeekNextIs(Parse::NodeKind::LetIntroducer) &&
@@ -84,8 +84,8 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStartId node_id)
                             "pack expansion pattern in a pattern other than a "
                             "parameter list or let");
       }
-      // Fork (VA-1, W-367): a choice alternative's parameter list is an
-      // explicit parameter list too, checked in the alternative's own scope
+      // A choice alternative's parameter list is an explicit parameter list
+      // too, checked in the alternative's own scope
       // (`ScopeStack::PushForChoiceAlternative`, the choice's `ClassDecl` with
       // no name scope), but an alternative's parameters are its payload's
       // fields, which a pack cannot be yet.
@@ -99,11 +99,10 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStartId node_id)
                             "pack expansion pattern in a choice "
                             "alternative's parameter list");
       }
-      // Fork (VA-1, D-VA-5): an interface's function is matched by the
-      // functions of its impls, and the thunk that adapts one to the other
-      // does not clone a pack expansion pattern yet. Fork (VA-2, D-VA2-9): a
-      // `let` is no function's parameter list, and a `let` at file scope has
-      // no declaration name on the stack.
+      // An interface's function is matched by the functions of its impls, and
+      // the thunk that adapts one to the other does not clone a pack expansion
+      // pattern yet. A `let` is no function's parameter list, and a `let` at
+      // file scope has no declaration name on the stack.
       if (!in_let && context.name_scopes().InstIs<SemIR::InterfaceWithSelfDecl>(
                          context.decl_name_stack().PeekParentScopeId())) {
         return context.TODO(node_id,
@@ -114,20 +113,19 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStartId node_id)
       // comma has moved the list's earlier elements to the refs stack.
       for (auto param_id :
            context.param_and_arg_refs_stack().PeekCurrentBlockContents()) {
-        // Fork (VA-1, D-VA-5): the design does not say how default values
-        // beside a pack bind; handle_pattern_list.cpp diagnoses a default
-        // after the pack, or on it.
+        // The design does not say how default values beside a pack bind;
+        // handle_pattern_list.cpp diagnoses a default after the pack, or on it.
         if (context.insts().Is<SemIR::DefaultValuePattern>(param_id)) {
           return context.TODO(node_id,
                               "default value in a parameter list with a pack "
                               "expansion pattern");
         }
         if (context.insts().Is<SemIR::PackExpansionPattern>(param_id)) {
-          // Fork (VA-2, D-VA2-4): that rule is the tuple pattern's, and an
-          // implicit parameter list is not one: the design's TupleConcat
-          // declares `[... each T1: type, ... each T2: type]`
-          // (docs/design/variadics.md, "Additional examples"), packs of
-          // independent arities, which are not implemented.
+          // That rule is the tuple pattern's, and an implicit parameter list is
+          // not one: the design's TupleConcat declares
+          // `[... each T1: type, ... each T2: type]` (docs/design/variadics.md,
+          // "Additional examples"), packs of independent arities, which are not
+          // implemented.
           if (in_implicit_list) {
             return context.TODO(node_id,
                                 "more than one pack expansion pattern in an "
@@ -145,10 +143,10 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStartId node_id)
           return false;
         }
       }
-      // Fork (VA-2): the arity of the pack, a deduced parameter of the
-      // enclosing full pattern, is added by the operand's each-name binding,
-      // once its type shows whether it is an arity coercion
-      // (docs/design/variadics.md, "Explicit deduced arities").
+      // The arity of the pack, a deduced parameter of the enclosing full
+      // pattern, is added by the operand's each-name binding, once its type
+      // shows whether it is an arity coercion (docs/design/variadics.md,
+      // "Explicit deduced arities").
       break;
     }
     case PackExpansionScope::Kind::Statement:
@@ -159,9 +157,9 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStartId node_id)
       context.inst_block_stack().Push();
       scope.body_block_id = context.inst_block_stack().PeekOrAdd();
       scope.cleanup_depth = context.scope_stack().cleanup_scope_depth();
-      // Fork (VA-2, D-VA2-11): the blocks that a statement's control flow adds
-      // are the body's region, not the function's, and lowering runs the whole
-      // region once per element.
+      // The blocks that a statement's control flow adds are the body's region,
+      // not the function's, and lowering runs the whole region once per
+      // element.
       if (scope.kind == PackExpansionScope::Kind::Statement) {
         context.region_stack().PushRegion(scope.body_block_id);
       }
@@ -192,18 +190,18 @@ static auto FinishPackExpansionBody(Context& context, Parse::NodeId node_id,
                                     const PackExpansionScope& scope,
                                     bool body_is_region = false)
     -> std::optional<SemIR::InstBlockId> {
-  // Fork (VA-1, D-VA-6): the body runs as one straight-line block per element,
-  // so control flow inside it, which would add blocks to the function, is not
-  // supported yet. Fork (VA-2, D-VA2-11): but for the body of an `if`
-  // statement, whose blocks are the expansion's region.
+  // The body runs as one straight-line block per element, so control flow
+  // inside it, which would add blocks to the function, is not supported yet,
+  // except for the body of an `if` statement, whose blocks are the expansion's
+  // region.
   if (!body_is_region &&
       (!context.inst_block_stack().is_current_block_reachable() ||
        context.inst_block_stack().PeekOrAdd() != scope.body_block_id)) {
     context.TODO(node_id, "control flow in a pack expansion");
     return std::nullopt;
   }
-  // Fork (VA-1, D-VA-6): a temporary in an expansion element would need to be
-  // destroyed once per element.
+  // A temporary in an expansion element would need to be destroyed once per
+  // element.
   if (context.scope_stack().cleanup_scope_depth() != scope.cleanup_depth) {
     context.TODO(node_id, "pack expansion element that needs a cleanup");
     return std::nullopt;
@@ -219,8 +217,8 @@ static auto FinishPackExpansionBody(Context& context, Parse::NodeId node_id,
   // expression in the type position of a binding pattern"
   // (docs/design/variadics.md, "Pack expansions").
   if (!scope.arity_id.has_value()) {
-    // Fork (VA-2, D-VA2-13): such an expression, as in `t: (... i32)`, takes
-    // its arity from the scrutinee, which is not implemented.
+    // Such an expression, as in `t: (... i32)`, takes its arity from the
+    // scrutinee, which is not implemented.
     auto& node_stack = context.node_stack();
     if (scope.kind == PackExpansionScope::Kind::Expr &&
         node_stack.PeekIs(Parse::NodeKind::TupleLiteralStart) &&
@@ -240,12 +238,11 @@ static auto FinishPackExpansionBody(Context& context, Parse::NodeId node_id,
   return body_block_id;
 }
 
-// Fork (VA-2, D-VA2-11): returns whether the `if` statement `if_id`, the body
-// of a statement expansion, holds only expression statements, `if` statements
-// and `return` statements, whose blocks the expansion's region holds. A
-// declaration would introduce a name, and so storage, per element, and a loop,
-// `break`, `continue` or `match` is control flow that the region does not
-// model yet.
+// Returns whether the `if` statement `if_id`, the body of a statement
+// expansion, holds only expression statements, `if` statements and `return`
+// statements, whose blocks the expansion's region holds. A declaration would
+// introduce a name, and so storage, per element, and a loop, `break`,
+// `continue` or `match` is control flow that the region does not model yet.
 static auto IsExpandableIfStatement(Context& context, Parse::NodeId if_id)
     -> bool {
   for (auto node_id : context.parse_tree_and_subtrees().postorder(if_id)) {
@@ -278,9 +275,8 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStatementId node_id)
   // Lowering finds the blocks of the body's region through their branches.
   context.region_stack().PopAndDiscardRegion();
 
-  // Fork (VA-1, D-VA-6; VA-2, D-VA2-11): only an expression statement and an
-  // `if` statement whose branches hold expression, `if` and `return`
-  // statements can be expanded yet.
+  // Only an expression statement and an `if` statement whose branches hold
+  // expression, `if` and `return` statements can be expanded yet.
   auto statement = context.parse_tree_and_subtrees()
                        .ExtractAs<Parse::PackExpansionStatement>(node_id);
   auto body_kind = statement ? context.parse_tree().node_kind(statement->body)
@@ -292,10 +288,10 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStatementId node_id)
                         "pack expansion of a statement other than an "
                         "expression or if statement");
   }
-  // Fork (VA-2, D-VA2-11): the `if` statement's resumption block, unless every
-  // branch returns, ends the iteration: the statement is "evaluated by
-  // executing _statement_ N times, with `$I` ranging from 0 to N - 1"
-  // (docs/design/variadics.md, "Execution Semantics").
+  // The `if` statement's resumption block, unless every branch returns, ends
+  // the iteration: the statement is "evaluated by executing _statement_ N
+  // times, with `$I` ranging from 0 to N - 1" (docs/design/variadics.md,
+  // "Execution Semantics").
   if (body_is_if && IsCurrentPositionReachable(context)) {
     AddInst<SemIR::PackExpansionNext>(context, node_id, {});
   }
@@ -308,12 +304,11 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStatementId node_id)
   if (!body_block_id->has_value()) {
     return true;
   }
-  // Fork (VA-2, D-VA2-4): the arity of an expansion over a pack of an
-  // enclosing generic, such as a variadic impl's pack in one of the impl's
-  // functions, is a binding of that generic. It is referred to by a
-  // `specific_constant` of the enclosing generic's self specific, as upstream
-  // refers to a name from an enclosing generic, so that each specific of this
-  // generic gives it a value.
+  // The arity of an expansion over a pack of an enclosing generic, such as a
+  // variadic impl's pack in one of the impl's functions, is a binding of that
+  // generic. It is referred to by a `specific_constant` of the enclosing
+  // generic's self specific, as upstream refers to a name from an enclosing
+  // generic, so that each specific of this generic gives it a value.
   auto arity_id = scope.arity_id;
   if (auto const_id = context.constant_values().GetAttached(arity_id);
       const_id.is_symbolic() && !context.generic_region_stack().Empty()) {
@@ -344,18 +339,17 @@ auto HandleParseNode(Context& context, Parse::PackExpansionExprId node_id)
   bool in_tuple_literal =
       context.node_stack().PeekIs(Parse::NodeKind::TupleLiteralStart);
 
-  // Fork (VA-2): `... each T` for a compile-time pack `T` is a segment whose
-  // elements are `T`'s: its value is the pack `T` itself, as in the tuple
-  // type `(... each T)` (docs/design/variadics.md, "Tuples, packs, segments,
-  // and shapes").
+  // `... each T` for a compile-time pack `T` is a segment whose elements are
+  // `T`'s: its value is the pack `T` itself, as in the tuple type
+  // `(... each T)` (docs/design/variadics.md, "Tuples, packs, segments, and
+  // shapes").
   if (auto element = context.insts().TryGetAs<SemIR::PackElement>(result_id)) {
     auto pack_const_id = context.constant_values().Get(element->pack_id);
     if (pack_const_id.is_constant() &&
         context.types().Is<SemIR::PackType>(
             context.insts().Get(element->pack_id).type_id())) {
-      // Fork (VA-2, D-VA2-13): in a call's argument list the segment would be
-      // one argument, and the call would convert the whole pack to the
-      // parameter's element type.
+      // In a call's argument list the segment would be one argument, and the
+      // call would convert the whole pack to the parameter's element type.
       if (!in_tuple_literal) {
         return context.TODO(stack.back().start_node_id,
                             "pack expansion of a compile-time pack in a "
@@ -369,12 +363,12 @@ auto HandleParseNode(Context& context, Parse::PackExpansionExprId node_id)
           node_id, context.constant_values().GetInstId(pack_const_id));
       return true;
     }
-    // Fork (VA-2, D-VA2-9): so is `... each x` for a run-time pack `x` in a
-    // tuple literal, "a series of comma-separated tuple elements"
-    // (docs/design/variadics.md, "Pack expansion expressions and
-    // statements"): `(... each x)` is the tuple of one segment whose
-    // elements are `x`'s, and no element is copied to form it. The name
-    // reference is formed again outside the body, which is not evaluated.
+    // So is `... each x` for a run-time pack `x` in a tuple literal, "a series
+    // of comma-separated tuple elements" (docs/design/variadics.md, "Pack
+    // expansion expressions and statements"): `(... each x)` is the tuple of
+    // one segment whose elements are `x`'s, and no element is copied to form
+    // it. The name reference is formed again outside the body, which is not
+    // evaluated.
     auto pack_ref = context.insts().TryGetAs<SemIR::NameRef>(element->pack_id);
     if (in_tuple_literal && pack_ref &&
         context.types().Is<SemIR::PackType>(pack_ref->type_id)) {
@@ -392,10 +386,9 @@ auto HandleParseNode(Context& context, Parse::PackExpansionExprId node_id)
     }
   }
 
-  // Fork (VA-2, D-VA2-9): an initializing element of a tuple literal would
-  // initialize its element of the tuple in place, once per element, which is
-  // not implemented; converting it to a value first would copy each element
-  // twice.
+  // An initializing element of a tuple literal would initialize its element of
+  // the tuple in place, once per element, which is not implemented; converting
+  // it to a value first would copy each element twice.
   if (in_tuple_literal && SemIR::IsInitializerCategory(SemIR::GetExprCategory(
                               context.sem_ir(), result_id))) {
     return context.TODO(stack.back().start_node_id,
@@ -403,9 +396,9 @@ auto HandleParseNode(Context& context, Parse::PackExpansionExprId node_id)
                         "tuple literal");
   }
 
-  // Each iteration's element is a value: a pack holds its elements' values
-  // (fork VA-1, D-VA-3). The conversion is part of the body, so that an
-  // element whose value needs a temporary gets one per iteration.
+  // Each iteration's element is a value: a pack holds its elements' values. The
+  // conversion is part of the body, so that an element whose value needs a
+  // temporary gets one per iteration.
   if (context.insts().Get(result_id).type_id() != SemIR::ErrorInst::TypeId) {
     result_id = ConvertToValueExpr(context, result_id);
   }
@@ -430,10 +423,10 @@ auto HandleParseNode(Context& context, Parse::PackExpansionExprId node_id)
   // Lowering reads the pack type's value representation in every specific, so
   // each specific's pack type must be complete, even when nothing else requires
   // it, as when the call converts the elements to another type. For a symbolic
-  // type, `RequireCompleteType` records that requirement in the generic (fork
-  // VA-1, D-VA-7). Forming a value does not require every type complete (an
-  // incomplete facet type, such as a forward-declared interface's, is not
-  // diagnosed), so the element type can be incomplete here.
+  // type, `RequireCompleteType` records that requirement in the generic.
+  // Forming a value does not require every type complete (an incomplete facet
+  // type, such as a forward-declared interface's, is not diagnosed), so the
+  // element type can be incomplete here.
   if (!RequireCompleteType(context, pack_type_id, node_id, [&](auto& builder) {
         CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInPackExpansion,
                                   "forming a pack of incomplete type {0}",
@@ -447,7 +440,7 @@ auto HandleParseNode(Context& context, Parse::PackExpansionExprId node_id)
   // "`...` in a tuple literal behaves like a series of comma-separated tuple
   // elements" (docs/design/variadics.md, "Pack expansion expressions and
   // statements"), so the expansion is evaluated here, where it is written,
-  // before the arguments that follow it (fork VA-1, D-VA-4).
+  // before the arguments that follow it.
   context.node_stack().Push(node_id, AddInst<SemIR::PackExpansionExpr>(
                                          context, node_id,
                                          {.type_id = pack_type_id,
@@ -468,8 +461,8 @@ auto HandleParseNode(Context& context, Parse::PackExpansionPatternId node_id)
     context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
     return true;
   }
-  // Fork (VA-1, D-VA-5): the operand of a pack expansion pattern is a single
-  // each-name binding, such as `... each x: i64`.
+  // The operand of a pack expansion pattern is a single each-name binding, such
+  // as `... each x: i64`.
   if (scope.each_binding_pattern_id != subpattern_id) {
     return context.TODO(node_id,
                         "pack expansion pattern whose operand is not an "
@@ -535,9 +528,9 @@ auto HandleParseNode(Context& context, Parse::EachNameExprId node_id) -> bool {
   }
 
   // "All each-names in a given expansion must refer to packs with the same
-  // arity" (docs/design/variadics.md, "Pack expansions"). Fork (VA-1,
-  // D-VA-5): a function has at most one pack, so this only fails for an
-  // each-name of an enclosing function's pack.
+  // arity" (docs/design/variadics.md, "Pack expansions"). A function has at
+  // most one pack, so this only fails for an each-name of an enclosing
+  // function's pack.
   auto& scope = stack.back();
   if (in_pattern) {
     // The pattern's arity is the pack's, set by its binding, which reads
@@ -569,8 +562,8 @@ auto HandleParseNode(Context& context, Parse::EachNameExprId node_id) -> bool {
       context, node_id,
       {.type_id =
            GetSingletonType(context, SemIR::IntLiteralType::TypeInstId)});
-  // Fork (VA-2): for a pack of different types, the element's type is the
-  // each-name of the pack of types, which depends on the pack index.
+  // For a pack of different types, the element's type is the each-name of the
+  // pack of types, which depends on the pack index.
   auto element_type_id = GetPackElementType(context, node_id, *pack_type);
   context.node_stack().Push(
       node_id, AddInst<SemIR::PackElement>(context, node_id,

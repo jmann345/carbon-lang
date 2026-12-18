@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-16T11:14:56.159989+00:00",
+  "generated": "2026-12-18T04:25:22.852089+00:00",
   "toolchain": "/home/runner/work/_temp/conformance-toolchain/carbon_toolchain-0.0.0-0.dev/lib/carbon/carbon-busybox",
   "extra_compile_args": [
     "--verify-llvm-ir"
   ],
-  "elapsed_seconds": 93.5,
+  "elapsed_seconds": 118.4,
   "totals": {
-    "PASS": 236,
+    "PASS": 237,
     "COMPILE-FAIL": 0,
     "LINK-FAIL": 0,
     "RUN-FAIL": 0,
@@ -396,6 +396,14 @@
     },
     {
       "path": "error_handling/cpp_expected_export.carbon",
+      "bullet": "Error handling: C++ exception interop (-fno-except config, calling throwing C++, exporting Carbon errors as std::expected/exceptions)",
+      "status": "PASS",
+      "detail": "",
+      "differential": false,
+      "external_build": false
+    },
+    {
+      "path": "error_handling/cpp_expected_header_api.carbon",
       "bullet": "Error handling: C++ exception interop (-fno-except config, calling throwing C++, exporting Carbon errors as std::expected/exceptions)",
       "status": "PASS",
       "detail": "",
@@ -2400,7 +2408,8 @@
         "error_handling/cpp_exceptions_fence_terminate.carbon",
         "error_handling/cpp_exceptions_fence_value_diff.carbon",
         "error_handling/cpp_exceptions_none_mode.carbon",
-        "error_handling/cpp_expected_export.carbon"
+        "error_handling/cpp_expected_export.carbon",
+        "error_handling/cpp_expected_header_api.carbon"
       ]
     },
     "Stdlib: fundamental types (bool, iN, fN)": {

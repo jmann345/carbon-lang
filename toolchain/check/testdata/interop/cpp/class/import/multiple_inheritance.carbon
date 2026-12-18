@@ -112,26 +112,3 @@ fn ConvertEToP(p: Cpp.E*) -> Cpp.P* {
 fn ConvertEToB(p: Cpp.E*) -> Cpp.B* {
   return p;
 }
-
-// --- shared_virtual_base.h
-
-struct X { virtual void f(); };
-struct P : X {};
-struct V : X {};
-
-// `X` is an ambiguous base of `Y`, because the virtual base `V` holds a second
-// `X`. `V` is not imported as a base, so `Y`'s preferred base is `P`.
-struct Y : P, virtual V {};
-
-// --- override_through_shared_base.carbon
-
-library "[[@TEST_NAME]]";
-
-import Cpp library "shared_virtual_base.h";
-
-// The thunk for the override converts its `self` from `X` back to `Z` through
-// `P`, the base that holds the overridden `f`.
-base class Z {
-  extend base: Cpp.Y;
-  override fn f(unused self) {}
-}

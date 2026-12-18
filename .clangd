@@ -34,12 +34,14 @@ Diagnostics:
 ---
 
 # Headers installed for C++ code that the toolchain compiles. No build rule
-# compiles them, so they have no compile command; clangd borrows one from
-# another file, which parsed `carbon/expected.h` as C. Parse them as C++
-# headers (`c++-header`, as clangd treats a header of a C++ file), at C++17, the
-# level they promise, and without exceptions, as the build compiles C++.
+# compiles them, so they have no compile command; clangd borrowed one from
+# another file, which parsed `carbon/expected.h` as C without C++ headers. Use
+# no compilation database for them, so the command is clangd's plain `clang`
+# plus these flags: a C++ header (`c++-header`, as clangd treats a header of a
+# C++ file), at C++17, the level they promise, against libc++, which the
+# toolchain uses, and without exceptions, as the build compiles C++.
 If:
   PathMatch: toolchain/install/include/.*
 CompileFlags:
-  Add: [-xc++-header, -std=c++17, -fno-exceptions]
-  Remove: [-std=*]
+  CompilationDatabase: None
+  Add: [-xc++-header, -std=c++17, -stdlib=libc++, -fno-exceptions]

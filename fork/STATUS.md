@@ -34,7 +34,7 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 144 `dev/cpp-ref-self-operators` | A C++ class implements `Core.Inc`, `Core.Dec` and the five compound-assignment interfaces by the operator that C++ selects for a non-const lvalue object, as `Core.AssignWith` does, so `c += u` and a generic `x += y` change the object (action 1) | Design Gate approved (comment 7833820661); Code Review pending |
+| PR 145 `dev/cpp-multiple-bases` | Derived-to-base conversion for a C++ class to any base reached through non-virtual inheritance alone, using Clang's base paths, with an ambiguous path rejected; un-SKIPs `interop/inherit_multiple_bases.carbon` (action 6, PR 82 slice 1) | Design Gate approved; Code Review round 1 asked for changes, fix round 1 in review |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -47,12 +47,12 @@ PR 122 (`a6aaeb358`), PR 123 (`3dad49397`), PR 124 (`dc6213110`), PR 125
 PR 131 (`d561db090`), PR 132 (`4174cfcb3`), PR 133 (`93952828a`), PR 134
 (`189ca70a4`), PR 135 (`0e56b5eba`), PR 136 (`fea2bf491`), PR 137 (`fc057d564`)
 and PR 138 (`ec1d533c3`). Landed on 2026-12-18: PR 139 (`251402aa3`), PR 140
-(`4792e7ae8`), PR 141 (`42e40608d`), PR 142 (`f3faa3fd1`) and PR 143
-(`cebb01eaa`). The 14 pull requests opened from 2026-12-01 to 2026-12-06 (74,
-75, 76, 79 to 88 and 90) were closed unmerged on 2026-12-15, past the 168-hour
-age cap; work still wanted is cut again under the caps (action 6). PR 116
-(closed 2026-12-15) and PR 117 (closed 2026-12-16) were closed unmerged; their
-work landed as PRs 118 to 120.
+(`4792e7ae8`), PR 141 (`42e40608d`), PR 142 (`f3faa3fd1`), PR 143 (`cebb01eaa`)
+and PR 144 (`c848c509f`). The 14 pull requests opened from 2026-12-01 to
+2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on 2026-12-15,
+past the 168-hour age cap; work still wanted is cut again under the caps (action
+6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were closed
+unmerged; their work landed as PRs 118 to 120.
 
 ## Prioritized Next Actions
 
@@ -118,6 +118,13 @@ work landed as PRs 118 to 120.
         `Core.Swap` through argument-dependent lookup landed as PR 111
         (decision F-026).
     -   PR 82: C++ multiple, virtual and diamond inheritance conversions.
+        Slice 1, bases reached without virtual inheritance, is PR 145
+        (decision F-031); conversion to a virtual base remains. Follow-up
+        bug: a Carbon class that extends a C++ class and overrides a virtual
+        function of a base that C++ finds ambiguous (`struct Y : P, virtual V`
+        with `P` and `V` both deriving from `X`) crashes in the C++ thunk
+        export, `CHECK failure at toolchain/check/cpp/export.cpp:1669:
+        call.isUsable()`, seen in autoupdate run `50274966308`.
     -   PR 83: deducing template arguments through deferred generic class
         calls.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`).

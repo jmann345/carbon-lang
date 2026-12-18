@@ -3161,10 +3161,17 @@ auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
 }
 
 auto IsImportedCppRecord(Context& context, SemIR::TypeId type_id) -> bool {
+  return GetImportedCppRecordDecl(context, type_id) != nullptr;
+}
+
+auto GetImportedCppRecordDecl(Context& context, SemIR::TypeId type_id)
+    -> clang::CXXRecordDecl* {
   auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
-  return class_type &&
-         GetImportedCppRecordDecl(
-             context, context.classes().Get(class_type->class_id)) != nullptr;
+  if (!class_type) {
+    return nullptr;
+  }
+  return GetImportedCppRecordDecl(context,
+                                  context.classes().Get(class_type->class_id));
 }
 
 }  // namespace Carbon::Check

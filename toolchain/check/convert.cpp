@@ -17,6 +17,7 @@
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/core_identifier.h"
+#include "toolchain/check/cpp/base_path.h"
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/sum_type.h"
@@ -1922,20 +1923,6 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
       get_default, is_partial ? nullptr : &dest_type);
 }
 
-// Represents an edge in the inheritance graph, created by a `base` declaration.
-struct InheritanceEdge {
-  // The class type of the class containing the `base` declaration.
-  SemIR::TypeId derived_type_id;
-  // The `base` declaration itself.
-  SemIR::InstId base_decl_id;
-  // The type of the `base` declaration.
-  SemIR::TypeId base_type_id;
-};
-
-// An inheritance path is a sequence of `InheritanceEdge`s, in order from
-// derived to base.
-using InheritancePath = llvm::SmallVector<InheritanceEdge>;
-
 // Try to complete the type if it's a class type or contains a class type. This
 // allows us to look up information about base and adapt relationships which are
 // defined in the class body.
@@ -1964,44 +1951,96 @@ static auto TryToCompleteClassType(Context& context, SemIR::TypeId type_id,
   return TryToCompleteType(context, type_id, loc_id);
 }
 
-// Computes the inheritance path from class `derived_id` to class `base_id`.
-// Returns nullopt if `derived_id` is not a class derived from `base_id`.
-static auto ComputeInheritancePath(Context& context, SemIR::LocId loc_id,
+// Returns whether an inheritance path can start at `derived_id`: it is a class
+// type, which is complete.
+static auto CanStartInheritancePath(Context& context, SemIR::LocId loc_id,
+                                    SemIR::TypeId derived_id) -> bool {
+  // Don't try to complete non-class types.
+  //
+  // TODO: Should we give an error when the class is incomplete? If we don't,
+  // and there is an inheritance path when the class is defined, we may have a
+  // coherence problem.
+  return context.types().Is<SemIR::ClassType>(derived_id) &&
+         TryToCompleteClassType(context, derived_id, loc_id);
+}
+
+// Appends to `path` the step from class `derived_id` through its `base`
+// declaration, and returns the base class type. Returns `None` if `derived_id`
+// is not a class with a base.
+static auto TryAppendBaseDeclStep(Context& context, SemIR::TypeId derived_id,
+                                  InheritancePath& path) -> SemIR::TypeId {
+  auto derived_class_type =
+      context.types().TryGetAs<SemIR::ClassType>(derived_id);
+  if (!derived_class_type) {
+    return SemIR::TypeId::None;
+  }
+  auto& derived_class = context.classes().Get(derived_class_type->class_id);
+  auto base_type_id = derived_class.GetBaseType(
+      context.sem_ir(), derived_class_type->specific_id);
+  if (!base_type_id.has_value()) {
+    return SemIR::TypeId::None;
+  }
+  auto base_decl =
+      context.insts().GetAs<SemIR::BaseDecl>(derived_class.base_id);
+  path.push_back({.derived_type_id = derived_id,
+                  .index = base_decl.index,
+                  .base_type_id = base_type_id});
+  return base_type_id;
+}
+
+// Computes the inheritance path from class `derived_id` to class `base_id`,
+// following only `base` declarations. Returns nullopt if there is none.
+static auto TryComputeBaseDeclPath(Context& context, SemIR::LocId loc_id,
                                    SemIR::TypeId derived_id,
                                    SemIR::TypeId base_id)
     -> std::optional<InheritancePath> {
-  if (!context.types().Is<SemIR::ClassType>(derived_id)) {
-    // Don't try to complete non-class types.
-    return std::nullopt;
-  }
   // We intend for NRVO to be applied to `result`. All `return` statements in
   // this function should `return result;`.
   std::optional<InheritancePath> result(std::in_place);
-  if (!TryToCompleteClassType(context, derived_id, loc_id)) {
-    // TODO: Should we give an error here? If we don't, and there is an
-    // inheritance path when the class is defined, we may have a coherence
-    // problem.
+  if (!CanStartInheritancePath(context, loc_id, derived_id)) {
     result = std::nullopt;
     return result;
   }
   while (derived_id != base_id) {
-    auto derived_class_type =
-        context.types().TryGetAs<SemIR::ClassType>(derived_id);
-    if (!derived_class_type) {
+    derived_id = TryAppendBaseDeclStep(context, derived_id, *result);
+    if (!derived_id.has_value()) {
       result = std::nullopt;
       break;
     }
-    auto& derived_class = context.classes().Get(derived_class_type->class_id);
-    auto base_type_id = derived_class.GetBaseType(
-        context.sem_ir(), derived_class_type->specific_id);
-    if (!base_type_id.has_value()) {
+  }
+  return result;
+}
+
+// Computes the inheritance path from class `derived_id` to class `base_id`.
+// Returns nullopt if `derived_id` is not a class derived from `base_id`. Steps
+// from a Carbon class follow its `base` declaration. When `base_id` and the
+// current class are both imported from C++, the steps follow the path that C++
+// finds, up to `base_id` or to a Carbon class exported to C++ on that path, so
+// a C++ class converts to a base that is not ambiguous and is reached without
+// virtual inheritance.
+static auto ComputeInheritancePath(Context& context, SemIR::LocId loc_id,
+                                   SemIR::TypeId derived_id,
+                                   SemIR::TypeId base_id)
+    -> std::optional<InheritancePath> {
+  // We intend for NRVO to be applied to `result`. All `return` statements in
+  // this function should `return result;`.
+  std::optional<InheritancePath> result(std::in_place);
+  if (!CanStartInheritancePath(context, loc_id, derived_id)) {
+    result = std::nullopt;
+    return result;
+  }
+  bool base_is_cpp = IsImportedCppRecord(context, base_id);
+  while (derived_id != base_id) {
+    if (base_is_cpp && IsImportedCppRecord(context, derived_id)) {
+      derived_id =
+          TryAppendCppBasePath(context, loc_id, derived_id, base_id, *result);
+    } else {
+      derived_id = TryAppendBaseDeclStep(context, derived_id, *result);
+    }
+    if (!derived_id.has_value()) {
       result = std::nullopt;
       break;
     }
-    result->push_back({.derived_type_id = derived_id,
-                       .base_decl_id = derived_class.base_id,
-                       .base_type_id = base_type_id});
-    derived_id = base_type_id;
   }
   return result;
 }
@@ -2021,13 +2060,12 @@ static auto ConvertDerivedToBase(Context& context, SemIR::LocId loc_id,
                    .second;
 
   // Add a series of `.base` accesses.
-  for (auto [_, base_id, base_type_id] : path) {
-    auto base_decl = context.insts().GetAs<SemIR::BaseDecl>(base_id);
+  for (auto [_, index, base_type_id] : path) {
     value_id = AddInst<SemIR::ClassElementAccess>(
         context, loc_id,
         {.type_id = GetQualifiedType(context, base_type_id, quals),
          .base_id = value_id,
-         .index = base_decl.index});
+         .index = index});
   }
   return value_id;
 }
@@ -4067,7 +4105,11 @@ auto UnsafeUndoConvert(Context& context, SemIR::LocId loc_id,
   // Preserve type qualifiers.
   auto quals =
       context.types().GetUnqualifiedTypeAndQualifiers(source_type_id).second;
-  auto path = ComputeInheritancePath(context, loc_id, type_id, source_type_id);
+  // A thunk for a virtual override undoes the conversion of its `self` to the
+  // class that declares the virtual function, which is found through
+  // `base_id`. Follow `base_id` here too: C++ can call that class an ambiguous
+  // base when a virtual base holds a second copy of it.
+  auto path = TryComputeBaseDeclPath(context, loc_id, type_id, source_type_id);
   CARBON_CHECK(path.has_value(),
                "only derived-to-base conversions can currently be undone");
 
@@ -4103,12 +4145,11 @@ auto UnsafeUndoConvert(Context& context, SemIR::LocId loc_id,
 
   auto result_id = expr_id;
   for (auto edge : llvm::reverse(*path)) {
-    auto base_decl = context.insts().GetAs<SemIR::BaseDecl>(edge.base_decl_id);
     result_id = AddInst<SemIR::EnclosingClassAccess>(
         context, loc_id,
         {.type_id = GetQualifiedType(context, edge.derived_type_id, quals),
          .element_id = result_id,
-         .index = base_decl.index});
+         .index = edge.index});
   }
 
   if (source_category == SemIR::ExprCategory::Value) {

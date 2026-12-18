@@ -34,7 +34,7 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 148 `dev/cpp-override-lowering` | Lowering a Carbon override whose vtable thunk converts back through an imported C++ class no longer crashes in `GetEnclosingAggregate` (action 6, PR 82 follow-up bug) | Design Gate pending |
+| PR 148 `dev/cpp-override-lowering` | Lowering a Carbon override whose vtable thunk converts back through an imported C++ class no longer crashes in `GetEnclosingAggregate` (action 6, PR 82 follow-up bug) | Code Review pending |
 
 Landed from 2026-12-15 to 2026-12-18: PRs 105 to 115 and 118 to 147 (merge
 commits in `git log --first-parent trunk`). The 14 pull requests opened from
@@ -116,12 +116,11 @@ closed unmerged; their work landed as PRs 118 to 120.
         for the steps it appends (Code Review round 3 of PR 145). PR 147
         fixed the crash, found then, in the C++ thunk export when a Carbon
         override reaches its C++ base through a `private` or ambiguous path.
-        Open: lowering that override still crashes, `cast<llvm::StructType>`
-        in `GetEnclosingAggregate` (`toolchain/lower/aggregate.cpp`), because
-        the vtable thunk converts back through an imported C++ class, which
-        lowers to a byte array (autoupdate run `50317421819`, `private`
-        base). A `public` intermediate class is expected to crash the same
-        way (read, not measured). Next lane, with the dropped lowering test.
+        PR 148 fixed the lowering crash that followed, when the override's
+        vtable thunk converts back through an imported C++ class. Open: a C++
+        base at a non-zero offset on that path still stops at a
+        `CARBON_FATAL` in `GetEnclosingAggregate`; the one way found by
+        reading is a polymorphic base after a base whose type does not map.
     -   PR 83: deducing template arguments through deferred generic class
         calls.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`).

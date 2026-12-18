@@ -34,7 +34,7 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 145 `dev/cpp-multiple-bases` | Derived-to-base conversion for a C++ class to any base reached through non-virtual inheritance alone, using Clang's base paths, with an ambiguous path rejected; un-SKIPs `interop/inherit_multiple_bases.carbon` (action 6, PR 82 slice 1) | Design Gate pending |
+| PR 145 `dev/cpp-multiple-bases` | Derived-to-base conversion for a C++ class to any base reached through non-virtual inheritance alone, using Clang's base paths, with an ambiguous path rejected; un-SKIPs `interop/inherit_multiple_bases.carbon` (action 6, PR 82 slice 1) | Design Gate approved; Code Review round 1 asked for changes, fix round 1 in review |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -119,7 +119,12 @@ unmerged; their work landed as PRs 118 to 120.
         (decision F-026).
     -   PR 82: C++ multiple, virtual and diamond inheritance conversions.
         Slice 1, bases reached without virtual inheritance, is PR 145
-        (decision F-031); conversion to a virtual base remains.
+        (decision F-031); conversion to a virtual base remains. Follow-up
+        bug: a Carbon class that extends a C++ class and overrides a virtual
+        function of a base that C++ finds ambiguous (`struct Y : P, virtual V`
+        with `P` and `V` both deriving from `X`) crashes in the C++ thunk
+        export, `CHECK failure at toolchain/check/cpp/export.cpp:1669:
+        call.isUsable()`, seen in autoupdate run `50274966308`.
     -   PR 83: deducing template arguments through deferred generic class
         calls.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`).

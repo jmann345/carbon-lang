@@ -137,3 +137,25 @@ fn ConvertEToP(p: Cpp.E*) -> Cpp.P* {
 fn ConvertEToB(p: Cpp.E*) -> Cpp.B* {
   return p;
 }
+
+// --- private_base.h
+
+struct A { int a; };
+struct B { int b; };
+struct C : private A, B {};
+
+// --- todo_fail_private_base.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "private_base.h";
+
+// TODO: C++ rejects this conversion outside `C`, because `A` is a private
+// base. Access is not checked yet.
+fn ConvertCToA(p: Cpp.C*) -> Cpp.A* {
+  return p;
+}
+
+fn ConvertCToB(p: Cpp.C*) -> Cpp.B* {
+  return p;
+}

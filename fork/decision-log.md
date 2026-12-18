@@ -379,4 +379,7 @@ deliberations are archived in git history at commit `cb7821735`.
 -   `Core.Negate` and the arithmetic `*With` interfaces, whose `Op` takes `self`
     by value, keep the prvalue object, where a Carbon value is a `const` object
     to C++. Not changed here.
+-   An enum imported from C++ is not a record, so it keeps the prvalue object,
+    and a non-member `E& operator++(E&)` still does not implement `Core.Inc` for
+    it in a generic. Not changed here.
 -   Prune when upstream models the object of these interfaces as an lvalue.

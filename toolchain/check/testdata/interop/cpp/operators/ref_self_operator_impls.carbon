@@ -85,8 +85,8 @@ fn Inc[T: Core.Inc](ref x: T) {
   ++x;
 }
 
-// The overloads declared `&` are selected, and their object is passed by
-// reference.
+// The overloads declared `&` are selected, with the object by reference;
+// lower/testdata/interop/cpp/operator_ref_self_impls.carbon shows both.
 fn F(ref p: Cpp.P, n: i32) {
   //@dump-sem-ir-begin
   AddAssign(ref p, n);

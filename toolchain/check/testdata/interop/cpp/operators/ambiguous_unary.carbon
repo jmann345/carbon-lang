@@ -372,7 +372,7 @@ struct P {
 };
 auto operator++(P&) -> P&;
 
-// Prefix `--`, both `const`, so that a prvalue `Q` binds both equally.
+// Prefix `--`, both `const`, so that a `Q` lvalue gets the same added `const`.
 struct Q {
   auto operator--() const -> const Q&;
 };

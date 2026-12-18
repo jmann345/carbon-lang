@@ -22,8 +22,8 @@ Last updated: 2026-12-18
 | Authoritative CI gate | GitHub-hosted `.github/workflows/fork_ci.yaml` (`Gate Result`); it is the only active workflow, the other 14 are `disabled_manually` (API, 2026-12-14) |
 | Branch protection (`trunk`) | Ruleset enabled (API, 2026-12-14): `Gate Result` required on an up-to-date branch, merge commits only, no deletion, no force push |
 | Pull-request policy | The size, age and in-flight caps of rulebook R4, checked by the lint job with the base revision's `fork/ci/check_pr_policy.py` |
-| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `236 PASS / 0 FAIL / 12 SKIP` over 248 programs, from the gate run `49777821893` on the head `4d7fc0f7e` of PR 122, whose tree `trunk` `a6aaeb358` merged unchanged (Bazel job `153353670901`, generated 2026-12-16T11:14:56Z, SHA-256 `24dfe0f2…`), read from the job log; the program added since the last refresh is PR 120's `interop/cpp_assign_template_diff.carbon` |
-| Measured on `trunk` `a6aaeb358` | `236 PASS / 0 FAIL / 12 SKIP` over 248 programs and 95 of 95 Bazel tests, in the gate run `49777821893` on the same tree (job `153353670901`, 2026-12-16); 51 of 56 gap-analysis bullets PASS |
+| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `237 PASS / 0 FAIL / 12 SKIP` over 249 programs, from the gate run `50219958137` on the head `be92ea7a3` of PR 141, whose tree `trunk` `42e40608d` merged unchanged (Bazel job `154885282969`, generated 2026-12-18T04:25:22Z, SHA-256 `24c735a2…`), read from the job log; the program added since the last refresh is PR 141's `error_handling/cpp_expected_header_api.carbon` |
+| Measured on `trunk` `42e40608d` | `237 PASS / 0 FAIL / 12 SKIP` over 249 programs and 95 of 95 Bazel tests, in the gate run `50219958137` on the same tree (job `154885282969`, 2026-12-18); 51 of 56 gap-analysis bullets PASS |
 | `deep-verify`, Linux | Green in run `49494340309` on `trunk` `9cd3a1c47` (job `152368466815`, 2026-12-15): ASan 88 of 88 tests, `-c opt` 55 of 55 tests, `--optimize=speed` conformance `229 / 0 / 14` |
 | `deep-verify`, macOS | Green in run `49229241459` on `trunk` `1e8949210`, the merge of PR 99 (job `151449003558`, 52 of 52 tests, 2026-12-14). No later `trunk` commit is measured: the macOS job got no hosted runner in run `49242727170` (two attempts), in run `49260265373` on `trunk` `6be1c8418` (job `151552205060`, cancelled) and in run `49494340309` on `trunk` `9cd3a1c47` (job `152368467406`, cancelled after 15 minutes with no step run) |
 | `autoupdate` | In use on pull-request branches. Since PR 108 (`5d09cf0bf`) the job also prints the patch, gzip-compressed and base64-encoded with its SHA-256, into the job log, and the Bazel job prints the scoreboard the same way, so a session that cannot download artifacts reads them from `actions/jobs/<id>/logs` (`fork/process.md`). The author applies the patch unedited |
@@ -34,7 +34,7 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 141 `dev/clangd-install-headers` | clangd-tidy on `toolchain/install/include/`: a `.clangd` block parses those headers as C++17 (they have no compile command, so clangd read `install/include/carbon/expected.h` as C and failed on any change to it); `expected.h` meets the repository's clang-tidy checks and loses its 2 Rulebook R5 citations, which batch 7 (PR 140) left for this fix; batch 8 of the R5 lane follows | Code Review 1 fixes pushed; Code Review 2 pending |
+| PR 142 `dev/scoreboard-after-141` | Tracked scoreboard refreshed to 237 PASS after PR 141 added a conformance program; STATUS baseline rows and landed list | Code Review pending |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -46,12 +46,12 @@ PR 122 (`a6aaeb358`), PR 123 (`3dad49397`), PR 124 (`dc6213110`), PR 125
 (`494e12b48`). Landed on 2026-12-17: PR 129 (`f790d388c`), PR 130 (`0a31f5506`),
 PR 131 (`d561db090`), PR 132 (`4174cfcb3`), PR 133 (`93952828a`), PR 134
 (`189ca70a4`), PR 135 (`0e56b5eba`), PR 136 (`fea2bf491`), PR 137 (`fc057d564`)
-and PR 138 (`ec1d533c3`). Landed on 2026-12-18: PR 139 (`251402aa3`) and PR
-140 (`4792e7ae8`). The 14 pull requests opened from 2026-12-01 to 2026-12-06
-(74, 75, 76, 79 to 88 and 90) were closed unmerged on 2026-12-15, past the
-168-hour age cap; work still wanted is cut again under the caps (action 6). PR
-116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were closed unmerged;
-their work landed as PRs 118 to 120.
+and PR 138 (`ec1d533c3`). Landed on 2026-12-18: PR 139 (`251402aa3`), PR 140
+(`4792e7ae8`) and PR 141 (`42e40608d`). The 14 pull requests opened from
+2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
+2026-12-15, past the 168-hour age cap; work still wanted is cut again under the
+caps (action 6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were
+closed unmerged; their work landed as PRs 118 to 120.
 
 ## Prioritized Next Actions
 

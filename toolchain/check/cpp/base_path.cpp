@@ -79,8 +79,8 @@ auto TryAppendCppBasePath(Context& context, SemIR::LocId loc_id,
     }
     auto next_type_id =
         ImportCppType(context, loc_id, element.Base->getType()).type_id;
-    auto index = TryFindCppBaseField(context, loc_id, step_type_id,
-                                     next_type_id);
+    auto index =
+        TryFindCppBaseField(context, loc_id, step_type_id, next_type_id);
     if (!index.has_value()) {
       return SemIR::TypeId::None;
     }

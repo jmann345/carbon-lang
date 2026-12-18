@@ -5,7 +5,7 @@
 // `Carbon::expected<T, E>`: the C++ view of an exported Carbon function's
 // `Core.Result(T, E)` return type, and `Carbon::Exception`: the C++ view of
 // `Cpp.Exception` (docs/design/error_handling.md, "Exporting fallible Carbon
-// functions: `Carbon::expected`"; decisions F-006h, D7, D8).
+// functions: `Carbon::expected`").
 //
 // This header requires only C++17 and is installed at
 // `<install root>/include/carbon/expected.h`, which the Carbon toolchain adds
@@ -30,7 +30,8 @@
 // at offset zero. Here `disc_` is that byte and `payload_` — a union of `T` and
 // `E` at offset `alignof(union)` — is the region. Every payload type Carbon
 // admits in 0.1 is a scalar (int, float, bool, pointer, or an adapter over one;
-// the SF-6 choice-payload bound), for which P == sizeof(union) and A ==
+// the choice payload restriction `IsInSliceChoicePayloadType` in
+// toolchain/check/type.h), for which P == sizeof(union) and A ==
 // alignof(union); the static assertions in `expected` pin exactly that, and
 // fail loudly if a future payload widening breaks the mirror.
 //
@@ -85,14 +86,14 @@ struct Exception {
   void* primary_;
 
   // Whether a C++ exception object is held.
-  constexpr bool has_exception() const { return primary_ != nullptr; }
+  constexpr auto has_exception() const -> bool { return primary_ != nullptr; }
 
 #if CARBON_EXPECTED_HAS_EXCEPTIONS
   // The held exception as a `std::exception_ptr`, or an empty pointer for a
   // foreign exception. Rethrowing the primary object and catching it is the
   // documented way to obtain an `exception_ptr` for it; libc++abi increments
   // the object's refcount on rethrow, so the pointer held here stays valid.
-  std::exception_ptr ptr() const {
+  auto ptr() const -> std::exception_ptr {
     if (primary_ == nullptr) {
       return std::exception_ptr();
     }
@@ -108,7 +109,7 @@ struct Exception {
   // Rethrows the held exception object with its original dynamic type.
   // `std::terminate()` for a foreign exception, which has no object to
   // rethrow (`__cxa_rethrow_primary_exception(nullptr)` is a no-op).
-  [[noreturn]] void rethrow() const {
+  [[noreturn]] auto rethrow() const -> void {
     if (primary_ != nullptr) {
       __cxxabiv1::__cxa_rethrow_primary_exception(primary_);
     }
@@ -116,15 +117,15 @@ struct Exception {
   }
 #endif
 
-  friend constexpr bool operator==(Exception lhs, Exception rhs) {
+  friend constexpr auto operator==(Exception lhs, Exception rhs) -> bool {
     return lhs.primary_ == rhs.primary_;
   }
-  friend constexpr bool operator!=(Exception lhs, Exception rhs) {
+  friend constexpr auto operator!=(Exception lhs, Exception rhs) -> bool {
     return !(lhs == rhs);
   }
 };
 
-static_assert(std::is_trivially_copyable<Exception>::value &&
+static_assert(std::is_trivially_copyable_v<Exception> &&
                   sizeof(Exception) == sizeof(void*),
               "Carbon::Exception must mirror `Cpp.Exception`'s pointer");
 
@@ -134,7 +135,7 @@ template <typename E>
 class unexpected {
  public:
   constexpr explicit unexpected(E error) : error_(error) {}
-  constexpr const E& error() const { return error_; }
+  constexpr auto error() const -> const E& { return error_; }
 
  private:
   E error_;
@@ -167,8 +168,8 @@ union Payload<void, E> {
 
 template <typename T>
 struct PayloadTypeCheck {
-  static_assert(std::is_trivially_copyable<T>::value &&
-                    std::is_trivially_destructible<T>::value,
+  static_assert(std::is_trivially_copyable_v<T> &&
+                    std::is_trivially_destructible_v<T>,
                 "a Carbon::expected payload type must be trivially copyable "
                 "and trivially destructible in 0.1 (docs/design/"
                 "error_handling.md, \"Exporting fallible Carbon functions\")");
@@ -200,13 +201,15 @@ class expected {
   expected() = default;
 
   // `Success(value)`.
+  // NOLINTNEXTLINE(google-explicit-constructor): Implicit, as in std::expected.
   constexpr expected(T value) : disc_(0), payload_(value) { CheckLayout(); }
   // `Failure(error)`.
+  // NOLINTNEXTLINE(google-explicit-constructor): Implicit, as in std::expected.
   constexpr expected(unexpected<E> error) : disc_(1), payload_(error, 0) {
     CheckLayout();
   }
 
-  constexpr bool has_value() const {
+  constexpr auto has_value() const -> bool {
     CheckLayout();
     return disc_ == 0;
   }
@@ -214,34 +217,37 @@ class expected {
 
   // Precondition: `has_value()`. Unlike `std::expected::value()`, this never
   // throws: the header is usable with exceptions disabled.
-  constexpr const T& value() const { return payload_.success; }
-  constexpr T& value() { return payload_.success; }
-  constexpr const T& operator*() const { return payload_.success; }
-  constexpr T& operator*() { return payload_.success; }
+  constexpr auto value() const -> const T& { return payload_.success; }
+  constexpr auto value() -> T& { return payload_.success; }
+  constexpr auto operator*() const -> const T& { return payload_.success; }
+  constexpr auto operator*() -> T& { return payload_.success; }
 
   // Precondition: `!has_value()`.
-  constexpr const E& error() const { return payload_.failure; }
-  constexpr E& error() { return payload_.failure; }
+  constexpr auto error() const -> const E& { return payload_.failure; }
+  constexpr auto error() -> E& { return payload_.failure; }
 
   template <typename U>
-  constexpr T value_or(U&& default_value) const {
+  constexpr auto value_or(U&& default_value) const -> T {
     return has_value() ? payload_.success
                        : static_cast<T>(std::forward<U>(default_value));
   }
 
-  friend constexpr bool operator==(const expected& lhs, const expected& rhs) {
+  friend constexpr auto operator==(const expected& lhs, const expected& rhs)
+      -> bool {
     if (lhs.disc_ != rhs.disc_) {
       return false;
     }
     return lhs.has_value() ? lhs.payload_.success == rhs.payload_.success
                            : lhs.payload_.failure == rhs.payload_.failure;
   }
-  friend constexpr bool operator!=(const expected& lhs, const expected& rhs) {
+  friend constexpr auto operator!=(const expected& lhs, const expected& rhs)
+      -> bool {
     return !(lhs == rhs);
   }
 
 #if defined(__cpp_lib_expected)
   // Conversions to and from the C++23 standard type.
+  // NOLINTNEXTLINE(google-explicit-constructor): Implicit, as in std::expected.
   expected(const std::expected<T, E>& other)
       : disc_(other.has_value() ? 0 : 1), payload_() {
     if (other.has_value()) {
@@ -250,6 +256,7 @@ class expected {
       payload_.failure = other.error();
     }
   }
+  // NOLINTNEXTLINE(google-explicit-constructor): Implicit, as in std::expected.
   operator std::expected<T, E>() const {
     if (has_value()) {
       return std::expected<T, E>(payload_.success);
@@ -260,14 +267,14 @@ class expected {
 
  private:
   // Pins the layout mirror described in the header comment.
-  static constexpr void CheckLayout() {
+  static constexpr auto CheckLayout() -> void {
     static_assert(offsetof(expected, payload_) == alignof(Payload),
                   "payload region must follow the discriminant byte padded to "
                   "the payload alignment");
     static_assert(sizeof(expected) == alignof(Payload) + sizeof(Payload),
                   "Carbon::expected must be exactly the discriminant padding "
                   "plus the payload region");
-    static_assert(std::is_trivially_copyable<expected>::value,
+    static_assert(std::is_trivially_copyable_v<expected>,
                   "Carbon::expected must be trivially copyable");
   }
 
@@ -291,44 +298,49 @@ class expected<void, E> {
   expected() = default;
 
   // `Success(())`.
-  static expected success() {
+  static auto success() -> expected {
     expected result;
     result.disc_ = 0;
     return result;
   }
   // `Failure(error)`.
+  // NOLINTNEXTLINE(google-explicit-constructor): Implicit, as in std::expected.
   constexpr expected(unexpected<E> error) : disc_(1), payload_(error, 0) {
     CheckLayout();
   }
 
-  constexpr bool has_value() const {
+  constexpr auto has_value() const -> bool {
     CheckLayout();
     return disc_ == 0;
   }
   constexpr explicit operator bool() const { return has_value(); }
-  constexpr void value() const {}
+  constexpr auto value() const -> void {}
 
   // Precondition: `!has_value()`.
-  constexpr const E& error() const { return payload_.failure; }
-  constexpr E& error() { return payload_.failure; }
+  constexpr auto error() const -> const E& { return payload_.failure; }
+  constexpr auto error() -> E& { return payload_.failure; }
 
-  friend constexpr bool operator==(const expected& lhs, const expected& rhs) {
+  friend constexpr auto operator==(const expected& lhs, const expected& rhs)
+      -> bool {
     if (lhs.disc_ != rhs.disc_) {
       return false;
     }
     return lhs.has_value() || lhs.payload_.failure == rhs.payload_.failure;
   }
-  friend constexpr bool operator!=(const expected& lhs, const expected& rhs) {
+  friend constexpr auto operator!=(const expected& lhs, const expected& rhs)
+      -> bool {
     return !(lhs == rhs);
   }
 
 #if defined(__cpp_lib_expected)
+  // NOLINTNEXTLINE(google-explicit-constructor): Implicit, as in std::expected.
   expected(const std::expected<void, E>& other)
       : disc_(other.has_value() ? 0 : 1), payload_() {
     if (!other.has_value()) {
       payload_.failure = other.error();
     }
   }
+  // NOLINTNEXTLINE(google-explicit-constructor): Implicit, as in std::expected.
   operator std::expected<void, E>() const {
     if (has_value()) {
       return std::expected<void, E>();
@@ -338,14 +350,14 @@ class expected<void, E> {
 #endif
 
  private:
-  static constexpr void CheckLayout() {
+  static constexpr auto CheckLayout() -> void {
     static_assert(offsetof(expected, payload_) == alignof(Payload),
                   "payload region must follow the discriminant byte padded to "
                   "the payload alignment");
     static_assert(sizeof(expected) == alignof(Payload) + sizeof(Payload),
                   "Carbon::expected must be exactly the discriminant padding "
                   "plus the payload region");
-    static_assert(std::is_trivially_copyable<expected>::value,
+    static_assert(std::is_trivially_copyable_v<expected>,
                   "Carbon::expected must be trivially copyable");
   }
 

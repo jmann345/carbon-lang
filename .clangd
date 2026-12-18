@@ -30,3 +30,19 @@ If:
 Diagnostics:
   Suppress:
     - undeclared_var_use
+
+---
+
+# Headers installed for C++ code that the toolchain compiles. No build rule
+# compiles them, so they have no compile command, and clangd borrows another
+# file's, which parsed `carbon/expected.h` as C with no C++ standard library.
+# These flags override the borrowed command's language (`c++-header`, as clangd
+# treats a header of a C++ file), standard (C++17, the level the headers
+# promise) and exceptions (off, as the build compiles C++), and remove its
+# `-stdlib` and `-nostdinc` flags so that a C++ standard library is found. Its
+# include paths and `-D` flags still apply.
+If:
+  PathMatch: toolchain/install/include/.*
+CompileFlags:
+  Add: [-xc++-header, -std=c++17, -fno-exceptions]
+  Remove: [-std=*, -stdlib=*, -nostdinc*]

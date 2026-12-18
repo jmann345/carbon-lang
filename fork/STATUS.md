@@ -34,7 +34,7 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 140 `dev/r5-comment-cleanup-7` | Rulebook R5: fork bookkeeping citations out of compiler comments, batch 7 (`handle_match.cpp` and `handle_pack_expansion.cpp` under `check/`); batches 1 to 6 were PRs 134 to 139; batch 8 takes `check/structural_conformance.cpp`, moved out of batch 7 by the size cap, and the leftovers named in the reviews; `install/include/carbon/expected.h` waits for a fix of the clangd-tidy job, which fails on any change to it | Code Review 1 fixes pushed; Code Review 2 pending |
+| PR 141 `dev/clangd-install-headers` | clangd-tidy on `toolchain/install/include/`: a `.clangd` block parses those headers as C++17 (they have no compile command, so clangd read `install/include/carbon/expected.h` as C and failed on any change to it); `expected.h` meets the repository's clang-tidy checks and loses its 2 Rulebook R5 citations, which batch 7 (PR 140) left for this fix; batch 8 of the R5 lane follows | Code Review 1 fixes pushed; Code Review 2 pending |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -46,11 +46,12 @@ PR 122 (`a6aaeb358`), PR 123 (`3dad49397`), PR 124 (`dc6213110`), PR 125
 (`494e12b48`). Landed on 2026-12-17: PR 129 (`f790d388c`), PR 130 (`0a31f5506`),
 PR 131 (`d561db090`), PR 132 (`4174cfcb3`), PR 133 (`93952828a`), PR 134
 (`189ca70a4`), PR 135 (`0e56b5eba`), PR 136 (`fea2bf491`), PR 137 (`fc057d564`)
-and PR 138 (`ec1d533c3`). Landed on 2026-12-18: PR 139 (`251402aa3`). The 14
-pull requests opened from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90)
-were closed unmerged on 2026-12-15, past the 168-hour age cap; work still wanted
-is cut again under the caps (action 6). PR 116 (closed 2026-12-15) and PR 117
-(closed 2026-12-16) were closed unmerged; their work landed as PRs 118 to 120.
+and PR 138 (`ec1d533c3`). Landed on 2026-12-18: PR 139 (`251402aa3`) and PR
+140 (`4792e7ae8`). The 14 pull requests opened from 2026-12-01 to 2026-12-06
+(74, 75, 76, 79 to 88 and 90) were closed unmerged on 2026-12-15, past the
+168-hour age cap; work still wanted is cut again under the caps (action 6). PR
+116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were closed unmerged;
+their work landed as PRs 118 to 120.
 
 ## Prioritized Next Actions
 

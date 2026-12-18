@@ -337,6 +337,7 @@ fails if this table is stale):
 | `error_handling/cpp_exceptions_fence_value_diff.carbon` | Error handling: C++ exception interop (-fno-except config, calling throwing C++, exporting Carbon errors as std::expected/exceptions) | differential |
 | `error_handling/cpp_exceptions_none_mode.carbon` | Error handling: C++ exception interop (-fno-except config, calling throwing C++, exporting Carbon errors as std::expected/exceptions) | run |
 | `error_handling/cpp_expected_export.carbon` | Error handling: C++ exception interop (-fno-except config, calling throwing C++, exporting Carbon errors as std::expected/exceptions) | run |
+| `error_handling/cpp_expected_header_api.carbon` | Error handling: C++ exception interop (-fno-except config, calling throwing C++, exporting Carbon errors as std::expected/exceptions) | run |
 | `error_handling/optional_try.carbon` | Error handling: dedicated control flow constructs | run |
 | `error_handling/question_generic_diff.carbon` | Error handling: dedicated control flow constructs | differential |
 | `error_handling/question_generic_thread_diff.carbon` | Error handling: dedicated control flow constructs | differential |

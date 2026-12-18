@@ -34,7 +34,7 @@ Last updated: 2026-12-17
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 138 `dev/r5-comment-cleanup-5` | Rulebook R5: fork bookkeeping citations out of compiler comments, batch 5 (7 of the 14 `.cpp` files directly under `check/` still with citations); batches 1 to 4 were PRs 134 to 137; later batches take the other 7 files and `install/` | Design Gate 1 `APPROVE`; Code Review 2 `REVISE` (fix round 1 of 2) |
+| PR 139 `dev/r5-comment-cleanup-6` | Rulebook R5: fork bookkeeping citations out of compiler comments, batch 6 (4 of the 7 `.cpp` files directly under `check/` still with citations); batches 1 to 5 were PRs 134 to 138; batch 7 takes the other 3 files and `install/` | Design Gate 1 approved; Code Review 1 pending |
 
 Landed on 2026-12-15: PR 107 (`9e397d44e`), PR 108 (`5d09cf0bf`), PR 105
 (`9cd3a1c47`), PR 106 (`ff7346992`), PR 110 (`27125a296`), PR 109 (`30ac10653`),
@@ -45,12 +45,12 @@ PR 122 (`a6aaeb358`), PR 123 (`3dad49397`), PR 124 (`dc6213110`), PR 125
 (`5f5f9fa0b`), PR 126 (`1c0f37a4e`), PR 127 (`0bdfd724b`) and PR 128
 (`494e12b48`). Landed on 2026-12-17: PR 129 (`f790d388c`), PR 130 (`0a31f5506`),
 PR 131 (`d561db090`), PR 132 (`4174cfcb3`), PR 133 (`93952828a`), PR 134
-(`189ca70a4`), PR 135 (`0e56b5eba`), PR 136 (`fea2bf491`) and PR 137
-(`fc057d564`). The 14 pull requests opened from 2026-12-01 to 2026-12-06 (74,
-75, 76, 79 to 88 and 90) were closed unmerged on 2026-12-15, past the 168-hour
-age cap; work still wanted is cut again under the caps (action 6). PR 116
-(closed 2026-12-15) and PR 117 (closed 2026-12-16) were closed unmerged; their
-work landed as PRs 118 to 120.
+(`189ca70a4`), PR 135 (`0e56b5eba`), PR 136 (`fea2bf491`), PR 137 (`fc057d564`)
+and PR 138 (`ec1d533c3`). The 14 pull requests opened from 2026-12-01 to
+2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on 2026-12-15,
+past the 168-hour age cap; work still wanted is cut again under the caps (action
+6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were closed
+unmerged; their work landed as PRs 118 to 120.
 
 ## Prioritized Next Actions
 

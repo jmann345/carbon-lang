@@ -201,7 +201,7 @@ static auto IsBuiltinWithTrivialDestruction(Context& context,
     case SemIR::IntLiteralType::Kind:
     case SemIR::IntType::Kind:
     case SemIR::PointerType::Kind:
-    // Fork (SC-1, fork/structural/plan.md D-SC-20): as a function type.
+    // Destroyed like a function type.
     case SemIR::StructuralRequirementType::Kind:
       // Trivially destructible.
       return true;
@@ -227,9 +227,8 @@ static auto HasWitnessForOneField(
   return has_witness ? DestroyFormat::NonTrivial : DestroyFormat::NoDestroy;
 }
 
-// Fork (OP-2, fork/optional2/plan.md D-OP2-3, fork design F-016): returns
-// whether destroying an adapter whose adapted type is `adapted_type_id` does
-// any work. An adapter declares no fields: its object is an object of the
+// Returns whether destroying an adapter whose adapted type is `adapted_type_id`
+// does any work. An adapter declares no fields: its object is an object of the
 // adapted type (docs/design/classes.md, "Adapters"), so it is destroyed as that
 // type is, and trivially exactly when that type is.
 static auto AdapterHasDestroyWork(Context& context,
@@ -257,9 +256,8 @@ static auto CanDestroyArray(Context& context, SemIR::LocId loc_id,
 // Returns true if `class_type` should impl `Destroy`. `query_is_symbolic` is
 // whether the QUERY constant is symbolic — the same
 // `query_self_const_id.is_symbolic()` fact `LookupSubobjectDestroyWitness`
-// branches on
-// to defer witness BUILDING, threaded down from the `CanDestroyType` entry so
-// that yes/no and build/defer key on one predicate (fork/b2/plan.md §2.2).
+// branches on to defer witness BUILDING, threaded down from the
+// `CanDestroyType` entry so that yes/no and build/defer key on one predicate.
 static auto CanDestroyClass(Context& context, SemIR::LocId loc_id,
                             SemIR::ClassType class_type,
                             const SemIR::CompleteTypeInfo& complete_info,
@@ -278,31 +276,30 @@ static auto CanDestroyClass(Context& context, SemIR::LocId loc_id,
     return DestroyFormat::NoDestroy;
   }
 
-  // Fork (W-071 discharge, fork/b2/plan.md §2.2): a `choice` specific under a
-  // symbolic query is destroyable, answered STRUCTURALLY rather than by the
-  // object-repr field walk below. The justification is SF-6's per-specific
-  // payload guarantee: every INSTANTIABLE specific of a payload-carrying
-  // choice passes the scalar payload allowlist (`IsInSliceChoicePayloadType`),
-  // enforced at monomorphization by the `CustomLayoutType` eval hook
-  // (`ChoicePayloadNotTrivialInSpecific`), so the elements the field walk
-  // would check are guaranteed destroyable in every specific that can
-  // actually exist. The walk itself cannot run here: under symbolic arguments
-  // the repr is the dependent-layout sentinel (or a partially substituted
-  // `CustomLayoutType`), which is exactly the walk that fails. The answer is
-  // `NonTrivial`, never `Trivial`: it is only ever consumed as a yes/no —
-  // `LookupSubobjectDestroyWitness` declines to BUILD a witness for symbolic
-  // selves,
-  // and each concrete monomorphization re-derives the real format from its
-  // concrete fields (the S1 admitted-exception adapter shape — a payload
-  // adapter with a user `Core.Destroy` impl — makes the concrete choice
-  // genuinely `NonTrivial`: the field walk finds the adapter's DECLARED
-  // witness through impl lookup, so a cached `Trivial` would be wrong for
-  // it). Concrete choice specifics take the unchanged field walk below.
+  // A `choice` specific under a symbolic query is destroyable, answered
+  // STRUCTURALLY rather than by the object-repr field walk below. The
+  // justification is the per-specific payload rule: every INSTANTIABLE specific
+  // of a payload-carrying choice passes the scalar payload allowlist
+  // (`IsInSliceChoicePayloadType`), checked at the definition in
+  // handle_choice.cpp and enforced at monomorphization by the
+  // `CustomLayoutType` eval hook (`ChoicePayloadNotTrivialInSpecific`), so the
+  // elements the field walk would check are guaranteed destroyable in every
+  // specific that can actually exist. The walk itself cannot run here: under
+  // symbolic arguments the repr is the dependent-layout sentinel (or a
+  // partially substituted `CustomLayoutType`), which is exactly the walk that
+  // fails. The answer is `NonTrivial`, never `Trivial`: it is only ever
+  // consumed as a yes/no — `LookupSubobjectDestroyWitness` declines to BUILD a
+  // witness for symbolic selves, and each concrete monomorphization re-derives
+  // the real format from its concrete fields (a payload adapter with a user
+  // `Core.Destroy` impl makes the concrete choice genuinely `NonTrivial`: the
+  // field walk finds the adapter's DECLARED witness through impl lookup, so a
+  // cached `Trivial` would be wrong for it). Concrete choice specifics take the
+  // unchanged field walk below.
   //
-  // W-071 revisit note: this structural trust is valid exactly while SF-6's
-  // per-specific allowlist holds and choice-payload destroy synthesis stays a
-  // placeholder (the `is_choice` and `CustomLayoutType` clauses of
-  // `MakeSubobjectDestroyOpBody`, D-UA-9). When SF-6 widens past trivially
+  // This structural trust is valid exactly while the per-specific allowlist
+  // holds and choice-payload destroy synthesis stays a placeholder (the
+  // `is_choice` and `CustomLayoutType` clauses of
+  // `MakeSubobjectDestroyOpBody`). When the allowlist widens past trivially
   // destructible payloads or real destroy synthesis lands, this clause must
   // become a real per-element witness check under the symbolic arguments — and
   // note the predicate keys on the ORIGINAL query constant while the class
@@ -333,7 +330,7 @@ static auto CanDestroyClass(Context& context, SemIR::LocId loc_id,
     return DestroyFormat::NoDestroy;
   }
 
-  // Fork (OP-2, D-OP2-3, F-016): an adapter is destroyed as its adapted type.
+  // An adapter is destroyed as its adapted type.
   if (class_info.adapt_id.has_value()) {
     return AdapterHasDestroyWork(context, object_repr_id)
                ? DestroyFormat::NonTrivial
@@ -495,11 +492,11 @@ static auto CanDestroyType(Context& context, SemIR::LocId loc_id,
     }
 
     case CARBON_KIND(SemIR::PackType pack_type): {
-      // Fork (VA-2, D-VA2-8): a pack segment of a tuple type whose arity a
-      // specific knows, such as the one element `⟬each T⟭` of `(... each T)`.
-      // Its elements are the tuple's elements, each destroyed by its own type,
-      // so it can be destroyed when an element of the scalar component's type
-      // can be: `each T`, a symbolic facet of the pack's facet type
+      // A pack segment of a tuple type whose arity a specific knows, such as
+      // the one element `⟬each T⟭` of `(... each T)`. Its elements are the
+      // tuple's elements, each destroyed by its own type, so it can be
+      // destroyed when an element of the scalar component's type can be:
+      // `each T`, a symbolic facet of the pack's facet type
       // (docs/design/variadics.md, "Iterative typechecking of pack
       // expansions"). The pack index and element this forms are in the
       // discarded block of `PrepareForHasWitness`.
@@ -554,40 +551,38 @@ static auto IsCoreInterfaceInFile(const SemIR::File& sem_ir,
 //     sem_ir/import_ir.cpp) — the identity import deduplication itself
 //     verifies (`VerifySameCanonicalImportIRInst`).
 // Divergences from the collection, both in the conservative (non-trivial)
-// direction: ALL import IRs are walked, a superset of its
-// orphan-rule-filtered `FindAssociatedImportIRs` set; and a symbolic impl
-// self that is NOT a class type (a blanket `impl forall [T: type] T as
-// Destroy`, local or imported) is treated as covering without a structure
-// match. A symbolic self that IS a class type — `impl forall [T] MyBox(T) as
-// Destroy`, or the prelude's in-class `impl as Destroy` of `Core.Buf(T)` —
-// is keyed on its class exactly like a concrete self: a specific of another
-// class is never this class, so it does not cover it. (Amended 2026-10-05,
-// SL-1 round 4: with the shortcut applied to EVERY symbolic self, `Buf(T)`'s
-// impl — in every file's import set through the prelude — put every class
-// outside the trivially-destructible set, `i32` included since it is the
-// class `Int(32)`, breaking the union field rule and the C++ export
-// predicate.) Known same-file ordering hole: an impl textually after the
-// class's first clang completion is not yet in the local store when this
-// scan runs, where real lookup would poison and diagnose the
-// use-before-declaration.
+// direction: ALL import IRs are walked, a superset of its orphan-rule-filtered
+// `FindAssociatedImportIRs` set; and a symbolic impl self that is NOT a class
+// type (a blanket `impl forall [T: type] T as Destroy`, local or imported) is
+// treated as covering without a structure match. A symbolic self that IS a
+// class type — `impl forall [T] MyBox(T) as Destroy`, or the prelude's in-class
+// `impl as Destroy` of `Core.Buf(T)` — is keyed on its class exactly like a
+// concrete self: a specific of another class is never this class, so it does
+// not cover it. Applying the shortcut to EVERY symbolic self would let
+// `Buf(T)`'s impl, which is in every file's import set through the prelude, put
+// every class outside the trivially-destructible set (`i32` included, since it
+// is the class `Int(32)`), breaking the union field rule and the C++ export
+// predicate. Known same-file ordering hole: an impl textually after the class's
+// first clang completion is not yet in the local store when this scan runs,
+// where real lookup would poison and diagnose the use-before-declaration.
 //
 // This is the EXPORT predicate's scan, deliberately broader than the destroy
 // lookup's own yield (`CanDestroyClass` → `HasClassKeyedImpl`, which keys on
 // the class and ignores blanket impls): a class covered by any user `Destroy`
-// impl, blanket or class-keyed, declares destruction work and stays out of
-// the trivially-destructible set, so the exported record's triviality is
-// identical across the defining and importing TUs. Since SL-1 a class-keyed
-// user impl is selected by destroy lookup and its `Op` runs at scope exit;
-// the synthesized `SubobjectDestroy.Op` of a choice or union holding such a
-// class is still a placeholder (D-UA-9's clauses in
+// impl, blanket or class-keyed, declares destruction work and stays out of the
+// trivially-destructible set, so the exported record's triviality is identical
+// across the defining and importing TUs. A class-keyed user impl is selected by
+// destroy lookup and its `Op` runs at scope exit; the synthesized
+// `SubobjectDestroy.Op` of a choice or union holding such a class is still a
+// placeholder (the `is_choice` and `CustomLayoutType` clauses in
 // `MakeSubobjectDestroyOpBody`), which runs no member destructors.
 // Returns true if `interface_id` in `sem_ir` is `Core.DestroyImpl`, the
-// declared-destructor interface since upstream 05a7ecbd3, which is not
-// a `CoreInterface` kind (the custom witness serves `SubobjectDestroy` only),
-// so unlike `IsCoreInterfaceInFile` there is no per-interface tag to read.
-// The name is compared as a string through the IR's OWN identifier store: a
-// `NameId` is an index into its compilation unit's `SharedValueStores`, so the
-// check unit's `CoreIdentifierCache` id means nothing in an imported IR.
+// declared-destructor interface, which is not a `CoreInterface` kind (the
+// custom witness serves `SubobjectDestroy` only), so unlike
+// `IsCoreInterfaceInFile` there is no per-interface tag to read. The name is
+// compared as a string through the IR's OWN identifier store: a `NameId` is an
+// index into its compilation unit's `SharedValueStores`, so the check unit's
+// `CoreIdentifierCache` id means nothing in an imported IR.
 static auto IsCoreDestroyImplInFile(const SemIR::File& sem_ir,
                                     SemIR::InterfaceId interface_id) -> bool {
   if (!interface_id.has_value()) {
@@ -937,11 +932,10 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
         if (class_info.is_choice) {
           return false;
         }
-        // A nested class field passes the same shape gate as the exported
-        // class itself (fork/f008/plan.md §2.2: nested classes qualify "under
-        // the same predicate"): a base, a vtable, or a dynamic/abstract class
-        // is not admitted here even where its destruction would reduce to its
-        // members'.
+        // A nested class field passes the same shape gate as the exported class
+        // itself (nested classes qualify under the same predicate): a base, a
+        // vtable, or a dynamic/abstract class is not admitted here even where
+        // its destruction would reduce to its members'.
         if (!HasTrivialClassShapeForExport(class_info)) {
           return false;
         }
@@ -1094,15 +1088,14 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
           break;
         }
         if (class_info.is_choice) {
-          // Fork (D-UA-9, W-083): a choice's repr fields
-          // (`ChoiceDiscriminant`, `ChoicePayload`) are not scope members, so
-          // the field walk below cannot name them; payload destructors do not
-          // run — placeholder semantics preserved. TODO: choice-payload
-          // destroy synthesis (D-UA-15 residue).
+          // A choice's repr fields (`ChoiceDiscriminant`, `ChoicePayload`) are
+          // not scope members, so the field walk below cannot name them;
+          // payload destructors do not run, as a placeholder. TODO:
+          // choice-payload destroy synthesis.
           return;
         }
-        // Fork (OP-2, D-OP2-3, F-016): an adapter is destroyed as its adapted
-        // type, by that type's `SelfDestruct` on `self` converted to it.
+        // An adapter is destroyed as its adapted type, by that type's
+        // `SelfDestruct` on `self` converted to it.
         if (auto adapted_type_id = class_info.GetAdaptedType(
                 context.sem_ir(), class_type.specific_id);
             adapted_type_id.has_value()) {
@@ -1138,11 +1131,12 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
         break;
       }
       case CARBON_KIND(SemIR::CustomLayoutType custom_layout_type): {
-        // Fork (D-UA-9, W-083): a native custom-layout type is a choice
-        // payload region or a union representation; its fields are restricted
-        // to trivially destructible types (SF-6 allowlist, D-UN-2), so nothing
-        // runs — placeholder semantics preserved. TODO: choice-payload destroy
-        // synthesis (D-UA-15).
+        // A native custom-layout type is a choice payload region or a union
+        // representation. A union's fields are trivially destructible
+        // (docs/design/unions.md, "Field rules in 0.1"); a choice payload's
+        // types pass the payload allowlist (`IsInSliceChoicePayloadType`).
+        // Nothing runs for either, as a placeholder. TODO: choice-payload
+        // destroy synthesis.
         (void)custom_layout_type;
         return;
       }
@@ -1475,7 +1469,7 @@ auto BuildPrimitiveCopyWitness(
 
 // Returns the custom witness to use for copying a choice type or a native
 // `union`, or nullopt for every other self so that classes, tuples, and
-// primitives keep their landed behavior. See `LookupCustomWitness`. Mirrors
+// primitives keep their existing behavior. See `LookupCustomWitness`. Mirrors
 // `LookupSubobjectDestroyWitness` below.
 //
 // Unions (docs/design/unions.md, "Initialization and assignment"): because
@@ -1489,28 +1483,26 @@ auto BuildPrimitiveCopyWitness(
 // Core.Copy` written inside a union body (the custom-witness dispatch
 // precedes candidate-impl iteration).
 //
-// Fork (W-075, fork/w075/plan.md §2): every definable choice is trivially
-// copyable — the SF-6 slice-1 fence rejects any payload "that is not
-// trivially copyable and destructible"
-// (check/testdata/choice/fail_todo_nontrivial_payload.carbon) and enforces
-// the same allowlist per specific at monomorphization — so a choice self is
+// Every definable choice is trivially copyable — the payload check rejects any
+// payload "that is not trivially copyable and destructible"
+// (check/testdata/choice/fail_todo_nontrivial_payload.carbon) and enforces the
+// same allowlist per specific at monomorphization — so a choice self is
 // answered with a primitive-copy witness, the sanctioned C++-enum pattern
 // (cpp/impl_lookup.cpp `BuildCopyWitness`: "it's an enum ... Perform a
 // primitive copy"). Classes stay fenced behind the `is_choice` predicate:
 // upstream is undecided on class copyability
 // (check/testdata/var/fail_not_copyable.carbon).
 //
-// Because the custom-witness dispatch precedes candidate-impl iteration at
-// both call sites (impl_lookup.cpp: "Only consider candidates when a custom
-// witness didn't apply"), this witness SHADOWS a user out-of-line
-// `impl <choice> as Core.Copy` — the declared SF-1 consequence, the same
-// posture `Destroy` already has for choices; pinned by
-// check/testdata/choice/alternative_copy.carbon.
+// Because the custom-witness dispatch precedes candidate-impl iteration at both
+// call sites (impl_lookup.cpp: "Only consider candidates when a custom witness
+// didn't apply"), this witness SHADOWS a user out-of-line
+// `impl <choice> as Core.Copy` — the same posture `Destroy` already has for
+// choices; pinned by check/testdata/choice/alternative_copy.carbon.
 //
-// W-071-style revisit note (plan §5 R-3): the triviality argument — concrete
-// and symbolic alike — is valid exactly while the SF-6 fence holds. When
-// SF-6 widens past trivially copyable payloads, this must become a real
-// per-payload Copy walk, like destroy's field walk.
+// The triviality argument — concrete and symbolic alike — is valid exactly
+// while the payload check holds. When it widens past trivially copyable
+// payloads, this must become a real per-payload Copy walk, like destroy's field
+// walk.
 static auto LookupChoiceCopyWitness(
     Context& context, SemIR::LocId loc_id,
     SemIR::ConstantId query_self_const_id,
@@ -1534,8 +1526,7 @@ static auto LookupChoiceCopyWitness(
     // The choice can be copied, but we shouldn't make a witness right now: a
     // symbolic self defers building to each concrete monomorphization — the
     // same posture as `LookupSubobjectDestroyWitness` and `CanDestroyClass`'s
-    // choice
-    // clause, justified by the same SF-6 per-specific payload guarantee.
+    // choice clause, justified by the same per-specific payload rule.
     return SemIR::InstId::None;
   }
 
@@ -1814,16 +1805,15 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
                          bool build_witness) -> std::optional<SemIR::InstId> {
   switch (core_interface) {
     case SemIR::CoreInterface::Copy:
-      // Fork (W-075, W-009): choice types and native unions take a
-      // synthesized primitive-copy witness; every other self answers nullopt,
-      // leaving the TODO below in place for upstream's own
-      // copy/move/conversion work.
+      // Choice types and native unions take a synthesized primitive-copy
+      // witness; every other self answers nullopt, leaving the TODO below in
+      // place for upstream's own copy/move/conversion work.
       return LookupChoiceCopyWitness(context, loc_id, query_self_const_id,
                                      query_specific_interface, build_witness);
     case SemIR::CoreInterface::UnformedInit:
-      // Fork (W-009): native unions implement `UnformedInit` through an
-      // empty custom witness; every other self answers nullopt, so the
-      // prelude's own `UnformedInit` impls keep their landed behavior.
+      // Native unions implement `UnformedInit` through an empty custom witness;
+      // every other self answers nullopt, so the prelude's own `UnformedInit`
+      // impls keep their existing behavior.
       return LookupUnionUnformedInitWitness(
           context, loc_id, query_self_const_id, query_specific_interface,
           build_witness);

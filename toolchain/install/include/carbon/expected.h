@@ -209,7 +209,7 @@ class expected {
     CheckLayout();
   }
 
-  constexpr bool has_value() const {
+  constexpr auto has_value() const -> bool {
     CheckLayout();
     return disc_ == 0;
   }

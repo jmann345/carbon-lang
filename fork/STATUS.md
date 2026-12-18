@@ -34,9 +34,9 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 147 `dev/cpp-override-base-access` | A Carbon override of a virtual function of a C++ base that the overriding class cannot reach by C++'s rules (a `private` base, or an ambiguous one) no longer crashes the C++ thunk export (action 6, PR 82 follow-up bug) | Code Review pending |
+| PR 148 `dev/cpp-override-lowering` | Lowering a Carbon override whose vtable thunk converts back through an imported C++ class no longer crashes in `GetEnclosingAggregate` (action 6, PR 82 follow-up bug) | Design Gate pending |
 
-Landed from 2026-12-15 to 2026-12-18: PRs 105 to 115 and 118 to 146 (merge
+Landed from 2026-12-15 to 2026-12-18: PRs 105 to 115 and 118 to 147 (merge
 commits in `git log --first-parent trunk`). The 14 pull requests opened from
 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
 2026-12-15, past the 168-hour age cap; work still wanted is cut again under the

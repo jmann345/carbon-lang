@@ -30,11 +30,12 @@ import library "opt";
 fn F(o: OptInt) -> i32 {
   match (o) {
     case .Some(m: i32) => { return m; }
-    // CHECK:STDERR:        ╭─┤ fail_var_after_payload_binding.carbon:[[@LINE+12]]:5
+    // CHECK:STDERR:        ╭─┤ fail_var_after_payload_binding.carbon:[[@LINE+13]]:5
     // CHECK:STDERR:        │     case .Some(m: i32) => { return m; }
     // CHECK:STDERR:        ·     ──┬─
     // CHECK:STDERR:        ·       ╰──┤ pattern is fully covered by this prior arm
     // CHECK:STDERR:        ·          │ [MatchCaseNeverMatchesPriorArm]
+    // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     case var .Some(n: i32) => { n = n + 1; return n; }
     // CHECK:STDERR:        ·     ┳━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: `case` pattern never matches; every value it can match is
@@ -56,11 +57,12 @@ import library "opt";
 fn F(o: OptInt) -> i32 {
   match (o) {
     case var .Some(n: i32) => { n = n + 1; return n; }
-    // CHECK:STDERR:        ╭─┤ fail_constant_after_var.carbon:[[@LINE+12]]:5
+    // CHECK:STDERR:        ╭─┤ fail_constant_after_var.carbon:[[@LINE+13]]:5
     // CHECK:STDERR:        │     case var .Some(n: i32) => { n = n + 1; return n; }
     // CHECK:STDERR:        ·     ──┬─
     // CHECK:STDERR:        ·       ╰──┤ pattern is fully covered by this prior arm
     // CHECK:STDERR:        ·          │ [MatchCaseNeverMatchesPriorArm]
+    // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     case .Some(5) => { return 5; }
     // CHECK:STDERR:        ·     ┳━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: `case` pattern never matches; every value it can match is
@@ -136,11 +138,12 @@ import library "opt";
 fn F(o: OptInt, g: bool) -> i32 {
   match (o) {
     case .Some(m: i32) => { return m; }
-    // CHECK:STDERR:        ╭─┤ fail_guarded_var_after_payload_binding.carbon:[[@LINE+12]]:5
+    // CHECK:STDERR:        ╭─┤ fail_guarded_var_after_payload_binding.carbon:[[@LINE+13]]:5
     // CHECK:STDERR:        │     case .Some(m: i32) => { return m; }
     // CHECK:STDERR:        ·     ──┬─
     // CHECK:STDERR:        ·       ╰──┤ pattern is fully covered by this prior arm
     // CHECK:STDERR:        ·          │ [MatchCaseNeverMatchesPriorArm]
+    // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     case var .Some(n: i32) if (g) => { n = n + 1; return n; }
     // CHECK:STDERR:        ·     ┳━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: `case` pattern never matches; every value it can match is

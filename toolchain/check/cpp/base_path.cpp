@@ -4,8 +4,6 @@
 
 #include "toolchain/check/cpp/base_path.h"
 
-#include <utility>
-
 #include "clang/AST/ASTContext.h"
 #include "clang/AST/CXXInheritance.h"
 #include "clang/AST/DeclCXX.h"
@@ -15,18 +13,15 @@
 
 namespace Carbon::Check {
 
-// Finds the `base` field of the layout of the C++ class `derived_type_id` that
-// holds its base subobject of class `base_decl`. Returns the field's position
-// and type, or `None` for both when there is no such field, as for a base whose
-// type import did not map.
+// Finds the `base` field of the layout of the C++ class `derived_type_id` whose
+// type is `base_type_id`, and returns its position, or `None` when there is no
+// such field, as for a base whose type import did not map.
 static auto TryFindCppBaseField(Context& context, SemIR::LocId loc_id,
                                 SemIR::TypeId derived_type_id,
-                                const clang::CXXRecordDecl* base_decl)
-    -> std::pair<SemIR::ElementIndex, SemIR::TypeId> {
-  std::pair<SemIR::ElementIndex, SemIR::TypeId> none = {
-      SemIR::ElementIndex::None, SemIR::TypeId::None};
+                                SemIR::TypeId base_type_id)
+    -> SemIR::ElementIndex {
   if (!TryToCompleteType(context, derived_type_id, loc_id)) {
-    return none;
+    return SemIR::ElementIndex::None;
   }
   auto class_type = context.types().GetAs<SemIR::ClassType>(derived_type_id);
   auto repr_id = context.classes()
@@ -34,44 +29,39 @@ static auto TryFindCppBaseField(Context& context, SemIR::LocId loc_id,
                      .GetObjectRepr(context.sem_ir(), class_type.specific_id);
   auto layout = context.types().TryGetAs<SemIR::CustomLayoutType>(repr_id);
   if (!layout) {
-    return none;
+    return SemIR::ElementIndex::None;
   }
   for (auto [i, field] :
        llvm::enumerate(context.struct_type_fields().Get(layout->fields_id))) {
-    if (field.name_id != SemIR::NameId::Base) {
-      continue;
-    }
-    auto field_type_id =
-        context.types().GetTypeIdForTypeInstId(field.type_inst_id);
-    auto* field_decl = GetImportedCppRecordDecl(context, field_type_id);
-    if (field_decl &&
-        field_decl->getCanonicalDecl() == base_decl->getCanonicalDecl()) {
-      return {SemIR::ElementIndex(i), field_type_id};
+    if (field.name_id == SemIR::NameId::Base &&
+        context.types().GetTypeIdForTypeInstId(field.type_inst_id) ==
+            base_type_id) {
+      return SemIR::ElementIndex(i);
     }
   }
-  return none;
+  return SemIR::ElementIndex::None;
 }
 
 auto TryAppendCppBasePath(Context& context, SemIR::LocId loc_id,
                           SemIR::TypeId derived_type_id,
                           SemIR::TypeId base_type_id, InheritancePath& path)
-    -> bool {
+    -> SemIR::TypeId {
   auto* derived_decl = GetImportedCppRecordDecl(context, derived_type_id);
   auto* base_decl = GetImportedCppRecordDecl(context, base_type_id);
   if (!derived_decl || !base_decl ||
       !TryToCompleteType(context, derived_type_id, loc_id)) {
-    return false;
+    return SemIR::TypeId::None;
   }
   derived_decl = derived_decl->getDefinition();
   if (!derived_decl) {
-    return false;
+    return SemIR::TypeId::None;
   }
 
   clang::CXXBasePaths paths(/*FindAmbiguities=*/true, /*RecordPaths=*/true,
                             /*DetectVirtual=*/false);
   if (!derived_decl->isDerivedFrom(base_decl, paths) ||
       paths.isAmbiguous(context.ast_context().getCanonicalTagType(base_decl))) {
-    return false;
+    return SemIR::TypeId::None;
   }
 
   // A base that is not ambiguous has one subobject. When more than one path
@@ -80,20 +70,26 @@ auto TryAppendCppBasePath(Context& context, SemIR::LocId loc_id,
   auto step_type_id = derived_type_id;
   for (const auto& element : paths.front()) {
     if (element.Base->isVirtual()) {
-      return false;
+      return SemIR::TypeId::None;
     }
-    auto [index, next_type_id] =
-        TryFindCppBaseField(context, loc_id, step_type_id,
-                            element.Base->getType()->getAsCXXRecordDecl());
+    if (!IsImportedCppRecord(context, step_type_id)) {
+      // A Carbon class exported to C++. The caller follows its `base`
+      // declaration from here.
+      return step_type_id;
+    }
+    auto next_type_id =
+        ImportCppType(context, loc_id, element.Base->getType()).type_id;
+    auto index = TryFindCppBaseField(context, loc_id, step_type_id,
+                                     next_type_id);
     if (!index.has_value()) {
-      return false;
+      return SemIR::TypeId::None;
     }
     path.push_back({.derived_type_id = step_type_id,
                     .index = index,
                     .base_type_id = next_type_id});
     step_type_id = next_type_id;
   }
-  return true;
+  return step_type_id;
 }
 
 }  // namespace Carbon::Check

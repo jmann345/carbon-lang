@@ -26,16 +26,18 @@ struct InheritanceEdge {
 // derived to base.
 using InheritancePath = llvm::SmallVector<InheritanceEdge>;
 
-// Appends to `path` the steps from `derived_type_id` to `base_type_id`, both
-// classes, structs or unions imported from C++, as C++ finds them. Returns
-// false, possibly after appending some steps, unless `base_type_id` is a base
-// of `derived_type_id` that is not ambiguous and is reached through non-virtual
-// inheritance alone, and every step is a base subobject that import gave a
-// field. Access is not checked.
+// Appends to `path` the steps from `derived_type_id` toward `base_type_id`,
+// both classes, structs or unions imported from C++, along the path that C++
+// finds. Returns `None`, possibly after appending some steps, unless
+// `base_type_id` is a base of `derived_type_id` that is not ambiguous and is
+// reached through non-virtual inheritance alone, and every step from a C++
+// class is a base subobject that import gave a field. Otherwise returns
+// `base_type_id`, or the first Carbon class on the path, whose `base`
+// declaration the caller follows next. Access is not checked.
 auto TryAppendCppBasePath(Context& context, SemIR::LocId loc_id,
                           SemIR::TypeId derived_type_id,
                           SemIR::TypeId base_type_id, InheritancePath& path)
-    -> bool;
+    -> SemIR::TypeId;
 
 }  // namespace Carbon::Check
 

@@ -1990,8 +1990,9 @@ static auto TryAppendBaseDeclStep(Context& context, SemIR::TypeId derived_id,
 
 // Computes the inheritance path from class `derived_id` to class `base_id`,
 // following only `base` declarations. Returns nullopt if there is none.
-static auto ComputeBaseDeclPath(Context& context, SemIR::LocId loc_id,
-                                SemIR::TypeId derived_id, SemIR::TypeId base_id)
+static auto TryComputeBaseDeclPath(Context& context, SemIR::LocId loc_id,
+                                   SemIR::TypeId derived_id,
+                                   SemIR::TypeId base_id)
     -> std::optional<InheritancePath> {
   // We intend for NRVO to be applied to `result`. All `return` statements in
   // this function should `return result;`.
@@ -2012,10 +2013,11 @@ static auto ComputeBaseDeclPath(Context& context, SemIR::LocId loc_id,
 
 // Computes the inheritance path from class `derived_id` to class `base_id`.
 // Returns nullopt if `derived_id` is not a class derived from `base_id`. Steps
-// from a Carbon class follow its `base` declaration. Once both ends are classes
-// imported from C++, the rest of the path follows C++'s base paths, so it
-// reaches any base that is not ambiguous and is reached without virtual
-// inheritance.
+// from a Carbon class follow its `base` declaration. When `base_id` and the
+// current class are both imported from C++, the steps follow the path that C++
+// finds, up to `base_id` or to a Carbon class exported to C++ on that path, so
+// a C++ class converts to a base that is not ambiguous and is reached without
+// virtual inheritance.
 static auto ComputeInheritancePath(Context& context, SemIR::LocId loc_id,
                                    SemIR::TypeId derived_id,
                                    SemIR::TypeId base_id)
@@ -2027,16 +2029,14 @@ static auto ComputeInheritancePath(Context& context, SemIR::LocId loc_id,
     result = std::nullopt;
     return result;
   }
+  bool base_is_cpp = IsImportedCppRecord(context, base_id);
   while (derived_id != base_id) {
-    if (IsImportedCppRecord(context, derived_id) &&
-        IsImportedCppRecord(context, base_id)) {
-      if (!TryAppendCppBasePath(context, loc_id, derived_id, base_id,
-                                *result)) {
-        result = std::nullopt;
-      }
-      break;
+    if (base_is_cpp && IsImportedCppRecord(context, derived_id)) {
+      derived_id =
+          TryAppendCppBasePath(context, loc_id, derived_id, base_id, *result);
+    } else {
+      derived_id = TryAppendBaseDeclStep(context, derived_id, *result);
     }
-    derived_id = TryAppendBaseDeclStep(context, derived_id, *result);
     if (!derived_id.has_value()) {
       result = std::nullopt;
       break;
@@ -4109,7 +4109,7 @@ auto UnsafeUndoConvert(Context& context, SemIR::LocId loc_id,
   // class that declares the virtual function, which is found through
   // `base_id`. Follow `base_id` here too: C++ can call that class an ambiguous
   // base when a virtual base holds a second copy of it.
-  auto path = ComputeBaseDeclPath(context, loc_id, type_id, source_type_id);
+  auto path = TryComputeBaseDeclPath(context, loc_id, type_id, source_type_id);
   CARBON_CHECK(path.has_value(),
                "only derived-to-base conversions can currently be undone");
 

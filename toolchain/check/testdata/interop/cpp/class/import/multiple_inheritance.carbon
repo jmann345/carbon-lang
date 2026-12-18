@@ -159,3 +159,33 @@ fn ConvertCToA(p: Cpp.C*) -> Cpp.A* {
 fn ConvertCToB(p: Cpp.C*) -> Cpp.B* {
   return p;
 }
+
+// --- cpp_extends_carbon_extends_cpp.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct X { int x; };
+''';
+
+base class W {
+  extend base: Cpp.X;
+}
+
+inline Cpp '''
+struct D : Carbon::W {};
+''';
+
+fn ConvertDToW(p: Cpp.D*) -> W* {
+  return p;
+}
+
+fn ConvertDToX(p: Cpp.D*) -> Cpp.X* {
+  return p;
+}
+
+fn ReadDX(d: Cpp.D) -> i32 {
+  return d.x;
+}

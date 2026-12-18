@@ -136,7 +136,8 @@ static auto GetElementOffset(FunctionContext& context,
   if (object_repr.file->types().Is<SemIR::CustomLayoutType>(
           object_repr.type_id)) {
     // For custom layout types, such as imported C++ classes, the LLVM type is
-    // an array of i8, and the element index is already the byte offset.
+    // an array of i8. `GetElementIndex` returns the element's byte offset,
+    // which is also its index into that array.
     return GetElementIndex(object_repr, idx);
   }
   auto* llvm_object_type =

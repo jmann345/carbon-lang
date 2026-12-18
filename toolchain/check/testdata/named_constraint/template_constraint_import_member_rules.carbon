@@ -64,6 +64,28 @@ class P {
 
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
+// CHECK:STDERR:        ╭─┤ fail_private.carbon:[[@LINE+22]]:31
+// CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
+// CHECK:STDERR:        · ──────────────────────┬──────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+// CHECK:STDERR:        │
+// CHECK:STDERR: ->     │ fn Test(p: P) -> i32 { return CallGet(p); }
+// CHECK:STDERR:        ·                               ┳━━━━━━━━━
+// CHECK:STDERR:        ·                               ┗━━┫ error: cannot convert type `P` into type
+// CHECK:STDERR:        ·                               │  ┃        implementing `HasGet`
+// CHECK:STDERR:        ·                               │  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                               ╰────┤ member `Get` of type `P` is private here
+// CHECK:STDERR:        ·                                    │ and cannot satisfy template constraint
+// CHECK:STDERR:        ·                                    │ `HasGet`
+// CHECK:STDERR:        ·                                    │ [StructuralMemberInaccessible]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ a.carbon
+// CHECK:STDERR:        │   fn Get(self) -> i32;
+// CHECK:STDERR:        ·   ──────────┬─────────
+// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn Test(p: P) -> i32 { return CallGet(p); }
 
 // --- fail_alias_of_requirement.carbon
@@ -77,6 +99,28 @@ class R {
 
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
+// CHECK:STDERR:        ╭─┤ fail_alias_of_requirement.carbon:[[@LINE+22]]:31
+// CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
+// CHECK:STDERR:        · ──────────────────────┬──────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+// CHECK:STDERR:        │
+// CHECK:STDERR: ->     │ fn Test(r: R) -> i32 { return CallGet(r); }
+// CHECK:STDERR:        ·                               ┳━━━━━━━━━
+// CHECK:STDERR:        ·                               ┗━━┫ error: cannot convert type `R` into type
+// CHECK:STDERR:        ·                               │  ┃        implementing `HasGet`
+// CHECK:STDERR:        ·                               │  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                               ╰────┤ name `Get` in type `R` refers to a
+// CHECK:STDERR:        ·                                    │ requirement of template constraint
+// CHECK:STDERR:        ·                                    │ `HasGet`, not to a member of the type
+// CHECK:STDERR:        ·                                    │ [StructuralMemberIsRequirement]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ a.carbon
+// CHECK:STDERR:        │   fn Get(self) -> i32;
+// CHECK:STDERR:        ·   ──────────┬─────────
+// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn Test(r: R) -> i32 { return CallGet(r); }
 
 // --- fail_member_signature_error.carbon
@@ -85,6 +129,13 @@ library "[[@TEST_NAME]]";
 import library "a";
 
 class E {
+  // CHECK:STDERR:        ╭─┤ fail_member_signature_error.carbon:[[@LINE+7]]:26
+  // CHECK:STDERR: ->     │   fn Get(unused self) -> Undefined { return 1; }
+  // CHECK:STDERR:        ·                          ━━━━┳━━━━
+  // CHECK:STDERR:        ·                              ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                 ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn Get(unused self) -> Undefined { return 1; }
 }
 

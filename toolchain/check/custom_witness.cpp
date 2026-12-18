@@ -299,8 +299,8 @@ static auto CanDestroyClass(Context& context, SemIR::LocId loc_id,
   // This structural trust is valid exactly while the per-specific allowlist
   // holds and choice-payload destroy synthesis stays a placeholder (the
   // `is_choice` and `CustomLayoutType` clauses of
-  // `MakeSubobjectDestroyOpBody`). When the allowlist widens past scalar
-  // payloads and adapters over them or real destroy synthesis lands, this
+  // `MakeSubobjectDestroyOpBody`). When the allowlist widens past what
+  // `IsInSliceChoicePayloadType` admits or real destroy synthesis lands, this
   // clause must become a real per-element witness check under the symbolic
   // arguments — and note the predicate keys on the ORIGINAL query constant
   // while the class dispatch keys on the canonical facet-or-type value:

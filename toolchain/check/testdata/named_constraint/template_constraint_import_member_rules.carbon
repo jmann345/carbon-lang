@@ -69,7 +69,7 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 // CHECK:STDERR:        · ──────────────────────┬──────────────────────
 // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
 // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
-// CHECK:STDERR:        │
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Test(p: P) -> i32 { return CallGet(p); }
 // CHECK:STDERR:        ·                               ┳━━━━━━━━━
 // CHECK:STDERR:        ·                               ┗━━┫ error: cannot convert type `P` into type
@@ -104,7 +104,7 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 // CHECK:STDERR:        · ──────────────────────┬──────────────────────
 // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
 // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
-// CHECK:STDERR:        │
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Test(r: R) -> i32 { return CallGet(r); }
 // CHECK:STDERR:        ·                               ┳━━━━━━━━━
 // CHECK:STDERR:        ·                               ┗━━┫ error: cannot convert type `R` into type

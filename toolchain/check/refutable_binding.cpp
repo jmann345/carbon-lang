@@ -41,7 +41,7 @@ auto BeginRefutableBinding(Context& context, Parse::NodeId introducer_node_id)
 
   // Record the refutable context: the scrutinee's type, unknown until the
   // form's initializer is checked (`match` fills it right away), and the
-  // introducer node, which the engine's slice-gate diagnostics are pinned
+  // introducer node, which the `case`-pattern TODO diagnostics are pinned
   // to.
   context.match_case_stack().push_back(
       {.scrutinee_type_id = SemIR::TypeId::None,
@@ -167,7 +167,7 @@ auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
   // (`IsSupportedScrutineeType`). The temporary
   // cleanup handling below stays trivially correct for every shape as a type
   // property, not a syntactic one: integer and bool values have no `destroy`
-  // functions, an in-slice choice's payloads are restricted to trivially
+  // functions, a supported choice's payloads are restricted to trivially
   // copyable and destructible types when the choice's representation is
   // completed (see handle_choice.cpp), so its destruction is a no-op, and a
   // tuple or struct of such members destroys trivially too.

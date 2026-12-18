@@ -61,11 +61,11 @@ class Slice(T: Copy & Destroy) {
 
 impl forall [T: Copy & Destroy] Slice(T) as UnformedInit {}
 
-// `IndirectIndexWith(i64)` (upstream 6d80ceb58): `Ref` returns `ref T`, so
-// `s[i]` is a durable reference and `s[i] = v` writes through; `IndexWith(i64)`
-// comes from index.carbon's blanket `final` impl. Subscripts are `i64`: an
-// integer literal converts at the index expression
-// (check/handle_index.cpp, the literal-subscript rule). Not a blanket
+// `IndirectIndexWith(i64)`: `Ref` returns `ref T`, so `s[i]` is a durable
+// reference and `s[i] = v` writes through; `IndexWith(i64)` comes from
+// index.carbon's blanket `final` impl. Subscripts are `i64`: an integer literal
+// converts at the index expression (check/handle_index.cpp, the
+// literal-subscript rule). Not a blanket
 // `IndirectIndexWith(U: ImplicitAs(i64))` impl: for `U = IntLiteral` its `Ref`
 // would apply a compile-time-only conversion to a runtime `subscript`. `final`,
 // so that in a generic body `s[i]` on a `Slice(T)` has type `T` — a symbolic

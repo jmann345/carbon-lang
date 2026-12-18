@@ -779,7 +779,8 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
   // integer-, tuple-, or struct-scrutinee `match` is exhaustive without a
   // `default` arm; an unguarded alternative-pattern arm covers its alternative
   // only when its payload tree is wholly irrefutable — a refutable payload such
-  // as `.Some(42)` records nothing (pattern_matching.md:589-594); an unguarded
+  // as `.Some(42)` records nothing (docs/design/pattern_matching.md,
+  // "Refutability, overlap, usefulness, and exhaustiveness"); an unguarded
   // constant arm on a bool scrutinee covers its value, recorded as 0/1
   // (`SemIR::BoolValue`), the way an alternative's discriminant records —
   // `bool` is treated like a choice type whose alternatives are `false` and
@@ -904,8 +905,8 @@ auto HandleParseNode(Context& context, Parse::MatchCaseGuardStartId node_id)
 // failure edge (which leaves the arm's scope). Destroy insts cannot sit inside
 // a block's `BranchIf` + `Branch` terminator sequence, so when the arm owns
 // cleanups — on-demand `var` case-binding storage is the first such object —
-// the failure edge gets its own block; a cleanup-free failure edge keeps the
-// existing two-terminator shape byte-for-byte. Pops the current block and
+// the failure edge gets its own block; a cleanup-free failure edge ends in the
+// two-terminator `BranchIf` + `Branch` sequence. Pops the current block and
 // leaves the body block pushed.
 static auto BranchOnGuard(Context& context, Parse::NodeId node_id,
                           SemIR::LocId guard_loc_id, SemIR::InstId cond_id,

@@ -153,11 +153,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CLegs__carbon_thunk.Dog.Main(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !75 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Dog.Legs.call.vtable = load ptr, ptr %self, align 8, !dbg !78
-// CHECK:STDOUT:   %Dog.Legs.call = getelementptr ptr, ptr %Dog.Legs.call.vtable, i32 1, !dbg !78
-// CHECK:STDOUT:   %Dog.Legs.call.memptr.virtualfn = load ptr, ptr %Dog.Legs.call, align 8, !dbg !78
-// CHECK:STDOUT:   %Dog.Legs.call1 = call i32 %Dog.Legs.call.memptr.virtualfn(ptr %self), !dbg !78
-// CHECK:STDOUT:   store i32 %Dog.Legs.call1, ptr %_, align 4, !dbg !78
+// CHECK:STDOUT:   %Dog.Legs.call = call i32 @_CLegs.Dog.Main(ptr %self), !dbg !78
+// CHECK:STDOUT:   store i32 %Dog.Legs.call, ptr %_, align 4, !dbg !78
 // CHECK:STDOUT:   ret void, !dbg !78
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -472,11 +469,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CLegs__carbon_thunk.Dog.Main(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !175 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Dog.Legs.call.vtable = load ptr, ptr %self, align 8, !dbg !179
-// CHECK:STDOUT:   %Dog.Legs.call = getelementptr ptr, ptr %Dog.Legs.call.vtable, i32 1, !dbg !179
-// CHECK:STDOUT:   %Dog.Legs.call.memptr.virtualfn = load ptr, ptr %Dog.Legs.call, align 8, !dbg !179
-// CHECK:STDOUT:   %Dog.Legs.call1 = call i32 %Dog.Legs.call.memptr.virtualfn(ptr %self), !dbg !179
-// CHECK:STDOUT:   store i32 %Dog.Legs.call1, ptr %_, align 4, !dbg !178
+// CHECK:STDOUT:   %Dog.Legs.call = call i32 @_CLegs.Dog.Main(ptr %self), !dbg !179
+// CHECK:STDOUT:   store i32 %Dog.Legs.call, ptr %_, align 4, !dbg !178
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

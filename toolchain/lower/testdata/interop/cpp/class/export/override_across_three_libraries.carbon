@@ -181,11 +181,8 @@ fn CallV2(v: V2*) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CK__carbon_thunk.Z.Main(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !70 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Z.K.call.vtable = load ptr, ptr %self, align 8, !dbg !73
-// CHECK:STDOUT:   %Z.K.call = getelementptr ptr, ptr %Z.K.call.vtable, i32 2, !dbg !73
-// CHECK:STDOUT:   %Z.K.call.memptr.virtualfn = load ptr, ptr %Z.K.call, align 8, !dbg !73
-// CHECK:STDOUT:   %Z.K.call1 = call i32 %Z.K.call.memptr.virtualfn(ptr %self), !dbg !73
-// CHECK:STDOUT:   store i32 %Z.K.call1, ptr %_, align 4, !dbg !73
+// CHECK:STDOUT:   %Z.K.call = call i32 @_CK.Z.Main(ptr %self), !dbg !73
+// CHECK:STDOUT:   store i32 %Z.K.call, ptr %_, align 4, !dbg !73
 // CHECK:STDOUT:   ret void, !dbg !73
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -412,11 +409,8 @@ fn CallV2(v: V2*) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CK__carbon_thunk.Z.Main(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !115 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Z.K.call.vtable = load ptr, ptr %self, align 8, !dbg !119
-// CHECK:STDOUT:   %Z.K.call = getelementptr ptr, ptr %Z.K.call.vtable, i32 2, !dbg !119
-// CHECK:STDOUT:   %Z.K.call.memptr.virtualfn = load ptr, ptr %Z.K.call, align 8, !dbg !119
-// CHECK:STDOUT:   %Z.K.call1 = call i32 %Z.K.call.memptr.virtualfn(ptr %self), !dbg !119
-// CHECK:STDOUT:   store i32 %Z.K.call1, ptr %_, align 4, !dbg !118
+// CHECK:STDOUT:   %Z.K.call = call i32 @_CK.Z.Main(ptr %self), !dbg !119
+// CHECK:STDOUT:   store i32 %Z.K.call, ptr %_, align 4, !dbg !118
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -819,11 +813,8 @@ fn CallV2(v: V2*) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CK__carbon_thunk.Z.Main(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !239 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Z.K.call.vtable = load ptr, ptr %self, align 8, !dbg !243
-// CHECK:STDOUT:   %Z.K.call = getelementptr ptr, ptr %Z.K.call.vtable, i32 2, !dbg !243
-// CHECK:STDOUT:   %Z.K.call.memptr.virtualfn = load ptr, ptr %Z.K.call, align 8, !dbg !243
-// CHECK:STDOUT:   %Z.K.call1 = call i32 %Z.K.call.memptr.virtualfn(ptr %self), !dbg !243
-// CHECK:STDOUT:   store i32 %Z.K.call1, ptr %_, align 4, !dbg !242
+// CHECK:STDOUT:   %Z.K.call = call i32 @_CK.Z.Main(ptr %self), !dbg !243
+// CHECK:STDOUT:   store i32 %Z.K.call, ptr %_, align 4, !dbg !242
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

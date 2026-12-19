@@ -228,10 +228,7 @@ fn DoThing() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_Cother_func__carbon_thunk.Derived.Main(ptr noundef nonnull align 8 dereferenceable(12) %self) #4 !dbg !78 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Derived.other_func.call.vtable = load ptr, ptr %self, align 8, !dbg !80
-// CHECK:STDOUT:   %Derived.other_func.call = getelementptr ptr, ptr %Derived.other_func.call.vtable, i32 2, !dbg !80
-// CHECK:STDOUT:   %Derived.other_func.call.memptr.virtualfn = load ptr, ptr %Derived.other_func.call, align 8, !dbg !80
-// CHECK:STDOUT:   call void %Derived.other_func.call.memptr.virtualfn(ptr %self), !dbg !80
+// CHECK:STDOUT:   call void @_Cother_func.Derived.Main(ptr %self), !dbg !80
 // CHECK:STDOUT:   ret void, !dbg !80
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

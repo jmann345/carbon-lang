@@ -862,6 +862,7 @@ static auto CallsThroughCppVtable(const SemIR::File& sem_ir,
 
 static auto HandleVirtualCall(FunctionContext& context,
                               llvm::ArrayRef<llvm::Value*> args,
+                              const SemIR::File& function_file,
                               const SemIR::Function& function,
                               const FunctionInfo& function_info)
     -> llvm::CallInst* {
@@ -880,7 +881,7 @@ static auto HandleVirtualCall(FunctionContext& context,
   auto* pointer_type =
       llvm::PointerType::get(context.llvm_context(), /* address space */ 0);
   llvm::Value* virtual_fn;
-  if (CallsThroughCppVtable(context.sem_ir(), function)) {
+  if (CallsThroughCppVtable(function_file, function)) {
     // Use absolute vtables for clang interop - the itanium vtable contains
     // function pointers.
     auto* virtual_function_pointer_address = context.builder().CreateGEP(
@@ -1040,7 +1041,8 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
       call = context.builder().CreateCall(llvm_callee, args);
     }
   } else {
-    call = HandleVirtualCall(context, args, function, *function_info);
+    call = HandleVirtualCall(context, args, *callee.file, function,
+                             *function_info);
   }
 
   context.SetLocal(inst_id, call);

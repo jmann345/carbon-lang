@@ -1016,6 +1016,13 @@ static auto BuildClassDefinition(Context& context,
         continue;
       }
       const auto* method_decl = vtable_component.getFunctionDecl();
+      // An override whose return type needs adjusting also fills the slot of
+      // the function it overrides, through a thunk. Keep each function only at
+      // its own slot.
+      if (vtable_context.getMethodVTableIndex(method_decl) != vtable.size()) {
+        vtable.push_back(SemIR::InstId::None);
+        continue;
+      }
       vtable.push_back(ImportCppFunctionDecl(
           context, SemIR::LocId(import_ir_inst_id),
           const_cast<clang::CXXMethodDecl*>(method_decl),

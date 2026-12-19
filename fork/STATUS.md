@@ -34,7 +34,7 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 151 `dev/cpp-vtable-layout` | A Carbon class whose vtable comes from a C++ base numbers its slots as C++ does and is called through that vtable, in its own library and in others; destroying its C++ base no longer recurses (action 6, PR 82 follow-up bugs) | Design Gate pending |
+| PR 151 `dev/cpp-vtable-layout` | A Carbon class whose vtable comes from a C++ base numbers its slots as C++ does and is called through that vtable, in its own library and in others; destroying its C++ base no longer recurses (action 6, PR 82 follow-up bugs) | Code Review round 1 fixes |
 
 Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115 and 118 to 149 (merge
 commits in `git log --first-parent trunk`). The 14 pull requests opened from

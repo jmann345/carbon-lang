@@ -238,17 +238,6 @@ library "[[@TEST_NAME]]";
 import Cpp library "virtual_inheritance.h";
 
 fn Convert(p: Cpp.VirtB*) -> Cpp.VirtA* {
-  // CHECK:STDERR:        ╭─┤ use_virtual_inheritance.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `VirtB*` to
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.VirtA*`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.VirtB*` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.VirtA*)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return p;
 }
 
@@ -277,32 +266,10 @@ library "[[@TEST_NAME]]";
 import Cpp library "diamond.h";
 
 fn ConvertBA(p: Cpp.DiamondB*) -> Cpp.DiamondA* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `DiamondB*` to
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.DiamondA*`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.DiamondB*` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.DiamondA*)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertCA(p: Cpp.DiamondC*) -> Cpp.DiamondA* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `DiamondC*` to
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.DiamondA*`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.DiamondC*` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.DiamondA*)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return p;
 }
 

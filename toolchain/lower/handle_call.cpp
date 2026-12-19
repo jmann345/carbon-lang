@@ -834,6 +834,32 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
   CARBON_FATAL("Unsupported builtin call.");
 }
 
+// Returns whether a virtual call to `function` reads an Itanium-compatible C++
+// vtable rather than a Carbon relative vtable. A class keeps its base's vtable
+// layout, so this holds both for a C++ method and for a Carbon function of a
+// class whose vtable comes from a C++ base.
+static auto CallsThroughCppVtable(const SemIR::File& sem_ir,
+                                  const SemIR::Function& function) -> bool {
+  if (const auto* clang_decl =
+          sem_ir.clang_decls().Lookup(function.first_decl_id());
+      clang_decl && clang_decl->is_imported) {
+    return true;
+  }
+  auto class_decl = sem_ir.insts().TryGetAs<SemIR::ClassDecl>(
+      sem_ir.name_scopes().Get(function.parent_scope_id).inst_id());
+  if (!class_decl) {
+    return false;
+  }
+  const auto& class_info = sem_ir.classes().Get(class_decl->class_id);
+  if (!class_info.vtable_decl_id.has_value()) {
+    return false;
+  }
+  auto vtable_decl = sem_ir.insts().TryGetAs<SemIR::VtableDecl>(
+      sem_ir.constant_values().GetConstantInstId(class_info.vtable_decl_id));
+  return vtable_decl &&
+         !sem_ir.vtables().Get(vtable_decl->vtable_id).carbon_native_vtable;
+}
+
 static auto HandleVirtualCall(FunctionContext& context,
                               llvm::ArrayRef<llvm::Value*> args,
                               const SemIR::Function& function,
@@ -854,9 +880,7 @@ static auto HandleVirtualCall(FunctionContext& context,
   auto* pointer_type =
       llvm::PointerType::get(context.llvm_context(), /* address space */ 0);
   llvm::Value* virtual_fn;
-  const auto* clang_decl =
-      context.sem_ir().clang_decls().Lookup(function.first_decl_id());
-  if (clang_decl && clang_decl->is_imported) {
+  if (CallsThroughCppVtable(context.sem_ir(), function)) {
     // Use absolute vtables for clang interop - the itanium vtable contains
     // function pointers.
     auto* virtual_function_pointer_address = context.builder().CreateGEP(

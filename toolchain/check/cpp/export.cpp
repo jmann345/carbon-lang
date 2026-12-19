@@ -2219,6 +2219,10 @@ static auto HasAnyAbstractMethods(Context& context,
   const auto& vtable = context.vtables().Get(vtable_id);
   for (auto virtual_fn_id :
        context.inst_blocks().Get(vtable.virtual_functions_id)) {
+    // A C++ vtable has holes, such as for destructors.
+    if (!virtual_fn_id.has_value()) {
+      continue;
+    }
     auto virtual_fn = DecomposeVirtualFunction(context.sem_ir(), virtual_fn_id,
                                                class_specific_id);
     if (context.functions().Get(virtual_fn.function_id).virtual_modifier ==

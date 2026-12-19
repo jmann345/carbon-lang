@@ -3593,7 +3593,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   auto new_vtable_id = resolver.local_vtables().Add(
       {{.class_id = class_id,
         .virtual_functions_id =
-            resolver.local_inst_blocks().Add(lazy_virtual_functions)}});
+            resolver.local_inst_blocks().Add(lazy_virtual_functions),
+        .carbon_native_vtable = import_vtable.carbon_native_vtable}});
 
   return ResolveResult::Deduplicated<SemIR::VtableDecl>(
       resolver, {.type_id = GetPointerType(resolver.local_context(),

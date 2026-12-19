@@ -864,7 +864,9 @@ static auto CallsThroughCppVtable(const SemIR::File& sem_ir,
   if (!vtable_decl) {
     return false;
   }
-  return !class_file->vtables().Get(vtable_decl->vtable_id).carbon_native_vtable;
+  return !class_file->vtables()
+              .Get(vtable_decl->vtable_id)
+              .carbon_native_vtable;
 }
 
 static auto HandleVirtualCall(FunctionContext& context,

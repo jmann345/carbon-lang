@@ -49,3 +49,12 @@ fn Run() -> i32 {
   LegsHere(&d);
   return LegsOf(&d);
 }
+
+// --- caller.carbon
+library "caller";
+
+import library "animals";
+
+fn LegsThere(d: Dog*) -> i32 {
+  return d->Legs();
+}

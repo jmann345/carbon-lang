@@ -2740,22 +2740,12 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       continue;
     }
 
-    FunctionInfo target(context, fn_type->function_id, callee_fn, record_decl,
+    FunctionInfo target(context, fn_type->function_id, fn_type->specific_id,
+                        callee_fn, record_decl,
                         /*export_as_constructor=*/false);
     target.operator_kind = op_kind;
     target.callee_inst_id = callee_inst_id;
     target.thunk_parent_scope_id = class_info.scope_id;
-    if (fn_type->specific_id.has_value()) {
-      target.return_type_id = target.function.GetDeclaredReturnType(
-          context.sem_ir(), fn_type->specific_id);
-      if (target.self_param) {
-        target.self_param->type_id = class_type_id;
-      }
-      for (auto& param : target.explicit_params) {
-        param.type_id = GetScrutineeTypeInSpecific(
-            context, param.pattern_inst_id, fn_type->specific_id);
-      }
-    }
     target.returns_self_ref =
         spec->returns_self_ref && target.return_type_id == SemIR::TypeId::None;
 

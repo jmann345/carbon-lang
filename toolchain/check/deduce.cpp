@@ -277,7 +277,7 @@ static auto TryUnwrapCallActionSplice(Context& context, SemIR::InstId inst_id)
     }
     auto action = context.insts().Get(splice->inst_id);
     if (auto call = action.TryAs<SemIR::CallAction>()) {
-      return *call;
+      return call;
     }
     if (auto conv = action.TryAs<SemIR::ConvertToValueAction>()) {
       inst_id = conv->inst_id;

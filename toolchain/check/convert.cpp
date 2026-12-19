@@ -4121,6 +4121,11 @@ auto UnsafeUndoConvert(Context& context, SemIR::LocId loc_id,
   // `base_id`. Follow `base_id` here too: C++ can call that class an ambiguous
   // base when a virtual base holds a second copy of it.
   auto path = TryComputeBaseDeclPath(context, loc_id, type_id, source_type_id);
+  if (!path) {
+    // A C++ class with several bases has no `base_id` to follow; take the path
+    // that C++ finds instead, as the conversion being undone did.
+    path = ComputeInheritancePath(context, loc_id, type_id, source_type_id);
+  }
   CARBON_CHECK(path.has_value(),
                "only derived-to-base conversions can currently be undone");
 

@@ -158,7 +158,7 @@ fn Use(h: TBox(i32)*) -> i32 {
 // --- core_int.carbon
 library "[[@TEST_NAME]]";
 
-fn Bits[template N: Core.IntLiteral()](unused x: Core.Int(N)) -> i32 {
+fn Bits[template N: Core.IntLiteral](unused x: Core.Int(N)) -> i32 {
   return 1;
 }
 

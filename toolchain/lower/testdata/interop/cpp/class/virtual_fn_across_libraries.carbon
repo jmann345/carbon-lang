@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/destroy.carbon
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/int.carbon
 // EXTRA-ARGS: --clang-arg=-fno-exceptions
 //
 // AUTOUPDATE
@@ -25,7 +25,7 @@ import Cpp library "animal.h";
 
 base class Dog {
   extend base: Cpp.Animal;
-  override fn sound(unused self) -> i32 { return 2; }
+  override fn sound(unused ref self) -> i32 { return 2; }
   virtual fn Legs(unused self) -> i32 { return 3; }
 }
 
@@ -48,7 +48,7 @@ import library "animals";
 
 class Puppy {
   extend base: Dog;
-  override fn sound(unused self) -> i32 { return 5; }
+  override fn sound(unused ref self) -> i32 { return 5; }
   override fn Legs(unused self) -> i32 { return 6; }
 }
 

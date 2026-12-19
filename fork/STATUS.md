@@ -22,8 +22,8 @@ Last updated: 2026-12-19
 | Authoritative CI gate | GitHub-hosted `.github/workflows/fork_ci.yaml` (`Gate Result`); it is the only active workflow, the other 14 are `disabled_manually` (API, 2026-12-14) |
 | Branch protection (`trunk`) | Ruleset enabled (API, 2026-12-14): `Gate Result` required on an up-to-date branch, merge commits only, no deletion, no force push |
 | Pull-request policy | The size, age and in-flight caps of rulebook R4, checked by the lint job with the base revision's `fork/ci/check_pr_policy.py` |
-| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `241 PASS / 0 FAIL / 11 SKIP` over 252 programs, from the gate run `50478335535` on the head `d4ff78bdb` of PR 151, whose tree `trunk` `266a48431` merged unchanged (Bazel job `155754931914`, generated 2026-12-19T11:25:40Z, SHA-256 `65362b11…`), read from the job log; the change since the last refresh is PR 151's three new programs `interop/cpp_virtual_new_carbon_virtual.carbon`, `interop/cpp_virtual_destructor_slots.carbon` and `interop/cpp_virtual_destructor_of_base.carbon`, which pass |
-| Measured on `trunk` `266a48431` | `241 PASS / 0 FAIL / 11 SKIP` over 252 programs and 95 of 95 Bazel tests, in the gate run `50478335535` on the same tree (job `155754931914`, 2026-12-19); 51 of 56 gap-analysis bullets PASS |
+| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `243 PASS / 0 FAIL / 11 SKIP` over 254 programs, from the gate run `50512821104` on the head `8840465d6` of PR 153, whose tree `trunk` `63be3b651` merged unchanged (Bazel job `155860975104`, generated 2026-12-19T17:15:12Z, SHA-256 `78072f00…`), read from the job log; the change since the last refresh is PR 153's two new programs `interop/inherit_virtual_base.carbon` and `interop/inherit_virtual_base_paths.carbon`, which pass |
+| Measured on `trunk` `63be3b651` | `243 PASS / 0 FAIL / 11 SKIP` over 254 programs and 95 of 95 Bazel tests, in the gate run `50512821104` on the same tree (job `155860975104`, 2026-12-19); 51 of 56 gap-analysis bullets PASS |
 | `deep-verify`, Linux | Green in run `49494340309` on `trunk` `9cd3a1c47` (job `152368466815`, 2026-12-15): ASan 88 of 88 tests, `-c opt` 55 of 55 tests, `--optimize=speed` conformance `229 / 0 / 14` |
 | `deep-verify`, macOS | Green in run `49229241459` on `trunk` `1e8949210`, the merge of PR 99 (job `151449003558`, 52 of 52 tests, 2026-12-14). No later `trunk` commit is measured: the macOS job got no hosted runner in run `49242727170` (two attempts), in run `49260265373` on `trunk` `6be1c8418` (job `151552205060`, cancelled) and in run `49494340309` on `trunk` `9cd3a1c47` (job `152368467406`, cancelled after 15 minutes with no step run) |
 | `autoupdate` | In use on pull-request branches. Since PR 108 (`5d09cf0bf`) the job also prints the patch, gzip-compressed and base64-encoded with its SHA-256, into the job log, and the Bazel job prints the scoreboard the same way, so a session that cannot download artifacts reads them from `actions/jobs/<id>/logs` (`fork/process.md`). The author applies the patch unedited |
@@ -34,9 +34,9 @@ Last updated: 2026-12-19
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 153 `dev/cpp-virtual-base` | Conversion of a C++ class to a base reached through virtual inheritance, through a function that Clang builds, so the offset is read from the object's vtable (action 6, PR 82 slice 2) | Code Review round 2 fixes |
+| PR 154 `dev/scoreboard-after-153` | Tracked scoreboard refreshed to 243 PASS after PR 153 added two conformance programs; STATUS baseline rows and landed list | Code Review pending |
 
-Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115, 118 to 149, 151 and 152
+Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115, 118 to 149 and 151 to 153
 (merge commits in `git log --first-parent trunk`). The 14 pull requests opened
 from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged
 on 2026-12-15, past the 168-hour age cap; work still wanted is cut again under
@@ -109,8 +109,8 @@ unmerged on 2026-12-19 after its Design Gate; its work is redone as PR 151.
         (decision F-026).
     -   PR 82: C++ multiple, virtual and diamond inheritance conversions.
         Slice 1, bases reached without virtual inheritance, landed as PR 145
-        (decision F-031); slice 2, a public path through a virtual base, is
-        PR 153 (F-032). Open: a virtual path through a Carbon class exported
+        (decision F-031); slice 2, a public path through a virtual base, landed
+        as PR 153 (F-032). Open: a virtual path through a Carbon class exported
         to C++, and a lowering case that re-enters Clang's base paths after
         such a class (`struct D : Carbon::W`, with `W` extending `Cpp.C` and
         `C : A, B`, converting `D*` to `B*`; Code Review round 3 of PR 145

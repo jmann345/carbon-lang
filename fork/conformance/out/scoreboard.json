@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-19T11:25:40.007282+00:00",
+  "generated": "2026-12-19T17:15:12.073071+00:00",
   "toolchain": "/home/runner/work/_temp/conformance-toolchain/carbon_toolchain-0.0.0-0.dev/lib/carbon/carbon-busybox",
   "extra_compile_args": [
     "--verify-llvm-ir"
   ],
-  "elapsed_seconds": 125.5,
+  "elapsed_seconds": 92.5,
   "totals": {
-    "PASS": 241,
+    "PASS": 243,
     "COMPILE-FAIL": 0,
     "LINK-FAIL": 0,
     "RUN-FAIL": 0,
@@ -1268,6 +1268,22 @@
       "external_build": false
     },
     {
+      "path": "interop/inherit_virtual_base.carbon",
+      "bullet": "Type system: C++ interop \u2014 bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping",
+      "status": "PASS",
+      "detail": "",
+      "differential": false,
+      "external_build": false
+    },
+    {
+      "path": "interop/inherit_virtual_base_paths.carbon",
+      "bullet": "Type system: C++ interop \u2014 bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping",
+      "status": "PASS",
+      "detail": "",
+      "differential": false,
+      "external_build": false
+    },
+    {
       "path": "interop/string_view_cpp_to_str.carbon",
       "bullet": "Stdlib C++ interop: transparent non-owning string mapping",
       "status": "PASS",
@@ -2127,7 +2143,9 @@
         "interop/cpp_virtual_new_carbon_virtual.carbon",
         "interop/inherit_carbon_extends_cpp.carbon",
         "interop/inherit_cpp_extends_carbon.carbon",
-        "interop/inherit_multiple_bases.carbon"
+        "interop/inherit_multiple_bases.carbon",
+        "interop/inherit_virtual_base.carbon",
+        "interop/inherit_virtual_base_paths.carbon"
       ]
     },
     "Type system: Operator overloading": {

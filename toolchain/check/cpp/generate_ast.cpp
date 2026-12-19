@@ -445,7 +445,7 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
         return false;
       }
       auto class_type_const_id =
-          context_->constant_values().Get(clang_decl.inst_id);
+          context_->constant_values().Get(clang_decl->inst_id);
       auto class_type = context_->types().TryGetAs<SemIR::ClassType>(
           context_->types().GetTypeIdForTypeConstantId(class_type_const_id));
       if (!class_type) {

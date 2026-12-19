@@ -54,5 +54,13 @@ class Puppy {
 
 fn Run() -> i32 {
   var p: Puppy = {.base = {.base = MakeAnimal()}};
+  // CHECK:STDERR:        ╭─┤ main.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR: ->     │   return SoundOfDog(&p) + LegsOf(&p);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: name `Core.AddWith` implicitly referenced here, but not
+  // CHECK:STDERR:        ·             ┃        found
+  // CHECK:STDERR:        ·             ┃        [CoreNameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return SoundOfDog(&p) + LegsOf(&p);
 }

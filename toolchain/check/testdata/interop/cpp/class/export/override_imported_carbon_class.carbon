@@ -285,14 +285,6 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   %D.vtable_decl: ref %ptr.454 = vtable_decl @D.vtable [concrete]
 // CHECK:STDOUT:   %struct_type.base.c92: type = struct_type {.base: %Z} [concrete]
 // CHECK:STDOUT:   %complete_type.a50: <witness> = complete_type_witness %struct_type.base.c92 [concrete]
-// CHECK:STDOUT:   %ptr.d57: type = ptr_type %D [concrete]
-// CHECK:STDOUT:   %pattern_type.02f: type = pattern_type %ptr.d57 [concrete]
-// CHECK:STDOUT:   %d.param_patt: %pattern_type.02f = value_param_pattern [concrete]
-// CHECK:STDOUT:   %d.patt: %pattern_type.02f = wrapper_binding_pattern d, %d.param_patt [concrete]
-// CHECK:STDOUT:   %Call.type: type = fn_type @Call [concrete]
-// CHECK:STDOUT:   %Call: %Call.type = struct_value () [concrete]
-// CHECK:STDOUT:   %X.CallF.cpp_overload_set.type: type = cpp_overload_set_type @X.CallF.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %X.CallF.cpp_overload_set.value: %X.CallF.cpp_overload_set.type = cpp_overload_set_value @X.CallF.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
@@ -323,6 +315,14 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.30f: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f61) [concrete]
 // CHECK:STDOUT:   %Destroy.facet.448: %Destroy.type = facet_value %D, (%DestroyImpl.impl_witness.30f, %custom_witness.b80ef6.4) [concrete]
 // CHECK:STDOUT:   %SelfDestruct.specific_fn.43e: <specific function> = specific_function %SelfDestruct, @SelfDestruct(%Destroy.facet.448) [concrete]
+// CHECK:STDOUT:   %ptr.d57: type = ptr_type %D [concrete]
+// CHECK:STDOUT:   %pattern_type.02f: type = pattern_type %ptr.d57 [concrete]
+// CHECK:STDOUT:   %d.param_patt: %pattern_type.02f = value_param_pattern [concrete]
+// CHECK:STDOUT:   %d.patt: %pattern_type.02f = wrapper_binding_pattern d, %d.param_patt [concrete]
+// CHECK:STDOUT:   %Call.type: type = fn_type @Call [concrete]
+// CHECK:STDOUT:   %Call: %Call.type = struct_value () [concrete]
+// CHECK:STDOUT:   %X.CallF.cpp_overload_set.type: type = cpp_overload_set_type @X.CallF.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %X.CallF.cpp_overload_set.value: %X.CallF.cpp_overload_set.type = cpp_overload_set_value @X.CallF.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %CallF__carbon_thunk.type: type = fn_type @CallF__carbon_thunk [concrete]
 // CHECK:STDOUT:   %CallF__carbon_thunk: %CallF__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -354,10 +354,10 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Z.f.decl.4069f0.1: %Z.f.type.290309.1 = fn_decl @Z.f.1 [concrete = constants.%Z.f.72c00c.1] {} {}
 // CHECK:STDOUT:   %Main.f: %Z.f.type.290309.2 = import_ref Main//base, f, loaded [concrete = constants.%Z.f.72c00c.2]
-// CHECK:STDOUT:   %X.CallF.cpp_overload_set.value: %X.CallF.cpp_overload_set.type = cpp_overload_set_value @X.CallF.cpp_overload_set [concrete = constants.%X.CallF.cpp_overload_set.value]
 // CHECK:STDOUT:   %Core.SelfDestruct: %SelfDestruct.type = import_ref Core//prelude/parts/destroy, SelfDestruct, loaded [concrete = constants.%SelfDestruct]
 // CHECK:STDOUT:   %Main.import_ref.e9a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Main//base, inst{{[0-9A-F]+}} [indirect], loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Main.import_ref.e9a), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %X.CallF.cpp_overload_set.value: %X.CallF.cpp_overload_set.type = cpp_overload_set_value @X.CallF.cpp_overload_set [concrete = constants.%X.CallF.cpp_overload_set.value]
 // CHECK:STDOUT:   %CallF__carbon_thunk.decl: %CallF__carbon_thunk.type = fn_decl @CallF__carbon_thunk [concrete = constants.%CallF__carbon_thunk] {
 // CHECK:STDOUT:     %this.param_patt: %pattern_type.fa7 = value_param_pattern [concrete = constants.%this.param_patt]
 // CHECK:STDOUT:     %this.patt: %pattern_type.fa7 = wrapper_binding_pattern this, %this.param_patt [concrete = constants.%this.patt]
@@ -484,19 +484,6 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @Call(%d.param: %ptr.d57) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %d.ref: %ptr.d57 = name_ref d, %d
-// CHECK:STDOUT:   %.loc12_4.1: ref %D = deref %d.ref
-// CHECK:STDOUT:   %CallF.ref: %X.CallF.cpp_overload_set.type = name_ref CallF, imports.%X.CallF.cpp_overload_set.value [concrete = constants.%X.CallF.cpp_overload_set.value]
-// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc12_4.1, %CallF.ref
-// CHECK:STDOUT:   %.loc12_4.2: ref %Z = class_element_access %.loc12_4.1, element0
-// CHECK:STDOUT:   %.loc12_4.3: ref %X = class_element_access %.loc12_4.2, element0
-// CHECK:STDOUT:   %.loc12_4.4: ref %X = converted %.loc12_4.1, %.loc12_4.3
-// CHECK:STDOUT:   %CallF__carbon_thunk.call: init %empty_tuple.type = call imports.%CallF__carbon_thunk.decl(%.loc12_4.4)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Z.__destroy_thunk(%self.param: ref %Z) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Destroy.facet.1: %Destroy.type = facet_value constants.%Z, (constants.%DestroyImpl.impl_witness.6a0, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.2ca]
@@ -595,6 +582,19 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   %D.f.bound.loc8_30.2: <bound method> = bound_method %.loc8_30.2, %f.ref
 // CHECK:STDOUT:   %.loc8_30.3: %D = acquire_value %.loc8_30.2
 // CHECK:STDOUT:   %D.f.call: init %empty_tuple.type = call %D.f.bound.loc8_30.2(%.loc8_30.3)
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Call(%d.param: %ptr.d57) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %d.ref: %ptr.d57 = name_ref d, %d
+// CHECK:STDOUT:   %.loc12_4.1: ref %D = deref %d.ref
+// CHECK:STDOUT:   %CallF.ref: %X.CallF.cpp_overload_set.type = name_ref CallF, imports.%X.CallF.cpp_overload_set.value [concrete = constants.%X.CallF.cpp_overload_set.value]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc12_4.1, %CallF.ref
+// CHECK:STDOUT:   %.loc12_4.2: ref %Z = class_element_access %.loc12_4.1, element0
+// CHECK:STDOUT:   %.loc12_4.3: ref %X = class_element_access %.loc12_4.2, element0
+// CHECK:STDOUT:   %.loc12_4.4: ref %X = converted %.loc12_4.1, %.loc12_4.3
+// CHECK:STDOUT:   %CallF__carbon_thunk.call: init %empty_tuple.type = call imports.%CallF__carbon_thunk.decl(%.loc12_4.4)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

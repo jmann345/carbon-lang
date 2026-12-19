@@ -437,6 +437,17 @@ library "[[@TEST_NAME]]";
 import Cpp library "virtual_paths.h";
 
 fn AllPrivToV(p: Cpp.PathAllPriv*) -> Cpp.PathV* {
+  // CHECK:STDERR:        ╭─┤ fail_virtual_all_private.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `PathAllPriv*` to
+  // CHECK:STDERR:        ·   │  ┃        `Cpp.PathV*`
+  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.PathAllPriv*` does not implement interface
+  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.PathV*)`
+  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 

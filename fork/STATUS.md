@@ -34,9 +34,9 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 149 `dev/cpp-thunk-cross-library` | Overriding a C++ virtual function again in a Carbon class derived from a Carbon override no longer exports the first override twice and crashes (action 6, PR 82 follow-up bugs) | Code Review pending |
+| PR 150 `dev/cpp-vtable-dispatch` | A Carbon class whose vtable comes from a C++ base is called through that C++ vtable, also for its own new virtual functions and in other libraries (action 6, PR 82 follow-up bug) | Design Gate pending |
 
-Landed from 2026-12-15 to 2026-12-18: PRs 105 to 115 and 118 to 148 (merge
+Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115 and 118 to 149 (merge
 commits in `git log --first-parent trunk`). The 14 pull requests opened from
 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
 2026-12-15, past the 168-hour age cap; work still wanted is cut again under the
@@ -121,11 +121,12 @@ closed unmerged; their work landed as PRs 118 to 120.
         base at a non-zero offset on that path still stops at a
         `CARBON_FATAL` in `GetEnclosingAggregate`; the one way found by
         reading is a polymorphic base after a base whose type does not map.
-        PR 149 fixed two crashes when a Carbon class overrides a C++ virtual
-        function again over a Carbon class that overrides it: in another
-        library with `--share-cpp-ast` (`isDeclaration()` at
-        `toolchain/lower/file_context.cpp:948`), and in one library over a C++
-        class with several bases (`VTableBuilder.cpp:1545`).
+        PR 149 fixed two crashes when a Carbon class overrides such an
+        override again, across libraries and over several C++ bases. PR 150
+        calls a new Carbon virtual function of such a class through the C++
+        vtable, and keeps an imported class's vtable layout. Open: without
+        `--share-cpp-ast`, a library extending such an imported class stops
+        at a `CHECK` importing the override's thunk (`import_ref.cpp:3501`).
     -   PR 83: deducing template arguments through deferred generic class
         calls.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`).

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // INCLUDE-FILE: toolchain/testing/testdata/min_prelude/int.carbon
-// EXTRA-ARGS: --clang-arg=-fno-exceptions
+// EXTRA-ARGS: --clang-arg=-fno-exceptions --share-cpp-ast
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
@@ -54,5 +54,6 @@ class Puppy {
 
 fn Run() -> i32 {
   var p: Puppy = {.base = {.base = MakeAnimal()}};
-  return SoundOfDog(&p) + LegsOf(&p);
+  SoundOfDog(&p);
+  return LegsOf(&p);
 }

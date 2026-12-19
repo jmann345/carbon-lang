@@ -677,7 +677,10 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
 
   // Carbon calls a virtual function through the slot Carbon numbered, and C++
   // through the slot Clang numbered, so the two must agree.
-  if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl)) {
+  // Computing the slots lays out the class, which is not yet supported with a
+  // virtual base.
+  if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl) &&
+      !class_decl->isInvalidDecl() && class_decl->getNumVBases() == 0) {
     auto& vtable_context = *llvm::cast<clang::ItaniumVTableContext>(
         context_->ast_context().getVTableContext());
     for (auto [method_decl, virtual_index] : exported_virtual_indexes) {

@@ -54,6 +54,13 @@ import Cpp library "covariant.h";
 
 class E {
   extend base: Cpp.C;
+  // CHECK:STDERR:        ╭─┤ override.carbon:[[@LINE+7]]:24
+  // CHECK:STDERR: ->     │   override fn f(unused ref self) -> Cpp.R*;
+  // CHECK:STDERR:        ·                        ━━━━┳━━━
+  // CHECK:STDERR:        ·                            ┗━━┫ error: `unused` modifier without a definition
+  // CHECK:STDERR:        ·                               ┃        [UnusedModifierWithoutDefinition]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   override fn f(unused ref self) -> Cpp.R*;
 }
 

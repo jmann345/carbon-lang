@@ -42,6 +42,28 @@ fn ReadValueV(d: Cpp.D) -> i32 {
   return d.v;
 }
 
+
+// --- polymorphic.h
+struct PV {
+  virtual auto F() -> int { return x; }
+  auto G() const -> int { return x; }
+  int x;
+};
+struct PD : virtual PV { int d; };
+
+// --- call_through_virtual_base.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp library "polymorphic.h";
+
+fn CallVirtual(d: Cpp.PD*) -> i32 {
+  return d->F();
+}
+
+fn CallNonVirtual(d: Cpp.PD*) -> i32 {
+  return d->G();
+}
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'convert.carbon'
 // CHECK:STDOUT: source_filename = "convert.carbon"
@@ -243,24 +265,162 @@ fn ReadValueV(d: Cpp.D) -> i32 {
 // CHECK:STDOUT: !80 = !{!"__libc_errno", !79, i64 0}
 // CHECK:STDOUT: !81 = !{!80, !79, i64 0}
 // CHECK:STDOUT:
-
-// --- polymorphic.h
-struct PV {
-  virtual auto F() -> int { return x; }
-  auto G() const -> int { return x; }
-  int x;
-};
-struct PD : virtual PV { int d; };
-
-// --- call_through_virtual_base.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp library "polymorphic.h";
-
-fn CallVirtual(d: Cpp.PD*) -> i32 {
-  return d->F();
-}
-
-fn CallNonVirtual(d: Cpp.PD*) -> i32 {
-  return d->G();
-}
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'call_through_virtual_base.carbon'
+// CHECK:STDOUT: source_filename = "call_through_virtual_base.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
+// CHECK:STDOUT:
+// CHECK:STDOUT: %struct.PV = type <{ ptr, i32, [4 x i8] }>
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZN2PV1FEv = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZNK2PV1GEv = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTV2PD = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTV2PV = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTT2PD = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTI2PD = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTS2PD = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTI2PV = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTS2PV = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: @_ZTV2PD = linkonce_odr dso_local constant { [3 x ptr], [4 x ptr] } { [3 x ptr] [ptr inttoptr (i64 16 to ptr), ptr null, ptr @_ZTI2PD], [4 x ptr] [ptr null, ptr inttoptr (i64 -16 to ptr), ptr @_ZTI2PD, ptr @_ZN2PV1FEv] }, comdat, align 8
+// CHECK:STDOUT: @_ZTV2PV = linkonce_odr dso_local constant { [3 x ptr] } { [3 x ptr] [ptr null, ptr @_ZTI2PV, ptr @_ZN2PV1FEv] }, comdat, align 8
+// CHECK:STDOUT: @_ZTT2PD = linkonce_odr dso_local unnamed_addr constant [2 x ptr] [ptr getelementptr inbounds inrange(-24, 0) (i8, ptr @_ZTV2PD, i64 24), ptr getelementptr inbounds inrange(-24, 8) (i8, ptr @_ZTV2PD, i64 48)], comdat, align 8
+// CHECK:STDOUT: @_ZTI2PD = linkonce_odr dso_local constant { ptr, ptr, i32, i32, ptr, i64 } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv121__vmi_class_type_infoE, i64 16), ptr @_ZTS2PD, i32 0, i32 1, ptr @_ZTI2PV, i64 -6141 }, comdat, align 8
+// CHECK:STDOUT: @_ZTVN10__cxxabiv121__vmi_class_type_infoE = external global [0 x ptr]
+// CHECK:STDOUT: @_ZTS2PD = linkonce_odr dso_local constant [4 x i8] c"2PD\00", comdat, align 1
+// CHECK:STDOUT: @_ZTI2PV = linkonce_odr dso_local constant { ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv117__class_type_infoE, i64 16), ptr @_ZTS2PV }, comdat, align 8
+// CHECK:STDOUT: @_ZTVN10__cxxabiv117__class_type_infoE = external global [0 x ptr]
+// CHECK:STDOUT: @_ZTS2PV = linkonce_odr dso_local constant [4 x i8] c"2PV\00", comdat, align 1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CCallVirtual.Main(ptr %d) #0 !dbg !84 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %__carbon_upcast.call = call ptr @_ZTS2PD.to._ZTS2PV.carbon_upcast(ptr %d), !dbg !89
+// CHECK:STDOUT:   %PV.F.call.vtable = load ptr, ptr %__carbon_upcast.call, align 8, !dbg !89
+// CHECK:STDOUT:   %PV.F.call = getelementptr ptr, ptr %PV.F.call.vtable, i32 0, !dbg !89
+// CHECK:STDOUT:   %PV.F.call.memptr.virtualfn = load ptr, ptr %PV.F.call, align 8, !dbg !89
+// CHECK:STDOUT:   %PV.F.call1 = call i32 %PV.F.call.memptr.virtualfn(ptr %__carbon_upcast.call), !dbg !89
+// CHECK:STDOUT:   ret i32 %PV.F.call1, !dbg !90
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
+// CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_ZN2PV1FEv(ptr noundef nonnull align 8 dereferenceable(12) %this) unnamed_addr #1 comdat align 2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !101
+// CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
+// CHECK:STDOUT:   %x = getelementptr inbounds nuw %struct.PV, ptr %this1, i32 0, i32 1
+// CHECK:STDOUT:   %0 = load i32, ptr %x, align 8, !tbaa !103
+// CHECK:STDOUT:   ret i32 %0
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal noundef ptr @_ZTS2PD.to._ZTS2PV.carbon_upcast(ptr noundef %p) #2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %p.addr = alloca ptr, align 8
+// CHECK:STDOUT:   store ptr %p, ptr %p.addr, align 8, !tbaa !105
+// CHECK:STDOUT:   %0 = load ptr, ptr %p.addr, align 8, !tbaa !105
+// CHECK:STDOUT:   %1 = icmp eq ptr %0, null
+// CHECK:STDOUT:   br i1 %1, label %cast.end, label %cast.notnull
+// CHECK:STDOUT:
+// CHECK:STDOUT: cast.notnull:                                     ; preds = %entry
+// CHECK:STDOUT:   %vtable = load ptr, ptr %0, align 8, !tbaa !72
+// CHECK:STDOUT:   %vbase.offset.ptr = getelementptr i8, ptr %vtable, i64 -24
+// CHECK:STDOUT:   %vbase.offset = load i64, ptr %vbase.offset.ptr, align 8
+// CHECK:STDOUT:   %add.ptr = getelementptr inbounds i8, ptr %0, i64 %vbase.offset
+// CHECK:STDOUT:   br label %cast.end
+// CHECK:STDOUT:
+// CHECK:STDOUT: cast.end:                                         ; preds = %cast.notnull, %entry
+// CHECK:STDOUT:   %cast.result = phi ptr [ %add.ptr, %cast.notnull ], [ null, %entry ]
+// CHECK:STDOUT:   ret ptr %cast.result
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CCallNonVirtual.Main(ptr %d) #0 !dbg !92 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %__carbon_upcast.call = call ptr @_ZTS2PD.to._ZTS2PV.carbon_upcast(ptr %d), !dbg !97
+// CHECK:STDOUT:   %G__carbon_thunk.call = call i32 @_ZNK2PV1GEv.carbon_thunk._(ptr %__carbon_upcast.call), !dbg !97
+// CHECK:STDOUT:   ret i32 %G__carbon_thunk.call, !dbg !98
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal noundef i32 @_ZNK2PV1GEv.carbon_thunk._(ptr noundef nonnull align 8 dereferenceable(12) %this) #2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !101
+// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !101, !nonnull !106, !align !107
+// CHECK:STDOUT:   %call = call noundef i32 @_ZNK2PV1GEv(ptr noundef nonnull align 8 dereferenceable(12) %0)
+// CHECK:STDOUT:   ret i32 %call
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
+// CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_ZNK2PV1GEv(ptr noundef nonnull align 8 dereferenceable(12) %this) #1 comdat align 2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !101
+// CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
+// CHECK:STDOUT:   %x = getelementptr inbounds nuw %struct.PV, ptr %this1, i32 0, i32 1
+// CHECK:STDOUT:   %0 = load i32, ptr %x, align 8, !tbaa !103
+// CHECK:STDOUT:   ret i32 %0
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @_ZTI2PD, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_ZN2PV1FEv, { 1, 0 }
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!83}
+// CHECK:STDOUT: !llvm.module.flags = !{!75, !76, !77, !78, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!81}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !20 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !21 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !24 = !{!20, !21}
+// CHECK:STDOUT: !25 = !DISubroutineType(types: !24)
+// CHECK:STDOUT: !66 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !67 = !{!"omnipotent char", !66, i64 0}
+// CHECK:STDOUT: !68 = !{!"any pointer", !67, i64 0}
+// CHECK:STDOUT: !71 = !{!"vtable pointer", !66, i64 0}
+// CHECK:STDOUT: !72 = !{!71, !71, i64 0}
+// CHECK:STDOUT: !75 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !76 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !77 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !78 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !79 = !{!"int", !67, i64 0}
+// CHECK:STDOUT: !80 = !{!"__libc_errno", !79, i64 0}
+// CHECK:STDOUT: !81 = !{!80, !79, i64 0}
+// CHECK:STDOUT: !82 = !DIFile(filename: "call_through_virtual_base.carbon", directory: "")
+// CHECK:STDOUT: !83 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !82, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !84 = distinct !DISubprogram(name: "CallVirtual", linkageName: "_CCallVirtual.Main", scope: null, file: !82, line: 5, type: !25, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !91)
+// CHECK:STDOUT: !85 = !DILocalVariable(arg: 1, scope: !84, type: !21)
+// CHECK:STDOUT: !89 = !DILocation(line: 6, column: 10, scope: !84)
+// CHECK:STDOUT: !90 = !DILocation(line: 6, column: 3, scope: !84)
+// CHECK:STDOUT: !91 = !{!85}
+// CHECK:STDOUT: !92 = distinct !DISubprogram(name: "CallNonVirtual", linkageName: "_CCallNonVirtual.Main", scope: null, file: !82, line: 9, type: !25, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !99)
+// CHECK:STDOUT: !93 = !DILocalVariable(arg: 1, scope: !92, type: !21)
+// CHECK:STDOUT: !97 = !DILocation(line: 10, column: 10, scope: !92)
+// CHECK:STDOUT: !98 = !DILocation(line: 10, column: 3, scope: !92)
+// CHECK:STDOUT: !99 = !{!93}
+// CHECK:STDOUT: !100 = !{!"p1 _ZTS2PV", !68, i64 0}
+// CHECK:STDOUT: !101 = !{!100, !100, i64 0}
+// CHECK:STDOUT: !102 = !{!"_ZTS2PV", !79, i64 8}
+// CHECK:STDOUT: !103 = !{!102, !79, i64 8}
+// CHECK:STDOUT: !104 = !{!"p1 _ZTS2PD", !68, i64 0}
+// CHECK:STDOUT: !105 = !{!104, !104, i64 0}
+// CHECK:STDOUT: !106 = !{}
+// CHECK:STDOUT: !107 = !{i64 8}
+// CHECK:STDOUT:

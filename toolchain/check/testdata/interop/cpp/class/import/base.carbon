@@ -333,14 +333,48 @@ library "[[@TEST_NAME]]";
 import Cpp library "private_virtual.h";
 
 fn ConvertPrivate(p: Cpp.PrivB*) -> Cpp.PrivA* {
+  // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `PrivB*` to
+  // CHECK:STDERR:        ·   │  ┃        `Cpp.PrivA*`
+  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.PrivB*` does not implement interface
+  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.PrivA*)`
+  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertProtected(p: Cpp.ProtB*) -> Cpp.PrivA* {
+  // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `ProtB*` to
+  // CHECK:STDERR:        ·   │  ┃        `Cpp.PrivA*`
+  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.ProtB*` does not implement interface
+  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.PrivA*)`
+  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn AccessPrivate(p: Cpp.PrivB*) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR: ->     │   return p->a;
+  // CHECK:STDERR:        ·          ━━┳━
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot access private member `a` of type `Cpp.PrivB`
+  // CHECK:STDERR:        ·               ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./private_virtual.h
+  // CHECK:STDERR:        │ struct PrivA { int a; };
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p->a;
 }
 

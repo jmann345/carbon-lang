@@ -5,8 +5,10 @@
 #include "toolchain/check/cpp/base_path.h"
 
 #include "clang/AST/ASTContext.h"
+#include "clang/AST/ASTConsumer.h"
 #include "clang/AST/CXXInheritance.h"
 #include "clang/AST/DeclCXX.h"
+#include "clang/AST/Mangle.h"
 #include "clang/Sema/Sema.h"
 #include "common/raw_string_ostream.h"
 #include "llvm/ADT/STLExtras.h"

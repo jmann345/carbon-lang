@@ -34,7 +34,7 @@ Last updated: 2026-12-19
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 154 `dev/scoreboard-after-153` | Tracked scoreboard refreshed to 243 PASS after PR 153 added two conformance programs; STATUS baseline rows and landed list | Code Review pending |
+| PR 155 `dev/deduce-through-class-splice` | Deduce a template parameter through a class type formed from it (`Holder(T)`, `Holder(T)*`, `Vec(N)`; `W-396`), continuing PR 83 | Design Gate pending |
 
 Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115, 118 to 149 and 151 to 153
 (merge commits in `git log --first-parent trunk`). The 14 pull requests opened

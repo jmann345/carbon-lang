@@ -276,10 +276,7 @@ void delete_new_Base() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.e885b4b34ded440e(ptr %t) #8 !dbg !77 {
-// CHECK:STDOUT:   %vtable = load ptr, ptr %t, align 8, !dbg !81
-// CHECK:STDOUT:   %1 = getelementptr ptr, ptr %vtable, i32 0, !dbg !81
-// CHECK:STDOUT:   %memptr.virtualfn = load ptr, ptr %1, align 8, !dbg !81
-// CHECK:STDOUT:   call void %memptr.virtualfn(ptr %t), !dbg !81
+// CHECK:STDOUT:   call void @_ZN1AD1Ev(ptr %t), !dbg !81
 // CHECK:STDOUT:   ret void, !dbg !82
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

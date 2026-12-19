@@ -248,6 +248,14 @@ class Context {
     return cpp_catching_thunk_decls_;
   }
 
+  // The C++ functions built for this file that convert a pointer to a C++
+  // class to a pointer to its base, keyed by the derived and base class types.
+  // See `GetOrBuildCppUpcastFunction`.
+  auto cpp_upcast_function_decls()
+      -> Map<std::pair<SemIR::TypeId, SemIR::TypeId>, SemIR::InstId>& {
+    return cpp_upcast_function_decls_;
+  }
+
   // The results of catching C++ calls (`Core.Result(S, Cpp.Exception)` values
   // built by `PerformCppThunkCall`), mapped to the C++ callee, so that `?` can
   // name the callee when the enclosing function's break type rejects
@@ -988,6 +996,10 @@ class Context {
 
   // See `cpp_catching_thunk_decls()`.
   Map<SemIR::FunctionId, SemIR::InstId> cpp_catching_thunk_decls_;
+
+  // See `cpp_upcast_function_decls()`.
+  Map<std::pair<SemIR::TypeId, SemIR::TypeId>, SemIR::InstId>
+      cpp_upcast_function_decls_;
 
   // See `cpp_catching_call_results()`.
   Map<SemIR::InstId, SemIR::FunctionId> cpp_catching_call_results_;

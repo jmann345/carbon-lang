@@ -231,24 +231,13 @@ fn Convert(p: Cpp.VirtB*) {
   Cpp.UseB(p);
 }
 
-// --- fail_todo_use_virtual_inheritance.carbon
+// --- use_virtual_inheritance.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp library "virtual_inheritance.h";
 
 fn Convert(p: Cpp.VirtB*) -> Cpp.VirtA* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_virtual_inheritance.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `VirtB*` to
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.VirtA*`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.VirtB*` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.VirtA*)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return p;
 }
 
@@ -277,32 +266,10 @@ library "[[@TEST_NAME]]";
 import Cpp library "diamond.h";
 
 fn ConvertBA(p: Cpp.DiamondB*) -> Cpp.DiamondA* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `DiamondB*` to
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.DiamondA*`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.DiamondB*` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.DiamondA*)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertCA(p: Cpp.DiamondC*) -> Cpp.DiamondA* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `DiamondC*` to
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.DiamondA*`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.DiamondC*` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.DiamondA*)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return p;
 }
 
@@ -335,6 +302,229 @@ fn AccessDB(d: Cpp.DiamondD) -> i32 {
 
 fn AccessDC(d: Cpp.DiamondD) -> i32 {
   return d.c;
+}
+
+fn ConvertDA(p: Cpp.DiamondD*) -> Cpp.DiamondA* {
+  return p;
+}
+
+fn ConvertConstBA(p: const Cpp.DiamondB*) -> const Cpp.DiamondA* {
+  return p;
+}
+
+fn AccessDA(d: Cpp.DiamondD) -> i32 {
+  return d.a;
+}
+
+fn AccessPointerBA(p: Cpp.DiamondB*) -> i32 {
+  return p->a;
+}
+
+// --- private_virtual.h
+
+struct PrivA { int a; };
+struct PrivB : private virtual PrivA {};
+struct ProtB : protected virtual PrivA {};
+
+// --- fail_private_virtual.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "private_virtual.h";
+
+fn ConvertPrivate(p: Cpp.PrivB*) -> Cpp.PrivA* {
+  // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `PrivB*` to
+  // CHECK:STDERR:        ·   │  ┃        `Cpp.PrivA*`
+  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.PrivB*` does not implement interface
+  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.PrivA*)`
+  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return p;
+}
+
+fn ConvertProtected(p: Cpp.ProtB*) -> Cpp.PrivA* {
+  // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `ProtB*` to
+  // CHECK:STDERR:        ·   │  ┃        `Cpp.PrivA*`
+  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.ProtB*` does not implement interface
+  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.PrivA*)`
+  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return p;
+}
+
+fn AccessPrivate(p: Cpp.PrivB*) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR: ->     │   return p->a;
+  // CHECK:STDERR:        ·          ━━┳━
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot access private member `a` of type `Cpp.PrivB`
+  // CHECK:STDERR:        ·               ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./private_virtual.h
+  // CHECK:STDERR:        │ struct PrivA { int a; };
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return p->a;
+}
+
+// --- virtual_paths.h
+
+struct PathV { int v; };
+struct PathL : virtual PathV { int l; };
+struct PathR : virtual PathV { int r; };
+struct PathPrivFirst : private PathL, public PathR {};
+struct PathPubFirst : public PathR, private PathL {};
+struct PathAllPriv : private PathL, private PathR {};
+struct PathD : PathL, PathR {};
+
+// --- use_virtual_paths.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "virtual_paths.h";
+
+fn PrivFirstToV(p: Cpp.PathPrivFirst*) -> Cpp.PathV* {
+  return p;
+}
+
+fn PubFirstToV(p: Cpp.PathPubFirst*) -> Cpp.PathV* {
+  return p;
+}
+
+fn PrivFirstReadV(p: Cpp.PathPrivFirst*) -> i32 {
+  return p->v;
+}
+
+class AdaptD {
+  adapt Cpp.PathD;
+}
+
+fn AdaptToL(p: AdaptD*) -> Cpp.PathL* {
+  return p;
+}
+
+fn AdaptToV(p: AdaptD*) -> Cpp.PathV* {
+  return p;
+}
+
+fn ConstAdaptToV(p: const AdaptD*) -> const Cpp.PathV* {
+  return p;
+}
+
+fn AdaptValueAsL(a: AdaptD) -> i32 {
+  return (a as Cpp.PathL).l;
+}
+
+fn AdaptValueAsV(a: AdaptD) -> i32 {
+  return (a as Cpp.PathV).v;
+}
+
+// --- fail_virtual_all_private.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "virtual_paths.h";
+
+fn AllPrivToV(p: Cpp.PathAllPriv*) -> Cpp.PathV* {
+  // CHECK:STDERR:        ╭─┤ fail_virtual_all_private.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `PathAllPriv*` to
+  // CHECK:STDERR:        ·   │  ┃        `Cpp.PathV*`
+  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.PathAllPriv*` does not implement interface
+  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.PathV*)`
+  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return p;
+}
+
+// --- temporary_bases.h
+
+struct TmpA { int a; };
+struct TmpB : TmpA {};
+struct TmpV { int v; };
+struct TmpL : virtual TmpV {};
+
+inline auto MakeTmpB() -> TmpB { return TmpB(); }
+inline auto MakeTmpL() -> TmpL { return TmpL(); }
+
+// --- fail_virtual_temporary.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "temporary_bases.h";
+
+fn ReadNonVirtual() -> i32 {
+  return Cpp.MakeTmpB().a;
+}
+
+fn ReadVirtual() -> i32 {
+  return Cpp.MakeTmpL().v;
+}
+
+fn AssignNonVirtual() {
+  // CHECK:STDERR:        ╭─┤ fail_virtual_temporary.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   Cpp.MakeTmpB().a = 1;
+  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.MakeTmpB().a = 1;
+}
+
+fn AssignVirtual() {
+  // CHECK:STDERR:        ╭─┤ fail_virtual_temporary.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   Cpp.MakeTmpL().v = 1;
+  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.MakeTmpL().v = 1;
+}
+
+fn AddrNonVirtual() -> i32* {
+  // CHECK:STDERR:        ╭─┤ fail_virtual_temporary.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR: ->     │   return &Cpp.MakeTmpB().a;
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot take the address of non-reference expression
+  // CHECK:STDERR:        ·             ┃        [AddrOfNonRef]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return &Cpp.MakeTmpB().a;
+}
+
+fn AddrVirtual() -> i32* {
+  // CHECK:STDERR:        ╭─┤ fail_virtual_temporary.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR: ->     │   return &Cpp.MakeTmpL().v;
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot take the address of non-reference expression
+  // CHECK:STDERR:        ·             ┃        [AddrOfNonRef]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return &Cpp.MakeTmpL().v;
+}
+
+// --- use_virtual_base_field_first.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "virtual_paths.h";
+
+fn ReadV(p: Cpp.PathD*) -> i32 {
+  return p->v;
 }
 
 // --- final.h

@@ -34,14 +34,14 @@ Last updated: 2026-12-19
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 152 `dev/scoreboard-after-151` | Tracked scoreboard refreshed to 241 PASS after PR 151 added three conformance programs; STATUS baseline rows and landed list | Code Review pending |
+| PR 153 `dev/cpp-virtual-base` | Conversion of a C++ class to a base reached through virtual inheritance, through a function that Clang builds, so the offset is read from the object's vtable (action 6, PR 82 slice 2) | Code Review round 2 fixes |
 
-Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115, 118 to 149 and 151 (merge
-commits in `git log --first-parent trunk`). The 14 pull requests opened from
-2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
-2026-12-15, past the 168-hour age cap; work still wanted is cut again under the
-caps (action 6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were
-closed unmerged; their work landed as PRs 118 to 120. PR 150 was closed
+Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115, 118 to 149, 151 and 152
+(merge commits in `git log --first-parent trunk`). The 14 pull requests opened
+from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged
+on 2026-12-15, past the 168-hour age cap; work still wanted is cut again under
+the caps (action 6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16)
+were closed unmerged; their work landed as PRs 118 to 120. PR 150 was closed
 unmerged on 2026-12-19 after its Design Gate; its work is redone as PR 151.
 
 ## Prioritized Next Actions
@@ -109,12 +109,12 @@ unmerged on 2026-12-19 after its Design Gate; its work is redone as PR 151.
         (decision F-026).
     -   PR 82: C++ multiple, virtual and diamond inheritance conversions.
         Slice 1, bases reached without virtual inheritance, landed as PR 145
-        (decision F-031); conversion to a virtual base remains. That slice
-        should also add a lowering case that re-enters Clang's base paths
-        after a Carbon class exported to C++ (`struct D : Carbon::W`, with
-        `W` extending `Cpp.C` and `C : A, B`, converting `D*` to `B*`), and
-        say in the `TryAppendCppBasePath` comment that its conditions hold
-        for the steps it appends (Code Review round 3 of PR 145). PR 147
+        (decision F-031); slice 2, a public path through a virtual base, is
+        PR 153 (F-032). Open: a virtual path through a Carbon class exported
+        to C++, and a lowering case that re-enters Clang's base paths after
+        such a class (`struct D : Carbon::W`, with `W` extending `Cpp.C` and
+        `C : A, B`, converting `D*` to `B*`; Code Review round 3 of PR 145
+        and the Design Gate of PR 153). PR 147
         fixed the crash, found then, in the C++ thunk export when a Carbon
         override reaches its C++ base through a `private` or ambiguous path.
         PR 148 fixed the lowering crash that followed, when the override's

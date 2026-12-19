@@ -46,5 +46,6 @@ fn LegsHere(d: Dog*) -> i32 {
 
 fn Run() -> i32 {
   var d: Dog = {.base = MakeAnimal()};
-  return LegsOf(&d) + LegsHere(&d);
+  LegsHere(&d);
+  return LegsOf(&d);
 }

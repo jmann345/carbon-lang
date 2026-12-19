@@ -39,6 +39,7 @@ fn LegsOf(d: Dog*) -> i32 {
 library "main";
 
 import library "animals";
+import Cpp library "animal.h";
 
 fn LegsHere(d: Dog*) -> i32 {
   return d->Legs();

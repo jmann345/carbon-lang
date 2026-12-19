@@ -436,7 +436,7 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Prune when upstream converts to a virtual base, or when non-virtual paths
     check access too, which makes the two kinds of path agree.
 
-### F-033: Deduction reads through a deferred generic class or interface call (2026-12-19)
+### F-033: Deduction reads through a deferred generic class call (2026-12-19)
 
 -   Shipping default: when a parameter's type is a template-dependent call that
     forms a generic class (`Holder(T)`, `Holder(T)*`, `Vec(N)`, `Core.Int(N)`),

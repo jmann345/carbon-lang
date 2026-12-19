@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-19T17:15:12.073071+00:00",
+  "generated": "2026-12-19T22:03:31.450794+00:00",
   "toolchain": "/home/runner/work/_temp/conformance-toolchain/carbon_toolchain-0.0.0-0.dev/lib/carbon/carbon-busybox",
   "extra_compile_args": [
     "--verify-llvm-ir"
   ],
-  "elapsed_seconds": 92.5,
+  "elapsed_seconds": 90.2,
   "totals": {
-    "PASS": 243,
+    "PASS": 244,
     "COMPILE-FAIL": 0,
     "LINK-FAIL": 0,
     "RUN-FAIL": 0,
     "OUTPUT-MISMATCH": 0,
     "DIFF-MISMATCH": 0,
-    "SKIP": 11
+    "SKIP": 10
   },
   "programs": [
     {
@@ -582,8 +582,8 @@
     {
       "path": "generics/templates_deduce_class_args.carbon",
       "bullet": "Generics: Integrated templates",
-      "status": "SKIP",
-      "detail": "deduction through a class's arguments is withdrawn by TP-2 (fork work item W-396; fork/templates/tp2-plan.md D-TP2-2): with `IsCallPerformable` upstream's, `Holder(T)` in a parameter's type is a deferred `call_action`, and this file fails to compile with `error: cannot deduce value for generic parameter `T`` at `Core.Print(Get(h));` (:63:14) and at `Core.Print(GetThrough(&h) * 2);` (:64:14) and `error: cannot deduce value for generic parameter `N`` at `Core.Print(Size(v));` (:66:14), as on the upstream nightly 2026.10.12 (verified on the container arbiter's install of TP-2's prototype). Un-SKIP when W-396's break condition fires: upstream's deduce.cpp deduces a template parameter through a template-dependent splice, or the nightly runs this program.",
+      "status": "PASS",
+      "detail": "",
       "differential": false,
       "external_build": false
     },

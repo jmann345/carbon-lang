@@ -27,7 +27,7 @@ struct L : virtual V { int l; };
 struct R : virtual V { int r; };
 struct D : L, R { int d; };
 
-inline auto MakeD() -> D* {
+inline auto NewDiamond() -> D* {
   D* d = new D;
   d->v = 1;
   d->l = 2;
@@ -38,7 +38,7 @@ inline auto MakeD() -> D* {
 ''';
 
 fn Run() -> i32 {
-  let d: Cpp.D* = Cpp.MakeD();
+  let d: Cpp.D* = Cpp.NewDiamond();
   let pv: Cpp.V* = d;
   let pl: Cpp.L* = d;
   let pr: Cpp.R* = d;

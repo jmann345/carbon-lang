@@ -27,7 +27,7 @@ struct L : virtual V { int l; };
 struct R : virtual V { int r; };
 struct D : L, R { int d; };
 
-inline auto NewDiamond() -> D* {
+inline auto NewDiamond() -> D* _Nonnull {
   D* d = new D;
   d->v = 1;
   d->l = 2;

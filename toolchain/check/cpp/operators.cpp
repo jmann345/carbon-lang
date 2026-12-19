@@ -13,6 +13,7 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/core_identifier.h"
+#include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/custom_type_mapping.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
@@ -733,6 +734,7 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
 auto LookupCppOperatorRequiringCompleteOperands(
     Context& context, SemIR::LocId loc_id, Operator op,
     llvm::ArrayRef<CppOperatorOperand> operands) -> SemIR::InstId {
+  ScopedCppOperatorLookup lookup_guard(context.cpp_context());
   // Register an annotation scope to flush any Clang diagnostics when we return.
   // This is important to ensure that Clang diagnostics are properly interleaved
   // with Carbon diagnostics.
@@ -806,6 +808,7 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::InstId> arg_ids) -> SemIR::InstId {
+  ScopedCppOperatorLookup lookup_guard(context.cpp_context());
   // Register an annotation scope to flush any Clang diagnostics when we return.
   // This is important to ensure that Clang diagnostics are properly interleaved
   // with Carbon diagnostics.
@@ -881,6 +884,20 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
   // This works for both unary and binary operators.
   sema.LookupOverloadedBinOp(candidate_set, op_kind, clang::UnresolvedSet<0>{},
                              arg_exprs);
+
+  // Exclude C++ operator methods synthesized from exported Carbon operator
+  // impls so Carbon's own C++ operator lookup never re-imports them.
+  if (context.cpp_context()) {
+    const auto& exported_ops =
+        context.cpp_context()->exported_carbon_operators();
+    for (auto& candidate : candidate_set) {
+      if (candidate.Function &&
+          exported_ops.contains(candidate.Function->getCanonicalDecl())) {
+        candidate.Viable = false;
+        candidate.FailureKind = clang::ovl_fail_enable_if;
+      }
+    }
+  }
 
   clang::OverloadCandidateSet::iterator best_viable_fn;
   switch (candidate_set.BestViableFunction(sema, loc, best_viable_fn)) {

@@ -11,18 +11,17 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/interop/cpp/class/virtual_fn_across_libraries.carbon
 
-// --- animals.carbon
-library "animals";
-
-import Cpp;
-
-inline Cpp '''
+// --- animal.h
 struct Animal {
   virtual auto sound() -> int { return 1; }
 };
 
 inline auto SoundOf(Animal& a) -> int { return a.sound(); }
-''';
+
+// --- animals.carbon
+library "animals";
+
+import Cpp library "animal.h";
 
 base class Dog {
   extend base: Cpp.Animal;

@@ -3087,6 +3087,22 @@ auto ImportNameFromCpp(Context& context, SemIR::LocId loc_id,
                               lookup->getFoundDecl())) {
     return ImportConstructorsIntoScope(context, loc_id, scope_id, name_id);
   }
+  // A field is imported when its class is completed. Completing a class
+  // completes the classes of its non-virtual bases, but not of its virtual
+  // bases, which import leaves out of the layout, so complete the class of a
+  // field found by name before importing the field.
+  if (isa<clang::FieldDecl, clang::IndirectFieldDecl>(lookup->getFoundDecl())) {
+    if (auto* record_decl = dyn_cast<clang::RecordDecl>(
+            lookup->getFoundDecl()->getDeclContext())) {
+      auto record_type_id =
+          ImportCppType(context, loc_id,
+                        context.ast_context().getCanonicalTagType(record_decl))
+              .type_id;
+      if (record_type_id.has_value()) {
+        TryToCompleteType(context, record_type_id, loc_id);
+      }
+    }
+  }
   auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(lookup->getFoundDecl());
   return ImportNameDeclIntoScope(context, loc_id, scope_id, name_id, key,
                                  MapCppAccess(lookup->begin().getPair()));

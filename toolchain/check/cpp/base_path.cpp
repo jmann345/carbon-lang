@@ -83,6 +83,10 @@ auto TryAppendCppBasePath(Context& context, SemIR::LocId loc_id,
     // the implicit conversion when the base is accessible through some path,
     // the most accessible one, and Sema would diagnose it inside that function
     // otherwise. A Carbon class exported to C++ on a path is not supported.
+    // The check is only as complete as the paths Clang records: where it
+    // records only some paths to `base_type_id`, such as for a base above a
+    // virtual base that two paths share, a public path it skipped is not
+    // seen, and the conversion is rejected though C++ allows it.
     auto is_public = [](const clang::CXXBasePath& base_path) {
       return base_path.Access == clang::AS_public;
     };

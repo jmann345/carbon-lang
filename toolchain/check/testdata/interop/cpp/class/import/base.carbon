@@ -451,6 +451,56 @@ fn AllPrivToV(p: Cpp.PathAllPriv*) -> Cpp.PathV* {
   return p;
 }
 
+// --- temporary_bases.h
+
+struct TmpA { int a; };
+struct TmpB : TmpA {};
+struct TmpV { int v; };
+struct TmpL : virtual TmpV {};
+
+inline auto MakeTmpB() -> TmpB { return TmpB(); }
+inline auto MakeTmpL() -> TmpL { return TmpL(); }
+
+// --- fail_virtual_temporary.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "temporary_bases.h";
+
+fn ReadNonVirtual() -> i32 {
+  return Cpp.MakeTmpB().a;
+}
+
+fn ReadVirtual() -> i32 {
+  return Cpp.MakeTmpL().v;
+}
+
+fn AssignNonVirtual() {
+  Cpp.MakeTmpB().a = 1;
+}
+
+fn AssignVirtual() {
+  Cpp.MakeTmpL().v = 1;
+}
+
+fn AddrNonVirtual() -> i32* {
+  return &Cpp.MakeTmpB().a;
+}
+
+fn AddrVirtual() -> i32* {
+  return &Cpp.MakeTmpL().v;
+}
+
+// --- use_virtual_base_field_first.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "virtual_paths.h";
+
+fn ReadV(p: Cpp.PathD*) -> i32 {
+  return p->v;
+}
+
 // --- final.h
 
 struct FinalA final {};

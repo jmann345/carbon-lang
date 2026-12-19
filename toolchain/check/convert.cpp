@@ -2075,9 +2075,13 @@ static auto ConvertCppUpcast(Context& context, SemIR::LocId loc_id,
   if (function_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
   }
-  bool is_value = SemIR::GetExprCategory(context.sem_ir(), value_id) ==
-                  SemIR::ExprCategory::Value;
+  // The function's result is a durable reference, so convert anything less
+  // durable through a value, and return a value: a field of a temporary must
+  // not become assignable or addressable.
+  bool is_value = SemIR::GetExprCategory(context.sem_ir(), value_id) !=
+                  SemIR::ExprCategory::DurableRef;
   if (is_value) {
+    value_id = ConvertToValueExpr(context, value_id);
     // A class with a virtual base has a vtable pointer, so it is not trivially
     // copyable and its value representation is a pointer.
     value_id = TryMakeValueAsRef(context, loc_id, value_id);

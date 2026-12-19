@@ -424,3 +424,21 @@ fn CallNonVirtual(d: Cpp.PD*) -> i32 {
 // CHECK:STDOUT: !106 = !{}
 // CHECK:STDOUT: !107 = !{i64 8}
 // CHECK:STDOUT:
+
+// --- two_virtual_bases.h
+struct V1 { int a; };
+struct V2 { int b; };
+struct Both : virtual V1, virtual V2 {};
+
+// --- two_virtual_bases.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp library "two_virtual_bases.h";
+
+fn ToV1(p: Cpp.Both*) -> Cpp.V1* {
+  return p;
+}
+
+fn ToV2(p: Cpp.Both*) -> Cpp.V2* {
+  return p;
+}

@@ -415,14 +415,14 @@ deliberations are archived in git history at commit `cb7821735`.
 ### F-032: A C++ class converts to a virtual base through a function Clang builds (2026-12-19)
 
 -   Shipping default: when the path that Clang finds from one class imported
-    from C++ to another has a virtual step, every class on it is imported from
-    C++, and some path to the base is public (the most accessible path
-    decides, as in C++), the conversion calls
-    `inline Base* _Nonnull F(Derived* _Nonnull p) noexcept { return p; }`,
-    which Clang builds with internal linkage once per file and pair of classes
-    (`BuildCppUpcastFunction`, `toolchain/check/cpp/base_path.cpp`, PR 153).
-    Clang's code reads the base's offset from the object's vtable. Pointers,
-    references, values and member access all convert this way.
+    from C++ to another has a virtual step, every class on every path that Clang
+    records is imported from C++, and some recorded path to the base is public
+    (the most accessible path decides, as in C++), the conversion calls `inline
+    Base* _Nonnull F(Derived* _Nonnull p) noexcept { return p; }`, which Clang
+    builds with internal linkage once per file and pair of classes
+    (`GetOrBuildCppUpcastFunction`, `toolchain/check/cpp/base_path.cpp`, PR
+    153). Clang's code reads the base's offset from the object's vtable.
+    Pointers, references, values and member access all convert this way.
 -   Access is checked on such a path only: a virtual base that only `private`
     or `protected` paths reach does not convert, as C++ rejects the implicit
     conversion, while a

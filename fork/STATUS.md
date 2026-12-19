@@ -11,7 +11,7 @@ file into an append-only journal (git log holds history). Update this file only
 when landing baseline, scoreboard, or milestone transitions — open PRs'
 `Touches:` lines are the live file lock (rulebook R8).
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 
 ## Baseline & Upstream Sync
 
@@ -22,8 +22,8 @@ Last updated: 2026-12-18
 | Authoritative CI gate | GitHub-hosted `.github/workflows/fork_ci.yaml` (`Gate Result`); it is the only active workflow, the other 14 are `disabled_manually` (API, 2026-12-14) |
 | Branch protection (`trunk`) | Ruleset enabled (API, 2026-12-14): `Gate Result` required on an up-to-date branch, merge commits only, no deletion, no force push |
 | Pull-request policy | The size, age and in-flight caps of rulebook R4, checked by the lint job with the base revision's `fork/ci/check_pr_policy.py` |
-| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `238 PASS / 0 FAIL / 11 SKIP` over 249 programs, from the gate run `50300147598` on the head `c2b701a8f` of PR 145, whose tree `trunk` `60d393f07` merged unchanged (Bazel job `155152319434`, generated 2026-12-18T13:20:00Z, SHA-256 `2003c8c2…`), read from the job log; the change since the last refresh is PR 145's un-SKIP of `interop/inherit_multiple_bases.carbon` |
-| Measured on `trunk` `60d393f07` | `238 PASS / 0 FAIL / 11 SKIP` over 249 programs and 95 of 95 Bazel tests, in the gate run `50300147598` on the same tree (job `155152319434`, 2026-12-18); 51 of 56 gap-analysis bullets PASS |
+| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `241 PASS / 0 FAIL / 11 SKIP` over 252 programs, from the gate run `50478335535` on the head `d4ff78bdb` of PR 151, whose tree `trunk` `266a48431` merged unchanged (Bazel job `155754931914`, generated 2026-12-19T11:25:40Z, SHA-256 `65362b11…`), read from the job log; the change since the last refresh is PR 151's three new programs `interop/cpp_virtual_new_carbon_virtual.carbon`, `interop/cpp_virtual_destructor_slots.carbon` and `interop/cpp_virtual_destructor_of_base.carbon`, which pass |
+| Measured on `trunk` `266a48431` | `241 PASS / 0 FAIL / 11 SKIP` over 252 programs and 95 of 95 Bazel tests, in the gate run `50478335535` on the same tree (job `155754931914`, 2026-12-19); 51 of 56 gap-analysis bullets PASS |
 | `deep-verify`, Linux | Green in run `49494340309` on `trunk` `9cd3a1c47` (job `152368466815`, 2026-12-15): ASan 88 of 88 tests, `-c opt` 55 of 55 tests, `--optimize=speed` conformance `229 / 0 / 14` |
 | `deep-verify`, macOS | Green in run `49229241459` on `trunk` `1e8949210`, the merge of PR 99 (job `151449003558`, 52 of 52 tests, 2026-12-14). No later `trunk` commit is measured: the macOS job got no hosted runner in run `49242727170` (two attempts), in run `49260265373` on `trunk` `6be1c8418` (job `151552205060`, cancelled) and in run `49494340309` on `trunk` `9cd3a1c47` (job `152368467406`, cancelled after 15 minutes with no step run) |
 | `autoupdate` | In use on pull-request branches. Since PR 108 (`5d09cf0bf`) the job also prints the patch, gzip-compressed and base64-encoded with its SHA-256, into the job log, and the Bazel job prints the scoreboard the same way, so a session that cannot download artifacts reads them from `actions/jobs/<id>/logs` (`fork/process.md`). The author applies the patch unedited |
@@ -34,9 +34,9 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 151 `dev/cpp-vtable-layout` | A Carbon class whose vtable comes from a C++ base numbers its slots as C++ does and is called through that vtable, in its own library and in others; destroying its C++ base no longer recurses (action 6, PR 82 follow-up bugs) | Code Review round 1 fixes |
+| PR 152 `dev/scoreboard-after-151` | Tracked scoreboard refreshed to 241 PASS after PR 151 added three conformance programs; STATUS baseline rows and landed list | Code Review pending |
 
-Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115 and 118 to 149 (merge
+Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115, 118 to 149 and 151 (merge
 commits in `git log --first-parent trunk`). The 14 pull requests opened from
 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
 2026-12-15, past the 168-hour age cap; work still wanted is cut again under the

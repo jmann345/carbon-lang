@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <vector>
 
+#include "clang/AST/DeclCXX.h"
 #include "common/raw_string_ostream.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/DataLayout.h"
@@ -885,6 +886,18 @@ static auto IsCallFromOwnCppThunk(FunctionContext& context,
          SemIR::GetCanonicalFileAndInstId(&callee_file, callee.first_decl_id());
 }
 
+// Returns whether `function` is a C++ destructor. Carbon calls one only to
+// destroy an object or a subobject whose type it knows, as C++ does for a
+// member or a base, so the call is direct. Through the vtable, destroying a
+// base subobject would call the derived class's destructor again.
+static auto IsCppDestructor(const SemIR::File& sem_ir,
+                            const SemIR::Function& function) -> bool {
+  const auto* clang_decl =
+      sem_ir.clang_decls().Lookup(function.first_decl_id());
+  return clang_decl && clang_decl->is_imported &&
+         llvm::isa<clang::CXXDestructorDecl>(clang_decl->key.decl);
+}
+
 static auto HandleVirtualCall(FunctionContext& context,
                               llvm::ArrayRef<llvm::Value*> args,
                               const SemIR::File& function_file,
@@ -1040,7 +1053,8 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 
   llvm::CallInst* call;
   if (function.virtual_index == -1 ||
-      IsCallFromOwnCppThunk(context, *callee.file, function)) {
+      IsCallFromOwnCppThunk(context, *callee.file, function) ||
+      IsCppDestructor(*callee.file, function)) {
     auto* llvm_callee = function_info->llvm_function;
     auto describe_call = [&] {
       RawStringOstream out;

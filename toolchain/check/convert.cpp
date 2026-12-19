@@ -1178,12 +1178,23 @@ static auto CreateVtablePtrRef(Context& context, SemIR::LocId loc_id,
   LoadImportRef(context, vtable_decl_id);
   auto canonical_vtable_decl_id =
       context.constant_values().GetConstantInstId(vtable_decl_id);
+  auto vtable_id = context.insts()
+                       .GetAs<SemIR::VtableDecl>(canonical_vtable_decl_id)
+                       .vtable_id;
+  // A vtable laid out by C++ is lowered from the class's C++ declaration. A
+  // Carbon class imported from another library has none in this file until it
+  // is exported here.
+  const auto& vtable_class_info =
+      context.classes().Get(vtable_class_type.class_id);
+  if (!context.vtables().Get(vtable_id).carbon_native_vtable &&
+      !vtable_class_info.generic_id.has_value() &&
+      !context.clang_decls().Lookup(vtable_class_info.first_decl_id())) {
+    ExportAndCompleteClassToCpp(context, vtable_class_type);
+  }
   return AddInst<SemIR::VtablePtr>(
       context, loc_id,
       {.type_id = GetPointerType(context, SemIR::VtableType::TypeInstId),
-       .vtable_id = context.insts()
-                        .GetAs<SemIR::VtableDecl>(canonical_vtable_decl_id)
-                        .vtable_id,
+       .vtable_id = vtable_id,
        .specific_id = vtable_class_type.specific_id});
 }
 
@@ -4110,6 +4121,11 @@ auto UnsafeUndoConvert(Context& context, SemIR::LocId loc_id,
   // `base_id`. Follow `base_id` here too: C++ can call that class an ambiguous
   // base when a virtual base holds a second copy of it.
   auto path = TryComputeBaseDeclPath(context, loc_id, type_id, source_type_id);
+  if (!path) {
+    // A C++ class with several bases has no `base_id` to follow; take the path
+    // that C++ finds instead, as the conversion being undone did.
+    path = ComputeInheritancePath(context, loc_id, type_id, source_type_id);
+  }
   CARBON_CHECK(path.has_value(),
                "only derived-to-base conversions can currently be undone");
 

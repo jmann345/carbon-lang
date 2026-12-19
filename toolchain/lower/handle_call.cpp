@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <vector>
 
+#include "clang/AST/DeclCXX.h"
 #include "common/raw_string_ostream.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/DataLayout.h"
@@ -20,6 +21,7 @@
 #include "toolchain/sem_ir/cpp_initializer_list.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Lower {
@@ -834,8 +836,74 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
   CARBON_FATAL("Unsupported builtin call.");
 }
 
+// Returns whether a virtual call to `function` reads an Itanium-compatible C++
+// vtable rather than a Carbon relative vtable. A class keeps its base's vtable
+// layout, so this holds both for a C++ method and for a Carbon function of a
+// class whose vtable comes from a C++ base.
+static auto CallsThroughCppVtable(const SemIR::File& sem_ir,
+                                  const SemIR::Function& function) -> bool {
+  if (const auto* clang_decl =
+          sem_ir.clang_decls().Lookup(function.first_decl_id());
+      clang_decl && clang_decl->is_imported) {
+    return true;
+  }
+  // Read the vtable in the file that defines the class, where it is a local
+  // instruction rather than an import that may not have been loaded.
+  auto [class_file, class_inst_id] = SemIR::GetCanonicalFileAndInstId(
+      &sem_ir, sem_ir.name_scopes().Get(function.parent_scope_id).inst_id());
+  auto class_decl =
+      class_file->insts().TryGetAs<SemIR::ClassDecl>(class_inst_id);
+  if (!class_decl) {
+    return false;
+  }
+  const auto& class_info = class_file->classes().Get(class_decl->class_id);
+  if (!class_info.vtable_decl_id.has_value()) {
+    return false;
+  }
+  auto vtable_decl = class_file->insts().TryGetAs<SemIR::VtableDecl>(
+      class_info.vtable_decl_id);
+  if (!vtable_decl) {
+    return false;
+  }
+  return !class_file->vtables()
+              .Get(vtable_decl->vtable_id)
+              .carbon_native_vtable;
+}
+
+// Returns whether the function being lowered is the C++ thunk of `callee`. C++
+// reaches that thunk through the vtable, so its call to `callee` is direct.
+static auto IsCallFromOwnCppThunk(FunctionContext& context,
+                                  const SemIR::File& callee_file,
+                                  const SemIR::Function& callee) -> bool {
+  const auto& caller = context.specific_sem_ir().functions().Get(
+      context.specific_sem_ir_function_id());
+  auto thunk_callee_id = caller.cpp_thunk_callee();
+  if (!thunk_callee_id.has_value()) {
+    return false;
+  }
+  return SemIR::GetCanonicalFileAndInstId(&context.specific_sem_ir(),
+                                          thunk_callee_id) ==
+         SemIR::GetCanonicalFileAndInstId(&callee_file, callee.first_decl_id());
+}
+
+// Returns whether `function` is a C++ destructor. Carbon calls one to destroy
+// an object or a subobject whose type it knows, as C++ does for a member or a
+// base, so the call is direct. Through the vtable, destroying a base subobject
+// would call the derived class's destructor again. This assumes no caller
+// destroys an object through a pointer to its base: `Core.SelfDestruct` on such
+// an object now runs only the base's destructor, and a future `Delete` through
+// a base pointer has to dispatch through the vtable instead.
+static auto IsCppDestructor(const SemIR::File& sem_ir,
+                            const SemIR::Function& function) -> bool {
+  const auto* clang_decl =
+      sem_ir.clang_decls().Lookup(function.first_decl_id());
+  return clang_decl && clang_decl->is_imported &&
+         llvm::isa<clang::CXXDestructorDecl>(clang_decl->key.decl);
+}
+
 static auto HandleVirtualCall(FunctionContext& context,
                               llvm::ArrayRef<llvm::Value*> args,
+                              const SemIR::File& function_file,
                               const SemIR::Function& function,
                               const FunctionInfo& function_info)
     -> llvm::CallInst* {
@@ -854,9 +922,7 @@ static auto HandleVirtualCall(FunctionContext& context,
   auto* pointer_type =
       llvm::PointerType::get(context.llvm_context(), /* address space */ 0);
   llvm::Value* virtual_fn;
-  const auto* clang_decl =
-      context.sem_ir().clang_decls().Lookup(function.first_decl_id());
-  if (clang_decl && clang_decl->is_imported) {
+  if (CallsThroughCppVtable(function_file, function)) {
     // Use absolute vtables for clang interop - the itanium vtable contains
     // function pointers.
     auto* virtual_function_pointer_address = context.builder().CreateGEP(
@@ -989,7 +1055,9 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   args_ok &= args.size() == callee_type->getNumParams();
 
   llvm::CallInst* call;
-  if (function.virtual_index == -1) {
+  if (function.virtual_index == -1 ||
+      IsCallFromOwnCppThunk(context, *callee.file, function) ||
+      IsCppDestructor(*callee.file, function)) {
     auto* llvm_callee = function_info->llvm_function;
     auto describe_call = [&] {
       RawStringOstream out;
@@ -1016,7 +1084,8 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
       call = context.builder().CreateCall(llvm_callee, args);
     }
   } else {
-    call = HandleVirtualCall(context, args, function, *function_info);
+    call = HandleVirtualCall(context, args, *callee.file, function,
+                             *function_info);
   }
 
   context.SetLocal(inst_id, call);

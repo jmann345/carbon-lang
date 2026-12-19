@@ -997,22 +997,36 @@ static auto BuildClassDefinition(Context& context,
     auto& vtable_context = *cast<clang::ItaniumVTableContext>(
         context.ast_context().getVTableContext());
     const auto& vtable_layout = vtable_context.getVTableLayout(clang_def);
-    auto vtable_components = vtable_layout.vtable_components();
-    vtable.reserve(vtable_components.size());
-    for (const auto& vtable_component : vtable_components) {
+    // Number the slots as the Itanium ABI does: one per entry of the primary
+    // vtable from its address point to its end. Destructor and unused entries
+    // are holes, so that a virtual function a Carbon class adds gets the index
+    // Clang gives it.
+    auto address_point = vtable_layout.getAddressPoint(
+        clang::BaseSubobject(clang_def, clang::CharUnits::Zero()));
+    CARBON_CHECK(address_point.VTableIndex == 0);
+    auto slots = vtable_layout.vtable_components()
+                     .slice(vtable_layout.getVTableOffset(0),
+                            vtable_layout.getVTableSize(0))
+                     .drop_front(address_point.AddressPointIndex);
+    vtable.reserve(slots.size());
+    for (const auto& vtable_component : slots) {
       if (vtable_component.getKind() !=
           clang::VTableComponent::CK_FunctionPointer) {
+        vtable.push_back(SemIR::InstId::None);
         continue;
       }
       const auto* method_decl = vtable_component.getFunctionDecl();
-      auto virtual_index = vtable_context.getMethodVTableIndex(method_decl);
-      if (virtual_index >= vtable.size()) {
-        vtable.resize(virtual_index + 1, SemIR::InstId::None);
+      // An override whose return type needs adjusting also fills the slot of
+      // the function it overrides, through a thunk. Keep each function only at
+      // its own slot.
+      if (vtable_context.getMethodVTableIndex(method_decl) != vtable.size()) {
+        vtable.push_back(SemIR::InstId::None);
+        continue;
       }
-      vtable[virtual_index] = ImportCppFunctionDecl(
+      vtable.push_back(ImportCppFunctionDecl(
           context, SemIR::LocId(import_ir_inst_id),
           const_cast<clang::CXXMethodDecl*>(method_decl),
-          MakeVirtualFunctionSignature(context, method_decl));
+          MakeVirtualFunctionSignature(context, method_decl)));
     }
     auto vtable_id = context.vtables().Add(
         {{.class_id = class_id,

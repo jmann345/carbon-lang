@@ -11,6 +11,7 @@
 #include "clang/AST/Decl.h"
 #include "clang/AST/DeclContextInternals.h"
 #include "clang/AST/Mangle.h"
+#include "clang/AST/VTableBuilder.h"
 #include "clang/Basic/DiagnosticParse.h"
 #include "clang/Basic/FileManager.h"
 #include "clang/Basic/Module.h"
@@ -618,6 +619,9 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     clang::CXXMethodDecl* method_decl;
   };
   llvm::SmallVector<PendingVirtualFunction> pending_virtual_functions;
+  // The vtable index Carbon gave each exported virtual function.
+  llvm::SmallVector<std::pair<clang::CXXMethodDecl*, int32_t>>
+      exported_virtual_indexes;
 
   if (class_info.vtable_decl_id.has_value()) {
     LoadImportRef(*context_, class_info.vtable_decl_id);
@@ -652,6 +656,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
         continue;
       }
       context_->clang_sema().AddOverriddenMethods(class_decl, method_decl);
+      exported_virtual_indexes.push_back({method_decl, function.virtual_index});
       context_->clang_decls().Add(
           {.key = SemIR::ClangDeclKey::ForFunctionDecl(
                method_decl,
@@ -669,6 +674,22 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     }
   }
   class_decl->completeDefinition();
+
+  // Carbon calls a virtual function through the slot Carbon numbered, and C++
+  // through the slot Clang numbered, so the two must agree. Computing Clang's
+  // slots lays out the class's vtable now, during check; that is not yet
+  // supported with a virtual base.
+  if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl) &&
+      !class_decl->isInvalidDecl() && class_decl->getNumVBases() == 0) {
+    auto& vtable_context = *llvm::cast<clang::ItaniumVTableContext>(
+        context_->ast_context().getVTableContext());
+    for (auto [method_decl, virtual_index] : exported_virtual_indexes) {
+      uint64_t clang_index = vtable_context.getMethodVTableIndex(method_decl);
+      CARBON_CHECK(clang_index == static_cast<uint64_t>(virtual_index),
+                   "Carbon and C++ give `{0}` different vtable slots",
+                   method_decl->getName());
+    }
+  }
 
   // Now the class is complete, we can define the virtual function thunks.
   if (llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl) &&

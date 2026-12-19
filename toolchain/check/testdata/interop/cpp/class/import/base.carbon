@@ -231,14 +231,14 @@ fn Convert(p: Cpp.VirtB*) {
   Cpp.UseB(p);
 }
 
-// --- fail_todo_use_virtual_inheritance.carbon
+// --- use_virtual_inheritance.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp library "virtual_inheritance.h";
 
 fn Convert(p: Cpp.VirtB*) -> Cpp.VirtA* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_virtual_inheritance.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        ╭─┤ use_virtual_inheritance.carbon:[[@LINE+11]]:3
   // CHECK:STDERR: ->     │   return p;
   // CHECK:STDERR:        ·   ┳━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `VirtB*` to
@@ -335,6 +335,22 @@ fn AccessDB(d: Cpp.DiamondD) -> i32 {
 
 fn AccessDC(d: Cpp.DiamondD) -> i32 {
   return d.c;
+}
+
+fn ConvertDA(p: Cpp.DiamondD*) -> Cpp.DiamondA* {
+  return p;
+}
+
+fn ConvertConstBA(p: const Cpp.DiamondB*) -> const Cpp.DiamondA* {
+  return p;
+}
+
+fn AccessDA(d: Cpp.DiamondD) -> i32 {
+  return d.a;
+}
+
+fn AccessPointerBA(p: Cpp.DiamondB*) -> i32 {
+  return p->a;
 }
 
 // --- final.h

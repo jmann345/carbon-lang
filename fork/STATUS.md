@@ -34,14 +34,14 @@ Last updated: 2026-12-19
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 152 `dev/scoreboard-after-151` | Tracked scoreboard refreshed to 241 PASS after PR 151 added three conformance programs; STATUS baseline rows and landed list | Code Review pending |
+| PR 153 `dev/cpp-virtual-base` | Conversion of a C++ class to a base reached through virtual inheritance, through a function that Clang builds, so the offset is read from the object's vtable (action 6, PR 82 slice 2) | Design Gate |
 
-Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115, 118 to 149 and 151 (merge
-commits in `git log --first-parent trunk`). The 14 pull requests opened from
-2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
-2026-12-15, past the 168-hour age cap; work still wanted is cut again under the
-caps (action 6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were
-closed unmerged; their work landed as PRs 118 to 120. PR 150 was closed
+Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115, 118 to 149, 151 and 152
+(merge commits in `git log --first-parent trunk`). The 14 pull requests opened
+from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged
+on 2026-12-15, past the 168-hour age cap; work still wanted is cut again under
+the caps (action 6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16)
+were closed unmerged; their work landed as PRs 118 to 120. PR 150 was closed
 unmerged on 2026-12-19 after its Design Gate; its work is redone as PR 151.
 
 ## Prioritized Next Actions

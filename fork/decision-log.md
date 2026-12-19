@@ -439,12 +439,15 @@ deliberations are archived in git history at commit `cb7821735`.
 ### F-033: Deduction reads through a deferred generic class or interface call (2026-12-19)
 
 -   Shipping default: when a parameter's type is a template-dependent call that
-    forms a generic class or interface (`Holder(T)`, `Holder(T)*`, `Vec(N)`,
-    `Core.Int(N)`), deduction matches the call's arguments against the
-    argument type's specific, or against another such call on the same class
-    or interface (`DeductionContext::Deduce`, `toolchain/check/deduce.cpp`, PR
-    155). The call itself stays deferred, as upstream's `IsCallPerformable`
-    defers it.
+    forms a generic class (`Holder(T)`, `Holder(T)*`, `Vec(N)`, `Core.Int(N)`),
+    deduction matches the call's arguments against the argument type's
+    specific, or against another such call on the same class
+    (`DeductionContext::Deduce`, `toolchain/check/deduce.cpp`, PR 155). The
+    call itself stays deferred, as upstream's `IsCallPerformable` defers it. A
+    call that forms a generic interface is not read through: for `impl forall
+    [template T: type] J(T) as K` that would accept a declaration that the
+    checked form rejects, so such an impl keeps the checked form's
+    `ImplUnusedBinding`.
 -   This supersedes D-TP2-2's plan to wait for upstream and W-396's break
     condition (upstream's `deduce.cpp` deducing through a splice, which it
     does not as of upstream `43da41908`). Rulebook R1 has root language gaps in

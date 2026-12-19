@@ -616,8 +616,8 @@ auto DeductionContext::Deduce() -> bool {
         break;
 
       // Deducing through a template-dependent `SpliceInst` wrapping a deferred
-      // `CallAction` to a generic class or interface (e.g., `Holder(T)` or
-      // `Vec(N)` where `T`/`N` is a `template` binding).
+      // `CallAction` to a generic class (e.g., `Holder(T)` or `Vec(N)` where
+      // `T`/`N` is a `template` binding).
       case SemIR::SpliceInst::Kind: {
         auto param_call = TryUnwrapCallActionSplice(context(), param_id);
         if (!param_call) {
@@ -633,7 +633,7 @@ auto DeductionContext::Deduce() -> bool {
         auto param_call_args = param_call_insts.drop_front();
 
         // Match two deferred `CallAction` splices naming the same generic
-        // class or interface (used e.g. when verifying all generic bindings of
+        // class (used e.g. when verifying all generic bindings of
         // `impl forall [template T: type] Box(T) as I` are deducible).
         if (auto arg_call = TryUnwrapCallActionSplice(context(), arg_id)) {
           auto arg_call_insts =
@@ -649,17 +649,6 @@ auto DeductionContext::Deduce() -> bool {
                 param_call_args.size() == arg_call_args.size()) {
               Add(param_gc->enclosing_specific_id,
                   arg_gc->enclosing_specific_id);
-              AddAll(param_call_args, arg_call_args, /*want_value=*/true);
-              continue;
-            }
-            if (auto param_gi =
-                    param_callee_type.TryAs<SemIR::GenericInterfaceType>(),
-                arg_gi = arg_callee_type.TryAs<SemIR::GenericInterfaceType>();
-                param_gi && arg_gi &&
-                param_gi->interface_id == arg_gi->interface_id &&
-                param_call_args.size() == arg_call_args.size()) {
-              Add(param_gi->enclosing_specific_id,
-                  arg_gi->enclosing_specific_id);
               AddAll(param_call_args, arg_call_args, /*want_value=*/true);
               continue;
             }

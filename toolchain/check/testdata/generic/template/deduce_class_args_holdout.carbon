@@ -56,6 +56,13 @@ class Pair(A: type, B: type) {
   var b: B;
 }
 
+// CHECK:STDERR:        ╭─┤ fail_error_in_param_call.carbon:[[@LINE+7]]:39
+// CHECK:STDERR: ->     │ fn First[template A: type](p: Pair(A, Undeclared)) -> A {
+// CHECK:STDERR:        ·                                       ━━━┳━━━━━━
+// CHECK:STDERR:        ·                                          ┗━━┫ error: name `Undeclared` not found
+// CHECK:STDERR:        ·                                             ┃        [NameNotFound]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn First[template A: type](p: Pair(A, Undeclared)) -> A {
   return p.a;
 }
@@ -64,7 +71,7 @@ fn Use(p: Pair(i32, bool)) -> i32 {
   return First(p);
 }
 
-// --- impl_forall_facet_type_self.carbon
+// --- fail_impl_forall_facet_type_self.carbon
 library "[[@TEST_NAME]]";
 
 interface J(T: type) {}
@@ -78,10 +85,17 @@ impl forall [template T: type] J(T) as K {
 }
 
 fn Use() -> i32 {
+  // CHECK:STDERR:        ╭─┤ impl_forall_facet_type_self.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR: ->     │   return J(i32).(K.Val)();
+  // CHECK:STDERR:        ·          ━━━━┳━━━━━━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: cannot convert type `J(i32)` into type implementing `K`
+  // CHECK:STDERR:        ·                 ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return J(i32).(K.Val)();
 }
 
-// --- impl_forall_facet_type_self_checked.carbon
+// --- fail_impl_forall_facet_type_self_checked.carbon
 library "[[@TEST_NAME]]";
 
 interface J(T: type) {}
@@ -90,10 +104,24 @@ interface K {
   fn Val() -> i32;
 }
 
+// CHECK:STDERR:        ╭─┤ impl_forall_facet_type_self_checked.carbon:[[@LINE+7]]:13
+// CHECK:STDERR: ->     │ impl forall [T: type] J(T) as K {
+// CHECK:STDERR:        ·             ━━━━┳━━━━
+// CHECK:STDERR:        ·                 ┗━━┫ error: `impl` with unused generic binding
+// CHECK:STDERR:        ·                    ┃        [ImplUnusedBinding]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 impl forall [T: type] J(T) as K {
   fn Val() -> i32 { return 7; }
 }
 
 fn Use() -> i32 {
+  // CHECK:STDERR:        ╭─┤ impl_forall_facet_type_self_checked.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR: ->     │   return J(i32).(K.Val)();
+  // CHECK:STDERR:        ·          ━━━━┳━━━━━━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: cannot convert type `J(i32)` into type implementing `K`
+  // CHECK:STDERR:        ·                 ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return J(i32).(K.Val)();
 }

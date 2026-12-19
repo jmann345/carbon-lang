@@ -641,8 +641,8 @@ auto DeductionContext::Deduce() -> bool {
                 context().insts().Get(arg_call_insts.front()).type_id());
             auto arg_call_args = arg_call_insts.drop_front();
             if (auto param_gc =
-                    param_callee_type.TryAs<SemIR::GenericClassType>(),
-                arg_gc = arg_callee_type.TryAs<SemIR::GenericClassType>();
+                    param_callee_type.TryAs<SemIR::ParameterizedClassType>(),
+                arg_gc = arg_callee_type.TryAs<SemIR::ParameterizedClassType>();
                 param_gc && arg_gc && param_gc->class_id == arg_gc->class_id &&
                 param_call_args.size() == arg_call_args.size()) {
               Add(param_gc->enclosing_specific_id,
@@ -668,7 +668,7 @@ auto DeductionContext::Deduce() -> bool {
         // Match a deferred generic class call `Holder(T)` against a concrete
         // or symbolic `ClassType` of the same class.
         if (auto param_gc =
-                param_callee_type.TryAs<SemIR::GenericClassType>()) {
+                param_callee_type.TryAs<SemIR::ParameterizedClassType>()) {
           auto canonical_arg_id =
               context().constant_values().GetConstantInstId(arg_id);
           if (!canonical_arg_id.has_value()) {

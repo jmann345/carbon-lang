@@ -1016,7 +1016,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc5_14.6 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_todo_index_class_with_index_with.carbon = $fail_todo_index_class_with_index_with
+// CHECK:STDOUT: --- index_class_with_index_with.carbon = $index_class_with_index_with
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

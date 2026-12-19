@@ -499,7 +499,7 @@ interface I {
 }
 
 impl forall [template T: type] Box(T) as I {
-  // CHECK:STDERR:        ╭─┤ fail_todo_impl_forall_formed_self.carbon:[[@LINE+6]]:10
+  // CHECK:STDERR:        ╭─┤ impl_forall_formed_self.carbon:[[@LINE+6]]:10
   // CHECK:STDERR: ->     │   fn Val(self) -> i32 { return 11; }
   // CHECK:STDERR:        ·          ━━┳━
   // CHECK:STDERR:        ·            ┗━━┫ warning: binding `self` unused [UnusedBinding]
@@ -512,7 +512,7 @@ fn Use(h: Box(i32)) -> i32 {
   return h.(I.Val)();
 }
 
-// CHECK:STDOUT: --- fail_todo_holder.carbon = $fail_todo_holder
+// CHECK:STDOUT: --- holder.carbon = $holder
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

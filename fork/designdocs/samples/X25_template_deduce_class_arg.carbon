@@ -3,17 +3,18 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // DESIGN-DOCS-SAMPLE: docs/design/templates.md, "Functions with template parameters", quote
-// EXPECT-ERROR: cannot deduce value for generic parameter `T`
-// QUOTE: `GetTemplate(h)` is rejected again with ``cannot deduce value for generic parameter `T` ``
-// Pins the withdrawal, by TP-2, of the deduction that TP-1 implemented (the
-// fork notes after the overview's `Convert` example): since every call whose
-// argument depends on a template parameter is deferred, `Holder(T)` in the
-// parameter's type is a deferred call, so `GetTemplate(h)` is rejected at its
-// call with the message above (the first error), while `GetChecked(h)`, whose
-// parameter is checked, still deduces `T` as `i32` (fork work items W-193,
-// resolved by TP-1, and W-396, filed by TP-2). Before TP-2 this fixture ran
-// and printed 42. The `Holder(T)*` and `Vec(N)` forms are pinned by the
-// toolchain's generic/template/deduce_class_args.carbon (`fail_todo_` splits).
+// EXPECT-STDOUT:
+//   42
+// QUOTE: `GetTemplate(h)` deduces `T` as `i32` from `Holder(T)` again, as `GetChecked(h)` does
+// Pins the deduction of a template parameter through a class's arguments
+// (the fork notes after the overview's `Convert` example): `Holder(T)` in the
+// parameter's type is a deferred call, as upstream forms it, and deduction
+// reads through it, so `GetTemplate(h)` deduces `T` as `i32` like
+// `GetChecked(h)`, and the program prints 21 + 21 (pinned here; `Fork CI`
+// does not run fixtures, and the conformance program
+// generics/templates_deduce_class_args.carbon runs the same shape). The
+// `Holder(T)*` and `Vec(N)` forms are pinned by the toolchain's
+// generic/template/deduce_class_args.carbon.
 
 import Core library "io";
 

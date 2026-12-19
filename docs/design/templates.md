@@ -179,6 +179,12 @@ declaration.
 > while `GetChecked(h)` still deduces `T` as `i32`; the `Holder(T)*` and
 > `Vec(N)` forms are withdrawn the same way. See the TP-2 fork note in
 > [Templates in the 0.1 toolchain](#templates-in-the-01-toolchain).
+>
+> **Fork note (2026-12-19).** The deduction works again (fork work item W-396,
+> decision F-033): `GetTemplate(h)` deduces `T` as `i32` from `Holder(T)`
+> again, as `GetChecked(h)` does, and the `Holder(T)*` and `Vec(N)` forms deduce
+> `T` and `N` the same way. The call that forms `Holder(T)` is still deferred,
+> as upstream's is; deduction reads through it.
 
 ### Overloading
 
@@ -260,6 +266,13 @@ and returning a tuple.
 > TODO below again (W-397). An `impl forall` with a template binding whose
 > self or interface is formed from it (`impl forall [template T: type] Box(T)
 > as I`) is rejected, as on the nightly (W-400).
+
+> **Fork note (2026-12-19).** Deduction through a class's arguments works
+> again (W-396, decision F-033): `fn Get[template T: type](h: Holder(T)) -> T`
+> called on a `Holder(i32)` deduces `T` as `i32`, while the call that forms
+> `Holder(T)` stays deferred. `impl forall [template T: type] Box(T) as I` is
+> accepted and found for `Box(i32)`; the other `impl forall` forms of W-400 are
+> not measured.
 
 ```carbon
 import Core library "io";
@@ -602,6 +615,7 @@ Forms of proposal 2200 that are not implemented yet:
     [Functions with template parameters](#functions-with-template-parameters)
     shows (W-193). (Resolved by TP-1, 2026-11-02, as the fork note there
     says.) (Withdrawn by TP-2, 2026-11-16, W-396: see the TP-2 fork note there.)
+    (Resolved again, 2026-12-19, W-396: see the last fork note there.)
 -   An assignment through a template-dependent operand is not checked when
     the template is instantiated: assigning to a field of a `const` object
     through a `ref` parameter of template type, or to a class's `let` member,

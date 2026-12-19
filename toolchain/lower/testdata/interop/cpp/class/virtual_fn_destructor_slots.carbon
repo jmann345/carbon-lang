@@ -45,6 +45,11 @@ fn GetB(b: B*) -> i32 {
   return b->Get();
 }
 
+fn MakeA() -> i32 {
+  var a: A = {.base = Cpp.OnlyDtor.OnlyDtor()};
+  return GetA(&a);
+}
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'slots.carbon'
 // CHECK:STDOUT: source_filename = "slots.carbon"

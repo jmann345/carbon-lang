@@ -2060,18 +2060,18 @@ static auto ComputeInheritancePath(Context& context, SemIR::LocId loc_id,
 static auto TryMakeValueAsRef(Context& context, SemIR::LocId loc_id,
                               SemIR::InstId expr_id) -> SemIR::InstId;
 
-// Converts `value_id`, a value or reference of the C++ class `derived_type_id`
-// with qualifiers `quals`, to its base `base_type_id`, by calling the C++
-// function that converts a pointer, so that Clang computes the address of the
-// base subobject. For a virtual base, that address depends on the complete
-// object.
+// Converts `value_id`, a value or reference of the C++ class `derived_type_id`,
+// or of an adapter of it, with qualifiers `quals`, to its base `base_type_id`,
+// by calling the C++ function that converts a pointer, so that Clang computes
+// the address of the base subobject. For a virtual base, that address depends
+// on the complete object.
 static auto ConvertCppUpcast(Context& context, SemIR::LocId loc_id,
                              SemIR::InstId value_id,
                              SemIR::TypeId derived_type_id,
                              SemIR::TypeId base_type_id,
                              SemIR::TypeQualifiers quals) -> SemIR::InstId {
-  auto function_id =
-      BuildCppUpcastFunction(context, loc_id, derived_type_id, base_type_id);
+  auto function_id = GetOrBuildCppUpcastFunction(context, loc_id,
+                                                 derived_type_id, base_type_id);
   if (function_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
   }
@@ -2085,19 +2085,18 @@ static auto ConvertCppUpcast(Context& context, SemIR::LocId loc_id,
                  "C++ class without a pointer value representation");
   }
 
-  // Form `&value`, without qualifiers, and call the function.
+  // Form `&value`, as a pointer to `derived_type_id` without the qualifiers or
+  // an adapter, and call the function.
   auto value_type_id = context.insts().Get(value_id).type_id();
+  auto ptr_type_id =
+      GetPointerType(context, context.types().GetTypeInstId(value_type_id));
   auto ptr_id = AddInst<SemIR::AddrOf>(
-      context, loc_id,
-      {.type_id = GetPointerType(context,
-                                 context.types().GetTypeInstId(value_type_id)),
-       .lvalue_id = value_id});
-  if (quals != SemIR::TypeQualifiers::None) {
+      context, loc_id, {.type_id = ptr_type_id, .lvalue_id = value_id});
+  auto derived_ptr_type_id =
+      GetPointerType(context, context.types().GetTypeInstId(derived_type_id));
+  if (ptr_type_id != derived_ptr_type_id) {
     ptr_id = AddInst<SemIR::AsCompatible>(
-        context, loc_id,
-        {.type_id = GetPointerType(
-             context, context.types().GetTypeInstId(derived_type_id)),
-         .source_id = ptr_id});
+        context, loc_id, {.type_id = derived_ptr_type_id, .source_id = ptr_id});
   }
   auto result_id = ConvertToValueExpr(
       context, PerformCall(context, loc_id, function_id, {ptr_id},

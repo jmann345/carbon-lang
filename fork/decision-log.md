@@ -416,14 +416,16 @@ deliberations are archived in git history at commit `cb7821735`.
 
 -   Shipping default: when the path that Clang finds from one class imported
     from C++ to another has a virtual step, every class on it is imported from
-    C++, and the path is public, the conversion calls
+    C++, and some path to the base is public (the most accessible path
+    decides, as in C++), the conversion calls
     `inline Base* _Nonnull F(Derived* _Nonnull p) noexcept { return p; }`,
     which Clang builds with internal linkage once per file and pair of classes
     (`BuildCppUpcastFunction`, `toolchain/check/cpp/base_path.cpp`, PR 153).
     Clang's code reads the base's offset from the object's vtable. Pointers,
     references, values and member access all convert this way.
--   Access is checked on such a path only: a `private` or `protected` virtual
-    base does not convert, as C++ rejects the implicit conversion, while a
+-   Access is checked on such a path only: a virtual base that only `private`
+    or `protected` paths reach does not convert, as C++ rejects the implicit
+    conversion, while a
     `private` non-virtual base still converts (F-031). The check keeps Sema
     from diagnosing an inaccessible conversion inside the built function.
 -   A virtual path through a Carbon class exported to C++ does not convert.

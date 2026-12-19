@@ -378,6 +378,68 @@ fn AccessPrivate(p: Cpp.PrivB*) -> i32 {
   return p->a;
 }
 
+// --- virtual_paths.h
+
+struct PathV { int v; };
+struct PathL : virtual PathV { int l; };
+struct PathR : virtual PathV { int r; };
+struct PathPrivFirst : private PathL, public PathR {};
+struct PathPubFirst : public PathR, private PathL {};
+struct PathAllPriv : private PathL, private PathR {};
+struct PathD : PathL, PathR {};
+
+// --- use_virtual_paths.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "virtual_paths.h";
+
+fn PrivFirstToV(p: Cpp.PathPrivFirst*) -> Cpp.PathV* {
+  return p;
+}
+
+fn PubFirstToV(p: Cpp.PathPubFirst*) -> Cpp.PathV* {
+  return p;
+}
+
+fn PrivFirstReadV(p: Cpp.PathPrivFirst*) -> i32 {
+  return p->v;
+}
+
+class AdaptD {
+  adapt Cpp.PathD;
+}
+
+fn AdaptToL(p: AdaptD*) -> Cpp.PathL* {
+  return p;
+}
+
+fn AdaptToV(p: AdaptD*) -> Cpp.PathV* {
+  return p;
+}
+
+fn ConstAdaptToV(p: const AdaptD*) -> const Cpp.PathV* {
+  return p;
+}
+
+fn AdaptValueAsL(a: AdaptD) -> i32 {
+  return (a as Cpp.PathL).l;
+}
+
+fn AdaptValueAsV(a: AdaptD) -> i32 {
+  return (a as Cpp.PathV).v;
+}
+
+// --- fail_virtual_all_private.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "virtual_paths.h";
+
+fn AllPrivToV(p: Cpp.PathAllPriv*) -> Cpp.PathV* {
+  return p;
+}
+
 // --- final.h
 
 struct FinalA final {};

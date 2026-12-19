@@ -250,7 +250,7 @@ class Context {
 
   // The C++ functions built for this file that convert a pointer to a C++
   // class to a pointer to its base, keyed by the derived and base class types.
-  // See `BuildCppUpcastFunction`.
+  // See `GetOrBuildCppUpcastFunction`.
   auto cpp_upcast_function_decls()
       -> Map<std::pair<SemIR::TypeId, SemIR::TypeId>, SemIR::InstId>& {
     return cpp_upcast_function_decls_;

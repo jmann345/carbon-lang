@@ -80,14 +80,20 @@ auto TryAppendCppBasePath(Context& context, SemIR::LocId loc_id,
       })) {
     // The position of a virtual base depends on the complete object, so a C++
     // function converts, from `derived_type_id` to `base_type_id`. C++ allows
-    // the implicit conversion only on a public path, and Sema would diagnose
-    // any other inside that function. A Carbon class exported to C++ on the
-    // path is not supported.
-    if (front.Access != clang::AS_public ||
-        llvm::any_of(front, [&](const clang::CXXBasePathElement& element) {
-          return !IsImportedCppRecord(
-              context,
-              ImportCppType(context, loc_id, element.Base->getType()).type_id);
+    // the implicit conversion when the base is accessible through some path,
+    // the most accessible one, and Sema would diagnose it inside that function
+    // otherwise. A Carbon class exported to C++ on a path is not supported.
+    auto is_public = [](const clang::CXXBasePath& base_path) {
+      return base_path.Access == clang::AS_public;
+    };
+    auto is_imported = [&](const clang::CXXBasePathElement& element) {
+      return IsImportedCppRecord(
+          context,
+          ImportCppType(context, loc_id, element.Base->getType()).type_id);
+    };
+    if (!llvm::any_of(paths, is_public) ||
+        !llvm::all_of(paths, [&](const clang::CXXBasePath& base_path) {
+          return llvm::all_of(base_path, is_imported);
         })) {
       return SemIR::TypeId::None;
     }
@@ -193,9 +199,9 @@ static auto BuildCppUpcastFunctionDecl(Context& context,
   return function_decl;
 }
 
-auto BuildCppUpcastFunction(Context& context, SemIR::LocId loc_id,
-                            SemIR::TypeId derived_type_id,
-                            SemIR::TypeId base_type_id) -> SemIR::InstId {
+auto GetOrBuildCppUpcastFunction(Context& context, SemIR::LocId loc_id,
+                                 SemIR::TypeId derived_type_id,
+                                 SemIR::TypeId base_type_id) -> SemIR::InstId {
   auto key = std::pair(derived_type_id, base_type_id);
   if (auto cached = context.cpp_upcast_function_decls().Lookup(key)) {
     return cached.value();
@@ -203,6 +209,10 @@ auto BuildCppUpcastFunction(Context& context, SemIR::LocId loc_id,
   auto* derived_decl = GetImportedCppRecordDecl(context, derived_type_id);
   auto* base_decl = GetImportedCppRecordDecl(context, base_type_id);
   CARBON_CHECK(derived_decl && base_decl && derived_decl->getDefinition());
+  // `TryAppendCppBasePath` only appends a step that converts this way for an
+  // accessible base that is not ambiguous, so Clang is not expected to reject
+  // the body. If it does, its diagnostic stands alone and the failure is
+  // cached.
   auto function_id = SemIR::ErrorInst::InstId;
   if (auto* function_decl = BuildCppUpcastFunctionDecl(
           context, GetCppLocation(context, loc_id),

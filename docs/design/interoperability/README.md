@@ -571,9 +571,10 @@ with two subobjects in the class does not convert, as in C++. A public path
 through a virtual base converts too, so a pointer to either middle class of a
 diamond converts to the shared base, through a function that Clang builds,
 which reads the base's offset from the object's vtable
-(`fork/conformance/programs/interop/inherit_virtual_base.carbon`). A `private`
-or `protected` virtual base does not convert, as in C++, and neither does a
-virtual path through a Carbon class exported to C++. Exporting an abstract
+(`fork/conformance/programs/interop/inherit_virtual_base.carbon`). A virtual
+base converts when some path to it is public, and one that only `private` or
+`protected` paths reach does not, as in C++; neither does a virtual path
+through a Carbon class exported to C++. Exporting an abstract
 class whose destructor is not virtual is fork work item W-046.
 
 A C++ pointer to member cannot be used through compound member access,

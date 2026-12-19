@@ -34,7 +34,7 @@ Last updated: 2026-12-19
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 153 `dev/cpp-virtual-base` | Conversion of a C++ class to a base reached through virtual inheritance, through a function that Clang builds, so the offset is read from the object's vtable (action 6, PR 82 slice 2) | Design Gate |
+| PR 153 `dev/cpp-virtual-base` | Conversion of a C++ class to a base reached through virtual inheritance, through a function that Clang builds, so the offset is read from the object's vtable (action 6, PR 82 slice 2) | Code Review round 1 fixes |
 
 Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115, 118 to 149, 151 and 152
 (merge commits in `git log --first-parent trunk`). The 14 pull requests opened

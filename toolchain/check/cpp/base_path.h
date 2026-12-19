@@ -23,8 +23,8 @@ struct InheritanceEdge {
   SemIR::TypeId base_type_id;
 
   // Returns whether the step converts by calling the C++ function that
-  // `BuildCppUpcastFunction` builds. Both classes are imported from C++, and
-  // the path between them has a virtual step, so the position of the base
+  // `GetOrBuildCppUpcastFunction` builds. Both classes are imported from C++,
+  // and the path between them has a virtual step, so the position of the base
   // depends on the complete object.
   auto converts_through_cpp_function() const -> bool {
     return !index.has_value();
@@ -43,7 +43,8 @@ using InheritancePath = llvm::SmallVector<InheritanceEdge>;
 // inheritance alone appends one step for each C++ class on it, each a base
 // subobject that import gave a field, and access is not checked. A path with a
 // virtual step appends one step, to `base_type_id`, that converts through a
-// C++ function; it must be public and every class on it imported from C++.
+// C++ function; some path must be public, as C++ requires of the implicit
+// conversion, and every class on every path imported from C++.
 // Otherwise returns `None`, possibly after appending some steps. The
 // conditions hold for every step appended.
 auto TryAppendCppBasePath(Context& context, SemIR::LocId loc_id,
@@ -55,9 +56,9 @@ auto TryAppendCppBasePath(Context& context, SemIR::LocId loc_id,
 // that converts a pointer to the C++ class `derived_type_id` to a pointer to
 // its base `base_type_id`, so that Clang computes the address of the base
 // subobject. Returns `ErrorInst::InstId` if Clang rejects the conversion.
-auto BuildCppUpcastFunction(Context& context, SemIR::LocId loc_id,
-                            SemIR::TypeId derived_type_id,
-                            SemIR::TypeId base_type_id) -> SemIR::InstId;
+auto GetOrBuildCppUpcastFunction(Context& context, SemIR::LocId loc_id,
+                                 SemIR::TypeId derived_type_id,
+                                 SemIR::TypeId base_type_id) -> SemIR::InstId;
 
 }  // namespace Carbon::Check
 

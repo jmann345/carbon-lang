@@ -28,7 +28,7 @@ struct DtorAfter {
   virtual ~DtorAfter() {}
 };
 
-auto FOf(DtorAfter& d) -> int { return d.f(); }
+auto CallF(DtorAfter& d) -> int { return d.f(); }
 ''';
 
 base class A {
@@ -66,7 +66,7 @@ fn Run() -> i32 {
   var a: A = {.base = Cpp.OnlyDtor.OnlyDtor()};
   Core.Print(GetA(&a));
   var b2: B2 = {.base = {.base = Cpp.DtorAfter.DtorAfter()}};
-  Core.Print(Cpp.FOf(ref b2));
+  Core.Print(Cpp.CallF(ref b2));
   Core.Print(GetB(&b2));
   return 0;
 }

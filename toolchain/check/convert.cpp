@@ -14,6 +14,7 @@
 #include "llvm/ADT/STLExtras.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/action.h"
+#include "toolchain/check/call.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/core_identifier.h"
@@ -2027,8 +2028,8 @@ static auto TryComputeBaseDeclPath(Context& context, SemIR::LocId loc_id,
 // from a Carbon class follow its `base` declaration. When `base_id` and the
 // current class are both imported from C++, the steps follow the path that C++
 // finds, up to `base_id` or to a Carbon class exported to C++ on that path, so
-// a C++ class converts to a base that is not ambiguous and is reached without
-// virtual inheritance.
+// a C++ class converts to a base that is not ambiguous; a path with a virtual
+// step must be public and is one step (`TryAppendCppBasePath`).
 static auto ComputeInheritancePath(Context& context, SemIR::LocId loc_id,
                                    SemIR::TypeId derived_id,
                                    SemIR::TypeId base_id)
@@ -2056,6 +2057,70 @@ static auto ComputeInheritancePath(Context& context, SemIR::LocId loc_id,
   return result;
 }
 
+static auto TryMakeValueAsRef(Context& context, SemIR::LocId loc_id,
+                              SemIR::InstId expr_id) -> SemIR::InstId;
+
+// Converts `value_id`, a value or reference of the C++ class `derived_type_id`
+// with qualifiers `quals`, to its base `base_type_id`, by calling the C++
+// function that converts a pointer, so that Clang computes the address of the
+// base subobject. For a virtual base, that address depends on the complete
+// object.
+static auto ConvertCppUpcast(Context& context, SemIR::LocId loc_id,
+                             SemIR::InstId value_id,
+                             SemIR::TypeId derived_type_id,
+                             SemIR::TypeId base_type_id,
+                             SemIR::TypeQualifiers quals) -> SemIR::InstId {
+  auto function_id =
+      BuildCppUpcastFunction(context, loc_id, derived_type_id, base_type_id);
+  if (function_id == SemIR::ErrorInst::InstId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  bool is_value = SemIR::GetExprCategory(context.sem_ir(), value_id) ==
+                  SemIR::ExprCategory::Value;
+  if (is_value) {
+    // A class with a virtual base has a vtable pointer, so it is not trivially
+    // copyable and its value representation is a pointer.
+    value_id = TryMakeValueAsRef(context, loc_id, value_id);
+    CARBON_CHECK(value_id.has_value(),
+                 "C++ class without a pointer value representation");
+  }
+
+  // Form `&value`, without qualifiers, and call the function.
+  auto value_type_id = context.insts().Get(value_id).type_id();
+  auto ptr_id = AddInst<SemIR::AddrOf>(
+      context, loc_id,
+      {.type_id = GetPointerType(context,
+                                 context.types().GetTypeInstId(value_type_id)),
+       .lvalue_id = value_id});
+  if (quals != SemIR::TypeQualifiers::None) {
+    ptr_id = AddInst<SemIR::AsCompatible>(
+        context, loc_id,
+        {.type_id = GetPointerType(
+             context, context.types().GetTypeInstId(derived_type_id)),
+         .source_id = ptr_id});
+  }
+  auto result_id = ConvertToValueExpr(
+      context, PerformCall(context, loc_id, function_id, {ptr_id},
+                           /*is_desugared=*/true));
+  if (result_id == SemIR::ErrorInst::InstId) {
+    return SemIR::ErrorInst::InstId;
+  }
+
+  // Form `*result`, with the qualifiers restored.
+  auto qualified_base_type_id = GetQualifiedType(context, base_type_id, quals);
+  if (quals != SemIR::TypeQualifiers::None) {
+    result_id = AddInst<SemIR::AsCompatible>(
+        context, loc_id,
+        {.type_id = GetPointerType(
+             context, context.types().GetTypeInstId(qualified_base_type_id)),
+         .source_id = result_id});
+  }
+  auto ref_id = AddInst<SemIR::Deref>(
+      context, loc_id,
+      {.type_id = qualified_base_type_id, .pointer_id = result_id});
+  return is_value ? ConvertToValueExpr(context, ref_id) : ref_id;
+}
+
 // Performs a conversion from a derived class value or reference to a base class
 // value or reference.
 static auto ConvertDerivedToBase(Context& context, SemIR::LocId loc_id,
@@ -2071,7 +2136,13 @@ static auto ConvertDerivedToBase(Context& context, SemIR::LocId loc_id,
                    .second;
 
   // Add a series of `.base` accesses.
-  for (auto [_, index, base_type_id] : path) {
+  for (const auto& edge : path) {
+    auto [derived_type_id, index, base_type_id] = edge;
+    if (edge.converts_through_cpp_function()) {
+      value_id = ConvertCppUpcast(context, loc_id, value_id, derived_type_id,
+                                  base_type_id, quals);
+      continue;
+    }
     value_id = AddInst<SemIR::ClassElementAccess>(
         context, loc_id,
         {.type_id = GetQualifiedType(context, base_type_id, quals),
@@ -4128,6 +4199,16 @@ auto UnsafeUndoConvert(Context& context, SemIR::LocId loc_id,
   }
   CARBON_CHECK(path.has_value(),
                "only derived-to-base conversions can currently be undone");
+  // The only caller undoes the conversion of a thunk's `self` for a Carbon
+  // override, so every C++ class on the path is a base of a Carbon class. A
+  // class with a virtual base, direct or not, is final to Carbon, so no step
+  // converts through a C++ function.
+  CARBON_CHECK(llvm::none_of(*path,
+                             [](const InheritanceEdge& edge) {
+                               return edge.converts_through_cpp_function();
+                             }),
+               "a conversion to a virtual base cannot be undone, and a class "
+               "with a virtual base is final");
 
   if (path->empty()) {
     // No-op conversion.

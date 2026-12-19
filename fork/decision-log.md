@@ -393,6 +393,7 @@ deliberations are archived in git history at commit `cb7821735`.
     is not ambiguous and no step of the path is a virtual base, and each step
     is the `base` field that import made for that base subobject. Access is
     not checked. A step from a Carbon class still follows its `extend base`.
+    A path with a virtual step converts as F-032 says.
 -   Upstream follows only the one base that import makes the Carbon base class,
     the unique base of the most preferred kind (polymorphic, then non-empty,
     then empty), and none when two bases tie (upstream `trunk` `eb019713b`,
@@ -410,3 +411,25 @@ deliberations are archived in git history at commit `cb7821735`.
     ambiguous when a virtual base holds a second copy of it.
 -   Prune when upstream converts to bases other than the preferred one, and
     rejects an ambiguous base, by C++'s rules.
+
+### F-032: A C++ class converts to a virtual base through a function Clang builds (2026-12-19)
+
+-   Shipping default: when the path that Clang finds from one class imported
+    from C++ to another has a virtual step, every class on it is imported from
+    C++, and the path is public, the conversion calls
+    `inline Base* _Nonnull F(Derived* _Nonnull p) noexcept { return p; }`,
+    which Clang builds with internal linkage once per file and pair of classes
+    (`BuildCppUpcastFunction`, `toolchain/check/cpp/base_path.cpp`, PR 153).
+    Clang's code reads the base's offset from the object's vtable. Pointers,
+    references, values and member access all convert this way.
+-   Access is checked on such a path only: a `private` or `protected` virtual
+    base does not convert, as C++ rejects the implicit conversion, while a
+    `private` non-virtual base still converts (F-031). The check keeps Sema
+    from diagnosing an inaccessible conversion inside the built function.
+-   A virtual path through a Carbon class exported to C++ does not convert.
+-   Upstream rejects every conversion to a virtual base, with the TODO
+    "Support derived-to-vbase conversions by generating a clang AST fragment"
+    (upstream `toolchain/check/cpp/import.cpp`) and `fail_todo` goldens in
+    `toolchain/check/testdata/interop/cpp/class/import/base.carbon`.
+-   Prune when upstream converts to a virtual base, or when non-virtual paths
+    check access too, which makes the two kinds of path agree.

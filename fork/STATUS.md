@@ -109,12 +109,12 @@ unmerged on 2026-12-19 after its Design Gate; its work is redone as PR 151.
         (decision F-026).
     -   PR 82: C++ multiple, virtual and diamond inheritance conversions.
         Slice 1, bases reached without virtual inheritance, landed as PR 145
-        (decision F-031); conversion to a virtual base remains. That slice
-        should also add a lowering case that re-enters Clang's base paths
-        after a Carbon class exported to C++ (`struct D : Carbon::W`, with
-        `W` extending `Cpp.C` and `C : A, B`, converting `D*` to `B*`), and
-        say in the `TryAppendCppBasePath` comment that its conditions hold
-        for the steps it appends (Code Review round 3 of PR 145). PR 147
+        (decision F-031); slice 2, a public path through a virtual base, is
+        PR 153 (F-032). Open: a virtual path through a Carbon class exported
+        to C++, and a lowering case that re-enters Clang's base paths after
+        such a class (`struct D : Carbon::W`, with `W` extending `Cpp.C` and
+        `C : A, B`, converting `D*` to `B*`; Code Review round 3 of PR 145
+        and the Design Gate of PR 153). PR 147
         fixed the crash, found then, in the C++ thunk export when a Carbon
         override reaches its C++ base through a `private` or ambiguous path.
         PR 148 fixed the lowering crash that followed, when the override's

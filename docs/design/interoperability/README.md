@@ -567,9 +567,14 @@ through non-virtual inheritance alone and does not find ambiguous, so a
 `Cpp.C*` for `struct C : A, B {}` converts to both `Cpp.A*` and `Cpp.B*`, and
 the members of both bases can be named on a `Cpp.C`
 (`fork/conformance/programs/interop/inherit_multiple_bases.carbon`). A base
-with two subobjects in the class does not convert, as in C++. Conversion to a
-virtual base, and so through the shared base of a diamond, and exporting an
-abstract class whose destructor is not virtual, are fork work item W-046.
+with two subobjects in the class does not convert, as in C++. A public path
+through a virtual base converts too, so a pointer to either middle class of a
+diamond converts to the shared base, through a function that Clang builds,
+which reads the base's offset from the object's vtable
+(`fork/conformance/programs/interop/inherit_virtual_base.carbon`). A `private`
+or `protected` virtual base does not convert, as in C++, and neither does a
+virtual path through a Carbon class exported to C++. Exporting an abstract
+class whose destructor is not virtual is fork work item W-046.
 
 A C++ pointer to member cannot be used through compound member access,
 `a.(Cpp.p)`, in the 0.1 toolchain (fork work item W-194). For a pointer `p` to a

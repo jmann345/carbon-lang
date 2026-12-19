@@ -1532,11 +1532,16 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
           constexpr_kind, clang_loc, trailing_requires_clause);
     }
 
-    // Map Carbon access to C++ access.
-    const auto& class_info = GetClassInfoForClangDecl(context, parent_class);
-    const auto& class_scope = context.name_scopes().Get(class_info.scope_id);
-    SetCppClassMemberAccess(class_scope, target.function.name_id,
-                            thunk_function_decl);
+    if (target.operator_kind != clang::OO_None) {
+      // An operator comes from an `impl`, whose members are always public.
+      thunk_function_decl->setAccess(clang::AS_public);
+    } else {
+      // Map Carbon access to C++ access.
+      const auto& class_info = GetClassInfoForClangDecl(context, parent_class);
+      const auto& class_scope = context.name_scopes().Get(class_info.scope_id);
+      SetCppClassMemberAccess(class_scope, target.function.name_id,
+                              thunk_function_decl);
+    }
 
     // Carbon overriders are non-virtual in C++; only the corresponding thunk is
     // virtual.

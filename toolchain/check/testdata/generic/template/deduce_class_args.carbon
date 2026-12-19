@@ -781,7 +781,7 @@ class V(N: i64) {}
 // CHECK:STDERR:        ·         ───┬──
 // CHECK:STDERR:        ·            ╰──┤ initializing generic parameter `N` declared here
 // CHECK:STDERR:        ·               │ [InitializingGenericParam]
-// CHECK:STDERR:        │
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Checked[M: i32](unused v: V(M)) -> i32 {
 // CHECK:STDERR:        ·                              ┳━━━
 // CHECK:STDERR:        ·                              ┗━━┫ error: argument for generic parameter is not a

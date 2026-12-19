@@ -476,18 +476,44 @@ fn ReadVirtual() -> i32 {
 }
 
 fn AssignNonVirtual() {
+  // CHECK:STDERR:        ╭─┤ fail_virtual_temporary.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   Cpp.MakeTmpB().a = 1;
+  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   Cpp.MakeTmpB().a = 1;
 }
 
 fn AssignVirtual() {
+  // CHECK:STDERR:        ╭─┤ fail_virtual_temporary.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   Cpp.MakeTmpL().v = 1;
+  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   Cpp.MakeTmpL().v = 1;
 }
 
 fn AddrNonVirtual() -> i32* {
+  // CHECK:STDERR:        ╭─┤ fail_virtual_temporary.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR: ->     │   return &Cpp.MakeTmpB().a;
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot take the address of non-reference expression
+  // CHECK:STDERR:        ·             ┃        [AddrOfNonRef]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return &Cpp.MakeTmpB().a;
 }
 
 fn AddrVirtual() -> i32* {
+  // CHECK:STDERR:        ╭─┤ fail_virtual_temporary.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR: ->     │   return &Cpp.MakeTmpL().v;
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot take the address of non-reference expression
+  // CHECK:STDERR:        ·             ┃        [AddrOfNonRef]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return &Cpp.MakeTmpL().v;
 }
 

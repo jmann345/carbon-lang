@@ -34,7 +34,7 @@ Last updated: 2026-12-19
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 155 `dev/deduce-through-class-splice` | Deduce a template parameter through a class type formed from it (`Holder(T)`, `Holder(T)*`, `Vec(N)`; `W-396`), continuing PR 83 | Design Gate pending |
+| PR 155 `dev/deduce-through-class-splice` | Deduce a template parameter through a class type formed from it (`Holder(T)`, `Holder(T)*`, `Vec(N)`; `W-396`), continuing PR 83 | Design Gate round 1 `APPROVE` (comment 7873424271); code on the branch, Code Review pending |
 
 Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115, 118 to 149 and 151 to 153
 (merge commits in `git log --first-parent trunk`). The 14 pull requests opened
@@ -128,7 +128,7 @@ unmerged on 2026-12-19 after its Design Gate; its work is redone as PR 151.
         `--share-cpp-ast`, a library that builds or extends such an imported
         class stops at a `CHECK` (`import.cpp:2479`, `import_ref.cpp:3501`).
     -   PR 83: deducing template arguments through deferred generic class
-        calls.
+        calls, continued as PR 155 (F-033).
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`).
     -   PR 85: exporting non-type integer and `bool` generic parameters to C++
         templates.

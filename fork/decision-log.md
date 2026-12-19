@@ -435,3 +435,20 @@ deliberations are archived in git history at commit `cb7821735`.
     `toolchain/check/testdata/interop/cpp/class/import/base.carbon`.
 -   Prune when upstream converts to a virtual base, or when non-virtual paths
     check access too, which makes the two kinds of path agree.
+
+### F-033: Deduction reads through a deferred generic class or interface call (2026-12-19)
+
+-   Shipping default: when a parameter's type is a template-dependent call that
+    forms a generic class or interface (`Holder(T)`, `Holder(T)*`, `Vec(N)`,
+    `Core.Int(N)`), deduction matches the call's arguments against the
+    argument type's specific, or against another such call on the same class
+    or interface (`DeductionContext::Deduce`, `toolchain/check/deduce.cpp`, PR
+    155). The call itself stays deferred, as upstream's `IsCallPerformable`
+    defers it.
+-   This supersedes D-TP2-2's plan to wait for upstream and W-396's break
+    condition (upstream's `deduce.cpp` deducing through a splice, which it
+    does not as of upstream `43da41908`). Rulebook R1 has root language gaps in
+    scope where upstream has not settled the mechanism; upstream has designed
+    none here, so this is no second spelling of an upstream mechanism.
+-   Prune when upstream's `deduce.cpp` deduces through a template-dependent
+    splice or `call_action`: adopt upstream's case and drop this one.

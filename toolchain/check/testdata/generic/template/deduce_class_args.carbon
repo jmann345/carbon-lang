@@ -182,9 +182,8 @@ fn Use() -> i32 {
 
 // --- todo_fail_class_template_literal_with_dependent_array_bound_unknown_field.carbon
 library "[[@TEST_NAME]]";
-// TODO: since TP-2 (W-374) `Arr(N)` is a deferred `call_action`, so the
-// literal's unknown field is diagnosed only on instantiation, which this
-// split never makes (fork work item W-398).
+// TODO: `Arr(N)` is a deferred `call_action`, so the literal's unknown field
+// is diagnosed only on instantiation, which this split never makes.
 
 class Arr(template N: i32) {
   var a: array(i32, N);

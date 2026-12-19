@@ -261,7 +261,9 @@ class DeductionContext {
 }  // namespace
 
 // Unwraps `SpliceInst` layers (including `ConvertToValueAction` /
-// `ConvertAction` wrappers) to find an underlying `CallAction`, if any.
+// `ConvertAction` wrappers) to find an underlying `CallAction`, if any. An
+// instruction that is not a splice is replaced by its constant value, if that
+// differs from it, before unwrapping continues.
 static auto TryUnwrapCallActionSplice(Context& context, SemIR::InstId inst_id)
     -> std::optional<SemIR::CallAction> {
   while (inst_id.has_value()) {
@@ -668,10 +670,11 @@ auto DeductionContext::Deduce() -> bool {
         // Match a deferred generic class call `Holder(T)` against a concrete
         // or symbolic `ClassType` of the same class. Each call argument is
         // deduced from the specific's argument for the class parameter at the
-        // same position. That argument has the class parameter's type, so when
-        // it differs from the type of the binding being deduced, the deduced
-        // value is converted when deduction is checked for completeness. A
-        // class parameter whose pattern is not a symbolic binding contributes
+        // same position. That argument has the class parameter's type; when
+        // the pair is deduced, it is converted to the type of the call
+        // argument, and it is converted again when deduction is checked for
+        // completeness only if the deduced binding's type is symbolic. A class
+        // parameter whose pattern is not a symbolic binding contributes
         // nothing, which leaves its call argument to be deduced elsewhere or
         // reported as not deduced.
         if (auto param_gc =

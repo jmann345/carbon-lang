@@ -10,8 +10,10 @@
 // (the fork notes after the overview's `Convert` example): `Holder(T)` in the
 // parameter's type is a deferred call, as upstream forms it, and deduction
 // reads through it, so `GetTemplate(h)` deduces `T` as `i32` like
-// `GetChecked(h)`, and the program prints 21 + 21. The `Holder(T)*` and
-// `Vec(N)` forms are pinned by the toolchain's
+// `GetChecked(h)`, and the program prints 21 + 21 (pinned here; `Fork CI`
+// does not run fixtures, and the conformance program
+// generics/templates_deduce_class_args.carbon runs the same shape). The
+// `Holder(T)*` and `Vec(N)` forms are pinned by the toolchain's
 // generic/template/deduce_class_args.carbon.
 
 import Core library "io";

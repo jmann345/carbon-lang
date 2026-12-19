@@ -869,6 +869,22 @@ static auto CallsThroughCppVtable(const SemIR::File& sem_ir,
               .carbon_native_vtable;
 }
 
+// Returns whether the function being lowered is the C++ thunk of `callee`. C++
+// reaches that thunk through the vtable, so its call to `callee` is direct.
+static auto IsCallFromOwnCppThunk(FunctionContext& context,
+                                  const SemIR::File& callee_file,
+                                  const SemIR::Function& callee) -> bool {
+  const auto& caller = context.specific_sem_ir().functions().Get(
+      context.specific_sem_ir_function_id());
+  auto thunk_callee_id = caller.cpp_thunk_callee();
+  if (!thunk_callee_id.has_value()) {
+    return false;
+  }
+  return SemIR::GetCanonicalFileAndInstId(&context.specific_sem_ir(),
+                                          thunk_callee_id) ==
+         SemIR::GetCanonicalFileAndInstId(&callee_file, callee.first_decl_id());
+}
+
 static auto HandleVirtualCall(FunctionContext& context,
                               llvm::ArrayRef<llvm::Value*> args,
                               const SemIR::File& function_file,
@@ -1023,7 +1039,8 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   args_ok &= args.size() == callee_type->getNumParams();
 
   llvm::CallInst* call;
-  if (function.virtual_index == -1) {
+  if (function.virtual_index == -1 ||
+      IsCallFromOwnCppThunk(context, *callee.file, function)) {
     auto* llvm_callee = function_info->llvm_function;
     auto describe_call = [&] {
       RawStringOstream out;

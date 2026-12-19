@@ -10,7 +10,7 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/generic/template/deduce_class_args.carbon
 
-// --- fail_todo_holder.carbon
+// --- holder.carbon
 library "[[@TEST_NAME]]";
 // TODO: since TP-2 (W-374) `Holder(T)` is a deferred `call_action`, and a
 // template parameter is not deduced through it (fork work item W-396).
@@ -26,22 +26,10 @@ fn GetTemplate[template T: type](h: Holder(T)) -> T {
 //@dump-sem-ir-end
 
 fn Use(h: Holder(i32)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_holder.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │ fn GetTemplate[template T: type](h: Holder(T)) -> T {
-  // CHECK:STDERR:        · ─────────────────────────┬───────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return GetTemplate(h);
-  // CHECK:STDERR:        ·          ━━━━━━━┳━━━━━━
-  // CHECK:STDERR:        ·                 ┗━━┫ error: cannot deduce value for generic parameter `T`
-  // CHECK:STDERR:        ·                    ┃        [DeductionIncomplete]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return GetTemplate(h);
 }
 
-// --- fail_todo_holder_copy_constraint.carbon
+// --- holder_copy_constraint.carbon
 library "[[@TEST_NAME]]";
 // TODO: as fail_todo_holder (W-396).
 
@@ -54,22 +42,10 @@ fn Get[template T: type](h: Holder(T)) -> T {
 }
 
 fn Use(h: Holder(i32)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_holder_copy_constraint.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │ fn Get[template T: type](h: Holder(T)) -> T {
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Get(h);
-  // CHECK:STDERR:        ·          ━━━┳━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: cannot deduce value for generic parameter `T`
-  // CHECK:STDERR:        ·                ┃        [DeductionIncomplete]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Get(h);
 }
 
-// --- fail_todo_holder_pointer.carbon
+// --- holder_pointer.carbon
 library "[[@TEST_NAME]]";
 // TODO: as fail_todo_holder (W-396).
 
@@ -82,22 +58,10 @@ fn Get[template T: type](h: Holder(T)*) -> T {
 }
 
 fn Use(h: Holder(i32)*) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_holder_pointer.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │ fn Get[template T: type](h: Holder(T)*) -> T {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Get(h);
-  // CHECK:STDERR:        ·          ━━━┳━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: cannot deduce value for generic parameter `T`
-  // CHECK:STDERR:        ·                ┃        [DeductionIncomplete]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Get(h);
 }
 
-// --- fail_todo_vec_value_param.carbon
+// --- vec_value_param.carbon
 library "[[@TEST_NAME]]";
 // TODO: as fail_todo_holder, for a value parameter (W-396).
 
@@ -110,22 +74,10 @@ fn Size[template N: i32](unused v: Vec(N)) -> i32 {
 }
 
 fn Use(v: Vec(3)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_vec_value_param.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │ fn Size[template N: i32](unused v: Vec(N)) -> i32 {
-  // CHECK:STDERR:        · ─────────────────────────┬─────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Size(v);
-  // CHECK:STDERR:        ·          ━━━┳━━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: cannot deduce value for generic parameter `N`
-  // CHECK:STDERR:        ·                ┃        [DeductionIncomplete]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Size(v);
 }
 
-// --- fail_todo_template_class_type.carbon
+// --- template_class_type.carbon
 library "[[@TEST_NAME]]";
 // TODO: as fail_todo_holder, for a class template (W-396).
 
@@ -138,18 +90,6 @@ fn Get[template T: type](h: Holder(T)) -> T {
 }
 
 fn Use(h: Holder(i32)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_template_class_type.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │ fn Get[template T: type](h: Holder(T)) -> T {
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Get(h);
-  // CHECK:STDERR:        ·          ━━━┳━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: cannot deduce value for generic parameter `T`
-  // CHECK:STDERR:        ·                ┃        [DeductionIncomplete]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Get(h);
 }
 
@@ -544,7 +484,7 @@ fn G() -> i32 {
   return d.c.x + d.k;
 }
 
-// --- fail_todo_impl_forall_formed_self.carbon
+// --- impl_forall_formed_self.carbon
 library "[[@TEST_NAME]]";
 // TODO: since TP-2 (W-374) `Box(T)` in the impl's self is a deferred
 // `call_action`, so the template binding is reported unused and the impl is
@@ -558,13 +498,6 @@ interface I {
   fn Val(self) -> i32;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_todo_impl_forall_formed_self.carbon:[[@LINE+7]]:13
-// CHECK:STDERR: ->     │ impl forall [template T: type] Box(T) as I {
-// CHECK:STDERR:        ·             ━━━━━━━━━┳━━━━━━━━
-// CHECK:STDERR:        ·                      ┗━━┫ error: `impl` with unused generic binding
-// CHECK:STDERR:        ·                         ┃        [ImplUnusedBinding]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 impl forall [template T: type] Box(T) as I {
   // CHECK:STDERR:        ╭─┤ fail_todo_impl_forall_formed_self.carbon:[[@LINE+6]]:10
   // CHECK:STDERR: ->     │   fn Val(self) -> i32 { return 11; }
@@ -576,14 +509,6 @@ impl forall [template T: type] Box(T) as I {
 }
 
 fn Use(h: Box(i32)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_impl_forall_formed_self.carbon:[[@LINE+8]]:10
-  // CHECK:STDERR: ->     │   return h.(I.Val)();
-  // CHECK:STDERR:        ·          ┳━━━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot access member of interface `I` in type `Box(i32)`
-  // CHECK:STDERR:        ·             ┃        that does not implement that interface
-  // CHECK:STDERR:        ·             ┃        [MissingImplInMemberAccess]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return h.(I.Val)();
 }
 
@@ -622,9 +547,68 @@ fn Use(h: Box(i32)) -> i32 {
 // CHECK:STDOUT:   %require_complete.9443dd.2: <witness> = require_complete_type %T.67db0b.2 [template]
 // CHECK:STDOUT:   %.1d9: type = type_of_inst @GetTemplate.%.loc11_11.3 [template]
 // CHECK:STDOUT:   %.1f3: %.1d9 = splice_inst @GetTemplate.%.loc11_11.3 [template]
-// CHECK:STDOUT:   %tuple.type: type = tuple_type (<instruction>) [concrete]
+// CHECK:STDOUT:   %tuple.type.f7a: type = tuple_type (<instruction>) [concrete]
 // CHECK:STDOUT:   %.38e: %T.67db0b.2 = splice_inst @GetTemplate.%tuple.elem0 [template]
 // CHECK:STDOUT:   %.e84: %empty_tuple.type = splice_inst @GetTemplate.%.loc11_16.5 [template]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %Holder.514f8a.1: type = class_type @Holder, @Holder(%i32) [concrete]
+// CHECK:STDOUT:   %pattern_type.e46: type = pattern_type %Holder.514f8a.1 [concrete]
+// CHECK:STDOUT:   %h.param_patt.2b4: %pattern_type.e46 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %h.patt.88d: %pattern_type.e46 = wrapper_binding_pattern h, %h.param_patt.2b4 [concrete]
+// CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
+// CHECK:STDOUT:   %complete_type.f8a: <witness> = complete_type_witness %i32.builtin [concrete]
+// CHECK:STDOUT:   %Holder.elem.f8e: type = unbound_element_type %Holder.514f8a.1, %i32 [concrete]
+// CHECK:STDOUT:   %struct_type.item.5ba: type = struct_type {.item: %i32} [concrete]
+// CHECK:STDOUT:   %complete_type.9f8: <witness> = complete_type_witness %struct_type.item.5ba [concrete]
+// CHECK:STDOUT:   %inst.class_type: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %Holder.514f8a.2: type = class_type @Holder, @Holder(%i32) [concrete = %Holder.514f8a.1]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.b82: type = splice_block %Holder.514f8a.1 [concrete = %Holder.514f8a.1] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.10e: %i32 = splice_block %.368 {
+// CHECK:STDOUT:       %.16b: %Holder.514f8a.1 = specific_inst @GetTemplate.%h.ref, @GetTemplate(%i32)
+// CHECK:STDOUT:       %item.ref: %Holder.elem.f8e = name_ref item, @Holder.%field_decl [concrete = @Holder.%field_decl]
+// CHECK:STDOUT:       %.cba: ref %i32 = class_element_access %.16b, element0
+// CHECK:STDOUT:       %.368: %i32 = acquire_value %.cba
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.3c1: %Int.as.Copy.impl.Op.type.a1d = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.8af) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.f76: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.2b9: type = fn_type_with_self_type %Copy.WithSelf.Op.type.f76, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.648: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.cae: %Int.as.Copy.impl.Op.type.648 = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.cae, @Int.as.Copy.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.0fb: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
+// CHECK:STDOUT:       %impl.elem0.5a8: %.2b9 = impl_witness_access %Copy.impl_witness.8af, element0 [concrete = %Int.as.Copy.impl.Op.cae]
+// CHECK:STDOUT:       %bound_method.99a: <bound method> = bound_method %.10e, %impl.elem0.5a8
+// CHECK:STDOUT:       %specific_fn: <specific function> = specific_function %impl.elem0.5a8, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:       %bound_method.e03: <bound method> = bound_method %.10e, %specific_fn
+// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.e03(%.10e)
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %tuple.242: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.3) [concrete]
+// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Core.import_ref.72f: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.a1d) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.3c1)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.f44 = impl_witness_table (%Core.import_ref.72f), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -678,7 +662,7 @@ fn Use(h: Box(i32)) -> i32 {
 // CHECK:STDOUT:   %.loc11_11.3: <instruction> = access_member_action %h.ref, item [template]
 // CHECK:STDOUT:   %.loc11_11.4: type = type_of_inst %.loc11_11.3 [template = %.loc11_11.4 (constants.%.1d9)]
 // CHECK:STDOUT:   %.loc11_11.5: @GetTemplate.%.loc11_11.4 (%.1d9) = splice_inst %.loc11_11.3 [template = %.loc11_11.5 (constants.%.1f3)]
-// CHECK:STDOUT:   %.loc11_16.3: %tuple.type = initialize_action %.loc11_11.2, %T.loc10_26.1, %return.param, none, false [template]
+// CHECK:STDOUT:   %.loc11_16.3: %tuple.type.f7a = initialize_action %.loc11_11.2, %T.loc10_26.1, %return.param, none, false [template]
 // CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc11_16.3, element0 [template]
 // CHECK:STDOUT:   %.loc11_16.4: @GetTemplate.%T.loc10_26.1 (%T.67db0b.2) = splice_inst %tuple.elem0 [template = %.loc11_16.4 (constants.%.38e)]
 // CHECK:STDOUT:   %.loc11_16.5: <instruction> = destroy_temporaries_action (%.loc11_16.3, %.loc11_11.3), invalid [template]
@@ -710,5 +694,34 @@ fn Use(h: Box(i32)) -> i32 {
 // CHECK:STDOUT:   %pattern_type.loc10_51 => constants.%pattern_type.51d1c4.2
 // CHECK:STDOUT:   %return.param_patt.loc10_51.2 => constants.%return.param_patt.41d
 // CHECK:STDOUT:   %return.patt.loc10_48.2 => constants.%return.patt.b39
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @GetTemplate(constants.%i32) {
+// CHECK:STDOUT:   %T.patt.loc10_26.2 => constants.%T.patt.3a0592.2
+// CHECK:STDOUT:   %T.loc10_26.1 => constants.%i32
+// CHECK:STDOUT:   %.loc10_45.1 => constants.%inst.class_type
+// CHECK:STDOUT:   %.loc10_45.2 => type
+// CHECK:STDOUT:   %.loc10_45.3 => constants.%Holder.514f8a.1
+// CHECK:STDOUT:   %.loc10_45.4 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc10_45.5 => constants.%Holder.514f8a.1
+// CHECK:STDOUT:   %pattern_type.loc10_35 => constants.%pattern_type.e46
+// CHECK:STDOUT:   %h.param_patt.loc10_35.2 => constants.%h.param_patt.2b4
+// CHECK:STDOUT:   %h.patt.loc10_35.2 => constants.%h.patt.88d
+// CHECK:STDOUT:   %.loc10_51.1 => constants.%.0b3
+// CHECK:STDOUT:   %pattern_type.loc10_51 => constants.%pattern_type.d94
+// CHECK:STDOUT:   %return.param_patt.loc10_51.2 => constants.%return.param_patt.299
+// CHECK:STDOUT:   %return.patt.loc10_48.2 => constants.%return.patt.6fa
+// CHECK:STDOUT:
+// CHECK:STDOUT: !definition:
+// CHECK:STDOUT:   %require_complete.loc10_35 => constants.%complete_type.9f8
+// CHECK:STDOUT:   %require_complete.loc10_48 => constants.%complete_type.f8a
+// CHECK:STDOUT:   %.loc11_11.3 => constants.%inst.splice_block.426619.2
+// CHECK:STDOUT:   %.loc11_11.4 => constants.%i32
+// CHECK:STDOUT:   %.loc11_11.5 => <not constant>
+// CHECK:STDOUT:   %.loc11_16.3 => constants.%tuple.242
+// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.3
+// CHECK:STDOUT:   %.loc11_16.4 => <not constant>
+// CHECK:STDOUT:   %.loc11_16.5 => constants.%inst.splice_block.426619.4
+// CHECK:STDOUT:   %.loc11_16.6 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

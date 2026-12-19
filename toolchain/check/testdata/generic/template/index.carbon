@@ -48,7 +48,7 @@ fn Use(h: Holder(array(i32, 2))) -> i32 {
   return h.First();
 }
 
-// --- fail_todo_index_class_with_index_with.carbon
+// --- index_class_with_index_with.carbon
 library "[[@TEST_NAME]]";
 // TODO: since TP-2 (W-374) `Vec(T)` is a deferred `call_action`, and `T` is
 // not deduced through it (fork work item W-396).
@@ -67,18 +67,6 @@ fn Get[template T: type](v: Vec(T), i: i32) -> i32 {
 //@dump-sem-ir-end
 
 fn Use(v: Vec(bool)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_index_class_with_index_with.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │ fn Get[template T: type](v: Vec(T), i: i32) -> i32 {
-  // CHECK:STDERR:        · ─────────────────────────┬──────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Get(v, 0);
-  // CHECK:STDERR:        ·          ━━━━┳━━━━
-  // CHECK:STDERR:        ·              ┗━━┫ error: cannot deduce value for generic parameter `T`
-  // CHECK:STDERR:        ·                 ┃        [DeductionIncomplete]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Get(v, 0);
 }
 
@@ -1040,10 +1028,13 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %IndexWith.type.dc4: type = facet_type <@IndexWith, @IndexWith(%i32)> [concrete]
 // CHECK:STDOUT:   %i.param_patt: %pattern_type.d94 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
 // CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
+// CHECK:STDOUT:   %struct_type.tag: type = struct_type {.tag: %i32} [concrete]
+// CHECK:STDOUT:   %complete_type.89d: <witness> = complete_type_witness %struct_type.tag [concrete]
 // CHECK:STDOUT:   %T.patt.3a0592.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template]
 // CHECK:STDOUT:   %T.67db0b.2: type = symbolic_binding T, 0, template [template]
 // CHECK:STDOUT:   %.ab6: type = type_of_inst @Get.%.loc13_34.1 [template]
@@ -1068,6 +1059,40 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.61f: %.2dd = splice_inst @Get.%.loc14_13.3 [template]
 // CHECK:STDOUT:   %.25d: %i32 = splice_inst @Get.%.loc14_14.3 [template]
 // CHECK:STDOUT:   %.bd2: %empty_tuple.type = splice_inst @Get.%.loc14_14.5 [template]
+// CHECK:STDOUT:   %Vec.62791b.1: type = class_type @Vec, @Vec(bool) [concrete]
+// CHECK:STDOUT:   %pattern_type.d31: type = pattern_type %Vec.62791b.1 [concrete]
+// CHECK:STDOUT:   %v.param_patt.4c9: %pattern_type.d31 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %v.patt.4fa: %pattern_type.d31 = wrapper_binding_pattern v, %v.param_patt.4c9 [concrete]
+// CHECK:STDOUT:   %inst.class_type: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %Vec.62791b.2: type = class_type @Vec, @Vec(bool) [concrete = %Vec.62791b.1]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.726: type = splice_block %Vec.62791b.1 [concrete = %Vec.62791b.1] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %IndexWith.impl_witness.b18: <witness> = impl_witness @Vec.as.IndexWith.impl.%IndexWith.impl_witness_table, @Vec.as.IndexWith.impl(bool) [concrete]
+// CHECK:STDOUT:   %IndexWith.facet.845: %IndexWith.type.dc4 = facet_value %Vec.62791b.1, (%IndexWith.impl_witness.b18) [concrete]
+// CHECK:STDOUT:   %IndexWith.WithSelf.At.type.db2: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(%i32, %IndexWith.facet.845) [concrete]
+// CHECK:STDOUT:   %.ae1: type = fn_type_with_self_type %IndexWith.WithSelf.At.type.db2, %IndexWith.facet.845 [concrete]
+// CHECK:STDOUT:   %Vec.as.IndexWith.impl.At.type.143: type = fn_type @Vec.as.IndexWith.impl.At, @Vec.as.IndexWith.impl(bool) [concrete]
+// CHECK:STDOUT:   %Vec.as.IndexWith.impl.At.1be: %Vec.as.IndexWith.impl.At.type.143 = struct_value () [concrete]
+// CHECK:STDOUT:   %Vec.as.IndexWith.impl.At.specific_fn: <specific function> = specific_function %Vec.as.IndexWith.impl.At.1be, @Vec.as.IndexWith.impl.At(bool) [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.d85: init %i32 = splice_block %Vec.as.IndexWith.impl.At.call {
+// CHECK:STDOUT:       %.149: %Vec.62791b.1 = specific_inst @Get.%v.ref, @Get(bool)
+// CHECK:STDOUT:       %impl.elem1.c5b: %.ae1 = impl_witness_access %IndexWith.impl_witness.b18, element1 [concrete = %Vec.as.IndexWith.impl.At.1be]
+// CHECK:STDOUT:       %bound_method.598: <bound method> = bound_method %.149, %impl.elem1.c5b
+// CHECK:STDOUT:       %specific_fn: <specific function> = specific_function %impl.elem1.c5b, @Vec.as.IndexWith.impl.At(bool) [concrete = %Vec.as.IndexWith.impl.At.specific_fn]
+// CHECK:STDOUT:       %bound_method.557: <bound method> = bound_method %.149, %specific_fn
+// CHECK:STDOUT:       %Vec.as.IndexWith.impl.At.call: init %i32 = call %bound_method.557(%.149, @Get.%i.ref)
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.f7e: init %i32 = splice_block %.d85 {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1149,6 +1174,29 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.fcb8f3.2
 // CHECK:STDOUT:   %v.param_patt.loc13_27.2 => constants.%v.param_patt.fff943.2
 // CHECK:STDOUT:   %v.patt.loc13_27.2 => constants.%v.patt.1c7111.2
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @Get(bool) {
+// CHECK:STDOUT:   %T.patt.loc13_18.2 => constants.%T.patt.3a0592.2
+// CHECK:STDOUT:   %T.loc13_18.1 => bool
+// CHECK:STDOUT:   %.loc13_34.1 => constants.%inst.class_type
+// CHECK:STDOUT:   %.loc13_34.2 => type
+// CHECK:STDOUT:   %.loc13_34.3 => constants.%Vec.62791b.1
+// CHECK:STDOUT:   %.loc13_34.4 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc13_34.5 => constants.%Vec.62791b.1
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.d31
+// CHECK:STDOUT:   %v.param_patt.loc13_27.2 => constants.%v.param_patt.4c9
+// CHECK:STDOUT:   %v.patt.loc13_27.2 => constants.%v.patt.4fa
+// CHECK:STDOUT:
+// CHECK:STDOUT: !definition:
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.89d
+// CHECK:STDOUT:   %.loc14_13.3 => constants.%inst.splice_block.426619.2
+// CHECK:STDOUT:   %.loc14_13.4 => constants.%i32
+// CHECK:STDOUT:   %.loc14_13.5 => <not constant>
+// CHECK:STDOUT:   %.loc14_14.3 => constants.%inst.splice_block.426619.3
+// CHECK:STDOUT:   %.loc14_14.4 => <not constant>
+// CHECK:STDOUT:   %.loc14_14.5 => constants.%inst.splice_block.426619.4
+// CHECK:STDOUT:   %.loc14_14.6 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- tuple_index_associated_type.carbon = $tuple_index_associated_type

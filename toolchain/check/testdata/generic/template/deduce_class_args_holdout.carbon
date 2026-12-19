@@ -80,12 +80,19 @@ interface K {
   fn Val() -> i32;
 }
 
+// CHECK:STDERR:        ╭─┤ fail_impl_forall_facet_type_self.carbon:[[@LINE+7]]:13
+// CHECK:STDERR: ->     │ impl forall [template T: type] J(T) as K {
+// CHECK:STDERR:        ·             ━━━━━━━━━┳━━━━━━━━
+// CHECK:STDERR:        ·                      ┗━━┫ error: `impl` with unused generic binding
+// CHECK:STDERR:        ·                         ┃        [ImplUnusedBinding]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 impl forall [template T: type] J(T) as K {
   fn Val() -> i32 { return 7; }
 }
 
 fn Use() -> i32 {
-  // CHECK:STDERR:        ╭─┤ impl_forall_facet_type_self.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR:        ╭─┤ fail_impl_forall_facet_type_self.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return J(i32).(K.Val)();
   // CHECK:STDERR:        ·          ━━━━┳━━━━━━━━━
   // CHECK:STDERR:        ·              ┗━━┫ error: cannot convert type `J(i32)` into type implementing `K`
@@ -104,7 +111,7 @@ interface K {
   fn Val() -> i32;
 }
 
-// CHECK:STDERR:        ╭─┤ impl_forall_facet_type_self_checked.carbon:[[@LINE+7]]:13
+// CHECK:STDERR:        ╭─┤ fail_impl_forall_facet_type_self_checked.carbon:[[@LINE+7]]:13
 // CHECK:STDERR: ->     │ impl forall [T: type] J(T) as K {
 // CHECK:STDERR:        ·             ━━━━┳━━━━
 // CHECK:STDERR:        ·                 ┗━━┫ error: `impl` with unused generic binding
@@ -116,7 +123,7 @@ impl forall [T: type] J(T) as K {
 }
 
 fn Use() -> i32 {
-  // CHECK:STDERR:        ╭─┤ impl_forall_facet_type_self_checked.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR:        ╭─┤ fail_impl_forall_facet_type_self_checked.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return J(i32).(K.Val)();
   // CHECK:STDERR:        ·          ━━━━┳━━━━━━━━━
   // CHECK:STDERR:        ·              ┗━━┫ error: cannot convert type `J(i32)` into type implementing `K`

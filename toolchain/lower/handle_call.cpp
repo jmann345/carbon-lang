@@ -20,6 +20,7 @@
 #include "toolchain/sem_ir/cpp_initializer_list.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Lower {
@@ -845,19 +846,25 @@ static auto CallsThroughCppVtable(const SemIR::File& sem_ir,
       clang_decl && clang_decl->is_imported) {
     return true;
   }
-  auto class_decl = sem_ir.insts().TryGetAs<SemIR::ClassDecl>(
-      sem_ir.name_scopes().Get(function.parent_scope_id).inst_id());
+  // Read the vtable in the file that defines the class, where it is a local
+  // instruction rather than an import that may not have been loaded.
+  auto [class_file, class_inst_id] = SemIR::GetCanonicalFileAndInstId(
+      &sem_ir, sem_ir.name_scopes().Get(function.parent_scope_id).inst_id());
+  auto class_decl =
+      class_file->insts().TryGetAs<SemIR::ClassDecl>(class_inst_id);
   if (!class_decl) {
     return false;
   }
-  const auto& class_info = sem_ir.classes().Get(class_decl->class_id);
+  const auto& class_info = class_file->classes().Get(class_decl->class_id);
   if (!class_info.vtable_decl_id.has_value()) {
     return false;
   }
-  auto vtable_decl = sem_ir.insts().TryGetAs<SemIR::VtableDecl>(
-      sem_ir.constant_values().GetConstantInstId(class_info.vtable_decl_id));
-  return vtable_decl &&
-         !sem_ir.vtables().Get(vtable_decl->vtable_id).carbon_native_vtable;
+  auto vtable_decl = class_file->insts().TryGetAs<SemIR::VtableDecl>(
+      class_info.vtable_decl_id);
+  if (!vtable_decl) {
+    return false;
+  }
+  return !class_file->vtables().Get(vtable_decl->vtable_id).carbon_native_vtable;
 }
 
 static auto HandleVirtualCall(FunctionContext& context,

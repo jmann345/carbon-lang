@@ -34,14 +34,15 @@ Last updated: 2026-12-18
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 149 `dev/cpp-thunk-cross-library` | Overriding a C++ virtual function again in a Carbon class derived from a Carbon override no longer exports the first override twice and crashes (action 6, PR 82 follow-up bugs) | Code Review pending |
+| PR 151 `dev/cpp-vtable-layout` | A Carbon class whose vtable comes from a C++ base numbers its slots as C++ does and is called through that vtable, in its own library and in others; destroying its C++ base no longer recurses (action 6, PR 82 follow-up bugs) | Design Gate pending |
 
-Landed from 2026-12-15 to 2026-12-18: PRs 105 to 115 and 118 to 148 (merge
+Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115 and 118 to 149 (merge
 commits in `git log --first-parent trunk`). The 14 pull requests opened from
 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged on
 2026-12-15, past the 168-hour age cap; work still wanted is cut again under the
 caps (action 6). PR 116 (closed 2026-12-15) and PR 117 (closed 2026-12-16) were
-closed unmerged; their work landed as PRs 118 to 120.
+closed unmerged; their work landed as PRs 118 to 120. PR 150 was closed
+unmerged on 2026-12-19 after its Design Gate; its work is redone as PR 151.
 
 ## Prioritized Next Actions
 
@@ -121,11 +122,11 @@ closed unmerged; their work landed as PRs 118 to 120.
         base at a non-zero offset on that path still stops at a
         `CARBON_FATAL` in `GetEnclosingAggregate`; the one way found by
         reading is a polymorphic base after a base whose type does not map.
-        PR 149 fixed two crashes when a Carbon class overrides a C++ virtual
-        function again over a Carbon class that overrides it: in another
-        library with `--share-cpp-ast` (`isDeclaration()` at
-        `toolchain/lower/file_context.cpp:948`), and in one library over a C++
-        class with several bases (`VTableBuilder.cpp:1545`).
+        PR 149 fixed two crashes when a Carbon class overrides such an
+        override again, across libraries and over several C++ bases. PR 151
+        fixes calls through such a class's C++ vtable. Open: without
+        `--share-cpp-ast`, a library that builds or extends such an imported
+        class stops at a `CHECK` (`import.cpp:2479`, `import_ref.cpp:3501`).
     -   PR 83: deducing template arguments through deferred generic class
         calls.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`).

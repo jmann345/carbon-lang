@@ -118,3 +118,88 @@ inline int Sub() {
 fn Run() -> i32 {
   return Cpp.Sub();
 }
+
+// --- mixed_with_cpp_operand.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, other: Cpp.Num) -> Meters {
+    return Meters.Make(self.value + other.v);
+  }
+}
+
+inline Cpp '''
+inline int AddNum() {
+  Carbon::Meters a = Carbon::Meters::Make(30);
+  Num n = {12};
+  return (a + n).value;
+}
+''';
+
+fn Run() -> i32 {
+  let a: Meters = Meters.Make(1);
+  let n: Cpp.Num = {.v = 2};
+  return Cpp.AddNum() + (a + n).value;
+}
+
+// --- all_ten.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class B {
+  var v: i32;
+  fn Make(n: i32) -> B { return {.v = n}; }
+}
+
+impl B as Core.SubWith(B) where .Result = B {
+  fn Op(self, o: B) -> B { return B.Make(self.v - o.v); }
+}
+impl B as Core.MulWith(B) where .Result = B {
+  fn Op(self, o: B) -> B { return B.Make(self.v * o.v); }
+}
+impl B as Core.DivWith(B) where .Result = B {
+  fn Op(self, o: B) -> B { return B.Make(self.v / o.v); }
+}
+impl B as Core.ModWith(B) where .Result = B {
+  fn Op(self, o: B) -> B { return B.Make(self.v % o.v); }
+}
+impl B as Core.BitAndWith(B) where .Result = B {
+  fn Op(self, o: B) -> B { return B.Make(self.v & o.v); }
+}
+impl B as Core.BitOrWith(B) where .Result = B {
+  fn Op(self, o: B) -> B { return B.Make(self.v | o.v); }
+}
+impl B as Core.BitXorWith(B) where .Result = B {
+  fn Op(self, o: B) -> B { return B.Make(self.v ^ o.v); }
+}
+impl B as Core.LeftShiftWith(i32) where .Result = B {
+  fn Op(self, o: i32) -> B { return B.Make(self.v << o); }
+}
+impl B as Core.RightShiftWith(i32) where .Result = B {
+  fn Op(self, o: i32) -> B { return B.Make(self.v >> o); }
+}
+
+inline Cpp '''
+inline int All() {
+  Carbon::B a = Carbon::B::Make(12);
+  Carbon::B b = Carbon::B::Make(5);
+  return (a - b).v + (a * b).v + (a / b).v + (a % b).v + (a & b).v +
+         (a | b).v + (a ^ b).v + (a << 2).v + (a >> 1).v;
+}
+''';
+
+fn Run() -> i32 {
+  return Cpp.All();
+}

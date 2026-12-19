@@ -10,7 +10,6 @@
 #include "clang/Basic/SourceLocation.h"
 #include "common/check.h"
 #include "common/map.h"
-#include "llvm/ADT/SmallPtrSet.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/cpp/diagnostic_listener.h"
 #include "toolchain/sem_ir/cpp_domain.h"
@@ -96,17 +95,6 @@ class CppContext {
     --cpp_operator_lookup_depth_;
   }
 
-  // Canonical `clang::FunctionDecl*`s synthesized for exported Carbon operator
-  // impls, excluded from Carbon's own C++ operator overload resolution.
-  auto exported_carbon_operators()
-      -> llvm::SmallPtrSet<const clang::FunctionDecl*, 16>& {
-    return exported_carbon_operators_;
-  }
-  auto exported_carbon_operators() const
-      -> const llvm::SmallPtrSet<const clang::FunctionDecl*, 16>& {
-    return exported_carbon_operators_;
-  }
-
  private:
   // The C++ compilation domain.
   SemIR::CppDomain* domain_;
@@ -144,9 +132,6 @@ class CppContext {
 
   // Nesting depth of Carbon-initiated C++ operator/impl lookups.
   int cpp_operator_lookup_depth_ = 0;
-
-  // Canonical decls of C++ operator methods synthesized from Carbon impls.
-  llvm::SmallPtrSet<const clang::FunctionDecl*, 16> exported_carbon_operators_;
 };
 
 // RAII guard marking a Carbon-initiated C++ operator/impl lookup scope.

@@ -885,20 +885,6 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
   sema.LookupOverloadedBinOp(candidate_set, op_kind, clang::UnresolvedSet<0>{},
                              arg_exprs);
 
-  // Exclude C++ operator methods synthesized from exported Carbon operator
-  // impls so Carbon's own C++ operator lookup never re-imports them.
-  if (context.cpp_context()) {
-    const auto& exported_ops =
-        context.cpp_context()->exported_carbon_operators();
-    for (auto& candidate : candidate_set) {
-      if (candidate.Function &&
-          exported_ops.contains(candidate.Function->getCanonicalDecl())) {
-        candidate.Viable = false;
-        candidate.FailureKind = clang::ovl_fail_enable_if;
-      }
-    }
-  }
-
   clang::OverloadCandidateSet::iterator best_viable_fn;
   switch (candidate_set.BestViableFunction(sema, loc, best_viable_fn)) {
     case clang::OverloadingResult::OR_Success: {

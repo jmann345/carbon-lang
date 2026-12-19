@@ -960,10 +960,6 @@ struct FunctionInfo {
   // operator method.
   clang::OverloadedOperatorKind operator_kind = clang::OO_None;
 
-  // For mutating C++ operators (`+=`, `++`, etc.) whose Carbon impl returns
-  // `()`, return `*this` (`Self&`) in the C++ wrapper method.
-  bool returns_self_ref = false;
-
   // Optional override for the Carbon callee inst passed to
   // `BuildThunkDefinitionForExport` (used for witness entries such as
   // defaulted interface methods carrying a `specific_id`).
@@ -1396,12 +1392,8 @@ static auto BuildCppToCarbonThunkFunctionType(Context& context,
   // Get the C++ return type (this corresponds to the return type of the
   // target Carbon function).
   clang::QualType cpp_return_type = context.ast_context().VoidTy;
-  if (target.returns_self_ref) {
-    auto* record_decl = cast<clang::CXXRecordDecl>(target.decl_context);
-    cpp_return_type = context.ast_context().getLValueReferenceType(
-        context.ast_context().getCanonicalTagType(record_decl));
-  } else if (!target.export_as_constructor &&
-             (target.return_type_id != SemIR::TypeId::None)) {
+  if (!target.export_as_constructor &&
+      (target.return_type_id != SemIR::TypeId::None)) {
     cpp_return_type = MapToCppType(context, target.return_type_id);
     if (cpp_return_type.isNull()) {
       // A `Core.Result(T, E)` return maps to `Carbon::expected<T', E'>`
@@ -1661,9 +1653,8 @@ static auto BuildCppToCarbonThunkBody(Context& context,
 
   llvm::SmallVector<clang::Stmt*> stmts;
 
-  // Create return storage if the target Carbon function returns non-void.
-  const bool has_return_value =
-      !target.returns_self_ref && !function_decl->getReturnType()->isVoidType();
+  // Create return storage if the target function returns non-void.
+  const bool has_return_value = !function_decl->getReturnType()->isVoidType();
   clang::VarDecl* return_storage_var_decl = nullptr;
   clang::ExprResult return_storage_expr;
   if (has_return_value) {
@@ -1755,13 +1746,7 @@ static auto BuildCppToCarbonThunkBody(Context& context,
     }
     stmts.push_back(call.get());
 
-    if (target.returns_self_ref) {
-      clang::Expr* this_deref = GetThisArg(
-          sema, clang_loc, cast<clang::CXXMethodDecl>(function_decl));
-      stmts.push_back(clang::ReturnStmt::Create(sema.getASTContext(), clang_loc,
-                                                this_deref,
-                                                /*NRVOCandidate=*/nullptr));
-    } else if (has_return_value) {
+    if (has_return_value) {
       // Return `return_storage` by value. The variable is an NRVO candidate,
       // so CodeGen constructs it directly in the return slot and ignores the
       // returned expression, but the AST should still model a by-value return
@@ -2440,154 +2425,42 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
   return var_decl;
 }
 
-namespace {
-struct ExportedOperatorSpec {
-  llvm::StringLiteral interface_name;
-  llvm::StringLiteral method_name;
-  bool returns_self_ref;
-};
-}  // namespace
-
-// Maps a C++ overloaded operator kind to the corresponding `Core` operator
-// interface(s) and method name(s). An operator such as `-` maps to both unary
-// `Core.Negate` and binary `Core.SubWith`; C++ overload resolution selects
-// between them by arity.
-static auto GetExportedOperatorSpecs(clang::OverloadedOperatorKind op_kind)
-    -> llvm::SmallVector<ExportedOperatorSpec, 2> {
+// Returns the name of the `Core` interface whose `Op` implements the C++
+// binary operator `op_kind`, or an empty string if that operator is not
+// exported.
+static auto GetExportedBinaryOperatorInterface(
+    clang::OverloadedOperatorKind op_kind) -> llvm::StringRef {
   switch (op_kind) {
     case clang::OO_Plus:
-      return {{.interface_name = "AddWith",
-               .method_name = "Op",
-               .returns_self_ref = false}};
+      return "AddWith";
     case clang::OO_Minus:
-      return {{.interface_name = "Negate",
-               .method_name = "Op",
-               .returns_self_ref = false},
-              {.interface_name = "SubWith",
-               .method_name = "Op",
-               .returns_self_ref = false}};
+      return "SubWith";
     case clang::OO_Star:
-      return {{.interface_name = "MulWith",
-               .method_name = "Op",
-               .returns_self_ref = false}};
+      return "MulWith";
     case clang::OO_Slash:
-      return {{.interface_name = "DivWith",
-               .method_name = "Op",
-               .returns_self_ref = false}};
+      return "DivWith";
     case clang::OO_Percent:
-      return {{.interface_name = "ModWith",
-               .method_name = "Op",
-               .returns_self_ref = false}};
-    case clang::OO_Tilde:
-      return {{.interface_name = "BitComplement",
-               .method_name = "Op",
-               .returns_self_ref = false}};
+      return "ModWith";
     case clang::OO_Amp:
-      return {{.interface_name = "BitAndWith",
-               .method_name = "Op",
-               .returns_self_ref = false}};
+      return "BitAndWith";
     case clang::OO_Pipe:
-      return {{.interface_name = "BitOrWith",
-               .method_name = "Op",
-               .returns_self_ref = false}};
+      return "BitOrWith";
     case clang::OO_Caret:
-      return {{.interface_name = "BitXorWith",
-               .method_name = "Op",
-               .returns_self_ref = false}};
+      return "BitXorWith";
     case clang::OO_LessLess:
-      return {{.interface_name = "LeftShiftWith",
-               .method_name = "Op",
-               .returns_self_ref = false}};
+      return "LeftShiftWith";
     case clang::OO_GreaterGreater:
-      return {{.interface_name = "RightShiftWith",
-               .method_name = "Op",
-               .returns_self_ref = false}};
-    case clang::OO_PlusEqual:
-      return {{.interface_name = "AddAssignWith",
-               .method_name = "Op",
-               .returns_self_ref = true}};
-    case clang::OO_MinusEqual:
-      return {{.interface_name = "SubAssignWith",
-               .method_name = "Op",
-               .returns_self_ref = true}};
-    case clang::OO_StarEqual:
-      return {{.interface_name = "MulAssignWith",
-               .method_name = "Op",
-               .returns_self_ref = true}};
-    case clang::OO_SlashEqual:
-      return {{.interface_name = "DivAssignWith",
-               .method_name = "Op",
-               .returns_self_ref = true}};
-    case clang::OO_PercentEqual:
-      return {{.interface_name = "ModAssignWith",
-               .method_name = "Op",
-               .returns_self_ref = true}};
-    case clang::OO_AmpEqual:
-      return {{.interface_name = "BitAndAssignWith",
-               .method_name = "Op",
-               .returns_self_ref = true}};
-    case clang::OO_PipeEqual:
-      return {{.interface_name = "BitOrAssignWith",
-               .method_name = "Op",
-               .returns_self_ref = true}};
-    case clang::OO_CaretEqual:
-      return {{.interface_name = "BitXorAssignWith",
-               .method_name = "Op",
-               .returns_self_ref = true}};
-    case clang::OO_LessLessEqual:
-      return {{.interface_name = "LeftShiftAssignWith",
-               .method_name = "Op",
-               .returns_self_ref = true}};
-    case clang::OO_GreaterGreaterEqual:
-      return {{.interface_name = "RightShiftAssignWith",
-               .method_name = "Op",
-               .returns_self_ref = true}};
-    case clang::OO_PlusPlus:
-      return {{.interface_name = "Inc",
-               .method_name = "Op",
-               .returns_self_ref = true}};
-    case clang::OO_MinusMinus:
-      return {{.interface_name = "Dec",
-               .method_name = "Op",
-               .returns_self_ref = true}};
-    case clang::OO_EqualEqual:
-      return {{.interface_name = "EqWith",
-               .method_name = "Equal",
-               .returns_self_ref = false}};
-    case clang::OO_ExclaimEqual:
-      return {{.interface_name = "EqWith",
-               .method_name = "NotEqual",
-               .returns_self_ref = false}};
-    case clang::OO_Less:
-      return {{.interface_name = "OrderedWith",
-               .method_name = "Less",
-               .returns_self_ref = false}};
-    case clang::OO_LessEqual:
-      return {{.interface_name = "OrderedWith",
-               .method_name = "LessOrEquivalent",
-               .returns_self_ref = false}};
-    case clang::OO_Greater:
-      return {{.interface_name = "OrderedWith",
-               .method_name = "Greater",
-               .returns_self_ref = false}};
-    case clang::OO_GreaterEqual:
-      return {{.interface_name = "OrderedWith",
-               .method_name = "GreaterOrEquivalent",
-               .returns_self_ref = false}};
-    case clang::OO_Subscript:
-      return {{.interface_name = "IndexWith",
-               .method_name = "At",
-               .returns_self_ref = false}};
+      return "RightShiftWith";
     default:
-      return {};
+      return "";
   }
 }
 
-// Imports any impls of interfaces named in `specs` from `class_info`'s
+// Imports any impls of the interface named `interface_name` from `class_info`'s
 // defining Carbon IR so cross-library operator exports find them.
 static auto ImportCrossIROperatorImpls(
     Context& context, const SemIR::Class& class_info,
-    llvm::ArrayRef<ExportedOperatorSpec> specs) -> void {
+    llvm::StringRef interface_name) -> void {
   if (!class_info.first_owning_decl_id.has_value()) {
     return;
   }
@@ -2610,9 +2483,7 @@ static auto ImportCrossIROperatorImpls(
     if (!iface_name) {
       continue;
     }
-    if (llvm::any_of(specs, [&](const ExportedOperatorSpec& spec) {
-          return *iface_name == spec.interface_name;
-        })) {
+    if (*iface_name == interface_name) {
       ImportImpl(context, import_ir_inst.ir_id(), import_impl_id);
     }
   }
@@ -2623,8 +2494,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           clang::OverloadedOperatorKind op_kind)
     -> llvm::SmallVector<clang::NamedDecl*> {
   llvm::SmallVector<clang::NamedDecl*> exported;
-  auto specs = GetExportedOperatorSpecs(op_kind);
-  if (specs.empty()) {
+  auto interface_name = GetExportedBinaryOperatorInterface(op_kind);
+  if (interface_name.empty()) {
     return exported;
   }
 
@@ -2634,7 +2505,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     return exported;
   }
 
-  ImportCrossIROperatorImpls(context, class_info, specs);
+  ImportCrossIROperatorImpls(context, class_info, interface_name);
 
   auto class_type_id =
       GetClassType(context, class_type.class_id, class_type.specific_id);
@@ -2658,10 +2529,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     if (!iface_name) {
       continue;
     }
-    const auto* spec = llvm::find_if(specs, [&](const ExportedOperatorSpec& s) {
-      return *iface_name == s.interface_name;
-    });
-    if (spec == specs.end()) {
+    if (*iface_name != interface_name) {
       continue;
     }
     auto impl_self_const_id =
@@ -2688,7 +2556,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       }
       const auto& iface_fn = context.functions().Get(fn_type->function_id);
       if (context.names().GetAsStringIfIdentifier(iface_fn.name_id) ==
-          spec->method_name) {
+          "Op") {
         method_idx = static_cast<int>(idx);
         break;
       }
@@ -2751,8 +2619,6 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     target.operator_kind = op_kind;
     target.callee_inst_id = callee_inst_id;
     target.thunk_parent_scope_id = class_info.scope_id;
-    target.returns_self_ref =
-        spec->returns_self_ref && target.return_type_id == SemIR::TypeId::None;
 
     std::string extra_name = ".op_" +
                              std::to_string(static_cast<int>(op_kind)) + "." +
@@ -2763,10 +2629,6 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
         ExportNonGenericFunctionToCpp(context, loc_id, target, extra_name);
     if (!method_decl) {
       continue;
-    }
-    if (context.cpp_context()) {
-      context.cpp_context()->exported_carbon_operators().insert(
-          method_decl->getCanonicalDecl());
     }
     exported.push_back(method_decl);
   }

@@ -440,6 +440,7 @@ fails if this table is stale):
 | `interop/cpp_type_import_class_enum.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | run |
 | `interop/cpp_var_template_runtime.carbon` | Generics: C++ interop — importing C++ templates, instantiating on Carbon types | run |
 | `interop/cpp_virtual_across_libraries` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | multi-unit (2 units) |
+| `interop/cpp_virtual_destructor_slots.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | run |
 | `interop/cpp_virtual_new_carbon_virtual.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | run |
 | `interop/inherit_carbon_extends_cpp.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | run |
 | `interop/inherit_cpp_extends_carbon.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | run |

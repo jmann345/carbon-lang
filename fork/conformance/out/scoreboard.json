@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-18T13:20:00.428676+00:00",
+  "generated": "2026-12-19T11:25:40.007282+00:00",
   "toolchain": "/home/runner/work/_temp/conformance-toolchain/carbon_toolchain-0.0.0-0.dev/lib/carbon/carbon-busybox",
   "extra_compile_args": [
     "--verify-llvm-ir"
   ],
-  "elapsed_seconds": 60.9,
+  "elapsed_seconds": 125.5,
   "totals": {
-    "PASS": 238,
+    "PASS": 241,
     "COMPILE-FAIL": 0,
     "LINK-FAIL": 0,
     "RUN-FAIL": 0,
@@ -1220,6 +1220,30 @@
       "external_build": false
     },
     {
+      "path": "interop/cpp_virtual_destructor_of_base.carbon",
+      "bullet": "Type system: C++ interop \u2014 bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping",
+      "status": "PASS",
+      "detail": "",
+      "differential": false,
+      "external_build": false
+    },
+    {
+      "path": "interop/cpp_virtual_destructor_slots.carbon",
+      "bullet": "Type system: C++ interop \u2014 bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping",
+      "status": "PASS",
+      "detail": "",
+      "differential": false,
+      "external_build": false
+    },
+    {
+      "path": "interop/cpp_virtual_new_carbon_virtual.carbon",
+      "bullet": "Type system: C++ interop \u2014 bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping",
+      "status": "PASS",
+      "detail": "",
+      "differential": false,
+      "external_build": false
+    },
+    {
       "path": "interop/inherit_carbon_extends_cpp.carbon",
       "bullet": "Type system: C++ interop \u2014 bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping",
       "status": "PASS",
@@ -2098,6 +2122,9 @@
       "status": "PASS",
       "gap_status": "PARTIAL",
       "programs": [
+        "interop/cpp_virtual_destructor_of_base.carbon",
+        "interop/cpp_virtual_destructor_slots.carbon",
+        "interop/cpp_virtual_new_carbon_virtual.carbon",
         "interop/inherit_carbon_extends_cpp.carbon",
         "interop/inherit_cpp_extends_carbon.carbon",
         "interop/inherit_multiple_bases.carbon"

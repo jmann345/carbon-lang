@@ -102,6 +102,9 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
       return clang::OO_Tilde;
     }
 
+    // The ten binary arithmetic, bitwise and shift interfaces are mapped by
+    // `BinaryOperatorInterfaces`, before this `switch`.
+
     // Assignment.
     case CoreIdentifier::AssignWith: {
       // This is reached for an assignment to a C++ class, struct or union,

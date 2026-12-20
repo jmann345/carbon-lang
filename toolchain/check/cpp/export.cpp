@@ -2513,29 +2513,19 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       continue;
     }
 
-    // Locate the operator method slot in the interface's associated entities.
-    int method_idx = -1;
-    auto assoc_entities =
-        context.inst_blocks().Get(interface.associated_entities_id);
-    for (auto [idx, assoc_entity_id] : llvm::enumerate(assoc_entities)) {
-      LoadImportRef(context, assoc_entity_id);
-      auto assoc_const_id =
-          context.constant_values().GetConstantInstId(assoc_entity_id);
-      if (!assoc_const_id.has_value()) {
-        continue;
-      }
-      auto fn_type = context.types().TryGetAs<SemIR::FunctionType>(
-          context.insts().Get(assoc_const_id).type_id());
-      if (!fn_type) {
-        continue;
-      }
-      const auto& iface_fn = context.functions().Get(fn_type->function_id);
-      if (iface_fn.name_id == op_name_id) {
-        method_idx = static_cast<int>(idx);
-        break;
-      }
+    // Find the witness table slot of the interface's `Op`.
+    SemIR::LocId loc_id(impl.definition_id.has_value() ? impl.definition_id
+                                                       : impl.latest_decl_id());
+    auto op_lookup = LookupNameInExactScope(
+        context, loc_id, op_name_id, interface.scope_id,
+        context.name_scopes().Get(interface.scope_id));
+    if (!op_lookup.is_found()) {
+      continue;
     }
-    if (method_idx < 0) {
+    auto assoc_entity = context.insts().TryGetAs<SemIR::AssociatedEntity>(
+        context.constant_values().GetConstantInstId(
+            op_lookup.target_inst_id()));
+    if (!assoc_entity) {
       continue;
     }
 
@@ -2562,10 +2552,10 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       continue;
     }
     auto elements = context.inst_blocks().Get(witness_table->elements_id);
-    if (method_idx >= static_cast<int>(elements.size())) {
+    if (assoc_entity->index.index >= static_cast<int>(elements.size())) {
       continue;
     }
-    auto witness_entry_id = elements[method_idx];
+    auto witness_entry_id = elements[assoc_entity->index.index];
     if (!witness_entry_id.has_value() ||
         witness_entry_id == SemIR::InstId::ImplWitnessTablePlaceholder ||
         witness_entry_id == SemIR::ErrorInst::InstId) {
@@ -2597,8 +2587,6 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     std::string extra_name = ".op_" +
                              std::to_string(static_cast<int>(op_kind)) + "." +
                              std::to_string(impl_id.index);
-    SemIR::LocId loc_id(impl.definition_id.has_value() ? impl.definition_id
-                                                       : impl.latest_decl_id());
     auto* method_decl =
         ExportNonGenericFunctionToCpp(context, loc_id, target, extra_name);
     if (!method_decl) {

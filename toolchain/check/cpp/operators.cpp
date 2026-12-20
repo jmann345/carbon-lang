@@ -966,14 +966,9 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
       if (arg_exprs.size() == 2) {
         diag << arg_exprs[1]->getType();
       }
-      // Clang cannot order an export's Carbon location against C++ locations,
-      // so the notes leave exports out.
-      candidate_set.NoteCandidates(
-          clang::PartialDiagnosticAt(loc, diag), sema,
-          clang::OCD_AmbiguousCandidates, arg_exprs, spelling, loc,
-          [&](clang::OverloadCandidate& candidate) {
-            return !IsCarbonExport(context, candidate.Function);
-          });
+      candidate_set.NoteCandidates(clang::PartialDiagnosticAt(loc, diag), sema,
+                                   clang::OCD_AmbiguousCandidates, arg_exprs,
+                                   spelling, loc);
       return SemIR::ErrorInst::InstId;
     }
     case clang::OverloadingResult::OR_Deleted:

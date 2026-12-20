@@ -69,6 +69,37 @@ inline int AddYards() {
 
 fn RunYards() -> i32 { return Cpp.AddYards(); }
 
+// --- carbon_calls_export.carbon
+library "carbon_calls_export";
+
+import Cpp;
+
+inline Cpp '''
+struct Other { int v; };
+struct Num {
+  int v;
+  Num(int v) : v(v) {}
+  Num(Other o) : v(o.v) {}
+};
+inline Other MakeOther(int v) { return {v}; }
+''';
+
+class Inches {
+  var value: i32;
+  fn Make(n: i32) -> Inches { return {.value = n}; }
+}
+
+impl Inches as Core.AddWith(Cpp.Num) where .Result = Inches {
+  fn Op(self, n: Cpp.Num) -> Inches { return Inches.Make(self.value + n.v); }
+}
+
+// Carbon reaches the impl through `Num`'s converting constructor: a C++ thunk
+// calls the exported member, whose thunk calls `Op`.
+fn Run() -> i32 {
+  let a: Inches = Inches.Make(3);
+  return (a + Cpp.MakeOther(2)).value;
+}
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'meters.carbon'
 // CHECK:STDOUT: source_filename = "meters.carbon"

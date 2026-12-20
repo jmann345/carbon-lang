@@ -1027,6 +1027,140 @@ fn Run() -> i32 {
   return Cpp.Sub();
 }
 
+// --- fail_cpp_ambiguous_with_cpp_operator.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+// C++ `a + n` is ambiguous between the export and this `operator+`, and both
+// are noted.
+inline Cpp '''
+inline Carbon::Meters operator+(const Carbon::Meters& a, const Num& n) {
+  return Carbon::Meters::Make(a.value + n.v);
+}
+inline int Use(const Carbon::Meters& a) { return (a + MakeNum(1)).value; }
+''';
+
+// --- fail_cpp_no_viable_lists_export.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+struct Other {};
+''';
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, unused n: Cpp.Num) -> Meters { return self; }
+}
+
+// No candidate takes an `Other`; the notes list the export and this
+// `operator+`.
+inline Cpp '''
+inline int operator+(const Carbon::Meters&, int) { return 0; }
+inline void Use(const Carbon::Meters& a) { a + Other(); }
+''';
+
+// --- fail_const_operand.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+template <typename T> int operator+(const T&, const Num&) { return 7; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+// A `const Cpp.Num` binds to the export's `const Num&` as is, so Carbon looks
+// for an impl of `AddWith(const Cpp.Num)`, which there is none of. A
+// documented limitation.
+fn Run(a: Meters, x: const Cpp.Num) -> i32 {
+  //@dump-sem-ir-begin
+  let p: Meters = a + x;
+  //@dump-sem-ir-end
+  return p.value;
+}
+
+// --- generic_impl_lookup_through_export.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Other { int v; };
+struct Num {
+  int v;
+  Num(int v) : v(v) {}
+  Num(Other o) : v(o.v) {}
+};
+inline Other MakeOther(int v) { return {v}; }
+inline Num MakeNum(int v) { return Num(v); }
+''';
+
+base class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+class Feet {
+  extend base: Meters;
+  fn Make(n: i32) -> Feet { return {.base = {.value = n}}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+fn AddOther[T: Core.AddWith(Cpp.Other) where .Result = Meters](a: T, o: Cpp.Other) -> Meters {
+  return a + o;
+}
+
+fn AddNum[T: Core.AddWith(Cpp.Num) where .Result = Meters](a: T, n: Cpp.Num) -> Meters {
+  return a + n;
+}
+
+// No Carbon impl answers either query, so the witness comes from C++, which
+// reaches the export by a conversion: `Other` to `Num`, and `Feet` to
+// `Meters`.
+fn Run() -> i32 {
+  let a: Meters = Meters.Make(3);
+  let f: Feet = Feet.Make(4);
+  //@dump-sem-ir-begin
+  let p: Meters = AddOther(a, Cpp.MakeOther(2));
+  let q: Meters = AddNum(f, Cpp.MakeNum(5));
+  //@dump-sem-ir-end
+  return p.value + q.value;
+}
+
 // CHECK:STDOUT: --- carbon_after_cpp_use.carbon = $carbon_after_cpp_use
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

@@ -520,3 +520,21 @@ deliberations are archived in git history at commit `cb7821735`.
     calls; impls reach a derived class only beside a C++ operand.
 -   Thunk names get `.<interface>.<fingerprint>`, from the impl's declaration.
 -   Prune when upstream exports operators: adopt upstream's form.
+
+### F-036: Integer and `bool` generic parameters are C++ non-type template parameters (2026-12-20)
+
+-   Shipping default: a generic function's binding of type `bool`, `iN`, `uN`
+    or a `Core.CppCompat` integer type exports as a `NonTypeTemplateParmDecl`
+    of the mapped C++ type, at its own index (`ExportGenericBindings` in
+    `toolchain/check/cpp/export.cpp`, PR 161). A binding of any other value
+    type, such as `char` or a C++ enum, keeps the TODO. A C++ template
+    argument becomes the Carbon constant of its C++ type, converted to the
+    binding's type; C++ checks the range first.
+-   The C++ thunk calls the Carbon function with the specific the template
+    arguments made, as a `SpecificFunction`, and places the specific's
+    arguments at the callee's binding patterns; `PerformCallToFunction` checks
+    the arity of such a callee and skips deduction.
+-   A generic class with a non-type binding keeps the TODO: a specific whose
+    layout is invalid, such as `array(i8, N)` with `N` of -1, would reach
+    Clang's code generation.
+-   Prune when upstream exports non-type parameters: adopt upstream's form.

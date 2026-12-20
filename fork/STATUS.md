@@ -34,7 +34,7 @@ Last updated: 2026-12-20
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 160 `dev/scoreboard-after-157` | Tracked scoreboard refreshed to 245 PASS after PR 157 un-skipped one conformance program; STATUS baseline rows, landed list | Code Review pending |
+| PR 161 `dev/cpp-export-nontype-param` | Export integer and `bool` generic parameters of Carbon functions as C++ non-type template parameters, continuing PR 85 | Design Gate round 1 `APPROVE`; Code Review pending |
 
 Landed from 2026-12-15 to 2026-12-20: PRs 105 to 115, 118 to 149 and 151 to 159
 (merge commits in `git log --first-parent trunk`). The 14 pull requests opened
@@ -133,7 +133,7 @@ unmerged on 2026-12-19 after its Design Gate; its work is redone as PR 151.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`);
         binary operators landed as PR 157 (F-035).
     -   PR 85: exporting non-type integer and `bool` generic parameters to C++
-        templates.
+        templates; functions in PR 161 (F-036), classes open.
     -   PR 86: exporting Carbon interfaces and constraints as C++20 concepts.
     -   PR 87: `match` and refutable bindings on template-dependent choices and
         `Int(N)`.

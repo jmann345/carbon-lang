@@ -455,3 +455,37 @@ deliberations are archived in git history at commit `cb7821735`.
     none here, so this is no second spelling of an upstream mechanism.
 -   Prune when upstream's `deduce.cpp` deduces through a template-dependent
     splice or `call_action`: adopt upstream's case and drop this one.
+
+### F-034: Carbon files and injected C++ have include locations in Clang (2026-12-20)
+
+-   Shipping default: each Carbon file's Clang buffer, and the empty buffer
+    that enters its module, is included at the start of Clang's main file, and
+    each buffer that Carbon injects (`<inline c++>`, `<header import>`) is
+    included at the Carbon location it comes from (`GetFileInfo` in
+    `toolchain/check/cpp/location.cpp`, `InjectBuffer` and its callers in
+    `generate_ast.cpp`, PR 158). Every pair of locations then has a common
+    ancestor, so Clang can order them; before, sorting a Carbon candidate
+    against a C++ one reached `llvm_unreachable`. Clang's incremental parser
+    places its inputs at the start of the main file for the same reason
+    (`clang/lib/Interpreter/IncrementalParser.cpp:132-148` at `c744694c6`);
+    nesting a C++ buffer in its Carbon file is this fork's own step, so that
+    locations order by source position and not by creation.
+-   These include steps are not `#include`s, so diagnostic context leaves them
+    out (`ClangImportCollector::emitIncludeLocation`); a real `#include` keeps
+    its line.
+-   Injected C++ is no longer in Clang's main file. Read in Clang at
+    `c744694c6`: unused internal variables and unused `inline` internal
+    functions no longer warn there (pinned in `unused_internal.carbon`);
+    `-Wunreachable-code` and `-Wunused-macros` no longer run there;
+    `-Wheader-hygiene`'s `using namespace` warning can fire there; the
+    duplicated-global check no longer skips it; `ext_internal_in_extern_inline`
+    takes its non-main-file wording; and module lookup for an `#include` there
+    goes through the including file. Include-stack walks change too:
+    `__INCLUDE_LEVEL__` is 2 in `inline Cpp` (pinned) and `__BASE_FILE__`
+    names the main file.
+-   Clang's order of candidate notes is not visible in tests: the renderer
+    shows a file's spans in line order. What the tests pin is that sorting no
+    longer crashes.
+-   Prune when C++ is injected into the main file itself
+    (`generate_ast.cpp`'s `TODO`), or when upstream gives these buffers
+    include locations: adopt upstream's form.

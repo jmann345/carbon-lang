@@ -11,45 +11,68 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/function/export/fail_candidates_in_carbon_and_cpp.carbon
 
-// A C++ call whose candidates include an exported Carbon function, found by
-// argument-dependent lookup, and a C++ function. Clang orders the candidate
-// notes by source location when nothing else tells them apart.
+// A C++ call whose candidates include an exported Carbon function and a C++
+// function. Clang orders the candidate notes by source location when nothing
+// else tells them apart.
 
-// --- fail_arity.carbon
+// --- fail_using_arity.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp;
 
-class Meters {
-  var value: i32;
-}
-
-fn F(unused m: Meters, unused a: i32, unused b: i32) {}
+fn F(unused a: i32, unused b: i32) {}
 
 inline Cpp '''
-inline void F(const Carbon::Meters&, int, int, int) {}
-inline void CallF(const Carbon::Meters& m) { F(m); }
+using Carbon::F;
+inline void F(int, int, int) {}
+inline void CallF() { F(1); }
 ''';
 
-// --- fail_bad_conversion.carbon
+// --- fail_using_bad_conversion.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp;
 
-class Meters {
-  var value: i32;
-}
-
-fn H(unused m: Meters, unused x: i32) {}
+fn H(unused x: i32) {}
 
 inline Cpp '''
-inline void H(const Carbon::Meters&, int) {}
-inline void CallH(const Carbon::Meters& m) { H(m, "x"); }
+using Carbon::H;
+inline void H(int*) {}
+inline void CallH() { H("x"); }
 ''';
 
-// --- fail_ambiguous.carbon
+// --- fail_using_ambiguous.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+fn G(unused x: i64) {}
+
+inline Cpp '''
+using Carbon::G;
+inline void G(int) {}
+inline void CallG() { G(1.0); }
+''';
+
+// --- fail_namespace_arity.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+fn K(unused a: i32, unused b: i32) {}
+
+inline Cpp '''
+namespace Carbon {
+inline void K(int, int, int) {}
+}
+inline void CallK() { Carbon::K(1); }
+''';
+
+// --- fail_derived_using_arity.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -57,11 +80,13 @@ import Cpp;
 
 class Meters {
   var value: i32;
+  fn M[unused self: Self](unused a: i32, unused b: i32) {}
 }
 
-fn G(unused m: Meters, unused x: i64) {}
-
 inline Cpp '''
-inline void G(const Carbon::Meters&, int) {}
-inline void CallG(const Carbon::Meters& m) { G(m, 1.0); }
+struct Derived : Carbon::Meters {
+  using Carbon::Meters::M;
+  void M(int, int, int) const {}
+};
+inline void CallM(const Derived& d) { d.M(1); }
 ''';

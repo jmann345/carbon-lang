@@ -2517,8 +2517,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     SemIR::LocId loc_id(impl.definition_id.has_value() ? impl.definition_id
                                                        : impl.latest_decl_id());
     auto op_lookup = LookupNameInExactScope(
-        context, loc_id, op_name_id, interface.scope_id,
-        context.name_scopes().Get(interface.scope_id));
+        context, loc_id, op_name_id, interface.scope_with_self_id,
+        context.name_scopes().Get(interface.scope_with_self_id));
     if (!op_lookup.is_found()) {
       continue;
     }

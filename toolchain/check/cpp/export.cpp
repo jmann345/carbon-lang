@@ -355,8 +355,9 @@ static auto ExportParameterizedClassToCppInDeclContext(
   // monomorphization fails can be diagnosed.
   for (auto binding_id : context.inst_blocks().Get(
            context.generics().Get(class_info.generic_id).bindings_id)) {
+    auto const_id = context.constant_values().GetConstantInstId(binding_id);
     if (!context.types().Is<SemIR::FacetType>(
-            context.insts().Get(binding_id).type_id())) {
+            context.insts().Get(const_id).type_id())) {
       context.TODO(loc_id, "binding maps to a non-type template parameter");
       return nullptr;
     }
@@ -664,8 +665,11 @@ static auto MakeSpecificForTemplateArgs(
       if (arg_id == SemIR::ErrorInst::InstId) {
         return SemIR::SpecificId::None;
       }
-      specific_arg_ids.push_back(
-          context.constant_values().GetConstantInstId(arg_id));
+      auto const_inst_id = context.constant_values().GetConstantInstId(arg_id);
+      if (!const_inst_id.has_value()) {
+        return SemIR::SpecificId::None;
+      }
+      specific_arg_ids.push_back(const_inst_id);
       continue;
     }
     if (clang_template_arg.getKind() != clang::TemplateArgument::Type) {
@@ -683,8 +687,11 @@ static auto MakeSpecificForTemplateArgs(
 
     auto arg_id = ConvertToValueOfType(context, loc_id, type_expr.inst_id,
                                        binding_type_id);
-    specific_arg_ids.push_back(
-        context.constant_values().GetConstantInstId(arg_id));
+    auto const_inst_id = context.constant_values().GetConstantInstId(arg_id);
+    if (!const_inst_id.has_value()) {
+      return SemIR::SpecificId::None;
+    }
+    specific_arg_ids.push_back(const_inst_id);
   }
 
   return MakeSpecific(context, loc_id, generic_id, specific_arg_ids);

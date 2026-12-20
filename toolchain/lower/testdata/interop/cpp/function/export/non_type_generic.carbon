@@ -200,3 +200,26 @@ fn Run() -> i32 { return Cpp.CallConstant(); }
 // CHECK:STDOUT: !39 = !{!"__libc_errno", !34, i64 0}
 // CHECK:STDOUT: !40 = !{!39, !34, i64 0}
 // CHECK:STDOUT:
+
+// --- holdout_edges.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+fn AddN(generic N: i32, x: i32) -> i32 { return x + N; }
+fn Wide[N: u64]() -> u64 { return N; }
+fn Low[N: i64]() -> i64 { return N; }
+fn Constant[N: i32]() -> i32 { return N; }
+
+inline Cpp '''
+template <int K> int Fwd() { return Carbon::Constant<K>(); }
+
+int CallAll() {
+  unsigned long long w = Carbon::Wide<18446744073709551615ull>();
+  long long l = Carbon::Low<(-9223372036854775807ll - 1)>();
+  return Carbon::AddN<5>(3) + Fwd<7>() + (w == 18446744073709551615ull) +
+         (l < 0);
+}
+''';
+
+fn Run() -> i32 { return Cpp.CallAll(); }

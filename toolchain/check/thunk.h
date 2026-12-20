@@ -26,6 +26,8 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
 // call from a thunk to its target. `param_pattern_ids` contains the parameter
 // patterns of `function_id`. If `override_self_type_id` is not `None`,
 // `callee_id` refers to a virtual function override declared in the given type.
+// If `callee_id` is a `SpecificFunction`, the specific's arguments are passed
+// for the callee's symbolic binding patterns, between the runtime arguments.
 auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
                       SemIR::FunctionId function_id,
                       llvm::ArrayRef<SemIR::InstId> param_pattern_ids,

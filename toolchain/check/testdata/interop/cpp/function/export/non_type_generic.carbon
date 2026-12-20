@@ -87,8 +87,10 @@ inline Cpp '''
 void CallSmall() { Carbon::Small<300>(); }
 ''';
 
-// --- fail_class_param.carbon
+// --- fail_todo_class_param.carbon
 library "[[@TEST_NAME]]";
+
+// A class with a non-type binding is not exported yet.
 
 import Cpp;
 
@@ -114,6 +116,8 @@ Carbon::Fixed<2>* p;
 
 // --- fail_todo_dependent_array_param.carbon
 library "[[@TEST_NAME]]";
+
+// A parameter type that depends on a non-type binding has no C++ type yet.
 
 import Cpp;
 
@@ -159,6 +163,8 @@ int CallTwice() { return Carbon::Twice<21>(); }
 // --- fail_todo_char_param.carbon
 library "[[@TEST_NAME]]";
 
+// `char` bindings are not exported as non-type template parameters yet.
+
 import Cpp;
 
 // CHECK:STDERR:        ╭─┤ fail_todo_char_param.carbon:[[@LINE+7]]:1
@@ -191,6 +197,8 @@ void CallLetter() { Carbon::Letter<'a'>(); }
 
 // --- fail_todo_enum_param.carbon
 library "[[@TEST_NAME]]";
+
+// C++ enum bindings are not exported as non-type template parameters yet.
 
 import Cpp;
 

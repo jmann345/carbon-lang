@@ -39,7 +39,9 @@
 namespace Carbon::Check {
 
 // The `Core` interfaces whose `Op` implements a C++ binary arithmetic, bitwise
-// or shift operator. This table is the only list of these ten mappings.
+// or shift operator, which `GetClangOperatorKind` maps to Clang operator kinds.
+// `GetBuiltinOperatorInfo` separately maps `&`, `|` and `^` back to their
+// interfaces for builtin enum operators.
 static constexpr std::pair<CoreIdentifier, clang::OverloadedOperatorKind>
     BinaryOperatorInterfaces[] = {
         {CoreIdentifier::AddWith, clang::OO_Plus},

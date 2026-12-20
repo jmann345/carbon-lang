@@ -14,10 +14,12 @@
 #include "llvm/Support/Casting.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/class.h"
+#include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/access.h"
 #include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
+#include "toolchain/check/cpp/operators.h"
 #include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/custom_witness.h"
 #include "toolchain/check/facet_type.h"
@@ -2425,66 +2427,35 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
   return var_decl;
 }
 
-// Returns the name of the `Core` interface whose `Op` implements the C++
-// binary operator `op_kind`, or an empty string if that operator is not
-// exported.
-static auto GetExportedBinaryOperatorInterface(
-    clang::OverloadedOperatorKind op_kind) -> llvm::StringRef {
-  switch (op_kind) {
-    case clang::OO_Plus:
-      return "AddWith";
-    case clang::OO_Minus:
-      return "SubWith";
-    case clang::OO_Star:
-      return "MulWith";
-    case clang::OO_Slash:
-      return "DivWith";
-    case clang::OO_Percent:
-      return "ModWith";
-    case clang::OO_Amp:
-      return "BitAndWith";
-    case clang::OO_Pipe:
-      return "BitOrWith";
-    case clang::OO_Caret:
-      return "BitXorWith";
-    case clang::OO_LessLess:
-      return "LeftShiftWith";
-    case clang::OO_GreaterGreater:
-      return "RightShiftWith";
-    default:
-      return "";
+// Returns the IR that defines `class_info`, or `None` if it is this IR.
+static auto GetClassDefiningIR(Context& context, const SemIR::Class& class_info)
+    -> SemIR::ImportIRId {
+  if (!class_info.first_owning_decl_id.has_value()) {
+    return SemIR::ImportIRId::None;
   }
+  return GetCanonicalImportIRInst(context, class_info.first_owning_decl_id)
+      .ir_id();
 }
 
-// Imports any impls of the interface named `interface_name` from `class_info`'s
-// defining Carbon IR so cross-library operator exports find them.
-static auto ImportCrossIROperatorImpls(
-    Context& context, const SemIR::Class& class_info,
-    llvm::StringRef interface_name) -> void {
-  if (!class_info.first_owning_decl_id.has_value()) {
+// Imports the impls of `Core.<interface_name>` from `class_ir`, the IR that
+// defines the class, so that an operator defined next to the class is found
+// however the class reached this IR.
+static auto ImportClassIROperatorImpls(Context& context,
+                                       SemIR::ImportIRId class_ir,
+                                       CoreIdentifier interface_name) -> void {
+  if (!class_ir.has_value() || class_ir == SemIR::ImportIRId::Cpp) {
     return;
   }
-  auto import_ir_inst =
-      GetCanonicalImportIRInst(context, class_info.first_owning_decl_id);
-  if (!import_ir_inst.ir_id().has_value() ||
-      import_ir_inst.ir_id() == SemIR::ImportIRId::Cpp) {
-    return;
-  }
-  const auto* import_ir =
-      context.import_irs().Get(import_ir_inst.ir_id()).sem_ir;
+  const auto* import_ir = context.import_irs().Get(class_ir).sem_ir;
   for (auto [import_impl_id, import_impl] : import_ir->impls().enumerate()) {
     if (!import_impl.interface.interface_id.has_value()) {
       continue;
     }
     const auto& import_iface =
         import_ir->interfaces().Get(import_impl.interface.interface_id);
-    auto iface_name =
-        import_ir->names().GetAsStringIfIdentifier(import_iface.name_id);
-    if (!iface_name) {
-      continue;
-    }
-    if (*iface_name == interface_name) {
-      ImportImpl(context, import_ir_inst.ir_id(), import_impl_id);
+    if (import_ir->names().GetAsStringIfIdentifier(import_iface.name_id) ==
+        interface_name.name()) {
+      ImportImpl(context, class_ir, import_impl_id);
     }
   }
 }
@@ -2494,10 +2465,13 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           clang::OverloadedOperatorKind op_kind)
     -> llvm::SmallVector<clang::NamedDecl*> {
   llvm::SmallVector<clang::NamedDecl*> exported;
-  auto interface_name = GetExportedBinaryOperatorInterface(op_kind);
-  if (interface_name.empty()) {
+  auto interface_name = GetCoreBinaryOperatorInterface(op_kind);
+  if (!interface_name) {
     return exported;
   }
+  auto interface_name_id =
+      context.core_identifiers().AddNameId(*interface_name);
+  auto op_name_id = context.core_identifiers().AddNameId(CoreIdentifier::Op);
 
   const auto& class_info = context.classes().Get(class_type.class_id);
   if (class_info.generic_id.has_value() || class_type.specific_id.has_value()) {
@@ -2505,7 +2479,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     return exported;
   }
 
-  ImportCrossIROperatorImpls(context, class_info, interface_name);
+  auto class_ir = GetClassDefiningIR(context, class_info);
+  ImportClassIROperatorImpls(context, class_ir, *interface_name);
 
   auto class_type_id =
       GetClassType(context, class_type.class_id, class_type.specific_id);
@@ -2521,15 +2496,15 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     }
     const auto& interface =
         context.interfaces().Get(impl.interface.interface_id);
-    if (!context.name_scopes().IsCorePackage(interface.parent_scope_id)) {
+    if (!context.name_scopes().IsCorePackage(interface.parent_scope_id) ||
+        interface.name_id != interface_name_id) {
       continue;
     }
-    auto iface_name =
-        context.names().GetAsStringIfIdentifier(interface.name_id);
-    if (!iface_name) {
-      continue;
-    }
-    if (*iface_name != interface_name) {
+    // Only impls in this IR or in the class's own IR are exported, so the
+    // result does not depend on which other impls happen to be imported.
+    auto impl_ir =
+        GetCanonicalImportIRInst(context, impl.latest_decl_id()).ir_id();
+    if (impl_ir.has_value() && impl_ir != class_ir) {
       continue;
     }
     auto impl_self_const_id =
@@ -2555,8 +2530,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
         continue;
       }
       const auto& iface_fn = context.functions().Get(fn_type->function_id);
-      if (context.names().GetAsStringIfIdentifier(iface_fn.name_id) ==
-          "Op") {
+      if (iface_fn.name_id == op_name_id) {
         method_idx = static_cast<int>(idx);
         break;
       }

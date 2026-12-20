@@ -83,16 +83,10 @@ class CppContext {
     boundary_write_decl_ = decl;
   }
 
-  // Tracks active Carbon-initiated C++ operator/impl lookups so Clang's
-  // external AST source does not export Carbon operators back into Carbon's
-  // own C++ operator lookup.
-  auto is_in_cpp_operator_lookup() const -> bool {
-    return cpp_operator_lookup_depth_ > 0;
-  }
-  auto enter_cpp_operator_lookup() -> void { ++cpp_operator_lookup_depth_; }
-  auto exit_cpp_operator_lookup() -> void {
-    CARBON_CHECK(cpp_operator_lookup_depth_ > 0);
-    --cpp_operator_lookup_depth_;
+  // Whether Carbon's own C++ operator lookup is running. Carbon operators are
+  // not exported to C++ while it runs.
+  auto in_carbon_operator_lookup() -> bool& {
+    return in_carbon_operator_lookup_;
   }
 
  private:
@@ -130,31 +124,8 @@ class CppContext {
   // Listener for Clang diagnostics while checking this Carbon context.
   std::unique_ptr<CppDiagnosticListener> diagnostic_listener_;
 
-  // Nesting depth of Carbon-initiated C++ operator/impl lookups.
-  int cpp_operator_lookup_depth_ = 0;
-};
-
-// RAII guard marking a Carbon-initiated C++ operator/impl lookup scope.
-class ScopedCppOperatorLookup {
- public:
-  explicit ScopedCppOperatorLookup(CppContext* cpp_context)
-      : cpp_context_(cpp_context) {
-    if (cpp_context_) {
-      cpp_context_->enter_cpp_operator_lookup();
-    }
-  }
-  ~ScopedCppOperatorLookup() {
-    if (cpp_context_) {
-      cpp_context_->exit_cpp_operator_lookup();
-    }
-  }
-
-  ScopedCppOperatorLookup(const ScopedCppOperatorLookup&) = delete;
-  auto operator=(const ScopedCppOperatorLookup&)
-      -> ScopedCppOperatorLookup& = delete;
-
- private:
-  CppContext* cpp_context_;
+  // See `in_carbon_operator_lookup()`.
+  bool in_carbon_operator_lookup_ = false;
 };
 
 }  // namespace Carbon::Check

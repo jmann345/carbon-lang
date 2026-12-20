@@ -355,6 +355,18 @@ auto CarbonExternalASTSource::BuildCarbonNamespace() -> void {
       {.key = carbon_key, .inst_id = SemIR::Namespace::PackageInstId});
 }
 
+// Removes the empty entry that Clang added for `decl_name` before asking this
+// source, so that Clang asks again on the next lookup of that name.
+static auto ForgetNegativeLookup(clang::DeclContext* primary_context,
+                                 clang::DeclarationName decl_name) -> void {
+  if (auto* lookup_map = primary_context->getLookupPtr()) {
+    if (auto it = lookup_map->find(decl_name);
+        it != lookup_map->end() && it->second.isNull()) {
+      lookup_map->erase(it);
+    }
+  }
+}
+
 auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     const clang::DeclContext* const_decl_context,
     clang::DeclarationName decl_name, const clang::DeclContext* /*OriginalDC*/)
@@ -436,8 +448,10 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       break;
     }
     case clang::DeclarationName::CXXOperatorName: {
-      if (context_->cpp_context() &&
-          context_->cpp_context()->is_in_cpp_operator_lookup()) {
+      if (context_->cpp_context()->in_carbon_operator_lookup()) {
+        // Carbon's own operator lookup does not export. A later C++ lookup
+        // asks again.
+        ForgetNegativeLookup(primary_context, decl_name);
         return false;
       }
       auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
@@ -455,6 +469,8 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
           ExportOperatorsToCpp(*context_, record_decl, *class_type,
                                decl_name.getCXXOverloadedOperator());
       if (op_decls.empty()) {
+        // An impl declared later can still be exported.
+        ForgetNegativeLookup(primary_context, decl_name);
         return false;
       }
       SetExternalVisibleDeclsForName(decl_context, decl_name, op_decls);
@@ -494,12 +510,7 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   if (!result.scope_result.is_found()) {
     // Avoid caching a negative lookup, as a declaration with this name may be
     // added in Carbon later.
-    if (auto* lookup_map = primary_context->getLookupPtr()) {
-      if (auto it = lookup_map->find(decl_name);
-          it != lookup_map->end() && it->second.isNull()) {
-        lookup_map->erase(it);
-      }
-    }
+    ForgetNegativeLookup(primary_context, decl_name);
     return false;
   }
 

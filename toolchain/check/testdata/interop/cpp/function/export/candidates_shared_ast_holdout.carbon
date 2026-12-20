@@ -111,13 +111,14 @@ inline void CallU() { U("x"); }
 inline void T(int*) {}
 // CHECK:STDERR:        ╷ ╭── included from: fail_include_in_inline_cpp.carbon [InCppInclude]
 // CHECK:STDERR:        │ ├── included from: ./outer.h [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./inner.h:[[@LINE+20]]:23
+// CHECK:STDERR:        ├─┤ ./inner.h:[[@LINE+21]]:23
 // CHECK:STDERR:        │ inline void T(int*) {}
 // CHECK:STDERR:        ·             ┬ ┬───
 // CHECK:STDERR:        ·             ╰────┤ candidate function not viable [CppInteropParseNote]
 // CHECK:STDERR:        ·               ╰────┤ no known conversion from 'const char[2]' to 'int *' for 1st
 // CHECK:STDERR:        ·                    │ argument
 // CHECK:STDERR:        ·                    │ [CppInteropParseNoteReason]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ inline void CallT() { T("x"); }
 // CHECK:STDERR:        ·                       ┳
 // CHECK:STDERR:        ·                       ┗━━┫ error: no matching function for call to 'T'

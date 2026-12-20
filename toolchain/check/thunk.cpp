@@ -292,15 +292,12 @@ auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
     llvm::SmallVector<SemIR::InstId> all_args;
     auto runtime_args = llvm::ArrayRef(args_vec);
     for (auto pattern_id : callee_param_patterns) {
-      auto pattern_const_id =
-          context.constant_values().GetConstantInstId(pattern_id);
-      if (auto binding = context.insts().TryGetAs<SemIR::SymbolicBindingPattern>(
-              pattern_const_id.has_value() ? pattern_const_id : pattern_id)) {
-        all_args.push_back(
-            specific_args[context.entity_names()
-                              .Get(binding->entity_name_id)
-                              .bind_index()
-                              .index]);
+      auto const_id = context.constant_values().GetConstantInstId(pattern_id);
+      auto binding = context.insts().TryGetAs<SemIR::SymbolicBindingPattern>(
+          const_id.has_value() ? const_id : pattern_id);
+      if (binding) {
+        auto entity_name = context.entity_names().Get(binding->entity_name_id);
+        all_args.push_back(specific_args[entity_name.bind_index().index]);
       } else if (!runtime_args.empty()) {
         all_args.push_back(runtime_args.consume_front());
       }

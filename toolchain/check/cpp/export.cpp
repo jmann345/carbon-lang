@@ -681,9 +681,10 @@ static auto MakeSpecificForTemplateArgs(
       return SemIR::SpecificId::None;
     }
 
-    specific_arg_ids.push_back(context.constant_values().GetConstantInstId(
-        ConvertToValueOfType(context, loc_id, type_expr.inst_id,
-                             binding_type_id)));
+    auto arg_id = ConvertToValueOfType(context, loc_id, type_expr.inst_id,
+                                       binding_type_id);
+    specific_arg_ids.push_back(
+        context.constant_values().GetConstantInstId(arg_id));
   }
 
   return MakeSpecific(context, loc_id, generic_id, specific_arg_ids);

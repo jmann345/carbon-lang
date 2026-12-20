@@ -2483,7 +2483,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                          context.mangle_string_fingerprint());
   for (const auto& impl : context.impls().values()) {
     if (!impl.is_complete() || impl.generic_id.has_value() ||
-        !impl.interface.interface_id.has_value()) {
+        !impl.interface.interface_id.has_value() ||
+        impl.witness_id == SemIR::ErrorInst::InstId) {
       continue;
     }
     const auto& interface =
@@ -2505,17 +2506,34 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       continue;
     }
 
-    // Find the impl's own `Op`.
+    // Find `Op` in the impl's witness table. An imported impl's scope has no
+    // members, so name lookup cannot find it there.
     SemIR::LocId loc_id(impl.definition_id.has_value() ? impl.definition_id
                                                        : impl.latest_decl_id());
-    auto op_lookup =
-        LookupNameInExactScope(context, loc_id, op_name_id, impl.scope_id,
-                               context.name_scopes().Get(impl.scope_id));
-    if (!op_lookup.is_found()) {
+    auto op_lookup = LookupNameInExactScope(
+        context, loc_id, op_name_id, interface.scope_with_self_id,
+        context.name_scopes().Get(interface.scope_with_self_id));
+    auto assoc_entity = op_lookup.is_found()
+                            ? context.insts().TryGetAs<SemIR::AssociatedEntity>(
+                                  context.constant_values().GetConstantInstId(
+                                      op_lookup.target_inst_id()))
+                            : std::nullopt;
+    if (!assoc_entity) {
       continue;
     }
+    LoadImportRef(context, impl.witness_id);
+    auto witness = context.insts().GetAs<SemIR::ImplWitness>(
+        context.constant_values().GetConstantInstId(impl.witness_id));
+    LoadImportRef(context, witness.witness_table_id);
+    auto table = context.insts().GetAs<SemIR::ImplWitnessTable>(
+        context.constant_values().GetConstantInstId(witness.witness_table_id));
+    auto entry_id =
+        context.inst_blocks().Get(table.elements_id)[assoc_entity->index.index];
+    LoadImportRef(context, entry_id);
     auto fn_type = context.types().TryGetAs<SemIR::FunctionType>(
-        context.insts().Get(op_lookup.target_inst_id()).type_id());
+        context.insts()
+            .Get(context.constant_values().GetConstantInstId(entry_id))
+            .type_id());
     if (!fn_type) {
       continue;
     }

@@ -83,12 +83,6 @@ class CppContext {
     boundary_write_decl_ = decl;
   }
 
-  // Whether Carbon's own C++ operator lookup is running. Carbon operators are
-  // not exported to C++ while it runs.
-  auto in_carbon_operator_lookup() -> bool& {
-    return in_carbon_operator_lookup_;
-  }
-
  private:
   // The C++ compilation domain.
   SemIR::CppDomain* domain_;
@@ -123,9 +117,6 @@ class CppContext {
 
   // Listener for Clang diagnostics while checking this Carbon context.
   std::unique_ptr<CppDiagnosticListener> diagnostic_listener_;
-
-  // See `in_carbon_operator_lookup()`.
-  bool in_carbon_operator_lookup_ = false;
 };
 
 }  // namespace Carbon::Check

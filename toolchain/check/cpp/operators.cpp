@@ -10,7 +10,6 @@
 #include "clang/Sema/Overload.h"
 #include "clang/Sema/Sema.h"
 #include "llvm/ADT/STLExtras.h"
-#include "llvm/Support/SaveAndRestore.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/core_identifier.h"
@@ -880,14 +879,9 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
 
   clang::Sema& sema = context.clang_sema();
 
-  {
-    // Carbon's own lookup does not export Carbon operators to C++.
-    llvm::SaveAndRestore lookup_guard(
-        context.cpp_context()->in_carbon_operator_lookup(), true);
-    // This works for both unary and binary operators.
-    sema.LookupOverloadedBinOp(candidate_set, op_kind,
-                               clang::UnresolvedSet<0>{}, arg_exprs);
-  }
+  // This works for both unary and binary operators.
+  sema.LookupOverloadedBinOp(candidate_set, op_kind, clang::UnresolvedSet<0>{},
+                             arg_exprs);
 
   // A member of a Carbon class is a Carbon export, such as an operator that
   // C++ code used earlier. It is never a candidate here, so that Carbon's

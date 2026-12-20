@@ -454,12 +454,6 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
         SetNoExternalVisibleDeclsForName(primary_context, decl_name);
         return false;
       }
-      if (context_->cpp_context()->in_carbon_operator_lookup()) {
-        // Carbon's own operator lookup does not export. A later C++ lookup
-        // asks again.
-        ForgetNegativeLookup(primary_context, decl_name);
-        return false;
-      }
       auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
       if (!record_decl) {
         return false;

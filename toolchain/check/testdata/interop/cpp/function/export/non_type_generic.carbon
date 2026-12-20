@@ -117,7 +117,7 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// CHECK:STDERR:        ╭─┤ dependent_array_param.carbon:[[@LINE+7]]:1
+// CHECK:STDERR:        ╭─┤ fail_todo_dependent_array_param.carbon:[[@LINE+7]]:1
 // CHECK:STDERR: ->     │ fn Fill[N: i32](p: array(i32, N)*) { (*p)[0] = N; }
 // CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                   ┗━━┫ error: semantics TODO: `failed to map Carbon type to C++`
@@ -129,7 +129,7 @@ fn Fill[N: i32](p: array(i32, N)*) { (*p)[0] = N; }
 inline Cpp '''
 int CallFill() {
   int a[2] = {0, 0};
-  // CHECK:STDERR:        ╭─┤ dependent_array_param.carbon:[[@LINE+7]]:11
+  // CHECK:STDERR:        ╭─┤ fail_todo_dependent_array_param.carbon:[[@LINE+7]]:11
   // CHECK:STDERR: ->     │   Carbon::Fill<2>(&a);
   // CHECK:STDERR:        ·           ━━┳━
   // CHECK:STDERR:        ·             ┗━━┫ error: no member named 'Fill' in namespace 'Carbon'

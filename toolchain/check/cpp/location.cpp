@@ -51,7 +51,9 @@ static auto GetFileInfo(Context& context, SemIR::CheckIRId ir_id) -> FileInfo {
   const auto& source = sem_ir->parse_tree().tokens().source();
   auto& src_mgr = context.ast_context().getSourceManager();
   auto file_id = src_mgr.createFileID(
-      llvm::MemoryBufferRef(source.text(), source.filename()));
+      llvm::MemoryBufferRef(source.text(), source.filename()),
+      clang::SrcMgr::C_User, /*LoadedID=*/0, /*LoadedOffset=*/0,
+      src_mgr.getLocForStartOfFile(src_mgr.getMainFileID()));
   auto file_start_loc = src_mgr.getLocForStartOfFile(file_id);
   file_start_locs[file_index] = file_start_loc;
   return {.sem_ir = sem_ir, .start_loc = file_start_loc};

@@ -94,7 +94,7 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// CHECK:STDERR:        ╭─┤ fail_class_param.carbon:[[@LINE+7]]:1
+// CHECK:STDERR:        ╭─┤ fail_todo_class_param.carbon:[[@LINE+7]]:1
 // CHECK:STDERR: ->     │ class Fixed(N: i32) {}
 // CHECK:STDERR:        · ━━━━━┳━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO: `binding maps to a non-type template parameter`
@@ -104,7 +104,7 @@ import Cpp;
 class Fixed(N: i32) {}
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_class_param.carbon:[[@LINE+7]]:9
+// CHECK:STDERR:        ╭─┤ fail_todo_class_param.carbon:[[@LINE+7]]:9
 // CHECK:STDERR: ->     │ Carbon::Fixed<2>* p;
 // CHECK:STDERR:        · ───────╴╻
 // CHECK:STDERR:        ·         ┗━━┫ error: no template named 'Fixed' in namespace 'Carbon'

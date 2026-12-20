@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-20T18:02:55.765736+00:00",
+  "generated": "2026-12-20T23:32:41.520449+00:00",
   "toolchain": "/home/runner/work/_temp/conformance-toolchain/carbon_toolchain-0.0.0-0.dev/lib/carbon/carbon-busybox",
   "extra_compile_args": [
     "--verify-llvm-ir"
   ],
-  "elapsed_seconds": 120.1,
+  "elapsed_seconds": 70.2,
   "totals": {
-    "PASS": 245,
+    "PASS": 246,
     "COMPILE-FAIL": 0,
     "LINK-FAIL": 0,
     "RUN-FAIL": 0,
     "OUTPUT-MISMATCH": 0,
     "DIFF-MISMATCH": 0,
-    "SKIP": 9
+    "SKIP": 8
   },
   "programs": [
     {
@@ -926,8 +926,8 @@
     {
       "path": "interop/cpp_generic_export_nontype_param.carbon",
       "bullet": "Generics: C++ interop \u2014 exporting Carbon templates/checked generics as C++ templates",
-      "status": "SKIP",
-      "detail": "known-missing slice \u2014 a non-type generic parameter cannot be exported as a C++ non-type template parameter on nightly 2026.07.19: this file fails to compile with `error: semantics TODO: `binding maps to a non-type template parameter`` at the `fn Constant[N: i32]` declaration, followed by `error: no member named 'Constant' in namespace 'Carbon'` at the C++ call site (verified against this arbiter toolchain; same TODO as check/testdata/interop/cpp/function/export/generic.carbon, fail_todo_non_type_generic). The related missing slices \u2014 generics inside an enclosing generic scope (fail_todo_enclosing_generic) and Carbon `template` export (template lowering itself is CARBON_FATAL, see generics/templates_dependent_member.carbon) \u2014 are TODO in the same file. Enable when export.cpp maps value bindings to clang NonTypeTemplateParmDecls.",
+      "status": "PASS",
+      "detail": "",
       "differential": false,
       "external_build": false
     },

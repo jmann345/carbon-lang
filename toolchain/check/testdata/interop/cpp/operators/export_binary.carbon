@@ -548,7 +548,7 @@ impl Meters as Core.AddWith(()) where .Result = Meters {
   // CHECK:STDERR:        ·                      ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  fn Op(self, unused other: ()) -> Meters { return self; }
+  fn Op(self, unused other: ()) -> Meters { return Meters.Make(self.value); }
 }
 
 inline Cpp '''

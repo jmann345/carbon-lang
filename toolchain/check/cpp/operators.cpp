@@ -902,12 +902,12 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
       }
       // A Carbon class's member here is a Carbon impl's `Op` exported to C++.
       // When C++ would call it with every argument as is, Carbon drops it and
-      // uses its own impl lookup on the operand types, which is coarser than
-      // reaching this export's impl: a `const` difference is still an identity
-      // (decision F-035). Otherwise Carbon calls the export, as C++ does.
-      // `isIdentityConversion` ignores the `First` step; an export's operands
-      // are references or by-value scalars, for which that step is at most an
-      // lvalue-to-rvalue conversion that keeps the type.
+      // uses its own impl lookup on the operand types. That is coarser than
+      // reaching this export's impl: a `const` difference, or a `First` step
+      // that `isIdentityConversion` ignores (lvalue-to-rvalue, or array- or
+      // function-to-pointer for a pointer operand), still counts as identity,
+      // so Carbon may find another impl or none. Otherwise Carbon calls the
+      // export, as C++ does.
       if (IsCarbonExport(context, best_viable_fn->Function) &&
           llvm::all_of(best_viable_fn->Conversions,
                        [](const clang::ImplicitConversionSequence& conv) {

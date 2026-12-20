@@ -1333,31 +1333,25 @@ static auto BuildCppFunctionDeclForGenericCarbonFn(Context& context,
 // reference.
 static auto PassAsConstRef(Context& /*context*/,
                            const FunctionInfo::Param& param,
-                           clang::QualType cpp_type, bool is_operator)
-    -> bool {
-  // Use pass-by-const-ref for value parameters of array type, and for class
-  // operands of exported C++ operators (allowing non-copyable classes and
-  // avoiding copies on operator dispatch).
+                           clang::QualType cpp_type) -> bool {
+  // Use pass-by-const-ref for value parameters of array type.
   // TODO: Should we do this for value parameters of any type that uses a
   // pointer value representation?
-  if (param.kind != ParamPatternKind::Value) {
-    return false;
-  }
-  return cpp_type->isArrayType() || (is_operator && cpp_type->isRecordType());
+  return param.kind == ParamPatternKind::Value && cpp_type->isArrayType();
 }
 
 // Converts a Carbon parameter type to the parameter type that should be exposed
 // to C++ callers.
 static auto MapToCppParamType(Context& context, SemIR::LocId loc_id,
-                              const FunctionInfo::Param& param,
-                              bool is_operator) -> clang::QualType {
+                              const FunctionInfo::Param& param)
+    -> clang::QualType {
   auto cpp_type = MapToCppType(context, param.type_id);
   if (cpp_type.isNull()) {
     return clang::QualType();
   }
   if (param.kind == Check::ParamPatternKind::Ref) {
     cpp_type = context.ast_context().getLValueReferenceType(cpp_type);
-  } else if (PassAsConstRef(context, param, cpp_type, is_operator)) {
+  } else if (PassAsConstRef(context, param, cpp_type)) {
     cpp_type = context.ast_context().getLValueReferenceType(
         context.ast_context().getConstType(cpp_type));
   } else if (cpp_type->isArrayType()) {
@@ -1368,17 +1362,32 @@ static auto MapToCppParamType(Context& context, SemIR::LocId loc_id,
   return cpp_type;
 }
 
+// Like `MapToCppParamType`, but passes a class value operand of an exported
+// operator as `const T&`, so that it need not be copyable and is not copied.
+static auto MapToCppOperatorParamType(Context& context, SemIR::LocId loc_id,
+                                      const FunctionInfo::Param& param)
+    -> clang::QualType {
+  auto cpp_type = MapToCppParamType(context, loc_id, param);
+  if (param.kind == ParamPatternKind::Value && !cpp_type.isNull() &&
+      cpp_type->isRecordType()) {
+    return context.ast_context().getLValueReferenceType(
+        context.ast_context().getConstType(cpp_type));
+  }
+  return cpp_type;
+}
+
 // Returns the C++ function type (`clang::FunctionProtoType`) to use for a C++
 // thunk calling a Carbon function.
 static auto BuildCppToCarbonThunkFunctionType(Context& context,
                                               SemIR::LocId loc_id,
                                               const FunctionInfo& target)
     -> const clang::FunctionProtoType* {
-  const bool is_operator = target.operator_kind != clang::OO_None;
   llvm::SmallVector<clang::QualType> thunk_param_types;
   thunk_param_types.reserve(target.explicit_params.size());
   for (auto param : target.explicit_params) {
-    auto cpp_type = MapToCppParamType(context, loc_id, param, is_operator);
+    auto cpp_type = target.operator_kind == clang::OO_None
+                        ? MapToCppParamType(context, loc_id, param)
+                        : MapToCppOperatorParamType(context, loc_id, param);
     if (cpp_type.isNull()) {
       context.TODO(loc_id, "failed to map C++ type to Carbon");
       return nullptr;
@@ -2536,11 +2545,15 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       continue;
     }
     LoadImportRef(context, impl.witness_id);
-    auto witness = context.insts().GetAs<SemIR::ImplWitness>(
+    // An imported impl's witness can be an error.
+    auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
         context.constant_values().GetConstantInstId(impl.witness_id));
-    LoadImportRef(context, witness.witness_table_id);
+    if (!witness) {
+      continue;
+    }
+    LoadImportRef(context, witness->witness_table_id);
     auto table = context.insts().GetAs<SemIR::ImplWitnessTable>(
-        context.constant_values().GetConstantInstId(witness.witness_table_id));
+        context.constant_values().GetConstantInstId(witness->witness_table_id));
     auto entry_id =
         context.inst_blocks().Get(table.elements_id)[assoc_entity->index.index];
     LoadImportRef(context, entry_id);
@@ -2580,7 +2593,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     bool has_const_operand = false;
     for (const auto& param : target.explicit_params) {
       cpp_param_types.push_back(
-          MapToCppParamType(context, loc_id, param, /*is_operator=*/true)
+          MapToCppOperatorParamType(context, loc_id, param)
               .getCanonicalType()
               .getUnqualifiedType());
       has_const_operand |= context.types().Is<SemIR::ConstType>(param.type_id);

@@ -498,33 +498,25 @@ deliberations are archived in git history at commit `cb7821735`.
     impl whose canonical `Self` is the class and whose interface is that
     operator's, as a public member (`ExportOperatorsToCpp` in
     `toolchain/check/cpp/export.cpp`, PR 157). The set is fixed at the first
-    non-empty answer, asked by C++ or Carbon, a unary use of the name included;
-    an empty answer is not cached.
--   Only the impls of the current IR and of the class's IR are scanned. An impl
-    elsewhere (an operand type's library, or the API file when checking its
-    `.impl.carbon`), declared after the set is fixed, generic, or with an
-    operand or result type that has no C++ type is not seen, with no
-    diagnostic.
--   When impls would give members with the same C++ parameter types (canonical,
-    without top-level qualifiers: `Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
-    `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long` where `int64_t` is `long`),
-    only the one with no top-level `const` operand is exported, or none.
--   Carbon's C++ operator lookups (`FindClangOperator`, `operators.cpp`) see the
-    exports. When an export wins and C++ would pass every argument as is,
-    Carbon uses its own impl lookup on the operand types; otherwise it calls
-    the winner, as C++ does. Ambiguities are diagnosed as in C++, so a new impl
-    can make a Carbon use of a C++ operator ambiguous, and an export can win
-    over a C++ operator that Carbon called before.
--   The identity test is coarser than finding the export's impl, with two
-    limits pinned in `export_binary.carbon`. An identity binding to an impl of
+    non-empty answer, from C++ or Carbon, a unary use of the name included.
+-   Only impls of the current IR and the class's IR are scanned. An impl
+    elsewhere (an operand type's library, or the API file of an `.impl.carbon`),
+    declared later, generic, or with an operand or result with no C++ type is
+    not seen, with no diagnostic. Of impls whose members would have the same
+    canonical unqualified C++ parameter types (`Cpp.T` and `const Cpp.T`,
+    `Cpp.Num*` and `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the
+    one with no top-level `const` operand is exported, or none.
+-   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
+    an export wins and C++ would pass every argument as is, Carbon uses its own
+    impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in
+    C++, so a new impl can make a Carbon use of a C++ operator ambiguous, and
+    an export can win over a C++ operator that Carbon called before.
+-   Limits, pinned in `export_binary.carbon`: an identity binding to an impl of
     another Carbon type (a `const` operand, an `AddWith(const Cpp.T)` impl
-    alone, an impl the rule above hides) sends Carbon to its own lookup, which
-    may find another impl or none where `trunk` reached a C++ template. An
-    export reached through a conversion beats a Carbon impl that C++ cannot see,
-    so a new impl or an earlier use can change which impl a Carbon expression
-    or impl lookup with a C++ class operand calls.
--   A Carbon class's impls reach its derived classes only beside a C++ operand,
-    since Carbon impls are not inherited.
--   Each Carbon thunk's name gets `.<interface>.<fingerprint>`
-    (`Mangler::MangleInstFingerprint` of the impl), unique in every file.
+    alone, a hidden impl) sends Carbon to its own lookup, which may find another
+    impl or none where `trunk` reached a C++ template; an export reached
+    through a conversion beats a Carbon impl that C++ cannot see, so a new impl
+    or an earlier use can change which impl a Carbon expression or impl lookup
+    calls; impls reach a derived class only beside a C++ operand.
+-   Thunk names get `.<interface>.<fingerprint>`, from the impl's declaration.
 -   Prune when upstream exports operators: adopt upstream's form.

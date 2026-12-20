@@ -462,6 +462,7 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       auto class_type = context_->types().TryGetAs<SemIR::ClassType>(
           context_->types().GetTypeIdForTypeConstantId(class_type_const_id));
       if (!class_type) {
+        SetNoExternalVisibleDeclsForName(primary_context, decl_name);
         return false;
       }
       auto op_decls =

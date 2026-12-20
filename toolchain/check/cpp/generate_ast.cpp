@@ -838,8 +838,9 @@ static auto InjectBuffer(CppContext& cpp_context, llvm::StringRef contents,
   auto buffer = llvm::MemoryBuffer::getMemBufferCopy(contents, name);
 
   clang::Preprocessor& preprocessor = cpp_context.sema().getPreprocessor();
-  clang::FileID file_id =
-      preprocessor.getSourceManager().createFileID(std::move(buffer));
+  clang::FileID file_id = preprocessor.getSourceManager().createFileID(
+      std::move(buffer), clang::SrcMgr::C_User, /*LoadedID=*/0,
+      /*LoadedOffset=*/0, import_loc);
   if (preprocessor.EnterSourceFile(file_id, nullptr, import_loc)) {
     CARBON_FATAL("Failed to enter buffer");
   }

@@ -307,10 +307,10 @@ static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
           /*NameLoc=*/clang_loc, /*D=*/0, /*P=*/pos, param_ident,
           /*Typename=*/true, /*ParameterPack=*/false);
     } else {
-      auto cpp_type =
-          IsNonTypeTemplateParamType(context, symbolic_binding.type_id)
-              ? MapToCppType(context, symbolic_binding.type_id)
-              : clang::QualType();
+      clang::QualType cpp_type;
+      if (IsNonTypeTemplateParamType(context, symbolic_binding.type_id)) {
+        cpp_type = MapToCppType(context, symbolic_binding.type_id);
+      }
       if (cpp_type.isNull()) {
         context.TODO(loc_id, "binding maps to a non-type template parameter");
         return nullptr;
@@ -655,12 +655,12 @@ static auto MakeSpecificForTemplateArgs(
       auto value_id = MapAPValueToConstant(
           context, loc_id, clang::APValue(clang_template_arg.getAsIntegral()),
           clang_template_arg.getIntegralType(), /*is_lvalue=*/false);
-      auto arg_id = value_id.is_constant()
-                        ? ConvertToValueOfType(
-                              context, loc_id,
-                              context.constant_values().GetInstId(value_id),
-                              binding_type_id)
-                        : SemIR::ErrorInst::InstId;
+      if (!value_id.is_constant()) {
+        return SemIR::SpecificId::None;
+      }
+      auto arg_id = ConvertToValueOfType(
+          context, loc_id, context.constant_values().GetInstId(value_id),
+          binding_type_id);
       if (arg_id == SemIR::ErrorInst::InstId) {
         return SemIR::SpecificId::None;
       }

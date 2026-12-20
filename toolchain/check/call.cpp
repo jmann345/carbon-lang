@@ -479,17 +479,17 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
   bool is_resolved =
       callee_const_id.has_value() &&
       context.insts().Is<SemIR::SpecificFunction>(callee_const_id);
-  auto callee_specific_id =
-      is_resolved
-          ? (CheckCallArity(context, loc_id, function, EntityKind::Function,
+  std::optional<SemIR::SpecificId> callee_specific_id;
+  if (!is_resolved) {
+    callee_specific_id = ResolveCalleeInCall(
+        context, loc_id, function, EntityKind::Function,
+        callee_function.enclosing_specific_id, callee_function.self_id, arg_ids,
+        function.default_value_arity);
+  } else if (CheckCallArity(context, loc_id, function, EntityKind::Function,
                             callee_function.self_id, arg_ids,
-                            function.default_value_arity)
-                 ? std::optional(callee_function.resolved_specific_id)
-                 : std::nullopt)
-          : ResolveCalleeInCall(context, loc_id, function, EntityKind::Function,
-                                callee_function.enclosing_specific_id,
-                                callee_function.self_id, arg_ids,
-                                function.default_value_arity);
+                            function.default_value_arity)) {
+    callee_specific_id = callee_function.resolved_specific_id;
+  }
   if (!callee_specific_id) {
     return SemIR::ErrorInst::InstId;
   }

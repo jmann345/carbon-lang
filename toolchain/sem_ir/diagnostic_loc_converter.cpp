@@ -148,9 +148,10 @@ class ClangImportCollector : public clang::DiagnosticRenderer {
 
   void emitIncludeLocation(clang::FullSourceLoc loc,
                            clang::PresumedLoc ploc) override {
-    // Each Carbon file is placed in the main file, and each C++ buffer injected
-    // from Carbon in the Carbon file it comes from, only so that Clang can
-    // order their locations. Neither is an `#include`, so neither is context.
+    // Each Carbon file, and the empty buffer that enters its module, is placed
+    // in the main file, and each C++ buffer injected from Carbon in the Carbon
+    // file it comes from, only so that Clang can order their locations. None
+    // of these is an `#include`, so none is context.
     const auto& src_mgr = loc.getManager();
     auto includer = src_mgr.getFileID(loc);
     if (includer == src_mgr.getMainFileID() ||

@@ -144,3 +144,39 @@ inline void K(int, int, int) {}
 // CHECK:STDERR:
 inline void CallK() { Carbon::K(1); }
 ''';
+
+// --- candidates.h
+
+inline void P(int*) {}
+
+// --- fail_header_bad_conversion.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "candidates.h";
+
+fn P(unused x: i32) {}
+
+inline Cpp '''
+using Carbon::P;
+inline void CallP() { P("x"); }
+''';
+
+// --- library_with_function.carbon
+
+library "[[@TEST_NAME]]";
+
+fn Q(unused x: i32) {}
+
+// --- fail_imported_library_bad_conversion.carbon
+
+library "[[@TEST_NAME]]";
+
+import library "library_with_function";
+import Cpp;
+
+inline Cpp '''
+using Carbon::Q;
+inline void Q(int*) {}
+inline void CallQ() { Q("x"); }
+''';

@@ -24,6 +24,9 @@ static int n = 0;
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 static void f() {}
+// Clang warns about an unused `inline` function only in its main file, and
+// code in `inline Cpp` is not in it.
+static inline void g() {}
 ''';
 
 // --- not_unused.carbon

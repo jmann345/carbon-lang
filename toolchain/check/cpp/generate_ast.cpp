@@ -931,7 +931,7 @@ static auto ImportHeader(Context& context, clang::Module* mod,
       code_stream << "#include \"" << FormatEscaped(name) << "\"\n";
     }
     InjectBuffer(*cpp_context, code_stream.TakeStr(), "<header import>",
-                 clang::SourceLocation());
+                 import_loc);
     ParseInjectedTokens(*cpp_context);
 
     LeaveModule(*cpp_context, import_loc);
@@ -952,10 +952,14 @@ static auto ParseImports(Context& context,
   auto filename = context.sem_ir().filename();
 
   // Enter the module for this file. Generate a placeholder empty buffer so we
-  // can provide a location for entering the module.
+  // can provide a location for entering the module. Like each Carbon file, it
+  // is placed at the start of the main file, so that its locations are ordered
+  // against every other location.
+  auto& src_mgr = preprocessor.getSourceManager();
   auto file_id =
-      InjectBuffer(*cpp_context, "", filename, clang::SourceLocation());
-  auto loc = preprocessor.getSourceManager().getLocForStartOfFile(file_id);
+      InjectBuffer(*cpp_context, "", filename,
+                   src_mgr.getLocForStartOfFile(src_mgr.getMainFileID()));
+  auto loc = src_mgr.getLocForStartOfFile(file_id);
   auto* mod =
       CreateModuleForCarbonFile(cpp_context->domain(), context.sem_ir());
   EnterModule(*cpp_context, mod, loc);

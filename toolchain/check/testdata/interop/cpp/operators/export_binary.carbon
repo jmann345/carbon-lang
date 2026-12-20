@@ -2347,31 +2347,31 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %f.ref: %Feet = name_ref f, %f
 // CHECK:STDOUT:   %n.ref: %Num = name_ref n, %n
-// CHECK:STDOUT:   %.loc38_21.1: ref %Meters = temporary_storage
-// CHECK:STDOUT:   %.loc38_19.1: ref %Meters = class_element_access %f.ref, element0
-// CHECK:STDOUT:   %.loc38_19.2: ref %Meters = converted %f.ref, %.loc38_19.1
-// CHECK:STDOUT:   %.loc38_19.3: %Meters = acquire_value %.loc38_19.2
-// CHECK:STDOUT:   %.loc38_23: ref %Num = value_as_ref %n.ref
-// CHECK:STDOUT:   %addr.loc38_21.1: %ptr.1ef = addr_of %.loc38_23
-// CHECK:STDOUT:   %.loc38_21.2: %ptr.6db = as_compatible %addr.loc38_21.1
-// CHECK:STDOUT:   %.loc38_21.3: %ptr.6db = converted %addr.loc38_21.1, %.loc38_21.2
-// CHECK:STDOUT:   %addr.loc38_21.2: %ptr.fc5 = addr_of %.loc38_21.1
-// CHECK:STDOUT:   %operator_Plus__carbon_thunk.call: init %empty_tuple.type = call imports.%operator_Plus__carbon_thunk.decl(%.loc38_19.3, %.loc38_21.3, %addr.loc38_21.2)
-// CHECK:STDOUT:   %.loc38_21.4: init %Meters to %.loc38_21.1 = mark_in_place_init %operator_Plus__carbon_thunk.call
-// CHECK:STDOUT:   %.loc38_21.5: ref %Meters = temporary %.loc38_21.1, %.loc38_21.4
-// CHECK:STDOUT:   %.loc38_21.6: %Meters = acquire_value %.loc38_21.5
+// CHECK:STDOUT:   %.loc30_21.1: ref %Meters = temporary_storage
+// CHECK:STDOUT:   %.loc30_19.1: ref %Meters = class_element_access %f.ref, element0
+// CHECK:STDOUT:   %.loc30_19.2: ref %Meters = converted %f.ref, %.loc30_19.1
+// CHECK:STDOUT:   %.loc30_19.3: %Meters = acquire_value %.loc30_19.2
+// CHECK:STDOUT:   %.loc30_23: ref %Num = value_as_ref %n.ref
+// CHECK:STDOUT:   %addr.loc30_21.1: %ptr.1ef = addr_of %.loc30_23
+// CHECK:STDOUT:   %.loc30_21.2: %ptr.6db = as_compatible %addr.loc30_21.1
+// CHECK:STDOUT:   %.loc30_21.3: %ptr.6db = converted %addr.loc30_21.1, %.loc30_21.2
+// CHECK:STDOUT:   %addr.loc30_21.2: %ptr.fc5 = addr_of %.loc30_21.1
+// CHECK:STDOUT:   %operator_Plus__carbon_thunk.call: init %empty_tuple.type = call imports.%operator_Plus__carbon_thunk.decl(%.loc30_19.3, %.loc30_21.3, %addr.loc30_21.2)
+// CHECK:STDOUT:   %.loc30_21.4: init %Meters to %.loc30_21.1 = mark_in_place_init %operator_Plus__carbon_thunk.call
+// CHECK:STDOUT:   %.loc30_21.5: ref %Meters = temporary %.loc30_21.1, %.loc30_21.4
+// CHECK:STDOUT:   %.loc30_21.6: %Meters = acquire_value %.loc30_21.5
 // CHECK:STDOUT:   %Meters.ref: type = name_ref Meters, file.%Meters.decl [concrete = constants.%Meters]
-// CHECK:STDOUT:   %p: %Meters = wrapper_binding p, %.loc38_21.6
+// CHECK:STDOUT:   %p: %Meters = wrapper_binding p, %.loc30_21.6
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete = constants.%p.patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Destroy.facet.loc38_21.1: %Destroy.type = facet_value constants.%Meters, (constants.%DestroyImpl.impl_witness.261, constants.%custom_witness.b80ef6.3) [concrete = constants.%Destroy.facet.859]
-// CHECK:STDOUT:   %.loc38_21.7: %Destroy.type = converted constants.%Meters, %Destroy.facet.loc38_21.1 [concrete = constants.%Destroy.facet.859]
-// CHECK:STDOUT:   %Destroy.facet.loc38_21.2: %Destroy.type = facet_value constants.%Meters, (constants.%DestroyImpl.impl_witness.261, constants.%custom_witness.b80ef6.3) [concrete = constants.%Destroy.facet.859]
-// CHECK:STDOUT:   %.loc38_21.8: %Destroy.type = converted constants.%Meters, %Destroy.facet.loc38_21.2 [concrete = constants.%Destroy.facet.859]
+// CHECK:STDOUT:   %Destroy.facet.loc30_21.1: %Destroy.type = facet_value constants.%Meters, (constants.%DestroyImpl.impl_witness.261, constants.%custom_witness.b80ef6.3) [concrete = constants.%Destroy.facet.859]
+// CHECK:STDOUT:   %.loc30_21.7: %Destroy.type = converted constants.%Meters, %Destroy.facet.loc30_21.1 [concrete = constants.%Destroy.facet.859]
+// CHECK:STDOUT:   %Destroy.facet.loc30_21.2: %Destroy.type = facet_value constants.%Meters, (constants.%DestroyImpl.impl_witness.261, constants.%custom_witness.b80ef6.3) [concrete = constants.%Destroy.facet.859]
+// CHECK:STDOUT:   %.loc30_21.8: %Destroy.type = converted constants.%Meters, %Destroy.facet.loc30_21.2 [concrete = constants.%Destroy.facet.859]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc38: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc38_21.5)
+// CHECK:STDOUT:   %SelfDestruct.call.loc30: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc30_21.5)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

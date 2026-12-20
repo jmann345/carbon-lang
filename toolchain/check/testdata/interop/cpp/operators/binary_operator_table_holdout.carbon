@@ -108,6 +108,22 @@ library "[[@TEST_NAME]]";
 import Cpp library "shared_kinds.h";
 
 fn F(u: Cpp.OnlyUnary, b: Cpp.OnlyBinary) {
+  // CHECK:STDERR:        ╭─┤ fail_arity_mismatch.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   u - u;
+  // CHECK:STDERR:        ·   ┳━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `Core.SubWith(Cpp.OnlyUnary)` in
+  // CHECK:STDERR:        ·      ┃        type `Cpp.OnlyUnary` that does not implement that interface
+  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   u - u;
+  // CHECK:STDERR:        ╭─┤ fail_arity_mismatch.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   -b;
+  // CHECK:STDERR:        ·   ┳━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `Core.Negate` in type
+  // CHECK:STDERR:        ·      ┃        `Cpp.OnlyBinary` that does not implement that interface
+  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   -b;
 }

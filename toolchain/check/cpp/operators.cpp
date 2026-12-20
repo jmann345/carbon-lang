@@ -867,6 +867,18 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
   return FindClangOperator(context, loc_id, *op_kind, *maybe_arg_exprs);
 }
 
+// Returns whether `function` is a member of a Carbon class, which here is a
+// Carbon impl's `Op` exported to C++.
+static auto IsCarbonExport(Context& context,
+                           const clang::FunctionDecl* function) -> bool {
+  const auto* record_decl =
+      function ? dyn_cast<clang::CXXRecordDecl>(function->getDeclContext())
+               : nullptr;
+  return record_decl &&
+         SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl)
+             .has_value();
+}
+
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               clang::OverloadedOperatorKind op_kind,
                               llvm::ArrayRef<clang::Expr*> arg_exprs)
@@ -898,10 +910,7 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
       // When C++ would call it with every argument as is, Carbon's own impl
       // lookup finds that impl, so Carbon uses the impl itself. Otherwise
       // Carbon calls the export, as C++ does.
-      if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(
-              best_viable_fn->Function->getDeclContext());
-          record_decl &&
-          SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl) &&
+      if (IsCarbonExport(context, best_viable_fn->Function) &&
           llvm::all_of(best_viable_fn->Conversions,
                        [](const clang::ImplicitConversionSequence& conv) {
                          return conv.isStandard() &&
@@ -957,9 +966,14 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
       if (arg_exprs.size() == 2) {
         diag << arg_exprs[1]->getType();
       }
-      candidate_set.NoteCandidates(clang::PartialDiagnosticAt(loc, diag), sema,
-                                   clang::OCD_AmbiguousCandidates, arg_exprs,
-                                   spelling, loc);
+      // Clang cannot order an export's Carbon location against C++ locations,
+      // so the notes leave exports out.
+      candidate_set.NoteCandidates(
+          clang::PartialDiagnosticAt(loc, diag), sema,
+          clang::OCD_AmbiguousCandidates, arg_exprs, spelling, loc,
+          [&](clang::OverloadCandidate& candidate) {
+            return !IsCarbonExport(context, candidate.Function);
+          });
       return SemIR::ErrorInst::InstId;
     }
     case clang::OverloadingResult::OR_Deleted:

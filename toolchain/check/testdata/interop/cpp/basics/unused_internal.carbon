@@ -16,12 +16,6 @@
 library "[[@TEST_NAME]]";
 
 import Cpp inline '''c++
-// CHECK:STDERR:        ╭─┤ unused.carbon:[[@LINE+6]]:12
-// CHECK:STDERR: ->     │ static int n = 0;
-// CHECK:STDERR:        ·            ┳
-// CHECK:STDERR:        ·            ┗━━┫ warning: unused variable 'n' [CppInteropParseWarning]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 static int n = 0;
 // CHECK:STDERR:        ╭─┤ unused.carbon:[[@LINE+6]]:13
 // CHECK:STDERR: ->     │ static void f() {}
@@ -30,6 +24,9 @@ static int n = 0;
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 static void f() {}
+// Clang warns about an unused `inline` function only in its main file, and
+// code in `inline Cpp` is not in it.
+static inline void g() {}
 ''';
 
 // --- not_unused.carbon
@@ -45,3 +42,15 @@ fn F() -> i32 {
   Cpp.f();
   return Cpp.n;
 }
+
+// --- include_level.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+// Code in `inline Cpp` is included from its Carbon file, which is included from
+// Clang's main file, so it is two include levels down.
+inline Cpp '''
+static_assert(__INCLUDE_LEVEL__ == 2);
+''';

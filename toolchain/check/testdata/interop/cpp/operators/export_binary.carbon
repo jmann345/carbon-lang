@@ -1502,20 +1502,23 @@ impl Meters as Core.AddWith(Cpp.Other) where .Result = i32 {
   fn Op(self, o: Cpp.Other) -> i32 { return self.value + o.v; }
 }
 
-// Generic code reaches the `AddWith(Cpp.Other)` impl by impl lookup.
-fn G[T: Core.AddWith(Cpp.Other)](x: T, o: Cpp.Other) { x + o; }
+fn G[T: Core.AddWith(Cpp.Other)](x: T, o: Cpp.Other)
+    -> T.(Core.AddWith(Cpp.Other).Result) {
+  return x + o;
+}
 
 // The `AddWith(Cpp.Other)` impl came after the set was fixed, so the
 // `AddWith(Cpp.Num)` export wins through `Num`'s converting constructor and
-// `a + o` is a `Meters`. A documented limitation.
+// `a + o` is a `Meters`. Impl lookup for `G(a, o)` finds the export too. A
+// documented limitation.
 fn Run() -> i32 {
   let a: Meters = Meters.Make(3);
   let o: Cpp.Other = Cpp.MakeOther(2);
   //@dump-sem-ir-begin
   let p: Meters = a + o;
-  G(a, o);
+  let q: Meters = G(a, o);
   //@dump-sem-ir-end
-  return p.value + F(a, Cpp.MakeNum(1)).value;
+  return p.value + q.value + F(a, Cpp.MakeNum(1)).value;
 }
 
 // CHECK:STDOUT: --- carbon_after_cpp_use.carbon = $carbon_after_cpp_use

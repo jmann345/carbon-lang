@@ -3213,7 +3213,7 @@ impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
   fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
 }
 
-impl forall [U:! type] Meters as Core.AddWith(U) where .Result = i32 {
+impl forall [U: type] Meters as Core.AddWith(U) where .Result = i32 {
   fn Op(self, unused u: U) -> i32 { return self.value; }
 }
 

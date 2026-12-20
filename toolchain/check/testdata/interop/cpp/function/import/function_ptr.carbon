@@ -205,11 +205,12 @@ using MyCallbackType = void(*)(int);
 fn MyCallback(generic arg: i32);
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_convert_generic_arg.carbon:[[@LINE+8]]:43
+  // CHECK:STDERR:        ╭─┤ fail_convert_generic_arg.carbon:[[@LINE+9]]:43
   // CHECK:STDERR: ->     │   var unused fn_ptr: Cpp.MyCallbackType = MyCallback;
   // CHECK:STDERR:        ·                                           ━━━━━┳━━━━
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO: `binding maps to a non-type template parameter`
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `can't convert generic function to a C++ function pointer`
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

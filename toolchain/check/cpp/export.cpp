@@ -2105,9 +2105,12 @@ auto ExportFunctionSpecializationToCpp(
         GetScrutineeTypeInSpecific(context, param.pattern_inst_id, specific_id);
   }
 
-  // Build the thunks. Mark the C++ thunk as a template specialization.
+  // Build the thunks. Mark the C++ thunk as a template specialization before
+  // building its body, because Clang's code generator names the function when
+  // the body is handed to it, and the name must include the template
+  // arguments.
   auto* function_decl =
-      ExportNonGenericFunctionToCpp(context, loc_id, target, extra_name);
+      ExportNonGenericFunctionDeclToCpp(context, loc_id, target);
   if (!function_decl) {
     return false;
   }
@@ -2119,6 +2122,7 @@ auto ExportFunctionSpecializationToCpp(
       clang::TSK_ExplicitSpecialization,
       /*TemplateArgsAsWritten=*/nullptr,
       /*PointOfInstantiation=*/clang::SourceLocation());
+  BuildCppToCarbonThunk(context, loc_id, target, function_decl, extra_name);
 
   return true;
 }

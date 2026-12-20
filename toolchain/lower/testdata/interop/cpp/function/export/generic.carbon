@@ -269,3 +269,29 @@ fn Run() {
 // CHECK:STDOUT: !64 = !{!"__libc_errno", !63, i64 0}
 // CHECK:STDOUT: !65 = !{!64, !63, i64 0}
 // CHECK:STDOUT:
+
+// --- type_param_not_in_signature.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface I {}
+
+class A {
+  impl as I {}
+}
+class B {
+  impl as I {}
+}
+
+fn Tag[unused T: I]() {}
+
+inline Cpp '''
+void G() {
+  Carbon::Tag<Carbon::A>();
+  Carbon::Tag<Carbon::B>();
+}
+''';
+
+fn Run() {
+  Cpp.G();
+}

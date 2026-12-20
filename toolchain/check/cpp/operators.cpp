@@ -37,6 +37,22 @@
 
 namespace Carbon::Check {
 
+// The `Core` interfaces whose `Op` implements a C++ binary arithmetic, bitwise
+// or shift operator.
+static constexpr std::pair<CoreIdentifier, clang::OverloadedOperatorKind>
+    BinaryOperatorInterfaces[] = {
+        {CoreIdentifier::AddWith, clang::OO_Plus},
+        {CoreIdentifier::SubWith, clang::OO_Minus},
+        {CoreIdentifier::MulWith, clang::OO_Star},
+        {CoreIdentifier::DivWith, clang::OO_Slash},
+        {CoreIdentifier::ModWith, clang::OO_Percent},
+        {CoreIdentifier::BitAndWith, clang::OO_Amp},
+        {CoreIdentifier::BitOrWith, clang::OO_Pipe},
+        {CoreIdentifier::BitXorWith, clang::OO_Caret},
+        {CoreIdentifier::LeftShiftWith, clang::OO_LessLess},
+        {CoreIdentifier::RightShiftWith, clang::OO_GreaterGreater},
+};
+
 // Maps Carbon operator interface and operator names to Clang operator kinds.
 static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
                                  CoreIdentifier interface_name,
@@ -78,50 +94,22 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
       return clang::OO_Tilde;
     }
 
-    // Binary operators.
-
-    // Arithmetic operators.
-    case CoreIdentifier::AddWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_Plus;
-    }
-    case CoreIdentifier::SubWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_Minus;
-    }
-    case CoreIdentifier::MulWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_Star;
-    }
-    case CoreIdentifier::DivWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_Slash;
-    }
-    case CoreIdentifier::ModWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_Percent;
-    }
-
-    // Bitwise operators.
-    case CoreIdentifier::BitAndWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_Amp;
-    }
-    case CoreIdentifier::BitOrWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_Pipe;
-    }
-    case CoreIdentifier::BitXorWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_Caret;
-    }
-    case CoreIdentifier::LeftShiftWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_LessLess;
-    }
+    // Binary arithmetic, bitwise and shift operators.
+    case CoreIdentifier::AddWith:
+    case CoreIdentifier::SubWith:
+    case CoreIdentifier::MulWith:
+    case CoreIdentifier::DivWith:
+    case CoreIdentifier::ModWith:
+    case CoreIdentifier::BitAndWith:
+    case CoreIdentifier::BitOrWith:
+    case CoreIdentifier::BitXorWith:
+    case CoreIdentifier::LeftShiftWith:
     case CoreIdentifier::RightShiftWith: {
       CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_GreaterGreater;
+      const auto* entry = llvm::find_if(
+          BinaryOperatorInterfaces,
+          [&](auto candidate) { return candidate.first == interface_name; });
+      return entry->second;
     }
 
     // Assignment.

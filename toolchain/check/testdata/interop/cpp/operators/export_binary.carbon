@@ -528,26 +528,14 @@ impl Meters as Core.AddWith(Meters) where .Result = Meters {
 
 // Every matching impl is exported at the first C++ lookup of `operator+`, so
 // this impl's operand type, which has no C++ type, is diagnosed there.
+// CHECK:STDERR:        ╭─┤ fail_todo_unmappable_operand.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ impl Meters as Core.AddWith(()) where .Result = Meters {
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                   ┗━━┫ error: semantics TODO: `failed to map C++ type to Carbon`
+// CHECK:STDERR:        ·                      ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 impl Meters as Core.AddWith(()) where .Result = Meters {
-  // CHECK:STDERR:        ╭─┤ fail_todo_unmappable_operand.carbon:[[@LINE+19]]:52
-  // CHECK:STDERR: ->     │   fn Op(self, unused other: ()) -> Meters { return self; }
-  // CHECK:STDERR:        ·                                                    ┳━━━
-  // CHECK:STDERR:        ·                                                    ┗━━┫ error: cannot copy value
-  // CHECK:STDERR:        ·                                                    │  ┃        of type `Self`
-  // CHECK:STDERR:        ·                                                    │  ┃        [CopyOfUncopyableType]
-  // CHECK:STDERR:        ·                                                    ╰────┤ type `Meters` does not
-  // CHECK:STDERR:        ·                                                         │ implement interface
-  // CHECK:STDERR:        ·                                                         │ `Core.Copy`
-  // CHECK:STDERR:        ·                                                         │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_unmappable_operand.carbon:[[@LINE-13]]:1
-  // CHECK:STDERR: ->     │ impl Meters as Core.AddWith(()) where .Result = Meters {
-  // CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                   ┗━━┫ error: semantics TODO: `failed to map C++ type to Carbon`
-  // CHECK:STDERR:        ·                      ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   fn Op(self, unused other: ()) -> Meters { return Meters.Make(self.value); }
 }
 

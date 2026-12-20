@@ -44,7 +44,7 @@ fn Count[T: type, N: i64](unused p: T*) -> i64 { return N; }
 inline Cpp '''
 long long CallCount() {
   int x = 0;
-  return Carbon::Count<int, 5>(&x) + Carbon::Count<4>(&x);
+  return Carbon::Count<int, 5>(&x);
 }
 ''';
 

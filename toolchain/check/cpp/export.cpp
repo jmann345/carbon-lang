@@ -261,9 +261,9 @@ static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
   // and only include the bindings introduced in the inner generic here. See
   // `fail_todo_enclosing_generic.carbon`.
   llvm::SmallVector<SemIR::InstId> binding_const_ids;
-  for (auto [pos, binding_inst_id] : llvm::enumerate(bindings)) {
-    binding_inst_id =
-        context.constant_values().GetConstantInstId(binding_inst_id);
+  for (auto [pos, generic_binding_id] : llvm::enumerate(bindings)) {
+    auto binding_inst_id =
+        context.constant_values().GetConstantInstId(generic_binding_id);
     auto symbolic_binding =
         context.insts().GetAs<SemIR::SymbolicBinding>(binding_inst_id);
 
@@ -380,7 +380,7 @@ static auto ExportClassSpecificToCpp(
   auto specific_args = context.inst_blocks().Get(specific.args_id);
   for (auto specific_arg_inst_id : specific_args) {
     auto arg_type_id = context.insts().Get(specific_arg_inst_id).type_id();
-    if (!context.types().IsFacetType(arg_type_id) &&
+    if (!context.types().Is<SemIR::FacetType>(arg_type_id) &&
         arg_type_id != SemIR::TypeType::TypeId) {
       // A non-type argument, of an integer binding.
       auto cpp_type = MapToCppType(context, arg_type_id);

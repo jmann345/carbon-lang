@@ -52,14 +52,28 @@ enum class EntityKind : uint8_t {
 };
 }  // namespace
 
-// Diagnoses and returns false if the number of explicit arguments is outside
-// [callee_arity - arity_lower_bound_margin, callee_arity].
-static auto CheckCallArity(Context& context, SemIR::LocId loc_id,
-                           const SemIR::EntityWithParamsBase& entity,
-                           EntityKind entity_kind_for_diagnostic,
-                           SemIR::InstId self_id,
-                           llvm::ArrayRef<SemIR::InstId> arg_ids,
-                           int32_t arity_lower_bound_margin) -> bool {
+// Resolves the callee expression in a call to a specific callee, or diagnoses
+// if no specific callee can be identified. This determines any compile-time
+// arguments, but doesn't check that the runtime arguments are convertible to
+// the parameter types. It also verifies that the number of arguments is within
+// the range [callee_arity - arity_lower_bound_margin, callee_arity]. This
+// allows arity matching when the callee has default arguments for some
+// subpatterns. In all other cases supply the default value `0` for exact arity
+// checking.
+//
+// `self_id` and `arg_ids` are the self argument and explicit arguments in the
+// call.
+//
+// Returns a `SpecificId` for the specific callee, `SpecificId::None` if the
+// callee is not generic, or `nullopt` if an error has been diagnosed.
+static auto ResolveCalleeInCall(Context& context, SemIR::LocId loc_id,
+                                const SemIR::EntityWithParamsBase& entity,
+                                EntityKind entity_kind_for_diagnostic,
+                                SemIR::SpecificId enclosing_specific_id,
+                                SemIR::InstId self_id,
+                                llvm::ArrayRef<SemIR::InstId> arg_ids,
+                                int32_t arity_lower_bound_margin = 0)
+    -> std::optional<SemIR::SpecificId> {
   // Check that the arity exactly matches or is the upper bound of the explicit
   // arguments.
   auto param_patterns =
@@ -91,35 +105,6 @@ static auto CheckCallArity(Context& context, SemIR::LocId loc_id,
         .Attach(entity.latest_decl_id(), InCallToEntity,
                 static_cast<int>(entity_kind_for_diagnostic))
         .Emit();
-    return false;
-  }
-  return true;
-}
-
-// Resolves the callee expression in a call to a specific callee, or diagnoses
-// if no specific callee can be identified. This determines any compile-time
-// arguments, but doesn't check that the runtime arguments are convertible to
-// the parameter types. It also verifies that the number of arguments is within
-// the range [callee_arity - arity_lower_bound_margin, callee_arity]. This
-// allows arity matching when the callee has default arguments for some
-// subpatterns. In all other cases supply the default value `0` for exact arity
-// checking.
-//
-// `self_id` and `arg_ids` are the self argument and explicit arguments in the
-// call.
-//
-// Returns a `SpecificId` for the specific callee, `SpecificId::None` if the
-// callee is not generic, or `nullopt` if an error has been diagnosed.
-static auto ResolveCalleeInCall(Context& context, SemIR::LocId loc_id,
-                                const SemIR::EntityWithParamsBase& entity,
-                                EntityKind entity_kind_for_diagnostic,
-                                SemIR::SpecificId enclosing_specific_id,
-                                SemIR::InstId self_id,
-                                llvm::ArrayRef<SemIR::InstId> arg_ids,
-                                int32_t arity_lower_bound_margin = 0)
-    -> std::optional<SemIR::SpecificId> {
-  if (!CheckCallArity(context, loc_id, entity, entity_kind_for_diagnostic,
-                      self_id, arg_ids, arity_lower_bound_margin)) {
     return std::nullopt;
   }
 
@@ -473,28 +458,15 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::InstId;
   }
   arg_ids = grouped_arg_ids;
-  // A callee that is already a `SpecificFunction`, such as the one an exported
-  // C++ template specialization's thunk calls, keeps its specific.
-  auto callee_const_id = context.constant_values().GetConstantInstId(callee_id);
-  bool is_resolved =
-      callee_const_id.has_value() &&
-      context.insts().Is<SemIR::SpecificFunction>(callee_const_id);
-  std::optional<SemIR::SpecificId> callee_specific_id;
-  if (!is_resolved) {
-    callee_specific_id = ResolveCalleeInCall(
-        context, loc_id, function, EntityKind::Function,
-        callee_function.enclosing_specific_id, callee_function.self_id, arg_ids,
-        function.default_value_arity);
-  } else if (CheckCallArity(context, loc_id, function, EntityKind::Function,
-                            callee_function.self_id, arg_ids,
-                            function.default_value_arity)) {
-    callee_specific_id = callee_function.resolved_specific_id;
-  }
+  auto callee_specific_id = ResolveCalleeInCall(
+      context, loc_id, function, EntityKind::Function,
+      callee_function.enclosing_specific_id, callee_function.self_id, arg_ids,
+      function.default_value_arity);
   if (!callee_specific_id) {
     return SemIR::ErrorInst::InstId;
   }
 
-  if (callee_specific_id->has_value() && !is_resolved) {
+  if (callee_specific_id->has_value()) {
     callee_id = BuildCalleeSpecificFunction(context, loc_id, callee_id,
                                             callee_function.self_type_id,
                                             *callee_specific_id);

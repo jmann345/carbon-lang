@@ -44,13 +44,16 @@ auto BuildThunkDefinition(Context& context,
 // function. If the callee has a return value, the thunk returns it
 // through an explicit output parameter. If export_as_constructor is true, the
 // output parameter comes before all other parameters (to match the Itanium ABI
-// for constructors), and otherwise it comes after.
+// for constructors), and otherwise it comes after. If `callee_specific_id` is
+// not `None`, the callee is called with that specific.
 auto BuildThunkDefinitionForExport(Context& context,
                                    SemIR::FunctionId thunk_function_id,
                                    SemIR::FunctionId callee_function_id,
                                    SemIR::InstId thunk_id,
                                    SemIR::InstId callee_id,
-                                   bool export_as_constructor) -> void;
+                                   bool export_as_constructor,
+                                   SemIR::SpecificId callee_specific_id)
+    -> void;
 
 // Build a function that destroys an object of the given class.
 auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,

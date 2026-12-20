@@ -475,8 +475,10 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
   arg_ids = grouped_arg_ids;
   // A callee that is already a `SpecificFunction`, such as the one an exported
   // C++ template specialization's thunk calls, keeps its specific.
-  bool is_resolved = context.insts().Is<SemIR::SpecificFunction>(
-      context.constant_values().GetConstantInstId(callee_id));
+  auto callee_const_id = context.constant_values().GetConstantInstId(callee_id);
+  bool is_resolved =
+      callee_const_id.has_value() &&
+      context.insts().Is<SemIR::SpecificFunction>(callee_const_id);
   auto callee_specific_id =
       is_resolved
           ? (CheckCallArity(context, loc_id, function, EntityKind::Function,

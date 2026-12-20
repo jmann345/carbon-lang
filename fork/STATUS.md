@@ -34,7 +34,7 @@ Last updated: 2026-12-19
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 156 `dev/scoreboard-after-155` | Tracked scoreboard refreshed to 244 PASS after PR 155 un-skipped one conformance program; STATUS baseline rows, landed list; F-033's heading | Code Review pending |
+| PR 158 `dev/cpp-location-order` | Let Clang order Carbon source locations against C++ ones, fixing a crash in candidate notes; the prerequisite PR 157's Design Gate asked for | Design Gate pending |
 
 Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115, 118 to 149 and 151 to 155
 (merge commits in `git log --first-parent trunk`). The 14 pull requests opened

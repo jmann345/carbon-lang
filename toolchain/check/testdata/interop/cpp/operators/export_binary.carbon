@@ -1332,10 +1332,18 @@ inline int AddInCpp() {
   Carbon::Meters r = a + MakeNum(12);
   return r.value;
 }
+// A `const` operand also reaches the `AddWith(Cpp.Num)` impl's member here,
+// where Carbon's `a + x` uses the `AddWith(const Cpp.Num)` impl.
+inline int AddConstInCpp() {
+  Carbon::Meters a = Carbon::Meters::Make(30);
+  const Num cx = MakeNum(12);
+  Carbon::Meters r = a + cx;
+  return r.value;
+}
 ''';
 
 fn Run() -> i32 {
-  return Cpp.AddInCpp();
+  return Cpp.AddInCpp() + Cpp.AddConstInCpp();
 }
 
 // CHECK:STDOUT: --- carbon_after_cpp_use.carbon = $carbon_after_cpp_use
@@ -3073,3 +3081,68 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+
+// --- fail_const_impl_non_const_operand.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+template <typename T> int operator+(const T&, const Num&) { return 7; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(const Cpp.Num) where .Result = Meters {
+  fn Op(self, n: const Cpp.Num) -> Meters {
+    return Meters.Make(self.value + n.v);
+  }
+}
+
+// A `Cpp.Num` binds to the export's `const Num&` as is, so Carbon looks for an
+// impl of `AddWith(Cpp.Num)`, which there is none of. The mirror of the
+// documented `const` operand limitation.
+fn F(a: Meters, n: Cpp.Num) -> i32 {
+  //@dump-sem-ir-begin
+  let p: Meters = a + n;
+  //@dump-sem-ir-end
+  return p.value;
+}
+
+// --- fail_same_signature_none_exported.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num*) where .Result = Meters {
+  fn Op(self, unused p: Cpp.Num*) -> Meters { return Meters.Make(self.value); }
+}
+
+impl Meters as Core.AddWith(Core.Optional(Cpp.Num*)) where .Result = Meters {
+  fn Op(self, unused p: Core.Optional(Cpp.Num*)) -> Meters {
+    return Meters.Make(self.value);
+  }
+}
+
+// Both members would be `operator+(Num*) const` in C++, and neither impl's
+// operand is `const`, so C++ sees neither.
+inline Cpp '''
+inline int AddPointerInCpp(Num* p) {
+  Carbon::Meters a = Carbon::Meters::Make(30);
+  return (a + p).value;
+}
+''';

@@ -36,6 +36,27 @@ fn S(unused x: i32) {}
 
 inline Cpp '''
 using Carbon::S;
+// CHECK:STDERR:        ╭─┤ fail_header_built_by_other_library.carbon:[[@LINE+21]]:23
+// CHECK:STDERR:        │ fn S(unused x: i32) {}
+// CHECK:STDERR:        ·                     ┬
+// CHECK:STDERR:        ·                     ╰──┤ candidate function not viable: no known conversion from
+// CHECK:STDERR:        ·                        │ 'const char[2]' to 'int' for 1st argument
+// CHECK:STDERR:        ·                        │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ inline void CallS() { S("x"); }
+// CHECK:STDERR:        ·                       ┳
+// CHECK:STDERR:        ·                       ┗━━┫ error: no matching function for call to 'S'
+// CHECK:STDERR:        ·                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ ./shared_candidates.h
+// CHECK:STDERR:        │ inline void S(int*) {}
+// CHECK:STDERR:        ·             ┬ ┬───
+// CHECK:STDERR:        ·             ╰────┤ candidate function not viable [CppInteropParseNote]
+// CHECK:STDERR:        ·               ╰────┤ no known conversion from 'const char[2]' to 'int *' for 1st
+// CHECK:STDERR:        ·                    │ argument
+// CHECK:STDERR:        ·                    │ [CppInteropParseNoteReason]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 inline void CallS() { S("x"); }
 ''';
 
@@ -60,12 +81,56 @@ import Cpp library "u.h";
 
 inline Cpp '''
 using Carbon::U;
+// CHECK:STDERR:        ╭─┤ fail_both_candidates_from_other_library.carbon:[[@LINE+22]]:23
+// CHECK:STDERR: ->     │ inline void CallU() { U("x"); }
+// CHECK:STDERR:        ·                       ┳
+// CHECK:STDERR:        ·                       ┗━━┫ error: no matching function for call to 'U'
+// CHECK:STDERR:        ·                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ ./u.h
+// CHECK:STDERR:        │ inline void U(int*) {}
+// CHECK:STDERR:        ·             ┬ ┬───
+// CHECK:STDERR:        ·             ╰────┤ candidate function not viable [CppInteropParseNote]
+// CHECK:STDERR:        ·               ╰────┤ no known conversion from 'const char[2]' to 'int *' for 1st
+// CHECK:STDERR:        ·                    │ argument
+// CHECK:STDERR:        ·                    │ [CppInteropParseNoteReason]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ u_lib.carbon
+// CHECK:STDERR:        │ fn U(unused x: i32) {}
+// CHECK:STDERR:        ·                     ┬
+// CHECK:STDERR:        ·                     ╰──┤ candidate function not viable: no known conversion from
+// CHECK:STDERR:        ·                        │ 'const char[2]' to 'int' for 1st argument
+// CHECK:STDERR:        ·                        │ [CppInteropParseNote]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 inline void CallU() { U("x"); }
 ''';
 
 // --- inner.h
 
 inline void T(int*) {}
+// CHECK:STDERR:        ╷ ╭── included from: fail_include_in_inline_cpp.carbon [InCppInclude]
+// CHECK:STDERR:        │ ├── included from: ./outer.h [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./inner.h:[[@LINE+20]]:23
+// CHECK:STDERR:        │ inline void T(int*) {}
+// CHECK:STDERR:        ·             ┬ ┬───
+// CHECK:STDERR:        ·             ╰────┤ candidate function not viable [CppInteropParseNote]
+// CHECK:STDERR:        ·               ╰────┤ no known conversion from 'const char[2]' to 'int *' for 1st
+// CHECK:STDERR:        ·                    │ argument
+// CHECK:STDERR:        ·                    │ [CppInteropParseNoteReason]
+// CHECK:STDERR: ->     │ inline void CallT() { T("x"); }
+// CHECK:STDERR:        ·                       ┳
+// CHECK:STDERR:        ·                       ┗━━┫ error: no matching function for call to 'T'
+// CHECK:STDERR:        ·                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_include_in_inline_cpp.carbon
+// CHECK:STDERR:        │ fn T(unused x: i32) {}
+// CHECK:STDERR:        ·                     ┬
+// CHECK:STDERR:        ·                     ╰──┤ candidate function not viable: no known conversion from
+// CHECK:STDERR:        ·                        │ 'const char[2]' to 'int' for 1st argument
+// CHECK:STDERR:        ·                        │ [CppInteropParseNote]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 inline void CallT() { T("x"); }
 
 // --- outer.h

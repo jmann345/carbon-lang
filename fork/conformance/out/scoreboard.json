@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-19T22:03:31.450794+00:00",
+  "generated": "2026-12-20T18:02:55.765736+00:00",
   "toolchain": "/home/runner/work/_temp/conformance-toolchain/carbon_toolchain-0.0.0-0.dev/lib/carbon/carbon-busybox",
   "extra_compile_args": [
     "--verify-llvm-ir"
   ],
-  "elapsed_seconds": 90.2,
+  "elapsed_seconds": 120.1,
   "totals": {
-    "PASS": 244,
+    "PASS": 245,
     "COMPILE-FAIL": 0,
     "LINK-FAIL": 0,
     "RUN-FAIL": 0,
     "OUTPUT-MISMATCH": 0,
     "DIFF-MISMATCH": 0,
-    "SKIP": 10
+    "SKIP": 9
   },
   "programs": [
     {
@@ -974,8 +974,8 @@
     {
       "path": "interop/cpp_operator_export.carbon",
       "bullet": "Type system: C++ interop \u2014 exporting Carbon operator overloads into C++",
-      "status": "SKIP",
-      "detail": "exporting Carbon operator impls for use from C++ is MISSING \u2014 no evidence anywhere in the toolchain (audit: \"operator interop is one-directional\"): interop testdata covers importing C++ operators and synthesizing Carbon overloads for imported types, but nothing maps a Carbon `impl as Core.AddWith` back to a C++ `operator+` on the exported `Carbon::` type. Un-SKIP (and uncomment the body) when the export direction lands.",
+      "status": "PASS",
+      "detail": "",
       "differential": false,
       "external_build": false
     },
@@ -2170,8 +2170,8 @@
       ]
     },
     "Type system: C++ interop \u2014 exporting Carbon operator overloads into C++": {
-      "status": "SKIP",
-      "gap_status": "MISSING",
+      "status": "PASS",
+      "gap_status": "PARTIAL",
       "programs": [
         "interop/cpp_operator_export.carbon"
       ]

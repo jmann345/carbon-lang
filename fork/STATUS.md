@@ -11,7 +11,7 @@ file into an append-only journal (git log holds history). Update this file only
 when landing baseline, scoreboard, or milestone transitions — open PRs'
 `Touches:` lines are the live file lock (rulebook R8).
 
-Last updated: 2026-12-19
+Last updated: 2026-12-20
 
 ## Baseline & Upstream Sync
 
@@ -22,8 +22,8 @@ Last updated: 2026-12-19
 | Authoritative CI gate | GitHub-hosted `.github/workflows/fork_ci.yaml` (`Gate Result`); it is the only active workflow, the other 14 are `disabled_manually` (API, 2026-12-14) |
 | Branch protection (`trunk`) | Ruleset enabled (API, 2026-12-14): `Gate Result` required on an up-to-date branch, merge commits only, no deletion, no force push |
 | Pull-request policy | The size, age and in-flight caps of rulebook R4, checked by the lint job with the base revision's `fork/ci/check_pr_policy.py` |
-| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `244 PASS / 0 FAIL / 10 SKIP` over 254 programs, from the gate run `50542495935` on the head `5159499eb` of PR 155, whose tree `trunk` `aa6ea141d` merged unchanged (Bazel job `155953678653`, generated 2026-12-19T22:03:31Z, SHA-256 `67fac3fa…`), read from the job log; the change since the last refresh is PR 155's removal of the `// SKIP:` line of `generics/templates_deduce_class_args.carbon`, which now passes |
-| Measured on `trunk` `aa6ea141d` | `244 PASS / 0 FAIL / 10 SKIP` over 254 programs and 95 of 95 Bazel tests, in the gate run `50542495935` on the same tree (job `155953678653`, 2026-12-19); 51 of 56 gap-analysis bullets PASS |
+| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `245 PASS / 0 FAIL / 9 SKIP` over 254 programs, from the gate run `50656696427` on the head `21eb9b96b` of PR 157, whose tree `trunk` `8442f3e8c` merged unchanged (Bazel job `156310562764`, generated 2026-12-20T18:02:55Z, SHA-256 `67d429a0…`), read from the job log; the change since the last refresh is PR 157's removal of the `// SKIP:` line of `interop/cpp_operator_export.carbon`, which now passes |
+| Measured on `trunk` `8442f3e8c` | `245 PASS / 0 FAIL / 9 SKIP` over 254 programs and 95 of 95 Bazel tests, in the gate run `50656696427` on the same tree (job `156310562764`, 2026-12-20); 52 of 56 gap-analysis bullets PASS |
 | `deep-verify`, Linux | Green in run `49494340309` on `trunk` `9cd3a1c47` (job `152368466815`, 2026-12-15): ASan 88 of 88 tests, `-c opt` 55 of 55 tests, `--optimize=speed` conformance `229 / 0 / 14` |
 | `deep-verify`, macOS | Green in run `49229241459` on `trunk` `1e8949210`, the merge of PR 99 (job `151449003558`, 52 of 52 tests, 2026-12-14). No later `trunk` commit is measured: the macOS job got no hosted runner in run `49242727170` (two attempts), in run `49260265373` on `trunk` `6be1c8418` (job `151552205060`, cancelled) and in run `49494340309` on `trunk` `9cd3a1c47` (job `152368467406`, cancelled after 15 minutes with no step run) |
 | `autoupdate` | In use on pull-request branches. Since PR 108 (`5d09cf0bf`) the job also prints the patch, gzip-compressed and base64-encoded with its SHA-256, into the job log, and the Bazel job prints the scoreboard the same way, so a session that cannot download artifacts reads them from `actions/jobs/<id>/logs` (`fork/process.md`). The author applies the patch unedited |
@@ -34,9 +34,9 @@ Last updated: 2026-12-19
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 157 `dev/cpp-operator-export-binary` | Let C++ use the ten binary operators a Carbon class implements (`W-054` slice 1), continuing PR 84 | Code Review pending |
+| PR 160 `dev/scoreboard-after-157` | Tracked scoreboard refreshed to 245 PASS after PR 157 un-skipped one conformance program; STATUS baseline rows, landed list | Code Review pending |
 
-Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115, 118 to 149 and 151 to 155
+Landed from 2026-12-15 to 2026-12-20: PRs 105 to 115, 118 to 149 and 151 to 159
 (merge commits in `git log --first-parent trunk`). The 14 pull requests opened
 from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were closed unmerged
 on 2026-12-15, past the 168-hour age cap; work still wanted is cut again under
@@ -131,7 +131,7 @@ unmerged on 2026-12-19 after its Design Gate; its work is redone as PR 151.
         calls, landed as PR 155 (F-033) for generic classes; generic
         interfaces stay open.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`);
-        binary operators in PR 157 (F-035).
+        binary operators landed as PR 157 (F-035).
     -   PR 85: exporting non-type integer and `bool` generic parameters to C++
         templates.
     -   PR 86: exporting Carbon interfaces and constraints as C++20 concepts.

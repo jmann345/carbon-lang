@@ -16,7 +16,6 @@
 #include "toolchain/check/class.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/access.h"
-#include "toolchain/check/cpp/constant.h"
 #include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
@@ -322,6 +321,16 @@ static auto ExportParameterizedClassToCppInDeclContext(
   }
 
   SemIR::LocId loc_id(decl_id);
+  // TODO: Export a class's non-type bindings, once a specific whose
+  // monomorphization fails can be diagnosed.
+  for (auto binding_id : context.inst_blocks().Get(
+           context.generics().Get(class_info.generic_id).bindings_id)) {
+    if (!context.types().Is<SemIR::FacetType>(
+            context.insts().Get(binding_id).type_id())) {
+      context.TODO(loc_id, "binding maps to a non-type template parameter");
+      return nullptr;
+    }
+  }
   auto* template_param_list = ExportGenericBindings(
       context, loc_id, class_info.generic_id, decl_context);
   if (!template_param_list) {
@@ -379,23 +388,8 @@ static auto ExportClassSpecificToCpp(
   const auto specific = context.specifics().Get(class_type.specific_id);
   auto specific_args = context.inst_blocks().Get(specific.args_id);
   for (auto specific_arg_inst_id : specific_args) {
-    auto arg_type_id = context.insts().Get(specific_arg_inst_id).type_id();
-    if (!context.types().Is<SemIR::FacetType>(arg_type_id) &&
-        arg_type_id != SemIR::TypeType::TypeId) {
-      // A non-type argument, of an integer binding.
-      auto cpp_type = MapToCppType(context, arg_type_id);
-      auto value = cpp_type.isNull() ? std::nullopt
-                                     : MapConstantToAPValue(
-                                           context, specific_arg_inst_id,
-                                           cpp_type);
-      if (!value || !value->isInt()) {
-        context.TODO(loc_id, "failed to map specific value arg to C++");
-        return nullptr;
-      }
-      template_args.push_back(clang::TemplateArgument(
-          context.ast_context(), value->getInt(), cpp_type));
-      continue;
-    }
+    // TODO: also handle non-type args. Such args can't happen here yet, since
+    // `ExportParameterizedClassToCppInDeclContext` rejects them.
 
     // Extract the access type from constrained types.
     SemIR::TypeId specific_arg_type_id = SemIR::TypeId::None;

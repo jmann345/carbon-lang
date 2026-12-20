@@ -16,6 +16,7 @@
 #include "toolchain/check/class.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/access.h"
+#include "toolchain/check/cpp/constant.h"
 #include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
@@ -241,6 +242,33 @@ static auto CreateClassTemplateSpecializationDecl(
   return class_template_specialization_decl;
 }
 
+// Returns whether a generic binding of this type exports as a C++ non-type
+// template parameter: `bool`, or an integer type that maps to a C++ one.
+static auto IsNonTypeTemplateParamType(Context& context, SemIR::TypeId type_id)
+    -> bool {
+  if (context.types().Is<SemIR::BoolType>(type_id)) {
+    return true;
+  }
+  auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
+  if (!class_type) {
+    return false;
+  }
+  auto info = SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *class_type);
+  switch (info.kind) {
+    case SemIR::RecognizedTypeInfo::Numeric:
+      return info.numeric.kind != SemIR::NumericTypeLiteralInfo::Float;
+    case SemIR::RecognizedTypeInfo::CppLong32:
+    case SemIR::RecognizedTypeInfo::CppLong64:
+    case SemIR::RecognizedTypeInfo::CppULong32:
+    case SemIR::RecognizedTypeInfo::CppULong64:
+    case SemIR::RecognizedTypeInfo::CppLongLong64:
+    case SemIR::RecognizedTypeInfo::CppULongLong64:
+      return true;
+    default:
+      return false;
+  }
+}
+
 // Export the bindings in a generic as a `clang::TemplateParameterList`.
 static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
                                   SemIR::GenericId generic_id,
@@ -252,14 +280,16 @@ static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
   auto bindings = context.inst_blocks().Get(generic.bindings_id);
   llvm::SmallVector<clang::NamedDecl*> template_param_decls;
 
-  // Create `clang::TemplateTypeParmDecl`s for each of the generic's bindings.
+  // Create a `clang::TemplateTypeParmDecl` for each type binding, and a
+  // `clang::NonTypeTemplateParmDecl` for each binding of integer type.
   //
   // TODO: handle the case where the generic is within an enclosing generic,
   // and only include the bindings introduced in the inner generic here. See
   // `fail_todo_enclosing_generic.carbon`.
-  for (auto binding_inst_id : bindings) {
-    binding_inst_id =
-        context.constant_values().GetConstantInstId(binding_inst_id);
+  llvm::SmallVector<SemIR::InstId> binding_const_ids;
+  for (auto [pos, generic_binding_id] : llvm::enumerate(bindings)) {
+    auto binding_inst_id =
+        context.constant_values().GetConstantInstId(generic_binding_id);
     auto symbolic_binding =
         context.insts().GetAs<SemIR::SymbolicBinding>(binding_inst_id);
 
@@ -270,20 +300,34 @@ static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
     CARBON_CHECK(param_ident, "non-identifier param name {0}",
                  entity_name.name_id);
 
-    if (!context.types().Is<SemIR::FacetType>(symbolic_binding.type_id)) {
-      context.TODO(loc_id, "binding maps to a non-type template parameter");
-      return nullptr;
+    clang::NamedDecl* param_decl = nullptr;
+    if (context.types().Is<SemIR::FacetType>(symbolic_binding.type_id)) {
+      param_decl = clang::TemplateTypeParmDecl::Create(
+          context.ast_context(), decl_context, /*KeyLoc=*/clang_loc,
+          /*NameLoc=*/clang_loc, /*D=*/0, /*P=*/pos, param_ident,
+          /*Typename=*/true, /*ParameterPack=*/false);
+    } else {
+      clang::QualType cpp_type;
+      if (IsNonTypeTemplateParamType(context, symbolic_binding.type_id)) {
+        cpp_type = MapToCppType(context, symbolic_binding.type_id);
+      }
+      if (cpp_type.isNull()) {
+        context.TODO(loc_id, "binding maps to a non-type template parameter");
+        return nullptr;
+      }
+      param_decl = clang::NonTypeTemplateParmDecl::Create(
+          context.ast_context(), decl_context, /*StartLoc=*/clang_loc,
+          /*IdLoc=*/clang_loc, /*D=*/0, /*P=*/pos, param_ident, cpp_type,
+          /*ParameterPack=*/false,
+          context.ast_context().getTrivialTypeSourceInfo(cpp_type, clang_loc));
     }
-
-    auto* param_decl = clang::TemplateTypeParmDecl::Create(
-        context.ast_context(), decl_context, /*KeyLoc=*/clang_loc,
-        /*NameLoc=*/clang_loc,
-        /*D=*/0, /*P=*/0, param_ident, /*Typename=*/true,
-        /*ParameterPack=*/false);
     template_param_decls.push_back(param_decl);
+    binding_const_ids.push_back(binding_inst_id);
+  }
 
-    // Store a mapping between the generic parameter's `TypeInstId` and
-    // the `clang::TemplateTypeParmDecl`.
+  // Map each binding to its template parameter once all of them succeeded.
+  for (auto [param_decl, binding_inst_id] :
+       llvm::zip(template_param_decls, binding_const_ids)) {
     auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(param_decl);
     context.clang_decls().Add({.key = key, .inst_id = binding_inst_id});
   }
@@ -307,6 +351,16 @@ static auto ExportParameterizedClassToCppInDeclContext(
   }
 
   SemIR::LocId loc_id(decl_id);
+  // TODO: Export a class's non-type bindings, once a specific whose
+  // monomorphization fails can be diagnosed.
+  for (auto binding_id : context.inst_blocks().Get(
+           context.generics().Get(class_info.generic_id).bindings_id)) {
+    if (!context.types().Is<SemIR::FacetType>(
+            context.insts().Get(binding_id).type_id())) {
+      context.TODO(loc_id, "binding maps to a non-type template parameter");
+      return nullptr;
+    }
+  }
   auto* template_param_list = ExportGenericBindings(
       context, loc_id, class_info.generic_id, decl_context);
   if (!template_param_list) {
@@ -365,7 +419,7 @@ static auto ExportClassSpecificToCpp(
   auto specific_args = context.inst_blocks().Get(specific.args_id);
   for (auto specific_arg_inst_id : specific_args) {
     // TODO: also handle non-type args. Such args can't happen here yet, since
-    // the `ExportGenericClassToCpp` call above already checks for them.
+    // `ExportParameterizedClassToCppInDeclContext` rejects them.
 
     // Extract the access type from constrained types.
     SemIR::TypeId specific_arg_type_id = SemIR::TypeId::None;
@@ -587,11 +641,36 @@ static auto MakeSpecificForTemplateArgs(
   auto bindings = context.inst_blocks().Get(generic.bindings_id);
   CARBON_CHECK(bindings.size() == template_args.size());
 
-  // Map the `clang::TemplateArgument`s into Carbon types suitable for
+  // Map the `clang::TemplateArgument`s into Carbon constants suitable for
   // passing into `MakeSpecific`.
   llvm::SmallVector<SemIR::InstId> specific_arg_ids;
   for (auto [binding_inst_id, clang_template_arg] :
        llvm::zip(bindings, template_args)) {
+    auto binding_type_id =
+        context.insts()
+            .Get(context.constant_values().GetConstantInstId(binding_inst_id))
+            .type_id();
+    if (clang_template_arg.getKind() == clang::TemplateArgument::Integral) {
+      // The value as a constant of its C++ type, converted to the binding's.
+      auto value_id = MapAPValueToConstant(
+          context, loc_id, clang::APValue(clang_template_arg.getAsIntegral()),
+          clang_template_arg.getIntegralType(), /*is_lvalue=*/false);
+      if (!value_id.is_constant()) {
+        return SemIR::SpecificId::None;
+      }
+      auto arg_id = ConvertToValueOfType(
+          context, loc_id, context.constant_values().GetInstId(value_id),
+          binding_type_id);
+      if (arg_id == SemIR::ErrorInst::InstId) {
+        return SemIR::SpecificId::None;
+      }
+      specific_arg_ids.push_back(
+          context.constant_values().GetConstantInstId(arg_id));
+      continue;
+    }
+    if (clang_template_arg.getKind() != clang::TemplateArgument::Type) {
+      return SemIR::SpecificId::None;
+    }
     auto type_expr =
         ImportCppType(context, loc_id, clang_template_arg.getAsType());
     if (type_expr.type_id == SemIR::ErrorInst::TypeId) {
@@ -602,12 +681,10 @@ static auto MakeSpecificForTemplateArgs(
       return SemIR::SpecificId::None;
     }
 
-    auto binding_const_inst_id =
-        context.constant_values().GetConstantInstId(binding_inst_id);
-
-    specific_arg_ids.push_back(ConvertToValueOfType(
-        context, loc_id, type_expr.inst_id,
-        context.insts().Get(binding_const_inst_id).type_id()));
+    auto arg_id = ConvertToValueOfType(context, loc_id, type_expr.inst_id,
+                                       binding_type_id);
+    specific_arg_ids.push_back(
+        context.constant_values().GetConstantInstId(arg_id));
   }
 
   return MakeSpecific(context, loc_id, generic_id, specific_arg_ids);
@@ -1852,7 +1929,8 @@ static auto BuildCarbonToCarbonThunk(Context& context, SemIR::LocId loc_id,
   BuildThunkDefinitionForExport(
       context, carbon_thunk_function_id, target.function_id,
       context.functions().Get(carbon_thunk_function_id).first_decl_id(),
-      target.function.first_decl_id(), target.export_as_constructor);
+      target.function.first_decl_id(), target.export_as_constructor,
+      target.specific_id);
 
   return FunctionInfo(context, carbon_thunk_function_id,
                       SemIR::SpecificId::None,
@@ -2028,9 +2106,12 @@ auto ExportFunctionSpecializationToCpp(
         GetScrutineeTypeInSpecific(context, param.pattern_inst_id, specific_id);
   }
 
-  // Build the thunks. Mark the C++ thunk as a template specialization.
+  // Build the thunks. Mark the C++ thunk as a template specialization before
+  // building its body, because Clang's code generator names the function when
+  // the body is handed to it, and the name must include the template
+  // arguments.
   auto* function_decl =
-      ExportNonGenericFunctionToCpp(context, loc_id, target, extra_name);
+      ExportNonGenericFunctionDeclToCpp(context, loc_id, target);
   if (!function_decl) {
     return false;
   }
@@ -2042,6 +2123,7 @@ auto ExportFunctionSpecializationToCpp(
       clang::TSK_ExplicitSpecialization,
       /*TemplateArgsAsWritten=*/nullptr,
       /*PointOfInstantiation=*/clang::SourceLocation());
+  BuildCppToCarbonThunk(context, loc_id, target, function_decl, extra_name);
 
   return true;
 }

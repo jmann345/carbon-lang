@@ -2947,7 +2947,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %const.af0 = name_ref a, %a
 // CHECK:STDOUT:   %n.ref: %Num = name_ref n, %n
-// CHECK:STDOUT:   %Meters.ref.loc25: type = name_ref Meters, file.%Meters.decl [concrete = constants.%Meters]
+// CHECK:STDOUT:   %Meters.ref.loc34: type = name_ref Meters, file.%Meters.decl [concrete = constants.%Meters]
 // CHECK:STDOUT:   %p: %Meters = wrapper_binding p, <error> [concrete = <error>]
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete = constants.%p.patt]

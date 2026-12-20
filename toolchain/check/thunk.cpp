@@ -278,6 +278,35 @@ auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
 
   auto [args_vec, ignored_call_args] =
       ThunkPatternMatch(context, loc_id, param_pattern_ids, call_arg_ids);
+  if (auto specific_fn =
+          context.insts().TryGetAs<SemIR::SpecificFunction>(callee_id)) {
+    // The callee's generic parameters are not deduced, so pass the specific's
+    // arguments for them, between the runtime arguments.
+    auto callee_param_patterns = context.inst_blocks().GetOrEmpty(
+        context.functions()
+            .Get(SemIR::GetCalleeAsFunction(context.sem_ir(), callee_id)
+                     .function_id)
+            .param_patterns_id);
+    auto specific_args = context.inst_blocks().Get(
+        context.specifics().Get(specific_fn->specific_id).args_id);
+    llvm::SmallVector<SemIR::InstId> all_args;
+    auto runtime_args = llvm::ArrayRef(args_vec);
+    for (auto pattern_id : callee_param_patterns) {
+      auto pattern_const_id =
+          context.constant_values().GetConstantInstId(pattern_id);
+      if (auto binding = context.insts().TryGetAs<SemIR::SymbolicBindingPattern>(
+              pattern_const_id.has_value() ? pattern_const_id : pattern_id)) {
+        all_args.push_back(
+            specific_args[context.entity_names()
+                              .Get(binding->entity_name_id)
+                              .bind_index()
+                              .index]);
+      } else if (!runtime_args.empty()) {
+        all_args.push_back(runtime_args.consume_front());
+      }
+    }
+    args_vec = std::move(all_args);
+  }
   llvm::ArrayRef<SemIR::InstId> args = args_vec;
 
   if (override_self_type_id.has_value()) {

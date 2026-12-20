@@ -1280,9 +1280,8 @@ fn Run() -> i32 {
 }
 ```
 
-The program prints `42`. The other direction is not implemented: a Carbon
-type's operator interface implementations are not exported as C++ operators
-(fork work item W-054).
+The program prints `42`. In the other direction, a Carbon class's binary
+operator impls are C++ member operators, with the limits of fork decision F-035.
 
 ## References
 

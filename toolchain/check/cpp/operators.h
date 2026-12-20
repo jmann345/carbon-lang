@@ -6,8 +6,11 @@
 #define CARBON_TOOLCHAIN_CHECK_CPP_OPERATORS_H_
 
 #include <cstdint>
+#include <optional>
 
+#include "clang/Basic/OperatorKinds.h"
 #include "toolchain/check/context.h"
+#include "toolchain/check/core_identifier.h"
 #include "toolchain/check/operator.h"
 #include "toolchain/sem_ir/ids.h"
 
@@ -76,6 +79,11 @@ auto LookupCppOperatorRequiringCompleteOperands(
 
 // Returns whether the decl is an operator member function.
 auto IsCppOperatorMethodDecl(clang::Decl* decl) -> bool;
+
+// Returns the `Core` interface whose `Op` implements the C++ binary arithmetic,
+// bitwise or shift operator `op_kind`, if there is one.
+auto GetCoreBinaryOperatorInterface(clang::OverloadedOperatorKind op_kind)
+    -> std::optional<CoreIdentifier>;
 
 // Returns whether the specified instruction refers to a C++ constructor or
 // non-operator method. If so, when mapping from a Carbon interface to a C++

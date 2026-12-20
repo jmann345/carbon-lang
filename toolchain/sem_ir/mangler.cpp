@@ -410,6 +410,12 @@ auto Mangler::MangleSpecificId(SemIR::SpecificId specific_id) -> std::string {
   return os.TakeStr();
 }
 
+auto Mangler::MangleInstFingerprint(SemIR::InstId inst_id) -> std::string {
+  RawStringOstream os;
+  MangleFingerprint(os, &sem_ir(), inst_id);
+  return os.TakeStr();
+}
+
 auto Mangler::MangleUnqualifiedName(llvm::raw_ostream& os,
                                     const SemIR::EntityWithParamsBase& entity,
                                     SemIR::SpecificId specific_id) -> void {

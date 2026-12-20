@@ -13,7 +13,7 @@ concise sentences.
 
 ## Scoreboard
 
-**37 DONE / 17 PARTIAL / 2 MISSING / 0 DESIGN-ONLY** across 56 milestone
+**37 DONE / 18 PARTIAL / 1 MISSING / 0 DESIGN-ONLY** across 56 milestone
 bullets. Authoritative GitHub-hosted Bazel CI scoreboard
 (`fork/conformance/out/scoreboard.json`, run `46374707870`, 2026-11-30): 226
 PASS / 0 FAIL / 15 SKIP over 241 programs, 51/56 bullets PASS (90/90 Bazel test
@@ -35,7 +35,7 @@ targets passing).
 | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | PARTIAL | Single-base Carbon-extends-C++ and C++-derives-Carbon work with thunks; a C++ class converts to any unambiguous base, non-virtual (PR 145, F-031) or virtual on a public path (PR 153, F-032). A Carbon class deriving from a C++ class with a virtual base, and abstract non-virtual-dtor export, remain (`W-046`). |
 | Type system: Operator overloading | DONE | All operators route through Core interfaces (`check/operator.h`, `core/prelude/operators`), verified with goldens and differential tests. |
 | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | PARTIAL | Broad C++ operator import including spaceship rewrites and synthesized Copy/Destroy/As/Eq/Ordered/Iterate impls; `a = b` calls an imported C++ `operator=` in concrete code (#105), and a checked generic constrained by `Core.Assign` or `Core.AssignWith(U)` accepts a C++ class and calls the `operator=` that C++ selects for a `const` value right operand, the copy assignment of a class with the usual ones (#114); a template decides an assignment with template-dependent operands per specific and calls the same `operator=` concrete code does (#120); a checked generic without that constraint still assigns a C++ class directly. |
-| Type system: C++ interop — exporting Carbon operator overloads into C++ | MISSING | Exporting Carbon operator impls to C++ is unimplemented (`W-054`; `OX-1` parked because shared-Sema export leaked into Carbon lookup). |
+| Type system: C++ interop — exporting Carbon operator overloads into C++ | PARTIAL | The ten binary operators export as C++ member operators (F-035); compound, comparison and unary operators, `[]` and non-member operators remain (`W-054`). |
 | Type system: Sum types (discriminated unions) | DONE | Payload-carrying `choice` types (including generics, `Core.Copy`, and exhaustiveness) pass 5/5 conformance programs; 0.1 scope restricts payloads to trivially copyable/destructible types. |
 | Type system: Unions (un-discriminated) + C++ union mapping | DONE | Native `union` (`F-007`) and bidirectional C++ `TagTypeKind::Union` mapping pass 4/4 conformance programs; generic unions (`W-088`) and choice/C++ fields (`W-086`, `W-087`) remain gated. |
 | Generics: generic functions and types | DONE | Definition-checked generic classes/functions/methods with monomorphizing lowering verified across goldens and conformance tests. |

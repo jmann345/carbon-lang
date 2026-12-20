@@ -1077,7 +1077,7 @@
         "fork/gap-analysis.md:30"
       ],
       "blocked_by": ["W-007"],
-      "notes": "W8 slice; the bullet is MISSING ('operator interop is one-directional'). Nothing maps a Carbon `impl as Core.AddWith` back to a C++ operator+ on the exported Carbon:: type. Inverse of the working import direction (operators.cpp synthesis); builds on export.cpp's existing thunk machinery for exported methods — lands in the five-way-contention files, so it follows the W-007 refactor plan."
+      "notes": "W8 slice; the bullet is MISSING ('operator interop is one-directional'). Nothing maps a Carbon `impl as Core.AddWith` back to a C++ operator+ on the exported Carbon:: type. Inverse of the working import direction (operators.cpp synthesis); builds on export.cpp's existing thunk machinery for exported methods — lands in the five-way-contention files, so it follows the W-007 refactor plan. Slice 1 (PR 157, F-035) exports the ten binary operators as member operators. For the generic-class slice: `BuildCppUnsafeDerefWitness` looks up `operator*` in the class, and `TypeAsTagDecl` has no generic-class case. Loading every associated entity of an imported interface crashed on `AssociatedConstantDecl` in `TryResolveInstCanonical`, so exports read `Op` alone."
     },
     {
       "id": "W-055",

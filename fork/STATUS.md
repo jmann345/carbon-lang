@@ -27,14 +27,14 @@ Last updated: 2026-12-19
 | `deep-verify`, Linux | Green in run `49494340309` on `trunk` `9cd3a1c47` (job `152368466815`, 2026-12-15): ASan 88 of 88 tests, `-c opt` 55 of 55 tests, `--optimize=speed` conformance `229 / 0 / 14` |
 | `deep-verify`, macOS | Green in run `49229241459` on `trunk` `1e8949210`, the merge of PR 99 (job `151449003558`, 52 of 52 tests, 2026-12-14). No later `trunk` commit is measured: the macOS job got no hosted runner in run `49242727170` (two attempts), in run `49260265373` on `trunk` `6be1c8418` (job `151552205060`, cancelled) and in run `49494340309` on `trunk` `9cd3a1c47` (job `152368467406`, cancelled after 15 minutes with no step run) |
 | `autoupdate` | In use on pull-request branches. Since PR 108 (`5d09cf0bf`) the job also prints the patch, gzip-compressed and base64-encoded with its SHA-256, into the job log, and the Bazel job prints the scoreboard the same way, so a session that cannot download artifacts reads them from `actions/jobs/<id>/logs` (`fork/process.md`). The author applies the patch unedited |
-| Gap-analysis table (`fork/gap-analysis.md`) | **37 DONE / 17 PARTIAL / 2 MISSING / 0 DESIGN-ONLY** |
+| Gap-analysis table (`fork/gap-analysis.md`) | **37 DONE / 18 PARTIAL / 1 MISSING / 0 DESIGN-ONLY** |
 | Last biweekly owner digest | 2026-12-15 (covers 2026-12-01 to 2026-12-15), in the description of PR 110, which set this line. Next cycle: 2026-12-29 |
 
 ## Active Strategic Lanes (Reference Only — Open PR `Touches:` Is the Lock)
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 159 `dev/cpp-binary-operator-table` | One table for the ten binary operator interfaces in C++ operator import, no behaviour change; the first piece of PR 157 (`W-054` slice 1), split out for the 400-line cap | Code Review pending |
+| PR 157 `dev/cpp-operator-export-binary` | Let C++ use the ten binary operators a Carbon class implements (`W-054` slice 1), continuing PR 84 | Code Review pending |
 
 Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115, 118 to 149 and 151 to 155
 (merge commits in `git log --first-parent trunk`). The 14 pull requests opened
@@ -130,7 +130,8 @@ unmerged on 2026-12-19 after its Design Gate; its work is redone as PR 151.
     -   PR 83: deducing template arguments through deferred generic class
         calls, landed as PR 155 (F-033) for generic classes; generic
         interfaces stay open.
-    -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`).
+    -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`);
+        binary operators in PR 157 (F-035).
     -   PR 85: exporting non-type integer and `bool` generic parameters to C++
         templates.
     -   PR 86: exporting Carbon interfaces and constraints as C++20 concepts.

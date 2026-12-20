@@ -2481,7 +2481,13 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
 
   SemIR::Mangler mangler(context.sem_ir(), context.total_ir_count(),
                          context.mangle_string_fingerprint());
-  for (const auto& impl : context.impls().values()) {
+  // Exporting can import more impls, so loop over the ones present now.
+  llvm::SmallVector<SemIR::ImplId> impl_ids;
+  for (auto [impl_id, impl] : context.impls().enumerate()) {
+    impl_ids.push_back(impl_id);
+  }
+  for (auto impl_id : impl_ids) {
+    const auto& impl = context.impls().Get(impl_id);
     if (!impl.is_complete() || impl.generic_id.has_value() ||
         !impl.interface.interface_id.has_value() ||
         impl.witness_id == SemIR::ErrorInst::InstId) {

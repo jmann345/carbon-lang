@@ -774,6 +774,197 @@ fn RunCpp() -> i32 {
   return Cpp.AddInCpp();
 }
 
+// --- converting_constructor.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Other { int v; };
+struct Num {
+  int v;
+  Num(int v) : v(v) {}
+  Num(Other o) : v(o.v) {}
+};
+inline Other MakeOther(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+inline Cpp '''
+inline int AddInCpp() {
+  Carbon::Meters a = Carbon::Meters::Make(30);
+  return (a + MakeOther(12)).value;
+}
+''';
+
+// C++ calls the export through `Num`'s converting constructor, so Carbon calls
+// the export too.
+fn Run() -> i32 {
+  let a: Meters = Meters.Make(3);
+  let o: Cpp.Other = Cpp.MakeOther(2);
+  //@dump-sem-ir-begin
+  let p: Meters = a + o;
+  //@dump-sem-ir-end
+  return p.value + Cpp.AddInCpp();
+}
+
+// --- export_beats_template_by_conversion.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Other { int v; };
+struct Num {
+  int v;
+  Num(int v) : v(v) {}
+  Num(Other o) : v(o.v) {}
+};
+inline Other MakeOther(int v) { return {v}; }
+''';
+
+inline Cpp '''
+struct Wrapper {
+  int v;
+  Wrapper(Other o) : v(o.v) {}
+};
+template <typename T>
+int operator+(const T& a, Wrapper w) { return w.v; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+// Both candidates convert `o` by a constructor, so C++ prefers the export, a
+// non-template, over the template, and so does Carbon.
+fn Run() -> i32 {
+  let a: Meters = Meters.Make(3);
+  let o: Cpp.Other = Cpp.MakeOther(2);
+  //@dump-sem-ir-begin
+  let p: Meters = a + o;
+  //@dump-sem-ir-end
+  return p.value;
+}
+
+// --- derived_class_operand.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+''';
+
+base class Meters {
+  var value: i32;
+}
+
+class Feet {
+  extend base: Meters;
+  fn Make(n: i32) -> Feet { return {.base = {.value = n}}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+// C++ finds the base's `operator+` for a `Feet` object by a derived-to-base
+// conversion, so Carbon calls the export.
+fn Run() -> i32 {
+  let f: Feet = Feet.Make(3);
+  let n: Cpp.Num = Cpp.MakeNum(2);
+  //@dump-sem-ir-begin
+  let p: Meters = f + n;
+  //@dump-sem-ir-end
+  return p.value;
+}
+
+// --- fail_ambiguous_with_cpp_operator.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+inline Cpp '''
+inline Carbon::Meters operator+(const Carbon::Meters& a, const Num& n) {
+  return Carbon::Meters::Make(a.value + n.v);
+}
+''';
+
+// The C++ `operator+` and the export bind their arguments the same way, so
+// adding this impl makes the Carbon `a + n` below ambiguous.
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+fn Run() -> i32 {
+  let a: Meters = Meters.Make(3);
+  let n: Cpp.Num = Cpp.MakeNum(2);
+  let p: Meters = a + n;
+  return p.value;
+}
+
+// --- fail_unary_use_fixes_set.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+// C++ `&a` looks up `operator&` in the class too, and fixes its set while no
+// `BitAndWith` impl exists.
+inline Cpp '''
+inline int TakeAddress() {
+  Carbon::Meters a = Carbon::Meters::Make(30);
+  Carbon::Meters* p = &a;
+  return p->value;
+}
+''';
+
+impl Meters as Core.BitAndWith(Meters) where .Result = Meters {
+  fn Op(self, other: Meters) -> Meters {
+    return Meters.Make(self.value & other.value);
+  }
+}
+
+inline Cpp '''
+inline int BitAnd() {
+  Carbon::Meters a = Carbon::Meters::Make(30);
+  return (a & a).value;
+}
+''';
+
+fn Run() -> i32 {
+  return Cpp.TakeAddress() + Cpp.BitAnd();
+}
+
 // --- fail_no_impl.carbon
 library "[[@TEST_NAME]]";
 

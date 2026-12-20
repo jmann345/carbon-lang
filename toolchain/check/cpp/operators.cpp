@@ -895,11 +895,18 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                                        best_viable_fn);
       }
       // A Carbon class's member here is a Carbon impl's `Op` exported to C++.
-      // When C++ would call it, Carbon uses the impl itself.
+      // When C++ would call it with every argument as is, Carbon's own impl
+      // lookup finds that impl, so Carbon uses the impl itself. Otherwise
+      // Carbon calls the export, as C++ does.
       if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(
               best_viable_fn->Function->getDeclContext());
           record_decl &&
-          SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl)) {
+          SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl) &&
+          llvm::all_of(best_viable_fn->Conversions,
+                       [](const clang::ImplicitConversionSequence& conv) {
+                         return conv.isStandard() &&
+                                conv.Standard.isIdentityConversion();
+                       })) {
         return SemIR::InstId::None;
       }
       if (best_viable_fn->RewriteKind) {

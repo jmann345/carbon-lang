@@ -1346,6 +1346,89 @@ fn Run() -> i32 {
   return Cpp.AddInCpp() + Cpp.AddConstInCpp();
 }
 
+
+// --- fail_const_impl_non_const_operand.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+template <typename T> int operator+(const T&, const Num&) { return 7; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(const Cpp.Num) where .Result = Meters {
+  fn Op(self, n: const Cpp.Num) -> Meters {
+    return Meters.Make(self.value + n.v);
+  }
+}
+
+// A `Cpp.Num` binds to the export's `const Num&` as is, so Carbon looks for an
+// impl of `AddWith(Cpp.Num)`, which there is none of. The mirror of the
+// documented `const` operand limitation.
+fn F(a: Meters, n: Cpp.Num) -> i32 {
+  //@dump-sem-ir-begin
+  // CHECK:STDERR:        ╭─┤ fail_const_impl_non_const_operand.carbon:[[@LINE+9]]:19
+  // CHECK:STDERR: ->     │   let p: Meters = a + n;
+  // CHECK:STDERR:        ·                   ┳━━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: cannot access member of interface
+  // CHECK:STDERR:        ·                      ┃        `Core.AddWith(Cpp.Num)` in type `Meters` that does
+  // CHECK:STDERR:        ·                      ┃        not implement that interface
+  // CHECK:STDERR:        ·                      ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  let p: Meters = a + n;
+  //@dump-sem-ir-end
+  return p.value;
+}
+
+// --- fail_same_signature_none_exported.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num*) where .Result = Meters {
+  fn Op(self, unused p: Cpp.Num*) -> Meters { return Meters.Make(self.value); }
+}
+
+impl Meters as Core.AddWith(Core.Optional(Cpp.Num*)) where .Result = Meters {
+  fn Op(self, unused p: Core.Optional(Cpp.Num*)) -> Meters {
+    return Meters.Make(self.value);
+  }
+}
+
+// Both members would be `operator+(Num*) const` in C++, and neither impl's
+// operand is `const`, so C++ sees neither.
+inline Cpp '''
+inline int AddPointerInCpp(Num* p) {
+  Carbon::Meters a = Carbon::Meters::Make(30);
+  // CHECK:STDERR:        ╭─┤ fail_same_signature_none_exported.carbon:[[@LINE+8]]:13
+  // CHECK:STDERR: ->     │   return (a + p).value;
+  // CHECK:STDERR:        ·           ─ ┳ ─
+  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
+  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'Num *')
+  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return (a + p).value;
+}
+''';
+
 // CHECK:STDOUT: --- carbon_after_cpp_use.carbon = $carbon_after_cpp_use
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -3081,68 +3164,27 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-
-// --- fail_const_impl_non_const_operand.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-inline Cpp '''
-struct Num { int v; };
-inline Num MakeNum(int v) { return {v}; }
-template <typename T> int operator+(const T&, const Num&) { return 7; }
-''';
-
-class Meters {
-  var value: i32;
-  fn Make(n: i32) -> Meters { return {.value = n}; }
-}
-
-impl Meters as Core.AddWith(const Cpp.Num) where .Result = Meters {
-  fn Op(self, n: const Cpp.Num) -> Meters {
-    return Meters.Make(self.value + n.v);
-  }
-}
-
-// A `Cpp.Num` binds to the export's `const Num&` as is, so Carbon looks for an
-// impl of `AddWith(Cpp.Num)`, which there is none of. The mirror of the
-// documented `const` operand limitation.
-fn F(a: Meters, n: Cpp.Num) -> i32 {
-  //@dump-sem-ir-begin
-  let p: Meters = a + n;
-  //@dump-sem-ir-end
-  return p.value;
-}
-
-// --- fail_same_signature_none_exported.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-inline Cpp '''
-struct Num { int v; };
-''';
-
-class Meters {
-  var value: i32;
-  fn Make(n: i32) -> Meters { return {.value = n}; }
-}
-
-impl Meters as Core.AddWith(Cpp.Num*) where .Result = Meters {
-  fn Op(self, unused p: Cpp.Num*) -> Meters { return Meters.Make(self.value); }
-}
-
-impl Meters as Core.AddWith(Core.Optional(Cpp.Num*)) where .Result = Meters {
-  fn Op(self, unused p: Core.Optional(Cpp.Num*)) -> Meters {
-    return Meters.Make(self.value);
-  }
-}
-
-// Both members would be `operator+(Num*) const` in C++, and neither impl's
-// operand is `const`, so C++ sees neither.
-inline Cpp '''
-inline int AddPointerInCpp(Num* p) {
-  Carbon::Meters a = Carbon::Meters::Make(30);
-  return (a + p).value;
-}
-''';
+// CHECK:STDOUT: --- fail_const_impl_non_const_operand.carbon = $fail_const_impl_non_const_operand
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Meters: type = class_type @Meters [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %pattern_type.8b4: type = pattern_type %Meters [concrete]
+// CHECK:STDOUT:   %Num: type = class_type @Num [concrete]
+// CHECK:STDOUT:   %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%a.param: %Meters, %n.param: %Num) -> out %return.param: %i32 {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %a.ref: %Meters = name_ref a, %a
+// CHECK:STDOUT:   %n.ref: %Num = name_ref n, %n
+// CHECK:STDOUT:   %Meters.ref.loc27: type = name_ref Meters, file.%Meters.decl [concrete = constants.%Meters]
+// CHECK:STDOUT:   %p: %Meters = wrapper_binding p, <error> [concrete = <error>]
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete = constants.%p.patt]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:

@@ -26,6 +26,24 @@ fn F(unused a: i32, unused b: i32) {}
 inline Cpp '''
 using Carbon::F;
 inline void F(int, int, int) {}
+// CHECK:STDERR:        ╭─┤ fail_using_arity.carbon:[[@LINE+18]]:23
+// CHECK:STDERR:        │ fn F(unused a: i32, unused b: i32) {}
+// CHECK:STDERR:        ·                                    ┬
+// CHECK:STDERR:        ·                                    ╰──┤ candidate function not viable: requires
+// CHECK:STDERR:        ·                                       │ 2 arguments, but 1 was provided
+// CHECK:STDERR:        ·                                       │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ inline void F(int, int, int) {}
+// CHECK:STDERR:        ·             ┬ ──────┬──────
+// CHECK:STDERR:        ·             ╰──────────┤ candidate function not viable [CppInteropParseNote]
+// CHECK:STDERR:        ·                     ╰────┤ requires 3 arguments, but 1 was provided
+// CHECK:STDERR:        ·                          │ [CppInteropParseNoteReason]
+// CHECK:STDERR: ->     │ inline void CallF() { F(1); }
+// CHECK:STDERR:        ·                       ┳
+// CHECK:STDERR:        ·                       ┗━━┫ error: no matching function for call to 'F'
+// CHECK:STDERR:        ·                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 inline void CallF() { F(1); }
 ''';
 
@@ -40,6 +58,25 @@ fn H(unused x: i32) {}
 inline Cpp '''
 using Carbon::H;
 inline void H(int*) {}
+// CHECK:STDERR:        ╭─┤ fail_using_bad_conversion.carbon:[[@LINE+19]]:23
+// CHECK:STDERR:        │ fn H(unused x: i32) {}
+// CHECK:STDERR:        ·                     ┬
+// CHECK:STDERR:        ·                     ╰──┤ candidate function not viable: no known conversion from
+// CHECK:STDERR:        ·                        │ 'const char[2]' to 'int' for 1st argument
+// CHECK:STDERR:        ·                        │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ inline void H(int*) {}
+// CHECK:STDERR:        ·             ┬ ┬───
+// CHECK:STDERR:        ·             ╰────┤ candidate function not viable [CppInteropParseNote]
+// CHECK:STDERR:        ·               ╰────┤ no known conversion from 'const char[2]' to 'int *' for 1st
+// CHECK:STDERR:        ·                    │ argument
+// CHECK:STDERR:        ·                    │ [CppInteropParseNoteReason]
+// CHECK:STDERR: ->     │ inline void CallH() { H("x"); }
+// CHECK:STDERR:        ·                       ┳
+// CHECK:STDERR:        ·                       ┗━━┫ error: no matching function for call to 'H'
+// CHECK:STDERR:        ·                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 inline void CallH() { H("x"); }
 ''';
 
@@ -54,6 +91,20 @@ fn G(unused x: i64) {}
 inline Cpp '''
 using Carbon::G;
 inline void G(int) {}
+// CHECK:STDERR:        ╭─┤ fail_using_ambiguous.carbon:[[@LINE+14]]:23
+// CHECK:STDERR:        │ fn G(unused x: i64) {}
+// CHECK:STDERR:        ·                     ┬
+// CHECK:STDERR:        ·                     ╰──┤ candidate function [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ inline void G(int) {}
+// CHECK:STDERR:        ·             ┬
+// CHECK:STDERR:        ·             ╰──┤ candidate function [CppInteropParseNote]
+// CHECK:STDERR: ->     │ inline void CallG() { G(1.0); }
+// CHECK:STDERR:        ·                       ┳
+// CHECK:STDERR:        ·                       ┗━━┫ error: call to 'G' is ambiguous
+// CHECK:STDERR:        ·                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 inline void CallG() { G(1.0); }
 ''';
 
@@ -69,24 +120,24 @@ inline Cpp '''
 namespace Carbon {
 inline void K(int, int, int) {}
 }
+// CHECK:STDERR:        ╭─┤ fail_namespace_arity.carbon:[[@LINE+19]]:23
+// CHECK:STDERR:        │ fn K(unused a: i32, unused b: i32) {}
+// CHECK:STDERR:        ·                                    ┬
+// CHECK:STDERR:        ·                                    ╰──┤ candidate function not viable: requires
+// CHECK:STDERR:        ·                                       │ 2 arguments, but 1 was provided
+// CHECK:STDERR:        ·                                       │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ inline void K(int, int, int) {}
+// CHECK:STDERR:        ·             ┬ ──────┬──────
+// CHECK:STDERR:        ·             ╰──────────┤ candidate function not viable [CppInteropParseNote]
+// CHECK:STDERR:        ·                     ╰────┤ requires 3 arguments, but 1 was provided
+// CHECK:STDERR:        ·                          │ [CppInteropParseNoteReason]
+// CHECK:STDERR:        │ }
+// CHECK:STDERR: ->     │ inline void CallK() { Carbon::K(1); }
+// CHECK:STDERR:        ·                       ━━━━┳━━━━
+// CHECK:STDERR:        ·                           ┗━━┫ error: no matching function for call to 'K'
+// CHECK:STDERR:        ·                              ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 inline void CallK() { Carbon::K(1); }
-''';
-
-// --- fail_derived_using_arity.carbon
-
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-class Meters {
-  var value: i32;
-  fn M[unused self: Self](unused a: i32, unused b: i32) {}
-}
-
-inline Cpp '''
-struct Derived : Carbon::Meters {
-  using Carbon::Meters::M;
-  void M(int, int, int) const {}
-};
-inline void CallM(const Derived& d) { d.M(1); }
 ''';

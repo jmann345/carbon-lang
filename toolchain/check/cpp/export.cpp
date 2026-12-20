@@ -2481,6 +2481,14 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
 
   SemIR::Mangler mangler(context.sem_ir(), context.total_ir_count(),
                          context.mangle_string_fingerprint());
+  struct Candidate {
+    SemIR::LocId loc_id;
+    FunctionInfo target;
+    std::string extra_name;
+    llvm::SmallVector<clang::QualType, 1> cpp_param_types;
+    bool has_const_operand;
+  };
+  llvm::SmallVector<Candidate> candidates;
   // Exporting can import more impls, so loop over the ones present now.
   llvm::SmallVector<SemIR::ImplId> impl_ids;
   for (auto [impl_id, impl] : context.impls().enumerate()) {
@@ -2568,14 +2576,39 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     std::string extra_name =
         "." + interface_name->name().str() + "." +
         mangler.MangleInstFingerprint(impl.first_decl_id());
-    auto* method_decl =
-        ExportNonGenericFunctionToCpp(context, loc_id, target, extra_name);
-    if (!method_decl) {
-      continue;
+    llvm::SmallVector<clang::QualType, 1> cpp_param_types;
+    bool has_const_operand = false;
+    for (const auto& param : target.explicit_params) {
+      cpp_param_types.push_back(
+          MapToCppParamType(context, loc_id, param, /*is_operator=*/true)
+              .getCanonicalType()
+              .getUnqualifiedType());
+      has_const_operand |= context.types().Is<SemIR::ConstType>(param.type_id);
     }
-    exported.push_back(method_decl);
+    candidates.push_back({loc_id, target, std::move(extra_name),
+                          std::move(cpp_param_types), has_const_operand});
   }
 
+  // When impls' members would have the same C++ signature, C++ sees only the
+  // one with no `const` operand, or none of them if there is not exactly one.
+  for (const auto& candidate : candidates) {
+    auto same = [&](const Candidate& other) {
+      return other.cpp_param_types == candidate.cpp_param_types;
+    };
+    auto same_non_const = [&](const Candidate& other) {
+      return same(other) && !other.has_const_operand;
+    };
+    if (llvm::count_if(candidates, same) > 1 &&
+        (candidate.has_const_operand ||
+         llvm::count_if(candidates, same_non_const) != 1)) {
+      continue;
+    }
+    if (auto* method_decl = ExportNonGenericFunctionToCpp(
+            context, candidate.loc_id, candidate.target,
+            candidate.extra_name)) {
+      exported.push_back(method_decl);
+    }
+  }
   return exported;
 }
 

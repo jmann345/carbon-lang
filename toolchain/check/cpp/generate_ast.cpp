@@ -449,13 +449,12 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       break;
     }
     case clang::DeclarationName::CXXOperatorName: {
-      if (!GetCoreBinaryOperatorInterface(
-              decl_name.getCXXOverloadedOperator())) {
-        SetNoExternalVisibleDeclsForName(primary_context, decl_name);
-        return false;
-      }
+      // Outside a class, such as in a namespace, operators keep the negative
+      // result.
       auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
-      if (!record_decl) {
+      if (!record_decl || !GetCoreBinaryOperatorInterface(
+                              decl_name.getCXXOverloadedOperator())) {
+        SetNoExternalVisibleDeclsForName(primary_context, decl_name);
         return false;
       }
       auto class_type_const_id =

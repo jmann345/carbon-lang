@@ -2820,3 +2820,103 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+
+// --- fail_const_left_operand.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+template <typename T> int operator+(const T&, const Num&) { return 7; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+// A `const Meters` binds to the export's implicit object parameter as is, so
+// Carbon looks for an impl for `const Meters`, which there is none of. The
+// same documented limitation as for a `const` right operand.
+fn F(a: const Meters, n: Cpp.Num) -> i32 {
+  //@dump-sem-ir-begin
+  let p: Meters = a + n;
+  //@dump-sem-ir-end
+  return p.value;
+}
+
+// --- const_and_non_const_impls.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+impl Meters as Core.AddWith(const Cpp.Num) where .Result = i32 {
+  fn Op(self, n: const Cpp.Num) -> i32 { return self.value - n.v; }
+}
+
+// Both impls' members would be `operator+(const Num&) const` in C++, so only
+// the `AddWith(Cpp.Num)` impl's is exported. Carbon uses each impl directly.
+fn F(a: Meters, n: Cpp.Num, x: const Cpp.Num) -> i32 {
+  //@dump-sem-ir-begin
+  let p: Meters = a + n;
+  let q: i32 = a + x;
+  //@dump-sem-ir-end
+  return p.value + q;
+}
+
+// --- cpp_uses_non_const_impl.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+impl Meters as Core.AddWith(const Cpp.Num) where .Result = i32 {
+  fn Op(self, n: const Cpp.Num) -> i32 { return self.value - n.v; }
+}
+
+// C++ sees only the `AddWith(Cpp.Num)` impl's member, so `a + n` is a
+// `Meters`.
+inline Cpp '''
+inline int AddInCpp() {
+  Carbon::Meters a = Carbon::Meters::Make(30);
+  Carbon::Meters r = a + MakeNum(12);
+  return r.value;
+}
+''';
+
+fn Run() -> i32 {
+  return Cpp.AddInCpp();
+}

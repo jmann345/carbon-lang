@@ -20,11 +20,12 @@ class Meters {
 }
 
 match_first {
-  // CHECK:STDERR:        ╭─┤ fail_error_impl.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        ╭─┤ fail_error_impl.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │ match_first {
   // CHECK:STDERR:        · ──────┬──────
   // CHECK:STDERR:        ·       ╰──┤ the `match_first` block can be modified as `final` instead
   // CHECK:STDERR:        ·          │ [FinalImplInMatchFirstNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   final impl Meters as Core.AddWith(Meters) where .Result = Meters {
   // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                                  ┗━━┫ error: `final impl` in `match_first` block

@@ -36,14 +36,23 @@ fn Run() -> i32 { return Cpp.CallConstant(); }
 // CHECK:STDOUT: ; Function Attrs: mustprogress uwtable
 // CHECK:STDOUT: define dso_local noundef i32 @_Z12CallConstantv() #0 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %call = call noundef i32 @_ZN6Carbon4MainL8ConstantEv()
-// CHECK:STDOUT:   %call1 = call noundef i32 @_ZN6Carbon4MainL8ConstantEv()
+// CHECK:STDOUT:   %call = call noundef i32 @_ZN6Carbon4Main8ConstantILi3EEEiv()
+// CHECK:STDOUT:   %call1 = call noundef i32 @_ZN6Carbon4Main8ConstantILin4EEEiv()
 // CHECK:STDOUT:   %add = add nsw i32 %call, %call1
 // CHECK:STDOUT:   ret i32 %add
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon4MainL8ConstantEv() #1 {
+// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon4Main8ConstantILi3EEEiv() #1 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %retval = alloca i32, align 4
+// CHECK:STDOUT:   call void @_CConstant__carbon_thunk.e5213e63d0e37a17.Main(ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
+// CHECK:STDOUT:   ret i32 %0
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon4Main8ConstantILin4EEEiv() #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   call void @_CConstant__carbon_thunk.a621b629ebdabac4.Main(ptr noundef nonnull align 4 dereferenceable(4) %retval)
@@ -144,9 +153,6 @@ fn Run() -> i32 { return Cpp.CallConstant(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_ZSt9terminatev()
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @_ZN6Carbon4MainL8ConstantEv, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }

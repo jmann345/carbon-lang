@@ -112,24 +112,16 @@ inline Cpp '''
 Carbon::Fixed<2>* p;
 ''';
 
-// --- dependent_array_param.carbon
+// --- fail_todo_dependent_array_param.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// CHECK:STDERR:        ╭─┤ dependent_array_param.carbon:[[@LINE+15]]:41
+// CHECK:STDERR:        ╭─┤ dependent_array_param.carbon:[[@LINE+7]]:1
 // CHECK:STDERR: ->     │ fn Fill[N: i32](p: array(i32, N)*) { (*p)[0] = N; }
-// CHECK:STDERR:        ·                                         ┳
-// CHECK:STDERR:        ·                                         ┗━━┫ error: expected identifier after
-// CHECK:STDERR:        ·                                            ┃        `->`
-// CHECK:STDERR:        ·                                            ┃        [ExpectedIdentifierAfterPeriodOrArrow]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ dependent_array_param.carbon:[[@LINE+7]]:41
-// CHECK:STDERR: ->     │ fn Fill[N: i32](p: array(i32, N)*) { (*p)[0] = N; }
-// CHECK:STDERR:        ·                                         ┳
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO: `handle invalid parse trees in `check`` [SemanticsTodo]
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                   ┗━━┫ error: semantics TODO: `failed to map Carbon type to C++`
+// CHECK:STDERR:        ·                      ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Fill[N: i32](p: array(i32, N)*) { (*p)[0] = N; }
@@ -137,6 +129,13 @@ fn Fill[N: i32](p: array(i32, N)*) { (*p)[0] = N; }
 inline Cpp '''
 int CallFill() {
   int a[2] = {0, 0};
+  // CHECK:STDERR:        ╭─┤ dependent_array_param.carbon:[[@LINE+7]]:11
+  // CHECK:STDERR: ->     │   Carbon::Fill<2>(&a);
+  // CHECK:STDERR:        ·           ━━┳━
+  // CHECK:STDERR:        ·             ┗━━┫ error: no member named 'Fill' in namespace 'Carbon'
+  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   Carbon::Fill<2>(&a);
   return a[0];
 }

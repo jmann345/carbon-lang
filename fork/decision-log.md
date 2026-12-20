@@ -477,9 +477,15 @@ deliberations are archived in git history at commit `cb7821735`.
     `c744694c6`: unused internal variables and unused `inline` internal
     functions no longer warn there (pinned in `unused_internal.carbon`);
     `-Wunreachable-code` and `-Wunused-macros` no longer run there;
-    `-Wheader-hygiene`'s `using namespace` warning and
-    `-Wnullability-completeness` can fire there; `__INCLUDE_LEVEL__` is 2 in
-    `inline Cpp` (pinned) and `__BASE_FILE__` names the main file.
+    `-Wheader-hygiene`'s `using namespace` warning can fire there; the
+    duplicated-global check no longer skips it; `ext_internal_in_extern_inline`
+    takes its non-main-file wording; and module lookup for an `#include` there
+    goes through the including file. Include-stack walks change too:
+    `__INCLUDE_LEVEL__` is 2 in `inline Cpp` (pinned) and `__BASE_FILE__`
+    names the main file.
+-   Clang's order of candidate notes is not visible in tests: the renderer
+    shows a file's spans in line order. What the tests pin is that sorting no
+    longer crashes.
 -   Prune when C++ is injected into the main file itself
     (`generate_ast.cpp`'s `TODO`), or when upstream gives these buffers
     include locations: adopt upstream's form.

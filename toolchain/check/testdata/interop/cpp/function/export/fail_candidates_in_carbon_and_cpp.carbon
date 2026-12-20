@@ -199,13 +199,14 @@ import Cpp;
 inline Cpp '''
 using Carbon::Q;
 inline void Q(int*) {}
-// CHECK:STDERR:        ╭─┤ fail_imported_library_bad_conversion.carbon:[[@LINE+20]]:23
+// CHECK:STDERR:        ╭─┤ fail_imported_library_bad_conversion.carbon:[[@LINE+21]]:23
 // CHECK:STDERR:        │ inline void Q(int*) {}
 // CHECK:STDERR:        ·             ┬ ┬───
 // CHECK:STDERR:        ·             ╰────┤ candidate function not viable [CppInteropParseNote]
 // CHECK:STDERR:        ·               ╰────┤ no known conversion from 'const char[2]' to 'int *' for 1st
 // CHECK:STDERR:        ·                    │ argument
 // CHECK:STDERR:        ·                    │ [CppInteropParseNoteReason]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ inline void CallQ() { Q("x"); }
 // CHECK:STDERR:        ·                       ┳
 // CHECK:STDERR:        ·                       ┗━━┫ error: no matching function for call to 'Q'

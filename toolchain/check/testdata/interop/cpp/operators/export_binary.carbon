@@ -3188,3 +3188,87 @@ inline int AddPointerInCpp(Num* p) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+
+// --- generic_impl_loses_to_converted_export.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Other { int v; };
+struct Num {
+  int v;
+  Num(int v) : v(v) {}
+  Num(Other o) : v(o.v) {}
+};
+inline Other MakeOther(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+impl forall [U:! type] Meters as Core.AddWith(U) where .Result = i32 {
+  fn Op(self, unused u: U) -> i32 { return self.value; }
+}
+
+// The generic impl is not exported. The `AddWith(Cpp.Num)` export wins through
+// `Num`'s converting constructor, so `a + o` is a `Meters`, where `trunk`
+// uses the generic impl and gives an `i32`. A documented limitation.
+fn Run() -> i32 {
+  let a: Meters = Meters.Make(3);
+  let o: Cpp.Other = Cpp.MakeOther(2);
+  //@dump-sem-ir-begin
+  let p: Meters = a + o;
+  //@dump-sem-ir-end
+  return p.value;
+}
+
+// --- late_impl_loses_to_converted_export.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Other { int v; };
+struct Num {
+  int v;
+  Num(int v) : v(v) {}
+  Num(Other o) : v(o.v) {}
+};
+inline Num MakeNum(int v) { return Num(v); }
+inline Other MakeOther(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+// This Carbon `a + n` fixes the set to the `AddWith(Cpp.Num)` export.
+fn F(a: Meters, n: Cpp.Num) -> Meters { return a + n; }
+
+impl Meters as Core.AddWith(Cpp.Other) where .Result = i32 {
+  fn Op(self, o: Cpp.Other) -> i32 { return self.value + o.v; }
+}
+
+// The `AddWith(Cpp.Other)` impl came after the set was fixed, so the
+// `AddWith(Cpp.Num)` export wins through `Num`'s converting constructor and
+// `a + o` is a `Meters`. A documented limitation.
+fn Run() -> i32 {
+  let a: Meters = Meters.Make(3);
+  let o: Cpp.Other = Cpp.MakeOther(2);
+  //@dump-sem-ir-begin
+  let p: Meters = a + o;
+  //@dump-sem-ir-end
+  return p.value + F(a, Cpp.MakeNum(1)).value;
+}

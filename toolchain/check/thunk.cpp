@@ -278,6 +278,32 @@ auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
 
   auto [args_vec, ignored_call_args] =
       ThunkPatternMatch(context, loc_id, param_pattern_ids, call_arg_ids);
+  if (auto specific_fn =
+          context.insts().TryGetAs<SemIR::SpecificFunction>(callee_id)) {
+    // The callee's generic parameters are not deduced, so pass the specific's
+    // arguments for them, between the runtime arguments.
+    auto callee_param_patterns = context.inst_blocks().GetOrEmpty(
+        context.functions()
+            .Get(SemIR::GetCalleeAsFunction(context.sem_ir(), callee_id)
+                     .function_id)
+            .param_patterns_id);
+    auto specific_args = context.inst_blocks().Get(
+        context.specifics().Get(specific_fn->specific_id).args_id);
+    llvm::SmallVector<SemIR::InstId> all_args;
+    auto runtime_args = llvm::ArrayRef(args_vec);
+    for (auto pattern_id : callee_param_patterns) {
+      auto const_id = context.constant_values().GetConstantInstId(pattern_id);
+      auto binding = context.insts().TryGetAs<SemIR::SymbolicBindingPattern>(
+          const_id.has_value() ? const_id : pattern_id);
+      if (binding) {
+        auto entity_name = context.entity_names().Get(binding->entity_name_id);
+        all_args.push_back(specific_args[entity_name.bind_index().index]);
+      } else if (!runtime_args.empty()) {
+        all_args.push_back(runtime_args.consume_front());
+      }
+    }
+    args_vec = std::move(all_args);
+  }
   llvm::ArrayRef<SemIR::InstId> args = args_vec;
 
   if (override_self_type_id.has_value()) {
@@ -306,13 +332,14 @@ auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
 // function, for use when constructing a thunk. `param_pattern_ids` contains the
 // parameter patterns of `function_id`. If `override_self_type_id` is not
 // `None`, `callee_id` refers to a virtual function override declared in the
-// given type.
-static auto BuildThunkCall(Context& context, SemIR::FunctionId function_id,
-                           SemIR::InstId callee_id,
-                           llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
-                           llvm::ArrayRef<SemIR::InstId> call_arg_ids,
-                           SemIR::TypeId override_self_type_id)
-    -> SemIR::InstId {
+// given type. If `callee_specific_id` is not `None`, the callee is called with
+// that specific instead of deducing one from the arguments.
+static auto BuildThunkCall(
+    Context& context, SemIR::FunctionId function_id, SemIR::InstId callee_id,
+    llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
+    llvm::ArrayRef<SemIR::InstId> call_arg_ids,
+    SemIR::TypeId override_self_type_id,
+    SemIR::SpecificId callee_specific_id) -> SemIR::InstId {
   auto& function = context.functions().Get(function_id);
 
   // Build a `NameRef` naming the callee, and a `SpecificConstant` if needed.
@@ -373,7 +400,8 @@ static auto BuildThunkDefinition(Context& context,
 
   auto call_id =
       BuildThunkCall(context, function_id, callee_id, param_pattern_ids,
-                     call_param_ids, override_self_type_id);
+                     call_param_ids, override_self_type_id,
+                     /*callee_specific_id=*/SemIR::SpecificId::None);
   if (HasDeclaredReturnType(context, function_id)) {
     BuildReturnWithExpr(context, SemIR::LocId(callee_id), call_id);
   } else {
@@ -384,12 +412,11 @@ static auto BuildThunkDefinition(Context& context,
   FinishFunctionDefinition(context, function_id);
 }
 
-auto BuildThunkDefinitionForExport(Context& context,
-                                   SemIR::FunctionId thunk_function_id,
-                                   SemIR::FunctionId callee_function_id,
-                                   SemIR::InstId thunk_id,
-                                   SemIR::InstId callee_id,
-                                   bool export_as_constructor) -> void {
+auto BuildThunkDefinitionForExport(
+    Context& context, SemIR::FunctionId thunk_function_id,
+    SemIR::FunctionId callee_function_id, SemIR::InstId thunk_id,
+    SemIR::InstId callee_id, bool export_as_constructor,
+    SemIR::SpecificId callee_specific_id) -> void {
   auto& thunk_function = context.functions().Get(thunk_function_id);
   auto& callee_function = context.functions().Get(callee_function_id);
 
@@ -420,9 +447,9 @@ auto BuildThunkDefinitionForExport(Context& context,
     }
   }
 
-  auto call_id = BuildThunkCall(context, thunk_function_id, callee_id,
-                                param_pattern_ids, call_param_ids,
-                                /*override_self_type_id=*/SemIR::TypeId::None);
+  auto call_id = BuildThunkCall(
+      context, thunk_function_id, callee_id, param_pattern_ids, call_param_ids,
+      /*override_self_type_id=*/SemIR::TypeId::None, callee_specific_id);
   if (out_param_id.has_value()) {
     SemIR::LocId loc_id(out_param_id);
     auto init_id = InitializeExisting(context, loc_id, out_param_id, call_id,

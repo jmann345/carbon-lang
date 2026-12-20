@@ -43,6 +43,7 @@
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
+#include "toolchain/check/cpp/operators.h"
 #include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
@@ -448,6 +449,11 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       break;
     }
     case clang::DeclarationName::CXXOperatorName: {
+      if (!GetCoreBinaryOperatorInterface(
+              decl_name.getCXXOverloadedOperator())) {
+        SetNoExternalVisibleDeclsForName(primary_context, decl_name);
+        return false;
+      }
       if (context_->cpp_context()->in_carbon_operator_lookup()) {
         // Carbon's own operator lookup does not export. A later C++ lookup
         // asks again.

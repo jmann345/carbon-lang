@@ -453,6 +453,96 @@ fn Run() -> i32 {
   return Cpp.AddInt();
 }
 
+// --- nested_check_during_carbon_lookup.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+template <typename T>
+auto operator*(T a, Num n) -> decltype(a + n) { return a + n; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+impl Meters as Core.MulWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value * n.v); }
+}
+
+// Carbon's `a * n` asks C++ first. The C++ `operator*` template checks
+// `a + n`, which finds no `operator+` here, so Carbon's `MulWith` impl is used.
+fn BeforeCppUse() -> i32 {
+  let a: Meters = Meters.Make(3);
+  let n: Cpp.Num = Cpp.MakeNum(2);
+  //@dump-sem-ir-begin
+  let p: Meters = a * n;
+  //@dump-sem-ir-end
+  return p.value;
+}
+
+inline Cpp '''
+inline int AddInCpp() {
+  Carbon::Meters a = Carbon::Meters::Make(30);
+  return (a + MakeNum(12)).value;
+}
+''';
+
+// C++ code used `a + n` above, so the template's check now finds the exported
+// `operator+`, and Carbon's `a * n` calls the C++ template.
+fn AfterCppUse() -> i32 {
+  let a: Meters = Meters.Make(3);
+  let n: Cpp.Num = Cpp.MakeNum(2);
+  //@dump-sem-ir-begin
+  let p: Meters = a * n;
+  //@dump-sem-ir-end
+  return p.value;
+}
+
+fn Run() -> i32 {
+  return BeforeCppUse() + Cpp.AddInCpp() + AfterCppUse();
+}
+
+// --- fail_todo_unmappable_operand.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Meters) where .Result = Meters {
+  fn Op(self, other: Meters) -> Meters {
+    return Meters.Make(self.value + other.value);
+  }
+}
+
+// Every matching impl is exported at the first C++ lookup of `operator+`, so
+// this impl's operand type, which has no C++ type, is diagnosed there.
+impl Meters as Core.AddWith(()) where .Result = Meters {
+  fn Op(self, unused other: ()) -> Meters { return self; }
+}
+
+inline Cpp '''
+inline int AddMeters() {
+  Carbon::Meters a = Carbon::Meters::Make(30);
+  return (a + a).value;
+}
+''';
+
+fn Run() -> i32 {
+  return Cpp.AddMeters();
+}
+
 // --- fail_no_impl.carbon
 library "[[@TEST_NAME]]";
 

@@ -891,7 +891,8 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
 
   // A member of a Carbon class is a Carbon export, such as an operator that
   // C++ code used earlier. It is never a candidate here, so that Carbon's
-  // result does not depend on what C++ code did.
+  // result does not depend on what C++ code did. The failure kind is one that
+  // Clang's candidate notes skip, so no note names the export.
   for (auto& candidate : candidate_set) {
     auto* record_decl = candidate.Function
                             ? dyn_cast<clang::CXXRecordDecl>(

@@ -962,11 +962,6 @@ struct FunctionInfo {
   // operator method.
   clang::OverloadedOperatorKind operator_kind = clang::OO_None;
 
-  // Optional override for the Carbon callee inst passed to
-  // `BuildThunkDefinitionForExport` (used for witness entries such as
-  // defaulted interface methods carrying a `specific_id`).
-  SemIR::InstId callee_inst_id = SemIR::InstId::None;
-
   // Optional override for the parent scope of the generated Carbon thunk.
   SemIR::NameScopeId thunk_parent_scope_id = SemIR::NameScopeId::None;
 };
@@ -1845,13 +1840,10 @@ static auto BuildCarbonToCarbonThunk(Context& context, SemIR::LocId loc_id,
   context.functions().Get(carbon_thunk_function_id).overload_index =
       target.function.overload_index;
 
-  auto callee_inst_id = target.callee_inst_id.has_value()
-                            ? target.callee_inst_id
-                            : target.function.first_decl_id();
   BuildThunkDefinitionForExport(
       context, carbon_thunk_function_id, target.function_id,
       context.functions().Get(carbon_thunk_function_id).first_decl_id(),
-      callee_inst_id, target.export_as_constructor);
+      target.function.first_decl_id(), target.export_as_constructor);
 
   return FunctionInfo(context, carbon_thunk_function_id,
                       SemIR::SpecificId::None,
@@ -2453,8 +2445,9 @@ static auto ImportClassIROperatorImpls(Context& context,
     }
     const auto& import_iface =
         import_ir->interfaces().Get(import_impl.interface.interface_id);
-    if (import_ir->names().GetAsStringIfIdentifier(import_iface.name_id) ==
-        interface_name.name()) {
+    if (import_ir->name_scopes().IsCorePackage(import_iface.parent_scope_id) &&
+        import_ir->names().GetAsStringIfIdentifier(import_iface.name_id) ==
+            interface_name.name()) {
       ImportImpl(context, class_ir, import_impl_id);
     }
   }
@@ -2466,9 +2459,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     -> llvm::SmallVector<clang::NamedDecl*> {
   llvm::SmallVector<clang::NamedDecl*> exported;
   auto interface_name = GetCoreBinaryOperatorInterface(op_kind);
-  if (!interface_name) {
-    return exported;
-  }
+  CARBON_CHECK(interface_name, "Not a binary operator: {0}",
+               static_cast<int>(op_kind));
   auto interface_name_id =
       context.core_identifiers().AddNameId(*interface_name);
   auto op_name_id = context.core_identifiers().AddNameId(CoreIdentifier::Op);
@@ -2487,11 +2479,11 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   auto class_const_id =
       GetCanonicalFacet(context, class_type_id.AsConstantId());
 
-  for (auto [impl_id, impl] : context.impls().enumerate()) {
+  SemIR::Mangler mangler(context.sem_ir(), context.total_ir_count(),
+                         context.mangle_string_fingerprint());
+  for (const auto& impl : context.impls().values()) {
     if (!impl.is_complete() || impl.generic_id.has_value() ||
-        !impl.interface.interface_id.has_value() ||
-        !impl.witness_id.has_value() ||
-        impl.witness_id == SemIR::ErrorInst::InstId) {
+        !impl.interface.interface_id.has_value()) {
       continue;
     }
     const auto& interface =
@@ -2513,61 +2505,17 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       continue;
     }
 
-    // Find the witness table slot of the interface's `Op`.
+    // Find the impl's own `Op`.
     SemIR::LocId loc_id(impl.definition_id.has_value() ? impl.definition_id
                                                        : impl.latest_decl_id());
-    auto op_lookup = LookupNameInExactScope(
-        context, loc_id, op_name_id, interface.scope_with_self_id,
-        context.name_scopes().Get(interface.scope_with_self_id));
+    auto op_lookup =
+        LookupNameInExactScope(context, loc_id, op_name_id, impl.scope_id,
+                               context.name_scopes().Get(impl.scope_id));
     if (!op_lookup.is_found()) {
       continue;
     }
-    auto assoc_entity = context.insts().TryGetAs<SemIR::AssociatedEntity>(
-        context.constant_values().GetConstantInstId(
-            op_lookup.target_inst_id()));
-    if (!assoc_entity) {
-      continue;
-    }
-
-    LoadImportRef(context, impl.witness_id);
-    auto witness_const_id =
-        context.constant_values().GetConstantInstId(impl.witness_id);
-    if (!witness_const_id.has_value()) {
-      continue;
-    }
-    auto witness =
-        context.insts().TryGetAs<SemIR::ImplWitness>(witness_const_id);
-    if (!witness) {
-      continue;
-    }
-    LoadImportRef(context, witness->witness_table_id);
-    auto witness_table_const_id =
-        context.constant_values().GetConstantInstId(witness->witness_table_id);
-    if (!witness_table_const_id.has_value()) {
-      continue;
-    }
-    auto witness_table = context.insts().TryGetAs<SemIR::ImplWitnessTable>(
-        witness_table_const_id);
-    if (!witness_table) {
-      continue;
-    }
-    auto elements = context.inst_blocks().Get(witness_table->elements_id);
-    if (assoc_entity->index.index >= static_cast<int>(elements.size())) {
-      continue;
-    }
-    auto witness_entry_id = elements[assoc_entity->index.index];
-    if (!witness_entry_id.has_value() ||
-        witness_entry_id == SemIR::InstId::ImplWitnessTablePlaceholder ||
-        witness_entry_id == SemIR::ErrorInst::InstId) {
-      continue;
-    }
-    LoadImportRef(context, witness_entry_id);
-    auto callee_const_id =
-        context.constant_values().GetConstantInstId(witness_entry_id);
-    auto callee_inst_id =
-        callee_const_id.has_value() ? callee_const_id : witness_entry_id;
     auto fn_type = context.types().TryGetAs<SemIR::FunctionType>(
-        context.insts().Get(callee_inst_id).type_id());
+        context.insts().Get(op_lookup.target_inst_id()).type_id());
     if (!fn_type) {
       continue;
     }
@@ -2581,12 +2529,13 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                         callee_fn, record_decl,
                         /*export_as_constructor=*/false);
     target.operator_kind = op_kind;
-    target.callee_inst_id = callee_inst_id;
     target.thunk_parent_scope_id = class_info.scope_id;
 
-    std::string extra_name = ".op_" +
-                             std::to_string(static_cast<int>(op_kind)) + "." +
-                             std::to_string(impl_id.index);
+    // Several impls' thunks share the class scope, so each thunk's name holds
+    // the impl's fingerprint, which is the same in every file.
+    std::string extra_name =
+        "." + interface_name->name().str() + "." +
+        mangler.MangleInstFingerprint(impl.first_decl_id());
     auto* method_decl =
         ExportNonGenericFunctionToCpp(context, loc_id, target, extra_name);
     if (!method_decl) {

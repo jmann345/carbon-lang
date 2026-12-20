@@ -620,6 +620,16 @@ static auto MakeSpecificForTemplateArgs(
         context.insts()
             .Get(context.constant_values().GetConstantInstId(binding_inst_id))
             .type_id();
+    if (clang_template_arg.getKind() == clang::TemplateArgument::Integral &&
+        context.types().Is<SemIR::BoolType>(binding_type_id)) {
+      specific_arg_ids.push_back(
+          context.constant_values().GetInstId(TryEvalInst(
+              context, SemIR::BoolLiteral{
+                           .type_id = binding_type_id,
+                           .value = SemIR::BoolValue::From(
+                               !clang_template_arg.getAsIntegral().isZero())})));
+      continue;
+    }
     if (clang_template_arg.getKind() == clang::TemplateArgument::Integral) {
       // An integer literal, converted to the binding's type.
       auto literal_id = TryEvalInst(

@@ -334,12 +334,13 @@ auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
 // `None`, `callee_id` refers to a virtual function override declared in the
 // given type. If `callee_specific_id` is not `None`, the callee is called with
 // that specific instead of deducing one from the arguments.
-static auto BuildThunkCall(
-    Context& context, SemIR::FunctionId function_id, SemIR::InstId callee_id,
-    llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
-    llvm::ArrayRef<SemIR::InstId> call_arg_ids,
-    SemIR::TypeId override_self_type_id,
-    SemIR::SpecificId callee_specific_id) -> SemIR::InstId {
+static auto BuildThunkCall(Context& context, SemIR::FunctionId function_id,
+                           SemIR::InstId callee_id,
+                           llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
+                           llvm::ArrayRef<SemIR::InstId> call_arg_ids,
+                           SemIR::TypeId override_self_type_id,
+                           SemIR::SpecificId callee_specific_id)
+    -> SemIR::InstId {
   auto& function = context.functions().Get(function_id);
 
   // Build a `NameRef` naming the callee, and a `SpecificConstant` if needed.

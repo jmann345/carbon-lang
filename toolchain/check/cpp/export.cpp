@@ -2547,6 +2547,14 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                         callee_fn, record_decl,
                         /*export_as_constructor=*/false);
     target.operator_kind = op_kind;
+    // C++ does not see an impl whose operand or result type has no C++ type.
+    if ((target.return_type_id.has_value() &&
+         MapToCppType(context, target.return_type_id).isNull()) ||
+        llvm::any_of(target.explicit_params, [&](const auto& param) {
+          return MapToCppType(context, param.type_id).isNull();
+        })) {
+      continue;
+    }
     target.thunk_parent_scope_id = class_info.scope_id;
 
     // Several impls' thunks share the class scope, so each thunk's name holds

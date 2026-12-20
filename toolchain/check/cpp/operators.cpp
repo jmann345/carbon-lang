@@ -883,22 +883,6 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
   sema.LookupOverloadedBinOp(candidate_set, op_kind, clang::UnresolvedSet<0>{},
                              arg_exprs);
 
-  // A member of a Carbon class is a Carbon export, such as an operator that
-  // C++ code used earlier. It is never a candidate here, so that Carbon's
-  // result does not depend on what C++ code did. The failure kind is one that
-  // Clang's candidate notes skip, so no note names the export.
-  for (auto& candidate : candidate_set) {
-    auto* record_decl = candidate.Function
-                            ? dyn_cast<clang::CXXRecordDecl>(
-                                  candidate.Function->getDeclContext())
-                            : nullptr;
-    if (record_decl &&
-        SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl)) {
-      candidate.Viable = false;
-      candidate.FailureKind = clang::ovl_non_default_multiversion_function;
-    }
-  }
-
   clang::OverloadCandidateSet::iterator best_viable_fn;
   switch (candidate_set.BestViableFunction(sema, loc, best_viable_fn)) {
     case clang::OverloadingResult::OR_Success: {
@@ -909,6 +893,14 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                      "Rewrite targeted builtin operator");
         return TryBuildBuiltinOperator(context, loc_id, op_kind,
                                        best_viable_fn);
+      }
+      // A Carbon class's member here is a Carbon impl's `Op` exported to C++.
+      // When C++ would call it, Carbon uses the impl itself.
+      if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(
+              best_viable_fn->Function->getDeclContext());
+          record_decl &&
+          SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl)) {
+        return SemIR::InstId::None;
       }
       if (best_viable_fn->RewriteKind) {
         context.TODO(

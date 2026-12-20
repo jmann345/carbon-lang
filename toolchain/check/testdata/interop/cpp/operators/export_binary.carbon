@@ -477,9 +477,8 @@ impl Meters as Core.MulWith(Cpp.Num) where .Result = Meters {
   fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value * n.v); }
 }
 
-// Carbon's `a * n` asks C++ first. The C++ `operator*` template checks
-// `a + n`, which exports `operator+`, so the template is called, as it is
-// after a C++ use of `a + n` below.
+// C++ would pick the exported `operator*` over the template, as a non-template
+// with the same conversions, so Carbon uses its `MulWith` impl.
 fn BeforeCppUse() -> i32 {
   let a: Meters = Meters.Make(3);
   let n: Cpp.Num = Cpp.MakeNum(2);
@@ -490,13 +489,13 @@ fn BeforeCppUse() -> i32 {
 }
 
 inline Cpp '''
-inline int AddInCpp() {
+inline int UseInCpp() {
   Carbon::Meters a = Carbon::Meters::Make(30);
-  return (a + MakeNum(12)).value;
+  return (a + MakeNum(12)).value + (a * MakeNum(2)).value;
 }
 ''';
 
-// The same call as above.
+// The same after C++ uses `a + n` and `a * n`.
 fn AfterCppUse() -> i32 {
   let a: Meters = Meters.Make(3);
   let n: Cpp.Num = Cpp.MakeNum(2);
@@ -507,10 +506,75 @@ fn AfterCppUse() -> i32 {
 }
 
 fn Run() -> i32 {
-  return BeforeCppUse() + Cpp.AddInCpp() + AfterCppUse();
+  return BeforeCppUse() + Cpp.UseInCpp() + AfterCppUse();
 }
 
-// --- fail_todo_unmappable_operand.carbon
+// --- nested_check_without_carbon_impl.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+template <typename T>
+auto operator*(T a, Num n) -> decltype(a + n) { return a + n; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+// With no `MulWith` impl, the template is the only candidate. Its check of
+// `a + n` exports `operator+`, and Carbon calls the template.
+fn Run() -> i32 {
+  let a: Meters = Meters.Make(3);
+  let n: Cpp.Num = Cpp.MakeNum(2);
+  //@dump-sem-ir-begin
+  let p: Meters = a * n;
+  //@dump-sem-ir-end
+  return p.value;
+}
+
+// --- unmappable_impl_skipped.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+// This impl's operand type has no C++ type, so it is not exported, and the
+// Carbon-only `a + n` below has no diagnostic.
+impl Meters as Core.AddWith(()) where .Result = Meters {
+  fn Op(self, unused other: ()) -> Meters { return Meters.Make(self.value); }
+}
+
+fn Run() -> i32 {
+  let a: Meters = Meters.Make(3);
+  let n: Cpp.Num = Cpp.MakeNum(2);
+  //@dump-sem-ir-begin
+  let p: Meters = a + n;
+  //@dump-sem-ir-end
+  return p.value;
+}
+
+// --- fail_unmappable_only_impl.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -520,25 +584,11 @@ class Meters {
   fn Make(n: i32) -> Meters { return {.value = n}; }
 }
 
-impl Meters as Core.AddWith(Meters) where .Result = Meters {
-  fn Op(self, other: Meters) -> Meters {
-    return Meters.Make(self.value + other.value);
-  }
-}
-
-// Every matching impl is exported at the first C++ lookup of `operator+`, so
-// this impl's operand type, which has no C++ type, is diagnosed there.
-// CHECK:STDERR:        ╭─┤ fail_todo_unmappable_operand.carbon:[[@LINE+7]]:1
-// CHECK:STDERR: ->     │ impl Meters as Core.AddWith(()) where .Result = Meters {
-// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                   ┗━━┫ error: semantics TODO: `failed to map C++ type to Carbon`
-// CHECK:STDERR:        ·                      ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 impl Meters as Core.AddWith(()) where .Result = Meters {
   fn Op(self, unused other: ()) -> Meters { return Meters.Make(self.value); }
 }
 
+// The only impl is not exported, so C++ finds no `operator+`.
 inline Cpp '''
 inline int AddMeters() {
   Carbon::Meters a = Carbon::Meters::Make(30);
@@ -548,6 +598,143 @@ inline int AddMeters() {
 
 fn Run() -> i32 {
   return Cpp.AddMeters();
+}
+
+// --- fail_carbon_lookup_fixes_set.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+// Carbon's lookup of `a + n` exports `operator+` and fixes C++'s set.
+fn AddInCarbon() -> i32 {
+  let a: Meters = Meters.Make(3);
+  let n: Cpp.Num = Cpp.MakeNum(2);
+  //@dump-sem-ir-begin
+  let p: Meters = a + n;
+  //@dump-sem-ir-end
+  return p.value;
+}
+
+impl Meters as Core.AddWith(i32) where .Result = Meters {
+  fn Op(self, n: i32) -> Meters { return Meters.Make(self.value + n); }
+}
+
+// So the impl declared above is not seen by C++.
+inline Cpp '''
+inline int AddInt() {
+  Carbon::Meters a = Carbon::Meters::Make(30);
+  return (a + 12).value;
+}
+''';
+
+fn Run() -> i32 {
+  return AddInCarbon() + Cpp.AddInt();
+}
+
+// --- fail_fixed_set_hides_nested_check.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+template <typename T>
+auto operator*(T a, Num n) -> decltype(a + n) { return a + n; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(i32) where .Result = Meters {
+  fn Op(self, n: i32) -> Meters { return Meters.Make(self.value + n); }
+}
+
+inline Cpp '''
+inline int AddInt() {
+  Carbon::Meters a = Carbon::Meters::Make(30);
+  return (a + 12).value;
+}
+''';
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+// C++'s set for `operator+` was fixed above without the `AddWith(Cpp.Num)`
+// impl, so the template's check of `a + n` fails, and Carbon has no `MulWith`
+// impl to use.
+fn Run() -> i32 {
+  let a: Meters = Meters.Make(3);
+  let n: Cpp.Num = Cpp.MakeNum(2);
+  let p: Meters = a * n;
+  return p.value + Cpp.AddInt();
+}
+
+// --- generic_first_export_from_impl_lookup.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+inline Num MakeNum(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
+  fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
+}
+
+fn F[T: Core.AddWith(Cpp.Num) where .Result = Meters](x: T, n: Cpp.Num)
+    -> Meters {
+  return x + n;
+}
+
+fn G[T: Core.AddWith(Cpp.Num) where .Result = Meters](x: T, n: Cpp.Num)
+    -> Meters {
+  return F(x, n);
+}
+
+// The first export of `operator+` happens inside impl lookup for these calls,
+// before any C++ use. The witness is the Carbon impl's.
+fn Run() -> i32 {
+  let a: Meters = Meters.Make(1);
+  //@dump-sem-ir-begin
+  let f: Meters = F(a, Cpp.MakeNum(2));
+  let g: Meters = G(a, Cpp.MakeNum(3));
+  //@dump-sem-ir-end
+  return f.value + g.value;
+}
+
+inline Cpp '''
+inline int AddInCpp() {
+  return (Carbon::Meters::Make(30) + MakeNum(12)).value;
+}
+''';
+
+fn RunCpp() -> i32 {
+  return Cpp.AddInCpp();
 }
 
 // --- fail_no_impl.carbon

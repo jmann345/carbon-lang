@@ -34,7 +34,7 @@ Last updated: 2026-12-19
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 158 `dev/cpp-location-order` | Let Clang order Carbon source locations against C++ ones, fixing a crash in candidate notes; the prerequisite PR 157's Design Gate asked for; F-034 | Code Review pending |
+| PR 159 `dev/cpp-binary-operator-table` | One table for the ten binary operator interfaces in C++ operator import, no behaviour change; the first piece of PR 157 (`W-054` slice 1), split out for the 400-line cap | Code Review pending |
 
 Landed from 2026-12-15 to 2026-12-19: PRs 105 to 115, 118 to 149 and 151 to 155
 (merge commits in `git log --first-parent trunk`). The 14 pull requests opened

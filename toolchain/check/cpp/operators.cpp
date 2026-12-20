@@ -5,6 +5,7 @@
 #include "toolchain/check/cpp/operators.h"
 
 #include <optional>
+#include <utility>
 
 #include "clang/Sema/Initialization.h"
 #include "clang/Sema/Overload.h"
@@ -13,7 +14,6 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/core_identifier.h"
-#include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/custom_type_mapping.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
@@ -30,7 +30,6 @@
 #include "toolchain/check/type_completion.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/clang_decl.h"
-#include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/cpp_initializer_list.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
@@ -40,8 +39,9 @@
 namespace Carbon::Check {
 
 // The `Core` interfaces whose `Op` implements a C++ binary arithmetic, bitwise
-// or shift operator. Imported C++ operators and exported Carbon operators both
-// use this table.
+// or shift operator, which `GetClangOperatorKind` maps to Clang operator kinds.
+// `GetBuiltinOperatorInfo` separately maps `&`, `|` and `^` back to their
+// interfaces for builtin enum operators.
 static constexpr std::pair<CoreIdentifier, clang::OverloadedOperatorKind>
     BinaryOperatorInterfaces[] = {
         {CoreIdentifier::AddWith, clang::OO_Plus},
@@ -56,21 +56,18 @@ static constexpr std::pair<CoreIdentifier, clang::OverloadedOperatorKind>
         {CoreIdentifier::RightShiftWith, clang::OO_GreaterGreater},
 };
 
-auto GetCoreBinaryOperatorInterface(clang::OverloadedOperatorKind op_kind)
-    -> std::optional<CoreIdentifier> {
-  for (auto [interface_name, kind] : BinaryOperatorInterfaces) {
-    if (kind == op_kind) {
-      return interface_name;
-    }
-  }
-  return std::nullopt;
-}
-
 // Maps Carbon operator interface and operator names to Clang operator kinds.
 static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
                                  CoreIdentifier interface_name,
                                  CoreIdentifier op_name)
     -> std::optional<clang::OverloadedOperatorKind> {
+  for (auto [binary_interface, kind] : BinaryOperatorInterfaces) {
+    if (binary_interface == interface_name) {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return kind;
+    }
+  }
+
   switch (interface_name) {
       // Unary operators.
     case CoreIdentifier::DestroyImpl:
@@ -107,23 +104,8 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
       return clang::OO_Tilde;
     }
 
-    // Binary arithmetic, bitwise and shift operators.
-    case CoreIdentifier::AddWith:
-    case CoreIdentifier::SubWith:
-    case CoreIdentifier::MulWith:
-    case CoreIdentifier::DivWith:
-    case CoreIdentifier::ModWith:
-    case CoreIdentifier::BitAndWith:
-    case CoreIdentifier::BitOrWith:
-    case CoreIdentifier::BitXorWith:
-    case CoreIdentifier::LeftShiftWith:
-    case CoreIdentifier::RightShiftWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      const auto* entry = llvm::find_if(
-          BinaryOperatorInterfaces,
-          [&](auto candidate) { return candidate.first == interface_name; });
-      return entry->second;
-    }
+    // The ten binary arithmetic, bitwise and shift interfaces are mapped by
+    // `BinaryOperatorInterfaces`, before this `switch`.
 
     // Assignment.
     case CoreIdentifier::AssignWith: {
@@ -867,18 +849,6 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
   return FindClangOperator(context, loc_id, *op_kind, *maybe_arg_exprs);
 }
 
-// Returns whether `function` is a member of a Carbon class, which here is a
-// Carbon impl's `Op` exported to C++.
-static auto IsCarbonExport(Context& context,
-                           const clang::FunctionDecl* function) -> bool {
-  const auto* record_decl =
-      function ? dyn_cast<clang::CXXRecordDecl>(function->getDeclContext())
-               : nullptr;
-  return record_decl &&
-         SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl)
-             .has_value();
-}
-
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               clang::OverloadedOperatorKind op_kind,
                               llvm::ArrayRef<clang::Expr*> arg_exprs)
@@ -905,18 +875,6 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                      "Rewrite targeted builtin operator");
         return TryBuildBuiltinOperator(context, loc_id, op_kind,
                                        best_viable_fn);
-      }
-      // A Carbon class's member here is a Carbon impl's `Op` exported to C++.
-      // When C++ would call it with every argument as is, Carbon's own impl
-      // lookup finds that impl, so Carbon uses the impl itself. Otherwise
-      // Carbon calls the export, as C++ does.
-      if (IsCarbonExport(context, best_viable_fn->Function) &&
-          llvm::all_of(best_viable_fn->Conversions,
-                       [](const clang::ImplicitConversionSequence& conv) {
-                         return conv.isStandard() &&
-                                conv.Standard.isIdentityConversion();
-                       })) {
-        return SemIR::InstId::None;
       }
       if (best_viable_fn->RewriteKind) {
         context.TODO(

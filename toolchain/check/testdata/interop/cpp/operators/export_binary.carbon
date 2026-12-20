@@ -1095,19 +1095,6 @@ class Meters {
 }
 
 impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
-  // CHECK:STDERR:        ╭─┤ fail_cpp_no_viable_lists_export.carbon:[[@LINE+13]]:53
-  // CHECK:STDERR: ->     │   fn Op(self, unused n: Cpp.Num) -> Meters { return self; }
-  // CHECK:STDERR:        ·                                                     ┳━━━
-  // CHECK:STDERR:        ·                                                     ┗━━┫ error: cannot copy
-  // CHECK:STDERR:        ·                                                     │  ┃        value of type
-  // CHECK:STDERR:        ·                                                     │  ┃        `Self`
-  // CHECK:STDERR:        ·                                                     │  ┃        [CopyOfUncopyableType]
-  // CHECK:STDERR:        ·                                                     ╰────┤ type `Meters` does
-  // CHECK:STDERR:        ·                                                          │ not implement
-  // CHECK:STDERR:        ·                                                          │ interface `Core.Copy`
-  // CHECK:STDERR:        ·                                                          │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   fn Op(self, unused n: Cpp.Num) -> Meters { return {.value = self.value}; }
 }
 
@@ -1115,7 +1102,7 @@ impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
 // `operator+`.
 inline Cpp '''
 inline int operator+(const Carbon::Meters&, int) { return 0; }
-// CHECK:STDERR:        ╭─┤ fail_cpp_no_viable_lists_export.carbon:[[@LINE+32]]:46
+// CHECK:STDERR:        ╭─┤ fail_cpp_no_viable_lists_export.carbon:[[@LINE+33]]:46
 // CHECK:STDERR:        │ impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
 // CHECK:STDERR:        ·                                                             ┬
 // CHECK:STDERR:        ·                                                             ╰──┤ candidate
@@ -1136,6 +1123,7 @@ inline int operator+(const Carbon::Meters&, int) { return 0; }
 // CHECK:STDERR:        ·                                                  │ 'Other' to 'int' for 2nd
 // CHECK:STDERR:        ·                                                  │ argument
 // CHECK:STDERR:        ·                                                  │ [CppInteropParseNoteReason]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ inline void Use(const Carbon::Meters& a) { a + Other(); }
 // CHECK:STDERR:        ·                                            ─ ┳ ───────
 // CHECK:STDERR:        ·                                              ┗━━┫ error: invalid operands to
@@ -1173,14 +1161,6 @@ impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
 // A `const Cpp.Num` binds to the export's `const Num&` as is, so Carbon looks
 // for an impl of `AddWith(const Cpp.Num)`, which there is none of. A
 // documented limitation.
-// CHECK:STDERR:        ╭─┤ fail_const_operand.carbon:[[@LINE+8]]:1
-// CHECK:STDERR: ->     │ fn Run(a: Meters, x: const Cpp.Num) -> i32 {
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: invalid parameters for `Main.Run` function; expected `()` or
-// CHECK:STDERR:        ·    ┃        `(argc: i32, argv: Core.Optional(char*)*)`
-// CHECK:STDERR:        ·    ┃        [InvalidMainRunParameters]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn F(a: Meters, x: const Cpp.Num) -> i32 {
   //@dump-sem-ir-begin
   // CHECK:STDERR:        ╭─┤ fail_const_operand.carbon:[[@LINE+9]]:19
@@ -2609,11 +2589,11 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @Run(%a.param: %Meters, %x.param: %const.86a) -> out %return.param: %i32 {
+// CHECK:STDOUT: fn @F(%a.param: %Meters, %x.param: %const.86a) -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %Meters = name_ref a, %a
 // CHECK:STDOUT:   %x.ref: %const.86a = name_ref x, %x
-// CHECK:STDOUT:   %Meters.ref.loc25: type = name_ref Meters, file.%Meters.decl [concrete = constants.%Meters]
+// CHECK:STDOUT:   %Meters.ref.loc42: type = name_ref Meters, file.%Meters.decl [concrete = constants.%Meters]
 // CHECK:STDOUT:   %p: %Meters = wrapper_binding p, <error> [concrete = <error>]
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete = constants.%p.patt]

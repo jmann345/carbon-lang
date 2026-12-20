@@ -37,11 +37,13 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/cpp/access.h"
+#include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/diagnostic_consumer.h"
 #include "toolchain/check/cpp/diagnostic_listener.h"
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
+#include "toolchain/check/cpp/operators.h"
 #include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
@@ -354,6 +356,18 @@ auto CarbonExternalASTSource::BuildCarbonNamespace() -> void {
       {.key = carbon_key, .inst_id = SemIR::Namespace::PackageInstId});
 }
 
+// Removes the empty entry that Clang added for `decl_name` before asking this
+// source, so that Clang asks again on the next lookup of that name.
+static auto ForgetNegativeLookup(clang::DeclContext* primary_context,
+                                 clang::DeclarationName decl_name) -> void {
+  if (auto* lookup_map = primary_context->getLookupPtr()) {
+    if (auto it = lookup_map->find(decl_name);
+        it != lookup_map->end() && it->second.isNull()) {
+      lookup_map->erase(it);
+    }
+  }
+}
+
 auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     const clang::DeclContext* const_decl_context,
     clang::DeclarationName decl_name, const clang::DeclContext* /*OriginalDC*/)
@@ -434,6 +448,33 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       identifier = record_decl->getIdentifier();
       break;
     }
+    case clang::DeclarationName::CXXOperatorName: {
+      // Outside a class, such as in a namespace, operators keep the negative
+      // result.
+      auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
+      if (!record_decl || !GetCoreBinaryOperatorInterface(
+                              decl_name.getCXXOverloadedOperator())) {
+        SetNoExternalVisibleDeclsForName(primary_context, decl_name);
+        return false;
+      }
+      auto class_type_const_id =
+          context_->constant_values().Get(clang_decl->inst_id);
+      auto class_type = context_->types().TryGetAs<SemIR::ClassType>(
+          context_->types().GetTypeIdForTypeConstantId(class_type_const_id));
+      if (!class_type) {
+        return false;
+      }
+      auto op_decls =
+          ExportOperatorsToCpp(*context_, record_decl, *class_type,
+                               decl_name.getCXXOverloadedOperator());
+      if (op_decls.empty()) {
+        // An impl declared later can still be exported.
+        ForgetNegativeLookup(primary_context, decl_name);
+        return false;
+      }
+      SetExternalVisibleDeclsForName(decl_context, decl_name, op_decls);
+      return true;
+    }
     default:
       SetNoExternalVisibleDeclsForName(primary_context, decl_name);
       return false;
@@ -468,12 +509,7 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   if (!result.scope_result.is_found()) {
     // Avoid caching a negative lookup, as a declaration with this name may be
     // added in Carbon later.
-    if (auto* lookup_map = primary_context->getLookupPtr()) {
-      if (auto it = lookup_map->find(decl_name);
-          it != lookup_map->end() && it->second.isNull()) {
-        lookup_map->erase(it);
-      }
-    }
+    ForgetNegativeLookup(primary_context, decl_name);
     return false;
   }
 

@@ -20,6 +20,17 @@ class Meters {
 }
 
 match_first {
+  // CHECK:STDERR:        ╭─┤ fail_error_impl.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │ match_first {
+  // CHECK:STDERR:        · ──────┬──────
+  // CHECK:STDERR:        ·       ╰──┤ the `match_first` block can be modified as `final` instead
+  // CHECK:STDERR:        ·          │ [FinalImplInMatchFirstNote]
+  // CHECK:STDERR: ->     │   final impl Meters as Core.AddWith(Meters) where .Result = Meters {
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                                  ┗━━┫ error: `final impl` in `match_first` block
+  // CHECK:STDERR:        ·                                     ┃        [FinalImplInMatchFirst]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   final impl Meters as Core.AddWith(Meters) where .Result = Meters {
     fn Op(self, other: Meters) -> Meters {
       return Meters.Make(self.value + other.value);
@@ -36,6 +47,14 @@ import Cpp;
 inline Cpp '''
 inline int AddInCpp() {
   Carbon::Meters a = Carbon::Meters::Make(30);
+  // CHECK:STDERR:        ╭─┤ fail_import_error_impl.carbon:[[@LINE+8]]:13
+  // CHECK:STDERR: ->     │   return (a + a).value;
+  // CHECK:STDERR:        ·           ─ ┳ ─
+  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
+  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'Carbon::Meters')
+  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return (a + a).value;
 }
 ''';

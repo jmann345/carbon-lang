@@ -34,7 +34,7 @@ Last updated: 2026-12-20
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 160 `dev/scoreboard-after-157` | Tracked scoreboard refreshed to 245 PASS after PR 157 un-skipped one conformance program; STATUS baseline rows, landed list | Code Review pending |
+| PR 161 `dev/cpp-export-nontype-param` | Export integer and `bool` generic parameters of Carbon functions as C++ non-type template parameters, continuing PR 85 | Design Gate pending |
 
 Landed from 2026-12-15 to 2026-12-20: PRs 105 to 115, 118 to 149 and 151 to 159
 (merge commits in `git log --first-parent trunk`). The 14 pull requests opened

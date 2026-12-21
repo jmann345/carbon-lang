@@ -84,7 +84,7 @@ import Cpp;
 
 inline Cpp '''
 template <int N> int SizeOf() { return sizeof(Carbon::Buf<N>); }
-// CHECK:STDERR:        ╭─┤ fail_dependent_negative_size.carbon:[[@LINE+43]]:35
+// CHECK:STDERR:        ╭─┤ fail_dependent_negative_size.carbon:[[@LINE+44]]:35
 // CHECK:STDERR: ->     │ inline int UseNegative() { return SizeOf<-1>(); }
 // CHECK:STDERR:        ·                                   ┳
 // CHECK:STDERR:        ·                                   ┗━━┫ error: unable to monomorphize specific
@@ -114,6 +114,7 @@ template <int N> int SizeOf() { return sizeof(Carbon::Buf<N>); }
 // CHECK:STDERR:        ·                                           ┃        undefined template
 // CHECK:STDERR:        ·                                           ┃        'Carbon::Main::Buf<-1>'
 // CHECK:STDERR:        ·                                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ inline int UseNegative() { return SizeOf<-1>(); }
 // CHECK:STDERR:        ·                                   ┬
 // CHECK:STDERR:        ·                                   ╰──┤ in instantiation of function template

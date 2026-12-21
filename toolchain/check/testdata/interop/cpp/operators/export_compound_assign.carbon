@@ -162,6 +162,173 @@ inline void AddWithoutImpl() {
 }
 ''';
 
+
+// --- fail_prvalue_object.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddAssignWith(i32) {
+  fn Op(ref self, n: i32) { self.value += n; }
+}
+
+inline Cpp '''
+inline void AddToTemporary() {
+  // CHECK:STDERR:        ╭─┤ fail_prvalue_object.carbon:[[@LINE+14]]:27
+  // CHECK:STDERR:        │ impl Meters as Core.AddAssignWith(i32) {
+  // CHECK:STDERR:        ·                                        ┬
+  // CHECK:STDERR:        ·                                        ╰──┤ candidate function not viable:
+  // CHECK:STDERR:        ·                                           │ expects an lvalue for object
+  // CHECK:STDERR:        ·                                           │ argument
+  // CHECK:STDERR:        ·                                           │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Carbon::Meters::Make(1) += 2;
+  // CHECK:STDERR:        ·   ─────────────────────── ┳  ─
+  // CHECK:STDERR:        ·                           ┗━━┫ error: no viable overloaded '+='
+  // CHECK:STDERR:        ·                              ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Carbon::Meters::Make(1) += 2;
+}
+''';
+
+// --- fail_chained.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddAssignWith(i32) {
+  fn Op(ref self, n: i32) { self.value += n; }
+}
+
+inline Cpp '''
+inline void AddTwice() {
+  Carbon::Meters m = Carbon::Meters::Make(1);
+  // CHECK:STDERR:        ╭─┤ fail_chained.carbon:[[@LINE+7]]:12
+  // CHECK:STDERR: ->     │   (m += 1) += 2;
+  // CHECK:STDERR:        ·   ──────── ┳  ─
+  // CHECK:STDERR:        ·            ┗━━┫ error: invalid operands to binary expression ('void' and 'int')
+  // CHECK:STDERR:        ·               ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  (m += 1) += 2;
+}
+''';
+
+// --- fail_use_result.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddAssignWith(i32) {
+  fn Op(ref self, n: i32) { self.value += n; }
+}
+
+inline Cpp '''
+inline int UseResult() {
+  Carbon::Meters m = Carbon::Meters::Make(1);
+  // CHECK:STDERR:        ╭─┤ fail_use_result.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   int r = (m += 2);
+  // CHECK:STDERR:        ·       ┳   ────────
+  // CHECK:STDERR:        ·       ┗━━┫ error: cannot initialize a variable of type 'int' with an rvalue of
+  // CHECK:STDERR:        ·          ┃        type 'void'
+  // CHECK:STDERR:        ·          ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  int r = (m += 2);
+  return r;
+}
+''';
+
+// --- cpp_operand_carbon_after_cpp_use.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct X { int v; };
+inline X MakeX(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddAssignWith(Cpp.X) {
+  fn Op(ref self, x: Cpp.X) { self.value += x.v; }
+}
+
+inline Cpp '''
+inline int AddInCpp(int a, int b) {
+  Carbon::Meters m = Carbon::Meters::Make(a);
+  m += MakeX(b);
+  return m.value;
+}
+''';
+
+// C++ used `m += x` above. Carbon's lookup models its `Meters` object as a
+// value, which the `&`-qualified export does not accept, so Carbon calls its
+// impl directly.
+fn Run() -> i32 {
+  var m: Meters = Meters.Make(1);
+  let x: Cpp.X = Cpp.MakeX(2);
+  //@dump-sem-ir-begin
+  m += x;
+  //@dump-sem-ir-end
+  return m.value + Cpp.AddInCpp(30, 12);
+}
+
+// --- derived_cpp_class.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+base class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddAssignWith(i32) {
+  fn Op(ref self, n: i32) { self.value += n; }
+}
+
+inline Cpp '''
+struct D : Carbon::Meters {};
+inline D MakeD(int v) { return {Carbon::Meters::Make(v)}; }
+inline int AddToDerivedInCpp(int a, int b) {
+  D d = MakeD(a);
+  d += b;
+  return d.value;
+}
+''';
+
+// A C++ class derived from `Meters` reaches the export through its base, so
+// Carbon's `d += n` calls the export.
+fn Run() -> i32 {
+  var d: Cpp.D = Cpp.MakeD(1);
+  let n: i32 = 2;
+  //@dump-sem-ir-begin
+  d += n;
+  //@dump-sem-ir-end
+  return d.value + Cpp.AddToDerivedInCpp(30, 12);
+}
+
 // CHECK:STDOUT: --- add_assign.carbon = $add_assign
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -337,140 +504,64 @@ inline void AddWithoutImpl() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-
-// --- fail_prvalue_object.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-class Meters {
-  var value: i32;
-  fn Make(n: i32) -> Meters { return {.value = n}; }
-}
-
-impl Meters as Core.AddAssignWith(i32) {
-  fn Op(ref self, n: i32) { self.value += n; }
-}
-
-inline Cpp '''
-inline void AddToTemporary() {
-  Carbon::Meters::Make(1) += 2;
-}
-''';
-
-// --- fail_chained.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-class Meters {
-  var value: i32;
-  fn Make(n: i32) -> Meters { return {.value = n}; }
-}
-
-impl Meters as Core.AddAssignWith(i32) {
-  fn Op(ref self, n: i32) { self.value += n; }
-}
-
-inline Cpp '''
-inline void AddTwice() {
-  Carbon::Meters m = Carbon::Meters::Make(1);
-  (m += 1) += 2;
-}
-''';
-
-// --- fail_use_result.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-class Meters {
-  var value: i32;
-  fn Make(n: i32) -> Meters { return {.value = n}; }
-}
-
-impl Meters as Core.AddAssignWith(i32) {
-  fn Op(ref self, n: i32) { self.value += n; }
-}
-
-inline Cpp '''
-inline int UseResult() {
-  Carbon::Meters m = Carbon::Meters::Make(1);
-  int r = (m += 2);
-  return r;
-}
-''';
-
-// --- cpp_operand_carbon_after_cpp_use.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-inline Cpp '''
-struct X { int v; };
-inline X MakeX(int v) { return {v}; }
-''';
-
-class Meters {
-  var value: i32;
-  fn Make(n: i32) -> Meters { return {.value = n}; }
-}
-
-impl Meters as Core.AddAssignWith(Cpp.X) {
-  fn Op(ref self, x: Cpp.X) { self.value += x.v; }
-}
-
-inline Cpp '''
-inline int AddInCpp(int a, int b) {
-  Carbon::Meters m = Carbon::Meters::Make(a);
-  m += MakeX(b);
-  return m.value;
-}
-''';
-
-// C++ used `m += x` above. Carbon's lookup models its `Meters` object as a
-// value, which the `&`-qualified export does not accept, so Carbon calls its
-// impl directly.
-fn Run() -> i32 {
-  var m: Meters = Meters.Make(1);
-  let x: Cpp.X = Cpp.MakeX(2);
-  //@dump-sem-ir-begin
-  m += x;
-  //@dump-sem-ir-end
-  return m.value + Cpp.AddInCpp(30, 12);
-}
-
-// --- derived_cpp_class.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-base class Meters {
-  var value: i32;
-  fn Make(n: i32) -> Meters { return {.value = n}; }
-}
-
-impl Meters as Core.AddAssignWith(i32) {
-  fn Op(ref self, n: i32) { self.value += n; }
-}
-
-inline Cpp '''
-struct D : Carbon::Meters {};
-inline D MakeD(int v) { return {Carbon::Meters::Make(v)}; }
-inline int AddToDerivedInCpp(int a, int b) {
-  D d = MakeD(a);
-  d += b;
-  return d.value;
-}
-''';
-
-// A C++ class derived from `Meters` reaches the export through its base, so
-// Carbon's `d += n` calls the export.
-fn Run() -> i32 {
-  var d: Cpp.D = Cpp.MakeD(1);
-  let n: i32 = 2;
-  //@dump-sem-ir-begin
-  d += n;
-  //@dump-sem-ir-end
-  return d.value + Cpp.AddToDerivedInCpp(30, 12);
-}
+// CHECK:STDOUT: --- cpp_operand_carbon_after_cpp_use.carbon = $cpp_operand_carbon_after_cpp_use
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Meters: type = class_type @Meters [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %X: type = class_type @X [concrete]
+// CHECK:STDOUT:   %AddAssignWith.type.04b: type = facet_type <@AddAssignWith, @AddAssignWith(%X)> [concrete]
+// CHECK:STDOUT:   %AddAssignWith.impl_witness.dab: <witness> = impl_witness @Meters.as.AddAssignWith.impl.%AddAssignWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %Meters.as.AddAssignWith.impl.Op.type: type = fn_type @Meters.as.AddAssignWith.impl.Op [concrete]
+// CHECK:STDOUT:   %Meters.as.AddAssignWith.impl.Op: %Meters.as.AddAssignWith.impl.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %AddAssignWith.facet.0d8: %AddAssignWith.type.04b = facet_value %Meters, (%AddAssignWith.impl_witness.dab) [concrete]
+// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.f5f: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%X, %AddAssignWith.facet.0d8) [concrete]
+// CHECK:STDOUT:   %.5ce: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.f5f, %AddAssignWith.facet.0d8 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %m.ref.loc34: ref %Meters = name_ref m, %m
+// CHECK:STDOUT:   %x.ref: %X = name_ref x, %x
+// CHECK:STDOUT:   %impl.elem0.loc34: %.5ce = impl_witness_access constants.%AddAssignWith.impl_witness.dab, element0 [concrete = constants.%Meters.as.AddAssignWith.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc34: <bound method> = bound_method %m.ref.loc34, %impl.elem0.loc34
+// CHECK:STDOUT:   %Meters.as.AddAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc34(%m.ref.loc34, %x.ref)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- derived_cpp_class.carbon = $derived_cpp_class
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Meters: type = class_type @Meters [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %D: type = class_type @D [concrete]
+// CHECK:STDOUT:   %operator_PlusEqual__carbon_thunk.type: type = fn_type @operator_PlusEqual__carbon_thunk [concrete]
+// CHECK:STDOUT:   %operator_PlusEqual__carbon_thunk: %operator_PlusEqual__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %operator_PlusEqual__carbon_thunk.decl: %operator_PlusEqual__carbon_thunk.type = fn_decl @operator_PlusEqual__carbon_thunk [concrete = constants.%operator_PlusEqual__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %d.ref.loc30: ref %D = name_ref d, %d
+// CHECK:STDOUT:   %n.ref: %i32 = name_ref n, %n
+// CHECK:STDOUT:   %.loc30_3.1: ref %Meters = class_element_access %d.ref.loc30, element0
+// CHECK:STDOUT:   %.loc30_3.2: ref %Meters = converted %d.ref.loc30, %.loc30_3.1
+// CHECK:STDOUT:   %operator_PlusEqual__carbon_thunk.call: init %empty_tuple.type = call imports.%operator_PlusEqual__carbon_thunk.decl(%.loc30_3.2, %n.ref)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:

@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-20T23:32:41.520449+00:00",
+  "generated": "2026-12-21T03:58:15.165800+00:00",
   "toolchain": "/home/runner/work/_temp/conformance-toolchain/carbon_toolchain-0.0.0-0.dev/lib/carbon/carbon-busybox",
   "extra_compile_args": [
     "--verify-llvm-ir"
   ],
-  "elapsed_seconds": 70.2,
+  "elapsed_seconds": 123.8,
   "totals": {
-    "PASS": 246,
+    "PASS": 247,
     "COMPILE-FAIL": 0,
     "LINK-FAIL": 0,
     "RUN-FAIL": 0,
@@ -973,6 +973,14 @@
     },
     {
       "path": "interop/cpp_operator_export.carbon",
+      "bullet": "Type system: C++ interop \u2014 exporting Carbon operator overloads into C++",
+      "status": "PASS",
+      "detail": "",
+      "differential": false,
+      "external_build": false
+    },
+    {
+      "path": "interop/cpp_operator_export_compare.carbon",
       "bullet": "Type system: C++ interop \u2014 exporting Carbon operator overloads into C++",
       "status": "PASS",
       "detail": "",
@@ -2173,7 +2181,8 @@
       "status": "PASS",
       "gap_status": "PARTIAL",
       "programs": [
-        "interop/cpp_operator_export.carbon"
+        "interop/cpp_operator_export.carbon",
+        "interop/cpp_operator_export_compare.carbon"
       ]
     },
     "Type system: Sum types (discriminated unions)": {

@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-21T19:03:11.937127+00:00",
+  "generated": "2026-12-21T21:05:42.941694+00:00",
   "toolchain": "/home/runner/work/_temp/conformance-toolchain/carbon_toolchain-0.0.0-0.dev/lib/carbon/carbon-busybox",
   "extra_compile_args": [
     "--verify-llvm-ir"
   ],
-  "elapsed_seconds": 65.1,
+  "elapsed_seconds": 121.8,
   "totals": {
-    "PASS": 251,
+    "PASS": 252,
     "COMPILE-FAIL": 0,
     "LINK-FAIL": 0,
     "RUN-FAIL": 0,
     "OUTPUT-MISMATCH": 0,
     "DIFF-MISMATCH": 0,
-    "SKIP": 8
+    "SKIP": 7
   },
   "programs": [
     {
@@ -862,8 +862,8 @@
     {
       "path": "interop/cpp_concept_import_predicate.carbon",
       "bullet": "Generics: C++ interop \u2014 C++20 concepts <-> named predicates mapping",
-      "status": "SKIP",
-      "detail": "harness limitation, not a feature gap: `carbon compile` defaults the C++ importer to C++17 (probed on nightly 2026.07.19: `#if __cplusplus >= 202002L` is false, 201703L is picked), so the `concept` declaration below fails with: error: unknown type name 'concept' \u2014 it needs `--clang-arg=-std=c++20` (exactly what check/testdata/interop/cpp/template/concept.carbon passes via EXTRA-ARGS), and runner.py's fixed compile line (compile --output=... --output-last-input-only <file>) passes no clang args; this exact body was verified end-to-end by hand with that one flag added: compile + link + run prints 0 then 1 and exits 0 on this arbiter toolchain.",
+      "status": "PASS",
+      "detail": "",
       "differential": false,
       "external_build": false
     },
@@ -2335,7 +2335,7 @@
       ]
     },
     "Generics: C++ interop \u2014 C++20 concepts <-> named predicates mapping": {
-      "status": "SKIP",
+      "status": "PASS",
       "gap_status": "PARTIAL",
       "programs": [
         "interop/cpp_concept_export_predicate.carbon",

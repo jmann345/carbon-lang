@@ -16,13 +16,13 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 class Ramp {
-  var base: i32;
-  fn Make(n: i32) -> Ramp { return {.base = n}; }
+  var start: i32;
+  fn Make(n: i32) -> Ramp { return {.start = n}; }
 }
 
 //@dump-sem-ir-begin
 impl Ramp as Core.IndexWith(i32) where .ElementType = i32 {
-  fn At(self, i: i32) -> i32 { return self.base + i; }
+  fn At(self, i: i32) -> i32 { return self.start + i; }
 }
 //@dump-sem-ir-end
 
@@ -43,15 +43,15 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 class Ramp {
-  var base: i32;
-  fn Make(n: i32) -> Ramp { return {.base = n}; }
+  var start: i32;
+  fn Make(n: i32) -> Ramp { return {.start = n}; }
 }
 
 impl Ramp as Core.IndexWith(i32) where .ElementType = i32 {
-  fn At(self, i: i32) -> i32 { return self.base + i; }
+  fn At(self, i: i32) -> i32 { return self.start + i; }
 }
 impl Ramp as Core.IndexWith(bool) where .ElementType = bool {
-  fn At(self, b: bool) -> bool { return b; }
+  fn At(unused self, b: bool) -> bool { return b; }
 }
 
 inline Cpp '''
@@ -71,12 +71,12 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 class Ramp {
-  var base: i32;
-  fn Make(n: i32) -> Ramp { return {.base = n}; }
+  var start: i32;
+  fn Make(n: i32) -> Ramp { return {.start = n}; }
 }
 
 impl Ramp as Core.IndexWith(i32) where .ElementType = i32 {
-  fn At(self, i: i32) -> i32 { return self.base + i; }
+  fn At(self, i: i32) -> i32 { return self.start + i; }
 }
 
 inline Cpp '''
@@ -101,12 +101,12 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 base class Ramp {
-  var base: i32;
-  fn Make(n: i32) -> Ramp { return {.base = n}; }
+  var start: i32;
+  fn Make(n: i32) -> Ramp { return {.start = n}; }
 }
 
 impl Ramp as Core.IndexWith(i32) where .ElementType = i32 {
-  fn At(self, i: i32) -> i32 { return self.base + i; }
+  fn At(self, i: i32) -> i32 { return self.start + i; }
 }
 
 inline Cpp '''
@@ -135,12 +135,12 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 class Ramp {
-  var base: i32;
-  fn Make(n: i32) -> Ramp { return {.base = n}; }
+  var start: i32;
+  fn Make(n: i32) -> Ramp { return {.start = n}; }
 }
 
 impl Ramp as Core.IndexWith(i32) where .ElementType = i32 {
-  fn At(self, i: i32) -> i32 { return self.base + i; }
+  fn At(self, i: i32) -> i32 { return self.start + i; }
 }
 
 // `At` returns its element by value, so C++ cannot assign through it.
@@ -157,19 +157,20 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 class Cell {
-  var value: i32;
-  fn Make(n: i32) -> Cell { return {.value = n}; }
+  var ptr: i32*;
+  fn Make(p: i32*) -> Cell { return {.ptr = p}; }
 }
 
 // Only `IndirectIndexWith`; the `IndexWith` that the prelude gives it is a
 // generic impl, which is not exported.
 impl Cell as Core.IndirectIndexWith(i32) where .ElementType = i32 {
-  fn Ref(self, unused i: i32) -> ref i32 { return self.value; }
+  fn Ref(self, unused i: i32) -> ref i32 { return *self.ptr; }
 }
 
 inline Cpp '''
 inline int IndexCellInCpp() {
-  Carbon::Cell c = Carbon::Cell::Make(1);
+  int n = 1;
+  Carbon::Cell c = Carbon::Cell::Make(&n);
   return c[0];
 }
 ''';
@@ -180,8 +181,8 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 class Ramp {
-  var base: i32;
-  fn Make(n: i32) -> Ramp { return {.base = n}; }
+  var start: i32;
+  fn Make(n: i32) -> Ramp { return {.start = n}; }
 }
 
 inline Cpp '''

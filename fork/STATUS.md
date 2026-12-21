@@ -34,10 +34,10 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 167 `dev/scoreboard-after-166` | Refresh the tracked scoreboard and this file after PR 166 | Review pending |
+| PR 168 `dev/cpp-export-compound-assign` | Export Carbon compound assignment impls (`AddAssignWith` and its nine siblings) as C++ member operators, continuing PR 84 | Design Gate APPROVE (comment 7902825014); Code Review round 1 REVISE (comment 7903720206), holdout test and three small fixes added |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
-165 and 166 (merge commits in `git log --first-parent trunk`). The 14 pull
+and 165 to 167 (merge commits in `git log --first-parent trunk`). The 14 pull
 requests opened from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were
 closed unmerged on 2026-12-15, past the 168-hour age cap; work still wanted is
 cut again under the caps (action 6). PR 116 (closed 2026-12-15) and PR 117
@@ -91,9 +91,9 @@ redone as PR 151.
     macOS job gets a runner.
 5.  **Root blockers (nothing out of scope, R1):**
     -   Exporting Carbon operator overloads to C++ (`W-054`, PARTIAL since
-        PR 157 exported binary operators and PR 166 comparisons): compound
-        and unary operators, `[]`, non-member operators, and default members
-        such as `!=` remain.
+        PR 157 exported binary operators, PR 166 comparisons and PR 168
+        compound assignment): unary operators, `[]`, non-member operators, and
+        default members such as `!=` remain.
     -   Fresh post-`bound` safe-Carbon design (`F-013`): resolve or isolate the
         C++-boundary aliasing policy cleanly behind a modular boundary.
     -   C++ interop depth: open overload sets beyond ADL `swap` (the
@@ -135,7 +135,7 @@ redone as PR 151.
         interfaces stay open.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`);
         binary operators landed as PR 157 (F-035), comparisons as PR 166
-        (F-037).
+        (F-037), compound assignment as PR 168 (F-038).
     -   PR 85: exporting non-type integer and `bool` generic parameters to C++
         templates; functions landed as PR 161 (F-036), classes open.
     -   PR 86: exporting Carbon interfaces and constraints as C++20 concepts.

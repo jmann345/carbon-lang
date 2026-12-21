@@ -569,3 +569,22 @@ deliberations are archived in git history at commit `cb7821735`.
     C++ operator wins over the reversed export. Pinned in
     `export_comparison.carbon`.
 -   Prune when upstream exports operators: adopt upstream's form.
+
+### F-038: Carbon compound assignment impls are C++ member operators (2026-12-21)
+
+-   Shipping default: `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=` and
+    `>>=` export the `Op` of `Core.AddAssignWith` and its nine siblings under
+    F-035's rules (`BinaryOperatorMembers` in
+    `toolchain/check/cpp/operators.cpp`, PR 168). The export is the impl's own
+    signature: `ref self` makes it a non-`const`, `&`-qualified member, and its
+    result is `void`, where C++ convention returns `T&`. So C++ rejects it on a
+    `const` object or a prvalue (`no viable overloaded '+='`), and chaining
+    `(m += 1) += 2` or using the result `int r = (m += 2)` is a C++ error.
+-   Carbon's own lookups for a Carbon `Self` model the object as a value, which
+    the `&`-qualified export does not accept, so they never select a compound
+    export: with `impl Meters as AddAssignWith(Cpp.X)`, Carbon's `m += x` after
+    a C++ use calls the impl directly. A C++ class derived from an exported
+    Carbon class reaches the export through its base, so Carbon's `d += n` on
+    such a class calls the export; this is F-035's "impls reach a derived class
+    only beside a C++ operand". Pinned in `export_compound_assign.carbon`.
+-   Prune when upstream exports operators: adopt upstream's form.

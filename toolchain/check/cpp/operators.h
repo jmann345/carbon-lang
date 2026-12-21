@@ -87,7 +87,8 @@ struct CoreOperatorMember {
 };
 
 // Returns the `Core` interface member that implements the C++ binary
-// arithmetic, bitwise, shift or comparison operator `op_kind`, if there is one.
+// arithmetic, bitwise, shift, comparison or compound assignment operator
+// `op_kind`, if there is one.
 auto GetCoreBinaryOperatorMember(clang::OverloadedOperatorKind op_kind)
     -> std::optional<CoreOperatorMember>;
 

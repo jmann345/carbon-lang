@@ -87,10 +87,10 @@ inline Cpp '''
 void CallSmall() { Carbon::Small<300>(); }
 ''';
 
-// --- fail_todo_class_param.carbon
+// --- class_param.carbon
 library "[[@TEST_NAME]]";
 
-// A class with a non-type binding is not exported yet.
+// A class with a non-type binding is a C++ class template.
 
 import Cpp;
 

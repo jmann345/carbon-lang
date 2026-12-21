@@ -87,7 +87,7 @@ inline Cpp '''
 Carbon::IncompleteConcreteA incomplete_concrete_a;
 ''';
 
-// --- fail_todo_monomorphization_failure.carbon
+// --- fail_monomorphization_failure.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -96,8 +96,8 @@ class B(N: i32) {
   var a: array(i8, N);
 }
 
-// TODO: Once we allow this, we should produce an "invalid array bound" error
-// during monomorphization triggered by the C++ code.
+// The C++ use monomorphizes `B(-1)`, which Carbon diagnoses; the C++ class
+// stays incomplete.
 alias T = B(-1);
 
 inline Cpp '''

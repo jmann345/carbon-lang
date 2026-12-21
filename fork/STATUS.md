@@ -34,7 +34,7 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 177 `dev/scoreboard-after-176` | Refresh the tracked scoreboard and this file after PR 176 | Review pending |
+| PR 178 `dev/cpp-export-facet-concept` | Export Carbon interfaces and named constraints to C++20 as concepts (PR 86's second slice) | Design Gate pending |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
 and 165 to 176 (merge commits in `git log --first-parent trunk`). The 14 pull

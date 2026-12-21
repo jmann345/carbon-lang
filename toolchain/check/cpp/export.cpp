@@ -2622,7 +2622,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
         names_it == members.end()) {
       continue;
     }
-    const auto& [member, interface_name_id, op_name_id] = *names_it;
+    const auto& member = names_it->member;
     // Only impls in this IR or in the class's own IR are exported, so the
     // result does not depend on which other impls happen to be imported.
     auto impl_ir =
@@ -2641,7 +2641,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     SemIR::LocId loc_id(impl.definition_id.has_value() ? impl.definition_id
                                                        : impl.latest_decl_id());
     auto op_lookup = LookupNameInExactScope(
-        context, loc_id, op_name_id, interface.scope_with_self_id,
+        context, loc_id, names_it->op_name_id, interface.scope_with_self_id,
         context.name_scopes().Get(interface.scope_with_self_id));
     auto assoc_entity = op_lookup.is_found()
                             ? context.insts().TryGetAs<SemIR::AssociatedEntity>(

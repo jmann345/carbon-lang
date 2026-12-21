@@ -34,7 +34,7 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 170 `dev/cpp-export-unary` | Export Carbon `Negate`, `BitComplement`, `Inc` and `Dec` impls as C++ member operators, continuing PR 84 | Design Gate pending |
+| PR 170 `dev/cpp-export-unary` | Export Carbon `Negate`, `BitComplement`, `Inc` and `Dec` impls as C++ member operators, continuing PR 84 | Design Gate APPROVE (comment 7907661441); Code Review round 1 REVISE (comment 7909258037), holdout test and small fixes added |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
 and 165 to 168 (merge commits in `git log --first-parent trunk`). The 14 pull

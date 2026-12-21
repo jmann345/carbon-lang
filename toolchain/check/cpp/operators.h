@@ -6,7 +6,6 @@
 #define CARBON_TOOLCHAIN_CHECK_CPP_OPERATORS_H_
 
 #include <cstdint>
-#include <optional>
 
 #include "clang/Basic/OperatorKinds.h"
 #include "llvm/ADT/SmallVector.h"

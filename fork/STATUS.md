@@ -22,8 +22,8 @@ Last updated: 2026-12-21
 | Authoritative CI gate | GitHub-hosted `.github/workflows/fork_ci.yaml` (`Gate Result`); it is the only active workflow, the other 14 are `disabled_manually` (API, 2026-12-14) |
 | Branch protection (`trunk`) | Ruleset enabled (API, 2026-12-14): `Gate Result` required on an up-to-date branch, merge commits only, no deletion, no force push |
 | Pull-request policy | The size, age and in-flight caps of rulebook R4, checked by the lint job with the base revision's `fork/ci/check_pr_policy.py` |
-| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `249 PASS / 0 FAIL / 8 SKIP` over 257 programs, from the gate run `50784471373` on the head `e558586a3` of PR 170, whose tree `trunk` `bc58aeb55` merged unchanged (Bazel job `156719435695`, generated 2026-12-21T11:15:12Z, SHA-256 `35c78674…`), read from the job log; the change since the last refresh is PR 170's new program `interop/cpp_operator_export_unary.carbon`, which passes |
-| Measured on `trunk` `bc58aeb55` | `249 PASS / 0 FAIL / 8 SKIP` over 257 programs and 95 of 95 Bazel tests, in the gate run `50784471373` on the same tree (job `156719435695`, 2026-12-21); 52 of 56 gap-analysis bullets PASS |
+| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `250 PASS / 0 FAIL / 8 SKIP` over 258 programs, from the gate run `50818446570` on the head `d612a440e` of PR 172, whose merge into `b699a6f50` is the merge `trunk` `689606d76` records (Bazel job `156835342619`, generated 2026-12-21T14:31:19Z, SHA-256 `fccf5a5f…`), read from the job log; the change since the last refresh is PR 172's new program `interop/cpp_operator_export_subscript.carbon`, which passes |
+| Measured on `trunk` `689606d76` | `250 PASS / 0 FAIL / 8 SKIP` over 258 programs and 95 of 95 Bazel tests, in the gate run `50818446570` on the same merge (job `156835342619`, 2026-12-21); 52 of 56 gap-analysis bullets PASS |
 | `deep-verify`, Linux | Green in run `49494340309` on `trunk` `9cd3a1c47` (job `152368466815`, 2026-12-15): ASan 88 of 88 tests, `-c opt` 55 of 55 tests, `--optimize=speed` conformance `229 / 0 / 14` |
 | `deep-verify`, macOS | Green in run `49229241459` on `trunk` `1e8949210`, the merge of PR 99 (job `151449003558`, 52 of 52 tests, 2026-12-14). No later `trunk` commit is measured: the macOS job got no hosted runner in run `49242727170` (two attempts), in run `49260265373` on `trunk` `6be1c8418` (job `151552205060`, cancelled) and in run `49494340309` on `trunk` `9cd3a1c47` (job `152368467406`, cancelled after 15 minutes with no step run) |
 | `autoupdate` | In use on pull-request branches. Since PR 108 (`5d09cf0bf`) the job also prints the patch, gzip-compressed and base64-encoded with its SHA-256, into the job log, and the Bazel job prints the scoreboard the same way, so a session that cannot download artifacts reads them from `actions/jobs/<id>/logs` (`fork/process.md`). The author applies the patch unedited |
@@ -34,10 +34,10 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 172 `dev/cpp-export-subscript` | Export Carbon `IndexWith` impls to C++ as `operator[]` (`W-054`, PR 84's next slice) | Design Gate APPROVE (comment 7912549758); Code Review round 1 REVISE (comment 7914332603), holdout test and record fix added |
+| PR 173 `dev/scoreboard-after-172` | Refresh the tracked scoreboard and this file after PR 172 | Review pending |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
-and 165 to 170 (merge commits in `git log --first-parent trunk`). The 14 pull
+and 165 to 172 (merge commits in `git log --first-parent trunk`). The 14 pull
 requests opened from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were
 closed unmerged on 2026-12-15, past the 168-hour age cap; work still wanted is
 cut again under the caps (action 6). PR 116 (closed 2026-12-15) and PR 117

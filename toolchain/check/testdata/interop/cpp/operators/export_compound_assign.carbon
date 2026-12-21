@@ -329,11 +329,11 @@ inline void AddWithoutImpl() {
 // CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %m.ref.loc35: ref %Meters = name_ref m, %m
+// CHECK:STDOUT:   %m.ref.loc26: ref %Meters = name_ref m, %m
 // CHECK:STDOUT:   %n.ref: %i32 = name_ref n, %n
-// CHECK:STDOUT:   %impl.elem0.loc35: %.64d = impl_witness_access constants.%AddAssignWith.impl_witness.02d, element0 [concrete = constants.%Meters.as.AddAssignWith.impl.Op]
-// CHECK:STDOUT:   %bound_method.loc35: <bound method> = bound_method %m.ref.loc35, %impl.elem0.loc35
-// CHECK:STDOUT:   %Meters.as.AddAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc35(%m.ref.loc35, %n.ref)
+// CHECK:STDOUT:   %impl.elem0.loc26: %.64d = impl_witness_access constants.%AddAssignWith.impl_witness.02d, element0 [concrete = constants.%Meters.as.AddAssignWith.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc26: <bound method> = bound_method %m.ref.loc26, %impl.elem0.loc26
+// CHECK:STDOUT:   %Meters.as.AddAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc26(%m.ref.loc26, %n.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

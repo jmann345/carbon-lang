@@ -40,11 +40,12 @@
 
 namespace Carbon::Check {
 
-// The `Core` interface members that implement a C++ binary arithmetic,
-// bitwise, shift or comparison operator, which `GetClangOperatorKind` maps to
-// Clang operator kinds. `GetBuiltinOperatorInfo` separately maps `&`, `|`, `^`
-// and the six comparisons back to interfaces for builtin operators; it names
-// `OrderedWith` for `==` and `!=`, where this table names `EqWith`.
+// The `Core` interface members that implement a C++ binary arithmetic, bitwise,
+// shift, comparison or compound assignment operator, which
+// `GetClangOperatorKind` maps to Clang operator kinds. `GetBuiltinOperatorInfo`
+// separately maps `&`, `|`, `^` and the six comparisons back to interfaces for
+// builtin operators; it names `OrderedWith` for `==` and `!=`, where this table
+// names `EqWith`.
 static constexpr std::pair<CoreOperatorMember, clang::OverloadedOperatorKind>
     BinaryOperatorMembers[] = {
         {{CoreIdentifier::AddWith, CoreIdentifier::Op}, clang::OO_Plus},

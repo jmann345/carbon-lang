@@ -92,13 +92,6 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+7]]:1
-// CHECK:STDERR: ->     │ class B(N: i32) {
-// CHECK:STDERR:        · ━━━━━┳━━━━━━━━━━━
-// CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO: `binding maps to a non-type template parameter`
-// CHECK:STDERR:        ·         ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 class B(N: i32) {
   var a: array(i8, N);
 }
@@ -108,17 +101,30 @@ class B(N: i32) {
 alias T = B(-1);
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+26]]:12
+// CHECK:STDERR:        │   var a: array(i8, N);
+// CHECK:STDERR:        ·          ┬───────────
+// CHECK:STDERR:        ·          ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
+// CHECK:STDERR:        ·             │ `array(i8, -1)`
+// CHECK:STDERR:        ·             │ [IncompleteTypeInMonomorphization]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ Carbon::T t;
-// CHECK:STDERR:        · ┳
-// CHECK:STDERR:        · ┗━━┫ error: semantics TODO: `interop with unsupported type` [SemanticsTodo]
+// CHECK:STDERR:        ·            ┳
+// CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `B(-1)`
+// CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ min_prelude/parts/array.carbon
+// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
+// CHECK:STDERR:        ·                      ──────┬──────
+// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
+// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+7]]:9
-// CHECK:STDERR: ->     │ Carbon::T t;
-// CHECK:STDERR:        · ───────╴╻
-// CHECK:STDERR:        ·         ┗━━┫ error: no type named 'T' in namespace 'Carbon'
-// CHECK:STDERR:        ·            ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE-27]]:7
+// CHECK:STDERR: ->     │   var a: array(i8, N);
+// CHECK:STDERR:        ·       ━━━━━━━┳━━━━━━━
+// CHECK:STDERR:        ·              ┗━━┫ error: semantics TODO: `failed to map Carbon type to C++`
+// CHECK:STDERR:        ·                 ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 Carbon::T t;

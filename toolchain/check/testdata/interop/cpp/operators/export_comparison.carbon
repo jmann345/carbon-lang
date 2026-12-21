@@ -181,6 +181,138 @@ inline bool LessInCpp() {
 }
 ''';
 
+
+// --- fail_cpp_left_operand_reversed.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct X { int v; };
+inline X MakeX(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.EqWith(Cpp.X) {
+  fn Equal(self, x: Cpp.X) -> bool { return self.value == x.v; }
+  fn NotEqual(self, x: Cpp.X) -> bool { return self.value != x.v; }
+}
+
+inline Cpp '''
+inline bool SameInCpp(int a) {
+  return Carbon::Meters::Make(a) == MakeX(a);
+}
+''';
+
+// With the C++ operand on the left, C++20 can only answer `x == m` with the
+// reversed export, and `x != m` with the reversed and rewritten export.
+fn Check() -> bool {
+  let m: Meters = Meters.Make(1);
+  let x: Cpp.X = Cpp.MakeX(1);
+  // CHECK:STDERR:        ╭─┤ fail_cpp_left_operand_reversed.carbon:[[@LINE+21]]:31
+  // CHECK:STDERR: ->     │   return Cpp.SameInCpp(1) and x == m and not (x != m);
+  // CHECK:STDERR:        ·                               ┳━━━━━
+  // CHECK:STDERR:        ·                               ┗━━┫ error: cannot access member of interface
+  // CHECK:STDERR:        ·                                  ┃        `Core.EqWith(Meters)` in type `Cpp.X`
+  // CHECK:STDERR:        ·                                  ┃        that does not implement that interface
+  // CHECK:STDERR:        ·                                  ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_cpp_left_operand_reversed.carbon:[[@LINE+12]]:47
+  // CHECK:STDERR: ->     │   return Cpp.SameInCpp(1) and x == m and not (x != m);
+  // CHECK:STDERR:        ·                                               ┳━━━━━
+  // CHECK:STDERR:        ·                                               ┗━━┫ error: cannot access member
+  // CHECK:STDERR:        ·                                                  ┃        of interface
+  // CHECK:STDERR:        ·                                                  ┃        `Core.EqWith(Meters)`
+  // CHECK:STDERR:        ·                                                  ┃        in type `Cpp.X` that
+  // CHECK:STDERR:        ·                                                  ┃        does not implement
+  // CHECK:STDERR:        ·                                                  ┃        that interface
+  // CHECK:STDERR:        ·                                                  ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return Cpp.SameInCpp(1) and x == m and not (x != m);
+}
+
+// --- cpp_left_operand_cpp_operator.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct X { int v; };
+inline X MakeX(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.EqWith(Cpp.X) {
+  fn Equal(self, x: Cpp.X) -> bool { return self.value == x.v; }
+  fn NotEqual(self, x: Cpp.X) -> bool { return self.value != x.v; }
+}
+
+inline Cpp '''
+inline bool operator==(const X& x, const Carbon::Meters& m) {
+  return x.v == m.value;
+}
+inline bool SameInCpp(int a) {
+  return Carbon::Meters::Make(a) == MakeX(a);
+}
+''';
+
+// C++ prefers its own `operator==` over the reversed export, so Carbon's
+// `x == m` calls the C++ operator.
+fn Check() -> bool {
+  let m: Meters = Meters.Make(1);
+  let x: Cpp.X = Cpp.MakeX(1);
+  //@dump-sem-ir-begin
+  let same: bool = x == m;
+  //@dump-sem-ir-end
+  return Cpp.SameInCpp(1) and same;
+}
+
+// --- fail_cpp_derived_left_operand_reversed.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct X { int v; };
+struct D : X {};
+inline D MakeD(int v) { return {{v}}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.EqWith(Cpp.X) {
+  fn Equal(self, x: Cpp.X) -> bool { return self.value == x.v; }
+  fn NotEqual(self, x: Cpp.X) -> bool { return self.value != x.v; }
+}
+
+// The reversed export needs a derived-to-base conversion for `d`.
+fn Check() -> bool {
+  let m: Meters = Meters.Make(1);
+  let d: Cpp.D = Cpp.MakeD(1);
+  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_derived_left_operand_reversed.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR: ->     │   return d == m;
+  // CHECK:STDERR:        ·          ┳━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot access member of interface `Core.EqWith(Meters)` in
+  // CHECK:STDERR:        ·             ┃        type `Cpp.D` that does not implement that interface
+  // CHECK:STDERR:        ·             ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return d == m;
+}
+
 // CHECK:STDOUT: --- default_not_equal.carbon = $default_not_equal
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -469,65 +601,3 @@ inline bool LessInCpp() {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-
-// --- fail_cpp_left_operand_reversed.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-inline Cpp '''
-struct X { int v; };
-inline X MakeX(int v) { return {v}; }
-''';
-
-class Meters {
-  var value: i32;
-  fn Make(n: i32) -> Meters { return {.value = n}; }
-}
-
-impl Meters as Core.EqWith(Cpp.X) {
-  fn Equal(self, x: Cpp.X) -> bool { return self.value == x.v; }
-  fn NotEqual(self, x: Cpp.X) -> bool { return self.value != x.v; }
-}
-
-inline Cpp '''
-inline bool SameInCpp(int a) {
-  return Carbon::Meters::Make(a) == MakeX(a);
-}
-''';
-
-// With the C++ operand on the left, C++20 can only answer `x == m` with the
-// reversed export, and `x != m` with the reversed and rewritten export.
-fn Check() -> bool {
-  let m: Meters = Meters.Make(1);
-  let x: Cpp.X = Cpp.MakeX(1);
-  return Cpp.SameInCpp(1) and x == m and not (x != m);
-}
-
-// --- fail_todo_cpp_derived_left_operand_reversed.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-inline Cpp '''
-struct X { int v; };
-struct D : X {};
-inline D MakeD(int v) { return {{v}}; }
-''';
-
-class Meters {
-  var value: i32;
-  fn Make(n: i32) -> Meters { return {.value = n}; }
-}
-
-impl Meters as Core.EqWith(Cpp.X) {
-  fn Equal(self, x: Cpp.X) -> bool { return self.value == x.v; }
-  fn NotEqual(self, x: Cpp.X) -> bool { return self.value != x.v; }
-}
-
-// The reversed export needs a derived-to-base conversion for `d`.
-fn Check() -> bool {
-  let m: Meters = Meters.Make(1);
-  let d: Cpp.D = Cpp.MakeD(1);
-  return d == m;
-}

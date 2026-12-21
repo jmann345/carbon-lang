@@ -807,7 +807,8 @@ The toolchain reports
 ``semantics TODO: `binding maps to a non-type template parameter` `` (fork work
 item W-044). A Carbon function with a `template` parameter cannot yet be
 called from C++: the call stops the compiler (fork work item W-191). Carbon
-operator implementations are not exported as C++ operators
+binary and comparison operator implementations are exported as C++ member
+operators
 ([The operator interoperability model](#the-operator-interoperability-model)),
 and inheritance across the boundary is described in
 [Accessing C++ classes, structs, and members](#accessing-c-classes-structs-and-members).
@@ -1176,12 +1177,12 @@ functions. The [language overview](../README.md#operator-overloading-1)
 describes a mapping in both directions: a C++ operator overload makes the type
 usable with the corresponding Carbon operator, and a Carbon interface
 implementation makes the C++ operator available. The 0.1 toolchain implements
-the first direction: a Carbon operator expression with a C++ operand looks up
-the C++ operator functions, members and non-members, and resolves among them
-with C++ overload resolution (proposal 6254, "Operator calls"). Imported this
-way are the binary arithmetic, bitwise, shift, and relational operators, `==`
-and `!=`, simple and compound assignment, indexing, unary `-`, prefix `++` and
-`--`, and `^x` for C++'s `operator~` (pinned by
+the first direction and part of the second: a Carbon operator expression with a
+C++ operand looks up the C++ operator functions, members and non-members, and
+resolves among them with C++ overload resolution (proposal 6254, "Operator
+calls"). Imported this way are the binary arithmetic, bitwise, shift, and
+relational operators, `==` and `!=`, simple and compound assignment, indexing,
+unary `-`, prefix `++` and `--`, and `^x` for C++'s `operator~` (pinned by
 `toolchain/check/testdata/interop/cpp/operators/`).
 
 ```carbon
@@ -1280,8 +1281,9 @@ fn Run() -> i32 {
 }
 ```
 
-The program prints `42`. In the other direction, a Carbon class's binary
-operator impls are C++ member operators, with the limits of fork decision F-035.
+The program prints `42`. In the other direction, a Carbon class's binary and
+comparison operator impls are C++ member operators, with the limits of fork
+decisions F-035 and F-037.
 
 ## References
 

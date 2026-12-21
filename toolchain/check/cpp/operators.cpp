@@ -40,29 +40,42 @@
 
 namespace Carbon::Check {
 
-// The `Core` interfaces whose `Op` implements a C++ binary arithmetic, bitwise
-// or shift operator, which `GetClangOperatorKind` maps to Clang operator kinds.
-// `GetBuiltinOperatorInfo` separately maps `&`, `|` and `^` back to their
-// interfaces for builtin enum operators.
-static constexpr std::pair<CoreIdentifier, clang::OverloadedOperatorKind>
-    BinaryOperatorInterfaces[] = {
-        {CoreIdentifier::AddWith, clang::OO_Plus},
-        {CoreIdentifier::SubWith, clang::OO_Minus},
-        {CoreIdentifier::MulWith, clang::OO_Star},
-        {CoreIdentifier::DivWith, clang::OO_Slash},
-        {CoreIdentifier::ModWith, clang::OO_Percent},
-        {CoreIdentifier::BitAndWith, clang::OO_Amp},
-        {CoreIdentifier::BitOrWith, clang::OO_Pipe},
-        {CoreIdentifier::BitXorWith, clang::OO_Caret},
-        {CoreIdentifier::LeftShiftWith, clang::OO_LessLess},
-        {CoreIdentifier::RightShiftWith, clang::OO_GreaterGreater},
+// The `Core` interface members that implement a C++ binary arithmetic,
+// bitwise, shift or comparison operator, which `GetClangOperatorKind` maps to
+// Clang operator kinds. `GetBuiltinOperatorInfo` separately maps `&`, `|`, `^`
+// and the six comparisons back to interfaces for builtin operators; it names
+// `OrderedWith` for `==` and `!=`, where this table names `EqWith`.
+static constexpr std::pair<CoreOperatorMember, clang::OverloadedOperatorKind>
+    BinaryOperatorMembers[] = {
+        {{CoreIdentifier::AddWith, CoreIdentifier::Op}, clang::OO_Plus},
+        {{CoreIdentifier::SubWith, CoreIdentifier::Op}, clang::OO_Minus},
+        {{CoreIdentifier::MulWith, CoreIdentifier::Op}, clang::OO_Star},
+        {{CoreIdentifier::DivWith, CoreIdentifier::Op}, clang::OO_Slash},
+        {{CoreIdentifier::ModWith, CoreIdentifier::Op}, clang::OO_Percent},
+        {{CoreIdentifier::BitAndWith, CoreIdentifier::Op}, clang::OO_Amp},
+        {{CoreIdentifier::BitOrWith, CoreIdentifier::Op}, clang::OO_Pipe},
+        {{CoreIdentifier::BitXorWith, CoreIdentifier::Op}, clang::OO_Caret},
+        {{CoreIdentifier::LeftShiftWith, CoreIdentifier::Op},
+         clang::OO_LessLess},
+        {{CoreIdentifier::RightShiftWith, CoreIdentifier::Op},
+         clang::OO_GreaterGreater},
+        {{CoreIdentifier::EqWith, CoreIdentifier::Equal}, clang::OO_EqualEqual},
+        {{CoreIdentifier::EqWith, CoreIdentifier::NotEqual},
+         clang::OO_ExclaimEqual},
+        {{CoreIdentifier::OrderedWith, CoreIdentifier::Less}, clang::OO_Less},
+        {{CoreIdentifier::OrderedWith, CoreIdentifier::LessOrEquivalent},
+         clang::OO_LessEqual},
+        {{CoreIdentifier::OrderedWith, CoreIdentifier::Greater},
+         clang::OO_Greater},
+        {{CoreIdentifier::OrderedWith, CoreIdentifier::GreaterOrEquivalent},
+         clang::OO_GreaterEqual},
 };
 
-auto GetCoreBinaryOperatorInterface(clang::OverloadedOperatorKind op_kind)
-    -> std::optional<CoreIdentifier> {
-  for (auto [interface_name, kind] : BinaryOperatorInterfaces) {
+auto GetCoreBinaryOperatorMember(clang::OverloadedOperatorKind op_kind)
+    -> std::optional<CoreOperatorMember> {
+  for (auto [member, kind] : BinaryOperatorMembers) {
     if (kind == op_kind) {
-      return interface_name;
+      return member;
     }
   }
   return std::nullopt;
@@ -73,9 +86,8 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
                                  CoreIdentifier interface_name,
                                  CoreIdentifier op_name)
     -> std::optional<clang::OverloadedOperatorKind> {
-  for (auto [binary_interface, kind] : BinaryOperatorInterfaces) {
-    if (binary_interface == interface_name) {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
+  for (auto [member, kind] : BinaryOperatorMembers) {
+    if (member.interface_name == interface_name && member.op_name == op_name) {
       return kind;
     }
   }
@@ -116,8 +128,8 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
       return clang::OO_Tilde;
     }
 
-    // The ten binary arithmetic, bitwise and shift interfaces are mapped by
-    // `BinaryOperatorInterfaces`, before this `switch`.
+    // The binary arithmetic, bitwise, shift and comparison interfaces are
+    // mapped by `BinaryOperatorMembers`, before this `switch`.
 
     // Assignment.
     case CoreIdentifier::AssignWith: {
@@ -170,29 +182,6 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
     case CoreIdentifier::RightShiftAssignWith: {
       CARBON_CHECK(op_name == CoreIdentifier::Op);
       return clang::OO_GreaterGreaterEqual;
-    }
-
-    // Relational operators.
-    case CoreIdentifier::EqWith: {
-      if (op_name == CoreIdentifier::Equal) {
-        return clang::OO_EqualEqual;
-      }
-      CARBON_CHECK(op_name == CoreIdentifier::NotEqual);
-      return clang::OO_ExclaimEqual;
-    }
-    case CoreIdentifier::OrderedWith: {
-      switch (op_name) {
-        case CoreIdentifier::Less:
-          return clang::OO_Less;
-        case CoreIdentifier::Greater:
-          return clang::OO_Greater;
-        case CoreIdentifier::LessOrEquivalent:
-          return clang::OO_LessEqual;
-        case CoreIdentifier::GreaterOrEquivalent:
-          return clang::OO_GreaterEqual;
-        default:
-          CARBON_FATAL("Unexpected OrderedWith op `{0}`", op_name);
-      }
     }
 
     // Array indexing.

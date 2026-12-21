@@ -538,3 +538,24 @@ deliberations are archived in git history at commit `cb7821735`.
     layout is invalid, such as `array(i8, N)` with `N` of -1, would reach
     Clang's code generation.
 -   Prune when upstream exports non-type parameters: adopt upstream's form.
+
+### F-037: Carbon comparison impls are C++ member operators (2026-12-21)
+
+-   Shipping default: `==` and `!=` export the `Equal` and `NotEqual` members
+    of `Core.EqWith` impls, and `<`, `<=`, `>`, `>=` the `Less`,
+    `LessOrEquivalent`, `Greater` and `GreaterOrEquivalent` members of
+    `Core.OrderedWith` impls, under F-035's rules (`BinaryOperatorMembers` in
+    `toolchain/check/cpp/operators.cpp`, PR 166). Thunk names get
+    `.<interface>.<member>.<fingerprint>` for these members.
+-   A member that an impl takes from the interface's `default fn` is not
+    exported, because a thunk cannot yet call it with its own specific; today
+    that is `EqWith.NotEqual`. C++20 then rewrites `a != b` to `!(a == b)`, and
+    under Clang's default standard `a != b` is an error. Once the prelude makes
+    `OrderedWith`'s members defaults over `Compare`, as the design says, an
+    ordered operator that an impl does not write is not exported either.
+-   Carbon does not use an export that C++20 reaches only reversed or
+    rewritten: with `impl Meters as EqWith(Cpp.X)`, Carbon's `x == m` and
+    `x != m`, also for a C++ class derived from `X`, report that the C++ type
+    does not implement `EqWith(Meters)`. A C++ `operator==(X, Meters)` still
+    wins over the reversed export. Pinned in `export_comparison.carbon`.
+-   Prune when upstream exports operators: adopt upstream's form.

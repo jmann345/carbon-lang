@@ -302,7 +302,7 @@ impl Meters as Core.EqWith(Cpp.X) {
 fn Check() -> bool {
   let m: Meters = Meters.Make(1);
   let d: Cpp.D = Cpp.MakeD(1);
-  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_derived_left_operand_reversed.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR:        ╭─┤ fail_cpp_derived_left_operand_reversed.carbon:[[@LINE+8]]:10
   // CHECK:STDERR: ->     │   return d == m;
   // CHECK:STDERR:        ·          ┳━━━━━
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot access member of interface `Core.EqWith(Meters)` in
@@ -599,5 +599,86 @@ fn Check() -> bool {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc22_51.1)
 // CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- cpp_left_operand_cpp_operator.carbon = $cpp_left_operand_cpp_operator
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Meters: type = class_type @Meters [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
+// CHECK:STDOUT:   %X: type = class_type @X [concrete]
+// CHECK:STDOUT:   %ptr.ca1: type = ptr_type %X [concrete]
+// CHECK:STDOUT:   %same.patt: %pattern_type.831 = value_binding_pattern same [concrete]
+// CHECK:STDOUT:   %const.483: type = const_type %X [concrete]
+// CHECK:STDOUT:   %ptr.57c: type = ptr_type %const.483 [concrete]
+// CHECK:STDOUT:   %const.af0: type = const_type %Meters [concrete]
+// CHECK:STDOUT:   %ptr.36c: type = ptr_type %const.af0 [concrete]
+// CHECK:STDOUT:   %ptr.bb2: type = ptr_type bool [concrete]
+// CHECK:STDOUT:   %operator_EqualEqual__carbon_thunk.type: type = fn_type @operator_EqualEqual__carbon_thunk [concrete]
+// CHECK:STDOUT:   %operator_EqualEqual__carbon_thunk: %operator_EqualEqual__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.fc5: type = ptr_type %Meters [concrete]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.1: type = fn_type @SubobjectDestroy.WithSelf.Op.loc37 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.1: %SubobjectDestroy.WithSelf.Op.type.6870fd.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.1), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.a87: %SubobjectDestroy.type = facet_value bool, (%custom_witness.b80ef6.1) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.778: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.a87) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.e68: %Destroy.type = facet_value bool, (%DestroyImpl.impl_witness.778, %custom_witness.b80ef6.1) [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %operator_EqualEqual__carbon_thunk.decl: %operator_EqualEqual__carbon_thunk.type = fn_decl @operator_EqualEqual__carbon_thunk [concrete = constants.%operator_EqualEqual__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Check() -> out %return.param: bool {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %x.ref: %X = name_ref x, %x
+// CHECK:STDOUT:   %m.ref: %Meters = name_ref m, %m
+// CHECK:STDOUT:   %.loc35_20: ref %X = value_as_ref %x.ref
+// CHECK:STDOUT:   %addr.loc35_22.1: %ptr.ca1 = addr_of %.loc35_20
+// CHECK:STDOUT:   %.loc35_22.1: %ptr.57c = as_compatible %addr.loc35_22.1
+// CHECK:STDOUT:   %.loc35_22.2: %ptr.57c = converted %addr.loc35_22.1, %.loc35_22.1
+// CHECK:STDOUT:   %.loc35_25: ref %Meters = value_as_ref %m.ref
+// CHECK:STDOUT:   %addr.loc35_22.2: %ptr.fc5 = addr_of %.loc35_25
+// CHECK:STDOUT:   %.loc35_22.3: %ptr.36c = as_compatible %addr.loc35_22.2
+// CHECK:STDOUT:   %.loc35_22.4: %ptr.36c = converted %addr.loc35_22.2, %.loc35_22.3
+// CHECK:STDOUT:   %.loc35_22.5: ref bool = temporary_storage
+// CHECK:STDOUT:   %addr.loc35_22.3: %ptr.bb2 = addr_of %.loc35_22.5
+// CHECK:STDOUT:   %operator_EqualEqual__carbon_thunk.call: init %empty_tuple.type = call imports.%operator_EqualEqual__carbon_thunk.decl(%.loc35_22.2, %.loc35_22.4, %addr.loc35_22.3)
+// CHECK:STDOUT:   %.loc35_22.6: init bool to %.loc35_22.5 = mark_in_place_init %operator_EqualEqual__carbon_thunk.call
+// CHECK:STDOUT:   %.loc35_22.7: ref bool = temporary %.loc35_22.5, %.loc35_22.6
+// CHECK:STDOUT:   %.loc35_22.8: bool = acquire_value %.loc35_22.7
+// CHECK:STDOUT:   %.loc35_13: type = type_literal bool [concrete = bool]
+// CHECK:STDOUT:   %same: bool = wrapper_binding same, %.loc35_22.8
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %same.patt: %pattern_type.831 = value_binding_pattern same [concrete = constants.%same.patt]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:
+// CHECK:STDOUT: !and.rhs:
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:
+// CHECK:STDOUT: !and.result:
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %Destroy.facet.loc35_22.1: %Destroy.type = facet_value bool, (constants.%DestroyImpl.impl_witness.778, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e68]
+// CHECK:STDOUT:   %.loc35_22.9: %Destroy.type = converted bool, %Destroy.facet.loc35_22.1 [concrete = constants.%Destroy.facet.e68]
+// CHECK:STDOUT:   %Destroy.facet.loc35_22.2: %Destroy.type = facet_value bool, (constants.%DestroyImpl.impl_witness.778, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e68]
+// CHECK:STDOUT:   %.loc35_22.10: %Destroy.type = converted bool, %Destroy.facet.loc35_22.2 [concrete = constants.%Destroy.facet.e68]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %SelfDestruct.call.loc35: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc35_22.7)
+// CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

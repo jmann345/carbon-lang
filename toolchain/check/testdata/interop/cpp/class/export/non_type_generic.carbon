@@ -284,6 +284,181 @@ inline Cpp '''
 inline int SizeInCpp() { return sizeof(Carbon::BufNeg); }
 ''';
 
+
+// --- fail_negative_size_twice.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Buf(N: i32) {
+  var data: array(i8, N);
+}
+
+// The second use of the same failed specific is not diagnosed again by Carbon.
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_negative_size_twice.carbon:[[@LINE+34]]:52
+// CHECK:STDERR:        │   var data: array(i8, N);
+// CHECK:STDERR:        ·             ┬───────────
+// CHECK:STDERR:        ·             ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
+// CHECK:STDERR:        ·                │ `array(i8, -1)`
+// CHECK:STDERR:        ·                │ [IncompleteTypeInMonomorphization]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ inline int First() { return sizeof(Carbon::Buf<-1>); }
+// CHECK:STDERR:        ·                                                    ┳
+// CHECK:STDERR:        ·                                                    ┗━━┫ error: unable to
+// CHECK:STDERR:        ·                                                       ┃        monomorphize
+// CHECK:STDERR:        ·                                                       ┃        specific
+// CHECK:STDERR:        ·                                                       ┃        `Buf(-1)`
+// CHECK:STDERR:        ·                                                       ┃        [ResolvingSpecificHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
+// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
+// CHECK:STDERR:        ·                      ──────┬──────
+// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
+// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_negative_size_twice.carbon:[[@LINE+12]]:29
+// CHECK:STDERR:        │ class Buf(N: i32) {
+// CHECK:STDERR:        ·                   ┬
+// CHECK:STDERR:        ·                   ╰──┤ template is declared here [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ inline int First() { return sizeof(Carbon::Buf<-1>); }
+// CHECK:STDERR:        ·                             ┳
+// CHECK:STDERR:        ·                             ┗━━┫ error: implicit instantiation of undefined
+// CHECK:STDERR:        ·                                ┃        template 'Carbon::Main::Buf<-1>'
+// CHECK:STDERR:        ·                                ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+inline int First() { return sizeof(Carbon::Buf<-1>); }
+// CHECK:STDERR:        ╭─┤ fail_negative_size_twice.carbon:[[@LINE+12]]:30
+// CHECK:STDERR:        │ class Buf(N: i32) {
+// CHECK:STDERR:        ·                   ┬
+// CHECK:STDERR:        ·                   ╰──┤ template is declared here [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ inline int Second() { return sizeof(Carbon::Buf<-1>); }
+// CHECK:STDERR:        ·                              ┳
+// CHECK:STDERR:        ·                              ┗━━┫ error: implicit instantiation of undefined
+// CHECK:STDERR:        ·                                 ┃        template 'Carbon::Main::Buf<-1>'
+// CHECK:STDERR:        ·                                 ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+inline int Second() { return sizeof(Carbon::Buf<-1>); }
+''';
+
+// --- fail_todo_generic_function_takes_specific.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_function_takes_specific.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ class Buf(N: i32) {
+// CHECK:STDERR:        · ━━━━━━━━━┳━━━━━━━━━
+// CHECK:STDERR:        ·          ┗━━┫ error: semantics TODO: `failed to map specific value arg to C++`
+// CHECK:STDERR:        ·             ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class Buf(N: i32) {
+  var data: array(i32, N);
+}
+
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_function_takes_specific.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ fn First[M: i32](b: Buf(M)*) -> i32 { return b->data[0]; }
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                   ┗━━┫ error: semantics TODO: `failed to map Carbon type to C++`
+// CHECK:STDERR:        ·                      ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn First[M: i32](b: Buf(M)*) -> i32 { return b->data[0]; }
+
+inline Cpp '''
+inline int UseFirst() {
+  Carbon::Buf<2> b;
+  b.data[0] = 7;
+  // CHECK:STDERR:        ╭─┤ fail_todo_generic_function_takes_specific.carbon:[[@LINE+7]]:18
+  // CHECK:STDERR: ->     │   return Carbon::First<2>(&b);
+  // CHECK:STDERR:        ·                  ━━┳━━
+  // CHECK:STDERR:        ·                    ┗━━┫ error: no member named 'First' in namespace 'Carbon'
+  // CHECK:STDERR:        ·                       ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return Carbon::First<2>(&b);
+}
+''';
+
+// --- buf_lib.carbon
+library "buf_lib";
+
+class Buf(N: i32) {
+  var data: array(i8, N);
+}
+
+// --- other_library.carbon
+library "[[@TEST_NAME]]";
+
+import library "buf_lib";
+import Cpp;
+
+alias Buf2 = Buf(2);
+
+inline Cpp '''
+static_assert(sizeof(Carbon::Buf<3>) == 3);
+static_assert(sizeof(Carbon::Buf2) == 2);
+inline void SameInCpp() {
+  Carbon::Buf<2>* q = nullptr;
+  Carbon::Buf2* p = q;
+  (void)p;
+}
+''';
+
+// --- fail_other_library_negative_size.carbon
+library "[[@TEST_NAME]]";
+
+import library "buf_lib";
+import Cpp;
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_other_library_negative_size.carbon:[[@LINE+38]]:56
+// CHECK:STDERR: ->     │ inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
+// CHECK:STDERR:        ·                                                        ┳
+// CHECK:STDERR:        ·                                                        ┗━━┫ error: unable to
+// CHECK:STDERR:        ·                                                           ┃        monomorphize
+// CHECK:STDERR:        ·                                                           ┃        specific
+// CHECK:STDERR:        ·                                                           ┃        `Buf(-1)`
+// CHECK:STDERR:        ·                                                           ┃        [ResolvingSpecificHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ ╭── imported from: fail_other_library_negative_size.carbon [InImport]
+// CHECK:STDERR:        ├─┤ buf_lib.carbon
+// CHECK:STDERR:        │   var data: array(i8, N);
+// CHECK:STDERR:        ·             ┬───────────
+// CHECK:STDERR:        ·             ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
+// CHECK:STDERR:        ·                │ `array(i8, -1)`
+// CHECK:STDERR:        ·                │ [IncompleteTypeInMonomorphization]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ ╭── imported from: fail_other_library_negative_size.carbon [InImport]
+// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
+// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
+// CHECK:STDERR:        ·                      ──────┬──────
+// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
+// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_other_library_negative_size.carbon:[[@LINE+13]]:33
+// CHECK:STDERR: ->     │ inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
+// CHECK:STDERR:        ·                                 ┳
+// CHECK:STDERR:        ·                                 ┗━━┫ error: implicit instantiation of undefined
+// CHECK:STDERR:        ·                                    ┃        template 'Carbon::Main::Buf<-1>'
+// CHECK:STDERR:        ·                                    ┃        [CppInteropParseError]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ buf_lib.carbon
+// CHECK:STDERR:        │ class Buf(N: i32) {
+// CHECK:STDERR:        ·                   ┬
+// CHECK:STDERR:        ·                   ╰──┤ template is declared here [CppInteropParseNote]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
+''';
+
 // CHECK:STDOUT: --- carbon_passes_specific.carbon = $carbon_passes_specific
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -425,72 +600,3 @@ inline int SizeInCpp() { return sizeof(Carbon::BufNeg); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16(%self.param: ref %Optional.ae6) = "no_op";
 // CHECK:STDOUT:
-
-// --- fail_negative_size_twice.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-class Buf(N: i32) {
-  var data: array(i8, N);
-}
-
-// The second use of the same failed specific is not diagnosed again by Carbon.
-inline Cpp '''
-inline int First() { return sizeof(Carbon::Buf<-1>); }
-inline int Second() { return sizeof(Carbon::Buf<-1>); }
-''';
-
-// --- generic_function_takes_specific.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-class Buf(N: i32) {
-  var data: array(i32, N);
-}
-
-fn First[M: i32](b: Buf(M)*) -> i32 { return b->data[0]; }
-
-inline Cpp '''
-inline int UseFirst() {
-  Carbon::Buf<2> b;
-  b.data[0] = 7;
-  return Carbon::First<2>(&b);
-}
-''';
-
-// --- buf_lib.carbon
-library "buf_lib";
-
-class Buf(N: i32) {
-  var data: array(i8, N);
-}
-
-// --- other_library.carbon
-library "[[@TEST_NAME]]";
-
-import library "buf_lib";
-import Cpp;
-
-alias Buf2 = Buf(2);
-
-inline Cpp '''
-static_assert(sizeof(Carbon::Buf<3>) == 3);
-static_assert(sizeof(Carbon::Buf2) == 2);
-inline void SameInCpp() {
-  Carbon::Buf<2>* q = nullptr;
-  Carbon::Buf2* p = q;
-  (void)p;
-}
-''';
-
-// --- fail_other_library_negative_size.carbon
-library "[[@TEST_NAME]]";
-
-import library "buf_lib";
-import Cpp;
-
-inline Cpp '''
-inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
-''';

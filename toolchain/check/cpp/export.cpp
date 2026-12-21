@@ -417,6 +417,8 @@ static auto ExportClassSpecificToCpp(
       if (!cpp_type.isNull()) {
         value = MapConstantToAPValue(context, specific_arg_inst_id, cpp_type);
       }
+      // A symbolic argument, such as `M` in a generic function's parameter
+      // type `Buf(M)*`, has no value to map.
       if (!value || !value->isInt()) {
         context.TODO(loc_id, "failed to map specific value arg to C++");
         return nullptr;

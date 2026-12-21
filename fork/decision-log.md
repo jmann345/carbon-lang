@@ -553,9 +553,19 @@ deliberations are archived in git history at commit `cb7821735`.
     under Clang's default standard `a != b` is an error. Once the prelude makes
     `OrderedWith`'s members defaults over `Compare`, as the design says, an
     ordered operator that an impl does not write is not exported either.
--   Carbon does not use an export that C++20 reaches only reversed or
-    rewritten: with `impl Meters as EqWith(Cpp.X)`, Carbon's `x == m` and
-    `x != m`, also for a C++ class derived from `X`, report that the C++ type
-    does not implement `EqWith(Meters)`. A C++ `operator==(X, Meters)` still
-    wins over the reversed export. Pinned in `export_comparison.carbon`.
+-   An impl that writes `NotEqual` exports `operator!=` beside `operator==`, so
+    C++20 uses that `operator==` neither reversed nor rewritten, for C++ callers
+    and for Carbon's own C++ operator lookups alike. With only `Equal` written,
+    C++ uses the export reversed (`x == m` for `impl Meters as EqWith(Cpp.X)`)
+    and rewritten (`x != m`). Carbon's `x == m` and `x != m` then drop the
+    reversed winner, which needs no conversion, and Carbon's own lookup on
+    `Cpp.X` finds no impl; for `d == m` with `d` of a class derived from `X`,
+    the reversed winner needs a conversion and Carbon reports the TODO
+    `Rewriting operator== using operator== is not supported`. A reversed export
+    can also beat a C++ `operator==(const X&, const Meters&)` that Carbon called
+    before for `d == m` (`impl Meters as EqWith(Cpp.D)`); as with F-035's
+    identity winners, Carbon then uses its own lookup, which is on the other
+    operand and can never find the export's impl. With equal conversions, the
+    C++ operator wins over the reversed export. Pinned in
+    `export_comparison.carbon`.
 -   Prune when upstream exports operators: adopt upstream's form.

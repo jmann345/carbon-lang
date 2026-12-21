@@ -315,6 +315,183 @@ fn Check() -> bool {
   return d == m;
 }
 
+
+// --- fail_cpp_left_operand_reversed_equal_only.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct X { int v; };
+inline X MakeX(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.EqWith(Cpp.X) {
+  fn Equal(self, x: Cpp.X) -> bool { return self.value == x.v; }
+}
+
+inline Cpp '''
+inline bool ReversedInCpp(int a) {
+  return MakeX(a) == Carbon::Meters::Make(a) &&
+         !(MakeX(a) != Carbon::Meters::Make(a));
+}
+''';
+
+fn Check() -> bool {
+  let m: Meters = Meters.Make(1);
+  let x: Cpp.X = Cpp.MakeX(1);
+  // CHECK:STDERR:        ╭─┤ fail_cpp_left_operand_reversed_equal_only.carbon:[[@LINE+19]]:35
+  // CHECK:STDERR: ->     │   return Cpp.ReversedInCpp(1) and x == m and not (x != m);
+  // CHECK:STDERR:        ·                                   ┳━━━━━
+  // CHECK:STDERR:        ·                                   ┗━━┫ error: cannot access member of interface
+  // CHECK:STDERR:        ·                                      ┃        `Core.EqWith(Meters)` in type
+  // CHECK:STDERR:        ·                                      ┃        `Cpp.X` that does not implement
+  // CHECK:STDERR:        ·                                      ┃        that interface
+  // CHECK:STDERR:        ·                                      ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_cpp_left_operand_reversed_equal_only.carbon:[[@LINE+9]]:51
+  // CHECK:STDERR: ->     │   return Cpp.ReversedInCpp(1) and x == m and not (x != m);
+  // CHECK:STDERR:        ·                                                   ━━━┳━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot access member of interface `Core.EqWith(Meters)` in type `Cpp.X`
+  // CHECK:STDERR:        · ┃        that does not implement that interface
+  // CHECK:STDERR:        · ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return Cpp.ReversedInCpp(1) and x == m and not (x != m);
+}
+
+// --- fail_todo_cpp_derived_left_operand_reversed_equal_only.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct X { int v; };
+struct D : X {};
+inline D MakeD(int v) { return {{v}}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.EqWith(Cpp.X) {
+  fn Equal(self, x: Cpp.X) -> bool { return self.value == x.v; }
+}
+
+inline Cpp '''
+inline bool DerivedReversedInCpp(int a) {
+  return MakeD(a) == Carbon::Meters::Make(a);
+}
+''';
+
+fn Check() -> bool {
+  let m: Meters = Meters.Make(1);
+  let d: Cpp.D = Cpp.MakeD(1);
+  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_derived_left_operand_reversed_equal_only.carbon:[[@LINE+9]]:42
+  // CHECK:STDERR: ->     │   return Cpp.DerivedReversedInCpp(1) and d == m;
+  // CHECK:STDERR:        ·                                          ━━━┳━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `Rewriting operator== using operator== is not supported`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return Cpp.DerivedReversedInCpp(1) and d == m;
+}
+
+// --- fail_cpp_derived_left_operand_cpp_operator_equal_only.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct X { int v; };
+struct D : X {};
+inline D MakeD(int v) { return {{v}}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.EqWith(Cpp.D) {
+  // CHECK:STDERR:        ╭─┤ fail_cpp_derived_left_operand_cpp_operator_equal_only.carbon:[[@LINE+6]]:18
+  // CHECK:STDERR: ->     │   fn Equal(self, d: Cpp.D) -> bool { return self.value == 1; }
+  // CHECK:STDERR:        ·                  ━━━━┳━━━
+  // CHECK:STDERR:        ·                      ┗━━┫ warning: binding `d` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Equal(self, d: Cpp.D) -> bool { return self.value == 1; }
+}
+
+inline Cpp '''
+inline bool operator==(const X& x, const Carbon::Meters& m) {
+  return x.v == m.value;
+}
+inline bool SameInCpp(int a) {
+  return Carbon::Meters::Make(a) == MakeD(a);
+}
+''';
+
+fn Check() -> bool {
+  let m: Meters = Meters.Make(1);
+  let d: Cpp.D = Cpp.MakeD(1);
+  // CHECK:STDERR:        ╭─┤ fail_cpp_derived_left_operand_cpp_operator_equal_only.carbon:[[@LINE+9]]:31
+  // CHECK:STDERR: ->     │   return Cpp.SameInCpp(1) and d == m;
+  // CHECK:STDERR:        ·                               ┳━━━━━
+  // CHECK:STDERR:        ·                               ┗━━┫ error: cannot access member of interface
+  // CHECK:STDERR:        ·                                  ┃        `Core.EqWith(Meters)` in type `Cpp.D`
+  // CHECK:STDERR:        ·                                  ┃        that does not implement that interface
+  // CHECK:STDERR:        ·                                  ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return Cpp.SameInCpp(1) and d == m;
+}
+
+// --- cpp_left_operand_cpp_operator_equal_only.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct X { int v; };
+inline X MakeX(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.EqWith(Cpp.X) {
+  fn Equal(self, x: Cpp.X) -> bool { return self.value == x.v; }
+}
+
+inline Cpp '''
+inline bool operator==(const X& x, const Carbon::Meters& m) {
+  return x.v == m.value;
+}
+''';
+
+fn Check() -> bool {
+  let m: Meters = Meters.Make(1);
+  let x: Cpp.X = Cpp.MakeX(1);
+  //@dump-sem-ir-begin
+  let same: bool = x == m;
+  //@dump-sem-ir-end
+  return same;
+}
+
 // CHECK:STDOUT: --- default_not_equal.carbon = $default_not_equal
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -684,136 +861,80 @@ fn Check() -> bool {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-
-// --- fail_cpp_left_operand_reversed_equal_only.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-inline Cpp '''
-struct X { int v; };
-inline X MakeX(int v) { return {v}; }
-''';
-
-class Meters {
-  var value: i32;
-  fn Make(n: i32) -> Meters { return {.value = n}; }
-}
-
-impl Meters as Core.EqWith(Cpp.X) {
-  fn Equal(self, x: Cpp.X) -> bool { return self.value == x.v; }
-}
-
-inline Cpp '''
-inline bool ReversedInCpp(int a) {
-  return MakeX(a) == Carbon::Meters::Make(a) &&
-         !(MakeX(a) != Carbon::Meters::Make(a));
-}
-''';
-
-fn Check() -> bool {
-  let m: Meters = Meters.Make(1);
-  let x: Cpp.X = Cpp.MakeX(1);
-  return Cpp.ReversedInCpp(1) and x == m and not (x != m);
-}
-
-// --- fail_todo_cpp_derived_left_operand_reversed_equal_only.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-inline Cpp '''
-struct X { int v; };
-struct D : X {};
-inline D MakeD(int v) { return {{v}}; }
-''';
-
-class Meters {
-  var value: i32;
-  fn Make(n: i32) -> Meters { return {.value = n}; }
-}
-
-impl Meters as Core.EqWith(Cpp.X) {
-  fn Equal(self, x: Cpp.X) -> bool { return self.value == x.v; }
-}
-
-inline Cpp '''
-inline bool DerivedReversedInCpp(int a) {
-  return MakeD(a) == Carbon::Meters::Make(a);
-}
-''';
-
-fn Check() -> bool {
-  let m: Meters = Meters.Make(1);
-  let d: Cpp.D = Cpp.MakeD(1);
-  return Cpp.DerivedReversedInCpp(1) and d == m;
-}
-
-// --- fail_cpp_derived_left_operand_cpp_operator_equal_only.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-inline Cpp '''
-struct X { int v; };
-struct D : X {};
-inline D MakeD(int v) { return {{v}}; }
-''';
-
-class Meters {
-  var value: i32;
-  fn Make(n: i32) -> Meters { return {.value = n}; }
-}
-
-impl Meters as Core.EqWith(Cpp.D) {
-  fn Equal(self, d: Cpp.D) -> bool { return self.value == 1; }
-}
-
-inline Cpp '''
-inline bool operator==(const X& x, const Carbon::Meters& m) {
-  return x.v == m.value;
-}
-inline bool SameInCpp(int a) {
-  return Carbon::Meters::Make(a) == MakeD(a);
-}
-''';
-
-fn Check() -> bool {
-  let m: Meters = Meters.Make(1);
-  let d: Cpp.D = Cpp.MakeD(1);
-  return Cpp.SameInCpp(1) and d == m;
-}
-
-// --- cpp_left_operand_cpp_operator_equal_only.carbon
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-inline Cpp '''
-struct X { int v; };
-inline X MakeX(int v) { return {v}; }
-''';
-
-class Meters {
-  var value: i32;
-  fn Make(n: i32) -> Meters { return {.value = n}; }
-}
-
-impl Meters as Core.EqWith(Cpp.X) {
-  fn Equal(self, x: Cpp.X) -> bool { return self.value == x.v; }
-}
-
-inline Cpp '''
-inline bool operator==(const X& x, const Carbon::Meters& m) {
-  return x.v == m.value;
-}
-''';
-
-fn Check() -> bool {
-  let m: Meters = Meters.Make(1);
-  let x: Cpp.X = Cpp.MakeX(1);
-  //@dump-sem-ir-begin
-  let same: bool = x == m;
-  //@dump-sem-ir-end
-  return same;
-}
+// CHECK:STDOUT: --- cpp_left_operand_cpp_operator_equal_only.carbon = $cpp_left_operand_cpp_operator_equal_only
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Meters: type = class_type @Meters [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
+// CHECK:STDOUT:   %X: type = class_type @X [concrete]
+// CHECK:STDOUT:   %ptr.ca1: type = ptr_type %X [concrete]
+// CHECK:STDOUT:   %same.patt: %pattern_type.831 = value_binding_pattern same [concrete]
+// CHECK:STDOUT:   %const.483: type = const_type %X [concrete]
+// CHECK:STDOUT:   %ptr.57c: type = ptr_type %const.483 [concrete]
+// CHECK:STDOUT:   %const.af0: type = const_type %Meters [concrete]
+// CHECK:STDOUT:   %ptr.36c: type = ptr_type %const.af0 [concrete]
+// CHECK:STDOUT:   %ptr.bb2: type = ptr_type bool [concrete]
+// CHECK:STDOUT:   %operator_EqualEqual__carbon_thunk.type: type = fn_type @operator_EqualEqual__carbon_thunk [concrete]
+// CHECK:STDOUT:   %operator_EqualEqual__carbon_thunk: %operator_EqualEqual__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.fc5: type = ptr_type %Meters [concrete]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.1: type = fn_type @SubobjectDestroy.WithSelf.Op.loc29 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.1: %SubobjectDestroy.WithSelf.Op.type.6870fd.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.1), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.a87: %SubobjectDestroy.type = facet_value bool, (%custom_witness.b80ef6.1) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.778: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.a87) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.e68: %Destroy.type = facet_value bool, (%DestroyImpl.impl_witness.778, %custom_witness.b80ef6.1) [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %operator_EqualEqual__carbon_thunk.decl: %operator_EqualEqual__carbon_thunk.type = fn_decl @operator_EqualEqual__carbon_thunk [concrete = constants.%operator_EqualEqual__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Check() -> out %return.param: bool {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %x.ref: %X = name_ref x, %x
+// CHECK:STDOUT:   %m.ref: %Meters = name_ref m, %m
+// CHECK:STDOUT:   %.loc29_20: ref %X = value_as_ref %x.ref
+// CHECK:STDOUT:   %addr.loc29_22.1: %ptr.ca1 = addr_of %.loc29_20
+// CHECK:STDOUT:   %.loc29_22.1: %ptr.57c = as_compatible %addr.loc29_22.1
+// CHECK:STDOUT:   %.loc29_22.2: %ptr.57c = converted %addr.loc29_22.1, %.loc29_22.1
+// CHECK:STDOUT:   %.loc29_25: ref %Meters = value_as_ref %m.ref
+// CHECK:STDOUT:   %addr.loc29_22.2: %ptr.fc5 = addr_of %.loc29_25
+// CHECK:STDOUT:   %.loc29_22.3: %ptr.36c = as_compatible %addr.loc29_22.2
+// CHECK:STDOUT:   %.loc29_22.4: %ptr.36c = converted %addr.loc29_22.2, %.loc29_22.3
+// CHECK:STDOUT:   %.loc29_22.5: ref bool = temporary_storage
+// CHECK:STDOUT:   %addr.loc29_22.3: %ptr.bb2 = addr_of %.loc29_22.5
+// CHECK:STDOUT:   %operator_EqualEqual__carbon_thunk.call: init %empty_tuple.type = call imports.%operator_EqualEqual__carbon_thunk.decl(%.loc29_22.2, %.loc29_22.4, %addr.loc29_22.3)
+// CHECK:STDOUT:   %.loc29_22.6: init bool to %.loc29_22.5 = mark_in_place_init %operator_EqualEqual__carbon_thunk.call
+// CHECK:STDOUT:   %.loc29_22.7: ref bool = temporary %.loc29_22.5, %.loc29_22.6
+// CHECK:STDOUT:   %.loc29_22.8: bool = acquire_value %.loc29_22.7
+// CHECK:STDOUT:   %.loc29_13: type = type_literal bool [concrete = bool]
+// CHECK:STDOUT:   %same: bool = wrapper_binding same, %.loc29_22.8
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %same.patt: %pattern_type.831 = value_binding_pattern same [concrete = constants.%same.patt]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %Destroy.facet.loc29_22.1: %Destroy.type = facet_value bool, (constants.%DestroyImpl.impl_witness.778, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e68]
+// CHECK:STDOUT:   %.loc29_22.9: %Destroy.type = converted bool, %Destroy.facet.loc29_22.1 [concrete = constants.%Destroy.facet.e68]
+// CHECK:STDOUT:   %Destroy.facet.loc29_22.2: %Destroy.type = facet_value bool, (constants.%DestroyImpl.impl_witness.778, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e68]
+// CHECK:STDOUT:   %.loc29_22.10: %Destroy.type = converted bool, %Destroy.facet.loc29_22.2 [concrete = constants.%Destroy.facet.e68]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %SelfDestruct.call.loc29: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc29_22.7)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc29(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:

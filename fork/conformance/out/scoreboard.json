@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-21T14:31:19.428004+00:00",
+  "generated": "2026-12-21T19:03:11.937127+00:00",
   "toolchain": "/home/runner/work/_temp/conformance-toolchain/carbon_toolchain-0.0.0-0.dev/lib/carbon/carbon-busybox",
   "extra_compile_args": [
     "--verify-llvm-ir"
   ],
-  "elapsed_seconds": 68.0,
+  "elapsed_seconds": 65.1,
   "totals": {
-    "PASS": 250,
+    "PASS": 251,
     "COMPILE-FAIL": 0,
     "LINK-FAIL": 0,
     "RUN-FAIL": 0,
@@ -917,6 +917,14 @@
     },
     {
       "path": "interop/cpp_generic_export_interface_dispatch.carbon",
+      "bullet": "Generics: C++ interop \u2014 exporting Carbon templates/checked generics as C++ templates",
+      "status": "PASS",
+      "detail": "",
+      "differential": false,
+      "external_build": false
+    },
+    {
+      "path": "interop/cpp_generic_export_nontype_class.carbon",
       "bullet": "Generics: C++ interop \u2014 exporting Carbon templates/checked generics as C++ templates",
       "status": "PASS",
       "detail": "",
@@ -2322,6 +2330,7 @@
       "programs": [
         "interop/cpp_generic_export_deduced_builtin.carbon",
         "interop/cpp_generic_export_interface_dispatch.carbon",
+        "interop/cpp_generic_export_nontype_class.carbon",
         "interop/cpp_generic_export_nontype_param.carbon"
       ]
     },

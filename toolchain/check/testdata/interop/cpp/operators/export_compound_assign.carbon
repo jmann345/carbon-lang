@@ -96,6 +96,7 @@ inline int AddInCpp(int a, int b) {
 
 fn Run() -> i32 {
   var m: Meters = Meters.Make(1);
+  let n: i32 = 2;
   //@dump-sem-ir-begin
   // CHECK:STDERR:        ╭─┤ carbon_after_cpp_use.carbon:[[@LINE+9]]:3
   // CHECK:STDERR: ->     │   m += 2;
@@ -106,7 +107,7 @@ fn Run() -> i32 {
   // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  m += 2;
+  m += n;
   //@dump-sem-ir-end
   return m.value + Cpp.AddInCpp(30, 12);
 }

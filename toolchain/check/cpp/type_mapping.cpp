@@ -250,6 +250,12 @@ static auto TryMapArrayType(Context& context, SemIR::InstId bound_id,
   if (!bound_val_inst) {
     return clang::QualType();
   }
+  // A negative bound, which Carbon diagnoses when it forms the array type, has
+  // no C++ array type.
+  if (context.types().IsSignedInt(bound_val_inst->type_id) &&
+      context.ints().Get(bound_val_inst->int_id).isNegative()) {
+    return clang::QualType();
+  }
   return WrappedType{
       .inner_type_id =
           context.types().GetTypeIdForTypeInstId(element_type_inst_id),

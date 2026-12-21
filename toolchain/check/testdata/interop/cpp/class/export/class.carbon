@@ -121,5 +121,5 @@ inline Cpp '''
 // CHECK:STDERR:        ·            ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-Carbon::T* t;
+Carbon::T t;
 ''';

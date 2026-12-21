@@ -166,5 +166,5 @@ class Buf(N: i32) {
 alias BufNeg = Buf(-1);
 
 inline Cpp '''
-Carbon::BufNeg* p;
+inline int SizeInCpp() { return sizeof(Carbon::BufNeg); }
 ''';

@@ -591,12 +591,6 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   }
 
   auto& class_info = context_->classes().Get(class_type.class_id);
-  // A specific whose layout failed to form, such as one with a negative array
-  // bound, stays incomplete in C++.
-  if (class_info.GetObjectRepr(context_->sem_ir(), class_type.specific_id) ==
-      SemIR::ErrorInst::TypeId) {
-    return;
-  }
   class_decl->startDefinition();
   CARBON_CHECK(class_decl->hasDefinition());
 

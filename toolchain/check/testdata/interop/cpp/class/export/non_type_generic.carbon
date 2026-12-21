@@ -154,3 +154,17 @@ class Buf(N: i32) {
 }
 
 var b: Buf(-1);
+
+// --- fail_alias_negative_size.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Buf(N: i32) {
+  var data: array(i8, N);
+}
+alias BufNeg = Buf(-1);
+
+inline Cpp '''
+inline int SizeInCpp() { return sizeof(Carbon::BufNeg); }
+''';

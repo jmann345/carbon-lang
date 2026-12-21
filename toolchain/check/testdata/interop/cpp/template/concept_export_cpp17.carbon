@@ -27,5 +27,36 @@ impl Val as HasGet {
 }
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_interface_before_cpp20.carbon:[[@LINE+31]]:23
+// CHECK:STDERR: ->     │ static_assert(Carbon::HasGet<Carbon::Val>);
+// CHECK:STDERR:        ·                       ┳
+// CHECK:STDERR:        ·                       ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                          ┃        `interop with unsupported type`
+// CHECK:STDERR:        ·                          ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_interface_before_cpp20.carbon:[[@LINE+23]]:23
+// CHECK:STDERR: ->     │ static_assert(Carbon::HasGet<Carbon::Val>);
+// CHECK:STDERR:        ·                       ┳━━━━━
+// CHECK:STDERR:        ·                       ┗━━┫ error: no member named 'HasGet' in namespace 'Carbon'
+// CHECK:STDERR:        ·                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_interface_before_cpp20.carbon:[[@LINE+16]]:41
+// CHECK:STDERR: ->     │ static_assert(Carbon::HasGet<Carbon::Val>);
+// CHECK:STDERR:        ·                              ──────────╴╻
+// CHECK:STDERR:        ·                                         ┗━━┫ error: expected '(' for
+// CHECK:STDERR:        ·                                            ┃        function-style cast or type
+// CHECK:STDERR:        ·                                            ┃        construction
+// CHECK:STDERR:        ·                                            ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_interface_before_cpp20.carbon:[[@LINE+7]]:42
+// CHECK:STDERR: ->     │ static_assert(Carbon::HasGet<Carbon::Val>);
+// CHECK:STDERR:        ·                                          ┳
+// CHECK:STDERR:        ·                                          ┗━━┫ error: expected expression
+// CHECK:STDERR:        ·                                             ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 static_assert(Carbon::HasGet<Carbon::Val>);
 ''';

@@ -169,7 +169,7 @@ class NoImpl {
 
 inline Cpp '''
 template <Carbon::HasGet T> int Need() { return 1; }
-// CHECK:STDERR:        ╭─┤ fail_unsatisfied.carbon:[[@LINE+22]]:31
+// CHECK:STDERR:        ╭─┤ fail_unsatisfied.carbon:[[@LINE+23]]:31
 // CHECK:STDERR:        │ interface HasGet {
 // CHECK:STDERR:        ·                  ┬
 // CHECK:STDERR:        ·                  ╰──┤ because '__carbon_concept_HasGet<Carbon::Main::NoImpl>()'
@@ -184,6 +184,7 @@ template <Carbon::HasGet T> int Need() { return 1; }
 // CHECK:STDERR:        ·                                 ╰────┤ candidate template ignored: constraints
 // CHECK:STDERR:        ·                                      │ not satisfied [with T = Carbon::NoImpl]
 // CHECK:STDERR:        ·                                      │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ inline int UseNeed() { return Need<Carbon::NoImpl>(); }
 // CHECK:STDERR:        ·                               ┳━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                               ┗━━┫ error: no matching function for call to

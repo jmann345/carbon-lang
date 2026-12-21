@@ -87,38 +87,49 @@ inline Cpp '''
 Carbon::IncompleteConcreteA incomplete_concrete_a;
 ''';
 
-// --- fail_todo_monomorphization_failure.carbon
+// --- fail_monomorphization_failure.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+7]]:1
-// CHECK:STDERR: ->     │ class B(N: i32) {
-// CHECK:STDERR:        · ━━━━━┳━━━━━━━━━━━
-// CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO: `binding maps to a non-type template parameter`
-// CHECK:STDERR:        ·         ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 class B(N: i32) {
   var a: array(i8, N);
 }
 
-// TODO: Once we allow this, we should produce an "invalid array bound" error
-// during monomorphization triggered by the C++ code.
+// The C++ use monomorphizes `B(-1)`, which Carbon diagnoses; the C++ class
+// stays incomplete.
 alias T = B(-1);
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        ╭─┤ fail_monomorphization_failure.carbon:[[@LINE+31]]:12
+// CHECK:STDERR:        │   var a: array(i8, N);
+// CHECK:STDERR:        ·          ┬───────────
+// CHECK:STDERR:        ·          ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
+// CHECK:STDERR:        ·             │ `array(i8, -1)`
+// CHECK:STDERR:        ·             │ [IncompleteTypeInMonomorphization]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ Carbon::T t;
-// CHECK:STDERR:        · ┳
-// CHECK:STDERR:        · ┗━━┫ error: semantics TODO: `interop with unsupported type` [SemanticsTodo]
+// CHECK:STDERR:        ·            ┳
+// CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `B(-1)`
+// CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ min_prelude/parts/array.carbon
+// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
+// CHECK:STDERR:        ·                      ──────┬──────
+// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
+// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+7]]:9
+// CHECK:STDERR:        ╭─┤ fail_monomorphization_failure.carbon:[[@LINE+12]]:11
+// CHECK:STDERR:        │ class B(N: i32) {
+// CHECK:STDERR:        ·                 ┬
+// CHECK:STDERR:        ·                 ╰──┤ template is declared here [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ Carbon::T t;
-// CHECK:STDERR:        · ───────╴╻
-// CHECK:STDERR:        ·         ┗━━┫ error: no type named 'T' in namespace 'Carbon'
-// CHECK:STDERR:        ·            ┃        [CppInteropParseError]
+// CHECK:STDERR:        ·           ┳
+// CHECK:STDERR:        ·           ┗━━┫ error: implicit instantiation of undefined template
+// CHECK:STDERR:        ·              ┃        'Carbon::Main::B<-1>'
+// CHECK:STDERR:        ·              ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 Carbon::T t;

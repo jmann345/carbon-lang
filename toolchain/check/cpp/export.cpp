@@ -351,17 +351,6 @@ static auto ExportParameterizedClassToCppInDeclContext(
   }
 
   SemIR::LocId loc_id(decl_id);
-  // TODO: Export a class's non-type bindings, once a specific whose
-  // monomorphization fails can be diagnosed.
-  for (auto binding_id : context.inst_blocks().Get(
-           context.generics().Get(class_info.generic_id).bindings_id)) {
-    auto const_id = context.constant_values().GetConstantInstId(binding_id);
-    if (!context.types().Is<SemIR::FacetType>(
-            context.insts().Get(const_id).type_id())) {
-      context.TODO(loc_id, "binding maps to a non-type template parameter");
-      return nullptr;
-    }
-  }
   auto* template_param_list = ExportGenericBindings(
       context, loc_id, class_info.generic_id, decl_context);
   if (!template_param_list) {
@@ -419,8 +408,26 @@ static auto ExportClassSpecificToCpp(
   const auto specific = context.specifics().Get(class_type.specific_id);
   auto specific_args = context.inst_blocks().Get(specific.args_id);
   for (auto specific_arg_inst_id : specific_args) {
-    // TODO: also handle non-type args. Such args can't happen here yet, since
-    // `ExportParameterizedClassToCppInDeclContext` rejects them.
+    // A non-type argument becomes an integral template argument of the C++
+    // type its binding maps to.
+    auto arg_type_id = context.insts().Get(specific_arg_inst_id).type_id();
+    if (IsNonTypeTemplateParamType(context, arg_type_id)) {
+      auto cpp_type = MapToCppType(context, arg_type_id);
+      std::optional<clang::APValue> value;
+      if (!cpp_type.isNull()) {
+        value = MapConstantToAPValue(context, specific_arg_inst_id, cpp_type);
+      }
+      // A symbolic argument, such as `M` in a generic function's parameter
+      // type `Buf(M)*`, has no value to map.
+      if (!value || !value->isInt()) {
+        context.TODO(loc_id, "failed to map specific value arg to C++");
+        return nullptr;
+      }
+      template_args.push_back(clang::TemplateArgument(context.ast_context(),
+                                                      value->getInt(), cpp_type,
+                                                      /*IsDefaulted=*/false));
+      continue;
+    }
 
     // Extract the access type from constrained types.
     SemIR::TypeId specific_arg_type_id = SemIR::TypeId::None;

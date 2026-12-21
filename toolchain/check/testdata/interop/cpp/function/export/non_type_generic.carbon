@@ -87,30 +87,16 @@ inline Cpp '''
 void CallSmall() { Carbon::Small<300>(); }
 ''';
 
-// --- fail_todo_class_param.carbon
+// --- class_param.carbon
 library "[[@TEST_NAME]]";
 
-// A class with a non-type binding is not exported yet.
+// A class with a non-type binding is a C++ class template.
 
 import Cpp;
 
-// CHECK:STDERR:        ╭─┤ fail_todo_class_param.carbon:[[@LINE+7]]:1
-// CHECK:STDERR: ->     │ class Fixed(N: i32) {}
-// CHECK:STDERR:        · ━━━━━┳━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO: `binding maps to a non-type template parameter`
-// CHECK:STDERR:        ·         ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 class Fixed(N: i32) {}
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_class_param.carbon:[[@LINE+7]]:9
-// CHECK:STDERR: ->     │ Carbon::Fixed<2>* p;
-// CHECK:STDERR:        · ───────╴╻
-// CHECK:STDERR:        ·         ┗━━┫ error: no template named 'Fixed' in namespace 'Carbon'
-// CHECK:STDERR:        ·            ┃        [CppInteropParseError]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 Carbon::Fixed<2>* p;
 ''';
 

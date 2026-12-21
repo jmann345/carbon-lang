@@ -790,16 +790,26 @@ fn Run() -> i32 {
 }
 ```
 
-This prints `14` and `42`. A generic parameter that is not a type is not
-exported:
+This prints `14` and `42`. A generic parameter of type `bool`, an integer
+type such as `i32` or `u8`, or a `Core.CppCompat` integer type is exported as a
+C++ non-type template parameter, for functions and classes alike: C++ can call
+`Carbon::Times<3>(2)` for `fn Times[N: i32](x: i32) -> i32`, and can name
+`Carbon::Buf<3>` for `class Buf(N: i32)`. C++ checks a template argument's range
+against the parameter's C++ type. One Carbon specific is one C++
+specialization, so `Carbon::Buf<3>` and the Carbon `Buf(3)` are the same type.
+A class whose specific is invalid, such as `Carbon::Buf<-1>`, is diagnosed by
+Carbon and stays an incomplete C++ class. A parameter of any other value type
+is not exported:
 
 ```carbon
 import Cpp;
 
-fn Times[N: i32](x: i32) -> i32 { return N * x; }
+class Letter(C: char) {
+  var v: i32;
+}
 
 inline Cpp '''c++
-inline int UseTimes() { return Carbon::Times<3>(2); }
+Carbon::Letter<'a'>* p;
 ''';
 ```
 

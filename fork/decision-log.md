@@ -534,9 +534,7 @@ deliberations are archived in git history at commit `cb7821735`.
     arguments made, as a `SpecificFunction`, and places the specific's
     arguments at the callee's binding patterns; `PerformCallToFunction` checks
     the arity of such a callee and skips deduction.
--   A generic class with a non-type binding keeps the TODO: a specific whose
-    layout is invalid, such as `array(i8, N)` with `N` of -1, would reach
-    Clang's code generation.
+-   A generic class with such a binding exports since PR 174 (F-041).
 -   Prune when upstream exports non-type parameters: adopt upstream's form.
 
 ### F-037: Carbon comparison impls are C++ member operators (2026-12-21)
@@ -652,3 +650,34 @@ deliberations are archived in git history at commit `cb7821735`.
     class. Pinned in `export_subscript.carbon` and
     `export_subscript_holdout.carbon`.
 -   Prune when upstream exports operators: adopt upstream's form.
+
+### F-041: Integer and `bool` parameters of generic classes are C++ non-type template parameters (2026-12-21)
+
+-   Shipping default: a generic class's binding exports exactly when a
+    function's does (F-036), as a `NonTypeTemplateParmDecl` built by
+    `ExportGenericBindings` (`toolchain/check/cpp/export.cpp`, PR 174). A
+    specific's value argument becomes an integral C++ template argument of the
+    binding's mapped type (`ExportClassSpecificToCpp`), and a C++ template
+    argument becomes the Carbon specific as for functions, so `Carbon::Buf<3>`
+    and Carbon's `Buf(3)` are one type whichever side names it first.
+-   A specific that fails to monomorphize, such as `Buf(-1)` with an
+    `array(i8, N)` field, is diagnosed by Carbon when C++ completes the class
+    (``unable to monomorphize specific``), and its C++ class stays incomplete
+    (`CarbonExternalASTSource::CompleteType` in
+    `toolchain/check/cpp/generate_ast.cpp`). Clang then reports
+    `implicit instantiation of undefined template`: two errors for one cause
+    is the accepted cost. The class is never marked invalid, because Carbon's
+    inline C++ runs Clang's code generation per top-level declaration and an
+    invalid class there stops the compiler.
+    Carbon diagnoses the specific once, and each C++ use that needs the class
+    gets Clang's error.
+-   A specific whose value argument is symbolic, such as `Buf(M)*` in a
+    generic function's parameter, keeps a TODO
+    (``failed to map specific value arg to C++``), so that function is not
+    exported.
+-   Upstream at the merge-base `7a3608bab` leaves this open: its
+    `ExportClassSpecificToCpp` has `TODO: also handle non-type args`, and its
+    `class/export/class.carbon` expects the invalid-bound error "during
+    monomorphization triggered by the C++ code", which is what this does.
+    Pinned in `class/export/non_type_generic.carbon`.
+-   Prune when upstream exports non-type parameters: adopt upstream's form.

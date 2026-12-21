@@ -7,8 +7,10 @@
 
 import Cpp;
 
-fn Times[N: i32](x: i32) -> i32 { return N * x; }
+class Letter(C: char) {
+  var v: i32;
+}
 
 inline Cpp '''c++
-inline int UseTimes() { return Carbon::Times<3>(2); }
+Carbon::Letter<'a'>* p;
 ''';

@@ -453,7 +453,7 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       // result.
       auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
       if (!record_decl ||
-          !GetCoreBinaryOperatorMember(decl_name.getCXXOverloadedOperator())) {
+          GetCoreOperatorMembers(decl_name.getCXXOverloadedOperator()).empty()) {
         SetNoExternalVisibleDeclsForName(primary_context, decl_name);
         return false;
       }

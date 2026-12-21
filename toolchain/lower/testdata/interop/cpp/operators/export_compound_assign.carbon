@@ -341,6 +341,6 @@ fn Accumulate[T: Core.AddAssignWith(i32)](ref t: T, n: i32) {
 
 fn Run() -> i32 {
   var d: Cpp.D = Cpp.MakeD(40);
-  Accumulate(d, 2);
+  Accumulate(ref d, 2);
   return d.value;
 }

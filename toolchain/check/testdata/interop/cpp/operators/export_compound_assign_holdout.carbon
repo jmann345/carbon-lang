@@ -38,7 +38,7 @@ fn Accumulate[T: Core.AddAssignWith(i32)](ref t: T, n: i32) {
 fn Run() -> i32 {
   var d: Cpp.D = Cpp.MakeD(40);
   //@dump-sem-ir-begin
-  Accumulate(d, 2);
+  Accumulate(ref d, 2);
   //@dump-sem-ir-end
   return d.value;
 }
@@ -80,7 +80,7 @@ fn AccumulateX[T: Core.AddAssignWith(Cpp.X)](ref t: T, x: Cpp.X) {
 fn Run() -> i32 {
   var m: Meters = Meters.Make(1);
   //@dump-sem-ir-begin
-  AccumulateX(m, Cpp.MakeX(2));
+  AccumulateX(ref m, Cpp.MakeX(2));
   //@dump-sem-ir-end
   return m.value + Cpp.AddInCpp(30, 12);
 }

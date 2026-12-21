@@ -194,6 +194,20 @@ fn Index[T: Core.IndexWith(i32) where .ElementType = i32](t: T, i: i32)
 // constraint finds no impl for `Cpp.D`, though `d[i]` works in concrete code.
 fn Run() -> i32 {
   let d: Cpp.D = Cpp.MakeD(1);
+  // CHECK:STDERR:        ╭─┤ fail_generic_index_derived_cpp_class.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │ fn Index[T: Core.IndexWith(i32) where .ElementType = i32](t: T, i: i32)
+  // CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Index(d, 2);
+  // CHECK:STDERR:        ·          ━━━━━┳━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot convert type `Cpp.D` into type implementing
+  // CHECK:STDERR:        · ┃        `Core.IndexWith(i32) where .(Core.IndexWith(i32).ElementType) = i32`
+  // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return Index(d, 2);
 }
 
@@ -517,6 +531,43 @@ inline int IndexWithoutImpl() {
 // CHECK:STDOUT:   %.loc29_19.2: %i32 = converted %operator_Subscript__carbon_thunk.call, %.loc29_19.1
 // CHECK:STDOUT:   %i32.loc29: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   %x: %i32 = wrapper_binding x, %.loc29_19.2
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %x.patt: %pattern_type.d94 = value_binding_pattern x [concrete = constants.%x.patt.16f]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- cpp_subscript_type.carbon = $cpp_subscript_type
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Ramp: type = class_type @Ramp [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %Key: type = class_type @Key [concrete]
+// CHECK:STDOUT:   %IndexWith.type.a04: type = facet_type <@IndexWith, @IndexWith(%Key)> [concrete]
+// CHECK:STDOUT:   %IndexWith.impl_witness.0d8: <witness> = impl_witness @Ramp.as.IndexWith.impl.%IndexWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.type: type = fn_type @Ramp.as.IndexWith.impl.At [concrete]
+// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At: %Ramp.as.IndexWith.impl.At.type = struct_value () [concrete]
+// CHECK:STDOUT:   %IndexWith.facet.006: %IndexWith.type.a04 = facet_value %Ramp, (%IndexWith.impl_witness.0d8) [concrete]
+// CHECK:STDOUT:   %IndexWith.WithSelf.At.type.dfb: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(%Key, %IndexWith.facet.006) [concrete]
+// CHECK:STDOUT:   %x.patt.16f: %pattern_type.d94 = value_binding_pattern x [concrete]
+// CHECK:STDOUT:   %.624: type = fn_type_with_self_type %IndexWith.WithSelf.At.type.dfb, %IndexWith.facet.006 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %r.ref: %Ramp = name_ref r, %r
+// CHECK:STDOUT:   %key.ref: %Key = name_ref key, %key
+// CHECK:STDOUT:   %impl.elem1.loc32: %.624 = impl_witness_access constants.%IndexWith.impl_witness.0d8, element1 [concrete = constants.%Ramp.as.IndexWith.impl.At]
+// CHECK:STDOUT:   %bound_method.loc32: <bound method> = bound_method %r.ref, %impl.elem1.loc32
+// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.call: init %i32 = call %bound_method.loc32(%r.ref, %key.ref)
+// CHECK:STDOUT:   %.loc32_21.1: %i32 = value_of_initializer %Ramp.as.IndexWith.impl.At.call
+// CHECK:STDOUT:   %.loc32_21.2: %i32 = converted %Ramp.as.IndexWith.impl.At.call, %.loc32_21.1
+// CHECK:STDOUT:   %i32.loc32: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:   %x: %i32 = wrapper_binding x, %.loc32_21.2
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.d94 = value_binding_pattern x [concrete = constants.%x.patt.16f]
 // CHECK:STDOUT:   }

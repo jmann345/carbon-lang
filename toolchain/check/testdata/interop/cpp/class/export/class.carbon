@@ -101,7 +101,7 @@ class B(N: i32) {
 alias T = B(-1);
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+31]]:12
+// CHECK:STDERR:        ╭─┤ fail_monomorphization_failure.carbon:[[@LINE+31]]:12
 // CHECK:STDERR:        │   var a: array(i8, N);
 // CHECK:STDERR:        ·          ┬───────────
 // CHECK:STDERR:        ·          ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
@@ -120,7 +120,7 @@ inline Cpp '''
 // CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+12]]:11
+// CHECK:STDERR:        ╭─┤ fail_monomorphization_failure.carbon:[[@LINE+12]]:11
 // CHECK:STDERR:        │ class B(N: i32) {
 // CHECK:STDERR:        ·                 ┬
 // CHECK:STDERR:        ·                 ╰──┤ template is declared here [CppInteropParseNote]

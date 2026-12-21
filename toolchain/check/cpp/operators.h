@@ -80,10 +80,16 @@ auto LookupCppOperatorRequiringCompleteOperands(
 // Returns whether the decl is an operator member function.
 auto IsCppOperatorMethodDecl(clang::Decl* decl) -> bool;
 
-// Returns the `Core` interface whose `Op` implements the C++ binary arithmetic,
-// bitwise or shift operator `op_kind`, if there is one.
-auto GetCoreBinaryOperatorInterface(clang::OverloadedOperatorKind op_kind)
-    -> std::optional<CoreIdentifier>;
+// A `Core` interface and its member function that implements a C++ operator.
+struct CoreOperatorMember {
+  CoreIdentifier interface_name;
+  CoreIdentifier op_name;
+};
+
+// Returns the `Core` interface member that implements the C++ binary
+// arithmetic, bitwise, shift or comparison operator `op_kind`, if there is one.
+auto GetCoreBinaryOperatorMember(clang::OverloadedOperatorKind op_kind)
+    -> std::optional<CoreOperatorMember>;
 
 // Returns whether the specified instruction refers to a C++ constructor or
 // non-operator method. If so, when mapping from a Carbon interface to a C++

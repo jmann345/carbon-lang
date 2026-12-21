@@ -159,18 +159,24 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
-interface Marker {}
+interface Marker {
+  fn Mark(self: Self) -> i32;
+}
 
 interface HasGet {
   fn Get(self: Self) -> i32;
 }
 
 impl forall [T: Marker] T as HasGet {
-  fn Get(self: Self) -> i32 { return 1; }
+  fn Get(self: Self) -> i32 { return self.Mark(); }
 }
 
-class Marked {}
-impl Marked as Marker {}
+class Marked {
+  var v: i32;
+}
+impl Marked as Marker {
+  fn Mark(self: Self) -> i32 { return self.v; }
+}
 
 class Unmarked {}
 

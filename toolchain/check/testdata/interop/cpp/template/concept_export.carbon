@@ -154,6 +154,32 @@ static_assert(Carbon::HasGet<Carbon::Val>);
 static_assert(!Carbon::HasGet<Carbon::NoImpl>);
 ''';
 
+// --- blanket_impl.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface Marker {}
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+impl forall [T: Marker] T as HasGet {
+  fn Get(self: Self) -> i32 { return 1; }
+}
+
+class Marked {}
+impl Marked as Marker {}
+
+class Unmarked {}
+
+inline Cpp '''
+static_assert(Carbon::HasGet<Carbon::Marked>);
+static_assert(!Carbon::HasGet<Carbon::Unmarked>);
+static_assert(Carbon::Marker<Carbon::Marked>);
+''';
+
 // --- fail_unsatisfied.carbon
 library "[[@TEST_NAME]]";
 

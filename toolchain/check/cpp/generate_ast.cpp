@@ -452,8 +452,8 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       // Outside a class, such as in a namespace, operators keep the negative
       // result.
       auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
-      if (!record_decl ||
-          GetCoreOperatorMembers(decl_name.getCXXOverloadedOperator()).empty()) {
+      auto op_kind = decl_name.getCXXOverloadedOperator();
+      if (!record_decl || GetCoreOperatorMembers(op_kind).empty()) {
         SetNoExternalVisibleDeclsForName(primary_context, decl_name);
         return false;
       }
@@ -466,8 +466,7 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
         return false;
       }
       auto op_decls =
-          ExportOperatorsToCpp(*context_, record_decl, *class_type,
-                               decl_name.getCXXOverloadedOperator());
+          ExportOperatorsToCpp(*context_, record_decl, *class_type, op_kind);
       if (op_decls.empty()) {
         // An impl declared later can still be exported.
         ForgetNegativeLookup(primary_context, decl_name);

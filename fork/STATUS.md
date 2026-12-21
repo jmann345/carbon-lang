@@ -34,7 +34,7 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 174 `dev/cpp-export-class-nontype` | Export Carbon generic classes with integer and `bool` parameters as C++ class templates (`W-044`, PR 85's class part) | Design Gate pending |
+| PR 174 `dev/cpp-export-class-nontype` | Export Carbon generic classes with integer and `bool` parameters as C++ class templates (`W-044`, PR 85's class part) | Design Gate APPROVE (comment 7920524000); Code Review pending |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
 and 165 to 172 (merge commits in `git log --first-parent trunk`). The 14 pull
@@ -140,7 +140,8 @@ in PR 161; they were closed unmerged on 2026-12-20.
         (F-037), compound assignment as PR 168 (F-038), unary operators as
         PR 170 (F-039), `[]` as PR 172 (F-040).
     -   PR 85: exporting non-type integer and `bool` generic parameters to C++
-        templates; functions landed as PR 161 (F-036), classes open.
+        templates; functions landed as PR 161 (F-036), classes as PR 174
+        (F-041).
     -   PR 86: exporting Carbon interfaces and constraints as C++20 concepts.
     -   PR 87: `match` and refutable bindings on template-dependent choices and
         `Int(N)`.

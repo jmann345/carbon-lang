@@ -43,8 +43,8 @@ closed unmerged on 2026-12-15, past the 168-hour age cap; work still wanted is
 cut again under the caps (action 6). PR 116 (closed 2026-12-15) and PR 117
 (closed 2026-12-16) were closed unmerged; their work landed as PRs 118 to 120.
 PR 150 was closed unmerged on 2026-12-19 after its Design Gate; its work is
-redone as PR 151. PRs 162 to 164 were draft probes that located a style-check
-failure in PR 161; they were closed unmerged on 2026-12-21.
+redone as PR 151. PRs 162 to 164 were probes for a clang-format check failure
+in PR 161; they were closed unmerged on 2026-12-20.
 
 ## Prioritized Next Actions
 

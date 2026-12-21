@@ -26,11 +26,13 @@
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/function.h"
 #include "toolchain/check/generic.h"
+#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/pattern.h"
 #include "toolchain/check/thunk.h"
 #include "toolchain/check/type.h"
+#include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/mangler.h"
@@ -2746,6 +2748,147 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     }
   }
   return exported;
+}
+
+// Returns the template parameter list `<typename T>` of an exported concept or
+// its helper.
+static auto MakeConceptTemplateParams(Context& context,
+                                      clang::DeclContext* decl_context,
+                                      clang::SourceLocation clang_loc)
+    -> clang::TemplateParameterList* {
+  auto& ast_context = context.ast_context();
+  clang::NamedDecl* param = clang::TemplateTypeParmDecl::Create(
+      ast_context, decl_context, /*KeyLoc=*/clang_loc, /*NameLoc=*/clang_loc,
+      /*D=*/0, /*P=*/0, &ast_context.Idents.get("T"), /*Typename=*/true,
+      /*ParameterPack=*/false);
+  return clang::TemplateParameterList::Create(
+      ast_context, /*TemplateLoc=*/clang_loc, /*LAngleLoc=*/clang_loc, {param},
+      /*RAngleLoc=*/clang_loc, /*RequiresClause=*/nullptr);
+}
+
+auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
+                                   SemIR::ConstantId facet_type_const_id,
+                                   clang::DeclContext* decl_context,
+                                   clang::IdentifierInfo* identifier)
+    -> clang::ConceptDecl* {
+  if (!decl_context->isFileContext()) {
+    return nullptr;
+  }
+  if (const auto* clang_decl = context.clang_decls().Lookup(inst_id)) {
+    return dyn_cast<clang::ConceptDecl>(clang_decl->decl());
+  }
+  auto& ast_context = context.ast_context();
+  SemIR::LocId loc_id(inst_id);
+  auto clang_loc = GetCppLocation(context, loc_id);
+
+  // The concept's constraint calls a hidden `constexpr bool` helper template,
+  // whose specialization for each `T` is defined by `ExportConceptCheckToCpp`
+  // when Clang asks for it.
+  auto* helper_ident = &ast_context.Idents.get(
+      llvm::formatv("__carbon_concept_{0}", identifier->getName()).str());
+  auto helper_type = ast_context.getFunctionType(
+      ast_context.BoolTy, {}, clang::FunctionProtoType::ExtProtoInfo());
+  auto* helper_fn = clang::FunctionDecl::Create(
+      ast_context, decl_context, clang_loc, clang_loc, helper_ident,
+      helper_type, ast_context.getTrivialTypeSourceInfo(helper_type, clang_loc),
+      clang::SC_None, /*UsesFPIntrin=*/false, /*isInlineSpecified=*/true,
+      /*hasWrittenPrototype=*/true, clang::ConstexprSpecKind::Constexpr);
+  auto* helper_decl = clang::FunctionTemplateDecl::Create(
+      ast_context, decl_context, clang_loc, helper_ident,
+      MakeConceptTemplateParams(context, decl_context, clang_loc), helper_fn);
+  helper_fn->setDescribedFunctionTemplate(helper_decl);
+  decl_context->addHiddenDecl(helper_decl);
+  context.cpp_context()->concept_helpers().insert(
+      {helper_decl,
+       {.loc_id = loc_id, .facet_type_const_id = facet_type_const_id}});
+
+  // The constraint expression `__carbon_concept_Name<T>()`.
+  auto* concept_params =
+      MakeConceptTemplateParams(context, decl_context, clang_loc);
+  auto* param = cast<clang::TemplateTypeParmDecl>(concept_params->getParam(0));
+  auto param_type = ast_context.getTemplateTypeParmType(
+      param->getDepth(), param->getIndex(), /*ParameterPack=*/false, param);
+  clang::TemplateArgumentListInfo args(clang_loc, clang_loc);
+  args.addArgument(clang::TemplateArgumentLoc(
+      clang::TemplateArgument(param_type),
+      ast_context.getTrivialTypeSourceInfo(param_type, clang_loc)));
+  clang::UnresolvedSet<1> helper_set;
+  helper_set.addDecl(helper_decl);
+  auto* callee = clang::UnresolvedLookupExpr::Create(
+      ast_context, /*NamingClass=*/nullptr, clang::NestedNameSpecifierLoc(),
+      /*TemplateKWLoc=*/clang::SourceLocation(),
+      clang::DeclarationNameInfo(helper_ident, clang_loc),
+      /*RequiresADL=*/false, &args, helper_set.begin(), helper_set.end(),
+      /*KnownDependent=*/true, /*KnownInstantiationDependent=*/true);
+  auto* constraint = clang::CallExpr::Create(
+      ast_context, callee, {}, ast_context.DependentTy, clang::VK_PRValue,
+      clang_loc, clang::FPOptionsOverride());
+
+  auto* concept_decl = clang::ConceptDecl::Create(
+      ast_context, decl_context, clang_loc, identifier, concept_params,
+      constraint);
+  decl_context->addHiddenDecl(concept_decl);
+  context.clang_decls().Add(
+      {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(concept_decl),
+       .inst_id = inst_id});
+  return concept_decl;
+}
+
+auto ExportConceptCheckToCpp(
+    Context& context, clang::FunctionTemplateDecl* helper_decl,
+    llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool {
+  auto it = context.cpp_context()->concept_helpers().find(helper_decl);
+  if (it == context.cpp_context()->concept_helpers().end()) {
+    return false;
+  }
+  auto [loc_id, facet_type_const_id] = it->second;
+  if (template_args.size() != 1 ||
+      template_args[0].getKind() != clang::TemplateArgument::Type ||
+      template_args[0].isDependent()) {
+    return false;
+  }
+
+  // Look for an impl without diagnosing a failure, so that the concept is
+  // just not satisfied, as C++ expects.
+  bool satisfied = false;
+  context.inst_block_stack().Push();
+  auto self_type =
+      ImportCppType(context, loc_id, template_args[0].getAsType()).type_id;
+  if (self_type.has_value() && self_type != SemIR::ErrorInst::TypeId) {
+    TryToCompleteType(context, self_type, loc_id);
+    auto witnesses = LookupImplWitness(
+        context, loc_id, context.types().GetConstantId(self_type),
+        facet_type_const_id, /*diagnose=*/false);
+    satisfied = witnesses.has_value() && !witnesses.has_error_value();
+  }
+  context.inst_block_stack().PopAndDiscard();
+
+  // Define the specialization as `return satisfied;`.
+  auto& ast_context = context.ast_context();
+  auto* decl_context = helper_decl->getDeclContext();
+  auto clang_loc = helper_decl->getLocation();
+  auto fn_type = helper_decl->getTemplatedDecl()->getType();
+  auto* spec = clang::FunctionDecl::Create(
+      ast_context, decl_context, clang_loc, clang_loc,
+      helper_decl->getDeclName(), fn_type,
+      ast_context.getTrivialTypeSourceInfo(fn_type, clang_loc), clang::SC_None,
+      /*UsesFPIntrin=*/false, /*isInlineSpecified=*/true,
+      /*hasWrittenPrototype=*/true, clang::ConstexprSpecKind::Constexpr);
+  decl_context->addHiddenDecl(spec);
+  auto* value = clang::CXXBoolLiteralExpr::Create(ast_context, satisfied,
+                                                  ast_context.BoolTy, clang_loc);
+  spec->setBody(clang::CompoundStmt::Create(
+      ast_context,
+      {clang::ReturnStmt::Create(ast_context, clang_loc, value,
+                                 /*NRVOCandidate=*/nullptr)},
+      clang::FPOptionsOverride(), clang_loc, clang_loc));
+  spec->setFunctionTemplateSpecialization(
+      helper_decl,
+      clang::TemplateArgumentList::CreateCopy(ast_context, template_args),
+      /*InsertPos=*/llvm::FoldingSetInsertToken(),
+      clang::TSK_ExplicitSpecialization, /*TemplateArgsAsWritten=*/nullptr,
+      /*PointOfInstantiation=*/clang::SourceLocation());
+  return true;
 }
 
 }  // namespace Carbon::Check

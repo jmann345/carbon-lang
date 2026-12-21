@@ -133,10 +133,11 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
       llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool override {
     if (const auto* function_template_decl =
             llvm::dyn_cast<clang::FunctionTemplateDecl>(decl)) {
-      return ExportFunctionSpecializationToCpp(
-          *context_,
-          const_cast<clang::FunctionTemplateDecl*>(function_template_decl),
-          template_args);
+      auto* mutable_decl =
+          const_cast<clang::FunctionTemplateDecl*>(function_template_decl);
+      return ExportConceptCheckToCpp(*context_, mutable_decl, template_args) ||
+             ExportFunctionSpecializationToCpp(*context_, mutable_decl,
+                                               template_args);
     }
 
     if (const auto* class_template_decl =
@@ -511,6 +512,29 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     // added in Carbon later.
     ForgetNegativeLookup(primary_context, decl_name);
     return false;
+  }
+
+  // Under C++20, a facet type, such as an interface, is a concept.
+  auto target_inst_id = result.scope_result.target_inst_id();
+  auto target_const_id = context_->constant_values().Get(target_inst_id);
+  if (context_->ast_context().getLangOpts().CPlusPlus20 &&
+      target_const_id != SemIR::TypeType::ConstantId &&
+      context_->constant_values().GetInst(target_const_id).Is<SemIR::FacetType>()) {
+    auto* semantic_decl_context = decl_context;
+    if (auto namespace_info = context_->insts().TryGetAs<SemIR::Namespace>(
+            clang_decl->inst_id)) {
+      semantic_decl_context = ExportNameScopeToCpp(
+          *context_, SemIR::LocId(target_inst_id), namespace_info->name_scope_id);
+    }
+    if (semantic_decl_context) {
+      if (auto* concept_decl = ExportFacetTypeAsConceptToCpp(
+              *context_, target_inst_id, target_const_id,
+              const_cast<clang::DeclContext*>(semantic_decl_context),
+              identifier)) {
+        SetExternalVisibleDeclsForName(decl_context, decl_name, {concept_decl});
+        return true;
+      }
+    }
   }
 
   // Map the found Carbon entity to a Clang NamedDecl.

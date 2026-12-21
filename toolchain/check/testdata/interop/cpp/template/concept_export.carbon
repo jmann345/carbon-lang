@@ -1,0 +1,186 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/full.carbon
+// EXTRA-ARGS: --clang-arg=--std=c++20
+//
+// AUTOUPDATE
+// TIP: To test this file alone, run:
+// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/interop/cpp/template/concept_export.carbon
+// TIP: To dump output, run:
+// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/template/concept_export.carbon
+
+// --- interface.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface HasGet {
+  fn Get[self: Self]() -> i32;
+}
+
+class Val {
+  var v: i32;
+}
+impl Val as HasGet {
+  fn Get[self: Self]() -> i32 { return self.v; }
+}
+
+class NoImpl {
+  var v: i32;
+}
+
+inline Cpp '''
+static_assert(Carbon::HasGet<Carbon::Val>);
+static_assert(!Carbon::HasGet<Carbon::NoImpl>);
+static_assert(!Carbon::HasGet<int>);
+''';
+
+// --- selects_specialization.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface HasGet {
+  fn Get[self: Self]() -> i32;
+}
+
+class Val {
+  var v: i32;
+}
+impl Val as HasGet {
+  fn Get[self: Self]() -> i32 { return self.v; }
+}
+
+inline Cpp '''
+template <typename T> struct Sel { static constexpr int value = 0; };
+template <Carbon::HasGet T> struct Sel<T> { static constexpr int value = 1; };
+static_assert(Sel<Carbon::Val>::value == 1);
+static_assert(Sel<int>::value == 0);
+template <typename T> requires Carbon::HasGet<T> int Pick() { return 1; }
+template <typename T> int Pick() { return 0; }
+inline int UsePick() { return Pick<Carbon::Val>() + Pick<int>(); }
+''';
+
+// --- impl_for_cpp_type.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''
+struct Point { int x; };
+struct Other { int y; };
+''';
+
+interface HasGet {
+  fn Get[self: Self]() -> i32;
+}
+
+impl Cpp.Point as HasGet {
+  fn Get[self: Self]() -> i32 { return self.x; }
+}
+
+inline Cpp '''
+static_assert(Carbon::HasGet<Point>);
+static_assert(!Carbon::HasGet<Other>);
+''';
+
+// --- named_constraint.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface HasGet {
+  fn Get[self: Self]() -> i32;
+}
+interface HasSet {
+  fn Set[ref self: Self](v: i32);
+}
+constraint GetAndSet {
+  extend require impls HasGet;
+  extend require impls HasSet;
+}
+
+class Both {
+  var v: i32;
+}
+impl Both as HasGet {
+  fn Get[self: Self]() -> i32 { return self.v; }
+}
+impl Both as HasSet {
+  fn Set[ref self: Self](v: i32) { self.v = v; }
+}
+
+class OnlyGet {
+  var v: i32;
+}
+impl OnlyGet as HasGet {
+  fn Get[self: Self]() -> i32 { return self.v; }
+}
+
+inline Cpp '''
+static_assert(Carbon::GetAndSet<Carbon::Both>);
+static_assert(!Carbon::GetAndSet<Carbon::OnlyGet>);
+''';
+
+// --- facet_type_alias.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface HasGet {
+  fn Get[self: Self]() -> i32;
+}
+alias Gettable = HasGet;
+
+class Val {
+  var v: i32;
+}
+impl Val as HasGet {
+  fn Get[self: Self]() -> i32 { return self.v; }
+}
+
+inline Cpp '''
+static_assert(Carbon::Gettable<Carbon::Val>);
+''';
+
+// --- other_library.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+import library "interface";
+
+inline Cpp '''
+static_assert(Carbon::HasGet<Carbon::Val>);
+static_assert(!Carbon::HasGet<Carbon::NoImpl>);
+''';
+
+// --- fail_unsatisfied.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface HasGet {
+  fn Get[self: Self]() -> i32;
+}
+
+class NoImpl {
+  var v: i32;
+}
+
+inline Cpp '''
+template <Carbon::HasGet T> int Need() { return 1; }
+inline int UseNeed() { return Need<Carbon::NoImpl>(); }
+''';
+
+// --- fail_todo_generic_interface.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface Holds(T:! type) {
+  fn Get[self: Self]() -> T;
+}
+
+inline Cpp '''
+static_assert(Carbon::Holds<int, int>);
+''';

@@ -208,8 +208,9 @@ inline bool SameInCpp(int a) {
 }
 ''';
 
-// With the C++ operand on the left, C++20 can only answer `x == m` with the
-// reversed export, and `x != m` with the reversed and rewritten export.
+// The impl writes `NotEqual`, so `operator!=` is exported beside `operator==`,
+// and C++20 does not use that `operator==` reversed or rewritten. C++ has no
+// candidate for `x == m` or `x != m`.
 fn Check() -> bool {
   let m: Meters = Meters.Make(1);
   let x: Cpp.X = Cpp.MakeX(1);
@@ -266,8 +267,8 @@ inline bool SameInCpp(int a) {
 }
 ''';
 
-// C++ prefers its own `operator==` over the reversed export, so Carbon's
-// `x == m` calls the C++ operator.
+// The impl writes `NotEqual`, so C++20 has no reversed candidate from the
+// export, and Carbon's `x == m` calls the C++ operator.
 fn Check() -> bool {
   let m: Meters = Meters.Make(1);
   let x: Cpp.X = Cpp.MakeX(1);
@@ -298,7 +299,8 @@ impl Meters as Core.EqWith(Cpp.X) {
   fn NotEqual(self, x: Cpp.X) -> bool { return self.value != x.v; }
 }
 
-// The reversed export needs a derived-to-base conversion for `d`.
+// The impl writes `NotEqual`, so C++20 has no reversed candidate from the
+// export for `d == m`.
 fn Check() -> bool {
   let m: Meters = Meters.Make(1);
   let d: Cpp.D = Cpp.MakeD(1);
@@ -682,3 +684,136 @@ fn Check() -> bool {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+
+// --- fail_cpp_left_operand_reversed_equal_only.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct X { int v; };
+inline X MakeX(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.EqWith(Cpp.X) {
+  fn Equal(self, x: Cpp.X) -> bool { return self.value == x.v; }
+}
+
+inline Cpp '''
+inline bool ReversedInCpp(int a) {
+  return MakeX(a) == Carbon::Meters::Make(a) &&
+         !(MakeX(a) != Carbon::Meters::Make(a));
+}
+''';
+
+fn Check() -> bool {
+  let m: Meters = Meters.Make(1);
+  let x: Cpp.X = Cpp.MakeX(1);
+  return Cpp.ReversedInCpp(1) and x == m and not (x != m);
+}
+
+// --- fail_todo_cpp_derived_left_operand_reversed_equal_only.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct X { int v; };
+struct D : X {};
+inline D MakeD(int v) { return {{v}}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.EqWith(Cpp.X) {
+  fn Equal(self, x: Cpp.X) -> bool { return self.value == x.v; }
+}
+
+inline Cpp '''
+inline bool DerivedReversedInCpp(int a) {
+  return MakeD(a) == Carbon::Meters::Make(a);
+}
+''';
+
+fn Check() -> bool {
+  let m: Meters = Meters.Make(1);
+  let d: Cpp.D = Cpp.MakeD(1);
+  return Cpp.DerivedReversedInCpp(1) and d == m;
+}
+
+// --- fail_cpp_derived_left_operand_cpp_operator_equal_only.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct X { int v; };
+struct D : X {};
+inline D MakeD(int v) { return {{v}}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.EqWith(Cpp.D) {
+  fn Equal(self, d: Cpp.D) -> bool { return self.value == 1; }
+}
+
+inline Cpp '''
+inline bool operator==(const X& x, const Carbon::Meters& m) {
+  return x.v == m.value;
+}
+inline bool SameInCpp(int a) {
+  return Carbon::Meters::Make(a) == MakeD(a);
+}
+''';
+
+fn Check() -> bool {
+  let m: Meters = Meters.Make(1);
+  let d: Cpp.D = Cpp.MakeD(1);
+  return Cpp.SameInCpp(1) and d == m;
+}
+
+// --- cpp_left_operand_cpp_operator_equal_only.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct X { int v; };
+inline X MakeX(int v) { return {v}; }
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.EqWith(Cpp.X) {
+  fn Equal(self, x: Cpp.X) -> bool { return self.value == x.v; }
+}
+
+inline Cpp '''
+inline bool operator==(const X& x, const Carbon::Meters& m) {
+  return x.v == m.value;
+}
+''';
+
+fn Check() -> bool {
+  let m: Meters = Meters.Make(1);
+  let x: Cpp.X = Cpp.MakeX(1);
+  //@dump-sem-ir-begin
+  let same: bool = x == m;
+  //@dump-sem-ir-end
+  return same;
+}

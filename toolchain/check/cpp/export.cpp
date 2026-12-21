@@ -2617,8 +2617,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       continue;
     }
 
-    // Find `Op` in the impl's witness table. An imported impl's scope has no
-    // members, so name lookup cannot find it there.
+    // Find the member in the impl's witness table. An imported impl's scope has
+    // no members, so name lookup cannot find it there.
     SemIR::LocId loc_id(impl.definition_id.has_value() ? impl.definition_id
                                                        : impl.latest_decl_id());
     auto op_lookup = LookupNameInExactScope(

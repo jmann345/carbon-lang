@@ -34,7 +34,7 @@ Last updated: 2026-12-20
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 166 `dev/cpp-export-comparison` | Export Carbon `EqWith` and `OrderedWith` impls as C++ comparison operators, continuing PR 84 | Design Gate pending |
+| PR 166 `dev/cpp-export-comparison` | Export Carbon `EqWith` and `OrderedWith` impls as C++ comparison operators, continuing PR 84 | Design Gate round 1 `APPROVE`; Code Review round 1 `REVISE`, fixes in progress |
 
 Landed from 2026-12-15 to 2026-12-20: PRs 105 to 115, 118 to 149 and 151 to 161
 (merge commits in `git log --first-parent trunk`). The 14 pull requests opened

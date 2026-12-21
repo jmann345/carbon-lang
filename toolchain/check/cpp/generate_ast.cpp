@@ -589,6 +589,11 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
                            context_fn)) {
     return;
   }
+  // A specific that failed to monomorphize was diagnosed while completing it.
+  // Its C++ class stays incomplete.
+  if (context_->specifics().HasError(class_type.specific_id)) {
+    return;
+  }
 
   auto& class_info = context_->classes().Get(class_type.class_id);
   class_decl->startDefinition();

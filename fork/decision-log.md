@@ -669,6 +669,12 @@ deliberations are archived in git history at commit `cb7821735`.
     is the accepted cost. The class is never marked invalid, because Carbon's
     inline C++ runs Clang's code generation per top-level declaration and an
     invalid class there stops the compiler.
+    Carbon diagnoses the specific once, and each C++ use that needs the class
+    gets Clang's error.
+-   A specific whose value argument is symbolic, such as `Buf(M)*` in a
+    generic function's parameter, keeps a TODO
+    (``failed to map specific value arg to C++``), so that function is not
+    exported.
 -   Upstream at the merge-base `7a3608bab` leaves this open: its
     `ExportClassSpecificToCpp` has `TODO: also handle non-type args`, and its
     `class/export/class.carbon` expects the invalid-bound error "during

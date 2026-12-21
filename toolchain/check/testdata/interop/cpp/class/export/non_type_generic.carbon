@@ -369,6 +369,7 @@ class Buf(N: i32) {
 // CHECK:STDERR:        ·                      ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+// A specific whose value argument is symbolic is not mapped to C++ yet.
 fn First[M: i32](b: Buf(M)*) -> i32 { return b->data[0]; }
 
 inline Cpp '''

@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-21T11:15:12.977845+00:00",
+  "generated": "2026-12-21T14:31:19.428004+00:00",
   "toolchain": "/home/runner/work/_temp/conformance-toolchain/carbon_toolchain-0.0.0-0.dev/lib/carbon/carbon-busybox",
   "extra_compile_args": [
     "--verify-llvm-ir"
   ],
-  "elapsed_seconds": 63.9,
+  "elapsed_seconds": 68.0,
   "totals": {
-    "PASS": 249,
+    "PASS": 250,
     "COMPILE-FAIL": 0,
     "LINK-FAIL": 0,
     "RUN-FAIL": 0,
@@ -989,6 +989,14 @@
     },
     {
       "path": "interop/cpp_operator_export_compound.carbon",
+      "bullet": "Type system: C++ interop \u2014 exporting Carbon operator overloads into C++",
+      "status": "PASS",
+      "detail": "",
+      "differential": false,
+      "external_build": false
+    },
+    {
+      "path": "interop/cpp_operator_export_subscript.carbon",
       "bullet": "Type system: C++ interop \u2014 exporting Carbon operator overloads into C++",
       "status": "PASS",
       "detail": "",
@@ -2200,6 +2208,7 @@
         "interop/cpp_operator_export.carbon",
         "interop/cpp_operator_export_compare.carbon",
         "interop/cpp_operator_export_compound.carbon",
+        "interop/cpp_operator_export_subscript.carbon",
         "interop/cpp_operator_export_unary.carbon"
       ]
     },

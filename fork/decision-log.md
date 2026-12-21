@@ -591,7 +591,9 @@ deliberations are archived in git history at commit `cb7821735`.
     constraint `Core.AddAssignWith(i32)` by a C++ witness whose thunk converts
     to the base subobject (`export_compound_assign_holdout.carbon`; the
     conversion shows in the lowered IR of the `generic_derived_cpp_class`
-    split of `lower/.../export_compound_assign.carbon`). Only
+    split of
+    `toolchain/lower/testdata/interop/cpp/operators/export_compound_assign.carbon`).
+    Only
     `AddAssignWith` to `ModAssignWith` get such a witness, because
     `LookupCppImpl` covers no other compound interface; for `&=`, `|=`, `^=`,
     `<<=` and `>>=`, concrete Carbon code on the class works but a generic

@@ -135,8 +135,8 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
     }
 
     // The arithmetic, bitwise, shift, comparison, compound assignment,
-    // increment and decrement interfaces are mapped by `OperatorMembers`,
-    // before this `switch`.
+    // increment, decrement and subscript interfaces are mapped by
+    // `OperatorMembers`, before this `switch`.
 
     // Assignment.
     case CoreIdentifier::AssignWith: {

@@ -34,7 +34,7 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 172 `dev/cpp-export-subscript` | Export Carbon `IndexWith` impls to C++ as `operator[]` (`W-054`, PR 84's next slice) | Design Gate APPROVE (comment 7912549758); Code Review pending |
+| PR 172 `dev/cpp-export-subscript` | Export Carbon `IndexWith` impls to C++ as `operator[]` (`W-054`, PR 84's next slice) | Design Gate APPROVE (comment 7912549758); Code Review round 1 REVISE (comment 7914332603), holdout test and record fix added |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
 and 165 to 170 (merge commits in `git log --first-parent trunk`). The 14 pull

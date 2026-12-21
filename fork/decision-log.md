@@ -639,10 +639,15 @@ deliberations are archived in git history at commit `cb7821735`.
 -   `IndirectIndexWith` is not exported: its `Ref` returns a reference, and
     the `IndexWith` that the prelude derives from it is a generic impl, which
     F-035 skips. A type with only `IndirectIndexWith` gives C++ no `operator[]`.
--   Carbon's own lookups never select these exports, also when the subscript
-    type is a C++ class and Carbon's `r[x]` runs a C++ lookup. A C++ class
-    derived from an exported Carbon class reaches them through its base in
+-   When the subscript type is a C++ class, Carbon's `r[x]` also runs a C++
+    lookup, and F-035's rule decides: Carbon calls its own impl when C++ picks
+    an export with identity conversions, and calls the export when C++ reaches
+    it through a conversion. So with only `IndexWith(i32)` and a C++ `Key`
+    that converts to `int`, Carbon's `r[key]` calls the `operator[](int)`
+    export, where before this change it found no impl. A C++ class derived
+    from an exported Carbon class reaches the exports through its base in
     concrete Carbon code. `LookupCppImpl` builds no C++ witness for
     `Core.IndexWith`, so a generic constraint on it finds no impl for such a
-    class. Pinned in `export_subscript.carbon`.
+    class. Pinned in `export_subscript.carbon` and
+    `export_subscript_holdout.carbon`.
 -   Prune when upstream exports operators: adopt upstream's form.

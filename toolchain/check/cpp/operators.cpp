@@ -41,8 +41,8 @@
 namespace Carbon::Check {
 
 // The `Core` interface members that implement a C++ arithmetic, bitwise, shift,
-// comparison, compound assignment, increment or decrement operator, which
-// `GetClangOperatorKind` maps to Clang operator kinds. `OO_Minus` appears
+// comparison, compound assignment, increment, decrement or subscript operator,
+// which `GetClangOperatorKind` maps to Clang operator kinds. `OO_Minus` appears
 // twice, for unary `Negate` and binary `SubWith`. `GetBuiltinOperatorInfo`
 // separately maps `&`, `|`, `^` and the six comparisons back to interfaces for
 // builtin operators; it names `OrderedWith` for `==` and `!=`, where this table
@@ -95,6 +95,7 @@ static constexpr std::pair<CoreOperatorMember, clang::OverloadedOperatorKind>
         {{CoreIdentifier::BitComplement, CoreIdentifier::Op}, clang::OO_Tilde},
         {{CoreIdentifier::Inc, CoreIdentifier::Op}, clang::OO_PlusPlus},
         {{CoreIdentifier::Dec, CoreIdentifier::Op}, clang::OO_MinusMinus},
+        {{CoreIdentifier::IndexWith, CoreIdentifier::At}, clang::OO_Subscript},
 };
 
 auto GetCoreOperatorMembers(clang::OverloadedOperatorKind op_kind)
@@ -134,8 +135,8 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
     }
 
     // The arithmetic, bitwise, shift, comparison, compound assignment,
-    // increment and decrement interfaces are mapped by `OperatorMembers`,
-    // before this `switch`.
+    // increment, decrement and subscript interfaces are mapped by
+    // `OperatorMembers`, before this `switch`.
 
     // Assignment.
     case CoreIdentifier::AssignWith: {
@@ -144,12 +145,6 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
       // for impl lookup's `Core.AssignWith(U)` witness for a C++ class.
       CARBON_CHECK(op_name == CoreIdentifier::Op);
       return clang::OO_Equal;
-    }
-
-    // Array indexing.
-    case CoreIdentifier::IndexWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::At);
-      return clang::OO_Subscript;
     }
 
     // C++ `operator[]` is found through `IndexWith`, which subscripting falls

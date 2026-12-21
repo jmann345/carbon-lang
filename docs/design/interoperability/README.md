@@ -807,8 +807,8 @@ The toolchain reports
 ``semantics TODO: `binding maps to a non-type template parameter` `` (fork work
 item W-044). A Carbon function with a `template` parameter cannot yet be
 called from C++: the call stops the compiler (fork work item W-191). Carbon
-binary, comparison, compound assignment and unary operator implementations are
-exported as C++ member operators
+binary, comparison, compound assignment, unary and indexing operator
+implementations are exported as C++ member operators
 ([The operator interoperability model](#the-operator-interoperability-model)),
 and inheritance across the boundary is described in
 [Accessing C++ classes, structs, and members](#accessing-c-classes-structs-and-members).
@@ -1282,8 +1282,8 @@ fn Run() -> i32 {
 ```
 
 The program prints `42`. In the other direction, a Carbon class's binary,
-comparison, compound assignment and unary operator impls are C++ member
-operators, with the limits of fork decisions F-035 and F-037 to F-039.
+comparison, compound assignment, unary and indexing operator impls are C++
+member operators, with the limits of fork decisions F-035 and F-037 to F-040.
 
 ## References
 

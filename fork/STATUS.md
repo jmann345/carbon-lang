@@ -34,7 +34,7 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 171 `dev/scoreboard-after-170` | Refresh the tracked scoreboard and this file after PR 170 | Review pending |
+| PR 172 `dev/cpp-export-subscript` | Export Carbon `IndexWith` impls to C++ as `operator[]` (`W-054`, PR 84's next slice) | Design Gate APPROVE (comment 7912549758); Code Review round 1 REVISE (comment 7914332603), holdout test and record fix added |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
 and 165 to 170 (merge commits in `git log --first-parent trunk`). The 14 pull
@@ -93,8 +93,9 @@ in PR 161; they were closed unmerged on 2026-12-20.
 5.  **Root blockers (nothing out of scope, R1):**
     -   Exporting Carbon operator overloads to C++ (`W-054`, PARTIAL since
         PR 157 exported binary operators, PR 166 comparisons, PR 168 compound
-        assignment and PR 170 unary operators): postfix `++` and `--`, `[]`,
-        non-member operators, and default members such as `!=` remain.
+        assignment, PR 170 unary operators and PR 172 `[]`): postfix `++` and
+        `--`, a reference-returning `[]`, non-member operators, and default
+        members such as `!=` remain.
     -   Fresh post-`bound` safe-Carbon design (`F-013`): resolve or isolate the
         C++-boundary aliasing policy cleanly behind a modular boundary.
     -   C++ interop depth: open overload sets beyond ADL `swap` (the
@@ -137,7 +138,7 @@ in PR 161; they were closed unmerged on 2026-12-20.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`);
         binary operators landed as PR 157 (F-035), comparisons as PR 166
         (F-037), compound assignment as PR 168 (F-038), unary operators as
-        PR 170 (F-039).
+        PR 170 (F-039), `[]` as PR 172 (F-040).
     -   PR 85: exporting non-type integer and `bool` generic parameters to C++
         templates; functions landed as PR 161 (F-036), classes open.
     -   PR 86: exporting Carbon interfaces and constraints as C++20 concepts.

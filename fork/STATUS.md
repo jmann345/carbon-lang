@@ -34,7 +34,7 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 175 `dev/scoreboard-after-174` | Refresh the tracked scoreboard and this file after PR 174 | Review pending |
+| PR 176 `dev/conformance-concept-import` | Run the C++20 concept import program under `-std=c++20` (PR 86's first slice) | Code Review pending |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
 and 165 to 174 (merge commits in `git log --first-parent trunk`). The 14 pull
@@ -143,6 +143,8 @@ in PR 161; they were closed unmerged on 2026-12-20.
         templates; functions landed as PR 161 (F-036), classes as PR 174
         (F-041).
     -   PR 86: exporting Carbon interfaces and constraints as C++20 concepts.
+        The import program runs under C++20 since PR 176; the export
+        direction is open.
     -   PR 87: `match` and refutable bindings on template-dependent choices and
         `Int(N)`.
     -   PR 88: the `Core.Match` protocol and matching on `Core.Optional`.

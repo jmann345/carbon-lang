@@ -42,8 +42,7 @@ namespace Carbon::Check {
 
 // The `Core` interface members that implement a C++ arithmetic, bitwise, shift,
 // comparison, compound assignment, increment, decrement or subscript operator,
-// which
-// `GetClangOperatorKind` maps to Clang operator kinds. `OO_Minus` appears
+// which `GetClangOperatorKind` maps to Clang operator kinds. `OO_Minus` appears
 // twice, for unary `Negate` and binary `SubWith`. `GetBuiltinOperatorInfo`
 // separately maps `&`, `|`, `^` and the six comparisons back to interfaces for
 // builtin operators; it names `OrderedWith` for `==` and `!=`, where this table

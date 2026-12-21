@@ -34,7 +34,7 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 173 `dev/scoreboard-after-172` | Refresh the tracked scoreboard and this file after PR 172 | Review pending |
+| PR 174 `dev/cpp-export-class-nontype` | Export Carbon generic classes with integer and `bool` parameters as C++ class templates (`W-044`, PR 85's class part) | Design Gate pending |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
 and 165 to 172 (merge commits in `git log --first-parent trunk`). The 14 pull

@@ -18,8 +18,8 @@ struct BinaryResult {};
 struct ShiftResult {};
 struct BitsResult {};
 
-// One Clang kind, `OO_Minus`, reached from `Core.Negate` (the `switch`) and
-// from `Core.SubWith` (the table). The arity picks the overload, and the
+// One Clang kind, `OO_Minus`, reached from both `Core.Negate` and
+// `Core.SubWith` in the table. The arity picks the overload, and the
 // distinct result types show which one was chosen. `operator-=` is a third
 // interface, `Core.SubAssignWith`, on the same class.
 struct Minus {

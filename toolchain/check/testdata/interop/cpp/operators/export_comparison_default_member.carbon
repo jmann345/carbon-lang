@@ -30,6 +30,16 @@ inline Cpp '''
 inline int CompareInCpp(int a, int b) {
   Carbon::Meters x = Carbon::Meters::Make(a);
   Carbon::Meters y = Carbon::Meters::Make(b);
+  // CHECK:STDERR:        ╭─┤ fail_todo_default_not_equal.carbon:[[@LINE+10]]:28
+  // CHECK:STDERR: ->     │   return (x == y) + 2 * (x != y);
+  // CHECK:STDERR:        ·                          ─ ┳  ─
+  // CHECK:STDERR:        ·                            ┗━━┫ error: invalid operands to binary expression
+  // CHECK:STDERR:        ·                               ┃        ('Carbon::Meters' (aka
+  // CHECK:STDERR:        ·                               ┃        'Carbon::Main::Meters') and
+  // CHECK:STDERR:        ·                               ┃        'Carbon::Meters')
+  // CHECK:STDERR:        ·                               ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return (x == y) + 2 * (x != y);
 }
 ''';

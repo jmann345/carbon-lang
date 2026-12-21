@@ -169,6 +169,28 @@ class NoImpl {
 
 inline Cpp '''
 template <Carbon::HasGet T> int Need() { return 1; }
+// CHECK:STDERR:        ╭─┤ fail_unsatisfied.carbon:[[@LINE+22]]:31
+// CHECK:STDERR:        │ interface HasGet {
+// CHECK:STDERR:        ·                  ┬
+// CHECK:STDERR:        ·                  ╰──┤ because '__carbon_concept_HasGet<Carbon::Main::NoImpl>()'
+// CHECK:STDERR:        ·                     │ evaluated to false
+// CHECK:STDERR:        ·                     │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ template <Carbon::HasGet T> int Need() { return 1; }
+// CHECK:STDERR:        ·           ┬                     ┬
+// CHECK:STDERR:        ·           ╰────────────────────────┤ because 'Carbon::Main::NoImpl' does not
+// CHECK:STDERR:        ·                                 │  │ satisfy 'HasGet'
+// CHECK:STDERR:        ·                                 │  │ [CppInteropParseNote]
+// CHECK:STDERR:        ·                                 ╰────┤ candidate template ignored: constraints
+// CHECK:STDERR:        ·                                      │ not satisfied [with T = Carbon::NoImpl]
+// CHECK:STDERR:        ·                                      │ [CppInteropParseNote]
+// CHECK:STDERR: ->     │ inline int UseNeed() { return Need<Carbon::NoImpl>(); }
+// CHECK:STDERR:        ·                               ┳━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                               ┗━━┫ error: no matching function for call to
+// CHECK:STDERR:        ·                                  ┃        'Need'
+// CHECK:STDERR:        ·                                  ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 inline int UseNeed() { return Need<Carbon::NoImpl>(); }
 ''';
 
@@ -177,6 +199,20 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+14]]:19
+// CHECK:STDERR: ->     │ interface Holds(T:! type) {
+// CHECK:STDERR:        ·                   ┳
+// CHECK:STDERR:        ·                   ┗━━┫ error: expected expression [ExpectedExpr]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+8]]:19
+// CHECK:STDERR: ->     │ interface Holds(T:! type) {
+// CHECK:STDERR:        ·                   ┳
+// CHECK:STDERR:        ·                   ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                      ┃        `handle invalid parse trees in `check``
+// CHECK:STDERR:        ·                      ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 interface Holds(T:! type) {
   fn Get(self: Self) -> T;
 }

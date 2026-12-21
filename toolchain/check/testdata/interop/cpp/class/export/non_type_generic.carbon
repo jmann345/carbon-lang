@@ -117,7 +117,7 @@ class Buf(N: i32) {
 }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_negative_size.carbon:[[@LINE+26]]:18
+// CHECK:STDERR:        ╭─┤ fail_negative_size.carbon:[[@LINE+31]]:18
 // CHECK:STDERR:        │   var data: array(i8, N);
 // CHECK:STDERR:        ·             ┬───────────
 // CHECK:STDERR:        ·             ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
@@ -136,11 +136,16 @@ inline Cpp '''
 // CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_negative_size.carbon:[[@LINE-23]]:7
-// CHECK:STDERR: ->     │   var data: array(i8, N);
-// CHECK:STDERR:        ·       ━━━━━━━━━┳━━━━━━━━
-// CHECK:STDERR:        ·                ┗━━┫ error: semantics TODO: `failed to map Carbon type to C++`
-// CHECK:STDERR:        ·                   ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╭─┤ fail_negative_size.carbon:[[@LINE+12]]:17
+// CHECK:STDERR:        │ class Buf(N: i32) {
+// CHECK:STDERR:        ·                   ┬
+// CHECK:STDERR:        ·                   ╰──┤ template is declared here [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ Carbon::Buf<-1> b;
+// CHECK:STDERR:        ·                 ┳
+// CHECK:STDERR:        ·                 ┗━━┫ error: implicit instantiation of undefined template
+// CHECK:STDERR:        ·                    ┃        'Carbon::Main::Buf<-1>'
+// CHECK:STDERR:        ·                    ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 Carbon::Buf<-1> b;
@@ -242,7 +247,7 @@ class Buf(N: i32) {
 alias BufNeg = Buf(-1);
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_alias_negative_size.carbon:[[@LINE+29]]:55
+// CHECK:STDERR:        ╭─┤ fail_alias_negative_size.carbon:[[@LINE+34]]:55
 // CHECK:STDERR:        │   var data: array(i8, N);
 // CHECK:STDERR:        ·             ┬───────────
 // CHECK:STDERR:        ·             ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
@@ -264,11 +269,16 @@ inline Cpp '''
 // CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_alias_negative_size.carbon:[[@LINE-27]]:7
-// CHECK:STDERR: ->     │   var data: array(i8, N);
-// CHECK:STDERR:        ·       ━━━━━━━━━┳━━━━━━━━
-// CHECK:STDERR:        ·                ┗━━┫ error: semantics TODO: `failed to map Carbon type to C++`
-// CHECK:STDERR:        ·                   ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╭─┤ fail_alias_negative_size.carbon:[[@LINE+12]]:33
+// CHECK:STDERR:        │ class Buf(N: i32) {
+// CHECK:STDERR:        ·                   ┬
+// CHECK:STDERR:        ·                   ╰──┤ template is declared here [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ inline int SizeInCpp() { return sizeof(Carbon::BufNeg); }
+// CHECK:STDERR:        ·                                 ┳
+// CHECK:STDERR:        ·                                 ┗━━┫ error: implicit instantiation of undefined
+// CHECK:STDERR:        ·                                    ┃        template 'Carbon::Main::Buf<-1>'
+// CHECK:STDERR:        ·                                    ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 inline int SizeInCpp() { return sizeof(Carbon::BufNeg); }

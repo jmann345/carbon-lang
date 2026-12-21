@@ -101,7 +101,7 @@ class B(N: i32) {
 alias T = B(-1);
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+26]]:12
+// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+31]]:12
 // CHECK:STDERR:        │   var a: array(i8, N);
 // CHECK:STDERR:        ·          ┬───────────
 // CHECK:STDERR:        ·          ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
@@ -120,11 +120,16 @@ inline Cpp '''
 // CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE-27]]:7
-// CHECK:STDERR: ->     │   var a: array(i8, N);
-// CHECK:STDERR:        ·       ━━━━━━━┳━━━━━━━
-// CHECK:STDERR:        ·              ┗━━┫ error: semantics TODO: `failed to map Carbon type to C++`
-// CHECK:STDERR:        ·                 ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+12]]:11
+// CHECK:STDERR:        │ class B(N: i32) {
+// CHECK:STDERR:        ·                 ┬
+// CHECK:STDERR:        ·                 ╰──┤ template is declared here [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ Carbon::T t;
+// CHECK:STDERR:        ·           ┳
+// CHECK:STDERR:        ·           ┗━━┫ error: implicit instantiation of undefined template
+// CHECK:STDERR:        ·              ┃        'Carbon::Main::B<-1>'
+// CHECK:STDERR:        ·              ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 Carbon::T t;

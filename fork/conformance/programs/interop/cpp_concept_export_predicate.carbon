@@ -3,10 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: C++ interop — C++20 concepts <-> named predicates mapping
+// COMPILE-ARGS: --clang-arg=-std=c++20
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5
-// SKIP: known-missing slice — the export direction (Carbon named predicates usable as C++20 concepts in C++ code) is unimplemented: naming the Carbon interface from the inline Cpp block fails on nightly 2026.07.19 (even with `--clang-arg=-std=c++20` added by hand to rule out the C++17 importer default) with: error: semantics TODO: `interop with unsupported type` and: error: no member named 'HasGet' in namespace 'Carbon' at `requires Carbon::HasGet<T>` — interfaces are not exported to C++ at all, matching the gap-analysis audit ("the export direction (Carbon predicates as C++20 concepts) has no trace").
 //
 // The missing slice of this PARTIAL bullet: a Carbon interface (the named
 // predicate) used as a C++20 concept in a `requires` clause of C++ code that

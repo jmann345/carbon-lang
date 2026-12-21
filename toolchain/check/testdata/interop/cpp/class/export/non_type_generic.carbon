@@ -145,3 +145,12 @@ class Letter(C: char) {
 inline Cpp '''
 Carbon::Letter<'a'>* p;
 ''';
+
+// --- fail_carbon_negative_size.carbon
+library "[[@TEST_NAME]]";
+
+class Buf(N: i32) {
+  var data: array(i8, N);
+}
+
+var b: Buf(-1);

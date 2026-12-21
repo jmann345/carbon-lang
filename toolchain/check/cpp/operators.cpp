@@ -40,29 +40,42 @@
 
 namespace Carbon::Check {
 
-// The `Core` interfaces whose `Op` implements a C++ binary arithmetic, bitwise
-// or shift operator, which `GetClangOperatorKind` maps to Clang operator kinds.
-// `GetBuiltinOperatorInfo` separately maps `&`, `|` and `^` back to their
-// interfaces for builtin enum operators.
-static constexpr std::pair<CoreIdentifier, clang::OverloadedOperatorKind>
-    BinaryOperatorInterfaces[] = {
-        {CoreIdentifier::AddWith, clang::OO_Plus},
-        {CoreIdentifier::SubWith, clang::OO_Minus},
-        {CoreIdentifier::MulWith, clang::OO_Star},
-        {CoreIdentifier::DivWith, clang::OO_Slash},
-        {CoreIdentifier::ModWith, clang::OO_Percent},
-        {CoreIdentifier::BitAndWith, clang::OO_Amp},
-        {CoreIdentifier::BitOrWith, clang::OO_Pipe},
-        {CoreIdentifier::BitXorWith, clang::OO_Caret},
-        {CoreIdentifier::LeftShiftWith, clang::OO_LessLess},
-        {CoreIdentifier::RightShiftWith, clang::OO_GreaterGreater},
+// The `Core` interface members that implement a C++ binary arithmetic,
+// bitwise, shift or comparison operator, which `GetClangOperatorKind` maps to
+// Clang operator kinds. `GetBuiltinOperatorInfo` separately maps `&`, `|`, `^`
+// and the six comparisons back to interfaces for builtin operators; it names
+// `OrderedWith` for `==` and `!=`, where this table names `EqWith`.
+static constexpr std::pair<CoreOperatorMember, clang::OverloadedOperatorKind>
+    BinaryOperatorMembers[] = {
+        {{CoreIdentifier::AddWith, CoreIdentifier::Op}, clang::OO_Plus},
+        {{CoreIdentifier::SubWith, CoreIdentifier::Op}, clang::OO_Minus},
+        {{CoreIdentifier::MulWith, CoreIdentifier::Op}, clang::OO_Star},
+        {{CoreIdentifier::DivWith, CoreIdentifier::Op}, clang::OO_Slash},
+        {{CoreIdentifier::ModWith, CoreIdentifier::Op}, clang::OO_Percent},
+        {{CoreIdentifier::BitAndWith, CoreIdentifier::Op}, clang::OO_Amp},
+        {{CoreIdentifier::BitOrWith, CoreIdentifier::Op}, clang::OO_Pipe},
+        {{CoreIdentifier::BitXorWith, CoreIdentifier::Op}, clang::OO_Caret},
+        {{CoreIdentifier::LeftShiftWith, CoreIdentifier::Op},
+         clang::OO_LessLess},
+        {{CoreIdentifier::RightShiftWith, CoreIdentifier::Op},
+         clang::OO_GreaterGreater},
+        {{CoreIdentifier::EqWith, CoreIdentifier::Equal}, clang::OO_EqualEqual},
+        {{CoreIdentifier::EqWith, CoreIdentifier::NotEqual},
+         clang::OO_ExclaimEqual},
+        {{CoreIdentifier::OrderedWith, CoreIdentifier::Less}, clang::OO_Less},
+        {{CoreIdentifier::OrderedWith, CoreIdentifier::LessOrEquivalent},
+         clang::OO_LessEqual},
+        {{CoreIdentifier::OrderedWith, CoreIdentifier::Greater},
+         clang::OO_Greater},
+        {{CoreIdentifier::OrderedWith, CoreIdentifier::GreaterOrEquivalent},
+         clang::OO_GreaterEqual},
 };
 
-auto GetCoreBinaryOperatorInterface(clang::OverloadedOperatorKind op_kind)
-    -> std::optional<CoreIdentifier> {
-  for (auto [interface_name, kind] : BinaryOperatorInterfaces) {
+auto GetCoreBinaryOperatorMember(clang::OverloadedOperatorKind op_kind)
+    -> std::optional<CoreOperatorMember> {
+  for (auto [member, kind] : BinaryOperatorMembers) {
     if (kind == op_kind) {
-      return interface_name;
+      return member;
     }
   }
   return std::nullopt;
@@ -73,9 +86,8 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
                                  CoreIdentifier interface_name,
                                  CoreIdentifier op_name)
     -> std::optional<clang::OverloadedOperatorKind> {
-  for (auto [binary_interface, kind] : BinaryOperatorInterfaces) {
-    if (binary_interface == interface_name) {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
+  for (auto [member, kind] : BinaryOperatorMembers) {
+    if (member.interface_name == interface_name && member.op_name == op_name) {
       return kind;
     }
   }
@@ -116,8 +128,8 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
       return clang::OO_Tilde;
     }
 
-    // The ten binary arithmetic, bitwise and shift interfaces are mapped by
-    // `BinaryOperatorInterfaces`, before this `switch`.
+    // The binary arithmetic, bitwise, shift and comparison interfaces are
+    // mapped by `BinaryOperatorMembers`, before this `switch`.
 
     // Assignment.
     case CoreIdentifier::AssignWith: {
@@ -170,29 +182,6 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
     case CoreIdentifier::RightShiftAssignWith: {
       CARBON_CHECK(op_name == CoreIdentifier::Op);
       return clang::OO_GreaterGreaterEqual;
-    }
-
-    // Relational operators.
-    case CoreIdentifier::EqWith: {
-      if (op_name == CoreIdentifier::Equal) {
-        return clang::OO_EqualEqual;
-      }
-      CARBON_CHECK(op_name == CoreIdentifier::NotEqual);
-      return clang::OO_ExclaimEqual;
-    }
-    case CoreIdentifier::OrderedWith: {
-      switch (op_name) {
-        case CoreIdentifier::Less:
-          return clang::OO_Less;
-        case CoreIdentifier::Greater:
-          return clang::OO_Greater;
-        case CoreIdentifier::LessOrEquivalent:
-          return clang::OO_LessEqual;
-        case CoreIdentifier::GreaterOrEquivalent:
-          return clang::OO_GreaterEqual;
-        default:
-          CARBON_FATAL("Unexpected OrderedWith op `{0}`", op_name);
-      }
     }
 
     // Array indexing.
@@ -862,7 +851,7 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
 }
 
 // Returns whether `function` is a member of a Carbon class, which here is a
-// Carbon impl's `Op` exported to C++.
+// Carbon impl's operator member exported to C++.
 static auto IsCarbonExport(Context& context,
                            const clang::FunctionDecl* function) -> bool {
   const auto* record_decl =
@@ -900,14 +889,14 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
         return TryBuildBuiltinOperator(context, loc_id, op_kind,
                                        best_viable_fn);
       }
-      // A Carbon class's member here is a Carbon impl's `Op` exported to C++.
-      // When C++ would call it with every argument as is, Carbon drops it and
-      // uses its own impl lookup on the operand types. That is coarser than
-      // reaching this export's impl: a `const` difference, or a `First` step
-      // that `isIdentityConversion` ignores (lvalue-to-rvalue, or array- or
-      // function-to-pointer for a pointer operand), still counts as identity,
-      // so Carbon may find another impl or none. Otherwise Carbon calls the
-      // export, as C++ does.
+      // A Carbon class's member here is a Carbon impl's operator member
+      // exported to C++. When C++ would call it with every argument as is,
+      // Carbon drops it and uses its own impl lookup on the operand types. That
+      // is coarser than reaching this export's impl: a `const` difference, or a
+      // `First` step that `isIdentityConversion` ignores (lvalue-to-rvalue, or
+      // array- or function-to-pointer for a pointer operand), still counts as
+      // identity, so Carbon may find another impl or none. Otherwise Carbon
+      // calls the export, as C++ does.
       if (IsCarbonExport(context, best_viable_fn->Function) &&
           llvm::all_of(best_viable_fn->Conversions,
                        [](const clang::ImplicitConversionSequence& conv) {

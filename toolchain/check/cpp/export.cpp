@@ -2556,12 +2556,11 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           clang::OverloadedOperatorKind op_kind)
     -> llvm::SmallVector<clang::NamedDecl*> {
   llvm::SmallVector<clang::NamedDecl*> exported;
-  auto interface_name = GetCoreBinaryOperatorInterface(op_kind);
-  CARBON_CHECK(interface_name, "Not a binary operator: {0}",
-               static_cast<int>(op_kind));
+  auto member = GetCoreBinaryOperatorMember(op_kind);
+  CARBON_CHECK(member, "Not a binary operator: {0}", static_cast<int>(op_kind));
   auto interface_name_id =
-      context.core_identifiers().AddNameId(*interface_name);
-  auto op_name_id = context.core_identifiers().AddNameId(CoreIdentifier::Op);
+      context.core_identifiers().AddNameId(member->interface_name);
+  auto op_name_id = context.core_identifiers().AddNameId(member->op_name);
 
   const auto& class_info = context.classes().Get(class_type.class_id);
   if (class_info.generic_id.has_value() || class_type.specific_id.has_value()) {
@@ -2570,7 +2569,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   }
 
   auto class_ir = GetClassDefiningIR(context, class_info);
-  ImportClassIROperatorImpls(context, class_ir, *interface_name);
+  ImportClassIROperatorImpls(context, class_ir, member->interface_name);
 
   auto class_type_id =
       GetClassType(context, class_type.class_id, class_type.specific_id);
@@ -2618,8 +2617,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       continue;
     }
 
-    // Find `Op` in the impl's witness table. An imported impl's scope has no
-    // members, so name lookup cannot find it there.
+    // Find the member in the impl's witness table. An imported impl's scope has
+    // no members, so name lookup cannot find it there.
     SemIR::LocId loc_id(impl.definition_id.has_value() ? impl.definition_id
                                                        : impl.latest_decl_id());
     auto op_lookup = LookupNameInExactScope(
@@ -2658,6 +2657,12 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     if (!callee_fn.self_param_id.has_value()) {
       continue;
     }
+    // A member that the impl takes from the interface's `default fn` is not
+    // exported: a thunk cannot yet call it with its own specific.
+    if (callee_fn.parent_scope_id == interface.scope_with_self_id ||
+        callee_fn.parent_scope_id == interface.scope_without_self_id) {
+      continue;
+    }
 
     FunctionInfo target(context, fn_type->function_id, fn_type->specific_id,
                         callee_fn, record_decl,
@@ -2674,10 +2679,13 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     target.thunk_parent_scope_id = class_info.scope_id;
 
     // Several impls' thunks share the class scope, so each thunk's name holds
-    // the impl's fingerprint, which is the same in every file.
-    std::string extra_name =
-        "." + interface_name->name().str() + "." +
-        mangler.MangleInstFingerprint(impl.first_decl_id());
+    // the impl's fingerprint, which is the same in every file, and the member's
+    // name when the interface has more than one operator.
+    std::string extra_name = "." + member->interface_name.name().str() + ".";
+    if (member->op_name != CoreIdentifier::Op) {
+      extra_name += member->op_name.name().str() + ".";
+    }
+    extra_name += mangler.MangleInstFingerprint(impl.first_decl_id());
     llvm::SmallVector<clang::QualType, 1> cpp_param_types;
     bool has_const_operand = false;
     for (const auto& param : target.explicit_params) {

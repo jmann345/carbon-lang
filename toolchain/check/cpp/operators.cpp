@@ -40,11 +40,12 @@
 
 namespace Carbon::Check {
 
-// The `Core` interface members that implement a C++ binary arithmetic,
-// bitwise, shift or comparison operator, which `GetClangOperatorKind` maps to
-// Clang operator kinds. `GetBuiltinOperatorInfo` separately maps `&`, `|`, `^`
-// and the six comparisons back to interfaces for builtin operators; it names
-// `OrderedWith` for `==` and `!=`, where this table names `EqWith`.
+// The `Core` interface members that implement a C++ binary arithmetic, bitwise,
+// shift, comparison or compound assignment operator, which
+// `GetClangOperatorKind` maps to Clang operator kinds. `GetBuiltinOperatorInfo`
+// separately maps `&`, `|`, `^` and the six comparisons back to interfaces for
+// builtin operators; it names `OrderedWith` for `==` and `!=`, where this table
+// names `EqWith`.
 static constexpr std::pair<CoreOperatorMember, clang::OverloadedOperatorKind>
     BinaryOperatorMembers[] = {
         {{CoreIdentifier::AddWith, CoreIdentifier::Op}, clang::OO_Plus},
@@ -69,6 +70,26 @@ static constexpr std::pair<CoreOperatorMember, clang::OverloadedOperatorKind>
          clang::OO_Greater},
         {{CoreIdentifier::OrderedWith, CoreIdentifier::GreaterOrEquivalent},
          clang::OO_GreaterEqual},
+        {{CoreIdentifier::AddAssignWith, CoreIdentifier::Op},
+         clang::OO_PlusEqual},
+        {{CoreIdentifier::SubAssignWith, CoreIdentifier::Op},
+         clang::OO_MinusEqual},
+        {{CoreIdentifier::MulAssignWith, CoreIdentifier::Op},
+         clang::OO_StarEqual},
+        {{CoreIdentifier::DivAssignWith, CoreIdentifier::Op},
+         clang::OO_SlashEqual},
+        {{CoreIdentifier::ModAssignWith, CoreIdentifier::Op},
+         clang::OO_PercentEqual},
+        {{CoreIdentifier::BitAndAssignWith, CoreIdentifier::Op},
+         clang::OO_AmpEqual},
+        {{CoreIdentifier::BitOrAssignWith, CoreIdentifier::Op},
+         clang::OO_PipeEqual},
+        {{CoreIdentifier::BitXorAssignWith, CoreIdentifier::Op},
+         clang::OO_CaretEqual},
+        {{CoreIdentifier::LeftShiftAssignWith, CoreIdentifier::Op},
+         clang::OO_LessLessEqual},
+        {{CoreIdentifier::RightShiftAssignWith, CoreIdentifier::Op},
+         clang::OO_GreaterGreaterEqual},
 };
 
 auto GetCoreBinaryOperatorMember(clang::OverloadedOperatorKind op_kind)
@@ -138,50 +159,6 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
       // for impl lookup's `Core.AssignWith(U)` witness for a C++ class.
       CARBON_CHECK(op_name == CoreIdentifier::Op);
       return clang::OO_Equal;
-    }
-
-    // Compound assignment arithmetic operators.
-    case CoreIdentifier::AddAssignWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_PlusEqual;
-    }
-    case CoreIdentifier::SubAssignWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_MinusEqual;
-    }
-    case CoreIdentifier::MulAssignWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_StarEqual;
-    }
-    case CoreIdentifier::DivAssignWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_SlashEqual;
-    }
-    case CoreIdentifier::ModAssignWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_PercentEqual;
-    }
-
-    // Compound assignment bitwise operators.
-    case CoreIdentifier::BitAndAssignWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_AmpEqual;
-    }
-    case CoreIdentifier::BitOrAssignWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_PipeEqual;
-    }
-    case CoreIdentifier::BitXorAssignWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_CaretEqual;
-    }
-    case CoreIdentifier::LeftShiftAssignWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_LessLessEqual;
-    }
-    case CoreIdentifier::RightShiftAssignWith: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_GreaterGreaterEqual;
     }
 
     // Array indexing.

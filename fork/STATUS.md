@@ -22,8 +22,8 @@ Last updated: 2026-12-21
 | Authoritative CI gate | GitHub-hosted `.github/workflows/fork_ci.yaml` (`Gate Result`); it is the only active workflow, the other 14 are `disabled_manually` (API, 2026-12-14) |
 | Branch protection (`trunk`) | Ruleset enabled (API, 2026-12-14): `Gate Result` required on an up-to-date branch, merge commits only, no deletion, no force push |
 | Pull-request policy | The size, age and in-flight caps of rulebook R4, checked by the lint job with the base revision's `fork/ci/check_pr_policy.py` |
-| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `247 PASS / 0 FAIL / 8 SKIP` over 255 programs, from the gate run `50720649532` on the head `cde780c8b` of PR 166, whose tree `trunk` `de7ea547e` merged unchanged (Bazel job `156512237662`, generated 2026-12-21T03:58:15Z, SHA-256 `def2c64f…`), read from the job log; the change since the last refresh is PR 166's new program `interop/cpp_operator_export_compare.carbon`, which passes |
-| Measured on `trunk` `de7ea547e` | `247 PASS / 0 FAIL / 8 SKIP` over 255 programs and 95 of 95 Bazel tests, in the gate run `50720649532` on the same tree (job `156512237662`, 2026-12-21); 52 of 56 gap-analysis bullets PASS |
+| Tracked baseline (`fork/conformance/out/scoreboard.json`) | `248 PASS / 0 FAIL / 8 SKIP` over 256 programs, from the gate run `50747468816` on the head `2dcdf3670` of PR 168, whose tree `trunk` `2fdc2415b` merged unchanged (Bazel job `156597147001`, generated 2026-12-21T07:33:53Z, SHA-256 `31022f34…`), read from the job log; the change since the last refresh is PR 168's new program `interop/cpp_operator_export_compound.carbon`, which passes |
+| Measured on `trunk` `2fdc2415b` | `248 PASS / 0 FAIL / 8 SKIP` over 256 programs and 95 of 95 Bazel tests, in the gate run `50747468816` on the same tree (job `156597147001`, 2026-12-21); 52 of 56 gap-analysis bullets PASS |
 | `deep-verify`, Linux | Green in run `49494340309` on `trunk` `9cd3a1c47` (job `152368466815`, 2026-12-15): ASan 88 of 88 tests, `-c opt` 55 of 55 tests, `--optimize=speed` conformance `229 / 0 / 14` |
 | `deep-verify`, macOS | Green in run `49229241459` on `trunk` `1e8949210`, the merge of PR 99 (job `151449003558`, 52 of 52 tests, 2026-12-14). No later `trunk` commit is measured: the macOS job got no hosted runner in run `49242727170` (two attempts), in run `49260265373` on `trunk` `6be1c8418` (job `151552205060`, cancelled) and in run `49494340309` on `trunk` `9cd3a1c47` (job `152368467406`, cancelled after 15 minutes with no step run) |
 | `autoupdate` | In use on pull-request branches. Since PR 108 (`5d09cf0bf`) the job also prints the patch, gzip-compressed and base64-encoded with its SHA-256, into the job log, and the Bazel job prints the scoreboard the same way, so a session that cannot download artifacts reads them from `actions/jobs/<id>/logs` (`fork/process.md`). The author applies the patch unedited |
@@ -34,16 +34,17 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 168 `dev/cpp-export-compound-assign` | Export Carbon compound assignment impls (`AddAssignWith` and its nine siblings) as C++ member operators, continuing PR 84 | Design Gate APPROVE (comment 7902825014); Code Review round 1 REVISE (comment 7903720206), holdout test and three small fixes added |
+| PR 169 `dev/scoreboard-after-168` | Refresh the tracked scoreboard and this file after PR 168 | Review pending |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
-and 165 to 167 (merge commits in `git log --first-parent trunk`). The 14 pull
+and 165 to 168 (merge commits in `git log --first-parent trunk`). The 14 pull
 requests opened from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were
 closed unmerged on 2026-12-15, past the 168-hour age cap; work still wanted is
 cut again under the caps (action 6). PR 116 (closed 2026-12-15) and PR 117
 (closed 2026-12-16) were closed unmerged; their work landed as PRs 118 to 120.
 PR 150 was closed unmerged on 2026-12-19 after its Design Gate; its work is
-redone as PR 151.
+redone as PR 151. PRs 162 to 164 were probes for a clang-format check failure
+in PR 161; they were closed unmerged on 2026-12-20.
 
 ## Prioritized Next Actions
 

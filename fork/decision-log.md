@@ -587,4 +587,11 @@ deliberations are archived in git history at commit `cb7821735`.
     Carbon class reaches the export through its base, so Carbon's `d += n` on
     such a class calls the export; this is F-035's "impls reach a derived class
     only beside a C++ operand". Pinned in `export_compound_assign.carbon`.
+-   Generic code reaches the export too: such a derived class satisfies a
+    constraint `Core.AddAssignWith(i32)` by a C++ witness whose thunk converts
+    to the base subobject (`export_compound_assign_holdout.carbon`). Only
+    `AddAssignWith` to `ModAssignWith` get such a witness, because
+    `LookupCppImpl` covers no other compound interface; for `&=`, `|=`, `^=`,
+    `<<=` and `>>=`, concrete Carbon code on the class works but a generic
+    constraint finds no impl. That gap predates PR 168.
 -   Prune when upstream exports operators: adopt upstream's form.

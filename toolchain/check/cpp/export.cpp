@@ -2556,11 +2556,23 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           clang::OverloadedOperatorKind op_kind)
     -> llvm::SmallVector<clang::NamedDecl*> {
   llvm::SmallVector<clang::NamedDecl*> exported;
-  auto member = GetCoreBinaryOperatorMember(op_kind);
-  CARBON_CHECK(member, "Not a binary operator: {0}", static_cast<int>(op_kind));
-  auto interface_name_id =
-      context.core_identifiers().AddNameId(member->interface_name);
-  auto op_name_id = context.core_identifiers().AddNameId(member->op_name);
+  // `-` is both unary `Core.Negate` and binary `Core.SubWith`; C++ overload
+  // resolution picks between their exports by the number of operands.
+  struct MemberNames {
+    CoreOperatorMember member;
+    SemIR::NameId interface_name_id;
+    SemIR::NameId op_name_id;
+  };
+  llvm::SmallVector<MemberNames, 2> members;
+  for (auto member : GetCoreOperatorMembers(op_kind)) {
+    members.push_back(
+        {.member = member,
+         .interface_name_id =
+             context.core_identifiers().AddNameId(member.interface_name),
+         .op_name_id = context.core_identifiers().AddNameId(member.op_name)});
+  }
+  CARBON_CHECK(!members.empty(), "Not an exported operator: {0}",
+               static_cast<int>(op_kind));
 
   const auto& class_info = context.classes().Get(class_type.class_id);
   if (class_info.generic_id.has_value() || class_type.specific_id.has_value()) {
@@ -2569,7 +2581,9 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   }
 
   auto class_ir = GetClassDefiningIR(context, class_info);
-  ImportClassIROperatorImpls(context, class_ir, member->interface_name);
+  for (const auto& names : members) {
+    ImportClassIROperatorImpls(context, class_ir, names.member.interface_name);
+  }
 
   auto class_type_id =
       GetClassType(context, class_type.class_id, class_type.specific_id);
@@ -2600,10 +2614,15 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     }
     const auto& interface =
         context.interfaces().Get(impl.interface.interface_id);
+    const auto* names_it =
+        llvm::find_if(members, [&](const MemberNames& names) {
+          return names.interface_name_id == interface.name_id;
+        });
     if (!context.name_scopes().IsCorePackage(interface.parent_scope_id) ||
-        interface.name_id != interface_name_id) {
+        names_it == members.end()) {
       continue;
     }
+    const auto& member = names_it->member;
     // Only impls in this IR or in the class's own IR are exported, so the
     // result does not depend on which other impls happen to be imported.
     auto impl_ir =
@@ -2622,7 +2641,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     SemIR::LocId loc_id(impl.definition_id.has_value() ? impl.definition_id
                                                        : impl.latest_decl_id());
     auto op_lookup = LookupNameInExactScope(
-        context, loc_id, op_name_id, interface.scope_with_self_id,
+        context, loc_id, names_it->op_name_id, interface.scope_with_self_id,
         context.name_scopes().Get(interface.scope_with_self_id));
     auto assoc_entity = op_lookup.is_found()
                             ? context.insts().TryGetAs<SemIR::AssociatedEntity>(
@@ -2681,9 +2700,9 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     // Several impls' thunks share the class scope, so each thunk's name holds
     // the impl's fingerprint, which is the same in every file, and the member's
     // name when the interface has more than one operator.
-    std::string extra_name = "." + member->interface_name.name().str() + ".";
-    if (member->op_name != CoreIdentifier::Op) {
-      extra_name += member->op_name.name().str() + ".";
+    std::string extra_name = "." + member.interface_name.name().str() + ".";
+    if (member.op_name != CoreIdentifier::Op) {
+      extra_name += member.op_name.name().str() + ".";
     }
     extra_name += mangler.MangleInstFingerprint(impl.first_decl_id());
     llvm::SmallVector<clang::QualType, 1> cpp_param_types;

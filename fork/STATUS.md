@@ -34,7 +34,7 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 169 `dev/scoreboard-after-168` | Refresh the tracked scoreboard and this file after PR 168 | Review pending |
+| PR 170 `dev/cpp-export-unary` | Export Carbon `Negate`, `BitComplement`, `Inc` and `Dec` impls as C++ member operators, continuing PR 84 | Design Gate APPROVE (comment 7907661441); Code Review round 1 REVISE (comment 7909258037), holdout test and small fixes added |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
 and 165 to 168 (merge commits in `git log --first-parent trunk`). The 14 pull
@@ -92,9 +92,9 @@ in PR 161; they were closed unmerged on 2026-12-20.
     macOS job gets a runner.
 5.  **Root blockers (nothing out of scope, R1):**
     -   Exporting Carbon operator overloads to C++ (`W-054`, PARTIAL since
-        PR 157 exported binary operators, PR 166 comparisons and PR 168
-        compound assignment): unary operators, `[]`, non-member operators, and
-        default members such as `!=` remain.
+        PR 157 exported binary operators, PR 166 comparisons, PR 168 compound
+        assignment and PR 170 unary operators): postfix `++` and `--`, `[]`,
+        non-member operators, and default members such as `!=` remain.
     -   Fresh post-`bound` safe-Carbon design (`F-013`): resolve or isolate the
         C++-boundary aliasing policy cleanly behind a modular boundary.
     -   C++ interop depth: open overload sets beyond ADL `swap` (the
@@ -136,7 +136,8 @@ in PR 161; they were closed unmerged on 2026-12-20.
         interfaces stay open.
     -   PR 84: exporting Carbon operator overloads to C++ (action 5, `W-054`);
         binary operators landed as PR 157 (F-035), comparisons as PR 166
-        (F-037), compound assignment as PR 168 (F-038).
+        (F-037), compound assignment as PR 168 (F-038), unary operators as
+        PR 170 (F-039).
     -   PR 85: exporting non-type integer and `bool` generic parameters to C++
         templates; functions landed as PR 161 (F-036), classes open.
     -   PR 86: exporting Carbon interfaces and constraints as C++20 concepts.

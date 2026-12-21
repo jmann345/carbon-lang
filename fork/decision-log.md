@@ -595,3 +595,26 @@ deliberations are archived in git history at commit `cb7821735`.
     `<<=` and `>>=`, concrete Carbon code on the class works but a generic
     constraint finds no impl. That gap predates PR 168.
 -   Prune when upstream exports operators: adopt upstream's form.
+
+### F-039: Carbon unary operator impls are C++ member operators (2026-12-21)
+
+-   Shipping default: `-`, `~`, `++` and `--` export the `Op` of `Core.Negate`,
+    `Core.BitComplement`, `Core.Inc` and `Core.Dec` under F-035's rules
+    (`OperatorMembers` in `toolchain/check/cpp/operators.cpp`, PR 170). C++
+    names unary and binary minus alike, so one lookup of `operator-` exports
+    both the `Negate` and the `SubWith` impls, and C++ picks by the number of
+    operands. The set is fixed at the first non-empty answer for the name, as
+    in F-035: an impl of either interface declared after that is not exported.
+-   The export is the impl's own signature. `Negate` and `BitComplement` take
+    `self`, so they are `const` members returning `Result`. `Inc` and `Dec`
+    take `ref self`, so they are a prefix `operator++()` and `operator--()`:
+    non-`const`, `&`-qualified and returning `void`, as Carbon's `++a` is a
+    statement with no value (`docs/design/assignment.md`). C++ `m++` and `m--`
+    are errors, since no postfix form is exported.
+-   Carbon's own lookups never select these exports, as in F-038. A C++ class
+    derived from an exported Carbon class reaches them through its base, in
+    concrete Carbon code and through a generic constraint on `Core.Negate`,
+    `Core.Inc` or `Core.Dec`. `LookupCppImpl` builds no C++ witness for
+    `Core.BitComplement`, so `^d` works on such a class only in concrete code.
+    Pinned in `export_unary.carbon`.
+-   Prune when upstream exports operators: adopt upstream's form.

@@ -40,14 +40,15 @@
 
 namespace Carbon::Check {
 
-// The `Core` interface members that implement a C++ binary arithmetic, bitwise,
-// shift, comparison or compound assignment operator, which
-// `GetClangOperatorKind` maps to Clang operator kinds. `GetBuiltinOperatorInfo`
+// The `Core` interface members that implement a C++ arithmetic, bitwise, shift,
+// comparison, compound assignment, increment or decrement operator, which
+// `GetClangOperatorKind` maps to Clang operator kinds. `OO_Minus` appears
+// twice, for unary `Negate` and binary `SubWith`. `GetBuiltinOperatorInfo`
 // separately maps `&`, `|`, `^` and the six comparisons back to interfaces for
 // builtin operators; it names `OrderedWith` for `==` and `!=`, where this table
 // names `EqWith`.
 static constexpr std::pair<CoreOperatorMember, clang::OverloadedOperatorKind>
-    BinaryOperatorMembers[] = {
+    OperatorMembers[] = {
         {{CoreIdentifier::AddWith, CoreIdentifier::Op}, clang::OO_Plus},
         {{CoreIdentifier::SubWith, CoreIdentifier::Op}, clang::OO_Minus},
         {{CoreIdentifier::MulWith, CoreIdentifier::Op}, clang::OO_Star},
@@ -90,16 +91,21 @@ static constexpr std::pair<CoreOperatorMember, clang::OverloadedOperatorKind>
          clang::OO_LessLessEqual},
         {{CoreIdentifier::RightShiftAssignWith, CoreIdentifier::Op},
          clang::OO_GreaterGreaterEqual},
+        {{CoreIdentifier::Negate, CoreIdentifier::Op}, clang::OO_Minus},
+        {{CoreIdentifier::BitComplement, CoreIdentifier::Op}, clang::OO_Tilde},
+        {{CoreIdentifier::Inc, CoreIdentifier::Op}, clang::OO_PlusPlus},
+        {{CoreIdentifier::Dec, CoreIdentifier::Op}, clang::OO_MinusMinus},
 };
 
-auto GetCoreBinaryOperatorMember(clang::OverloadedOperatorKind op_kind)
-    -> std::optional<CoreOperatorMember> {
-  for (auto [member, kind] : BinaryOperatorMembers) {
+auto GetCoreOperatorMembers(clang::OverloadedOperatorKind op_kind)
+    -> llvm::SmallVector<CoreOperatorMember, 2> {
+  llvm::SmallVector<CoreOperatorMember, 2> members;
+  for (auto [member, kind] : OperatorMembers) {
     if (kind == op_kind) {
-      return member;
+      members.push_back(member);
     }
   }
-  return std::nullopt;
+  return members;
 }
 
 // Maps Carbon operator interface and operator names to Clang operator kinds.
@@ -107,7 +113,7 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
                                  CoreIdentifier interface_name,
                                  CoreIdentifier op_name)
     -> std::optional<clang::OverloadedOperatorKind> {
-  for (auto [member, kind] : BinaryOperatorMembers) {
+  for (auto [member, kind] : OperatorMembers) {
     if (member.interface_name == interface_name && member.op_name == op_name) {
       return kind;
     }
@@ -127,31 +133,9 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
       return std::nullopt;
     }
 
-    // Increment and decrement.
-    case CoreIdentifier::Inc: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_PlusPlus;
-    }
-    case CoreIdentifier::Dec: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_MinusMinus;
-    }
-
-    // Arithmetic.
-    case CoreIdentifier::Negate: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_Minus;
-    }
-
-    // Bitwise.
-    case CoreIdentifier::BitComplement: {
-      CARBON_CHECK(op_name == CoreIdentifier::Op);
-      return clang::OO_Tilde;
-    }
-
-    // The binary arithmetic, bitwise, shift, comparison and compound
-    // assignment interfaces are mapped by `BinaryOperatorMembers`, before this
-    // `switch`.
+    // The arithmetic, bitwise, shift, comparison, compound assignment,
+    // increment and decrement interfaces are mapped by `OperatorMembers`,
+    // before this `switch`.
 
     // Assignment.
     case CoreIdentifier::AssignWith: {

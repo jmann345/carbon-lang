@@ -6,9 +6,9 @@
 #define CARBON_TOOLCHAIN_CHECK_CPP_OPERATORS_H_
 
 #include <cstdint>
-#include <optional>
 
 #include "clang/Basic/OperatorKinds.h"
+#include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/operator.h"
@@ -86,11 +86,12 @@ struct CoreOperatorMember {
   CoreIdentifier op_name;
 };
 
-// Returns the `Core` interface member that implements the C++ binary
-// arithmetic, bitwise, shift, comparison or compound assignment operator
-// `op_kind`, if there is one.
-auto GetCoreBinaryOperatorMember(clang::OverloadedOperatorKind op_kind)
-    -> std::optional<CoreOperatorMember>;
+// Returns the `Core` interface members that implement the C++ operator
+// `op_kind`: the arithmetic, bitwise, shift, comparison, compound assignment,
+// increment and decrement operators. `-` has two, unary `Core.Negate` and
+// binary `Core.SubWith`; the others have one or none.
+auto GetCoreOperatorMembers(clang::OverloadedOperatorKind op_kind)
+    -> llvm::SmallVector<CoreOperatorMember, 2>;
 
 // Returns whether the specified instruction refers to a C++ constructor or
 // non-operator method. If so, when mapping from a Carbon interface to a C++

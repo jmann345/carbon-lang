@@ -411,6 +411,7 @@ fails if this table is stale):
 | `interop/cpp_operator_export.carbon` | Type system: C++ interop — exporting Carbon operator overloads into C++ | run |
 | `interop/cpp_operator_export_compare.carbon` | Type system: C++ interop — exporting Carbon operator overloads into C++ | run |
 | `interop/cpp_operator_export_compound.carbon` | Type system: C++ interop — exporting Carbon operator overloads into C++ | run |
+| `interop/cpp_operator_export_unary.carbon` | Type system: C++ interop — exporting Carbon operator overloads into C++ | run |
 | `interop/cpp_operator_import_arithmetic.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | run |
 | `interop/cpp_operator_import_assignment.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | run |
 | `interop/cpp_operator_import_compare.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | run |

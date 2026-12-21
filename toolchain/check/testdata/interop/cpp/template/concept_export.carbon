@@ -227,6 +227,32 @@ template <Carbon::HasGet T> int Need() { return 1; }
 inline int UseNeed() { return Need<Carbon::NoImpl>(); }
 ''';
 
+// --- fail_todo_call_method.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+class Val {
+  var v: i32;
+}
+impl Val as HasGet {
+  fn Get(self: Self) -> i32 { return self.v; }
+}
+
+inline Cpp '''
+template <typename T> requires Carbon::HasGet<T>
+int UseGet(T t) { return t.Get(); }
+''';
+
+fn Run() -> i32 {
+  var x: Val = {.v = 5};
+  return Cpp.UseGet(x);
+}
+
 // --- fail_todo_generic_interface.carbon
 library "[[@TEST_NAME]]";
 

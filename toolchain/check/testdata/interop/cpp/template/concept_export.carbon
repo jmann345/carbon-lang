@@ -17,14 +17,14 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 interface HasGet {
-  fn Get[self: Self]() -> i32;
+  fn Get(self: Self) -> i32;
 }
 
 class Val {
   var v: i32;
 }
 impl Val as HasGet {
-  fn Get[self: Self]() -> i32 { return self.v; }
+  fn Get(self: Self) -> i32 { return self.v; }
 }
 
 class NoImpl {
@@ -43,14 +43,14 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 interface HasGet {
-  fn Get[self: Self]() -> i32;
+  fn Get(self: Self) -> i32;
 }
 
 class Val {
   var v: i32;
 }
 impl Val as HasGet {
-  fn Get[self: Self]() -> i32 { return self.v; }
+  fn Get(self: Self) -> i32 { return self.v; }
 }
 
 inline Cpp '''
@@ -72,11 +72,11 @@ struct Other { int y; };
 ''';
 
 interface HasGet {
-  fn Get[self: Self]() -> i32;
+  fn Get(self: Self) -> i32;
 }
 
 impl Cpp.Point as HasGet {
-  fn Get[self: Self]() -> i32 { return self.x; }
+  fn Get(self: Self) -> i32 { return self.x; }
 }
 
 inline Cpp '''
@@ -90,10 +90,10 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 interface HasGet {
-  fn Get[self: Self]() -> i32;
+  fn Get(self: Self) -> i32;
 }
 interface HasSet {
-  fn Set[ref self: Self](v: i32);
+  fn Set(ref self: Self, v: i32);
 }
 constraint GetAndSet {
   extend require impls HasGet;
@@ -104,17 +104,17 @@ class Both {
   var v: i32;
 }
 impl Both as HasGet {
-  fn Get[self: Self]() -> i32 { return self.v; }
+  fn Get(self: Self) -> i32 { return self.v; }
 }
 impl Both as HasSet {
-  fn Set[ref self: Self](v: i32) { self.v = v; }
+  fn Set(ref self: Self, v: i32) { self.v = v; }
 }
 
 class OnlyGet {
   var v: i32;
 }
 impl OnlyGet as HasGet {
-  fn Get[self: Self]() -> i32 { return self.v; }
+  fn Get(self: Self) -> i32 { return self.v; }
 }
 
 inline Cpp '''
@@ -128,7 +128,7 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 interface HasGet {
-  fn Get[self: Self]() -> i32;
+  fn Get(self: Self) -> i32;
 }
 alias Gettable = HasGet;
 
@@ -136,7 +136,7 @@ class Val {
   var v: i32;
 }
 impl Val as HasGet {
-  fn Get[self: Self]() -> i32 { return self.v; }
+  fn Get(self: Self) -> i32 { return self.v; }
 }
 
 inline Cpp '''
@@ -160,7 +160,7 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 interface HasGet {
-  fn Get[self: Self]() -> i32;
+  fn Get(self: Self) -> i32;
 }
 
 class NoImpl {
@@ -178,7 +178,7 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 interface Holds(T:! type) {
-  fn Get[self: Self]() -> T;
+  fn Get(self: Self) -> T;
 }
 
 inline Cpp '''

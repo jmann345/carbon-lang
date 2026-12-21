@@ -2662,6 +2662,20 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                         callee_fn, record_decl,
                         /*export_as_constructor=*/false);
     target.operator_kind = op_kind;
+    // A member that the impl takes from the interface's `default fn` has types
+    // that depend on the interface's arguments.
+    if (fn_type->specific_id.has_value()) {
+      target.return_type_id = callee_fn.GetDeclaredReturnType(
+          context.sem_ir(), fn_type->specific_id);
+      if (target.self_param) {
+        target.self_param->type_id = GetScrutineeTypeInSpecific(
+            context, target.self_param->pattern_inst_id, fn_type->specific_id);
+      }
+      for (auto& param : target.explicit_params) {
+        param.type_id = GetScrutineeTypeInSpecific(
+            context, param.pattern_inst_id, fn_type->specific_id);
+      }
+    }
     // C++ does not see an impl whose operand or result type has no C++ type.
     if ((target.return_type_id.has_value() &&
          MapToCppType(context, target.return_type_id).isNull()) ||

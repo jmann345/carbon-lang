@@ -519,12 +519,15 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   auto target_const_id = context_->constant_values().Get(target_inst_id);
   if (context_->ast_context().getLangOpts().CPlusPlus20 &&
       target_const_id != SemIR::TypeType::ConstantId &&
-      context_->constant_values().GetInst(target_const_id).Is<SemIR::FacetType>()) {
+      context_->constant_values()
+          .GetInst(target_const_id)
+          .Is<SemIR::FacetType>()) {
     auto* semantic_decl_context = decl_context;
-    if (auto namespace_info = context_->insts().TryGetAs<SemIR::Namespace>(
-            clang_decl->inst_id)) {
-      semantic_decl_context = ExportNameScopeToCpp(
-          *context_, SemIR::LocId(target_inst_id), namespace_info->name_scope_id);
+    if (auto namespace_info =
+            context_->insts().TryGetAs<SemIR::Namespace>(clang_decl->inst_id)) {
+      semantic_decl_context =
+          ExportNameScopeToCpp(*context_, SemIR::LocId(target_inst_id),
+                               namespace_info->name_scope_id);
     }
     if (semantic_decl_context) {
       if (auto* concept_decl = ExportFacetTypeAsConceptToCpp(

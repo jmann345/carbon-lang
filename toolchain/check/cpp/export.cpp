@@ -2824,9 +2824,9 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
       ast_context, callee, {}, ast_context.DependentTy, clang::VK_PRValue,
       clang_loc, clang::FPOptionsOverride());
 
-  auto* concept_decl = clang::ConceptDecl::Create(
-      ast_context, decl_context, clang_loc, identifier, concept_params,
-      constraint);
+  auto* concept_decl =
+      clang::ConceptDecl::Create(ast_context, decl_context, clang_loc,
+                                 identifier, concept_params, constraint);
   decl_context->addHiddenDecl(concept_decl);
   context.clang_decls().Add(
       {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(concept_decl),
@@ -2856,9 +2856,9 @@ auto ExportConceptCheckToCpp(
       ImportCppType(context, loc_id, template_args[0].getAsType()).type_id;
   if (self_type.has_value() && self_type != SemIR::ErrorInst::TypeId) {
     TryToCompleteType(context, self_type, loc_id);
-    auto witnesses = LookupImplWitness(
-        context, loc_id, context.types().GetConstantId(self_type),
-        facet_type_const_id, /*diagnose=*/false);
+    auto witnesses = LookupImplWitness(context, loc_id,
+                                       context.types().GetConstantId(self_type),
+                                       facet_type_const_id, /*diagnose=*/false);
     satisfied = witnesses.has_value() && !witnesses.has_error_value();
   }
   context.inst_block_stack().PopAndDiscard();
@@ -2875,8 +2875,8 @@ auto ExportConceptCheckToCpp(
       /*UsesFPIntrin=*/false, /*isInlineSpecified=*/true,
       /*hasWrittenPrototype=*/true, clang::ConstexprSpecKind::Constexpr);
   decl_context->addHiddenDecl(spec);
-  auto* value = clang::CXXBoolLiteralExpr::Create(ast_context, satisfied,
-                                                  ast_context.BoolTy, clang_loc);
+  auto* value = clang::CXXBoolLiteralExpr::Create(
+      ast_context, satisfied, ast_context.BoolTy, clang_loc);
   spec->setBody(clang::CompoundStmt::Create(
       ast_context,
       {clang::ReturnStmt::Create(ast_context, clang_loc, value,

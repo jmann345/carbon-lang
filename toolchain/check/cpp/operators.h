@@ -88,8 +88,8 @@ struct CoreOperatorMember {
 
 // Returns the `Core` interface members that implement the C++ operator
 // `op_kind`: the arithmetic, bitwise, shift, comparison, compound assignment,
-// increment and decrement operators. `-` has two, unary `Core.Negate` and
-// binary `Core.SubWith`; the others have one or none.
+// increment, decrement and subscript operators. `-` has two, unary
+// `Core.Negate` and binary `Core.SubWith`; the others have one or none.
 auto GetCoreOperatorMembers(clang::OverloadedOperatorKind op_kind)
     -> llvm::SmallVector<CoreOperatorMember, 2>;
 

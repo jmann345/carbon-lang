@@ -620,3 +620,29 @@ deliberations are archived in git history at commit `cb7821735`.
     `Core.BitComplement`, so `^d` works on such a class only in concrete code.
     Pinned in `export_unary.carbon`.
 -   Prune when upstream exports operators: adopt upstream's form.
+
+### F-040: Carbon `IndexWith` impls are C++ `operator[]` (2026-12-21)
+
+-   Shipping default: `[]` exports the `At` of each `Core.IndexWith(T)` impl
+    under F-035's rules (`OperatorMembers` in
+    `toolchain/check/cpp/operators.cpp`, PR 172), so impls with different
+    subscript types are separate `operator[]` overloads. `At` takes `self` and
+    returns `ElementType` by value, so each export is a `const` member returning
+    a value, and C++ cannot assign through `r[i]`.
+-   This follows the prelude (`core/prelude/operators/index.carbon`), whose
+    `IndexWith` has only `At`. The design's `IndexWith` also has
+    `Ref(ref self, ...) -> ref ElementType`
+    (`docs/design/expressions/indexing.md`); a non-`const` `operator[]`
+    returning `T&` is the expected follow-up once the prelude has it. Until
+    then `GetClangOperatorKind` maps only `IndexWith.At`, and any other
+    `IndexWith` member reaches its unsupported-interface diagnostic.
+-   `IndirectIndexWith` is not exported: its `Ref` returns a reference, and
+    the `IndexWith` that the prelude derives from it is a generic impl, which
+    F-035 skips. A type with only `IndirectIndexWith` gives C++ no `operator[]`.
+-   Carbon's own lookups never select these exports, also when the subscript
+    type is a C++ class and Carbon's `r[x]` runs a C++ lookup. A C++ class
+    derived from an exported Carbon class reaches them through its base in
+    concrete Carbon code. `LookupCppImpl` builds no C++ witness for
+    `Core.IndexWith`, so a generic constraint on it finds no impl for such a
+    class. Pinned in `export_subscript.carbon`.
+-   Prune when upstream exports operators: adopt upstream's form.

@@ -245,6 +245,18 @@ impl Val as HasGet {
 
 inline Cpp '''
 template <typename T> requires Carbon::HasGet<T>
+// CHECK:STDERR:        ╭─┤ fail_todo_call_method.carbon:[[@LINE+12]]:28
+// CHECK:STDERR: ->     │ int UseGet(T t) { return t.Get(); }
+// CHECK:STDERR:        ·     ┬                    ─ ┳
+// CHECK:STDERR:        ·     │                      ┗━━┫ error: no member named 'Get' in
+// CHECK:STDERR:        ·     │                         ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·     │                         ┃        [CppInteropParseError]
+// CHECK:STDERR:        ·     ╰───────────────────────────┤ in instantiation of function template
+// CHECK:STDERR:        ·                                 │ specialization 'UseGet<Carbon::Main::Val>'
+// CHECK:STDERR:        ·                                 │ requested here
+// CHECK:STDERR:        ·                                 │ [CppInteropParseNote]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 int UseGet(T t) { return t.Get(); }
 ''';
 

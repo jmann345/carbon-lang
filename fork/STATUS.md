@@ -34,10 +34,10 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 168 `dev/cpp-export-compound-assign` | Export Carbon compound assignment impls (`AddAssignWith` and its nine siblings) as C++ member operators, continuing PR 84 | Design Gate pending |
+| PR 168 `dev/cpp-export-compound-assign` | Export Carbon compound assignment impls (`AddAssignWith` and its nine siblings) as C++ member operators, continuing PR 84 | Design Gate APPROVE (comment 7902825014); Code Review round 1 REVISE (comment 7903720206), holdout test and three small fixes added |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
-165 and 166 (merge commits in `git log --first-parent trunk`). The 14 pull
+and 165 to 167 (merge commits in `git log --first-parent trunk`). The 14 pull
 requests opened from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were
 closed unmerged on 2026-12-15, past the 168-hour age cap; work still wanted is
 cut again under the caps (action 6). PR 116 (closed 2026-12-15) and PR 117

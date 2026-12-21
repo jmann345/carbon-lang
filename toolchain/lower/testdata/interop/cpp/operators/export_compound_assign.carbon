@@ -315,3 +315,32 @@ fn Run() -> i32 { return Cpp.UpdateInCpp(1); }
 // CHECK:STDOUT: !80 = !{!"__libc_errno", !69, i64 0}
 // CHECK:STDOUT: !81 = !{!80, !69, i64 0}
 // CHECK:STDOUT:
+
+// --- generic_derived_cpp_class.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+base class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddAssignWith(i32) {
+  fn Op(ref self, n: i32) { self.value += n; }
+}
+
+inline Cpp '''
+struct D : Carbon::Meters {};
+inline D MakeD(int v) { return {Carbon::Meters::Make(v)}; }
+''';
+
+fn Accumulate[T: Core.AddAssignWith(i32)](ref t: T, n: i32) {
+  t += n;
+}
+
+fn Run() -> i32 {
+  var d: Cpp.D = Cpp.MakeD(40);
+  Accumulate(d, 2);
+  return d.value;
+}

@@ -34,7 +34,7 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 174 `dev/cpp-export-class-nontype` | Export Carbon generic classes with integer and `bool` parameters as C++ class templates (`W-044`, PR 85's class part) | Design Gate APPROVE (comment 7920524000); Code Review pending |
+| PR 174 `dev/cpp-export-class-nontype` | Export Carbon generic classes with integer and `bool` parameters as C++ class templates (`W-044`, PR 85's class part) | Design Gate APPROVE (comment 7920524000); Code Review round 1 REVISE (comment 7921895468), holdout test and design doc sample fix added |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
 and 165 to 172 (merge commits in `git log --first-parent trunk`). The 14 pull

@@ -34,7 +34,7 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 167 `dev/scoreboard-after-166` | Refresh the tracked scoreboard and this file after PR 166 | Review pending |
+| PR 168 `dev/cpp-export-compound-assign` | Export Carbon compound assignment impls (`AddAssignWith` and its nine siblings) as C++ member operators, continuing PR 84 | Design Gate pending |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
 165 and 166 (merge commits in `git log --first-parent trunk`). The 14 pull

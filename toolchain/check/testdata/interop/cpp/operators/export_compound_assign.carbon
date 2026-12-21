@@ -98,15 +98,6 @@ fn Run() -> i32 {
   var m: Meters = Meters.Make(1);
   let n: i32 = 2;
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ carbon_after_cpp_use.carbon:[[@LINE+9]]:3
-  // CHECK:STDERR: ->     │   m += 2;
-  // CHECK:STDERR:        ·   ┳━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface
-  // CHECK:STDERR:        ·      ┃        `Core.AddAssignWith(Core.IntLiteral)` in type `Meters` that does
-  // CHECK:STDERR:        ·      ┃        not implement that interface
-  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   m += n;
   //@dump-sem-ir-end
   return m.value + Cpp.AddInCpp(30, 12);
@@ -324,15 +315,25 @@ inline void AddWithoutImpl() {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Meters: type = class_type @Meters [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete]
+// CHECK:STDOUT:   %AddAssignWith.type.1ad: type = facet_type <@AddAssignWith, @AddAssignWith(%i32)> [concrete]
+// CHECK:STDOUT:   %AddAssignWith.impl_witness.02d: <witness> = impl_witness @Meters.as.AddAssignWith.impl.%AddAssignWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %Meters.as.AddAssignWith.impl.Op.type: type = fn_type @Meters.as.AddAssignWith.impl.Op [concrete]
+// CHECK:STDOUT:   %Meters.as.AddAssignWith.impl.Op: %Meters.as.AddAssignWith.impl.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %AddAssignWith.facet.29d: %AddAssignWith.type.1ad = facet_value %Meters, (%AddAssignWith.impl_witness.02d) [concrete]
+// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.896: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%i32, %AddAssignWith.facet.29d) [concrete]
+// CHECK:STDOUT:   %.64d: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.896, %AddAssignWith.facet.29d [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %m.ref.loc25: ref %Meters = name_ref m, %m
-// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2]
+// CHECK:STDOUT:   %m.ref.loc35: ref %Meters = name_ref m, %m
+// CHECK:STDOUT:   %n.ref: %i32 = name_ref n, %n
+// CHECK:STDOUT:   %impl.elem0.loc35: %.64d = impl_witness_access constants.%AddAssignWith.impl_witness.02d, element0 [concrete = constants.%Meters.as.AddAssignWith.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc35: <bound method> = bound_method %m.ref.loc35, %impl.elem0.loc35
+// CHECK:STDOUT:   %Meters.as.AddAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc35(%m.ref.loc35, %n.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

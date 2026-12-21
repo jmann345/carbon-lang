@@ -284,6 +284,10 @@ auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
     // arguments for them, between the runtime arguments.
     const auto& callee_function = context.functions().Get(
         SemIR::GetCalleeAsFunction(context.sem_ir(), callee_id).function_id);
+    // Only non-member functions are exported with a specific: methods of
+    // generic classes and generic methods keep their export TODOs.
+    CARBON_CHECK(!callee_function.self_param_id.has_value(),
+                 "Specific callee with `self` is not supported");
     auto callee_param_patterns =
         context.inst_blocks().GetOrEmpty(callee_function.param_patterns_id);
     auto specific_args = context.inst_blocks().Get(

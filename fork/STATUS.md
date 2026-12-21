@@ -34,7 +34,7 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 171 `dev/scoreboard-after-170` | Refresh the tracked scoreboard and this file after PR 170 | Review pending |
+| PR 172 `dev/cpp-export-subscript` | Export Carbon `IndexWith` impls to C++ as `operator[]` (`W-054`, PR 84's next slice) | Design Gate pending |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
 and 165 to 170 (merge commits in `git log --first-parent trunk`). The 14 pull

@@ -435,7 +435,7 @@ static_assert(F<Carbon::OnlyGet>() == 1);
 static_assert(F<Carbon::Both>() == 2);
 ''';
 
-// --- fail_todo_named_constraint_holdout.carbon
+// --- fail_todo_named_constraint_holdout_unsupported.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;

@@ -102,22 +102,20 @@ case "$file" in
 esac
 
 # 4b. Anti-Goodhart (R3): only the compiler writes golden CHECK lines, by
-# `kit.py update` or Fork CI's autoupdate. An edit is judged by its own text,
-# because the file differs from HEAD after every such update. A whole-file
-# Write has no old text, so it is compared with HEAD.
+# `kit.py update` or Fork CI's autoupdate. The lines that this edit changed are
+# judged, not the difference to HEAD, which has them after every such update.
+# Lines that only move are fine: the next update puts them in place.
 case "$file" in
   */toolchain/*/testdata/*.carbon)
-    rel=${file#"$root"/}
-    checks() { grep -E 'CHECK:(STDOUT|STDERR)' || true; }
-    if jq -e '.tool_input | has("old_string")' >/dev/null <<<"$payload"; then
-      old=$(jq -r '.tool_input.old_string' <<<"$payload" | checks)
-      new=$(jq -r '.tool_input.new_string' <<<"$payload" | checks)
-    else
-      new=$(checks <"$file")
-      old=$(git -C "$root" show "HEAD:$rel" 2>/dev/null | checks)
-    fi
-    if [ "$old" != "$new" ]; then
-      fail "R3: this edit changes golden CHECK lines in $rel by hand. Edit only the source part, then run: python3 -B fork/devkit/kit.py update $rel (where that cannot run, Fork CI with mode=autoupdate)."
+    checks() {
+      jq -r --arg sign "$1" '.tool_response |
+        if .type == "create" then .content | split("\n")[] | "+" + .
+        else .structuredPatch[]?.lines[]? end |
+        select(startswith($sign) and test("CHECK:(STDOUT|STDERR)")) | .[1:]
+      ' <<<"$payload" | sort
+    }
+    if [ "$(checks -)" != "$(checks +)" ]; then
+      fail "R3: this edit changes golden CHECK lines in ${file#"$root"/} by hand. Edit only the source part, then run: python3 -B fork/devkit/kit.py update ${file#"$root"/} (where that cannot run, Fork CI with mode=autoupdate)."
     fi
     ;;
 esac

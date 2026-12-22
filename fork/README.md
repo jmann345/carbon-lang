@@ -11,16 +11,16 @@ This directory holds the lean governance, CI, and conformance harness for
 
 ## Layout
 
--   [STATUS.md](STATUS.md) — Current `trunk` SHA, upstream merge-base, CI
-    scoreboard, active PR lane locks, and prioritized next actions.
--   [rulebook.md](rulebook.md) — The 10 mandatory engineering and verification
-    rules.
+-   [STATUS.md](STATUS.md) — Where to look, and the next actions in order.
+-   [rulebook.md](rulebook.md) — The 10 rules.
 -   [LESSONS.md](LESSONS.md) — Upstream Carbon engineering idioms versus fork
     anti-patterns, plus toolchain gotchas.
--   [process.md](process.md) — Multi-agent GitHub PR workflow and the
-    fresh-context review protocol.
--   [decision-log.md](decision-log.md) — Compact registry of active fork design
-    decisions (`F-001` through `F-021`).
+-   [process.md](process.md) — From an idea to `trunk`, and what a review
+    allows.
+-   [decision-log.md](decision-log.md) — The design choices that upstream has
+    not made.
+-   [devkit/](devkit/kit.py) — `kit.py` builds and tests the toolchain in a
+    session, without Bazel.
 -   [gap-analysis.md](gap-analysis.md) — Status table of all 56 official 0.1
     milestone bullets (parsed directly by `fork/conformance/runner.py`).
 -   [ci/](ci/README.md) — `check_oracle_integrity.py` (anti-Goodhart and
@@ -28,8 +28,8 @@ This directory holds the lean governance, CI, and conformance harness for
     untested Google Cloud Build backup (`cloudbuild.yaml`, `Dockerfile`; primary
     CI is GitHub-hosted `.github/workflows/fork_ci.yaml`).
 -   [conformance/](conformance/README.md) — Executable 0.1 conformance suite
-    (`runner.py`, 241 Carbon programs, 39 C++17 `.diff.cpp` differential
-    oracles, and hosted baseline `out/scoreboard.json`).
+    (`runner.py`, the Carbon programs with their C++17 `.diff.cpp` versions, and
+    the tracked baseline `out/scoreboard.json`).
 -   `design-sprint/` — Six original option papers referenced by `docs/design/`.
 -   `designdocs/` & `evaluator/` — Sample checkers and fixtures run by
     `runner.py --self-test`.

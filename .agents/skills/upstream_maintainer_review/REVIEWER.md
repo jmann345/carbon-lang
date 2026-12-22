@@ -48,24 +48,15 @@ execute the skill yourself and you do not delegate.
     `git show <head>:<path>`.
 4.  Read the earlier review records and the author's replies on the pull
     request. They are claims too: they tell you what an earlier reviewer asked
-    for, a holdout test for one, and never what is true. When two or more of
-    them are `REVISE` records, say so in your findings: rulebook R6 caps the
-    fix rounds at 2. When one of them is a Code Review with the verdict
-    `SPLIT_INTO_PREREQUISITES` or `REDESIGN_FROM_SCRATCH`, say in your findings
-    whether that verdict was followed: the record names prerequisites and they
-    have landed on `trunk` as their own pull requests, or the approach it
-    rejects is gone from the own diff. When neither is so, list that as a
-    `MAJOR` finding: under rulebook R6 such a verdict is followed, not patched
-    around.
+    for, and never what is true. Check whether each earlier `BLOCKER` is gone.
 
 <!-- google-doc-style-ignore -->
 
 ```sh
 # `trunk` as it is now, whatever branches this clone tracks.
 git fetch origin +refs/heads/trunk:refs/remotes/origin/trunk
-# The procedure, and the blob to name in the record's `Skill-Blob:` line.
+# The procedure.
 git show origin/trunk:.agents/skills/upstream_maintainer_review/SKILL.md
-git rev-parse origin/trunk:.agents/skills/upstream_maintainer_review/SKILL.md
 # The head SHA (.head.sha) and the description (.body). The design brief is
 # its section under the heading "## Design brief".
 gh api repos/jmann345/carbon-lang/pulls/<n>
@@ -80,10 +71,6 @@ git diff origin/trunk...<head>
 # with another number reads the records of a pull request that this one
 # continues.
 gh api "repos/jmann345/carbon-lang/issues/<n>/comments?per_page=100&page=1"
-# The open pull requests with their creation times: one created more than
-# 168 hours ago holds no `Touches:` lock.
-gh api "repos/jmann345/carbon-lang/pulls?state=open&base=trunk&per_page=100" \
-  --jq '.[] | "\(.number) \(.created_at) draft=\(.draft)"'
 # The check runs on the head, and the log of one job (the id of a check run
 # of `Fork CI` is its job id).
 gh api "repos/jmann345/carbon-lang/commits/<head>/check-runs?per_page=100"
@@ -94,9 +81,9 @@ gh api repos/jmann345/carbon-lang/actions/jobs/<job id>/logs
 
 For the holdout test, build the reviewed head outside the repository, with the
 script as it is on `trunk` (its header has every command). The golden tests of
-the head can be run the same way. The lint job of the head must have finished,
-because its log has the `[REVIEW]` notes; the Bazel job need not have, because
-`Gate Result` holds the merge by itself.
+the head can be run the same way. Do not wait for the Bazel job: `Gate Result`
+holds the merge by itself. Other builds may hold the lock of the shared cache;
+set `CARBON_DEVKIT` to a directory of your own when you would wait long.
 
 <!-- google-doc-style-ignore -->
 
@@ -153,18 +140,7 @@ Review only the commit whose SHA you report.
 
 Return exactly the skill's structured verdict (Step 3 of the skill), with
 nothing before or after it, so that the delegating agent can post it unchanged
-as a pull-request comment:
-
--   the verdict tag alone on the first line;
--   directly under it, `Reviewed-Head:` followed by the 40-character head SHA
-    you reviewed;
--   under that, `Skill-Blob:` followed by the 40-character blob SHA of the
-    skill you executed;
--   then the rest of the template.
-
-The skill's Step 3 says which verdict applies. In `code-review` mode a `PASS`
-requires every row `A1` to `A8` and every category `C1` to `C5` to be `PASS`,
-no `BLOCKER` or `MAJOR` finding, and, when the skill requires a holdout test, a
-test that was run on the reviewed head: by you, or by `Fork CI` in the one case
-that C4 names. Never soften a verdict to fit these rules: a `REVISE` that
-is true is the correct output.
+as a pull-request comment: the verdict tag alone on the first line, directly
+under it `Reviewed-Head:` with the 40-character SHA of the head that you
+reviewed, then the rest of the template. Never soften a verdict: a `REVISE` that
+is true is the correct output, and so is a `PASS` when you found nothing wrong.

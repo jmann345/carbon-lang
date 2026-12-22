@@ -290,6 +290,14 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
 
       return nullptr;
     }
+    case CARBON_KIND(SemIR::AssociatedEntity assoc_entity): {
+      // A member of an interface that a class extends with `extend impl`.
+      if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context)) {
+        return ExportExtendedImplMemberToCpp(
+            *context_, record_decl, assoc_entity, identifier->getName());
+      }
+      return nullptr;
+    }
     case CARBON_KIND(SemIR::FieldDecl field_decl): {
       return ExportFieldToCpp(*context_, target_inst_id, field_decl,
                               lookup.specific_id);
@@ -540,6 +548,42 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     // so Clang reports the ambiguity.
     if (result.scope_result.is_found()) {
       break;
+    }
+  }
+
+  // A class's member can also come from an interface that it extends with
+  // `extend impl`. Carbon's own walk of the scopes that the class extends
+  // decides which member that is, with its ambiguity rule, so a name in both a
+  // base class and an extended interface gives no interface member, and C++
+  // then finds the base's. Only an interface member is exported here: C++
+  // finds a base class's members through its C++ base.
+  if (!result.scope_result.is_found() &&
+      isa<clang::CXXRecordDecl>(decl_context)) {
+    auto class_const_id = context_->constant_values().Get(clang_decl->inst_id);
+    llvm::SmallVector<Check::LookupScope> class_scopes;
+    if (AppendLookupScopesForConstant(
+            *context_, SemIR::LocId::None, class_const_id, class_const_id,
+            /*extended_scope=*/false, &class_scopes)) {
+      // This looks in the class's own scope again before the scopes it
+      // extends, which is cheaper than another entry point into name lookup.
+      // A private member of a base class is not visible to C++ code, and does
+      // not make the name ambiguous; a protected one may be, so it does.
+      auto extended_result = LookupQualifiedName(
+          *context_, GetCurrentCppLocId(), name_id, class_scopes,
+          /*required=*/false,
+          Check::AccessInfo{
+              .constant_id = class_const_id,
+              .highest_allowed_access = SemIR::AccessKind::Protected},
+          /*diagnose=*/false);
+      // When the member cannot be exported, such as a `default fn` member,
+      // the mapping below caches the negative result, unlike a name that is
+      // not found at all; the class is complete, so nothing can add it later.
+      if (extended_result.scope_result.is_found() &&
+          context_->constant_values().InstIs<SemIR::AssociatedEntity>(
+              context_->constant_values().Get(
+                  extended_result.scope_result.target_inst_id()))) {
+        result = extended_result;
+      }
     }
   }
 

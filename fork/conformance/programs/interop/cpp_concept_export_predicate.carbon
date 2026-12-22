@@ -7,13 +7,12 @@
 // EXPECT-STDOUT:
 //   5
 // COMPILE-ARGS: --clang-arg=-std=c++20
-// KNOWN-FAIL: COMPILE-FAIL C++ does not see the methods of an `extend impl` as members of the Carbon class
 //
-// The missing slice of this PARTIAL bullet: C++ code that both constrains on a
-// Carbon interface and calls its member. The constraint part works
-// (`interop/cpp_concept_export_satisfied.carbon`). The call needs the methods
-// of the `extend impl`, which are members of the Carbon class
-// (docs/design/generics/details.md, "`extend impl`"), in the C++ class too.
+// C++ code that both constrains on a Carbon interface and calls its member.
+// The constraint is checked as in `interop/cpp_concept_export_satisfied.carbon`.
+// The call works because the methods of an `extend impl` are members of the
+// Carbon class (docs/design/generics/details.md, "`extend impl`"), and C++
+// sees them as members of the C++ class too (F-044).
 
 import Core library "io";
 import Cpp;

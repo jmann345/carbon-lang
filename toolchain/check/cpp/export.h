@@ -8,6 +8,7 @@
 #include "clang/AST/Decl.h"
 #include "clang/Basic/OperatorKinds.h"
 #include "llvm/ADT/SmallVector.h"
+#include "llvm/ADT/StringRef.h"
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/ids.h"
 
@@ -154,6 +155,16 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
                                    clang::DeclContext* decl_context,
                                    clang::IdentifierInfo* identifier)
     -> clang::ConceptDecl*;
+
+// Exports the function that implements `assoc_entity`, a member of an
+// interface that a Carbon class extends with `extend impl`, as a member
+// function of `record_decl`, the class's C++ declaration. Returns null if it
+// cannot be exported, or if `name`, the name C++ looked up, is not the
+// function's own name.
+auto ExportExtendedImplMemberToCpp(Context& context,
+                                   clang::CXXRecordDecl* record_decl,
+                                   SemIR::AssociatedEntity assoc_entity,
+                                   llvm::StringRef name) -> clang::NamedDecl*;
 
 // If `helper_decl` is the helper of an exported concept, defines its
 // specialization for `template_args` and returns true.

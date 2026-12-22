@@ -34,17 +34,17 @@ Last updated: 2026-12-22
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 180 `dev/cpp-export-named-constraint-concept` | Export Carbon named constraints to C++20 as concepts (PR 86's third slice) | Design Gate approved (comment 7937757451); Code Review pending |
+| PR 188 `dev/cpp-export-extend-impl-members` | Let C++ call the methods of an interface that a Carbon class extends (`extend impl`) as members of the class (PR 86's fourth slice) | Design Gate approved in round 2 (comment 7946875654); Code Review pending |
 
 Landed from 2026-12-15 to 2026-12-22: PRs 105 to 115, 118 to 149, 151 to 161,
-and 165 to 178 (merge commits in `git log --first-parent trunk`). The 14 pull
-requests opened from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90) were
-closed unmerged on 2026-12-15, past the 168-hour age cap; work still wanted is
-cut again under the caps (action 6). PR 116 (closed 2026-12-15) and PR 117
+165 to 185 and 187 (merge commits in `git log --first-parent trunk`). The 14
+pull requests opened from 2026-12-01 to 2026-12-06 (74, 75, 76, 79 to 88 and 90)
+were closed unmerged on 2026-12-15, past the 168-hour age cap; work still wanted
+is cut again under the caps (action 6). PR 116 (closed 2026-12-15) and PR 117
 (closed 2026-12-16) were closed unmerged; their work landed as PRs 118 to 120.
 PR 150 was closed unmerged on 2026-12-19 after its Design Gate; its work is
-redone as PR 151. PRs 162 to 164 were probes for a clang-format check failure
-in PR 161; they were closed unmerged on 2026-12-20.
+redone as PR 151. PRs 162 to 164 were probes for a clang-format check failure in
+PR 161; they were closed unmerged on 2026-12-20.
 
 ## Prioritized Next Actions
 
@@ -146,8 +146,9 @@ in PR 161; they were closed unmerged on 2026-12-20.
     -   PR 86: exporting Carbon interfaces and constraints as C++20 concepts.
         The import program runs under C++20 since PR 176, interfaces and
         their aliases export as concepts since PR 178 (F-042), and named
-        constraints since PR 180 (F-043); calling interface members from C++
-        is open.
+        constraints since PR 180 (F-043), and C++ calls the methods of an
+        extended impl as class members since PR 188 (F-044); members of
+        separately declared impls are open.
     -   PR 87: `match` and refutable bindings on template-dependent choices and
         `Int(N)`.
     -   PR 88: the `Core.Match` protocol and matching on `Core.Optional`.

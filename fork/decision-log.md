@@ -701,7 +701,8 @@ deliberations are archived in git history at commit `cb7821735`.
     (F-010i stays open), specifics of generic interfaces,
     rewrites and interfaces declared in a class, C++ lookup keeps the TODO
     `interop with unsupported type`; a generic interface itself is not
-    found, as today. C++ cannot yet call an interface's members (`t.Get()`).
+    found, as today. C++ calls an interface's members only through a class
+    that extends the impl (F-044).
 -   Upstream at the merge-base `7a3608bab` uses `clang::ConceptDecl` only to
     import C++ concepts (`toolchain/check/cpp/call.cpp:326`), and lists
     "named predicates into C++20 concepts" as a milestone
@@ -731,3 +732,36 @@ deliberations are archived in git history at commit `cb7821735`.
     has no row for a non-template named constraint; this is that row.
 -   Prune when upstream exports named constraints to C++: adopt upstream's
     form.
+
+### F-044: C++ calls the methods of an extended impl as class members (2026-12-22)
+
+-   Shipping default: when C++ looks a name up in a Carbon class and the
+    class's own scope does not have it, Carbon's own qualified lookup
+    (`LookupQualifiedName`, with access checked as `Protected`) walks the
+    scopes the class extends. If it finds an interface member, the impl's
+    function is exported as a public member function of the class under its
+    own name (`ExportExtendedImplMemberToCpp` in
+    `toolchain/check/cpp/export.cpp`, PR 188), so C++ can write `v.Get()`
+    for `extend impl as HasGet`, and a template constrained by
+    `Carbon::HasGet<T>` can call `t.Get()`. An interface reached through
+    another (`extend require impls Y`) and a class from another library
+    work too.
+-   A name in two extended interfaces gives no member, as Carbon finds it
+    ambiguous. A name in a base class and an extended interface is also
+    ambiguous in Carbon, but C++ then finds the base's member itself: it
+    calls it, or, for a protected one, reports that it is protected.
+-   A class-scope alias of an interface member is exported only when its
+    name is the function's own (`alias Get = HasGet.Get;`, which works even
+    with a separately declared impl, as in Carbon); `alias G = HasGet.Get;`
+    is not exported.
+-   A separately declared impl (`impl Val as HasGet`) adds no member, as in
+    Carbon; `interop/cpp_concept_export_predicate.carbon` uses an `extend impl`
+    and runs. When a base class extends the impl, a derived class's own
+    separately declared impl is exported as the derived class's member, because
+    Carbon's `d.Get()` also does impl lookup on the derived class; a derived
+    class with no impl of its own reaches the base's member through its C++
+    base. Members taken from an interface's `default fn`, generic interfaces,
+    generic classes and generic methods are not exported.
+-   Upstream at `428a0800c` does not look into a class's extended scopes
+    from C++. Prune when upstream exports interface members to C++: adopt
+    upstream's form.

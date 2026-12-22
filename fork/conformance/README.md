@@ -430,6 +430,8 @@ fails if this table is stale):
 | `interop/cpp_assign_with_generic_diff.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | differential |
 | `interop/cpp_atomic_carbon_class_diff.carbon` | C++ interop: threading, atomics, memory model, synchronization | differential |
 | `interop/cpp_atomic_global_counter_diff.carbon` | C++ interop: threading, atomics, memory model, synchronization | differential |
+| `interop/cpp_builtin_function_call.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | known failure |
+| `interop/cpp_call_in_generic_without_cpp` | Generics: C++ interop — importing C++ templates, instantiating on Carbon types | known failure, multi-unit (2 units) |
 | `interop/cpp_call_in_imported_generic` | Generics: C++ interop — importing C++ templates, instantiating on Carbon types | known failure, multi-unit (2 units) |
 | `interop/cpp_compat_long_adapters.carbon` | Stdlib C++ interop: transparent fundamental-type mapping | run |
 | `interop/cpp_concept_export_predicate.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | known failure |
@@ -483,7 +485,8 @@ fails if this table is stale):
 | `interop/cpp_span_roundtrip_diff.carbon` | Stdlib C++ interop: transparent non-owning contiguous container mapping (incl. owning->view) | differential |
 | `interop/cpp_span_view.carbon` | Stdlib C++ interop: transparent non-owning contiguous container mapping (incl. owning->view) | run |
 | `interop/cpp_span_write_through_diff.carbon` | Stdlib C++ interop: transparent non-owning contiguous container mapping (incl. owning->view) | differential |
-| `interop/cpp_std_move_call.carbon` | Generics: C++ interop — importing C++ templates, instantiating on Carbon types | known failure |
+| `interop/cpp_std_builtin_functions_diff.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | differential |
+| `interop/cpp_std_move_call.carbon` | Generics: C++ interop — importing C++ templates, instantiating on Carbon types | run |
 | `interop/cpp_string_literal_argument.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | known failure |
 | `interop/cpp_structural_conformance.carbon` | Generics: Template-style structural conformance to nominal constraints | run |
 | `interop/cpp_sum_type_roundtrip_diff.carbon` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | differential |

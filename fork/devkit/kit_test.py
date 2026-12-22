@@ -427,22 +427,52 @@ class KitTest(unittest.TestCase):
                 with contextlib.redirect_stderr(io.StringIO()):
                     return kit.main()
 
-    def test_main_returns_what_the_tests_return(self) -> None:
-        self.build()
+    def make_test_binary(self, script: str) -> None:
         # What the link makes here is no program.
-        with contextlib.redirect_stderr(io.StringIO()):
-            workspace = kit.Workspace(self.repo, self.kit)
-            workspace.build(pack.FILE_TEST)
-        binary = workspace.exec / pack.FILE_TEST
+        self.build(pack.FILE_TEST)
+        binary = self.exec / pack.FILE_TEST
+        write(binary, f"#!/bin/sh\n{script}").chmod(0o755)
+
+    def test_main_returns_what_the_tests_return(self) -> None:
         note = self.root / "note"
         for command, flag in (
             ("test", "--gtest_brief=1"),
             ("update", "--autoupdate"),
         ):
-            write(binary, f'#!/bin/sh\necho "$@" > {note}\nexit 3\n')
-            binary.chmod(0o755)
+            self.make_test_binary(f'echo "$@" > {note}\nexit 3\n')
             self.assertEqual(self.call_main(command), 3)
             self.assertEqual(note.read_text("utf-8"), f"{flag}\n")
+
+    def test_update_runs_until_nothing_changes(self) -> None:
+        one = "toolchain/check/testdata/one.carbon"
+        note = self.root / "note"
+
+        def passes(changing: int, *args: str, code: int = 0) -> int:
+            """Run with a test binary of which that many passes change a
+            file; return how many it made."""
+            self.edit(one, "")
+            note.unlink(missing_ok=True)
+            self.make_test_binary(
+                f"echo >> {note}\n"
+                f"if [ $(wc -l < {note}) -le {changing} ]; then\n"
+                f"  echo >> {one}\n"
+                "fi\n"
+                f"exit {code}\n"
+            )
+            self.assertEqual(self.call_main(*args), code)
+            return len(note.read_text("utf-8"))
+
+        for files in ([], [str(self.repo / one)]):
+            for changing in range(4):
+                self.assertEqual(
+                    passes(changing, "update", *files), changing + 1
+                )
+            with self.assertRaisesRegex(SystemExit, "Pass 4 .* still changed"):
+                passes(4, "update", *files)
+            self.assertEqual(len(note.read_text("utf-8")), 4)
+        # A crash is not repeated, and `test` is one pass whatever changes.
+        self.assertEqual(passes(4, "update", code=3), 1)
+        self.assertEqual(passes(4, "test"), 1)
 
     def test_main_keeps_the_tracked_scoreboard(self) -> None:
         note = self.root / "note"

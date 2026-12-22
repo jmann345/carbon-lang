@@ -27,7 +27,7 @@ Last updated: 2026-12-22
 | `deep-verify`, Linux | Green in run `49494340309` on `trunk` `9cd3a1c47` (job `152368466815`, 2026-12-15): ASan 88 of 88 tests, `-c opt` 55 of 55 tests, `--optimize=speed` conformance `229 / 0 / 14` |
 | `deep-verify`, macOS | Green in run `49229241459` on `trunk` `1e8949210`, the merge of PR 99 (job `151449003558`, 52 of 52 tests, 2026-12-14). No later `trunk` commit is measured: the macOS job got no hosted runner in run `49242727170` (two attempts), in run `49260265373` on `trunk` `6be1c8418` (job `151552205060`, cancelled) and in run `49494340309` on `trunk` `9cd3a1c47` (job `152368467406`, cancelled after 15 minutes with no step run) |
 | `autoupdate` | In use on pull-request branches. Since PR 108 (`5d09cf0bf`) the job also prints the patch, gzip-compressed and base64-encoded with its SHA-256, into the job log, and the Bazel job prints the scoreboard the same way, so a session that cannot download artifacts reads them from `actions/jobs/<id>/logs` (`fork/process.md`). The author applies the patch unedited |
-| Gap-analysis table (`fork/gap-analysis.md`) | **21 DONE / 34 PARTIAL / 1 MISSING / 0 DESIGN-ONLY** |
+| Gap-analysis table (`fork/gap-analysis.md`) | **20 DONE / 35 PARTIAL / 1 MISSING / 0 DESIGN-ONLY** |
 | Last biweekly owner digest | 2026-12-15 (covers 2026-12-01 to 2026-12-15), in the description of PR 110, which set this line. Next cycle: 2026-12-29 |
 
 ## Active Strategic Lanes (Reference Only — Open PR `Touches:` Is the Lock)

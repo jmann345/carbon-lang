@@ -6,12 +6,13 @@
 // KNOWN-FAIL: COMPILE-FAIL a field that a function returns is lost in a literal of a generic class inside a generic function
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
-//   6
 //   -6
+//   6
 //
 // A generic function binds a literal of a generic class, one field of which a
 // function returns. That field is initialized in place, in the temporary object
-// that `entry` names. The same function with `i32` written in works.
+// that `entry` names. The object is destroyed when `TagOf` returns, before its
+// result is printed.
 
 import Core library "io";
 

@@ -9,8 +9,8 @@
 //   10
 //
 // A variable of a `const` type is initialized with a literal that fits into the
-// type. `const T` and `T` have the same representation and each converts to the
-// other (docs/design/README.md, "`const`").
+// type. `const T` has the same representation as `T`, and a `T` converts to it
+// (docs/design/values.md, "`const`-qualified types").
 
 import Core library "io";
 

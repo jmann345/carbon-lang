@@ -49,7 +49,9 @@ execute the skill yourself and you do not delegate.
 4.  Read the earlier review records and the author's replies on the pull
     request. They are claims too: they tell you what an earlier reviewer asked
     for, and never what is true. Check whether each earlier `BLOCKER`, or
-    `MAJOR` in an older record, is gone.
+    `MAJOR` in an older record, is gone. After a `SPLIT_INTO_PREREQUISITES` or
+    `REDESIGN_FROM_SCRATCH`, check that the prerequisites have landed or that
+    the rejected approach is gone; when neither is so, that is a `BLOCKER`.
 
 <!-- google-doc-style-ignore -->
 

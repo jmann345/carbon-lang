@@ -13,7 +13,7 @@ print. `git log` holds the history.
 
 | Question | Answer |
 | --- | --- |
-| Is `trunk` green? What is in progress? | The checks of its last commit; the open pull requests |
+| Is `trunk` green? What is in progress? | `Gate Result` on the head of the last merged pull request; the open pull requests |
 | Which 0.1 goals are met? | [gap-analysis.md](/fork/gap-analysis.md), one row for each of the 56 milestone bullets |
 | Which defects are known? | `grep -rl '^// KNOWN-FAIL' fork/conformance/programs`: each program states the right result and says what is wrong |
 | How many programs pass? | `python3 -B fork/devkit/kit.py conformance`, or the end of the log of the last Bazel job |

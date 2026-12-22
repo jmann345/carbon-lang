@@ -14,7 +14,8 @@ here through pull requests and PR review comments under the owner's account.
 ## Reviews
 
 -   A pull request that changes code, tests or the rules gets a Code Review
-    before it merges. One that changes a design gets a Design Gate first
+    before it merges ([fork/process.md](/fork/process.md), step 6, has the full
+    list). One that changes a design gets a Design Gate first
     ([fork/process.md](/fork/process.md), step 3). Fixes that follow settled
     design, corrections of documents, comments and upstream syncs need no gate.
 

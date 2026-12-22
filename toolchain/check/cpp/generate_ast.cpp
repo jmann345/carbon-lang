@@ -184,9 +184,9 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   // Returns the context that an entity found by a lookup in `decl_context`, the
   // C++ context of `scope_inst_id`, is declared in: a lookup-only namespace is
   // mapped to its semantic namespace. Returns null if that fails.
-  auto GetSemanticDeclContext(clang::DeclContext* decl_context,
-                              SemIR::InstId scope_inst_id,
-                              SemIR::InstId target_inst_id)
+  auto TryGetSemanticDeclContext(clang::DeclContext* decl_context,
+                                 SemIR::InstId scope_inst_id,
+                                 SemIR::InstId target_inst_id)
       -> clang::DeclContext*;
 
   // Get a current best-effort location for the current position within C++
@@ -217,7 +217,7 @@ char CarbonExternalASTSource::id;
 
 }  // namespace
 
-auto CarbonExternalASTSource::GetSemanticDeclContext(
+auto CarbonExternalASTSource::TryGetSemanticDeclContext(
     clang::DeclContext* decl_context, SemIR::InstId scope_inst_id,
     SemIR::InstId target_inst_id) -> clang::DeclContext* {
   if (auto namespace_info =
@@ -240,7 +240,7 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
     // Under C++20, a facet type, such as an interface, is a concept.
     if (target_inst.Is<SemIR::FacetType>() &&
         context_->ast_context().getLangOpts().CPlusPlus20) {
-      if (auto* semantic_decl_context = GetSemanticDeclContext(
+      if (auto* semantic_decl_context = TryGetSemanticDeclContext(
               decl_context, scope_inst_id, target_inst_id)) {
         if (auto* concept_decl = ExportFacetTypeAsConceptToCpp(
                 *context_, target_inst_id, target_const_id,
@@ -574,8 +574,8 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       // TODO: If the type is a tag type that was declared with this name in
       // this context, use the tag decl directly.
       auto* semantic_decl_context =
-          GetSemanticDeclContext(decl_context, clang_decl->inst_id,
-                                 result.scope_result.target_inst_id());
+          TryGetSemanticDeclContext(decl_context, clang_decl->inst_id,
+                                    result.scope_result.target_inst_id());
       if (!semantic_decl_context) {
         SetNoExternalVisibleDeclsForName(decl_context, decl_name);
         return false;

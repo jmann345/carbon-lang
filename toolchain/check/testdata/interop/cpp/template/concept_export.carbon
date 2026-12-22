@@ -124,6 +124,9 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
+// TODO: A named constraint should be the conjunction of the concepts of the
+// interfaces it requires, as an alias is.
+
 interface HasGet {
   fn Get(self: Self) -> i32;
 }
@@ -284,6 +287,8 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
+// TODO: How a template constraint maps to a C++ concept is undecided.
+
 template constraint HasGetShape {
   fn Get(self) -> i32;
 }
@@ -328,6 +333,9 @@ static_assert(!Carbon::HasGetShape<int>);
 library "[[@TEST_NAME]]";
 
 import Cpp;
+
+// TODO: A facet type with a rewrite, such as `where .N = i32`, should be a
+// concept that also checks the associated constant.
 
 interface HasN {
   let N: type;
@@ -460,6 +468,9 @@ fn Run() -> i32 {
 library "[[@TEST_NAME]]";
 
 import Cpp;
+
+// TODO: A C++ concept cannot be a class member, so an interface or an alias
+// declared in a class needs a concept in an enclosing namespace.
 
 class Outer {
   interface Inner {
@@ -655,24 +666,14 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+14]]:19
-// CHECK:STDERR: ->     │ interface Holds(T:! type) {
-// CHECK:STDERR:        ·                   ┳
-// CHECK:STDERR:        ·                   ┗━━┫ error: expected expression [ExpectedExpr]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+8]]:19
-// CHECK:STDERR: ->     │ interface Holds(T:! type) {
-// CHECK:STDERR:        ·                   ┳
-// CHECK:STDERR:        ·                   ┗━━┫ error: semantics TODO:
-// CHECK:STDERR:        ·                      ┃        `handle invalid parse trees in `check``
-// CHECK:STDERR:        ·                      ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-interface Holds(T:! type) {
+// A generic interface, and a facet type that names a specific of one, are not
+// concepts yet.
+interface Holds(T: type) {
   fn Get(self: Self) -> T;
 }
+alias HoldsInt = Holds(i32);
 
 inline Cpp '''
 static_assert(Carbon::Holds<int, int>);
+static_assert(Carbon::HoldsInt<int>);
 ''';

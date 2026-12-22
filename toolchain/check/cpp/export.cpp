@@ -2821,26 +2821,22 @@ static auto MakeInterfaceConstraint(Context& context, SemIR::InstId decl_id,
                                  clang_loc, clang::FPOptionsOverride());
 }
 
-// Declares the concept `identifier<T>` for `inst_id`. Its constraint is the
-// interface helper call if `interface_decl_id` has a value, and otherwise the
-// conjunction of the concept-ids of `interfaces`.
-static auto CreateConcept(Context& context, SemIR::InstId inst_id,
-                          clang::DeclContext* decl_context,
-                          clang::IdentifierInfo* identifier,
-                          SemIR::InstId interface_decl_id,
-                          llvm::ArrayRef<clang::ConceptDecl*> interfaces)
-    -> clang::ConceptDecl* {
+// Returns the type of the parameter `T` of a concept's `params`.
+static auto GetConceptParamType(Context& context,
+                                clang::TemplateParameterList* params)
+    -> clang::QualType {
+  return context.ast_context().getTypeDeclType(
+      cast<clang::TypeDecl>(params->getParam(0)));
+}
+
+// Returns the conjunction of the concept-ids `C<param_type>` for each concept
+// `C` in `interfaces`, or nullptr if one is invalid.
+static auto MakeConjunction(Context& context,
+                            llvm::ArrayRef<clang::ConceptDecl*> interfaces,
+                            clang::QualType param_type,
+                            clang::SourceLocation clang_loc) -> clang::Expr* {
   auto& ast_context = context.ast_context();
-  auto clang_loc = GetCppLocation(context, SemIR::LocId(inst_id));
-  auto* params = MakeConceptTemplateParams(context, decl_context, clang_loc);
-  auto param_type =
-      ast_context.getTypeDeclType(cast<clang::TypeDecl>(params->getParam(0)));
   clang::Expr* constraint = nullptr;
-  if (interface_decl_id.has_value()) {
-    constraint =
-        MakeInterfaceConstraint(context, interface_decl_id, decl_context,
-                                identifier, param_type, clang_loc);
-  }
   for (auto* interface_concept : interfaces) {
     auto args = MakeTypeTemplateArgs(context, param_type, clang_loc);
     auto concept_id = context.clang_sema().CheckConceptTemplateId(
@@ -2857,8 +2853,19 @@ static auto CreateConcept(Context& context, SemIR::InstId inst_id,
                                   clang_loc, clang::FPOptionsOverride())
                             : concept_id.get();
   }
+  return constraint;
+}
+
+// Declares the concept `identifier<params>` with `constraint`, and records it
+// as the C++ declaration of `inst_id`.
+static auto CreateConcept(Context& context, SemIR::InstId inst_id,
+                          clang::DeclContext* decl_context,
+                          clang::IdentifierInfo* identifier,
+                          clang::TemplateParameterList* params,
+                          clang::Expr* constraint) -> clang::ConceptDecl* {
   auto* concept_decl = clang::ConceptDecl::Create(
-      ast_context, decl_context, clang_loc, identifier, params, constraint);
+      context.ast_context(), decl_context, params->getTemplateLoc(), identifier,
+      params, constraint);
   decl_context->addHiddenDecl(concept_decl);
   context.clang_decls().Add(
       {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(concept_decl),
@@ -2868,8 +2875,8 @@ static auto CreateConcept(Context& context, SemIR::InstId inst_id,
 
 // Returns the concept that a non-generic interface has under its own name in
 // its own scope, or nullptr if it cannot be exported.
-static auto GetInterfaceConcept(Context& context,
-                                SemIR::InterfaceId interface_id)
+static auto TryGetInterfaceConcept(Context& context,
+                                   SemIR::InterfaceId interface_id)
     -> clang::ConceptDecl* {
   const auto& interface = context.interfaces().Get(interface_id);
   auto decl_id = interface.first_decl_id();
@@ -2877,13 +2884,21 @@ static auto GetInterfaceConcept(Context& context,
     return dyn_cast<clang::ConceptDecl>(clang_decl->decl());
   }
   auto* identifier = GetClangIdentifierInfo(context, interface.name_id);
-  auto* decl_context = ExportNameScopeToCpp(context, SemIR::LocId(decl_id),
-                                            interface.parent_scope_id);
-  if (interface.generic_id.has_value() || !identifier || !decl_context ||
-      !decl_context->isFileContext()) {
+  if (interface.generic_id.has_value() || !identifier) {
     return nullptr;
   }
-  return CreateConcept(context, decl_id, decl_context, identifier, decl_id, {});
+  auto* decl_context = ExportNameScopeToCpp(context, SemIR::LocId(decl_id),
+                                            interface.parent_scope_id);
+  if (!decl_context || !decl_context->isFileContext()) {
+    return nullptr;
+  }
+  auto clang_loc = GetCppLocation(context, SemIR::LocId(decl_id));
+  auto* params = MakeConceptTemplateParams(context, decl_context, clang_loc);
+  auto* constraint =
+      MakeInterfaceConstraint(context, decl_id, decl_context, identifier,
+                              GetConceptParamType(context, params), clang_loc);
+  return CreateConcept(context, decl_id, decl_context, identifier, params,
+                       constraint);
 }
 
 auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
@@ -2912,7 +2927,7 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
     auto* interface_concept =
         required.specific_id.has_value()
             ? nullptr
-            : GetInterfaceConcept(context, required.interface_id);
+            : TryGetInterfaceConcept(context, required.interface_id);
     if (!interface_concept) {
       return nullptr;
     }
@@ -2931,10 +2946,16 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
   if (const auto* clang_decl = context.clang_decls().Lookup(inst_id)) {
     return dyn_cast<clang::ConceptDecl>(clang_decl->decl());
   }
-  return interfaces.empty()
-             ? nullptr
-             : CreateConcept(context, inst_id, decl_context, identifier,
-                             SemIR::InstId::None, interfaces);
+  if (interfaces.empty()) {
+    return nullptr;
+  }
+  auto clang_loc = GetCppLocation(context, SemIR::LocId(inst_id));
+  auto* params = MakeConceptTemplateParams(context, decl_context, clang_loc);
+  auto* constraint = MakeConjunction(
+      context, interfaces, GetConceptParamType(context, params), clang_loc);
+  return constraint ? CreateConcept(context, inst_id, decl_context, identifier,
+                                    params, constraint)
+                    : nullptr;
 }
 
 auto ExportConceptCheckToCpp(

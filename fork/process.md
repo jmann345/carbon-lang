@@ -116,12 +116,17 @@ fresh-context reviewers.
         other ("Which `PASS` counts" below).
 7.  **Merge:** Once `Fork CI` (`Gate Result`) is green AND the latest review
     record on the PR is a `PASS` that counts ("Which `PASS` counts" below),
-    merge into `trunk` with a merge commit (never squash). Update
-    `fork/STATUS.md` when landing a baseline,
-    scoreboard, or milestone change. Refresh
-    `fork/conformance/out/scoreboard.json` from the uploaded
-    `conformance-scoreboard` artifact in a follow-up PR (with an exact-path
-    `ALLOW-ORACLE-CHANGE:` trailer) whenever PASS count rises.
+    merge into `trunk` with a merge commit (never squash). What a change needs
+    in `fork/STATUS.md`, `fork/decision-log.md` or `fork/gap-analysis.md` goes
+    in the PR that makes it. These three files are not part of a `Touches:`
+    lock: the PR that lands second keeps both entries. No PR follows to
+    refresh `fork/conformance/out/scoreboard.json`, because a program that is
+    missing from it still fails the gate when it fails: the biweekly digest
+    refreshes it, and `Fork CI` fails an earlier PR that does nothing else. A
+    PR that withdraws, renames or removes a passing program carries the
+    refreshed file itself (from its gate run's `conformance-scoreboard`
+    artifact, with an exact-path `ALLOW-ORACLE-CHANGE:` trailer): every later
+    gate run compares against it.
 
 ## Who reviews
 
@@ -132,10 +137,10 @@ having is the reviewer's empty context.
 
 -   **Starting the reviewer.** In whatever tool the author works, the author
     starts a fresh agent with an empty context and gives it the delegation
-    message of [AGENTS.md](/AGENTS.md) ("Reviews"), with the mode, the PR
-    number and the readable repositories filled in and nothing added. No agent
-    that wrote, planned or discussed the change executes the skill in its own
-    context.
+    message of [AGENTS.md](/AGENTS.md) ("Reviews"), with the mode and the PR
+    number filled in, the last line changed to `none` where that file says so,
+    and nothing added. No agent that wrote, planned or discussed the change
+    executes the skill in its own context.
 -   **What the reviewer reads.** Its instructions
     ([REVIEWER.md](/.agents/skills/upstream_maintainer_review/REVIEWER.md)) and
     the skill, both as they are on `trunk`, and the PR, which it fetches
@@ -210,5 +215,7 @@ this fork):
     email transport (or post in owner chat / digest PR when email transport is
     not configured), and open a small PR updating
     [fork/LESSONS.md](/fork/LESSONS.md) with the distilled introspection
-    takeaways (pruning stale lines to stay under 150 lines) plus updating the
-    `Last biweekly owner digest` date in [fork/STATUS.md](/fork/STATUS.md).
+    takeaways (pruning stale lines to stay under 150 lines), refreshing
+    `fork/conformance/out/scoreboard.json` from the newest gate run, and
+    updating the `Last biweekly owner digest` date in
+    [fork/STATUS.md](/fork/STATUS.md).

@@ -14,7 +14,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # The kit holds:
 #
 #   - graph.json: the commands that compiled this repository's own C++ files
-#     and linked the two binaries below, as `bazel aquery` reports them;
+#     and linked the two binaries below, as `bazel aquery` reports them, and a
+#     hash of every file that decides what those commands are;
 #   - root/: the files those commands read, laid out like Bazel's execution
 #     root, without the files of the repository itself: the object files
 #     (without debug information), third-party and generated headers, and the
@@ -23,8 +24,10 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # Each compile has a signature: a hash of its arguments and of every
 # repository file it reads. A session computes the signature for its own
-# checkout and compiles again only where the two differ, so a kit of any
-# commit serves every checkout with the same dependencies (MODULE.bazel).
+# checkout and compiles again only where the two differ, so a kit serves other
+# commits too. It cannot do so for a change of the build itself, which only
+# Bazel can evaluate: `build_inputs` finds those files, and a session compares
+# them with the kit's.
 #
 # Usage, in the root of a checkout, with the settings of the Bazel build whose
 # results are to be used:
@@ -66,6 +69,18 @@ LLVM_PARTS = (
     "lib/x86_64-unknown-linux-gnu",
 )
 INCLUDE_RE = re.compile(rb'^\s*#\s*include\s+"([^"]+)"', re.M)
+SOURCE_SUFFIXES = (".cpp", ".cc", ".c")
+# The files that decide which commands the build runs, as `git` pathspecs.
+BUILD_INPUTS = (
+    "MODULE.bazel",
+    "MODULE.bazel.lock",
+    ".bazelrc",
+    ".bazelversion",
+    "bazel/**",
+    ":(glob)**/BUILD",
+    ":(glob)**/BUILD.bazel",
+    ":(glob)**/*.bzl",
+)
 Step = dict[str, Any]
 
 
@@ -101,6 +116,17 @@ class Signatures:
                 todo += self.read(path)[1]
         parts = step["args"] + [f"{f} {self.read(f)[0]}" for f in sorted(seen)]
         return hashlib.sha1("\0".join(parts).encode()).hexdigest()
+
+
+def build_inputs(repo: Path) -> dict[str, str]:
+    """Return the hashes of the files that decide what the build does."""
+    command = ["git", "ls-files", "-co", "--exclude-standard", *BUILD_INPUTS]
+    listed = subprocess.check_output(command, cwd=repo, text=True).split("\n")
+    return {
+        f: hashlib.sha1((repo / f).read_bytes()).hexdigest()
+        for f in sorted(set(listed))
+        if (repo / f).is_file() and f
+    }
 
 
 def bazel(*args: str) -> str:
@@ -143,12 +169,15 @@ def read_steps() -> tuple[list[Step], set[str]]:
                 direct = sets[one].get("directArtifactIds", [])
                 inputs |= {files[a] for a in direct}
         read |= inputs
-        source = [f for f in inputs if f.endswith((".cpp", ".cc", ".c"))]
+        source = ""
+        if action["mnemonic"] == "CppCompile":
+            args = action["arguments"]
+            (source,) = (a for a in args if a.endswith(SOURCE_SUFFIXES))
         steps.append(
             {
                 "out": out,
                 "args": action["arguments"],
-                "source": source[0] if source else "",
+                "source": source,
                 "objects": sorted(f for f in inputs if f.endswith(".o")),
             }
         )
@@ -195,13 +224,17 @@ def pack(target: Path) -> None:
     ls = ["git", "ls-files", "*.cpp"]
     graph = {
         "llvm": str(llvm),
-        "dependencies": signatures.read("MODULE.bazel")[0],
+        "inputs": build_inputs(Path.cwd()),
+        # Read by a step, and only in the remote cache.
+        "absent": sorted(absent),
         "sources": subprocess.check_output(ls, text=True).split(),
         "steps": steps,
     }
     (stage / "graph.json").write_text(json.dumps(graph), "utf-8")
     busybox = (root / BUSYBOX).resolve()
-    with tarfile.open(target, "w:gz", compresslevel=5) as tar:
+    # A kit that could not be finished must not look like one.
+    unfinished = stage / "kit"
+    with tarfile.open(unfinished, "w:gz", compresslevel=5) as tar:
         tar.add(stage / "graph.json", "graph.json")
         # `clang` is a link to a file that has the version in its name.
         program = f"bin/{(llvm / 'bin/clang').resolve().name}"
@@ -218,6 +251,7 @@ def pack(target: Path) -> None:
             else:
                 stripped = stage / name
                 tar.add(stripped if stripped.exists() else file, f"root/{name}")
+    unfinished.rename(target)
     print(f"kit: {len(steps)} steps, {len(kept)} files, {target}")
     print(f"not on disk: {len(absent)} {sorted(absent)[:20]}")
 

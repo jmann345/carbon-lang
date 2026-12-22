@@ -137,10 +137,10 @@ having is the reviewer's empty context.
 
 -   **Starting the reviewer.** In whatever tool the author works, the author
     starts a fresh agent with an empty context and gives it the delegation
-    message of [AGENTS.md](/AGENTS.md) ("Reviews"), with the mode, the PR
-    number and the readable repositories filled in and nothing added. No agent
-    that wrote, planned or discussed the change executes the skill in its own
-    context.
+    message of [AGENTS.md](/AGENTS.md) ("Reviews"), with the mode and the PR
+    number filled in, the last line changed to `none` where that file says so,
+    and nothing added. No agent that wrote, planned or discussed the change
+    executes the skill in its own context.
 -   **What the reviewer reads.** Its instructions
     ([REVIEWER.md](/.agents/skills/upstream_maintainer_review/REVIEWER.md)) and
     the skill, both as they are on `trunk`, and the PR, which it fetches

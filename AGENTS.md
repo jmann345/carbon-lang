@@ -21,12 +21,13 @@ here through pull requests and PR review comments under the owner's account.
     fresh-context `PASS` that covers the head
     ([fork/process.md](/fork/process.md), "Who reviews").
 -   Never execute the review skill in your own context. Start a fresh agent with
-    an empty context and give it exactly this message, with the mode, the number
-    and the repositories filled in and nothing added. The last line lists the
-    repositories that your session may read besides this one, or says `none`;
-    the reviewer reads no other repository. Write `none` when your session does
-    not state what it may read. Start the review of an upstream-sync merge only
-    from a session whose line lists `carbon-language/carbon-lang`:
+    an empty context and give it exactly this message, with the mode and the
+    number filled in and nothing added. The last line lists the repositories
+    that the reviewer may read besides this one. The owner allows every session
+    to read upstream ([CLAUDE.md](/CLAUDE.md)); when your session limits which
+    repositories it reads, add upstream with `add_repo` and `read` access first.
+    Write `none` only when that or a `git fetch` of upstream failed, and never
+    for the review of an upstream-sync merge:
 
     ```text
     Run `git fetch origin +refs/heads/trunk:refs/remotes/origin/trunk`, read
@@ -36,7 +37,7 @@ here through pull requests and PR review comments under the owner's account.
 
     Mode: <design-gate or code-review>
     Pull request number: <n>
-    Readable repositories: <owner/name, ... or none>
+    Readable repositories: carbon-language/carbon-lang
     ```
 
 -   Post every record that comes back, verbatim, as a pull-request comment.

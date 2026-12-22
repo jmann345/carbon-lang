@@ -6,13 +6,14 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5
-// SKIP: known-missing slice — this program waits on two things. It has no `COMPILE-ARGS: --clang-arg=-std=c++20`, so it compiles as C++17, where `Carbon::HasGet` still gives: error: semantics TODO: `interop with unsupported type` and: error: no member named 'HasGet' in namespace 'Carbon' (pinned by toolchain/check/testdata/interop/cpp/template/concept_export_cpp17.carbon). Under C++20, since PR 178 (F-042), the `requires Carbon::HasGet<T>` clause is satisfied, but `t.Get()` then fails with: error: no member named 'Get' in 'Carbon::Main::Val' (pinned by `fail_todo_call_method` in toolchain/check/testdata/interop/cpp/template/concept_export.carbon).
+// COMPILE-ARGS: --clang-arg=-std=c++20
+// KNOWN-FAIL: COMPILE-FAIL C++ does not see the methods of an `extend impl` as members of the Carbon class
 //
 // The missing slice of this PARTIAL bullet: C++ code that both constrains on a
-// Carbon interface and calls its member. The constraint part works under
-// C++20 since PR 178 (`interop/cpp_concept_export_satisfied.carbon`). This
-// program can return 5 once it is compiled as C++20 and the interface's
-// methods are exported as members of the C++ class.
+// Carbon interface and calls its member. The constraint part works
+// (`interop/cpp_concept_export_satisfied.carbon`). The call needs the methods
+// of the `extend impl`, which are members of the Carbon class
+// (docs/design/generics/details.md, "`extend impl`"), in the C++ class too.
 
 import Core library "io";
 import Cpp;
@@ -23,9 +24,9 @@ interface HasGet {
 
 class Val {
   var v: i32;
-}
-impl Val as HasGet {
-  fn Get(self: Self) -> i32 { return self.v; }
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.v; }
+  }
 }
 
 inline Cpp '''

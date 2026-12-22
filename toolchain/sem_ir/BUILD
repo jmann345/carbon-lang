@@ -65,6 +65,22 @@ cc_library(
     ],
 )
 
+cc_test(
+    name = "clang_decl_test",
+    size = "small",
+    srcs = ["clang_decl_test.cpp"],
+    deps = [
+        ":clang_decl",
+        ":typed_insts",
+        "//testing/base:gtest_main",
+        "@googletest//:gtest",
+        "@llvm-project//clang:ast",
+        "@llvm-project//clang:frontend",
+        "@llvm-project//clang:tooling",
+        "@llvm-project//llvm:Support",
+    ],
+)
+
 cc_library(
     name = "cpp_file",
     hdrs = [

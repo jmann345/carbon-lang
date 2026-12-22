@@ -188,8 +188,13 @@ struct ClangDecl : public Printable<ClangDecl> {
   // created by exporting some Carbon declaration to C++.
   bool is_imported = false;
 
-  // Get the `clang::Decl` pointer.
-  auto decl() const -> clang::Decl* { return key.decl; }
+  // Returns the declaration to give to Clang. `key.decl` is only the identity
+  // of the entity: it is the canonical declaration, which for a class or an
+  // enum is the first one and need not be the definition. This is the
+  // definition if there is one. Only the definition contains the members, and
+  // Clang adds an implicit member to the declaration of the class that it is
+  // given.
+  auto decl() const -> clang::Decl*;
 
   auto GetAsKey() const -> ClangDeclKey { return key; }
 };

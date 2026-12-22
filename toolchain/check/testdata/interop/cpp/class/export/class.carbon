@@ -89,7 +89,7 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ min_prelude/parts/array.carbon:12:22
+// CHECK:STDERR:        ╭─┤ min_prelude/parts/array.carbon:13:22
 // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
 // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
 // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative

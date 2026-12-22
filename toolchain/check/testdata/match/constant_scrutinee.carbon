@@ -89,7 +89,7 @@ fn F() -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %int_3.loc17: Core.IntLiteral = int_value 3 [concrete = constants.%int_3]
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_3.loc18 in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_3.loc18 [concrete] in {
 // CHECK:STDOUT:       %int_3.loc18: Core.IntLiteral = int_value 3 [concrete = constants.%int_3]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

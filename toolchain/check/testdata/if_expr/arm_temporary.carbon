@@ -151,10 +151,10 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
 // CHECK:STDOUT:   %bound_method.5fc: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.4: type = fn_type @SubobjectDestroy.WithSelf.Op.loc20_26.4 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.4: %SubobjectDestroy.WithSelf.Op.type.6870fd.4 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.4: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.4), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %C, (%DestroyImpl.impl_witness.505, %custom_witness.b80ef6.4) [concrete]
 // CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.b8c: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66 [concrete]
@@ -399,7 +399,7 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc21_3: init %i32 = call %bound_method.loc21_3.2(%int_0.loc21_47) [concrete = constants.%int_0.753]
 // CHECK:STDOUT:   %.loc21_3: init %i32 = converted %int_0.loc21_47, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc21_3 [concrete = constants.%int_0.753]
 // CHECK:STDOUT:   assign %v.var, %.loc21_3
-// CHECK:STDOUT:   %.loc21_43: type = type_of %.loc21_17 in [concrete = constants.%i32] {
+// CHECK:STDOUT:   %.loc21_43: type = type_of %.loc21_17 [concrete = constants.%i32] in {
 // CHECK:STDOUT:     %c.ref: bool = name_ref c, %c
 // CHECK:STDOUT:     if %c.ref br !if.expr.then else br !if.expr.else
 // CHECK:STDOUT:
@@ -462,7 +462,7 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT:   %bound_method.loc26_36: <bound method> = bound_method %c.ref.loc26_36, %impl.elem0.loc26_36
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.call.loc26: init bool = call %bound_method.loc26_36(%c.ref.loc26_36)
 // CHECK:STDOUT:   assign %w.var, %bool.as.Copy.impl.Op.call.loc26
-// CHECK:STDOUT:   %.loc26_32: type = type_of %.loc26_19 in [concrete = bool] {
+// CHECK:STDOUT:   %.loc26_32: type = type_of %.loc26_19 [concrete = bool] in {
 // CHECK:STDOUT:     %c.ref.loc26_17: bool = name_ref c, %c
 // CHECK:STDOUT:     %false: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     if %c.ref.loc26_17 br !and.rhs else br !.loc26(%false)
@@ -514,7 +514,7 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc31_3: init %i32 = call %bound_method.loc31_3.2(%int_0) [concrete = constants.%int_0.753]
 // CHECK:STDOUT:   %.loc31_3: init %i32 = converted %int_0, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc31_3 [concrete = constants.%int_0.753]
 // CHECK:STDOUT:   assign %u.var, %.loc31_3
-// CHECK:STDOUT:   %.loc31_51: type = type_of %.loc31_49.2 in [concrete = constants.%i32] {
+// CHECK:STDOUT:   %.loc31_51: type = type_of %.loc31_49.2 [concrete = constants.%i32] in {
 // CHECK:STDOUT:     %c.ref: bool = name_ref c, %c
 // CHECK:STDOUT:     if %c.ref br !if.expr.then else br !if.expr.else
 // CHECK:STDOUT:

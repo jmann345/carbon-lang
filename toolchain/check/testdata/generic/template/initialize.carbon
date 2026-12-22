@@ -1708,7 +1708,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T.loc4_18.1 [template = %require_complete (constants.%require_complete.944)]
-// CHECK:STDOUT:   %.loc5_22.3: <instruction> = convert_action %p.ref, constants.%tuple.type.35f, element2 [template]
+// CHECK:STDOUT:   %.loc5_22.3: <instruction> = convert_action %p.ref, constants.%tuple.type.35f, value_or_ref [template]
 // CHECK:STDOUT:   %.loc5_22.4: %tuple.type.35f = splice_inst %.loc5_22.3 [template = %.loc5_22.4 (constants.%.27e)]
 // CHECK:STDOUT:   %tuple.elem0.loc5_26.2: %i32 = tuple_access %.loc5_22.4, element0 [template = %tuple.elem0.loc5_26.2 (constants.%tuple.elem0)]
 // CHECK:STDOUT:   %tuple.elem1.loc5_26.2: %i32 = tuple_access %.loc5_22.4, element1 [template = %tuple.elem1.loc5_26.2 (constants.%tuple.elem1)]

@@ -239,7 +239,7 @@ fn G() -> Cpp.S(Cpp.X) {
 // CHECK:STDOUT:   %S.cpp_destructor: %S.cpp_destructor.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.fe1878.2: <witness> = custom_witness (%S.cpp_destructor), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.687: %SubobjectDestroy.type = facet_value %S, (%custom_witness.fe1878.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.e80: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.687) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.e80: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.687) [concrete]
 // CHECK:STDOUT:   %Destroy.facet.835538.1: %Destroy.type = facet_value %S, (%DestroyImpl.impl_witness.e80, %custom_witness.fe1878.2) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.10: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.41a: init %empty_tuple.type = splice_block %SelfDestruct.call {
@@ -267,7 +267,7 @@ fn G() -> Cpp.S(Cpp.X) {
 // CHECK:STDOUT:   %X.decl: type = class_decl @X [concrete = constants.%X] {} {}
 // CHECK:STDOUT:   %S.decl: type = class_decl @S [concrete = constants.%S] {} {}
 // CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %S.S.cpp_overload_set.value: %S.S.cpp_overload_set.type = cpp_overload_set_value @S.S.cpp_overload_set [concrete = constants.%S.S.cpp_overload_set.value]
 // CHECK:STDOUT:   %S__carbon_thunk.decl.377064.1: %S__carbon_thunk.type.a385a5.1 = fn_decl @S__carbon_thunk.1 [concrete = constants.%S__carbon_thunk.3db2cd.1] {
 // CHECK:STDOUT:     <elided>

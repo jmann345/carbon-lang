@@ -174,7 +174,7 @@ fn Construct(n: i32) -> Signal {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %s.ref: %Signal = name_ref s, %s
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.1de = expr_pattern %Stop.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.1de = expr_pattern %Stop.ref [concrete] in {
 // CHECK:STDOUT:       %Stop.ref: %Signal = name_ref Stop, imports.%Main.import_ref.83c [concrete = constants.%Signal.val]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

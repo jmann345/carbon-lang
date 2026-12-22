@@ -70,7 +70,7 @@ library "[[@TEST_NAME]]";
 // D9, the converse: `Result?` inside an `Optional`-returning function is an
 // `E`-to-`()` conversion failure at `Core.Optional(i32).(Core.Try.FromBreak)`.
 fn Swallow(r: Core.Result(i32, i32)) -> Core.Optional(i32) {
-  // CHECK:STDERR:        ╭─┤ fail_result_in_optional.carbon:[[@LINE+59]]:34
+  // CHECK:STDERR:        ╭─┤ fail_result_in_optional.carbon:[[@LINE+31]]:34
   // CHECK:STDERR: ->     │   return Core.Optional(i32).Some(r?);
   // CHECK:STDERR:        ·                                  ┳━
   // CHECK:STDERR:        ·                                  ┗━━┫ error: cannot implicitly convert
@@ -101,6 +101,31 @@ fn Swallow(r: Core.Result(i32, i32)) -> Core.Optional(i32) {
   // CHECK:STDERR:        ·                    ╰──────┤ return type declared here [IncompleteReturnTypeHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
+  return Core.Optional(i32).Some(r?);
+}
+
+// --- fail_class_element.carbon
+library "[[@TEST_NAME]]";
+
+// `Core.Optional(str)` is a fine type (`str` is `Copy & Destroy`), but its
+// `Branch` forms the `Core.ControlFlow(str, ())` specific, whose `str`
+// payload fails SF-6 (toolchain/check/type.cpp `IsInSliceChoicePayloadType`).
+fn Element(s: Core.Optional(str)) -> Core.Optional(str) {
+  // CHECK:STDERR:        ╭─┤ fail_class_element.carbon:[[@LINE+43]]:34
+  // CHECK:STDERR: ->     │   return Core.Optional(str).Some(s?);
+  // CHECK:STDERR:        ·                                  ┳━
+  // CHECK:STDERR:        ·                                  ┗━━┫ error: cannot convert type
+  // CHECK:STDERR:        ·                                     ┃        `Core.ControlFlow(str, ())` into
+  // CHECK:STDERR:        ·                                     ┃        type implementing `Core.Destroy`
+  // CHECK:STDERR:        ·                                     ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
+  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
+  // CHECK:STDERR:        ·    ──────┬─────
+  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/try.carbon:19:1
   // CHECK:STDERR: ->     │ choice ControlFlow(C: type, B: type) {
   // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -129,16 +154,6 @@ fn Swallow(r: Core.Result(i32, i32)) -> Core.Optional(i32) {
   // CHECK:STDERR:        ·                           │ [ResolvingSpecificHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  return Core.Optional(i32).Some(r?);
-}
-
-// --- fail_class_element.carbon
-library "[[@TEST_NAME]]";
-
-// `Core.Optional(str)` is a fine type (`str` is `Copy & Destroy`), but its
-// `Branch` forms the `Core.ControlFlow(str, ())` specific, whose `str`
-// payload fails SF-6 (toolchain/check/type.cpp `IsInSliceChoicePayloadType`).
-fn Element(s: Core.Optional(str)) -> Core.Optional(str) {
   return Core.Optional(str).Some(s?);
 }
 
@@ -180,6 +195,7 @@ fn Element(s: Core.Optional(str)) -> Core.Optional(str) {
 // CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc4_26.2 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
@@ -262,7 +278,6 @@ fn Element(s: Core.Optional(str)) -> Core.Optional(str) {
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %.0ec: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type.703, %Try.facet [concrete]
 // CHECK:STDOUT:   %Optional.as.Try.impl.FromBreak.specific_fn: <specific function> = specific_function %Optional.as.Try.impl.FromBreak.045, @Optional.as.Try.impl.FromBreak(%facet_value.ae2) [concrete]
-// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %AddWith.type.2ef: type = generic_interface_type @AddWith [concrete]
 // CHECK:STDOUT:   %AddWith.generic: %AddWith.type.2ef = struct_value () [concrete]
 // CHECK:STDOUT:   %AddWith.type.4f7: type = facet_type <@AddWith, @AddWith(Core.IntLiteral)> [concrete]
@@ -326,8 +341,8 @@ fn Element(s: Core.Optional(str)) -> Core.Optional(str) {
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %Core.import_ref.d14d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14d), @T.as_type.as.DestroyImpl.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.69bc: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69bc), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.Try: type = import_ref Core//prelude/try, Try, loaded [concrete = constants.%Try.type]
 // CHECK:STDOUT:   %Core.import_ref.727 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.f64 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
@@ -536,6 +551,7 @@ fn Element(s: Core.Optional(str)) -> Core.Optional(str) {
 // CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.1: type = fn_type @SubobjectDestroy.WithSelf.Op.2 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.1: %SubobjectDestroy.WithSelf.Op.type.6870fd.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.1), @SubobjectDestroy [concrete]
@@ -631,7 +647,6 @@ fn Element(s: Core.Optional(str)) -> Core.Optional(str) {
 // CHECK:STDOUT:   %Optional.as.Try.impl.FromBreak.type.07c: type = fn_type @Optional.as.Try.impl.FromBreak, @Optional.as.Try.impl(%facet_value.ae2) [concrete]
 // CHECK:STDOUT:   %Optional.as.Try.impl.FromBreak.045: %Optional.as.Try.impl.FromBreak.type.07c = struct_value () [concrete]
 // CHECK:STDOUT:   %Optional.as.Try.impl.FromBreak.specific_fn: <specific function> = specific_function %Optional.as.Try.impl.FromBreak.045, @Optional.as.Try.impl.FromBreak(%facet_value.ae2) [concrete]
-// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %Optional.Some.specific_fn: <specific function> = specific_function %Optional.Some.4fa, @Optional.Some(%OptionalStorage.facet.fef) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

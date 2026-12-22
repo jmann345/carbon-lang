@@ -262,7 +262,7 @@ fn UseTemplate(ref h: Holder) {
 // CHECK:STDOUT:   %.loc16_7.10: type = type_of_inst %tuple.elem0 [template = %.loc16_7.10 (constants.%.d55)]
 // CHECK:STDOUT:   %.loc16_7.11: @SetP.%.loc16_7.10 (%.d55) = splice_inst %tuple.elem0 [template = %.loc16_7.11 (constants.%.ccb)]
 // CHECK:STDOUT:   %require_complete.loc16: <witness> = require_complete_type %.loc16_7.10 [template = %require_complete.loc16 (constants.%require_complete.62d)]
-// CHECK:STDOUT:   %.loc16_7.12: <instruction> = convert_to_category_action %.loc16_7.4, element9 [template]
+// CHECK:STDOUT:   %.loc16_7.12: <instruction> = convert_to_category_action %.loc16_7.4, discarded [template]
 // CHECK:STDOUT:   %.loc16_7.13: @SetP.%.loc16_7.10 (%.d55) = splice_inst %.loc16_7.12 [template = %.loc16_7.13 (constants.%.d1b)]
 // CHECK:STDOUT:   %.loc16_7.14: <instruction> = destroy_temporaries_action (%.loc16_7.12, %p), invalid [template]
 // CHECK:STDOUT:   %.loc16_7.15: %empty_tuple.type = splice_inst %.loc16_7.14 [template = %.loc16_7.15 (constants.%.dec)]

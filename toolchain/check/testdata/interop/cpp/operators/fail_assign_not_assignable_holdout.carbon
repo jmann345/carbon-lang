@@ -174,8 +174,8 @@ fn F(c: const Cpp.Cell*, d: Cpp.Cell*) {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Cell: type = class_type @Cell [concrete]
-// CHECK:STDOUT:   %const: type = const_type %Cell [concrete]
-// CHECK:STDOUT:   %ptr.c25: type = ptr_type %const [concrete]
+// CHECK:STDOUT:   %const.ab5: type = const_type %Cell [concrete]
+// CHECK:STDOUT:   %ptr.c25: type = ptr_type %const.ab5 [concrete]
 // CHECK:STDOUT:   %ptr.d86: type = ptr_type %Cell [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %MakeCell.cpp_overload_set.type: type = cpp_overload_set_type @MakeCell.cpp_overload_set [concrete]
@@ -193,7 +193,7 @@ fn F(c: const Cpp.Cell*, d: Cpp.Cell*) {
 // CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.7db: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f2d) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.7db: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f2d) [concrete]
 // CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %Cell, (%custom_witness.fe1, %DestroyImpl.impl_witness.7db) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -216,13 +216,13 @@ fn F(c: const Cpp.Cell*, d: Cpp.Cell*) {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: %ptr.c25, %d.param: %ptr.d86) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %c.ref: %ptr.c25 = name_ref c, %c
-// CHECK:STDOUT:   %.loc21_3: ref %const = deref %c.ref
+// CHECK:STDOUT:   %.loc21_3: ref %const.ab5 = deref %c.ref
 // CHECK:STDOUT:   %Cpp.ref.loc21: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %MakeCell.ref.loc21: %MakeCell.cpp_overload_set.type = name_ref MakeCell, imports.%MakeCell.cpp_overload_set.value [concrete = constants.%MakeCell.cpp_overload_set.value]
 // CHECK:STDOUT:   %.loc21_21.1: ref %Cell = temporary_storage

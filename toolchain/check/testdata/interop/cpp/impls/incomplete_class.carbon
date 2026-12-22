@@ -64,16 +64,17 @@ fn NeedSubobjectDestroy(generic _: Core.SubobjectDestroy) {}
 fn NeedDestroy(generic _: Core.Destroy) {}
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_forward_declared.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        ╭─┤ fail_forward_declared.carbon:[[@LINE+13]]:3
   // CHECK:STDERR:        │ fn NeedDefault(generic _: Core.Default) {}
   // CHECK:STDERR:        ·                        ────┬──────────
   // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `_` declared here
   // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   NeedDefault(Cpp.Fwd);
-  // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `Fwd` into type implementing `Core.Default`
-  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.Fwd` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Default`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   NeedDefault(Cpp.Fwd);
@@ -85,7 +86,7 @@ fn F() {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   NeedDeref(Cpp.Fwd);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Fwd` into type implementing
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.Fwd` into type implementing
   // CHECK:STDERR:        ·      ┃        `Core.CppUnsafeDeref`
   // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
@@ -100,22 +101,23 @@ fn F() {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   NeedSubobjectDestroy(Cpp.Fwd);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Fwd` into type implementing
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.Fwd` into type implementing
   // CHECK:STDERR:        ·      ┃        `Core.SubobjectDestroy`
   // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   NeedSubobjectDestroy(Cpp.Fwd);
-  // CHECK:STDERR:        ╭─┤ fail_forward_declared.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        ╭─┤ fail_forward_declared.carbon:[[@LINE+13]]:3
   // CHECK:STDERR:        │ fn NeedDestroy(generic _: Core.Destroy) {}
   // CHECK:STDERR:        ·                        ────┬──────────
   // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `_` declared here
   // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   NeedDestroy(Cpp.Fwd);
-  // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `Fwd` into type implementing `Core.Destroy`
-  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.Fwd` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   NeedDestroy(Cpp.Fwd);

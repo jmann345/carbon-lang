@@ -1570,7 +1570,7 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %Count.WithSelf.N.type.7dc: type = fn_type @Count.WithSelf.N, @Count.WithSelf(%Self) [symbolic]
 // CHECK:STDOUT:   %Count.WithSelf.N.8ac: %Count.WithSelf.N.type.7dc = struct_value () [symbolic]
 // CHECK:STDOUT:   %Count.assoc_type: type = assoc_entity_type @Count [concrete]
-// CHECK:STDOUT:   %assoc0: %Count.assoc_type = assoc_entity element0, imports.%Main.import_ref.36e [concrete]
+// CHECK:STDOUT:   %assoc0: %Count.assoc_type = assoc_entity element0, imports.%Main.N [concrete]
 // CHECK:STDOUT:   %arity: Core.IntLiteral = symbolic_binding <pack arity>, 0 [symbolic]
 // CHECK:STDOUT:   %pack_type.c59: type = pack_type type, %arity [symbolic]
 // CHECK:STDOUT:   %T: %pack_type.c59 = symbolic_binding T, 1 [symbolic]
@@ -1591,7 +1591,7 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.Count: type = import_ref Main//lib, Count, loaded [concrete = constants.%Count.type]
 // CHECK:STDOUT:   %Main.import_ref.dee: %Count.assoc_type = import_ref Main//lib, loc4_20, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %Main.import_ref.36e: @Count.WithSelf.%Count.WithSelf.N.type (%Count.WithSelf.N.type.7dc) = import_ref Main//lib, loc4_20, loaded [symbolic = @Count.WithSelf.%Count.WithSelf.N (constants.%Count.WithSelf.N.8ac)]
+// CHECK:STDOUT:   %Main.N: @Count.WithSelf.%Count.WithSelf.N.type (%Count.WithSelf.N.type.7dc) = import_ref Main//lib, N, loaded [symbolic = @Count.WithSelf.%Count.WithSelf.N (constants.%Count.WithSelf.N.8ac)]
 // CHECK:STDOUT:   %Main.import_ref.208: @tuple.type.as.Count.impl.%tuple.type.as.Count.impl.N.type (%tuple.type.as.Count.impl.N.type.d3e) = import_ref Main//lib, loc8_28, loaded [symbolic = @tuple.type.as.Count.impl.%tuple.type.as.Count.impl.N (constants.%tuple.type.as.Count.impl.N.d36)]
 // CHECK:STDOUT:   %Count.impl_witness_table = impl_witness_table (%Main.import_ref.208), @tuple.type.as.Count.impl [concrete]
 // CHECK:STDOUT: }

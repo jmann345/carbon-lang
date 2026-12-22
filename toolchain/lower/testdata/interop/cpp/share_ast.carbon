@@ -109,9 +109,14 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define internal void @_Z6make_av.carbon_thunk.(ptr noundef %return) #1 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
+// CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
 // CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !61
 // CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !61
-// CHECK:STDOUT:   %call = call i64 @_Z6make_av()
+// CHECK:STDOUT:   %call = invoke i64 @_Z6make_av()
+// CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
 // CHECK:STDOUT:   store i64 %call, ptr %0, align 4
 // CHECK:STDOUT:   br label %try.cont
 // CHECK:STDOUT:
@@ -152,9 +157,9 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local i64 @_Z6make_av() #3 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %struct.A, align 4
-// CHECK:STDOUT:   %a = getelementptr inbounds nuw %struct.A, ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   %a = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   store i32 1, ptr %a, align 4, !tbaa !63
-// CHECK:STDOUT:   %b = getelementptr inbounds nuw %struct.A, ptr %retval, i32 0, i32 1
+// CHECK:STDOUT:   %b = getelementptr inbounds nuw i8, ptr %retval, i64 4
 // CHECK:STDOUT:   store i32 2, ptr %b, align 4, !tbaa !64
 // CHECK:STDOUT:   %0 = load i64, ptr %retval, align 4
 // CHECK:STDOUT:   ret i64 %0
@@ -187,7 +192,7 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: attributes #6 = { noreturn }
 // CHECK:STDOUT: attributes #7 = { noreturn nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!44}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!45}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3, !4, !5, !11, !12}
 // CHECK:STDOUT: !llvm.errno.tbaa = !{!10}
 // CHECK:STDOUT:
@@ -202,12 +207,12 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: !10 = !{!9, !8, i64 0}
 // CHECK:STDOUT: !11 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !12 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !43 = !DIFile(filename: "use_a.carbon", directory: "")
-// CHECK:STDOUT: !44 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !43, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !45 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !46 = !{!45}
+// CHECK:STDOUT: !15 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !44 = !DIFile(filename: "use_a.carbon", directory: "")
+// CHECK:STDOUT: !45 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !44, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !46 = !{!15}
 // CHECK:STDOUT: !47 = !DISubroutineType(types: !46)
-// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !43, line: 4, type: !47, spFlags: DISPFlagDefinition, unit: !44)
+// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !44, line: 4, type: !47, spFlags: DISPFlagDefinition, unit: !45)
 // CHECK:STDOUT: !54 = !DILocation(line: 5, column: 3, scope: !51)
 // CHECK:STDOUT: !55 = !DILocation(line: 5, column: 18, scope: !51)
 // CHECK:STDOUT: !57 = !DILocation(line: 6, column: 10, scope: !51)
@@ -248,9 +253,14 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define internal void @_Z6make_bv.carbon_thunk.(ptr noundef %return) #1 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
+// CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
 // CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !76
 // CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !76
-// CHECK:STDOUT:   %call = call i64 @_Z6make_bv()
+// CHECK:STDOUT:   %call = invoke i64 @_Z6make_bv()
+// CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
 // CHECK:STDOUT:   store i64 %call, ptr %0, align 4
 // CHECK:STDOUT:   br label %try.cont
 // CHECK:STDOUT:
@@ -291,9 +301,9 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local i64 @_Z6make_bv() #3 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %struct.B, align 4
-// CHECK:STDOUT:   %x = getelementptr inbounds nuw %struct.B, ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   %x = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   store i32 3, ptr %x, align 4, !tbaa !78
-// CHECK:STDOUT:   %y = getelementptr inbounds nuw %struct.B, ptr %retval, i32 0, i32 1
+// CHECK:STDOUT:   %y = getelementptr inbounds nuw i8, ptr %retval, i64 4
 // CHECK:STDOUT:   store i32 4, ptr %y, align 4, !tbaa !79
 // CHECK:STDOUT:   %0 = load i64, ptr %retval, align 4
 // CHECK:STDOUT:   ret i64 %0
@@ -341,8 +351,8 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: !10 = !{!9, !8, i64 0}
 // CHECK:STDOUT: !11 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !12 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !45 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !46 = !{!45}
+// CHECK:STDOUT: !15 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !46 = !{!15}
 // CHECK:STDOUT: !47 = !DISubroutineType(types: !46)
 // CHECK:STDOUT: !59 = !{!"any pointer", !7, i64 0}
 // CHECK:STDOUT: !65 = !DIFile(filename: "use_b.carbon", directory: "")
@@ -391,9 +401,14 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define internal void @_Z6make_av.carbon_thunk.(ptr noundef %return) #1 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
+// CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
 // CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !61
 // CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !61
-// CHECK:STDOUT:   %call = call i64 @_Z6make_av()
+// CHECK:STDOUT:   %call = invoke i64 @_Z6make_av()
+// CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
 // CHECK:STDOUT:   store i64 %call, ptr %0, align 4
 // CHECK:STDOUT:   br label %try.cont
 // CHECK:STDOUT:
@@ -442,9 +457,14 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define internal void @_Z6make_bv.carbon_thunk.(ptr noundef %return) #1 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
+// CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
 // CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !76
 // CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !76
-// CHECK:STDOUT:   %call = call i64 @_Z6make_bv()
+// CHECK:STDOUT:   %call = invoke i64 @_Z6make_bv()
+// CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
 // CHECK:STDOUT:   store i64 %call, ptr %0, align 4
 // CHECK:STDOUT:   br label %try.cont
 // CHECK:STDOUT:
@@ -485,9 +505,9 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local i64 @_Z6make_av() #3 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %struct.A.34, align 4
-// CHECK:STDOUT:   %a = getelementptr inbounds nuw %struct.A.34, ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   %a = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   store i32 1, ptr %a, align 4, !tbaa !63
-// CHECK:STDOUT:   %b = getelementptr inbounds nuw %struct.A.34, ptr %retval, i32 0, i32 1
+// CHECK:STDOUT:   %b = getelementptr inbounds nuw i8, ptr %retval, i64 4
 // CHECK:STDOUT:   store i32 2, ptr %b, align 4, !tbaa !64
 // CHECK:STDOUT:   %0 = load i64, ptr %retval, align 4
 // CHECK:STDOUT:   ret i64 %0
@@ -515,9 +535,9 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local i64 @_Z6make_bv() #3 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %struct.B.35, align 4
-// CHECK:STDOUT:   %x = getelementptr inbounds nuw %struct.B.35, ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   %x = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   store i32 3, ptr %x, align 4, !tbaa !78
-// CHECK:STDOUT:   %y = getelementptr inbounds nuw %struct.B.35, ptr %retval, i32 0, i32 1
+// CHECK:STDOUT:   %y = getelementptr inbounds nuw i8, ptr %retval, i64 4
 // CHECK:STDOUT:   store i32 4, ptr %y, align 4, !tbaa !79
 // CHECK:STDOUT:   %0 = load i64, ptr %retval, align 4
 // CHECK:STDOUT:   ret i64 %0
@@ -555,8 +575,8 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: !10 = !{!9, !8, i64 0}
 // CHECK:STDOUT: !11 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !12 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !45 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !46 = !{!45}
+// CHECK:STDOUT: !15 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !46 = !{!15}
 // CHECK:STDOUT: !47 = !DISubroutineType(types: !46)
 // CHECK:STDOUT: !59 = !{!"any pointer", !7, i64 0}
 // CHECK:STDOUT: !60 = !{!"p1 _ZTS1A", !59, i64 0}
@@ -600,9 +620,14 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define internal void @_Z6make_av.carbon_thunk.(ptr noundef %return) #0 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
+// CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
 // CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !61
 // CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !61
-// CHECK:STDOUT:   %call = call i64 @_Z6make_av()
+// CHECK:STDOUT:   %call = invoke i64 @_Z6make_av()
+// CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
 // CHECK:STDOUT:   store i64 %call, ptr %0, align 4
 // CHECK:STDOUT:   br label %try.cont
 // CHECK:STDOUT:
@@ -640,9 +665,9 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local i64 @_Z6make_av() #1 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %struct.A.38, align 4
-// CHECK:STDOUT:   %a = getelementptr inbounds nuw %struct.A.38, ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   %a = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   store i32 1, ptr %a, align 4, !tbaa !63
-// CHECK:STDOUT:   %b = getelementptr inbounds nuw %struct.A.38, ptr %retval, i32 0, i32 1
+// CHECK:STDOUT:   %b = getelementptr inbounds nuw i8, ptr %retval, i64 4
 // CHECK:STDOUT:   store i32 2, ptr %b, align 4, !tbaa !64
 // CHECK:STDOUT:   %0 = load i64, ptr %retval, align 4
 // CHECK:STDOUT:   ret i64 %0
@@ -733,9 +758,14 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define internal void @_Z6make_av.carbon_thunk.(ptr noundef %return) #1 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
+// CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
 // CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !61
 // CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !61
-// CHECK:STDOUT:   %call = call i64 @_Z6make_av()
+// CHECK:STDOUT:   %call = invoke i64 @_Z6make_av()
+// CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
 // CHECK:STDOUT:   store i64 %call, ptr %0, align 4
 // CHECK:STDOUT:   br label %try.cont
 // CHECK:STDOUT:
@@ -776,9 +806,9 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local i64 @_Z6make_av() #3 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %struct.A.41, align 4
-// CHECK:STDOUT:   %a = getelementptr inbounds nuw %struct.A.41, ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   %a = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   store i32 1, ptr %a, align 4, !tbaa !63
-// CHECK:STDOUT:   %b = getelementptr inbounds nuw %struct.A.41, ptr %retval, i32 0, i32 1
+// CHECK:STDOUT:   %b = getelementptr inbounds nuw i8, ptr %retval, i64 4
 // CHECK:STDOUT:   store i32 2, ptr %b, align 4, !tbaa !64
 // CHECK:STDOUT:   %0 = load i64, ptr %retval, align 4
 // CHECK:STDOUT:   ret i64 %0
@@ -826,8 +856,8 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: !10 = !{!9, !8, i64 0}
 // CHECK:STDOUT: !11 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !12 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !45 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !46 = !{!45}
+// CHECK:STDOUT: !15 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !46 = !{!15}
 // CHECK:STDOUT: !47 = !DISubroutineType(types: !46)
 // CHECK:STDOUT: !48 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !59 = !{!"any pointer", !7, i64 0}
@@ -841,7 +871,7 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: !101 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !100, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !102 = distinct !DISubprogram(name: "CallGeneric", linkageName: "_CCallGeneric.Main", scope: null, file: !100, line: 4, type: !47, spFlags: DISPFlagDefinition, unit: !101)
 // CHECK:STDOUT: !105 = !DILocation(line: 5, column: 10, scope: !102)
-// CHECK:STDOUT: !106 = !{!45, !48}
+// CHECK:STDOUT: !106 = !{!15, !48}
 // CHECK:STDOUT: !107 = !DISubroutineType(types: !106)
 // CHECK:STDOUT: !108 = !DILocation(line: 5, column: 3, scope: !102)
 // CHECK:STDOUT: !109 = distinct !DISubprogram(name: "MakeA", linkageName: "_CMakeA.Main.084a2801e0f5d754", scope: null, file: !98, line: 4, type: !107, spFlags: DISPFlagDefinition, unit: !101, retainedNodes: !119)

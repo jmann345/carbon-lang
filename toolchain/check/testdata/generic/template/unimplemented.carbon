@@ -133,7 +133,7 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %.loc7_3.6: type = type_of_inst %.loc7_3.5 [template = %.loc7_3.6 (constants.%.6c8)]
 // CHECK:STDOUT:   %.loc7_3.7: @F.%.loc7_3.6 (%.6c8) = splice_inst %.loc7_3.5 [template = %.loc7_3.7 (constants.%.5d5)]
 // CHECK:STDOUT:   %require_complete.loc7: <witness> = require_complete_type %.loc7_3.6 [template = %require_complete.loc7 (constants.%require_complete.695)]
-// CHECK:STDOUT:   %.loc7_3.8: <instruction> = convert_to_category_action %.loc7_3.2, element9 [template]
+// CHECK:STDOUT:   %.loc7_3.8: <instruction> = convert_to_category_action %.loc7_3.2, discarded [template]
 // CHECK:STDOUT:   %.loc7_3.9: @F.%.loc7_3.6 (%.6c8) = splice_inst %.loc7_3.8 [template = %.loc7_3.9 (constants.%.b0f)]
 // CHECK:STDOUT:   %.loc7_3.10: <instruction> = destroy_temporaries_action (%.loc7_3.8, %.loc7_3.5, %n), invalid [template]
 // CHECK:STDOUT:   %.loc7_3.11: %empty_tuple.type = splice_inst %.loc7_3.10 [template = %.loc7_3.11 (constants.%.986)]
@@ -257,7 +257,7 @@ fn F(template c: C) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C {
-// CHECK:STDOUT:   %field_decl: %C.elem = field_decl n, element0, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %C.elem = field_decl n, element0, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.n [concrete = constants.%complete_type.31e]
@@ -284,7 +284,7 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %.loc20_3.6: type = type_of_inst %.loc20_3.5 [template = %.loc20_3.6 (constants.%.6c8)]
 // CHECK:STDOUT:   %.loc20_3.7: @F.%.loc20_3.6 (%.6c8) = splice_inst %.loc20_3.5 [template = %.loc20_3.7 (constants.%.5d5)]
 // CHECK:STDOUT:   %require_complete.loc20: <witness> = require_complete_type %.loc20_3.6 [template = %require_complete.loc20 (constants.%require_complete.695)]
-// CHECK:STDOUT:   %.loc20_3.8: <instruction> = convert_to_category_action %.loc20_3.2, element9 [template]
+// CHECK:STDOUT:   %.loc20_3.8: <instruction> = convert_to_category_action %.loc20_3.2, discarded [template]
 // CHECK:STDOUT:   %.loc20_3.9: @F.%.loc20_3.6 (%.6c8) = splice_inst %.loc20_3.8 [template = %.loc20_3.9 (constants.%.b0f)]
 // CHECK:STDOUT:   %.loc20_3.10: <instruction> = destroy_temporaries_action (%.loc20_3.8, %.loc20_3.5, %n), invalid [template]
 // CHECK:STDOUT:   %.loc20_3.11: %empty_tuple.type = splice_inst %.loc20_3.10 [template = %.loc20_3.11 (constants.%.986)]
@@ -398,7 +398,7 @@ fn F(template c: C) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C {
-// CHECK:STDOUT:   %field_decl: %C.elem = field_decl n, element0, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %C.elem = field_decl n, element0, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.n [concrete = constants.%complete_type.31e]
@@ -421,7 +421,7 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %.loc12_3.6: type = type_of_inst %.loc12_3.5 [template = %.loc12_3.6 (constants.%.6c8)]
 // CHECK:STDOUT:   %.loc12_3.7: @F.%.loc12_3.6 (%.6c8) = splice_inst %.loc12_3.5 [template = %.loc12_3.7 (constants.%.5d5)]
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %.loc12_3.6 [template = %require_complete (constants.%require_complete.695)]
-// CHECK:STDOUT:   %.loc12_3.8: <instruction> = convert_to_category_action %.loc12_3.2, element9 [template]
+// CHECK:STDOUT:   %.loc12_3.8: <instruction> = convert_to_category_action %.loc12_3.2, discarded [template]
 // CHECK:STDOUT:   %.loc12_3.9: @F.%.loc12_3.6 (%.6c8) = splice_inst %.loc12_3.8 [template = %.loc12_3.9 (constants.%.b0f)]
 // CHECK:STDOUT:   %.loc12_3.10: <instruction> = destroy_temporaries_action (%.loc12_3.8, %.loc12_3.5, %n), invalid [template]
 // CHECK:STDOUT:   %.loc12_3.11: %empty_tuple.type = splice_inst %.loc12_3.10 [template = %.loc12_3.11 (constants.%.986)]

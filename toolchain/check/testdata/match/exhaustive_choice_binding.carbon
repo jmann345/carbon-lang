@@ -339,7 +339,7 @@ fn Consume(f: Flag) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %s.ref: %Signal = name_ref s, %s
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.1de = expr_pattern %Stop.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.1de = expr_pattern %Stop.ref [concrete] in {
 // CHECK:STDOUT:       %Stop.ref: %Signal = name_ref Stop, @Signal.%Stop [concrete = constants.%Signal.val.a10]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

@@ -217,10 +217,10 @@ union X;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @U [from "decl_in_api.carbon"] {
-// CHECK:STDOUT:   %field_decl.loc5: %U.elem = field_decl a, element0, %i32.loc5 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc5: %U.elem = field_decl a, element0, %i32.loc5 [concrete] in {
 // CHECK:STDOUT:     %i32.loc5: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc6: %U.elem = field_decl b, element1, %i32.loc6 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc6: %U.elem = field_decl b, element1, %i32.loc6 [concrete] in {
 // CHECK:STDOUT:     %i32.loc6: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc7: type = custom_layout_type {size=4, align=4, .a@0: %i32, .b@0: %i32} [concrete = constants.%.5b0]
@@ -234,7 +234,7 @@ union X;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C [from "decl_in_api.carbon"] {
-// CHECK:STDOUT:   %field_decl: %C.elem = field_decl c, element0, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %C.elem = field_decl c, element0, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.c [concrete = constants.%complete_type.f13]

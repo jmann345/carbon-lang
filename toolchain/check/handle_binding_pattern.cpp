@@ -232,7 +232,8 @@ static auto HandleAnyBindingPatternType(
   if (is_generic) {
     // We are leaving the scope of the `.Self`; they should no longer be frozen
     // in the binding's type.
-    auto thawed_inst_id = ThawPeriodSelf(context, original_inst_id);
+    auto thawed_inst_id =
+        ThawPeriodSelf(context, binding_node_id, original_inst_id);
     if (thawed_inst_id != original_inst_id) {
       // If ThawPeriodSelf changed the instruction, it means there is a `.Self`
       // reference in the type. Diagnose if the type is not a facet type.
@@ -1063,6 +1064,7 @@ static auto MarkPatternUnused(Context& context, SemIR::InstId inst_id) -> bool {
 }
 
 auto HandleParseNode(Context& context, Parse::UnusedPatternId node_id) -> bool {
+  EndExprRegionForPattern(context, context.node_stack());
   auto [child_node, child_inst_id] =
       context.node_stack().PopPatternWithNodeId();
   if (!MarkPatternUnused(context, child_inst_id)) {
@@ -1071,6 +1073,9 @@ auto HandleParseNode(Context& context, Parse::UnusedPatternId node_id) -> bool {
     context.emitter().Emit(node_id, UnusedPatternNoBindings);
   }
   context.node_stack().Push(node_id, child_inst_id);
+  // Start a new pending `ExprRegion`, to maintain the invariant that one is
+  // pending at the end of handling for a pattern.
+  BeginExprRegionForPattern(context);
   return true;
 }
 

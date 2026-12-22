@@ -129,6 +129,28 @@ class C {
 }
 
 fn H(c: C) {
+  // CHECK:STDERR:        ╭─┤ fail_self_in_implicit_list_with_pack.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │   fn F[self: Self](... each n: i64, last: i64);
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ generic function declared here [MissingGenericFunctionDefinitionHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   c.F(1, 2);
+  // CHECK:STDERR:        ·   ━┳━
+  // CHECK:STDERR:        ·    ┗━━┫ error: use of undefined generic function
+  // CHECK:STDERR:        ·       ┃        [MissingGenericFunctionDefinition]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   c.F(1, 2);
+  // CHECK:STDERR:        ╭─┤ fail_self_in_implicit_list_with_pack.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │   fn G[self: Self](... each n: i64);
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ generic function declared here [MissingGenericFunctionDefinitionHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   c.G(1, 2);
+  // CHECK:STDERR:        ·   ━┳━
+  // CHECK:STDERR:        ·    ┗━━┫ error: use of undefined generic function
+  // CHECK:STDERR:        ·       ┃        [MissingGenericFunctionDefinition]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   c.G(1, 2);
 }

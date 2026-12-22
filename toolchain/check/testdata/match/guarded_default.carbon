@@ -237,7 +237,7 @@ fn Classify(f: Flag, x: i32) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %x.ref.loc14: %i32 = name_ref x, %x
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc15: %pattern_type.dc0 = expr_pattern %int_0.loc15_10 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc15: %pattern_type.dc0 = expr_pattern %int_0.loc15_10 [concrete] in {
 // CHECK:STDOUT:       %int_0.loc15_10: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -315,7 +315,7 @@ fn Classify(f: Flag, x: i32) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.default.else.loc16:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc17: %pattern_type.dc0 = expr_pattern %int_1.loc17 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc17: %pattern_type.dc0 = expr_pattern %int_1.loc17 [concrete] in {
 // CHECK:STDOUT:       %int_1.loc17: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -820,7 +820,7 @@ fn Classify(f: Flag, x: i32) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %f.ref: %Flag = name_ref f, %f
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc16: %pattern_type.5bc = expr_pattern %Off.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc16: %pattern_type.5bc = expr_pattern %Off.ref [concrete] in {
 // CHECK:STDOUT:       %Off.ref: %Flag = name_ref Off, @Flag.%Off [concrete = constants.%Flag.val.865]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -896,7 +896,7 @@ fn Classify(f: Flag, x: i32) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.default.else:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc18: %pattern_type.5bc = expr_pattern %On.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc18: %pattern_type.5bc = expr_pattern %On.ref [concrete] in {
 // CHECK:STDOUT:       %On.ref: %Flag = name_ref On, @Flag.%On [concrete = constants.%Flag.val.df6]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

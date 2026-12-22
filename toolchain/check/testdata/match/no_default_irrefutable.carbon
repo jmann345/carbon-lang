@@ -306,7 +306,7 @@ fn H(p: (i32, i32)) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %x.ref: %i32 = name_ref x, %x
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc6: %pattern_type.dc0 = expr_pattern %int_0 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc6: %pattern_type.dc0 = expr_pattern %int_0 [concrete] in {
 // CHECK:STDOUT:       %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -344,7 +344,7 @@ fn H(p: (i32, i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc6:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc7: %pattern_type.dc0 = expr_pattern %int_1.loc7 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc7: %pattern_type.dc0 = expr_pattern %int_1.loc7 [concrete] in {
 // CHECK:STDOUT:       %int_1.loc7: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

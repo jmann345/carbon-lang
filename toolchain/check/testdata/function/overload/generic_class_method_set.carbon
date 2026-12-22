@@ -265,8 +265,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/types/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT:   %Core.Bool: type = import_ref Core//prelude/types/bool, Bool, loaded [concrete = bool]
-// CHECK:STDOUT:   %Core.import_ref.69bc: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69bc), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.AddWith: %AddWith.type.2ef = import_ref Core//prelude/operators/arithmetic, AddWith, loaded [concrete = constants.%AddWith.generic]
 // CHECK:STDOUT:   %Core.import_ref.dcfa65.1 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.efa: @Int.as.AddWith.impl.3ed.%Int.as.AddWith.impl.Op.type (%Int.as.AddWith.impl.Op.type.7bd) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.3ed.%Int.as.AddWith.impl.Op (constants.%Int.as.AddWith.impl.Op.651)]
@@ -335,12 +335,12 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %complete_type.loc12_1.2: <witness> = complete_type_witness %struct_type.tag.total [symbolic = %complete_type.loc12_1.2 (constants.%complete_type.007)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
-// CHECK:STDOUT:     %field_decl.loc6: @Box.%Box.elem.loc6 (%Box.elem.d3f) = field_decl tag, element0, %.loc6 in [concrete] {
+// CHECK:STDOUT:     %field_decl.loc6: @Box.%Box.elem.loc6 (%Box.elem.d3f) = field_decl tag, element0, %.loc6 [concrete] in {
 // CHECK:STDOUT:       %T.ref: %Copy.type = name_ref T, %T.loc5_12.2 [symbolic = %T.loc5_12.1 (constants.%T.dd2)]
 // CHECK:STDOUT:       %T.as_type.loc6_12.1: type = facet_access_type %T.ref [symbolic = %T.as_type.loc6_12.2 (constants.%T.as_type.39d)]
 // CHECK:STDOUT:       %.loc6: type = converted %T.ref, %T.as_type.loc6_12.1 [symbolic = %T.as_type.loc6_12.2 (constants.%T.as_type.39d)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %field_decl.loc7: @Box.%Box.elem.loc7 (%Box.elem.bd5) = field_decl total, element1, %i32 in [concrete] {
+// CHECK:STDOUT:     %field_decl.loc7: @Box.%Box.elem.loc7 (%Box.elem.bd5) = field_decl total, element1, %i32 [concrete] in {
 // CHECK:STDOUT:       %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %Box.Make.decl: @Box.%Box.Make.type (%Box.Make.type.76c) = fn_decl @Box.Make [symbolic = @Box.%Box.Make (constants.%Box.Make.c9d)] {

@@ -281,7 +281,7 @@ fn F(w: Wrap) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %w.ref: %Wrap = name_ref w, %w
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc31: %pattern_type.831 = expr_pattern %true in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc31: %pattern_type.831 = expr_pattern %true [concrete] in {
 // CHECK:STDOUT:       %true: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc31_15: %pattern_type.d79 = tuple_pattern (%expr_patt.loc31) [concrete = constants.%.4bb]
@@ -335,7 +335,7 @@ fn F(w: Wrap) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc31:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc32: %pattern_type.831 = expr_pattern %false.loc32_15 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc32: %pattern_type.831 = expr_pattern %false.loc32_15 [concrete] in {
 // CHECK:STDOUT:       %false.loc32_15: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc32_15: %pattern_type.d79 = tuple_pattern (%expr_patt.loc32) [concrete = constants.%.2e4]
@@ -389,7 +389,7 @@ fn F(w: Wrap) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc32:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc33: %pattern_type.c16 = expr_pattern %None.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc33: %pattern_type.c16 = expr_pattern %None.ref [concrete] in {
 // CHECK:STDOUT:       %None.ref: %Wrap = name_ref None, @Wrap.%None [concrete = constants.%Wrap.val]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

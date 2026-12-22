@@ -304,13 +304,13 @@ static auto GetAggregateElementConversionTargetKind(SemIR::File& sem_ir,
     CARBON_CHECK(init_repr.kind != SemIR::InitRepr::Dependent,
                  "Aggregate should not have dependent init kind");
     if (init_repr.kind == SemIR::InitRepr::InPlace) {
-      return ConversionTarget::InPlaceInitializing;
+      return ConversionTarget::Kind::InPlaceInitializing;
     }
-    return ConversionTarget::Initializing;
+    return ConversionTarget::Kind::Initializing;
   }
 
   // Otherwise, we want a value representation for each element.
-  return ConversionTarget::Value;
+  return ConversionTarget::Kind::Value;
 }
 
 namespace {
@@ -346,6 +346,7 @@ static auto GetAggregateLiteralElements(Context& context,
   auto specific_id = SemIR::SpecificId::None;
   if (auto specific_inst = value.TryAs<SemIR::SpecificInst>()) {
     specific_id = specific_inst->specific_id;
+    LoadImportRef(context, specific_inst->inst_id);
     value = context.insts().Get(specific_inst->inst_id);
   }
 
@@ -712,7 +713,7 @@ static auto ConvertTupleToArray(Context& context, SemIR::LocId loc_id,
     auto init_id =
         ConvertAggregateElement<SemIR::TupleAccess, SemIR::ArrayIndex>(
             context, value_loc_id, value_id, src_type_inst_id, literal,
-            ConversionTarget::InPlaceInitializing, return_slot_arg_id,
+            ConversionTarget::Kind::InPlaceInitializing, return_slot_arg_id,
             array_type.element_type_inst_id, target_block,
             target.template_storage_args, i, i, target.diagnose);
     if (init_id == SemIR::ErrorInst::InstId) {
@@ -755,7 +756,7 @@ static auto ConvertPackLiteralToPack(Context& context,
     // of its pack of types.
     auto element_type_id = GetPackElementTypeId(context, pack_type, index);
     auto converted_id = Convert(context, SemIR::LocId(element_id), element_id,
-                                {.kind = ConversionTarget::Value,
+                                {.kind = ConversionTarget::Kind::Value,
                                  .type_id = element_type_id,
                                  .diagnose = target.diagnose});
     if (converted_id == SemIR::ErrorInst::InstId) {
@@ -829,7 +830,7 @@ static auto ConvertPackToPack(Context& context, SemIR::LocId loc_id,
                                                  .pack_id = value_id,
                                                  .index_id = index_id});
   auto result_id = Convert(context, value_loc_id, element_id,
-                           {.kind = ConversionTarget::Value,
+                           {.kind = ConversionTarget::Kind::Value,
                             .type_id = target_element_type_id,
                             .diagnose = target.diagnose});
   CARBON_CHECK(context.inst_block_stack().is_current_block_reachable() &&
@@ -930,7 +931,7 @@ static auto InitializeTupleSegment(Context& context, SemIR::PackType src_pack,
                      .pack_id = target.storage_id,
                      .index_id = index_id});
   auto init_id = Convert(context, value_loc_id, src_elem_id,
-                         {.kind = ConversionTarget::InPlaceInitializing,
+                         {.kind = ConversionTarget::Kind::InPlaceInitializing,
                           .type_id = dest_elem_type_id,
                           .storage_id = dest_elem_id,
                           .storage_access_block = &elem_storage_block,
@@ -1603,7 +1604,7 @@ static auto ConvertStructToUnion(Context& context, SemIR::StructType src_type,
   // If we're trying to create a union value, form temporary storage to hold
   // the initializer.
   if (!target.is_initializer() && !defer_value) {
-    target.kind = ConversionTarget::Initializing;
+    target.kind = ConversionTarget::Kind::Initializing;
     target.storage_access_block = &target_block;
     target.storage_id = target_block.AddInst<SemIR::TemporaryStorage>(
         SemIR::LocId(value_id), {.type_id = target.type_id});
@@ -1789,7 +1790,7 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
                                  SemIR::InstId value_id,
                                  ConversionTarget target,
                                  bool is_partial = false) -> SemIR::InstId {
-  CARBON_CHECK(target.kind != ConversionTarget::InPlaceInitializing ||
+  CARBON_CHECK(target.kind != ConversionTarget::Kind::InPlaceInitializing ||
                target.storage_id.has_value());
   auto value_loc_id = GetInstLocationOrFallback(context, value_id, loc_id);
   PendingBlock target_block(&context);
@@ -1933,7 +1934,7 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
          defers_with_defaults())) {
       return value_id;
     }
-    target.kind = ConversionTarget::Initializing;
+    target.kind = ConversionTarget::Kind::Initializing;
     target.storage_access_block = &target_block;
     target.storage_id = target_block.AddInst<SemIR::TemporaryStorage>(
         value_loc_id, {.type_id = target.type_id});
@@ -2224,33 +2225,33 @@ static auto ConvertDerivedPointerToBasePointer(
 static auto IsValidExprCategoryForConversionTarget(
     SemIR::ExprCategory category, ConversionTarget::Kind target_kind) -> bool {
   switch (target_kind) {
-    case ConversionTarget::Value:
+    case ConversionTarget::Kind::Value:
       return category == SemIR::ExprCategory::Value;
-    case ConversionTarget::ValueOrRef:
+    case ConversionTarget::Kind::ValueOrRef:
       return category == SemIR::ExprCategory::Value ||
              category == SemIR::ExprCategory::DurableRef ||
              category == SemIR::ExprCategory::EphemeralRef;
-    case ConversionTarget::Discarded:
+    case ConversionTarget::Kind::Discarded:
       return category == SemIR::ExprCategory::Value ||
              category == SemIR::ExprCategory::DurableRef ||
              category == SemIR::ExprCategory::EphemeralRef ||
              category == SemIR::ExprCategory::ReprInitializing ||
              category == SemIR::ExprCategory::InPlaceInitializing;
-    case ConversionTarget::RefParam:
-    case ConversionTarget::UnmarkedRefParam:
+    case ConversionTarget::Kind::RefParam:
+    case ConversionTarget::Kind::UnmarkedRefParam:
       return category == SemIR::ExprCategory::DurableRef ||
              category == SemIR::ExprCategory::EphemeralRef;
-    case ConversionTarget::DurableRef:
+    case ConversionTarget::Kind::DurableRef:
       return category == SemIR::ExprCategory::DurableRef;
-    case ConversionTarget::CppThunkRef:
+    case ConversionTarget::Kind::CppThunkRef:
       return category == SemIR::ExprCategory::EphemeralRef;
-    case ConversionTarget::NoOp:
-    case ConversionTarget::ExplicitAs:
-    case ConversionTarget::ExplicitUnsafeAs:
+    case ConversionTarget::Kind::NoOp:
+    case ConversionTarget::Kind::ExplicitAs:
+    case ConversionTarget::Kind::ExplicitUnsafeAs:
       return true;
-    case ConversionTarget::InPlaceInitializing:
+    case ConversionTarget::Kind::InPlaceInitializing:
       return category == SemIR::ExprCategory::InPlaceInitializing;
-    case ConversionTarget::Initializing:
+    case ConversionTarget::Kind::Initializing:
       return category == SemIR::ExprCategory::ReprInitializing;
   }
 }
@@ -2308,7 +2309,7 @@ static auto CanAddQualifiers(SemIR::TypeQualifiers quals,
 static auto CanRemoveQualifiers(SemIR::TypeQualifiers quals,
                                 SemIR::ExprCategory cat,
                                 ConversionTarget::Kind kind) -> bool {
-  bool allow_unsafe = kind == ConversionTarget::ExplicitUnsafeAs;
+  bool allow_unsafe = kind == ConversionTarget::Kind::ExplicitUnsafeAs;
 
   if (quals.HasAnyOf(SemIR::TypeQualifiers::Const) && !allow_unsafe &&
       SemIR::IsRefCategory(cat) &&
@@ -2351,7 +2352,7 @@ static auto DiagnoseConversionFailureToConstraintValue(
 
   // If the source is a facet with constraints (possibly converted to `type`),
   // then we can include those constraints in the diagnostic.
-  auto const_expr_id = GetCanonicalFacet(context, expr_id);
+  auto const_expr_id = GetCanonicalFacet(context.sem_ir(), expr_id);
   auto const_expr_type_id = context.insts().Get(const_expr_id).type_id();
 
   if (context.types().IsConstrainedFacetType(const_expr_type_id)) {
@@ -2431,13 +2432,13 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
 
     // Materialization is handled as part of the enclosing conversion.
     if (SemIR::IsInitializerCategory(value_cat) &&
-        target.kind == ConversionTarget::ValueOrRef) {
+        target.kind == ConversionTarget::Kind::ValueOrRef) {
       return value_id;
     }
 
     // Final destination store is handled as part of the enclosing conversion.
     if (value_cat == SemIR::ExprCategory::ReprInitializing &&
-        target.kind == ConversionTarget::InPlaceInitializing) {
+        target.kind == ConversionTarget::Kind::InPlaceInitializing) {
       return value_id;
     }
 
@@ -2529,10 +2530,11 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
         // For a struct or tuple literal, perform a category conversion if
         // necessary.
         if (category == SemIR::ExprCategory::Mixed) {
-          value_id = PerformBuiltinConversion(context, loc_id, value_id,
-                                              {.kind = ConversionTarget::Value,
-                                               .type_id = value_type_id,
-                                               .diagnose = target.diagnose});
+          value_id =
+              PerformBuiltinConversion(context, loc_id, value_id,
+                                       {.kind = ConversionTarget::Kind::Value,
+                                        .type_id = value_type_id,
+                                        .diagnose = target.diagnose});
         }
 
         // `MaybeUnformed(T)` might have a pointer value representation when `T`
@@ -2660,7 +2662,7 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       for (auto [index, element_id] : llvm::enumerate(elements)) {
         auto converted_id = Convert(
             context, loc_id, element_id,
-            {.kind = ConversionTarget::Value,
+            {.kind = ConversionTarget::Kind::Value,
              .type_id = GetPackElementTypeId(context, *target_pack_type, index),
              .diagnose = target.diagnose});
         if (converted_id == SemIR::ErrorInst::InstId) {
@@ -2748,7 +2750,7 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       // If the qualifiers are incompatible, we can't perform a conversion,
       // except with `unsafe as`.
       if ((src_quals & ~target_quals) != SemIR::TypeQualifiers::None &&
-          target.kind != ConversionTarget::ExplicitUnsafeAs) {
+          target.kind != ConversionTarget::Kind::ExplicitUnsafeAs) {
         // TODO: Consider producing a custom diagnostic here for a cast that
         // discards constness.
         return value_id;
@@ -2848,7 +2850,8 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       // would evaluate back to the original SymbolicBinding as its canonical
       // form. We can skip past the whole impl lookup step then and do that
       // here.
-      auto facet_value_inst_id = GetCanonicalFacet(context, type_inst_id);
+      auto facet_value_inst_id =
+          GetCanonicalFacet(context.sem_ir(), type_inst_id);
       if (sem_ir.insts().Get(facet_value_inst_id).type_id() == target.type_id) {
         return facet_value_inst_id;
       }
@@ -2956,9 +2959,9 @@ static auto TryMakeValueAsRef(Context& context, SemIR::LocId loc_id,
 static auto GetConversionInterfaceName(ConversionTarget::Kind kind)
     -> CoreIdentifier {
   switch (kind) {
-    case ConversionTarget::ExplicitAs:
+    case ConversionTarget::Kind::ExplicitAs:
       return CoreIdentifier::As;
-    case ConversionTarget::ExplicitUnsafeAs:
+    case ConversionTarget::Kind::ExplicitUnsafeAs:
       return CoreIdentifier::UnsafeAs;
     default:
       return CoreIdentifier::ImplicitAs;
@@ -2985,9 +2988,9 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
   expr_id =
       BuildUnaryOperator(context, loc_id, op, expr_id, target.diagnose, [&] {
         int target_kind_for_diag =
-            target.kind == ConversionTarget::ExplicitAs         ? 1
-            : target.kind == ConversionTarget::ExplicitUnsafeAs ? 2
-                                                                : 0;
+            target.kind == ConversionTarget::Kind::ExplicitAs         ? 1
+            : target.kind == ConversionTarget::Kind::ExplicitUnsafeAs ? 2
+                                                                      : 0;
         if (context.types().Is<SemIR::FacetType>(target.type_id)) {
           CARBON_DIAGNOSTIC(
               ConversionFailureNonTypeToFacet, Error,
@@ -3107,7 +3110,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
       return Done{SemIR::ErrorInst::InstId};
 
     case SemIR::ExprCategory::Dependent:
-      if (target_.kind == ConversionTarget::Value) {
+      if (target_.kind == ConversionTarget::Kind::Value) {
         // The result is known to be a value, so record that in the action:
         // a binding of it, and every use of the binding, then has the value
         // category in the definition, as it does on instantiation.
@@ -3124,7 +3127,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
           context_, loc_id_,
           {.type_id = SemIR::InstType::TypeId,
            .inst_id = expr_id,
-           .conversion_kind = SemIR::ElementIndex(target_.kind)},
+           .conversion_kind = target_.kind},
           context_.types().GetTypeInstId(
               context_.insts().Get(expr_id).type_id()))};
 
@@ -3139,7 +3142,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
 
         // If in-place initialization was requested, and it hasn't already
         // happened, ensure it happens now.
-        if (target_.kind == ConversionTarget::InPlaceInitializing &&
+        if (target_.kind == ConversionTarget::Kind::InPlaceInitializing &&
             !IsInPlaceInitializing(context_, expr_id, category)) {
           target_.storage_access_block->InsertHere();
           CARBON_CHECK(new_storage_id.has_value());
@@ -3151,7 +3154,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
         return Done{expr_id};
       }
 
-      if (target_.kind == ConversionTarget::Discarded) {
+      if (target_.kind == ConversionTarget::Kind::Discarded) {
         DiscardInitializer(context_, loc_id_, expr_id);
         return Done{expr_id};
       } else if (IsValidExprCategoryForConversionTarget(category,
@@ -3169,20 +3172,20 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
       }
 
     case SemIR::ExprCategory::DurableRef:
-      if (target_.kind == ConversionTarget::DurableRef ||
-          target_.kind == ConversionTarget::UnmarkedRefParam ||
-          target_.kind == ConversionTarget::RefParam) {
+      if (target_.kind == ConversionTarget::Kind::DurableRef ||
+          target_.kind == ConversionTarget::Kind::UnmarkedRefParam ||
+          target_.kind == ConversionTarget::Kind::RefParam) {
         return Done{expr_id};
       }
       [[fallthrough]];
 
     case SemIR::ExprCategory::EphemeralRef:
       // If a reference expression is an acceptable result, we're done.
-      if (target_.kind == ConversionTarget::ValueOrRef ||
-          target_.kind == ConversionTarget::Discarded ||
-          target_.kind == ConversionTarget::CppThunkRef ||
-          target_.kind == ConversionTarget::RefParam ||
-          target_.kind == ConversionTarget::UnmarkedRefParam) {
+      if (target_.kind == ConversionTarget::Kind::ValueOrRef ||
+          target_.kind == ConversionTarget::Kind::Discarded ||
+          target_.kind == ConversionTarget::Kind::CppThunkRef ||
+          target_.kind == ConversionTarget::Kind::RefParam ||
+          target_.kind == ConversionTarget::Kind::UnmarkedRefParam) {
         return Done{expr_id};
       }
 
@@ -3195,7 +3198,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
           .category = SemIR::ExprCategory::Value};
 
     case SemIR::ExprCategory::Value:
-      if (target_.kind == ConversionTarget::DurableRef) {
+      if (target_.kind == ConversionTarget::Kind::DurableRef) {
         if (target_.diagnose) {
           CARBON_DIAGNOSTIC(ConversionFailureNonRefToRef, Error,
                             "cannot bind durable reference to non-reference "
@@ -3207,8 +3210,8 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
         return Done{SemIR::ErrorInst::InstId};
       }
 
-      if (target_.kind == ConversionTarget::RefParam ||
-          target_.kind == ConversionTarget::UnmarkedRefParam) {
+      if (target_.kind == ConversionTarget::Kind::RefParam ||
+          target_.kind == ConversionTarget::Kind::UnmarkedRefParam) {
         if (target_.diagnose) {
           CARBON_DIAGNOSTIC(ValueForRefParam, Error,
                             "value expression passed to reference parameter");
@@ -3219,7 +3222,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
 
       // When initializing a C++ thunk parameter, try to pass a value "by
       // reference".
-      if (target_.kind == ConversionTarget::CppThunkRef) {
+      if (target_.kind == ConversionTarget::Kind::CppThunkRef) {
         if (auto result_id = TryMakeValueAsRef(context_, loc_id_, expr_id);
             result_id.has_value()) {
           return Done{result_id};
@@ -3229,7 +3232,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
 
       // When initializing from a value, perform a copy.
       if (target_.is_initializer() ||
-          target_.kind == ConversionTarget::CppThunkRef) {
+          target_.kind == ConversionTarget::Kind::CppThunkRef) {
         auto copy_id = PerformCopy(context_, loc_id_, expr_id, target_);
         if (copy_id == SemIR::ErrorInst::InstId) {
           return Done{SemIR::ErrorInst::InstId};
@@ -3552,7 +3555,8 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
                  .storage_id = target.storage_id,
                  .storage_access_block_id = storage_access_block_id,
                  .in_place = SemIR::BoolValue::From(
-                     target.kind == ConversionTarget::InPlaceInitializing)})});
+                     target.kind ==
+                     ConversionTarget::Kind::InPlaceInitializing)})});
     // The action was refused.
     if (action_id == SemIR::ErrorInst::InstId) {
       return action_id;
@@ -3567,13 +3571,13 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
   // We don't use `HandleAction` here because it would call `PerformAction`
   // inline if it's performable, which would lead to infinite recursion.
   switch (target.kind) {
-    case ConversionTarget::NoOp: {
+    case ConversionTarget::Kind::NoOp: {
       CARBON_FATAL("Already handled");
     }
-    case ConversionTarget::CppThunkRef: {
+    case ConversionTarget::Kind::CppThunkRef: {
       CARBON_FATAL("Should never be dependent");
     }
-    case ConversionTarget::Value: {
+    case ConversionTarget::Kind::Value: {
       // Special-cased action for the case where we know the target category.
       return AddDependentActionSplice<SemIR::ConvertToValueAction>(
           context, loc_id,
@@ -3582,14 +3586,14 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
            .target_type_inst_id = target_type_inst_id},
           target_type_inst_id);
     }
-    case ConversionTarget::ValueOrRef:
-    case ConversionTarget::DurableRef:
-    case ConversionTarget::RefParam:
-    case ConversionTarget::UnmarkedRefParam:
-    case ConversionTarget::ExplicitAs:
-    case ConversionTarget::ExplicitUnsafeAs:
-    case ConversionTarget::Initializing:
-    case ConversionTarget::InPlaceInitializing: {
+    case ConversionTarget::Kind::ValueOrRef:
+    case ConversionTarget::Kind::DurableRef:
+    case ConversionTarget::Kind::RefParam:
+    case ConversionTarget::Kind::UnmarkedRefParam:
+    case ConversionTarget::Kind::ExplicitAs:
+    case ConversionTarget::Kind::ExplicitUnsafeAs:
+    case ConversionTarget::Kind::Initializing:
+    case ConversionTarget::Kind::InPlaceInitializing: {
       return AddDependentActionSplice<SemIR::ConvertAction>(
           context, loc_id,
           {.type_id = SemIR::InstType::TypeId,
@@ -3597,11 +3601,11 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
            .target_id =
                context.bundles().AddCanonical(SemIR::ConvertAction::Target{
                    .target_type_inst_id = target_type_inst_id,
-                   .conversion_kind = SemIR::ElementIndex(target.kind)})},
+                   .conversion_kind = target.kind})},
           target_type_inst_id);
     }
 
-    case ConversionTarget::Discarded: {
+    case ConversionTarget::Kind::Discarded: {
       // No type conversion is necessary. We may still form an action as part of
       // category conversion.
       break;
@@ -3625,12 +3629,12 @@ static auto CheckConversionIsNotOfStructuralRequirement(
     Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
     ConversionTarget::Kind kind, bool diagnose) -> bool {
   switch (kind) {
-    case ConversionTarget::NoOp:
-    case ConversionTarget::ValueOrRef:
-    case ConversionTarget::DurableRef:
-    case ConversionTarget::RefParam:
-    case ConversionTarget::UnmarkedRefParam:
-    case ConversionTarget::Discarded: {
+    case ConversionTarget::Kind::NoOp:
+    case ConversionTarget::Kind::ValueOrRef:
+    case ConversionTarget::Kind::DurableRef:
+    case ConversionTarget::Kind::RefParam:
+    case ConversionTarget::Kind::UnmarkedRefParam:
+    case ConversionTarget::Kind::Discarded: {
       auto object_id = expr_id;
       if (auto ref_tag = context.insts().TryGetAs<SemIR::RefTagExpr>(expr_id)) {
         object_id = ref_tag->expr_id;
@@ -3653,8 +3657,7 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
   const auto& target_bundle = context.bundles().Get(action.target_id);
   // As in `Convert`.
   if (!CheckConversionIsNotOfStructuralRequirement(
-          context, loc_id, action.inst_id,
-          ConversionTarget::Kind(target_bundle.conversion_kind.index),
+          context, loc_id, action.inst_id, target_bundle.conversion_kind,
           /*diagnose=*/true)) {
     return SemIR::ErrorInst::InstId;
   }
@@ -3662,11 +3665,10 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
   // aggregate conversions add element storage to. This action carries no
   // storage, so the block holds only what the conversion itself creates.
   PendingBlock target_block(&context);
-  ConversionTarget target = {
-      .kind = ConversionTarget::Kind(target_bundle.conversion_kind.index),
-      .type_id = context.types().GetTypeIdForTypeInstId(
-          target_bundle.target_type_inst_id),
-      .storage_access_block = &target_block};
+  ConversionTarget target = {.kind = target_bundle.conversion_kind,
+                             .type_id = context.types().GetTypeIdForTypeInstId(
+                                 target_bundle.target_type_inst_id),
+                             .storage_access_block = &target_block};
 
   auto expr_id =
       PerformBuiltinConversion(context, loc_id, action.inst_id, target);
@@ -3680,14 +3682,13 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
                    SemIR::ConvertToCategoryAction action) -> SemIR::InstId {
   // As in `Convert`.
   if (!CheckConversionIsNotOfStructuralRequirement(
-          context, loc_id, action.inst_id,
-          ConversionTarget::Kind(action.conversion_kind.index),
+          context, loc_id, action.inst_id, action.conversion_kind,
           /*diagnose=*/true)) {
     return SemIR::ErrorInst::InstId;
   }
   PendingBlock target_block(&context);
   ConversionTarget target = {
-      .kind = ConversionTarget::Kind(action.conversion_kind.index),
+      .kind = action.conversion_kind,
       .type_id = context.insts().Get(action.inst_id).type_id(),
       .storage_access_block = &target_block};
 
@@ -3704,7 +3705,7 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
                                             /*diagnose=*/true)) {
     return SemIR::ErrorInst::InstId;
   }
-  ConversionTarget target = {.kind = ConversionTarget::Value,
+  ConversionTarget target = {.kind = ConversionTarget::Kind::Value,
                              .type_id = context.types().GetTypeIdForTypeInstId(
                                  action.target_type_inst_id)};
 
@@ -3756,14 +3757,14 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
       has_storage
           ? AddSpecificInstToPendingBlock(target_block, storage_id, specific_id)
           : SemIR::InstId::None;
-  ConversionTarget target = {.kind = ConversionTarget::Kind(
-                                 target_bundle.in_place.ToBool() && has_storage
-                                     ? ConversionTarget::InPlaceInitializing
-                                     : ConversionTarget::Initializing),
-                             .type_id = target_type_id,
-                             .storage_id = specific_storage_id,
-                             .storage_access_block = &target_block,
-                             .template_storage_args = result_ids};
+  ConversionTarget target = {
+      .kind = target_bundle.in_place.ToBool() && has_storage
+                  ? ConversionTarget::Kind::InPlaceInitializing
+                  : ConversionTarget::Kind::Initializing,
+      .type_id = target_type_id,
+      .storage_id = specific_storage_id,
+      .storage_access_block = &target_block,
+      .template_storage_args = result_ids};
 
   // Form a specific initializer and initialize from it. As a side effect,
   // this will update `result_ids` to refer to parts of storage_id.
@@ -3864,7 +3865,7 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
     return SemIR::ErrorInst::InstId;
   }
 
-  if (target.kind == ConversionTarget::NoOp) {
+  if (target.kind == ConversionTarget::Kind::NoOp) {
     CARBON_CHECK(target.type_id == sem_ir.insts().Get(expr_id).type_id());
     return expr_id;
   }
@@ -3872,7 +3873,7 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
   // Handle `ref`-tagged expressions. After this point, `RefParam` and
   // `UnmarkedRefParam` are equivalent.
   if (starting_category == SemIR::ExprCategory::RefTagged) {
-    if (target.kind != ConversionTarget::RefParam) {
+    if (target.kind != ConversionTarget::Kind::RefParam) {
       if (target.diagnose) {
         CARBON_DIAGNOSTIC(RefTagNoRefParam, Error,
                           "`ref` tag is not an argument to a `ref` parameter");
@@ -3897,7 +3898,7 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
       expr_id = sem_ir.insts().GetAs<SemIR::RefTagExpr>(expr_id).expr_id;
     }
     starting_category = SemIR::GetExprCategory(sem_ir, expr_id);
-  } else if (target.kind == ConversionTarget::RefParam) {
+  } else if (target.kind == ConversionTarget::Kind::RefParam) {
     if (target.diagnose) {
       CARBON_DIAGNOSTIC(RefParamNoRefTag, Error,
                         "argument to `ref` parameter not marked with `ref`");
@@ -3925,7 +3926,7 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
                               SemIR::TypeId);
             return context.emitter().Build(
                 loc_id,
-                target.kind == ConversionTarget::Value
+                target.kind == ConversionTarget::Kind::Value
                     ? IncompleteTypeInValueConversion
                     : IncompleteTypeInConversion,
                 target.type_id);
@@ -3942,7 +3943,7 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
   // Clear storage_id in cases where it's clearly meaningless, to avoid misuse
   // and simplify the resulting SemIR.
   if (!target.is_initializer() ||
-      (target.kind == ConversionTarget::Initializing &&
+      (target.kind == ConversionTarget::Kind::Initializing &&
        SemIR::InitRepr::ForType(context.sem_ir(), target.type_id).kind ==
            SemIR::InitRepr::None)) {
     target.storage_id = SemIR::InstId::None;
@@ -4006,7 +4007,7 @@ auto InitializeExisting(Context& context, SemIR::LocId loc_id,
 
   PendingBlock target_block(&context);
   return Convert(context, loc_id, value_id,
-                 {.kind = ConversionTarget::Initializing,
+                 {.kind = ConversionTarget::Kind::Initializing,
                   .type_id = type_id,
                   .storage_id = storage_id,
                   .storage_access_block = &target_block});
@@ -4018,7 +4019,7 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
   CARBON_CHECK(storage_id.has_value());
   auto type_id = context.insts().Get(storage_id).type_id();
   auto result_id = Convert(context, loc_id, value_id,
-                           {.kind = ConversionTarget::Initializing,
+                           {.kind = ConversionTarget::Kind::Initializing,
                             .type_id = type_id,
                             .storage_id = storage_id,
                             .storage_access_block = &storage_access_block});
@@ -4047,14 +4048,14 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
 auto ConvertToValueExpr(Context& context, SemIR::InstId expr_id)
     -> SemIR::InstId {
   return Convert(context, SemIR::LocId(expr_id), expr_id,
-                 {.kind = ConversionTarget::Value,
+                 {.kind = ConversionTarget::Kind::Value,
                   .type_id = context.insts().Get(expr_id).type_id()});
 }
 
 auto ConvertToValueOrRefExpr(Context& context, SemIR::InstId expr_id)
     -> SemIR::InstId {
   return Convert(context, SemIR::LocId(expr_id), expr_id,
-                 {.kind = ConversionTarget::ValueOrRef,
+                 {.kind = ConversionTarget::Kind::ValueOrRef,
                   .type_id = context.insts().Get(expr_id).type_id()});
 }
 
@@ -4062,7 +4063,7 @@ auto ConvertToValueOfType(Context& context, SemIR::LocId loc_id,
                           SemIR::InstId expr_id, SemIR::TypeId type_id,
                           bool diagnose) -> SemIR::InstId {
   return Convert(context, loc_id, expr_id,
-                 {.kind = ConversionTarget::Value,
+                 {.kind = ConversionTarget::Kind::Value,
                   .type_id = type_id,
                   .diagnose = diagnose});
 }
@@ -4070,8 +4071,9 @@ auto ConvertToValueOfType(Context& context, SemIR::LocId loc_id,
 auto ConvertToValueOrRefOfType(Context& context, SemIR::LocId loc_id,
                                SemIR::InstId expr_id, SemIR::TypeId type_id)
     -> SemIR::InstId {
-  return Convert(context, loc_id, expr_id,
-                 {.kind = ConversionTarget::ValueOrRef, .type_id = type_id});
+  return Convert(
+      context, loc_id, expr_id,
+      {.kind = ConversionTarget::Kind::ValueOrRef, .type_id = type_id});
 }
 
 // Like ConvertToValueOfType but failure to convert does not result in
@@ -4079,9 +4081,10 @@ auto ConvertToValueOrRefOfType(Context& context, SemIR::LocId loc_id,
 auto TryConvertToValueOfType(Context& context, SemIR::LocId loc_id,
                              SemIR::InstId expr_id, SemIR::TypeId type_id)
     -> SemIR::InstId {
-  return Convert(
-      context, loc_id, expr_id,
-      {.kind = ConversionTarget::Value, .type_id = type_id, .diagnose = false});
+  return Convert(context, loc_id, expr_id,
+                 {.kind = ConversionTarget::Kind::Value,
+                  .type_id = type_id,
+                  .diagnose = false});
 }
 
 auto ConvertToBoolValue(Context& context, SemIR::LocId loc_id,
@@ -4095,8 +4098,8 @@ auto ConvertForExplicitAs(Context& context, Parse::NodeId as_node,
                           SemIR::InstId value_id, SemIR::TypeId type_id,
                           bool unsafe) -> SemIR::InstId {
   return Convert(context, as_node, value_id,
-                 {.kind = unsafe ? ConversionTarget::ExplicitUnsafeAs
-                                 : ConversionTarget::ExplicitAs,
+                 {.kind = unsafe ? ConversionTarget::Kind::ExplicitUnsafeAs
+                                 : ConversionTarget::Kind::ExplicitAs,
                   .type_id = type_id});
 }
 
@@ -4219,8 +4222,9 @@ auto DiscardExpr(Context& context, SemIR::InstId expr_id) -> void {
   // If we discard an initializing expression, convert it to a value or
   // reference so that it has something to initialize.
   auto expr = context.insts().Get(expr_id);
-  Convert(context, SemIR::LocId(expr_id), expr_id,
-          {.kind = ConversionTarget::Discarded, .type_id = expr.type_id()});
+  Convert(
+      context, SemIR::LocId(expr_id), expr_id,
+      {.kind = ConversionTarget::Kind::Discarded, .type_id = expr.type_id()});
 
   // TODO: This will eventually need to do some "do not discard" analysis.
 }

@@ -429,7 +429,7 @@ auto HandleParseNode(Context& context, Parse::AlternativePatternId node_id)
     type_inst_ids.reserve(subpattern_ids.size());
     for (auto subpattern_id : subpattern_ids) {
       type_inst_ids.push_back(
-          context.types().GetTypeInstId(SemIR::ExtractScrutineeType(
+          context.types().GetTypeInstId(SemIR::ExtractExpectedScrutineeType(
               context.sem_ir(), context.insts().Get(subpattern_id).type_id())));
     }
     auto type_id =

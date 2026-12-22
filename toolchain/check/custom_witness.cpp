@@ -473,17 +473,8 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
   auto object_repr_id =
       class_info.GetObjectRepr(context.sem_ir(), class_type.specific_id);
 
-  auto destroy_format = witness_context.GetDestroyFormatForOneType(
+  return witness_context.GetDestroyFormatForOneType(
       context, loc_id, context.types().GetTypeInstId(object_repr_id));
-  if (destroy_format == DestroyFormat::NoDestroy) {
-    return DestroyFormat::NoDestroy;
-  }
-
-  destroy_format = GetStructDestroyFormat(
-      context, loc_id,
-      class_info.GetStructTypeFields(context.sem_ir(), class_type.specific_id),
-      witness_context);
-  return destroy_format;
 }
 
 // Attempts to determine the type's destroy format using its kind.
@@ -560,7 +551,7 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
                              SemIR::ConstantId query_self_const_id)
     -> std::optional<DestroyFormat> {
   auto inst_id = context.constant_values().GetInstId(
-      GetCanonicalFacet(context, query_self_const_id));
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
 
   auto inst = context.insts().Get(inst_id);
   if (context.types().IsConstrainedFacetType(inst.type_id())) {
@@ -684,7 +675,7 @@ static auto IsCoreInterfaceInFile(const SemIR::File& sem_ir,
 // collection draws from (`CollectCandidateImplsForQuery`,
 // check/impl_lookup.cpp): the local impl store PLUS every imported IR's impl
 // store. The collection materializes relevant imported impls with
-// `ImportImpl` and then matches them through the local store's canonical
+// `ImportId` and then matches them through the local store's canonical
 // constants; this scan needs only existence — no witness — so it matches
 // each imported store in place and materializes nothing:
 //   - interface identity across IRs by `IsCoreInterfaceInFile` above;
@@ -865,7 +856,7 @@ static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
 // `parent_scope_id` is `None`, so a scope-based test would misclassify it)
 // is skipped because its defining file classifies it in the imported leg; and
 // every imported IR's store, matched in place by canonical defining
-// declaration — read-only, materializing nothing (`ImportImpl` would add
+// declaration — read-only, materializing nothing (`ImportId` would add
 // `import_ref`s to every file that destroys a class).
 static auto HasClassKeyedImpl(Context& context, SemIR::ClassType class_type,
                               SemIR::CoreInterface core_interface,
@@ -1085,13 +1076,18 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
         if (!HasTrivialClassShapeForExport(class_info)) {
           return false;
         }
-        if (HasUserDestroyImpl(context, class_type, class_info)) {
+        auto object_repr_id =
+            class_info.GetAdaptedType(context.sem_ir(), class_type.specific_id);
+        // The `Core.Destroy` impls of `Core.Array` in the prelude only destroy
+        // the elements, so an array is as trivially destructible as they are,
+        // as `GetClassDestroyFormat` also finds.
+        bool is_array = object_repr_id.has_value() &&
+                        context.types().Is<SemIR::ArrayType>(object_repr_id);
+        if (!is_array && HasUserDestroyImpl(context, class_type, class_info)) {
           return false;
         }
         // Walk into the adapted type or the object representation — the
         // same dispatch `GetClassDestroyFormat` uses for its member walk.
-        auto object_repr_id =
-            class_info.GetAdaptedType(context.sem_ir(), class_type.specific_id);
         if (!object_repr_id.has_value()) {
           object_repr_id = class_info.GetObjectRepr(context.sem_ir(),
                                                     class_type.specific_id);
@@ -1182,59 +1178,17 @@ static auto DestroyStructFields(
 }
 
 // Returns the body for `SubobjectDestroy.Op`.
-//
-// TODO: This is a placeholder still not actually destroying things, intended to
-// maintain mostly-consistent behavior with current logic while working. That
-// also means using `self`.
 static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
                                        SemIR::InstId callee_self_param_id,
                                        SemIR::TypeId self_type_id) -> void {
   while (self_type_id.has_value()) {
     auto inst = context.types().GetAsInst(self_type_id);
     CARBON_KIND_SWITCH(inst) {
-      case CARBON_KIND(SemIR::ArrayType array_type): {
-        auto size = context.ints()
-                        .Get(context.insts()
-                                 .GetAs<SemIR::IntValue>(array_type.bound_id)
-                                 .int_id)
-                        .getSExtValue();
-        auto index_type_id =
-            GetSingletonType(context, SemIR::IntLiteralType::TypeInstId);
-
-        // TODO: Significantly reduce how much SemIR we output by replacing O(N)
-        // calls to `SelfDestruct` loop over the array that calls the
-        // method in its body.
-        //
-        // Add an `impl` for `Core.Destroy` on `Core.Array` containing a loop,
-        // and make primitive array destruction a no-op.
-        while (--size >= 0) {
-          auto int_id = context.ints().Add(size);
-          auto index_id = AddInst(
-              context, loc_id,
-              SemIR::IntValue{.type_id = index_type_id, .int_id = int_id});
-          auto element_id = AddInst<SemIR::ArrayIndex>(
-              context, loc_id,
-              {.type_id = context.types().GetTypeIdForTypeInstId(
-                   array_type.element_type_inst_id),
-               .array_id = callee_self_param_id,
-               .index_id = index_id});
-          BuildSelfDestructCall(context, element_id);
-        }
+      case SemIR::ArrayType::Kind: {
         return;
       }
       case CARBON_KIND(SemIR::ClassType class_type): {
         const auto& class_info = context.classes().Get(class_type.class_id);
-        // An adapter for a primitive array type, such as `Core.Array`, is
-        // destroyed by destroying its elements in place.
-        // TODO: Handle destruction of adapters generally by destroying the
-        // adapted type.
-        if (auto adapted_type_id = class_info.GetAdaptedType(
-                context.sem_ir(), class_type.specific_id);
-            adapted_type_id.has_value() &&
-            context.types().Is<SemIR::ArrayType>(adapted_type_id)) {
-          self_type_id = adapted_type_id;
-          break;
-        }
         if (class_info.is_choice) {
           // A choice's repr fields (`ChoiceDiscriminant`, `ChoicePayload`) are
           // not scope members, so the field walk below cannot name them;
@@ -1247,6 +1201,14 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
         if (auto adapted_type_id = class_info.GetAdaptedType(
                 context.sem_ir(), class_type.specific_id);
             adapted_type_id.has_value()) {
+          // `Core.Array` and `Core.MaybeUnformed` adapt a builtin type that has
+          // nothing to destroy here: the `Core.Destroy` impl of an array
+          // destroys its elements.
+          if (context.types()
+                  .IsOneOf<SemIR::ArrayType, SemIR::MaybeUnformedType>(
+                      adapted_type_id)) {
+            return;
+          }
           auto adapted_id = AddInst<SemIR::AsCompatible>(
               context, loc_id,
               {.type_id = adapted_type_id, .source_id = callee_self_param_id});
@@ -1288,15 +1250,15 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
         (void)custom_layout_type;
         return;
       }
-      case CARBON_KIND(SemIR::MaybeUnformedType maybe_unformed_type): {
-        // TODO: implement destruction for `Core.MaybeUnformed(T)`.
-        (void)maybe_unformed_type;
+      case SemIR::MaybeUnformedType::Kind: {
+        // Only the owner of a `Core.MaybeUnformed(T)` knows whether it holds a
+        // value, as `Core.Optional(T)` does, so its owner destroys that value.
         return;
       }
       case CARBON_KIND(SemIR::PartialType partial_type): {
-        // TODO: implement destruction for partial types.
-        (void)partial_type;
-        return;
+        self_type_id =
+            context.types().GetTypeIdForTypeInstId(partial_type.inner_id);
+        break;
       }
       case CARBON_KIND(SemIR::StructType struct_type): {
         DestroyStructFields(
@@ -1660,7 +1622,7 @@ static auto LookupChoiceCopyWitness(
     SemIR::SpecificInterface query_specific_interface, bool build_witness)
     -> std::optional<SemIR::InstId> {
   auto self_inst_id = context.constant_values().GetInstId(
-      GetCanonicalFacet(context, query_self_const_id));
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
   auto class_type = context.insts().TryGetAs<SemIR::ClassType>(self_inst_id);
   if (!class_type) {
     return std::nullopt;
@@ -1710,7 +1672,7 @@ static auto LookupUnionUnformedInitWitness(
     SemIR::SpecificInterface query_specific_interface, bool build_witness)
     -> std::optional<SemIR::InstId> {
   auto self_inst_id = context.constant_values().GetInstId(
-      GetCanonicalFacet(context, query_self_const_id));
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
   auto class_type = context.insts().TryGetAs<SemIR::ClassType>(self_inst_id);
   if (!class_type) {
     return std::nullopt;

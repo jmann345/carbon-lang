@@ -405,7 +405,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %require_complete.125: <witness> = require_complete_type %tuple.type.c96 [symbolic]
 // CHECK:STDOUT:   %p.patt: %pattern_type.b60 = value_binding_pattern p [symbolic]
 // CHECK:STDOUT:   %Copy.assoc_type: type = assoc_entity_type @Copy [concrete]
-// CHECK:STDOUT:   %assoc0.89f: %Copy.assoc_type = assoc_entity element0, imports.%Core.import_ref.d23 [concrete]
+// CHECK:STDOUT:   %assoc0.714: %Copy.assoc_type = assoc_entity element0, imports.%Core.Op [concrete]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness.334: <witness> = lookup_impl_witness %tuple.type.c96, @Copy [symbolic]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %tuple.type.c96, (%Copy.lookup_impl_witness.334) [symbolic]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.269: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic]
@@ -421,6 +421,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %EqWith.assoc_type.92e: type = assoc_entity_type @EqWith, @EqWith(%Other) [symbolic]
 // CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
 // CHECK:STDOUT:   %return.param_patt.5a1: %pattern_type.831 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %assoc0.2e7: %EqWith.assoc_type.92e = assoc_entity element0, imports.%Core.Equal [symbolic]
 // CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.740: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%Other, %Self.98a) [symbolic]
 // CHECK:STDOUT:   %EqWith.WithSelf.Equal.c66: %EqWith.WithSelf.Equal.type.740 = struct_value () [symbolic]
 // CHECK:STDOUT:   %.f34: Core.Form = init_form bool [concrete]
@@ -442,9 +443,8 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %require_complete.0f2: <witness> = require_complete_type %tuple.type.5e5 [symbolic]
 // CHECK:STDOUT:   %EqWith.type.edc: type = facet_type <@EqWith, @EqWith(%tuple.type.5e5)> [symbolic]
 // CHECK:STDOUT:   %EqWith.assoc_type.2fb: type = assoc_entity_type @EqWith, @EqWith(%tuple.type.5e5) [symbolic]
-// CHECK:STDOUT:   %assoc0.302: %EqWith.assoc_type.2fb = assoc_entity element0, imports.%Core.import_ref.73d [symbolic]
+// CHECK:STDOUT:   %assoc0.f93: %EqWith.assoc_type.2fb = assoc_entity element0, imports.%Core.Equal [symbolic]
 // CHECK:STDOUT:   %require_complete.c8e: <witness> = require_complete_type %EqWith.type.edc [symbolic]
-// CHECK:STDOUT:   %assoc0.1aa893.3: %EqWith.assoc_type.92e = assoc_entity element0, imports.%Core.import_ref.743162.3 [symbolic]
 // CHECK:STDOUT:   %EqWith.lookup_impl_witness.7c8: <witness> = lookup_impl_witness %tuple.type.5e5, @EqWith, @EqWith(%tuple.type.5e5) [symbolic]
 // CHECK:STDOUT:   %EqWith.facet.566: %EqWith.type.edc = facet_value %tuple.type.5e5, (%EqWith.lookup_impl_witness.7c8) [symbolic]
 // CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.983: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%tuple.type.5e5, %EqWith.facet.566) [symbolic]
@@ -457,6 +457,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %OrderedWith.type.c69: type = facet_type <@OrderedWith, @OrderedWith(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.ef2: %OrderedWith.type.c69 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %OrderedWith.assoc_type.06a: type = assoc_entity_type @OrderedWith, @OrderedWith(%Other) [symbolic]
+// CHECK:STDOUT:   %assoc0.18f: %OrderedWith.assoc_type.06a = assoc_entity element0, imports.%Core.Less [symbolic]
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.419: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%Other, %Self.ef2) [symbolic]
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Less.08c: %OrderedWith.WithSelf.Less.type.419 = struct_value () [symbolic]
 // CHECK:STDOUT:   %pattern_type.1b9: type = pattern_type %Ordered.type [concrete]
@@ -479,9 +480,8 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %require_complete.a29: <witness> = require_complete_type %tuple.type.194 [symbolic]
 // CHECK:STDOUT:   %OrderedWith.type.91a: type = facet_type <@OrderedWith, @OrderedWith(%tuple.type.194)> [symbolic]
 // CHECK:STDOUT:   %OrderedWith.assoc_type.44e: type = assoc_entity_type @OrderedWith, @OrderedWith(%tuple.type.194) [symbolic]
-// CHECK:STDOUT:   %assoc0.334: %OrderedWith.assoc_type.44e = assoc_entity element0, imports.%Core.import_ref.608 [symbolic]
+// CHECK:STDOUT:   %assoc0.930: %OrderedWith.assoc_type.44e = assoc_entity element0, imports.%Core.Less [symbolic]
 // CHECK:STDOUT:   %require_complete.eca: <witness> = require_complete_type %OrderedWith.type.91a [symbolic]
-// CHECK:STDOUT:   %assoc0.211: %OrderedWith.assoc_type.06a = assoc_entity element0, imports.%Core.import_ref.0c9b4e.1 [symbolic]
 // CHECK:STDOUT:   %OrderedWith.lookup_impl_witness.a88: <witness> = lookup_impl_witness %tuple.type.194, @OrderedWith, @OrderedWith(%tuple.type.194) [symbolic]
 // CHECK:STDOUT:   %OrderedWith.facet.8cd: %OrderedWith.type.91a = facet_value %tuple.type.194, (%OrderedWith.lookup_impl_witness.a88) [symbolic]
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.84f: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%tuple.type.194, %OrderedWith.facet.8cd) [symbolic]
@@ -502,19 +502,17 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/copy, Copy, loaded [concrete = constants.%Copy.type]
-// CHECK:STDOUT:   %Core.import_ref.d40: %Copy.assoc_type = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.89f]
-// CHECK:STDOUT:   %Core.import_ref.d23: @Copy.WithSelf.%Copy.WithSelf.Op.type (%Copy.WithSelf.Op.type.0c13a8.1) = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [symbolic = @Copy.WithSelf.%Copy.WithSelf.Op (constants.%Copy.WithSelf.Op.d3dbbd.1)]
+// CHECK:STDOUT:   %Core.import_ref.d40: %Copy.assoc_type = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.714]
+// CHECK:STDOUT:   %Core.Op: @Copy.WithSelf.%Copy.WithSelf.Op.type (%Copy.WithSelf.Op.type.0c13a8.1) = import_ref Core//prelude/copy, Op, loaded [symbolic = @Copy.WithSelf.%Copy.WithSelf.Op (constants.%Copy.WithSelf.Op.d3dbbd.1)]
 // CHECK:STDOUT:   %Core.Eq: type = import_ref Core//prelude/operators/comparison, Eq, loaded [concrete = constants.%Eq.type]
-// CHECK:STDOUT:   %Core.import_ref.fc7: @EqWith.WithSelf.%EqWith.assoc_type (%EqWith.assoc_type.92e) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @EqWith.WithSelf.%assoc0 (constants.%assoc0.1aa893.3)]
-// CHECK:STDOUT:   %Core.import_ref.73d: @EqWith.WithSelf.%EqWith.WithSelf.Equal.type (%EqWith.WithSelf.Equal.type.740) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @EqWith.WithSelf.%EqWith.WithSelf.Equal (constants.%EqWith.WithSelf.Equal.c66)]
+// CHECK:STDOUT:   %Core.import_ref.fc7: @EqWith.WithSelf.%EqWith.assoc_type (%EqWith.assoc_type.92e) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @EqWith.WithSelf.%assoc0 (constants.%assoc0.2e7)]
+// CHECK:STDOUT:   %Core.Equal: @EqWith.WithSelf.%EqWith.WithSelf.Equal.type (%EqWith.WithSelf.Equal.type.740) = import_ref Core//prelude/operators/comparison, Equal, loaded [symbolic = @EqWith.WithSelf.%EqWith.WithSelf.Equal (constants.%EqWith.WithSelf.Equal.c66)]
 // CHECK:STDOUT:   %Core.Bool: type = import_ref Core//prelude/types/bool, Bool, loaded [concrete = bool]
 // CHECK:STDOUT:   %Core.EqWith: %EqWith.type.f77 = import_ref Core//prelude/operators/comparison, EqWith, loaded [concrete = constants.%EqWith.generic]
-// CHECK:STDOUT:   %Core.import_ref.743162.3 = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.Ordered: type = import_ref Core//prelude/operators/comparison, Ordered, loaded [concrete = constants.%Ordered.type]
-// CHECK:STDOUT:   %Core.import_ref.a90: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc0 (constants.%assoc0.211)]
-// CHECK:STDOUT:   %Core.import_ref.608: @OrderedWith.WithSelf.%OrderedWith.WithSelf.Less.type (%OrderedWith.WithSelf.Less.type.419) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.Less (constants.%OrderedWith.WithSelf.Less.08c)]
+// CHECK:STDOUT:   %Core.import_ref.a90: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc0 (constants.%assoc0.18f)]
+// CHECK:STDOUT:   %Core.Less: @OrderedWith.WithSelf.%OrderedWith.WithSelf.Less.type (%OrderedWith.WithSelf.Less.type.419) = import_ref Core//prelude/operators/comparison, Less, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.Less (constants.%OrderedWith.WithSelf.Less.08c)]
 // CHECK:STDOUT:   %Core.OrderedWith: %OrderedWith.type.ad8 = import_ref Core//prelude/operators/comparison, OrderedWith, loaded [concrete = constants.%OrderedWith.generic]
-// CHECK:STDOUT:   %Core.import_ref.0c9b4e.1 = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -696,7 +694,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:     %p.ref: @Dup.%tuple.type (%tuple.type.c96) = name_ref p, %p
 // CHECK:STDOUT:     %Core.ref.loc6: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:     %Copy.ref.loc6: type = name_ref Copy, imports.%Core.Copy [concrete = constants.%Copy.type]
-// CHECK:STDOUT:     %Op.ref: %Copy.assoc_type = name_ref Op, imports.%Core.import_ref.d40 [concrete = constants.%assoc0.89f]
+// CHECK:STDOUT:     %Op.ref: %Copy.assoc_type = name_ref Op, imports.%Core.import_ref.d40 [concrete = constants.%assoc0.714]
 // CHECK:STDOUT:     %impl.elem0.loc6_11.1: @Dup.%.loc6_11 (%.731) = impl_witness_access constants.%Copy.lookup_impl_witness.334, element0 [symbolic = %impl.elem0.loc6_11.2 (constants.%impl.elem0.636)]
 // CHECK:STDOUT:     %bound_method.loc6_11: <bound method> = bound_method %p.ref, %impl.elem0.loc6_11.1
 // CHECK:STDOUT:     %Copy.facet.loc6_27.1: %Copy.type = facet_value constants.%tuple.type.c96, (constants.%Copy.lookup_impl_witness.334) [symbolic = %Copy.facet.loc6_11 (constants.%Copy.facet)]
@@ -728,7 +726,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %EqWith.type.loc10_12.2: type = facet_type <@EqWith, @EqWith(%tuple.type)> [symbolic = %EqWith.type.loc10_12.2 (constants.%EqWith.type.edc)]
 // CHECK:STDOUT:   %require_complete.loc10: <witness> = require_complete_type %EqWith.type.loc10_12.2 [symbolic = %require_complete.loc10 (constants.%require_complete.c8e)]
 // CHECK:STDOUT:   %EqWith.assoc_type: type = assoc_entity_type @EqWith, @EqWith(%tuple.type) [symbolic = %EqWith.assoc_type (constants.%EqWith.assoc_type.2fb)]
-// CHECK:STDOUT:   %assoc0: @Same.%EqWith.assoc_type (%EqWith.assoc_type.2fb) = assoc_entity element0, imports.%Core.import_ref.73d [symbolic = %assoc0 (constants.%assoc0.302)]
+// CHECK:STDOUT:   %assoc0: @Same.%EqWith.assoc_type (%EqWith.assoc_type.2fb) = assoc_entity element0, imports.%Core.Equal [symbolic = %assoc0 (constants.%assoc0.f93)]
 // CHECK:STDOUT:   %EqWith.lookup_impl_witness: <witness> = lookup_impl_witness %tuple.type, @EqWith, @EqWith(%tuple.type) [symbolic = %EqWith.lookup_impl_witness (constants.%EqWith.lookup_impl_witness.7c8)]
 // CHECK:STDOUT:   %EqWith.facet: @Same.%EqWith.type.loc10_12.2 (%EqWith.type.edc) = facet_value %tuple.type, (%EqWith.lookup_impl_witness) [symbolic = %EqWith.facet (constants.%EqWith.facet.566)]
 // CHECK:STDOUT:   %EqWith.WithSelf.Equal.type: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%tuple.type, %EqWith.facet) [symbolic = %EqWith.WithSelf.Equal.type (constants.%EqWith.WithSelf.Equal.type.983)]
@@ -741,8 +739,8 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:     %a.ref: @Same.%tuple.type (%tuple.type.5e5) = name_ref a, %a
 // CHECK:STDOUT:     %b.ref: @Same.%tuple.type (%tuple.type.5e5) = name_ref b, %b
 // CHECK:STDOUT:     %EqWith.type.loc10_12.1: type = facet_type <@EqWith, @EqWith(constants.%tuple.type.5e5)> [symbolic = %EqWith.type.loc10_12.2 (constants.%EqWith.type.edc)]
-// CHECK:STDOUT:     %.loc10_12.1: @Same.%EqWith.assoc_type (%EqWith.assoc_type.2fb) = specific_constant imports.%Core.import_ref.fc7, @EqWith.WithSelf(constants.%tuple.type.5e5, constants.%Self.98a) [symbolic = %assoc0 (constants.%assoc0.302)]
-// CHECK:STDOUT:     %Equal.ref: @Same.%EqWith.assoc_type (%EqWith.assoc_type.2fb) = name_ref Equal, %.loc10_12.1 [symbolic = %assoc0 (constants.%assoc0.302)]
+// CHECK:STDOUT:     %.loc10_12.1: @Same.%EqWith.assoc_type (%EqWith.assoc_type.2fb) = specific_constant imports.%Core.import_ref.fc7, @EqWith.WithSelf(constants.%tuple.type.5e5, constants.%Self.98a) [symbolic = %assoc0 (constants.%assoc0.f93)]
+// CHECK:STDOUT:     %Equal.ref: @Same.%EqWith.assoc_type (%EqWith.assoc_type.2fb) = name_ref Equal, %.loc10_12.1 [symbolic = %assoc0 (constants.%assoc0.f93)]
 // CHECK:STDOUT:     %impl.elem0.loc10_12.1: @Same.%.loc10_12.2 (%.5c8) = impl_witness_access constants.%EqWith.lookup_impl_witness.7c8, element0 [symbolic = %impl.elem0.loc10_12.2 (constants.%impl.elem0.325)]
 // CHECK:STDOUT:     %bound_method.loc10_12.1: <bound method> = bound_method %a.ref, %impl.elem0.loc10_12.1
 // CHECK:STDOUT:     %specific_impl_fn.loc10_12.1: <specific function> = specific_impl_function %impl.elem0.loc10_12.1, @EqWith.WithSelf.Equal(constants.%tuple.type.5e5, constants.%EqWith.facet.566) [symbolic = %specific_impl_fn.loc10_12.2 (constants.%specific_impl_fn.7c8)]
@@ -772,7 +770,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %OrderedWith.type.loc14_12.2: type = facet_type <@OrderedWith, @OrderedWith(%tuple.type)> [symbolic = %OrderedWith.type.loc14_12.2 (constants.%OrderedWith.type.91a)]
 // CHECK:STDOUT:   %require_complete.loc14: <witness> = require_complete_type %OrderedWith.type.loc14_12.2 [symbolic = %require_complete.loc14 (constants.%require_complete.eca)]
 // CHECK:STDOUT:   %OrderedWith.assoc_type: type = assoc_entity_type @OrderedWith, @OrderedWith(%tuple.type) [symbolic = %OrderedWith.assoc_type (constants.%OrderedWith.assoc_type.44e)]
-// CHECK:STDOUT:   %assoc0: @Before.%OrderedWith.assoc_type (%OrderedWith.assoc_type.44e) = assoc_entity element0, imports.%Core.import_ref.608 [symbolic = %assoc0 (constants.%assoc0.334)]
+// CHECK:STDOUT:   %assoc0: @Before.%OrderedWith.assoc_type (%OrderedWith.assoc_type.44e) = assoc_entity element0, imports.%Core.Less [symbolic = %assoc0 (constants.%assoc0.930)]
 // CHECK:STDOUT:   %OrderedWith.lookup_impl_witness: <witness> = lookup_impl_witness %tuple.type, @OrderedWith, @OrderedWith(%tuple.type) [symbolic = %OrderedWith.lookup_impl_witness (constants.%OrderedWith.lookup_impl_witness.a88)]
 // CHECK:STDOUT:   %OrderedWith.facet: @Before.%OrderedWith.type.loc14_12.2 (%OrderedWith.type.91a) = facet_value %tuple.type, (%OrderedWith.lookup_impl_witness) [symbolic = %OrderedWith.facet (constants.%OrderedWith.facet.8cd)]
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%tuple.type, %OrderedWith.facet) [symbolic = %OrderedWith.WithSelf.Less.type (constants.%OrderedWith.WithSelf.Less.type.84f)]
@@ -785,8 +783,8 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:     %a.ref: @Before.%tuple.type (%tuple.type.194) = name_ref a, %a
 // CHECK:STDOUT:     %b.ref: @Before.%tuple.type (%tuple.type.194) = name_ref b, %b
 // CHECK:STDOUT:     %OrderedWith.type.loc14_12.1: type = facet_type <@OrderedWith, @OrderedWith(constants.%tuple.type.194)> [symbolic = %OrderedWith.type.loc14_12.2 (constants.%OrderedWith.type.91a)]
-// CHECK:STDOUT:     %.loc14_12.1: @Before.%OrderedWith.assoc_type (%OrderedWith.assoc_type.44e) = specific_constant imports.%Core.import_ref.a90, @OrderedWith.WithSelf(constants.%tuple.type.194, constants.%Self.ef2) [symbolic = %assoc0 (constants.%assoc0.334)]
-// CHECK:STDOUT:     %Less.ref: @Before.%OrderedWith.assoc_type (%OrderedWith.assoc_type.44e) = name_ref Less, %.loc14_12.1 [symbolic = %assoc0 (constants.%assoc0.334)]
+// CHECK:STDOUT:     %.loc14_12.1: @Before.%OrderedWith.assoc_type (%OrderedWith.assoc_type.44e) = specific_constant imports.%Core.import_ref.a90, @OrderedWith.WithSelf(constants.%tuple.type.194, constants.%Self.ef2) [symbolic = %assoc0 (constants.%assoc0.930)]
+// CHECK:STDOUT:     %Less.ref: @Before.%OrderedWith.assoc_type (%OrderedWith.assoc_type.44e) = name_ref Less, %.loc14_12.1 [symbolic = %assoc0 (constants.%assoc0.930)]
 // CHECK:STDOUT:     %impl.elem0.loc14_12.1: @Before.%.loc14_12.2 (%.a9e) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.a88, element0 [symbolic = %impl.elem0.loc14_12.2 (constants.%impl.elem0.950)]
 // CHECK:STDOUT:     %bound_method.loc14_12.1: <bound method> = bound_method %a.ref, %impl.elem0.loc14_12.1
 // CHECK:STDOUT:     %specific_impl_fn.loc14_12.1: <specific function> = specific_impl_function %impl.elem0.loc14_12.1, @OrderedWith.WithSelf.Less(constants.%tuple.type.194, constants.%OrderedWith.facet.8cd) [symbolic = %specific_impl_fn.loc14_12.2 (constants.%specific_impl_fn.a29)]
@@ -854,6 +852,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %EqWith.assoc_type.92e: type = assoc_entity_type @EqWith, @EqWith(%Other) [symbolic]
 // CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
 // CHECK:STDOUT:   %return.param_patt.5a1: %pattern_type.831 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %assoc0.2e7: %EqWith.assoc_type.92e = assoc_entity element0, imports.%Core.Equal.844 [symbolic]
 // CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.740: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%Other, %Self.98a) [symbolic]
 // CHECK:STDOUT:   %EqWith.WithSelf.Equal.c66: %EqWith.WithSelf.Equal.type.740 = struct_value () [symbolic]
 // CHECK:STDOUT:   %.f34: Core.Form = init_form bool [concrete]
@@ -894,9 +893,8 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %require_complete.1e3: <witness> = require_complete_type %tuple.type.ec5 [symbolic]
 // CHECK:STDOUT:   %EqWith.type.a63: type = facet_type <@EqWith, @EqWith(%tuple.type.ec5)> [symbolic]
 // CHECK:STDOUT:   %EqWith.assoc_type.ad7: type = assoc_entity_type @EqWith, @EqWith(%tuple.type.ec5) [symbolic]
-// CHECK:STDOUT:   %assoc0.3f9: %EqWith.assoc_type.ad7 = assoc_entity element0, imports.%Core.import_ref.73d [symbolic]
+// CHECK:STDOUT:   %assoc0.45d: %EqWith.assoc_type.ad7 = assoc_entity element0, imports.%Core.Equal.844 [symbolic]
 // CHECK:STDOUT:   %require_complete.831: <witness> = require_complete_type %EqWith.type.a63 [symbolic]
-// CHECK:STDOUT:   %assoc0.1aa893.3: %EqWith.assoc_type.92e = assoc_entity element0, imports.%Core.import_ref.743162.3 [symbolic]
 // CHECK:STDOUT:   %pack_type.c26: type = pack_type %Eq.type, %arity [symbolic]
 // CHECK:STDOUT:   %T.ab6: %pack_type.c26 = symbolic_binding T, 1 [symbolic]
 // CHECK:STDOUT:   %tuple.type.as.EqWith.impl.Equal.type.b17: type = fn_type @tuple.type.as.EqWith.impl.Equal, @tuple.type.as.EqWith.impl(%arity, %T.ab6) [symbolic]
@@ -940,7 +938,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %complete_type.7cb: <witness> = complete_type_witness %tuple.type.2e0 [concrete]
 // CHECK:STDOUT:   %EqWith.type.9ff: type = facet_type <@EqWith, @EqWith(%tuple.type.2e0)> [concrete]
 // CHECK:STDOUT:   %EqWith.assoc_type.042: type = assoc_entity_type @EqWith, @EqWith(%tuple.type.2e0) [concrete]
-// CHECK:STDOUT:   %assoc0.0b5: %EqWith.assoc_type.042 = assoc_entity element0, imports.%Core.import_ref.73d [concrete]
+// CHECK:STDOUT:   %assoc0.41b: %EqWith.assoc_type.042 = assoc_entity element0, imports.%Core.Equal.844 [concrete]
 // CHECK:STDOUT:   %complete_type.cdc: <witness> = complete_type_witness %EqWith.type.9ff [concrete]
 // CHECK:STDOUT:   %pack_type.10a: type = pack_type %Eq.type, %int_2 [concrete]
 // CHECK:STDOUT:   %Eq.facet.c3a: %Eq.type = facet_value %i32, (%EqWith.impl_witness.5b6) [concrete]
@@ -969,8 +967,8 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Eq: type = import_ref Core//prelude/operators/comparison, Eq, loaded [concrete = constants.%Eq.type]
-// CHECK:STDOUT:   %Core.import_ref.fc7: @EqWith.WithSelf.%EqWith.assoc_type (%EqWith.assoc_type.92e) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @EqWith.WithSelf.%assoc0 (constants.%assoc0.1aa893.3)]
-// CHECK:STDOUT:   %Core.import_ref.73d: @EqWith.WithSelf.%EqWith.WithSelf.Equal.type (%EqWith.WithSelf.Equal.type.740) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @EqWith.WithSelf.%EqWith.WithSelf.Equal (constants.%EqWith.WithSelf.Equal.c66)]
+// CHECK:STDOUT:   %Core.import_ref.fc7: @EqWith.WithSelf.%EqWith.assoc_type (%EqWith.assoc_type.92e) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @EqWith.WithSelf.%assoc0 (constants.%assoc0.2e7)]
+// CHECK:STDOUT:   %Core.Equal.844: @EqWith.WithSelf.%EqWith.WithSelf.Equal.type (%EqWith.WithSelf.Equal.type.740) = import_ref Core//prelude/operators/comparison, Equal, loaded [symbolic = @EqWith.WithSelf.%EqWith.WithSelf.Equal (constants.%EqWith.WithSelf.Equal.c66)]
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT:   %Core.BitAndWith: %BitAndWith.type.a06 = import_ref Core//prelude/operators/bitwise, BitAndWith, loaded [concrete = constants.%BitAndWith.generic]
 // CHECK:STDOUT:   %Core.import_ref.992 = import_ref Core//prelude/operators/bitwise, loc{{\d+_\d+}}, unloaded
@@ -978,7 +976,6 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %BitAndWith.impl_witness_table = impl_witness_table (%Core.import_ref.992, %Core.import_ref.9c3), @type.as.BitAndWith.impl [concrete]
 // CHECK:STDOUT:   %Core.Bool: type = import_ref Core//prelude/types/bool, Bool, loaded [concrete = bool]
 // CHECK:STDOUT:   %Core.EqWith: %EqWith.type.f77 = import_ref Core//prelude/operators/comparison, EqWith, loaded [concrete = constants.%EqWith.generic]
-// CHECK:STDOUT:   %Core.import_ref.743162.3 = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.4a2: @tuple.type.as.EqWith.impl.%tuple.type.as.EqWith.impl.Equal.type (%tuple.type.as.EqWith.impl.Equal.type.b17) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @tuple.type.as.EqWith.impl.%tuple.type.as.EqWith.impl.Equal (constants.%tuple.type.as.EqWith.impl.Equal.5a4)]
 // CHECK:STDOUT:   %Core.import_ref.071 = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %EqWith.impl_witness_table.575 = impl_witness_table (%Core.import_ref.4a2, %Core.import_ref.071), @tuple.type.as.EqWith.impl [concrete]
@@ -1065,7 +1062,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %EqWith.type.loc6_12.2: type = facet_type <@EqWith, @EqWith(%tuple.type.loc4_56.2)> [symbolic = %EqWith.type.loc6_12.2 (constants.%EqWith.type.a63)]
 // CHECK:STDOUT:   %require_complete.loc6: <witness> = require_complete_type %EqWith.type.loc6_12.2 [symbolic = %require_complete.loc6 (constants.%require_complete.831)]
 // CHECK:STDOUT:   %EqWith.assoc_type: type = assoc_entity_type @EqWith, @EqWith(%tuple.type.loc4_56.2) [symbolic = %EqWith.assoc_type (constants.%EqWith.assoc_type.ad7)]
-// CHECK:STDOUT:   %assoc0: @Same.%EqWith.assoc_type (%EqWith.assoc_type.ad7) = assoc_entity element0, imports.%Core.import_ref.73d [symbolic = %assoc0 (constants.%assoc0.3f9)]
+// CHECK:STDOUT:   %assoc0: @Same.%EqWith.assoc_type (%EqWith.assoc_type.ad7) = assoc_entity element0, imports.%Core.Equal.844 [symbolic = %assoc0 (constants.%assoc0.45d)]
 // CHECK:STDOUT:   %EqWith.lookup_impl_witness: <witness> = lookup_impl_witness %tuple.type.loc4_56.2, @EqWith, @EqWith(%tuple.type.loc4_56.2) [symbolic = %EqWith.lookup_impl_witness (constants.%EqWith.lookup_impl_witness.a84)]
 // CHECK:STDOUT:   %EqWith.facet: @Same.%EqWith.type.loc6_12.2 (%EqWith.type.a63) = facet_value %tuple.type.loc4_56.2, (%EqWith.lookup_impl_witness) [symbolic = %EqWith.facet (constants.%EqWith.facet.227)]
 // CHECK:STDOUT:   %EqWith.WithSelf.Equal.type: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%tuple.type.loc4_56.2, %EqWith.facet) [symbolic = %EqWith.WithSelf.Equal.type (constants.%EqWith.WithSelf.Equal.type.4cf)]
@@ -1078,8 +1075,8 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:     %a.ref: @Same.%tuple.type.loc4_56.2 (%tuple.type.ec5) = name_ref a, %a
 // CHECK:STDOUT:     %b.ref: @Same.%tuple.type.loc4_56.2 (%tuple.type.ec5) = name_ref b, %b
 // CHECK:STDOUT:     %EqWith.type.loc6_12.1: type = facet_type <@EqWith, @EqWith(constants.%tuple.type.ec5)> [symbolic = %EqWith.type.loc6_12.2 (constants.%EqWith.type.a63)]
-// CHECK:STDOUT:     %.loc6_12.1: @Same.%EqWith.assoc_type (%EqWith.assoc_type.ad7) = specific_constant imports.%Core.import_ref.fc7, @EqWith.WithSelf(constants.%tuple.type.ec5, constants.%Self.98a) [symbolic = %assoc0 (constants.%assoc0.3f9)]
-// CHECK:STDOUT:     %Equal.ref: @Same.%EqWith.assoc_type (%EqWith.assoc_type.ad7) = name_ref Equal, %.loc6_12.1 [symbolic = %assoc0 (constants.%assoc0.3f9)]
+// CHECK:STDOUT:     %.loc6_12.1: @Same.%EqWith.assoc_type (%EqWith.assoc_type.ad7) = specific_constant imports.%Core.import_ref.fc7, @EqWith.WithSelf(constants.%tuple.type.ec5, constants.%Self.98a) [symbolic = %assoc0 (constants.%assoc0.45d)]
+// CHECK:STDOUT:     %Equal.ref: @Same.%EqWith.assoc_type (%EqWith.assoc_type.ad7) = name_ref Equal, %.loc6_12.1 [symbolic = %assoc0 (constants.%assoc0.45d)]
 // CHECK:STDOUT:     %impl.elem0.loc6_12.1: @Same.%.loc6_12.2 (%.ad6) = impl_witness_access constants.%EqWith.lookup_impl_witness.a84, element0 [symbolic = %impl.elem0.loc6_12.2 (constants.%impl.elem0.629)]
 // CHECK:STDOUT:     %bound_method.loc6_12.1: <bound method> = bound_method %a.ref, %impl.elem0.loc6_12.1
 // CHECK:STDOUT:     %specific_impl_fn.loc6_12.1: <specific function> = specific_impl_function %impl.elem0.loc6_12.1, @EqWith.WithSelf.Equal(constants.%tuple.type.ec5, constants.%EqWith.facet.227) [symbolic = %specific_impl_fn.loc6_12.2 (constants.%specific_impl_fn.d89)]
@@ -1135,7 +1132,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %EqWith.type.loc6_12.2 => constants.%EqWith.type.9ff
 // CHECK:STDOUT:   %require_complete.loc6 => constants.%complete_type.cdc
 // CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.042
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.0b5
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.41b
 // CHECK:STDOUT:   %EqWith.lookup_impl_witness => constants.%EqWith.impl_witness.622
 // CHECK:STDOUT:   %EqWith.facet => constants.%EqWith.facet.350
 // CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.f5f
@@ -1251,14 +1248,14 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.825: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.6dc: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.825) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.6dc: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.825) [concrete]
 // CHECK:STDOUT:   %facet_value.7e2: %facet_type.130 = facet_value %i32, (%Copy.impl_witness.a09, %DestroyImpl.impl_witness.6dc, %custom_witness.b80ef6.2) [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.9c1: <witness> = impl_witness imports.%Copy.impl_witness_table.296 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.3: type = fn_type @SubobjectDestroy.WithSelf.Op.loc22_32.3 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.3: %SubobjectDestroy.WithSelf.Op.type.6870fd.3 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.3: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.3), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.b4b: %SubobjectDestroy.type = facet_value bool, (%custom_witness.b80ef6.3) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.198: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b4b) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.198: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b4b) [concrete]
 // CHECK:STDOUT:   %facet_value.b18: %facet_type.130 = facet_value bool, (%Copy.impl_witness.9c1, %DestroyImpl.impl_witness.198, %custom_witness.b80ef6.3) [concrete]
 // CHECK:STDOUT:   %.a58: %pack_type.c46 = pack_value (%facet_value.7e2, %facet_value.b18) [concrete]
 // CHECK:STDOUT:   %pattern_type.f86: type = pattern_type %pack_type.c46 [concrete]
@@ -1330,7 +1327,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %Core.import_ref.56a = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.56a), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %Core.import_ref.bbf = import_ref Core//prelude/copy, loc{{\d+_\d+}}, unloaded
@@ -1779,7 +1776,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.825: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.6dc: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.825) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.6dc: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.825) [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.032: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.9dc: %Int.as.Copy.impl.Op.type.032 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.a09: <witness> = impl_witness imports.%Copy.impl_witness_table.d7c, @Int.as.Copy.impl(%int_32) [concrete]
@@ -1788,7 +1785,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.3: %SubobjectDestroy.WithSelf.Op.type.6870fd.3 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.3: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.3), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.b4b: %SubobjectDestroy.type = facet_value bool, (%custom_witness.b80ef6.3) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.198: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b4b) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.198: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b4b) [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.9c1: <witness> = impl_witness imports.%Copy.impl_witness_table.296 [concrete]
 // CHECK:STDOUT:   %facet_value.6de: %facet_type.130 = facet_value bool, (%custom_witness.b80ef6.3, %DestroyImpl.impl_witness.198, %Copy.impl_witness.9c1) [concrete]
 // CHECK:STDOUT:   %.2d8: %pack_type.c46 = pack_value (%facet_value.57f, %facet_value.6de) [concrete]
@@ -1829,9 +1826,9 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %require_complete.0c8: <witness> = require_complete_type %pack_type.3c7 [symbolic]
 // CHECK:STDOUT:   %as_type.cc5: type = facet_access_type %.668 [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %.668, @SubobjectDestroy [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %.668, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.60c: <witness> = lookup_impl_witness %.668, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness.324: <witness> = lookup_impl_witness %.668, @Copy [symbolic]
-// CHECK:STDOUT:   %facet_value.547: %facet_type.130 = facet_value %as_type.cc5, (%SubobjectDestroy.lookup_impl_witness, %DestroyImpl.lookup_impl_witness, %Copy.lookup_impl_witness.324) [symbolic]
+// CHECK:STDOUT:   %facet_value.547: %facet_type.130 = facet_value %as_type.cc5, (%SubobjectDestroy.lookup_impl_witness, %DestroyImpl.lookup_impl_witness.60c, %Copy.lookup_impl_witness.324) [symbolic]
 // CHECK:STDOUT:   %.9e5: %pack_type.3c7 = pack_facet_value %T.a09 [symbolic]
 // CHECK:STDOUT:   %F.specific_fn.17b: <specific function> = specific_function %F, @F(%arity, %.9e5) [symbolic]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.type: type = fn_type @bool.as.Copy.impl.Op [concrete]
@@ -1861,7 +1858,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.9c3475.1: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
@@ -1997,7 +1994,7 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %require_complete.loc12: <witness> = require_complete_type %pack_type.loc12 [symbolic = %require_complete.loc12 (constants.%require_complete.0c8)]
 // CHECK:STDOUT:   %as_type: type = facet_access_type %.loc10_68.2 [symbolic = %as_type (constants.%as_type.cc5)]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %.loc10_68.2, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness)]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %.loc10_68.2, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness)]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %.loc10_68.2, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.60c)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %.loc10_68.2, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.324)]
 // CHECK:STDOUT:   %facet_value: %facet_type.130 = facet_value %as_type, (%SubobjectDestroy.lookup_impl_witness, %DestroyImpl.lookup_impl_witness, %Copy.lookup_impl_witness) [symbolic = %facet_value (constants.%facet_value.547)]
 // CHECK:STDOUT:   %.loc12_13.3: @Generic.%pack_type.loc12 (%pack_type.3c7) = pack_facet_value %T.loc10_22.1 [symbolic = %.loc12_13.3 (constants.%.9e5)]

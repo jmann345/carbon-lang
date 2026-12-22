@@ -339,7 +339,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.906: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.67a) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.906: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.67a) [concrete]
 // CHECK:STDOUT:   %Destroy.facet.b6d48a.1: %Destroy.type = facet_value %C, (%custom_witness.fe1, %DestroyImpl.impl_witness.906) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.392: init %empty_tuple.type = splice_block %SelfDestruct.call {
@@ -367,7 +367,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Template(%T.loc14_23.2: type) {
@@ -387,7 +387,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc16_23.3: <instruction> = call_action (%.loc16_18.2), false [template]
 // CHECK:STDOUT:   %.loc16_23.4: type = type_of_inst %.loc16_23.3 [template = %.loc16_23.4 (constants.%.c54)]
 // CHECK:STDOUT:   %.loc16_23.5: @Template.%.loc16_23.4 (%.c54) = splice_inst %.loc16_23.3 [template = %.loc16_23.5 (constants.%.424)]
-// CHECK:STDOUT:   %.loc16_24.3: <instruction> = convert_action %.loc16_23.2, constants.%i32, element10 [template]
+// CHECK:STDOUT:   %.loc16_24.3: <instruction> = convert_action %.loc16_23.2, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc16_24.4: %i32 = splice_inst %.loc16_24.3 [template = %.loc16_24.4 (constants.%.25d)]
 // CHECK:STDOUT:   %.loc16_24.5: <instruction> = destroy_temporaries_action (%.loc16_24.3, %.loc16_23.3, %Get, %.loc16_17.3, %Make), invalid [template]
 // CHECK:STDOUT:   %.loc16_24.6: %empty_tuple.type = splice_inst %.loc16_24.5 [template = %.loc16_24.6 (constants.%.c1b)]
@@ -539,7 +539,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.906: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.67a) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.906: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.67a) [concrete]
 // CHECK:STDOUT:   %Destroy.facet.b6d48a.1: %Destroy.type = facet_value %C, (%custom_witness.fe1, %DestroyImpl.impl_witness.906) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.3927df.1: init %empty_tuple.type = splice_block %SelfDestruct.call.967324.2 {
@@ -583,7 +583,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Template(%T.loc14_23.2: type) {
@@ -606,7 +606,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc18_17.3: <instruction> = call_action (%.loc18_13.2), false [template]
 // CHECK:STDOUT:   %.loc18_17.4: type = type_of_inst %.loc18_17.3 [template = %.loc18_17.4 (constants.%.b33)]
 // CHECK:STDOUT:   %.loc18_17.5: @Template.%.loc18_17.4 (%.b33) = splice_inst %.loc18_17.3 [template = %.loc18_17.5 (constants.%.124)]
-// CHECK:STDOUT:   %.loc18_18.3: <instruction> = convert_action %.loc18_17.2, bool, element10 [template]
+// CHECK:STDOUT:   %.loc18_18.3: <instruction> = convert_action %.loc18_17.2, bool, initializing [template]
 // CHECK:STDOUT:   %.loc18_18.4: bool = splice_inst %.loc18_18.3 [template = %.loc18_18.4 (constants.%.ac3)]
 // CHECK:STDOUT:   %.loc18_18.5: <instruction> = destroy_temporaries_action (%.loc18_18.3, %.loc18_17.3, %Ok, %.loc16_21.8, %.loc16_21.5, %Make), invalid [template]
 // CHECK:STDOUT:   %.loc18_18.6: %empty_tuple.type = splice_inst %.loc18_18.5 [template = %.loc18_18.6 (constants.%.9a6)]
@@ -775,12 +775,12 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %C.cpp_destructor.type: type = fn_type @C.cpp_destructor [concrete]
 // CHECK:STDOUT:   %C.cpp_destructor: %C.cpp_destructor.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.fe1: <witness> = custom_witness (%C.cpp_destructor), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.67a: %SubobjectDestroy.type = facet_value %C, (%custom_witness.fe1) [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.906: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.67a) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.906: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.67a) [concrete]
 // CHECK:STDOUT:   %Destroy.facet.b6d48a.1: %Destroy.type = facet_value %C, (%custom_witness.fe1, %DestroyImpl.impl_witness.906) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.392: init %empty_tuple.type = splice_block %SelfDestruct.call {
@@ -810,7 +810,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Template(%T.loc14_23.2: type) {
@@ -984,7 +984,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.906: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.67a) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.906: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.67a) [concrete]
 // CHECK:STDOUT:   %Destroy.facet.b6d48a.1: %Destroy.type = facet_value %C, (%custom_witness.fe1, %DestroyImpl.impl_witness.906) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.392: init %empty_tuple.type = splice_block %SelfDestruct.call {
@@ -1035,13 +1035,13 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.ec0: %Int.as.Copy.impl.Op.type.1ce = struct_value () [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.ec0, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.bed: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
-// CHECK:STDOUT:       %.450: %i32 = specific_inst @Template.%.loc16_10, @Template(%C)
+// CHECK:STDOUT:     %.70d: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
+// CHECK:STDOUT:       %.642: %i32 = specific_inst @Template.%.loc16_10, @Template(%C)
 // CHECK:STDOUT:       %impl.elem0.6a3: %.0fb = impl_witness_access %Copy.impl_witness.a09, element0 [concrete = %Int.as.Copy.impl.Op.ec0]
-// CHECK:STDOUT:       %bound_method.f74: <bound method> = bound_method %.450, %impl.elem0.6a3
+// CHECK:STDOUT:       %bound_method.d2c: <bound method> = bound_method %.642, %impl.elem0.6a3
 // CHECK:STDOUT:       %specific_fn.21e: <specific function> = specific_function %impl.elem0.6a3, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:       %bound_method.340: <bound method> = bound_method %.450, %specific_fn.21e
-// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.340(%.450)
+// CHECK:STDOUT:       %bound_method.fdf: <bound method> = bound_method %.642, %specific_fn.21e
+// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.fdf(%.642)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
@@ -1063,7 +1063,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.0a4: @Core.IntLiteral.as.ImplicitAs.impl.0a5.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.0a5.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.3dc)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.2dc = impl_witness_table (%Core.import_ref.0a4), @Core.IntLiteral.as.ImplicitAs.impl.0a5 [concrete]
 // CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
@@ -1096,7 +1096,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc16_35.4: @Template.%.loc16_33.5 (%.c54) = splice_inst %.loc16_35.3 [template = %.loc16_35.4 (constants.%.78d903.2)]
 // CHECK:STDOUT:   %.loc16_35.5: <instruction> = destroy_temporaries_action (%.loc16_35.3), %.loc16_33.5 [template]
 // CHECK:STDOUT:   %.loc16_35.6: %empty_tuple.type = splice_inst %.loc16_35.5 [template = %.loc16_35.6 (constants.%.aaa)]
-// CHECK:STDOUT:   %.loc16_41.3: <instruction> = convert_action %.loc16_10, constants.%i32, element10 [template]
+// CHECK:STDOUT:   %.loc16_41.3: <instruction> = convert_action %.loc16_10, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc16_41.4: %i32 = splice_inst %.loc16_41.3 [template = %.loc16_41.4 (constants.%.25d)]
 // CHECK:STDOUT:   %.loc16_41.5: <instruction> = destroy_temporaries_action (%.loc16_41.3), invalid [template]
 // CHECK:STDOUT:   %.loc16_41.6: %empty_tuple.type = splice_inst %.loc16_41.5 [template = %.loc16_41.6 (constants.%.895)]
@@ -1262,12 +1262,12 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %C.cpp_destructor.type: type = fn_type @C.cpp_destructor [concrete]
 // CHECK:STDOUT:   %C.cpp_destructor: %C.cpp_destructor.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.fe1: <witness> = custom_witness (%C.cpp_destructor), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.67a: %SubobjectDestroy.type = facet_value %C, (%custom_witness.fe1) [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.906: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.67a) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.906: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.67a) [concrete]
 // CHECK:STDOUT:   %Destroy.facet.b6d48a.1: %Destroy.type = facet_value %C, (%custom_witness.fe1, %DestroyImpl.impl_witness.906) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.3927df.1: init %empty_tuple.type = splice_block %SelfDestruct.call.967324.2 {
@@ -1338,7 +1338,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Template(%T.loc14_23.2: type) {
@@ -1514,6 +1514,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %AddWith.type.648: type = facet_type <@AddWith, @AddWith(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.2b6: %AddWith.type.648 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %AddWith.assoc_type.1d5: type = assoc_entity_type @AddWith, @AddWith(%Other) [symbolic]
+// CHECK:STDOUT:   %assoc1.dd7: %AddWith.assoc_type.1d5 = assoc_entity element1, imports.%Core.Op.57e [symbolic]
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.type.38f: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Other, %Self.2b6) [symbolic]
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.af1: %AddWith.WithSelf.Op.type.38f = struct_value () [symbolic]
 // CHECK:STDOUT:   %.751: type = type_of_inst @Template.%.loc26_21.9 [template]
@@ -1577,12 +1578,11 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     %AddWith.type.5d6951.2: type = facet_type <@AddWith, @AddWith(%i32)> [concrete = %AddWith.type.5d6951.1]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %AddWith.assoc_type.ddd: type = assoc_entity_type @AddWith, @AddWith(%i32) [concrete]
-// CHECK:STDOUT:   %assoc1.f58: %AddWith.assoc_type.ddd = assoc_entity element1, imports.%Core.import_ref.8f9 [concrete]
-// CHECK:STDOUT:   %assoc1.1b2: %AddWith.assoc_type.1d5 = assoc_entity element1, imports.%Core.import_ref.1f2 [symbolic]
+// CHECK:STDOUT:   %assoc1.c91: %AddWith.assoc_type.ddd = assoc_entity element1, imports.%Core.Op.57e [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.c15: %AddWith.assoc_type.ddd = splice_block %Op.ref [concrete = %assoc1.f58] {
-// CHECK:STDOUT:       %.ae3: %AddWith.assoc_type.ddd = specific_constant imports.%Core.import_ref.3b7, @AddWith.WithSelf(%i32, %Self.2b6) [concrete = %assoc1.f58]
-// CHECK:STDOUT:       %Op.ref: %AddWith.assoc_type.ddd = name_ref Op, %.ae3 [concrete = %assoc1.f58]
+// CHECK:STDOUT:     %.c15: %AddWith.assoc_type.ddd = splice_block %Op.ref [concrete = %assoc1.c91] {
+// CHECK:STDOUT:       %.ae3: %AddWith.assoc_type.ddd = specific_constant imports.%Core.import_ref.3b7, @AddWith.WithSelf(%i32, %Self.2b6) [concrete = %assoc1.c91]
+// CHECK:STDOUT:       %Op.ref: %AddWith.assoc_type.ddd = name_ref Op, %.ae3 [concrete = %assoc1.c91]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.7bd: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.3ed(%N) [symbolic]
@@ -1623,7 +1623,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.906: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.67a) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.906: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.67a) [concrete]
 // CHECK:STDOUT:   %Destroy.facet.b6d48a.1: %Destroy.type = facet_value %C, (%custom_witness.fe1, %DestroyImpl.impl_witness.906) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.392: init %empty_tuple.type = splice_block %SelfDestruct.call {
@@ -1638,8 +1638,8 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.3b7: @AddWith.WithSelf.%AddWith.assoc_type (%AddWith.assoc_type.1d5) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @AddWith.WithSelf.%assoc1 (constants.%assoc1.1b2)]
-// CHECK:STDOUT:   %Core.import_ref.8f9: @AddWith.WithSelf.%AddWith.WithSelf.Op.type (%AddWith.WithSelf.Op.type.38f) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @AddWith.WithSelf.%AddWith.WithSelf.Op (constants.%AddWith.WithSelf.Op.af1)]
+// CHECK:STDOUT:   %Core.import_ref.3b7: @AddWith.WithSelf.%AddWith.assoc_type (%AddWith.assoc_type.1d5) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @AddWith.WithSelf.%assoc1 (constants.%assoc1.dd7)]
+// CHECK:STDOUT:   %Core.Op.57e: @AddWith.WithSelf.%AddWith.WithSelf.Op.type (%AddWith.WithSelf.Op.type.38f) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @AddWith.WithSelf.%AddWith.WithSelf.Op (constants.%AddWith.WithSelf.Op.af1)]
 // CHECK:STDOUT:   %C.Get.cpp_overload_set.value: %C.Get.cpp_overload_set.type = cpp_overload_set_value @C.Get.cpp_overload_set [concrete = constants.%C.Get.cpp_overload_set.value]
 // CHECK:STDOUT:   %Get__carbon_thunk.decl: %Get__carbon_thunk.type = fn_decl @Get__carbon_thunk [concrete = constants.%Get__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
@@ -1652,12 +1652,11 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.1f2 = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.dcfa65.1 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.efa: @Int.as.AddWith.impl.3ed.%Int.as.AddWith.impl.Op.type (%Int.as.AddWith.impl.Op.type.7bd) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.3ed.%Int.as.AddWith.impl.Op (constants.%Int.as.AddWith.impl.Op.651)]
 // CHECK:STDOUT:   %AddWith.impl_witness_table.6b9 = impl_witness_table (%Core.import_ref.dcfa65.1, %Core.import_ref.efa), @Int.as.AddWith.impl.3ed [concrete]
 // CHECK:STDOUT:   %Core.import_ref.d14d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.d14d), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14d), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Template(%T.loc24_23.2: type, %U.loc24_32.2: type) {
@@ -1693,7 +1692,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc26_21.17: <instruction> = call_action (%.loc26_21.6, %.loc26_36.2), true [template]
 // CHECK:STDOUT:   %.loc26_21.18: type = type_of_inst %.loc26_21.17 [template = %.loc26_21.18 (constants.%.8c8)]
 // CHECK:STDOUT:   %.loc26_21.19: @Template.%.loc26_21.18 (%.8c8) = splice_inst %.loc26_21.17 [template = %.loc26_21.19 (constants.%.f6f)]
-// CHECK:STDOUT:   %.loc26_37.3: <instruction> = convert_action %.loc26_21.8, constants.%i32, element10 [template]
+// CHECK:STDOUT:   %.loc26_37.3: <instruction> = convert_action %.loc26_21.8, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc26_37.4: %i32 = splice_inst %.loc26_37.3 [template = %.loc26_37.4 (constants.%.25d)]
 // CHECK:STDOUT:   %.loc26_37.5: <instruction> = destroy_temporaries_action (%.loc26_37.3, %.loc26_21.17, %.loc26_21.14, %Op, %.loc26_21.9, %.loc26_36.3, %Get, %.loc26_30.3, %Make), invalid [template]
 // CHECK:STDOUT:   %.loc26_37.6: %empty_tuple.type = splice_inst %.loc26_37.5 [template = %.loc26_37.6 (constants.%.750)]
@@ -1780,7 +1779,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc26_21.11 => constants.%AddWith.type.5d6951.1
 // CHECK:STDOUT:   %Op => constants.%inst.splice_block.426619.4
 // CHECK:STDOUT:   %.loc26_21.12 => constants.%AddWith.assoc_type.ddd
-// CHECK:STDOUT:   %.loc26_21.13 => constants.%assoc1.f58
+// CHECK:STDOUT:   %.loc26_21.13 => constants.%assoc1.c91
 // CHECK:STDOUT:   %.loc26_21.14 => constants.%inst.splice_block.426619.5
 // CHECK:STDOUT:   %.loc26_21.15 => <bound method>
 // CHECK:STDOUT:   %.loc26_21.16 => <not constant>
@@ -1878,25 +1877,25 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %C.Ok.cpp_overload_set.type: type = cpp_overload_set_type @C.Ok.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %C.Ok.cpp_overload_set.value: %C.Ok.cpp_overload_set.type = cpp_overload_set_value @C.Ok.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.edc: <bound method> = splice_block %bound_method {
-// CHECK:STDOUT:       %.489: %C = specific_inst @Template.%.loc47_11, @Template(%C)
+// CHECK:STDOUT:     %.8b9: <bound method> = splice_block %bound_method {
+// CHECK:STDOUT:       %.994: %C = specific_inst @Template.%.loc47_11, @Template(%C)
 // CHECK:STDOUT:       %Ok.ref: %C.Ok.cpp_overload_set.type = name_ref Ok, imports.%C.Ok.cpp_overload_set.value [concrete = %C.Ok.cpp_overload_set.value]
-// CHECK:STDOUT:       %bound_method: <bound method> = bound_method %.489, %Ok.ref
+// CHECK:STDOUT:       %bound_method: <bound method> = bound_method %.994, %Ok.ref
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %ptr.bb2: type = ptr_type bool [concrete]
 // CHECK:STDOUT:   %Ok__carbon_thunk.type: type = fn_type @Ok__carbon_thunk [concrete]
 // CHECK:STDOUT:   %Ok__carbon_thunk: %Ok__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.812: init bool = splice_block %.78f {
+// CHECK:STDOUT:     %.8fe: init bool = splice_block %.a46 {
 // CHECK:STDOUT:       %.eed: ref bool = temporary_storage
 // CHECK:STDOUT:       %addr.478: %ptr.bb2 = addr_of %.eed
-// CHECK:STDOUT:       %Ok__carbon_thunk.call: init %empty_tuple.type = call imports.%Ok__carbon_thunk.decl(%.489, %addr.478)
-// CHECK:STDOUT:       %.78f: init bool to %.eed = mark_in_place_init %Ok__carbon_thunk.call
+// CHECK:STDOUT:       %Ok__carbon_thunk.call: init %empty_tuple.type = call imports.%Ok__carbon_thunk.decl(%.994, %addr.478)
+// CHECK:STDOUT:       %.a46: init bool to %.eed = mark_in_place_init %Ok__carbon_thunk.call
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.ecd: init bool = splice_block %.812 {}
+// CHECK:STDOUT:     %.d79: init bool = splice_block %.8fe {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.10: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.3: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
@@ -1950,7 +1949,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc47_48.3: <instruction> = call_action (%.loc47_44.2), false [template]
 // CHECK:STDOUT:   %.loc47_48.4: type = type_of_inst %.loc47_48.3 [template = %.loc47_48.4 (constants.%.b33)]
 // CHECK:STDOUT:   %.loc47_48.5: @Template.%.loc47_48.4 (%.b33) = splice_inst %.loc47_48.3 [template = %.loc47_48.5 (constants.%.124)]
-// CHECK:STDOUT:   %.loc47_49.3: <instruction> = convert_action %.loc47_48.2, bool, element10 [template]
+// CHECK:STDOUT:   %.loc47_49.3: <instruction> = convert_action %.loc47_48.2, bool, initializing [template]
 // CHECK:STDOUT:   %.loc47_49.4: bool = splice_inst %.loc47_49.3 [template = %.loc47_49.4 (constants.%.ac3)]
 // CHECK:STDOUT:   %.loc47_49.5: <instruction> = destroy_temporaries_action (%.loc47_49.3, %.loc47_48.3, %Ok), invalid [template]
 // CHECK:STDOUT:   %.loc47_49.6: %empty_tuple.type = splice_inst %.loc47_49.5 [template = %.loc47_49.6 (constants.%.dca)]
@@ -2255,7 +2254,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc28_41.5: type = type_of_inst %.loc28_41.4 [template = %.loc28_41.5 (constants.%.330)]
 // CHECK:STDOUT:   %.loc28_41.6: @Pack.%.loc28_41.5 (%.330) = splice_inst %.loc28_41.4 [template = %.loc28_41.6 (constants.%.fbe)]
 // CHECK:STDOUT:   %require_complete.loc28_41: <witness> = require_complete_type %.loc28_41.5 [template = %require_complete.loc28_41 (constants.%require_complete.e50)]
-// CHECK:STDOUT:   %.loc28_41.7: <instruction> = convert_to_category_action %.loc28_41.2, element9 [template]
+// CHECK:STDOUT:   %.loc28_41.7: <instruction> = convert_to_category_action %.loc28_41.2, discarded [template]
 // CHECK:STDOUT:   %.loc28_41.8: @Pack.%.loc28_41.5 (%.330) = splice_inst %.loc28_41.7 [template = %.loc28_41.8 (constants.%.3b3)]
 // CHECK:STDOUT:   %Get.loc29: <instruction> = access_member_action %u.ref, Get [template]
 // CHECK:STDOUT:   %.loc29_11.3: type = type_of_inst %Get.loc29 [template = %.loc29_11.3 (constants.%.1c31c2.2)]

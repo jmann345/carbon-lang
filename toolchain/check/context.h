@@ -833,6 +833,9 @@ class Context {
   auto import_ir_insts() -> SemIR::ImportIRInstStore& {
     return sem_ir().import_ir_insts();
   }
+  auto import_refs() -> SemIR::ImportRefStore& {
+    return sem_ir().import_refs();
+  }
   auto ast_context() -> clang::ASTContext& {
     return cpp_context()->ast_context();
   }
@@ -864,6 +867,9 @@ class Context {
     return sem_ir().inst_blocks();
   }
   auto constants() -> SemIR::ConstantStore& { return sem_ir().constants(); }
+  auto expr_regions() -> SemIR::ExprRegionStore& {
+    return sem_ir().expr_regions();
+  }
   auto bundles() -> SemIR::BundleStore& { return sem_ir().bundles(); }
   auto total_ir_count() const -> int { return total_ir_count_; }
   auto mangle_string_fingerprint() const -> bool {

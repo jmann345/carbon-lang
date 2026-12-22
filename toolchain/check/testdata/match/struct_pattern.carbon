@@ -700,10 +700,10 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:   %struct: %struct_type.a.b = struct_value (%int_1.loc5, %int_2.loc5) [concrete = constants.%struct]
 // CHECK:STDOUT:   %.loc5_25.2: %struct_type.a.b = converted %.loc5_25.1, %struct [concrete = constants.%struct]
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc6_16: %pattern_type.dc0 = expr_pattern %int_1.loc6_16 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc6_16: %pattern_type.dc0 = expr_pattern %int_1.loc6_16 [concrete] in {
 // CHECK:STDOUT:       %int_1.loc6_16: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %expr_patt.loc6_24: %pattern_type.dc0 = expr_pattern %int_2.loc6 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc6_24: %pattern_type.dc0 = expr_pattern %int_2.loc6 [concrete] in {
 // CHECK:STDOUT:       %int_2.loc6: Core.IntLiteral = int_value 2 [concrete = constants.%int_2]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc6_25: %pattern_type.39a = struct_pattern (%expr_patt.loc6_16, %expr_patt.loc6_24), false [concrete = constants.%.93a]
@@ -860,10 +860,10 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %p.ref: %struct_type.a.b = name_ref p, %p
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc10_16: %pattern_type.dc0 = expr_pattern %int_2 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc10_16: %pattern_type.dc0 = expr_pattern %int_2 [concrete] in {
 // CHECK:STDOUT:       %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %expr_patt.loc10_24: %pattern_type.dc0 = expr_pattern %int_1.loc10_24 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc10_24: %pattern_type.dc0 = expr_pattern %int_1.loc10_24 [concrete] in {
 // CHECK:STDOUT:       %int_1.loc10_24: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc10_25: %pattern_type.50c = struct_pattern (%expr_patt.loc10_16, %expr_patt.loc10_24), false [concrete = constants.%.2bc]
@@ -1202,7 +1202,7 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %p.ref: %struct_type.a.b = name_ref p, %p
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_1.loc8_16 in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_1.loc8_16 [concrete] in {
 // CHECK:STDOUT:       %int_1.loc8_16: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc8_20: %pattern_type.31b = struct_pattern (%expr_patt), true [concrete = constants.%.05e]
@@ -1386,10 +1386,10 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %p.ref: %struct_type.a.b.250 = name_ref p, %p
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc8_16: %pattern_type.dc0 = expr_pattern %int_1.loc8_16 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc8_16: %pattern_type.dc0 = expr_pattern %int_1.loc8_16 [concrete] in {
 // CHECK:STDOUT:       %int_1.loc8_16: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %expr_patt.loc8_24: %pattern_type.dc0 = expr_pattern %int_2 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc8_24: %pattern_type.dc0 = expr_pattern %int_2 [concrete] in {
 // CHECK:STDOUT:       %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc8_28: %pattern_type.39a = struct_pattern (%expr_patt.loc8_16, %expr_patt.loc8_24), true [concrete = constants.%.68d]
@@ -1578,7 +1578,7 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %p.ref: %struct_type.a.b.250 = name_ref p, %p
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_1 in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_1 [concrete] in {
 // CHECK:STDOUT:       %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %b.patt: %pattern_type.d94 = value_binding_pattern b [concrete = constants.%b.patt.094]
@@ -1774,8 +1774,8 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:   %Core.import_ref.a6e = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %EqWith.impl_witness_table.e0c = impl_witness_table (%Core.import_ref.123, %Core.import_ref.a6e), @T.as_type.as.EqWith.impl [concrete]
 // CHECK:STDOUT:   %Core.Equal.156: @T.as_type.as.EqWith.impl.%T.as_type.as.EqWith.impl.Equal.type.1 (%T.as_type.as.EqWith.impl.Equal.type.3057be.2) = import_ref Core//prelude/types/int, Equal, loaded [symbolic = @T.as_type.as.EqWith.impl.%T.as_type.as.EqWith.impl.Equal.1 (constants.%T.as_type.as.EqWith.impl.Equal.d7cd62.2)]
-// CHECK:STDOUT:   %Core.import_ref.69bc: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69bc), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1945,7 +1945,7 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.d94 = value_binding_pattern x [concrete = constants.%x.patt.16f]
 // CHECK:STDOUT:     %.loc21_21: %pattern_type.38e = struct_pattern (%x.patt), true [concrete = constants.%.5f1]
-// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_1 in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_1 [concrete] in {
 // CHECK:STDOUT:       %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc21_25: %pattern_type.28a = tuple_pattern (%.loc21_21, %expr_patt) [concrete = constants.%.1d3]
@@ -2122,8 +2122,8 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.69bc: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69bc), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.dcfa65.2 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.f89: @Int.as.AddWith.impl.778.%Int.as.AddWith.impl.Op.type.2 (%Int.as.AddWith.impl.Op.type.8a6acb.1) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.778.%Int.as.AddWith.impl.Op.2 (constants.%Int.as.AddWith.impl.Op.44ff7f.1)]
 // CHECK:STDOUT:   %AddWith.impl_witness_table.eb7 = impl_witness_table (%Core.import_ref.dcfa65.2, %Core.import_ref.f89), @Int.as.AddWith.impl.778 [concrete]

@@ -454,10 +454,10 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @IntOrBytes {
-// CHECK:STDOUT:   %field_decl.loc5: %IntOrBytes.elem.589 = field_decl word, element0, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc5: %IntOrBytes.elem.589 = field_decl word, element0, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc6: %IntOrBytes.elem.5fa = field_decl bytes, element1, %Array in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc6: %IntOrBytes.elem.5fa = field_decl bytes, element1, %Array [concrete] in {
 // CHECK:STDOUT:     %i8: type = type_literal constants.%i8 [concrete = constants.%i8]
 // CHECK:STDOUT:     %int_4: Core.IntLiteral = int_value 4 [concrete = constants.%int_4]
 // CHECK:STDOUT:     %Array: type = class_type @Array, @Array(constants.%i8, constants.%int_4) [concrete = constants.%Array.8d9]
@@ -578,9 +578,9 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:   %.8f2: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.c2b, %ImplicitAs.facet [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0a5(%int_32) [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23 = struct_value () [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_5.64b, %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.fad: <bound method> = bound_method %int_5.64b, %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66 [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
-// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_5.64b, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %bound_method.bc2: <bound method> = bound_method %int_5.64b, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_5.708: %i32 = int_value 5 [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.032: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N.fe9) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.9dc: %Int.as.Copy.impl.Op.type.032 = struct_value () [symbolic]
@@ -648,9 +648,9 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:   %Int.as.AssignWith.impl.Op.specific_fn: <specific function> = specific_function %Op.ref, @Int.as.AssignWith.impl.Op.3(constants.%int_32, constants.%ImplicitAs.facet) [concrete = constants.%Int.as.AssignWith.impl.Op.specific_fn.143c06.2]
 // CHECK:STDOUT:   %bound_method.loc15_10.3: <bound method> = bound_method %.loc15_4, %Int.as.AssignWith.impl.Op.specific_fn
 // CHECK:STDOUT:   %impl.elem0.loc15_12: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
-// CHECK:STDOUT:   %bound_method.loc15_12.1: <bound method> = bound_method %int_5, %impl.elem0.loc15_12 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
+// CHECK:STDOUT:   %bound_method.loc15_12.1: <bound method> = bound_method %int_5, %impl.elem0.loc15_12 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.fad]
 // CHECK:STDOUT:   %specific_fn.loc15_12: <specific function> = specific_function %impl.elem0.loc15_12, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc15_12.2: <bound method> = bound_method %int_5, %specific_fn.loc15_12 [concrete = constants.%bound_method]
+// CHECK:STDOUT:   %bound_method.loc15_12.2: <bound method> = bound_method %int_5, %specific_fn.loc15_12 [concrete = constants.%bound_method.bc2]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc15_12.2(%int_5) [concrete = constants.%int_5.708]
 // CHECK:STDOUT:   %.loc15_12.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_5.708]
 // CHECK:STDOUT:   %.loc15_12.2: %i32 = converted %int_5, %.loc15_12.1 [concrete = constants.%int_5.708]
@@ -1032,9 +1032,9 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:   %.8f2: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.c2b, %ImplicitAs.facet [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0a5(%int_32) [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23 = struct_value () [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_9.988, %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.faf: <bound method> = bound_method %int_9.988, %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66 [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
-// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_9.988, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %bound_method.f49: <bound method> = bound_method %int_9.988, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_9.607: %i32 = int_value 9 [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.032: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N.fe9) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.9dc: %Int.as.Copy.impl.Op.type.032 = struct_value () [symbolic]
@@ -1071,9 +1071,9 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:   %int_9: Core.IntLiteral = int_value 9 [concrete = constants.%int_9.988]
 // CHECK:STDOUT:   %.loc10_33.1: %struct_type.word = struct_literal (%int_9) [concrete = constants.%struct]
 // CHECK:STDOUT:   %impl.elem0.loc10: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
-// CHECK:STDOUT:   %bound_method.loc10_33.1: <bound method> = bound_method %int_9, %impl.elem0.loc10 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
+// CHECK:STDOUT:   %bound_method.loc10_33.1: <bound method> = bound_method %int_9, %impl.elem0.loc10 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.faf]
 // CHECK:STDOUT:   %specific_fn.loc10: <specific function> = specific_function %impl.elem0.loc10, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc10_33.2: <bound method> = bound_method %int_9, %specific_fn.loc10 [concrete = constants.%bound_method]
+// CHECK:STDOUT:   %bound_method.loc10_33.2: <bound method> = bound_method %int_9, %specific_fn.loc10 [concrete = constants.%bound_method.f49]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc10_33.2(%int_9) [concrete = constants.%int_9.607]
 // CHECK:STDOUT:   %.loc10_33.2: init %i32 = converted %int_9, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_9.607]
 // CHECK:STDOUT:   %.loc10_33.3: ref %IntOrBytes = temporary_storage
@@ -1154,9 +1154,9 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:   %.8f2: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.c2b, %ImplicitAs.facet [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0a5(%int_32) [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23 = struct_value () [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.9c8: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66 [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
-// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %bound_method.5fc: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
 // CHECK:STDOUT:   %struct.5e2: %struct_type.word.70c = struct_value (%int_1.68a) [concrete]
 // CHECK:STDOUT:   %pattern_type.970: type = pattern_type %IntOrBytes [concrete]
@@ -1198,9 +1198,9 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %.loc12_35.1: %struct_type.word.450 = struct_literal (%int_1) [concrete = constants.%struct.b61]
 // CHECK:STDOUT:   %impl.elem0.loc12: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
-// CHECK:STDOUT:   %bound_method.loc12_35.1: <bound method> = bound_method %int_1, %impl.elem0.loc12 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
+// CHECK:STDOUT:   %bound_method.loc12_35.1: <bound method> = bound_method %int_1, %impl.elem0.loc12 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.9c8]
 // CHECK:STDOUT:   %specific_fn.loc12: <specific function> = specific_function %impl.elem0.loc12, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc12_35.2: <bound method> = bound_method %int_1, %specific_fn.loc12 [concrete = constants.%bound_method]
+// CHECK:STDOUT:   %bound_method.loc12_35.2: <bound method> = bound_method %int_1, %specific_fn.loc12 [concrete = constants.%bound_method.5fc]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc12_35.2(%int_1) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc12_35.2: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc12_35.3: init %struct_type.word.70c to %s.var = struct_init (%.loc12_35.2) [concrete = constants.%struct.5e2]
@@ -1606,10 +1606,10 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @IntOrBytes {
-// CHECK:STDOUT:   %field_decl.loc5: %IntOrBytes.elem.589 = field_decl word, element0, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc5: %IntOrBytes.elem.589 = field_decl word, element0, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc6: %IntOrBytes.elem.5fa = field_decl bytes, element1, %Array in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc6: %IntOrBytes.elem.5fa = field_decl bytes, element1, %Array [concrete] in {
 // CHECK:STDOUT:     %i8: type = type_literal constants.%i8 [concrete = constants.%i8]
 // CHECK:STDOUT:     %int_4: Core.IntLiteral = int_value 4 [concrete = constants.%int_4]
 // CHECK:STDOUT:     %Array: type = class_type @Array, @Array(constants.%i8, constants.%int_4) [concrete = constants.%Array.8d9]
@@ -1842,7 +1842,7 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @WithImpl {
-// CHECK:STDOUT:   %field_decl: %WithImpl.elem = field_decl a, element0, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %WithImpl.elem = field_decl a, element0, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   impl_decl @WithImpl.as.I.impl [concrete] {} {
@@ -1943,7 +1943,7 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @U {
-// CHECK:STDOUT:   %field_decl: %U.elem = field_decl a, element0, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %U.elem = field_decl a, element0, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc10: type = custom_layout_type {size=4, align=4, .a@0: %i32} [concrete = constants.%.67b]
@@ -2030,7 +2030,7 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C {
 // CHECK:STDOUT:   %Inner.decl: type = class_decl @Inner [concrete = constants.%Inner] {} {}
-// CHECK:STDOUT:   %field_decl: %C.elem = field_decl u, element0, %Inner.ref in [concrete] {
+// CHECK:STDOUT:   %field_decl: %C.elem = field_decl u, element0, %Inner.ref [concrete] in {
 // CHECK:STDOUT:     %Inner.ref: type = name_ref Inner, %Inner.decl [concrete = constants.%Inner]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.u.a57 [concrete = constants.%complete_type.e2c]
@@ -2043,7 +2043,7 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Inner {
-// CHECK:STDOUT:   %field_decl: %Inner.elem = field_decl a, element0, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %Inner.elem = field_decl a, element0, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc7: type = custom_layout_type {size=4, align=4, .a@0: %i32} [concrete = constants.%.67b]
@@ -2131,7 +2131,7 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @U {
-// CHECK:STDOUT:   %field_decl: %U.elem = field_decl a, element0, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %U.elem = field_decl a, element0, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc8: type = custom_layout_type {size=4, align=4, .a@0: %i32} [concrete = constants.%.67b]
@@ -2174,7 +2174,7 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @U {
-// CHECK:STDOUT:   %field_decl: %U.elem = field_decl a, element0, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %U.elem = field_decl a, element0, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc14: type = custom_layout_type {size=4, align=4, .a@0: %i32} [concrete = constants.%.67b]
@@ -2361,10 +2361,10 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Outer {
-// CHECK:STDOUT:   %field_decl.loc12: %Outer.elem.1b0 = field_decl inner, element0, %IntOrBytes.ref in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc12: %Outer.elem.1b0 = field_decl inner, element0, %IntOrBytes.ref [concrete] in {
 // CHECK:STDOUT:     %IntOrBytes.ref: type = name_ref IntOrBytes, file.%IntOrBytes.decl [concrete = constants.%IntOrBytes]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc13: %Outer.elem.a56 = field_decl w, element1, %i64 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc13: %Outer.elem.a56 = field_decl w, element1, %i64 [concrete] in {
 // CHECK:STDOUT:     %i64: type = type_literal constants.%i64 [concrete = constants.%i64]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc14: type = custom_layout_type {size=8, align=8, .inner@0: %IntOrBytes, .w@0: %i64} [concrete = constants.%.6cc]
@@ -2426,32 +2426,32 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Aggregates {
-// CHECK:STDOUT:   %field_decl.loc7: %Aggregates.elem.0a1 = field_decl s, element0, %struct_type.a.b in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc7: %Aggregates.elem.0a1 = field_decl s, element0, %struct_type.a.b [concrete] in {
 // CHECK:STDOUT:     %i32.loc7_15: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %i32.loc7_24: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %struct_type.a.b: type = struct_type {.a: %i32, .b: %i32} [concrete = constants.%struct_type.a.b]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc8: %Aggregates.elem.9a0 = field_decl t, element1, %.loc8_19.2 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc8: %Aggregates.elem.9a0 = field_decl t, element1, %.loc8_19.2 [concrete] in {
 // CHECK:STDOUT:     %i32.loc8: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %i16: type = type_literal constants.%i16 [concrete = constants.%i16]
 // CHECK:STDOUT:     %.loc8_19.1: %tuple.type.315 = tuple_literal (%i32.loc8, %i16) [concrete = constants.%tuple]
 // CHECK:STDOUT:     %.loc8_19.2: type = converted %.loc8_19.1, constants.%tuple.type.555 [concrete = constants.%tuple.type.555]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc9: %Aggregates.elem.f5c = field_decl p, element2, %ptr in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc9: %Aggregates.elem.f5c = field_decl p, element2, %ptr [concrete] in {
 // CHECK:STDOUT:     %i32.loc9: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %ptr: type = ptr_type %i32.loc9 [concrete = constants.%ptr.a17]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc10: %Aggregates.elem.0bd = field_decl b, element3, %.loc10 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc10: %Aggregates.elem.0bd = field_decl b, element3, %.loc10 [concrete] in {
 // CHECK:STDOUT:     %.loc10: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc11: %Aggregates.elem.57d = field_decl c, element4, %char in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc11: %Aggregates.elem.57d = field_decl c, element4, %char [concrete] in {
 // CHECK:STDOUT:     %char: type = type_literal constants.%char [concrete = constants.%char]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc12: %Aggregates.elem.32a = field_decl text, element5, %String.ref in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc12: %Aggregates.elem.32a = field_decl text, element5, %String.ref [concrete] in {
 // CHECK:STDOUT:     %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:     %String.ref: type = name_ref String, imports.%Core.String [concrete = constants.%str]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc13: %Aggregates.elem.32a = field_decl literal_text, element6, %str in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc13: %Aggregates.elem.32a = field_decl literal_text, element6, %str [concrete] in {
 // CHECK:STDOUT:     %str: type = type_literal constants.%str [concrete = constants.%str]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc14: type = custom_layout_type {size=16, align=8, .s@0: %struct_type.a.b, .t@0: %tuple.type.555, .p@0: %ptr.a17, .b@0: bool, .c@0: %char, .text@0: %str, .literal_text@0: %str} [concrete = constants.%.008]
@@ -2496,6 +2496,7 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %ptr.a17: type = ptr_type %i32 [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %OptionalStorage.impl_witness.db5: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.e91, @ptr.as.OptionalStorage.impl(%i32) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.facet: %OptionalStorage.type = facet_value %ptr.a17, (%OptionalStorage.impl_witness.db5) [concrete]
 // CHECK:STDOUT:   %Optional.6e0: type = class_type @Optional, @Optional(%OptionalStorage.facet) [concrete]
@@ -2532,7 +2533,6 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.991: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_64) [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.51b: %Int.as.Copy.impl.Op.type.991 = struct_value () [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.51b, @Int.as.Copy.impl.Op(%int_64) [concrete]
-// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -2582,7 +2582,7 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @OptPtr {
-// CHECK:STDOUT:   %field_decl.loc8: %OptPtr.elem.737 = field_decl o, element0, %Optional in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc8: %OptPtr.elem.737 = field_decl o, element0, %Optional [concrete] in {
 // CHECK:STDOUT:     %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:     %Optional.ref: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
@@ -2591,7 +2591,7 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:     %.loc8: %OptionalStorage.type = converted %ptr, %OptionalStorage.facet [concrete = constants.%OptionalStorage.facet]
 // CHECK:STDOUT:     %Optional: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet) [concrete = constants.%Optional.6e0]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc9: %OptPtr.elem.271 = field_decl n, element1, %i64 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc9: %OptPtr.elem.271 = field_decl n, element1, %i64 [concrete] in {
 // CHECK:STDOUT:     %i64: type = type_literal constants.%i64 [concrete = constants.%i64]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc10: type = custom_layout_type {size=8, align=8, .o@0: %Optional.6e0, .n@0: %i64} [concrete = constants.%.f343]

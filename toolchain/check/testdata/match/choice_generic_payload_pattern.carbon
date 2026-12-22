@@ -778,7 +778,7 @@ fn F(p: Pair(i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc17:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.5b1 = expr_pattern %Neither.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.5b1 = expr_pattern %Neither.ref [concrete] in {
 // CHECK:STDOUT:       %.loc18_10.2: %Pair.e6e = specific_constant @Pair.%Neither, @Pair(constants.%i32) [concrete = constants.%Pair.val.352]
 // CHECK:STDOUT:       %Neither.ref: %Pair.e6e = name_ref Neither, %.loc18_10.2 [concrete = constants.%Pair.val.352]
 // CHECK:STDOUT:     }
@@ -884,7 +884,7 @@ fn F(p: Pair(i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc26:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.6b2 = expr_pattern %Neither.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.6b2 = expr_pattern %Neither.ref [concrete] in {
 // CHECK:STDOUT:       %.loc27_10.2: %Pair.e38 = specific_constant @Pair.%Neither, @Pair(constants.%i64) [concrete = constants.%Pair.val.34a]
 // CHECK:STDOUT:       %Neither.ref: %Pair.e38 = name_ref Neither, %.loc27_10.2 [concrete = constants.%Pair.val.34a]
 // CHECK:STDOUT:     }
@@ -1723,7 +1723,7 @@ fn F(p: Pair(i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc19:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.52f = expr_pattern %None.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.52f = expr_pattern %None.ref [concrete] in {
 // CHECK:STDOUT:       %.loc20_10.2: %Opt.90b = specific_constant @Opt.%None, @Opt(constants.%i32) [concrete = constants.%Opt.val.306]
 // CHECK:STDOUT:       %None.ref: %Opt.90b = name_ref None, %.loc20_10.2 [concrete = constants.%Opt.val.306]
 // CHECK:STDOUT:     }
@@ -2378,7 +2378,7 @@ fn F(p: Pair(i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc19:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.52f = expr_pattern %None.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.52f = expr_pattern %None.ref [concrete] in {
 // CHECK:STDOUT:       %.loc20_10.2: %Opt.90b = specific_constant @Opt.%None, @Opt(constants.%i32) [concrete = constants.%Opt.val.306]
 // CHECK:STDOUT:       %None.ref: %Opt.90b = name_ref None, %.loc20_10.2 [concrete = constants.%Opt.val.306]
 // CHECK:STDOUT:     }
@@ -2840,7 +2840,7 @@ fn F(p: Pair(i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc15:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.94f = expr_pattern %Neither.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.94f = expr_pattern %Neither.ref [concrete] in {
 // CHECK:STDOUT:       %.loc16_10.2: %P.6d4 = specific_constant imports.%Main.import_ref.6b5, @P(constants.%i32) [concrete = constants.%P.val.37c]
 // CHECK:STDOUT:       %Neither.ref: %P.6d4 = name_ref Neither, %.loc16_10.2 [concrete = constants.%P.val.37c]
 // CHECK:STDOUT:     }
@@ -3455,7 +3455,7 @@ fn F(p: Pair(i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !match.case.else.loc25:
 // CHECK:STDOUT:     name_binding_decl {
-// CHECK:STDOUT:       %expr_patt: @Classify.%pattern_type.loc23 (%pattern_type.4b2) = expr_pattern %Neither.ref in [concrete] {
+// CHECK:STDOUT:       %expr_patt: @Classify.%pattern_type.loc23 (%pattern_type.4b2) = expr_pattern %Neither.ref [concrete] in {
 // CHECK:STDOUT:         %.loc29_10.2: @Classify.%P.loc23_28.1 (%P.3b2) = specific_constant @P.%Neither, @P(constants.%T.67d) [symbolic = %P.val (constants.%P.val.7d1)]
 // CHECK:STDOUT:         %Neither.ref: @Classify.%P.loc23_28.1 (%P.3b2) = name_ref Neither, %.loc29_10.2 [symbolic = %P.val (constants.%P.val.7d1)]
 // CHECK:STDOUT:       }

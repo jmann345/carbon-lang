@@ -212,7 +212,7 @@ static auto AddAssignAction(Context& context, SemIR::LocId loc_id,
                             SemIR::InstId lhs_id, SemIR::InstId rhs_id)
     -> SemIR::InstId {
   PendingBlock storage_block(&context);
-  ConversionTarget target = {.kind = ConversionTarget::Initializing,
+  ConversionTarget target = {.kind = ConversionTarget::Kind::Initializing,
                              .type_id = context.insts().Get(lhs_id).type_id(),
                              .storage_id = lhs_id,
                              .storage_access_block = &storage_block};
@@ -257,7 +257,7 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
   auto lhs_id =
       AddSpecificInstToPendingBlock(lhs_block, action.lhs_id, specific_id);
   auto rhs_id = AddSpecificInst(context, action.rhs_id, specific_id);
-  ConversionTarget target = {.kind = ConversionTarget::Initializing,
+  ConversionTarget target = {.kind = ConversionTarget::Kind::Initializing,
                              .type_id = context.insts().Get(lhs_id).type_id(),
                              .storage_id = lhs_id,
                              .storage_access_block = &lhs_block,

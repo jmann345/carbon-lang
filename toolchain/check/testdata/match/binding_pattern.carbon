@@ -240,7 +240,7 @@ fn H(x: i32) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %x.ref: %i32 = name_ref x, %x
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_5 in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_5 [concrete] in {
 // CHECK:STDOUT:       %int_5: Core.IntLiteral = int_value 5 [concrete = constants.%int_5.64b]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

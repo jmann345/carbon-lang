@@ -62,7 +62,7 @@ fn F(template T: type, generic U: type) -> (T, U) {
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.0c13a8.1: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Self) [symbolic]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.d3dbbd.1: %Copy.WithSelf.Op.type.0c13a8.1 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.assoc_type: type = assoc_entity_type @Copy [concrete]
-// CHECK:STDOUT:   %assoc0: %Copy.assoc_type = assoc_entity element0, imports.%Core.import_ref.d23 [concrete]
+// CHECK:STDOUT:   %assoc0: %Copy.assoc_type = assoc_entity element0, imports.%Core.Op [concrete]
 // CHECK:STDOUT:   %.8cb: type = type_of_inst @F.%.loc6_10.7 [template]
 // CHECK:STDOUT:   %.c23: %.8cb = splice_inst @F.%.loc6_10.7 [template]
 // CHECK:STDOUT:   %.57c: type = type_of_inst @F.%.loc6_10.10 [template]
@@ -117,7 +117,7 @@ fn F(template T: type, generic U: type) -> (T, U) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.d23: @Copy.WithSelf.%Copy.WithSelf.Op.type (%Copy.WithSelf.Op.type.0c13a8.1) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @Copy.WithSelf.%Copy.WithSelf.Op (constants.%Copy.WithSelf.Op.d3dbbd.1)]
+// CHECK:STDOUT:   %Core.Op: @Copy.WithSelf.%Copy.WithSelf.Op.type (%Copy.WithSelf.Op.type.0c13a8.1) = import_ref Core//prelude/parts/copy, Op, loaded [symbolic = @Copy.WithSelf.%Copy.WithSelf.Op (constants.%Copy.WithSelf.Op.d3dbbd.1)]
 // CHECK:STDOUT:   %Core.import_ref.318: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.00a) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.229)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.39f = impl_witness_table (%Core.import_ref.318), @ptr.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
@@ -193,7 +193,7 @@ fn F(template T: type, generic U: type) -> (T, U) {
 // CHECK:STDOUT:   %.loc6_10.10: <instruction> = call_action (%.loc6_10.4), true [template]
 // CHECK:STDOUT:   %.loc6_10.11: type = type_of_inst %.loc6_10.10 [template = %.loc6_10.11 (constants.%.57c)]
 // CHECK:STDOUT:   %.loc6_10.12: @F.%.loc6_10.11 (%.57c) = splice_inst %.loc6_10.10 [template = %.loc6_10.12 (constants.%.e63)]
-// CHECK:STDOUT:   %.loc6_12.3: <instruction> = convert_to_category_action %.loc6_10.6, element10 [template]
+// CHECK:STDOUT:   %.loc6_12.3: <instruction> = convert_to_category_action %.loc6_10.6, initializing [template]
 // CHECK:STDOUT:   %.loc6_12.4: @F.%.loc6_10.11 (%.57c) = splice_inst %.loc6_12.3 [template = %.loc6_12.4 (constants.%.254)]
 // CHECK:STDOUT:   %.loc6_12.5: <instruction> = destroy_temporaries_action (%.loc6_12.3, %.loc6_10.10, %.loc6_10.7), invalid [template]
 // CHECK:STDOUT:   %.loc6_12.6: %empty_tuple.type = splice_inst %.loc6_12.5 [template = %.loc6_12.6 (constants.%.d0f)]

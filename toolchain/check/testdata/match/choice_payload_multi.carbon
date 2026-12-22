@@ -563,7 +563,7 @@ fn Total(e: Event) -> i64 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc37:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.afb = expr_pattern %Off.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.afb = expr_pattern %Off.ref [concrete] in {
 // CHECK:STDOUT:       %Off.ref: %Event = name_ref Off, @Event.%Off [concrete = constants.%Event.val.f5c]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

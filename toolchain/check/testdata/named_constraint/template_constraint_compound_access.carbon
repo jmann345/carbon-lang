@@ -329,7 +329,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc12_63.3: <instruction> = call_action (%.loc12_49.2), false [template]
 // CHECK:STDOUT:   %.loc12_63.4: type = type_of_inst %.loc12_63.3 [template = %.loc12_63.4 (constants.%.3a3)]
 // CHECK:STDOUT:   %.loc12_63.5: @F.%.loc12_63.4 (%.3a3) = splice_inst %.loc12_63.3 [template = %.loc12_63.5 (constants.%.e29)]
-// CHECK:STDOUT:   %.loc12_64.3: <instruction> = convert_action %.loc12_63.2, constants.%i32, element10 [template]
+// CHECK:STDOUT:   %.loc12_64.3: <instruction> = convert_action %.loc12_63.2, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc12_64.4: %i32 = splice_inst %.loc12_64.3 [template = %.loc12_64.4 (constants.%.25d)]
 // CHECK:STDOUT:   %.loc12_64.5: <instruction> = destroy_temporaries_action (%.loc12_64.3, %.loc12_63.3, %.loc12_49.3), invalid [template]
 // CHECK:STDOUT:   %.loc12_64.6: %empty_tuple.type = splice_inst %.loc12_64.5 [template = %.loc12_64.6 (constants.%.b34)]
@@ -904,7 +904,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %p.param: %ptr.8a7 = value_param call_param0
 // CHECK:STDOUT:     %.loc26_36: type = splice_block %ptr [concrete = constants.%ptr.8a7] {
-// CHECK:STDOUT:       %.loc26_35: type = type_of %N.ref in [concrete = constants.%HasN.WithSelf.N.requirement.type] {
+// CHECK:STDOUT:       %.loc26_35: type = type_of %N.ref [concrete = constants.%HasN.WithSelf.N.requirement.type] in {
 // CHECK:STDOUT:         %HasN.ref: type = name_ref HasN, file.%HasN.decl [concrete = constants.%HasN.type]
 // CHECK:STDOUT:         %N.ref: %HasN.WithSelf.N.requirement.type = name_ref N, constants.%HasN.WithSelf.N.requirement [concrete = constants.%HasN.WithSelf.N.requirement]
 // CHECK:STDOUT:       }
@@ -914,7 +914,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %W.decl: type = class_decl @W [concrete = constants.%W] {} {}
 // CHECK:STDOUT:   impl_decl @HasN.WithSelf.N.requirement.type.as.Z.impl [concrete] {} {
-// CHECK:STDOUT:     %.loc32: type = type_of %N.ref in [concrete = constants.%HasN.WithSelf.N.requirement.type] {
+// CHECK:STDOUT:     %.loc32: type = type_of %N.ref [concrete = constants.%HasN.WithSelf.N.requirement.type] in {
 // CHECK:STDOUT:       %HasN.ref: type = name_ref HasN, file.%HasN.decl [concrete = constants.%HasN.type]
 // CHECK:STDOUT:       %N.ref: %HasN.WithSelf.N.requirement.type = name_ref N, constants.%HasN.WithSelf.N.requirement [concrete = constants.%HasN.WithSelf.N.requirement]
 // CHECK:STDOUT:     }
@@ -938,7 +938,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:     %x: @Generic.%T.loc36_13.1 (%T.67d) = wrapper_binding x, %x.param
 // CHECK:STDOUT:     %p.param: @Generic.%ptr.loc36_60.1 (%ptr.0b7) = value_param call_param1
 // CHECK:STDOUT:     %.loc36_60: type = splice_block %ptr.loc36_60.2 [symbolic = %ptr.loc36_60.1 (constants.%ptr.0b7)] {
-// CHECK:STDOUT:       %.loc36_59: type = type_of %N.ref in [symbolic = %Has.WithSelf.N.requirement.type (constants.%Has.WithSelf.N.requirement.type)] {
+// CHECK:STDOUT:       %.loc36_59: type = type_of %N.ref [symbolic = %Has.WithSelf.N.requirement.type (constants.%Has.WithSelf.N.requirement.type)] in {
 // CHECK:STDOUT:         %Has.ref: %Has.type.9ba = name_ref Has, file.%Has.decl [concrete = constants.%empty_struct]
 // CHECK:STDOUT:         %T.ref.loc36_55: type = name_ref T, %T.loc36_13.2 [symbolic = %T.loc36_13.1 (constants.%T.67d)]
 // CHECK:STDOUT:         %Has.type.loc36_56.2: type = facet_type <@Has, @Has(constants.%T.67d)> [symbolic = %Has.type.loc36_56.1 (constants.%Has.type.78da2f.2)]
@@ -979,8 +979,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @W {
-// CHECK:STDOUT:   %field_decl: %W.elem = field_decl f, element0, %.loc29 in [concrete] {
-// CHECK:STDOUT:     %.loc29: type = type_of %N.ref in [concrete = constants.%HasN.WithSelf.N.requirement.type] {
+// CHECK:STDOUT:   %field_decl: %W.elem = field_decl f, element0, %.loc29 [concrete] in {
+// CHECK:STDOUT:     %.loc29: type = type_of %N.ref [concrete = constants.%HasN.WithSelf.N.requirement.type] in {
 // CHECK:STDOUT:       %HasN.ref: type = name_ref HasN, file.%HasN.decl [concrete = constants.%HasN.type]
 // CHECK:STDOUT:       %N.ref: %HasN.WithSelf.N.requirement.type = name_ref N, constants.%HasN.WithSelf.N.requirement [concrete = constants.%HasN.WithSelf.N.requirement]
 // CHECK:STDOUT:     }
@@ -1051,12 +1051,12 @@ fn Run() -> i32 {
 // CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %TypeOnly.ref: %TypeOnly.type = name_ref TypeOnly, file.%TypeOnly.decl [concrete = constants.%TypeOnly]
-// CHECK:STDOUT:   %.loc39_32: type = type_of %N.ref.loc39_30 in [concrete = constants.%HasN.WithSelf.N.requirement.type] {
+// CHECK:STDOUT:   %.loc39_32: type = type_of %N.ref.loc39_30 [concrete = constants.%HasN.WithSelf.N.requirement.type] in {
 // CHECK:STDOUT:     %HasN.ref.loc39_26: type = name_ref HasN, file.%HasN.decl [concrete = constants.%HasN.type]
 // CHECK:STDOUT:     %N.ref.loc39_30: %HasN.WithSelf.N.requirement.type = name_ref N, constants.%HasN.WithSelf.N.requirement [concrete = constants.%HasN.WithSelf.N.requirement]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %TypeOnly.call: init %i32 = call %TypeOnly.ref(%.loc39_32)
-// CHECK:STDOUT:   %.loc39_50: type = type_of %N.ref.loc39_48 in [concrete = constants.%HasN.WithSelf.N.requirement.type] {
+// CHECK:STDOUT:   %.loc39_50: type = type_of %N.ref.loc39_48 [concrete = constants.%HasN.WithSelf.N.requirement.type] in {
 // CHECK:STDOUT:     %HasN.ref.loc39_44: type = name_ref HasN, file.%HasN.decl [concrete = constants.%HasN.type]
 // CHECK:STDOUT:     %N.ref.loc39_48: %HasN.WithSelf.N.requirement.type = name_ref N, constants.%HasN.WithSelf.N.requirement [concrete = constants.%HasN.WithSelf.N.requirement]
 // CHECK:STDOUT:   }

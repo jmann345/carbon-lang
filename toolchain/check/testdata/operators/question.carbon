@@ -683,8 +683,8 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Core.import_ref.f89: @Int.as.AddWith.impl.778.%Int.as.AddWith.impl.Op.type.2 (%Int.as.AddWith.impl.Op.type.8a6acb.1) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.778.%Int.as.AddWith.impl.Op.2 (constants.%Int.as.AddWith.impl.Op.44ff7f.1)]
 // CHECK:STDOUT:   %AddWith.impl_witness_table.eb7 = impl_witness_table (%Core.import_ref.dcfa65.2, %Core.import_ref.f89), @Int.as.AddWith.impl.778 [concrete]
 // CHECK:STDOUT:   %Core.Op.5e1: @Int.as.AddWith.impl.778.%Int.as.AddWith.impl.Op.type.1 (%Int.as.AddWith.impl.Op.type.8a6acb.2) = import_ref Core//prelude/types/int, Op, loaded [symbolic = @Int.as.AddWith.impl.778.%Int.as.AddWith.impl.Op.1 (constants.%Int.as.AddWith.impl.Op.44ff7f.2)]
-// CHECK:STDOUT:   %Core.import_ref.69bc: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69bc), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.9c3: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
 // CHECK:STDOUT:   %Copy.impl_witness_table.296 = impl_witness_table (%Core.import_ref.9c3), @bool.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
@@ -1844,8 +1844,8 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Core.import_ref.602: @UInt.as.EqWith.impl.dc4.%UInt.as.EqWith.impl.Equal.type (%UInt.as.EqWith.impl.Equal.type.4f4) = import_ref Core//prelude/types/uint, loc{{\d+_\d+}}, loaded [symbolic = @UInt.as.EqWith.impl.dc4.%UInt.as.EqWith.impl.Equal (constants.%UInt.as.EqWith.impl.Equal.ea9)]
 // CHECK:STDOUT:   %Core.import_ref.3bd = import_ref Core//prelude/types/uint, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %EqWith.impl_witness_table.a6f = impl_witness_table (%Core.import_ref.602, %Core.import_ref.3bd), @UInt.as.EqWith.impl.dc4 [concrete]
-// CHECK:STDOUT:   %Core.import_ref.69bc: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69bc), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.368: @Int.as.As.impl.4fe.%Int.as.As.impl.Convert.type (%Int.as.As.impl.Convert.type.4c5) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.As.impl.4fe.%Int.as.As.impl.Convert (constants.%Int.as.As.impl.Convert.858)]
 // CHECK:STDOUT:   %As.impl_witness_table.069 = impl_witness_table (%Core.import_ref.368), @Int.as.As.impl.4fe [concrete]
 // CHECK:STDOUT:   %Core.import_ref.dcfa65.1 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
@@ -2392,9 +2392,11 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %.Self.frozen.1de: %Try.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %.Self.frozen.as_type: type = facet_access_type %.Self.frozen.1de [symbolic_self]
 // CHECK:STDOUT:   %Try.assoc_type: type = assoc_entity_type @Try [concrete]
-// CHECK:STDOUT:   %assoc0.de3: %Try.assoc_type = assoc_entity element0, imports.%Core.import_ref.c56 [concrete]
-// CHECK:STDOUT:   %assoc1.f63: %Try.assoc_type = assoc_entity element1, imports.%Core.import_ref.9a9 [concrete]
+// CHECK:STDOUT:   %assoc0.299: %Try.assoc_type = assoc_entity element0, imports.%Core.ContinueType [concrete]
+// CHECK:STDOUT:   %assoc1.26f: %Try.assoc_type = assoc_entity element1, imports.%Core.BreakType [concrete]
+// CHECK:STDOUT:   %rewrite.elem1.e65: type = rewrite_target %.Self.frozen.1de, @Try, element1 [symbolic_self]
 // CHECK:STDOUT:   %.Self.eb5: %Try.type = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem1.a36: type = rewrite_target %.Self.eb5, @Try, element1 [symbolic_self]
 // CHECK:STDOUT:   %v.patt.291: %pattern_type.51d1c4.1 = value_binding_pattern v [symbolic]
 // CHECK:STDOUT:   %pattern_type.b26: type = pattern_type %tuple.type.026b76.1 [symbolic]
 // CHECK:STDOUT:   %.946: %pattern_type.b26 = tuple_pattern (%v.patt.291) [symbolic]
@@ -2422,55 +2424,51 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %MakeMR: %MakeMR.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Discard.type: type = fn_type @Discard [concrete]
 // CHECK:STDOUT:   %Discard: %Discard.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Try.lookup_impl_witness.4b9: <witness> = lookup_impl_witness %.Self.frozen.1de, @Try [symbolic_self]
-// CHECK:STDOUT:   %impl.elem1.623: type = impl_witness_access %Try.lookup_impl_witness.4b9, element1 [symbolic_self]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %Try.lookup_impl_witness.88e: <witness> = lookup_impl_witness %.Self.eb5, @Try [symbolic_self]
-// CHECK:STDOUT:   %impl.elem1.2fc: type = impl_witness_access %Try.lookup_impl_witness.88e, element1 [symbolic_self]
-// CHECK:STDOUT:   %Try_where.type.99d: type = facet_type <@Try where %impl.elem1.2fc = %i32> [concrete]
-// CHECK:STDOUT:   %pattern_type.739: type = pattern_type %Try_where.type.99d [concrete]
-// CHECK:STDOUT:   %R.patt: %pattern_type.739 = symbolic_binding_pattern R, 0 [symbolic]
-// CHECK:STDOUT:   %R: %Try_where.type.99d = symbolic_binding R, 0 [symbolic]
+// CHECK:STDOUT:   %Try_where.type.11b: type = facet_type <@Try where %rewrite.elem1.a36 = %i32> [concrete]
+// CHECK:STDOUT:   %pattern_type.eb3: type = pattern_type %Try_where.type.11b [concrete]
+// CHECK:STDOUT:   %R.patt: %pattern_type.eb3 = symbolic_binding_pattern R, 0 [symbolic]
+// CHECK:STDOUT:   %R: %Try_where.type.11b = symbolic_binding R, 0 [symbolic]
 // CHECK:STDOUT:   %R.as_type: type = facet_access_type %R [symbolic]
-// CHECK:STDOUT:   %pattern_type.4ea: type = pattern_type %R.as_type [symbolic]
-// CHECK:STDOUT:   %r.param_patt: %pattern_type.4ea = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %r.patt: %pattern_type.4ea = wrapper_binding_pattern r, %r.param_patt [symbolic]
-// CHECK:STDOUT:   %.551: Core.Form = init_form %R.as_type [symbolic]
-// CHECK:STDOUT:   %return.param_patt.6d9: %pattern_type.4ea = out_param_pattern [symbolic]
-// CHECK:STDOUT:   %return.patt.41e: %pattern_type.4ea = return_slot_pattern %return.param_patt.6d9, %R.as_type [symbolic]
+// CHECK:STDOUT:   %pattern_type.a42: type = pattern_type %R.as_type [symbolic]
+// CHECK:STDOUT:   %r.param_patt: %pattern_type.a42 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %r.patt: %pattern_type.a42 = wrapper_binding_pattern r, %r.param_patt [symbolic]
+// CHECK:STDOUT:   %.3a1: Core.Form = init_form %R.as_type [symbolic]
+// CHECK:STDOUT:   %return.param_patt.70a: %pattern_type.a42 = out_param_pattern [symbolic]
+// CHECK:STDOUT:   %return.patt.703: %pattern_type.a42 = return_slot_pattern %return.param_patt.70a, %R.as_type [symbolic]
 // CHECK:STDOUT:   %PropagateOnly.type: type = fn_type @PropagateOnly [concrete]
 // CHECK:STDOUT:   %PropagateOnly: %PropagateOnly.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.f49: <witness> = require_complete_type %R.as_type [symbolic]
-// CHECK:STDOUT:   %Try.lookup_impl_witness.afc: <witness> = lookup_impl_witness %R, @Try [symbolic]
-// CHECK:STDOUT:   %Try.facet.ed6: %Try.type = facet_value %R.as_type, (%Try.lookup_impl_witness.afc) [symbolic]
-// CHECK:STDOUT:   %Try.WithSelf.Branch.type.18c: type = fn_type @Try.WithSelf.Branch, @Try.WithSelf(%Try.facet.ed6) [symbolic]
-// CHECK:STDOUT:   %Try.WithSelf.FromBreak.type.bbe: type = fn_type @Try.WithSelf.FromBreak, @Try.WithSelf(%Try.facet.ed6) [symbolic]
-// CHECK:STDOUT:   %impl.elem0.b84: type = impl_witness_access %Try.lookup_impl_witness.afc, element0 [symbolic]
-// CHECK:STDOUT:   %require_complete.a51: <witness> = require_complete_type %impl.elem0.b84 [symbolic]
-// CHECK:STDOUT:   %pattern_type.335: type = pattern_type %impl.elem0.b84 [symbolic]
-// CHECK:STDOUT:   %c.patt: %pattern_type.335 = value_binding_pattern c [symbolic]
-// CHECK:STDOUT:   %.751: type = fn_type_with_self_type %Try.WithSelf.Branch.type.18c, %Try.facet.ed6 [symbolic]
-// CHECK:STDOUT:   %impl.elem2.ba8: %.751 = impl_witness_access %Try.lookup_impl_witness.afc, element2 [symbolic]
-// CHECK:STDOUT:   %ControlFlow.3ca: type = class_type @ControlFlow, @ControlFlow(%impl.elem0.b84, %i32) [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.f4b: <specific function> = specific_impl_function %impl.elem2.ba8, @Try.WithSelf.Branch(%Try.facet.ed6) [symbolic]
+// CHECK:STDOUT:   %require_complete.ea9: <witness> = require_complete_type %R.as_type [symbolic]
+// CHECK:STDOUT:   %Try.lookup_impl_witness.5ab: <witness> = lookup_impl_witness %R, @Try [symbolic]
+// CHECK:STDOUT:   %Try.facet.2cc: %Try.type = facet_value %R.as_type, (%Try.lookup_impl_witness.5ab) [symbolic]
+// CHECK:STDOUT:   %Try.WithSelf.Branch.type.be2: type = fn_type @Try.WithSelf.Branch, @Try.WithSelf(%Try.facet.2cc) [symbolic]
+// CHECK:STDOUT:   %Try.WithSelf.FromBreak.type.6fe: type = fn_type @Try.WithSelf.FromBreak, @Try.WithSelf(%Try.facet.2cc) [symbolic]
+// CHECK:STDOUT:   %impl.elem0.44d: type = impl_witness_access %Try.lookup_impl_witness.5ab, element0 [symbolic]
+// CHECK:STDOUT:   %require_complete.d77: <witness> = require_complete_type %impl.elem0.44d [symbolic]
+// CHECK:STDOUT:   %pattern_type.223: type = pattern_type %impl.elem0.44d [symbolic]
+// CHECK:STDOUT:   %c.patt: %pattern_type.223 = value_binding_pattern c [symbolic]
+// CHECK:STDOUT:   %.17b: type = fn_type_with_self_type %Try.WithSelf.Branch.type.be2, %Try.facet.2cc [symbolic]
+// CHECK:STDOUT:   %impl.elem2.6f9: %.17b = impl_witness_access %Try.lookup_impl_witness.5ab, element2 [symbolic]
+// CHECK:STDOUT:   %ControlFlow.838: type = class_type @ControlFlow, @ControlFlow(%impl.elem0.44d, %i32) [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.8b3: <specific function> = specific_impl_function %impl.elem2.6f9, @Try.WithSelf.Branch(%Try.facet.2cc) [symbolic]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %tuple.type.468: type = tuple_type (%impl.elem0.b84) [symbolic]
+// CHECK:STDOUT:   %tuple.type.053: type = tuple_type (%impl.elem0.44d) [symbolic]
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
-// CHECK:STDOUT:   %.271: type = custom_layout_type {size=0, align=0, .Continue@0: %tuple.type.468, .Break@0: %tuple.type.294} [symbolic]
-// CHECK:STDOUT:   %assoc3: %Try.assoc_type = assoc_entity element3, imports.%Core.import_ref.222 [concrete]
-// CHECK:STDOUT:   %.aec: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type.bbe, %Try.facet.ed6 [symbolic]
-// CHECK:STDOUT:   %impl.elem3.e94: %.aec = impl_witness_access %Try.lookup_impl_witness.afc, element3 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.457: <specific function> = specific_impl_function %impl.elem3.e94, @Try.WithSelf.FromBreak(%Try.facet.ed6) [symbolic]
+// CHECK:STDOUT:   %.d94: type = custom_layout_type {size=0, align=0, .Continue@0: %tuple.type.053, .Break@0: %tuple.type.294} [symbolic]
+// CHECK:STDOUT:   %assoc3: %Try.assoc_type = assoc_entity element3, imports.%Core.FromBreak [concrete]
+// CHECK:STDOUT:   %.2b0: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type.6fe, %Try.facet.2cc [symbolic]
+// CHECK:STDOUT:   %impl.elem3.f91: %.2b0 = impl_witness_access %Try.lookup_impl_witness.5ab, element3 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.d14: <specific function> = specific_impl_function %impl.elem3.f91, @Try.WithSelf.FromBreak(%Try.facet.2cc) [symbolic]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.a73: <witness> = lookup_impl_witness %ControlFlow.3ca, @DestroyImpl [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.68d: <witness> = lookup_impl_witness %ControlFlow.3ca, @SubobjectDestroy [symbolic]
-// CHECK:STDOUT:   %Destroy.facet.f15: %Destroy.type = facet_value %ControlFlow.3ca, (%DestroyImpl.lookup_impl_witness.a73, %SubobjectDestroy.lookup_impl_witness.68d) [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.bc5: <witness> = lookup_impl_witness %ControlFlow.838, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.a8a: <witness> = lookup_impl_witness %ControlFlow.838, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %Destroy.facet.f60: %Destroy.type = facet_value %ControlFlow.838, (%DestroyImpl.lookup_impl_witness.bc5, %SubobjectDestroy.lookup_impl_witness.a8a) [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert.2, @Core.IntLiteral.as.ImplicitAs.impl.0a5(%To.fe9) [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.3dc: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846 = struct_value () [symbolic]
@@ -2494,8 +2492,8 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Try.facet.9f3: %Try.type = facet_value %MyResult.e2e93f.1, (%Try.lookup_impl_witness.54a) [symbolic]
 // CHECK:STDOUT:   %Try.WithSelf.Branch.type.af4: type = fn_type @Try.WithSelf.Branch, @Try.WithSelf(%Try.facet.9f3) [symbolic]
 // CHECK:STDOUT:   %Try.WithSelf.FromBreak.type.897: type = fn_type @Try.WithSelf.FromBreak, @Try.WithSelf(%Try.facet.9f3) [symbolic]
-// CHECK:STDOUT:   %.6267: type = fn_type_with_self_type %Try.WithSelf.Branch.type.af4, %Try.facet.9f3 [symbolic]
-// CHECK:STDOUT:   %impl.elem2.0b2: %.6267 = impl_witness_access %Try.lookup_impl_witness.54a, element2 [symbolic]
+// CHECK:STDOUT:   %.626: type = fn_type_with_self_type %Try.WithSelf.Branch.type.af4, %Try.facet.9f3 [symbolic]
+// CHECK:STDOUT:   %impl.elem2.0b2: %.626 = impl_witness_access %Try.lookup_impl_witness.54a, element2 [symbolic]
 // CHECK:STDOUT:   %impl.elem0.517: type = impl_witness_access %Try.lookup_impl_witness.54a, element0 [symbolic]
 // CHECK:STDOUT:   %impl.elem1.e40: type = impl_witness_access %Try.lookup_impl_witness.54a, element1 [symbolic]
 // CHECK:STDOUT:   %ControlFlow.4a8: type = class_type @ControlFlow, @ControlFlow(%impl.elem0.517, %impl.elem1.e40) [symbolic]
@@ -2583,12 +2581,13 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Core.import_ref.ac4: @Core.IntLiteral.as.ImplicitAs.impl.b0c.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.bad) = import_ref Core//prelude/types/uint, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.b0c.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.9c7)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.9a7 = impl_witness_table (%Core.import_ref.ac4), @Core.IntLiteral.as.ImplicitAs.impl.b0c [concrete]
 // CHECK:STDOUT:   %Core.Try: type = import_ref Core//prelude/try, Try, loaded [concrete = constants.%Try.type]
-// CHECK:STDOUT:   %Core.import_ref.baf: %Try.assoc_type = import_ref Core//prelude/try, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.de3]
-// CHECK:STDOUT:   %Core.import_ref.814: %Try.assoc_type = import_ref Core//prelude/try, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc1.f63]
+// CHECK:STDOUT:   %Core.import_ref.baf: %Try.assoc_type = import_ref Core//prelude/try, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.299]
+// CHECK:STDOUT:   %Core.import_ref.814: %Try.assoc_type = import_ref Core//prelude/try, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc1.26f]
 // CHECK:STDOUT:   %Core.import_ref.0bf: %Try.assoc_type = import_ref Core//prelude/try, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc3]
-// CHECK:STDOUT:   %Core.import_ref.c56: type = import_ref Core//prelude/try, loc{{\d+_\d+}}, loaded [concrete = %ContinueType]
+// CHECK:STDOUT:   %Core.ContinueType: type = import_ref Core//prelude/try, ContinueType, loaded [concrete = %ContinueType]
+// CHECK:STDOUT:   %Core.BreakType: type = import_ref Core//prelude/try, BreakType, loaded [concrete = %BreakType]
+// CHECK:STDOUT:   %Core.FromBreak: @Try.WithSelf.%Try.WithSelf.FromBreak.type (%Try.WithSelf.FromBreak.type.38f) = import_ref Core//prelude/try, FromBreak, loaded [symbolic = @Try.WithSelf.%Try.WithSelf.FromBreak (constants.%Try.WithSelf.FromBreak.b17)]
 // CHECK:STDOUT:   %ContinueType: type = assoc_const_decl @ContinueType [concrete] {}
-// CHECK:STDOUT:   %Core.import_ref.9a9: type = import_ref Core//prelude/try, loc{{\d+_\d+}}, loaded [concrete = %BreakType]
 // CHECK:STDOUT:   %BreakType: type = assoc_const_decl @BreakType [concrete] {}
 // CHECK:STDOUT:   %Core.ControlFlow: %ControlFlow.type = import_ref Core//prelude/try, ControlFlow, loaded [concrete = constants.%ControlFlow.generic]
 // CHECK:STDOUT:   %Core.EqWith: %EqWith.type.f77 = import_ref Core//prelude/operators/comparison, EqWith, loaded [concrete = constants.%EqWith.generic]
@@ -2596,7 +2595,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Core.import_ref.3bd = import_ref Core//prelude/types/uint, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %EqWith.impl_witness_table.a6f = impl_witness_table (%Core.import_ref.602, %Core.import_ref.3bd), @UInt.as.EqWith.impl.dc4 [concrete]
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/types/int, Int, loaded [concrete = constants.%Int.generic]
-// CHECK:STDOUT:   %Core.import_ref.222: @Try.WithSelf.%Try.WithSelf.FromBreak.type (%Try.WithSelf.FromBreak.type.38f) = import_ref Core//prelude/try, loc{{\d+_\d+}}, loaded [symbolic = @Try.WithSelf.%Try.WithSelf.FromBreak (constants.%Try.WithSelf.FromBreak.b17)]
 // CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
 // CHECK:STDOUT:   %Core.SelfDestruct: %SelfDestruct.type = import_ref Core//prelude/destroy, SelfDestruct, loaded [concrete = constants.%SelfDestruct]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
@@ -2627,17 +2625,17 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %PropagateOnly.decl: %PropagateOnly.type = fn_decl @PropagateOnly [concrete = constants.%PropagateOnly] {
-// CHECK:STDOUT:     %R.patt.loc58_19.1: %pattern_type.739 = symbolic_binding_pattern R, 0 [symbolic = %R.patt.loc58_19.2 (constants.%R.patt)]
-// CHECK:STDOUT:     %r.param_patt.loc58_55.1: @PropagateOnly.%pattern_type.loc58 (%pattern_type.4ea) = value_param_pattern [symbolic = %r.param_patt.loc58_55.2 (constants.%r.param_patt)]
-// CHECK:STDOUT:     %r.patt.loc58_55.1: @PropagateOnly.%pattern_type.loc58 (%pattern_type.4ea) = wrapper_binding_pattern r, %r.param_patt.loc58_55.1 [symbolic = %r.patt.loc58_55.2 (constants.%r.patt)]
-// CHECK:STDOUT:     %return.param_patt.loc58_63.1: @PropagateOnly.%pattern_type.loc58 (%pattern_type.4ea) = out_param_pattern [symbolic = %return.param_patt.loc58_63.2 (constants.%return.param_patt.6d9)]
-// CHECK:STDOUT:     %return.patt.loc58_60.1: @PropagateOnly.%pattern_type.loc58 (%pattern_type.4ea) = return_slot_pattern %return.param_patt.loc58_63.1, %.loc58_63.4 [symbolic = %return.patt.loc58_60.2 (constants.%return.patt.41e)]
+// CHECK:STDOUT:     %R.patt.loc58_19.1: %pattern_type.eb3 = symbolic_binding_pattern R, 0 [symbolic = %R.patt.loc58_19.2 (constants.%R.patt)]
+// CHECK:STDOUT:     %r.param_patt.loc58_55.1: @PropagateOnly.%pattern_type.loc58 (%pattern_type.a42) = value_param_pattern [symbolic = %r.param_patt.loc58_55.2 (constants.%r.param_patt)]
+// CHECK:STDOUT:     %r.patt.loc58_55.1: @PropagateOnly.%pattern_type.loc58 (%pattern_type.a42) = wrapper_binding_pattern r, %r.param_patt.loc58_55.1 [symbolic = %r.patt.loc58_55.2 (constants.%r.patt)]
+// CHECK:STDOUT:     %return.param_patt.loc58_63.1: @PropagateOnly.%pattern_type.loc58 (%pattern_type.a42) = out_param_pattern [symbolic = %return.param_patt.loc58_63.2 (constants.%return.param_patt.70a)]
+// CHECK:STDOUT:     %return.patt.loc58_60.1: @PropagateOnly.%pattern_type.loc58 (%pattern_type.a42) = return_slot_pattern %return.param_patt.loc58_63.1, %.loc58_63.4 [symbolic = %return.patt.loc58_60.2 (constants.%return.patt.703)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %R.ref.loc58_63: %Try_where.type.99d = name_ref R, %R.loc58_19.2 [symbolic = %R.loc58_19.1 (constants.%R)]
+// CHECK:STDOUT:     %R.ref.loc58_63: %Try_where.type.11b = name_ref R, %R.loc58_19.2 [symbolic = %R.loc58_19.1 (constants.%R)]
 // CHECK:STDOUT:     %R.as_type.loc58_63: type = facet_access_type %R.ref.loc58_63 [symbolic = %R.as_type.loc58_57.1 (constants.%R.as_type)]
 // CHECK:STDOUT:     %.loc58_63.4: type = converted %R.ref.loc58_63, %R.as_type.loc58_63 [symbolic = %R.as_type.loc58_57.1 (constants.%R.as_type)]
-// CHECK:STDOUT:     %.loc58_63.5: Core.Form = init_form %.loc58_63.4 [symbolic = %.loc58_63.3 (constants.%.551)]
-// CHECK:STDOUT:     %.loc58_30.1: type = splice_block %.loc58_30.2 [concrete = constants.%Try_where.type.99d] {
+// CHECK:STDOUT:     %.loc58_63.5: Core.Form = init_form %.loc58_63.4 [symbolic = %.loc58_63.3 (constants.%.3a1)]
+// CHECK:STDOUT:     %.loc58_30.1: type = splice_block %.loc58_30.2 [concrete = constants.%Try_where.type.11b] {
 // CHECK:STDOUT:       %.Self.frozen.loc58_19: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
 // CHECK:STDOUT:       %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Try.ref: type = name_ref Try, imports.%Core.Try [concrete = constants.%Try.type]
@@ -2646,21 +2644,21 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:       %.Self.ref: %Try.type = name_ref .Self, %.Self.frozen.loc58_30 [symbolic_self = constants.%.Self.frozen.1de]
 // CHECK:STDOUT:       %.Self.as_type: type = facet_access_type %.Self.ref [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %.loc58_36: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type]
-// CHECK:STDOUT:       %BreakType.ref: %Try.assoc_type = name_ref BreakType, imports.%Core.import_ref.814 [concrete = constants.%assoc1.f63]
-// CHECK:STDOUT:       %impl.elem1.loc58_36.1: type = impl_witness_access constants.%Try.lookup_impl_witness.4b9, element1 [symbolic_self = constants.%impl.elem1.623]
+// CHECK:STDOUT:       %BreakType.ref: %Try.assoc_type = name_ref BreakType, imports.%Core.import_ref.814 [concrete = constants.%assoc1.26f]
+// CHECK:STDOUT:       %rewrite.elem1.loc58_36.1: type = rewrite_target constants.%.Self.frozen.1de, @Try, element1 [symbolic_self = constants.%rewrite.elem1.e65]
 // CHECK:STDOUT:       %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %rewrite.loc58_47.1 = requirement_rewrite %impl.elem1.loc58_36.1, %i32 [concrete]
-// CHECK:STDOUT:       %impl.elem1.loc58_36.2: type = impl_witness_access constants.%Try.lookup_impl_witness.88e, element1 [symbolic_self = constants.%impl.elem1.2fc]
-// CHECK:STDOUT:       %rewrite.loc58_47.2 = requirement_rewrite %impl.elem1.loc58_36.2, %i32 [concrete]
-// CHECK:STDOUT:       %.loc58_30.2: type = where_expr [concrete = constants.%Try_where.type.99d] {
+// CHECK:STDOUT:       %rewrite.loc58_47.1 = requirement_rewrite %rewrite.elem1.loc58_36.1, %i32 [concrete]
+// CHECK:STDOUT:       %rewrite.elem1.loc58_36.2: type = rewrite_target constants.%.Self.eb5, @Try, element1 [symbolic_self = constants.%rewrite.elem1.a36]
+// CHECK:STDOUT:       %rewrite.loc58_47.2 = requirement_rewrite %rewrite.elem1.loc58_36.2, %i32 [concrete]
+// CHECK:STDOUT:       %.loc58_30.2: type = where_expr [concrete = constants.%Try_where.type.11b] {
 // CHECK:STDOUT:         %base_facet_type = requirement_base_facet_type %Try.ref [concrete]
-// CHECK:STDOUT:         %rewrite.loc58_47.2 = requirement_rewrite %impl.elem1.loc58_36.2, %i32 [concrete]
+// CHECK:STDOUT:         %rewrite.loc58_47.2 = requirement_rewrite %rewrite.elem1.loc58_36.2, %i32 [concrete]
 // CHECK:STDOUT:       }
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %R.loc58_19.2: %Try_where.type.99d = symbolic_binding R, 0 [symbolic = %R.loc58_19.1 (constants.%R)]
+// CHECK:STDOUT:     %R.loc58_19.2: %Try_where.type.11b = symbolic_binding R, 0 [symbolic = %R.loc58_19.1 (constants.%R)]
 // CHECK:STDOUT:     %r.param: @PropagateOnly.%R.as_type.loc58_57.1 (%R.as_type) = value_param call_param0
 // CHECK:STDOUT:     %.loc58_57.1: type = splice_block %.loc58_57.2 [symbolic = %R.as_type.loc58_57.1 (constants.%R.as_type)] {
-// CHECK:STDOUT:       %R.ref.loc58_57: %Try_where.type.99d = name_ref R, %R.loc58_19.2 [symbolic = %R.loc58_19.1 (constants.%R)]
+// CHECK:STDOUT:       %R.ref.loc58_57: %Try_where.type.11b = name_ref R, %R.loc58_19.2 [symbolic = %R.loc58_19.1 (constants.%R)]
 // CHECK:STDOUT:       %R.as_type.loc58_57.2: type = facet_access_type %R.ref.loc58_57 [symbolic = %R.as_type.loc58_57.1 (constants.%R.as_type)]
 // CHECK:STDOUT:       %.loc58_57.2: type = converted %R.ref.loc58_57, %R.as_type.loc58_57.2 [symbolic = %R.as_type.loc58_57.1 (constants.%R.as_type)]
 // CHECK:STDOUT:     }
@@ -2754,55 +2752,55 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @PropagateOnly(%R.loc58_19.2: %Try_where.type.99d) {
-// CHECK:STDOUT:   %R.patt.loc58_19.2: %pattern_type.739 = symbolic_binding_pattern R, 0 [symbolic = %R.patt.loc58_19.2 (constants.%R.patt)]
-// CHECK:STDOUT:   %R.loc58_19.1: %Try_where.type.99d = symbolic_binding R, 0 [symbolic = %R.loc58_19.1 (constants.%R)]
+// CHECK:STDOUT: generic fn @PropagateOnly(%R.loc58_19.2: %Try_where.type.11b) {
+// CHECK:STDOUT:   %R.patt.loc58_19.2: %pattern_type.eb3 = symbolic_binding_pattern R, 0 [symbolic = %R.patt.loc58_19.2 (constants.%R.patt)]
+// CHECK:STDOUT:   %R.loc58_19.1: %Try_where.type.11b = symbolic_binding R, 0 [symbolic = %R.loc58_19.1 (constants.%R)]
 // CHECK:STDOUT:   %R.as_type.loc58_57.1: type = facet_access_type %R.loc58_19.1 [symbolic = %R.as_type.loc58_57.1 (constants.%R.as_type)]
-// CHECK:STDOUT:   %pattern_type.loc58: type = pattern_type %R.as_type.loc58_57.1 [symbolic = %pattern_type.loc58 (constants.%pattern_type.4ea)]
-// CHECK:STDOUT:   %r.param_patt.loc58_55.2: @PropagateOnly.%pattern_type.loc58 (%pattern_type.4ea) = value_param_pattern [symbolic = %r.param_patt.loc58_55.2 (constants.%r.param_patt)]
-// CHECK:STDOUT:   %r.patt.loc58_55.2: @PropagateOnly.%pattern_type.loc58 (%pattern_type.4ea) = wrapper_binding_pattern r, %r.param_patt.loc58_55.2 [symbolic = %r.patt.loc58_55.2 (constants.%r.patt)]
-// CHECK:STDOUT:   %.loc58_63.3: Core.Form = init_form %R.as_type.loc58_57.1 [symbolic = %.loc58_63.3 (constants.%.551)]
-// CHECK:STDOUT:   %return.param_patt.loc58_63.2: @PropagateOnly.%pattern_type.loc58 (%pattern_type.4ea) = out_param_pattern [symbolic = %return.param_patt.loc58_63.2 (constants.%return.param_patt.6d9)]
-// CHECK:STDOUT:   %return.patt.loc58_60.2: @PropagateOnly.%pattern_type.loc58 (%pattern_type.4ea) = return_slot_pattern %return.param_patt.loc58_63.2, %R.as_type.loc58_57.1 [symbolic = %return.patt.loc58_60.2 (constants.%return.patt.41e)]
+// CHECK:STDOUT:   %pattern_type.loc58: type = pattern_type %R.as_type.loc58_57.1 [symbolic = %pattern_type.loc58 (constants.%pattern_type.a42)]
+// CHECK:STDOUT:   %r.param_patt.loc58_55.2: @PropagateOnly.%pattern_type.loc58 (%pattern_type.a42) = value_param_pattern [symbolic = %r.param_patt.loc58_55.2 (constants.%r.param_patt)]
+// CHECK:STDOUT:   %r.patt.loc58_55.2: @PropagateOnly.%pattern_type.loc58 (%pattern_type.a42) = wrapper_binding_pattern r, %r.param_patt.loc58_55.2 [symbolic = %r.patt.loc58_55.2 (constants.%r.patt)]
+// CHECK:STDOUT:   %.loc58_63.3: Core.Form = init_form %R.as_type.loc58_57.1 [symbolic = %.loc58_63.3 (constants.%.3a1)]
+// CHECK:STDOUT:   %return.param_patt.loc58_63.2: @PropagateOnly.%pattern_type.loc58 (%pattern_type.a42) = out_param_pattern [symbolic = %return.param_patt.loc58_63.2 (constants.%return.param_patt.70a)]
+// CHECK:STDOUT:   %return.patt.loc58_60.2: @PropagateOnly.%pattern_type.loc58 (%pattern_type.a42) = return_slot_pattern %return.param_patt.loc58_63.2, %R.as_type.loc58_57.1 [symbolic = %return.patt.loc58_60.2 (constants.%return.patt.703)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc58: <witness> = require_complete_type %R.as_type.loc58_57.1 [symbolic = %require_complete.loc58 (constants.%require_complete.f49)]
-// CHECK:STDOUT:   %Try.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc58_19.1, @Try [symbolic = %Try.lookup_impl_witness (constants.%Try.lookup_impl_witness.afc)]
-// CHECK:STDOUT:   %impl.elem0.loc59_18.2: type = impl_witness_access %Try.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc59_18.2 (constants.%impl.elem0.b84)]
-// CHECK:STDOUT:   %require_complete.loc59: <witness> = require_complete_type %impl.elem0.loc59_18.2 [symbolic = %require_complete.loc59 (constants.%require_complete.a51)]
-// CHECK:STDOUT:   %pattern_type.loc59: type = pattern_type %impl.elem0.loc59_18.2 [symbolic = %pattern_type.loc59 (constants.%pattern_type.335)]
-// CHECK:STDOUT:   %c.patt.loc59_15.2: @PropagateOnly.%pattern_type.loc59 (%pattern_type.335) = value_binding_pattern c [symbolic = %c.patt.loc59_15.2 (constants.%c.patt)]
-// CHECK:STDOUT:   %Try.facet.loc59_35.4: %Try.type = facet_value %R.as_type.loc58_57.1, (%Try.lookup_impl_witness) [symbolic = %Try.facet.loc59_35.4 (constants.%Try.facet.ed6)]
-// CHECK:STDOUT:   %Try.WithSelf.Branch.type: type = fn_type @Try.WithSelf.Branch, @Try.WithSelf(%Try.facet.loc59_35.4) [symbolic = %Try.WithSelf.Branch.type (constants.%Try.WithSelf.Branch.type.18c)]
-// CHECK:STDOUT:   %.loc59_35.22: type = fn_type_with_self_type %Try.WithSelf.Branch.type, %Try.facet.loc59_35.4 [symbolic = %.loc59_35.22 (constants.%.751)]
-// CHECK:STDOUT:   %impl.elem2.loc59_35.2: @PropagateOnly.%.loc59_35.22 (%.751) = impl_witness_access %Try.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc59_35.2 (constants.%impl.elem2.ba8)]
-// CHECK:STDOUT:   %specific_impl_fn.loc59_35.3: <specific function> = specific_impl_function %impl.elem2.loc59_35.2, @Try.WithSelf.Branch(%Try.facet.loc59_35.4) [symbolic = %specific_impl_fn.loc59_35.3 (constants.%specific_impl_fn.f4b)]
+// CHECK:STDOUT:   %require_complete.loc58: <witness> = require_complete_type %R.as_type.loc58_57.1 [symbolic = %require_complete.loc58 (constants.%require_complete.ea9)]
+// CHECK:STDOUT:   %Try.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc58_19.1, @Try [symbolic = %Try.lookup_impl_witness (constants.%Try.lookup_impl_witness.5ab)]
+// CHECK:STDOUT:   %impl.elem0.loc59_18.2: type = impl_witness_access %Try.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc59_18.2 (constants.%impl.elem0.44d)]
+// CHECK:STDOUT:   %require_complete.loc59: <witness> = require_complete_type %impl.elem0.loc59_18.2 [symbolic = %require_complete.loc59 (constants.%require_complete.d77)]
+// CHECK:STDOUT:   %pattern_type.loc59: type = pattern_type %impl.elem0.loc59_18.2 [symbolic = %pattern_type.loc59 (constants.%pattern_type.223)]
+// CHECK:STDOUT:   %c.patt.loc59_15.2: @PropagateOnly.%pattern_type.loc59 (%pattern_type.223) = value_binding_pattern c [symbolic = %c.patt.loc59_15.2 (constants.%c.patt)]
+// CHECK:STDOUT:   %Try.facet.loc59_35.4: %Try.type = facet_value %R.as_type.loc58_57.1, (%Try.lookup_impl_witness) [symbolic = %Try.facet.loc59_35.4 (constants.%Try.facet.2cc)]
+// CHECK:STDOUT:   %Try.WithSelf.Branch.type: type = fn_type @Try.WithSelf.Branch, @Try.WithSelf(%Try.facet.loc59_35.4) [symbolic = %Try.WithSelf.Branch.type (constants.%Try.WithSelf.Branch.type.be2)]
+// CHECK:STDOUT:   %.loc59_35.22: type = fn_type_with_self_type %Try.WithSelf.Branch.type, %Try.facet.loc59_35.4 [symbolic = %.loc59_35.22 (constants.%.17b)]
+// CHECK:STDOUT:   %impl.elem2.loc59_35.2: @PropagateOnly.%.loc59_35.22 (%.17b) = impl_witness_access %Try.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc59_35.2 (constants.%impl.elem2.6f9)]
+// CHECK:STDOUT:   %specific_impl_fn.loc59_35.3: <specific function> = specific_impl_function %impl.elem2.loc59_35.2, @Try.WithSelf.Branch(%Try.facet.loc59_35.4) [symbolic = %specific_impl_fn.loc59_35.3 (constants.%specific_impl_fn.8b3)]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %tuple.type: type = tuple_type (%impl.elem0.loc59_18.2) [symbolic = %tuple.type (constants.%tuple.type.468)]
-// CHECK:STDOUT:   %.loc59_35.23: type = custom_layout_type {size=0, align=0, .Continue@0: @PropagateOnly.%tuple.type (%tuple.type.468), .Break@0: %tuple.type.294} [symbolic = %.loc59_35.23 (constants.%.271)]
-// CHECK:STDOUT:   %Try.WithSelf.FromBreak.type: type = fn_type @Try.WithSelf.FromBreak, @Try.WithSelf(%Try.facet.loc59_35.4) [symbolic = %Try.WithSelf.FromBreak.type (constants.%Try.WithSelf.FromBreak.type.bbe)]
-// CHECK:STDOUT:   %.loc59_35.24: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type, %Try.facet.loc59_35.4 [symbolic = %.loc59_35.24 (constants.%.aec)]
-// CHECK:STDOUT:   %impl.elem3.loc59_35.2: @PropagateOnly.%.loc59_35.24 (%.aec) = impl_witness_access %Try.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc59_35.2 (constants.%impl.elem3.e94)]
-// CHECK:STDOUT:   %specific_impl_fn.loc59_35.4: <specific function> = specific_impl_function %impl.elem3.loc59_35.2, @Try.WithSelf.FromBreak(%Try.facet.loc59_35.4) [symbolic = %specific_impl_fn.loc59_35.4 (constants.%specific_impl_fn.457)]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %ControlFlow, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.a73)]
-// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %ControlFlow, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness.68d)]
-// CHECK:STDOUT:   %Destroy.facet.loc59_35.5: %Destroy.type = facet_value %ControlFlow, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f15)]
+// CHECK:STDOUT:   %tuple.type: type = tuple_type (%impl.elem0.loc59_18.2) [symbolic = %tuple.type (constants.%tuple.type.053)]
+// CHECK:STDOUT:   %.loc59_35.23: type = custom_layout_type {size=0, align=0, .Continue@0: @PropagateOnly.%tuple.type (%tuple.type.053), .Break@0: %tuple.type.294} [symbolic = %.loc59_35.23 (constants.%.d94)]
+// CHECK:STDOUT:   %Try.WithSelf.FromBreak.type: type = fn_type @Try.WithSelf.FromBreak, @Try.WithSelf(%Try.facet.loc59_35.4) [symbolic = %Try.WithSelf.FromBreak.type (constants.%Try.WithSelf.FromBreak.type.6fe)]
+// CHECK:STDOUT:   %.loc59_35.24: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type, %Try.facet.loc59_35.4 [symbolic = %.loc59_35.24 (constants.%.2b0)]
+// CHECK:STDOUT:   %impl.elem3.loc59_35.2: @PropagateOnly.%.loc59_35.24 (%.2b0) = impl_witness_access %Try.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc59_35.2 (constants.%impl.elem3.f91)]
+// CHECK:STDOUT:   %specific_impl_fn.loc59_35.4: <specific function> = specific_impl_function %impl.elem3.loc59_35.2, @Try.WithSelf.FromBreak(%Try.facet.loc59_35.4) [symbolic = %specific_impl_fn.loc59_35.4 (constants.%specific_impl_fn.d14)]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %ControlFlow, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.bc5)]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %ControlFlow, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness.a8a)]
+// CHECK:STDOUT:   %Destroy.facet.loc59_35.5: %Destroy.type = facet_value %ControlFlow, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f60)]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%r.param: @PropagateOnly.%R.as_type.loc58_57.1 (%R.as_type)) -> out %return.param: @PropagateOnly.%R.as_type.loc58_57.1 (%R.as_type) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %r.ref: @PropagateOnly.%R.as_type.loc58_57.1 (%R.as_type) = name_ref r, %r
-// CHECK:STDOUT:     %impl.elem2.loc59_35.1: @PropagateOnly.%.loc59_35.22 (%.751) = impl_witness_access constants.%Try.lookup_impl_witness.afc, element2 [symbolic = %impl.elem2.loc59_35.2 (constants.%impl.elem2.ba8)]
+// CHECK:STDOUT:     %impl.elem2.loc59_35.1: @PropagateOnly.%.loc59_35.22 (%.17b) = impl_witness_access constants.%Try.lookup_impl_witness.5ab, element2 [symbolic = %impl.elem2.loc59_35.2 (constants.%impl.elem2.6f9)]
 // CHECK:STDOUT:     %bound_method.loc59_35.1: <bound method> = bound_method %r.ref, %impl.elem2.loc59_35.1
-// CHECK:STDOUT:     %Try.facet.loc59_35.1: %Try.type = facet_value constants.%R.as_type, (constants.%Try.lookup_impl_witness.afc) [symbolic = %Try.facet.loc59_35.4 (constants.%Try.facet.ed6)]
-// CHECK:STDOUT:     %.loc59_35.1: %Try.type = converted constants.%R.as_type, %Try.facet.loc59_35.1 [symbolic = %Try.facet.loc59_35.4 (constants.%Try.facet.ed6)]
-// CHECK:STDOUT:     %Try.facet.loc59_35.2: %Try.type = facet_value constants.%R.as_type, (constants.%Try.lookup_impl_witness.afc) [symbolic = %Try.facet.loc59_35.4 (constants.%Try.facet.ed6)]
-// CHECK:STDOUT:     %.loc59_35.2: %Try.type = converted constants.%R.as_type, %Try.facet.loc59_35.2 [symbolic = %Try.facet.loc59_35.4 (constants.%Try.facet.ed6)]
-// CHECK:STDOUT:     %specific_impl_fn.loc59_35.1: <specific function> = specific_impl_function %impl.elem2.loc59_35.1, @Try.WithSelf.Branch(constants.%Try.facet.ed6) [symbolic = %specific_impl_fn.loc59_35.3 (constants.%specific_impl_fn.f4b)]
+// CHECK:STDOUT:     %Try.facet.loc59_35.1: %Try.type = facet_value constants.%R.as_type, (constants.%Try.lookup_impl_witness.5ab) [symbolic = %Try.facet.loc59_35.4 (constants.%Try.facet.2cc)]
+// CHECK:STDOUT:     %.loc59_35.1: %Try.type = converted constants.%R.as_type, %Try.facet.loc59_35.1 [symbolic = %Try.facet.loc59_35.4 (constants.%Try.facet.2cc)]
+// CHECK:STDOUT:     %Try.facet.loc59_35.2: %Try.type = facet_value constants.%R.as_type, (constants.%Try.lookup_impl_witness.5ab) [symbolic = %Try.facet.loc59_35.4 (constants.%Try.facet.2cc)]
+// CHECK:STDOUT:     %.loc59_35.2: %Try.type = converted constants.%R.as_type, %Try.facet.loc59_35.2 [symbolic = %Try.facet.loc59_35.4 (constants.%Try.facet.2cc)]
+// CHECK:STDOUT:     %specific_impl_fn.loc59_35.1: <specific function> = specific_impl_function %impl.elem2.loc59_35.1, @Try.WithSelf.Branch(constants.%Try.facet.2cc) [symbolic = %specific_impl_fn.loc59_35.3 (constants.%specific_impl_fn.8b3)]
 // CHECK:STDOUT:     %bound_method.loc59_35.2: <bound method> = bound_method %r.ref, %specific_impl_fn.loc59_35.1
-// CHECK:STDOUT:     %.loc59_35.3: ref @PropagateOnly.%ControlFlow (%ControlFlow.3ca) = temporary_storage
-// CHECK:STDOUT:     %Try.WithSelf.Branch.call: init @PropagateOnly.%ControlFlow (%ControlFlow.3ca) to %.loc59_35.3 = call %bound_method.loc59_35.2(%r.ref)
-// CHECK:STDOUT:     %.loc59_35.4: ref @PropagateOnly.%ControlFlow (%ControlFlow.3ca) = temporary %.loc59_35.3, %Try.WithSelf.Branch.call
+// CHECK:STDOUT:     %.loc59_35.3: ref @PropagateOnly.%ControlFlow (%ControlFlow.838) = temporary_storage
+// CHECK:STDOUT:     %Try.WithSelf.Branch.call: init @PropagateOnly.%ControlFlow (%ControlFlow.838) to %.loc59_35.3 = call %bound_method.loc59_35.2(%r.ref)
+// CHECK:STDOUT:     %.loc59_35.4: ref @PropagateOnly.%ControlFlow (%ControlFlow.838) = temporary %.loc59_35.3, %Try.WithSelf.Branch.call
 // CHECK:STDOUT:     %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     %impl.elem0.loc59_35.1: %.8e1 = impl_witness_access constants.%ImplicitAs.impl_witness.291, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.761]
 // CHECK:STDOUT:     %bound_method.loc59_35.3: <bound method> = bound_method %int_1, %impl.elem0.loc59_35.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.50f]
@@ -2823,47 +2821,47 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:     if %.loc59_35.10 br !.loc59_35.1 else br !.loc59_35.2
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !.loc59_35.1:
-// CHECK:STDOUT:     %.loc59_35.11: ref @PropagateOnly.%.loc59_35.23 (%.271) = class_element_access %.loc59_35.4, element1
+// CHECK:STDOUT:     %.loc59_35.11: ref @PropagateOnly.%.loc59_35.23 (%.d94) = class_element_access %.loc59_35.4, element1
 // CHECK:STDOUT:     %.loc59_35.12: ref %tuple.type.294 = class_element_access %.loc59_35.11, element1
 // CHECK:STDOUT:     %tuple.elem0.loc59_35.1: ref %i32 = tuple_access %.loc59_35.12, element0
 // CHECK:STDOUT:     %.loc59_35.13: %i32 = acquire_value %tuple.elem0.loc59_35.1
-// CHECK:STDOUT:     %Try.facet.loc59_35.3: %Try.type = facet_value constants.%R.as_type, (constants.%Try.lookup_impl_witness.afc) [symbolic = %Try.facet.loc59_35.4 (constants.%Try.facet.ed6)]
-// CHECK:STDOUT:     %.loc59_35.14: %Try.type = converted constants.%R.as_type, %Try.facet.loc59_35.3 [symbolic = %Try.facet.loc59_35.4 (constants.%Try.facet.ed6)]
-// CHECK:STDOUT:     %impl.elem3.loc59_35.1: @PropagateOnly.%.loc59_35.24 (%.aec) = impl_witness_access constants.%Try.lookup_impl_witness.afc, element3 [symbolic = %impl.elem3.loc59_35.2 (constants.%impl.elem3.e94)]
-// CHECK:STDOUT:     %specific_impl_fn.loc59_35.2: <specific function> = specific_impl_function %impl.elem3.loc59_35.1, @Try.WithSelf.FromBreak(constants.%Try.facet.ed6) [symbolic = %specific_impl_fn.loc59_35.4 (constants.%specific_impl_fn.457)]
+// CHECK:STDOUT:     %Try.facet.loc59_35.3: %Try.type = facet_value constants.%R.as_type, (constants.%Try.lookup_impl_witness.5ab) [symbolic = %Try.facet.loc59_35.4 (constants.%Try.facet.2cc)]
+// CHECK:STDOUT:     %.loc59_35.14: %Try.type = converted constants.%R.as_type, %Try.facet.loc59_35.3 [symbolic = %Try.facet.loc59_35.4 (constants.%Try.facet.2cc)]
+// CHECK:STDOUT:     %impl.elem3.loc59_35.1: @PropagateOnly.%.loc59_35.24 (%.2b0) = impl_witness_access constants.%Try.lookup_impl_witness.5ab, element3 [symbolic = %impl.elem3.loc59_35.2 (constants.%impl.elem3.f91)]
+// CHECK:STDOUT:     %specific_impl_fn.loc59_35.2: <specific function> = specific_impl_function %impl.elem3.loc59_35.1, @Try.WithSelf.FromBreak(constants.%Try.facet.2cc) [symbolic = %specific_impl_fn.loc59_35.4 (constants.%specific_impl_fn.d14)]
 // CHECK:STDOUT:     %.loc58_63.1: ref @PropagateOnly.%R.as_type.loc58_57.1 (%R.as_type) = splice_block %return.param {}
 // CHECK:STDOUT:     %Try.WithSelf.FromBreak.call.loc59: init @PropagateOnly.%R.as_type.loc58_57.1 (%R.as_type) to %.loc58_63.1 = call %specific_impl_fn.loc59_35.2(%.loc59_35.13)
-// CHECK:STDOUT:     %Destroy.facet.loc59_35.1: %Destroy.type = facet_value constants.%ControlFlow.3ca, (constants.%DestroyImpl.lookup_impl_witness.a73, constants.%SubobjectDestroy.lookup_impl_witness.68d) [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f15)]
-// CHECK:STDOUT:     %.loc59_35.15: %Destroy.type = converted constants.%ControlFlow.3ca, %Destroy.facet.loc59_35.1 [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f15)]
-// CHECK:STDOUT:     %Destroy.facet.loc59_35.2: %Destroy.type = facet_value constants.%ControlFlow.3ca, (constants.%DestroyImpl.lookup_impl_witness.a73, constants.%SubobjectDestroy.lookup_impl_witness.68d) [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f15)]
-// CHECK:STDOUT:     %.loc59_35.16: %Destroy.type = converted constants.%ControlFlow.3ca, %Destroy.facet.loc59_35.2 [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f15)]
+// CHECK:STDOUT:     %Destroy.facet.loc59_35.1: %Destroy.type = facet_value constants.%ControlFlow.838, (constants.%DestroyImpl.lookup_impl_witness.bc5, constants.%SubobjectDestroy.lookup_impl_witness.a8a) [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f60)]
+// CHECK:STDOUT:     %.loc59_35.15: %Destroy.type = converted constants.%ControlFlow.838, %Destroy.facet.loc59_35.1 [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f60)]
+// CHECK:STDOUT:     %Destroy.facet.loc59_35.2: %Destroy.type = facet_value constants.%ControlFlow.838, (constants.%DestroyImpl.lookup_impl_witness.bc5, constants.%SubobjectDestroy.lookup_impl_witness.a8a) [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f60)]
+// CHECK:STDOUT:     %.loc59_35.16: %Destroy.type = converted constants.%ControlFlow.838, %Destroy.facet.loc59_35.2 [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f60)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call.loc59_35.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc59_35.4)
 // CHECK:STDOUT:     return %Try.WithSelf.FromBreak.call.loc59 to %return.param
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !.loc59_35.2:
-// CHECK:STDOUT:     %.loc59_35.17: ref @PropagateOnly.%.loc59_35.23 (%.271) = class_element_access %.loc59_35.4, element1
-// CHECK:STDOUT:     %.loc59_35.18: ref @PropagateOnly.%tuple.type (%tuple.type.468) = class_element_access %.loc59_35.17, element0
-// CHECK:STDOUT:     %tuple.elem0.loc59_35.2: ref @PropagateOnly.%impl.elem0.loc59_18.2 (%impl.elem0.b84) = tuple_access %.loc59_35.18, element0
-// CHECK:STDOUT:     %.loc59_35.19: @PropagateOnly.%impl.elem0.loc59_18.2 (%impl.elem0.b84) = acquire_value %tuple.elem0.loc59_35.2
-// CHECK:STDOUT:     %.loc59_18.1: type = splice_block %impl.elem0.loc59_18.1 [symbolic = %impl.elem0.loc59_18.2 (constants.%impl.elem0.b84)] {
-// CHECK:STDOUT:       %R.ref.loc59: %Try_where.type.99d = name_ref R, %R.loc58_19.2 [symbolic = %R.loc58_19.1 (constants.%R)]
+// CHECK:STDOUT:     %.loc59_35.17: ref @PropagateOnly.%.loc59_35.23 (%.d94) = class_element_access %.loc59_35.4, element1
+// CHECK:STDOUT:     %.loc59_35.18: ref @PropagateOnly.%tuple.type (%tuple.type.053) = class_element_access %.loc59_35.17, element0
+// CHECK:STDOUT:     %tuple.elem0.loc59_35.2: ref @PropagateOnly.%impl.elem0.loc59_18.2 (%impl.elem0.44d) = tuple_access %.loc59_35.18, element0
+// CHECK:STDOUT:     %.loc59_35.19: @PropagateOnly.%impl.elem0.loc59_18.2 (%impl.elem0.44d) = acquire_value %tuple.elem0.loc59_35.2
+// CHECK:STDOUT:     %.loc59_18.1: type = splice_block %impl.elem0.loc59_18.1 [symbolic = %impl.elem0.loc59_18.2 (constants.%impl.elem0.44d)] {
+// CHECK:STDOUT:       %R.ref.loc59: %Try_where.type.11b = name_ref R, %R.loc58_19.2 [symbolic = %R.loc58_19.1 (constants.%R)]
 // CHECK:STDOUT:       %R.as_type.loc59: type = facet_access_type %R.ref.loc59 [symbolic = %R.as_type.loc58_57.1 (constants.%R.as_type)]
 // CHECK:STDOUT:       %.loc59_18.2: type = converted %R.ref.loc59, %R.as_type.loc59 [symbolic = %R.as_type.loc58_57.1 (constants.%R.as_type)]
-// CHECK:STDOUT:       %ContinueType.ref: %Try.assoc_type = name_ref ContinueType, imports.%Core.import_ref.baf [concrete = constants.%assoc0.de3]
-// CHECK:STDOUT:       %impl.elem0.loc59_18.1: type = impl_witness_access constants.%Try.lookup_impl_witness.afc, element0 [symbolic = %impl.elem0.loc59_18.2 (constants.%impl.elem0.b84)]
+// CHECK:STDOUT:       %ContinueType.ref: %Try.assoc_type = name_ref ContinueType, imports.%Core.import_ref.baf [concrete = constants.%assoc0.299]
+// CHECK:STDOUT:       %impl.elem0.loc59_18.1: type = impl_witness_access constants.%Try.lookup_impl_witness.5ab, element0 [symbolic = %impl.elem0.loc59_18.2 (constants.%impl.elem0.44d)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %c: @PropagateOnly.%impl.elem0.loc59_18.2 (%impl.elem0.b84) = wrapper_binding c, %.loc59_35.19
+// CHECK:STDOUT:     %c: @PropagateOnly.%impl.elem0.loc59_18.2 (%impl.elem0.44d) = wrapper_binding c, %.loc59_35.19
 // CHECK:STDOUT:     name_binding_decl {
-// CHECK:STDOUT:       %c.patt.loc59_15.1: @PropagateOnly.%pattern_type.loc59 (%pattern_type.335) = value_binding_pattern c [symbolic = %c.patt.loc59_15.2 (constants.%c.patt)]
+// CHECK:STDOUT:       %c.patt.loc59_15.1: @PropagateOnly.%pattern_type.loc59 (%pattern_type.223) = value_binding_pattern c [symbolic = %c.patt.loc59_15.2 (constants.%c.patt)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %R.ref.loc60: %Try_where.type.99d = name_ref R, %R.loc58_19.2 [symbolic = %R.loc58_19.1 (constants.%R)]
+// CHECK:STDOUT:     %R.ref.loc60: %Try_where.type.11b = name_ref R, %R.loc58_19.2 [symbolic = %R.loc58_19.1 (constants.%R)]
 // CHECK:STDOUT:     %R.as_type.loc60: type = facet_access_type %R.ref.loc60 [symbolic = %R.as_type.loc58_57.1 (constants.%R.as_type)]
 // CHECK:STDOUT:     %.loc60_11: type = converted %R.ref.loc60, %R.as_type.loc60 [symbolic = %R.as_type.loc58_57.1 (constants.%R.as_type)]
 // CHECK:STDOUT:     %FromBreak.ref: %Try.assoc_type = name_ref FromBreak, imports.%Core.import_ref.0bf [concrete = constants.%assoc3]
-// CHECK:STDOUT:     %impl.elem3.loc60: @PropagateOnly.%.loc59_35.24 (%.aec) = impl_witness_access constants.%Try.lookup_impl_witness.afc, element3 [symbolic = %impl.elem3.loc59_35.2 (constants.%impl.elem3.e94)]
+// CHECK:STDOUT:     %impl.elem3.loc60: @PropagateOnly.%.loc59_35.24 (%.2b0) = impl_witness_access constants.%Try.lookup_impl_witness.5ab, element3 [symbolic = %impl.elem3.loc59_35.2 (constants.%impl.elem3.f91)]
 // CHECK:STDOUT:     %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:     %specific_impl_fn.loc60: <specific function> = specific_impl_function %impl.elem3.loc60, @Try.WithSelf.FromBreak(constants.%Try.facet.ed6) [symbolic = %specific_impl_fn.loc59_35.4 (constants.%specific_impl_fn.457)]
+// CHECK:STDOUT:     %specific_impl_fn.loc60: <specific function> = specific_impl_function %impl.elem3.loc60, @Try.WithSelf.FromBreak(constants.%Try.facet.2cc) [symbolic = %specific_impl_fn.loc59_35.4 (constants.%specific_impl_fn.d14)]
 // CHECK:STDOUT:     %.loc58_63.2: ref @PropagateOnly.%R.as_type.loc58_57.1 (%R.as_type) = splice_block %return.param {}
 // CHECK:STDOUT:     %impl.elem0.loc60: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
 // CHECK:STDOUT:     %bound_method.loc60_22.1: <bound method> = bound_method %int_0, %impl.elem0.loc60 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.ef6]
@@ -2873,10 +2871,10 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:     %.loc60_22.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc60 [concrete = constants.%int_0.753]
 // CHECK:STDOUT:     %.loc60_22.2: %i32 = converted %int_0, %.loc60_22.1 [concrete = constants.%int_0.753]
 // CHECK:STDOUT:     %Try.WithSelf.FromBreak.call.loc60: init @PropagateOnly.%R.as_type.loc58_57.1 (%R.as_type) to %.loc58_63.2 = call %specific_impl_fn.loc60(%.loc60_22.2)
-// CHECK:STDOUT:     %Destroy.facet.loc59_35.3: %Destroy.type = facet_value constants.%ControlFlow.3ca, (constants.%DestroyImpl.lookup_impl_witness.a73, constants.%SubobjectDestroy.lookup_impl_witness.68d) [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f15)]
-// CHECK:STDOUT:     %.loc59_35.20: %Destroy.type = converted constants.%ControlFlow.3ca, %Destroy.facet.loc59_35.3 [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f15)]
-// CHECK:STDOUT:     %Destroy.facet.loc59_35.4: %Destroy.type = facet_value constants.%ControlFlow.3ca, (constants.%DestroyImpl.lookup_impl_witness.a73, constants.%SubobjectDestroy.lookup_impl_witness.68d) [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f15)]
-// CHECK:STDOUT:     %.loc59_35.21: %Destroy.type = converted constants.%ControlFlow.3ca, %Destroy.facet.loc59_35.4 [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f15)]
+// CHECK:STDOUT:     %Destroy.facet.loc59_35.3: %Destroy.type = facet_value constants.%ControlFlow.838, (constants.%DestroyImpl.lookup_impl_witness.bc5, constants.%SubobjectDestroy.lookup_impl_witness.a8a) [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f60)]
+// CHECK:STDOUT:     %.loc59_35.20: %Destroy.type = converted constants.%ControlFlow.838, %Destroy.facet.loc59_35.3 [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f60)]
+// CHECK:STDOUT:     %Destroy.facet.loc59_35.4: %Destroy.type = facet_value constants.%ControlFlow.838, (constants.%DestroyImpl.lookup_impl_witness.bc5, constants.%SubobjectDestroy.lookup_impl_witness.a8a) [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f60)]
+// CHECK:STDOUT:     %.loc59_35.21: %Destroy.type = converted constants.%ControlFlow.838, %Destroy.facet.loc59_35.4 [symbolic = %Destroy.facet.loc59_35.5 (constants.%Destroy.facet.f60)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call.loc59_35.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc59_35.4)
 // CHECK:STDOUT:     return %Try.WithSelf.FromBreak.call.loc60 to %return.param
@@ -2905,8 +2903,8 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Try.lookup_impl_witness: <witness> = lookup_impl_witness %MyResult.loc66_55.1, @Try [symbolic = %Try.lookup_impl_witness (constants.%Try.lookup_impl_witness.54a)]
 // CHECK:STDOUT:   %Try.facet.loc82_13.4: %Try.type = facet_value %MyResult.loc66_55.1, (%Try.lookup_impl_witness) [symbolic = %Try.facet.loc82_13.4 (constants.%Try.facet.9f3)]
 // CHECK:STDOUT:   %Try.WithSelf.Branch.type: type = fn_type @Try.WithSelf.Branch, @Try.WithSelf(%Try.facet.loc82_13.4) [symbolic = %Try.WithSelf.Branch.type (constants.%Try.WithSelf.Branch.type.af4)]
-// CHECK:STDOUT:   %.loc82_13.22: type = fn_type_with_self_type %Try.WithSelf.Branch.type, %Try.facet.loc82_13.4 [symbolic = %.loc82_13.22 (constants.%.6267)]
-// CHECK:STDOUT:   %impl.elem2.loc82_13.2: @PropagateChoice.%.loc82_13.22 (%.6267) = impl_witness_access %Try.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc82_13.2 (constants.%impl.elem2.0b2)]
+// CHECK:STDOUT:   %.loc82_13.22: type = fn_type_with_self_type %Try.WithSelf.Branch.type, %Try.facet.loc82_13.4 [symbolic = %.loc82_13.22 (constants.%.626)]
+// CHECK:STDOUT:   %impl.elem2.loc82_13.2: @PropagateChoice.%.loc82_13.22 (%.626) = impl_witness_access %Try.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc82_13.2 (constants.%impl.elem2.0b2)]
 // CHECK:STDOUT:   %specific_impl_fn.loc82_13.3: <specific function> = specific_impl_function %impl.elem2.loc82_13.2, @Try.WithSelf.Branch(%Try.facet.loc82_13.4) [symbolic = %specific_impl_fn.loc82_13.3 (constants.%specific_impl_fn.20b)]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %tuple.type.loc82_13.1: type = tuple_type (%impl.elem0.1) [symbolic = %tuple.type.loc82_13.1 (constants.%tuple.type.168)]
@@ -2931,7 +2929,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %Discard.ref: %Discard.type = name_ref Discard, file.%Discard.decl [concrete = constants.%Discard]
 // CHECK:STDOUT:     %mr.ref: @PropagateChoice.%MyResult.loc66_55.1 (%MyResult.e2e93f.1) = name_ref mr, %mr
-// CHECK:STDOUT:     %impl.elem2.loc82_13.1: @PropagateChoice.%.loc82_13.22 (%.6267) = impl_witness_access constants.%Try.lookup_impl_witness.54a, element2 [symbolic = %impl.elem2.loc82_13.2 (constants.%impl.elem2.0b2)]
+// CHECK:STDOUT:     %impl.elem2.loc82_13.1: @PropagateChoice.%.loc82_13.22 (%.626) = impl_witness_access constants.%Try.lookup_impl_witness.54a, element2 [symbolic = %impl.elem2.loc82_13.2 (constants.%impl.elem2.0b2)]
 // CHECK:STDOUT:     %bound_method.loc82_13.1: <bound method> = bound_method %mr.ref, %impl.elem2.loc82_13.1
 // CHECK:STDOUT:     %Try.facet.loc82_13.1: %Try.type = facet_value constants.%MyResult.e2e93f.1, (constants.%Try.lookup_impl_witness.54a) [symbolic = %Try.facet.loc82_13.4 (constants.%Try.facet.9f3)]
 // CHECK:STDOUT:     %.loc82_13.1: %Try.type = converted constants.%MyResult.e2e93f.1, %Try.facet.loc82_13.1 [symbolic = %Try.facet.loc82_13.4 (constants.%Try.facet.9f3)]
@@ -3214,12 +3212,12 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %R.patt.loc58_19.2 => constants.%R.patt
 // CHECK:STDOUT:   %R.loc58_19.1 => constants.%R
 // CHECK:STDOUT:   %R.as_type.loc58_57.1 => constants.%R.as_type
-// CHECK:STDOUT:   %pattern_type.loc58 => constants.%pattern_type.4ea
+// CHECK:STDOUT:   %pattern_type.loc58 => constants.%pattern_type.a42
 // CHECK:STDOUT:   %r.param_patt.loc58_55.2 => constants.%r.param_patt
 // CHECK:STDOUT:   %r.patt.loc58_55.2 => constants.%r.patt
-// CHECK:STDOUT:   %.loc58_63.3 => constants.%.551
-// CHECK:STDOUT:   %return.param_patt.loc58_63.2 => constants.%return.param_patt.6d9
-// CHECK:STDOUT:   %return.patt.loc58_60.2 => constants.%return.patt.41e
+// CHECK:STDOUT:   %.loc58_63.3 => constants.%.3a1
+// CHECK:STDOUT:   %return.param_patt.loc58_63.2 => constants.%return.param_patt.70a
+// CHECK:STDOUT:   %return.patt.loc58_60.2 => constants.%return.patt.703
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @PropagateChoice(constants.%T.67d, constants.%E) {
@@ -3680,10 +3678,10 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.specific_fn.1d6: <specific function> = specific_function %UInt.as.EqWith.impl.Equal.c2c, @UInt.as.EqWith.impl.Equal.1(%int_1.5b8, %int_1.5b8) [concrete]
 // CHECK:STDOUT:   %bound_method.1d9: <bound method> = bound_method %int_1.5c2, %UInt.as.EqWith.impl.Equal.specific_fn.1d6 [concrete]
 // CHECK:STDOUT:   %.cb5: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type.301, %Try.facet.305 [concrete]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.11: type = fn_type @SubobjectDestroy.WithSelf.Op.loc31_41.3 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.11: %SubobjectDestroy.WithSelf.Op.type.6870fd.11 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.11: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.11), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %MyResult, (%DestroyImpl.impl_witness.369, %custom_witness.b80ef6.11) [concrete]
 // CHECK:STDOUT:   %AddWith.type.4f7: type = facet_type <@AddWith, @AddWith(Core.IntLiteral)> [concrete]
 // CHECK:STDOUT:   %U.4e4: %ImplicitAs.type.2af437.1 = symbolic_binding U, 1 [symbolic]

@@ -94,9 +94,9 @@ import Cpp library "ambiguous_base.h";
 fn ConvertEToA(p: Cpp.E*) -> Cpp.A* {
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_base.carbon:[[@LINE+23]]:3
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ━━━━┳━━━━
-  // CHECK:STDERR:        ·       ┗━━┫ error: cannot implicitly convert expression of type `E*` to `Cpp.A*`
-  // CHECK:STDERR:        ·          ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ━┳━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: cannot implicitly convert expression of type `Cpp.E*` to `Cpp.A*`
+  // CHECK:STDERR:        ·       ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   // CHECK:STDERR: ->     ╭─┤ <no location>

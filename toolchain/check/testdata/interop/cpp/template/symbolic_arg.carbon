@@ -840,13 +840,13 @@ import Cpp library "box.h";
 fn F[template T: type](v: T) -> Cpp.Box(T) {
   // CHECK:STDERR:        ╭─┤ fail_todo_returned_var_specialization.carbon:[[@LINE+13]]:19
   // CHECK:STDERR:        │ fn F[template T: type](v: T) -> Cpp.Box(T) {
-  // CHECK:STDERR:        ·                                 ─────┬────
-  // CHECK:STDERR:        ·                                      ╰──┤ return type of function is `Box(T)`
-  // CHECK:STDERR:        ·                                         │ [ReturnTypeHereNote]
+  // CHECK:STDERR:        ·                                 ────┬─────
+  // CHECK:STDERR:        ·                                     ╰──┤ return type of function is `Cpp.Box(T)`
+  // CHECK:STDERR:        ·                                        │ [ReturnTypeHereNote]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   returned var r: Cpp.Box(T) = Cpp.MakeBox(v);
   // CHECK:STDERR:        ·                   ┳━━━━━━━━━
-  // CHECK:STDERR:        ·                   ┗━━┫ error: type `Box(T)` of `returned var` does not match
+  // CHECK:STDERR:        ·                   ┗━━┫ error: type `Cpp.Box(T)` of `returned var` does not match
   // CHECK:STDERR:        ·                      ┃        return type of enclosing function
   // CHECK:STDERR:        ·                      ┃        [ReturnedVarWrongType]
   // CHECK:STDERR:        ╰────
@@ -972,7 +972,7 @@ fn F(... each x: i32) -> i32 {
 // CHECK:STDOUT:   %DefaultOrUnformed.facet.9dd: %DefaultOrUnformed.type = facet_value %Box, (%DefaultOrUnformed.impl_witness.37a) [concrete]
 // CHECK:STDOUT:   %DefaultOrUnformed.WithSelf.Op.type.891: type = fn_type @DefaultOrUnformed.WithSelf.Op, @DefaultOrUnformed.WithSelf(%DefaultOrUnformed.facet.9dd) [concrete]
 // CHECK:STDOUT:   %DefaultOrUnformed.assoc_type: type = assoc_entity_type @DefaultOrUnformed [concrete]
-// CHECK:STDOUT:   %assoc0.bf8: %DefaultOrUnformed.assoc_type = assoc_entity element0, imports.%Core.import_ref.e09 [concrete]
+// CHECK:STDOUT:   %assoc0.5f2: %DefaultOrUnformed.assoc_type = assoc_entity element0, imports.%Core.Op.a28 [concrete]
 // CHECK:STDOUT:   %.0f4: type = fn_type_with_self_type %DefaultOrUnformed.WithSelf.Op.type.891, %DefaultOrUnformed.facet.9dd [concrete]
 // CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.type.586: type = fn_type @T.as_type.as.DefaultOrUnformed.impl.Op.1, @T.as_type.as.DefaultOrUnformed.impl.b5c(%Default.facet.294) [concrete]
 // CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.3a2: %T.as_type.as.DefaultOrUnformed.impl.Op.type.586 = struct_value () [concrete]
@@ -980,7 +980,7 @@ fn F(... each x: i32) -> i32 {
 // CHECK:STDOUT:     %.6ab: %.0f4 = splice_block %impl.elem0.23e [concrete = %T.as_type.as.DefaultOrUnformed.impl.Op.3a2] {
 // CHECK:STDOUT:       %as_type.34e: type = facet_access_type %DefaultOrUnformed.facet.9dd [concrete = %Box]
 // CHECK:STDOUT:       %.1fb: type = converted %DefaultOrUnformed.facet.9dd, %as_type.34e [concrete = %Box]
-// CHECK:STDOUT:       %Op.ref: %DefaultOrUnformed.assoc_type = name_ref Op, imports.%Core.import_ref.f0d [concrete = %assoc0.bf8]
+// CHECK:STDOUT:       %Op.ref: %DefaultOrUnformed.assoc_type = name_ref Op, imports.%Core.import_ref.f0d [concrete = %assoc0.5f2]
 // CHECK:STDOUT:       %impl.elem0.23e: %.0f4 = impl_witness_access %DefaultOrUnformed.impl_witness.37a, element0 [concrete = %T.as_type.as.DefaultOrUnformed.impl.Op.3a2]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -1069,7 +1069,7 @@ fn F(... each x: i32) -> i32 {
 // CHECK:STDOUT:   %Box.cpp_destructor: %Box.cpp_destructor.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.fe1: <witness> = custom_witness (%Box.cpp_destructor), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.8a2: %SubobjectDestroy.type = facet_value %Box, (%custom_witness.fe1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.d31: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.8a2) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.d31: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.8a2) [concrete]
 // CHECK:STDOUT:   %Destroy.facet.36c768.1: %Destroy.type = facet_value %Box, (%DestroyImpl.impl_witness.d31, %custom_witness.fe1) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.13: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.df0: init %empty_tuple.type = splice_block %SelfDestruct.call {
@@ -1093,17 +1093,17 @@ fn F(... each x: i32) -> i32 {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Box.template: %Box.type = struct_value () [concrete = constants.%Box.template]
-// CHECK:STDOUT:   %Core.import_ref.f0d: %DefaultOrUnformed.assoc_type = import_ref Core//prelude/default, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.bf8]
+// CHECK:STDOUT:   %Core.import_ref.f0d: %DefaultOrUnformed.assoc_type = import_ref Core//prelude/default, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.5f2]
+// CHECK:STDOUT:   %Core.Op.a28: @DefaultOrUnformed.WithSelf.%DefaultOrUnformed.WithSelf.Op.type (%DefaultOrUnformed.WithSelf.Op.type.47f) = import_ref Core//prelude/default, Op, loaded [symbolic = @DefaultOrUnformed.WithSelf.%DefaultOrUnformed.WithSelf.Op (constants.%DefaultOrUnformed.WithSelf.Op.3e9)]
 // CHECK:STDOUT:   %Box.decl: type = class_decl @Box [concrete = constants.%Box] {} {}
 // CHECK:STDOUT:   %Core.import_ref.32d: @T.as_type.as.DefaultOrUnformed.impl.b5c.%T.as_type.as.DefaultOrUnformed.impl.Op.type (%T.as_type.as.DefaultOrUnformed.impl.Op.type.885) = import_ref Core//prelude/default, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DefaultOrUnformed.impl.b5c.%T.as_type.as.DefaultOrUnformed.impl.Op (constants.%T.as_type.as.DefaultOrUnformed.impl.Op.74e)]
 // CHECK:STDOUT:   %DefaultOrUnformed.impl_witness_table.242 = impl_witness_table (%Core.import_ref.32d), @T.as_type.as.DefaultOrUnformed.impl.b5c [concrete]
-// CHECK:STDOUT:   %Core.import_ref.e09: @DefaultOrUnformed.WithSelf.%DefaultOrUnformed.WithSelf.Op.type (%DefaultOrUnformed.WithSelf.Op.type.47f) = import_ref Core//prelude/default, loc{{\d+_\d+}}, loaded [symbolic = @DefaultOrUnformed.WithSelf.%DefaultOrUnformed.WithSelf.Op (constants.%DefaultOrUnformed.WithSelf.Op.3e9)]
 // CHECK:STDOUT:   %Core.import_ref.a175: @Int.as.AssignWith.impl.7b7.%Int.as.AssignWith.impl.Op.type (%Int.as.AssignWith.impl.Op.type.a8b) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AssignWith.impl.7b7.%Int.as.AssignWith.impl.Op (constants.%Int.as.AssignWith.impl.Op.4bb)]
 // CHECK:STDOUT:   %AssignWith.impl_witness_table.db3 = impl_witness_table (%Core.import_ref.a175), @Int.as.AssignWith.impl.7b7 [concrete]
 // CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1170,7 +1170,7 @@ fn F(... each x: i32) -> i32 {
 // CHECK:STDOUT:   %.loc9_11.6: type = type_of_inst %tuple.elem0.loc9 [template = %.loc9_11.6 (constants.%.1db)]
 // CHECK:STDOUT:   %.loc9_11.7: @F.%.loc9_11.6 (%.1db) = splice_inst %tuple.elem0.loc9 [template = %.loc9_11.7 (constants.%.f42)]
 // CHECK:STDOUT:   %require_complete.loc9: <witness> = require_complete_type %.loc9_11.6 [template = %require_complete.loc9 (constants.%require_complete.2fe)]
-// CHECK:STDOUT:   %.loc9_11.8: <instruction> = convert_to_category_action %.loc9_11.2, element9 [template]
+// CHECK:STDOUT:   %.loc9_11.8: <instruction> = convert_to_category_action %.loc9_11.2, discarded [template]
 // CHECK:STDOUT:   %.loc9_11.9: @F.%.loc9_11.6 (%.1db) = splice_inst %.loc9_11.8 [template = %.loc9_11.9 (constants.%.9b7)]
 // CHECK:STDOUT:   %.loc9_11.10: <instruction> = destroy_temporaries_action (%.loc9_11.8, %value.loc9), invalid [template]
 // CHECK:STDOUT:   %.loc9_11.11: %empty_tuple.type = splice_inst %.loc9_11.10 [template = %.loc9_11.11 (constants.%.4d6)]

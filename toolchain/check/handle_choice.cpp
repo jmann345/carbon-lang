@@ -363,7 +363,7 @@ static auto InitializeElementInPlace(Context& context, SemIR::LocId loc_id,
                "Storage might not dominate initializer");
   PendingBlock target_block(&context);
   return Convert(context, loc_id, value_id,
-                 {.kind = ConversionTarget::InPlaceInitializing,
+                 {.kind = ConversionTarget::Kind::InPlaceInitializing,
                   .type_id = context.insts().Get(storage_id).type_id(),
                   .storage_id = storage_id,
                   .storage_access_block = &target_block});
@@ -718,8 +718,8 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
         add_error_binding();
         break;
       }
-      auto param_type_id =
-          SemIR::ExtractScrutineeType(context.sem_ir(), pattern_type_id);
+      auto param_type_id = SemIR::ExtractExpectedScrutineeType(context.sem_ir(),
+                                                               pattern_type_id);
       if (TypeContainsChoice(context, param_type_id, class_id)) {
         reject("choice alternative payload with Self-dependent type");
         break;

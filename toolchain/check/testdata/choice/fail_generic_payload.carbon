@@ -40,12 +40,25 @@ choice P(T: type) {
 }
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_not_trivial_in_specific.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        ╭─┤ fail_not_trivial_in_specific.carbon:[[@LINE+27]]:3
   // CHECK:STDERR: ->     │   var p: P(C);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `P(C)` into type implementing
   // CHECK:STDERR:        ·      ┃        `Core.DefaultOrUnformed`
   // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_not_trivial_in_specific.carbon:[[@LINE+19]]:3
+  // CHECK:STDERR: ->     │   var p: P(C);
+  // CHECK:STDERR:        ·   ━━┳━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `P(C)` into type implementing `Core.Destroy`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
+  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
+  // CHECK:STDERR:        ·    ──────┬─────
+  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_not_trivial_in_specific.carbon:[[@LINE+6]]:7

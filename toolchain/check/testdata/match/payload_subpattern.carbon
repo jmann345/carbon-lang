@@ -248,7 +248,7 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %r.ref: %IntResult = name_ref r, %r
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_42 in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_42 [concrete] in {
 // CHECK:STDOUT:       %int_42: Core.IntLiteral = int_value 42 [concrete = constants.%int_42.20e]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc11_19.1: %pattern_type.adb = tuple_pattern (%expr_patt) [concrete = constants.%.ed5]
@@ -467,7 +467,7 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %s.ref: %Shape = name_ref s, %s
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_1 in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_1 [concrete] in {
 // CHECK:STDOUT:       %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %b.patt: %pattern_type.d94 = value_binding_pattern b [concrete = constants.%b.patt.094]
@@ -726,10 +726,10 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %s.ref: %Shape = name_ref s, %s
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc13_16: %pattern_type.dc0 = expr_pattern %int_1.loc13_16 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc13_16: %pattern_type.dc0 = expr_pattern %int_1.loc13_16 [concrete] in {
 // CHECK:STDOUT:       %int_1.loc13_16: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %expr_patt.loc13_19: %pattern_type.dc0 = expr_pattern %int_2 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc13_19: %pattern_type.dc0 = expr_pattern %int_2 [concrete] in {
 // CHECK:STDOUT:       %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc13_20: %pattern_type.82e = tuple_pattern (%expr_patt.loc13_16, %expr_patt.loc13_19) [concrete = constants.%.0e9]
@@ -872,7 +872,7 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc14:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc15: %pattern_type.6e5 = expr_pattern %Dot.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc15: %pattern_type.6e5 = expr_pattern %Dot.ref [concrete] in {
 // CHECK:STDOUT:       %Dot.ref: %Shape = name_ref Dot, @Shape.%Dot [concrete = constants.%Shape.val]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -1081,7 +1081,7 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %r.ref: %IntResult = name_ref r, %r
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_42 in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_42 [concrete] in {
 // CHECK:STDOUT:       %int_42: Core.IntLiteral = int_value 42 [concrete = constants.%int_42.20e]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc13_19.1: %pattern_type.adb = tuple_pattern (%expr_patt) [concrete = constants.%.ed5]
@@ -1328,7 +1328,7 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %v.ref: %Boxed = name_ref v, %v
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_7 in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.dc0 = expr_pattern %int_7 [concrete] in {
 // CHECK:STDOUT:       %int_7: Core.IntLiteral = int_value 7 [concrete = constants.%int_7.29f]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc13_16.3: %pattern_type.adb = tuple_pattern (%expr_patt) [concrete = constants.%.820]

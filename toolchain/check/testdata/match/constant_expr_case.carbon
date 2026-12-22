@@ -167,7 +167,7 @@ fn F(x: i32) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %x.ref: %i32 = name_ref x, %x
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc22: %pattern_type.dc0 = expr_pattern %.loc22_12.5 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc22: %pattern_type.dc0 = expr_pattern %.loc22_12.5 [concrete] in {
 // CHECK:STDOUT:       %int_2.loc22: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
 // CHECK:STDOUT:       %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3]
 // CHECK:STDOUT:       %impl.elem1.loc22: %.40d = impl_witness_access constants.%AddWith.impl_witness, element1 [concrete = constants.%Core.IntLiteral.as.AddWith.impl.Op]
@@ -219,7 +219,7 @@ fn F(x: i32) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc22:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc23: %pattern_type.dc0 = expr_pattern %.loc23_10.5 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc23: %pattern_type.dc0 = expr_pattern %.loc23_10.5 [concrete] in {
 // CHECK:STDOUT:       %int_4.loc23_12: Core.IntLiteral = int_value 4 [concrete = constants.%int_4]
 // CHECK:STDOUT:       %int_4.loc23_16: Core.IntLiteral = int_value 4 [concrete = constants.%int_4]
 // CHECK:STDOUT:       %impl.elem1.loc23_14: %.697 = impl_witness_access constants.%MulWith.impl_witness, element1 [concrete = constants.%Core.IntLiteral.as.MulWith.impl.Op]

@@ -303,7 +303,7 @@ fn Classify(s: Signal) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %f.ref: %Flag = name_ref f, %f
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc13: %pattern_type.5bc = expr_pattern %Off.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc13: %pattern_type.5bc = expr_pattern %Off.ref [concrete] in {
 // CHECK:STDOUT:       %Off.ref: %Flag = name_ref Off, @Flag.%Off [concrete = constants.%Flag.val.865]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -339,7 +339,7 @@ fn Classify(s: Signal) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc13:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc14: %pattern_type.5bc = expr_pattern %On.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc14: %pattern_type.5bc = expr_pattern %On.ref [concrete] in {
 // CHECK:STDOUT:       %On.ref: %Flag = name_ref On, @Flag.%On [concrete = constants.%Flag.val.df6]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -672,7 +672,7 @@ fn Classify(s: Signal) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc14:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.e14 = expr_pattern %Failure.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.e14 = expr_pattern %Failure.ref [concrete] in {
 // CHECK:STDOUT:       %Failure.ref: %IntResult = name_ref Failure, @IntResult.%Failure [concrete = constants.%IntResult.val]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -1139,7 +1139,7 @@ fn Classify(s: Signal) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc15:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.e14 = expr_pattern %Failure.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.e14 = expr_pattern %Failure.ref [concrete] in {
 // CHECK:STDOUT:       %Failure.ref: %IntResult = name_ref Failure, @IntResult.%Failure [concrete = constants.%IntResult.val]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -1381,7 +1381,7 @@ fn Classify(s: Signal) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc12:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc13: %pattern_type.1de = expr_pattern %Stop.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc13: %pattern_type.1de = expr_pattern %Stop.ref [concrete] in {
 // CHECK:STDOUT:       %Stop.ref: %Signal = name_ref Stop, imports.%Main.import_ref.83c [concrete = constants.%Signal.val.a10]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -1417,7 +1417,7 @@ fn Classify(s: Signal) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc13:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc14: %pattern_type.1de = expr_pattern %Wait.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc14: %pattern_type.1de = expr_pattern %Wait.ref [concrete] in {
 // CHECK:STDOUT:       %Wait.ref: %Signal = name_ref Wait, imports.%Main.import_ref.6ff [concrete = constants.%Signal.val.0f4]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

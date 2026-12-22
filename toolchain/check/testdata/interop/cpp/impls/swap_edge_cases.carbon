@@ -179,7 +179,7 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   %Swap.WithSelf.Op.type.d96: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
 // CHECK:STDOUT:   %Swap.WithSelf.Op.c3d: %Swap.WithSelf.Op.type.d96 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Swap.assoc_type: type = assoc_entity_type @Swap [concrete]
-// CHECK:STDOUT:   %assoc0: %Swap.assoc_type = assoc_entity element0, imports.%Core.import_ref.aa0 [concrete]
+// CHECK:STDOUT:   %assoc0: %Swap.assoc_type = assoc_entity element0, imports.%Core.Op [concrete]
 // CHECK:STDOUT:   %swap.type: type = fn_type @swap [concrete]
 // CHECK:STDOUT:   %swap: %swap.type = struct_value () [concrete]
 // CHECK:STDOUT:   %swap__carbon_thunk.type: type = fn_type @swap__carbon_thunk [concrete]
@@ -202,7 +202,7 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/parts/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT:   %Core.Swap: type = import_ref Core//prelude/parts/swap, Swap, loaded [concrete = constants.%Swap.type]
 // CHECK:STDOUT:   %Core.import_ref.3de: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %Core.import_ref.aa0: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.d96) = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.c3d)]
+// CHECK:STDOUT:   %Core.Op: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.d96) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.c3d)]
 // CHECK:STDOUT:   %swap.decl: %swap.type = fn_decl @swap [concrete = constants.%swap] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -246,7 +246,7 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   %Swap.WithSelf.Op.type.d96: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
 // CHECK:STDOUT:   %Swap.WithSelf.Op.c3d: %Swap.WithSelf.Op.type.d96 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Swap.assoc_type: type = assoc_entity_type @Swap [concrete]
-// CHECK:STDOUT:   %assoc0: %Swap.assoc_type = assoc_entity element0, imports.%Core.import_ref.aa0 [concrete]
+// CHECK:STDOUT:   %assoc0: %Swap.assoc_type = assoc_entity element0, imports.%Core.Op [concrete]
 // CHECK:STDOUT:   %swap.type: type = fn_type @swap [concrete]
 // CHECK:STDOUT:   %swap: %swap.type = struct_value () [concrete]
 // CHECK:STDOUT:   %swap__carbon_thunk.type: type = fn_type @swap__carbon_thunk [concrete]
@@ -267,7 +267,7 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Swap: type = import_ref Core//prelude/parts/swap, Swap, loaded [concrete = constants.%Swap.type]
 // CHECK:STDOUT:   %Core.import_ref.3de: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %Core.import_ref.aa0: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.d96) = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.c3d)]
+// CHECK:STDOUT:   %Core.Op: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.d96) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.c3d)]
 // CHECK:STDOUT:   %swap.decl: %swap.type = fn_decl @swap [concrete = constants.%swap] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {

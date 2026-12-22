@@ -241,7 +241,7 @@ fn G() {
 // CHECK:STDOUT:   %.loc9_7.6: type = type_of_inst %tuple.elem0 [template = %.loc9_7.6 (constants.%.1db)]
 // CHECK:STDOUT:   %.loc9_7.7: @F.%.loc9_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc9_7.7 (constants.%.f42)]
 // CHECK:STDOUT:   %require_complete.loc9: <witness> = require_complete_type %.loc9_7.6 [template = %require_complete.loc9 (constants.%require_complete.2fe)]
-// CHECK:STDOUT:   %.loc9_7.8: <instruction> = convert_to_category_action %.loc9_7.2, element9 [template]
+// CHECK:STDOUT:   %.loc9_7.8: <instruction> = convert_to_category_action %.loc9_7.2, discarded [template]
 // CHECK:STDOUT:   %.loc9_7.9: @F.%.loc9_7.6 (%.1db) = splice_inst %.loc9_7.8 [template = %.loc9_7.9 (constants.%.9b7)]
 // CHECK:STDOUT:   %.loc9_7.10: <instruction> = destroy_temporaries_action (%.loc9_7.8, %x), invalid [template]
 // CHECK:STDOUT:   %.loc9_7.11: %empty_tuple.type = splice_inst %.loc9_7.10 [template = %.loc9_7.11 (constants.%.4f0)]

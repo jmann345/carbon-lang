@@ -86,78 +86,49 @@ base class Z {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN1X1fEv(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #0 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !75
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !55
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_Cf.Z.Main(ptr %self) #1 !dbg !33 {
+// CHECK:STDOUT: define void @_Cf.Z.Main(ptr %self) #1 !dbg !35 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !36
+// CHECK:STDOUT:   ret void, !dbg !38
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_Cf:thunk:X.Cpp:Z.Main"(ptr %self) #2 !dbg !38 {
+// CHECK:STDOUT: define weak_odr void @"_Cf:thunk:X.Cpp:Z.Main"(ptr %self) #2 !dbg !40 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_Cf.Z.Main(ptr %self), !dbg !41
-// CHECK:STDOUT:   ret void, !dbg !41
+// CHECK:STDOUT:   call void @_Cf.Z.Main(ptr %self), !dbg !43
+// CHECK:STDOUT:   ret void, !dbg !43
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Z.Main"(ptr %self) #2 !dbg !43 {
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Z.Main"(ptr %self) #2 !dbg !45 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ff24853a526ad6af(ptr %self), !dbg !45
-// CHECK:STDOUT:   ret void, !dbg !45
+// CHECK:STDOUT:   ret void, !dbg !47
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.4a337be25b689bd9:core.SubobjectDestroy.Core"(ptr %self) #1 !dbg !47 {
+// CHECK:STDOUT: define linkonce_odr void @"_Cf:cpp_thunk.Z.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self) #3 !dbg !49 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc4_14.1.base = getelementptr inbounds nuw { [16 x i8] }, ptr %self, i32 0, i32 0, !dbg !49
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5d1f4d5634dc3faa(ptr %.loc4_14.1.base), !dbg !49
-// CHECK:STDOUT:   ret void, !dbg !49
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.680f7fa3ef86df7a:core.SubobjectDestroy.Core"(ptr %self) #1 !dbg !51 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc4_14.1.base = getelementptr inbounds nuw { [16 x i8] }, ptr %self, i32 0, i32 0, !dbg !53
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5d1f4d5634dc3faa(ptr %.loc4_14.1.base), !dbg !53
-// CHECK:STDOUT:   ret void, !dbg !53
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_Cf__carbon_thunk.Z.Main(ptr noundef nonnull align 8 dereferenceable(8) %self) #3 !dbg !55 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_Cf.Z.Main(ptr %self), !dbg !57
-// CHECK:STDOUT:   ret void, !dbg !57
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ff24853a526ad6af(ptr %t) #1 !dbg !59 {
-// CHECK:STDOUT:   call void @"_COp.680f7fa3ef86df7a:core.SubobjectDestroy.Core"(ptr %t), !dbg !63
-// CHECK:STDOUT:   ret void, !dbg !64
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.5d1f4d5634dc3faa(ptr %t) #1 !dbg !66 {
-// CHECK:STDOUT:   ret void, !dbg !71
+// CHECK:STDOUT:   call void @_Cf.Z.Main(ptr %self), !dbg !51
+// CHECK:STDOUT:   ret void, !dbg !51
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal void @_ZN6Carbon4Main1Z1fEv(ptr noundef nonnull align 8 dereferenceable(12) %this) unnamed_addr #4 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !77
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !57
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_Cf__carbon_thunk.Z.Main(ptr noundef nonnull align 8 dereferenceable(8) %this1)
+// CHECK:STDOUT:   call void @"_Cf:cpp_thunk.Z.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @_ZN1X1fEv, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.5d1f4d5634dc3faa, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #1 = { nounwind }
@@ -165,7 +136,7 @@ base class Z {
 // CHECK:STDOUT: attributes #3 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #4 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!28}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!30}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3, !4, !5, !11, !12}
 // CHECK:STDOUT: !llvm.errno.tbaa = !{!10}
 // CHECK:STDOUT:
@@ -180,48 +151,30 @@ base class Z {
 // CHECK:STDOUT: !10 = !{!9, !8, i64 0}
 // CHECK:STDOUT: !11 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !12 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !19 = !DIFile(filename: "min_prelude/parts/destroy.carbon", directory: "")
-// CHECK:STDOUT: !27 = !DIFile(filename: "base.carbon", directory: "")
-// CHECK:STDOUT: !28 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !27, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !30 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
-// CHECK:STDOUT: !31 = !{null, !30}
-// CHECK:STDOUT: !32 = !DISubroutineType(types: !31)
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "f", linkageName: "_Cf.Z.Main", scope: null, file: !27, line: 6, type: !32, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !37)
-// CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !30)
-// CHECK:STDOUT: !36 = !DILocation(line: 6, column: 3, scope: !33)
-// CHECK:STDOUT: !37 = !{!34}
-// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "f", linkageName: "_Cf:thunk:X.Cpp:Z.Main", scope: null, file: !27, line: 6, type: !32, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !42)
-// CHECK:STDOUT: !39 = !DILocalVariable(arg: 1, scope: !38, type: !30)
-// CHECK:STDOUT: !41 = !DILocation(line: 6, column: 3, scope: !38)
-// CHECK:STDOUT: !42 = !{!39}
-// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Z.Main", scope: null, file: !27, line: 4, type: !32, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !46)
-// CHECK:STDOUT: !44 = !DILocalVariable(arg: 1, scope: !43, type: !30)
-// CHECK:STDOUT: !45 = !DILocation(line: 4, column: 1, scope: !43)
-// CHECK:STDOUT: !46 = !{!44}
-// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "Op", linkageName: "_COp.4a337be25b689bd9:core.SubobjectDestroy.Core", scope: null, file: !27, line: 4, type: !32, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !50)
-// CHECK:STDOUT: !48 = !DILocalVariable(arg: 1, scope: !47, type: !30)
-// CHECK:STDOUT: !49 = !DILocation(line: 4, column: 1, scope: !47)
-// CHECK:STDOUT: !50 = !{!48}
-// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "Op", linkageName: "_COp.680f7fa3ef86df7a:core.SubobjectDestroy.Core", scope: null, file: !27, line: 4, type: !32, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !54)
-// CHECK:STDOUT: !52 = !DILocalVariable(arg: 1, scope: !51, type: !30)
-// CHECK:STDOUT: !53 = !DILocation(line: 4, column: 1, scope: !51)
-// CHECK:STDOUT: !54 = !{!52}
-// CHECK:STDOUT: !55 = distinct !DISubprogram(name: "f__carbon_thunk", linkageName: "_Cf__carbon_thunk.Z.Main", scope: null, file: !27, line: 6, type: !32, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !58)
-// CHECK:STDOUT: !56 = !DILocalVariable(arg: 1, scope: !55, type: !30)
-// CHECK:STDOUT: !57 = !DILocation(line: 6, column: 3, scope: !55)
-// CHECK:STDOUT: !58 = !{!56}
-// CHECK:STDOUT: !59 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ff24853a526ad6af", scope: null, file: !19, line: 32, type: !32, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !65)
-// CHECK:STDOUT: !60 = !DILocalVariable(arg: 1, scope: !59, type: !30)
-// CHECK:STDOUT: !63 = !DILocation(line: 34, column: 5, scope: !59)
-// CHECK:STDOUT: !64 = !DILocation(line: 32, column: 1, scope: !59)
-// CHECK:STDOUT: !65 = !{!60}
-// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.5d1f4d5634dc3faa", scope: null, file: !19, line: 32, type: !32, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !72)
-// CHECK:STDOUT: !67 = !DILocalVariable(arg: 1, scope: !66, type: !30)
-// CHECK:STDOUT: !71 = !DILocation(line: 32, column: 1, scope: !66)
-// CHECK:STDOUT: !72 = !{!67}
-// CHECK:STDOUT: !73 = !{!"any pointer", !7, i64 0}
-// CHECK:STDOUT: !74 = !{!"p1 _ZTS1X", !73, i64 0}
-// CHECK:STDOUT: !75 = !{!74, !74, i64 0}
-// CHECK:STDOUT: !76 = !{!"p1 _ZTSN6Carbon4Main1ZE", !73, i64 0}
-// CHECK:STDOUT: !77 = !{!76, !76, i64 0}
+// CHECK:STDOUT: !29 = !DIFile(filename: "base.carbon", directory: "")
+// CHECK:STDOUT: !30 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !29, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !32 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !33 = !{null, !32}
+// CHECK:STDOUT: !34 = !DISubroutineType(types: !33)
+// CHECK:STDOUT: !35 = distinct !DISubprogram(name: "f", linkageName: "_Cf.Z.Main", scope: null, file: !29, line: 6, type: !34, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !39)
+// CHECK:STDOUT: !36 = !DILocalVariable(arg: 1, scope: !35, type: !32)
+// CHECK:STDOUT: !38 = !DILocation(line: 6, column: 3, scope: !35)
+// CHECK:STDOUT: !39 = !{!36}
+// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "f", linkageName: "_Cf:thunk:X.Cpp:Z.Main", scope: null, file: !29, line: 6, type: !34, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !44)
+// CHECK:STDOUT: !41 = !DILocalVariable(arg: 1, scope: !40, type: !32)
+// CHECK:STDOUT: !43 = !DILocation(line: 6, column: 3, scope: !40)
+// CHECK:STDOUT: !44 = !{!41}
+// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Z.Main", scope: null, file: !29, line: 4, type: !34, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !48)
+// CHECK:STDOUT: !46 = !DILocalVariable(arg: 1, scope: !45, type: !32)
+// CHECK:STDOUT: !47 = !DILocation(line: 4, column: 1, scope: !45)
+// CHECK:STDOUT: !48 = !{!46}
+// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "f", linkageName: "_Cf:cpp_thunk.Z.Main", scope: null, file: !29, line: 6, type: !34, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !52)
+// CHECK:STDOUT: !50 = !DILocalVariable(arg: 1, scope: !49, type: !32)
+// CHECK:STDOUT: !51 = !DILocation(line: 6, column: 3, scope: !49)
+// CHECK:STDOUT: !52 = !{!50}
+// CHECK:STDOUT: !53 = !{!"any pointer", !7, i64 0}
+// CHECK:STDOUT: !54 = !{!"p1 _ZTS1X", !53, i64 0}
+// CHECK:STDOUT: !55 = !{!54, !54, i64 0}
+// CHECK:STDOUT: !56 = !{!"p1 _ZTSN6Carbon4Main1ZE", !53, i64 0}
+// CHECK:STDOUT: !57 = !{!56, !56, i64 0}
 // CHECK:STDOUT:

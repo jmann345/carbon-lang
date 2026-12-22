@@ -486,13 +486,10 @@ fn UseLater() -> i32 { return F(true); }
 
 library "[[@TEST_NAME]]";
 
-// A `self` declared in the implicit parameter list is diagnosed, and the error
-// recovery of `FindSelfPattern` still treats it as `self`, although it is not
-// one of the explicit parameters a bound receiver is counted against. With a
-// bound receiver, member 0's defaults then outnumber its explicit parameters
-// after the receiver, and its ordinary call would abort for every argument
-// count (W-363), so the set rejects it by its arity: `c.M(true)` selects
-// member 1, and no member accepts `c.M()`.
+// A `self` declared in the implicit parameter list is diagnosed and does not
+// make a method, so member 0 takes no bound receiver, whatever its defaults
+// (W-363), and nothing more is said about the members disagreeing on `self`:
+// `c.M(true)` selects member 1, and no member accepts `c.M()`.
 class C {
   var v: i32;
   // CHECK:STDERR:        ╭─┤ fail_implicit_self_with_default.carbon:[[@LINE+8]]:17
@@ -509,9 +506,9 @@ class C {
 
 // CHECK:STDERR:        ╭─┤ fail_implicit_self_with_default.carbon:[[@LINE+17]]:30
 // CHECK:STDERR:        │   overload fn M[self: Self](y: i32 = 2) -> i32 { return self.v + y; }
-// CHECK:STDERR:        ·   ───────────────────────┬──────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ candidate takes a different number of arguments
-// CHECK:STDERR:        ·                             │ [OverloadCandidateRejected]
+// CHECK:STDERR:        ·   ────┬─────────────────────────────────────────
+// CHECK:STDERR:        ·       ╰──┤ candidate is not an instance method, but the call provides a receiver
+// CHECK:STDERR:        ·          │ [OverloadCandidateRejected]
 // CHECK:STDERR:        │   overload fn M(self, unused b: bool) -> i32 { return self.v; }
 // CHECK:STDERR:        ·   ──────────────────────┬─────────────────────
 // CHECK:STDERR:        ·                         ╰──┤ candidate takes a different number of arguments

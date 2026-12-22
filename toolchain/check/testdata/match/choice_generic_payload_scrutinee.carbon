@@ -484,7 +484,7 @@ fn Call() -> i32 {
 // CHECK:STDOUT:   %p.ref: %ptr.46f = name_ref p, %p
 // CHECK:STDOUT:   %.loc14: ref %P.627 = deref %p.ref
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.698 = expr_pattern %Neither.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.698 = expr_pattern %Neither.ref [concrete] in {
 // CHECK:STDOUT:       %.loc15_10.2: %P.627 = specific_constant @P.%Neither, @P(constants.%i64) [concrete = constants.%P.val.859]
 // CHECK:STDOUT:       %Neither.ref: %P.627 = name_ref Neither, %.loc15_10.2 [concrete = constants.%P.val.859]
 // CHECK:STDOUT:     }
@@ -737,7 +737,7 @@ fn Call() -> i32 {
 // CHECK:STDOUT:   %g.global_ref: %P.627 = global_ref imports.%Main.g
 // CHECK:STDOUT:   %g.ref: %P.627 = name_ref g, %g.global_ref
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.698 = expr_pattern %Neither.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.698 = expr_pattern %Neither.ref [concrete] in {
 // CHECK:STDOUT:       %.loc16_10.2: %P.627 = specific_constant imports.%Main.import_ref.6b5, @P(constants.%i64) [concrete = constants.%P.val.859]
 // CHECK:STDOUT:       %Neither.ref: %P.627 = name_ref Neither, %.loc16_10.2 [concrete = constants.%P.val.859]
 // CHECK:STDOUT:     }
@@ -889,7 +889,7 @@ fn Call() -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %gc.ref: %P.627 = name_ref gc, imports.%Main.gc [concrete = constants.%P.val.859]
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.698 = expr_pattern %Neither.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.698 = expr_pattern %Neither.ref [concrete] in {
 // CHECK:STDOUT:       %.loc13_10.2: %P.627 = specific_constant imports.%Main.import_ref.6b5, @P(constants.%i64) [concrete = constants.%P.val.859]
 // CHECK:STDOUT:       %Neither.ref: %P.627 = name_ref Neither, %.loc13_10.2 [concrete = constants.%P.val.859]
 // CHECK:STDOUT:     }
@@ -1255,7 +1255,7 @@ fn Call() -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %p.ref: %P.6d4 = name_ref p, %p
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.94f = expr_pattern %Neither.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.94f = expr_pattern %Neither.ref [concrete] in {
 // CHECK:STDOUT:       %.loc13_10.2: %P.6d4 = specific_constant @P.%Neither, @P(constants.%i32) [concrete = constants.%P.val.37c]
 // CHECK:STDOUT:       %Neither.ref: %P.6d4 = name_ref Neither, %.loc13_10.2 [concrete = constants.%P.val.37c]
 // CHECK:STDOUT:     }

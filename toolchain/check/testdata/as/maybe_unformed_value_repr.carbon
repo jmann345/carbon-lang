@@ -57,7 +57,7 @@ fn Unwrap[T: Core.Copy & Core.Destroy](m: Core.MaybeUnformed(T)) -> T {
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f: %SubobjectDestroy.WithSelf.Op.type.687 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.b4b: %SubobjectDestroy.type = facet_value bool, (%custom_witness.b80) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.198: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b4b) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.198: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b4b) [concrete]
 // CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value bool, (%custom_witness.b80, %DestroyImpl.impl_witness.198) [concrete]
 // CHECK:STDOUT:   %MaybeUnformed.f07: type = class_type @MaybeUnformed, @MaybeUnformed(%Destroy.facet) [concrete]
 // CHECK:STDOUT:   %pattern_type.65a: type = pattern_type %MaybeUnformed.f07 [concrete]
@@ -88,7 +88,7 @@ fn Unwrap[T: Core.Copy & Core.Destroy](m: Core.MaybeUnformed(T)) -> T {
 // CHECK:STDOUT:   %Core.MaybeUnformed: %MaybeUnformed.type = import_ref Core//prelude/types/maybe_unformed, MaybeUnformed, loaded [concrete = constants.%MaybeUnformed.generic]
 // CHECK:STDOUT:   %Core.Bool: type = import_ref Core//prelude/types/bool, Bool, loaded [concrete = bool]
 // CHECK:STDOUT:   %Core.import_ref.480 = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.480), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.480), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT:   %Core.import_ref.9c3: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
 // CHECK:STDOUT:   %Copy.impl_witness_table.296 = impl_witness_table (%Core.import_ref.9c3), @bool.as.Copy.impl [concrete]
@@ -157,7 +157,7 @@ fn Unwrap[T: Core.Copy & Core.Destroy](m: Core.MaybeUnformed(T)) -> T {
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.825: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.6dc: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.825) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.6dc: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.825) [concrete]
 // CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %i32, (%custom_witness.b80ef6.2, %DestroyImpl.impl_witness.6dc) [concrete]
 // CHECK:STDOUT:   %MaybeUnformed.c4e: type = class_type @MaybeUnformed, @MaybeUnformed(%Destroy.facet) [concrete]
 // CHECK:STDOUT:   %pattern_type.f3a: type = pattern_type %MaybeUnformed.c4e [concrete]
@@ -195,7 +195,7 @@ fn Unwrap[T: Core.Copy & Core.Destroy](m: Core.MaybeUnformed(T)) -> T {
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
@@ -267,9 +267,9 @@ fn Unwrap[T: Core.Copy & Core.Destroy](m: Core.MaybeUnformed(T)) -> T {
 // CHECK:STDOUT:   %MaybeUnformed.type: type = parameterized_class_name_type @MaybeUnformed [concrete]
 // CHECK:STDOUT:   %MaybeUnformed.generic: %MaybeUnformed.type = struct_value () [concrete]
 // CHECK:STDOUT:   %T.as_type.e84: type = facet_access_type %T.ee8 [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %T.ee8, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.d74: <witness> = lookup_impl_witness %T.ee8, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %T.ee8, @SubobjectDestroy [symbolic]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %T.as_type.e84, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic]
+// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %T.as_type.e84, (%DestroyImpl.lookup_impl_witness.d74, %SubobjectDestroy.lookup_impl_witness) [symbolic]
 // CHECK:STDOUT:   %MaybeUnformed.d32: type = class_type @MaybeUnformed, @MaybeUnformed(%Destroy.facet) [symbolic]
 // CHECK:STDOUT:   %pattern_type.acf: type = pattern_type %MaybeUnformed.d32 [symbolic]
 // CHECK:STDOUT:   %m.param_patt: %pattern_type.acf = value_param_pattern [symbolic]
@@ -339,7 +339,7 @@ fn Unwrap[T: Core.Copy & Core.Destroy](m: Core.MaybeUnformed(T)) -> T {
 // CHECK:STDOUT:       %MaybeUnformed.ref: %MaybeUnformed.type = name_ref MaybeUnformed, imports.%Core.MaybeUnformed [concrete = constants.%MaybeUnformed.generic]
 // CHECK:STDOUT:       %T.ref.loc5_62: %facet_type.130 = name_ref T, %T.loc5_12.2 [symbolic = %T.loc5_12.1 (constants.%T.ee8)]
 // CHECK:STDOUT:       %T.as_type.loc5_63.2: type = facet_access_type %T.ref.loc5_62 [symbolic = %T.as_type.loc5_63.1 (constants.%T.as_type.e84)]
-// CHECK:STDOUT:       %Destroy.facet.loc5_63.2: %Destroy.type = facet_value %T.as_type.loc5_63.2, (constants.%DestroyImpl.lookup_impl_witness, constants.%SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc5_63.1 (constants.%Destroy.facet)]
+// CHECK:STDOUT:       %Destroy.facet.loc5_63.2: %Destroy.type = facet_value %T.as_type.loc5_63.2, (constants.%DestroyImpl.lookup_impl_witness.d74, constants.%SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc5_63.1 (constants.%Destroy.facet)]
 // CHECK:STDOUT:       %.loc5_63.2: %Destroy.type = converted %T.ref.loc5_62, %Destroy.facet.loc5_63.2 [symbolic = %Destroy.facet.loc5_63.1 (constants.%Destroy.facet)]
 // CHECK:STDOUT:       %MaybeUnformed.loc5_63.2: type = class_type @MaybeUnformed, @MaybeUnformed(constants.%Destroy.facet) [symbolic = %MaybeUnformed.loc5_63.1 (constants.%MaybeUnformed.d32)]
 // CHECK:STDOUT:     }
@@ -353,7 +353,7 @@ fn Unwrap[T: Core.Copy & Core.Destroy](m: Core.MaybeUnformed(T)) -> T {
 // CHECK:STDOUT:   %T.patt.loc5_12.2: %pattern_type.fd4 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc5_12.2 (constants.%T.patt.d65)]
 // CHECK:STDOUT:   %T.loc5_12.1: %facet_type.130 = symbolic_binding T, 0 [symbolic = %T.loc5_12.1 (constants.%T.ee8)]
 // CHECK:STDOUT:   %T.as_type.loc5_63.1: type = facet_access_type %T.loc5_12.1 [symbolic = %T.as_type.loc5_63.1 (constants.%T.as_type.e84)]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc5_12.1, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness)]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc5_12.1, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.d74)]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc5_12.1, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness)]
 // CHECK:STDOUT:   %Destroy.facet.loc5_63.1: %Destroy.type = facet_value %T.as_type.loc5_63.1, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc5_63.1 (constants.%Destroy.facet)]
 // CHECK:STDOUT:   %MaybeUnformed.loc5_63.1: type = class_type @MaybeUnformed, @MaybeUnformed(%Destroy.facet.loc5_63.1) [symbolic = %MaybeUnformed.loc5_63.1 (constants.%MaybeUnformed.d32)]
@@ -401,7 +401,7 @@ fn Unwrap[T: Core.Copy & Core.Destroy](m: Core.MaybeUnformed(T)) -> T {
 // CHECK:STDOUT:   %T.patt.loc5_12.2 => constants.%T.patt.d65
 // CHECK:STDOUT:   %T.loc5_12.1 => constants.%T.ee8
 // CHECK:STDOUT:   %T.as_type.loc5_63.1 => constants.%T.as_type.e84
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness => constants.%DestroyImpl.lookup_impl_witness
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness => constants.%DestroyImpl.lookup_impl_witness.d74
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness => constants.%SubobjectDestroy.lookup_impl_witness
 // CHECK:STDOUT:   %Destroy.facet.loc5_63.1 => constants.%Destroy.facet
 // CHECK:STDOUT:   %MaybeUnformed.loc5_63.1 => constants.%MaybeUnformed.d32

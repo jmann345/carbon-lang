@@ -732,7 +732,7 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %f.ref: %Flag = name_ref f, %f
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc18: %pattern_type.5bc = expr_pattern %Off.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc18: %pattern_type.5bc = expr_pattern %Off.ref [concrete] in {
 // CHECK:STDOUT:       %Off.ref: %Flag = name_ref Off, @Flag.%Off [concrete = constants.%Flag.val.865]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -768,7 +768,7 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc18:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc19: %pattern_type.5bc = expr_pattern %On.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc19: %pattern_type.5bc = expr_pattern %On.ref [concrete] in {
 // CHECK:STDOUT:       %On.ref: %Flag = name_ref On, @Flag.%On [concrete = constants.%Flag.val.df6]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

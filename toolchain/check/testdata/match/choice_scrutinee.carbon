@@ -313,7 +313,7 @@ fn IsOn(f: Flag) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %s.ref: %Signal = name_ref s, %s
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc15: %pattern_type.1de = expr_pattern %Stop.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc15: %pattern_type.1de = expr_pattern %Stop.ref [concrete] in {
 // CHECK:STDOUT:       %Stop.ref: %Signal = name_ref Stop, @Signal.%Stop [concrete = constants.%Signal.val.a10]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -349,7 +349,7 @@ fn IsOn(f: Flag) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc15:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc16: %pattern_type.1de = expr_pattern %Wait.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc16: %pattern_type.1de = expr_pattern %Wait.ref [concrete] in {
 // CHECK:STDOUT:       %Wait.ref: %Signal = name_ref Wait, @Signal.%Wait [concrete = constants.%Signal.val.0f4]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -572,7 +572,7 @@ fn IsOn(f: Flag) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %f.ref: %Flag = name_ref f, %f
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.5bc = expr_pattern %On.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.5bc = expr_pattern %On.ref [concrete] in {
 // CHECK:STDOUT:       %On.ref: %Flag = name_ref On, @Flag.%On [concrete = constants.%Flag.val.865]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

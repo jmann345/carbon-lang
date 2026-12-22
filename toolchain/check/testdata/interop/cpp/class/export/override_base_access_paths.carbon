@@ -79,8 +79,8 @@ base class Z {
   // CHECK:STDERR:        ╭─┤ fail_override_ambiguous_base_returns_value.carbon:[[@LINE+8]]:16
   // CHECK:STDERR: ->     │   extend base: Cpp.Y;
   // CHECK:STDERR:        ·                ┳━━━━
-  // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `Y`; base type must be an
-  // CHECK:STDERR:        ·                   ┃        `abstract` or `base` class
+  // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `Cpp.Y`; base type must be
+  // CHECK:STDERR:        ·                   ┃        an `abstract` or `base` class
   // CHECK:STDERR:        ·                   ┃        [BaseIsFinal]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

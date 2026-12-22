@@ -22,7 +22,7 @@ fn C(s: Core.StringBuf) {
   // CHECK:STDERR: ->     │   var unused t: Core.StringBuf = s;
   // CHECK:STDERR:        ·                                  ┳
   // CHECK:STDERR:        ·                                  ┗━━┫ error: cannot copy value of type
-  // CHECK:STDERR:        ·                                     ┃        `StringBuf`
+  // CHECK:STDERR:        ·                                     ┃        `Core.StringBuf`
   // CHECK:STDERR:        ·                                     ┃        [CopyOfUncopyableType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -38,7 +38,7 @@ fn R() -> Core.StringBuf {
   // CHECK:STDERR:        ╭─┤ fail_return_var.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return s;
   // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `StringBuf`
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `Core.StringBuf`
   // CHECK:STDERR:        ·             ┃        [CopyOfUncopyableType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

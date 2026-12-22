@@ -435,7 +435,7 @@ fn G() {
 // CHECK:STDOUT:   %.loc10_11.3: <instruction> = compound_member_access_action %x.ref, %n.ref [template]
 // CHECK:STDOUT:   %.loc10_11.4: type = type_of_inst %.loc10_11.3 [template = %.loc10_11.4 (constants.%.8cb)]
 // CHECK:STDOUT:   %.loc10_11.5: @F.%.loc10_11.4 (%.8cb) = splice_inst %.loc10_11.3 [template = %.loc10_11.5 (constants.%.c23)]
-// CHECK:STDOUT:   %.loc10_17.3: <instruction> = convert_action %.loc10_11.2, constants.%i32, element10 [template]
+// CHECK:STDOUT:   %.loc10_17.3: <instruction> = convert_action %.loc10_11.2, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc10_17.4: %i32 = splice_inst %.loc10_17.3 [template = %.loc10_17.4 (constants.%.25d)]
 // CHECK:STDOUT:   %.loc10_17.5: <instruction> = destroy_temporaries_action (%.loc10_17.3, %.loc10_11.3), invalid [template]
 // CHECK:STDOUT:   %.loc10_17.6: %empty_tuple.type = splice_inst %.loc10_17.5 [template = %.loc10_17.6 (constants.%.848)]

@@ -1176,7 +1176,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %.loc23_30.5: type = type_of_inst %.loc23_30.4 [template = %.loc23_30.5 (constants.%.4dd)]
 // CHECK:STDOUT:   %.loc23_30.6: @F.%.loc23_30.5 (%.4dd) = splice_inst %.loc23_30.4 [template = %.loc23_30.6 (constants.%.269)]
 // CHECK:STDOUT:   %require_complete.loc23_30: <witness> = require_complete_type %.loc23_30.5 [template = %require_complete.loc23_30 (constants.%require_complete.150)]
-// CHECK:STDOUT:   %.loc23_30.7: <instruction> = convert_to_category_action %.loc23_30.2, element9 [template]
+// CHECK:STDOUT:   %.loc23_30.7: <instruction> = convert_to_category_action %.loc23_30.2, discarded [template]
 // CHECK:STDOUT:   %.loc23_30.8: @F.%.loc23_30.5 (%.4dd) = splice_inst %.loc23_30.7 [template = %.loc23_30.8 (constants.%.00b)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%u.param: @F.%U.loc22_16.1 (%U.67d), %x.param: @F.%pack_type.loc22_58 (%pack_type.2c3)) {
@@ -1461,7 +1461,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %.loc11_46.5: type = type_of_inst %.loc11_46.4 [template = %.loc11_46.5 (constants.%.1ef)]
 // CHECK:STDOUT:   %.loc11_46.6: @F.%.loc11_46.5 (%.1ef) = splice_inst %.loc11_46.4 [template = %.loc11_46.6 (constants.%.8ce)]
 // CHECK:STDOUT:   %require_complete.loc11: <witness> = require_complete_type %.loc11_46.5 [template = %require_complete.loc11 (constants.%require_complete.d1b)]
-// CHECK:STDOUT:   %.loc11_46.7: <instruction> = convert_to_category_action %.loc11_46.2, element9 [template]
+// CHECK:STDOUT:   %.loc11_46.7: <instruction> = convert_to_category_action %.loc11_46.2, discarded [template]
 // CHECK:STDOUT:   %.loc11_46.8: @F.%.loc11_46.5 (%.1ef) = splice_inst %.loc11_46.7 [template = %.loc11_46.8 (constants.%.77b)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%u.param: @F.%U.loc10_7.1 (%U), %x.param: @F.%pack_type.loc10_56 (%pack_type.d85)) {

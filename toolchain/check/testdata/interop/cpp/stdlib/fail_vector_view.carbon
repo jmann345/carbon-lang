@@ -38,7 +38,7 @@ fn View(v: Cpp.NoSize) -> Core.Slice(i32) {
   // CHECK:STDERR:        ╭─┤ fail_no_size.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   return v;
   // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `NoSize` to
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.NoSize` to
   // CHECK:STDERR:        ·      ┃        `Core.Slice(i32 as Core.Copy & Core.Destroy)`
   // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
@@ -64,7 +64,7 @@ fn View(v: Cpp.VoidMembers) -> Core.Slice(i32) {
   // CHECK:STDERR:        ╭─┤ fail_void_members.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   return v;
   // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `VoidMembers` to
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.VoidMembers` to
   // CHECK:STDERR:        ·      ┃        `Core.Slice(i32 as Core.Copy & Core.Destroy)`
   // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────

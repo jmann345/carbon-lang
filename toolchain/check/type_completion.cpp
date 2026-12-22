@@ -371,6 +371,10 @@ class TypeCompleter {
                         SemIR::ImplWitnessAccess inst) const
       -> SemIR::CompleteTypeInfo;
 
+  auto BuildInfoForInst(SemIR::TypeId /*type_id*/,
+                        SemIR::RewriteTarget inst) const
+      -> SemIR::CompleteTypeInfo;
+
   template <typename InstT>
     requires(InstT::Kind.is_type() == SemIR::InstIsType::Never)
   auto BuildInfoForInst(SemIR::TypeId /*type_id*/, InstT inst) const
@@ -984,6 +988,13 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
   return MakeDependentTypeInfo(type_id);
 }
 
+auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
+                                     SemIR::RewriteTarget /*inst*/) const
+    -> SemIR::CompleteTypeInfo {
+  // The type is dependent on the targeted associated constant.
+  return MakeDependentTypeInfo(type_id);
+}
+
 // Builds and returns the value representation for the given type. All nested
 // types, as found by AddNestedIncompleteTypes, are known to be complete.
 auto TypeCompleter::BuildInfo(SemIR::TypeId type_id, SemIR::Inst inst) const
@@ -1187,7 +1198,7 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
   while (!work.empty()) {
     SelfImplsFacetType next_impls = work.pop_back_val();
     bool facet_type_extends = next_impls.extend;
-    auto self_const_id = GetCanonicalFacet(context, next_impls.self);
+    auto self_const_id = GetCanonicalFacet(context.sem_ir(), next_impls.self);
     const auto& declared_facet_type =
         context.declared_facet_types().Get(next_impls.declared_facet_type);
 
@@ -1220,9 +1231,7 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
     if (facet_type_extends) {
       auto rewrite_as_constants =
           [&](auto rewrite) -> IdentifiedFacetType::Rewrite {
-        return {context.constant_values().Get(
-                    GetImplWitnessAccessWithoutSubstitution(context.sem_ir(),
-                                                            rewrite.lhs_id)),
+        return {context.constant_values().Get(rewrite.lhs_id),
                 context.constant_values().Get(rewrite.rhs_id)};
       };
       llvm::append_range(
@@ -1231,9 +1240,7 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
     } else {
       auto rewrite_as_constants =
           [&](auto rewrite) -> IdentifiedFacetType::Equivalent {
-        return {context.constant_values().Get(
-                    GetImplWitnessAccessWithoutSubstitution(context.sem_ir(),
-                                                            rewrite.lhs_id)),
+        return {context.constant_values().Get(rewrite.lhs_id),
                 context.constant_values().Get(rewrite.rhs_id)};
       };
       llvm::append_range(
@@ -1396,8 +1403,8 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
       }
       if (constraint.is_template) {
         structural.push_back(
-            {GetCanonicalFacet(
-                 context, context.constant_values().Get(self_type_inst_id)),
+            {GetCanonicalFacet(context.sem_ir(), context.constant_values().Get(
+                                                     self_type_inst_id)),
              impls});
       }
 

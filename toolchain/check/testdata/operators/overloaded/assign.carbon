@@ -372,6 +372,7 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %AssignWith.type.0349fb.1: type = facet_type <@AssignWith, @AssignWith(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.f1e358.1: %AssignWith.type.0349fb.1 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %AssignWith.assoc_type.e617b6.1: type = assoc_entity_type @AssignWith, @AssignWith(%Other) [symbolic]
+// CHECK:STDOUT:   %assoc0.387ff2.1: %AssignWith.assoc_type.e617b6.1 = assoc_entity element0, imports.%Core.Op.c3a [symbolic]
 // CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.a8333e.1: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%Other, %Self.f1e358.1) [symbolic]
 // CHECK:STDOUT:   %AssignWith.WithSelf.Op.743027.1: %AssignWith.WithSelf.Op.type.a8333e.1 = struct_value () [symbolic]
 // CHECK:STDOUT:   %pattern_type.e1b: type = pattern_type %Assign.type [concrete]
@@ -386,9 +387,8 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %AssignWith.type.de5f36.2: type = facet_type <@AssignWith, @AssignWith(%T.as_type.d50)> [symbolic]
 // CHECK:STDOUT:   %AssignWith.lookup_impl_witness.fb8: <witness> = lookup_impl_witness %T.2da, @AssignWith, @AssignWith(%T.as_type.d50) [symbolic]
 // CHECK:STDOUT:   %AssignWith.assoc_type.290: type = assoc_entity_type @AssignWith, @AssignWith(%T.as_type.d50) [symbolic]
-// CHECK:STDOUT:   %assoc0.b78: %AssignWith.assoc_type.290 = assoc_entity element0, imports.%Core.import_ref.828 [symbolic]
+// CHECK:STDOUT:   %assoc0.aa7: %AssignWith.assoc_type.290 = assoc_entity element0, imports.%Core.Op.c3a [symbolic]
 // CHECK:STDOUT:   %require_complete.99b320.2: <witness> = require_complete_type %AssignWith.type.de5f36.2 [symbolic]
-// CHECK:STDOUT:   %assoc0.18e: %AssignWith.assoc_type.e617b6.1 = assoc_entity element0, imports.%Core.import_ref.1f8 [symbolic]
 // CHECK:STDOUT:   %AssignWith.facet.5a8: %AssignWith.type.de5f36.2 = facet_value %T.as_type.d50, (%AssignWith.lookup_impl_witness.fb8) [symbolic]
 // CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.cb2: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%T.as_type.d50, %AssignWith.facet.5a8) [symbolic]
 // CHECK:STDOUT:   %.9fa: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.cb2, %AssignWith.facet.5a8 [symbolic]
@@ -408,7 +408,7 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %src.param_patt.10b: %pattern_type.98b = value_param_pattern [concrete]
 // CHECK:STDOUT:   %src.patt.994: %pattern_type.98b = wrapper_binding_pattern src, %src.param_patt.10b [concrete]
 // CHECK:STDOUT:   %AssignWith.assoc_type.2e7: type = assoc_entity_type @AssignWith, @AssignWith(%C) [concrete]
-// CHECK:STDOUT:   %assoc0.7a8: %AssignWith.assoc_type.2e7 = assoc_entity element0, imports.%Core.import_ref.828 [concrete]
+// CHECK:STDOUT:   %assoc0.d11: %AssignWith.assoc_type.2e7 = assoc_entity element0, imports.%Core.Op.c3a [concrete]
 // CHECK:STDOUT:   %complete_type.2a7: <witness> = complete_type_witness %AssignWith.type.836 [concrete]
 // CHECK:STDOUT:   %AssignWith.facet.c99: %AssignWith.type.836 = facet_value %C, (%AssignWith.impl_witness.c93) [concrete]
 // CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.bfd: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%C, %AssignWith.facet.c99) [concrete]
@@ -418,9 +418,8 @@ fn F(ref n: i32) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.7c8: @AssignWith.WithSelf.%AssignWith.assoc_type (%AssignWith.assoc_type.e617b6.1) = import_ref Core//prelude/operators/assign, loc{{\d+_\d+}}, loaded [symbolic = @AssignWith.WithSelf.%assoc0 (constants.%assoc0.18e)]
-// CHECK:STDOUT:   %Core.import_ref.828: @AssignWith.WithSelf.%AssignWith.WithSelf.Op.type (%AssignWith.WithSelf.Op.type.a8333e.1) = import_ref Core//prelude/operators/assign, loc{{\d+_\d+}}, loaded [symbolic = @AssignWith.WithSelf.%AssignWith.WithSelf.Op (constants.%AssignWith.WithSelf.Op.743027.1)]
-// CHECK:STDOUT:   %Core.import_ref.1f8 = import_ref Core//prelude/operators/assign, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.7c8: @AssignWith.WithSelf.%AssignWith.assoc_type (%AssignWith.assoc_type.e617b6.1) = import_ref Core//prelude/operators/assign, loc{{\d+_\d+}}, loaded [symbolic = @AssignWith.WithSelf.%assoc0 (constants.%assoc0.387ff2.1)]
+// CHECK:STDOUT:   %Core.Op.c3a: @AssignWith.WithSelf.%AssignWith.WithSelf.Op.type (%AssignWith.WithSelf.Op.type.a8333e.1) = import_ref Core//prelude/operators/assign, Op, loaded [symbolic = @AssignWith.WithSelf.%AssignWith.WithSelf.Op (constants.%AssignWith.WithSelf.Op.743027.1)]
 // CHECK:STDOUT:   %Main.import_ref.b974dc.1: %C.as.AssignWith.impl.Op.type.43d658.1 = import_ref Main//types, loc11_29, loaded [concrete = constants.%C.as.AssignWith.impl.Op.cc70d5.1]
 // CHECK:STDOUT:   %AssignWith.impl_witness_table.66d = impl_witness_table (%Main.import_ref.b974dc.1), @C.as.AssignWith.impl.9aa [concrete]
 // CHECK:STDOUT: }
@@ -433,7 +432,7 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %AssignWith.type.loc8_7.2: type = facet_type <@AssignWith, @AssignWith(%T.as_type.loc6_40.1)> [symbolic = %AssignWith.type.loc8_7.2 (constants.%AssignWith.type.de5f36.2)]
 // CHECK:STDOUT:   %require_complete.loc8: <witness> = require_complete_type %AssignWith.type.loc8_7.2 [symbolic = %require_complete.loc8 (constants.%require_complete.99b320.2)]
 // CHECK:STDOUT:   %AssignWith.assoc_type: type = assoc_entity_type @AssignWith, @AssignWith(%T.as_type.loc6_40.1) [symbolic = %AssignWith.assoc_type (constants.%AssignWith.assoc_type.290)]
-// CHECK:STDOUT:   %assoc0: @AssignSame.%AssignWith.assoc_type (%AssignWith.assoc_type.290) = assoc_entity element0, imports.%Core.import_ref.828 [symbolic = %assoc0 (constants.%assoc0.b78)]
+// CHECK:STDOUT:   %assoc0: @AssignSame.%AssignWith.assoc_type (%AssignWith.assoc_type.290) = assoc_entity element0, imports.%Core.Op.c3a [symbolic = %assoc0 (constants.%assoc0.aa7)]
 // CHECK:STDOUT:   %AssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc6_16.1, @AssignWith, @AssignWith(%T.as_type.loc6_40.1) [symbolic = %AssignWith.lookup_impl_witness (constants.%AssignWith.lookup_impl_witness.fb8)]
 // CHECK:STDOUT:   %AssignWith.facet: @AssignSame.%AssignWith.type.loc8_7.2 (%AssignWith.type.de5f36.2) = facet_value %T.as_type.loc6_40.1, (%AssignWith.lookup_impl_witness) [symbolic = %AssignWith.facet (constants.%AssignWith.facet.5a8)]
 // CHECK:STDOUT:   %AssignWith.WithSelf.Op.type: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%T.as_type.loc6_40.1, %AssignWith.facet) [symbolic = %AssignWith.WithSelf.Op.type (constants.%AssignWith.WithSelf.Op.type.cb2)]
@@ -446,8 +445,8 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:     %dst.ref: ref @AssignSame.%T.as_type.loc6_40.1 (%T.as_type.d50) = name_ref dst, %dst
 // CHECK:STDOUT:     %src.ref: @AssignSame.%T.as_type.loc6_40.1 (%T.as_type.d50) = name_ref src, %src
 // CHECK:STDOUT:     %AssignWith.type.loc8_7.1: type = facet_type <@AssignWith, @AssignWith(constants.%T.as_type.d50)> [symbolic = %AssignWith.type.loc8_7.2 (constants.%AssignWith.type.de5f36.2)]
-// CHECK:STDOUT:     %.loc8_7.1: @AssignSame.%AssignWith.assoc_type (%AssignWith.assoc_type.290) = specific_constant imports.%Core.import_ref.7c8, @AssignWith.WithSelf(constants.%T.as_type.d50, constants.%Self.f1e358.1) [symbolic = %assoc0 (constants.%assoc0.b78)]
-// CHECK:STDOUT:     %Op.ref: @AssignSame.%AssignWith.assoc_type (%AssignWith.assoc_type.290) = name_ref Op, %.loc8_7.1 [symbolic = %assoc0 (constants.%assoc0.b78)]
+// CHECK:STDOUT:     %.loc8_7.1: @AssignSame.%AssignWith.assoc_type (%AssignWith.assoc_type.290) = specific_constant imports.%Core.import_ref.7c8, @AssignWith.WithSelf(constants.%T.as_type.d50, constants.%Self.f1e358.1) [symbolic = %assoc0 (constants.%assoc0.aa7)]
+// CHECK:STDOUT:     %Op.ref: @AssignSame.%AssignWith.assoc_type (%AssignWith.assoc_type.290) = name_ref Op, %.loc8_7.1 [symbolic = %assoc0 (constants.%assoc0.aa7)]
 // CHECK:STDOUT:     %impl.elem0.loc8_7.1: @AssignSame.%.loc8_7.2 (%.9fa) = impl_witness_access constants.%AssignWith.lookup_impl_witness.fb8, element0 [symbolic = %impl.elem0.loc8_7.2 (constants.%impl.elem0.5ff)]
 // CHECK:STDOUT:     %bound_method.loc8_7.1: <bound method> = bound_method %dst.ref, %impl.elem0.loc8_7.1
 // CHECK:STDOUT:     %specific_impl_fn.loc8_7.1: <specific function> = specific_impl_function %impl.elem0.loc8_7.1, @AssignWith.WithSelf.Op(constants.%T.as_type.d50, constants.%AssignWith.facet.5a8) [symbolic = %specific_impl_fn.loc8_7.2 (constants.%specific_impl_fn.2be)]
@@ -483,7 +482,7 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %AssignWith.type.loc8_7.2 => constants.%AssignWith.type.836
 // CHECK:STDOUT:   %require_complete.loc8 => constants.%complete_type.2a7
 // CHECK:STDOUT:   %AssignWith.assoc_type => constants.%AssignWith.assoc_type.2e7
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.7a8
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.d11
 // CHECK:STDOUT:   %AssignWith.lookup_impl_witness => constants.%AssignWith.impl_witness.c93
 // CHECK:STDOUT:   %AssignWith.facet => constants.%AssignWith.facet.c99
 // CHECK:STDOUT:   %AssignWith.WithSelf.Op.type => constants.%AssignWith.WithSelf.Op.type.bfd
@@ -867,7 +866,7 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %.loc11_7.6: type = type_of_inst %tuple.elem0 [template = %.loc11_7.6 (constants.%.1db)]
 // CHECK:STDOUT:   %.loc11_7.7: @AssignTemplate.%.loc11_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc11_7.7 (constants.%.f42)]
 // CHECK:STDOUT:   %require_complete.loc11: <witness> = require_complete_type %.loc11_7.6 [template = %require_complete.loc11 (constants.%require_complete.2fe)]
-// CHECK:STDOUT:   %.loc11_7.8: <instruction> = convert_to_category_action %.loc11_7.2, element9 [template]
+// CHECK:STDOUT:   %.loc11_7.8: <instruction> = convert_to_category_action %.loc11_7.2, discarded [template]
 // CHECK:STDOUT:   %.loc11_7.9: @AssignTemplate.%.loc11_7.6 (%.1db) = splice_inst %.loc11_7.8 [template = %.loc11_7.9 (constants.%.9b7)]
 // CHECK:STDOUT:   %.loc11_7.10: <instruction> = destroy_temporaries_action (%.loc11_7.8), invalid [template]
 // CHECK:STDOUT:   %.loc11_7.11: %empty_tuple.type = splice_inst %.loc11_7.10 [template = %.loc11_7.11 (constants.%.8e7)]
@@ -987,7 +986,7 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %.loc10_7.6: type = type_of_inst %tuple.elem0 [template = %.loc10_7.6 (constants.%.1db)]
 // CHECK:STDOUT:   %.loc10_7.7: @AssignTemplate.%.loc10_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc10_7.7 (constants.%.f42)]
 // CHECK:STDOUT:   %require_complete.loc10: <witness> = require_complete_type %.loc10_7.6 [template = %require_complete.loc10 (constants.%require_complete.2fe)]
-// CHECK:STDOUT:   %.loc10_7.8: <instruction> = convert_to_category_action %.loc10_7.2, element9 [template]
+// CHECK:STDOUT:   %.loc10_7.8: <instruction> = convert_to_category_action %.loc10_7.2, discarded [template]
 // CHECK:STDOUT:   %.loc10_7.9: @AssignTemplate.%.loc10_7.6 (%.1db) = splice_inst %.loc10_7.8 [template = %.loc10_7.9 (constants.%.9b7)]
 // CHECK:STDOUT:   %.loc10_7.10: <instruction> = destroy_temporaries_action (%.loc10_7.8), invalid [template]
 // CHECK:STDOUT:   %.loc10_7.11: %empty_tuple.type = splice_inst %.loc10_7.10 [template = %.loc10_7.11 (constants.%.8e7)]

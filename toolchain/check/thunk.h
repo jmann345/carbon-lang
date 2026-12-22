@@ -56,7 +56,9 @@ auto BuildThunkDefinitionForExport(
     SemIR::InstId callee_id, SemIR::SpecificId scope_specific_id,
     bool export_as_constructor, SemIR::SpecificId callee_specific_id) -> void;
 
-// Build a function that destroys an object of the given class.
+// Build the Carbon function that the C++ destructor exported for the given
+// class calls. It runs the class's own `Core.DestroyImpl.Op`, and doesn't
+// destroy the fields or base of the class: the C++ destructor does that.
 auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
                        const SemIR::Class& class_info) -> SemIR::FunctionId;
 

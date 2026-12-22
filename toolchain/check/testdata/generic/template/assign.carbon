@@ -195,7 +195,7 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:   %.loc18_7.8: type = type_of_inst %tuple.elem0 [template = %.loc18_7.8 (constants.%.5aa)]
 // CHECK:STDOUT:   %.loc18_7.9: @SetC.%.loc18_7.8 (%.5aa) = splice_inst %tuple.elem0 [template = %.loc18_7.9 (constants.%.e0d)]
 // CHECK:STDOUT:   %require_complete.loc18: <witness> = require_complete_type %.loc18_7.8 [template = %require_complete.loc18 (constants.%require_complete.13c)]
-// CHECK:STDOUT:   %.loc18_7.10: <instruction> = convert_to_category_action %.loc18_7.3, element9 [template]
+// CHECK:STDOUT:   %.loc18_7.10: <instruction> = convert_to_category_action %.loc18_7.3, discarded [template]
 // CHECK:STDOUT:   %.loc18_7.11: @SetC.%.loc18_7.8 (%.5aa) = splice_inst %.loc18_7.10 [template = %.loc18_7.11 (constants.%.1a0)]
 // CHECK:STDOUT:   %.loc18_7.12: <instruction> = destroy_temporaries_action (%.loc18_7.10, %c), invalid [template]
 // CHECK:STDOUT:   %.loc18_7.13: %empty_tuple.type = splice_inst %.loc18_7.12 [template = %.loc18_7.13 (constants.%.bfa)]

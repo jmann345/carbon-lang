@@ -402,6 +402,7 @@ fn F(ref c: char, d: char) {
 // CHECK:STDOUT:   %AssignWith.type.034: type = facet_type <@AssignWith, @AssignWith(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.f1e: %AssignWith.type.034 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %AssignWith.assoc_type.e61: type = assoc_entity_type @AssignWith, @AssignWith(%Other) [symbolic]
+// CHECK:STDOUT:   %assoc0.387: %AssignWith.assoc_type.e61 = assoc_entity element0, imports.%Core.Op.c3a [symbolic]
 // CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.a83: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%Other, %Self.f1e) [symbolic]
 // CHECK:STDOUT:   %AssignWith.WithSelf.Op.743: %AssignWith.WithSelf.Op.type.a83 = struct_value () [symbolic]
 // CHECK:STDOUT:   %AssignWith.type.6f3: type = facet_type <@AssignWith, @AssignWith(%Int)> [symbolic]
@@ -410,8 +411,7 @@ fn F(ref c: char, d: char) {
 // CHECK:STDOUT:   %Int.as.AssignWith.impl.Op.4bb: %Int.as.AssignWith.impl.Op.type.a8b = struct_value () [symbolic]
 // CHECK:STDOUT:   %require_complete.989: <witness> = require_complete_type %AssignWith.type.6f3 [symbolic]
 // CHECK:STDOUT:   %AssignWith.assoc_type.44c: type = assoc_entity_type @AssignWith, @AssignWith(%Int) [symbolic]
-// CHECK:STDOUT:   %assoc0.01c: %AssignWith.assoc_type.44c = assoc_entity element0, imports.%Core.import_ref.828 [symbolic]
-// CHECK:STDOUT:   %assoc0.18e: %AssignWith.assoc_type.e61 = assoc_entity element0, imports.%Core.import_ref.1f8 [symbolic]
+// CHECK:STDOUT:   %assoc0.c38: %AssignWith.assoc_type.44c = assoc_entity element0, imports.%Core.Op.c3a [symbolic]
 // CHECK:STDOUT:   %AssignWith.facet.ba1: %AssignWith.type.6f3 = facet_value %Int, (%AssignWith.impl_witness.f45) [symbolic]
 // CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.f1e: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%Int, %AssignWith.facet.ba1) [symbolic]
 // CHECK:STDOUT:   %.6b3: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.f1e, %AssignWith.facet.ba1 [symbolic]
@@ -427,7 +427,7 @@ fn F(ref c: char, d: char) {
 // CHECK:STDOUT:   %b.patt.3ca: %pattern_type.d94 = wrapper_binding_pattern b, %b.param_patt.1a2 [concrete]
 // CHECK:STDOUT:   %AssignWith.type.496: type = facet_type <@AssignWith, @AssignWith(%i32)> [concrete]
 // CHECK:STDOUT:   %AssignWith.assoc_type.090: type = assoc_entity_type @AssignWith, @AssignWith(%i32) [concrete]
-// CHECK:STDOUT:   %assoc0.436: %AssignWith.assoc_type.090 = assoc_entity element0, imports.%Core.import_ref.828 [concrete]
+// CHECK:STDOUT:   %assoc0.085: %AssignWith.assoc_type.090 = assoc_entity element0, imports.%Core.Op.c3a [concrete]
 // CHECK:STDOUT:   %complete_type.362: <witness> = complete_type_witness %AssignWith.type.496 [concrete]
 // CHECK:STDOUT:   %AssignWith.impl_witness.fae: <witness> = impl_witness imports.%AssignWith.impl_witness_table.db3, @Int.as.AssignWith.impl.7b7(%int_32) [concrete]
 // CHECK:STDOUT:   %AssignWith.facet.cea: %AssignWith.type.496 = facet_value %i32, (%AssignWith.impl_witness.fae) [concrete]
@@ -439,11 +439,10 @@ fn F(ref c: char, d: char) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.7c8: @AssignWith.WithSelf.%AssignWith.assoc_type (%AssignWith.assoc_type.e61) = import_ref Core//prelude/operators/assign, loc{{\d+_\d+}}, loaded [symbolic = @AssignWith.WithSelf.%assoc0 (constants.%assoc0.18e)]
-// CHECK:STDOUT:   %Core.import_ref.828: @AssignWith.WithSelf.%AssignWith.WithSelf.Op.type (%AssignWith.WithSelf.Op.type.a83) = import_ref Core//prelude/operators/assign, loc{{\d+_\d+}}, loaded [symbolic = @AssignWith.WithSelf.%AssignWith.WithSelf.Op (constants.%AssignWith.WithSelf.Op.743)]
+// CHECK:STDOUT:   %Core.import_ref.7c8: @AssignWith.WithSelf.%AssignWith.assoc_type (%AssignWith.assoc_type.e61) = import_ref Core//prelude/operators/assign, loc{{\d+_\d+}}, loaded [symbolic = @AssignWith.WithSelf.%assoc0 (constants.%assoc0.387)]
+// CHECK:STDOUT:   %Core.Op.c3a: @AssignWith.WithSelf.%AssignWith.WithSelf.Op.type (%AssignWith.WithSelf.Op.type.a83) = import_ref Core//prelude/operators/assign, Op, loaded [symbolic = @AssignWith.WithSelf.%AssignWith.WithSelf.Op (constants.%AssignWith.WithSelf.Op.743)]
 // CHECK:STDOUT:   %Core.import_ref.a17: @Int.as.AssignWith.impl.7b7.%Int.as.AssignWith.impl.Op.type (%Int.as.AssignWith.impl.Op.type.a8b) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AssignWith.impl.7b7.%Int.as.AssignWith.impl.Op (constants.%Int.as.AssignWith.impl.Op.4bb)]
 // CHECK:STDOUT:   %AssignWith.impl_witness_table.db3 = impl_witness_table (%Core.import_ref.a17), @Int.as.AssignWith.impl.7b7 [concrete]
-// CHECK:STDOUT:   %Core.import_ref.1f8 = import_ref Core//prelude/operators/assign, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @AssignInt(%N.loc6_15.2: Core.IntLiteral) {
@@ -454,7 +453,7 @@ fn F(ref c: char, d: char) {
 // CHECK:STDOUT:   %AssignWith.type.loc8_5.2: type = facet_type <@AssignWith, @AssignWith(%Int.loc6_51.1)> [symbolic = %AssignWith.type.loc8_5.2 (constants.%AssignWith.type.6f3)]
 // CHECK:STDOUT:   %require_complete.loc8: <witness> = require_complete_type %AssignWith.type.loc8_5.2 [symbolic = %require_complete.loc8 (constants.%require_complete.989)]
 // CHECK:STDOUT:   %AssignWith.assoc_type: type = assoc_entity_type @AssignWith, @AssignWith(%Int.loc6_51.1) [symbolic = %AssignWith.assoc_type (constants.%AssignWith.assoc_type.44c)]
-// CHECK:STDOUT:   %assoc0: @AssignInt.%AssignWith.assoc_type (%AssignWith.assoc_type.44c) = assoc_entity element0, imports.%Core.import_ref.828 [symbolic = %assoc0 (constants.%assoc0.01c)]
+// CHECK:STDOUT:   %assoc0: @AssignInt.%AssignWith.assoc_type (%AssignWith.assoc_type.44c) = assoc_entity element0, imports.%Core.Op.c3a [symbolic = %assoc0 (constants.%assoc0.c38)]
 // CHECK:STDOUT:   %AssignWith.impl_witness: <witness> = impl_witness imports.%AssignWith.impl_witness_table.db3, @Int.as.AssignWith.impl.7b7(%N.loc6_15.1) [symbolic = %AssignWith.impl_witness (constants.%AssignWith.impl_witness.f45)]
 // CHECK:STDOUT:   %AssignWith.facet: @AssignInt.%AssignWith.type.loc8_5.2 (%AssignWith.type.6f3) = facet_value %Int.loc6_51.1, (%AssignWith.impl_witness) [symbolic = %AssignWith.facet (constants.%AssignWith.facet.ba1)]
 // CHECK:STDOUT:   %AssignWith.WithSelf.Op.type: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%Int.loc6_51.1, %AssignWith.facet) [symbolic = %AssignWith.WithSelf.Op.type (constants.%AssignWith.WithSelf.Op.type.f1e)]
@@ -468,8 +467,8 @@ fn F(ref c: char, d: char) {
 // CHECK:STDOUT:     %a.ref: ref @AssignInt.%Int.loc6_51.1 (%Int) = name_ref a, %a
 // CHECK:STDOUT:     %b.ref: @AssignInt.%Int.loc6_51.1 (%Int) = name_ref b, %b
 // CHECK:STDOUT:     %AssignWith.type.loc8_5.1: type = facet_type <@AssignWith, @AssignWith(constants.%Int)> [symbolic = %AssignWith.type.loc8_5.2 (constants.%AssignWith.type.6f3)]
-// CHECK:STDOUT:     %.loc8_5.1: @AssignInt.%AssignWith.assoc_type (%AssignWith.assoc_type.44c) = specific_constant imports.%Core.import_ref.7c8, @AssignWith.WithSelf(constants.%Int, constants.%Self.f1e) [symbolic = %assoc0 (constants.%assoc0.01c)]
-// CHECK:STDOUT:     %Op.ref: @AssignInt.%AssignWith.assoc_type (%AssignWith.assoc_type.44c) = name_ref Op, %.loc8_5.1 [symbolic = %assoc0 (constants.%assoc0.01c)]
+// CHECK:STDOUT:     %.loc8_5.1: @AssignInt.%AssignWith.assoc_type (%AssignWith.assoc_type.44c) = specific_constant imports.%Core.import_ref.7c8, @AssignWith.WithSelf(constants.%Int, constants.%Self.f1e) [symbolic = %assoc0 (constants.%assoc0.c38)]
+// CHECK:STDOUT:     %Op.ref: @AssignInt.%AssignWith.assoc_type (%AssignWith.assoc_type.44c) = name_ref Op, %.loc8_5.1 [symbolic = %assoc0 (constants.%assoc0.c38)]
 // CHECK:STDOUT:     %impl.elem0: @AssignInt.%.loc8_5.2 (%.6b3) = impl_witness_access constants.%AssignWith.impl_witness.f45, element0 [symbolic = %Int.as.AssignWith.impl.Op (constants.%Int.as.AssignWith.impl.Op.4bb)]
 // CHECK:STDOUT:     %bound_method.loc8_5.1: <bound method> = bound_method %a.ref, %impl.elem0
 // CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem0, @Int.as.AssignWith.impl.Op.1(constants.%N) [symbolic = %Int.as.AssignWith.impl.Op.specific_fn (constants.%Int.as.AssignWith.impl.Op.specific_fn.334)]
@@ -505,7 +504,7 @@ fn F(ref c: char, d: char) {
 // CHECK:STDOUT:   %AssignWith.type.loc8_5.2 => constants.%AssignWith.type.496
 // CHECK:STDOUT:   %require_complete.loc8 => constants.%complete_type.362
 // CHECK:STDOUT:   %AssignWith.assoc_type => constants.%AssignWith.assoc_type.090
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.436
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.085
 // CHECK:STDOUT:   %AssignWith.impl_witness => constants.%AssignWith.impl_witness.fae
 // CHECK:STDOUT:   %AssignWith.facet => constants.%AssignWith.facet.cea
 // CHECK:STDOUT:   %AssignWith.WithSelf.Op.type => constants.%AssignWith.WithSelf.Op.type.837

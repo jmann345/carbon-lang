@@ -312,7 +312,7 @@ fn Consume(r: IntResult) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc28:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.e14 = expr_pattern %Failure.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.e14 = expr_pattern %Failure.ref [concrete] in {
 // CHECK:STDOUT:       %Failure.ref: %IntResult = name_ref Failure, @IntResult.%Failure [concrete = constants.%IntResult.val]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

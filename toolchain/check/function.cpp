@@ -26,23 +26,12 @@
 
 namespace Carbon::Check {
 
-auto FindSelfPattern(Context& context,
-                     SemIR::InstBlockId implicit_param_patterns_id,
-                     SemIR::InstBlockId param_patterns_id) -> SemIR::InstId {
-  auto is_self_pattern = [&](auto param_id) {
-    return SemIR::IsSelfPattern(context.sem_ir(), param_id);
-  };
-  // `self` is the first explicit parameter. We also look in the implicit
-  // parameter list for error recovery: declaring `self` there is diagnosed (see
-  // `SelfInImplicitParamList`), but we still treat it as `self` afterwards.
+auto FindSelfPattern(Context& context, SemIR::InstBlockId param_patterns_id)
+    -> SemIR::InstId {
   auto param_patterns = context.inst_blocks().GetOrEmpty(param_patterns_id);
-  if (auto self_id = FindIfOrNone(param_patterns, is_self_pattern);
-      self_id.has_value()) {
-    return self_id;
-  }
-  auto implicit_param_patterns =
-      context.inst_blocks().GetOrEmpty(implicit_param_patterns_id);
-  return FindIfOrNone(implicit_param_patterns, is_self_pattern);
+  return FindIfOrNone(param_patterns, [&](auto param_id) {
+    return SemIR::IsSelfPattern(context.sem_ir(), param_id);
+  });
 }
 
 auto AddReturnPattern(Context& context, SemIR::LocId loc_id,
@@ -297,6 +286,7 @@ auto MakeGeneratedFunctionDecl(Context& context, SemIR::LocId loc_id,
               .non_owning_decl_id = SemIR::InstId::None,
               // Set by `MakeFunctionDecl`.
               .first_owning_decl_id = SemIR::InstId::None,
+              .return_specifier_node_id = Parse::NodeId::None,
           },
           {
               .call_param_patterns_id = insts.call_param_patterns_id,
@@ -316,7 +306,7 @@ auto CheckFunctionReturnTypeMatches(Context& context,
                                     const SemIR::Function& new_function,
                                     const SemIR::Function& prev_function,
                                     SemIR::SpecificId prev_specific_id,
-                                    bool diagnose,
+                                    bool diagnose, bool check_syntax,
                                     SemIR::SpecificId new_specific_id,
                                     bool* found_error) -> bool {
   // TODO: Pass a specific ID for `prev_function` instead of substitutions and
@@ -340,6 +330,17 @@ auto CheckFunctionReturnTypeMatches(Context& context,
                                                   prev_return_type_id)) {
     if (new_function.name_id == SemIR::NameId::CppOperator &&
         !prev_return_type_id.has_value()) {
+      return true;
+    }
+    // Template types may not have enough information to compare successfully,
+    // so we fall back to syntax comparison between the decls for those. Where
+    // the syntax isn't compared, types that don't compare equal are different.
+    auto prev_type_dep = context.constant_values().GetDependence(
+        context.types().GetConstantId(prev_return_type_id));
+    auto new_type_dep = context.constant_values().GetDependence(
+        context.types().GetConstantId(new_return_type_id));
+    if (check_syntax && prev_type_dep == SemIR::ConstantDependence::Template &&
+        new_type_dep == SemIR::ConstantDependence::Template) {
       return true;
     }
     if (!diagnose) {
@@ -431,15 +432,20 @@ auto CheckFunctionTypeMatches(Context& context,
                               bool check_syntax, bool diagnose,
                               SemIR::SpecificId new_specific_id,
                               bool* found_error) -> bool {
-  if (!CheckRedeclParamsMatch(context, DeclParams(new_function),
-                              DeclParams(prev_function), prev_specific_id,
-                              diagnose, check_syntax, new_specific_id,
-                              found_error)) {
+  auto new_entity = DeclParams(new_function);
+  auto prev_entity = DeclParams(prev_function);
+  if (!CheckRedeclParamsMatch(context, new_entity, prev_entity,
+                              prev_specific_id, diagnose, check_syntax,
+                              new_specific_id, found_error)) {
     return false;
   }
   if (!CheckFunctionReturnTypeMatches(context, new_function, prev_function,
-                                      prev_specific_id, diagnose,
+                                      prev_specific_id, diagnose, check_syntax,
                                       new_specific_id, found_error)) {
+    return false;
+  }
+  if (check_syntax && !CheckRedeclReturnSyntaxMatches(context, new_entity,
+                                                      prev_entity, diagnose)) {
     return false;
   }
   if (!CheckFunctionEvaluationModeMatches(context, new_function, prev_function,
@@ -453,7 +459,7 @@ auto CheckFunctionReturnPatternType(Context& context, SemIR::LocId loc_id,
                                     SemIR::InstId return_pattern_id,
                                     SemIR::SpecificId specific_id)
     -> SemIR::TypeId {
-  auto arg_type_id = SemIR::ExtractScrutineeType(
+  auto arg_type_id = SemIR::ExtractExpectedScrutineeType(
       context.sem_ir(), SemIR::GetTypeOfInstInSpecific(
                             context.sem_ir(), specific_id, return_pattern_id));
   auto init_repr = SemIR::InitRepr::ForType(context.sem_ir(), arg_type_id);

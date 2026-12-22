@@ -83,16 +83,9 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7_15.1.temp = alloca { ptr, i64 }, align 8, !dbg !16
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_15.1.temp), !dbg !16
-// CHECK:STDOUT:   call void @"_CConvert.Slice.b30481ddd22ae53e.Core:ImplicitAs.5eef9c53e3fafb0b.Core.de74407914bccca6"(ptr %.loc7_15.1.temp, ptr %s), !dbg !16
+// CHECK:STDOUT:   call void @"_CConvert.Slice.535cb57531807375.Core:ImplicitAs.31dfda08ef50cfb0.Core.aa25305c681a8dd8"(ptr %.loc7_15.1.temp, ptr %s), !dbg !16
 // CHECK:STDOUT:   call void @_Z7ConsumeNSt3__14spanIKiLm18446744073709551615EEE.carbon_thunk._(ptr %.loc7_15.1.temp), !dbg !19
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5ac2afcf906fa235(ptr %.loc7_15.1.temp), !dbg !16
 // CHECK:STDOUT:   ret void, !dbg !20
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.00376942ebc5eb13:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !23 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !25
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -102,12 +95,12 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT:   %agg.tmp = alloca %"class.std::__1::span", align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %s, ptr %s.addr, align 8, !tbaa !112
-// CHECK:STDOUT:   %0 = load ptr, ptr %s.addr, align 8, !tbaa !112
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %agg.tmp, ptr align 8 %0, i64 16, i1 false), !tbaa.struct !119
-// CHECK:STDOUT:   %1 = getelementptr inbounds nuw { ptr, i64 }, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   store ptr %s, ptr %s.addr, align 8, !tbaa !75
+// CHECK:STDOUT:   %0 = load ptr, ptr %s.addr, align 8, !tbaa !75
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %agg.tmp, ptr align 8 %0, i64 16, i1 false), !tbaa.struct !82
+// CHECK:STDOUT:   %1 = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %2 = load ptr, ptr %1, align 8
-// CHECK:STDOUT:   %3 = getelementptr inbounds nuw { ptr, i64 }, ptr %agg.tmp, i32 0, i32 1
+// CHECK:STDOUT:   %3 = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 8
 // CHECK:STDOUT:   %4 = load i64, ptr %3, align 8
 // CHECK:STDOUT:   invoke void @_Z7ConsumeNSt3__14spanIKiLm18446744073709551615EEE(ptr %2, i64 %4)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
@@ -146,30 +139,10 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.1321e2b77f5d1be4:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !27 {
+// CHECK:STDOUT: define void @_CG.Main(ptr sret({ ptr, i64 }) %return) #0 !dbg !22 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_15.1.size = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 1, !dbg !29
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a666593c198d3006(ptr %.loc7_15.1.size), !dbg !29
-// CHECK:STDOUT:   %.loc7_15.4.ptr = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 0, !dbg !29
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.e89d5c0f81c50634(ptr %.loc7_15.4.ptr), !dbg !29
-// CHECK:STDOUT:   ret void, !dbg !29
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.fdf5acec7c1d23ca:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !33 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_15.1.size = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 1, !dbg !35
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a666593c198d3006(ptr %.loc7_15.1.size), !dbg !35
-// CHECK:STDOUT:   %.loc7_15.4.ptr = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 0, !dbg !35
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.e89d5c0f81c50634(ptr %.loc7_15.4.ptr), !dbg !35
-// CHECK:STDOUT:   ret void, !dbg !35
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CG.Main(ptr sret({ ptr, i64 }) %return) #0 !dbg !37 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_Z7Producev.carbon_thunk.(ptr %return), !dbg !40
-// CHECK:STDOUT:   ret void, !dbg !41
+// CHECK:STDOUT:   call void @_Z7Producev.carbon_thunk.(ptr %return), !dbg !25
+// CHECK:STDOUT:   ret void, !dbg !26
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -178,16 +151,16 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !121
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !121
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !84
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !84
 // CHECK:STDOUT:   %call = invoke { ptr, i64 } @_Z7Producev()
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
 // CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
-// CHECK:STDOUT:   %1 = getelementptr inbounds nuw { ptr, i64 }, ptr %0, i32 0, i32 0
+// CHECK:STDOUT:   %1 = getelementptr inbounds nuw i8, ptr %0, i64 0
 // CHECK:STDOUT:   %2 = extractvalue { ptr, i64 } %call, 0
 // CHECK:STDOUT:   store ptr %2, ptr %1, align 8
-// CHECK:STDOUT:   %3 = getelementptr inbounds nuw { ptr, i64 }, ptr %0, i32 0, i32 1
+// CHECK:STDOUT:   %3 = getelementptr inbounds nuw i8, ptr %0, i64 8
 // CHECK:STDOUT:   %4 = extractvalue { ptr, i64 } %call, 1
 // CHECK:STDOUT:   store i64 %4, ptr %3, align 8
 // CHECK:STDOUT:   br label %try.cont
@@ -226,50 +199,34 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.Slice.b30481ddd22ae53e.Core:ImplicitAs.5eef9c53e3fafb0b.Core.de74407914bccca6"(ptr sret({ ptr, i64 }) %return, ptr %self) #0 !dbg !44 {
-// CHECK:STDOUT:   %1 = call ptr @_CData.Slice.Core.de74407914bccca6(ptr %self), !dbg !49
-// CHECK:STDOUT:   %2 = call i64 @_CSize.Slice.Core.de74407914bccca6(ptr %self), !dbg !50
-// CHECK:STDOUT:   call void @_CUnsafeMake.Slice.Core.823a8f9f91058c72(ptr %return, ptr %1, i64 %2), !dbg !53
-// CHECK:STDOUT:   ret void, !dbg !56
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.Slice.535cb57531807375.Core:ImplicitAs.31dfda08ef50cfb0.Core.aa25305c681a8dd8"(ptr sret({ ptr, i64 }) %return, ptr %self) #0 !dbg !29 {
+// CHECK:STDOUT:   %1 = call ptr @_CData.Slice.Core.aa25305c681a8dd8(ptr %self), !dbg !34
+// CHECK:STDOUT:   %2 = call i64 @_CSize.Slice.Core.aa25305c681a8dd8(ptr %self), !dbg !35
+// CHECK:STDOUT:   call void @_CUnsafeMake.Slice.Core.d019171404fe18f2(ptr %return, ptr %1, i64 %2), !dbg !38
+// CHECK:STDOUT:   ret void, !dbg !41
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.5ac2afcf906fa235(ptr %t) #0 !dbg !59 {
-// CHECK:STDOUT:   call void @"_COp.fdf5acec7c1d23ca:core.SubobjectDestroy.Core"(ptr %t), !dbg !63
-// CHECK:STDOUT:   ret void, !dbg !64
+// CHECK:STDOUT: define linkonce_odr ptr @_CData.Slice.Core.aa25305c681a8dd8(ptr %self) #0 !dbg !43 {
+// CHECK:STDOUT:   %ptr = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !48
+// CHECK:STDOUT:   %1 = load ptr, ptr %ptr, align 8, !dbg !48
+// CHECK:STDOUT:   ret ptr %1, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a666593c198d3006(ptr %t) #0 !dbg !66 {
-// CHECK:STDOUT:   ret void, !dbg !71
+// CHECK:STDOUT: define linkonce_odr i64 @_CSize.Slice.Core.aa25305c681a8dd8(ptr %self) #0 !dbg !51 {
+// CHECK:STDOUT:   %size = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !56
+// CHECK:STDOUT:   %1 = load i64, ptr %size, align 8, !dbg !56
+// CHECK:STDOUT:   ret i64 %1, !dbg !57
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.e89d5c0f81c50634(ptr %t) #0 !dbg !73 {
-// CHECK:STDOUT:   ret void, !dbg !78
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @_CData.Slice.Core.de74407914bccca6(ptr %self) #0 !dbg !80 {
-// CHECK:STDOUT:   %ptr = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 0, !dbg !85
-// CHECK:STDOUT:   %1 = load ptr, ptr %ptr, align 8, !dbg !85
-// CHECK:STDOUT:   ret ptr %1, !dbg !86
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @_CSize.Slice.Core.de74407914bccca6(ptr %self) #0 !dbg !88 {
-// CHECK:STDOUT:   %size = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 1, !dbg !93
-// CHECK:STDOUT:   %1 = load i64, ptr %size, align 8, !dbg !93
-// CHECK:STDOUT:   ret i64 %1, !dbg !94
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CUnsafeMake.Slice.Core.823a8f9f91058c72(ptr sret({ ptr, i64 }) %return, ptr %p, i64 %size) #0 !dbg !96 {
-// CHECK:STDOUT:   %ptr = getelementptr inbounds nuw { ptr, i64 }, ptr %return, i32 0, i32 0, !dbg !105
-// CHECK:STDOUT:   store ptr %p, ptr %ptr, align 8, !dbg !105
-// CHECK:STDOUT:   %size1 = getelementptr inbounds nuw { ptr, i64 }, ptr %return, i32 0, i32 1, !dbg !105
-// CHECK:STDOUT:   store i64 %size, ptr %size1, align 8, !dbg !105
-// CHECK:STDOUT:   ret void, !dbg !106
+// CHECK:STDOUT: define linkonce_odr void @_CUnsafeMake.Slice.Core.d019171404fe18f2(ptr sret({ ptr, i64 }) %return, ptr %p, i64 %size) #0 !dbg !59 {
+// CHECK:STDOUT:   %ptr = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !68
+// CHECK:STDOUT:   store ptr %p, ptr %ptr, align 8, !dbg !68
+// CHECK:STDOUT:   %size1 = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !68
+// CHECK:STDOUT:   store i64 %size, ptr %size1, align 8, !dbg !68
+// CHECK:STDOUT:   ret void, !dbg !69
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_Z7ConsumeNSt3__14spanIKiLm18446744073709551615EEE(ptr, i64) #3
@@ -298,8 +255,6 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT: declare { ptr, i64 } @_Z7Producev() #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.a666593c198d3006, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.e89d5c0f81c50634, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 1, 2, 0 }
 // CHECK:STDOUT: uselistorder ptr @write, { 1, 0 }
@@ -316,8 +271,8 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT: attributes #7 = { noreturn nounwind }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
-// CHECK:STDOUT: !llvm.module.flags = !{!123, !124, !125, !126, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!128}
+// CHECK:STDOUT: !llvm.module.flags = !{!86, !87, !88, !89, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!91}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -337,83 +292,54 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT: !19 = !DILocation(line: 7, column: 3, scope: !13)
 // CHECK:STDOUT: !20 = !DILocation(line: 6, column: 1, scope: !13)
 // CHECK:STDOUT: !21 = !{!14}
-// CHECK:STDOUT: !22 = !DIFile(filename: "./span.h", directory: "")
-// CHECK:STDOUT: !23 = distinct !DISubprogram(name: "Op", linkageName: "_COp.00376942ebc5eb13:core.SubobjectDestroy.Core", scope: null, file: !22, line: 9, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !26)
-// CHECK:STDOUT: !24 = !DILocalVariable(arg: 1, scope: !23, type: !8)
-// CHECK:STDOUT: !25 = !DILocation(line: 9, column: 11, scope: !23)
-// CHECK:STDOUT: !26 = !{!24}
-// CHECK:STDOUT: !27 = distinct !DISubprogram(name: "Op", linkageName: "_COp.1321e2b77f5d1be4:core.SubobjectDestroy.Core", scope: null, file: !4, line: 7, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !32)
-// CHECK:STDOUT: !28 = !DILocalVariable(arg: 1, scope: !27, type: !8)
-// CHECK:STDOUT: !29 = !DILocation(line: 7, column: 15, scope: !27)
-// CHECK:STDOUT: !30 = !{null, !7}
-// CHECK:STDOUT: !31 = !DISubroutineType(types: !30)
-// CHECK:STDOUT: !32 = !{!28}
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "Op", linkageName: "_COp.fdf5acec7c1d23ca:core.SubobjectDestroy.Core", scope: null, file: !4, line: 7, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !36)
-// CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !8)
-// CHECK:STDOUT: !35 = !DILocation(line: 7, column: 15, scope: !33)
-// CHECK:STDOUT: !36 = !{!34}
-// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main", scope: null, file: !4, line: 10, type: !12, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !40 = !DILocation(line: 11, column: 10, scope: !37)
-// CHECK:STDOUT: !41 = !DILocation(line: 11, column: 3, scope: !37)
-// CHECK:STDOUT: !43 = !DIFile(filename: "{{.*}}/prelude/types/slice.carbon", directory: "")
-// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Slice.b30481ddd22ae53e.Core:ImplicitAs.5eef9c53e3fafb0b.Core.de74407914bccca6", scope: null, file: !43, line: 86, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !57)
-// CHECK:STDOUT: !45 = !DILocalVariable(arg: 1, scope: !44, type: !8)
-// CHECK:STDOUT: !49 = !DILocation(line: 87, column: 38, scope: !44)
-// CHECK:STDOUT: !50 = !DILocation(line: 87, column: 63, scope: !44)
-// CHECK:STDOUT: !51 = !{!7, !8}
-// CHECK:STDOUT: !52 = !DISubroutineType(types: !51)
-// CHECK:STDOUT: !53 = !DILocation(line: 87, column: 12, scope: !44)
-// CHECK:STDOUT: !54 = !{!8, !8, !7}
-// CHECK:STDOUT: !55 = !DISubroutineType(types: !54)
-// CHECK:STDOUT: !56 = !DILocation(line: 87, column: 5, scope: !44)
-// CHECK:STDOUT: !57 = !{!45}
-// CHECK:STDOUT: !58 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !59 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.5ac2afcf906fa235", scope: null, file: !58, line: 36, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !65)
+// CHECK:STDOUT: !22 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main", scope: null, file: !4, line: 10, type: !12, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !25 = !DILocation(line: 11, column: 10, scope: !22)
+// CHECK:STDOUT: !26 = !DILocation(line: 11, column: 3, scope: !22)
+// CHECK:STDOUT: !28 = !DIFile(filename: "{{.*}}/prelude/types/slice.carbon", directory: "")
+// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Slice.535cb57531807375.Core:ImplicitAs.31dfda08ef50cfb0.Core.aa25305c681a8dd8", scope: null, file: !28, line: 86, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !42)
+// CHECK:STDOUT: !30 = !DILocalVariable(arg: 1, scope: !29, type: !8)
+// CHECK:STDOUT: !34 = !DILocation(line: 87, column: 38, scope: !29)
+// CHECK:STDOUT: !35 = !DILocation(line: 87, column: 63, scope: !29)
+// CHECK:STDOUT: !36 = !{!7, !8}
+// CHECK:STDOUT: !37 = !DISubroutineType(types: !36)
+// CHECK:STDOUT: !38 = !DILocation(line: 87, column: 12, scope: !29)
+// CHECK:STDOUT: !39 = !{!8, !8, !7}
+// CHECK:STDOUT: !40 = !DISubroutineType(types: !39)
+// CHECK:STDOUT: !41 = !DILocation(line: 87, column: 5, scope: !29)
+// CHECK:STDOUT: !42 = !{!30}
+// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "Data", linkageName: "_CData.Slice.Core.aa25305c681a8dd8", scope: null, file: !28, line: 37, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !50)
+// CHECK:STDOUT: !44 = !DILocalVariable(arg: 1, scope: !43, type: !8)
+// CHECK:STDOUT: !48 = !DILocation(line: 37, column: 32, scope: !43)
+// CHECK:STDOUT: !49 = !DILocation(line: 37, column: 25, scope: !43)
+// CHECK:STDOUT: !50 = !{!44}
+// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "Size", linkageName: "_CSize.Slice.Core.aa25305c681a8dd8", scope: null, file: !28, line: 34, type: !37, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !58)
+// CHECK:STDOUT: !52 = !DILocalVariable(arg: 1, scope: !51, type: !8)
+// CHECK:STDOUT: !56 = !DILocation(line: 34, column: 33, scope: !51)
+// CHECK:STDOUT: !57 = !DILocation(line: 34, column: 26, scope: !51)
+// CHECK:STDOUT: !58 = !{!52}
+// CHECK:STDOUT: !59 = distinct !DISubprogram(name: "UnsafeMake", linkageName: "_CUnsafeMake.Slice.Core.d019171404fe18f2", scope: null, file: !28, line: 31, type: !40, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !70)
 // CHECK:STDOUT: !60 = !DILocalVariable(arg: 1, scope: !59, type: !8)
-// CHECK:STDOUT: !63 = !DILocation(line: 38, column: 5, scope: !59)
-// CHECK:STDOUT: !64 = !DILocation(line: 36, column: 1, scope: !59)
-// CHECK:STDOUT: !65 = !{!60}
-// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a666593c198d3006", scope: null, file: !58, line: 36, type: !31, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !72)
-// CHECK:STDOUT: !67 = !DILocalVariable(arg: 1, scope: !66, type: !7)
-// CHECK:STDOUT: !71 = !DILocation(line: 36, column: 1, scope: !66)
-// CHECK:STDOUT: !72 = !{!67}
-// CHECK:STDOUT: !73 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.e89d5c0f81c50634", scope: null, file: !58, line: 36, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !79)
-// CHECK:STDOUT: !74 = !DILocalVariable(arg: 1, scope: !73, type: !8)
-// CHECK:STDOUT: !78 = !DILocation(line: 36, column: 1, scope: !73)
-// CHECK:STDOUT: !79 = !{!74}
-// CHECK:STDOUT: !80 = distinct !DISubprogram(name: "Data", linkageName: "_CData.Slice.Core.de74407914bccca6", scope: null, file: !43, line: 37, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !87)
-// CHECK:STDOUT: !81 = !DILocalVariable(arg: 1, scope: !80, type: !8)
-// CHECK:STDOUT: !85 = !DILocation(line: 37, column: 32, scope: !80)
-// CHECK:STDOUT: !86 = !DILocation(line: 37, column: 25, scope: !80)
-// CHECK:STDOUT: !87 = !{!81}
-// CHECK:STDOUT: !88 = distinct !DISubprogram(name: "Size", linkageName: "_CSize.Slice.Core.de74407914bccca6", scope: null, file: !43, line: 34, type: !52, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !95)
-// CHECK:STDOUT: !89 = !DILocalVariable(arg: 1, scope: !88, type: !8)
-// CHECK:STDOUT: !93 = !DILocation(line: 34, column: 33, scope: !88)
-// CHECK:STDOUT: !94 = !DILocation(line: 34, column: 26, scope: !88)
-// CHECK:STDOUT: !95 = !{!89}
-// CHECK:STDOUT: !96 = distinct !DISubprogram(name: "UnsafeMake", linkageName: "_CUnsafeMake.Slice.Core.823a8f9f91058c72", scope: null, file: !43, line: 31, type: !55, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !107)
-// CHECK:STDOUT: !97 = !DILocalVariable(arg: 1, scope: !96, type: !8)
-// CHECK:STDOUT: !98 = !DILocalVariable(arg: 2, scope: !96, type: !7)
-// CHECK:STDOUT: !105 = !DILocation(line: 32, column: 12, scope: !96)
-// CHECK:STDOUT: !106 = !DILocation(line: 32, column: 5, scope: !96)
-// CHECK:STDOUT: !107 = !{!97, !98}
-// CHECK:STDOUT: !108 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !109 = !{!"omnipotent char", !108, i64 0}
-// CHECK:STDOUT: !110 = !{!"any pointer", !109, i64 0}
-// CHECK:STDOUT: !111 = !{!"p1 _ZTSNSt3__14spanIKiLm18446744073709551615EEE", !110, i64 0}
-// CHECK:STDOUT: !112 = !{!111, !111, i64 0}
-// CHECK:STDOUT: !113 = !{!"int", !109, i64 0}
-// CHECK:STDOUT: !114 = !{!"p1 int", !110, i64 0}
-// CHECK:STDOUT: !115 = !{!"long", !109, i64 0}
-// CHECK:STDOUT: !117 = !{!114, !114, i64 0}
-// CHECK:STDOUT: !118 = !{!115, !115, i64 0}
-// CHECK:STDOUT: !119 = !{i64 0, i64 8, !117, i64 8, i64 8, !118}
-// CHECK:STDOUT: !120 = !{!"p1 _ZTSNSt3__14spanIiLm18446744073709551615EEE", !110, i64 0}
-// CHECK:STDOUT: !121 = !{!120, !120, i64 0}
-// CHECK:STDOUT: !123 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !124 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !125 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !126 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !127 = !{!"__libc_errno", !113, i64 0}
-// CHECK:STDOUT: !128 = !{!127, !113, i64 0}
+// CHECK:STDOUT: !61 = !DILocalVariable(arg: 2, scope: !59, type: !7)
+// CHECK:STDOUT: !68 = !DILocation(line: 32, column: 12, scope: !59)
+// CHECK:STDOUT: !69 = !DILocation(line: 32, column: 5, scope: !59)
+// CHECK:STDOUT: !70 = !{!60, !61}
+// CHECK:STDOUT: !71 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !72 = !{!"omnipotent char", !71, i64 0}
+// CHECK:STDOUT: !73 = !{!"any pointer", !72, i64 0}
+// CHECK:STDOUT: !74 = !{!"p1 _ZTSNSt3__14spanIKiLm18446744073709551615EEE", !73, i64 0}
+// CHECK:STDOUT: !75 = !{!74, !74, i64 0}
+// CHECK:STDOUT: !76 = !{!"int", !72, i64 0}
+// CHECK:STDOUT: !77 = !{!"p1 int", !73, i64 0}
+// CHECK:STDOUT: !78 = !{!"long", !72, i64 0}
+// CHECK:STDOUT: !80 = !{!77, !77, i64 0}
+// CHECK:STDOUT: !81 = !{!78, !78, i64 0}
+// CHECK:STDOUT: !82 = !{i64 0, i64 8, !80, i64 8, i64 8, !81}
+// CHECK:STDOUT: !83 = !{!"p1 _ZTSNSt3__14spanIiLm18446744073709551615EEE", !73, i64 0}
+// CHECK:STDOUT: !84 = !{!83, !83, i64 0}
+// CHECK:STDOUT: !86 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !87 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !88 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !89 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !90 = !{!"__libc_errno", !76, i64 0}
+// CHECK:STDOUT: !91 = !{!90, !76, i64 0}
 // CHECK:STDOUT:

@@ -323,7 +323,7 @@ fn Use(n: i32, p: i32*) -> i32 {
 // CHECK:STDOUT:   %.loc5_10.3: <instruction> = pointer_dereference_action %p.ref, false [template]
 // CHECK:STDOUT:   %.loc5_10.4: type = type_of_inst %.loc5_10.3 [template = %.loc5_10.4 (constants.%.6c8)]
 // CHECK:STDOUT:   %.loc5_10.5: @Deref.%.loc5_10.4 (%.6c8) = splice_inst %.loc5_10.3 [template = %.loc5_10.5 (constants.%.5d5)]
-// CHECK:STDOUT:   %.loc5_12.3: <instruction> = convert_action %.loc5_10.2, constants.%i32, element10 [template]
+// CHECK:STDOUT:   %.loc5_12.3: <instruction> = convert_action %.loc5_10.2, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc5_12.4: %i32 = splice_inst %.loc5_12.3 [template = %.loc5_12.4 (constants.%.25d)]
 // CHECK:STDOUT:   %.loc5_12.5: <instruction> = destroy_temporaries_action (%.loc5_12.3, %.loc5_10.3), invalid [template]
 // CHECK:STDOUT:   %.loc5_12.6: %empty_tuple.type = splice_inst %.loc5_12.5 [template = %.loc5_12.6 (constants.%.8cf)]

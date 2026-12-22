@@ -10,7 +10,7 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/class/export/non_type_generic_holdout.carbon
 // CHECK:STDERR:        ╷ ╭── imported from: fail_dependent_negative_size.carbon [InImport]
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon:13:22
+// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon:18:22
 // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
 // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
 // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative

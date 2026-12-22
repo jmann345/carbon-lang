@@ -180,10 +180,10 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %t.ref: %tuple.type.02f = name_ref t, %t
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc6_11: %pattern_type.831 = expr_pattern %true in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc6_11: %pattern_type.831 = expr_pattern %true [concrete] in {
 // CHECK:STDOUT:       %true: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %expr_patt.loc6_17: %pattern_type.dc0 = expr_pattern %int_1.loc6_17 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc6_17: %pattern_type.dc0 = expr_pattern %int_1.loc6_17 [concrete] in {
 // CHECK:STDOUT:       %int_1.loc6_17: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc6_18: %pattern_type.c79 = tuple_pattern (%expr_patt.loc6_11, %expr_patt.loc6_17) [concrete = constants.%.ac8]
@@ -238,7 +238,7 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc6:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc7: %pattern_type.831 = expr_pattern %false.loc7 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc7: %pattern_type.831 = expr_pattern %false.loc7 [concrete] in {
 // CHECK:STDOUT:       %false.loc7: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %n.patt: %pattern_type.d94 = value_binding_pattern n [concrete = constants.%n.patt]
@@ -377,10 +377,10 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %t.ref: %tuple.type.784 = name_ref t, %t
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc10_11: %pattern_type.831 = expr_pattern %false.loc10_11 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc10_11: %pattern_type.831 = expr_pattern %false.loc10_11 [concrete] in {
 // CHECK:STDOUT:       %false.loc10_11: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %expr_patt.loc10_18: %pattern_type.831 = expr_pattern %false.loc10_18 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc10_18: %pattern_type.831 = expr_pattern %false.loc10_18 [concrete] in {
 // CHECK:STDOUT:       %false.loc10_18: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc10_23: %pattern_type.860 = tuple_pattern (%expr_patt.loc10_11, %expr_patt.loc10_18) [concrete = constants.%.e1c]
@@ -421,10 +421,10 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc10:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc11_11: %pattern_type.831 = expr_pattern %false.loc11_11 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc11_11: %pattern_type.831 = expr_pattern %false.loc11_11 [concrete] in {
 // CHECK:STDOUT:       %false.loc11_11: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %expr_patt.loc11_18: %pattern_type.831 = expr_pattern %true.loc11 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc11_18: %pattern_type.831 = expr_pattern %true.loc11 [concrete] in {
 // CHECK:STDOUT:       %true.loc11: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc11_22: %pattern_type.860 = tuple_pattern (%expr_patt.loc11_11, %expr_patt.loc11_18) [concrete = constants.%.e71]
@@ -465,10 +465,10 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc11:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc12_11: %pattern_type.831 = expr_pattern %true.loc12 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc12_11: %pattern_type.831 = expr_pattern %true.loc12 [concrete] in {
 // CHECK:STDOUT:       %true.loc12: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %expr_patt.loc12_17: %pattern_type.831 = expr_pattern %false.loc12_17 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc12_17: %pattern_type.831 = expr_pattern %false.loc12_17 [concrete] in {
 // CHECK:STDOUT:       %false.loc12_17: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc12_22: %pattern_type.860 = tuple_pattern (%expr_patt.loc12_11, %expr_patt.loc12_17) [concrete = constants.%.c9e]
@@ -509,10 +509,10 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc12:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc13_11: %pattern_type.831 = expr_pattern %true.loc13_11 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc13_11: %pattern_type.831 = expr_pattern %true.loc13_11 [concrete] in {
 // CHECK:STDOUT:       %true.loc13_11: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %expr_patt.loc13_17: %pattern_type.831 = expr_pattern %true.loc13_17 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc13_17: %pattern_type.831 = expr_pattern %true.loc13_17 [concrete] in {
 // CHECK:STDOUT:       %true.loc13_17: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc13_21: %pattern_type.860 = tuple_pattern (%expr_patt.loc13_11, %expr_patt.loc13_17) [concrete = constants.%.aca]

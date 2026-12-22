@@ -301,7 +301,7 @@ fn F(c: Color, s: Shape) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %c.ref: %Color = name_ref c, %c
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc30: %pattern_type.423 = expr_pattern %Red.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc30: %pattern_type.423 = expr_pattern %Red.ref [concrete] in {
 // CHECK:STDOUT:       %Red.ref: %Color = name_ref Red, @Color.%Red [concrete = constants.%Color.val.acb]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -328,7 +328,7 @@ fn F(c: Color, s: Shape) -> i32 {
 // CHECK:STDOUT: !match.case.then.loc30:
 // CHECK:STDOUT:   %s.ref.loc31: %Shape = name_ref s, %s
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc32: %pattern_type.6e5 = expr_pattern %Circle.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc32: %pattern_type.6e5 = expr_pattern %Circle.ref [concrete] in {
 // CHECK:STDOUT:       %Circle.ref: %Shape = name_ref Circle, @Shape.%Circle [concrete = constants.%Shape.val.1a3]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -375,7 +375,7 @@ fn F(c: Color, s: Shape) -> i32 {
 // CHECK:STDOUT: !match.case.else.loc30:
 // CHECK:STDOUT:   %s.ref.loc37: %Shape = name_ref s, %s
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc38: %pattern_type.6e5 = expr_pattern %Square.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc38: %pattern_type.6e5 = expr_pattern %Square.ref [concrete] in {
 // CHECK:STDOUT:       %Square.ref: %Shape = name_ref Square, @Shape.%Square [concrete = constants.%Shape.val.c7e]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

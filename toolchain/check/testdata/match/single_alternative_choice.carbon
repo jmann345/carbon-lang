@@ -231,7 +231,7 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %Always = name_ref a, %a
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.29f = expr_pattern %TheOnlyOption.ref in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.29f = expr_pattern %TheOnlyOption.ref [concrete] in {
 // CHECK:STDOUT:       %TheOnlyOption.ref: %Always = name_ref TheOnlyOption, @Always.%TheOnlyOption [concrete = constants.%Always.val]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

@@ -336,7 +336,7 @@ fn ConvertPrivate(p: Cpp.PrivB*) -> Cpp.PrivA* {
   // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   return p;
   // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `PrivB*` to
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.PrivB*` to
   // CHECK:STDERR:        ·      ┃        `Cpp.PrivA*`
   // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
@@ -348,7 +348,7 @@ fn ConvertProtected(p: Cpp.ProtB*) -> Cpp.PrivA* {
   // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   return p;
   // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `ProtB*` to
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.ProtB*` to
   // CHECK:STDERR:        ·      ┃        `Cpp.PrivA*`
   // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
@@ -434,7 +434,7 @@ fn AllPrivToV(p: Cpp.PathAllPriv*) -> Cpp.PathV* {
   // CHECK:STDERR:        ╭─┤ fail_virtual_all_private.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   return p;
   // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `PathAllPriv*` to
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.PathAllPriv*` to
   // CHECK:STDERR:        ·      ┃        `Cpp.PathV*`
   // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
@@ -532,8 +532,8 @@ class B {
   // CHECK:STDERR:        ╭─┤ fail_derive_from_final.carbon:[[@LINE+8]]:16
   // CHECK:STDERR: ->     │   extend base: Cpp.FinalA;
   // CHECK:STDERR:        ·                ┳━━━━━━━━━
-  // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `FinalA`; base type must be
-  // CHECK:STDERR:        ·                   ┃        an `abstract` or `base` class
+  // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `Cpp.FinalA`; base type must
+  // CHECK:STDERR:        ·                   ┃        be an `abstract` or `base` class
   // CHECK:STDERR:        ·                   ┃        [BaseIsFinal]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -554,8 +554,8 @@ class V {
   // CHECK:STDERR:        ╭─┤ fail_derive_from_union.carbon:[[@LINE+8]]:16
   // CHECK:STDERR: ->     │   extend base: Cpp.U;
   // CHECK:STDERR:        ·                ┳━━━━
-  // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `U`; base type must be an
-  // CHECK:STDERR:        ·                   ┃        `abstract` or `base` class
+  // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `Cpp.U`; base type must be
+  // CHECK:STDERR:        ·                   ┃        an `abstract` or `base` class
   // CHECK:STDERR:        ·                   ┃        [BaseIsFinal]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

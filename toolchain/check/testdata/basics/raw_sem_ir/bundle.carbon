@@ -87,6 +87,8 @@ fn F(generic Form: Core.Form) ->? Form;
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
+// CHECK:STDOUT:   expr_regions:
+// CHECK:STDOUT:     region70000000:  { result_id: inst70000015, block_ids: {inst_block70000006}}
 // CHECK:STDOUT:   declared_facet_types:
 // CHECK:STDOUT:     'declared_facet_type(Empty)': {}
 // CHECK:STDOUT:   insts:
@@ -120,7 +122,7 @@ fn F(generic Form: Core.Form) ->? Form;
 // CHECK:STDOUT:     inst70000028:    {kind: ReturnSlotPattern, arg0: inst70000024, arg1: inst7000001F, type: type(symbolic_constant70000007)}
 // CHECK:STDOUT:     inst70000029:    {kind: ReturnSlotPattern, arg0: inst70000026, arg1: inst70000020, type: type(symbolic_constant7000000A)}
 // CHECK:STDOUT:     inst7000002A:    {kind: SpliceBlock, arg0: inst_block70000006, arg1: inst70000015, type: type(TypeType)}
-// CHECK:STDOUT:     inst7000002B:    {kind: CalleePatternMatchAction, arg0: bundle70000000, type: type(inst(InstType))}
+// CHECK:STDOUT:     inst7000002B:    {kind: CalleePatternMatchAction, arg0: bundle70000001, type: type(inst(InstType))}
 // CHECK:STDOUT:     inst7000002C:    {kind: SpliceInst, arg0: inst7000002B, type: type(symbolic_constant70000006)}
 // CHECK:STDOUT:     inst7000002D:    {kind: SpliceInst, arg0: inst7000002B, type: type(symbolic_constant70000005)}
 // CHECK:STDOUT:     inst7000002E:    {kind: SpliceInst, arg0: inst7000002B, type: type(symbolic_constant70000006)}
@@ -129,13 +131,15 @@ fn F(generic Form: Core.Form) ->? Form;
 // CHECK:STDOUT:     inst70000031:    {kind: OutFormParamPatternAction, arg0: inst7000001B, type: type(inst(InstType))}
 // CHECK:STDOUT:     inst70000032:    {kind: SpliceInst, arg0: inst70000031, type: type(symbolic_constant70000007)}
 // CHECK:STDOUT:     inst70000033:    {kind: ReturnSlotPattern, arg0: inst70000032, arg1: inst7000001F, type: type(symbolic_constant70000007)}
-// CHECK:STDOUT:     inst70000034:    {kind: CalleePatternMatchAction, arg0: bundle70000000, type: type(inst(InstType))}
+// CHECK:STDOUT:     inst70000034:    {kind: CalleePatternMatchAction, arg0: bundle70000002, type: type(inst(InstType))}
 // CHECK:STDOUT:     inst70000035:    {kind: SpliceInst, arg0: inst70000034, type: type(symbolic_constant70000005)}
 // CHECK:STDOUT:     inst70000036:    {kind: FunctionType, arg0: function70000000, arg1: specific<none>, type: type(TypeType)}
 // CHECK:STDOUT:     inst70000037:    {kind: TupleType, arg0: inst_block_empty, type: type(TypeType)}
 // CHECK:STDOUT:     inst70000038:    {kind: StructValue, arg0: inst_block_empty, type: type(inst70000036)}
 // CHECK:STDOUT:   bundles:
-// CHECK:STDOUT:     bundle70000000:  {arg0: inst70000024, arg1: call_param0}
+// CHECK:STDOUT:     bundle70000000:  {arg0: any_raw70000024, arg1: any_raw0}
+// CHECK:STDOUT:     bundle70000001:  {arg0: inst70000026, arg1: call_param0}
+// CHECK:STDOUT:     bundle70000002:  {arg0: inst70000032, arg1: call_param0}
 // CHECK:STDOUT:   constant_values:
 // CHECK:STDOUT:     values:
 // CHECK:STDOUT:       'inst(TypeType)':  concrete_constant(inst(TypeType))

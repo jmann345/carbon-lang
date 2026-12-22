@@ -389,8 +389,8 @@ static auto GroupPackArguments(
     return false;
   }
   // A bound `self` matches the first explicit parameter. When that is not the
-  // `self` pattern, the declaration put `self` elsewhere, which was diagnosed
-  // there (`SelfNotFirstParam`, `SelfInImplicitParamList`).
+  // `self` pattern, the declaration put `self` after it, which was diagnosed
+  // there (`SelfNotFirstParam`).
   size_t self_size = 0;
   if (self_id.has_value()) {
     if (!SemIR::IsSelfPattern(context.sem_ir(), param_patterns.front())) {
@@ -649,15 +649,10 @@ static auto GetExplicitArityRange(Context& context,
       context.inst_blocks().GetOrEmpty(function.param_patterns_id);
   size_t expected_args_size =
       param_patterns.size() - (self_id.has_value() ? 1 : 0);
+  // A receiver is bound only for a member with an explicit `self` parameter,
+  // which has no default value, so the defaults never outnumber the arguments.
   auto default_value_arity = static_cast<size_t>(function.default_value_arity);
-  if (default_value_arity > expected_args_size) {
-    // Only a bound receiver and a `self` declared in the implicit parameter
-    // list reach this: that `self` is diagnosed (`SelfInImplicitParamList`)
-    // and still found by `FindSelfPattern`, but it is not one of the explicit
-    // parameters the receiver is counted against. `ResolveCalleeInCall` would
-    // abort on this member for every argument count, so it accepts none.
-    return {1, 0};
-  }
+  CARBON_CHECK(default_value_arity <= expected_args_size);
   return {expected_args_size - default_value_arity, expected_args_size};
 }
 
@@ -761,8 +756,8 @@ static auto ProbeOverloadCandidateInScratchScope(
       // The bound receiver.
       continue;
     }
-    auto param_type_id =
-        GetScrutineeTypeInSpecific(context, param_pattern_id, specific_id);
+    auto param_type_id = GetExpectedScrutineeTypeInSpecific(
+        context, param_pattern_id, specific_id);
     if (index == 0 && function.self_param_id.has_value()) {
       // An explicit receiver for a method member reached without a bound
       // receiver, such as `C.M(c, 1)`: argument 0 is matched against the

@@ -144,7 +144,7 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Iterate.assoc_type: type = assoc_entity_type @Iterate [concrete]
-// CHECK:STDOUT:   %assoc2: %Iterate.assoc_type = assoc_entity element2, imports.%Core.import_ref.e74 [concrete]
+// CHECK:STDOUT:   %assoc2: %Iterate.assoc_type = assoc_entity element2, imports.%Core.NewCursor [concrete]
 // CHECK:STDOUT:   %.8cb5e6.1: type = type_of_inst @Sum.%.loc6_19.28 [template]
 // CHECK:STDOUT:   %.c234ea.1: %.8cb5e6.1 = splice_inst @Sum.%.loc6_19.28 [template]
 // CHECK:STDOUT:   %.57c: type = type_of_inst @Sum.%.loc6_19.31 [template]
@@ -152,7 +152,7 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT:   %require_complete.a7a: <witness> = require_complete_type %.57c [template]
 // CHECK:STDOUT:   %tuple.type.f7a: type = tuple_type (<instruction>) [concrete]
 // CHECK:STDOUT:   %.13d: %.57c = splice_inst @Sum.%tuple.elem0 [template]
-// CHECK:STDOUT:   %assoc3: %Iterate.assoc_type = assoc_entity element3, imports.%Core.import_ref.6cc [concrete]
+// CHECK:STDOUT:   %assoc3: %Iterate.assoc_type = assoc_entity element3, imports.%Core.Next [concrete]
 // CHECK:STDOUT:   %.8cb5e6.2: type = type_of_inst @Sum.%.loc6_19.36 [template]
 // CHECK:STDOUT:   %.c234ea.2: %.8cb5e6.2 = splice_inst @Sum.%.loc6_19.36 [template]
 // CHECK:STDOUT:   %.8e7: type = type_of_inst @Sum.%.loc6_19.39 [template]
@@ -218,8 +218,8 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT:   %Core.import_ref.47b: Core.IntLiteral = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AnyInt.impl.%N (constants.%N)]
 // CHECK:STDOUT:   %Core.import_ref.115: @Int.as.AnyInt.impl.%Int.as.AnyInt.impl.AsInt.type (%Int.as.AnyInt.impl.AsInt.type.a87) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AnyInt.impl.%Int.as.AnyInt.impl.AsInt (constants.%Int.as.AnyInt.impl.AsInt.d70)]
 // CHECK:STDOUT:   %AnyInt.impl_witness_table = impl_witness_table (%Core.import_ref.47b, %Core.import_ref.115), @Int.as.AnyInt.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.e74 = import_ref Core//prelude/iterate, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.6cc = import_ref Core//prelude/iterate, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.NewCursor = import_ref Core//prelude/iterate, NewCursor, unloaded
+// CHECK:STDOUT:   %Core.Next = import_ref Core//prelude/iterate, Next, unloaded
 // CHECK:STDOUT:   %Core.import_ref.50e: @Int.as.AddAssignWith.impl.%Int.as.AddAssignWith.impl.Op.type.2 (%Int.as.AddAssignWith.impl.Op.type.b43e62.1) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddAssignWith.impl.%Int.as.AddAssignWith.impl.Op.2 (constants.%Int.as.AddAssignWith.impl.Op.6d7097.1)]
 // CHECK:STDOUT:   %AddAssignWith.impl_witness_table = impl_witness_table (%Core.import_ref.50e), @Int.as.AddAssignWith.impl [concrete]
 // CHECK:STDOUT:   %Core.Op.73a: @Int.as.AddAssignWith.impl.%Int.as.AddAssignWith.impl.Op.type.1 (%Int.as.AddAssignWith.impl.Op.type.b43e62.2) = import_ref Core//prelude/types/int, Op, loaded [symbolic = @Int.as.AddAssignWith.impl.%Int.as.AddAssignWith.impl.Op.1 (constants.%Int.as.AddAssignWith.impl.Op.6d7097.2)]
@@ -276,7 +276,7 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT:   %.loc6_19.40: type = type_of_inst %.loc6_19.39 [template = %.loc6_19.40 (constants.%.8e7)]
 // CHECK:STDOUT:   %.loc6_19.41: @Sum.%.loc6_19.40 (%.8e7) = splice_inst %.loc6_19.39 [template = %.loc6_19.41 (constants.%.c2e)]
 // CHECK:STDOUT:   %require_complete.loc6_19.2: <witness> = require_complete_type %.loc6_19.40 [template = %require_complete.loc6_19.2 (constants.%require_complete.80c)]
-// CHECK:STDOUT:   %.loc6_19.42: <instruction> = convert_to_category_action %.loc6_19.9, element2 [template]
+// CHECK:STDOUT:   %.loc6_19.42: <instruction> = convert_to_category_action %.loc6_19.9, value_or_ref [template]
 // CHECK:STDOUT:   %.loc6_19.43: @Sum.%.loc6_19.40 (%.8e7) = splice_inst %.loc6_19.42 [template = %.loc6_19.43 (constants.%.1ff)]
 // CHECK:STDOUT:   %HasValue: <instruction> = access_member_action %.loc6_19.10, HasValue [template]
 // CHECK:STDOUT:   %.loc6_19.44: type = type_of_inst %HasValue [template = %.loc6_19.44 (constants.%.c99)]

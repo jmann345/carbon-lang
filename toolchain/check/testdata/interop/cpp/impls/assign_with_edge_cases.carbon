@@ -173,16 +173,15 @@ fn F(ref a: Cpp.Copyable, b: Undeclared) {
 // CHECK:STDOUT:   %FromRShort: type = class_type @FromRShort [concrete]
 // CHECK:STDOUT:   %IsAssignableFrom.type.95c: type = facet_type <@IsAssignableFrom, @IsAssignableFrom(%R)> [concrete]
 // CHECK:STDOUT:   %.Self.eca: %IsAssignableFrom.type.95c = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.48b: bool = rewrite_target %.Self.eca, @IsAssignableFrom, @IsAssignableFrom(%R), element0 [symbolic_self]
+// CHECK:STDOUT:   %IsAssignableFrom_where.type.4b6: type = facet_type <@IsAssignableFrom, @IsAssignableFrom(%R) where %rewrite.elem0.48b = %true> [concrete]
 // CHECK:STDOUT:   %AssignWith.type.6c3: type = facet_type <@AssignWith, @AssignWith(%R)> [concrete]
-// CHECK:STDOUT:   %IsAssignableFrom.lookup_impl_witness.15e: <witness> = lookup_impl_witness %.Self.eca, @IsAssignableFrom, @IsAssignableFrom(%R) [symbolic_self]
-// CHECK:STDOUT:   %impl.elem0.627: bool = impl_witness_access %IsAssignableFrom.lookup_impl_witness.15e, element0 [symbolic_self]
-// CHECK:STDOUT:   %IsAssignableFrom_where.type.8c3: type = facet_type <@IsAssignableFrom, @IsAssignableFrom(%R) where %impl.elem0.627 = %true> [concrete]
 // CHECK:STDOUT:   %FromRShort.Op.type: type = fn_type @FromRShort.Op [concrete]
 // CHECK:STDOUT:   %FromRShort.Op: %FromRShort.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.6fa: <witness> = custom_witness (%FromRShort.Op), @AssignWith, @AssignWith(%R) [concrete]
 // CHECK:STDOUT:   %AssignWith.facet.ea1: %AssignWith.type.6c3 = facet_value %FromRShort, (%custom_witness.6fa) [concrete]
 // CHECK:STDOUT:   %IsAssignableFrom.impl_witness.184: <witness> = impl_witness imports.%IsAssignableFrom.impl_witness_table.5c7, @T.as_type.as.IsAssignableFrom.impl(%R, %AssignWith.facet.ea1) [concrete]
-// CHECK:STDOUT:   %facet_value: %IsAssignableFrom_where.type.8c3 = facet_value %FromRShort, (%IsAssignableFrom.impl_witness.184) [concrete]
+// CHECK:STDOUT:   %facet_value: %IsAssignableFrom_where.type.4b6 = facet_value %FromRShort, (%IsAssignableFrom.impl_witness.184) [concrete]
 // CHECK:STDOUT:   %AssertAssignableFrom.specific_fn: <specific function> = specific_function %AssertAssignableFrom, @AssertAssignableFrom(%R, %facet_value) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -206,8 +205,8 @@ fn F(ref a: Cpp.Copyable, b: Undeclared) {
 // CHECK:STDOUT:   %RShort.ref: type = name_ref RShort, imports.%R.decl [concrete = constants.%R]
 // CHECK:STDOUT:   %Cpp.ref.loc9_36: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %FromRShort.ref: type = name_ref FromRShort, imports.%FromRShort.decl [concrete = constants.%FromRShort]
-// CHECK:STDOUT:   %facet_value: %IsAssignableFrom_where.type.8c3 = facet_value constants.%FromRShort, (constants.%IsAssignableFrom.impl_witness.184) [concrete = constants.%facet_value]
-// CHECK:STDOUT:   %.loc9: %IsAssignableFrom_where.type.8c3 = converted constants.%FromRShort, %facet_value [concrete = constants.%facet_value]
+// CHECK:STDOUT:   %facet_value: %IsAssignableFrom_where.type.4b6 = facet_value constants.%FromRShort, (constants.%IsAssignableFrom.impl_witness.184) [concrete = constants.%facet_value]
+// CHECK:STDOUT:   %.loc9: %IsAssignableFrom_where.type.4b6 = converted constants.%FromRShort, %facet_value [concrete = constants.%facet_value]
 // CHECK:STDOUT:   %AssertAssignableFrom.specific_fn: <specific function> = specific_function %AssertAssignableFrom.ref, @AssertAssignableFrom(constants.%R, constants.%facet_value) [concrete = constants.%AssertAssignableFrom.specific_fn]
 // CHECK:STDOUT:   %AssertAssignableFrom.call: init %empty_tuple.type = call %AssertAssignableFrom.specific_fn()
 // CHECK:STDOUT:   <elided>

@@ -234,157 +234,432 @@ interface J {
 }
 
 fn F(template T: type, template v: T) -> array(i32, v.0);
-// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+19]]:55
 // CHECK:STDERR:        │ fn F(template T: type, template v: T) -> array(i32, v.0);
-// CHECK:STDERR:        · ────────────────────────┬────────────────────────────────
-// CHECK:STDERR:        ·                         ╰──┤ previously declared with return type `{}(i32, v.0)`
-// CHECK:STDERR:        ·                            │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ·                                                       ┬
+// CHECK:STDERR:        ·                                                       ╰──┤ comparing with
+// CHECK:STDERR:        ·                                                          │ previous
+// CHECK:STDERR:        ·                                                          │ declaration's return
+// CHECK:STDERR:        ·                                                          │ specifier here
+// CHECK:STDERR:        ·                                                          │ [RedeclReturnSyntaxPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn F(template T: type, template v: T) -> array(i32, v.1);
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because return type is `{}(i32, v.1)`
-// CHECK:STDERR:        ·    ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ·                                                       ┳
+// CHECK:STDERR:        ·                                                       ┗━━┫ error: redeclaration
+// CHECK:STDERR:        ·                                                          ┃        return
+// CHECK:STDERR:        ·                                                          ┃        specifier
+// CHECK:STDERR:        ·                                                          ┃        syntax differs
+// CHECK:STDERR:        ·                                                          ┃        here
+// CHECK:STDERR:        ·                                                          ┃        [RedeclReturnSyntaxDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(template T: type, template v: T) -> array(i32, v.1);
 
 fn G(template P: type, template p: P) -> C(*p);
-// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+16]]:44
 // CHECK:STDERR:        │ fn G(template P: type, template p: P) -> C(*p);
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ previously declared with return type `C(*p)`
-// CHECK:STDERR:        ·                           │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ·                                            ┬─
+// CHECK:STDERR:        ·                                            ╰──┤ comparing with previous
+// CHECK:STDERR:        ·                                               │ declaration's return specifier
+// CHECK:STDERR:        ·                                               │ here
+// CHECK:STDERR:        ·                                               │ [RedeclReturnSyntaxPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn G(template P: type, template p: P) -> C(p[0]);
-// CHECK:STDERR:        · ━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·      ┗━━┫ error: function redeclaration differs because return type is `C(p[0])`
-// CHECK:STDERR:        ·         ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ·                                            ┳━
+// CHECK:STDERR:        ·                                            ┗━━┫ error: redeclaration return
+// CHECK:STDERR:        ·                                               ┃        specifier syntax differs
+// CHECK:STDERR:        ·                                               ┃        here
+// CHECK:STDERR:        ·                                               ┃        [RedeclReturnSyntaxDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn G(template P: type, template p: P) -> C(p[0]);
 
 fn H(template P: type, template p: P) -> C(*p[0]);
-// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+16]]:44
 // CHECK:STDERR:        │ fn H(template P: type, template p: P) -> C(*p[0]);
-// CHECK:STDERR:        · ─────────────────────────┬────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ previously declared with return type `C(*p[0])`
-// CHECK:STDERR:        ·                             │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ·                                             ┬
+// CHECK:STDERR:        ·                                             ╰──┤ comparing with previous
+// CHECK:STDERR:        ·                                                │ declaration's return specifier
+// CHECK:STDERR:        ·                                                │ here
+// CHECK:STDERR:        ·                                                │ [RedeclReturnSyntaxPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn H(template P: type, template p: P) -> C((*p)[0]);
-// CHECK:STDERR:        · ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·   ┗━━┫ error: function redeclaration differs because return type is `C((*p)[0])`
-// CHECK:STDERR:        ·      ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ·                                            ┳
+// CHECK:STDERR:        ·                                            ┗━━┫ error: redeclaration return
+// CHECK:STDERR:        ·                                               ┃        specifier syntax differs
+// CHECK:STDERR:        ·                                               ┃        here
+// CHECK:STDERR:        ·                                               ┃        [RedeclReturnSyntaxDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn H(template P: type, template p: P) -> C((*p)[0]);
 
 fn K(template T: type, template v: T) -> C(-v.0);
-// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+16]]:47
 // CHECK:STDERR:        │ fn K(template T: type, template v: T) -> C(-v.0);
-// CHECK:STDERR:        · ───────────┬─────────────────────────────────────
-// CHECK:STDERR:        ·            ╰──┤ previously declared with return type `C(v.0.(Core.Negate.Op)())`
-// CHECK:STDERR:        ·               │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ·                                               ┬
+// CHECK:STDERR:        ·                                               ╰──┤ comparing with previous
+// CHECK:STDERR:        ·                                                  │ declaration's return
+// CHECK:STDERR:        ·                                                  │ specifier here
+// CHECK:STDERR:        ·                                                  │ [RedeclReturnSyntaxPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn K(template T: type, template v: T) -> C(-v.1);
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because return type is
-// CHECK:STDERR:        ·    ┃        `C(v.1.(Core.Negate.Op)())`
-// CHECK:STDERR:        ·    ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ·                                               ┳
+// CHECK:STDERR:        ·                                               ┗━━┫ error: redeclaration return
+// CHECK:STDERR:        ·                                                  ┃        specifier syntax
+// CHECK:STDERR:        ·                                                  ┃        differs here
+// CHECK:STDERR:        ·                                                  ┃        [RedeclReturnSyntaxDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn K(template T: type, template v: T) -> C(-v.1);
 
 fn L[template T: Container](x: T) -> T.(Container.Elem);
-// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+17]]:51
 // CHECK:STDERR:        │ fn L[template T: Container](x: T) -> T.(Container.Elem);
-// CHECK:STDERR:        · ──────────────────┬─────────────────────────────────────
-// CHECK:STDERR:        ·                   ╰──┤ previously declared with return type `T.(Container.Elem)`
-// CHECK:STDERR:        ·                      │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ·                                                   ┬───
+// CHECK:STDERR:        ·                                                   ╰──┤ comparing with previous
+// CHECK:STDERR:        ·                                                      │ declaration's return
+// CHECK:STDERR:        ·                                                      │ specifier here
+// CHECK:STDERR:        ·                                                      │ [RedeclReturnSyntaxPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn L[template T: Container](x: T) -> T.(Container.Other);
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because return type is
-// CHECK:STDERR:        ·    ┃        `T.(Container.Other)`
-// CHECK:STDERR:        ·    ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ·                                                   ┳━━━━
+// CHECK:STDERR:        ·                                                   ┗━━┫ error: redeclaration
+// CHECK:STDERR:        ·                                                      ┃        return specifier
+// CHECK:STDERR:        ·                                                      ┃        syntax differs
+// CHECK:STDERR:        ·                                                      ┃        here
+// CHECK:STDERR:        ·                                                      ┃        [RedeclReturnSyntaxDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn L[template T: Container](x: T) -> T.(Container.Other);
 
 fn M(template P: type, template p: P) -> D(&p.n);
-// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+16]]:47
 // CHECK:STDERR:        │ fn M(template P: type, template p: P) -> D(&p.n);
-// CHECK:STDERR:        · ────────────────────────┬────────────────────────
-// CHECK:STDERR:        ·                         ╰──┤ previously declared with return type `D(&p.n)`
-// CHECK:STDERR:        ·                            │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ·                                               ┬
+// CHECK:STDERR:        ·                                               ╰──┤ comparing with previous
+// CHECK:STDERR:        ·                                                  │ declaration's return
+// CHECK:STDERR:        ·                                                  │ specifier here
+// CHECK:STDERR:        ·                                                  │ [RedeclReturnSyntaxPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn M(template P: type, template p: P) -> D(&p.m);
-// CHECK:STDERR:        · ━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·      ┗━━┫ error: function redeclaration differs because return type is `D(&p.m)`
-// CHECK:STDERR:        ·         ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ·                                               ┳
+// CHECK:STDERR:        ·                                               ┗━━┫ error: redeclaration return
+// CHECK:STDERR:        ·                                                  ┃        specifier syntax
+// CHECK:STDERR:        ·                                                  ┃        differs here
+// CHECK:STDERR:        ·                                                  ┃        [RedeclReturnSyntaxDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn M(template P: type, template p: P) -> D(&p.m);
 
 fn N(template P: type, template p: P) -> C(p->n);
-// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+16]]:47
 // CHECK:STDERR:        │ fn N(template P: type, template p: P) -> C(p->n);
-// CHECK:STDERR:        · ────────────────────────┬────────────────────────
-// CHECK:STDERR:        ·                         ╰──┤ previously declared with return type `C(p->n)`
-// CHECK:STDERR:        ·                            │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ·                                               ┬
+// CHECK:STDERR:        ·                                               ╰──┤ comparing with previous
+// CHECK:STDERR:        ·                                                  │ declaration's return
+// CHECK:STDERR:        ·                                                  │ specifier here
+// CHECK:STDERR:        ·                                                  │ [RedeclReturnSyntaxPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn N(template P: type, template p: P) -> C(p->m);
-// CHECK:STDERR:        · ━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·      ┗━━┫ error: function redeclaration differs because return type is `C(p->m)`
-// CHECK:STDERR:        ·         ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ·                                               ┳
+// CHECK:STDERR:        ·                                               ┗━━┫ error: redeclaration return
+// CHECK:STDERR:        ·                                                  ┃        specifier syntax
+// CHECK:STDERR:        ·                                                  ┃        differs here
+// CHECK:STDERR:        ·                                                  ┃        [RedeclReturnSyntaxDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn N(template P: type, template p: P) -> C(p->m);
 
 fn R(template P: type, template p: P) -> C(*p->q);
-// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+16]]:45
 // CHECK:STDERR:        │ fn R(template P: type, template p: P) -> C(*p->q);
-// CHECK:STDERR:        · ─────────────────────────┬────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ previously declared with return type `C(*p->q)`
-// CHECK:STDERR:        ·                             │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ·                                             ┬
+// CHECK:STDERR:        ·                                             ╰──┤ comparing with previous
+// CHECK:STDERR:        ·                                                │ declaration's return specifier
+// CHECK:STDERR:        ·                                                │ here
+// CHECK:STDERR:        ·                                                │ [RedeclReturnSyntaxPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn R(template P: type, template p: P) -> C(*(*p).q);
-// CHECK:STDERR:        · ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·   ┗━━┫ error: function redeclaration differs because return type is `C(*(*p).q)`
-// CHECK:STDERR:        ·      ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ·                                             ┳
+// CHECK:STDERR:        ·                                             ┗━━┫ error: redeclaration return
+// CHECK:STDERR:        ·                                                ┃        specifier syntax differs
+// CHECK:STDERR:        ·                                                ┃        here
+// CHECK:STDERR:        ·                                                ┃        [RedeclReturnSyntaxDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn R(template P: type, template p: P) -> C(*(*p).q);
 
 fn S(template P: type, template p: P) -> C((**p).n);
-// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+16]]:44
 // CHECK:STDERR:        │ fn S(template P: type, template p: P) -> C((**p).n);
-// CHECK:STDERR:        · ──────────────────────────┬─────────────────────────
-// CHECK:STDERR:        ·                           ╰──┤ previously declared with return type `C((**p).n)`
-// CHECK:STDERR:        ·                              │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ·                                             ┬──
+// CHECK:STDERR:        ·                                             ╰──┤ comparing with previous
+// CHECK:STDERR:        ·                                                │ declaration's return specifier
+// CHECK:STDERR:        ·                                                │ here
+// CHECK:STDERR:        ·                                                │ [RedeclReturnSyntaxPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn S(template P: type, template p: P) -> C((*p)->n);
-// CHECK:STDERR:        · ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·   ┗━━┫ error: function redeclaration differs because return type is `C((*p)->n)`
-// CHECK:STDERR:        ·      ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ·                                            ┳━━━
+// CHECK:STDERR:        ·                                            ┗━━┫ error: redeclaration return
+// CHECK:STDERR:        ·                                               ┃        specifier syntax differs
+// CHECK:STDERR:        ·                                               ┃        here
+// CHECK:STDERR:        ·                                               ┃        [RedeclReturnSyntaxDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn S(template P: type, template p: P) -> C((*p)->n);
 
 fn U(template P: type, template p: P) -> C(p->(J.G)());
-// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        ╭─┤ fail_redecl_differs_in_dependent_operation.carbon:[[@LINE+16]]:44
 // CHECK:STDERR:        │ fn U(template P: type, template p: P) -> C(p->(J.G)());
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ previously declared with return type `C(p->(J.G)())`
-// CHECK:STDERR:        ·                           │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ·                                            ┬
+// CHECK:STDERR:        ·                                            ╰──┤ comparing with previous
+// CHECK:STDERR:        ·                                               │ declaration's return specifier
+// CHECK:STDERR:        ·                                               │ here
+// CHECK:STDERR:        ·                                               │ [RedeclReturnSyntaxPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn U(template P: type, template p: P) -> C((*p).(J.G)());
+// CHECK:STDERR:        ·                                            ┳
+// CHECK:STDERR:        ·                                            ┗━━┫ error: redeclaration return
+// CHECK:STDERR:        ·                                               ┃        specifier syntax differs
+// CHECK:STDERR:        ·                                               ┃        here
+// CHECK:STDERR:        ·                                               ┃        [RedeclReturnSyntaxDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn U(template P: type, template p: P) -> C((*p).(J.G)());
+
+// --- fail_redecl_prints_dependent_operation.carbon
+library "[[@TEST_NAME]]";
+
+// When the previous return type depends on no template parameter, the types are
+// compared rather than their syntax, and the error prints the operations on
+// template-dependent values.
+
+class C(N: i32) {}
+
+class D(Q: i32*) {}
+
+interface Container {
+  let Elem: type;
+}
+
+interface J {
+  fn G(self) -> i32;
+}
+
+fn F(template T: type, template v: T) -> ();
+// CHECK:STDERR:        ╭─┤ fail_redecl_prints_dependent_operation.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        │ fn F(template T: type, template v: T) -> ();
+// CHECK:STDERR:        · ──────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                          │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F(template T: type, template v: T) -> array(i32, v.0);
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because return type is
+// CHECK:STDERR:        ·    ┃        `Core.Array(i32, v.0)`
+// CHECK:STDERR:        ·    ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(template T: type, template v: T) -> array(i32, v.0);
+
+fn G(template P: type, template p: P) -> ();
+// CHECK:STDERR:        ╭─┤ fail_redecl_prints_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn G(template P: type, template p: P) -> ();
+// CHECK:STDERR:        · ──────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                          │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn G(template P: type, template p: P) -> C(*p);
+// CHECK:STDERR:        · ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·        ┗━━┫ error: function redeclaration differs because return type is `C(*p)`
+// CHECK:STDERR:        ·           ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn G(template P: type, template p: P) -> C(*p);
+
+fn H(template P: type, template p: P) -> ();
+// CHECK:STDERR:        ╭─┤ fail_redecl_prints_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn H(template P: type, template p: P) -> ();
+// CHECK:STDERR:        · ──────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                          │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn H(template P: type, template p: P) -> C(*p[0]);
+// CHECK:STDERR:        · ━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·     ┗━━┫ error: function redeclaration differs because return type is `C(*p[0])`
+// CHECK:STDERR:        ·        ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn H(template P: type, template p: P) -> C(*p[0]);
+
+fn I(template P: type, template p: P) -> ();
+// CHECK:STDERR:        ╭─┤ fail_redecl_prints_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn I(template P: type, template p: P) -> ();
+// CHECK:STDERR:        · ──────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                          │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn I(template P: type, template p: P) -> C((*p)[0]);
+// CHECK:STDERR:        · ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·   ┗━━┫ error: function redeclaration differs because return type is `C((*p)[0])`
+// CHECK:STDERR:        ·      ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn I(template P: type, template p: P) -> C((*p)[0]);
+
+fn K(template T: type, template v: T) -> ();
+// CHECK:STDERR:        ╭─┤ fail_redecl_prints_dependent_operation.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        │ fn K(template T: type, template v: T) -> ();
+// CHECK:STDERR:        · ──────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                          │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn K(template T: type, template v: T) -> C(-v.0);
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because return type is
+// CHECK:STDERR:        ·    ┃        `C(v.0.(Core.Negate.Op)())`
+// CHECK:STDERR:        ·    ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn K(template T: type, template v: T) -> C(-v.0);
+
+fn L[template T: Container](x: T) -> ();
+// CHECK:STDERR:        ╭─┤ fail_redecl_prints_dependent_operation.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        │ fn L[template T: Container](x: T) -> ();
+// CHECK:STDERR:        · ────────────────────┬───────────────────
+// CHECK:STDERR:        ·                     ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                        │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn L[template T: Container](x: T) -> T.(Container.Elem);
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because return type is
+// CHECK:STDERR:        ·    ┃        `T.(Container.Elem)`
+// CHECK:STDERR:        ·    ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn L[template T: Container](x: T) -> T.(Container.Elem);
+
+fn M(template P: type, template p: P) -> ();
+// CHECK:STDERR:        ╭─┤ fail_redecl_prints_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn M(template P: type, template p: P) -> ();
+// CHECK:STDERR:        · ──────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                          │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn M(template P: type, template p: P) -> D(&p.n);
+// CHECK:STDERR:        · ━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·      ┗━━┫ error: function redeclaration differs because return type is `D(&p.n)`
+// CHECK:STDERR:        ·         ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn M(template P: type, template p: P) -> D(&p.n);
+
+fn N(template P: type, template p: P) -> ();
+// CHECK:STDERR:        ╭─┤ fail_redecl_prints_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn N(template P: type, template p: P) -> ();
+// CHECK:STDERR:        · ──────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                          │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn N(template P: type, template p: P) -> C(p->n);
+// CHECK:STDERR:        · ━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·      ┗━━┫ error: function redeclaration differs because return type is `C(p->n)`
+// CHECK:STDERR:        ·         ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn N(template P: type, template p: P) -> C(p->n);
+
+fn R(template P: type, template p: P) -> ();
+// CHECK:STDERR:        ╭─┤ fail_redecl_prints_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn R(template P: type, template p: P) -> ();
+// CHECK:STDERR:        · ──────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                          │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn R(template P: type, template p: P) -> C(*p->q);
+// CHECK:STDERR:        · ━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·     ┗━━┫ error: function redeclaration differs because return type is `C(*p->q)`
+// CHECK:STDERR:        ·        ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn R(template P: type, template p: P) -> C(*p->q);
+
+fn S(template P: type, template p: P) -> ();
+// CHECK:STDERR:        ╭─┤ fail_redecl_prints_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn S(template P: type, template p: P) -> ();
+// CHECK:STDERR:        · ──────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                          │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn S(template P: type, template p: P) -> C((**p).n);
+// CHECK:STDERR:        · ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·   ┗━━┫ error: function redeclaration differs because return type is `C((**p).n)`
+// CHECK:STDERR:        ·      ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn S(template P: type, template p: P) -> C((**p).n);
+
+fn U(template P: type, template p: P) -> ();
+// CHECK:STDERR:        ╭─┤ fail_redecl_prints_dependent_operation.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        │ fn U(template P: type, template p: P) -> ();
+// CHECK:STDERR:        · ──────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                          │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn U(template P: type, template p: P) -> C(p->(J.G)());
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because return type is
+// CHECK:STDERR:        ·    ┃        `C(p->(J.G)())`
+// CHECK:STDERR:        ·    ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn U(template P: type, template p: P) -> C(p->(J.G)());
+
+fn V(template P: type, template p: P) -> ();
+// CHECK:STDERR:        ╭─┤ fail_redecl_prints_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn V(template P: type, template p: P) -> ();
+// CHECK:STDERR:        · ──────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                          │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn V(template P: type, template p: P) -> C(*(*p).q);
+// CHECK:STDERR:        · ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·   ┗━━┫ error: function redeclaration differs because return type is `C(*(*p).q)`
+// CHECK:STDERR:        ·      ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn V(template P: type, template p: P) -> C(*(*p).q);
+
+fn W(template P: type, template p: P) -> ();
+// CHECK:STDERR:        ╭─┤ fail_redecl_prints_dependent_operation.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        │ fn W(template P: type, template p: P) -> ();
+// CHECK:STDERR:        · ──────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                          │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn W(template P: type, template p: P) -> C((*p)->n);
+// CHECK:STDERR:        · ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·   ┗━━┫ error: function redeclaration differs because return type is `C((*p)->n)`
+// CHECK:STDERR:        ·      ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn W(template P: type, template p: P) -> C((*p)->n);
+
+fn X(template P: type, template p: P) -> ();
+// CHECK:STDERR:        ╭─┤ fail_redecl_prints_dependent_operation.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        │ fn X(template P: type, template p: P) -> ();
+// CHECK:STDERR:        · ──────────────────────┬─────────────────────
+// CHECK:STDERR:        ·                       ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                          │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn X(template P: type, template p: P) -> C((*p).(J.G)());
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because return type is
 // CHECK:STDERR:        ·    ┃        `C((*p).(J.G)())`
 // CHECK:STDERR:        ·    ┃        [FunctionRedeclReturnTypeDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-fn U(template P: type, template p: P) -> C((*p).(J.G)());
+fn X(template P: type, template p: P) -> C((*p).(J.G)());
 
 // --- fail_tuple_index_as_type_on_instantiation.carbon
 library "[[@TEST_NAME]]";
@@ -624,7 +899,7 @@ fn F[template T: type](x: T) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE+44]]:3
   // CHECK:STDERR: ->     │   var a: array(x.0, x.1);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `{}(x.0, x.1)` into type implementing
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Core.Array(x.0, x.1)` into type implementing
   // CHECK:STDERR:        ·      ┃        `Core.DefaultOrUnformed`
   // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
@@ -818,7 +1093,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc5_11.3: <instruction> = tuple_index_action %p.ref, %int_1 [template]
 // CHECK:STDOUT:   %.loc5_11.4: type = type_of_inst %.loc5_11.3 [template = %.loc5_11.4 (constants.%.a9b)]
 // CHECK:STDOUT:   %.loc5_11.5: @Second.%.loc5_11.4 (%.a9b) = splice_inst %.loc5_11.3 [template = %.loc5_11.5 (constants.%.f4b)]
-// CHECK:STDOUT:   %.loc5_13.3: <instruction> = convert_action %.loc5_11.2, constants.%i32, element10 [template]
+// CHECK:STDOUT:   %.loc5_13.3: <instruction> = convert_action %.loc5_11.2, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc5_13.4: %i32 = splice_inst %.loc5_13.3 [template = %.loc5_13.4 (constants.%.25d)]
 // CHECK:STDOUT:   %.loc5_13.5: <instruction> = destroy_temporaries_action (%.loc5_13.3, %.loc5_11.3), invalid [template]
 // CHECK:STDOUT:   %.loc5_13.6: %empty_tuple.type = splice_inst %.loc5_13.5 [template = %.loc5_13.6 (constants.%.134)]
@@ -969,7 +1244,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc5_13.3: <instruction> = index_action %a.ref, %int_1 [template]
 // CHECK:STDOUT:   %.loc5_13.4: type = type_of_inst %.loc5_13.3 [template = %.loc5_13.4 (constants.%.2dd)]
 // CHECK:STDOUT:   %.loc5_13.5: @At1.%.loc5_13.4 (%.2dd) = splice_inst %.loc5_13.3 [template = %.loc5_13.5 (constants.%.61f)]
-// CHECK:STDOUT:   %.loc5_14.3: <instruction> = convert_action %.loc5_13.2, constants.%i32, element10 [template]
+// CHECK:STDOUT:   %.loc5_14.3: <instruction> = convert_action %.loc5_13.2, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc5_14.4: %i32 = splice_inst %.loc5_14.3 [template = %.loc5_14.4 (constants.%.25d)]
 // CHECK:STDOUT:   %.loc5_14.5: <instruction> = destroy_temporaries_action (%.loc5_14.3, %.loc5_13.3), invalid [template]
 // CHECK:STDOUT:   %.loc5_14.6: %empty_tuple.type = splice_inst %.loc5_14.5 [template = %.loc5_14.6 (constants.%.bd2)]
@@ -1142,7 +1417,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc12_13.3: <instruction> = index_action %v.ref, %i.ref [template]
 // CHECK:STDOUT:   %.loc12_13.4: type = type_of_inst %.loc12_13.3 [template = %.loc12_13.4 (constants.%.2dd)]
 // CHECK:STDOUT:   %.loc12_13.5: @Get.%.loc12_13.4 (%.2dd) = splice_inst %.loc12_13.3 [template = %.loc12_13.5 (constants.%.61f)]
-// CHECK:STDOUT:   %.loc12_14.3: <instruction> = convert_action %.loc12_13.2, constants.%i32, element10 [template]
+// CHECK:STDOUT:   %.loc12_14.3: <instruction> = convert_action %.loc12_13.2, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc12_14.4: %i32 = splice_inst %.loc12_14.3 [template = %.loc12_14.4 (constants.%.25d)]
 // CHECK:STDOUT:   %.loc12_14.5: <instruction> = destroy_temporaries_action (%.loc12_14.3, %.loc12_13.3), invalid [template]
 // CHECK:STDOUT:   %.loc12_14.6: %empty_tuple.type = splice_inst %.loc12_14.5 [template = %.loc12_14.6 (constants.%.bd2)]
@@ -1382,7 +1657,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc18_11.3: <instruction> = tuple_index_action %e.ref, %int_0 [template]
 // CHECK:STDOUT:   %.loc18_11.4: type = type_of_inst %.loc18_11.3 [template = %.loc18_11.4 (constants.%.a9b)]
 // CHECK:STDOUT:   %.loc18_11.5: @First.%.loc18_11.4 (%.a9b) = splice_inst %.loc18_11.3 [template = %.loc18_11.5 (constants.%.f4b)]
-// CHECK:STDOUT:   %.loc18_13.3: <instruction> = convert_action %.loc18_11.2, constants.%i32, element10 [template]
+// CHECK:STDOUT:   %.loc18_13.3: <instruction> = convert_action %.loc18_11.2, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc18_13.4: %i32 = splice_inst %.loc18_13.3 [template = %.loc18_13.4 (constants.%.25d)]
 // CHECK:STDOUT:   %.loc18_13.5: <instruction> = destroy_temporaries_action (%.loc18_13.3, %.loc18_11.3, %.loc17_25.7, %.loc17_25.4, %Get, %Elem), invalid [template]
 // CHECK:STDOUT:   %.loc18_13.6: %empty_tuple.type = splice_inst %.loc18_13.5 [template = %.loc18_13.6 (constants.%.126)]

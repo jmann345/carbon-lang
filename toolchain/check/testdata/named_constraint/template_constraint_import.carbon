@@ -161,7 +161,7 @@ fn Mismatch(p: typeof(Has(i32).N)*) -> i32 { return P(p); }
 // CHECK:STDOUT:   %Z.WithSelf.F.type.9ff: type = fn_type @Z.WithSelf.F, @Z.WithSelf(%Self.b24) [symbolic]
 // CHECK:STDOUT:   %Z.WithSelf.F.fb3: %Z.WithSelf.F.type.9ff = struct_value () [symbolic]
 // CHECK:STDOUT:   %Z.assoc_type: type = assoc_entity_type @Z [concrete]
-// CHECK:STDOUT:   %assoc0.092: %Z.assoc_type = assoc_entity element0, imports.%Main.import_ref.642 [concrete]
+// CHECK:STDOUT:   %assoc0.73f: %Z.assoc_type = assoc_entity element0, imports.%Main.F [concrete]
 // CHECK:STDOUT:   %Z.impl_witness: <witness> = impl_witness imports.%Z.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Z.facet: %Z.type = facet_value %Has.WithSelf.N.requirement.type, (%Z.impl_witness) [concrete]
 // CHECK:STDOUT:   %Z.WithSelf.F.type.8cc: type = fn_type @Z.WithSelf.F, @Z.WithSelf(%Z.facet) [concrete]
@@ -186,8 +186,8 @@ fn Mismatch(p: typeof(Has(i32).N)*) -> i32 { return P(p); }
 // CHECK:STDOUT:   %Main.Z: type = import_ref Main//requirement_type_a, Z, loaded [concrete = constants.%Z.type]
 // CHECK:STDOUT:   %Main.A: %HasN.WithSelf.N.requirement.type = import_ref Main//requirement_type_a, A, loaded [concrete = constants.%HasN.WithSelf.N.requirement]
 // CHECK:STDOUT:   %Main.P: %P.type = import_ref Main//requirement_type_a, P, loaded [concrete = constants.%P]
-// CHECK:STDOUT:   %Main.import_ref.345: %Z.assoc_type = import_ref Main//requirement_type_a, loc16_16, loaded [concrete = constants.%assoc0.092]
-// CHECK:STDOUT:   %Main.import_ref.642: @Z.WithSelf.%Z.WithSelf.F.type (%Z.WithSelf.F.type.9ff) = import_ref Main//requirement_type_a, loc16_16, loaded [symbolic = @Z.WithSelf.%Z.WithSelf.F (constants.%Z.WithSelf.F.fb3)]
+// CHECK:STDOUT:   %Main.import_ref.345: %Z.assoc_type = import_ref Main//requirement_type_a, loc16_16, loaded [concrete = constants.%assoc0.73f]
+// CHECK:STDOUT:   %Main.F: @Z.WithSelf.%Z.WithSelf.F.type (%Z.WithSelf.F.type.9ff) = import_ref Main//requirement_type_a, F, loaded [symbolic = @Z.WithSelf.%Z.WithSelf.F (constants.%Z.WithSelf.F.fb3)]
 // CHECK:STDOUT:   %Main.import_ref.0d0: %Has.WithSelf.N.requirement.type.as.Z.impl.F.type = import_ref Main//requirement_type_a, loc24_17, loaded [concrete = constants.%Has.WithSelf.N.requirement.type.as.Z.impl.F]
 // CHECK:STDOUT:   %Z.impl_witness_table = impl_witness_table (%Main.import_ref.0d0), @Has.WithSelf.N.requirement.type.as.Z.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.dcfa65.1 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
@@ -206,7 +206,7 @@ fn Mismatch(p: typeof(Has(i32).N)*) -> i32 { return P(p); }
 // CHECK:STDOUT:     %.loc12_26: Core.Form = init_form %i32.loc12 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %p.param: %ptr.8a7 = value_param call_param0
 // CHECK:STDOUT:     %.loc12_20: type = splice_block %ptr [concrete = constants.%ptr.8a7] {
-// CHECK:STDOUT:       %.loc12_19: type = type_of %A.ref.loc12 in [concrete = constants.%HasN.WithSelf.N.requirement.type] {
+// CHECK:STDOUT:       %.loc12_19: type = type_of %A.ref.loc12 [concrete = constants.%HasN.WithSelf.N.requirement.type] in {
 // CHECK:STDOUT:         %A.ref.loc12: %HasN.WithSelf.N.requirement.type = name_ref A, imports.%Main.A [concrete = constants.%HasN.WithSelf.N.requirement]
 // CHECK:STDOUT:       }
 // CHECK:STDOUT:       %ptr: type = ptr_type %.loc12_19 [concrete = constants.%ptr.8a7]
@@ -222,14 +222,14 @@ fn Mismatch(p: typeof(Has(i32).N)*) -> i32 { return P(p); }
 // CHECK:STDOUT:   %P.ref: %P.type = name_ref P, imports.%Main.P [concrete = constants.%P]
 // CHECK:STDOUT:   %p.ref: %ptr.8a7 = name_ref p, %p
 // CHECK:STDOUT:   %P.call: init %i32 = call %P.ref(%p.ref)
-// CHECK:STDOUT:   %.loc13_34: type = type_of %N.ref.loc13_32 in [concrete = constants.%Has.WithSelf.N.requirement.type] {
+// CHECK:STDOUT:   %.loc13_34: type = type_of %N.ref.loc13_32 [concrete = constants.%Has.WithSelf.N.requirement.type] in {
 // CHECK:STDOUT:     %Has.ref: %Has.type.9ba = name_ref Has, imports.%Main.Has [concrete = constants.%empty_struct]
 // CHECK:STDOUT:     %i32.loc13: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %Has.type: type = facet_type <@Has, @Has(constants.%i32)> [concrete = constants.%Has.type.1f4]
 // CHECK:STDOUT:     %N.ref.loc13_32: %Has.WithSelf.N.requirement.type = name_ref N, constants.%Has.WithSelf.N.requirement [concrete = constants.%Has.WithSelf.N.requirement]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Z.ref: type = name_ref Z, imports.%Main.Z [concrete = constants.%Z.type]
-// CHECK:STDOUT:   %F.ref: %Z.assoc_type = name_ref F, imports.%Main.import_ref.345 [concrete = constants.%assoc0.092]
+// CHECK:STDOUT:   %F.ref: %Z.assoc_type = name_ref F, imports.%Main.import_ref.345 [concrete = constants.%assoc0.73f]
 // CHECK:STDOUT:   %Z.facet: %Z.type = facet_value %.loc13_34, (constants.%Z.impl_witness) [concrete = constants.%Z.facet]
 // CHECK:STDOUT:   %.loc13_35: %Z.type = converted %.loc13_34, %Z.facet [concrete = constants.%Z.facet]
 // CHECK:STDOUT:   %impl.elem0: %.7e6 = impl_witness_access constants.%Z.impl_witness, element0 [concrete = constants.%Has.WithSelf.N.requirement.type.as.Z.impl.F]

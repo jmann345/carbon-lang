@@ -266,7 +266,7 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %b.ref: bool = name_ref b, %b
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc13: %pattern_type.831 = expr_pattern %false in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc13: %pattern_type.831 = expr_pattern %false [concrete] in {
 // CHECK:STDOUT:       %false: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -290,7 +290,7 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc13:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc14: %pattern_type.831 = expr_pattern %true in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc14: %pattern_type.831 = expr_pattern %true [concrete] in {
 // CHECK:STDOUT:       %true: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -405,7 +405,7 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %b.ref: bool = name_ref b, %b
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.831 = expr_pattern %true in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.831 = expr_pattern %true [concrete] in {
 // CHECK:STDOUT:       %true: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -540,7 +540,7 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %b.ref: bool = name_ref b, %b
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc12: %pattern_type.831 = expr_pattern %.loc12_13.3 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc12: %pattern_type.831 = expr_pattern %.loc12_13.3 [concrete] in {
 // CHECK:STDOUT:       %int_1.loc12_11: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:       %int_1.loc12_16: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:       %impl.elem0.loc12_13: %.1d7 = impl_witness_access constants.%EqWith.impl_witness.5f4, element0 [concrete = constants.%Core.IntLiteral.as.EqWith.impl.Equal]
@@ -578,7 +578,7 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc12:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc13: %pattern_type.831 = expr_pattern %false in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc13: %pattern_type.831 = expr_pattern %false [concrete] in {
 // CHECK:STDOUT:       %false: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -703,7 +703,7 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %true.loc8: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc9: %pattern_type.831 = expr_pattern %false in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc9: %pattern_type.831 = expr_pattern %false [concrete] in {
 // CHECK:STDOUT:       %false: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -727,7 +727,7 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc9:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc10: %pattern_type.831 = expr_pattern %true.loc10 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc10: %pattern_type.831 = expr_pattern %true.loc10 [concrete] in {
 // CHECK:STDOUT:       %true.loc10: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -869,7 +869,7 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %b.ref: bool = name_ref b, %b
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt: %pattern_type.831 = expr_pattern %true.loc11 in [concrete] {
+// CHECK:STDOUT:     %expr_patt: %pattern_type.831 = expr_pattern %true.loc11 [concrete] in {
 // CHECK:STDOUT:       %true.loc11: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -1277,7 +1277,7 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %b.ref: bool = name_ref b, %b
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc8: %pattern_type.831 = expr_pattern %true in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc8: %pattern_type.831 = expr_pattern %true [concrete] in {
 // CHECK:STDOUT:       %true: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -1301,7 +1301,7 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc8:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc9: %pattern_type.831 = expr_pattern %false in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc9: %pattern_type.831 = expr_pattern %false [concrete] in {
 // CHECK:STDOUT:       %false: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

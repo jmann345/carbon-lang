@@ -9,7 +9,7 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/interop/cpp/class/export/non_type_generic.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/class/export/non_type_generic.carbon
-// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:13:22
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:18:22
 // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
 // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
 // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
@@ -198,7 +198,7 @@ inline Cpp '''
 // CHECK:STDERR:        ·            ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:13:22
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:18:22
 // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
 // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
 // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
@@ -236,7 +236,7 @@ class Buf(N: i32) {
 // CHECK:STDERR:        ·    ┃        [ConversionFailureTypeToFacet]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:13:22
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:18:22
 // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
 // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
 // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
@@ -285,7 +285,7 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                    ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:13:22
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:18:22
 // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
 // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
 // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
@@ -390,7 +390,7 @@ inline int UseFirst() {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   // CHECK:STDERR:        ╷ ╭── imported from: fail_other_library_negative_size.carbon [InImport]
-  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon:13:22
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon:18:22
   // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
   // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
   // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
@@ -569,8 +569,8 @@ inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import_ref.563: @U.as_type.as.ImplicitAs.impl.4be.%U.as_type.as.ImplicitAs.impl.Convert.type (%U.as_type.as.ImplicitAs.impl.Convert.type.f8f) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @U.as_type.as.ImplicitAs.impl.4be.%U.as_type.as.ImplicitAs.impl.Convert (constants.%U.as_type.as.ImplicitAs.impl.Convert.31a)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.cdc = impl_witness_table (%Core.import_ref.563), @U.as_type.as.ImplicitAs.impl.4be [concrete]
-// CHECK:STDOUT:   %Core.import_ref.801: @U.as_type.as.OptionalAs.impl.%U.as_type.as.OptionalAs.impl.Convert.type (%U.as_type.as.OptionalAs.impl.Convert.type.fa7) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @U.as_type.as.OptionalAs.impl.%U.as_type.as.OptionalAs.impl.Convert (constants.%U.as_type.as.OptionalAs.impl.Convert.721)]
-// CHECK:STDOUT:   %OptionalAs.impl_witness_table.067 = impl_witness_table (%Core.import_ref.801), @U.as_type.as.OptionalAs.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.8017: @U.as_type.as.OptionalAs.impl.%U.as_type.as.OptionalAs.impl.Convert.type (%U.as_type.as.OptionalAs.impl.Convert.type.fa7) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @U.as_type.as.OptionalAs.impl.%U.as_type.as.OptionalAs.impl.Convert (constants.%U.as_type.as.OptionalAs.impl.Convert.721)]
+// CHECK:STDOUT:   %OptionalAs.impl_witness_table.067 = impl_witness_table (%Core.import_ref.8017), @U.as_type.as.OptionalAs.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {

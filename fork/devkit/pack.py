@@ -197,31 +197,24 @@ def read_steps() -> tuple[list[Step], set[str]]:
 
 def pack(target: Path) -> None:
     """Build the toolchain with Bazel and write the kit."""
-    # CI's settings leave a file that came from the remote cache there.
-    fetch_outputs = "--remote_download_outputs=toplevel"
-    bazel("build", fetch_outputs, *TARGETS, *DATA)
+    # CI's settings leave a file that came from the remote cache there. When
+    # upstream's CI has built the same source, that is most object files.
+    bazel("build", "--remote_download_outputs=all", *TARGETS, *DATA)
     root = Path(bazel("info", "execution_root").strip())
     steps, read = read_steps()
-    # A generated source that is not on disk was not compiled here: its
-    # object came from the cache, and the kit only holds the object.
-    steps = [
-        s for s in steps if not s["source"] or (root / s["source"]).exists()
-    ]
-    signatures = Signatures(root)
-    for step in steps:
-        if step["source"]:
-            step["signature"] = signatures.of(step)
     clang = Path(steps[0]["args"][0])
     llvm = clang.parents[1]
     data = bazel("cquery", "--output=files", " + ".join(DATA)).split()
     kept = {f for f in read if f.startswith(("bazel-out/", "external/"))}
     kept |= set(data)
     kept -= {BUSYBOX}
-    absent = {f for f in kept if not (root / f).exists()}
-    kept -= absent
-    needed = {o for s in steps if not s["source"] for o in s["objects"]}
-    if needed & absent:
-        sys.exit(f"The build left objects behind: {sorted(needed & absent)}")
+    absent = sorted(f for f in kept if not (root / f).exists())
+    if absent:
+        sys.exit(f"{len(absent)} files are not on disk: {absent[:20]}")
+    signatures = Signatures(root)
+    for step in steps:
+        if step["source"]:
+            step["signature"] = signatures.of(step)
     stage = target.parent / "devkit-stage"
 
     def strip(name: str) -> None:
@@ -236,8 +229,6 @@ def pack(target: Path) -> None:
     graph = {
         "llvm": str(llvm),
         "inputs": build_inputs(Path.cwd()),
-        # Read by a step, and only in the remote cache.
-        "absent": sorted(absent),
         "sources": subprocess.check_output(ls, text=True).split(),
         "steps": steps,
     }
@@ -264,7 +255,6 @@ def pack(target: Path) -> None:
                 tar.add(stripped if stripped.exists() else file, f"root/{name}")
     unfinished.rename(target)
     print(f"kit: {len(steps)} steps, {len(kept)} files, {target}")
-    print(f"not on disk: {len(absent)} {sorted(absent)[:20]}")
 
 
 if __name__ == "__main__":

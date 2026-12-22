@@ -183,7 +183,6 @@ class PackTest(unittest.TestCase):
         graph, names = self.packed()
         self.assertEqual(len(graph["steps"]), 2)
         self.assertEqual(graph["llvm"], LLVM)
-        self.assertEqual(graph["absent"], [])
         self.assertLessEqual(
             {
                 f"root/{OBJECTS}/a.pic.o",
@@ -298,25 +297,17 @@ class PackTest(unittest.TestCase):
         self.write("toolchain/base/a.cpp", "changed")
         self.assertEqual(self.packed()[0]["inputs"], before["inputs"])
 
-    def test_generated_source_only_in_the_cache(self) -> None:
-        # Its object is there, so the kit can link it but not compile it.
-        source = f"{pack.BIN}/toolchain/base/version.cpp"
-        version = compile_action("version")
-        version["args"][2] = source
-        version["inputs"] = [source]
-        self.write(version["out"], "object version")
-        self.actions([compile_action("a"), version])
-        graph, names = self.packed()
-        self.assertEqual(graph["absent"], [source])
-        self.assertNotIn(source, {s["source"] for s in graph["steps"]})
-        self.assertIn(f"root/{version['out']}", names)
-
-    def test_missing_object_fails(self) -> None:
-        (self.root / OBJECTS / "a.pic.o").unlink()
-        done = self.run_pack()
-        self.assertNotEqual(done.returncode, 0)
-        self.assertIn("a.pic.o", done.stderr)
-        self.assertFalse(self.target.exists())
+    def test_missing_file_fails(self) -> None:
+        # Bazel can leave a file in the remote cache.
+        for path in (f"{OBJECTS}/a.pic.o", GENERATED, INSTALL_DATA):
+            file = self.root / path
+            kept = file.rename(file.with_suffix(".kept"))
+            done = self.run_pack()
+            self.assertNotEqual(done.returncode, 0)
+            self.assertIn(path, done.stderr)
+            self.assertFalse(self.target.exists())
+            kept.rename(file)
+        self.packed()
 
     def test_failure_leaves_no_kit(self) -> None:
         # The archive is open by the time this is read.

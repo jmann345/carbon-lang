@@ -486,7 +486,7 @@ fn Run() -> i32 {
   return v.YY();
 }
 
-// --- class_scope_alias.carbon
+// --- fail_todo_class_scope_alias.carbon
 library "[[@TEST_NAME]]";
 import Cpp;
 

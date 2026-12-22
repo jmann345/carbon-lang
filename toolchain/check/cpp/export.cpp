@@ -3114,8 +3114,8 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
 
 auto ExportExtendedImplMemberToCpp(Context& context,
                                    clang::CXXRecordDecl* record_decl,
-                                   SemIR::AssociatedEntity assoc_entity)
-    -> clang::NamedDecl* {
+                                   SemIR::AssociatedEntity assoc_entity,
+                                   llvm::StringRef name) -> clang::NamedDecl* {
   auto class_info = SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl);
   auto assoc_type =
       context.types().GetAs<SemIR::AssociatedEntityType>(assoc_entity.type_id);
@@ -3147,8 +3147,12 @@ auto ExportExtendedImplMemberToCpp(Context& context,
   if (!fn_type || fn_type->specific_id.has_value()) {
     return nullptr;
   }
+  // The C++ member has the function's own name, so a member found under
+  // another name, such as a class-scope `alias G = HasGet.Get;`, is not
+  // exported.
   const auto& function = context.functions().Get(fn_type->function_id);
-  if (function.generic_id.has_value()) {
+  if (function.generic_id.has_value() ||
+      context.names().GetAsStringIfIdentifier(function.name_id) != name) {
     return nullptr;
   }
   if (auto clang_decl_id =

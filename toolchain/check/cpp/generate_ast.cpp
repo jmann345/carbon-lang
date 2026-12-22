@@ -293,8 +293,8 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
     case CARBON_KIND(SemIR::AssociatedEntity assoc_entity): {
       // A member of an interface that a class extends with `extend impl`.
       if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context)) {
-        return ExportExtendedImplMemberToCpp(*context_, record_decl,
-                                             assoc_entity);
+        return ExportExtendedImplMemberToCpp(
+            *context_, record_decl, assoc_entity, identifier->getName());
       }
       return nullptr;
     }

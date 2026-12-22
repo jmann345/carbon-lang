@@ -35,8 +35,8 @@ This directory holds the lean governance, CI, and conformance harness for
     `runner.py --self-test`.
 -   `register/` — Upstream drift quote/grep check tables.
 -   `inventory/` — Work-item ID ledger (`work-items.json`).
--   `tools/carbonbuild/` — Temporary Bazel-free container build scripts (to be
-    retired once upstream sync step 1 passes `Fork CI`).
+-   `devkit/` — Compiles and tests the toolchain in a session without Bazel,
+    from the kit that `Fork CI` packs (`kit.py`).
 
 Historical `fork/<lane>/plan.md` citations and pre-reset rulebook numbers
 (`R11` to `R33`) referenced in older comments and commits resolve at

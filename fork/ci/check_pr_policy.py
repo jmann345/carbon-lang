@@ -53,9 +53,16 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #     changes only record or harness files is not held by this cap; a moved
 #     file counts under its old name and under its new one.
 #
+# One rule needs no name of a pull request. `Fork CI` fails on any failing
+# conformance program, whatever the tracked scoreboard says, so a pull request
+# that only refreshes that file protects nothing: one that changes nothing but
+# the scoreboard and `fork/STATUS.md` fails unless the new scoreboard is at
+# least 13 days newer than the tracked one.
+#
 # The output holds one result for each cap. When the diff or the facts
 # cannot be read, it holds that alone and no cap is evaluated. Without the
-# name of a pull request (a run by hand) only the size is checked.
+# name of a pull request (a run by hand) the age and in-flight caps are not
+# evaluated.
 #
 # Not covered:
 #   - what a line is: git counts the text that ends in a newline, so a file
@@ -98,9 +105,9 @@ from typing import Any
 SOURCE_LINE_CAP = 400
 TEST_LINE_CAP = 1200
 WAIVER_LABEL = "owner-waiver"
-UNCOUNTED_FILES = frozenset(
-    {"MODULE.bazel.lock", "fork/conformance/out/scoreboard.json"}
-)
+SCOREBOARD = "fork/conformance/out/scoreboard.json"
+UNCOUNTED_FILES = frozenset({"MODULE.bazel.lock", SCOREBOARD})
+REFRESH_DAYS = 13
 GOLDEN_ROOT = "toolchain/"
 TEST_PREFIX = "fork/conformance/programs/"
 TEST_NAME_RE = re.compile(r".+_test\..+")
@@ -433,6 +440,38 @@ def in_flight_rule(facts: Facts, paths: list[str]) -> tuple[bool, str]:
     )
 
 
+def scoreboard_time(repo: Path, commit: str) -> datetime | None:
+    """Return when the scoreboard that `commit` tracks was generated."""
+    shown = git(repo, ["show", f"{commit}:{SCOREBOARD}"])
+    try:
+        made = datetime.fromisoformat(json.loads(shown.stdout)["generated"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    return made if made.tzinfo else made.replace(tzinfo=timezone.utc)
+
+
+def refresh_rule(
+    repo: Path, base: str, head: str, paths: list[str]
+) -> tuple[bool, str]:
+    """Return `(ok, message)` for a pull request that refreshes the records."""
+    if SCOREBOARD not in paths or set(paths) - {SCOREBOARD, "fork/STATUS.md"}:
+        return True, "refresh: OK (not a scoreboard-only change)"
+    old, new = scoreboard_time(repo, base), scoreboard_time(repo, head)
+    if not old or not new or new - old >= timedelta(days=REFRESH_DAYS):
+        return True, "refresh: OK (the tracked scoreboard is old enough)"
+    due = (old + timedelta(days=REFRESH_DAYS)).strftime(TIME_FORMAT)
+    return (
+        False,
+        "BLOCKED (refresh): this pull request changes only the tracked "
+        "scoreboard, and the tracked one is less than "
+        f"{REFRESH_DAYS} days older than the new one.\n"
+        "What to do next: close it. `Fork CI` fails on any failing program "
+        "whatever that file says, so nothing is lost. Refresh it with the "
+        f"next owner digest, from a run at or after {due}, or in a pull "
+        "request that changes something else too.",
+    )
+
+
 def facts_from(pull: Any, open_pulls: Any, now: datetime) -> Facts:
     """Return the facts in two responses of the GitHub API."""
     try:
@@ -525,10 +564,14 @@ def check(
             f"pull request's diff from {base} to {head}.\n  {diff}",
         )
     lines, binary, moved_from = diff
-    results = [size_rule(lines, binary, facts is not None and facts.waived)]
+    paths = sorted({*lines, *moved_from})
+    results = [
+        size_rule(lines, binary, facts is not None and facts.waived),
+        refresh_rule(repo, base, head, paths),
+    ]
     if facts is not None:
         results.append(age_rule(facts))
-        results.append(in_flight_rule(facts, sorted({*lines, *moved_from})))
+        results.append(in_flight_rule(facts, paths))
     return (
         all(ok for ok, _ in results),
         "\n".join(message for _, message in results),

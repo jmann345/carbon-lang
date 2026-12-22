@@ -116,12 +116,14 @@ fresh-context reviewers.
         other ("Which `PASS` counts" below).
 7.  **Merge:** Once `Fork CI` (`Gate Result`) is green AND the latest review
     record on the PR is a `PASS` that counts ("Which `PASS` counts" below),
-    merge into `trunk` with a merge commit (never squash). Update
-    `fork/STATUS.md` when landing a baseline,
-    scoreboard, or milestone change. Refresh
-    `fork/conformance/out/scoreboard.json` from the uploaded
-    `conformance-scoreboard` artifact in a follow-up PR (with an exact-path
-    `ALLOW-ORACLE-CHANGE:` trailer) whenever PASS count rises.
+    merge into `trunk` with a merge commit (never squash). A change that
+    `fork/STATUS.md` or `fork/gap-analysis.md` must record is recorded in the
+    PR that makes it. No PR follows to refresh
+    `fork/conformance/out/scoreboard.json`: a failing program fails the gate
+    whatever that file says. It is refreshed with the biweekly digest, from
+    the uploaded `conformance-scoreboard` artifact and with an exact-path
+    `ALLOW-ORACLE-CHANGE:` trailer, and `Fork CI` fails an earlier PR that
+    does nothing else.
 
 ## Who reviews
 

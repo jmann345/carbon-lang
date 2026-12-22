@@ -432,6 +432,44 @@ class OneDiffTest(RepoTest):
         self.assertIn("0 added source lines", message)
 
 
+class RefreshTest(RepoTest):
+    """The base tracks a scoreboard of 2026-12-01."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.base = self.commit(self.scoreboard("2026-12-01T00:00:00+00:00"))
+
+    def scoreboard(self, generated: str) -> dict[str, str | bytes]:
+        return {policy.SCOREBOARD: json.dumps({"generated": generated})}
+
+    def test_an_early_refresh_blocks(self) -> None:
+        early = self.scoreboard("2026-12-13T23:59:59+00:00")
+        head = self.commit({**early, "fork/STATUS.md": "253\n"})
+        ok, message = self.check(head)
+        self.assertFalse(ok)
+        self.assertIn("BLOCKED (refresh)", message)
+        self.assertIn("at or after 2026-12-14T00:00:00Z", message)
+        head = self.commit(early, parent=self.base)
+        self.assertFalse(self.check(head)[0])
+
+    def test_a_refresh_that_is_due_passes(self) -> None:
+        head = self.commit(self.scoreboard("2026-12-14T00:00:00+00:00"))
+        self.assertTrue(self.check(head)[0])
+
+    def test_a_refresh_with_another_change_passes(self) -> None:
+        early = self.scoreboard("2026-12-02T00:00:00+00:00")
+        head = self.commit({**early, "fork/conformance/programs/a.c": "x\n"})
+        self.assertTrue(self.check(head)[0])
+
+    def test_a_status_change_alone_passes(self) -> None:
+        self.assertTrue(self.check(self.commit({"fork/STATUS.md": "x\n"}))[0])
+
+    def test_a_scoreboard_without_a_time_passes(self) -> None:
+        for text in ("{}", "not JSON"):
+            head = self.commit({policy.SCOREBOARD: text}, parent=self.base)
+            self.assertTrue(self.check(head)[0])
+
+
 class AgeTest(unittest.TestCase):
     def test_the_cap_is_this(self) -> None:
         self.assertEqual(policy.AGE_CAP_HOURS, 168)
@@ -717,11 +755,12 @@ class CommandLineTest(RepoTest):
         log = self.api / "calls.log"
         return log.read_text("utf-8").splitlines() if log.exists() else []
 
-    def test_without_a_pull_request_only_the_size_is_checked(self) -> None:
+    def test_without_a_pull_request_two_rules_are_checked(self) -> None:
         done = self.run_script(self.small)
         self.assertEqual(done.returncode, 0, done)
         self.assertIn("size: OK", done.stdout)
-        self.assertEqual(done.stdout.count("\n"), 1, done.stdout)
+        self.assertIn("\nrefresh: OK", done.stdout)
+        self.assertEqual(done.stdout.count("\n"), 2, done.stdout)
         done = self.run_script(self.big)
         self.assertEqual(done.returncode, 1, done)
         self.assertIn("BLOCKED (size)", done.stdout)

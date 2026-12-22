@@ -125,14 +125,12 @@ library "[[@TEST_NAME]]";
 // and sets `has_irrefutable_arm`, so only the conversion error appears —
 // a documented false negative for the nonexhaustive check.
 fn F(x: i32) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_bind_error_arm_no_default.carbon:[[@LINE+10]]:10
+  // CHECK:STDERR:        ╭─┤ fail_bind_error_arm_no_default.carbon:[[@LINE+8]]:10
   // CHECK:STDERR: ->     │   match (x) {
   // CHECK:STDERR:        ·          ┳
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `i32` to
-  // CHECK:STDERR:        ·          │  ┃        `bool`
-  // CHECK:STDERR:        ·          │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·          ╰────┤ type `i32` does not implement interface `Core.ImplicitAs(bool)`
-  // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·             ┃        `bool`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (x) {

@@ -17,8 +17,8 @@ Last updated: 2026-12-22
 
 | Field | Value |
 | --- | --- |
-| Upstream merge-base | `7a3608bab` (2026-11-14), merged into `trunk` as `6f2f6ec1e` on 2026-12-07 (PR 89, which holds the commits of PR 73) |
-| Upstream `trunk` tip | `d100d97d5` (2026-12-15), 125 commits after the merge-base (`git fetch` of upstream `trunk`, observed by the Design Gate 3 record of PR 112, comment 7739575071) |
+| Upstream merge-base | `428a0800c` (2026-12-21), merged by PR 189 in three steps |
+| Upstream `trunk` tip | `428a0800c` (2026-12-21), nothing after the merge-base (`git fetch` of upstream `trunk`, 2026-12-22) |
 | Authoritative CI gate | GitHub-hosted `.github/workflows/fork_ci.yaml` (`Gate Result`); it is the only active workflow, the other 14 are `disabled_manually` (API, 2026-12-14) |
 | Branch protection (`trunk`) | Ruleset enabled (API, 2026-12-14): `Gate Result` required on an up-to-date branch, merge commits only, no deletion, no force push |
 | Pull-request policy | The size, age and in-flight caps of rulebook R4, checked by the lint job with the base revision's `fork/ci/check_pr_policy.py` |
@@ -68,29 +68,25 @@ in PR 161; they were closed unmerged on 2026-12-20.
     a `var` parameter of an imported function fails, the error has no source
     line of its own; the note marks the argument
     (`function/call/fail_var_param_note_holdout.carbon`).
+
 2.  **Witness builders on incomplete C++ classes:** PR 112 and PR 129 landed.
     Every C++ witness builder that reads a class's members completes the class
     first, so a class template specialization that nothing instantiated works
     and a class that cannot be completed implements none of those interfaces
     (F-028,
     `toolchain/check/testdata/interop/cpp/impls/incomplete_class.carbon`).
-3.  **Upstream sync step 2:** merge the 125 commits after `7a3608bab` (observed
-    2026-12-15). The merge was recorded as adding `benchmarks.yaml`, which
-    rulebook R9 requires to be listed and disabled. `fork/tools/carbonbuild/` is
-    still in the tree; step 1 was to retire it. Needs the owner-waiver
-    label. A session whose repository scope lacks `carbon-language/carbon-lang`
-    adds it with `add_repo` and `read` access first ([CLAUDE.md](/CLAUDE.md)).
-    Keep PR 126's golden for `fail_error_in_witness_table` in
-    `toolchain/check/testdata/facet/validate_rewrite_constraints.carbon`: one
-    error, where upstream also reports `ConversionFailureTypeToFacet`. Keep
-    PR 127's goldens for an assignment to a left operand that is not
-    assignable: one error, and no conversion of the right operand, where
-    upstream also converts it (`index/fail_expr_category.carbon`,
-    `interop/cpp/const/access.carbon` and
-    `operators/builtin/fail_assignment_to_non_assignable.carbon` under
-    `toolchain/check/testdata/`).
+
+3.  **Upstream sync:** current as of 2026-12-22 (PR 189). Merge again at least
+    every two weeks, so that a sync stays small; `fork/devkit/kit.py` compiles
+    and tests it in a session. Bring upstream's #8298 as soon as it lands: until
+    then C++ does not destroy a field of a generic class in an exported Carbon
+    class (`interop/cpp_destroys_generic_field`). Differences from upstream that
+    a sync has to keep are named in the messages of the three merge commits.
+    `fork/tools/carbonbuild/` is still in the tree and unused.
+
 4.  **macOS:** run `deep-verify` on a `trunk` later than `1e8949210` until its
     macOS job gets a runner.
+
 5.  **Root blockers (nothing out of scope, R1):**
     -   Exporting Carbon operator overloads to C++ (`W-054`, PARTIAL since
         PR 157 exported binary operators, PR 166 comparisons, PR 168 compound
@@ -106,6 +102,7 @@ in PR 161; they were closed unmerged on 2026-12-20.
         requirements.
     -   Multi-OS & shallow-bullet hardening: real macOS/Windows verification and
         `.diff.cpp` oracle backfill.
+
 6.  **Cut again from the closed pull requests,** each as a new pull request
     from `trunk` under the caps, with a conformance program first and a Design
     Gate before any code under `toolchain/` or `core/`. The closed branch is a

@@ -401,9 +401,9 @@ library "[[@TEST_NAME]]";
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ lib.carbon
 // CHECK:STDERR:        │ fn NeedsMarker[T: Marker](unused t: T) {}
-// CHECK:STDERR:        · ────────────────────┬───────────────────
-// CHECK:STDERR:        ·                     ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                        │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ─────┬─────
+// CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·            │ [DeductionGenericHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import library "lib";
@@ -417,9 +417,9 @@ fn Use(k: K) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ lib.carbon
   // CHECK:STDERR:        │ fn NeedsMarker[T: Marker](unused t: T) {}
-  // CHECK:STDERR:        · ────────────────────┬───────────────────
-  // CHECK:STDERR:        ·                     ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                        │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ─────┬─────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   NeedsMarker(k);

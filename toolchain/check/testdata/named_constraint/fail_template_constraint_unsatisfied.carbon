@@ -36,13 +36,13 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 fn Test(l: Lacking) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_missing.carbon:[[@LINE+20]]:10
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(l);
   // CHECK:STDERR:        ·          ┳━━━━━━━━━
@@ -79,8 +79,8 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 fn Test(c: C) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_wrong_return.carbon:[[@LINE+22]]:10
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   fn Get(self) -> bool { return true; }
   // CHECK:STDERR:        ·   ┬─────────────────────
@@ -89,9 +89,9 @@ fn Test(c: C) -> i32 {
   // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(c);
   // CHECK:STDERR:        ·          ━━━━┳━━━━━
@@ -125,8 +125,8 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 fn Test(c: C) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_wrong_self.carbon:[[@LINE+22]]:10
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   fn Get(ref self) -> i32 { return 1; }
   // CHECK:STDERR:        ·   ┬────────────────────────
@@ -135,9 +135,9 @@ fn Test(c: C) -> i32 {
   // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(c);
   // CHECK:STDERR:        ·          ━━━━┳━━━━━
@@ -169,8 +169,8 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 fn Test(c: C) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_static_for_method.carbon:[[@LINE+22]]:10
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   fn Get(unused c: C) -> i32 { return 1; }
   // CHECK:STDERR:        ·   ┬───────────────────────────
@@ -179,9 +179,9 @@ fn Test(c: C) -> i32 {
   // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(c);
   // CHECK:STDERR:        ·          ━━━━┳━━━━━
@@ -214,8 +214,8 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 fn Test(c: C) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_wrong_arity.carbon:[[@LINE+22]]:10
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   fn Get(self, n: i32) -> i32 { return n; }
   // CHECK:STDERR:        ·   ┬────────────────────────────
@@ -224,9 +224,9 @@ fn Test(c: C) -> i32 {
   // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(c);
   // CHECK:STDERR:        ·          ━━━━┳━━━━━
@@ -267,13 +267,13 @@ fn CallF[template T: HasF](x: T) { x.F(); }
 fn Test(c: C) {
   // CHECK:STDERR:        ╭─┤ fail_external_impl.carbon:[[@LINE+18]]:3
   // CHECK:STDERR:        │   fn F(self);
-  // CHECK:STDERR:        ·   ─────┬─────
-  // CHECK:STDERR:        ·        ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallF[template T: HasF](x: T) { x.F(); }
-  // CHECK:STDERR:        · ─────────────────┬────────────────
-  // CHECK:STDERR:        ·                  ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                     │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ──┬──
+  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   CallF(c);
   // CHECK:STDERR:        ·   ┳━━━━━━━
@@ -309,13 +309,13 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 fn Test(c: C) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_private.carbon:[[@LINE+19]]:10
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(c);
   // CHECK:STDERR:        ·          ┳━━━━━━━━━
@@ -359,13 +359,13 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 fn Test(c: C) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_overload_set.carbon:[[@LINE+19]]:10
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(c);
   // CHECK:STDERR:        ·          ┳━━━━━━━━━
@@ -401,8 +401,8 @@ fn F(template T: HasGet) {}
 fn Test() {
   // CHECK:STDERR:        ╭─┤ fail_incomplete.carbon:[[@LINE+16]]:3
   // CHECK:STDERR:        │ class Inc;
-  // CHECK:STDERR:        · ─────┬────
-  // CHECK:STDERR:        ·      ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ·       ─┬─
+  // CHECK:STDERR:        ·        ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn F(template T: HasGet) {}
   // CHECK:STDERR:        ·      ─────────┬────────
@@ -447,8 +447,8 @@ fn F(template T: HasGet & I) {}
 fn Test() {
   // CHECK:STDERR:        ╭─┤ fail_incomplete_and_interface.carbon:[[@LINE+28]]:3
   // CHECK:STDERR:        │ class Inc;
-  // CHECK:STDERR:        · ─────┬────
-  // CHECK:STDERR:        ·      ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ·       ─┬─
+  // CHECK:STDERR:        ·        ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn F(template T: HasGet & I) {}
   // CHECK:STDERR:        ·      ───────────┬──────────
@@ -476,8 +476,8 @@ fn Test() {
   F(Inc);
   // CHECK:STDERR:        ╭─┤ fail_incomplete_and_interface.carbon:[[@LINE+16]]:3
   // CHECK:STDERR:        │ class Impl;
-  // CHECK:STDERR:        · ─────┬─────
-  // CHECK:STDERR:        ·      ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ·       ──┬─
+  // CHECK:STDERR:        ·         ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn F(template T: HasGet & I) {}
   // CHECK:STDERR:        ·      ───────────┬──────────
@@ -507,8 +507,8 @@ class Box(template T: HasGet) {}
 fn Test() {
   // CHECK:STDERR:        ╭─┤ fail_incomplete_class_param.carbon:[[@LINE+23]]:10
   // CHECK:STDERR:        │ class Inc;
-  // CHECK:STDERR:        · ─────┬────
-  // CHECK:STDERR:        ·      ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ·       ─┬─
+  // CHECK:STDERR:        ·        ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        │
   // CHECK:STDERR:        │ class Box(template T: HasGet) {}
   // CHECK:STDERR:        ·           ─────────┬────────
@@ -534,9 +534,9 @@ fn Test() {
 // --- fail_private_base.carbon
 library "[[@TEST_NAME]]";
 
-// A private method of a base class is prohibited through the derived class's
-// extended scope regardless of the access context (name_lookup.cpp's
-// parent-access rule), so it is reported as inaccessible, not missing
+// A private method of a base class is found through the derived class's extended
+// scope, where it is accessible only from inside the base class or a friend of
+// it, so here it is reported as inaccessible, not missing
 // (commit-2 review, `found_but_prohibited`).
 template constraint HasGet {
   fn Get(self) -> i32;
@@ -561,13 +561,13 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 fn Test(c: C) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_private_base.carbon:[[@LINE+19]]:10
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(c);
   // CHECK:STDERR:        ·          ┳━━━━━━━━━
@@ -659,8 +659,8 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 fn Test(b: Box(bool)) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_generic_self_wrong_return.carbon:[[@LINE+23]]:10
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   fn Get(self) -> T;
   // CHECK:STDERR:        ·   ┬─────────────────
@@ -669,9 +669,9 @@ fn Test(b: Box(bool)) -> i32 {
   // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(b);
   // CHECK:STDERR:        ·          ┳━━━━━━━━━
@@ -705,8 +705,8 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(1); }
 fn Test(b: Box(i32)) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_own_params.carbon:[[@LINE+23]]:10
   // CHECK:STDERR:        │   fn Get(self, n: i32) -> i32;
-  // CHECK:STDERR:        ·   ──────────────┬─────────────
-  // CHECK:STDERR:        ·                 ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   fn Get[U: type](unused self, unused n: U) -> i32 { return 1; }
   // CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────
@@ -715,9 +715,9 @@ fn Test(b: Box(i32)) -> i32 {
   // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(1); }
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(b);
   // CHECK:STDERR:        ·          ┳━━━━━━━━━
@@ -748,13 +748,13 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 fn Test(c: C) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_alias_requirement.carbon:[[@LINE+19]]:10
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(c);
   // CHECK:STDERR:        ·          ┳━━━━━━━━━
@@ -783,8 +783,8 @@ fn F(template T: HasCount) -> i32 { return T.Count(); }
 fn Test() -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_facet_type_self.carbon:[[@LINE+20]]:10
   // CHECK:STDERR:        │   fn Count() -> i32;
-  // CHECK:STDERR:        ·   ─────────┬────────
-  // CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ──┬──
+  // CHECK:STDERR:        ·        ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn F(template T: HasCount) -> i32 { return T.Count(); }
   // CHECK:STDERR:        ·      ──────────┬─────────
@@ -864,13 +864,13 @@ fn Test(c: C, d: D) -> i32 { return P(c) + G1(c) + G1(c) + G2(d) + G2(d); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error.carbon:[[@LINE+20]]:38
 // CHECK:STDERR:        │   fn F(x: Undefined) -> i32;
-// CHECK:STDERR:        ·   ─────────────┬────────────
-// CHECK:STDERR:        ·                ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn G1[template T: H](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────┬────────────────────
-// CHECK:STDERR:        ·                      ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                         │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ─┬
+// CHECK:STDERR:        ·     ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·        │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestMissing(e: E) -> i32 { return G1(e); }
 // CHECK:STDERR:        ·                                      ┳━━━━
@@ -1099,8 +1099,8 @@ fn CallRF[template T: HasReturnForm](unused x: T) -> i32 { return 0; }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+24]]:40
 // CHECK:STDERR:        │   fn F(self, x: i32) -> Undefined;
-// CHECK:STDERR:        ·   ────────────────┬───────────────
-// CHECK:STDERR:        ·                   ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬─────────────────────────
@@ -1109,9 +1109,9 @@ fn CallRF[template T: HasReturnForm](unused x: T) -> i32 { return 0; }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestArity(a: Arity) -> i32 { return CallR(a); }
 // CHECK:STDERR:        ·                                        ┳━━━━━━━
@@ -1125,8 +1125,8 @@ fn TestArity(a: Arity) -> i32 { return CallR(a); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:48
 // CHECK:STDERR:        │   fn F(self, x: i32) -> Undefined;
-// CHECK:STDERR:        ·   ────────────────┬───────────────
-// CHECK:STDERR:        ·                   ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: bool) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬─────────────────────────────────────────
@@ -1135,9 +1135,9 @@ fn TestArity(a: Arity) -> i32 { return CallR(a); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestParamType(p: ParamType) -> i32 { return CallR(p); }
 // CHECK:STDERR:        ·                                                ┳━━━━━━━
@@ -1152,8 +1152,8 @@ fn TestParamType(p: ParamType) -> i32 { return CallR(p); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:42
 // CHECK:STDERR:        │   fn F(self, x: i32) -> Undefined;
-// CHECK:STDERR:        ·   ────────────────┬───────────────
-// CHECK:STDERR:        ·                   ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused x: i32, unused y: i32) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬──────────────────────────────────────────
@@ -1162,9 +1162,9 @@ fn TestParamType(p: ParamType) -> i32 { return CallR(p); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestNoSelf(n: NoSelf) -> i32 { return CallR(n); }
 // CHECK:STDERR:        ·                                          ┳━━━━━━━
@@ -1179,13 +1179,13 @@ fn TestNoSelf(n: NoSelf) -> i32 { return CallR(n); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+23]]:40
 // CHECK:STDERR:        │   fn F(self, x: i32) -> Undefined;
-// CHECK:STDERR:        ·   ────────────────┬───────────────
-// CHECK:STDERR:        ·                   ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestField(f: Field) -> i32 { return CallR(f); }
 // CHECK:STDERR:        ·                                        ┳━━━━━━━
@@ -1204,8 +1204,8 @@ fn TestField(f: Field) -> i32 { return CallR(f); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:50
 // CHECK:STDERR:        │   fn F(self, x: Undefined, y: i32) -> i32;
-// CHECK:STDERR:        ·   ────────────────────┬───────────────────
-// CHECK:STDERR:        ·                       ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬────────────────────────────────────────
@@ -1214,9 +1214,9 @@ fn TestField(f: Field) -> i32 { return CallR(f); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestParamArity(p: ParamArity) -> i32 { return CallP(p); }
 // CHECK:STDERR:        ·                                                  ┳━━━━━━━
@@ -1231,8 +1231,8 @@ fn TestParamArity(p: ParamArity) -> i32 { return CallP(p); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:50
 // CHECK:STDERR:        │   fn F(self, x: Undefined, y: i32) -> i32;
-// CHECK:STDERR:        ·   ────────────────────┬───────────────────
-// CHECK:STDERR:        ·                       ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: bool) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬────────────────────────────────────────────────────────
@@ -1241,9 +1241,9 @@ fn TestParamArity(p: ParamArity) -> i32 { return CallP(p); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestOtherParam(o: OtherParam) -> i32 { return CallP(o); }
 // CHECK:STDERR:        ·                                                  ┳━━━━━━━
@@ -1258,8 +1258,8 @@ fn TestOtherParam(o: OtherParam) -> i32 { return CallP(o); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+27]]:52
 // CHECK:STDERR:        │   fn F(self, x: Undefined, y: i32) -> i32;
-// CHECK:STDERR:        ·   ────────────────────┬───────────────────
-// CHECK:STDERR:        ·                       ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: i32) -> bool { return true; }
 // CHECK:STDERR:        ·   ┬────────────────────────────────────────────────────────
@@ -1268,9 +1268,9 @@ fn TestOtherParam(o: OtherParam) -> i32 { return CallP(o); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestParamReturn(p: ParamReturn) -> i32 { return CallP(p); }
 // CHECK:STDERR:        ·                                                    ┳━━━━━━━
@@ -1289,8 +1289,8 @@ fn TestOnly(r: ReturnOnly, p: ParamOnly) -> i32 { return CallR(r) + CallP(p); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+24]]:54
 // CHECK:STDERR:        │   fn F(self, x: i32) -> Undefined;
-// CHECK:STDERR:        ·   ────────────────┬───────────────
-// CHECK:STDERR:        ·                   ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32) {}
 // CHECK:STDERR:        ·   ┬─────────────────────────────────
@@ -1299,9 +1299,9 @@ fn TestOnly(r: ReturnOnly, p: ParamOnly) -> i32 { return CallR(r) + CallP(p); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallR[template T: HasReturnError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestReturnAbsent(r: ReturnAbsent) -> i32 { return CallR(r); }
 // CHECK:STDERR:        ·                                                      ━━━━┳━━━
@@ -1315,8 +1315,8 @@ fn TestReturnAbsent(r: ReturnAbsent) -> i32 { return CallR(r); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:46
 // CHECK:STDERR:        │   fn F(self, x: Undefined, y: i32) -> i32;
-// CHECK:STDERR:        ·   ────────────────────┬───────────────────
-// CHECK:STDERR:        ·                       ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused ref x: i32, unused y: i32) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────
@@ -1325,9 +1325,9 @@ fn TestReturnAbsent(r: ReturnAbsent) -> i32 { return CallR(r); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestParamRef(p: ParamRef) -> i32 { return CallP(p); }
 // CHECK:STDERR:        ·                                              ┳━━━━━━━
@@ -1343,8 +1343,8 @@ fn TestParamRef(p: ParamRef) -> i32 { return CallP(p); }
 fn TestOtherParamConvertible(o: OtherParamConvertible) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+23]]:10
   // CHECK:STDERR:        │   fn F(self, x: Undefined, y: i32) -> i32;
-  // CHECK:STDERR:        ·   ────────────────────┬───────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: i64) -> i32 { return 1; }
   // CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────
@@ -1353,9 +1353,9 @@ fn TestOtherParamConvertible(o: OtherParamConvertible) -> i32 {
   // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallP[template T: HasParamError](unused x: T) -> i32 { return 0; }
-  // CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ──┬──
+  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallP(o);
   // CHECK:STDERR:        ·          ┳━━━━━━━
@@ -1367,11 +1367,10 @@ fn TestOtherParamConvertible(o: OtherParamConvertible) -> i32 {
   return CallP(o);
 }
 
-// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:62
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+24]]:62
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32 = Undefined) -> i32;
-// CHECK:STDERR:        ·   ───────────────────────┬──────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ requirement declared here
-// CHECK:STDERR:        ·                             │ [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: bool, unused y: i32 = 1) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬────────────────────────────────────────────────────────────
@@ -1380,9 +1379,9 @@ fn TestOtherParamConvertible(o: OtherParamConvertible) -> i32 {
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestDefaultParamType(d: DefaultParamType) -> i32 { return CallD(d); }
 // CHECK:STDERR:        ·                                                              ━━━━┳━━━
@@ -1394,11 +1393,10 @@ fn TestOtherParamConvertible(o: OtherParamConvertible) -> i32 {
 // CHECK:STDERR:
 fn TestDefaultParamType(d: DefaultParamType) -> i32 { return CallD(d); }
 
-// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+28]]:52
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+27]]:52
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32 = Undefined) -> i32;
-// CHECK:STDERR:        ·   ───────────────────────┬──────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ requirement declared here
-// CHECK:STDERR:        ·                             │ [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: bool = true) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────────
@@ -1407,9 +1405,9 @@ fn TestDefaultParamType(d: DefaultParamType) -> i32 { return CallD(d); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestDefaultType(d: DefaultType) -> i32 { return CallD(d); }
 // CHECK:STDERR:        ·                                                    ┳━━━━━━━
@@ -1428,11 +1426,10 @@ fn TestDefaultOnly(d: DefaultOnly, b: DefaultBothErrors) -> i32 {
   return CallD(d) + CallD(b);
 }
 
-// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:56
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+24]]:56
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32 = Undefined) -> i32;
-// CHECK:STDERR:        ·   ───────────────────────┬──────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ requirement declared here
-// CHECK:STDERR:        ·                             │ [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: i32) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────
@@ -1441,9 +1438,9 @@ fn TestDefaultOnly(d: DefaultOnly, b: DefaultBothErrors) -> i32 {
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestDefaultAbsent(a: DefaultAbsent) -> i32 { return CallD(a); }
 // CHECK:STDERR:        ·                                                        ━━━━┳━━━
@@ -1455,11 +1452,10 @@ fn TestDefaultOnly(d: DefaultOnly, b: DefaultBothErrors) -> i32 {
 // CHECK:STDERR:
 fn TestDefaultAbsent(a: DefaultAbsent) -> i32 { return CallD(a); }
 
-// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+26]]:50
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:50
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32 = Undefined) -> i32;
-// CHECK:STDERR:        ·   ───────────────────────┬──────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ requirement declared here
-// CHECK:STDERR:        ·                             │ [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused ref y: i32 = 1) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────────
@@ -1468,9 +1464,9 @@ fn TestDefaultAbsent(a: DefaultAbsent) -> i32 { return CallD(a); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestDefaultRef(d: DefaultRef) -> i32 { return CallD(d); }
 // CHECK:STDERR:        ·                                                  ┳━━━━━━━
@@ -1483,11 +1479,10 @@ fn TestDefaultAbsent(a: DefaultAbsent) -> i32 { return CallD(a); }
 // CHECK:STDERR:
 fn TestDefaultRef(d: DefaultRef) -> i32 { return CallD(d); }
 
-// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+26]]:50
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+25]]:50
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32 = Undefined) -> i32;
-// CHECK:STDERR:        ·   ───────────────────────┬──────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ requirement declared here
-// CHECK:STDERR:        ·                             │ [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused var y: i32 = 1) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────────
@@ -1496,9 +1491,9 @@ fn TestDefaultRef(d: DefaultRef) -> i32 { return CallD(d); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallD[template T: HasDefaultError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestDefaultVar(d: DefaultVar) -> i32 { return CallD(d); }
 // CHECK:STDERR:        ·                                                  ┳━━━━━━━
@@ -1515,11 +1510,10 @@ fn TestMethodForStatic(m: MethodForStatic) -> i32 { return CallS(m); }
 
 fn TestFormOnly(f: FormOnly) -> i32 { return CallF(f); }
 
-// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+28]]:52
+// CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_genuine.carbon:[[@LINE+27]]:52
 // CHECK:STDERR:        │   fn F(self, x: i32, y:? form(ref Undefined)) -> i32;
-// CHECK:STDERR:        ·   ─────────────────────────┬─────────────────────────
-// CHECK:STDERR:        ·                            ╰──┤ requirement declared here
-// CHECK:STDERR:        ·                               │ [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: i32 = 1) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────
@@ -1528,9 +1522,9 @@ fn TestFormOnly(f: FormOnly) -> i32 { return CallF(f); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallF[template T: HasFormError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestFormDefault(f: FormDefault) -> i32 { return CallF(f); }
 // CHECK:STDERR:        ·                                                    ┳━━━━━━━
@@ -1593,13 +1587,13 @@ fn CallGF[template T: HasGF](unused x: T) -> i32 { return 0; }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_member.carbon:[[@LINE+22]]:44
 // CHECK:STDERR:        │   fn G(self) -> i32;
-// CHECK:STDERR:        ·   ─────────┬────────
-// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallFG[template T: HasFG](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ───┬──
+// CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·          │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestLacking(l: Lacking) -> i32 { return CallFG(l); }
 // CHECK:STDERR:        ·                                            ┳━━━━━━━━
@@ -1617,13 +1611,13 @@ fn TestLacking(l: Lacking) -> i32 { return CallFG(l); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_member.carbon:[[@LINE+22]]:46
 // CHECK:STDERR:        │   fn G(self) -> i32;
-// CHECK:STDERR:        ·   ─────────┬────────
-// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallGF[template T: HasGF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ───┬──
+// CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·          │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestLackingGF(l: Lacking) -> i32 { return CallGF(l); }
 // CHECK:STDERR:        ·                                              ┳━━━━━━━━
@@ -1641,8 +1635,8 @@ fn TestLackingGF(l: Lacking) -> i32 { return CallGF(l); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_member.carbon:[[@LINE+24]]:42
 // CHECK:STDERR:        │   fn G(self) -> i32;
-// CHECK:STDERR:        ·   ─────────┬────────
-// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn G(unused self) -> bool { return true; }
 // CHECK:STDERR:        ·   ┬──────────────────────────
@@ -1651,9 +1645,9 @@ fn TestLackingGF(l: Lacking) -> i32 { return CallGF(l); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallFG[template T: HasFG](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ───┬──
+// CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·          │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestWrongG(w: WrongG) -> i32 { return CallFG(w); }
 // CHECK:STDERR:        ·                                          ┳━━━━━━━━
@@ -1703,13 +1697,13 @@ fn CallFI[template T: HasF & I](unused x: T) -> i32 { return 0; }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_constraint.carbon:[[@LINE+20]]:33
 // CHECK:STDERR:        │   fn G(self) -> i32;
-// CHECK:STDERR:        ·   ─────────┬────────
-// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallFG[template T: HasF & HasG](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ───┬──
+// CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·          │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestFG(d: D) -> i32 { return CallFG(d); }
 // CHECK:STDERR:        ·                                 ┳━━━━━━━━
@@ -1725,13 +1719,13 @@ fn TestFG(d: D) -> i32 { return CallFG(d); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_constraint.carbon:[[@LINE+20]]:33
 // CHECK:STDERR:        │   fn G(self) -> i32;
-// CHECK:STDERR:        ·   ─────────┬────────
-// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallGF[template T: HasG & HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ───┬──
+// CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·          │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestGF(d: D) -> i32 { return CallGF(d); }
 // CHECK:STDERR:        ·                                 ┳━━━━━━━━
@@ -1747,9 +1741,9 @@ fn TestGF(d: D) -> i32 { return CallGF(d); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_signature_error_other_constraint.carbon:[[@LINE+13]]:33
 // CHECK:STDERR:        │ fn CallFI[template T: HasF & I](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬───────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ───┬──
+// CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·          │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestFI(d: D) -> i32 { return CallFI(d); }
 // CHECK:STDERR:        ·                                 ┳━━━━━━━━
@@ -1858,13 +1852,13 @@ fn Test(r: ReturnError, p: ParamError) -> i32 { return Call(r) + Call(p); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error.carbon:[[@LINE+22]]:45
 // CHECK:STDERR:        │   fn G(self) -> i32;
-// CHECK:STDERR:        ·   ─────────┬────────
-// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasFG](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ────────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                         ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                            │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestLacking(l: LackingG) -> i32 { return Call(l); }
 // CHECK:STDERR:        ·                                             ┳━━━━━━
@@ -2200,8 +2194,8 @@ fn CallN[template T: HasNoReturn](unused x: T) -> i32 { return 0; }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:62
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32) -> Undefined { return 1; }
 // CHECK:STDERR:        ·   ┬──────────────────────────────────────────────
@@ -2210,9 +2204,9 @@ fn CallN[template T: HasNoReturn](unused x: T) -> i32 { return 0; }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestReturnErrorArity(a: ReturnErrorArity) -> i32 { return Call(a); }
 // CHECK:STDERR:        ·                                                              ━━━┳━━━
@@ -2225,8 +2219,8 @@ fn TestReturnErrorArity(a: ReturnErrorArity) -> i32 { return Call(a); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+24]]:70
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: bool) -> Undefined { return 1; }
 // CHECK:STDERR:        ·   ┬──────────────────────────────────────────────────────────────
@@ -2235,9 +2229,9 @@ fn TestReturnErrorArity(a: ReturnErrorArity) -> i32 { return Call(a); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestReturnErrorParamType(b: ReturnErrorParamType) -> i32 { return Call(b); }
 // CHECK:STDERR:        ·                                                                      ━━━┳━━━
@@ -2251,8 +2245,8 @@ fn TestReturnErrorParamType(b: ReturnErrorParamType) -> i32 { return Call(b); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:66
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused ref self, unused x: i32, unused y: i32) -> Undefined { return 1; }
 // CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────────────────────
@@ -2261,9 +2255,9 @@ fn TestReturnErrorParamType(b: ReturnErrorParamType) -> i32 { return Call(b); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestReturnErrorRefSelf(c: ReturnErrorRefSelf) -> i32 { return Call(c); }
 // CHECK:STDERR:        ·                                                                  ━━━┳━━━
@@ -2276,8 +2270,8 @@ fn TestReturnErrorRefSelf(c: ReturnErrorRefSelf) -> i32 { return Call(c); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:60
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: Undefined) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬──────────────────────────────────────────────
@@ -2286,9 +2280,9 @@ fn TestReturnErrorRefSelf(c: ReturnErrorRefSelf) -> i32 { return Call(c); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestParamErrorArity(d: ParamErrorArity) -> i32 { return Call(d); }
 // CHECK:STDERR:        ·                                                            ━━━┳━━━
@@ -2301,8 +2295,8 @@ fn TestParamErrorArity(d: ParamErrorArity) -> i32 { return Call(d); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+24]]:70
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: Undefined, unused y: bool) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬──────────────────────────────────────────────────────────────
@@ -2311,9 +2305,9 @@ fn TestParamErrorArity(d: ParamErrorArity) -> i32 { return Call(d); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestParamErrorOtherParam(e: ParamErrorOtherParam) -> i32 { return Call(e); }
 // CHECK:STDERR:        ·                                                                      ━━━┳━━━
@@ -2327,8 +2321,8 @@ fn TestParamErrorOtherParam(e: ParamErrorOtherParam) -> i32 { return Call(e); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:62
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: Undefined, unused y: i32) -> bool { return true; }
 // CHECK:STDERR:        ·   ┬──────────────────────────────────────────────────────────────
@@ -2337,9 +2331,9 @@ fn TestParamErrorOtherParam(e: ParamErrorOtherParam) -> i32 { return Call(e); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestParamErrorReturn(f: ParamErrorReturn) -> i32 { return Call(f); }
 // CHECK:STDERR:        ·                                                              ━━━┳━━━
@@ -2352,8 +2346,8 @@ fn TestParamErrorReturn(f: ParamErrorReturn) -> i32 { return Call(f); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:62
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused w: i32, unused x: Undefined, unused y: i32) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────────
@@ -2362,9 +2356,9 @@ fn TestParamErrorReturn(f: ParamErrorReturn) -> i32 { return Call(f); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestParamErrorNoSelf(g: ParamErrorNoSelf) -> i32 { return Call(g); }
 // CHECK:STDERR:        ·                                                              ━━━┳━━━
@@ -2379,8 +2373,8 @@ fn TestErrorsOnly(h: ErrorsOnly) -> i32 { return Call(h); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:56
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: Undefined, unused var y: i32) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────────────────────
@@ -2389,9 +2383,9 @@ fn TestErrorsOnly(h: ErrorsOnly) -> i32 { return Call(h); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestParamErrorVar(i: ParamErrorVar) -> i32 { return Call(i); }
 // CHECK:STDERR:        ·                                                        ━━━┳━━━
@@ -2404,8 +2398,8 @@ fn TestParamErrorVar(i: ParamErrorVar) -> i32 { return Call(i); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:64
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F[unused U: type](unused self, unused x: Undefined, unused y: i32) -> i32 {
 // CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────────────────────────────────
@@ -2414,9 +2408,9 @@ fn TestParamErrorVar(i: ParamErrorVar) -> i32 { return Call(i); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestParamErrorGeneric(j: ParamErrorGeneric) -> i32 { return Call(j); }
 // CHECK:STDERR:        ·                                                                ━━━┳━━━
@@ -2429,8 +2423,8 @@ fn TestParamErrorGeneric(j: ParamErrorGeneric) -> i32 { return Call(j); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:62
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: bool = Undefined) -> i32 {
 // CHECK:STDERR:        ·   ┬────────────────────────────────────────────────────────────────────
@@ -2439,9 +2433,9 @@ fn TestParamErrorGeneric(j: ParamErrorGeneric) -> i32 { return Call(j); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestDefaultErrorType(k: DefaultErrorType) -> i32 { return Call(k); }
 // CHECK:STDERR:        ·                                                              ━━━┳━━━
@@ -2454,8 +2448,8 @@ fn TestDefaultErrorType(k: DefaultErrorType) -> i32 { return Call(k); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+27]]:54
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: i32 = Undefined) -> i32 {
 // CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────────────
@@ -2464,9 +2458,9 @@ fn TestDefaultErrorType(k: DefaultErrorType) -> i32 { return Call(k); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestDefaultError(l: DefaultError) -> i32 { return Call(l); }
 // CHECK:STDERR:        ·                                                      ┳━━━━━━
@@ -2485,8 +2479,8 @@ fn TestDefaultOnly(m: DefaultOnly) -> i32 { return CallD(m); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:56
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused ref x: Undefined, unused y: i32) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────────────────────
@@ -2495,9 +2489,9 @@ fn TestDefaultOnly(m: DefaultOnly) -> i32 { return CallD(m); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestParamErrorRef(n: ParamErrorRef) -> i32 { return Call(n); }
 // CHECK:STDERR:        ·                                                        ━━━┳━━━
@@ -2510,8 +2504,8 @@ fn TestParamErrorRef(n: ParamErrorRef) -> i32 { return Call(n); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:60
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused ref y: i32 = Undefined) -> i32 {
 // CHECK:STDERR:        ·   ┬───────────────────────────────────────────────────────────────────────
@@ -2520,9 +2514,9 @@ fn TestParamErrorRef(n: ParamErrorRef) -> i32 { return Call(n); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestDefaultErrorRef(o: DefaultErrorRef) -> i32 { return Call(o); }
 // CHECK:STDERR:        ·                                                            ━━━┳━━━
@@ -2535,8 +2529,8 @@ fn TestDefaultErrorRef(o: DefaultErrorRef) -> i32 { return Call(o); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+24]]:64
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32);
-// CHECK:STDERR:        ·   ─────────────┬─────────────
-// CHECK:STDERR:        ·                ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32, unused y: i32) -> Undefined { return 1; }
 // CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────────────────
@@ -2545,9 +2539,9 @@ fn TestDefaultErrorRef(o: DefaultErrorRef) -> i32 { return Call(o); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallN[template T: HasNoReturn](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestReturnErrorAbsent(p: ReturnErrorAbsent) -> i32 { return CallN(p); }
 // CHECK:STDERR:        ·                                                                ━━━━┳━━━
@@ -2563,8 +2557,8 @@ fn TestFormErrorOnly(q: FormErrorOnly) -> i32 { return Call(q); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+24]]:66
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32 = 1) -> i32;
-// CHECK:STDERR:        ·   ───────────────────┬──────────────────
-// CHECK:STDERR:        ·                      ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32, y:? form(ref Undefined)) -> i32 {
 // CHECK:STDERR:        ·   ┬─────────────────────────────────────────────────────────────────
@@ -2573,9 +2567,9 @@ fn TestFormErrorOnly(q: FormErrorOnly) -> i32 { return Call(q); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallD[template T: HasDefault](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestFormErrorNoDefault(r: FormErrorNoDefault) -> i32 { return CallD(r); }
 // CHECK:STDERR:        ·                                                                  ━━━━┳━━━
@@ -2589,8 +2583,8 @@ fn TestFormErrorNoDefault(r: FormErrorNoDefault) -> i32 { return CallD(r); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+23]]:56
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(self:? form(ref Undefined), unused x: i32, unused y: i32) -> i32 {
 // CHECK:STDERR:        ·   ┬──────────────────────────────────────────────────────────────────────
@@ -2599,9 +2593,9 @@ fn TestFormErrorNoDefault(r: FormErrorNoDefault) -> i32 { return CallD(r); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestSelfFormError(s: SelfFormError) -> i32 { return Call(s); }
 // CHECK:STDERR:        ·                                                        ━━━┳━━━
@@ -2614,8 +2608,8 @@ fn TestSelfFormError(s: SelfFormError) -> i32 { return Call(s); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_genuine.carbon:[[@LINE+24]]:48
 // CHECK:STDERR:        │   fn F(self, x: i32, y: i32) -> i32;
-// CHECK:STDERR:        ·   ─────────────────┬────────────────
-// CHECK:STDERR:        ·                    ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F(unused self, unused x: i32, z) -> i32 { return 1; }
 // CHECK:STDERR:        ·   ┬───────────────────────────────────────────
@@ -2624,9 +2618,9 @@ fn TestSelfFormError(s: SelfFormError) -> i32 { return Call(s); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬─
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestExprParam(t: ExprParam) -> i32 { return Call(t); }
 // CHECK:STDERR:        ·                                                ┳━━━━━━
@@ -2758,13 +2752,13 @@ fn CallFormErrorDefault[template T: HasFormErrorDefault](unused x: T) -> i32 {
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_import.carbon:[[@LINE+25]]:40
 // CHECK:STDERR:        │   fn F(self, var y: i32) -> i32;
-// CHECK:STDERR:        ·   ───────────────┬──────────────
-// CHECK:STDERR:        ·                  ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallVar[template T: HasVar](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬──────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ───┬───
+// CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·          │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestVar(v: VarExpr) -> i32 { return CallVar(v); }
 // CHECK:STDERR:        ·                                        ┳━━━━━━━━━
@@ -2787,13 +2781,13 @@ fn TestVarFormError(v: VarExpr) -> i32 { return CallFormError(v); }
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_import.carbon:[[@LINE+26]]:48
 // CHECK:STDERR:        │   fn F(self, y: i32 = 1) -> i32;
-// CHECK:STDERR:        ·   ───────────────┬──────────────
-// CHECK:STDERR:        ·                  ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallDefault[template T: HasDefault](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ─────┬─────
+// CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·            │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestDefault(d: DefaultExpr) -> i32 { return CallDefault(d); }
 // CHECK:STDERR:        ·                                                ┳━━━━━━━━━━━━━
@@ -2813,16 +2807,15 @@ fn TestVarFormError(v: VarExpr) -> i32 { return CallFormError(v); }
 // CHECK:STDERR:
 fn TestDefault(d: DefaultExpr) -> i32 { return CallDefault(d); }
 
-// CHECK:STDERR:        ╭─┤ fail_member_signature_error_import.carbon:[[@LINE+25]]:57
+// CHECK:STDERR:        ╭─┤ fail_member_signature_error_import.carbon:[[@LINE+24]]:57
 // CHECK:STDERR:        │   fn F(self, y:? form(ref Undefined)) -> i32;
-// CHECK:STDERR:        ·   ─────────────────────┬─────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ requirement declared here
-// CHECK:STDERR:        ·                           │ [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallFormError[template T: HasFormError](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──────┬──────
+// CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·             │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestDefaultFormError(d: DefaultExpr) -> i32 { return CallFormError(d); }
 // CHECK:STDERR:        ·                                                         ━━━━━━━━┳━━━━━━━
@@ -2846,13 +2839,13 @@ fn TestDefaultFormErrorDefault(d: DefaultExpr) -> i32 {
 
 // CHECK:STDERR:        ╭─┤ fail_member_signature_error_import.carbon:[[@LINE+25]]:58
 // CHECK:STDERR:        │   fn F(self, y: i32 = 1) -> i32;
-// CHECK:STDERR:        ·   ───────────────┬──────────────
-// CHECK:STDERR:        ·                  ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallDefault[template T: HasDefault](unused x: T) -> i32 { return 0; }
-// CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ─────┬─────
+// CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·            │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestDefaultTuple(d: DefaultTupleExpr) -> i32 { return CallDefault(d); }
 // CHECK:STDERR:        ·                                                          ━━━━━━━┳━━━━━━

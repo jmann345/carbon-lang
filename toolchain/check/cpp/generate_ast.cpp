@@ -52,8 +52,10 @@
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/parse/node_ids.h"
+#include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/cpp_domain.h"
 #include "toolchain/sem_ir/cpp_file.h"
+#include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/read_only_ast_source.h"
@@ -233,7 +235,8 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
     SemIR::InstId scope_inst_id, clang::IdentifierInfo* identifier)
     -> std::variant<clang::NamedDecl*, clang::QualType, NamedDeclList> {
   auto target_inst_id = lookup.scope_result.target_inst_id();
-  auto target_const_id = context_->constant_values().Get(target_inst_id);
+  auto target_const_id = SemIR::GetConstantValueInSpecific(
+      context_->sem_ir(), lookup.specific_id, target_inst_id);
   auto target_inst = context_->constant_values().GetInst(target_const_id);
 
   if (target_inst.type_id() == SemIR::TypeType::TypeId) {
@@ -277,14 +280,25 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
     case SemIR::StructValue::Kind: {
       auto type_inst_id =
           context_->types().GetTypeInstId(target_inst.type_id());
-      auto callee = GetCallee(context_->sem_ir(), target_inst_id);
+      auto callee =
+          GetCallee(context_->sem_ir(), target_inst_id, lookup.specific_id);
       if (auto* callee_function = std::get_if<SemIR::CalleeFunction>(&callee)) {
+        if (callee_function->resolved_specific_id.has_value()) {
+          context_->TODO(GetCurrentCppLocId(),
+                         "interop with specific function");
+          return nullptr;
+        }
         return GetOrExportFunctionToCpp(*context_, SemIR::LocId(target_inst_id),
                                         callee_function->function_id,
-                                        lookup.specific_id);
+                                        callee_function->enclosing_specific_id);
       } else if (auto param_class_type =
                      context_->insts().TryGetAs<SemIR::ParameterizedClassType>(
                          type_inst_id)) {
+        if (param_class_type->enclosing_specific_id.has_value()) {
+          context_->TODO(GetCurrentCppLocId(),
+                         "interop with generic class nested in generic scope");
+          return nullptr;
+        }
         return ExportParameterizedClassToCpp(*context_, *param_class_type);
       }
 
@@ -315,17 +329,20 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
       // list is the single-function "no declarations" outcome.
       const auto& overload_set =
           context_->overload_sets().Get(set_value.overload_set_id);
+      // The specific that encloses the set, as for a single function. It isn't
+      // always that of the lookup: an alias can name a set of another class.
+      auto callee =
+          GetCallee(context_->sem_ir(), target_inst_id, lookup.specific_id);
+      auto enclosing_specific_id =
+          std::get<SemIR::CalleeOverloadSet>(callee).enclosing_specific_id;
       NamedDeclList member_decls;
       for (auto member_decl_id : overload_set.member_decl_ids) {
         auto function_id = context_->insts()
                                .GetAs<SemIR::FunctionDecl>(member_decl_id)
                                .function_id;
-        // The scope's specific, as for a single function. A member of a
-        // parameterized class needs it, and then takes the per-member export
-        // TODO.
         if (auto* member_decl = GetOrExportFunctionToCpp(
                 *context_, SemIR::LocId(member_decl_id), function_id,
-                lookup.specific_id)) {
+                enclosing_specific_id)) {
           member_decls.push_back(member_decl);
         }
       }
@@ -455,11 +472,18 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
 
   llvm::SmallVector<Check::LookupScope> lookup_scopes;
 
+  auto lookup_const_id = SemIR::ConstantId::None;
+  if (clang_decl->specific_id.has_value()) {
+    lookup_const_id = SemIR::GetClassSpecializationConstantId(
+        context_->sem_ir(), *clang_decl);
+    CARBON_CHECK(lookup_const_id.has_value());
+  } else {
+    lookup_const_id = context_->constant_values().Get(clang_decl->inst_id);
+  }
   // LocId::None seems fine here because we shouldn't produce any diagnostics
   // here - completeness should've been checked by clang before this point.
   if (!AppendLookupScopesForConstant(
-          *context_, SemIR::LocId::None,
-          context_->constant_values().Get(clang_decl->inst_id),
+          *context_, SemIR::LocId::None, lookup_const_id,
           SemIR::ConstantId::None, /*extended_scope=*/false, &lookup_scopes)) {
     return false;
   }
@@ -494,10 +518,8 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
         SetNoExternalVisibleDeclsForName(primary_context, decl_name);
         return false;
       }
-      auto class_type_const_id =
-          context_->constant_values().Get(clang_decl->inst_id);
       auto class_type = context_->types().TryGetAs<SemIR::ClassType>(
-          context_->types().GetTypeIdForTypeConstantId(class_type_const_id));
+          context_->types().GetTypeIdForTypeConstantId(lookup_const_id));
       if (!class_type) {
         SetNoExternalVisibleDeclsForName(primary_context, decl_name);
         return false;
@@ -555,6 +577,14 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
                                                 clang_decl->inst_id,
                                                 identifier)) {
     case CARBON_KIND(clang::NamedDecl* mapped_decl): {
+      if (mapped_decl && isa<clang::CXXRecordDecl>(decl_context) &&
+          mapped_decl->getDeclContext()->getPrimaryContext() !=
+              decl_context->getPrimaryContext()) {
+        context_->TODO(
+            GetCurrentCppLocId(),
+            "interop with class member alias to entity from another scope");
+        mapped_decl = nullptr;
+      }
       if (mapped_decl) {
         SetExternalVisibleDeclsForName(decl_context, decl_name, {mapped_decl});
         return true;
@@ -598,6 +628,16 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       // The members of a Carbon `overload fn` set, which C++ name lookup
       // receives as one overload set.
       CARBON_CHECK(!member_decls.empty());
+      // Every member is declared in the scope of the set.
+      if (isa<clang::CXXRecordDecl>(decl_context) &&
+          member_decls.front()->getDeclContext()->getPrimaryContext() !=
+              decl_context->getPrimaryContext()) {
+        context_->TODO(
+            GetCurrentCppLocId(),
+            "interop with class member alias to entity from another scope");
+        SetNoExternalVisibleDeclsForName(decl_context, decl_name);
+        return false;
+      }
       SetExternalVisibleDeclsForName(decl_context, decl_name, member_decls);
       return true;
     }
@@ -619,9 +659,12 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   }
   auto& [class_type_id, class_type] = *carbon_class_info;
 
-  auto context_fn = [](DiagnosticContextBuilder& /*builder*/) -> void {};
-  if (!RequireCompleteType(*context_, class_type_id, GetCurrentCppLocId(),
-                           context_fn)) {
+  if (!RequireCompleteType(*context_, class_type_id, GetCurrentCppLocId(), [&] {
+        CARBON_DIAGNOSTIC(IncompleteTypeInCppUse, Error,
+                          "use of incomplete Carbon type {0}", SemIR::TypeId);
+        return context_->emitter().Build(GetCurrentCppLocId(),
+                                         IncompleteTypeInCppUse, class_type_id);
+      })) {
     return;
   }
   // A specific that failed to monomorphize was diagnosed while completing it.
@@ -1275,12 +1318,12 @@ auto GenerateAst(Context& context,
   CARBON_CHECK(!context.cpp_context());
   CARBON_CHECK(!context.sem_ir().cpp_file());
 
-  // Register an annotation scope to flush any Clang diagnostics when we
-  // return. This ensures C++ diagnostics get flushed before `diags` is
-  // destroyed, and that diagnostics created here don't interleave with later
-  // Carbon diagnostics.
-  Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
-                                                    [](auto& /*builder*/) {});
+  // Register a context scope to flush any Clang diagnostics when we return.
+  // This ensures C++ diagnostics get flushed before `diags` is destroyed, and
+  // that diagnostics created here don't interleave with later Carbon
+  // diagnostics.
+  Diagnostics::ContextScope diagnostic_context(&context.emitter(),
+                                               [](auto& /*builder*/) {});
 
   auto clang_instance = domain.clang_instance_ptr();
 

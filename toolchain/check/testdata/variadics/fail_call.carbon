@@ -16,11 +16,10 @@ library "[[@TEST_NAME]]";
 fn Middle(first: i64, ... each mid: i64, last: i64);
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_too_few_args.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        ╭─┤ fail_too_few_args.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │ fn Middle(first: i64, ... each mid: i64, last: i64);
-  // CHECK:STDERR:        · ──────────────────────────┬─────────────────────────
-  // CHECK:STDERR:        ·                           ╰──┤ calling function declared here
-  // CHECK:STDERR:        ·                              │ [InCallToVariadicFunction]
+  // CHECK:STDERR:        ·    ───┬──
+  // CHECK:STDERR:        ·       ╰──┤ calling function declared here [InCallToVariadicFunction]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Middle(1);
   // CHECK:STDERR:        ·   ━━━━┳━━━━
@@ -73,7 +72,7 @@ class C {}
 fn ForEach(... unused each n: i64) {}
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_element_conversion.carbon:[[@LINE+15]]:14
+  // CHECK:STDERR:        ╭─┤ fail_element_conversion.carbon:[[@LINE+13]]:14
   // CHECK:STDERR:        │ fn ForEach(... unused each n: i64) {}
   // CHECK:STDERR:        ·            ───────────┬──────────
   // CHECK:STDERR:        ·                       ╰──┤ initializing function parameter
@@ -82,10 +81,8 @@ fn F() {
   // CHECK:STDERR: ->     │   ForEach(1, {} as C);
   // CHECK:STDERR:        ·              ┳━━━━━━
   // CHECK:STDERR:        ·              ┗━━┫ error: cannot implicitly convert expression of type `C` to
-  // CHECK:STDERR:        ·              │  ┃        `i64`
-  // CHECK:STDERR:        ·              │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·              ╰────┤ type `C` does not implement interface `Core.ImplicitAs(i64)`
-  // CHECK:STDERR:        ·                   │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                 ┃        `i64`
+  // CHECK:STDERR:        ·                 ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ForEach(1, {} as C);
@@ -132,6 +129,28 @@ class C {
 }
 
 fn H(c: C) {
+  // CHECK:STDERR:        ╭─┤ fail_self_in_implicit_list_with_pack.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │   fn F[self: Self](... each n: i64, last: i64);
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ generic function declared here [MissingGenericFunctionDefinitionHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   c.F(1, 2);
+  // CHECK:STDERR:        ·   ━┳━
+  // CHECK:STDERR:        ·    ┗━━┫ error: use of undefined generic function
+  // CHECK:STDERR:        ·       ┃        [MissingGenericFunctionDefinition]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   c.F(1, 2);
+  // CHECK:STDERR:        ╭─┤ fail_self_in_implicit_list_with_pack.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │   fn G[self: Self](... each n: i64);
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ generic function declared here [MissingGenericFunctionDefinitionHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   c.G(1, 2);
+  // CHECK:STDERR:        ·   ━┳━
+  // CHECK:STDERR:        ·    ┗━━┫ error: use of undefined generic function
+  // CHECK:STDERR:        ·       ┃        [MissingGenericFunctionDefinition]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   c.G(1, 2);
 }

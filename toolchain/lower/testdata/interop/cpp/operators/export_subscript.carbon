@@ -50,7 +50,7 @@ fn Run() -> i32 { return Cpp.IndexInCpp(40, 2); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMake.Ramp.Main(ptr sret({ i32 }) %return, i32 %n) #0 !dbg !20 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_47.2.start = getelementptr inbounds nuw { i32 }, ptr %return, i32 0, i32 0, !dbg !26
+// CHECK:STDOUT:   %.loc7_47.2.start = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !26
 // CHECK:STDOUT:   store i32 %n, ptr %.loc7_47.2.start, align 4, !dbg !26
 // CHECK:STDOUT:   ret void, !dbg !27
 // CHECK:STDOUT: }
@@ -58,25 +58,23 @@ fn Run() -> i32 { return Cpp.IndexInCpp(40, 2); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CAt.Ramp.Main:IndexWith.55456748a8a2eb70.Core"(ptr %self, i32 %i) #0 !dbg !29 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc11_43.1.start = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !36
+// CHECK:STDOUT:   %.loc11_43.1.start = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !36
 // CHECK:STDOUT:   %.loc11_43.2 = load i32, ptr %.loc11_43.1.start, align 4, !dbg !36
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc11_43.2, %i, !dbg !36
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !38
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMake__carbon_thunk.Ramp.Main(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !40 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Ramp.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !40 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_27.2 = load i32, ptr %_, align 4, !dbg !43
-// CHECK:STDOUT:   call void @_CMake.Ramp.Main(ptr %_1, i32 %.loc7_27.2), !dbg !43
+// CHECK:STDOUT:   call void @_CMake.Ramp.Main(ptr %_1, i32 %_), !dbg !43
 // CHECK:STDOUT:   ret void, !dbg !43
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CAt__carbon_thunk.IndexWith.At.36df3f0982557271.Ramp.Main(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !45 {
+// CHECK:STDOUT: define linkonce_odr void @"_CAt:cpp_thunk.Ramp.Main:IndexWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !45 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc10_59.2 = load i32, ptr %_, align 4, !dbg !49
-// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.call = call i32 @"_CAt.Ramp.Main:IndexWith.55456748a8a2eb70.Core"(ptr %self, i32 %.loc10_59.2), !dbg !50
+// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.call = call i32 @"_CAt.Ramp.Main:IndexWith.55456748a8a2eb70.Core"(ptr %self, i32 %_), !dbg !50
 // CHECK:STDOUT:   store i32 %Ramp.as.IndexWith.impl.At.call, ptr %_1, align 4, !dbg !49
 // CHECK:STDOUT:   ret void, !dbg !50
 // CHECK:STDOUT: }
@@ -143,14 +141,14 @@ fn Run() -> i32 { return Cpp.IndexInCpp(40, 2); }
 // CHECK:STDOUT:   %r = alloca %"class.Carbon::Main::Ramp", align 4
 // CHECK:STDOUT:   store i32 %a, ptr %a.addr, align 4, !tbaa !60
 // CHECK:STDOUT:   store i32 %i, ptr %i.addr, align 4, !tbaa !60
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %r) #0
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %r)
 // CHECK:STDOUT:   %0 = load i32, ptr %a.addr, align 4, !tbaa !60
 // CHECK:STDOUT:   %call = call i32 @_ZN6Carbon4Main4Ramp4MakeEi(i32 noundef %0)
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %"class.Carbon::Main::Ramp", ptr %r, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %r, i64 0
 // CHECK:STDOUT:   store i32 %call, ptr %coerce.dive, align 4
 // CHECK:STDOUT:   %1 = load i32, ptr %i.addr, align 4, !tbaa !60
 // CHECK:STDOUT:   %call1 = call noundef i32 @_ZNK6Carbon4Main4RampixEi(ptr noundef nonnull align 4 dereferenceable(4) %r, i32 noundef %1)
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %r) #0
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %r)
 // CHECK:STDOUT:   ret i32 %call1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -181,10 +179,11 @@ fn Run() -> i32 { return Cpp.IndexInCpp(40, 2); }
 // CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Ramp", align 4
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !60
-// CHECK:STDOUT:   call void @_CMake__carbon_thunk.Ramp.Main(ptr noundef nonnull align 4 dereferenceable(4) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %"class.Carbon::Main::Ramp", ptr %retval, i32 0, i32 0
-// CHECK:STDOUT:   %1 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   ret i32 %1
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !60
+// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Ramp.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
+// CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive, align 4
+// CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -196,9 +195,10 @@ fn Run() -> i32 { return Cpp.IndexInCpp(40, 2); }
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !64
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !60
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_CAt__carbon_thunk.IndexWith.At.36df3f0982557271.Ramp.Main(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %1 = load i32, ptr %retval, align 4
-// CHECK:STDOUT:   ret i32 %1
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !60
+// CHECK:STDOUT:   call void @"_CAt:cpp_thunk.Ramp.Main:IndexWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %this1, i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
+// CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -244,12 +244,12 @@ fn Run() -> i32 { return Cpp.IndexInCpp(40, 2); }
 // CHECK:STDOUT: !36 = !DILocation(line: 11, column: 39, scope: !29)
 // CHECK:STDOUT: !38 = !DILocation(line: 11, column: 32, scope: !29)
 // CHECK:STDOUT: !39 = !{!30, !31}
-// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Make__carbon_thunk", linkageName: "_CMake__carbon_thunk.Ramp.Main", scope: null, file: !4, line: 7, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !44)
+// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Make", linkageName: "_CMake:cpp_thunk.Ramp.Main", scope: null, file: !4, line: 7, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !44)
 // CHECK:STDOUT: !41 = !DILocalVariable(arg: 1, scope: !40, type: !6)
 // CHECK:STDOUT: !42 = !DILocalVariable(arg: 2, scope: !40, type: !7)
 // CHECK:STDOUT: !43 = !DILocation(line: 7, column: 3, scope: !40)
 // CHECK:STDOUT: !44 = !{!41, !42}
-// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "At__carbon_thunk.IndexWith.At.36df3f0982557271", linkageName: "_CAt__carbon_thunk.IndexWith.At.36df3f0982557271.Ramp.Main", scope: null, file: !4, line: 10, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !51)
+// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "At", linkageName: "_CAt:cpp_thunk.Ramp.Main:IndexWith.55456748a8a2eb70.Core", scope: null, file: !4, line: 10, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !51)
 // CHECK:STDOUT: !46 = !DILocalVariable(arg: 1, scope: !45, type: !7)
 // CHECK:STDOUT: !47 = !DILocalVariable(arg: 2, scope: !45, type: !6)
 // CHECK:STDOUT: !48 = !DILocalVariable(arg: 3, scope: !45, type: !6)

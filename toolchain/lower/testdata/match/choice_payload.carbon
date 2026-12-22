@@ -38,9 +38,9 @@ fn Consume(r: IntResult) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CSuccess.IntResult.Main(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !13 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc19_18.1.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 0, !dbg !15
-// CHECK:STDOUT:   %.loc19_18.4.payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 1, !dbg !15
-// CHECK:STDOUT:   %.loc19_18.5.Success = getelementptr inbounds nuw [4 x i8], ptr %.loc19_18.4.payload, i32 0, i32 0, !dbg !15
+// CHECK:STDOUT:   %.loc19_18.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !15
+// CHECK:STDOUT:   %.loc19_18.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !15
+// CHECK:STDOUT:   %.loc19_18.5.Success = getelementptr inbounds nuw i8, ptr %.loc19_18.4.payload, i64 0, !dbg !15
 // CHECK:STDOUT:   %.loc20_22.2.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !16
 // CHECK:STDOUT:   store { i32 } %.loc20_22.2.tuple.init, ptr %.loc19_18.5.Success, align 4, !dbg !15
 // CHECK:STDOUT:   store i8 0, ptr %.loc19_18.1.discriminant, align 1, !dbg !15
@@ -50,21 +50,21 @@ fn Consume(r: IntResult) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CConsume.Main(ptr %r) #0 !dbg !18 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc26_31.3.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %r, i32 0, i32 0, !dbg !24
+// CHECK:STDOUT:   %.loc26_31.3.discriminant = getelementptr inbounds nuw i8, ptr %r, i64 0, !dbg !24
 // CHECK:STDOUT:   %.loc26_31.4 = load i8, ptr %.loc26_31.3.discriminant, align 1, !dbg !24
 // CHECK:STDOUT:   %.loc26_31.41 = trunc i8 %.loc26_31.4 to i1, !dbg !24
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc26 = icmp eq i1 false, %.loc26_31.41, !dbg !24
 // CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc26, label %match.case.then.loc26, label %match.case.else.loc26, !dbg !24
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc26:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc26_31.7.payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %r, i32 0, i32 1, !dbg !24
-// CHECK:STDOUT:   %.loc26_31.8.Success = getelementptr inbounds nuw [4 x i8], ptr %.loc26_31.7.payload, i32 0, i32 0, !dbg !24
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw { i32 }, ptr %.loc26_31.8.Success, i32 0, i32 0, !dbg !24
+// CHECK:STDOUT:   %.loc26_31.7.payload = getelementptr inbounds nuw i8, ptr %r, i64 4, !dbg !24
+// CHECK:STDOUT:   %.loc26_31.8.Success = getelementptr inbounds nuw i8, ptr %.loc26_31.7.payload, i64 0, !dbg !24
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc26_31.8.Success, i64 0, !dbg !24
 // CHECK:STDOUT:   %.loc26_31.9 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !24
 // CHECK:STDOUT:   ret i32 %.loc26_31.9, !dbg !27
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else.loc26:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc27_19.3.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %r, i32 0, i32 0, !dbg !28
+// CHECK:STDOUT:   %.loc27_19.3.discriminant = getelementptr inbounds nuw i8, ptr %r, i64 0, !dbg !28
 // CHECK:STDOUT:   %.loc27_19.4 = load i8, ptr %.loc27_19.3.discriminant, align 1, !dbg !28
 // CHECK:STDOUT:   %.loc27_19.42 = trunc i8 %.loc27_19.4 to i1, !dbg !28
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc27 = icmp eq i1 true, %.loc27_19.42, !dbg !28

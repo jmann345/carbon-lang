@@ -199,13 +199,13 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CBoth.P.Main.91c23f20d9f8e694(ptr sret(<{ <{ i1, [7 x i8] }>, [16 x i8] }>) %return, i64 %_, i64 %_1) #0 !dbg !41 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc4_19.1.discriminant = getelementptr inbounds nuw <{ <{ i1, [7 x i8] }>, [16 x i8] }>, ptr %return, i32 0, i32 0, !dbg !44
-// CHECK:STDOUT:   %.loc4_19.4.payload = getelementptr inbounds nuw <{ <{ i1, [7 x i8] }>, [16 x i8] }>, ptr %return, i32 0, i32 1, !dbg !44
-// CHECK:STDOUT:   %.loc4_19.5.Both = getelementptr inbounds nuw [16 x i8], ptr %.loc4_19.4.payload, i32 0, i32 0, !dbg !44
+// CHECK:STDOUT:   %.loc4_19.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !44
+// CHECK:STDOUT:   %.loc4_19.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !44
+// CHECK:STDOUT:   %.loc4_19.5.Both = getelementptr inbounds nuw i8, ptr %.loc4_19.4.payload, i64 0, !dbg !44
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @P.val.e27.loc4_19.7, i64 24, i1 false), !dbg !44
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw { i64, i64 }, ptr %.loc4_19.5.Both, i32 0, i32 0, !dbg !45
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc4_19.5.Both, i64 0, !dbg !45
 // CHECK:STDOUT:   store i64 %_, ptr %tuple.elem0.tuple.elem, align 8, !dbg !45
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw { i64, i64 }, ptr %.loc4_19.5.Both, i32 0, i32 1, !dbg !45
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc4_19.5.Both, i64 8, !dbg !45
 // CHECK:STDOUT:   store i64 %_1, ptr %tuple.elem1.tuple.elem, align 8, !dbg !45
 // CHECK:STDOUT:   ret void, !dbg !44
 // CHECK:STDOUT: }
@@ -361,8 +361,8 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMakePt.Main(ptr sret({ i32, i32 }) %return) #0 !dbg !66 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc9_45.3.x = getelementptr inbounds nuw { i32, i32 }, ptr %return, i32 0, i32 0, !dbg !69
-// CHECK:STDOUT:   %.loc9_45.6.y = getelementptr inbounds nuw { i32, i32 }, ptr %return, i32 0, i32 1, !dbg !69
+// CHECK:STDOUT:   %.loc9_45.3.x = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !69
+// CHECK:STDOUT:   %.loc9_45.6.y = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !69
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Pt.val.loc9_46, i64 8, i1 false), !dbg !70
 // CHECK:STDOUT:   ret void, !dbg !70
 // CHECK:STDOUT: }
@@ -463,8 +463,8 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMakePair.Main(ptr sret({ i32, i32 }) %return) #0 !dbg !89 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw { i32, i32 }, ptr %return, i32 0, i32 0, !dbg !92
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw { i32, i32 }, ptr %return, i32 0, i32 1, !dbg !92
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !92
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !92
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @tuple.30c.loc4_46, i64 8, i1 false), !dbg !93
 // CHECK:STDOUT:   ret void, !dbg !93
 // CHECK:STDOUT: }
@@ -479,14 +479,14 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT:   %tuple = alloca { i32, i32 }, align 4, !dbg !95
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc17_30.1.temp), !dbg !95
 // CHECK:STDOUT:   call void @_CMakePair.Main(ptr %.loc17_30.1.temp), !dbg !95
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw { i32, i32 }, ptr %.loc17_30.1.temp, i32 0, i32 0, !dbg !95
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc17_30.1.temp, i64 0, !dbg !95
 // CHECK:STDOUT:   %.loc17_30.3 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !95
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw { i32, i32 }, ptr %.loc17_30.1.temp, i32 0, i32 1, !dbg !95
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc17_30.1.temp, i64 4, !dbg !95
 // CHECK:STDOUT:   %.loc17_30.4 = load i32, ptr %tuple.elem1.tuple.elem, align 4, !dbg !95
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple), !dbg !95
-// CHECK:STDOUT:   %tuple1 = getelementptr inbounds nuw { i32, i32 }, ptr %tuple, i32 0, i32 0, !dbg !95
+// CHECK:STDOUT:   %tuple1 = getelementptr inbounds nuw i8, ptr %tuple, i64 0, !dbg !95
 // CHECK:STDOUT:   store i32 %.loc17_30.3, ptr %tuple1, align 4, !dbg !95
-// CHECK:STDOUT:   %tuple2 = getelementptr inbounds nuw { i32, i32 }, ptr %tuple, i32 0, i32 1, !dbg !95
+// CHECK:STDOUT:   %tuple2 = getelementptr inbounds nuw i8, ptr %tuple, i64 4, !dbg !95
 // CHECK:STDOUT:   store i32 %.loc17_30.4, ptr %tuple2, align 4, !dbg !95
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 @_Ct.Main, ptr align 4 %tuple, i64 8, i1 false), !dbg !96
 // CHECK:STDOUT:   ret void, !dbg !97

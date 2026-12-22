@@ -161,7 +161,8 @@ fn ReadFarField() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CReadArrayField.Main(i32 %i) #0 !dbg !37 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc23_25.1.array.index = getelementptr inbounds [2 x i32], ptr getelementptr inbounds nuw (i8, ptr @rect, i64 16), i32 0, i32 %i, !dbg !43
+// CHECK:STDOUT:   %.loc23_25.1 = sext i32 %i to i64, !dbg !43
+// CHECK:STDOUT:   %.loc23_25.1.array.index = getelementptr inbounds [4 x i8], ptr getelementptr inbounds nuw (i8, ptr @rect, i64 16), i64 %.loc23_25.1, !dbg !43
 // CHECK:STDOUT:   %.loc23_25.2 = load i32, ptr %.loc23_25.1.array.index, align 4, !dbg !43
 // CHECK:STDOUT:   ret i32 %.loc23_25.2, !dbg !44
 // CHECK:STDOUT: }

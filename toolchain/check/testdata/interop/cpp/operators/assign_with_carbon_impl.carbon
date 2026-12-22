@@ -44,20 +44,20 @@ fn F(ref c: C, x: Cpp.X) {
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %X: type = class_type @X [concrete]
-// CHECK:STDOUT:   %AssignWith.type.b1a: type = facet_type <@AssignWith, @AssignWith(%X)> [concrete]
-// CHECK:STDOUT:   %AssignWith.impl_witness.ef1: <witness> = impl_witness @C.as.AssignWith.impl.%AssignWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %AssignWith.type.fa3: type = facet_type <@AssignWith, @AssignWith(%X)> [concrete]
+// CHECK:STDOUT:   %AssignWith.impl_witness.ac8: <witness> = impl_witness @C.as.AssignWith.impl.%AssignWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %C.as.AssignWith.impl.Op.type: type = fn_type @C.as.AssignWith.impl.Op [concrete]
 // CHECK:STDOUT:   %C.as.AssignWith.impl.Op: %C.as.AssignWith.impl.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %AssignWith.facet.444: %AssignWith.type.b1a = facet_value %C, (%AssignWith.impl_witness.ef1) [concrete]
-// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.f0b: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%X, %AssignWith.facet.444) [concrete]
-// CHECK:STDOUT:   %.3bf: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.f0b, %AssignWith.facet.444 [concrete]
+// CHECK:STDOUT:   %AssignWith.facet.b4b: %AssignWith.type.fa3 = facet_value %C, (%AssignWith.impl_witness.ac8) [concrete]
+// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.bc5: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%X, %AssignWith.facet.b4b) [concrete]
+// CHECK:STDOUT:   %.2e7: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.bc5, %AssignWith.facet.b4b [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: ref %C, %x.param: %X) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %c.ref: ref %C = name_ref c, %c
 // CHECK:STDOUT:   %x.ref: %X = name_ref x, %x
-// CHECK:STDOUT:   %impl.elem0: %.3bf = impl_witness_access constants.%AssignWith.impl_witness.ef1, element0 [concrete = constants.%C.as.AssignWith.impl.Op]
+// CHECK:STDOUT:   %impl.elem0: %.2e7 = impl_witness_access constants.%AssignWith.impl_witness.ac8, element0 [concrete = constants.%C.as.AssignWith.impl.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %c.ref, %impl.elem0
 // CHECK:STDOUT:   %C.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%c.ref, %x.ref)
 // CHECK:STDOUT:   <elided>

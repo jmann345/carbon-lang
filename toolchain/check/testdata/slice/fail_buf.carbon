@@ -19,18 +19,14 @@ library "[[@TEST_NAME]]";
 
 // `Buf` has no `Copy` impl, so a copy is a compile error, never a double
 // free. Predicted `CopyOfUncopyableType` "cannot copy value of type
-// `Core.Buf(i32)`" with the `MissingImplInMemberAccessInContext` note "type
-// `Core.Buf(i32)` does not implement interface `Core.Copy`".
+// `Core.Buf(i32)`".
 fn C(b: Core.Buf(i32)) {
-  // CHECK:STDERR:        ╭─┤ fail_copy.carbon:[[@LINE+17]]:26
+  // CHECK:STDERR:        ╭─┤ fail_copy.carbon:[[@LINE+14]]:26
   // CHECK:STDERR: ->     │   var c: Core.Buf(i32) = b;
   // CHECK:STDERR:        ·                          ┳
   // CHECK:STDERR:        ·                          ┗━━┫ error: cannot copy value of type
-  // CHECK:STDERR:        ·                          │  ┃        `Core.Buf(i32 as Core.Copy & Core.Destroy)`
-  // CHECK:STDERR:        ·                          │  ┃        [CopyOfUncopyableType]
-  // CHECK:STDERR:        ·                          ╰────┤ type `Core.Buf(i32 as Core.Copy & Core.Destroy)`
-  // CHECK:STDERR:        ·                               │ does not implement interface `Core.Copy`
-  // CHECK:STDERR:        ·                               │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                             ┃        `Core.Buf(i32 as Core.Copy & Core.Destroy)`
+  // CHECK:STDERR:        ·                             ┃        [CopyOfUncopyableType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_copy.carbon:[[@LINE+6]]:7

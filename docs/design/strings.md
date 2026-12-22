@@ -237,9 +237,11 @@ rejects `s.push_str(&s)`. The explicit copy is the spelling that stays valid.
     owns exactly one heap block, never null: a zero-byte string still has a
     one-byte block, and an allocation failure is the fail-stop "carbon: heap
     allocation failed; terminating".
+
 -   Its `Destroy` impl frees the block when a `var` goes out of scope, when a
     temporary is destroyed, and when an enclosing object whose type does not
     declare its own `Destroy` is destroyed.
+
 -   It is never copied implicitly. A function returns a string it builds as
     `Core.StringBuf`, either directly or through `returned var`; `return s;` of
     a plain `var` would copy it, and is an error. The two accepted forms:
@@ -273,6 +275,7 @@ rejects `s.push_str(&s)`. The explicit copy is the spelling that stays valid.
     end of the enclosing block, and an expression statement's at the end of the
     statement. That is toolchain behavior, not design: programs must not rely
     on a view of a temporary outliving its full-expression.
+
 -   **A function returning `str` never returns a `+` result or a local
     `Core.StringBuf`; it returns `Core.StringBuf`.** The returned view would
     read a block that is freed when the function returns, and nothing
@@ -365,15 +368,6 @@ removed:
     `--strict-checks=error` as the default" (on held PR 53's ledger)) lands and
     diagnoses them; until then, follow the rules of
     [Ownership and lifetime](#ownership-and-lifetime).
--   **W-167: struct-literal construction of a class bypasses private-field
-    access control.** [Classes](classes.md#access-control-for-construction)
-    allows construction only with access to every field, but the toolchain does
-    not check it, so user code can forge a `Core.StringBuf`, or a `Core.Buf`,
-    whose `Destroy` frees a pointer that was never allocated. Removed when
-    construction checks field access.
--   **A class that declares its own `Destroy` does not destroy a
-    `Core.StringBuf` field** (W-126). Removed when a declared destructor
-    destroys the object's fields.
 -   **An `if` expression with a `Core.StringBuf` temporary in an arm is a
     semantics TODO** (W-122). Build the string in each branch where it is used.
 

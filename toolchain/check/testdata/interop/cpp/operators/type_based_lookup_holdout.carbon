@@ -75,9 +75,9 @@ fn AddInt[
 fn Use(x: Cpp.RefQualified) {
   // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+14]]:3
   // CHECK:STDERR:        │ fn Negate[
-  // CHECK:STDERR:        · ─────┬────
-  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬──
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Negate(Cpp.ConstResult.ConstResult(), x);
   // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━
@@ -90,9 +90,9 @@ fn Use(x: Cpp.RefQualified) {
   Negate(Cpp.ConstResult.ConstResult(), x);
   // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+14]]:3
   // CHECK:STDERR:        │ fn Negate[
-  // CHECK:STDERR:        · ─────┬────
-  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬──
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Negate(Cpp.LvalueResult.LvalueResult(), x);
   // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━
@@ -105,9 +105,9 @@ fn Use(x: Cpp.RefQualified) {
   Negate(Cpp.LvalueResult.LvalueResult(), x);
   // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+14]]:3
   // CHECK:STDERR:        │ fn AddInt[
-  // CHECK:STDERR:        · ─────┬────
-  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬──
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   AddInt(Cpp.ConstResult.ConstResult(), x, 1);
   // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━
@@ -120,9 +120,9 @@ fn Use(x: Cpp.RefQualified) {
   AddInt(Cpp.ConstResult.ConstResult(), x, 1);
   // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+14]]:3
   // CHECK:STDERR:        │ fn AddInt[
-  // CHECK:STDERR:        · ─────┬────
-  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬──
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   AddInt(Cpp.LvalueResult.LvalueResult(), x, 1);
   // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━
@@ -162,9 +162,9 @@ fn AddWith[
 fn Use(a: Cpp.AmbMember) {
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_binary_witness.carbon:[[@LINE+24]]:42
   // CHECK:STDERR:        │ fn AddWith[
-  // CHECK:STDERR:        · ─────┬─────
-  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   AddWith(Cpp.AmbMember.AmbMember(), a, a);
   // CHECK:STDERR:        ·                                          ┳
@@ -202,11 +202,11 @@ import Cpp library "incomplete.h";
 fn NegatePtr[T: Core.Negate](unused p: T*) {}
 
 fn Run() {
-  // CHECK:STDERR:        ╭─┤ fail_incomplete_witness.carbon:[[@LINE+19]]:3
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_witness.carbon:[[@LINE+18]]:3
   // CHECK:STDERR:        │ fn NegatePtr[T: Core.Negate](unused p: T*) {}
-  // CHECK:STDERR:        · ──────────────────────┬─────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ────┬────
+  // CHECK:STDERR:        ·        ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·           │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   NegatePtr(Cpp.CreateIncomplete());
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -214,7 +214,6 @@ fn Run() {
   // CHECK:STDERR:        ·      ┃        `Cpp.Incomplete`
   // CHECK:STDERR:        ·      ┃        [IncompleteOperandTypeInCppOperatorLookup]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ ╭── included from: fail_incomplete_witness.carbon [InCppInclude]
   // CHECK:STDERR:        ├─┤ ./incomplete.h
   // CHECK:STDERR:        │ class Incomplete;
   // CHECK:STDERR:        ·       ┬

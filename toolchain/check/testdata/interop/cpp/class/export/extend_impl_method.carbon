@@ -40,6 +40,14 @@ int UseRValue() { return Carbon::Val().Get(); }
 fn Run() -> i32 {
   var v: Val = {.v = 1};
   v.Set(2);
+  // CHECK:STDERR:        ╭─┤ method.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR: ->     │   return Cpp.UseLValue() + Cpp.UseConst(v) + v.Get();
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: name `Core.AddWith` implicitly referenced here, but not
+  // CHECK:STDERR:        ·             ┃        found
+  // CHECK:STDERR:        ·             ┃        [CoreNameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return Cpp.UseLValue() + Cpp.UseConst(v) + v.Get();
 }
 
@@ -59,6 +67,22 @@ class Val {
 }
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_const_ref_method.carbon:[[@LINE+16]]:39
+// CHECK:STDERR:        │     fn Set(ref self: Self, v: i32) { self.v = v; }
+// CHECK:STDERR:        ·                                    ┬
+// CHECK:STDERR:        ·                                    ╰──┤ 'Set' declared here
+// CHECK:STDERR:        ·                                       │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ void SetConst(const Carbon::Val& v) { v.Set(1); }
+// CHECK:STDERR:        ·                                       ┳
+// CHECK:STDERR:        ·                                       ┗━━┫ error: 'this' argument to member
+// CHECK:STDERR:        ·                                          ┃        function 'Set' has type 'const
+// CHECK:STDERR:        ·                                          ┃        Carbon::Val' (aka 'const
+// CHECK:STDERR:        ·                                          ┃        Carbon::Main::Val'), but
+// CHECK:STDERR:        ·                                          ┃        function is not marked const
+// CHECK:STDERR:        ·                                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 void SetConst(const Carbon::Val& v) { v.Set(1); }
 ''';
 
@@ -78,6 +102,14 @@ impl Val as HasGet {
 }
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_not_extended.carbon:[[@LINE+8]]:38
+// CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(); }
+// CHECK:STDERR:        ·                                    ─ ┳
+// CHECK:STDERR:        ·                                      ┗━━┫ error: no member named 'Get' in
+// CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 int UseGet(Carbon::Val v) { return v.Get(); }
 ''';
 
@@ -91,8 +123,20 @@ interface HasGet {
 
 class Val {
   var v: i32;
+  // CHECK:STDERR:        ╭─┤ own_member_first.carbon:[[@LINE+6]]:10
+  // CHECK:STDERR: ->     │   fn Get(self: Self) -> i32 { return 1; }
+  // CHECK:STDERR:        ·          ━━━━━┳━━━━
+  // CHECK:STDERR:        ·               ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn Get(self: Self) -> i32 { return 1; }
   extend impl as HasGet {
+    // CHECK:STDERR:        ╭─┤ own_member_first.carbon:[[@LINE+6]]:12
+    // CHECK:STDERR: ->     │     fn Get(self: Self) -> i32 { return 2; }
+    // CHECK:STDERR:        ·            ━━━━━┳━━━━
+    // CHECK:STDERR:        ·                 ┗━━┫ warning: binding `self` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
     fn Get(self: Self) -> i32 { return 2; }
   }
 }
@@ -115,14 +159,34 @@ interface B {
 class Val {
   var v: i32;
   extend impl as A {
+    // CHECK:STDERR:        ╭─┤ fail_ambiguous.carbon:[[@LINE+6]]:12
+    // CHECK:STDERR: ->     │     fn Get(self: Self) -> i32 { return 1; }
+    // CHECK:STDERR:        ·            ━━━━━┳━━━━
+    // CHECK:STDERR:        ·                 ┗━━┫ warning: binding `self` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
     fn Get(self: Self) -> i32 { return 1; }
   }
   extend impl as B {
+    // CHECK:STDERR:        ╭─┤ fail_ambiguous.carbon:[[@LINE+6]]:12
+    // CHECK:STDERR: ->     │     fn Get(self: Self) -> i32 { return 2; }
+    // CHECK:STDERR:        ·            ━━━━━┳━━━━
+    // CHECK:STDERR:        ·                 ┗━━┫ warning: binding `self` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
     fn Get(self: Self) -> i32 { return 2; }
   }
 }
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_ambiguous.carbon:[[@LINE+8]]:38
+// CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(); }
+// CHECK:STDERR:        ·                                    ─ ┳
+// CHECK:STDERR:        ·                                      ┗━━┫ error: no member named 'Get' in
+// CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 int UseGet(Carbon::Val v) { return v.Get(); }
 ''';
 
@@ -140,9 +204,21 @@ interface B {
 class Val {
   var v: i32;
   extend impl as A {
+    // CHECK:STDERR:        ╭─┤ two_interfaces.carbon:[[@LINE+6]]:13
+    // CHECK:STDERR: ->     │     fn GetA(self: Self) -> i32 { return 1; }
+    // CHECK:STDERR:        ·             ━━━━━┳━━━━
+    // CHECK:STDERR:        ·                  ┗━━┫ warning: binding `self` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
     fn GetA(self: Self) -> i32 { return 1; }
   }
   extend impl as B {
+    // CHECK:STDERR:        ╭─┤ two_interfaces.carbon:[[@LINE+6]]:13
+    // CHECK:STDERR: ->     │     fn GetB(self: Self) -> i32 { return 2; }
+    // CHECK:STDERR:        ·             ━━━━━┳━━━━
+    // CHECK:STDERR:        ·                  ┗━━┫ warning: binding `self` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
     fn GetB(self: Self) -> i32 { return 2; }
   }
 }
@@ -156,6 +232,12 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 interface HasGet {
+  // CHECK:STDERR:        ╭─┤ fail_todo_default_fn.carbon:[[@LINE+6]]:18
+  // CHECK:STDERR: ->     │   default fn Get(self: Self) -> i32 { return 7; }
+  // CHECK:STDERR:        ·                  ━━━━━┳━━━━
+  // CHECK:STDERR:        ·                       ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   default fn Get(self: Self) -> i32 { return 7; }
 }
 
@@ -165,6 +247,14 @@ class Val {
 }
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_default_fn.carbon:[[@LINE+8]]:38
+// CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(); }
+// CHECK:STDERR:        ·                                    ─ ┳
+// CHECK:STDERR:        ·                                      ┗━━┫ error: no member named 'Get' in
+// CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 int UseGet(Carbon::Val v) { return v.Get(); }
 ''';
 
@@ -184,6 +274,14 @@ class Val {
 }
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+8]]:38
+// CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(); }
+// CHECK:STDERR:        ·                                    ─ ┳
+// CHECK:STDERR:        ·                                      ┗━━┫ error: no member named 'Get' in
+// CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 int UseGet(Carbon::Val v) { return v.Get(); }
 ''';
 
@@ -226,6 +324,14 @@ import Cpp;
 import library "other_library_def";
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ other_library_use.carbon:[[@LINE+8]]:38
+// CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(); }
+// CHECK:STDERR:        ·                                    ─ ┳
+// CHECK:STDERR:        ·                                      ┗━━┫ error: no member named 'Get' in
+// CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 int UseGet(Carbon::Val v) { return v.Get(); }
 ''';
 

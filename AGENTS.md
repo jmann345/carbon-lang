@@ -87,7 +87,8 @@ you push. `Fork CI` stays the gate, and it alone runs the C++ unit tests.
 -   **Verification**: Always run relevant checks. Never claim a result you did
     not measure. Never use the owner's machine for a build: compile in the
     session as above, and leave Bazel to GitHub-hosted CI
-    (`.github/workflows/fork_ci.yaml`).
+    (`.github/workflows/fork_ci.yaml`, with an optional untested backup in
+    [fork/ci/README.md](/fork/ci/README.md)).
 -   **Pre-push lint**: Run non-Bazel `prek` (skipping `fix-cc-deps`,
     `check-build-graph`, `check-bazel-mod-deps`, and `forbid-llvm-googletest`),
     `python3 -B fork/conformance/runner.py --self-test`,

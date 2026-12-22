@@ -92,8 +92,8 @@ fresh-context reviewers.
     an architectural veto pass first, then the checklist, and, when the PR's own
     changes touch a file under `toolchain/` or `core/` other than documentation,
     a holdout test that it runs itself on the PR's head with
-    `fork/devkit/kit.py`. Start it as soon as the PR is ready, while the gate
-    runs. The record starts with
+    `fork/devkit/kit.py`. Start it when the lint job is done, while the rest of
+    the gate runs. The record starts with
     `<!-- review: verdict=PASS | REVISE | SPLIT_INTO_PREREQUISITES | REDESIGN_FROM_SCRATCH -->`,
     a `Reviewed-Head:` line and a `Skill-Blob:` line. It covers the PR's own
     diff at that head, and a later head that descends from it and at which the
@@ -108,7 +108,9 @@ fresh-context reviewers.
         diff. If the PR has not converged after **2 fix rounds**, stop and
         post an `[ESCALATION - OWNER DECISION NEEDED]` comment summarizing the
         trade-off in 5 lines (and flag it in the owner's active chat or digest;
-        do not rely on `@jmann345` self-mentions).
+        do not rely on `@jmann345` self-mentions). The first `REVISE` of a PR
+        that only asks for a holdout test, because the reviewer's tool could not
+        build the head, is not a fix round.
     -   `SPLIT_INTO_PREREQUISITES` or `REDESIGN_FROM_SCRATCH`: the diff that
         was reviewed does not merge, and it is not patched into shape. Land
         the prerequisites the verdict names as their own PRs, or discard the

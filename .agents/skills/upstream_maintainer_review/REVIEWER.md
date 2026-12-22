@@ -94,8 +94,9 @@ gh api repos/jmann345/carbon-lang/actions/jobs/<job id>/logs
 
 For the holdout test, build the reviewed head outside the repository, with the
 script as it is on `trunk` (its header has every command). The golden tests of
-the head can be run the same way. The gate need not have finished: `Gate Result`
-holds the merge by itself.
+the head can be run the same way. The lint job of the head must have finished,
+because its log has the `[REVIEW]` notes; the Bazel job need not have, because
+`Gate Result` holds the merge by itself.
 
 <!-- google-doc-style-ignore -->
 
@@ -126,8 +127,10 @@ Review only the commit whose SHA you report.
     delegating agent posts.
 -   Never read a repository that the delegation message does not list as
     readable: no `git fetch`, no API call and no web request that names it.
-    `jmann345/carbon-lang` is always readable. When a read of a listed
-    repository is refused, write that it was not measured and try no other
+    `jmann345/carbon-lang` is always readable. Read a listed
+    public repository with `git fetch` or on its web pages: `gh api` serves only
+    the session's own repositories and answers 403 for every other one. When
+    such a read is refused, write that it was not measured and try no other
     route. Reviewers have fetched `carbon-language/carbon-lang` and
     a file of the LLVM sources at the commit this repository pins from a
     session that may read neither; you cannot tell what your session may read,
@@ -162,5 +165,6 @@ as a pull-request comment:
 The skill's Step 3 says which verdict applies. In `code-review` mode a `PASS`
 requires every row `A1` to `A8` and every category `C1` to `C5` to be `PASS`,
 no `BLOCKER` or `MAJOR` finding, and, when the skill requires a holdout test, a
-test that you ran. Never soften a verdict to fit these rules: a `REVISE` that
+test that was run on the reviewed head: by you, or by `Fork CI` in the one case
+that C4 names. Never soften a verdict to fit these rules: a `REVISE` that
 is true is the correct output.

@@ -93,25 +93,24 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     reviewed does not merge: the verdict is followed, not patched around, and
     what results needs a new `PASS` like any other diff. Cap the Design Gate
     at 2 rounds per topic, counting the gates that did not `APPROVE`, and the
-    Code Review at 2 fix rounds; past either cap, stop and post an
+    Code Review at 2 fix rounds (the first `REVISE` that only asks for a holdout
+    test the reviewer could not run is none); past either cap, stop and post an
     `[ESCALATION - OWNER DECISION NEEDED]` comment with a 5-line summary.
 -   **R7. Clean git and branch hygiene.** Cut a short-lived `dev/<topic>` branch
     from `trunk` and open a PR against `trunk`. Never push directly to `trunk`
     or another agent's branch. Use merge commits only — never squash, rebase,
     amend, or force-push pushed PR history.
 -   **R8. Disjoint lane locking.** Open PRs' `Touches:` lines are the live file
-    lock, except for the generated table of `fork/conformance/README.md` and for
-    `fork/STATUS.md`, `fork/decision-log.md` and `fork/gap-analysis.md`, which
-    every PR may add to; a PR past the 168 hours of R4 holds none. Before
-    writing code, check open PRs to confirm no active PR owns the files you
-    need, then open a Draft PR listing `Touches:` paths to claim your lane.
+    lock, except for the shared files in step 7 of the process; a PR past the
+    168 hours of R4 holds none. Before writing code, confirm that no active PR
+    owns the files you need, then open a Draft PR that lists them.
 -   **R9. Compile in the session, never on the owner's machine; keep upstream
     workflows untouched.** `fork/devkit/kit.py` compiles and tests the toolchain
     in a session ([AGENTS.md](/AGENTS.md), "Local Compiler"); never start a
     `Fork CI` run to learn what the compiler does. Bazel and builds of LLVM run
-    only on GitHub-hosted `Fork CI`. Never edit upstream workflow files under
-    `.github/workflows/` — silence them with `gh workflow disable`, and list one
-    that a sync adds in `fork/ci/tracked_workflows.txt` and disable it at once.
+    only on GitHub-hosted `Fork CI` (backup: `fork/ci/README.md`). Never edit
+    upstream workflow files under `.github/workflows/`; disable one that a sync
+    adds with `gh workflow disable` and list it in `tracked_workflows.txt`.
 -   **R10. Measure honestly; no model names in prose or code.** Every count,
     SHA, and `file:line` must be exact and directly observed. End every report
     and PR summary with what was measured, what was not measured, and what is

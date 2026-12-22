@@ -281,11 +281,18 @@ and record an explicit `PASS` or `FAIL` for each:
         specification for it. A test that shows something else is a finding,
         with the test as its evidence; the author adds it with the fix.
     -   A test that behaves as required is quoted and needs nothing from the
-        author. Never return `REVISE` only to have a test added or run.
-    -   When the build itself fails, quote its error. If the pull request
-        causes it, that is a `BLOCKER`. If the tool does, give the test as a
-        `MAJOR` finding instead: the author adds it, `Fork CI` runs it, and
-        the next review checks the result.
+        author. When the pull request's own tests do not cover its case, suggest
+        it as a `MINOR` finding.
+    -   When the head cannot be built because of the pull request, quote the
+        error: that is a `BLOCKER`.
+    -   When the tool is the reason, no test was run on the reviewed head:
+        `kit.py` stops, or it warns that build files differ from the kit's and
+        `--pr <n>` finds no kit that the gate packed for that head. Then, and
+        only then, ask for the test: write it with the behaviour that the design
+        requires as a `MAJOR` finding. The author adds it as given, `Fork CI`
+        runs it, and the next review checks its result and quotes the id of the
+        green Bazel check run. That `REVISE` is not a fix round of rulebook R6
+        when it is the first and asks for nothing else.
 
     For an upstream-sync merge the own changes are the resolution and the
     branch's own commits, (a) and (b) of Step 0; when they touch no such file,
@@ -335,14 +342,12 @@ What a record covers:
     later head when the reviewed commit is an ancestor of that head and the own
     diff has the same id at both commits. The id of a commit is the first field
     that
-    `git diff $(git merge-base origin/trunk <commit>) <commit> -- . ':!fork/STATUS.md' ':!fork/decision-log.md' ':!fork/gap-analysis.md' ':!fork/conformance/out/scoreboard.json' | git patch-id --verbatim`
-    prints, with both ids computed in one clone. The four records are left out
-    because several pull requests add to them at once, and a conflict there
-    changes nothing that was reviewed. That comparison is the whole rule: a head
-    with the same id keeps the record and a head with another id needs a new
-    review, whichever commits lie between. An empty commit leaves the id as it
-    was. A merge of `trunk` can change it without any conflict, so compute the
-    id after a merge.
+    `git diff $(git merge-base origin/trunk <commit>) <commit> | git patch-id --verbatim`
+    prints, with both ids computed in one clone. That comparison is the whole
+    rule: a head with the same id keeps the record and a head with another id
+    needs a new review, whichever commits lie between. An empty commit leaves
+    the id as it was. A merge of `trunk` can change it without any conflict, so
+    compute the id after a merge.
 -   A Design Gate record covers the brief it quotes: the `## Design brief`
     section as it was when it was reviewed. A change to that section needs a
     new gate. A new head needs none, and neither does an edit of the
@@ -412,8 +417,10 @@ four backticks long. This is the design that an APPROVE approves.)
 ## Adversarial Holdout Test
 (Mandatory in code-review mode whenever C4 requires a holdout test: its
 source, the behaviour the design requires, the command and the quoted output
-of your run. A PASS for such a diff is a valid record only when this section
-gives a test that was run on the reviewed head.)
+of your run. When the tool could not build the head, as C4 describes: the test
+you ask for, or its path in the diff with the id of the green Bazel check run.
+A PASS for such a diff is a valid record only when this section gives a test
+that was run on the reviewed head.)
 
 ## Measured, Not Measured, Open
 (What you ran and observed, what you could not check, and what stays open:

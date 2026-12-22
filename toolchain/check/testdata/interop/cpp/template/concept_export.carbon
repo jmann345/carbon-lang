@@ -119,53 +119,118 @@ static_assert(Carbon::GetAndSet<Carbon::Both>);
 static_assert(!Carbon::GetAndSet<Carbon::OnlyGet>);
 ''';
 
-// --- fail_todo_named_constraint.carbon
+// --- named_constraint.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// TODO: A named constraint should be the conjunction of the concepts of the
-// interfaces it requires, as an alias is.
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+interface HasSet {
+  fn Set(ref self: Self, v: i32);
+}
+interface Marker {}
+
+constraint Gets {
+  extend require impls HasGet;
+}
+constraint GetAndSet {
+  require impls HasGet;
+  require Self impls HasSet;
+}
+constraint GetSetMark {
+  extend require impls GetAndSet;
+  require impls Marker;
+}
+alias GetSetAlias = GetAndSet;
+alias GetSetAndMark = GetAndSet & Marker;
+
+class OnlyGet {
+  var v: i32;
+}
+impl OnlyGet as HasGet {
+  fn Get(self: Self) -> i32 { return self.v; }
+}
+
+class Both {
+  var v: i32;
+}
+impl Both as HasGet {
+  fn Get(self: Self) -> i32 { return self.v; }
+}
+impl Both as HasSet {
+  fn Set(ref self: Self, v: i32) { self.v = v; }
+}
+
+class All {
+  var v: i32;
+}
+impl All as HasGet {
+  fn Get(self: Self) -> i32 { return self.v; }
+}
+impl All as HasSet {
+  fn Set(ref self: Self, v: i32) { self.v = v; }
+}
+impl All as Marker {}
+
+inline Cpp '''
+static_assert(Carbon::Gets<Carbon::OnlyGet>);
+static_assert(!Carbon::Gets<int>);
+static_assert(Carbon::GetAndSet<Carbon::Both>);
+static_assert(!Carbon::GetAndSet<Carbon::OnlyGet>);
+static_assert(Carbon::GetSetMark<Carbon::All>);
+static_assert(!Carbon::GetSetMark<Carbon::Both>);
+static_assert(Carbon::GetSetAlias<Carbon::Both>);
+static_assert(Carbon::GetSetAndMark<Carbon::All>);
+static_assert(!Carbon::GetSetAndMark<Carbon::Both>);
+
+template <Carbon::HasGet T> constexpr int F() { return 1; }
+template <Carbon::GetAndSet T> constexpr int F() { return 2; }
+template <Carbon::GetSetMark T> constexpr int F() { return 3; }
+static_assert(F<Carbon::OnlyGet>() == 1);
+static_assert(F<Carbon::Both>() == 2);
+static_assert(F<Carbon::All>() == 3);
+
+template <Carbon::Gets T> constexpr int G() { return 1; }
+template <Carbon::GetSetAndMark T> constexpr int G() { return 2; }
+static_assert(G<Carbon::OnlyGet>() == 1);
+static_assert(G<Carbon::All>() == 2);
+''';
+
+// --- fail_todo_named_constraint_unsupported.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+// TODO: A named constraint that requires something of another type, or with
+// a rewrite, or with no requirement, is not a concept yet.
 
 interface HasGet {
   fn Get(self: Self) -> i32;
 }
-constraint Gets {
-  extend require impls HasGet;
+interface HasN {
+  let N: type;
+}
+
+class Wrap(T: type) {}
+
+constraint WrapGets {
+  require Wrap(Self) impls HasGet;
+}
+constraint HasIntN {
+  require impls HasN where .N = i32;
+}
+constraint Empty {}
+constraint UsesWrapGets {
+  extend require impls WrapGets;
 }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint.carbon:[[@LINE+30]]:24
-// CHECK:STDERR: ->     │ static_assert(!Carbon::Gets<int>);
-// CHECK:STDERR:        ·                        ┳
-// CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
-// CHECK:STDERR:        ·                           ┃        `interop with unsupported type`
-// CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint.carbon:[[@LINE+22]]:24
-// CHECK:STDERR: ->     │ static_assert(!Carbon::Gets<int>);
-// CHECK:STDERR:        ·                        ━┳━━
-// CHECK:STDERR:        ·                         ┗━━┫ error: no member named 'Gets' in namespace 'Carbon'
-// CHECK:STDERR:        ·                            ┃        [CppInteropParseError]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint.carbon:[[@LINE+15]]:32
-// CHECK:STDERR: ->     │ static_assert(!Carbon::Gets<int>);
-// CHECK:STDERR:        ·                             ──╴╻
-// CHECK:STDERR:        ·                                ┗━━┫ error: expected '(' for function-style cast
-// CHECK:STDERR:        ·                                   ┃        or type construction
-// CHECK:STDERR:        ·                                   ┃        [CppInteropParseError]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint.carbon:[[@LINE+7]]:33
-// CHECK:STDERR: ->     │ static_assert(!Carbon::Gets<int>);
-// CHECK:STDERR:        ·                                 ┳
-// CHECK:STDERR:        ·                                 ┗━━┫ error: expected expression
-// CHECK:STDERR:        ·                                    ┃        [CppInteropParseError]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-static_assert(!Carbon::Gets<int>);
+static_assert(!Carbon::WrapGets<int>);
+static_assert(!Carbon::HasIntN<int>);
+static_assert(!Carbon::Empty<int>);
+static_assert(!Carbon::UsesWrapGets<int>);
 ''';
 
 // --- facet_type_alias.carbon

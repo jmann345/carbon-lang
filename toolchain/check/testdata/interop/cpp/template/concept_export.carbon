@@ -186,6 +186,87 @@ static_assert(!Carbon::HasGet<Carbon::Unmarked>);
 static_assert(Carbon::Marker<Carbon::Marked>);
 ''';
 
+// --- subsumption.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+interface HasSet {
+  fn Set(ref self: Self, v: i32);
+}
+
+interface Marker {}
+
+alias Gettable = HasGet;
+
+constraint GetAndSet {
+  extend require impls HasGet;
+  require impls HasSet;
+}
+
+class Both {
+  var v: i32;
+}
+impl Both as HasGet {
+  fn Get(self: Self) -> i32 { return self.v; }
+}
+impl Both as HasSet {
+  fn Set(ref self: Self, v: i32) { self.v = v; }
+}
+impl Both as Marker {}
+
+class GetOnly {
+  var v: i32;
+}
+impl GetOnly as HasGet {
+  fn Get(self: Self) -> i32 { return self.v; }
+}
+
+inline Cpp '''
+template <typename T> requires Carbon::HasGet<T> constexpr int K() { return 1; }
+template <typename T> requires Carbon::Gettable<T> && Carbon::Marker<T>
+constexpr int K() { return 2; }
+static_assert(K<Carbon::Both>() == 2);
+static_assert(K<Carbon::GetOnly>() == 1);
+
+template <Carbon::HasGet T> constexpr int F() { return 1; }
+template <Carbon::GetAndSet T> constexpr int F() { return 2; }
+static_assert(F<Carbon::Both>() == 2);
+static_assert(F<Carbon::GetOnly>() == 1);
+''';
+
+// --- fail_todo_template_constraint.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+template constraint HasGetShape {
+  fn Get(self) -> i32;
+}
+
+inline Cpp '''
+static_assert(!Carbon::HasGetShape<int>);
+''';
+
+// --- fail_todo_rewrite_constraint.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface HasN {
+  let N: type;
+}
+
+alias HasIntN = HasN where .N = i32;
+
+inline Cpp '''
+static_assert(!Carbon::HasIntN<int>);
+''';
+
 // --- fail_unsatisfied.carbon
 library "[[@TEST_NAME]]";
 

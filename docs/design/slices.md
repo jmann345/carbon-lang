@@ -391,7 +391,8 @@ which it is removed:
 -   **`Core.Buf` runs no element destructors and takes no `Allocator`.** The
     `Allocator` interface of [Classes](classes.md) needs `Deletable` and
     `Destructible` facets the toolchain lacks. Removed when explicit destroy
-    calls or a `TrivialDestructor` facet, and an `Allocator` design, land;
+    calls ([`Core.StaticDestroy`](values.md#corestaticdestroy)) or a
+    `Core.TrivialDestroy` constraint, and an `Allocator` design, land;
     `Buf` then gains an allocator parameter defaulting to the global one.
 -   **A `Core.Buf` stored in a field of a class that declares its own
     `impl as Destroy`, or in a choice payload, is not freed.** A class, struct,

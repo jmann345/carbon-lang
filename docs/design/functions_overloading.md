@@ -281,6 +281,7 @@ In 0.1, `overload` is permitted on:
 -   Namespace-scope and file-scope function declarations, including
     [generic functions](generics/overview.md#generic-functions) with deduced
     and compile-time parameters.
+
 -   [Member functions of classes](classes.md#member-functions), including
     methods, which declare `self` (or, for mutation, `ref self`) as the first
     parameter in the explicit parameter list per
@@ -301,6 +302,7 @@ In 0.1, `overload` is permitted on:
     deferred to the open cross-boundary rules recorded in
     [classes: overloaded member functions](classes.md#overloaded-member-functions);
     this design does not decide it.
+
 -   Member functions of [unions](unions.md#union-members), under the same
     rules as classes (pinned by the `union_scope_set` golden; fork amendment
     2026-09-27).

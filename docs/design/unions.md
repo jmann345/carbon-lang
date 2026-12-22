@@ -224,8 +224,8 @@ sibling designs such as the `std::atomic` interop and `Carbon::expected` export
 work — rather than restated at each use site:
 
 -   A type is **trivially destructible** if it carries no destruction
-    obligation: no [destructor](classes.md#destructors) anywhere in the type or
-    its subobjects, so that destroying a value is a no-op.
+    obligation: no [destructor](values.md#object-destruction) anywhere in the
+    type or its subobjects, so that destroying a value is a no-op.
 -   A type is **trivially copyable** if it is trivially destructible and copying
     or assigning a value is exactly copying its object representation — its
     bytes — with no user-provided or otherwise non-trivial copy operation

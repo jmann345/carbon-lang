@@ -366,19 +366,18 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
   // `Core.ControlFlow(C, B)` specific with the impl's associated constants
   // substituted; the desugar reads `C` and `B` off that type below, never
   // off the witness directly.
-  auto branch_call_id =
-      BuildUnaryOperator(context, node_id,
-                         {.interface_name = CoreIdentifier::Try,
-                          .op_name = CoreIdentifier::Branch},
-                         operand_id, /*diagnose=*/true, [&] {
-                           CARBON_DIAGNOSTIC(
-                               QuestionOperandNotTry, Error,
-                               "operand of `?` has type {0}, which does not "
-                               "implement `Core.Try`",
-                               TypeOfInstId);
-                           return context.emitter().Build(
-                               node_id, QuestionOperandNotTry, operand_id);
-                         });
+  auto branch_call_id = BuildUnaryOperator(
+      context, node_id,
+      {.interface_name = CoreIdentifier::Try,
+       .op_name = CoreIdentifier::Branch},
+      operand_id, /*diagnose=*/true, [&] {
+        CARBON_DIAGNOSTIC(QuestionOperandNotTry, Error,
+                          "operand of `?` has type {0}, which does not "
+                          "implement `Core.Try`",
+                          TypeOfInstId);
+        return context.emitter().Build(node_id, QuestionOperandNotTry,
+                                       operand_id);
+      });
   if (branch_call_id == SemIR::ErrorInst::InstId) {
     context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
     return true;

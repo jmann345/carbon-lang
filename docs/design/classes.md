@@ -1805,13 +1805,14 @@ The rules for adapters are:
 > and has the same data representation as its adapted type
 > ([Generics: adapting types](generics/details.md#adapting-types)), so its
 > object is an object of the adapted type, and that object is the adapter's data
-> member for the `TrivialDestructor` rule under [Destructors](#destructors).
-> Destroying an adapter destroys that object as the adapted type's destructor
-> does, and an adapter is trivially destructible exactly when its adapted type
-> is. So an adapter may implement `UnformedInit`, whose unformed object is left
-> uninitialized in 0.1, only when its adapted type's destructor accepts such an
-> object. The fork's 0.1 toolchain implements this (fork/optional2/plan.md,
-> D-OP2-3); before it, an adapter's object was never destroyed.
+> member for the rule under
+> [Trivial destruction](values.md#trivial-destruction). Destroying an adapter
+> destroys that object as the adapted type's destructor does, and an adapter is
+> trivially destructible exactly when its adapted type is. So an adapter may
+> implement `UnformedInit`, whose unformed object is left uninitialized in 0.1,
+> only when its adapted type's destructor accepts such an object. The fork's 0.1
+> toolchain implements this (fork/optional2/plan.md, D-OP2-3); before it, an
+> adapter's object was never destroyed.
 
 Inside an adapter, the `Self` type matches the adapter. Members of the original
 type may be accessed by a cast:

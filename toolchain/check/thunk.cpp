@@ -471,10 +471,10 @@ auto BuildThunkDefinitionForExport(
     }
   }
 
-  auto call_id = BuildThunkCall(
-      context, thunk_function_id, callee_id, param_pattern_ids, call_param_ids,
-      /*override_self_type_id=*/SemIR::TypeId::None, scope_specific_id,
-      callee_specific_id);
+  auto call_id = BuildThunkCall(context, thunk_function_id, callee_id,
+                                param_pattern_ids, call_param_ids,
+                                /*override_self_type_id=*/SemIR::TypeId::None,
+                                scope_specific_id, callee_specific_id);
   if (out_param_id.has_value()) {
     SemIR::LocId loc_id(out_param_id);
     auto init_id = InitializeExisting(context, loc_id, out_param_id, call_id,

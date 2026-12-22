@@ -158,16 +158,19 @@ The convention, enforced by discovery (and therefore by `--self-test`):
     and its directory's files fall to single-file semantics. The program's
     scoreboard path is the directory (for example `code_org/my_program`), and
     the generated table marks it `multi-unit (N units)`.
+
 -   **All directives live in `main.carbon`** (`CONFORMANCE-BULLET`,
     `COMPILE-ARGS`, `EXPECT-*`, `SKIP`, `KNOWN-FAIL` — so they stay in-file
     markers, exactly as for single-file programs). A directive in the leading
     comment block of any other unit is an error, not silently ignored.
+
 -   **Compile order**: library units sorted by filename, `main.carbon` last.
     No numbering convention is needed — command-line order is immaterial to
     import resolution, because `Check::CheckParseTrees` orders units by
     import dependency internally (`toolchain/check/check.cpp`); the fixed
     order only keeps object names, diagnostics, and link lines
     deterministic.
+
 -   **Compilation** mirrors upstream's own multi-unit build rule
     (`bazel/carbon_rules/defs.bzl`). The driver writes only one object per
     invocation — `--output` names the **last** input's object
@@ -186,9 +189,11 @@ The convention, enforced by discovery (and therefore by `--self-test`):
     ordinary `COMPILE-FAIL` (the detail names the failing unit); link, run,
     output, and differential checking work exactly as for single-file
     programs. No new scoreboard statuses exist.
+
 -   **Differential oracle**: `main.diff.cpp` inside the program directory
     (the C++ oracle stays a single file; any other `*.diff.cpp` in the
     directory is an error).
+
 -   Guard rails: the directory must be flat (no subdirectories), must hold
     at least one library unit besides `main.carbon`, and its name must not
     collide with a sibling single-file program's name. `--self-test`
@@ -412,6 +417,7 @@ fails if this table is stale):
 | `interop/cpp_concept_export_predicate.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | SKIP |
 | `interop/cpp_concept_export_satisfied.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | run |
 | `interop/cpp_concept_import_predicate.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | run |
+| `interop/cpp_destroys_generic_field.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
 | `interop/cpp_export_function.carbon` | Functions: C++ interop — exporting Carbon functions/methods to C++ | run |
 | `interop/cpp_export_method.carbon` | Functions: C++ interop — exporting Carbon functions/methods to C++ | run |
 | `interop/cpp_export_overload_set.carbon` | Functions: function overloading (Carbon-native) | run |
@@ -528,6 +534,7 @@ fails if this table is stale):
 | `stdlib/optional_compare_payload.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_cpp_class_destroy.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_destroy_diff.carbon` | Stdlib: Optional | differential |
+| `stdlib/optional_destroys_tuple.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_destroys_value.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_get_empty_fail_stop.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_missing_ops.carbon` | Stdlib: Optional | run |
@@ -557,6 +564,7 @@ fails if this table is stale):
 | `types/choice_generic_diff.carbon` | Type system: Sum types (discriminated unions) | differential |
 | `types/choice_generic_roundtrip.carbon` | Type system: Sum types (discriminated unions) | run |
 | `types/choice_payload_construct.carbon` | Type system: Sum types (discriminated unions) | run |
+| `types/class_destroy_impl.carbon` | Type system: User-defined types (classes) | run |
 | `types/classes.carbon` | Type system: User-defined types (classes) | run |
 | `types/inheritance.carbon` | Type system: Single inheritance | run |
 | `types/operator_overloading.carbon` | Type system: Operator overloading | run |

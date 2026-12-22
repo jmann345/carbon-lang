@@ -45,6 +45,7 @@ monthly Google Developer Program Cloud credits ($10/month with Google AI Pro).
     -   Sign into Google AI Studio (`https://aistudio.google.com`) with your
         Google AI Pro account, claim the Google Developer Program Cloud credits,
         and confirm Prepay **Auto-Reload is OFF**.
+
 2.  **Enable APIs and build the builder image once:**
 
     ```bash

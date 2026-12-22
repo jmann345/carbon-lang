@@ -16,13 +16,9 @@ payload=$(cat)
 file=$(jq -r '.tool_input.file_path // .tool_response.filePath // empty' <<<"$payload")
 [ -n "$file" ] && [ -f "$file" ] || exit 0
 
-# Only police files inside the repo or its worktrees.
-case "$file" in
-  /home/user/carbon-lang/*) root=/home/user/carbon-lang ;;
-  /home/user/w4-match/*) root=/home/user/w4-match ;;
-  /home/user/*/toolchain/*|/home/user/*/fork/*) root=$(cd "$(dirname "$file")" && git rev-parse --show-toplevel 2>/dev/null) || exit 0 ;;
-  *) exit 0 ;;
-esac
+# Only police files of this fork, in any checkout or worktree of it.
+root=$(git -C "$(dirname "$file")" rev-parse --show-toplevel 2>/dev/null) || exit 0
+[ -f "$root/fork/rulebook.md" ] || exit 0
 
 fail() { echo "$*" >&2; exit 2; }
 msgs=""
@@ -94,25 +90,34 @@ case "$file" in
     if ! out=$(cd "$root" && python3 fork/conformance/runner.py --self-test 2>&1); then
       fail "conformance --self-test failed after editing $file: $(echo "$out" | tail -5)"
     fi
-    # Anti-Goodhart (R3): adding SKIP to a previously-passing tracked
-    # program is presumed test-dodging until justified with ALLOW-ORACLE-CHANGE.
-    if git -C "$root" ls-files --error-unmatch "$file" >/dev/null 2>&1; then
-      if git -C "$root" diff HEAD -- "$file" | grep -q '^\+// SKIP:' \
-         && ! git -C "$root" show "HEAD:$(git -C "$root" ls-files --full-name "$file" | head -1)" 2>/dev/null | grep -q '^// SKIP:'; then
-        fail "R3: this edit ADDS a SKIP to a previously-passing conformance program ($file). SKIP-to-dodge-a-failure is prohibited; add an exact-path ALLOW-ORACLE-CHANGE trailer with justification and have the peer reviewer confirm."
-      fi
+    # Anti-Goodhart (R3): excusing a tracked program that had to pass is
+    # presumed test-dodging until justified with ALLOW-ORACLE-CHANGE.
+    excuse='^// (SKIP|KNOWN-FAIL):'
+    rel=${file#"$root"/}
+    if had=$(git -C "$root" show "HEAD:$rel" 2>/dev/null) \
+       && grep -Eq "$excuse" "$file" && ! grep -Eq "$excuse" <<<"$had"; then
+      fail "R3: this edit adds SKIP or KNOWN-FAIL to a conformance program that had to pass ($file). Fix the toolchain instead, or add an exact-path ALLOW-ORACLE-CHANGE trailer with the reason and have the reviewer confirm it."
     fi
     ;;
 esac
 
-# 4b. Anti-Goodhart (R3): golden CHECK lines change only via Fork CI
-# autoupdate, never by agent hand-edits.
+# 4b. Anti-Goodhart (R3): only the compiler writes golden CHECK lines, by
+# `kit.py update` or Fork CI's autoupdate. An edit is judged by its own text,
+# because the file differs from HEAD after every such update. A whole-file
+# Write has no old text, so it is compared with HEAD.
 case "$file" in
   */toolchain/*/testdata/*.carbon)
-    if git -C "$root" ls-files --error-unmatch "$file" >/dev/null 2>&1; then
-      if git -C "$root" diff HEAD -- "$file" | grep -Eq '^[+-].*CHECK:(STDOUT|STDERR)'; then
-        fail "R3: this edit changes golden CHECK lines in $file by hand. Goldens change ONLY via Fork CI (mode=autoupdate) so every semantic change comes from a real compiler run. Revert the CHECK-line edits; change only the source portion and let autoupdate reconcile."
-      fi
+    rel=${file#"$root"/}
+    checks() { grep -E 'CHECK:(STDOUT|STDERR)' || true; }
+    if jq -e '.tool_input | has("old_string")' >/dev/null <<<"$payload"; then
+      old=$(jq -r '.tool_input.old_string' <<<"$payload" | checks)
+      new=$(jq -r '.tool_input.new_string' <<<"$payload" | checks)
+    else
+      new=$(checks <"$file")
+      old=$(git -C "$root" show "HEAD:$rel" 2>/dev/null | checks)
+    fi
+    if [ "$old" != "$new" ]; then
+      fail "R3: this edit changes golden CHECK lines in $rel by hand. Edit only the source part, then run: python3 -B fork/devkit/kit.py update $rel (where that cannot run, Fork CI with mode=autoupdate)."
     fi
     ;;
 esac

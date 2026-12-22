@@ -64,14 +64,32 @@ Read these four short files before taking action (total under 500 lines):
 For active fork design decisions (`F-001` through `F-021`), see
 [fork/decision-log.md](/fork/decision-log.md).
 
+## Local Compiler (Before Any CI Run)
+
+A session can compile and test the toolchain without Bazel. `Fork CI` packs what
+it builds; this fetches it, compiles the C++ files that differ, and runs what
+you ask for (about a minute the first time, then seconds for an edit to one
+`.cpp` file):
+
+```sh
+python3 -B fork/devkit/kit.py test toolchain/check/testdata/x/y.carbon
+python3 -B fork/devkit/kit.py update toolchain/check/testdata/x/y.carbon
+python3 -B fork/devkit/kit.py carbon compile /tmp/x.carbon --output=/tmp/x.o
+python3 -B fork/devkit/kit.py conformance --filter interop/
+```
+
+Never start a `Fork CI` run, or push a probe branch, to learn what the compiler
+does with a program. Run the golden tests and the conformance suite here before
+you push. `Fork CI` stays the gate, and it alone runs the C++ unit tests.
+
 ## General Instructions
 
 -   **Communication**: Be concise, technical, and evidence-backed. Every report
     ends with what you measured, what you did not measure, and what is open.
 -   **Verification**: Always run relevant checks. Never claim a result you did
-    not measure. Never use the owner's machine for heavy C++/LLVM/Bazel builds;
-    use GitHub-hosted CI (`.github/workflows/fork_ci.yaml`, with optional
-    untested GCP Cloud Build fallback in
+    not measure. Never use the owner's machine for a build: compile in the
+    session as above, and leave Bazel to GitHub-hosted CI
+    (`.github/workflows/fork_ci.yaml`, with an optional untested backup in
     [fork/ci/README.md](/fork/ci/README.md)).
 -   **Pre-push lint**: Run non-Bazel `prek` (skipping `fix-cc-deps`,
     `check-build-graph`, `check-bazel-mod-deps`, and `forbid-llvm-googletest`),

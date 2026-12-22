@@ -51,7 +51,7 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     scoreboard regression. Legitimate oracle changes require exact-path (or
     existing `dir/`) `ALLOW-ORACLE-CHANGE:` git trailers on non-merge commits
     (no blanket tokens), audited in the Code Review. Never hand-edit golden
-    `CHECK` lines — use `Fork CI` (`mode=autoupdate`). A `MISSING`/`PARTIAL`
+    `CHECK` lines — use `kit.py update` (R9). A `MISSING`/`PARTIAL`
     bullet graduates to `DONE` only with at least 3 non-trivial runtime
     programs, at least 1 `.diff.cpp` oracle (or bidirectional interop test),
     negative diagnostic `file_test` coverage, and clean `--optimize=speed`
@@ -101,10 +101,11 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     lock; a PR past the 168 hours of R4 holds none. Before writing code, check
     open PRs to confirm no active PR owns the files you need, then open a Draft
     PR listing `Touches:` paths to claim your lane.
--   **R9. Never use the owner's machine for builds; keep upstream workflows
-    untouched.** Heavy C++/LLVM/Bazel builds run exclusively on GitHub-hosted
-    `Fork CI` (or optional Google Cloud Build backup in `fork/ci/README.md`).
-    Only lightweight checks run locally. Never edit upstream workflow files
+-   **R9. Compile in the session, never on the owner's machine; keep upstream
+    workflows untouched.** `fork/devkit/kit.py` compiles and tests the toolchain
+    in a session ([AGENTS.md](/AGENTS.md), "Local Compiler"); no `Fork CI` run
+    is started to learn what the compiler does. Bazel and builds of LLVM run
+    exclusively on GitHub-hosted `Fork CI`. Never edit upstream workflow files
     under `.github/workflows/` — silence them with `gh workflow disable`, and
     after any upstream sync that adds a workflow, list it in
     `fork/ci/tracked_workflows.txt` and disable it immediately.

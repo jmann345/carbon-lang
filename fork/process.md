@@ -65,7 +65,8 @@ fresh-context reviewers.
     by `Fork CI`; an upstream sync needs the owner's waiver label), include
     C++ unit tests for compiler
     invariants and conformance programs (with `.diff.cpp` oracles where
-    applicable), and run non-Bazel `prek` (skipping `fix-cc-deps`,
+    applicable), run the golden tests and the conformance suite with
+    `fork/devkit/kit.py`, and run non-Bazel `prek` (skipping `fix-cc-deps`,
     `check-build-graph`, `check-bazel-mod-deps`, and `forbid-llvm-googletest`),
     `python3 -B fork/conformance/runner.py --self-test`,
     `python3 -B fork/ci/check_oracle_integrity.py --self-test`,
@@ -77,8 +78,9 @@ fresh-context reviewers.
     Result`) so GitHub-hosted `.github/workflows/fork_ci.yaml` runs `Gate
     Result` (`lint`, full Bazel tests, monotonic conformance against base
     `scoreboard.json`, diff-scoped `clangd-tidy`). If goldens need updating,
-    dispatch `Fork CI` with `mode=autoupdate`, download `autoupdate.patch`, and
-    apply it — never hand-edit `CHECK` lines. A session that cannot reach the
+    run `fork/devkit/kit.py update` — never hand-edit `CHECK` lines. Where that
+    cannot run, dispatch `Fork CI` with `mode=autoupdate` and apply its
+    `autoupdate.patch`. A session that cannot reach the
     artifact store reads the same bytes from the job log: the job prints the
     patch, and the Bazel job prints `scoreboard.json`, as gzip then base64
     between a `BEGIN` and an `END` line, with the SHA-256 of the file above

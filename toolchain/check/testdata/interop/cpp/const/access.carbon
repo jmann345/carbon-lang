@@ -66,3 +66,33 @@ fn F() {
   // CHECK:STDERR:
   Cpp.Get().x = 123 as i32;
 }
+
+// --- fail_const_global_member_assign.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct Point {
+  int x;
+  int y;
+};
+
+inline const Point point = {1, 2};
+inline constexpr Point constexpr_point = {3, 4};
+''';
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_const_global_member_assign.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   Cpp.point.y = 5;
+  // CHECK:STDERR:        ·   ━━━━━┳━━━━━
+  // CHECK:STDERR:        ·        ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.point.y = 5;
+  // CHECK:STDERR:        ╭─┤ fail_const_global_member_assign.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   Cpp.constexpr_point.y = 6;
+  // CHECK:STDERR:        ·   ━━━━━━━━━━┳━━━━━━━━━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.constexpr_point.y = 6;
+}

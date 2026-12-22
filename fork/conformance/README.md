@@ -330,6 +330,7 @@ fails if this table is stale):
 | `control_flow/loops.carbon` | Control flow: loops incl. range-based and C/C++ loop equivalents | run |
 | `control_flow/match_bool.carbon` | Control flow: matching — good switch equivalents | run |
 | `control_flow/match_core_optional_diff.carbon` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | known failure, differential |
+| `control_flow/match_global_choice_payload.carbon` | Control flow: matching — good switch equivalents | run |
 | `control_flow/match_global_runtime_let.carbon` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | run |
 | `control_flow/match_guard_binding.carbon` | Control flow: matching — good switch equivalents | run |
 | `control_flow/match_guard_diff.carbon` | Control flow: matching — good switch equivalents | differential |
@@ -445,7 +446,8 @@ fails if this table is stale):
 | `interop/cpp_generic_export_method.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | known failure |
 | `interop/cpp_generic_export_nontype_class.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | run |
 | `interop/cpp_generic_export_nontype_param.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | run |
-| `interop/cpp_global_object_fields.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
+| `interop/cpp_global_fields_diff.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | differential |
+| `interop/cpp_global_object_fields.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | run |
 | `interop/cpp_inherited_constructor.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
 | `interop/cpp_iostream.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | run |
 | `interop/cpp_iterate_generic_adl_range.carbon` | Stdlib C++ interop: transparent iteration-abstraction mapping | run |

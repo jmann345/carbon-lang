@@ -14,20 +14,23 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # The kit holds:
 #
 #   - graph.json: the commands that compiled this repository's own C++ files
-#     and linked the two binaries below, as `bazel aquery` reports them, and a
-#     hash of every file that decides what those commands are;
+#     and linked the two binaries below, as `bazel aquery` reports them; a hash
+#     of every file in BUILD_INPUTS; and the names of the repository's C++ and
+#     core library files;
 #   - root/: the files those commands read, laid out like Bazel's execution
 #     root, without the files of the repository itself: the object files
 #     (without debug information), third-party and generated headers, and the
 #     toolchain's installation;
 #   - llvm/: the C++ compiler that CI used, where it is needed.
 #
-# Each compile has a signature: a hash of its arguments and of every
-# repository file it reads. A session computes the signature for its own
-# checkout and compiles again only where the two differ, so a kit serves other
-# commits too. It cannot do so for a change of the build itself, which only
-# Bazel can evaluate: `build_inputs` finds those files, and a session compares
-# them with the kit's.
+# Each compile has a signature: a hash of its arguments and of every file it
+# reads that is in the repository or that the build generated from it. A session
+# computes the signature for its own checkout and compiles again only where the
+# two differ, so a kit serves other commits too. It cannot do so for a change of
+# the build itself, which only Bazel can evaluate: `build_inputs` finds the
+# build's rules, settings, patches and templates, and a session compares them
+# with the kit's. It compares the names of the source files too, because no
+# signature covers a file that was added.
 #
 # Usage, in the root of a checkout, with the settings of the Bazel build whose
 # results are to be used:
@@ -80,7 +83,13 @@ BUILD_INPUTS = (
     ":(glob)**/BUILD",
     ":(glob)**/BUILD.bazel",
     ":(glob)**/*.bzl",
+    # Templates, from which the build generates C++.
+    ":(glob)**/*.tpl.*",
+    ":(glob)**/*.tmpl.*",
 )
+# The files whose names the kit lists, as `git` pathspecs. The build compiles
+# the names in `core/` into the toolchain.
+SOURCES = ("*.cpp", "core/*.carbon")
 Step = dict[str, Any]
 
 
@@ -92,13 +101,15 @@ class Signatures:
         self.files: dict[str, tuple[str, list[str]]] = {}
 
     def read(self, path: str) -> tuple[str, list[str]]:
-        """Return the hash of a file and the repository files it includes."""
+        """Return the hash of a file and the files of ours it includes."""
         if path not in self.files:
             data = (self.root / path).read_bytes()
-            near = os.path.dirname(path)
+            # Next to the file, in the repository, or generated.
+            places = (os.path.dirname(path), ".", BIN)
             found = []
             for name in INCLUDE_RE.findall(data):
-                for option in (f"{near}/{name.decode()}", name.decode()):
+                for place in places:
+                    option = os.path.join(place, name.decode())
                     if (self.root / option).is_file():
                         found.append(os.path.normpath(option))
                         break
@@ -221,7 +232,7 @@ def pack(target: Path) -> None:
 
     with concurrent.futures.ThreadPoolExecutor() as pool:
         list(pool.map(strip, (f for f in kept if f.endswith(".o"))))
-    ls = ["git", "ls-files", "*.cpp"]
+    ls = ["git", "ls-files", *SOURCES]
     graph = {
         "llvm": str(llvm),
         "inputs": build_inputs(Path.cwd()),

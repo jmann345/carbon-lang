@@ -31,6 +31,8 @@ LLVM = "external/llvm"
 OBJECTS = f"{pack.BIN}/toolchain/base/_objs"
 GENERATED = f"{pack.BIN}/toolchain/base/generated.h"
 INSTALL_DATA = f"{pack.BIN}/toolchain/install/data.txt"
+# A tool of the installation: a link to the busybox.
+TOOL = f"{pack.BIN}/toolchain/install/llvm/bin/clang"
 # Answers from the files that `Build.answer` writes next to it.
 FAKE_BAZEL = """#!/usr/bin/env python3
 import sys
@@ -111,17 +113,25 @@ class PackTest(unittest.TestCase):
         self.target.parent.mkdir()
         self.write("scripts/run_bazel.py", FAKE_BAZEL).chmod(0o755)
         self.write("scripts/info.txt", str(self.root))
-        self.write("scripts/cquery.txt", INSTALL_DATA)
+        data = [INSTALL_DATA, TOOL, pack.BUSYBOX]
+        self.write("scripts/cquery.txt", "\n".join(data))
         self.write(INSTALL_DATA, "data")
         self.write(pack.BUSYBOX, "busybox")
+        self.write(TOOL, "").unlink()
+        (self.root / TOOL).symlink_to(self.root / pack.BUSYBOX)
         for part in pack.LLVM_PARTS:
             self.write(f"{LLVM}/{part}", part)
-        copy = '#!/bin/sh\ncp "$2" "$3"\n'
+        (self.root / LLVM / "bin/clang").rename(
+            self.root / LLVM / "bin/clang-9"
+        )
+        (self.root / LLVM / "bin/clang").symlink_to("clang-9")
+        copy = '#!/bin/sh\necho "stripped $(cat "$2")" > "$3"\n'
         self.write(f"{LLVM}/bin/llvm-objcopy", copy).chmod(0o755)
 
         self.write("MODULE.bazel", "module")
         self.write("toolchain/base/BUILD", "build")
-        self.write("toolchain/base/a.cpp", '#include "near.h"\n')
+        includes = '#include "near.h"\n#include "toolchain/base/generated.h"\n'
+        self.write("toolchain/base/a.cpp", includes)
         self.write("toolchain/base/near.h", '#include "common/far.h"\n')
         self.write("common/far.h", "far")
         self.write("common/other.h", "other")
@@ -136,7 +146,7 @@ class PackTest(unittest.TestCase):
         file.write_text(text, "utf-8")
         return file
 
-    def actions(self, compiles: list[dict[str, Any]]) -> None:
+    def actions(self, compiles: list[dict[str, Any]], *more: Any) -> None:
         """Set what the build runs: these, and a link of their objects."""
         link = {
             "mnemonic": "CppLink",
@@ -144,7 +154,7 @@ class PackTest(unittest.TestCase):
             "inputs": [c["out"] for c in compiles],
             "out": pack.BUSYBOX,
         }
-        self.write("scripts/aquery.txt", aquery([*compiles, link]))
+        self.write("scripts/aquery.txt", aquery([*compiles, link, *more]))
 
     def run_pack(self) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
@@ -185,6 +195,46 @@ class PackTest(unittest.TestCase):
         )
         # The checkout has these files.
         self.assertFalse({n for n in names if n.startswith("root/toolchain")})
+        # A session builds the busybox itself.
+        self.assertNotIn(f"root/{pack.BUSYBOX}", names)
+
+    def test_contents_can_be_used(self) -> None:
+        self.packed()
+        with tarfile.open(self.target) as tar:
+            tar.extractall(self.root / "kit", filter="data")
+        kit = self.root / "kit"
+        self.assertEqual((kit / "llvm/bin/clang").read_text(), "bin/clang")
+        # The tools run what the session links.
+        (kit / "root" / pack.BUSYBOX).write_text("built by the session")
+        tool = kit / "root" / TOOL
+        self.assertEqual(tool.read_text(), "built by the session")
+        packed = (kit / "root" / OBJECTS / "a.pic.o").read_text()
+        self.assertEqual(packed, "stripped object a\n")
+
+    def test_only_our_steps(self) -> None:
+        foreign = compile_action("a")
+        foreign["out"] = f"{pack.BIN}/external/llvm/x.pic.o"
+        self.write(foreign["out"], "object x")
+        other = {
+            "mnemonic": "CppLink",
+            "args": [f"{LLVM}/bin/clang++"],
+            "inputs": [],
+            "out": f"{pack.BIN}/toolchain/base/tool",
+        }
+        self.actions([compile_action("a", GENERATED), foreign], other)
+        graph, names = self.packed()
+        outs = [f"{OBJECTS}/a.pic.o", pack.BUSYBOX]
+        self.assertEqual([s["out"] for s in graph["steps"]], outs)
+        # The busybox is linked with it, so the kit has the object.
+        self.assertIn(f"root/{foreign['out']}", names)
+
+    def test_names_of_sources(self) -> None:
+        self.write("core/prelude/one.carbon", "")
+        self.write("toolchain/check/testdata/two.carbon", "")
+        subprocess.run(["git", "add", "."], cwd=self.root, check=True)
+        graph, _ = self.packed()
+        names = ["core/prelude/one.carbon", "toolchain/base/a.cpp"]
+        self.assertEqual(graph["sources"], names)
 
     def test_signature_follows_includes(self) -> None:
         before = self.signature()
@@ -195,7 +245,18 @@ class PackTest(unittest.TestCase):
         far = self.signature()
         self.assertNotEqual(far, before)
         self.write("toolchain/base/near.h", '#include "common/far.h"\n// 2\n')
-        self.assertNotEqual(self.signature(), far)
+        near = self.signature()
+        self.assertNotEqual(near, far)
+        self.write(GENERATED, "changed")
+        self.assertNotEqual(self.signature(), near)
+
+    def test_nearest_include_wins(self) -> None:
+        self.write("toolchain/base/common/far.h", "nearer")
+        before = self.signature()
+        self.write("common/far.h", "changed")
+        self.assertEqual(self.signature(), before)
+        self.write("toolchain/base/common/far.h", "changed")
+        self.assertNotEqual(self.signature(), before)
 
     def test_signature_covers_arguments(self) -> None:
         before = self.signature()
@@ -212,18 +273,25 @@ class PackTest(unittest.TestCase):
 
     def test_build_inputs(self) -> None:
         self.write("bazel/llvm_project/one.patch", "patch")
-        self.write("toolchain/base/rules.bzl", "rules")
         before, _ = self.packed()
         for path in (
             "MODULE.bazel",
+            "MODULE.bazel.lock",
+            ".bazelrc",
+            ".bazelversion",
             "bazel/llvm_project/one.patch",
+            "bazel/new.patch",
             "toolchain/base/BUILD",
+            "toolchain/base/BUILD.bazel",
             "toolchain/base/rules.bzl",
+            "toolchain/base/info.tpl.h",
+            "common/version.tmpl.cpp",
         ):
             self.write(path, "changed")
             after, _ = self.packed()
             old, new = before["inputs"], after["inputs"]
-            self.assertEqual([f for f in new if new[f] != old[f]], [path])
+            changed = [f for f in new if new[f] != old.get(f)]
+            self.assertEqual(changed, [path])
             before = after
         self.write("toolchain/base/a.cpp", "changed")
         self.assertEqual(self.packed()[0]["inputs"], before["inputs"])

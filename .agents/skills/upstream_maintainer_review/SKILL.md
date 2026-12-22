@@ -287,12 +287,13 @@ and record an explicit `PASS` or `FAIL` for each:
         error: that is a `BLOCKER`.
     -   When the tool is the reason, no test was run on the reviewed head:
         `kit.py` stops, or it warns that build files differ from the kit's and
-        `--pr <n>` finds no kit that the gate packed for that head. Then, and
-        only then, ask for the test: write it with the behaviour that the design
-        requires as a `MAJOR` finding. The author adds it as given, `Fork CI`
-        runs it, and the next review checks its result and quotes the id of the
-        green Bazel check run. That `REVISE` is not a fix round of rulebook R6
-        when it is the first and asks for nothing else.
+        `--pr <n>` finds no kit of that head. The gate packs one at the end of
+        its Bazel job, also after a failed test, so wait for that job before you
+        conclude this. Then, and only then, ask for the test: write it with the
+        behaviour that the design requires as a `MAJOR` finding. The author adds
+        it as given, `Fork CI` runs it, and the next review checks its result
+        and quotes the id of the green Bazel check run. That `REVISE` is not a
+        fix round of rulebook R6 when it is the first and asks for nothing else.
 
     For an upstream-sync merge the own changes are the resolution and the
     branch's own commits, (a) and (b) of Step 0; when they touch no such file,

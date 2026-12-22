@@ -221,6 +221,7 @@ this fork):
     not configured), and open a small PR updating
     [fork/LESSONS.md](/fork/LESSONS.md) with the distilled introspection
     takeaways (pruning stale lines to stay under 150 lines), refreshing
-    `fork/conformance/out/scoreboard.json` from its own gate run, and
+    `fork/conformance/out/scoreboard.json` from a gate run of its own branch
+    (`mode=gate`, because a PR of only `.md` files runs no Bazel job), and
     updating the `Last biweekly owner digest` date in
     [fork/STATUS.md](/fork/STATUS.md).

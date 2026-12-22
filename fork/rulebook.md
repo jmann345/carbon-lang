@@ -52,7 +52,7 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     scoreboard regression. Legitimate oracle changes require exact-path (or
     existing `dir/`) `ALLOW-ORACLE-CHANGE:` git trailers on non-merge commits
     (no blanket tokens), audited in the Code Review. Never hand-edit golden
-    `CHECK` lines — use `Fork CI` (`mode=autoupdate`). Whoever confirms a defect
+    `CHECK` lines — use `kit.py update` (R9). Whoever confirms a defect
     adds a program with the right result, marked `// KNOWN-FAIL:` until it is
     fixed ([README](/fork/conformance/README.md)), and sets its bullet to
     `PARTIAL`; never write around a defect. A `MISSING`/`PARTIAL` bullet
@@ -93,25 +93,24 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     reviewed does not merge: the verdict is followed, not patched around, and
     what results needs a new `PASS` like any other diff. Cap the Design Gate
     at 2 rounds per topic, counting the gates that did not `APPROVE`, and the
-    Code Review at 2 fix rounds (the first `REVISE` of a PR that only asks
-    for a holdout test is not a round); past either cap, stop and post an
-    `[ESCALATION - OWNER DECISION NEEDED]` comment with a 5-line decision
-    summary.
+    Code Review at 2 fix rounds (the first `REVISE` that only asks for a holdout
+    test the reviewer could not run is none); past either cap, stop and post an
+    `[ESCALATION - OWNER DECISION NEEDED]` comment with a 5-line summary.
 -   **R7. Clean git and branch hygiene.** Cut a short-lived `dev/<topic>` branch
     from `trunk` and open a PR against `trunk`. Never push directly to `trunk`
     or another agent's branch. Use merge commits only — never squash, rebase,
     amend, or force-push pushed PR history.
 -   **R8. Disjoint lane locking.** Open PRs' `Touches:` lines are the live file
-    lock; a PR past the 168 hours of R4 holds none. Before writing code, check
-    open PRs to confirm no active PR owns the files you need, then open a Draft
-    PR listing `Touches:` paths to claim your lane.
--   **R9. Never use the owner's machine for builds; keep upstream workflows
-    untouched.** Heavy C++/LLVM/Bazel builds run exclusively on GitHub-hosted
-    `Fork CI` (or optional Google Cloud Build backup in `fork/ci/README.md`).
-    Only lightweight checks run locally. Never edit upstream workflow files
-    under `.github/workflows/` — silence them with `gh workflow disable`, and
-    after any upstream sync that adds a workflow, list it in
-    `fork/ci/tracked_workflows.txt` and disable it immediately.
+    lock, except for the shared files in step 7 of the process; a PR past the
+    168 hours of R4 holds none. Before writing code, confirm that no active PR
+    owns the files you need, then open a Draft PR that lists them.
+-   **R9. Compile in the session, never on the owner's machine; keep upstream
+    workflows untouched.** `fork/devkit/kit.py` compiles and tests the toolchain
+    in a session ([AGENTS.md](/AGENTS.md), "Local Compiler"); never start a
+    `Fork CI` run to learn what the compiler does. Bazel and builds of LLVM run
+    only on GitHub-hosted `Fork CI` (backup: `fork/ci/README.md`). Never edit
+    upstream workflow files under `.github/workflows/`; disable one that a sync
+    adds with `gh workflow disable` and list it in `tracked_workflows.txt`.
 -   **R10. Measure honestly; no model names in prose or code.** Every count,
     SHA, and `file:line` must be exact and directly observed. End every report
     and PR summary with what was measured, what was not measured, and what is

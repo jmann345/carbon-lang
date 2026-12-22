@@ -325,3 +325,188 @@ fn Run() -> i32 {
   var v: Val = {.v = 5};
   return Cpp.UseGet(v);
 }
+
+// --- fail_ambiguous_impl_and_base.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+base class Base {
+  fn Get(self: Self) -> i32 { return self.b; }
+  var b: i32;
+}
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+class Val {
+  extend base: Base;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.base.b; }
+  }
+}
+
+inline Cpp '''
+int UseGet(Carbon::Val v) { return v.Get(); }
+''';
+
+// --- base_private_hidden.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+base class Base {
+  private fn Get(self: Self) -> i32 { return self.b; }
+  var b: i32;
+}
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+class Val {
+  extend base: Base;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.base.b; }
+  }
+}
+
+inline Cpp '''
+int UseGet(Carbon::Val v) { return v.Get(); }
+''';
+
+fn Run() -> i32 {
+  var v: Val = {.base = {.b = 4}};
+  return v.Get();
+}
+
+// --- fail_base_protected.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+base class Base {
+  protected fn Get(self: Self) -> i32 { return self.b; }
+  var b: i32;
+}
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+class Val {
+  extend base: Base;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.base.b; }
+  }
+}
+
+inline Cpp '''
+int UseGet(Carbon::Val v) { return v.Get(); }
+''';
+
+// --- base_method_still_found.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+base class Base {
+  fn BaseGet(self: Self) -> i32 { return self.b; }
+  var b: i32;
+}
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+class Val {
+  extend base: Base;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.base.b; }
+  }
+}
+
+inline Cpp '''
+int UseBoth(Carbon::Val v) { return v.Get() + v.BaseGet(); }
+''';
+
+// --- cpp_base.carbon
+library "[[@TEST_NAME]]";
+import Cpp inline '''
+struct CppBase {
+  int Get() const { return 1; }
+  int Other() const { return 2; }
+};
+''';
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+interface HasOwn {
+  fn Own(self: Self) -> i32;
+}
+
+class Val {
+  extend base: Cpp.CppBase;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return 3; }
+  }
+  extend impl as HasOwn {
+    fn Own(self: Self) -> i32 { return 4; }
+  }
+}
+
+inline Cpp '''
+int UseOther(const Carbon::Val& v) { return v.Other() + v.Own(); }
+int UseGet(const Carbon::Val& v) { return v.Get(); }
+''';
+
+// --- nested_extend_require.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface Y {
+  fn YY(self: Self) -> i32;
+}
+interface Z {
+  extend require impls Y;
+}
+
+class Val {
+  var v: i32;
+  impl as Y {
+    fn YY(self: Self) -> i32 { return self.v; }
+  }
+  extend impl as Z {}
+}
+
+inline Cpp '''
+int UseYY(Carbon::Val v) { return v.YY(); }
+''';
+
+fn Run() -> i32 {
+  var v: Val = {.v = 6};
+  return v.YY();
+}
+
+// --- class_scope_alias.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+class Val {
+  var v: i32;
+  alias G = HasGet.Get;
+}
+impl Val as HasGet {
+  fn Get(self: Self) -> i32 { return self.v; }
+}
+
+inline Cpp '''
+int UseG(Carbon::Val v) { return v.G(); }
+''';
+
+fn Run() -> i32 {
+  var v: Val = {.v = 7};
+  return v.G();
+}

@@ -2541,6 +2541,42 @@ static auto GetClassDefiningIR(Context& context, const SemIR::Class& class_info)
 // Imports the impls of `Core.<interface_name>` from `class_ir`, the IR that
 // defines the class, so that an operator defined next to the class is found
 // however the class reached this IR.
+// Returns the function that the impl witness `witness_id` gives for the member
+// of `interface` at `index`, or `nullopt` if the witness is an error or the
+// entry is not a function. A member that the impl takes from the interface's
+// `default fn` is skipped too: a thunk cannot yet call it with its own
+// specific.
+static auto GetImplMemberFunction(Context& context, SemIR::InstId witness_id,
+                                  const SemIR::Interface& interface,
+                                  SemIR::ElementIndex index)
+    -> std::optional<SemIR::FunctionType> {
+  LoadImportRef(context, witness_id);
+  // An imported impl's witness can be an error.
+  auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
+      context.constant_values().GetConstantInstId(witness_id));
+  if (!witness) {
+    return std::nullopt;
+  }
+  LoadImportRef(context, witness->witness_table_id);
+  auto table = context.insts().GetAs<SemIR::ImplWitnessTable>(
+      context.constant_values().GetConstantInstId(witness->witness_table_id));
+  auto entry_id = context.inst_blocks().Get(table.elements_id)[index.index];
+  LoadImportRef(context, entry_id);
+  auto fn_type = context.types().TryGetAs<SemIR::FunctionType>(
+      context.insts()
+          .Get(context.constant_values().GetConstantInstId(entry_id))
+          .type_id());
+  if (!fn_type) {
+    return std::nullopt;
+  }
+  const auto& function = context.functions().Get(fn_type->function_id);
+  if (function.parent_scope_id == interface.scope_with_self_id ||
+      function.parent_scope_id == interface.scope_without_self_id) {
+    return std::nullopt;
+  }
+  return fn_type;
+}
+
 static auto ImportClassIROperatorImpls(Context& context,
                                        SemIR::ImportIRId class_ir,
                                        CoreIdentifier interface_name) -> void {
@@ -2662,35 +2698,13 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     if (!assoc_entity) {
       continue;
     }
-    LoadImportRef(context, impl.witness_id);
-    // An imported impl's witness can be an error.
-    auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
-        context.constant_values().GetConstantInstId(impl.witness_id));
-    if (!witness) {
-      continue;
-    }
-    LoadImportRef(context, witness->witness_table_id);
-    auto table = context.insts().GetAs<SemIR::ImplWitnessTable>(
-        context.constant_values().GetConstantInstId(witness->witness_table_id));
-    auto entry_id =
-        context.inst_blocks().Get(table.elements_id)[assoc_entity->index.index];
-    LoadImportRef(context, entry_id);
-    auto fn_type = context.types().TryGetAs<SemIR::FunctionType>(
-        context.insts()
-            .Get(context.constant_values().GetConstantInstId(entry_id))
-            .type_id());
+    auto fn_type = GetImplMemberFunction(context, impl.witness_id, interface,
+                                         assoc_entity->index);
     if (!fn_type) {
       continue;
     }
-
     const auto& callee_fn = context.functions().Get(fn_type->function_id);
     if (!callee_fn.self_param_id.has_value()) {
-      continue;
-    }
-    // A member that the impl takes from the interface's `default fn` is not
-    // exported: a thunk cannot yet call it with its own specific.
-    if (callee_fn.parent_scope_id == interface.scope_with_self_id ||
-        callee_fn.parent_scope_id == interface.scope_without_self_id) {
       continue;
     }
 
@@ -3123,38 +3137,18 @@ auto ExportExtendedImplMemberToCpp(Context& context,
                             .AsConstantId(),
                         /*diagnose=*/false);
   context.inst_block_stack().PopAndDiscard();
-  if (!witnesses.has_value() || witnesses.has_error_value()) {
+  if (!witnesses.has_value() || witnesses.has_error_value() ||
+      context.inst_blocks().Get(witnesses.inst_block_id()).size() != 1) {
     return nullptr;
   }
-  auto witness_ids = context.inst_blocks().Get(witnesses.inst_block_id());
-  if (witness_ids.size() != 1) {
-    return nullptr;
-  }
-  auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
-      context.constant_values().GetConstantInstId(witness_ids.front()));
-  if (!witness) {
-    return nullptr;
-  }
-  LoadImportRef(context, witness->witness_table_id);
-  auto table = context.insts().GetAs<SemIR::ImplWitnessTable>(
-      context.constant_values().GetConstantInstId(witness->witness_table_id));
-  auto entry_id =
-      context.inst_blocks().Get(table.elements_id)[assoc_entity.index.index];
-  LoadImportRef(context, entry_id);
-  auto fn_type = context.types().TryGetAs<SemIR::FunctionType>(
-      context.insts()
-          .Get(context.constant_values().GetConstantInstId(entry_id))
-          .type_id());
+  auto fn_type = GetImplMemberFunction(
+      context, context.inst_blocks().Get(witnesses.inst_block_id()).front(),
+      context.interfaces().Get(assoc_type.interface_id), assoc_entity.index);
   if (!fn_type || fn_type->specific_id.has_value()) {
     return nullptr;
   }
   const auto& function = context.functions().Get(fn_type->function_id);
-  const auto& interface = context.interfaces().Get(assoc_type.interface_id);
-  // A member that the impl takes from the interface's `default fn` is not
-  // exported: a thunk cannot yet call it with its own specific.
-  if (function.generic_id.has_value() ||
-      function.parent_scope_id == interface.scope_with_self_id ||
-      function.parent_scope_id == interface.scope_without_self_id) {
+  if (function.generic_id.has_value()) {
     return nullptr;
   }
   if (auto clang_decl_id =

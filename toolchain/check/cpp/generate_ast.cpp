@@ -54,7 +54,6 @@
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/sem_ir/cpp_domain.h"
 #include "toolchain/sem_ir/cpp_file.h"
-#include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/read_only_ast_source.h"
@@ -553,51 +552,32 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   }
 
   // A class's member can also come from an interface that it extends with
-  // `extend impl`. C++ looks in base classes itself, so only facet types are
-  // searched here.
+  // `extend impl`. Carbon's own walk of the scopes that the class extends
+  // decides which member that is, with its ambiguity rule, so a name in both a
+  // base class and an extended interface gives none. Only an interface member
+  // is exported here: C++ finds a base class's members through its C++ base.
   if (!result.scope_result.is_found() &&
       isa<clang::CXXRecordDecl>(decl_context)) {
     auto class_const_id = context_->constant_values().Get(clang_decl->inst_id);
-    llvm::SmallVector<Check::LookupScope> extended_scopes;
-    for (auto lookup_scope : lookup_scopes) {
-      if (!lookup_scope.name_scope_id.has_value()) {
-        continue;
+    llvm::SmallVector<Check::LookupScope> class_scopes;
+    if (AppendLookupScopesForConstant(
+            *context_, SemIR::LocId::None, class_const_id, class_const_id,
+            /*extended_scope=*/false, &class_scopes)) {
+      // A private member of a base class is not visible to C++ code, and does
+      // not make the name ambiguous; a protected one may be, so it does.
+      auto extended_result = LookupQualifiedName(
+          *context_, GetCurrentCppLocId(), name_id, class_scopes,
+          /*required=*/false,
+          Check::AccessInfo{
+              .constant_id = class_const_id,
+              .highest_allowed_access = SemIR::AccessKind::Protected},
+          /*diagnose=*/false);
+      if (extended_result.scope_result.is_found() &&
+          context_->constant_values().InstIs<SemIR::AssociatedEntity>(
+              context_->constant_values().Get(
+                  extended_result.scope_result.target_inst_id()))) {
+        result = extended_result;
       }
-      for (auto extended_id : context_->name_scopes()
-                                  .Get(lookup_scope.name_scope_id)
-                                  .extended_scopes()) {
-        LoadImportRef(*context_, extended_id);
-        auto const_id = GetConstantValueInSpecific(
-            context_->sem_ir(), lookup_scope.specific_id, extended_id);
-        if (!context_->constant_values()
-                 .GetInst(const_id)
-                 .Is<SemIR::FacetType>()) {
-          continue;
-        }
-        AppendLookupScopesForConstant(*context_, SemIR::LocId::None, const_id,
-                                      class_const_id, /*extended_scope=*/true,
-                                      &extended_scopes);
-      }
-    }
-    // As in Carbon, a name found in more than one extended interface is
-    // ambiguous, so C++ sees no member.
-    int num_found = 0;
-    for (auto lookup_scope : extended_scopes) {
-      auto scope_id = lookup_scope.name_scope_id;
-      if (!scope_id.has_value()) {
-        continue;
-      }
-      auto scope_result = LookupNameInExactScope(
-          *context_, GetCurrentCppLocId(), name_id, scope_id,
-          context_->name_scopes().Get(scope_id));
-      if (scope_result.is_found()) {
-        ++num_found;
-        result = {.specific_id = lookup_scope.specific_id,
-                  .scope_result = scope_result};
-      }
-    }
-    if (num_found > 1) {
-      result.scope_result = SemIR::ScopeLookupResult::MakeNotFound();
     }
   }
 

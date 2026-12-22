@@ -9,6 +9,7 @@
 #include "clang/AST/GlobalDecl.h"
 #include "clang/AST/Mangle.h"
 #include "clang/AST/Stmt.h"
+#include "clang/Basic/Builtins.h"
 #include "clang/Basic/TargetInfo.h"
 #include "clang/Sema/Lookup.h"
 #include "clang/Sema/Overload.h"
@@ -432,6 +433,16 @@ auto IsCppThunkRequired(Context& context,
   }
 
   auto& ast_context = context.ast_context();
+
+  // Clang expands a call to `std::move`, `std::addressof` and their kind in
+  // place. It does not instantiate a definition of them, which a direct call
+  // would need.
+  if (auto builtin_id = decl->getBuiltinID();
+      builtin_id != clang::Builtin::NotBuiltin &&
+      ast_context.BuiltinInfo.isInStdNamespace(builtin_id)) {
+    return true;
+  }
+
   if (!callee_info.self_param_type.isNull() &&
       (!IsSimpleAbiType(ast_context, callee_info.self_param_type,
                         /*for_parameter=*/true) ||

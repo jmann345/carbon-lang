@@ -191,8 +191,8 @@ auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
 auto IsImportedCppRecord(Context& context, SemIR::TypeId type_id) -> bool;
 
 // Returns the Clang declaration of `type_id` when it is a class, struct or
-// union imported from C++, and null otherwise. The declaration need not be the
-// definition.
+// union imported from C++, and null otherwise. This is the definition, unless
+// Clang has none for the class.
 auto GetImportedCppRecordDecl(Context& context, SemIR::TypeId type_id)
     -> clang::CXXRecordDecl*;
 }  // namespace Carbon::Check

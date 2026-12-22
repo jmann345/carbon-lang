@@ -189,7 +189,8 @@ auto IsCppThunkFenceRequired(Context& context, const clang::FunctionDecl* decl)
 // Returns whether the given C++ imported function requires a C++ thunk to be
 // used to call it. A C++ thunk is required for functions whose ABI uses any
 // type except void, pointer and reference types, and signed 32-bit and 64-bit
-// integers.
+// integers, and for the functions of namespace `std` that Clang expands in
+// place, such as `std::move`.
 auto IsCppThunkRequired(Context& context,
                         const CppCalleeFunctionInfo& callee_info) -> bool;
 

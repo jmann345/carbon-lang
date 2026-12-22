@@ -6,11 +6,20 @@
 #define CARBON_TOOLCHAIN_LOWER_AGGREGATE_H_
 
 #include "llvm/ADT/Twine.h"
+#include "llvm/IR/DataLayout.h"
+#include "llvm/IR/Type.h"
 #include "llvm/IR/Value.h"
 #include "toolchain/lower/function_context.h"
 #include "toolchain/sem_ir/ids.h"
 
 namespace Carbon::Lower {
+
+// Returns the byte offset of the element at the given index within the object
+// representation of an aggregate, which lowers to `llvm_type`.
+auto GetElementOffset(const llvm::DataLayout& data_layout,
+                      llvm::Type* llvm_type,
+                      FunctionContext::TypeInFile object_repr,
+                      SemIR::ElementIndex idx) -> uint64_t;
 
 // Extracts an element of an aggregate, such as a struct, tuple, or class, by
 // index. Depending on the expression category and value representation of the

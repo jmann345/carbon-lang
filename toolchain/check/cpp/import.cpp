@@ -3175,7 +3175,7 @@ static auto GetImportedCppRecordDecl(Context& context,
     return nullptr;
   }
   // An imported class maps its first declaration to the Clang declaration
-  // (`ImportTagDecl`), which need not be the definition.
+  // (`ImportTagDecl`).
   const auto* clang_decl =
       context.clang_decls().Lookup(class_info.first_decl_id());
   if (!clang_decl) {

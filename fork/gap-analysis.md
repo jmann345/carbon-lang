@@ -14,7 +14,7 @@ concise sentences.
 ## Scoreboard
 
 **21 DONE / 34 PARTIAL / 1 MISSING / 0 DESIGN-ONLY** across 56 milestone
-bullets. The conformance suite has 312 programs: 255 pass, 54 are known failures
+bullets. The conformance suite has 314 programs: 258 pass, 53 are known failures
 and 3 are skipped. The table in
 [conformance/README.md](/fork/conformance/README.md) marks each known failure. A
 bullet with a known failure fails, and it is not `DONE` here (`runner.py

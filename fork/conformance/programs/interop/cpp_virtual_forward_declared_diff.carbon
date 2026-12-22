@@ -1,0 +1,85 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+// CONFORMANCE-BULLET: Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping
+// EXPECT-EXIT: 0
+//
+// A forward declaration of a C++ class changes nothing about it. `Square` and
+// `Circle` are declared before they are defined, `Triangle` is not, and a call
+// through `Shape&` reaches the override of each, whether Carbon declares the
+// object, calls the implicit constructor or derives a class. `std::ios_base` is
+// declared before it is defined as well, and every standard stream derives from
+// it.
+
+import Core library "io";
+import Cpp library "<fstream>";
+import Cpp library "<sstream>";
+import Cpp library "<string>";
+import Cpp inline '''
+struct Square;
+struct Circle;
+
+struct Shape {
+  virtual ~Shape() {}
+  virtual auto corners() -> int { return 0; }
+  virtual auto id() -> int { return 1; }
+};
+struct Square : Shape {
+  auto corners() -> int override { return 4; }
+  auto id() -> int override { return 2; }
+};
+struct Circle : Shape {
+  auto id() -> int override { return 3; }
+};
+struct Triangle : Shape {
+  auto corners() -> int override { return 3; }
+};
+
+inline auto describe(Shape& s) -> int { return 10 * s.id() + s.corners(); }
+''';
+
+class Hexagon {
+  extend base: Cpp.Square;
+  override fn corners(unused ref self) -> i32 { return 6; }
+}
+
+fn PrintBool(b: bool) {
+  if (b) {
+    Core.Print(1);
+  } else {
+    Core.Print(0);
+  }
+}
+
+fn Run() -> i32 {
+  var square: Cpp.Square;
+  Core.Print(Cpp.describe(ref square));
+  var circle: Cpp.Circle;
+  Core.Print(Cpp.describe(ref circle));
+  var triangle: Cpp.Triangle;
+  Core.Print(Cpp.describe(ref triangle));
+  var called: Cpp.Square = Cpp.Square.Square();
+  Core.Print(Cpp.describe(ref called));
+  var hexagon: Hexagon = {.base = Cpp.Square.Square()};
+  Core.Print(Cpp.describe(ref hexagon));
+
+  var missing: Cpp.std.ifstream;
+  PrintBool(missing.good());
+  missing.open("/no/such/directory/file");
+  PrintBool(missing.fail());
+  PrintBool(missing.good());
+  PrintBool(missing.eof());
+
+  var text: Cpp.std.stringstream;
+  var n: i32 = 0;
+  text << 42;
+  PrintBool(text.good());
+  text >> n;
+  Core.Print(n);
+  PrintBool(text.eof());
+  PrintBool(text.fail());
+  text >> n;
+  PrintBool(text.fail());
+  return 0;
+}

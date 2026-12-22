@@ -12,9 +12,8 @@ without updating conformance program headers. Keep evidence cells to 1 to 2
 concise sentences.
 
 A bullet with a known failure fails, and it is not `DONE` here:
-`fork/conformance/runner.py --self-test` checks that. The numbers of programs
-and bullets are at the end of its output and of every conformance run, so they
-are not repeated here.
+`fork/conformance/runner.py --self-test` checks that and lists every program
+with its bullet. A conformance run ends with the numbers.
 
 Until 2026-12-22 this page said 37 DONE, and the scoreboard had no failure,
 because the gate accepted none. 41 ordinary programs, written from the design

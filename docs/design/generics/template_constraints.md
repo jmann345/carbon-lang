@@ -95,8 +95,7 @@ depends on several unimplemented toolchain features; see
 [Dependencies on unimplemented features](#dependencies-on-unimplemented-features).
 Sub-decisions within this design that have more than one defensible answer are
 not decided here: each is marked **OPEN (sub-fork)** in place and collected in
-[Open sub-forks](#open-sub-forks) for user decision, per the fork's
-[human-in-the-loop rule](/fork/process.md#the-owner).
+[Open sub-forks](#open-sub-forks). Whoever builds the part decides them.
 
 ### Structural, not nominal
 
@@ -1071,12 +1070,14 @@ relitigating it.
 
 ## Open sub-forks
 
-Per the fork's [sub-fork rule](/fork/process.md#the-owner), the
-following points have more than one defensible answer and are **not decided by
-this document**; each is marked OPEN at its point of definition above and awaits
-a user decision. Recommendations repeat the inline markers. SC-1 (2026-10-12)
-resolved or deferred F-010b, F-010h, F-010l and F-010m as marked; F-010a, c,
-d, e, f, g, i, j and k stay OPEN for SC-B2 and SC-B3.
+The following points have more than one defensible answer and are **not decided
+by this document**; each is marked OPEN at its point of definition above. The
+change that builds the part decides it, by the recommendation unless the
+implementation shows it to be wrong, and records it in the
+[decision log](/fork/decision-log.md). Recommendations repeat the inline
+markers. SC-1 (2026-10-12) resolved or deferred F-010b, F-010h, F-010l and
+F-010m as marked; F-010a, c, d, e, f, g, i, j and k stay OPEN for SC-B2 and
+SC-B3.
 
 -   **F-010a — requirement introducer spelling.** Reuse `require` for validity
     blocks and predicates vs a dedicated `requires`-style keyword.

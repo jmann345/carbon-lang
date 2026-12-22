@@ -53,8 +53,9 @@ Before you add a rule, name the defect that got through without it. Older rules
     or plan citations in comments under `toolchain/` or `core/`. Comments say
     what the code is, as upstream's do.
 -   **R6. A reviewer with an empty context.** Every pull request that changes
-    code or tests gets a Code Review before it merges, and one that changes a
-    design gets a Design Gate first ([process.md](/fork/process.md) says which).
+    code, tests or these rules gets a Code Review before it merges, and one that
+    changes a design gets a Design Gate first ([process.md](/fork/process.md)
+    says which).
     An agent that wrote, planned or discussed the change never reviews it. The
     reviewer runs its own test on the head. Its record is posted as it came.
 -   **R7. Clean git.** A branch `dev/<topic>` from `trunk`, a pull request

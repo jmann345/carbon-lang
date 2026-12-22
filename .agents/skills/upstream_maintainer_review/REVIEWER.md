@@ -123,9 +123,9 @@ Review only the commit whose SHA you report.
     session that may read neither; you cannot tell what your session may read,
     so the line decides. For a repository you may not read:
     -   The evidence for what upstream does is the history this clone already
-        has: the first commit in the `Upstream merge-base` row of
-        `fork/STATUS.md`, as `git show origin/trunk:fork/STATUS.md` gives it,
-        and its ancestors.
+        has: the second parent of the last upstream merge, which
+        `git log -1 --merges --grep='^Merge upstream' --format=%p origin/trunk`
+        prints, and its ancestors.
     -   Where a finding or a `PASS` row would need a newer upstream state, or
         a file of that repository, write that it was not measured and rest
         nothing on it.

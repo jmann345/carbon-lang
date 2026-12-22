@@ -18,13 +18,14 @@ write yourself.
 2.  **Prove the cause.** Reproduce the defect with a small program, find the
     line that causes it, and check what else the same cause breaks. A prototype
     is welcome at any time.
-3.  **Design Gate, when the design changes.** That is a change that sets
-    behaviour which no design page and no upstream code settles, that changes a
-    data model or an interface which several parts of the compiler share, or
-    that needs more than one pull request. Open a draft with a `## Design brief`
-    in the description: the invariant, the cause, the evidence, the data model,
-    the options that you rejected, the split. A fix that follows settled design,
-    a test, a move, a comment or a document needs no gate. The gate approves the
+3.  **Design Gate, when the design changes.** That is a change, of code or of a
+    page under `docs/design/`, that sets behaviour which upstream and our design
+    pages on `trunk` do not settle, that changes a data model or an interface
+    which several parts of the compiler share, or that needs more than one pull
+    request. Open a draft with a `## Design brief` in the description: the
+    invariant, the cause, the evidence, the data model, the options that you
+    rejected, the split. A fix that follows settled design, a test, a move, a
+    comment or a correction of a document needs no gate. The gate approves the
     approach and not the text: ask again only when the approach changes.
 4.  **Write it and test it.** `fork/devkit/kit.py` runs the golden tests and the
     conformance suite. Try to break your own change with programs that are not
@@ -36,7 +37,9 @@ write yourself.
 6.  **Code Review.** Start it when the lint and `clangd-tidy` jobs are green;
     the Bazel job can still run. [AGENTS.md](/AGENTS.md) has the message for the
     reviewer. A pull request that changes only documents, comments or records
-    needs none.
+    needs none, with three exceptions that decide what others get away with: the
+    rules (this page, the rulebook, `AGENTS.md`, `CLAUDE.md`), the review skill,
+    and a bullet of the gap analysis that becomes `DONE`.
 7.  **Merge** with a merge commit when `Gate Result` is green and the review
     allows it, without asking anyone.
 
@@ -84,6 +87,6 @@ These files are for the next agent, so they hold what cannot be computed:
 [gap-analysis.md](/fork/gap-analysis.md) the state of each 0.1 bullet,
 [LESSONS.md](/fork/LESSONS.md) the traps. Change them in the pull request that
 makes them wrong; no pull request follows to refresh them. The tracked
-scoreboard (`fork/conformance/out/scoreboard.json`) is refreshed about every two
-weeks. A pull request that withdraws, renames or removes a passing program
-carries the refreshed file from its own gate run.
+scoreboard (`fork/conformance/out/scoreboard.json`) is refreshed right after
+each upstream sync. A pull request that withdraws, renames or removes a passing
+program carries the refreshed file from its own gate run.

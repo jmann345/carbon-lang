@@ -47,7 +47,9 @@ program. A closed pull request named here is a reference and not a base.
     destroyed.
 -   **C++ classes in Carbon:** a virtual path through a Carbon class that is
     exported to C++; without `--share-cpp-ast`, a library that builds or extends
-    a class of another library that has a C++ base; overload sets beyond the
+    a class of another library that has a C++ base; a Carbon override that is
+    reached through a C++ base at a non-zero offset, which stops in
+    `GetEnclosingAggregate`; overload sets beyond the
     `swap` that argument-dependent lookup finds, a member `swap`, and a fallback
     that moves (PR 80).
 -   **Generics:** generic interfaces in deduction through deferred class calls

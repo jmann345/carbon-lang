@@ -55,8 +55,9 @@ write yourself.
     not merge. Land the prerequisites first, or change the approach.
 -   A `PASS` holds for later commits that do not change what the compiler, the
     library or the harness does: a merge of `trunk`, regenerated output,
-    formatting, documents, a `FIX`. A merge with a conflict in code gets a
-    review of that merge alone (`git show --remerge-diff`).
+    formatting, a `FIX`, documents other than those that step 3 or step 6 sends
+    to a review. A merge with a conflict in code gets a review of that merge
+    alone (`git show --remerge-diff`).
 -   Post every record as it came. An agent never writes a `PASS` for its own
     work.
 
@@ -87,6 +88,6 @@ These files are for the next agent, so they hold what cannot be computed:
 [gap-analysis.md](/fork/gap-analysis.md) the state of each 0.1 bullet,
 [LESSONS.md](/fork/LESSONS.md) the traps. Change them in the pull request that
 makes them wrong; no pull request follows to refresh them. The tracked
-scoreboard (`fork/conformance/out/scoreboard.json`) is refreshed right after
-each upstream sync. A pull request that withdraws, renames or removes a passing
-program carries the refreshed file from its own gate run.
+scoreboard (`fork/conformance/out/scoreboard.json`) is refreshed from the gate
+run of the pull request itself, by each upstream sync and by a pull request that
+withdraws, renames or removes a passing program.

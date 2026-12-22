@@ -40,7 +40,8 @@ Before you add a rule, name the defect that got through without it. Older rules
     Golden `CHECK` lines come from `kit.py update`, never from an editor. A
     bullet is `DONE` only with no known failure, at least 3 programs that do
     real work, a comparison with C++ or an interop test in both directions,
-    tests of its errors, and the same results with `--optimize=speed`.
+    tests of its errors, the same results with `--optimize=speed`, and a run on
+    each system that it claims.
 -   **R4. Small pull requests that land.** At most 400 added source lines and
     1,200 added test lines, and at most 168 hours from opening to merge:
     `Fork CI` fails above that (`fork/ci/check_pr_policy.py`). Split a bigger

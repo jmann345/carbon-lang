@@ -294,7 +294,8 @@ A finding has one of three levels:
 
 -   `BLOCKER`: the behaviour of the compiler, the library or the harness is
     wrong, or a test is wrong or missing whose result you cannot tell without
-    it. The change needs another review after it.
+    it. So is a rule that lets a defect through, and a bullet set to `DONE` that
+    does not meet rulebook R3. The change needs another review after it.
 -   `FIX`: it must be done before the merge and you need not see it again: a
     test to add whose result you have already observed, a comment or a document
     that says something false, a name, a leftover.
@@ -317,9 +318,10 @@ Choose the verdict by these rules, in order:
     else `PASS`, with its `FIX` and `MINOR` findings.
 
 [process.md](/fork/process.md) ("What a review allows") says what the author may
-do with a record. When an earlier record of this pull request exists, review
-what changed since then and whether its blockers are gone, and read the rest of
-the diff again only where the changes reach it.
+do with a record. When an earlier Code Review of this pull request ran
+Pass 1, review what changed since then and whether its blockers are gone, and
+read the rest of the diff again only where the changes reach it. After any other
+record, read the whole diff.
 
 A record is at most 600 words, programs and output not counted. Say what must
 change and why, once. End your review with the structure below, and leave out a

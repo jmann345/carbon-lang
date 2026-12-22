@@ -326,7 +326,7 @@ fn Run() -> i32 {
   return Cpp.UseGet(v);
 }
 
-// --- fail_ambiguous_impl_and_base.carbon
+// --- impl_and_base_calls_base.carbon
 library "[[@TEST_NAME]]";
 import Cpp;
 
@@ -400,6 +400,19 @@ class Val {
 }
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_base_protected.carbon:[[@LINE+13]]:38
+// CHECK:STDERR:        │   protected fn Get(self: Self) -> i32 { return self.b; }
+// CHECK:STDERR:        ·                                       ┬
+// CHECK:STDERR:        ·                                       ╰──┤ implicitly declared protected here
+// CHECK:STDERR:        ·                                          │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(); }
+// CHECK:STDERR:        ·                                      ┳
+// CHECK:STDERR:        ·                                      ┗━━┫ error: 'Get' is a protected member of
+// CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Base'
+// CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 int UseGet(Carbon::Val v) { return v.Get(); }
 ''';
 
@@ -446,9 +459,21 @@ interface HasOwn {
 class Val {
   extend base: Cpp.CppBase;
   extend impl as HasGet {
+    // CHECK:STDERR:        ╭─┤ cpp_base.carbon:[[@LINE+6]]:12
+    // CHECK:STDERR: ->     │     fn Get(self: Self) -> i32 { return 3; }
+    // CHECK:STDERR:        ·            ━━━━━┳━━━━
+    // CHECK:STDERR:        ·                 ┗━━┫ warning: binding `self` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
     fn Get(self: Self) -> i32 { return 3; }
   }
   extend impl as HasOwn {
+    // CHECK:STDERR:        ╭─┤ cpp_base.carbon:[[@LINE+6]]:12
+    // CHECK:STDERR: ->     │     fn Own(self: Self) -> i32 { return 4; }
+    // CHECK:STDERR:        ·            ━━━━━┳━━━━
+    // CHECK:STDERR:        ·                 ┗━━┫ warning: binding `self` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
     fn Own(self: Self) -> i32 { return 4; }
   }
 }
@@ -503,6 +528,14 @@ impl Val as HasGet {
 }
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_class_scope_alias.carbon:[[@LINE+8]]:36
+// CHECK:STDERR: ->     │ int UseG(Carbon::Val v) { return v.G(); }
+// CHECK:STDERR:        ·                                  ─ ┳
+// CHECK:STDERR:        ·                                    ┗━━┫ error: no member named 'G' in
+// CHECK:STDERR:        ·                                       ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                       ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 int UseG(Carbon::Val v) { return v.G(); }
 ''';
 

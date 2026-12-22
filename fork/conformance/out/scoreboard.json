@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-21T21:05:42.941694+00:00",
+  "generated": "2026-12-22T03:27:19.294590+00:00",
   "toolchain": "/home/runner/work/_temp/conformance-toolchain/carbon_toolchain-0.0.0-0.dev/lib/carbon/carbon-busybox",
   "extra_compile_args": [
     "--verify-llvm-ir"
   ],
-  "elapsed_seconds": 121.8,
+  "elapsed_seconds": 121.5,
   "totals": {
-    "PASS": 252,
+    "PASS": 253,
     "COMPILE-FAIL": 0,
     "LINK-FAIL": 0,
     "RUN-FAIL": 0,
@@ -855,7 +855,15 @@
       "path": "interop/cpp_concept_export_predicate.carbon",
       "bullet": "Generics: C++ interop \u2014 C++20 concepts <-> named predicates mapping",
       "status": "SKIP",
-      "detail": "known-missing slice \u2014 the export direction (Carbon named predicates usable as C++20 concepts in C++ code) is unimplemented: naming the Carbon interface from the inline Cpp block fails on nightly 2026.07.19 (even with `--clang-arg=-std=c++20` added by hand to rule out the C++17 importer default) with: error: semantics TODO: `interop with unsupported type` and: error: no member named 'HasGet' in namespace 'Carbon' at `requires Carbon::HasGet<T>` \u2014 interfaces are not exported to C++ at all, matching the gap-analysis audit (\"the export direction (Carbon predicates as C++20 concepts) has no trace\").",
+      "detail": "known-missing slice \u2014 this program waits on two things. It has no `COMPILE-ARGS: --clang-arg=-std=c++20`, so it compiles as C++17, where `Carbon::HasGet` still gives: error: semantics TODO: `interop with unsupported type` and: error: no member named 'HasGet' in namespace 'Carbon' (pinned by toolchain/check/testdata/interop/cpp/template/concept_export_cpp17.carbon). Under C++20, since PR 178 (F-042), the `requires Carbon::HasGet<T>` clause is satisfied, but `t.Get()` then fails with: error: no member named 'Get' in 'Carbon::Main::Val' (pinned by `fail_todo_call_method` in toolchain/check/testdata/interop/cpp/template/concept_export.carbon).",
+      "differential": false,
+      "external_build": false
+    },
+    {
+      "path": "interop/cpp_concept_export_satisfied.carbon",
+      "bullet": "Generics: C++ interop \u2014 C++20 concepts <-> named predicates mapping",
+      "status": "PASS",
+      "detail": "",
       "differential": false,
       "external_build": false
     },
@@ -2339,6 +2347,7 @@
       "gap_status": "PARTIAL",
       "programs": [
         "interop/cpp_concept_export_predicate.carbon",
+        "interop/cpp_concept_export_satisfied.carbon",
         "interop/cpp_concept_import_predicate.carbon"
       ]
     },

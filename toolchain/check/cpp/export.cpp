@@ -2230,16 +2230,45 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
   return ExportNonGenericFunctionToCpp(context, loc_id, *target);
 }
 
-auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
-                              SemIR::FunctionId function_id,
-                              SemIR::SpecificId scope_specific_id)
+// Returns the C++ declaration already exported for `function`, or null.
+static auto LookupExportedFunctionDecl(Context& context,
+                                       const SemIR::Function& function)
     -> clang::NamedDecl* {
-  SemIR::Function& function = context.functions().Get(function_id);
   if (auto clang_decl_id =
           context.clang_decls().LookupId(function.first_decl_id());
       clang_decl_id.has_value()) {
     return llvm::cast<clang::NamedDecl>(
         context.clang_decls().Get(clang_decl_id).decl());
+  }
+  return nullptr;
+}
+
+// Records `clang_function_decl`, the C++ declaration exported for `function`,
+// against the function's first declaration, so that a later lookup finds it.
+static auto AddExportedFunctionDecl(Context& context,
+                                    const SemIR::Function& function,
+                                    clang::FunctionDecl* clang_function_decl)
+    -> void {
+  SemIR::ClangDeclSignature thunk_signature{
+      .kind = SemIR::ClangDeclSignature::Normal,
+      .num_params = static_cast<int32_t>(clang_function_decl->getNumParams())};
+  thunk_signature.passing_modes.assign(
+      thunk_signature.num_params,
+      SemIR::ClangDeclSignature::PassingMode::ByValue);
+  context.clang_decls().Add(
+      {.key = SemIR::ClangDeclKey::ForFunctionDecl(
+           clang_function_decl,
+           context.clang_decl_signatures().Add(std::move(thunk_signature))),
+       .inst_id = function.first_decl_id()});
+}
+
+auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
+                              SemIR::FunctionId function_id,
+                              SemIR::SpecificId scope_specific_id)
+    -> clang::NamedDecl* {
+  SemIR::Function& function = context.functions().Get(function_id);
+  if (auto* exported = LookupExportedFunctionDecl(context, function)) {
+    return exported;
   }
 
   auto* named_decl =
@@ -2257,18 +2286,7 @@ auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
   }
 
   auto* clang_function_decl = llvm::cast<clang::FunctionDecl>(named_decl);
-
-  SemIR::ClangDeclSignature thunk_signature{
-      .kind = SemIR::ClangDeclSignature::Normal,
-      .num_params = static_cast<int32_t>(clang_function_decl->getNumParams())};
-  thunk_signature.passing_modes.assign(
-      thunk_signature.num_params,
-      SemIR::ClangDeclSignature::PassingMode::ByValue);
-  context.clang_decls().Add(
-      {.key = SemIR::ClangDeclKey::ForFunctionDecl(
-           clang_function_decl,
-           context.clang_decl_signatures().Add(std::move(thunk_signature))),
-       .inst_id = function.first_decl_id()});
+  AddExportedFunctionDecl(context, function, clang_function_decl);
   return clang_function_decl;
 }
 
@@ -2544,14 +2562,11 @@ static auto GetClassDefiningIR(Context& context, const SemIR::Class& class_info)
       .ir_id();
 }
 
-// Imports the impls of `Core.<interface_name>` from `class_ir`, the IR that
-// defines the class, so that an operator defined next to the class is found
-// however the class reached this IR.
 // Returns the function that the impl witness `witness_id` gives for the member
-// of `interface` at `index`, or `nullopt` if the witness is an error or the
-// entry is not a function. A member that the impl takes from the interface's
-// `default fn` is skipped too: a thunk cannot yet call it with its own
-// specific.
+// of `interface` at `index`, or `nullopt` if the witness is an error, the impl
+// is only declared so far, or the entry is not a function. A member that the
+// impl takes from the interface's `default fn` is skipped too: a thunk cannot
+// yet call it with its own specific.
 static auto GetImplMemberFunction(Context& context, SemIR::InstId witness_id,
                                   const SemIR::Interface& interface,
                                   SemIR::ElementIndex index)
@@ -2566,7 +2581,17 @@ static auto GetImplMemberFunction(Context& context, SemIR::InstId witness_id,
   LoadImportRef(context, witness->witness_table_id);
   auto table = context.insts().GetAs<SemIR::ImplWitnessTable>(
       context.constant_values().GetConstantInstId(witness->witness_table_id));
-  auto entry_id = context.inst_blocks().Get(table.elements_id)[index.index];
+  // The elements are empty, or the entry a placeholder, while the impl is only
+  // declared, as `EvalConstantInst` for `ImplWitnessAccess` also checks.
+  auto elements = context.inst_blocks().Get(table.elements_id);
+  if (static_cast<size_t>(index.index) >= elements.size()) {
+    return std::nullopt;
+  }
+  auto entry_id = elements[index.index];
+  if (!entry_id.has_value() ||
+      entry_id == SemIR::InstId::ImplWitnessTablePlaceholder) {
+    return std::nullopt;
+  }
   LoadImportRef(context, entry_id);
   auto fn_type = context.types().TryGetAs<SemIR::FunctionType>(
       context.insts()
@@ -2583,6 +2608,9 @@ static auto GetImplMemberFunction(Context& context, SemIR::InstId witness_id,
   return fn_type;
 }
 
+// Imports the impls of `Core.<interface_name>` from `class_ir`, the IR that
+// defines the class, so that an operator defined next to the class is found
+// however the class reached this IR.
 static auto ImportClassIROperatorImpls(Context& context,
                                        SemIR::ImportIRId class_ir,
                                        CoreIdentifier interface_name) -> void {
@@ -3163,11 +3191,8 @@ auto ExportExtendedImplMemberToCpp(Context& context,
       context.names().GetAsStringIfIdentifier(function.name_id) != name) {
     return nullptr;
   }
-  if (auto clang_decl_id =
-          context.clang_decls().LookupId(function.first_decl_id());
-      clang_decl_id.has_value()) {
-    return llvm::cast<clang::NamedDecl>(
-        context.clang_decls().Get(clang_decl_id).decl());
+  if (auto* exported = LookupExportedFunctionDecl(context, function)) {
+    return exported;
   }
 
   // Export the impl's function as a member of the class.
@@ -3180,17 +3205,7 @@ auto ExportExtendedImplMemberToCpp(Context& context,
   if (!exported) {
     return nullptr;
   }
-  SemIR::ClangDeclSignature thunk_signature{
-      .kind = SemIR::ClangDeclSignature::Normal,
-      .num_params = static_cast<int32_t>(exported->getNumParams())};
-  thunk_signature.passing_modes.assign(
-      thunk_signature.num_params,
-      SemIR::ClangDeclSignature::PassingMode::ByValue);
-  context.clang_decls().Add(
-      {.key = SemIR::ClangDeclKey::ForFunctionDecl(
-           exported,
-           context.clang_decl_signatures().Add(std::move(thunk_signature))),
-       .inst_id = function.first_decl_id()});
+  AddExportedFunctionDecl(context, function, exported);
   return exported;
 }
 

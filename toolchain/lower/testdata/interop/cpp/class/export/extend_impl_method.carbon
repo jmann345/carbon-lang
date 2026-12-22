@@ -189,3 +189,45 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !72 = !{!"__libc_errno", !2, i64 0}
 // CHECK:STDOUT: !73 = !{!72, !2, i64 0}
 // CHECK:STDOUT:
+
+// --- own_member_first.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+class Val {
+  var v: i32;
+  fn Get(self: Self) -> i32 { return self.v; }
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.v; }
+  }
+}
+
+inline Cpp '''
+int CallGet(Carbon::Val v) { return v.Get(); }
+''';
+
+// --- class_scope_alias_same_name.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+class Val {
+  var v: i32;
+  alias Get = HasGet.Get;
+}
+impl Val as HasGet {
+  fn Get(self: Self) -> i32 { return self.v; }
+}
+
+inline Cpp '''
+int CallGet(Carbon::Val v) { return v.Get(); }
+''';

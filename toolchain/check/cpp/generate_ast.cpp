@@ -575,6 +575,9 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
               .constant_id = class_const_id,
               .highest_allowed_access = SemIR::AccessKind::Protected},
           /*diagnose=*/false);
+      // When the member cannot be exported, such as a `default fn` member,
+      // the mapping below caches the negative result, unlike a name that is
+      // not found at all; the class is complete, so nothing can add it later.
       if (extended_result.scope_result.is_found() &&
           context_->constant_values().InstIs<SemIR::AssociatedEntity>(
               context_->constant_values().Get(

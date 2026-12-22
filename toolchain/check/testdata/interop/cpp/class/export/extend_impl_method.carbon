@@ -347,6 +347,9 @@ class Val {
 }
 
 inline Cpp '''
+template <typename T, typename U> struct Same { static constexpr bool value = false; };
+template <typename T> struct Same<T, T> { static constexpr bool value = true; };
+static_assert(Same<decltype(&Carbon::Val::Get), int (Carbon::Base::*)() const>::value);
 int UseGet(Carbon::Val v) { return v.Get(); }
 ''';
 

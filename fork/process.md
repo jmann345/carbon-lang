@@ -37,9 +37,10 @@ write yourself.
 6.  **Code Review.** Start it when the lint and `clangd-tidy` jobs are green;
     the Bazel job can still run. [AGENTS.md](/AGENTS.md) has the message for the
     reviewer. A pull request that changes only documents, comments or records
-    needs none, with three exceptions that decide what others get away with: the
-    rules (this page, the rulebook, `AGENTS.md`, `CLAUDE.md`), the review skill,
-    and a bullet of the gap analysis that becomes `DONE`.
+    needs none, with four exceptions that decide what others get away with: the
+    rules (this page, the rulebook, `AGENTS.md`, `CLAUDE.md`), the review skills
+    (`upstream_maintainer_review`, `review_testdata_changes`), a design page
+    that sets behaviour, and a bullet of the gap analysis that becomes `DONE`.
 7.  **Merge** with a merge commit when `Gate Result` is green and the review
     allows it, without asking anyone.
 
@@ -53,11 +54,13 @@ write yourself.
     or close it and start again. Do not patch a third time.
 -   **`SPLIT_INTO_PREREQUISITES` and `REDESIGN_FROM_SCRATCH`:** the diff does
     not merge. Land the prerequisites first, or change the approach.
--   A `PASS` holds for later commits that do not change what the compiler, the
-    library or the harness does: a merge of `trunk`, regenerated output,
-    formatting, a `FIX`, documents other than those that step 3 or step 6 sends
-    to a review. A merge with a conflict in code gets a review of that merge
-    alone (`git show --remerge-diff`).
+-   The latest record counts, and a new one needs a change. A `PASS` still holds
+    after its `FIX` findings, after formatting, after a change that needs no
+    review by step 6, and after a merge of `trunk` with the golden output that
+    this merge changed. Everything else gets a review of that change alone, so
+    also golden output that the author regenerated for another reason, an
+    expected result, and a merge with a conflict in code
+    (`git show --remerge-diff`).
 -   Post every record as it came. An agent never writes a `PASS` for its own
     work.
 

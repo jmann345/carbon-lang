@@ -96,7 +96,8 @@ Before forming any opinion:
 2.  In `design-gate` mode, a prototype may exist, in the pull request or
     outside of it. It is evidence and earns the design no credit by itself.
 3.  In `code-review` mode, inspect the complete diff
-    (`git diff origin/trunk...<head>`) and every modified golden/testdata file.
+    (`git diff origin/trunk...<head>`) and every modified golden/testdata file;
+    Step 3 says when an earlier review shortens this.
     When the pull request has a design brief, verify that the implementation
     follows it rather than silently drifting into a hack.
     -   **No Design Gate.** Most changes need none
@@ -133,8 +134,9 @@ Before forming any opinion:
         features into a diff too large to audit without skimming, stop and
         require splitting it into small, single-concern PRs.
     -   If the description names a PR that this one continues, read that PR's
-        last review record. A `BLOCKER` finding of that record that still holds
-        for this diff is a finding here.
+        last review record. A `BLOCKER` finding of that record, or a `MAJOR`
+        one of an older record, that still holds for this diff is a finding
+        here.
 
 ### Step 1: Pass 0 — Ruthless ground-up architectural veto (PRIMARY)
 
@@ -318,10 +320,10 @@ Choose the verdict by these rules, in order:
     else `PASS`, with its `FIX` and `MINOR` findings.
 
 [process.md](/fork/process.md) ("What a review allows") says what the author may
-do with a record. When an earlier Code Review of this pull request ran
-Pass 1, review what changed since then and whether its blockers are gone, and
-read the rest of the diff again only where the changes reach it. After any other
-record, read the whole diff.
+do with a record. When an earlier Code Review of this pull request ran Pass 1,
+review what changed since then and whether its blockers (`MAJOR` in an older
+record) are gone, and read the rest of the diff again only where the changes
+reach it. After any other record, read the whole diff.
 
 A record is at most 600 words, programs and output not counted. Say what must
 change and why, once. End your review with the structure below, and leave out a

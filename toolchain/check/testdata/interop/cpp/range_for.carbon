@@ -2787,15 +2787,15 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %Optional.HasValue.specific_fn.1e0: <specific function> = specific_function %Optional.HasValue.6fc, @Optional.HasValue(%OptionalStorage.facet.9d9) [concrete]
 // CHECK:STDOUT:   %Optional.Get.specific_fn.99d: <specific function> = specific_function %Optional.Get.a06, @Optional.Get(%OptionalStorage.facet.9d9) [concrete]
 // CHECK:STDOUT:   %AddAssignWith.type.008: type = facet_type <@AddAssignWith, @AddAssignWith(%f64.761)> [concrete]
-// CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.type.455: type = fn_type @Float.as.AddAssignWith.impl.Op, @Float.as.AddAssignWith.impl(%N.fe9) [symbolic]
+// CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.type.455: type = fn_type @Float.as.AddAssignWith.impl.Op.1, @Float.as.AddAssignWith.impl.7e7(%N.fe9) [symbolic]
 // CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.2f9: %Float.as.AddAssignWith.impl.Op.type.455 = struct_value () [symbolic]
-// CHECK:STDOUT:   %AddAssignWith.impl_witness.60a: <witness> = impl_witness imports.%AddAssignWith.impl_witness_table, @Float.as.AddAssignWith.impl(%int_64) [concrete]
-// CHECK:STDOUT:   %AddAssignWith.facet: %AddAssignWith.type.008 = facet_value %f64.761, (%AddAssignWith.impl_witness.60a) [concrete]
-// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.999: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%f64.761, %AddAssignWith.facet) [concrete]
-// CHECK:STDOUT:   %.fbe: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.999, %AddAssignWith.facet [concrete]
-// CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.type.a4a: type = fn_type @Float.as.AddAssignWith.impl.Op, @Float.as.AddAssignWith.impl(%int_64) [concrete]
+// CHECK:STDOUT:   %AddAssignWith.impl_witness.60a: <witness> = impl_witness imports.%AddAssignWith.impl_witness_table.16b, @Float.as.AddAssignWith.impl.7e7(%int_64) [concrete]
+// CHECK:STDOUT:   %AddAssignWith.facet.999: %AddAssignWith.type.008 = facet_value %f64.761, (%AddAssignWith.impl_witness.60a) [concrete]
+// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.999: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%f64.761, %AddAssignWith.facet.999) [concrete]
+// CHECK:STDOUT:   %.fbe: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.999, %AddAssignWith.facet.999 [concrete]
+// CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.type.a4a: type = fn_type @Float.as.AddAssignWith.impl.Op.1, @Float.as.AddAssignWith.impl.7e7(%int_64) [concrete]
 // CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.99d: %Float.as.AddAssignWith.impl.Op.type.a4a = struct_value () [concrete]
-// CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.specific_fn: <specific function> = specific_function %Float.as.AddAssignWith.impl.Op.99d, @Float.as.AddAssignWith.impl.Op(%int_64) [concrete]
+// CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.specific_fn.d43: <specific function> = specific_function %Float.as.AddAssignWith.impl.Op.99d, @Float.as.AddAssignWith.impl.Op.1(%int_64) [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.10: type = fn_type @SubobjectDestroy.WithSelf.Op.loc24 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.10: %SubobjectDestroy.WithSelf.Op.type.6870fd.10 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.10: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.10), @SubobjectDestroy [concrete]
@@ -2876,8 +2876,8 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %Copy.impl_witness_table.721 = impl_witness_table (%Core.import_ref.c56), @Float.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.4eb: @DefaultOptionalStorage.as.DestroyImpl.impl.%DefaultOptionalStorage.as.DestroyImpl.impl.Op.type (%DefaultOptionalStorage.as.DestroyImpl.impl.Op.type.625) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @DefaultOptionalStorage.as.DestroyImpl.impl.%DefaultOptionalStorage.as.DestroyImpl.impl.Op (constants.%DefaultOptionalStorage.as.DestroyImpl.impl.Op.e0e)]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness_table.b69 = impl_witness_table (%Core.import_ref.4eb), @DefaultOptionalStorage.as.DestroyImpl.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.3ac: @Float.as.AddAssignWith.impl.%Float.as.AddAssignWith.impl.Op.type (%Float.as.AddAssignWith.impl.Op.type.455) = import_ref Core//prelude/types/float, loc{{\d+_\d+}}, loaded [symbolic = @Float.as.AddAssignWith.impl.%Float.as.AddAssignWith.impl.Op (constants.%Float.as.AddAssignWith.impl.Op.2f9)]
-// CHECK:STDOUT:   %AddAssignWith.impl_witness_table = impl_witness_table (%Core.import_ref.3ac), @Float.as.AddAssignWith.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.3ac: @Float.as.AddAssignWith.impl.7e7.%Float.as.AddAssignWith.impl.Op.type (%Float.as.AddAssignWith.impl.Op.type.455) = import_ref Core//prelude/types/float, loc{{\d+_\d+}}, loaded [symbolic = @Float.as.AddAssignWith.impl.7e7.%Float.as.AddAssignWith.impl.Op (constants.%Float.as.AddAssignWith.impl.Op.2f9)]
+// CHECK:STDOUT:   %AddAssignWith.impl_witness_table.16b = impl_witness_table (%Core.import_ref.3ac), @Float.as.AddAssignWith.impl.7e7 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @TestIterate(%R.loc20_17.2: %Iterate_where.type.a1a) {
@@ -2959,7 +2959,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:     %i.ref: %f64.761 = name_ref i, %i
 // CHECK:STDOUT:     %impl.elem0.loc25: %.fbe = impl_witness_access constants.%AddAssignWith.impl_witness.60a, element0 [concrete = constants.%Float.as.AddAssignWith.impl.Op.99d]
 // CHECK:STDOUT:     %bound_method.loc25_9.1: <bound method> = bound_method %sum.ref, %impl.elem0.loc25
-// CHECK:STDOUT:     %specific_fn.loc25: <specific function> = specific_function %impl.elem0.loc25, @Float.as.AddAssignWith.impl.Op(constants.%int_64) [concrete = constants.%Float.as.AddAssignWith.impl.Op.specific_fn]
+// CHECK:STDOUT:     %specific_fn.loc25: <specific function> = specific_function %impl.elem0.loc25, @Float.as.AddAssignWith.impl.Op.1(constants.%int_64) [concrete = constants.%Float.as.AddAssignWith.impl.Op.specific_fn.d43]
 // CHECK:STDOUT:     %bound_method.loc25_9.2: <bound method> = bound_method %sum.ref, %specific_fn.loc25
 // CHECK:STDOUT:     %Float.as.AddAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc25_9.2(%sum.ref, %i.ref)
 // CHECK:STDOUT:     %Destroy.facet.loc24_19.1: %Destroy.type = facet_value constants.%Optional.8e5, (constants.%custom_witness.b80ef6.10, constants.%DestroyImpl.impl_witness.2c4) [concrete = constants.%Destroy.facet.6fd]
@@ -3056,7 +3056,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %i.ref: %f64.761 = name_ref i, %i
 // CHECK:STDOUT:   %impl.elem0.loc39: %.fbe = impl_witness_access constants.%AddAssignWith.impl_witness.60a, element0 [concrete = constants.%Float.as.AddAssignWith.impl.Op.99d]
 // CHECK:STDOUT:   %bound_method.loc39_9.1: <bound method> = bound_method %sum.ref, %impl.elem0.loc39
-// CHECK:STDOUT:   %specific_fn.loc39: <specific function> = specific_function %impl.elem0.loc39, @Float.as.AddAssignWith.impl.Op(constants.%int_64) [concrete = constants.%Float.as.AddAssignWith.impl.Op.specific_fn]
+// CHECK:STDOUT:   %specific_fn.loc39: <specific function> = specific_function %impl.elem0.loc39, @Float.as.AddAssignWith.impl.Op.1(constants.%int_64) [concrete = constants.%Float.as.AddAssignWith.impl.Op.specific_fn.d43]
 // CHECK:STDOUT:   %bound_method.loc39_9.2: <bound method> = bound_method %sum.ref, %specific_fn.loc39
 // CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc39_9.2(%sum.ref, %i.ref)
 // CHECK:STDOUT:   %Destroy.facet.loc38_19.1: %Destroy.type = facet_value constants.%Optional.8e5, (constants.%custom_witness.b80ef6.10, constants.%DestroyImpl.impl_witness.2c4) [concrete = constants.%Destroy.facet.6fd]
@@ -3230,15 +3230,15 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %Optional.HasValue.specific_fn.1e0: <specific function> = specific_function %Optional.HasValue.6fc, @Optional.HasValue(%OptionalStorage.facet.9d9) [concrete]
 // CHECK:STDOUT:   %Optional.Get.specific_fn.99d: <specific function> = specific_function %Optional.Get.a06, @Optional.Get(%OptionalStorage.facet.9d9) [concrete]
 // CHECK:STDOUT:   %AddAssignWith.type.008: type = facet_type <@AddAssignWith, @AddAssignWith(%f64.761)> [concrete]
-// CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.type.455: type = fn_type @Float.as.AddAssignWith.impl.Op, @Float.as.AddAssignWith.impl(%N.fe9) [symbolic]
+// CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.type.455: type = fn_type @Float.as.AddAssignWith.impl.Op.1, @Float.as.AddAssignWith.impl.7e7(%N.fe9) [symbolic]
 // CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.2f9: %Float.as.AddAssignWith.impl.Op.type.455 = struct_value () [symbolic]
-// CHECK:STDOUT:   %AddAssignWith.impl_witness.60a: <witness> = impl_witness imports.%AddAssignWith.impl_witness_table, @Float.as.AddAssignWith.impl(%int_64) [concrete]
-// CHECK:STDOUT:   %AddAssignWith.facet: %AddAssignWith.type.008 = facet_value %f64.761, (%AddAssignWith.impl_witness.60a) [concrete]
-// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.999: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%f64.761, %AddAssignWith.facet) [concrete]
-// CHECK:STDOUT:   %.fbe: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.999, %AddAssignWith.facet [concrete]
-// CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.type.a4a: type = fn_type @Float.as.AddAssignWith.impl.Op, @Float.as.AddAssignWith.impl(%int_64) [concrete]
+// CHECK:STDOUT:   %AddAssignWith.impl_witness.60a: <witness> = impl_witness imports.%AddAssignWith.impl_witness_table.16b, @Float.as.AddAssignWith.impl.7e7(%int_64) [concrete]
+// CHECK:STDOUT:   %AddAssignWith.facet.999: %AddAssignWith.type.008 = facet_value %f64.761, (%AddAssignWith.impl_witness.60a) [concrete]
+// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.999: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%f64.761, %AddAssignWith.facet.999) [concrete]
+// CHECK:STDOUT:   %.fbe: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.999, %AddAssignWith.facet.999 [concrete]
+// CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.type.a4a: type = fn_type @Float.as.AddAssignWith.impl.Op.1, @Float.as.AddAssignWith.impl.7e7(%int_64) [concrete]
 // CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.99d: %Float.as.AddAssignWith.impl.Op.type.a4a = struct_value () [concrete]
-// CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.specific_fn: <specific function> = specific_function %Float.as.AddAssignWith.impl.Op.99d, @Float.as.AddAssignWith.impl.Op(%int_64) [concrete]
+// CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.specific_fn.d43: <specific function> = specific_function %Float.as.AddAssignWith.impl.Op.99d, @Float.as.AddAssignWith.impl.Op.1(%int_64) [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.10: type = fn_type @SubobjectDestroy.WithSelf.Op.loc68 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.10: %SubobjectDestroy.WithSelf.Op.type.6870fd.10 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.10: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.10), @SubobjectDestroy [concrete]
@@ -3319,8 +3319,8 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %Copy.impl_witness_table.721 = impl_witness_table (%Core.import_ref.c56), @Float.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.4eb: @DefaultOptionalStorage.as.DestroyImpl.impl.%DefaultOptionalStorage.as.DestroyImpl.impl.Op.type (%DefaultOptionalStorage.as.DestroyImpl.impl.Op.type.625) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @DefaultOptionalStorage.as.DestroyImpl.impl.%DefaultOptionalStorage.as.DestroyImpl.impl.Op (constants.%DefaultOptionalStorage.as.DestroyImpl.impl.Op.e0e)]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness_table.b69 = impl_witness_table (%Core.import_ref.4eb), @DefaultOptionalStorage.as.DestroyImpl.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.3ac: @Float.as.AddAssignWith.impl.%Float.as.AddAssignWith.impl.Op.type (%Float.as.AddAssignWith.impl.Op.type.455) = import_ref Core//prelude/types/float, loc{{\d+_\d+}}, loaded [symbolic = @Float.as.AddAssignWith.impl.%Float.as.AddAssignWith.impl.Op (constants.%Float.as.AddAssignWith.impl.Op.2f9)]
-// CHECK:STDOUT:   %AddAssignWith.impl_witness_table = impl_witness_table (%Core.import_ref.3ac), @Float.as.AddAssignWith.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.3ac: @Float.as.AddAssignWith.impl.7e7.%Float.as.AddAssignWith.impl.Op.type (%Float.as.AddAssignWith.impl.Op.type.455) = import_ref Core//prelude/types/float, loc{{\d+_\d+}}, loaded [symbolic = @Float.as.AddAssignWith.impl.7e7.%Float.as.AddAssignWith.impl.Op (constants.%Float.as.AddAssignWith.impl.Op.2f9)]
+// CHECK:STDOUT:   %AddAssignWith.impl_witness_table.16b = impl_witness_table (%Core.import_ref.3ac), @Float.as.AddAssignWith.impl.7e7 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @TestIterate(%R.loc64_17.2: %Iterate_where.type.a1a) {
@@ -3402,7 +3402,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:     %i.ref: %f64.761 = name_ref i, %i
 // CHECK:STDOUT:     %impl.elem0.loc69: %.fbe = impl_witness_access constants.%AddAssignWith.impl_witness.60a, element0 [concrete = constants.%Float.as.AddAssignWith.impl.Op.99d]
 // CHECK:STDOUT:     %bound_method.loc69_9.1: <bound method> = bound_method %sum.ref, %impl.elem0.loc69
-// CHECK:STDOUT:     %specific_fn.loc69: <specific function> = specific_function %impl.elem0.loc69, @Float.as.AddAssignWith.impl.Op(constants.%int_64) [concrete = constants.%Float.as.AddAssignWith.impl.Op.specific_fn]
+// CHECK:STDOUT:     %specific_fn.loc69: <specific function> = specific_function %impl.elem0.loc69, @Float.as.AddAssignWith.impl.Op.1(constants.%int_64) [concrete = constants.%Float.as.AddAssignWith.impl.Op.specific_fn.d43]
 // CHECK:STDOUT:     %bound_method.loc69_9.2: <bound method> = bound_method %sum.ref, %specific_fn.loc69
 // CHECK:STDOUT:     %Float.as.AddAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc69_9.2(%sum.ref, %i.ref)
 // CHECK:STDOUT:     %Destroy.facet.loc68_19.1: %Destroy.type = facet_value constants.%Optional.8e5, (constants.%custom_witness.b80ef6.10, constants.%DestroyImpl.impl_witness.2c4) [concrete = constants.%Destroy.facet.6fd]
@@ -3501,7 +3501,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %i.ref: %f64.761 = name_ref i, %i
 // CHECK:STDOUT:   %impl.elem0.loc83: %.fbe = impl_witness_access constants.%AddAssignWith.impl_witness.60a, element0 [concrete = constants.%Float.as.AddAssignWith.impl.Op.99d]
 // CHECK:STDOUT:   %bound_method.loc83_9.1: <bound method> = bound_method %sum.ref, %impl.elem0.loc83
-// CHECK:STDOUT:   %specific_fn.loc83: <specific function> = specific_function %impl.elem0.loc83, @Float.as.AddAssignWith.impl.Op(constants.%int_64) [concrete = constants.%Float.as.AddAssignWith.impl.Op.specific_fn]
+// CHECK:STDOUT:   %specific_fn.loc83: <specific function> = specific_function %impl.elem0.loc83, @Float.as.AddAssignWith.impl.Op.1(constants.%int_64) [concrete = constants.%Float.as.AddAssignWith.impl.Op.specific_fn.d43]
 // CHECK:STDOUT:   %bound_method.loc83_9.2: <bound method> = bound_method %sum.ref, %specific_fn.loc83
 // CHECK:STDOUT:   %Float.as.AddAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc83_9.2(%sum.ref, %i.ref)
 // CHECK:STDOUT:   %Destroy.facet.loc82_19.1: %Destroy.type = facet_value constants.%Optional.8e5, (constants.%custom_witness.b80ef6.10, constants.%DestroyImpl.impl_witness.2c4) [concrete = constants.%Destroy.facet.6fd]

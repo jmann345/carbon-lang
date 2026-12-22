@@ -161,7 +161,9 @@ impl forall [To: IntLiteral]
 }
 
 // Comparisons.
-// TODO: Support mixed-type comparisons.
+
+// - Homogeneous.
+
 final impl forall [N: IntLiteral] Float(N) as EqWith(Float(N)) {
   fn Equal(self, other: Float(N)) -> bool = "float.eq";
   fn NotEqual(self, other: Float(N)) -> bool = "float.neq";
@@ -174,7 +176,38 @@ final impl forall [N: IntLiteral] Float(N) as OrderedWith(Float(N)) {
   fn GreaterOrEquivalent(self, other: Float(N)) -> bool = "float.greater_eq";
 }
 
+// - Float(N) on left-hand side.
+
+impl forall [N: IntLiteral, U: ImplicitAs(Float(N))] Float(N) as EqWith(U) {
+  fn Equal(self, other: Self) -> bool = "float.eq";
+  fn NotEqual(self, other: Self) -> bool = "float.neq";
+}
+
+impl forall [N: IntLiteral, U: ImplicitAs(Float(N))] Float(N) as OrderedWith(U) {
+  fn Less(self, other: Self) -> bool = "float.less";
+  fn LessOrEquivalent(self, other: Self) -> bool = "float.less_eq";
+  fn Greater(self, other: Self) -> bool = "float.greater";
+  fn GreaterOrEquivalent(self, other: Self) -> bool = "float.greater_eq";
+}
+
+// - Float(N) on right-hand side.
+
+impl forall [N: IntLiteral, T: ImplicitAs(Float(N))] T as EqWith(Float(N)) {
+  fn Equal(self: Float(N), other: Float(N)) -> bool = "float.eq";
+  fn NotEqual(self: Float(N), other: Float(N)) -> bool = "float.neq";
+}
+
+impl forall [N: IntLiteral, T: ImplicitAs(Float(N))] T as OrderedWith(Float(N)) {
+  fn Less(self: Float(N), other: Float(N)) -> bool = "float.less";
+  fn LessOrEquivalent(self: Float(N), other: Float(N)) -> bool = "float.less_eq";
+  fn Greater(self: Float(N), other: Float(N)) -> bool = "float.greater";
+  fn GreaterOrEquivalent(self: Float(N), other: Float(N)) -> bool = "float.greater_eq";
+}
+
 // Arithmetic.
+
+// - Homogeneous.
+
 final impl forall [N: IntLiteral]
     Float(N) as AddWith(Self) where .Result = Self {
   fn Op(self, other: Self) -> Self = "float.add";
@@ -200,7 +233,54 @@ final impl forall [N: IntLiteral]
   fn Op(self, other: Self) -> Self = "float.sub";
 }
 
+// - Float(N) on left-hand side.
+
+impl forall [N: IntLiteral, U: ImplicitAs(Float(N))]
+    Float(N) as AddWith(U) where .Result = Float(N) {
+  fn Op(self: Float(N), other: Float(N)) -> Float(N) = "float.add";
+}
+
+impl forall [N: IntLiteral, U: ImplicitAs(Float(N))]
+    Float(N) as DivWith(U) where .Result = Float(N) {
+  fn Op(self: Float(N), other: Float(N)) -> Float(N) = "float.div";
+}
+
+impl forall [N: IntLiteral, U: ImplicitAs(Float(N))]
+    Float(N) as MulWith(U) where .Result = Float(N) {
+  fn Op(self: Float(N), other: Float(N)) -> Float(N) = "float.mul";
+}
+
+impl forall [N: IntLiteral, U: ImplicitAs(Float(N))]
+    Float(N) as SubWith(U) where .Result = Float(N) {
+  fn Op(self: Float(N), other: Float(N)) -> Float(N) = "float.sub";
+}
+
+// - Float(N) on right-hand side.
+
+impl forall [N: IntLiteral, T: ImplicitAs(Float(N))]
+    T as AddWith(Float(N)) where .Result = Float(N) {
+  fn Op(self: Float(N), other: Float(N)) -> Float(N) = "float.add";
+}
+
+impl forall [N: IntLiteral, T: ImplicitAs(Float(N))]
+    T as DivWith(Float(N)) where .Result = Float(N) {
+  fn Op(self: Float(N), other: Float(N)) -> Float(N) = "float.div";
+}
+
+impl forall [N: IntLiteral, T: ImplicitAs(Float(N))]
+    T as MulWith(Float(N)) where .Result = Float(N) {
+  fn Op(self: Float(N), other: Float(N)) -> Float(N) = "float.mul";
+}
+
+impl forall [N: IntLiteral, T: ImplicitAs(Float(N))]
+    T as SubWith(Float(N)) where .Result = Float(N) {
+  fn Op(self: Float(N), other: Float(N)) -> Float(N) = "float.sub";
+}
+
 // Compound assignments.
+
+// - Homogeneous.
+
 final impl forall [N: IntLiteral]
     Float(N) as AddAssignWith(Self) {
   fn Op(ref self, other: Self) = "float.add_assign";
@@ -218,6 +298,28 @@ final impl forall [N: IntLiteral]
 
 final impl forall [N: IntLiteral]
     Float(N) as SubAssignWith(Self) {
+  fn Op(ref self, other: Self) = "float.sub_assign";
+}
+
+// - Float(N) on left-hand side.
+
+impl forall [N: IntLiteral, U: ImplicitAs(Float(N))]
+    Float(N) as AddAssignWith(U) {
+  fn Op(ref self, other: Self) = "float.add_assign";
+}
+
+impl forall [N: IntLiteral, U: ImplicitAs(Float(N))]
+    Float(N) as DivAssignWith(U) {
+  fn Op(ref self, other: Self) = "float.div_assign";
+}
+
+impl forall [N: IntLiteral, U: ImplicitAs(Float(N))]
+    Float(N) as MulAssignWith(U) {
+  fn Op(ref self, other: Self) = "float.mul_assign";
+}
+
+impl forall [N: IntLiteral, U: ImplicitAs(Float(N))]
+    Float(N) as SubAssignWith(U) {
   fn Op(ref self, other: Self) = "float.sub_assign";
 }
 

@@ -2889,12 +2889,12 @@ static auto GetConceptParamType(Context& context,
 // Returns the conjunction of the concept-ids `C<param_type>` for each concept
 // `C` in `interfaces`, or nullptr if one is invalid.
 static auto MakeConjunction(Context& context,
-                            llvm::ArrayRef<clang::ConceptDecl*> interfaces,
+                            llvm::ArrayRef<clang::ConceptDecl*> concepts,
                             clang::QualType param_type,
                             clang::SourceLocation clang_loc) -> clang::Expr* {
   auto& ast_context = context.ast_context();
   clang::Expr* constraint = nullptr;
-  for (auto* interface_concept : interfaces) {
+  for (auto* interface_concept : concepts) {
     auto args = MakeTypeTemplateArgs(context, param_type, clang_loc);
     auto concept_id = context.clang_sema().CheckConceptTemplateId(
         clang::CXXScopeSpec(), /*TemplateKWLoc=*/clang::SourceLocation(),
@@ -2958,58 +2958,198 @@ static auto TryGetInterfaceConcept(Context& context,
                        constraint);
 }
 
+// Returns the concept already created for `decl_id`, if any.
+static auto LookupConcept(Context& context, SemIR::InstId decl_id)
+    -> clang::ConceptDecl* {
+  const auto* clang_decl = context.clang_decls().Lookup(decl_id);
+  return clang_decl ? dyn_cast<clang::ConceptDecl>(clang_decl->decl())
+                    : nullptr;
+}
+
+// Appends the concepts of the interfaces and named constraints that
+// `declared` requires of `Self`. A named constraint's concept must already
+// exist. Returns false if `declared` has any other requirement, or one that
+// cannot be exported.
+static auto AppendRequiredConcepts(
+    Context& context, const SemIR::DeclaredFacetType& declared,
+    llvm::SmallVectorImpl<clang::ConceptDecl*>& concepts) -> bool {
+  if (!declared.type_impls_interfaces.empty() ||
+      !declared.type_impls_named_constraints.empty() ||
+      !declared.rewrite_constraints.empty() || declared.other_requirements) {
+    return false;
+  }
+  for (const auto& required : llvm::concat<const SemIR::SpecificInterface>(
+           declared.extend_constraints, declared.self_impls_constraints)) {
+    auto* required_concept =
+        required.specific_id.has_value()
+            ? nullptr
+            : TryGetInterfaceConcept(context, required.interface_id);
+    if (!required_concept) {
+      return false;
+    }
+    concepts.push_back(required_concept);
+  }
+  for (const auto& required :
+       llvm::concat<const SemIR::SpecificNamedConstraint>(
+           declared.extend_named_constraints,
+           declared.self_impls_named_constraints)) {
+    auto* required_concept =
+        required.specific_id.has_value()
+            ? nullptr
+            : LookupConcept(context, context.named_constraints()
+                                         .Get(required.named_constraint_id)
+                                         .first_decl_id());
+    if (!required_concept) {
+      return false;
+    }
+    concepts.push_back(required_concept);
+  }
+  return true;
+}
+
+// Appends the facet types that a named constraint requires of its own `Self`,
+// as `require impls I`, `require Self impls I` and `extend require impls I`
+// do. Returns false if it requires anything of another type.
+static auto AppendSelfRequirements(
+    Context& context, const SemIR::NamedConstraint& constraint,
+    llvm::SmallVectorImpl<const SemIR::DeclaredFacetType*>& required) -> bool {
+  auto self_id =
+      context.constant_values().GetConstantInstId(constraint.self_param_id);
+  for (auto require_id :
+       context.require_impls_blocks().Get(constraint.require_impls_block_id)) {
+    const auto& require = context.require_impls().Get(require_id);
+    auto facet_type = context.insts().TryGetAs<SemIR::FacetType>(
+        context.constant_values().GetConstantInstId(
+            require.facet_type_inst_id));
+    auto self_access = context.insts().TryGetAs<SemIR::FacetAccessType>(
+        context.constant_values().GetConstantInstId(require.self_id));
+    if (!facet_type ||
+        !(require.extend_self ||
+          (self_access && context.constant_values().GetConstantInstId(
+                              self_access->facet_value_inst_id) == self_id))) {
+      return false;
+    }
+    required.push_back(&context.declared_facet_types().Get(
+        facet_type->declared_facet_type_id));
+  }
+  return true;
+}
+
+// Returns the concept that a named constraint has under its own name in its
+// own scope: the conjunction of the concepts of what it requires of `Self`, so
+// that C++ orders it against them, or `true` if it requires nothing. Returns
+// nullptr for a template, generic or incomplete constraint, one whose name or
+// scope C++ cannot use, or one that requires anything else.
+static auto TryGetConstraintConcept(Context& context,
+                                    SemIR::NamedConstraintId root_id)
+    -> clang::ConceptDecl* {
+  // A named constraint's concept is built from the concepts of the named
+  // constraints it requires, so build those first, in post-order, with an
+  // explicit stack. They form a DAG, since `require` rejects a cycle.
+  llvm::SmallVector<std::pair<SemIR::NamedConstraintId, bool>> stack = {
+      {root_id, false}};
+  while (!stack.empty()) {
+    auto [constraint_id, required_done] = stack.pop_back_val();
+    const auto& constraint = context.named_constraints().Get(constraint_id);
+    auto decl_id = constraint.first_decl_id();
+    if (LookupConcept(context, decl_id)) {
+      continue;
+    }
+    auto* identifier = GetClangIdentifierInfo(context, constraint.name_id);
+    llvm::SmallVector<const SemIR::DeclaredFacetType*> required;
+    if (constraint.is_template || !constraint.is_complete() ||
+        constraint.generic_id.has_value() || !identifier ||
+        !AppendSelfRequirements(context, constraint, required)) {
+      return nullptr;
+    }
+    if (!required_done) {
+      stack.push_back({constraint_id, true});
+      for (const auto* declared : required) {
+        for (const auto& nested :
+             llvm::concat<const SemIR::SpecificNamedConstraint>(
+                 declared->extend_named_constraints,
+                 declared->self_impls_named_constraints)) {
+          stack.push_back({nested.named_constraint_id, false});
+        }
+      }
+      continue;
+    }
+    llvm::SmallVector<clang::ConceptDecl*> concepts;
+    for (const auto* declared : required) {
+      if (!AppendRequiredConcepts(context, *declared, concepts)) {
+        return nullptr;
+      }
+    }
+    auto* decl_context = ExportNameScopeToCpp(context, SemIR::LocId(decl_id),
+                                              constraint.parent_scope_id);
+    if (!decl_context || !decl_context->isFileContext()) {
+      return nullptr;
+    }
+    auto clang_loc = GetCppLocation(context, SemIR::LocId(decl_id));
+    auto* params = MakeConceptTemplateParams(context, decl_context, clang_loc);
+    clang::Expr* constraint_expr =
+        concepts.empty()
+            ? clang::CXXBoolLiteralExpr::Create(context.ast_context(), true,
+                                                context.ast_context().BoolTy,
+                                                clang_loc)
+            : MakeConjunction(context, concepts,
+                              GetConceptParamType(context, params), clang_loc);
+    if (!constraint_expr) {
+      return nullptr;
+    }
+    CreateConcept(context, decl_id, decl_context, identifier, params,
+                  constraint_expr);
+  }
+  return LookupConcept(
+      context, context.named_constraints().Get(root_id).first_decl_id());
+}
+
 auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
                                    SemIR::ConstantId facet_type_const_id,
                                    clang::DeclContext* decl_context,
                                    clang::IdentifierInfo* identifier)
     -> clang::ConceptDecl* {
-  // Only a facet type that requires non-generic interfaces of `Self`, and
-  // nothing else, is exported. A named constraint, including a template
-  // constraint, is not yet.
+  // Only a facet type that requires non-generic interfaces and named
+  // constraints of `Self`, and nothing else, is exported.
   const auto& declared = context.declared_facet_types().Get(
       context.constant_values()
           .GetInstAs<SemIR::FacetType>(facet_type_const_id)
           .declared_facet_type_id);
   if (!decl_context->isFileContext() ||
-      !declared.extend_named_constraints.empty() ||
-      !declared.self_impls_named_constraints.empty() ||
       !declared.type_impls_interfaces.empty() ||
       !declared.type_impls_named_constraints.empty() ||
       !declared.rewrite_constraints.empty() || declared.other_requirements) {
     return nullptr;
   }
-  llvm::SmallVector<clang::ConceptDecl*> interfaces;
-  for (const auto& required : llvm::concat<const SemIR::SpecificInterface>(
-           declared.extend_constraints, declared.self_impls_constraints)) {
-    auto* interface_concept =
-        required.specific_id.has_value()
-            ? nullptr
-            : TryGetInterfaceConcept(context, required.interface_id);
-    if (!interface_concept) {
-      return nullptr;
-    }
-    interfaces.push_back(interface_concept);
+  for (const auto& required :
+       llvm::concat<const SemIR::SpecificNamedConstraint>(
+           declared.extend_named_constraints,
+           declared.self_impls_named_constraints)) {
+    TryGetConstraintConcept(context, required.named_constraint_id);
+  }
+  llvm::SmallVector<clang::ConceptDecl*> concepts;
+  if (!AppendRequiredConcepts(context, declared, concepts)) {
+    return nullptr;
   }
 
-  // An interface named by its own name in its own scope is its own concept.
-  // Any other name, such as an alias, is a concept whose constraint is the
-  // concept-ids of the interfaces, so that C++ sees the same atomic
-  // constraints and orders the two by subsumption.
-  if (interfaces.size() == 1 &&
-      interfaces.front()->getIdentifier() == identifier &&
-      interfaces.front()->getDeclContext()->Equals(decl_context)) {
-    return interfaces.front();
+  // An interface or named constraint named by its own name in its own scope is
+  // its own concept. Any other name, such as an alias, is a concept whose
+  // constraint is the concept-ids of what it requires, so that C++ sees the
+  // same atomic constraints and orders the two by subsumption.
+  if (concepts.size() == 1 && concepts.front()->getIdentifier() == identifier &&
+      concepts.front()->getDeclContext()->Equals(decl_context)) {
+    return concepts.front();
   }
   if (const auto* clang_decl = context.clang_decls().Lookup(inst_id)) {
     return dyn_cast<clang::ConceptDecl>(clang_decl->decl());
   }
-  if (interfaces.empty()) {
+  if (concepts.empty()) {
     return nullptr;
   }
   auto clang_loc = GetCppLocation(context, SemIR::LocId(inst_id));
   auto* params = MakeConceptTemplateParams(context, decl_context, clang_loc);
   auto* constraint = MakeConjunction(
-      context, interfaces, GetConceptParamType(context, params), clang_loc);
+      context, concepts, GetConceptParamType(context, params), clang_loc);
   return constraint ? CreateConcept(context, inst_id, decl_context, identifier,
                                     params, constraint)
                     : nullptr;

@@ -32,6 +32,7 @@
 #         LLVM -O2 (--optimize=speed --verify-llvm-ir), and macOS verification.
 #   - Manual `autoupdate` mode (run on branches; never dispatched on `trunk`):
 #       - Regenerates golden CHECK lines and uploads autoupdate.patch artifact.
+#   The Bazel job also uploads the developer kit (fork/devkit/pack.py).
 #   A manual dispatch runs on the ref it is dispatched on, so a branch can be
 #   verified before it merges.
 #
@@ -124,6 +125,8 @@ jobs:
           uv run --script fork/ci/check_gate_wiring.py
           uv run --script fork/ci/check_gate_wiring_test.py
           python3 -B fork/ci/check_pr_policy_test.py
+          python3 -B fork/devkit/pack_test.py
+          python3 -B fork/devkit/kit_test.py
 
       - name: Anti-Goodhart PR diff guard (base-revision guard when present)
         if: github.event_name == 'pull_request'
@@ -208,6 +211,7 @@ jobs:
       - name:
           Test full Carbon suite (toolchain, core, common, examples,
           integration)
+        id: suite
         env:
           BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
         run: |
@@ -286,6 +290,27 @@ jobs:
             ${{ runner.temp }}/conformance-out/scoreboard.json
             ${{ runner.temp }}/conformance-out/logs/
           if-no-files-found: ignore
+          retention-days: 14
+
+      # What this job built, for `fork/devkit/`: a session that fetches it
+      # compiles and tests without Bazel. Also after a failed test, which is
+      # when a session needs it, but not when the job stopped before the build:
+      # packing would then start one.
+      - name: Pack the developer kit
+        id: kit
+        if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: python3 -B fork/devkit/pack.py "$RUNNER_TEMP/devkit.tar.gz"
+
+      - name: Upload the developer kit
+        if: ${{ !cancelled() && steps.kit.outcome == 'success' }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: devkit
+          path: ${{ runner.temp }}/devkit.tar.gz
+          compression-level: 0
+          if-no-files-found: error
           retention-days: 14
 
   tidy:

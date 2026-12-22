@@ -34,7 +34,7 @@ Last updated: 2026-12-22
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 179 `dev/scoreboard-after-178` | Refresh the tracked scoreboard and this file after PR 178 | Review pending |
+| PR 180 `dev/cpp-export-named-constraint-concept` | Export Carbon named constraints to C++20 as concepts (PR 86's third slice) | Design Gate pending |
 
 Landed from 2026-12-15 to 2026-12-22: PRs 105 to 115, 118 to 149, 151 to 161,
 and 165 to 178 (merge commits in `git log --first-parent trunk`). The 14 pull

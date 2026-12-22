@@ -471,8 +471,103 @@ class Outer {
 alias InnerAlias = Outer.Inner;
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+32]]:31
+// CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::Inner<int>);
+// CHECK:STDERR:        ·                               ┳
+// CHECK:STDERR:        ·                               ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                                  ┃        `interop with unsupported type`
+// CHECK:STDERR:        ·                                  ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+24]]:31
+// CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::Inner<int>);
+// CHECK:STDERR:        ·                               ┳━━━━
+// CHECK:STDERR:        ·                               ┗━━┫ error: no member named 'Inner' in
+// CHECK:STDERR:        ·                                  ┃        'Carbon::Main::Outer'
+// CHECK:STDERR:        ·                                  ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+16]]:40
+// CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::Inner<int>);
+// CHECK:STDERR:        ·                                     ──╴╻
+// CHECK:STDERR:        ·                                        ┗━━┫ error: expected '(' for
+// CHECK:STDERR:        ·                                           ┃        function-style cast or type
+// CHECK:STDERR:        ·                                           ┃        construction
+// CHECK:STDERR:        ·                                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+7]]:41
+// CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::Inner<int>);
+// CHECK:STDERR:        ·                                         ┳
+// CHECK:STDERR:        ·                                         ┗━━┫ error: expected expression
+// CHECK:STDERR:        ·                                            ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 static_assert(!Carbon::Outer::Inner<int>);
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+25]]:31
+// CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::InnerInClass<int>);
+// CHECK:STDERR:        ·                               ┳
+// CHECK:STDERR:        ·                               ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                                  ┃        `interop with unsupported type`
+// CHECK:STDERR:        ·                                  ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+17]]:31
+// CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::InnerInClass<int>);
+// CHECK:STDERR:        ·                               ┳━━━━━━━━━━━
+// CHECK:STDERR:        ·                               ┗━━┫ error: no member named 'InnerInClass' in
+// CHECK:STDERR:        ·                                  ┃        'Carbon::Main::Outer'
+// CHECK:STDERR:        ·                                  ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+9]]:47
+// CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::InnerInClass<int>);
+// CHECK:STDERR:        ·                                            ──╴╻
+// CHECK:STDERR:        ·                                               ┗━━┫ error: expected '(' for
+// CHECK:STDERR:        ·                                                  ┃        function-style cast or
+// CHECK:STDERR:        ·                                                  ┃        type construction
+// CHECK:STDERR:        ·                                                  ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 static_assert(!Carbon::Outer::InnerInClass<int>);
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+38]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::InnerAlias<int>);
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                           ┃        `interop with unsupported type`
+// CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE-9]]:48
+// CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::InnerInClass<int>);
+// CHECK:STDERR:        ·                                                ┳
+// CHECK:STDERR:        ·                                                ┗━━┫ error: expected expression
+// CHECK:STDERR:        ·                                                   ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+23]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::InnerAlias<int>);
+// CHECK:STDERR:        ·                        ┳━━━━━━━━━
+// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'InnerAlias' in namespace
+// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+15]]:38
+// CHECK:STDERR: ->     │ static_assert(!Carbon::InnerAlias<int>);
+// CHECK:STDERR:        ·                                   ──╴╻
+// CHECK:STDERR:        ·                                      ┗━━┫ error: expected '(' for function-style
+// CHECK:STDERR:        ·                                         ┃        cast or type construction
+// CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+7]]:39
+// CHECK:STDERR: ->     │ static_assert(!Carbon::InnerAlias<int>);
+// CHECK:STDERR:        ·                                       ┳
+// CHECK:STDERR:        ·                                       ┗━━┫ error: expected expression
+// CHECK:STDERR:        ·                                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 static_assert(!Carbon::InnerAlias<int>);
 ''';
 
@@ -491,7 +586,7 @@ class NoImpl {
 
 inline Cpp '''
 template <Carbon::HasGet T> int Need() { return 1; }
-// CHECK:STDERR:        ╭─┤ fail_unsatisfied.carbon:[[@LINE+22]]:31
+// CHECK:STDERR:        ╭─┤ fail_unsatisfied.carbon:[[@LINE+23]]:31
 // CHECK:STDERR:        │ interface HasGet {
 // CHECK:STDERR:        ·                  ┬
 // CHECK:STDERR:        ·                  ╰──┤ because '__carbon_concept_HasGet<Carbon::Main::NoImpl>()'
@@ -506,6 +601,7 @@ template <Carbon::HasGet T> int Need() { return 1; }
 // CHECK:STDERR:        ·                                 ╰────┤ candidate template ignored: constraints
 // CHECK:STDERR:        ·                                      │ not satisfied [with T = Carbon::NoImpl]
 // CHECK:STDERR:        ·                                      │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ inline int UseNeed() { return Need<Carbon::NoImpl>(); }
 // CHECK:STDERR:        ·                               ┳━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                               ┗━━┫ error: no matching function for call to

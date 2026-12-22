@@ -249,6 +249,38 @@ template constraint HasGetShape {
 }
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_template_constraint.carbon:[[@LINE+32]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::HasGetShape<int>);
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                           ┃        `interop with unsupported type`
+// CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_template_constraint.carbon:[[@LINE+24]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::HasGetShape<int>);
+// CHECK:STDERR:        ·                        ┳━━━━━━━━━━
+// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'HasGetShape' in namespace
+// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_template_constraint.carbon:[[@LINE+16]]:39
+// CHECK:STDERR: ->     │ static_assert(!Carbon::HasGetShape<int>);
+// CHECK:STDERR:        ·                                    ──╴╻
+// CHECK:STDERR:        ·                                       ┗━━┫ error: expected '(' for
+// CHECK:STDERR:        ·                                          ┃        function-style cast or type
+// CHECK:STDERR:        ·                                          ┃        construction
+// CHECK:STDERR:        ·                                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_template_constraint.carbon:[[@LINE+7]]:40
+// CHECK:STDERR: ->     │ static_assert(!Carbon::HasGetShape<int>);
+// CHECK:STDERR:        ·                                        ┳
+// CHECK:STDERR:        ·                                        ┗━━┫ error: expected expression
+// CHECK:STDERR:        ·                                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 static_assert(!Carbon::HasGetShape<int>);
 ''';
 
@@ -264,6 +296,37 @@ interface HasN {
 alias HasIntN = HasN where .N = i32;
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_constraint.carbon:[[@LINE+31]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                           ┃        `interop with unsupported type`
+// CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_constraint.carbon:[[@LINE+23]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
+// CHECK:STDERR:        ·                        ┳━━━━━━
+// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'HasIntN' in namespace
+// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_constraint.carbon:[[@LINE+15]]:35
+// CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
+// CHECK:STDERR:        ·                                ──╴╻
+// CHECK:STDERR:        ·                                   ┗━━┫ error: expected '(' for function-style
+// CHECK:STDERR:        ·                                      ┃        cast or type construction
+// CHECK:STDERR:        ·                                      ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_constraint.carbon:[[@LINE+7]]:36
+// CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
+// CHECK:STDERR:        ·                                    ┳
+// CHECK:STDERR:        ·                                    ┗━━┫ error: expected expression
+// CHECK:STDERR:        ·                                       ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 static_assert(!Carbon::HasIntN<int>);
 ''';
 

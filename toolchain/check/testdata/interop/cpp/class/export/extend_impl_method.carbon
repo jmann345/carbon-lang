@@ -577,7 +577,7 @@ interface HasGet {
   fn Get(self: Self) -> i32;
 }
 
-class C(T:! type) {
+class C(N: i32) {
   var v: i32;
   extend impl as HasGet {
     fn Get(self: Self) -> i32 { return self.v; }
@@ -585,5 +585,5 @@ class C(T:! type) {
 }
 
 inline Cpp '''
-int UseGet(Carbon::C<int> c) { return c.Get(); }
+int UseGet(Carbon::C<3> c) { return c.Get(); }
 ''';

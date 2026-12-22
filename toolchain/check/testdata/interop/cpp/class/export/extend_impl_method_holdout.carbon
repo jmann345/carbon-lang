@@ -24,6 +24,20 @@ class Val {
 }
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_forward_declared_extend_impl.carbon:[[@LINE+14]]:38
+// CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(); }
+// CHECK:STDERR:        ·                                    ─ ┳
+// CHECK:STDERR:        ·                                      ┗━━┫ error: no member named 'Get' in
+// CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_forward_declared_extend_impl.carbon:[[@LINE-12]]:3
+// CHECK:STDERR: ->     │   extend impl as HasGet;
+// CHECK:STDERR:        ·   ━━━━━━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        ·              ┗━━┫ error: impl declared but not defined [ImplMissingDefinition]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 int UseGet(Carbon::Val v) { return v.Get(); }
 ''';
 

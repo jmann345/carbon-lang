@@ -720,10 +720,11 @@ C++20 concept `IsLarge` applied to a C++ type is a compile-time `bool`, so
 `Cpp.IsLarge(Cpp.Small)` can be a generic argument
 (`toolchain/check/testdata/interop/cpp/template/concept.carbon`). Under
 C++20, a Carbon interface is a C++ concept that holds when the type implements
-it, and an alias of interfaces is the conjunction of their concepts
-(`toolchain/check/testdata/interop/cpp/template/concept_export.carbon`, F-042);
-named constraints are not exported yet (W-029); the design of both directions
-is in
+it, and an alias of interfaces or a named constraint is the conjunction of
+their concepts
+(`toolchain/check/testdata/interop/cpp/template/concept_export.carbon`, F-042,
+F-043); template constraints are not exported yet (W-029); the design of both
+directions is in
 [Template constraints](../generics/template_constraints.md#mapping-to-and-from-c20-concepts).
 Using Carbon generics from C++ is described in
 [Using Carbon from C++](#using-carbon-from-c).

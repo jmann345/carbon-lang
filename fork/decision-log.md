@@ -699,8 +699,8 @@ deliberations are archived in git history at commit `cb7821735`.
     caches a concept's satisfaction. An impl declared after that first use is
     not seen by later C++ uses, and nothing diagnoses it (pinned by
     `impl_after_first_query` in `interop/cpp/template/concept_export.carbon`).
--   Under C++17, the toolchain's default, and for named constraints, template
-    constraints (F-010i stays open), specifics of generic interfaces,
+-   Under C++17, the toolchain's default, and for template constraints
+    (F-010i stays open), specifics of generic interfaces,
     rewrites and interfaces declared in a class, C++ lookup keeps the TODO
     `interop with unsupported type`; a generic interface itself is not
     found, as today. C++ cannot yet call an interface's members (`t.Get()`).
@@ -709,3 +709,27 @@ deliberations are archived in git history at commit `cb7821735`.
     "named predicates into C++20 concepts" as a milestone
     (`docs/project/milestones.md:149` to `:150`).
 -   Prune when upstream exports interfaces to C++: adopt upstream's form.
+
+### F-043: Carbon named constraints are C++20 concepts (2026-12-22)
+
+-   Shipping default: under C++20, a non-template, non-generic named
+    constraint whose requirements are all on its own `Self` (`require impls
+    I`, `require Self impls I`, `extend require impls I`) is a C++ concept
+    `Name<T>` in the C++ namespace of its own scope
+    (`TryGetConstraintConcept` in `toolchain/check/cpp/export.cpp`, PR 180).
+    Its constraint is the conjunction of the concepts of what it requires
+    (F-042's interface concepts and other named constraints' concepts), so C++
+    orders it against them by subsumption, and satisfaction is Carbon impl
+    lookup for each interface. One with no requirement is `true`, so it holds
+    for every C++ type, even one that Carbon cannot import, for which an
+    interface's concept is false.
+-   A named constraint that requires something of another type, or has a
+    rewrite, and template and generic named constraints, keep the TODO
+    `interop with unsupported type`.
+-   An interface's own `require` declarations are not part of its concept, so
+    for `interface Z { extend require impls Y; }`, C++ does not see `Z<T>` as
+    stricter than `Y<T>`, and overloads on both are ambiguous.
+-   The fork's export design (`docs/design/generics/template_constraints.md`)
+    has no row for a non-template named constraint; this is that row.
+-   Prune when upstream exports named constraints to C++: adopt upstream's
+    form.

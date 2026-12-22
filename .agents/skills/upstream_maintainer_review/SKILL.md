@@ -270,51 +270,27 @@ and record an explicit `PASS` or `FAIL` for each:
     changed `// CHECK:` line — reject unexplained SemIR instructions or silent
     diagnostic downgrades.
 -   **Unit tests and adversarial holdout:** Verify C++ `*_test.cpp` coverage for
-    new compiler invariants. Before `PASS` on a pull request whose own changes
-    touch a file under `toolchain/` or `core/` other than documentation
-    (`*.md`), at least **one concrete adversarial holdout test** targeting the
-    trickiest edge case (nested generics, cross-file import, error recovery, or
-    non-trivial destruction) must have been run against the pull request's
-    toolchain. Proposing a test is not enough, and you never build the
-    toolchain yourself (rulebook R9). For an upstream-sync merge the own
-    changes are the resolution and the branch's own commits, (a) and (b) of
-    Step 0; when they touch no such file, the holdout section says so and
-    quotes `git show --remerge-diff --stat <merge>`. There are two sanctioned
-    ways:
-    1.  **In the pull request, over two reviews.**
-        -   _This review_ writes the test in the "Adversarial Holdout Test"
-            section: its path, its source, and for each case the behaviour the
-            design requires (what is diagnosed and where, or what the program
-            prints). For a `file_test` give the Carbon source without
-            `// CHECK:` lines: those come from `Fork CI` in `mode=autoupdate`,
-            never from you and never by hand (rulebook R3). For a conformance
-            program give the whole file with its `EXPECT-*` lines. List the
-            request as a `MAJOR` finding and return `REVISE`. The first
-            `REVISE` of a pull request whose only `BLOCKER` or `MAJOR` finding
-            is this request does not count toward the cap of rulebook R6; a
-            later request for another test is a fix round like any other.
-        -   _The author_ adds the source as given and generates the
-            `// CHECK:` lines with `mode=autoupdate`. An author who thinks a
-            required behaviour is wrong does not change the test to pass: the
-            reply says so and cites the specification. The next reviewer rules
-            on it: either the test stands as given, or the record gives the
-            corrected expectation and the author applies that.
-        -   _The next review_ finds the request in the latest earlier record
-            that made one ([REVIEWER.md](REVIEWER.md) gives the command). The
-            request is a claim like everything in an earlier record: a test
-            that targets no hard case is said to be one, and replaced.
-            Otherwise the review confirms that the source in the diff is the
-            one that was given, audits the generated `// CHECK:` lines or the
-            conformance result against the required behaviour, confirms that
-            the Bazel job is green on the reviewed head, and quotes its
-            check-run id.
-    2.  **With a toolchain someone else built from the reviewed head**, when
-        one is available to you. No `Fork CI` run publishes one today. Run
-        the test in a temporary directory outside the repository and quote
-        the command and its output.
+    new compiler invariants. On a pull request whose own changes touch a file
+    under `toolchain/` or `core/` other than documentation (`*.md`), write at
+    least **one concrete adversarial holdout test** targeting the trickiest edge
+    case (nested generics, cross-file import, error recovery, or non-trivial
+    destruction) and run it yourself on the reviewed head:
+    [REVIEWER.md](REVIEWER.md) gives the commands, which take a minute or two.
+    Quote the test, the command and the output in the holdout section.
+    -   Decide what the design requires before you run it, and cite the
+        specification for it. A test that shows something else is a finding,
+        with the test as its evidence; the author adds it with the fix.
+    -   A test that behaves as required is quoted and needs nothing from the
+        author. Never return `REVISE` only to have a test added or run.
+    -   When the build itself fails, quote its error. If the pull request
+        causes it, that is a `BLOCKER`. If the tool does, give the test as a
+        `MAJOR` finding instead: the author adds it, `Fork CI` runs it, and
+        the next review checks the result.
 
-    If neither is possible the verdict is `REVISE`, never a `PASS` with a test
-    that was not run.
+    For an upstream-sync merge the own changes are the resolution and the
+    branch's own commits, (a) and (b) of Step 0; when they touch no such file,
+    the holdout section says so and quotes
+    `git show --remerge-diff --stat <merge>`.
 
 #### C5. Harness and anti-Goodhart compliance
 
@@ -359,16 +335,21 @@ What a record covers:
     later head when the reviewed commit is an ancestor of that head and the own
     diff has the same id at both commits. The id of a commit is the first field
     that
-    `git diff $(git merge-base origin/trunk <commit>) <commit> | git patch-id --verbatim`
-    prints, with both ids computed in one clone. That comparison is the whole
-    rule: a head with the same id keeps the record and a head with another id
-    needs a new review, whichever commits lie between. An empty commit leaves
-    the id as it was. A merge of `trunk` can change it without any conflict, so
-    compute the id after a merge.
+    `git diff $(git merge-base origin/trunk <commit>) <commit> -- . ':!fork/STATUS.md' ':!fork/decision-log.md' ':!fork/gap-analysis.md' ':!fork/conformance/out/scoreboard.json' | git patch-id --verbatim`
+    prints, with both ids computed in one clone. The four records are left out
+    because several pull requests add to them at once, and a conflict there
+    changes nothing that was reviewed. That comparison is the whole rule: a head
+    with the same id keeps the record and a head with another id needs a new
+    review, whichever commits lie between. An empty commit leaves the id as it
+    was. A merge of `trunk` can change it without any conflict, so compute the
+    id after a merge.
 -   A Design Gate record covers the brief it quotes: the `## Design brief`
     section as it was when it was reviewed. A change to that section needs a
     new gate. A new head needs none, and neither does an edit of the
     description outside the section.
+
+A record is at most 800 words, a quoted brief, test and output not counted. A
+`PASS` row takes one sentence of evidence. Say what must change and why, once.
 
 Always end your review with the exact structure below. Never omit the verdict
 comment tag, the `Reviewed-Head` and `Skill-Blob` lines or the Pass 0 table.
@@ -429,13 +410,10 @@ fence that is longer than any run of backticks in the section and at least
 four backticks long. This is the design that an APPROVE approves.)
 
 ## Adversarial Holdout Test
-(Mandatory in code-review mode whenever C4 requires a holdout test. Either the
-test you ask the author to add: its path, its source and the behaviour each
-case must show. Or the test that was run: its path in the diff with the id of
-the green Bazel check run on the reviewed head, or the command and the quoted
-output of your own run. A PASS for such a diff is a valid record only when
-this section gives the test that was run: an empty section, a
-`Not applicable` line or a test that is only asked for does not make one.)
+(Mandatory in code-review mode whenever C4 requires a holdout test: its
+source, the behaviour the design requires, the command and the quoted output
+of your run. A PASS for such a diff is a valid record only when this section
+gives a test that was run on the reviewed head.)
 
 ## Measured, Not Measured, Open
 (What you ran and observed, what you could not check, and what stays open:

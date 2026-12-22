@@ -92,14 +92,36 @@ gh api repos/jmann345/carbon-lang/actions/jobs/<job id>/logs
 
 <!-- google-doc-style-resume -->
 
+For the holdout test, build the reviewed head outside the repository, with the
+script as it is on `trunk` (its header has every command). The golden tests of
+the head can be run the same way. The gate need not have finished: `Gate Result`
+holds the merge by itself.
+
+<!-- google-doc-style-ignore -->
+
+```sh
+T=$(mktemp -d)
+git worktree add --detach "$T/head" <head>
+for f in kit.py pack.py; do git show "origin/trunk:fork/devkit/$f" > "$T/$f"; done
+# Run it, or compile it to see its diagnostics.
+python3 -B "$T/kit.py" --repo "$T/head" carbon compile "$T/x.carbon" --output="$T/x.o"
+python3 -B "$T/kit.py" --repo "$T/head" carbon link "$T/x.o" --output="$T/x"
+"$T/x"
+# Or add a golden test under "$T/head" and let the compiler write its output.
+python3 -B "$T/kit.py" --repo "$T/head" update "$T/head/toolchain/check/testdata/<path>"
+git worktree remove --force "$T/head"
+```
+
+<!-- google-doc-style-resume -->
+
 Review only the commit whose SHA you report.
 
 ## What you must not do
 
 -   Never edit, create or delete a file in the repository, and never commit,
     push, or change a branch or the working tree (`git checkout`, `git switch`,
-    `git reset`, `git stash`). The input of a holdout test goes in a temporary
-    directory outside the repository.
+    `git reset`, `git stash`). Your own worktree in a temporary directory, for
+    the holdout test, is the one exception.
 -   Never post: no comment, no review, no edit of the pull request. The
     delegating agent posts.
 -   Never read a repository that the delegation message does not list as
@@ -140,5 +162,5 @@ as a pull-request comment:
 The skill's Step 3 says which verdict applies. In `code-review` mode a `PASS`
 requires every row `A1` to `A8` and every category `C1` to `C5` to be `PASS`,
 no `BLOCKER` or `MAJOR` finding, and, when the skill requires a holdout test, a
-test that was run. Never soften a verdict to fit these rules: a `REVISE` that
+test that you ran. Never soften a verdict to fit these rules: a `REVISE` that
 is true is the correct output.

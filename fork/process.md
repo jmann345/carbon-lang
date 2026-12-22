@@ -65,7 +65,8 @@ fresh-context reviewers.
     by `Fork CI`; an upstream sync needs the owner's waiver label), include
     C++ unit tests for compiler
     invariants and conformance programs (with `.diff.cpp` oracles where
-    applicable), and run non-Bazel `prek` (skipping `fix-cc-deps`,
+    applicable), run the golden tests and the conformance suite with
+    `fork/devkit/kit.py`, and run non-Bazel `prek` (skipping `fix-cc-deps`,
     `check-build-graph`, `check-bazel-mod-deps`, and `forbid-llvm-googletest`),
     `python3 -B fork/conformance/runner.py --self-test`,
     `python3 -B fork/ci/check_oracle_integrity.py --self-test`,
@@ -77,8 +78,9 @@ fresh-context reviewers.
     Result`) so GitHub-hosted `.github/workflows/fork_ci.yaml` runs `Gate
     Result` (`lint`, full Bazel tests, monotonic conformance against base
     `scoreboard.json`, diff-scoped `clangd-tidy`). If goldens need updating,
-    dispatch `Fork CI` with `mode=autoupdate`, download `autoupdate.patch`, and
-    apply it — never hand-edit `CHECK` lines. A session that cannot reach the
+    run `fork/devkit/kit.py update` — never hand-edit `CHECK` lines. Where that
+    cannot run, dispatch `Fork CI` with `mode=autoupdate` and apply its
+    `autoupdate.patch`. A session that cannot reach the
     artifact store reads the same bytes from the job log: the job prints the
     patch, and the Bazel job prints `scoreboard.json`, as gzip then base64
     between a `BEGIN` and an `END` line, with the SHA-256 of the file above
@@ -89,7 +91,9 @@ fresh-context reviewers.
     [upstream_maintainer_review](/.agents/skills/upstream_maintainer_review/SKILL.md):
     an architectural veto pass first, then the checklist, and, when the PR's own
     changes touch a file under `toolchain/` or `core/` other than documentation,
-    a holdout test that was run, not only proposed. The record starts with
+    a holdout test that it runs itself on the PR's head with
+    `fork/devkit/kit.py`. Start it as soon as the PR is ready, while the gate
+    runs. The record starts with
     `<!-- review: verdict=PASS | REVISE | SPLIT_INTO_PREREQUISITES | REDESIGN_FROM_SCRATCH -->`,
     a `Reviewed-Head:` line and a `Skill-Blob:` line. It covers the PR's own
     diff at that head, and a later head that descends from it and at which the
@@ -104,9 +108,7 @@ fresh-context reviewers.
         diff. If the PR has not converged after **2 fix rounds**, stop and
         post an `[ESCALATION - OWNER DECISION NEEDED]` comment summarizing the
         trade-off in 5 lines (and flag it in the owner's active chat or digest;
-        do not rely on `@jmann345` self-mentions). The first `REVISE` of a
-        PR whose only `BLOCKER` or `MAJOR` finding is a holdout test to add
-        is not a fix round: add the test as given and get the next review.
+        do not rely on `@jmann345` self-mentions).
     -   `SPLIT_INTO_PREREQUISITES` or `REDESIGN_FROM_SCRATCH`: the diff that
         was reviewed does not merge, and it is not patched into shape. Land
         the prerequisites the verdict names as their own PRs, or discard the
@@ -118,8 +120,9 @@ fresh-context reviewers.
     record on the PR is a `PASS` that counts ("Which `PASS` counts" below),
     merge into `trunk` with a merge commit (never squash). What a change needs
     in `fork/STATUS.md`, `fork/decision-log.md` or `fork/gap-analysis.md` goes
-    in the PR that makes it. These three files are not part of a `Touches:`
-    lock: the PR that lands second keeps both entries. No PR follows to refresh
+    in the PR that makes it. These three files and the generated
+    table of `fork/conformance/README.md` are not part of a `Touches:` lock: the
+    PR that lands second keeps both entries. No PR follows to refresh
     `fork/conformance/out/scoreboard.json`, because a program that is missing
     from it still fails the gate when it fails, unless it is a known failure:
     the biweekly digest refreshes it, and `Fork CI` fails an earlier PR that
@@ -216,6 +219,6 @@ this fork):
     not configured), and open a small PR updating
     [fork/LESSONS.md](/fork/LESSONS.md) with the distilled introspection
     takeaways (pruning stale lines to stay under 150 lines), refreshing
-    `fork/conformance/out/scoreboard.json` from the newest gate run, and
+    `fork/conformance/out/scoreboard.json` from its own gate run, and
     updating the `Last biweekly owner digest` date in
     [fork/STATUS.md](/fork/STATUS.md).

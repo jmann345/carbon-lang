@@ -14,6 +14,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Usage: python3 -B fork/devkit/kit_test.py
 
 import contextlib
+import fcntl
 import io
 import json
 import os
@@ -22,6 +23,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 import unittest
 import zipfile
@@ -270,6 +272,94 @@ class KitTest(unittest.TestCase):
         self.edit("toolchain/base/a.h", "// a\n")
         self.assertEqual(self.build(), (["a.cpp", "b.cpp"], ""))
         self.assertNotIn("abandoned", self.binary)
+
+    def stop_after(self, wanted: str) -> None:
+        """Build, and stop as soon as a step has written its output."""
+        run = kit.Workspace.run
+
+        def stopped(workspace: kit.Workspace, step: pack.Step) -> str:
+            run(workspace, step)
+            if step["out"].endswith(wanted):
+                raise KeyboardInterrupt
+            return ""
+
+        with mock.patch.object(kit.Workspace, "run", stopped):
+            with self.assertRaises(KeyboardInterrupt):
+                self.build()
+
+    def test_stop_before_the_first_record(self) -> None:
+        self.build()
+        self.edit("toolchain/base/b.cpp", "// abandoned\n")
+        self.stop_after("b.pic.o")
+        self.edit("toolchain/base/b.cpp", "// b\n")
+        self.assertEqual(self.build(), (["b.cpp"], ""))
+        self.assertNotIn("abandoned", self.binary)
+
+    def test_stop_in_the_link(self) -> None:
+        self.build()
+        self.edit("toolchain/base/b.cpp", "// abandoned\n")
+        self.stop_after(pack.BUSYBOX)
+        self.edit("toolchain/base/b.cpp", "// b\n")
+        self.build()
+        self.assertNotIn("abandoned", self.binary)
+
+    def test_interrupt_cancels_the_queue(self) -> None:
+        for n in range(40):
+            self.edit(f"toolchain/base/more{n}.cpp", "")
+        started = []
+
+        def stopped(_: kit.Workspace, step: pack.Step) -> str:
+            started.append(step["source"])
+            time.sleep(0.05)
+            raise KeyboardInterrupt
+
+        with mock.patch.object(kit.Workspace, "run", stopped):
+            with self.assertRaises(KeyboardInterrupt):
+                self.build()
+        self.assertLess(len(started), 40)
+
+    def test_edit_during_a_compile(self) -> None:
+        self.build()
+        self.edit("toolchain/base/b.cpp", "// first\n")
+        run = kit.Workspace.run
+
+        def late(workspace: kit.Workspace, step: pack.Step) -> str:
+            self.edit("toolchain/base/b.cpp", "// second\n")
+            return run(workspace, step)
+
+        with mock.patch.object(kit.Workspace, "run", late):
+            with self.assertRaisesRegex(SystemExit, "1 step"):
+                self.build()
+        self.edit("toolchain/base/b.cpp", "// first\n")
+        self.assertEqual(self.build(), (["b.cpp"], ""))
+        self.assertNotIn("second", self.binary)
+
+    def test_a_step_holds_the_lock(self) -> None:
+        with (self.root / "lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            workspace = kit.Workspace(self.repo, self.kit, lock.fileno())
+            note = self.root / "started"
+            command = ["/bin/sh", "-c", f"touch {note}; sleep 1"]
+            step = {"out": "x", "args": command, "source": "", "objects": []}
+            thread = threading.Thread(target=workspace.run, args=(step,))
+            thread.start()
+            while not note.exists():
+                time.sleep(0.01)
+        # Closed here, as when this process ends.
+        with (self.root / "lock").open("w") as other:
+            with self.assertRaises(BlockingIOError):
+                fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            thread.join()
+            fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_two_checkouts_have_two_workspaces(self) -> None:
+        self.build()
+        first = self.exec
+        other = self.root / "other"
+        shutil.copytree(self.repo, other)
+        self.repo = other
+        self.build()
+        self.assertNotEqual(self.exec, first)
 
     def test_failed_link_is_not_kept(self) -> None:
         self.edit("no-link", "")

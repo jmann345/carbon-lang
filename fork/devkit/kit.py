@@ -104,10 +104,11 @@ def fetch(repo: Path, pull: int | None) -> Path:
 class Workspace:
     """A checkout laid over a kit, with what was built from both."""
 
-    def __init__(self, repo: Path, kit: Path) -> None:
+    def __init__(self, repo: Path, kit: Path, lock: int | None = None) -> None:
         name = hashlib.sha1(f"{repo} {kit.name}".encode()).hexdigest()[:12]
         self.repo = repo
         self.kit = kit
+        self.lock = lock
         self.root = CACHE / "work" / name
         self.graph = json.loads((kit / "graph.json").read_text("utf-8"))
         self.state = self.root / "built.json"
@@ -130,8 +131,8 @@ class Workspace:
             (self.exec / INSTALL).rename(home)
             (self.exec / INSTALL).symlink_to(home)
             steps = [s for s in self.graph["steps"] if s["source"]]
-            built = {s["out"]: s["signature"] for s in steps}
-            self.state.write_text(json.dumps(built), "utf-8")
+            self.built = {s["out"]: s["signature"] for s in steps}
+            self.save()
         self.built = json.loads(self.state.read_text("utf-8"))
         self.lay_out()
         old, new = self.graph["inputs"], build_inputs(repo)
@@ -230,7 +231,7 @@ class Workspace:
         new = [
             f
             for f in sorted(set(listed) - set(self.graph["sources"]))
-            if f.startswith(("toolchain/", "common/"))
+            if f.startswith(("toolchain/", "common/", "testing/"))
             and "/testdata/" not in f
             and not re.search(r"_(test|fuzzer|benchmark)\.cpp$", f)
             and (self.exec / f).exists()
@@ -275,9 +276,24 @@ class Workspace:
         llvm = str(self.kit / "llvm")
         args = [a.replace(self.graph["llvm"], llvm) for a in step["args"]]
         done = subprocess.run(
-            args, cwd=self.exec, env=ENV, capture_output=True, text=True
+            args,
+            cwd=self.exec,
+            env=ENV,
+            capture_output=True,
+            text=True,
+            # A step that outlives this process still writes its output, so the
+            # next build has to wait for it.
+            pass_fds=() if self.lock is None else (self.lock,),
         )
         return "" if done.returncode == 0 else done.stderr or "failed"
+
+    def compile(self, step: Step, signature: str) -> str:
+        """Run a compile step; return what is wrong if it failed."""
+        error = self.run(step)
+        # The compiler read the files later than the signature did.
+        if not error and Signatures(self.exec).of(step) != signature:
+            return f"{step['source']} changed while it was compiled: try again"
+        return error
 
     def build(self, goal: str) -> None:
         """Bring a binary up to date with the checkout."""
@@ -294,16 +310,25 @@ class Workspace:
             self.built.pop(step["out"], None)
         self.save()
         with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
-            jobs = {pool.submit(self.run, s): s for s in stale}
-            for n, job in enumerate(concurrent.futures.as_completed(jobs), 1):
-                step = jobs[job]
-                print(f"[{n}/{len(stale)}] {step['source']}", file=sys.stderr)
-                if job.result():
-                    failed += 1
-                    print(job.result(), file=sys.stderr)
-                else:
-                    self.built[step["out"]] = wanted[step["out"]]
-                    self.save()
+            jobs = {
+                pool.submit(self.compile, s, wanted[s["out"]]): s for s in stale
+            }
+            done = concurrent.futures.as_completed(jobs)
+            try:
+                for n, job in enumerate(done, 1):
+                    step = jobs[job]
+                    print(
+                        f"[{n}/{len(stale)}] {step['source']}", file=sys.stderr
+                    )
+                    if job.result():
+                        failed += 1
+                        print(job.result(), file=sys.stderr)
+                    else:
+                        self.built[step["out"]] = wanted[step["out"]]
+                        self.save()
+            except BaseException:
+                pool.shutdown(cancel_futures=True)
+                raise
         link = steps[goal]
         parts = [*link["args"], *(wanted[s["out"]] for s in objects)]
         signature = hashlib.sha1("\0".join(parts).encode()).hexdigest()
@@ -362,7 +387,7 @@ def main() -> int:
     with (CACHE / "lock").open("w") as lock:
         # One build at a time: it uses every core.
         fcntl.flock(lock, fcntl.LOCK_EX)
-        workspace = Workspace(repo, fetch(repo, options.pr))
+        workspace = Workspace(repo, fetch(repo, options.pr), lock.fileno())
         if options.command in ("build", "test", "update"):
             workspace.build(FILE_TEST)
         if options.command not in ("test", "update"):

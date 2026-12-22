@@ -55,9 +55,9 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # The refresh rule holds back a pull request that changes nothing but the
 # tracked scoreboard and the records that go with it (`RECORDS`). `Fork CI`
-# fails on any failing program, and the oracle guard on a program that is
-# deleted or newly skipped, so a row that is missing from the tracked
-# scoreboard loses nothing. Such a pull request passes when
+# fails on any failing program that is not marked as a known failure, and the
+# oracle guard on a program that is deleted, newly skipped or newly marked, so a
+# row that is missing from the tracked scoreboard loses nothing. Such a pull request passes when
 #
 #   - a program that passes in the tracked scoreboard does not in the new one:
 #     the guard compares every later run with the tracked file; or
@@ -132,8 +132,9 @@ AGE_CAP_HOURS = 168
 IN_FLIGHT_CAP = 4
 # A pull request that changes nothing else is not held by the in-flight cap:
 # the records and the harness must always be repairable. The list is the
-# record files directly under `fork/`, `AGENTS.md`, and the harness files
-# that `check_oracle_integrity.py` protects outside `fork/ci/`. This file
+# record files directly under `fork/`, `AGENTS.md`, `CLAUDE.md`, the developer
+# kit, and the harness files that `check_oracle_integrity.py` protects outside
+# `fork/ci/`. This file
 # runs alone, from the base revision, and imports nothing of the repository,
 # so the list is a copy: a test holds that every path the guard protects is
 # in it.
@@ -141,6 +142,7 @@ HARNESS_FILES = frozenset(
     {
         ".github/workflows/fork_ci.yaml",
         "AGENTS.md",
+        "CLAUDE.md",
         "fork/LESSONS.md",
         "fork/ORCHESTRATION.md",
         "fork/README.md",
@@ -153,7 +155,7 @@ HARNESS_FILES = frozenset(
         "fork/rulebook.md",
     }
 )
-HARNESS_PREFIXES = ("fork/ci/", ".claude/", ".agents/")
+HARNESS_PREFIXES = ("fork/ci/", "fork/devkit/", ".claude/", ".agents/")
 # The size of a page of the GitHub API, and the largest it allows.
 PAGE_SIZE = 100
 TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"

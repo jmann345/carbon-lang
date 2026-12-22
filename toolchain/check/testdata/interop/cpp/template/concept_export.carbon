@@ -674,6 +674,52 @@ interface Holds(T: type) {
 alias HoldsInt = Holds(i32);
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+7]]:23
+// CHECK:STDERR: ->     │ static_assert(Carbon::Holds<int, int>);
+// CHECK:STDERR:        ·                       ━┳━━━
+// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'Holds' in namespace 'Carbon'
+// CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 static_assert(Carbon::Holds<int, int>);
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+39]]:23
+// CHECK:STDERR: ->     │ static_assert(Carbon::HoldsInt<int>);
+// CHECK:STDERR:        ·                       ┳
+// CHECK:STDERR:        ·                       ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                          ┃        `interop with unsupported type`
+// CHECK:STDERR:        ·                          ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE-9]]:32
+// CHECK:STDERR: ->     │ static_assert(Carbon::Holds<int, int>);
+// CHECK:STDERR:        ·                             ──╴╻
+// CHECK:STDERR:        ·                                ┗━━┫ error: expected '(' for function-style cast
+// CHECK:STDERR:        ·                                   ┃        or type construction
+// CHECK:STDERR:        ·                                   ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+23]]:23
+// CHECK:STDERR: ->     │ static_assert(Carbon::HoldsInt<int>);
+// CHECK:STDERR:        ·                       ┳━━━━━━━
+// CHECK:STDERR:        ·                       ┗━━┫ error: no member named 'HoldsInt' in namespace
+// CHECK:STDERR:        ·                          ┃        'Carbon'
+// CHECK:STDERR:        ·                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+15]]:35
+// CHECK:STDERR: ->     │ static_assert(Carbon::HoldsInt<int>);
+// CHECK:STDERR:        ·                                ──╴╻
+// CHECK:STDERR:        ·                                   ┗━━┫ error: expected '(' for function-style
+// CHECK:STDERR:        ·                                      ┃        cast or type construction
+// CHECK:STDERR:        ·                                      ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+7]]:36
+// CHECK:STDERR: ->     │ static_assert(Carbon::HoldsInt<int>);
+// CHECK:STDERR:        ·                                    ┳
+// CHECK:STDERR:        ·                                    ┗━━┫ error: expected expression
+// CHECK:STDERR:        ·                                       ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 static_assert(Carbon::HoldsInt<int>);
 ''';

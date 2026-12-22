@@ -40,15 +40,9 @@ int UseRValue() { return Carbon::Val().Get(); }
 fn Run() -> i32 {
   var v: Val = {.v = 1};
   v.Set(2);
-  // CHECK:STDERR:        ╭─┤ method.carbon:[[@LINE+8]]:10
-  // CHECK:STDERR: ->     │   return Cpp.UseLValue() + Cpp.UseConst(v) + v.Get();
-  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: name `Core.AddWith` implicitly referenced here, but not
-  // CHECK:STDERR:        ·             ┃        found
-  // CHECK:STDERR:        ·             ┃        [CoreNameNotFound]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  return Cpp.UseLValue() + Cpp.UseConst(v) + v.Get();
+  Cpp.UseLValue();
+  Cpp.UseRValue();
+  return Cpp.UseConst(v);
 }
 
 // --- fail_const_ref_method.carbon
@@ -324,14 +318,6 @@ import Cpp;
 import library "other_library_def";
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ other_library_use.carbon:[[@LINE+8]]:38
-// CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(); }
-// CHECK:STDERR:        ·                                    ─ ┳
-// CHECK:STDERR:        ·                                      ┗━━┫ error: no member named 'Get' in
-// CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Val'
-// CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 int UseGet(Carbon::Val v) { return v.Get(); }
 ''';
 

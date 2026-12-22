@@ -3116,12 +3116,12 @@ auto ExportExtendedImplMemberToCpp(Context& context,
   // impl of the member's interface. Find that impl's witness, which imports
   // the impl if the class is from another library.
   context.inst_block_stack().Push();
-  auto witnesses = LookupImplWitness(
-      context, SemIR::LocId::None, class_const_id,
-      GetInterfaceType(context, assoc_type.interface_id,
-                       SemIR::SpecificId::None)
-          .AsConstantId(),
-      /*diagnose=*/false);
+  auto witnesses =
+      LookupImplWitness(context, SemIR::LocId::None, class_const_id,
+                        GetInterfaceType(context, assoc_type.interface_id,
+                                         SemIR::SpecificId::None)
+                            .AsConstantId(),
+                        /*diagnose=*/false);
   context.inst_block_stack().PopAndDiscard();
   if (!witnesses.has_value() || witnesses.has_error_value()) {
     return nullptr;

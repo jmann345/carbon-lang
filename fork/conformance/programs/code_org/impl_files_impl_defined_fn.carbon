@@ -6,7 +6,7 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   -1
-// SKIP: needs `carbon link` to link core-library impl objects (explicit TODO in toolchain/driver/link_driver.cpp, which links only prelude objects): Core.EOF is declared in core/io.carbon and defined in core/io.impl.carbon, and this program compiles but link-fails with `ld.lld: error: undefined symbol: _CEOF.Core` on carbon_toolchain-0.0.0-0.nightly.2026.07.19.
+// KNOWN-FAIL: LINK-FAIL `carbon link` links the prelude's objects and not those of the other core library files, so `Core.EOF`, which core/io.impl.carbon defines, is an undefined symbol
 //
 // The runtime-observable slice of the Implementation files bullet: calling
 // a function whose declaration lives in an api file and whose body lives
@@ -17,7 +17,7 @@
 // `--include-carbon-core`, toolchain/driver/compile_driver.cpp), so the
 // call below type-checks today — only the impl file's *object* is missing
 // at link. Unblock: link core impl objects (or run under `carbon build` /
-// the bazel carbon_binary rule, which do link them), then drop the SKIP.
+// the bazel carbon_binary rule, which do link them).
 //
 // The feature itself works end-to-end on this exact toolchain when the
 // harness's one-file-per-program shape is lifted; verified manually

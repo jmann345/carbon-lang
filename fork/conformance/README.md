@@ -94,7 +94,7 @@ comment block:
 // EXPECT-STDOUT:              (optional; if absent, stdout is unchecked)
 //   <literal line 1>
 //   <literal line 2>
-// SKIP: <reason>              (optional; marks a not-yet-runnable program)
+// SKIP: <reason>              (optional; the runner cannot judge the program)
 // KNOWN-FAIL: <status> <reason> (optional; the program shows a defect)
 // BUILD-SCRIPT: <script> [args] (optional; an external build arbitrates instead)
 ```
@@ -117,17 +117,20 @@ comment block:
     reach it yet: a confirmed defect, or a feature that is not implemented
     (write-tests-first). `<status>` is how it fails (`COMPILE-FAIL`,
     `LINK-FAIL`, `RUN-FAIL`, `OUTPUT-MISMATCH` or `DIFF-MISMATCH`), and
-    `<reason>` says what is wrong in the toolchain. The program runs every
-    time. As long as it fails like that, its result is `KNOWN-FAIL`, which
-    fails its bullet and not the gate. When it passes, the result is
-    `UNEXPECTED-PASS`, which fails the gate until the directive is removed, so
-    the change that fixes a defect also closes its program. Adding the
-    directive to a program that had to pass, or changing its `<status>`, needs
-    an `ALLOW-ORACLE-CHANGE:` trailer. `COMPILE-FAIL` and `RUN-FAIL` do not tell
-    a crash or a timeout from an ordinary failure; the detail of the result
-    does. The program must fail in the same way every time, with and without
-    `--optimize=speed`, because `deep-verify` runs both. A defect that does not
-    is no known failure: give it a program that shows a stable part of it.
+    `<reason>` says what is wrong in the toolchain. The program runs every time.
+    As long as it fails like that, its result is `KNOWN-FAIL`, which fails its
+    bullet and not the gate. When it passes, the result is `UNEXPECTED-PASS`,
+    which fails the gate until the directive is removed, so the change that
+    fixes a defect also closes its program. Adding the directive to a program
+    that had to pass, or changing its `<status>`, needs an
+    `ALLOW-ORACLE-CHANGE:` trailer. `COMPILE-FAIL` and `RUN-FAIL` do not tell a
+    crash or a timeout from an ordinary failure; the detail of the result does.
+    The program must fail in the same way every time, with and without
+    `--optimize=speed`: the gate runs without it, `deep-verify` with it. A
+    defect that does not is no known failure: give it a program that shows a
+    stable part of it. Both runs use an optimized toolchain without LLVM's
+    assertions, so a defect that only an assertion shows belongs in a golden
+    test.
 -   `SKIP` is only for a program that the runner cannot judge: it cannot run it
     at all, or a review of documents decides its bullet and not its result. One
     that runs and fails is a `KNOWN-FAIL`.
@@ -310,7 +313,7 @@ fails if this table is stale):
 
 | Program | Bullet | Kind |
 | --- | --- | --- |
-| `code_org/impl_files_impl_defined_fn.carbon` | Code organization: Implementation files | SKIP |
+| `code_org/impl_files_impl_defined_fn.carbon` | Code organization: Implementation files | known failure |
 | `code_org/impl_files_pair_in_compile.carbon` | Code organization: Implementation files | run |
 | `code_org/import_runtime_let` | Code organization: Importing | multi-unit (2 units) |
 | `code_org/importing_core_library.carbon` | Code organization: Importing | run |
@@ -326,10 +329,12 @@ fails if this table is stale):
 | `control_flow/choice_payload_roundtrip_diff.carbon` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | differential |
 | `control_flow/conditions.carbon` | Control flow: conditions | run |
 | `control_flow/cpp_sum_type_library` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | multi-unit (2 units), differential |
+| `control_flow/if_expression_call_arms.carbon` | Control flow: conditions | known failure |
+| `control_flow/if_expression_str_and_tuple.carbon` | Control flow: conditions | known failure |
 | `control_flow/if_let_let_else.carbon` | Control flow: matching — if-let / let-else combined match+declaration | run |
 | `control_flow/loops.carbon` | Control flow: loops incl. range-based and C/C++ loop equivalents | run |
 | `control_flow/match_bool.carbon` | Control flow: matching — good switch equivalents | run |
-| `control_flow/match_core_optional_diff.carbon` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | SKIP, differential |
+| `control_flow/match_core_optional_diff.carbon` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | known failure, differential |
 | `control_flow/match_global_runtime_let.carbon` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | run |
 | `control_flow/match_guard_binding.carbon` | Control flow: matching — good switch equivalents | run |
 | `control_flow/match_guard_diff.carbon` | Control flow: matching — good switch equivalents | differential |
@@ -349,6 +354,7 @@ fails if this table is stale):
 | `control_flow/match_var_ref_binding.carbon` | Control flow: matching — good switch equivalents | run |
 | `control_flow/range_iter_diff.carbon` | Control flow: loops incl. range-based and C/C++ loop equivalents | differential |
 | `control_flow/while_let.carbon` | Control flow: matching — if-let / let-else combined match+declaration | run |
+| `control_flow/while_true_returns.carbon` | Control flow: loops incl. range-based and C/C++ loop equivalents | known failure |
 | `error_handling/control_flow_constructs.carbon` | Error handling: dedicated control flow constructs | run |
 | `error_handling/cpp_exception_catch_diff.carbon` | Error handling: C++ exception interop (-fno-except config, calling throwing C++, exporting Carbon errors as std::expected/exceptions) | differential |
 | `error_handling/cpp_exception_interop.carbon` | Error handling: C++ exception interop (-fno-except config, calling throwing C++, exporting Carbon errors as std::expected/exceptions) | run |
@@ -363,6 +369,8 @@ fails if this table is stale):
 | `error_handling/question_generic_diff.carbon` | Error handling: dedicated control flow constructs | differential |
 | `error_handling/question_generic_thread_diff.carbon` | Error handling: dedicated control flow constructs | differential |
 | `error_handling/question_propagation_diff.carbon` | Error handling: dedicated control flow constructs | differential |
+| `error_handling/result_enum_error.carbon` | Error handling: dedicated control flow constructs | known failure |
+| `error_handling/result_leading_period.carbon` | Error handling: dedicated control flow constructs | known failure |
 | `error_handling/result_prelude_diff.carbon` | Error handling: dedicated control flow constructs | differential |
 | `error_handling/run_result_failure.carbon` | Error handling: dedicated control flow constructs | run |
 | `error_handling/run_result_success.carbon` | Error handling: dedicated control flow constructs | run |
@@ -374,10 +382,17 @@ fails if this table is stale):
 | `functions/overloading_generic_class.carbon` | Functions: function overloading (Carbon-native) | run |
 | `functions/overloading_methods.carbon` | Functions: function overloading (Carbon-native) | run |
 | `functions/overloading_native.carbon` | Functions: function overloading (Carbon-native) | run |
+| `generics/call_interface.carbon` | Generics: Checked generics | known failure |
 | `generics/checked_generics.carbon` | Generics: Checked generics | run |
+| `generics/for_over_generic_array.carbon` | Generics: Checked generics | known failure |
 | `generics/generic_class.carbon` | Generics: generic functions and types | run |
+| `generics/generic_class_method_literal.carbon` | Generics: generic functions and types | known failure |
+| `generics/generic_returned_var.carbon` | Generics: generic functions and types | known failure |
+| `generics/interface_default_let.carbon` | Generics: Checked generics | known failure |
+| `generics/interface_requires_interface.carbon` | Generics: Checked generics | known failure |
 | `generics/structural_conformance.carbon` | Generics: Template-style structural conformance to nominal constraints | run |
 | `generics/structural_conformance_checked_caller.carbon` | Generics: Template-style structural conformance to nominal constraints | run |
+| `generics/template_literal_variable.carbon` | Generics: Integrated templates | known failure |
 | `generics/templates_constant_elements.carbon` | Generics: Integrated templates | run |
 | `generics/templates_constraint_lookup.carbon` | Generics: Integrated templates | run |
 | `generics/templates_deduce_class_args.carbon` | Generics: Integrated templates | run |
@@ -387,15 +402,18 @@ fails if this table is stale):
 | `generics/templates_dependent_pointer.carbon` | Generics: Integrated templates | run |
 | `generics/templates_dependent_var.carbon` | Generics: Integrated templates | run |
 | `generics/templates_for_dependent_range.carbon` | Generics: Integrated templates | run |
-| `generics/templates_match_dependent_choice.carbon` | Generics: Integrated templates | SKIP |
+| `generics/templates_match_dependent_choice.carbon` | Generics: Integrated templates | known failure |
 | `generics/templates_return_aggregates_diff.carbon` | Generics: Integrated templates | differential |
 | `generics/templates_type_param.carbon` | Generics: Integrated templates | run |
 | `generics/templates_value_param.carbon` | Generics: Integrated templates | run |
+| `generics/variadics_and_or.carbon` | Generics: Definition-checked variadics | known failure |
 | `generics/variadics_arg_order.carbon` | Generics: Definition-checked variadics | run |
 | `generics/variadics_each.carbon` | Generics: Definition-checked variadics | run |
 | `generics/variadics_empty_pack.carbon` | Generics: Definition-checked variadics | run |
+| `generics/variadics_expand_tuple.carbon` | Generics: Definition-checked variadics | known failure |
 | `generics/variadics_expansion_args.carbon` | Generics: Definition-checked variadics | run |
 | `generics/variadics_fixed_params.carbon` | Generics: Definition-checked variadics | run |
+| `generics/variadics_for_statement.carbon` | Generics: Definition-checked variadics | known failure |
 | `generics/variadics_forward.carbon` | Generics: Definition-checked variadics | run |
 | `generics/variadics_generic_element.carbon` | Generics: Definition-checked variadics | run |
 | `generics/variadics_hetero_digits_diff.carbon` | Generics: Definition-checked variadics | differential |
@@ -407,6 +425,7 @@ fails if this table is stale):
 | `generics/variadics_strcat.carbon` | Generics: Definition-checked variadics | run |
 | `generics/variadics_sum_diff.carbon` | Generics: Definition-checked variadics | differential |
 | `generics/variadics_tuple_param.carbon` | Generics: Definition-checked variadics | run |
+| `generics/where_impls_ordered.carbon` | Generics: Checked generics | known failure |
 | `interop/cpp_adl_swap_diff.carbon` | Functions: C++ interop — open overload sets as extension points (swap etc.) | differential |
 | `interop/cpp_adl_swap_extension_point.carbon` | Functions: C++ interop — open overload sets as extension points (swap etc.) | run |
 | `interop/cpp_assign_template_diff.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | differential |
@@ -414,23 +433,32 @@ fails if this table is stale):
 | `interop/cpp_atomic_carbon_class_diff.carbon` | C++ interop: threading, atomics, memory model, synchronization | differential |
 | `interop/cpp_atomic_global_counter_diff.carbon` | C++ interop: threading, atomics, memory model, synchronization | differential |
 | `interop/cpp_compat_long_adapters.carbon` | Stdlib C++ interop: transparent fundamental-type mapping | run |
-| `interop/cpp_concept_export_predicate.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | SKIP |
+| `interop/cpp_concept_export_predicate.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | known failure |
 | `interop/cpp_concept_export_satisfied.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | run |
 | `interop/cpp_concept_import_predicate.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | run |
+| `interop/cpp_const_element_operators.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | known failure |
+| `interop/cpp_const_string_to_str.carbon` | Stdlib C++ interop: transparent non-owning string mapping | known failure |
+| `interop/cpp_constexpr_object.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
 | `interop/cpp_destroys_generic_field.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
 | `interop/cpp_export_function.carbon` | Functions: C++ interop — exporting Carbon functions/methods to C++ | run |
 | `interop/cpp_export_method.carbon` | Functions: C++ interop — exporting Carbon functions/methods to C++ | run |
 | `interop/cpp_export_overload_set.carbon` | Functions: function overloading (Carbon-native) | run |
 | `interop/cpp_export_overload_set_divergence.carbon` | Functions: function overloading (Carbon-native) | run |
+| `interop/cpp_export_override_method.carbon` | Functions: C++ interop — exporting Carbon functions/methods to C++ | known failure |
 | `interop/cpp_fundamental_types.carbon` | Stdlib C++ interop: transparent fundamental-type mapping | run |
 | `interop/cpp_generic_export_deduced_builtin.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | run |
 | `interop/cpp_generic_export_interface_dispatch.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | run |
+| `interop/cpp_generic_export_method.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | known failure |
 | `interop/cpp_generic_export_nontype_class.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | run |
 | `interop/cpp_generic_export_nontype_param.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | run |
+| `interop/cpp_global_object_fields.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
+| `interop/cpp_inherited_constructor.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
 | `interop/cpp_iostream.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | run |
 | `interop/cpp_iterate_generic_adl_range.carbon` | Stdlib C++ interop: transparent iteration-abstraction mapping | run |
 | `interop/cpp_iterate_generic_member_range.carbon` | Stdlib C++ interop: transparent iteration-abstraction mapping | run |
 | `interop/cpp_iterate_sentinel_range_for.carbon` | Stdlib C++ interop: transparent iteration-abstraction mapping | run |
+| `interop/cpp_local_function_callback.carbon` | Functions: C++ interop — exporting Carbon functions/methods to C++ | known failure |
+| `interop/cpp_nullable_derived_to_base.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | known failure |
 | `interop/cpp_operator_assign_copy_move.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | run |
 | `interop/cpp_operator_export.carbon` | Type system: C++ interop — exporting Carbon operator overloads into C++ | run |
 | `interop/cpp_operator_export_compare.carbon` | Type system: C++ interop — exporting Carbon operator overloads into C++ | run |
@@ -440,14 +468,20 @@ fails if this table is stale):
 | `interop/cpp_operator_import_arithmetic.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | run |
 | `interop/cpp_operator_import_assignment.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | run |
 | `interop/cpp_operator_import_compare.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | run |
+| `interop/cpp_operator_import_dereference.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | known failure |
 | `interop/cpp_overload_set_by_type.carbon` | Functions: C++ interop — importing C++ overload sets | run |
 | `interop/cpp_overload_set_default_args.carbon` | Functions: C++ interop — importing C++ overload sets | run |
 | `interop/cpp_overload_set_literals.carbon` | Functions: C++ interop — importing C++ overload sets | run |
 | `interop/cpp_range_adl_begin_end_iterate.carbon` | Functions: C++ interop — open overload sets as extension points (swap etc.) | run |
 | `interop/cpp_range_member_begin_end_iterate.carbon` | Functions: C++ interop — open overload sets as extension points (swap etc.) | run |
+| `interop/cpp_range_unordered_containers.carbon` | Stdlib C++ interop: transparent iteration-abstraction mapping | known failure |
+| `interop/cpp_range_vector_cpp20.carbon` | Stdlib C++ interop: transparent iteration-abstraction mapping | known failure |
+| `interop/cpp_rvalue_reference_result.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | known failure |
 | `interop/cpp_span_roundtrip_diff.carbon` | Stdlib C++ interop: transparent non-owning contiguous container mapping (incl. owning->view) | differential |
 | `interop/cpp_span_view.carbon` | Stdlib C++ interop: transparent non-owning contiguous container mapping (incl. owning->view) | run |
 | `interop/cpp_span_write_through_diff.carbon` | Stdlib C++ interop: transparent non-owning contiguous container mapping (incl. owning->view) | differential |
+| `interop/cpp_std_move_call.carbon` | Generics: C++ interop — importing C++ templates, instantiating on Carbon types | known failure |
+| `interop/cpp_string_literal_argument.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | known failure |
 | `interop/cpp_structural_conformance.carbon` | Generics: Template-style structural conformance to nominal constraints | run |
 | `interop/cpp_sum_type_roundtrip_diff.carbon` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | differential |
 | `interop/cpp_template_builtins.carbon` | Generics: C++ interop — importing C++ templates, instantiating on Carbon types | run |
@@ -465,13 +499,17 @@ fails if this table is stale):
 | `interop/cpp_thread_mutex_raii.carbon` | C++ interop: threading, atomics, memory model, synchronization | run |
 | `interop/cpp_threading_atomics.carbon` | C++ interop: threading, atomics, memory model, synchronization | run |
 | `interop/cpp_type_export_carbon_class.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | run |
+| `interop/cpp_type_export_destroyed_once.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
 | `interop/cpp_type_import_class_enum.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | run |
 | `interop/cpp_var_template_runtime.carbon` | Generics: C++ interop — importing C++ templates, instantiating on Carbon types | run |
 | `interop/cpp_virtual_destructor_of_base.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | run |
 | `interop/cpp_virtual_destructor_slots.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | run |
 | `interop/cpp_virtual_new_carbon_virtual.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | run |
 | `interop/inherit_carbon_extends_cpp.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | run |
+| `interop/inherit_carbon_root_virtual_from_cpp.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | known failure |
+| `interop/inherit_cpp_abstract_base.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | known failure |
 | `interop/inherit_cpp_extends_carbon.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | run |
+| `interop/inherit_cpp_override_reference_result.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | known failure |
 | `interop/inherit_multiple_bases.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | run |
 | `interop/inherit_virtual_base.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | run |
 | `interop/inherit_virtual_base_paths.carbon` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | run |
@@ -511,6 +549,7 @@ fails if this table is stale):
 | `project/evaluator_tutorial_interop_call_carbon.carbon` | Project: basic evaluator documentation (getting started to FAQs) | run |
 | `project/evaluator_tutorial_interop_use_cpp.carbon` | Project: basic evaluator documentation (getting started to FAQs) | run |
 | `project/evaluator_tutorial_package` | Project: basic evaluator documentation (getting started to FAQs) | multi-unit (3 units) |
+| `project/most_features_auto_local.carbon` | Project: toolchain implements most 0.1 language features incl. C++ interop without undermining evaluation | known failure |
 | `project/most_features_interop_matrix.carbon` | Project: toolchain implements most 0.1 language features incl. C++ interop without undermining evaluation | run |
 | `project/most_features_language_matrix.carbon` | Project: toolchain implements most 0.1 language features incl. C++ interop without undermining evaluation | run |
 | `project/most_features_missing_match.carbon` | Project: toolchain implements most 0.1 language features incl. C++ interop without undermining evaluation | run |
@@ -520,6 +559,8 @@ fails if this table is stale):
 | `stdlib/arith_widths_diff.carbon` | Stdlib: fundamental types (bool, iN, fN) | differential |
 | `stdlib/assign_builtin_generic_diff.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | differential |
 | `stdlib/assign_with_diff.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | differential |
+| `stdlib/char_digit_from_literal.carbon` | Stdlib: fundamental types (bool, iN, fN) | known failure |
+| `stdlib/char_plus_integer_literal.carbon` | Stdlib: fundamental types (bool, iN, fN) | known failure |
 | `stdlib/conversion_interfaces.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | run |
 | `stdlib/float_mixed_operand_order.carbon` | Stdlib: fundamental types (bool, iN, fN) | run |
 | `stdlib/float_mixed_operands_diff.carbon` | Stdlib: fundamental types (bool, iN, fN) | differential |
@@ -536,6 +577,7 @@ fails if this table is stale):
 | `stdlib/optional_destroy_diff.carbon` | Stdlib: Optional | differential |
 | `stdlib/optional_destroys_tuple.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_destroys_value.carbon` | Stdlib: Optional | run |
+| `stdlib/optional_from_literal.carbon` | Stdlib: Optional | known failure |
 | `stdlib/optional_get_empty_fail_stop.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_missing_ops.carbon` | Stdlib: Optional | run |
 | `stdlib/optional_nested_pointer.carbon` | Stdlib: Optional | run |
@@ -544,6 +586,7 @@ fails if this table is stale):
 | `stdlib/optional_pointer_niche.carbon` | Stdlib: Optional | run |
 | `stdlib/pointer_eq_diff.carbon` | Stdlib: pointer types | differential |
 | `stdlib/pointers.carbon` | Stdlib: pointer types | run |
+| `stdlib/shift_count_other_type.carbon` | Stdlib: fundamental types (bool, iN, fN) | known failure |
 | `stdlib/slices_basic.carbon` | Stdlib: Slices | run |
 | `stdlib/slices_bounds_fail_stop.carbon` | Stdlib: Slices | run |
 | `stdlib/slices_heap_buf.carbon` | Stdlib: Slices | run |
@@ -554,19 +597,29 @@ fails if this table is stale):
 | `stdlib/string_missing_ops.carbon` | Stdlib: String and string-literal types | run |
 | `stdlib/string_ordering_diff.carbon` | Stdlib: String and string-literal types | differential |
 | `stdlib/string_subscripts.carbon` | Stdlib: String and string-literal types | run |
+| `stdlib/struct_copy.carbon` | Stdlib: tuple/array library parts | known failure |
+| `stdlib/struct_equality.carbon` | Stdlib: tuple/array library parts | known failure |
 | `stdlib/tuple_copy_variadic.carbon` | Stdlib: tuple/array library parts | run |
 | `stdlib/tuple_eq_diff.carbon` | Stdlib: tuple/array library parts | differential |
+| `stdlib/tuple_eq_literal.carbon` | Stdlib: tuple/array library parts | known failure |
 | `stdlib/tuple_impl_generic.carbon` | Stdlib: tuple/array library parts | run |
 | `stdlib/tuple_ordered_diff.carbon` | Stdlib: tuple/array library parts | differential |
 | `stdlib/tuples_arrays_structs.carbon` | Stdlib: tuple/array library parts | run |
+| `types/abstract_base_concrete_class.carbon` | Type system: Virtual dispatch | known failure |
+| `types/assign_from_own_elements.carbon` | Type system: User-defined types (classes) | known failure |
+| `types/choice_array_index.carbon` | Type system: Sum types (discriminated unions) | known failure |
 | `types/choice_basic.carbon` | Type system: Sum types (discriminated unions) | run |
 | `types/choice_discriminant_diff.carbon` | Type system: Sum types (discriminated unions) | differential |
 | `types/choice_generic_diff.carbon` | Type system: Sum types (discriminated unions) | differential |
 | `types/choice_generic_roundtrip.carbon` | Type system: Sum types (discriminated unions) | run |
 | `types/choice_payload_construct.carbon` | Type system: Sum types (discriminated unions) | run |
+| `types/choice_payload_tuple_and_str.carbon` | Type system: Sum types (discriminated unions) | known failure |
+| `types/choice_pointer_to_self.carbon` | Type system: Sum types (discriminated unions) | known failure |
+| `types/class_assign_destroys_old_value.carbon` | Type system: User-defined types (classes) | known failure |
 | `types/class_destroy_impl.carbon` | Type system: User-defined types (classes) | run |
 | `types/classes.carbon` | Type system: User-defined types (classes) | run |
 | `types/inheritance.carbon` | Type system: Single inheritance | run |
+| `types/operator_compound_assign_default.carbon` | Type system: Operator overloading | known failure |
 | `types/operator_overloading.carbon` | Type system: Operator overloading | run |
 | `types/operator_overloading_diff.carbon` | Type system: Operator overloading | differential |
 | `types/union_basic.carbon` | Type system: Unions (un-discriminated) + C++ union mapping | run |

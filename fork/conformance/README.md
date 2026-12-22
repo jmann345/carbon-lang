@@ -111,8 +111,8 @@ comment block:
     command line right after `compile` (before the runner's own `--output` /
     `--output-last-input-only` flags). Programs use it to pin a per-program
     compile configuration — for example `--cpp-exceptions=none` for the
-    error-handling boundary programs. A program whose flags the driver rejects
-    is an honest `COMPILE-FAIL` (write-tests-first: red until the flag lands).
+    error-handling boundary programs. A program whose flags the driver does not
+    know yet is a `KNOWN-FAIL: COMPILE-FAIL` until the flag lands.
 -   `KNOWN-FAIL` is for a program that states the right result and does not
     reach it yet: a confirmed defect, or a feature that is not implemented
     (write-tests-first). `<status>` is how it fails (`COMPILE-FAIL`,
@@ -122,10 +122,15 @@ comment block:
     fails its bullet and not the gate. When it passes, the result is
     `UNEXPECTED-PASS`, which fails the gate until the directive is removed, so
     the change that fixes a defect also closes its program. Adding the
-    directive to a program that had to pass needs an `ALLOW-ORACLE-CHANGE:`
-    trailer, like `SKIP`.
--   `SKIP` is only for a program that the runner cannot run at all. One that
-    runs and fails is a `KNOWN-FAIL`.
+    directive to a program that had to pass, or changing its `<status>`, needs
+    an `ALLOW-ORACLE-CHANGE:` trailer. `COMPILE-FAIL` and `RUN-FAIL` do not tell
+    a crash or a timeout from an ordinary failure; the detail of the result
+    does. The program must fail in the same way every time, with and without
+    `--optimize=speed`, because `deep-verify` runs both. A defect that does not
+    is no known failure: give it a program that shows a stable part of it.
+-   `SKIP` is only for a program that the runner cannot judge: it cannot run it
+    at all, or a review of documents decides its bullet and not its result. One
+    that runs and fails is a `KNOWN-FAIL`.
 -   `BUILD-SCRIPT` hands the program to an external build system's own script
     instead of the runner's compile/link/run — see "External-build programs
     (BUILD-SCRIPT)" below. The program's body must be byte-identical to a file
@@ -154,9 +159,9 @@ The convention, enforced by discovery (and therefore by `--self-test`):
     scoreboard path is the directory (for example `code_org/my_program`), and
     the generated table marks it `multi-unit (N units)`.
 -   **All directives live in `main.carbon`** (`CONFORMANCE-BULLET`,
-    `COMPILE-ARGS`, `EXPECT-*`, `SKIP` — so SKIP stays an in-file marker,
-    exactly as for single-file programs). A directive in the leading comment
-    block of any other unit is an error, not silently ignored.
+    `COMPILE-ARGS`, `EXPECT-*`, `SKIP`, `KNOWN-FAIL` — so they stay in-file
+    markers, exactly as for single-file programs). A directive in the leading
+    comment block of any other unit is an error, not silently ignored.
 -   **Compile order**: library units sorted by filename, `main.carbon` last.
     No numbering convention is needed — command-line order is immaterial to
     import resolution, because `Check::CheckParseTrees` orders units by

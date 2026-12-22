@@ -925,7 +925,8 @@ def judge_known_failure(prog, status, detail):
     if prog.known_failure is None:
         return status, detail
     if status == prog.known_failure:
-        return KNOWN_FAIL, f"{status}: {prog.known_failure_reason}"
+        reason = prog.known_failure_reason
+        return KNOWN_FAIL, f"{status}: {detail}; known: {reason}"
     if status == PASS:
         return UNEXPECTED_PASS, "it passes now: remove its KNOWN-FAIL"
     return status, f"{detail}; its KNOWN-FAIL says {prog.known_failure}"
@@ -975,6 +976,16 @@ def rollup_bullets(programs, results, all_bullets):
                 "programs": [p.rel for p in progs],
             }
     return rollup
+
+
+def done_with_known_failure(programs, bullets):
+    """Return a message for each known failure of a bullet that says DONE."""
+    return [
+        f"{prog.rel}: a known failure, but {GAP_ANALYSIS.name} says DONE for "
+        f"its bullet: {prog.bullet!r}"
+        for prog in programs
+        if prog.known_failure and bullets.get(prog.bullet) == "DONE"
+    ]
 
 
 README_PATH = SCRIPT_DIR / "README.md"
@@ -1150,6 +1161,20 @@ def discovery_self_check():
         check(
             not programs and any(message in e for e in errors),
             f"{directives!r} not rejected: {errors}",
+        )
+
+    # 2c. A bullet with a known failure is not DONE.
+    programs, _ = run_fixture(
+        {
+            "cat/known.carbon": bullet + "// KNOWN-FAIL: RUN-FAIL a defect\n",
+            "cat/passes.carbon": bullet + "fn Run() {}\n",
+        }
+    )
+    for gap_status, count in (("DONE", 1), ("PARTIAL", 0)):
+        found = done_with_known_failure(programs, {"B": gap_status})
+        check(
+            len(found) == count,
+            f"known failure of a {gap_status} bullet: {found}",
         )
 
     # 3. Directives in a library unit are rejected, not ignored.
@@ -1492,10 +1517,41 @@ def execution_self_check():
             path.write_text(text, encoding="utf-8")
 
         # --- KNOWN-FAIL, in a tree and a run of its own for each case. ---
-        for case, case_files, want_rc, want in (
-            ("known", known, 0, {KNOWN_FAIL: "the defect"}),
-            ("fixed", fixed, 1, {UNEXPECTED_PASS: "remove its KNOWN-FAIL"}),
-            ("other", other, 1, {COMPILE_FAIL: "KNOWN-FAIL says RUN-FAIL"}),
+        for case, case_files, want_rc, want_status, want_details in (
+            (
+                "known",
+                known,
+                0,
+                KNOWN_FAIL,
+                {
+                    # What was observed, and what is known about it.
+                    "known/compile.carbon": (
+                        "COMPILE-FAIL: compile exited with 1; known: the defect"
+                    ),
+                    "known/output.carbon": (
+                        "OUTPUT-MISMATCH: stdout does not match EXPECT-STDOUT; "
+                        "known: the defect"
+                    ),
+                },
+            ),
+            (
+                "fixed",
+                fixed,
+                1,
+                UNEXPECTED_PASS,
+                {"fixed/passes.carbon": "it passes now: remove its KNOWN-FAIL"},
+            ),
+            (
+                "other",
+                other,
+                1,
+                COMPILE_FAIL,
+                {
+                    "other/compile.carbon": (
+                        "compile exited with 1; its KNOWN-FAIL says RUN-FAIL"
+                    )
+                },
+            ),
         ):
             for relpath, text in case_files.items():
                 path = root / case / relpath
@@ -1507,14 +1563,13 @@ def execution_self_check():
                 rc = main([*command, "--out", str(case_out)])
             check(rc == want_rc, f"{case}: main() exited {rc}, not {want_rc}")
             board = json.loads((case_out / "scoreboard.json").read_text())
-            for entry in board["programs"]:
-                check(
-                    entry["status"] in want
-                    and want[entry["status"]] in entry["detail"],
-                    f"{entry['path']}: {entry}, expected {want}",
-                )
+            details = {e["path"]: e["detail"] for e in board["programs"]}
             check(
-                board["totals"][next(iter(want))] == len(case_files),
+                details == want_details,
+                f"{case}: details {details}, expected {want_details}",
+            )
+            check(
+                board["totals"][want_status] == len(case_files),
                 f"{case}: totals {board['totals']}",
             )
             check(
@@ -1936,6 +1991,9 @@ def self_test(programs_dir, filter_substr):
                 f"{GAP_ANALYSIS.name} table:\n  {prog.bullet!r}",
                 file=sys.stderr,
             )
+    for problem in done_with_known_failure(programs, bullets):
+        ok = False
+        print(problem, file=sys.stderr)
     # BUILD-SCRIPT programs must be byte-identical to a file their script
     # builds (the identity rule), so the promoted program proves the
     # example and not a retyped copy.

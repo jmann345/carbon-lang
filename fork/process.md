@@ -119,14 +119,14 @@ fresh-context reviewers.
     merge into `trunk` with a merge commit (never squash). What a change needs
     in `fork/STATUS.md`, `fork/decision-log.md` or `fork/gap-analysis.md` goes
     in the PR that makes it. These three files are not part of a `Touches:`
-    lock: the PR that lands second keeps both entries. No PR follows to
-    refresh `fork/conformance/out/scoreboard.json`, because a program that is
-    missing from it still fails the gate when it fails: the biweekly digest
-    refreshes it, and `Fork CI` fails an earlier PR that does nothing else. A
-    PR that withdraws, renames or removes a passing program carries the
-    refreshed file itself (from its gate run's `conformance-scoreboard`
-    artifact, with an exact-path `ALLOW-ORACLE-CHANGE:` trailer): every later
-    gate run compares against it.
+    lock: the PR that lands second keeps both entries. No PR follows to refresh
+    `fork/conformance/out/scoreboard.json`, because a program that is missing
+    from it still fails the gate when it fails, unless it is a known failure:
+    the biweekly digest refreshes it, and `Fork CI` fails an earlier PR that
+    does nothing else. A PR that withdraws, renames or removes a passing program
+    carries the refreshed file itself (from its gate run's
+    `conformance-scoreboard` artifact, with an exact-path `ALLOW-ORACLE-CHANGE:`
+    trailer): every later gate run compares against it.
 
 ## Who reviews
 

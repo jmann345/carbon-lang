@@ -130,7 +130,7 @@ def git_dir_exists(repo: Path, rev_a: str, rev_b: str, dir_prefix: str) -> bool:
 def parse_conformance_oracle(text: str) -> dict[str, object]:
     """Extracts leading conformance header directives and remaining body."""
     skip = False
-    known_failure = False
+    known_failure = ""
     expect_exit = "0"
     stdout_lines: list[str] | None = None
     build_script: str | None = None
@@ -157,7 +157,8 @@ def parse_conformance_oracle(text: str) -> dict[str, object]:
         if stripped.startswith("// SKIP:"):
             skip = True
         elif stripped.startswith("// KNOWN-FAIL:"):
-            known_failure = True
+            value = stripped[len("// KNOWN-FAIL:") :].strip()
+            known_failure = value.partition(" ")[0]
         elif stripped.startswith("// EXPECT-EXIT:"):
             expect_exit = stripped[len("// EXPECT-EXIT:") :].strip()
         elif stripped.startswith("// EXPECT-STDOUT:"):
@@ -458,6 +459,25 @@ def check_diff(
                         [new_path, path],
                         f"Added `// KNOWN-FAIL:` to a conformance program "
                         f"that had to pass: {new_path}",
+                        token_map,
+                        errors,
+                        notes,
+                    )
+                    flagged = True
+                # Which failure it is belongs to what the program expects.
+                if (
+                    old_meta["known_failure"]
+                    and new_meta["known_failure"]
+                    and old_meta["known_failure"] != new_meta["known_failure"]
+                ):
+                    record_violation(
+                        repo,
+                        mb,
+                        head,
+                        [new_path, path],
+                        f"Changed `// KNOWN-FAIL:` from "
+                        f"{old_meta['known_failure']} to "
+                        f"{new_meta['known_failure']}: {new_path}",
                         token_map,
                         errors,
                         notes,
@@ -1162,7 +1182,17 @@ def run_self_test() -> int:
         errs, _ = check_diff(repo, known_base, "HEAD")
         check_case(len(errs) == 1, f"edited expectation missed: {errs}")
 
-        # 8d. From SKIP to KNOWN-FAIL: the program runs now -> OK.
+        # 8d. Another way to fail -> MUST FAIL; another reason -> OK.
+        for old, new, count in (
+            ("RUN-FAIL", "COMPILE-FAIL", 1),
+            ("dodge", "a better reason", 0),
+        ):
+            prog.write_text(known_txt.replace(old, new), encoding="utf-8")
+            commit(f"{old} -> {new}")
+            errs, _ = check_diff(repo, known_base, "HEAD")
+            check_case(len(errs) == count, f"{old} -> {new}: {errs}")
+
+        # 8e. From SKIP to KNOWN-FAIL: the program runs now -> OK.
         prog.write_text("// SKIP: later\n" + base_prog_txt, encoding="utf-8")
         commit("a skipped program")
         skip_base = run_git(repo, "rev-parse", "HEAD").strip()

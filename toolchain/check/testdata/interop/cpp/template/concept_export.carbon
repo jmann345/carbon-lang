@@ -455,7 +455,70 @@ constraint NestedGets {
 constraint NeverDefined;
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+24]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::NestedGets<int>);
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                           ┃        `interop with unsupported type`
+// CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+16]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::NestedGets<int>);
+// CHECK:STDERR:        ·                        ┳━━━━━━━━━
+// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'NestedGets' in namespace
+// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+8]]:38
+// CHECK:STDERR: ->     │ static_assert(!Carbon::NestedGets<int>);
+// CHECK:STDERR:        ·                                   ──╴╻
+// CHECK:STDERR:        ·                                      ┗━━┫ error: expected '(' for function-style
+// CHECK:STDERR:        ·                                         ┃        cast or type construction
+// CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 static_assert(!Carbon::NestedGets<int>);
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+39]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::NeverDefined<int>);
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                           ┃        `interop with unsupported type`
+// CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE-9]]:39
+// CHECK:STDERR: ->     │ static_assert(!Carbon::NestedGets<int>);
+// CHECK:STDERR:        ·                                       ┳
+// CHECK:STDERR:        ·                                       ┗━━┫ error: expected expression
+// CHECK:STDERR:        ·                                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+24]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::NeverDefined<int>);
+// CHECK:STDERR:        ·                        ┳━━━━━━━━━━━
+// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'NeverDefined' in namespace
+// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+16]]:40
+// CHECK:STDERR: ->     │ static_assert(!Carbon::NeverDefined<int>);
+// CHECK:STDERR:        ·                                     ──╴╻
+// CHECK:STDERR:        ·                                        ┗━━┫ error: expected '(' for
+// CHECK:STDERR:        ·                                           ┃        function-style cast or type
+// CHECK:STDERR:        ·                                           ┃        construction
+// CHECK:STDERR:        ·                                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+7]]:41
+// CHECK:STDERR: ->     │ static_assert(!Carbon::NeverDefined<int>);
+// CHECK:STDERR:        ·                                         ┳
+// CHECK:STDERR:        ·                                         ┗━━┫ error: expected expression
+// CHECK:STDERR:        ·                                            ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 static_assert(!Carbon::NeverDefined<int>);
 ''';
 

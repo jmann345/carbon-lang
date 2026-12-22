@@ -56,8 +56,9 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # The refresh rule holds back a pull request that changes nothing but the
 # tracked scoreboard and the records that go with it (`RECORDS`). `Fork CI`
 # fails on any failing program that is not marked as a known failure, and the
-# oracle guard on a program that is deleted, newly skipped or newly marked, so a
-# row that is missing from the tracked scoreboard loses nothing. Such a pull request passes when
+# oracle guard on a program that is deleted, newly skipped or newly marked, so
+# a row that is missing from the tracked scoreboard loses nothing. Such a pull
+# request passes when
 #
 #   - a program that passes in the tracked scoreboard does not in the new one:
 #     the guard compares every later run with the tracked file; or

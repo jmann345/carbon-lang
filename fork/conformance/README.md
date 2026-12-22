@@ -557,6 +557,8 @@ fails if this table is stale):
 | `stdlib/char_digit_from_literal.carbon` | Stdlib: fundamental types (bool, iN, fN) | known failure |
 | `stdlib/char_plus_integer_literal.carbon` | Stdlib: fundamental types (bool, iN, fN) | known failure |
 | `stdlib/conversion_interfaces.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | run |
+| `stdlib/float_mixed_operand_order.carbon` | Stdlib: fundamental types (bool, iN, fN) | run |
+| `stdlib/float_mixed_operands_diff.carbon` | Stdlib: fundamental types (bool, iN, fN) | differential |
 | `stdlib/fundamental_types.carbon` | Stdlib: fundamental types (bool, iN, fN) | run |
 | `stdlib/iterate_interface.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | run |
 | `stdlib/operator_interfaces.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | run |

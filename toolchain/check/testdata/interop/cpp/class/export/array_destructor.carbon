@@ -10,9 +10,10 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/class/export/array_destructor.carbon
 
-// A Carbon class with an array field has a trivial destructor in C++ exactly
-// when destroying the array does nothing: the elements have no destructor, and
-// the program declares none for the array type.
+// A Carbon class with an array field has a trivial destructor in C++ only when
+// destroying the array does nothing: the elements have no destructor, and the
+// program declares none for the array type. A destructor that it declares for one
+// array type counts for every other one too, which is stricter than necessary.
 
 // --- trivial_elements.carbon
 

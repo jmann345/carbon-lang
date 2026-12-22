@@ -22,7 +22,7 @@
 // permanent negative pins). The destroy calls must stay the SAME as in the
 // B2a golden (question_generic.carbon: on every path one of each temporary
 // made so far, none that does work, no user `Destroy` impl on the propagation
-// path) — nothing in the destroy path keys on finality (plan §2.2, risk R-4).
+// path) — nothing in the destroy path keys on finality.
 
 // --- thread.carbon
 library "[[@TEST_NAME]]";

@@ -84,6 +84,23 @@ union U {
   var w: i32;
 }
 
+// --- todo_fail_tuple_destroy_impl_field.carbon
+library "[[@TEST_NAME]]";
+
+// TODO: This should be an error, as for an array type above. Only impls for
+// classes are looked for, so a destructor that the program declares for a tuple
+// or struct type is ignored here.
+class C { var n: i32; }
+
+impl (C, C) as Core.DestroyImpl {
+  fn Op(unused ref self) {}
+}
+
+union U {
+  var t: (C, C);
+  var w: i32;
+}
+
 // --- fail_choice_field.carbon
 library "[[@TEST_NAME]]";
 

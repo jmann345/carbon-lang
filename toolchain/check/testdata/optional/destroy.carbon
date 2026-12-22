@@ -107,9 +107,9 @@ union U {
 
 library "[[@TEST_NAME]]";
 
-// `Core.Optional(i32)`'s storage defines a destructor with a non-empty body, so
-// it is not `TrivialDestructor` (docs/design/classes.md), and neither is the
-// `Optional` adapter of it (fork design F-016): it is not a union field type
+// `Core.Optional(i32)`'s storage has a destructor of its own, so it has no
+// trivial destruction (docs/design/values.md, "Trivial destruction"), and
+// neither has the `Optional` adapter of it: it is not a union field type
 // (docs/design/unions.md).
 union V {
   // CHECK:STDERR:        ╭─┤ fail_union_value_field.carbon:[[@LINE+9]]:7

@@ -996,10 +996,7 @@ def bullet_problems(programs, bullets):
 
 
 def check_programs(programs_dir, filter_substr, bullets):
-    """Discover the programs and print what is wrong with their headers.
-
-    Returns the programs, and whether nothing is wrong.
-    """
+    """Return the programs, or None after printing what is wrong with them."""
     programs, errors = discover_programs(programs_dir, filter_substr)
     problems = [f"directive error: {e}" for e in errors]
     if not programs and not errors:
@@ -1007,7 +1004,7 @@ def check_programs(programs_dir, filter_substr, bullets):
     problems += bullet_problems(programs, bullets)
     for problem in problems:
         print(problem, file=sys.stderr)
-    return programs, not problems
+    return None if problems else programs
 
 
 README_PATH = SCRIPT_DIR / "README.md"
@@ -1200,7 +1197,7 @@ def discovery_self_check():
             if text is not None:
                 (Path(td) / "p.carbon").write_text(text, encoding="utf-8")
             with contextlib.redirect_stderr(io.StringIO()):
-                _, found = check_programs(Path(td), "", table)
+                found = check_programs(Path(td), "", table) is not None
         check(found == want, f"{text!r} with {table}: {found}, not {want}")
 
     # 3. Directives in a library unit are rejected, not ignored.
@@ -2002,8 +1999,9 @@ def self_test(programs_dir, filter_substr):
     if not bullets:
         print(f"error: no bullets parsed from {GAP_ANALYSIS}", file=sys.stderr)
         return 1
-    programs, programs_ok = check_programs(programs_dir, filter_substr, bullets)
-    ok = ok and programs_ok
+    programs = check_programs(programs_dir, filter_substr, bullets)
+    if programs is None:
+        return 1
     # BUILD-SCRIPT programs must be byte-identical to a file their script
     # builds (the identity rule), so the promoted program proves the
     # example and not a retyped copy.

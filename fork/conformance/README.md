@@ -325,7 +325,6 @@ fails if this table is stale):
 | `control_flow/conditions.carbon` | Control flow: conditions | run |
 | `control_flow/cpp_sum_type_library` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | multi-unit (2 units), differential |
 | `control_flow/if_expression_call_arms.carbon` | Control flow: conditions | known failure |
-| `control_flow/if_expression_literal_arms.carbon` | Control flow: conditions | known failure |
 | `control_flow/if_expression_str_and_tuple.carbon` | Control flow: conditions | known failure |
 | `control_flow/if_let_let_else.carbon` | Control flow: matching — if-let / let-else combined match+declaration | run |
 | `control_flow/loops.carbon` | Control flow: loops incl. range-based and C/C++ loop equivalents | run |

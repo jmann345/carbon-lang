@@ -14,10 +14,12 @@ concise sentences.
 ## Scoreboard
 
 **21 DONE / 34 PARTIAL / 1 MISSING / 0 DESIGN-ONLY** across 56 milestone
-bullets. The conformance suite has 313 programs: 255 pass, 55 are known failures
-and 3 are skipped. A bullet with a known failure fails, and it is not `DONE`
-here (`runner.py --self-test` checks that): 26 bullets pass, 27 fail and 3 have
-only skipped programs.
+bullets. The conformance suite has 312 programs: 255 pass, 54 are known failures
+and 3 are skipped. The table in
+[conformance/README.md](/fork/conformance/README.md) marks each known failure. A
+bullet with a known failure fails, and it is not `DONE` here (`runner.py
+--self-test` checks that): 26 bullets pass, 27 fail and 3 have only skipped
+programs.
 
 Until 2026-12-22 this page said 37 DONE, and the scoreboard had no failure,
 because the gate accepted none. 41 ordinary programs, written from the design
@@ -56,7 +58,7 @@ pages by agents that did not know the suite, then found 67 defects.
 | Functions: C++ interop — exporting Carbon functions/methods to C++ | PARTIAL | Reverse interop exports Carbon functions, methods, and statics to C++ with `linkonce_odr`/`weak_odr` thunks. Known failures: `interop/cpp_export_override_method`, `interop/cpp_local_function_callback`. |
 | Functions: C++ interop — importing C++ overload sets | DONE | Clang Sema overload resolution including default arguments and literal conversions tested in `check/cpp/`. |
 | Functions: C++ interop — open overload sets as extension points (swap etc.) | PARTIAL | ADL `begin`/`end` maps to `Core.Iterate`, and ADL `swap` returning `void` maps to `Core.Swap` (F-026). Other open overload sets, a non-`void` `swap`, and the move-exchange fallback remain unimplemented. |
-| Control flow: conditions | PARTIAL | `if`/`else` statements and expressions checked and lowered with golden and conformance coverage. Known failures: `control_flow/if_expression_call_arms`, `control_flow/if_expression_literal_arms`, `control_flow/if_expression_str_and_tuple`. |
+| Control flow: conditions | PARTIAL | `if`/`else` statements and expressions checked and lowered with golden and conformance coverage. Known failures: `control_flow/if_expression_call_arms`, `control_flow/if_expression_str_and_tuple`. |
 | Control flow: loops incl. range-based and C/C++ loop equivalents | PARTIAL | `while`, `for`-in over arrays/ranges/C++ ranges (`Core.Iterate.Next` taking `ref cursor`), `break`, and `continue` work end to end; `for` desugaring through `Core.Match` waits on `W-320`. Known failures: `control_flow/while_true_returns`. |
 | Control flow: matching — good switch equivalents | DONE | `match` supports ints, bools, choices, tuples, bindings, guards, exhaustiveness, and dead-arm checks (11/11 conformance programs PASS); fork struct-pattern layer will adopt upstream `c6b54b57e` at sync. |
 | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | PARTIAL | Choice payloads and `std::optional`/`std::variant` interop (`F-020`, `StdOptional`/`StdVariant1..8`) pass 10 conformance programs; non-trivial alternatives (`W-275`), >8 alternatives (`W-276`), and `Core.Optional` `Match` (`W-320`) remain open. |

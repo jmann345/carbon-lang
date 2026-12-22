@@ -499,6 +499,7 @@ fails if this table is stale):
 | `stdlib/assign_builtin_generic_diff.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | differential |
 | `stdlib/assign_with_diff.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | differential |
 | `stdlib/conversion_interfaces.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | run |
+| `stdlib/float_mixed_operand_order.carbon` | Stdlib: fundamental types (bool, iN, fN) | run |
 | `stdlib/float_mixed_operands_diff.carbon` | Stdlib: fundamental types (bool, iN, fN) | differential |
 | `stdlib/fundamental_types.carbon` | Stdlib: fundamental types (bool, iN, fN) | run |
 | `stdlib/iterate_interface.carbon` | Stdlib: interfaces powering language syntax (operators, conversions) | run |

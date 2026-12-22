@@ -190,10 +190,8 @@ deliberations are archived in git history at commit `cb7821735`.
     the body `"primitive_assign"` (`(ref T, T) -> ()` for a type that supports
     a primitive copy, lowered to one `store`). So each satisfies `Core.Assign`.
     Invented here: the builtin's name and one builtin for all five families
-    (after `"primitive_copy"`); `Float(N)` accepting a convertible right
-    operand, which `float.carbon` does for no other operator; `final` on the
-    same-type impls only, so a library can add `i32 as Core.AssignWith(T)` and
-    cannot change `i32 = i32`.
+    (after `"primitive_copy"`); `final` on the same-type impls only, so a
+    library can add `i32 as Core.AssignWith(T)` and cannot change `i32 = i32`.
 -   Still assigned directly: `Core.Char`, the C++-compatibility integer
     classes, the literal types and `type`; tuples, structs, choice types and
     classes without an impl, for which no accepted proposal states the rules

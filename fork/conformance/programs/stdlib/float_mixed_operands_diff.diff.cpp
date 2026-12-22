@@ -12,9 +12,7 @@ static auto PrintScaled(double x) -> void {
   std::printf("%d\n", static_cast<int>(x * 1024));
 }
 
-static auto ToFahrenheit(double celsius) -> double {
-  return celsius * 1.75 + 32;
-}
+static auto ScaleAndShift(double x) -> double { return x * 1.75 + 32; }
 
 static auto SquareRoot(double x) -> double {
   if (x <= 0) {
@@ -53,7 +51,7 @@ static auto Classify(double x) -> int {
 }
 
 auto main() -> int {
-  PrintScaled(ToFahrenheit(20.5));
+  PrintScaled(ScaleAndShift(20.5));
   PrintScaled(SquareRoot(144.0));
   PrintScaled(SquareRoot(-4.0));
   PrintScaled(Mean({1.5, 2.25, 3.0, 9.25}, 4));

@@ -48,11 +48,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'gate | deep-verify | autoupdate'
+        description: 'gate | deep-verify | autoupdate | devkit'
         required: true
         default: 'gate'
         type: choice
-        options: [gate, deep-verify, autoupdate]
+        options: [gate, deep-verify, autoupdate, devkit]
 
 permissions:
   contents: read
@@ -490,6 +490,35 @@ jobs:
           set -euo pipefail
           ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
             test //toolchain/...
+
+  devkit:
+    name: 'Developer Kit (Local Compiler)'
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'devkit'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Build setup (upstream public read-only GCS remote cache)
+        uses: ./.github/actions/build-setup-common
+        with:
+          matrix_runner: 'ubuntu-22.04'
+          remote_cache_upload: '--noremote_upload_local_results'
+
+      - name: Record the build
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: bash fork/devkit/probe.sh "$RUNNER_TEMP/probe"
+
+      - name: Upload
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: devkit-probe
+          path: ${{ runner.temp }}/probe
+          retention-days: 3
 
   autoupdate:
     name: 'Autoupdate Goldens (Patch Artifact)'

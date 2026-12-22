@@ -86,6 +86,8 @@ BUILD_INPUTS = (
     # Templates, from which the build generates C++.
     ":(glob)**/*.tpl.*",
     ":(glob)**/*.tmpl.*",
+    # The program behind the rule `configure_cmake_file`.
+    "toolchain/runtimes/*.py",
 )
 # The files whose names the kit lists, as `git` pathspecs. The build compiles
 # the names in `core/` into the toolchain.
@@ -200,7 +202,8 @@ def pack(target: Path) -> None:
     """Build the toolchain with Bazel and write the kit."""
     # CI's settings leave a file that came from the remote cache there. When
     # upstream's CI has built the same source, that is most object files.
-    bazel("build", "--remote_download_outputs=all", *TARGETS, *DATA)
+    fetch_all = "--remote_download_outputs=all"
+    bazel("--attempts=3", "build", fetch_all, *TARGETS, *DATA)
     root = Path(bazel("info", "execution_root").strip())
     steps, read = read_steps()
     clang = Path(steps[0]["args"][0])

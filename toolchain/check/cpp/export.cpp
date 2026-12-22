@@ -2837,16 +2837,15 @@ static auto CreateConcept(Context& context, SemIR::InstId inst_id,
       ast_context.getTypeDeclType(cast<clang::TypeDecl>(params->getParam(0)));
   clang::Expr* constraint = nullptr;
   if (interface_decl_id.has_value()) {
-    constraint = MakeInterfaceConstraint(context, interface_decl_id,
-                                         decl_context, identifier, param_type,
-                                         clang_loc);
+    constraint =
+        MakeInterfaceConstraint(context, interface_decl_id, decl_context,
+                                identifier, param_type, clang_loc);
   }
   for (auto* interface_concept : interfaces) {
     auto args = MakeTypeTemplateArgs(context, param_type, clang_loc);
     auto concept_id = context.clang_sema().CheckConceptTemplateId(
         clang::CXXScopeSpec(), /*TemplateKWLoc=*/clang::SourceLocation(),
-        clang::DeclarationNameInfo(interface_concept->getDeclName(),
-                                   clang_loc),
+        clang::DeclarationNameInfo(interface_concept->getDeclName(), clang_loc),
         interface_concept, interface_concept, &args);
     if (concept_id.isInvalid()) {
       return nullptr;
@@ -2884,8 +2883,7 @@ static auto GetInterfaceConcept(Context& context,
       !decl_context->isFileContext()) {
     return nullptr;
   }
-  return CreateConcept(context, decl_id, decl_context, identifier, decl_id,
-                       {});
+  return CreateConcept(context, decl_id, decl_context, identifier, decl_id, {});
 }
 
 auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,

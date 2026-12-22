@@ -5,11 +5,7 @@
 #include "toolchain/check/call.h"
 
 #include <optional>
-#include <utility>
 
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringRef.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/action.h"
 #include "toolchain/check/context.h"
@@ -19,24 +15,18 @@
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/thunk.h"
 #include "toolchain/check/deduce.h"
-#include "toolchain/check/eval.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/function.h"
-#include "toolchain/check/generic.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
-#include "toolchain/check/structural_conformance.h"
 #include "toolchain/check/thunk.h"
 #include "toolchain/check/type.h"
-#include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/entity_with_params_base.h"
-#include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
-#include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/pattern.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
@@ -51,50 +41,6 @@ enum class EntityKind : uint8_t {
   GenericNamedConstraint = 3,
 };
 }  // namespace
-
-// Diagnoses and returns false if the number of explicit arguments is outside
-// [callee_arity - arity_lower_bound_margin, callee_arity].
-static auto CheckCallArity(Context& context, SemIR::LocId loc_id,
-                           const SemIR::EntityWithParamsBase& entity,
-                           EntityKind entity_kind_for_diagnostic,
-                           SemIR::InstId self_id,
-                           llvm::ArrayRef<SemIR::InstId> arg_ids,
-                           int32_t arity_lower_bound_margin) -> bool {
-  // Check that the arity exactly matches or is the upper bound of the explicit
-  // arguments.
-  auto param_patterns =
-      context.inst_blocks().GetOrEmpty(entity.param_patterns_id);
-  size_t expected_args_size =
-      param_patterns.size() - (self_id.has_value() ? 1 : 0);
-  CARBON_CHECK(static_cast<size_t>(arity_lower_bound_margin) <=
-               expected_args_size);
-  size_t size_lower_bound =
-      expected_args_size - static_cast<size_t>(arity_lower_bound_margin);
-  if (arg_ids.size() < size_lower_bound ||
-      arg_ids.size() > expected_args_size) {
-    CARBON_DIAGNOSTIC(CallArgCountMismatch, Error,
-                      "{0} argument{0:s} passed to "
-                      "{1:=0:function|=1:generic class|=2:generic "
-                      "interface|=3:generic constraint}"
-                      " expecting {2} argument{2:s}",
-                      Diagnostics::IntAsSelect, Diagnostics::IntAsSelect,
-                      Diagnostics::IntAsSelect);
-    CARBON_DIAGNOSTIC_LABEL(
-        InCallToEntity, Info,
-        "calling {0:=0:function|=1:generic class|=2:generic "
-        "interface|=3:generic constraint}"
-        " declared here",
-        Diagnostics::IntAsSelect);
-    context.emitter()
-        .Build(loc_id, CallArgCountMismatch, arg_ids.size(),
-               static_cast<int>(entity_kind_for_diagnostic), expected_args_size)
-        .Attach(entity.latest_decl_id(), InCallToEntity,
-                static_cast<int>(entity_kind_for_diagnostic))
-        .Emit();
-    return false;
-  }
-  return true;
-}
 
 // Resolves the callee expression in a call to a specific callee, or diagnoses
 // if no specific callee can be identified. This determines any compile-time
@@ -118,8 +64,44 @@ static auto ResolveCalleeInCall(Context& context, SemIR::LocId loc_id,
                                 llvm::ArrayRef<SemIR::InstId> arg_ids,
                                 int32_t arity_lower_bound_margin = 0)
     -> std::optional<SemIR::SpecificId> {
-  if (!CheckCallArity(context, loc_id, entity, entity_kind_for_diagnostic,
-                      self_id, arg_ids, arity_lower_bound_margin)) {
+  // Check that the arity exactly matches or is the upper bound of the explicit
+  // arguments.
+  auto param_patterns =
+      context.inst_blocks().GetOrEmpty(entity.param_patterns_id);
+  size_t expected_args_size =
+      param_patterns.size() - (self_id.has_value() ? 1 : 0);
+  CARBON_CHECK(static_cast<size_t>(arity_lower_bound_margin) <=
+               expected_args_size);
+  size_t size_lower_bound =
+      expected_args_size - static_cast<size_t>(arity_lower_bound_margin);
+  if (arg_ids.size() < size_lower_bound ||
+      arg_ids.size() > expected_args_size) {
+    CARBON_DIAGNOSTIC(CallArgCountMismatch, Error,
+                      "{0} argument{0:s} passed to "
+                      "{1:=0:function|=1:generic class|=2:generic "
+                      "interface|=3:generic constraint}"
+                      " expecting {2} argument{2:s}",
+                      Diagnostics::IntAsSelect, Diagnostics::IntAsSelect,
+                      Diagnostics::IntAsSelect);
+    CARBON_DIAGNOSTIC_LABEL(
+        InCallToEntity,
+        "calling {0:=0:function|=1:generic class|=2:generic "
+        "interface|=3:generic constraint}"
+        " declared here",
+        Diagnostics::IntAsSelect);
+    auto diag = context.emitter().Build(
+        loc_id, CallArgCountMismatch, arg_ids.size(),
+        static_cast<int>(entity_kind_for_diagnostic), expected_args_size);
+    // Only attach a label when the declaration has a location distinct from
+    // the call's.
+    auto decl_loc_id =
+        context.insts().GetCanonicalLocId(entity.latest_decl_id());
+    if (decl_loc_id.has_value() &&
+        decl_loc_id != context.insts().GetCanonicalLocId(loc_id)) {
+      diag.Attach(LocIdForDiagnostics::DeclaredName(entity.latest_decl_id()),
+                  InCallToEntity, static_cast<int>(entity_kind_for_diagnostic));
+    }
+    diag.Emit();
     return std::nullopt;
   }
 
@@ -249,212 +231,6 @@ static auto BuildCalleeSpecificFunction(
   return callee_id;
 }
 
-// Requires the pointee type that a builtin call's lowering must size to be
-// complete at the call. `pointer.offset` strides by the pointee of its first
-// parameter and `heap.allocate` multiplies the count by the pointee of its
-// result's inner pointer; lowering represents an incomplete type as an opaque
-// LLVM struct with no size (`FileContext::GetTypeAndDIType`), which nothing
-// downstream can recover from. Nothing else at such a call completes the
-// pointee: a pointer type is complete without its pointee, so
-// `fn A(n: i64) -> MaybeUnformed(i32*) { return Alloc(i32, n); }` otherwise
-// never completes `i32`. For a symbolic pointee this records a
-// `RequireCompleteType` in the enclosing generic, so the requirement is
-// enforced on each specific, in the specific's file.
-static auto RequireBuiltinCallPointeeComplete(
-    Context& context, SemIR::LocId loc_id, const SemIR::Function& callee,
-    SemIR::TypeId return_type_id, SemIR::InstBlockId args_id) -> void {
-  auto pointer_type_id = SemIR::TypeId::None;
-  llvm::StringLiteral builtin_name = "";
-  switch (callee.GetBuiltinFunctionKind(context.sem_ir())) {
-    case SemIR::BuiltinFunctionKind::PointerOffset: {
-      auto arg_ids = context.inst_blocks().GetOrEmpty(args_id);
-      if (arg_ids.empty()) {
-        return;
-      }
-      pointer_type_id = context.insts().Get(arg_ids[0]).type_id();
-      builtin_name = "pointer.offset";
-      break;
-    }
-    case SemIR::BuiltinFunctionKind::HeapAllocate: {
-      // The result is `MaybeUnformed(T*)`; in the prelude an adapter class
-      // (`Core.MaybeUnformed`), so unwrap adapters first. The return type was
-      // just completed by `CheckFunctionReturnPatternType`, so the adapted
-      // type is resolved in the callee's specific.
-      auto maybe_unformed = context.types().TryGetAs<SemIR::MaybeUnformedType>(
-          context.types().GetTransitiveAdaptedType(return_type_id));
-      if (!maybe_unformed) {
-        return;
-      }
-      pointer_type_id =
-          context.types().GetTypeIdForTypeInstId(maybe_unformed->inner_id);
-      builtin_name = "heap.allocate";
-      break;
-    }
-    default:
-      return;
-  }
-  auto pointer_type =
-      context.types().TryGetAs<SemIR::PointerType>(pointer_type_id);
-  if (!pointer_type) {
-    // An earlier error, or a signature the builtin's validation rejected.
-    return;
-  }
-  auto pointee_type_id =
-      context.types().GetTypeIdForTypeInstId(pointer_type->pointee_id);
-  RequireCompleteType(context, pointee_type_id, loc_id, [&](auto& builder) {
-    CARBON_DIAGNOSTIC_CONTEXT(
-        IncompleteTypeInBuiltinCall,
-        "pointee type {0} is incomplete in call to builtin function {1}",
-        SemIR::TypeId, std::string);
-    builder.Attach(loc_id, IncompleteTypeInBuiltinCall, pointee_type_id,
-                   builtin_name.str());
-  });
-}
-
-// Returns whether `arg_id` is a pack expansion argument, `... expression`.
-static auto IsPackExpansionArg(Context& context, SemIR::InstId arg_id) -> bool {
-  return context.insts().Is<SemIR::PackExpansionExpr>(arg_id);
-}
-
-// Diagnoses a pack expansion argument for a callee without a pack expansion
-// parameter to match it.
-static auto DiagnosePackExpansionArgWithoutPackParam(Context& context,
-                                                     SemIR::InstId arg_id)
-    -> void {
-  CARBON_DIAGNOSTIC(PackExpansionArgWithoutPackParam, Error,
-                    "pack expansion argument is not matched by a pack "
-                    "expansion parameter");
-  context.emitter().Emit(arg_id, PackExpansionArgWithoutPackParam);
-}
-
-// Returns the index of the pack expansion pattern in `function`'s parameter
-// patterns, or `nullopt` if it has none. An imported pattern is found through
-// its constant value; a local pattern whose operand was diagnosed has an error
-// constant value, and is found by its kind.
-static auto FindPackExpansionParam(Context& context,
-                                   const SemIR::Function& function)
-    -> std::optional<size_t> {
-  for (auto [index, pattern_id] : llvm::enumerate(
-           context.inst_blocks().GetOrEmpty(function.param_patterns_id))) {
-    if (context.insts().Is<SemIR::PackExpansionPattern>(pattern_id)) {
-      return index;
-    }
-    auto const_inst_id =
-        context.constant_values().GetConstantInstId(pattern_id);
-    if (const_inst_id.has_value() &&
-        context.insts().Is<SemIR::PackExpansionPattern>(const_inst_id)) {
-      return index;
-    }
-  }
-  return std::nullopt;
-}
-
-// Matches a call's arguments against a variadic callee's parameters
-// (docs/design/variadics.md, "Pattern matching"). The arguments before and
-// after the pack expansion pattern match the parameters before and after it one
-// to one, and the run of arguments between them becomes the pattern's single
-// scrutinee: a `PackLiteral` of those arguments, or a forwarded pack expansion
-// argument on its own. Returns `false` after diagnosing.
-static auto GroupPackArguments(
-    Context& context, SemIR::LocId loc_id, const SemIR::Function& function,
-    SemIR::InstId self_id, llvm::ArrayRef<SemIR::InstId> arg_ids,
-    llvm::SmallVectorImpl<SemIR::InstId>& grouped_arg_ids) -> bool {
-  auto is_expansion = [&](SemIR::InstId arg_id) {
-    return IsPackExpansionArg(context, arg_id);
-  };
-  auto pack_index = FindPackExpansionParam(context, function);
-  if (!pack_index) {
-    if (const auto* it = llvm::find_if(arg_ids, is_expansion);
-        it != arg_ids.end()) {
-      DiagnosePackExpansionArgWithoutPackParam(context, *it);
-      return false;
-    }
-    grouped_arg_ids.assign(arg_ids.begin(), arg_ids.end());
-    return true;
-  }
-
-  auto param_patterns =
-      context.inst_blocks().GetOrEmpty(function.param_patterns_id);
-  // The pack's operand was diagnosed at the declaration, so the pack's arity
-  // and element type are unknown.
-  if (context.constant_values().Get(param_patterns[*pack_index]) ==
-      SemIR::ErrorInst::ConstantId) {
-    return false;
-  }
-  // A bound `self` matches the first explicit parameter. When that is not the
-  // `self` pattern, the declaration put `self` elsewhere, which was diagnosed
-  // there (`SelfNotFirstParam`, `SelfInImplicitParamList`).
-  size_t self_size = 0;
-  if (self_id.has_value()) {
-    if (!SemIR::IsSelfPattern(context.sem_ir(), param_patterns.front())) {
-      return false;
-    }
-    self_size = 1;
-  }
-  size_t num_params = param_patterns.size() - self_size;
-  size_t num_before = *pack_index - self_size;
-  size_t num_after = num_params - num_before - 1;
-  if (arg_ids.size() < num_before + num_after) {
-    CARBON_DIAGNOSTIC(CallArgCountTooFewForPack, Error,
-                      "{0} argument{0:s} passed to function expecting at "
-                      "least {1} argument{1:s}",
-                      Diagnostics::IntAsSelect, Diagnostics::IntAsSelect);
-    CARBON_DIAGNOSTIC_LABEL(InCallToVariadicFunction, Info,
-                            "calling function declared here");
-    context.emitter()
-        .Build(loc_id, CallArgCountTooFewForPack, arg_ids.size(),
-               num_before + num_after)
-        .Attach(function.latest_decl_id(), InCallToVariadicFunction)
-        .Emit();
-    return false;
-  }
-
-  // A pack expansion argument's arity is not known until monomorphization, so
-  // it cannot be split to match a parameter that is not a pack expansion
-  // (docs/design/variadics.md, "Typechecking pattern matches").
-  for (auto arg_id : llvm::concat<const SemIR::InstId>(
-           arg_ids.take_front(num_before), arg_ids.take_back(num_after))) {
-    if (is_expansion(arg_id)) {
-      CARBON_DIAGNOSTIC(PackExpansionArgForSingularParam, Error,
-                        "pack expansion argument cannot match a parameter "
-                        "that is not a pack expansion");
-      context.emitter().Emit(arg_id, PackExpansionArgForSingularParam);
-      return false;
-    }
-  }
-
-  auto pack_arg_ids = arg_ids.drop_front(num_before).drop_back(num_after);
-  auto pack_arg_id = SemIR::InstId::None;
-  if (llvm::any_of(pack_arg_ids, is_expansion)) {
-    // Merging a pack expansion argument with other arguments would deduce an
-    // arity `N + k`, and the arity has no `+` yet.
-    if (pack_arg_ids.size() != 1) {
-      context.TODO(loc_id,
-                   "pack expansion argument merged with other arguments for "
-                   "the same pack");
-      return false;
-    }
-    pack_arg_id = pack_arg_ids.front();
-  } else {
-    llvm::SmallVector<SemIR::InstId> type_inst_ids;
-    type_inst_ids.reserve(pack_arg_ids.size());
-    for (auto arg_id : pack_arg_ids) {
-      type_inst_ids.push_back(
-          context.types().GetTypeInstId(context.insts().Get(arg_id).type_id()));
-    }
-    pack_arg_id = AddInst<SemIR::PackLiteral>(
-        context,
-        pack_arg_ids.empty() ? loc_id : SemIR::LocId(pack_arg_ids.front()),
-        {.type_id = GetTupleType(context, type_inst_ids),
-         .elements_id = context.inst_blocks().Add(pack_arg_ids)});
-  }
-
-  grouped_arg_ids.assign(arg_ids.begin(), arg_ids.begin() + num_before);
-  grouped_arg_ids.push_back(pack_arg_id);
-  grouped_arg_ids.append(arg_ids.end() - num_after, arg_ids.end());
-  return true;
-}
-
 auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
                            SemIR::InstId callee_id,
                            const SemIR::CalleeFunction& callee_function,
@@ -464,37 +240,15 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
   // for the call. Also check the arity of the function against the arguments,
   // with allowance for default argument values.
   const auto& function = context.functions().Get(callee_function.function_id);
-
-  // A variadic callee matches a run of the arguments with its pack expansion
-  // pattern; group that run into the pattern's single scrutinee.
-  llvm::SmallVector<SemIR::InstId> grouped_arg_ids;
-  if (!GroupPackArguments(context, loc_id, function, callee_function.self_id,
-                          arg_ids, grouped_arg_ids)) {
-    return SemIR::ErrorInst::InstId;
-  }
-  arg_ids = grouped_arg_ids;
-  // A callee that is already a `SpecificFunction`, such as the one an exported
-  // C++ template specialization's thunk calls, keeps its specific.
-  auto callee_const_id = context.constant_values().GetConstantInstId(callee_id);
-  bool is_resolved =
-      callee_const_id.has_value() &&
-      context.insts().Is<SemIR::SpecificFunction>(callee_const_id);
-  std::optional<SemIR::SpecificId> callee_specific_id;
-  if (!is_resolved) {
-    callee_specific_id = ResolveCalleeInCall(
-        context, loc_id, function, EntityKind::Function,
-        callee_function.enclosing_specific_id, callee_function.self_id, arg_ids,
-        function.default_value_arity);
-  } else if (CheckCallArity(context, loc_id, function, EntityKind::Function,
-                            callee_function.self_id, arg_ids,
-                            function.default_value_arity)) {
-    callee_specific_id = callee_function.resolved_specific_id;
-  }
+  auto callee_specific_id = ResolveCalleeInCall(
+      context, loc_id, function, EntityKind::Function,
+      callee_function.enclosing_specific_id, callee_function.self_id, arg_ids,
+      function.default_value_arity);
   if (!callee_specific_id) {
     return SemIR::ErrorInst::InstId;
   }
 
-  if (callee_specific_id->has_value() && !is_resolved) {
+  if (callee_specific_id->has_value()) {
     callee_id = BuildCalleeSpecificFunction(context, loc_id, callee_id,
                                             callee_function.self_type_id,
                                             *callee_specific_id);
@@ -515,7 +269,7 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
                       "call to `{0}` before its return type is known",
                       SemIR::NameId);
     CARBON_DIAGNOSTIC_LABEL(
-        ReturnTypeDeducedFromDefinition, Info,
+        ReturnTypeDeducedFromDefinition,
         "return type of `{0}` is deduced from its definition", SemIR::NameId);
     context.emitter()
         .Build(loc_id, CallBeforeReturnTypeDeduced, callee.name_id)
@@ -533,9 +287,9 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
 
   auto return_arg_id = SemIR::InstId::None;
   if (callee.return_pattern_id.has_value()) {
-    Diagnostics::AnnotationScope annotate_diagnostics(
+    Diagnostics::ContextScope diagnostic_context(
         &context.emitter(), [&](auto& builder) {
-          CARBON_DIAGNOSTIC_LABEL(IncompleteReturnTypeHere, Info,
+          CARBON_DIAGNOSTIC_LABEL(IncompleteReturnTypeHere,
                                   "return type declared here");
           builder.Attach(callee.return_pattern_id, IncompleteReturnTypeHere);
         });
@@ -558,11 +312,6 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
   auto converted_args_id =
       ConvertCallArgs(context, loc_id, callee_function.self_id, arg_ids,
                       return_arg_id, callee, *callee_specific_id, is_desugared);
-  if (callee.special_function_kind ==
-      SemIR::Function::SpecialFunctionKind::Builtin) {
-    RequireBuiltinCallPointeeComplete(context, loc_id, callee, return_type_id,
-                                      converted_args_id);
-  }
   switch (callee.special_function_kind) {
     case SemIR::Function::SpecialFunctionKind::Thunk: {
       // If we're about to form a direct call to a thunk, inline it.
@@ -604,364 +353,6 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
                                         .args_id = converted_args_id});
     }
   }
-}
-
-namespace {
-// Why a candidate member of an `overload fn` set was rejected, for the
-// `OverloadCandidateRejected` note. Converted to an int for a select.
-enum class OverloadRejectReason : uint8_t {
-  Arity = 0,
-  Conversion = 1,
-  Deduction = 2,
-  ReceiverOnNonMethod = 3,
-};
-
-// The outcome of probing one candidate member.
-struct OverloadProbeResult {
-  // Why the candidate was rejected; `nullopt` if it was accepted.
-  std::optional<OverloadRejectReason> reject_reason;
-  // Whether a 0.1 gate was diagnosed, in which case the whole call is an
-  // error and no further candidate is tried.
-  bool gated = false;
-};
-}  // namespace
-
-// Returns the range of explicit argument counts a member accepts, keyed on
-// whether the call binds a receiver, exactly as `ResolveCalleeInCall` computes
-// it for the ordinary call `PerformCallToFunction` makes: from the parameter
-// count less the member's trailing parameters with default values
-// (`default_value_arity`) up to the parameter count. A call that omits
-// defaulted arguments selects the member as it would call the same function
-// alone; the commit's pattern match supplies the omitted values.
-static auto GetExplicitArityRange(Context& context,
-                                  const SemIR::Function& function,
-                                  SemIR::InstId self_id)
-    -> std::pair<size_t, size_t> {
-  auto param_patterns =
-      context.inst_blocks().GetOrEmpty(function.param_patterns_id);
-  size_t expected_args_size =
-      param_patterns.size() - (self_id.has_value() ? 1 : 0);
-  auto default_value_arity = static_cast<size_t>(function.default_value_arity);
-  if (default_value_arity > expected_args_size) {
-    // Only a bound receiver and a `self` declared in the implicit parameter
-    // list reach this: that `self` is diagnosed (`SelfInImplicitParamList`)
-    // and still found by `FindSelfPattern`, but it is not one of the explicit
-    // parameters the receiver is counted against. `ResolveCalleeInCall` would
-    // abort on this member for every argument count, so it accepts none.
-    return {1, 0};
-  }
-  return {expected_args_size - default_value_arity, expected_args_size};
-}
-
-// Returns the leaf parameter pattern of a parameter pattern, looking through
-// binding and `var` wrappers (and, for an imported member, the import refs
-// that carry its patterns), or `None` if there is none.
-static auto GetLeafParamPattern(Context& context, SemIR::InstId pattern_id)
-    -> SemIR::InstId {
-  while (true) {
-    if (auto const_inst_id =
-            context.constant_values().GetConstantInstId(pattern_id);
-        const_inst_id.has_value()) {
-      pattern_id = const_inst_id;
-    }
-    auto inst = context.insts().Get(pattern_id);
-    if (inst.Is<SemIR::AnyLeafParamPattern>()) {
-      return pattern_id;
-    }
-    if (auto binding = inst.TryAs<SemIR::WrapperBindingPattern>()) {
-      pattern_id = binding->subpattern_id;
-    } else if (auto var_pattern = inst.TryAs<SemIR::AnyVarPattern>()) {
-      pattern_id = var_pattern->subpattern_id;
-    } else {
-      return SemIR::InstId::None;
-    }
-  }
-}
-
-// The integer-literal pre-test of the overload candidate probe
-// (docs/design/functions_overloading.md, "The candidate match test"): returns
-// false when `arg_id` is an integer literal constant that does not fit
-// `param_type_id`. Constant evaluation of `int.convert_checked` diagnoses an
-// out-of-range literal unconditionally and still produces a value, so a bare
-// non-diagnosing conversion would both accept the member and diagnose; the
-// pre-test rejects the member silently instead, through the same range checks
-// the builtin uses.
-static auto IntLiteralArgFitsParam(Context& context, SemIR::InstId arg_id,
-                                   SemIR::TypeId param_type_id) -> bool {
-  auto const_inst_id = context.constant_values().GetConstantInstId(arg_id);
-  if (!const_inst_id.has_value()) {
-    return true;
-  }
-  auto int_value = context.insts().TryGetAs<SemIR::IntValue>(const_inst_id);
-  if (!int_value ||
-      !context.types().Is<SemIR::IntLiteralType>(int_value->type_id)) {
-    return true;
-  }
-  auto param_int_info = context.types().TryGetIntTypeInfo(param_type_id);
-  if (!param_int_info) {
-    return true;
-  }
-  const auto& value = context.ints().Get(int_value->int_id);
-  uint64_t width =
-      param_int_info->bit_width.has_value()
-          ? context.ints().Get(param_int_info->bit_width).getZExtValue()
-          : value.getBitWidth();
-  return IntFitsInIntType(value, param_int_info->is_signed, width);
-}
-
-// The body of `ProbeOverloadCandidate`, run inside its scratch scope: deduces a
-// generic member's arguments, then converts each supplied argument to its
-// parameter type in the resulting specific. Parameters whose arguments the call
-// omits have default values and are not probed: the commit's
-// `CallerPatternMatch` supplies their defaults.
-static auto ProbeOverloadCandidateInScratchScope(
-    Context& context, SemIR::LocId loc_id, const SemIR::Function& function,
-    SemIR::SpecificId enclosing_specific_id, SemIR::InstId self_id,
-    llvm::ArrayRef<SemIR::InstId> arg_ids) -> OverloadProbeResult {
-  auto param_pattern_ids =
-      context.inst_blocks().GetOrEmpty(function.param_patterns_id);
-  // The arity step admitted the call, so the arguments are a prefix of the
-  // parameters and every omitted parameter is one of the trailing
-  // `default_value_arity` parameters that have default values.
-  CARBON_CHECK(arg_ids.size() <= param_pattern_ids.size() &&
-               param_pattern_ids.size() - arg_ids.size() <=
-                   static_cast<size_t>(function.default_value_arity));
-  param_pattern_ids = param_pattern_ids.take_front(arg_ids.size());
-
-  OverloadProbeResult result;
-
-  // (d) A generic member (or a member of a generic class, which carries the
-  // class's bindings): non-diagnosing deduction, whose `Converted`
-  // instructions the scratch scope discards. The commit re-deduces the same
-  // arguments diagnosing; `MakeSpecific` deduplicates the specific.
-  auto specific_id = enclosing_specific_id;
-  if (function.generic_id.has_value()) {
-    specific_id = DeduceGenericCallArguments(
-        context, loc_id, function.generic_id, enclosing_specific_id,
-        function.implicit_param_patterns_id, function.param_patterns_id,
-        self_id, arg_ids.drop_front(self_id.has_value() ? 1 : 0),
-        /*diagnose=*/false);
-    if (!specific_id.has_value()) {
-      result.reject_reason = OverloadRejectReason::Deduction;
-      return result;
-    }
-  }
-
-  for (auto [index, arg_id, param_pattern_id] :
-       llvm::enumerate(arg_ids, param_pattern_ids)) {
-    if (index == 0 && self_id.has_value()) {
-      // The bound receiver.
-      continue;
-    }
-    auto param_type_id =
-        GetScrutineeTypeInSpecific(context, param_pattern_id, specific_id);
-    if (index == 0 && function.self_param_id.has_value()) {
-      // An explicit receiver for a method member reached without a bound
-      // receiver, such as `C.M(c, 1)`: argument 0 is matched against the
-      // `self` pattern, which is positionally first as `CallerPatternMatch`
-      // assumes (an imported member's `self_param_id` is a distinct import
-      // ref from the entry in its parameter block, so position, not identity,
-      // identifies it). A by-value `self` is a value conversion; a `ref self`
-      // or `addr self` receiver is a 0.1 limit
-      // (docs/design/functions_overloading.md, "0.1 limits", (xii)).
-      auto leaf_id = GetLeafParamPattern(context, param_pattern_id);
-      if (!leaf_id.has_value() ||
-          !context.insts().Is<SemIR::ValueParamPattern>(leaf_id)) {
-        context.TODO(loc_id,
-                     "explicit receiver for a `ref self`/`addr self` "
-                     "overload member");
-        result.reject_reason = OverloadRejectReason::Conversion;
-        result.gated = true;
-        return result;
-      }
-    } else if (!IntLiteralArgFitsParam(context, arg_id, param_type_id)) {
-      result.reject_reason = OverloadRejectReason::Conversion;
-      return result;
-    }
-    if (TryConvertToValueOfType(context, SemIR::LocId(arg_id), arg_id,
-                                param_type_id) == SemIR::ErrorInst::InstId) {
-      result.reject_reason = OverloadRejectReason::Conversion;
-      return result;
-    }
-  }
-  return result;
-}
-
-// Probes whether a call's arguments select `function` — deducing a generic
-// member's arguments and converting every supplied argument to the
-// corresponding parameter — without diagnosing and without leaving any
-// instruction, cleanup, or generic-region state behind. `arg_ids` is `self` (if
-// bound) followed by the explicit arguments, zipped against the function's
-// leading parameter patterns; the trailing parameters the call omits have
-// default values, which the commit's `CallerPatternMatch` supplies. A bound
-// receiver is never converted here: its presence was checked by the caller, and
-// binding it is the commit's job.
-static auto ProbeOverloadCandidate(Context& context, SemIR::LocId loc_id,
-                                   const SemIR::Function& function,
-                                   SemIR::SpecificId enclosing_specific_id,
-                                   SemIR::InstId self_id,
-                                   llvm::ArrayRef<SemIR::InstId> arg_ids)
-    -> OverloadProbeResult {
-  // Snapshot the enclosing block and the cleanup stack, then open a scratch
-  // block and a fresh generic region so that conversions the probe performs
-  // are discarded rather than added to the enclosing block or generic.
-  auto enclosing_size =
-      context.inst_block_stack().PeekCurrentBlockContents().size();
-  auto cleanup_depth = context.scope_stack().cleanup_scope_depth();
-  context.inst_block_stack().Push();
-  context.generic_region_stack().Push({.generic_id = SemIR::GenericId::None});
-
-  auto result = ProbeOverloadCandidateInScratchScope(
-      context, loc_id, function, enclosing_specific_id, self_id, arg_ids);
-
-  // Unwind on every exit path: the scratch block, the generic region, and any
-  // cleanups a materialized temporary registered during the probe (which
-  // `PopAndDiscard` does not touch and the statement's cleanup emission would
-  // otherwise `Destroy` in the enclosing block).
-  context.generic_region_stack().Pop();
-  context.inst_block_stack().PopAndDiscard();
-  context.scope_stack().DiscardCleanupsSince(cleanup_depth);
-  CARBON_CHECK(context.inst_block_stack().PeekCurrentBlockContents().size() ==
-                       enclosing_size &&
-                   context.scope_stack().cleanup_scope_depth() == cleanup_depth,
-               "Overload resolution probe leaked into the enclosing block");
-  return result;
-}
-
-// Performs a call where the callee is a Carbon `overload fn` set: resolves the
-// call to the first member, in declaration order, that accepts the arguments
-// (docs/design/functions_overloading.md, "First match in declaration order"),
-// then performs the ordinary call to that member.
-static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
-                                     const SemIR::CalleeOverloadSet& overload,
-                                     llvm::ArrayRef<SemIR::InstId> arg_ids,
-                                     bool is_desugared) -> SemIR::InstId {
-  // Erroneous arguments were diagnosed where they arose; the ordinary call
-  // path stays silent on them too.
-  if (llvm::is_contained(arg_ids, SemIR::ErrorInst::InstId)) {
-    return SemIR::ErrorInst::InstId;
-  }
-
-  // A variadic member or a pack expansion argument would need the probe to
-  // group the arguments for each member.
-  if (llvm::any_of(arg_ids, [&](SemIR::InstId arg_id) {
-        return IsPackExpansionArg(context, arg_id);
-      })) {
-    context.TODO(loc_id,
-                 "pack expansion argument in a call to an overload set");
-    return SemIR::ErrorInst::InstId;
-  }
-
-  // Resolution over template-dependent arguments happens after substitution
-  // (docs/design/functions_overloading.md, "0.1 limits", (xi)). An argument
-  // here belongs to a call that was not deferred, so a template-dependent one
-  // is not supported yet.
-  for (auto arg_id : arg_ids) {
-    auto type_dependence = context.constant_values().GetDependence(
-        context.types().GetConstantId(context.insts().Get(arg_id).type_id()));
-    auto value_dependence = context.constant_values().GetDependence(
-        context.constant_values().Get(arg_id));
-    if (type_dependence == SemIR::ConstantDependence::Template ||
-        value_dependence == SemIR::ConstantDependence::Template) {
-      context.TODO(loc_id,
-                   "overload resolution with template-dependent arguments");
-      return SemIR::ErrorInst::InstId;
-    }
-  }
-
-  // Copy what the loop needs out of the store: the commit path below may add
-  // instructions and entities.
-  const auto& overload_set =
-      context.overload_sets().Get(overload.overload_set_id);
-  auto name_id = overload_set.name_id;
-  auto member_decl_ids = overload_set.member_decl_ids;
-  auto self_id = overload.self_id;
-  llvm::ArrayRef<SemIR::InstId> self_refs = {};
-  if (self_id.has_value()) {
-    self_refs = self_id;
-  }
-  auto all_arg_ids =
-      llvm::to_vector<8>(llvm::concat<const SemIR::InstId>(self_refs, arg_ids));
-
-  llvm::SmallVector<OverloadRejectReason, 4> reject_reasons;
-  for (auto member_decl_id : member_decl_ids) {
-    auto function_id =
-        context.insts().GetAs<SemIR::FunctionDecl>(member_decl_id).function_id;
-    const auto& function = context.functions().Get(function_id);
-
-    // (a) A bound receiver needs a member with a `self` pattern. The reverse
-    // combination — a method member reached without a bound receiver — is a
-    // legal call shape (`C.M(c, 1)`), matched by the probe.
-    if (self_id.has_value() && !function.self_param_id.has_value()) {
-      reject_reasons.push_back(OverloadRejectReason::ReceiverOnNonMethod);
-      continue;
-    }
-
-    // A variadic member is not probed; see above.
-    if (FindPackExpansionParam(context, function)) {
-      context.TODO(loc_id, "variadic member of an overload set");
-      return SemIR::ErrorInst::InstId;
-    }
-
-    // (b) Arity, keyed on the call's receiver as the ordinary call path is.
-    auto [min_args, max_args] =
-        GetExplicitArityRange(context, function, self_id);
-    if (arg_ids.size() < min_args || arg_ids.size() > max_args) {
-      reject_reasons.push_back(OverloadRejectReason::Arity);
-      continue;
-    }
-
-    // (d) Deduction for a generic member and (e) the conversion probe, both
-    // inside one discard scope.
-    auto probe = ProbeOverloadCandidate(context, loc_id, function,
-                                        overload.enclosing_specific_id, self_id,
-                                        all_arg_ids);
-    if (probe.gated) {
-      return SemIR::ErrorInst::InstId;
-    }
-    if (probe.reject_reason) {
-      reject_reasons.push_back(*probe.reject_reason);
-      continue;
-    }
-
-    // Commit: name the member afresh and run the ordinary call path on it,
-    // reusing nothing the probe produced.
-    auto callee_id = BuildNameRef(context, loc_id, name_id, member_decl_id,
-                                  overload.enclosing_specific_id);
-    if (self_id.has_value()) {
-      callee_id = GetOrAddInst<SemIR::BoundMethod>(
-          context, loc_id,
-          {.type_id =
-               GetSingletonType(context, SemIR::BoundMethodType::TypeInstId),
-           .object_id = self_id,
-           .function_decl_id = callee_id});
-    }
-    return PerformCallToFunction(
-        context, loc_id, callee_id,
-        GetCalleeAsFunction(context.sem_ir(), callee_id), arg_ids,
-        is_desugared);
-  }
-
-  CARBON_DIAGNOSTIC(OverloadNoMatch, Error,
-                    "no member of overload set `{0}` accepts this call",
-                    SemIR::NameId);
-  CARBON_DIAGNOSTIC_LABEL(
-      OverloadCandidateRejected, Info,
-      "candidate {0:=0:takes a different number of arguments"
-      "|=1:has a parameter its argument cannot implicitly "
-      "convert to"
-      "|=2:has generic parameters that could not be deduced"
-      "|=3:is not an instance method, but the call provides a "
-      "receiver}",
-      Diagnostics::IntAsSelect);
-  auto builder = context.emitter().Build(loc_id, OverloadNoMatch, name_id);
-  for (auto [member_decl_id, reason] :
-       llvm::zip_equal(member_decl_ids, reject_reasons)) {
-    builder.Attach(SemIR::LocId(member_decl_id), OverloadCandidateRejected,
-                   static_cast<int>(reason));
-  }
-  builder.Emit();
-  return SemIR::ErrorInst::InstId;
 }
 
 // Determines whether a C++ template call can be performed immediately
@@ -1021,13 +412,6 @@ static auto PerformCallToNonFunction(Context& context, SemIR::LocId loc_id,
                             .is_desugared = SemIR::BoolValue::From(false)},
           SemIR::TypeInstId::None);
     }
-    case CARBON_KIND(SemIR::StructuralRequirementType requirement_type): {
-      // A requirement named with no self type that satisfies it is never
-      // called.
-      CheckCalleeIsNotStructuralRequirement(context, loc_id,
-                                            requirement_type.function_id);
-      return SemIR::ErrorInst::InstId;
-    }
     case CARBON_KIND(SemIR::ParameterizedClassType param_class): {
       return PerformCallToGenericClass(context, loc_id, param_class.class_id,
                                        param_class.enclosing_specific_id,
@@ -1058,13 +442,6 @@ static auto PerformCallToCppFunctionPointer(
     llvm::ArrayRef<SemIR::InstId> arg_ids) -> SemIR::InstId {
   auto pointer_info =
       ImportFunctionPointerInvoke(context, loc_id, fn_ptr.function_type_id);
-  if (pointer_info.decl_id == SemIR::ErrorInst::InstId) {
-    // The pointer's `__invoke` function could not be imported (diagnosed), so
-    // there is no callee to call. A fence thunk that could not be built is
-    // diagnosed in `ImportFunctionPointerInvoke` and keeps the imported
-    // `__invoke`, so the call below still diagnoses its own shape.
-    return SemIR::ErrorInst::InstId;
-  }
   SemIR::CalleeFunction callee_function = {
       .function_id = pointer_info.function_id,
       .enclosing_specific_id = SemIR::SpecificId::None,
@@ -1098,46 +475,13 @@ static auto PerformCallHelper(Context& context, SemIR::LocId loc_id,
                               SemIR::InstId callee_id,
                               llvm::ArrayRef<SemIR::InstId> arg_ids,
                               bool is_desugared) {
-  // A function's type has one value, the function (proposal 2875), so a
-  // callee of function type with no constant value, such as a template's
-  // parameter `h: G` once `G` is `<type of F>`, calls that function. The
-  // callee expression has already been evaluated; only its value is replaced.
-  if (!context.constant_values().Get(callee_id).is_constant()) {
-    auto callee_type_id = context.insts().Get(callee_id).type_id();
-    if (context.types().Is<SemIR::FunctionType>(callee_type_id)) {
-      callee_id = AddInst<SemIR::StructValue>(
-          context, loc_id,
-          {.type_id = callee_type_id,
-           .elements_id = SemIR::InstBlockId::Empty});
-    }
-  }
-
   // Try treating the callee as a function first.
   auto callee = GetCallee(context.sem_ir(), callee_id);
-
-  // Only a Carbon function, or a member of an overload set, can have a pack
-  // expansion parameter to match a pack expansion argument.
-  if (!std::holds_alternative<SemIR::CalleeFunction>(callee) &&
-      !std::holds_alternative<SemIR::CalleeOverloadSet>(callee) &&
-      !std::holds_alternative<SemIR::CalleeError>(callee)) {
-    for (auto arg_id : arg_ids) {
-      if (IsPackExpansionArg(context, arg_id)) {
-        DiagnosePackExpansionArgWithoutPackParam(context, arg_id);
-        return SemIR::ErrorInst::InstId;
-      }
-    }
-  }
-
   CARBON_KIND_SWITCH(callee) {
     case CARBON_KIND(SemIR::CalleeError _): {
       return SemIR::ErrorInst::InstId;
     }
     case CARBON_KIND(SemIR::CalleeFunction fn): {
-      // A `template constraint` requirement `fn` is never the callee itself.
-      if (!CheckCalleeIsNotStructuralRequirement(context, loc_id,
-                                                 fn.function_id)) {
-        return SemIR::ErrorInst::InstId;
-      }
       return PerformCallToFunction(context, loc_id, callee_id, fn, arg_ids,
                                    is_desugared);
     }
@@ -1154,103 +498,14 @@ static auto PerformCallHelper(Context& context, SemIR::LocId loc_id,
                                       overload.cpp_overload_set_id,
                                       overload.self_id, arg_ids, is_desugared);
     }
-    case CARBON_KIND(SemIR::CalleeOverloadSet overload): {
-      return PerformCallToOverloadSet(context, loc_id, overload, arg_ids,
-                                      is_desugared);
-    }
   }
-}
-
-// Returns whether a call argument has a symbolic type that is not
-// template-dependent, as a value `x: T` of a checked generic has, or is such a
-// type, as the `T` of `Cpp.Twice(T, x)` is. A value of a concrete type is not,
-// even when the value is symbolic, as `N` of `generic N: i32` is: its C++ type
-// is known where the generic is defined, and so is the call.
-static auto IsCheckedSymbolicCppArg(Context& context, SemIR::InstId arg_id)
-    -> bool {
-  auto type_id = context.insts().Get(arg_id).type_id();
-  if (OperandDependence(context.sem_ir(), type_id) ==
-      SemIR::ConstantDependence::Checked) {
-    return true;
-  }
-  return context.types().Is<SemIR::FacetType>(type_id) &&
-         OperandDependence(context.sem_ir(), arg_id) ==
-             SemIR::ConstantDependence::Checked;
-}
-
-// A call to an imported C++ function whose argument is a value of a symbolic
-// type that is not template-dependent, such as a checked generic's `x: T`, or
-// is such a type, as the `T` of `Cpp.Twice(T, x)`, cannot be resolved by Clang
-// until the type is known. As for a C++ template name applied to a symbolic
-// argument (`PerformCallToNonFunction`), the call is deferred as a `CallAction`
-// that each specific performs once its arguments' types are concrete
-// (`ActionIsPerformable`); a type argument is wrapped in a `TemplateInst`, as
-// there. Returns `None` if the call is not such a call.
-static auto DeferCppCallOnSymbolicArgs(Context& context, SemIR::LocId loc_id,
-                                       SemIR::InstId callee_id,
-                                       llvm::ArrayRef<SemIR::InstId> arg_ids,
-                                       bool is_desugared) -> SemIR::InstId {
-  if (llvm::none_of(arg_ids,
-                    [&](SemIR::InstId arg_id) {
-                      return IsCheckedSymbolicCppArg(context, arg_id);
-                    }) ||
-      !std::holds_alternative<SemIR::CalleeCppOverloadSet>(
-          GetCallee(context.sem_ir(), callee_id))) {
-    return SemIR::InstId::None;
-  }
-  // A form-dependent argument, such as a reference to `x:? Fm`, has no form
-  // that the call could take in a specific either, so the call is left to
-  // `PerformCallHelper`, which reports that where the call is written. So is
-  // a pack expansion argument, which a C++ function has no pack expansion
-  // parameter to match.
-  if (llvm::any_of(arg_ids, [&](SemIR::InstId arg_id) {
-        return SemIR::GetExprCategory(context.sem_ir(), arg_id) ==
-                   SemIR::ExprCategory::Dependent ||
-               IsPackExpansionArg(context, arg_id);
-      })) {
-    return SemIR::InstId::None;
-  }
-  llvm::SmallVector<SemIR::InstId> inst_ids = {callee_id};
-  for (auto arg_id : arg_ids) {
-    auto arg = context.insts().Get(arg_id);
-    if (IsCheckedSymbolicCppArg(context, arg_id) &&
-        context.constant_values().Get(arg_id).is_symbolic() &&
-        context.types().Is<SemIR::FacetType>(arg.type_id())) {
-      inst_ids.push_back(AddInst(
-          context, SemIR::LocId(arg_id),
-          SemIR::TemplateInst{.type_id = arg.type_id(), .inst_id = arg_id}));
-    } else {
-      inst_ids.push_back(arg_id);
-    }
-  }
-  return AddDependentActionSplice(
-      context, loc_id,
-      SemIR::CallAction{.type_id = SemIR::InstType::TypeId,
-                        .inst_block_id = context.inst_blocks().Add(inst_ids),
-                        .is_desugared = SemIR::BoolValue::From(is_desugared)},
-      SemIR::TypeInstId::None);
 }
 
 auto PerformCall(Context& context, SemIR::LocId loc_id, SemIR::InstId callee_id,
                  llvm::ArrayRef<SemIR::InstId> arg_ids, bool is_desugared)
     -> SemIR::InstId {
   if (IsCallPerformable(context, callee_id, arg_ids)) {
-    if (auto deferred_id = DeferCppCallOnSymbolicArgs(
-            context, loc_id, callee_id, arg_ids, is_desugared);
-        deferred_id.has_value()) {
-      return deferred_id;
-    }
     return PerformCallHelper(context, loc_id, callee_id, arg_ids, is_desugared);
-  }
-
-  // Packs are not template-dependent yet.
-  for (auto arg_id : arg_ids) {
-    if (IsPackExpansionArg(context, arg_id)) {
-      context.TODO(arg_id,
-                   "pack expansion argument in a template-dependent "
-                   "call");
-      return SemIR::ErrorInst::InstId;
-    }
   }
 
   // Pack the callee and args into an inst block. This is an optimization to

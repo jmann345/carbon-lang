@@ -107,8 +107,7 @@ provides activity metrics.
 ### Is there a demo?
 
 Yes! See the [getting started](/README.md#getting-started) tip for current
-advice. For a step-by-step guide and a tutorial, see
-[getting started](/docs/guides/getting_started.md).
+advice.
 
 ### Where should I ask questions about Carbon Language?
 
@@ -503,7 +502,7 @@ This upgrade approach stands in comparison to enforcing
 ### Where does development occur?
 
 Carbon is using GitHub for its repository and code reviews. Most non-review
-discussion occurs on our [Discord server](https://discord.gg/ZjVdShJDAs).
+discussion occurs on our [Discord server](https://discord.gg/y56KzHQPhW).
 
 If you're interested in contributing, you can find more information in our
 [Contributing file](/CONTRIBUTING.md).

@@ -410,13 +410,6 @@ constexpr BuiltinInfo PrimitiveCopy = {
     "primitive_copy",
     ValidateSignature<auto(PrimitiveCopyParamT)->PrimitiveCopyParamT>};
 
-// "primitive_assign": stores the second argument in the object that the first
-// refers to, for a type that supports primitive copy.
-constexpr BuiltinInfo PrimitiveAssign = {
-    "primitive_assign",
-    ValidateSignature<
-        auto(ByRef<PrimitiveCopyParamT>, PrimitiveCopyParamT)->NoReturn>};
-
 // Prints a single character.
 constexpr BuiltinInfo PrintChar = {
     "print.char", ValidateSignature<auto(AnySizedInt)->AnySizedInt>};
@@ -837,49 +830,12 @@ constexpr BuiltinInfo PointerIsNull = {
     "pointer.is_null",
     ValidateSignature<auto(MaybeUnformed<PointerTo<AnyType>>)->Bool>};
 
-// "pointer.eq": pointer address equality comparison.
-constexpr BuiltinInfo PointerEq = {
-    "pointer.eq", ValidateSignature<auto(PointerTo<TypeParam<0, AnyType>>,
-                                         PointerTo<TypeParam<0, AnyType>>)
-                                        ->Bool>};
-
-// "pointer.neq": pointer address non-equality comparison.
-constexpr BuiltinInfo PointerNeq = {
-    "pointer.neq", ValidateSignature<auto(PointerTo<TypeParam<0, AnyType>>,
-                                          PointerTo<TypeParam<0, AnyType>>)
-                                         ->Bool>};
-
 // "pointer.unsafe_convert": convert a pointer of one type to a pointer of a
 // different type without performing any checking that the conversion makes
 // sense.
 constexpr BuiltinInfo PointerUnsafeConvert = {
     "pointer.unsafe_convert",
     ValidateSignature<auto(PointerTo<AnyType>)->PointerTo<AnyType>>};
-
-// "pointer.offset": the address of the element `n` positions after `*p`; the
-// caller guarantees the result stays inside one allocation. Runtime-only; the
-// prelude's slice and buffer types are its only intended callers.
-constexpr BuiltinInfo PointerOffset = {
-    "pointer.offset",
-    ValidateSignature<auto(PointerTo<TypeParam<0, AnyType>>, AnySizedInt)
-                          ->PointerTo<TypeParam<0, AnyType>>>};
-
-// "fail_stop": writes the given `Core.String` message to stderr and aborts the
-// program. The call does not return; the message names the failed operation.
-constexpr BuiltinInfo FailStop = {
-    "fail_stop", ValidateSignature<auto(CoreStringType)->NoReturn>};
-
-// "heap.allocate": allocates uninitialized storage for `count` values of the
-// pointee type of the result, or a null pointer when the allocation fails. The
-// element type is a `generic` parameter of the declaration and is not a call
-// parameter.
-constexpr BuiltinInfo HeapAllocate = {
-    "heap.allocate",
-    ValidateSignature<auto(AnySizedInt)->MaybeUnformed<PointerTo<AnyType>>>};
-
-// "heap.free": releases storage obtained from "heap.allocate".
-constexpr BuiltinInfo HeapFree = {
-    "heap.free", ValidateSignature<auto(PointerTo<AnyType>)->NoReturn>};
 
 // "type.and": facet type combination.
 constexpr BuiltinInfo TypeAnd = {"type.and",
@@ -954,22 +910,30 @@ static auto IsLiteralType(const File& sem_ir, TypeId type_id) -> bool {
 // TODO: For now, we also treat builtins *returning* `Core.IntLiteral` or
 // `Core.FloatLiteral` as being compile-time-only. This is mostly done for
 // simplicity, but should probably be revisited.
-static auto AnyLiteralTypes(const File& sem_ir, llvm::ArrayRef<InstId> arg_ids,
-                            TypeId return_type_id) -> bool {
-  if (IsLiteralType(sem_ir, return_type_id)) {
+static auto AnyLiteralTypesInCall(const File& specific_ir,
+                                  SpecificId specific_id, const File& call_ir,
+                                  InstId call_id) -> bool {
+  auto [return_type_ir, return_type_id] =
+      GetTypeOfInstInSpecific(specific_ir, specific_id, call_ir, call_id);
+  if (IsLiteralType(*return_type_ir, return_type_id)) {
     return true;
   }
+  auto args_id = call_ir.insts().GetAs<Call>(call_id).args_id;
+  auto arg_ids = call_ir.inst_blocks().Get(args_id);
   for (auto arg_id : arg_ids) {
-    if (IsLiteralType(sem_ir, sem_ir.insts().Get(arg_id).type_id())) {
+    auto [type_ir, type_id] =
+        GetTypeOfInstInSpecific(specific_ir, specific_id, call_ir, arg_id);
+    if (IsLiteralType(*type_ir, type_id)) {
       return true;
     }
   }
   return false;
 }
 
-auto BuiltinFunctionKind::IsCompTimeOnly(const File& sem_ir,
-                                         llvm::ArrayRef<InstId> arg_ids,
-                                         TypeId return_type_id) const -> bool {
+auto BuiltinFunctionKind::IsCompTimeOnlyCall(const File& specific_ir,
+                                             SpecificId specific_id,
+                                             const File& call_ir,
+                                             InstId call_id) const -> bool {
   switch (*this) {
     case FloatConvertChecked:
     case IntConvertChecked:
@@ -1024,7 +988,7 @@ auto BuiltinFunctionKind::IsCompTimeOnly(const File& sem_ir,
     case IntGreaterEq:
       // Integer operations are compile-time-only if they involve literal types.
       // See AnyLiteralTypes comment for explanation.
-      return AnyLiteralTypes(sem_ir, arg_ids, return_type_id);
+      return AnyLiteralTypesInCall(specific_ir, specific_id, call_ir, call_id);
 
     case TypeAnd:
       return true;

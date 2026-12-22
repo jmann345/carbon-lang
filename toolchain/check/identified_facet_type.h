@@ -12,7 +12,6 @@
 #include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/specific_interface.h"
-#include "toolchain/sem_ir/specific_named_constraint.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Check {
@@ -158,24 +157,12 @@ struct IdentifiedFacetType {
     friend auto operator==(const Equivalent& lhs, const Equivalent& rhs)
         -> bool = default;
   };
-  // A requirement that `self_facet_value` structurally satisfies the member
-  // requirements of the `template constraint` named by `constraint`.
-  // Satisfaction is a boolean check, not a witness, so these do not
-  // contribute to the witness order.
-  struct StructuralRequirement {
-    SemIR::ConstantId self_facet_value;
-    SemIR::SpecificNamedConstraint constraint;
-
-    friend auto operator==(const StructuralRequirement& lhs,
-                           const StructuralRequirement& rhs) -> bool = default;
-  };
 
   IdentifiedFacetType(IdentifiedFacetTypeKey key, bool partially_identified,
                       llvm::ArrayRef<RequiredImpl> extends,
                       llvm::ArrayRef<RequiredImpl> self_impls,
                       llvm::ArrayRef<Rewrite> rewrites,
-                      llvm::ArrayRef<Equivalent> equivalents,
-                      llvm::ArrayRef<StructuralRequirement> structural = {});
+                      llvm::ArrayRef<Equivalent> equivalents);
 
   // The order here defines the order of impl witnesses for this facet type.
   auto required_impls() const -> llvm::ArrayRef<RequiredImpl> {
@@ -185,14 +172,6 @@ struct IdentifiedFacetType {
   auto rewrites() const -> llvm::ArrayRef<Rewrite> { return rewrites_; }
   auto equivalents() const -> llvm::ArrayRef<Equivalent> {
     return equivalents_;
-  }
-
-  // The structural requirements from `template constraint`s mentioned by the
-  // facet type, directly or through named constraints, in the order they were
-  // identified. Deduplicated.
-  auto structural_requirements() const
-      -> llvm::ArrayRef<StructuralRequirement> {
-    return structural_requirements_;
   }
 
   auto partially_identified() const -> bool {
@@ -253,10 +232,6 @@ struct IdentifiedFacetType {
   // from non-extended require decls, which are treated as being same-type
   // requirements.
   llvm::SmallVector<Equivalent> equivalents_;
-
-  // Structural requirements of template constraints.
-  // Deduplicated, in identification order.
-  llvm::SmallVector<StructuralRequirement> structural_requirements_;
 };
 
 // Helper for evaluating a part of a requirement from an IdentifiedFacetType.

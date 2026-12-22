@@ -35,7 +35,7 @@ syn keyword carbonFunctionDeclaration fn
 syn keyword carbonClassDeclaration class  nextgroup=carbonNominalType skipwhite
 syn keyword carbonClassDeclarationMod base abstract final
 syn keyword carbonClassMethodDeclaration fn destroy
-syn keyword carbonClassMethodDeclarationMod private virtual abstract protected impl overload
+syn keyword carbonClassMethodDeclarationMod private virtual abstract protected impl
 syn keyword carbonAliasDeclaration alias nextgroup=carbonNominalType skipwhite
 syn keyword carbonInterfaceDeclaration interface nextgroup=carbonNominalType skipwhite
 syn keyword carbonConstraintDeclaration constraint nextgroup=carbonNominalType skipwhite
@@ -44,7 +44,6 @@ syn keyword carbonOtherDeclaration adapt match_first observe require
 syn keyword carbonDeclarationMod const eval export extend extern generic
 syn keyword carbonDeclarationMod musteval override partial ref runtime unsafe
 syn keyword carbonDeclarationMod unused val
-syn keyword carbonUnionDeclaration union nextgroup=carbonNominalType skipwhite
 syn keyword carbonPackageDeclaration package nextgroup=carbonIdentifier skipwhite
 syn keyword carbonLibraryDeclaration library nextgroup=carbonStringLiteral skipwhite
 
@@ -103,7 +102,6 @@ hi def link carbonConstraintDeclaration carbonDeclaration
 hi def link carbonChoiceDeclaration carbonDeclaration
 hi def link carbonOtherDeclaration carbonDeclaration
 hi def link carbonDeclarationMod carbonDeclaration
-hi def link carbonUnionDeclaration carbonDeclaration
 hi def link carbonPackageDeclaration Include
 hi def link carbonLibraryDeclaration Include
 hi def link carbonDeclaration Structure

@@ -5,6 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_THUNK_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_THUNK_H_
 
+#include "clang/AST/ASTContext.h"
 #include "clang/AST/DeclarationName.h"
 #include "clang/AST/TypeBase.h"
 #include "toolchain/check/context.h"
@@ -163,22 +164,10 @@ struct CppCalleeFunctionInfo {
   bool has_simple_return_type;
 };
 
-// Returns whether, with C++ exceptions enabled, a callee of function type
-// `function_type` is potentially throwing, so that its calls must cross the
-// language boundary through a fenced thunk
-// (docs/design/error_handling.md#the-fenced-boundary-terminate-semantics).
-// `decl_or_null` is the callee's declaration when it has one (a C++ function
-// pointer callee has none): an unevaluated exception specification is
-// resolved through it; without a declaration an unresolved specification is
-// conservatively potentially-throwing.
-auto IsCppThunkFenceRequired(Context& context,
-                             const clang::FunctionProtoType* function_type,
-                             const clang::FunctionDecl* decl_or_null) -> bool;
-
-// The declaration form of `IsCppThunkFenceRequired`, for callers that hold a
-// `clang::FunctionDecl*` (`PerformCppThunkCall`, `ImportFunctionDecl`).
-auto IsCppThunkFenceRequired(Context& context, const clang::FunctionDecl* decl)
-    -> bool;
+// Whether a C++ type has the same ABI when passed by value in Carbon.
+// Only pointers and 32- or 64-bit builtin integers are considered.
+auto IsSimpleCppValueAbiType(clang::ASTContext& ast_context,
+                             clang::QualType type) -> bool;
 
 // Returns whether the given C++ imported function requires a C++ thunk to be
 // used to call it. A C++ thunk is required for functions whose ABI uses any
@@ -193,35 +182,11 @@ auto IsCppThunkRequired(Context& context,
 auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info)
     -> clang::FunctionDecl*;
 
-// Given a callee function, builds the CATCHING C++ thunk for it
-// (docs/design/error_handling.md, "Catching imports"):
-// a `noexcept` thunk that calls the callee inside `try`, stores the return
-// value through an out-pointer, and on `catch (...)` stores the primary
-// exception object pointer through a trailing `void**` out-parameter,
-// returning the `int` discriminant 0 (Success) or 1 (Failure). Returns
-// `nullptr` on failure.
-auto BuildCppCatchingThunk(Context& context,
-                           const SemIR::Function& callee_function)
-    -> clang::FunctionDecl*;
-
-// Returns the imported declaration of the catching thunk for
-// `callee_function_id`, building and importing it on first use and caching it
-// per file. On failure, diagnoses the fail-closed `Unsupported: catching thunk`
-// TODO and returns `None`; the caller then uses the FENCED thunk.
-auto GetOrBuildCppCatchingThunkDecl(Context& context, SemIR::LocId loc_id,
-                                    SemIR::FunctionId callee_function_id)
-    -> SemIR::InstId;
-
 // Builds a call to a thunk function that forwards a call argument list built
 // for `callee_function_id` to a call to `thunk_callee_id`, for use when
 // building a call from a C++ thunk to its target. This is like `PerformCall`,
 // except that it takes a list of call arguments for `callee_function_id`, not a
 // syntactic argument list.
-//
-// When the call is the direct operand of a postfix `?`, the callee is
-// fence-required, and its mapped return type does not implement `Core.Try`,
-// the call is emitted through the CATCHING thunk instead and has type
-// `Core.Result(S, Cpp.Exception)`.
 auto PerformCppThunkCall(Context& context, SemIR::LocId loc_id,
                          SemIR::FunctionId callee_function_id,
                          llvm::ArrayRef<SemIR::InstId> callee_arg_ids,

@@ -6,7 +6,10 @@ package Core library "prelude/iterate";
 
 export import library "prelude/copy";
 export import library "prelude/destroy";
-export import library "prelude/types";
+export import library "prelude/types/array";
+export import library "prelude/types/int";
+export import library "prelude/types/int_literal";
+export import library "prelude/types/optional";
 export import library "prelude/operators";
 
 interface Iterate {
@@ -78,21 +81,5 @@ impl forall [T: CppRange where .ValueType impls Copy]
       return var;
     }
     return Optional(ElementType).None();
-  }
-}
-
-// `final`, as `Slice(T)`'s `IndirectIndexWith(i64)` impl is: a generic body
-// iterating a `Slice(T)` gets `T`, not `Slice(T).(Iterate.ElementType)`.
-final impl forall [T: Copy & Destroy]
-    Slice(T) as Iterate
-    where .ElementType = T and .CursorType = i64 {
-  fn NewCursor(unused self) -> i64 { return 0; }
-  fn Next(self, ref cursor: i64) -> Optional(T) {
-    if (cursor < self.Size()) {
-      ++cursor;
-      return Optional(T).Some(self.Get(cursor - 1));
-    } else {
-      return Optional(T).None();
-    }
   }
 }

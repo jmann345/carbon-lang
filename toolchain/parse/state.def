@@ -238,7 +238,7 @@ CARBON_PARSE_STATE_VARIANTS3(BraceExprFinish, Type, Value, Unknown)
 //
 // F( <...>
 //  ^
-//   1. TupleLiteralElement
+//   1. Expr
 //   2. TupleLiteralElementFinish
 //   3. CallExprFinish
 CARBON_PARSE_STATE(CallExpr)
@@ -430,10 +430,6 @@ CARBON_PARSE_STATE(DeclNameAndParamsAfterParams)
 // ^~~~~~~
 //   1. ObserveAfterIntroducer
 //
-// union <...>
-// ^~~~~
-//   1. TypeAfterIntroducerAsUnion
-//
 // var <...>      (variant is Regular)
 // ^~~
 //   1. VarAsRegular
@@ -445,7 +441,7 @@ CARBON_PARSE_STATE(DeclNameAndParamsAfterParams)
 // <???> ;
 // ^~~~~~~
 //   (state done)
-CARBON_PARSE_STATE_VARIANTS4(Decl, Class, Interface, Regular, Union)
+CARBON_PARSE_STATE_VARIANTS3(Decl, Class, Interface, Regular)
 
 // Handles processing of a declaration scope, which contains a sequence of
 // declarations.
@@ -458,10 +454,10 @@ CARBON_PARSE_STATE_VARIANTS4(Decl, Class, Interface, Regular, Union)
 //
 //  <...>
 // ^
-//   1. DeclAs(Class|Interface|Regular|Union)
-//   2. DeclScopeLoopAs(Class|Interface|Regular|Union)
+//   1. DeclAs(Class|Interface|Regular)
+//   2. DeclScopeLoopAs(Class|Interface|Regular)
 //
-CARBON_PARSE_STATE_VARIANTS4(DeclScopeLoop, Class, Interface, Regular, Union)
+CARBON_PARSE_STATE_VARIANTS3(DeclScopeLoop, Class, Interface, Regular)
 
 // Handles processing of an inline declaration.
 //
@@ -608,10 +604,6 @@ CARBON_PARSE_STATE(ExprInPostfix)
 //     ^
 //   1. IndexExprStart
 //   2. ExprInPostfixLoop
-//
-// expr ? <...>
-//     ^
-//   1. ExprInPostfixLoop
 //
 //  <...>
 // ^
@@ -1095,13 +1087,6 @@ CARBON_PARSE_STATE(AliasFinish)
 //   2. PatternListElementCheckForDefaultValue
 //   2. PatternListElementFinishAs(Tuple|Struct|Explicit|Implicit)
 //
-//  ... <...> (variant is Tuple, Explicit or Implicit)
-// ^~~
-//   1. Pattern
-//   2. PackExpansionPatternFinish
-//   3. PatternListElementCheckForDefaultValue
-//   4. PatternListElementFinishAs(Tuple|Explicit|Implicit)
-//
 //  .foo = <...> (variant is Struct)
 // ^
 //   1. PeriodAsStruct
@@ -1115,13 +1100,6 @@ CARBON_PARSE_STATE(AliasFinish)
 //  2. PatternListElementFinishAsStruct
 CARBON_PARSE_STATE_VARIANTS4(PatternListElement, Tuple, Struct, Explicit,
                              Implicit)
-
-// Handles a pack expansion pattern list element after its body.
-//
-// ... <...>
-//          ^
-//   (state done)
-CARBON_PARSE_STATE(PackExpansionPatternFinish)
 
 // Some pattern list elements support optional default value expressions,
 // this state checks for the `=` and if present parses it before moving on
@@ -1283,19 +1261,6 @@ CARBON_PARSE_STATE_VARIANTS3(ParenCondition, If, While, Match)
 //   (state done)
 CARBON_PARSE_STATE_VARIANTS3(ParenConditionFinish, If, While, Match)
 
-// Handles a pattern condition after its pattern: adds the VariablePattern
-// wrapper for the `var` spelling, then the `=` and the initializer.
-//
-// if/while ( let <...> = <...>
-//                    ^
-//   1. Expr
-//   2. ParenConditionFinishAs(If|While)
-//
-// if/while ( let <...> <???>
-//                    ^
-//   2. ParenConditionFinishAs(If|While)   (state done, error)
-CARBON_PARSE_STATE(PatternConditionAfterPattern)
-
 // Handles compound member access `(` after `->` or `.`
 //
 // ( <...> )
@@ -1322,12 +1287,6 @@ CARBON_PARSE_STATE(OnlyParenExprFinish)
 //   1. Expr
 //   2. ExprAfterOpenParenFinish
 //   3. ParenExprFinish             (SPECIAL: may be replaced)
-//
-// ( ... <...> )
-// ^
-//   1. TupleLiteralElement
-//   2. TupleLiteralElementFinish
-//   3. TupleLiteralFinish
 CARBON_PARSE_STATE(ParenExpr)
 
 // Handles the `)` of a tuple literal.
@@ -1346,7 +1305,7 @@ CARBON_PARSE_STATE(TupleLiteralFinish)
 //
 // ( <...> , <...> )
 //         ^
-//   1. TupleLiteralElement
+//   1. Expr
 //   2. TupleLiteralElementFinish
 //   SPECIAL: parent becomes TupleLiteralFinish
 //
@@ -1364,33 +1323,13 @@ CARBON_PARSE_STATE(ExprAfterOpenParenFinish)
 //
 // ( <...> , <...> )
 //         ^
-//   1. TupleLiteralElement
+//   1. Expr
 //   2. TupleLiteralElementFinish
 //
 // ( <...> )
 //        ^
 //   (state done)
 CARBON_PARSE_STATE(TupleLiteralElementFinish)
-
-// Handles an element of a tuple literal or call argument list, which may be
-// a pack expansion.
-//
-// ... <...>
-// ^~~
-//   1. Expr
-//   2. PackExpansionExprFinish
-//
-// <...>
-// ^
-//   1. Expr
-CARBON_PARSE_STATE(TupleLiteralElement)
-
-// Handles a pack expansion tuple literal element after its body.
-//
-// ... <...>
-//          ^
-//   (state done)
-CARBON_PARSE_STATE(PackExpansionExprFinish)
 
 // Handles the `)` of a parenthesized single expression.
 //
@@ -1737,35 +1676,35 @@ CARBON_PARSE_STATE(StatementWhileBlockFinish)
 
 // Handles parsing after the declaration scope of a type.
 //
-// class/impl/interface/constraint/union <...> { <...> }
-//                                                     ^
+// class/impl/interface/constraint <...> { <...> }
+//                                               ^
 //   (state done)
-CARBON_PARSE_STATE_VARIANTS5(DeclDefinitionFinish, Class, Impl, Interface,
-                             NamedConstraint, Union)
+CARBON_PARSE_STATE_VARIANTS4(DeclDefinitionFinish, Class, Impl, Interface,
+                             NamedConstraint)
 
 // Handles processing of a type after its introducer.
 //
-// class/interface/constraint/union <...>
-//                                 ^
+// class/interface/constraint <...>
+//                           ^
 //   1. DeclNameAndParams
-//   2. DeclOrDefinitionAs(Class|Interface|NamedConstraint|Union)
-CARBON_PARSE_STATE_VARIANTS4(TypeAfterIntroducer, Class, Interface,
-                             NamedConstraint, Union)
+//   2. DeclOrDefinitionAs(Class|Interface|NamedConstraint)
+CARBON_PARSE_STATE_VARIANTS3(TypeAfterIntroducer, Class, Interface,
+                             NamedConstraint)
 
 // Handles processing of a type after its optional parameters.
 //
-// class/impl/interface/constraint/union name ( <...> ) {
-//                                                      ^
-//   1. DeclScopeLoopAs(Class|Regular|Union)
-//   2. DeclDefinitionFinishAs(Class|Impl|Interface|NamedConstraint|Union)
+// class/impl/interface/constraint name ( <...> ) {
+//                                                ^
+//   1. DeclScopeLoopAs(Class|Regular)
+//   2. DeclDefinitionFinishAs(Class|Impl|Interface|NamedConstraint)
 //
-// class/impl/interface/constraint/union name ( <...> ) ;
-//                                                      ^
-// class/impl/interface/constraint/union name ( <...> ) <???>
-//                                                      ^
+// class/impl/interface/constraint name ( <...> ) ;
+//                                                ^
+// class/impl/interface/constraint name ( <...> ) <???>
+//                                                ^
 //   (state done)
-CARBON_PARSE_STATE_VARIANTS5(DeclOrDefinition, Class, Impl, Interface,
-                             NamedConstraint, Union)
+CARBON_PARSE_STATE_VARIANTS4(DeclOrDefinition, Class, Impl, Interface,
+                             NamedConstraint)
 
 // Handles processing of an `adapt T` declaration after the introducer.
 //
@@ -1984,13 +1923,6 @@ CARBON_PARSE_STATE_VARIANTS2(LetAfterPattern, Regular, AssociatedConstant)
 //   (state done)
 CARBON_PARSE_STATE_VARIANTS2(LetFinish, Regular, AssociatedConstant)
 
-// Handles the end of a `let`-`else` declaration after its else block.
-//
-// let <...> = <...> else { <...> }
-//                                 ^
-//   (state done)
-CARBON_PARSE_STATE(LetElseFinish)
-
 // Handles the start of an associated constant declaration (`let` in an
 // interface context).
 //
@@ -2092,39 +2024,15 @@ CARBON_PARSE_STATE(MatchConditionFinish)
 //                ^
 //   1. MatchDefaultIntroducer
 //   2. MatchCaseLoopAfterDefault
-// match (<...>) { default if <...>}
-//                ^
-//   1. MatchDefaultIntroducer
-//   2. MatchCaseLoop
 CARBON_PARSE_STATE(MatchCaseLoop)
 
 // Handles `match` `case` introducer.
 //
 // match (<...>) { case <...>}
 //                 ^~~~
-//   1. Pattern (or MatchCaseAlternativePattern for a leading-dot pattern)
+//   1. Pattern
 //   2. MatchCaseAfterPattern
 CARBON_PARSE_STATE(MatchCaseIntroducer)
-
-// Handles a choice alternative pattern in a `match` `case`: the designator
-// name, then an optional parenthesized payload pattern list.
-//
-// match (<...>) { case .Name(<...>) <...> }
-//                      ^~~~~
-//   1. PatternListAsTuple
-//   2. MatchCaseAlternativePatternFinish
-//
-// match (<...>) { case .Name <...> }
-//                      ^~~~~
-//   (state done)
-CARBON_PARSE_STATE(MatchCaseAlternativePattern)
-
-// Finishes a choice alternative pattern after its payload pattern list.
-//
-// match (<...>) { case .Name(<...>) <...> }
-//                                ^
-//   (state done)
-CARBON_PARSE_STATE(MatchCaseAlternativePatternFinish)
 
 // Handles `match` case after pattern.
 //
@@ -2161,19 +2069,12 @@ CARBON_PARSE_STATE(MatchCaseGuardFinish)
 //   (state done)
 CARBON_PARSE_STATE(MatchCaseStart)
 
-// Handles `match` default introducer, `=>` and `{` opening statements block,
-// or a guard introducer.
+// Handles `match` default introducer, `=>` and `{` opening statements block.
 //
 // match (<...>) { default => {<...>} }
 //                 ^~~~~~~~~~~~
 //   1. StatementScopeLoop
 //   2. MatchHandlerFinish
-//
-// match (<...>) { default if (<...>) => {<...>} }
-//                 ^~~~~~~~~~~
-//   1. Expr
-//   2. MatchCaseGuardFinish
-//   3. MatchGuardedDefaultStart
 //
 // match (<...>) { default <???> }
 //                         ^
@@ -2183,23 +2084,6 @@ CARBON_PARSE_STATE(MatchCaseStart)
 //                            ^
 //   (state done)
 CARBON_PARSE_STATE(MatchDefaultIntroducer)
-
-// Handles a guarded `match` default's `=>` and `{` opening statements block,
-// after the guard's closing `)`.
-//
-// match (<...>) { default if (<...>) => {<...>} }
-//                                    ^~~~
-//   1. StatementScopeLoop
-//   2. MatchHandlerFinish
-//
-// match (<...>) { default if (<...>) <???> }
-//                                    ^
-//   (state done)
-//
-// match (<...>) { default if (<...>) => <???> }
-//                                       ^
-//   (state done)
-CARBON_PARSE_STATE(MatchGuardedDefaultStart)
 
 // Handles `match` handler block closing `}`.
 //

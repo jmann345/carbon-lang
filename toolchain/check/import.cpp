@@ -22,7 +22,6 @@
 #include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/name_scope.h"
-#include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Check {
@@ -77,13 +76,6 @@ static auto GetImportName(const SemIR::File& import_sem_ir,
     case CARBON_KIND(SemIR::NamedConstraintDecl named_constraint_decl): {
       return GetImportNameForEntity(import_sem_ir.named_constraints().Get(
           named_constraint_decl.named_constraint_id));
-    }
-
-    case CARBON_KIND(SemIR::OverloadSetValue overload_set_value): {
-      // An `overload fn` set is exported under its name; import_ref.cpp
-      // localizes the value with its whole member list.
-      return GetImportNameForEntity(import_sem_ir.overload_sets().Get(
-          overload_set_value.overload_set_id));
     }
 
     default:
@@ -384,24 +376,6 @@ static auto AddImportRefOrMerge(Context& context, SemIR::ImportIRId ir_id,
           context, import_sem_ir,
           import_sem_ir.functions().Get(function_decl->function_id),
           import_ref);
-    } else if (auto overload_set_value =
-                   import_sem_ir.insts().TryGetAs<SemIR::OverloadSetValue>(
-                       import_inst_id)) {
-      // The members of an `overload fn` set are exported through the set value;
-      // loading the set loads every member, so a non-owning member owned by
-      // this library is checked by `CheckRequiredDeclarations` as a plain
-      // function is.
-      for (auto member_decl_id : import_sem_ir.overload_sets()
-                                     .Get(overload_set_value->overload_set_id)
-                                     .member_decl_ids) {
-        LoadImportForOwningFunction(
-            context, import_sem_ir,
-            import_sem_ir.functions().Get(
-                import_sem_ir.insts()
-                    .GetAs<SemIR::FunctionDecl>(member_decl_id)
-                    .function_id),
-            import_ref);
-      }
     }
     return;
   }
@@ -514,7 +488,7 @@ auto ImportLibrariesFromCurrentPackage(
     Context& context, SemIR::TypeId namespace_type_id,
     llvm::ArrayRef<SemIR::ImportIR> import_irs) -> void {
   for (auto import_ir : import_irs) {
-    auto ir_id = AddImportIR(context, import_ir);
+    auto ir_id = GetOrAddImportIR(context, import_ir);
 
     context
         .import_ir_constant_values()[context.sem_ir().import_irs().GetRawIndex(
@@ -580,7 +554,7 @@ auto ImportLibrariesFromOtherPackage(Context& context,
   scope.set_is_closed_import(
       !result.is_duplicate_of_namespace_in_current_package);
   for (auto import_ir : import_irs) {
-    auto ir_id = AddImportIR(context, import_ir);
+    auto ir_id = GetOrAddImportIR(context, import_ir);
     scope.AddImportIRScope({ir_id, SemIR::NameScopeId::Package});
     context
         .import_ir_constant_values()[context.sem_ir().import_irs().GetRawIndex(
@@ -665,9 +639,9 @@ auto ImportNameFromOtherPackage(
   }
 
   // Annotate diagnostics as occurring during this name lookup.
-  Diagnostics::AnnotationScope annotate_diagnostics(
+  Diagnostics::ContextScope diagnostic_context(
       &context.emitter(), [&](auto& builder) {
-        CARBON_DIAGNOSTIC_LABEL(InNameLookup, Info, "in name lookup for `{0}`",
+        CARBON_DIAGNOSTIC_LABEL(InNameLookup, "in name lookup for `{0}`",
                                 SemIR::NameId);
         builder.Attach(loc_id, InNameLookup, name_id);
       });

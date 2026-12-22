@@ -2,27 +2,21 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <string>
-
 #include "llvm/ADT/APFloat.h"
 #include "llvm/ADT/APInt.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/IR/BasicBlock.h"
 #include "llvm/IR/Constants.h"
-#include "llvm/IR/DerivedTypes.h"
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/Type.h"
 #include "llvm/IR/Value.h"
 #include "llvm/Support/Casting.h"
 #include "toolchain/lower/function_context.h"
-#include "toolchain/lower/type.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/inst.h"
-#include "toolchain/sem_ir/stringify.h"
-#include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Lower {
@@ -75,88 +69,19 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::ArrayInit inst) -> void {
-  // Finish the initialization of the constant elements. `LowerInst` skipped
-  // their `in_place_init`s because they have constant values, and the array
-  // initializes in place, so its `Assign` copies nothing: without this, the
-  // constant elements of a mixed constant/runtime initializer such as
-  // `(F(), 2, 3)` were never stored (the shape has no golden upstream). This is
-  // `EmitAggregateInitializer`'s `InPlace` arm for struct, tuple and class
-  // inits. An all-constant `array_init` is itself a constant, never reaches
-  // here, and is copied whole by its `Assign`.
-  for (auto init_id : context.sem_ir().inst_blocks().Get(inst.inits_id)) {
-    if (context.IsConstant(init_id)) {
-      auto [dest_sem_ir, dest_id] =
-          SemIR::FindStorageArgForInitializerInSpecific(
-              context.sem_ir(), init_id, context.specific_sem_ir(),
-              context.specific_id());
-      CARBON_CHECK(&context.sem_ir() == dest_sem_ir);
-      context.InitializeStorage(context.GetTypeIdOfInst(dest_id), dest_id,
-                                init_id);
-    }
-  }
   // The result of initialization is the return slot of the initializer.
   context.SetLocal(inst_id, context.GetValue(inst.dest_id));
 }
 
-// `AsCompatible` below loads or stores the value of a type with a copy value
-// representation as an object of that type, which is right only when the
-// value's LLVM type is the object's. It is not for a single-element aggregate
-// of a pointer-represented element, such as `(C,)` for a class `C`, whose value
-// holds a pointer to the element; fail loudly there rather than produce a value
-// of the wrong type.
-static auto CheckCopyValueIsObject(FunctionContext& context,
-                                   FunctionContext::TypeInFile type,
-                                   SemIR::ValueRepr repr) -> void {
-  // `FileContext::GetType` does not add to the specific's fingerprint.
-  auto& file_context = context.GetFileContext(type.file);
-  auto* value_type = file_context.GetType(repr.type_id);
-  auto* object_type = file_context.GetType(type.type_id);
-  CARBON_CHECK(value_type == object_type,
-               "as_compatible of a copy value representation {0} that is not "
-               "the object type {1}",
-               *value_type, *object_type);
-}
-
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::AsCompatible inst) -> void {
-  auto* value = context.GetValue(inst.source_id);
-  // Compatible types share an object representation, but a value of one can
-  // still have a different value representation from a value of the other:
-  // `MaybeUnformed(T)` uses a pointer where `T` may use a copy
-  // (check/type_completion.cpp). In a generic, which applies is known only per
-  // specific, so a value is converted here.
-  if (SemIR::GetExprCategory(context.sem_ir(), inst_id) ==
-      SemIR::ExprCategory::Value) {
-    auto source_type = context.GetTypeIdOfInst(inst.source_id);
-    auto target_type = context.GetTypeIdOfInst(inst_id);
-    auto source_repr = context.GetValueRepr(source_type).repr;
-    auto target_repr = context.GetValueRepr(target_type).repr;
-    if (source_repr.kind == SemIR::ValueRepr::Pointer &&
-        target_repr.kind == SemIR::ValueRepr::Copy) {
-      CheckCopyValueIsObject(context, target_type, target_repr);
-      value = context.LoadObject(target_type, value);
-    } else if (source_repr.kind == SemIR::ValueRepr::Copy &&
-               target_repr.kind == SemIR::ValueRepr::Pointer) {
-      CheckCopyValueIsObject(context, source_type, source_repr);
-      auto* storage = context.CreateAlloca(target_type);
-      context.StoreObject(source_type, value, storage);
-      value = storage;
-    } else {
-      // `MaybeUnformed` also turns a custom representation into a pointer, but
-      // no type has a custom one yet; fail loudly rather than misread it.
-      CARBON_CHECK(source_repr.kind == target_repr.kind,
-                   "as_compatible between value representations {0} and {1}",
-                   source_repr, target_repr);
-    }
-  }
-  context.SetLocal(inst_id, value);
+  context.SetLocal(inst_id, context.GetValue(inst.source_id));
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
                 SemIR::Assign inst) -> void {
-  if (SemIR::GetExprCategory(
-          context.sem_ir(), inst.rhs_id, &context.specific_sem_ir(),
-          context.specific_id()) != SemIR::ExprCategory::InPlaceInitializing) {
+  if (SemIR::GetExprCategory(context.sem_ir(), inst.rhs_id) !=
+      SemIR::ExprCategory::InPlaceInitializing) {
     context.InitializeStorage(context.GetTypeIdOfInst(inst.lhs_id), inst.lhs_id,
                               inst.rhs_id);
   }
@@ -432,85 +357,6 @@ auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
   context.builder().CreateRetVoid();
 }
 
-// Emits the exit-code epilogue of a `Main.Run` declared `-> Core.Result(T, E)`
-// (decision D10 of docs/design/error_handling.md, "Entry point") in place of
-// an in-place return's `ret void`: `.Success(())` exits 0, `.Success(code)`
-// exits `code`, and `.Failure(e)` writes a diagnostic naming `E` to stderr and
-// exits 1. `result_slot` is the local alloca the return slot was bound to
-// (`FileContext::BuildFunctionBody`), already initialized with the returned
-// value. A choice lowers as `<{ <{ disc, pad }>, [P x i8] }>` with the
-// discriminant stored as an `i8` (`Success` = 0, `Failure` = 1: the declaration
-// order in core/prelude/types/result.carbon) and every payload tuple at offset
-// 0 of the region, so the `Success(i32)` payload is an `i32` load from the
-// region.
-static auto EmitEntryPointResultEpilogue(
-    FunctionContext& context, FunctionContext::TypeInFile result_type,
-    llvm::Value* result_slot) -> void {
-  const auto& sem_ir = *result_type.file;
-  auto class_type = sem_ir.types().GetAs<SemIR::ClassType>(result_type.type_id);
-  auto type_info = SemIR::RecognizedTypeInfo::ForType(sem_ir, class_type);
-  CARBON_CHECK(type_info.kind == SemIR::RecognizedTypeInfo::Result);
-  auto args = sem_ir.inst_blocks().Get(type_info.args_id);
-  CARBON_CHECK(args.size() == 2);
-  auto type_arg = [&](SemIR::InstId arg_id) -> SemIR::InstId {
-    if (auto facet = sem_ir.insts().TryGetAs<SemIR::FacetValue>(arg_id)) {
-      return facet->type_inst_id;
-    }
-    return arg_id;
-  };
-  auto success_type_id =
-      sem_ir.types().GetTypeIdForTypeInstId(type_arg(args[0]));
-  auto error_type_inst_id = type_arg(args[1]);
-
-  auto& builder = context.builder();
-  auto* llvm_result_type = context.GetType(result_type);
-  auto* i8_type = builder.getInt8Ty();
-  auto* i32_type = builder.getInt32Ty();
-  auto* i64_type = builder.getInt64Ty();
-
-  auto* discriminant =
-      builder.CreateLoad(i8_type,
-                         builder.CreateStructGEP(llvm_result_type, result_slot,
-                                                 0, "run.result.discriminant"),
-                         "run.result.disc");
-  auto* is_success =
-      builder.CreateICmpEQ(discriminant, llvm::ConstantInt::get(i8_type, 0),
-                           "run.result.is_success");
-  auto* success_block = llvm::BasicBlock::Create(
-      context.llvm_context(), "run.result.success", &context.llvm_function());
-  auto* failure_block = llvm::BasicBlock::Create(
-      context.llvm_context(), "run.result.failure", &context.llvm_function());
-  builder.CreateCondBr(is_success, success_block, failure_block);
-
-  // `.Success(())` exits 0; `.Success(code)` exits `code`. The checker admits
-  // exactly these two success types (`IsValidEntryPointReturnType`).
-  builder.SetInsertPoint(success_block);
-  if (sem_ir.types().Is<SemIR::TupleType>(success_type_id)) {
-    builder.CreateRet(builder.getInt32(0));
-  } else {
-    auto* payload = builder.CreateStructGEP(llvm_result_type, result_slot, 1,
-                                            "run.result.payload");
-    builder.CreateRet(builder.CreateLoad(i32_type, payload, "run.result.code"));
-  }
-
-  // `.Failure(e)`: `write(2, message, length)` — stderr is unbuffered, and no
-  // linkable Carbon runtime object exists to call — then exit 1. The message
-  // names `E`; `Cpp.Exception`'s own message is not printed in 0.1.
-  builder.SetInsertPoint(failure_block);
-  auto* ptr_type = llvm::PointerType::get(context.llvm_context(), 0);
-  llvm::FunctionCallee write = context.llvm_module().getOrInsertFunction(
-      "write", i64_type, i32_type, ptr_type, i64_type);
-  std::string message =
-      "carbon: `Main.Run` returned `.Failure` of type `" +
-      SemIR::StringifyConstantInst(sem_ir, error_type_inst_id) +
-      "`; exiting with code 1\n";
-  builder.CreateCall(
-      write,
-      {builder.getInt32(2), context.entry_point_result_failure_message(message),
-       llvm::ConstantInt::get(i64_type, message.size())});
-  builder.CreateRet(builder.getInt32(1));
-}
-
 auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
                 SemIR::ReturnExpr inst) -> void {
   auto expr_cat =
@@ -553,23 +399,10 @@ auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
       return;
     }
 
-    case ReturnKind::EntryPointInt32: {
-      // A `Result`-returning `Main.Run` initializes its result in place and
-      // returns the exit code it encodes (decision D10 of
-      // docs/design/error_handling.md).
-      if (GetEntryPointResultTypeId(context.specific_sem_ir(),
-                                    context.specific_sem_ir_function_id())
-              .has_value()) {
-        auto result_type = context.GetTypeIdOfInst(inst.expr_id);
-        context.InitializeStorage(result_type, inst.dest_id, inst.expr_id);
-        EmitEntryPointResultEpilogue(context, result_type,
-                                     context.GetValue(inst.dest_id));
-        return;
-      }
+    case ReturnKind::EntryPointInt32:
       CARBON_FATAL(
           "`return` with expression in entry point without a return "
           "type");
-    }
   }
 }
 
@@ -612,11 +445,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::SpliceBlock inst) -> void {
   context.LowerBlockContents(inst.block_id);
-  // In a template's specific, the result can be an in-place initializer,
-  // which has no value; see the `SpecificInst` case above.
-  if (auto* value = context.GetValue(inst.result_id, /*require_value=*/false)) {
-    context.SetLocal(inst_id, value);
-  }
+  context.SetLocal(inst_id, context.GetValue(inst.result_id));
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
@@ -630,12 +459,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
     // Easy case: same file. Just emit the spliced instruction.
     context.AddInstToCurrentFingerprint(inst_value.inst_id);
     context.LowerInst(inst_value.inst_id);
-    // The spliced instruction can be an in-place initializer, which has no
-    // value; see the `SpecificInst` case above.
-    if (auto* value =
-            context.GetValue(inst_value.inst_id, /*require_value=*/false)) {
-      context.SetLocal(inst_id, value);
-    }
+    context.SetLocal(inst_id, context.GetValue(inst_value.inst_id));
   } else {
     // TODO: We don't yet have support for cross-file templates at all. Lowering
     // the result here would mostly just require that we switch the `sem_ir` on

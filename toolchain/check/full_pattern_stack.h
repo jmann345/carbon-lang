@@ -48,10 +48,6 @@ class FullPatternStack {
 
     // A `let` declaration inside a class.
     ClassScopeLetDecl,
-    // The pattern of a `match` `case` arm, a pattern condition
-    // (`if (let P = e)`, `while (let P = e)`), or a `let`-`else`
-    // declaration — the refutable contexts (refutable_binding.h).
-    MatchCaseArm,
 
     // The implicit parameter list of a function or impl declaration.
     ImplicitParamList,
@@ -112,14 +108,6 @@ class FullPatternStack {
   // Marks the start of a new full-pattern for a class `let` declaration.
   auto PushClassScopeLetDecl() -> void {
     PushNameBindingDecl(Kind::ClassScopeLetDecl);
-  }
-
-  // Marks the start of a new full-pattern for a `match` `case` arm's pattern.
-  auto PushMatchCaseArm() -> void {
-    kind_stack_.push_back(Kind::MatchCaseArm);
-    bind_name_stack_.PushArray();
-    var_pattern_stack_.PushArray();
-    next_var_index_stack_.push_back(-1);
   }
 
   // Marks the start of the current parameterized entity's implicit parameter

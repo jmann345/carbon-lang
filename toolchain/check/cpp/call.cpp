@@ -80,9 +80,6 @@ auto PerformCallToCppFunction(Context& context, SemIR::LocId loc_id,
     case CARBON_KIND(SemIR::CalleeCppOverloadSet _): {
       CARBON_FATAL("overloads can't be recursive");
     }
-    case CARBON_KIND(SemIR::CalleeOverloadSet _): {
-      CARBON_FATAL("overloads should produce functions");
-    }
     case CARBON_KIND(SemIR::CalleeNonFunction _): {
       CARBON_FATAL("overloads should produce functions");
     }
@@ -221,7 +218,7 @@ static auto ConvertArgToTemplateArg(
     const auto converted_inst_id =
         Convert(context, SemIR::LocId(arg_id), arg_id,
                 {
-                    .kind = ConversionTarget::Value,
+                    .kind = ConversionTarget::Kind::Value,
                     .type_id = type_expr.type_id,
                     .diagnose = diagnose,
                 });
@@ -319,20 +316,11 @@ static auto BuildTemplateId(Context& context, SemIR::LocId loc_id,
     auto decl_result = context.clang_sema().CheckVarTemplateId(
         var_template_decl, /*TemplateLoc=*/clang::SourceLocation(), loc,
         arg_list, /*SetWrittenArgs=*/false);
-    if (decl_result.isInvalid()) {
-      return SemIR::ErrorInst::InstId;
-    }
-    // A specialization that nothing declared is implicitly instantiated, as
-    // Clang's own expression form of `CheckVarTemplateId` marks it before
-    // building a reference to it; otherwise the reference that the import
-    // makes never instantiates its definition.
-    auto* var_decl = cast<clang::VarDecl>(decl_result.get());
-    if (!var_decl->getTemplateSpecializationKind()) {
-      var_decl->setTemplateSpecializationKind(clang::TSK_ImplicitInstantiation,
-                                              loc);
-    }
-    return ImportCppDecl(context, loc_id,
-                         SemIR::ClangDeclKey::ForNonFunctionDecl(var_decl));
+    return decl_result.isInvalid()
+               ? SemIR::ErrorInst::InstId
+               : ImportCppDecl(context, loc_id,
+                               SemIR::ClangDeclKey::ForNonFunctionDecl(
+                                   decl_result.get()));
   }
 
   if (auto* concept_decl = dyn_cast<clang::ConceptDecl>(template_decl)) {

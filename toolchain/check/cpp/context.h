@@ -10,7 +10,6 @@
 #include "clang/Basic/SourceLocation.h"
 #include "common/check.h"
 #include "common/map.h"
-#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/cpp/diagnostic_listener.h"
 #include "toolchain/sem_ir/cpp_domain.h"
@@ -20,7 +19,6 @@ namespace clang {
 class ASTContext;
 class CompilerInstance;
 class FunctionDecl;
-class FunctionTemplateDecl;
 class MangleContext;
 class NamespaceDecl;
 class Parser;
@@ -36,12 +34,6 @@ namespace Carbon::Check {
 // declarations, and similar values.
 class CppContext {
  public:
-  // The Carbon facet type that the helper of an exported C++20 concept checks.
-  struct ConceptHelper {
-    SemIR::LocId loc_id;
-    SemIR::ConstantId facet_type_const_id;
-  };
-
   explicit CppContext(SemIR::CppDomain& domain,
                       std::unique_ptr<CppDiagnosticListener> listener);
   ~CppContext();
@@ -77,25 +69,6 @@ class CppContext {
     placement_new_decl_ = decl;
   }
 
-  auto cxa_current_primary_exception_decl() const -> clang::FunctionDecl* {
-    return cxa_current_primary_exception_decl_;
-  }
-  void set_cxa_current_primary_exception_decl(clang::FunctionDecl* decl) {
-    cxa_current_primary_exception_decl_ = decl;
-  }
-
-  auto concept_helpers()
-      -> llvm::DenseMap<const clang::FunctionTemplateDecl*, ConceptHelper>& {
-    return concept_helpers_;
-  }
-
-  auto boundary_write_decl() const -> clang::FunctionDecl* {
-    return boundary_write_decl_;
-  }
-  void set_boundary_write_decl(clang::FunctionDecl* decl) {
-    boundary_write_decl_ = decl;
-  }
-
  private:
   // The C++ compilation domain.
   SemIR::CppDomain* domain_;
@@ -118,19 +91,6 @@ class CppContext {
 
   // The cached placement new function declaration.
   clang::FunctionDecl* placement_new_decl_ = nullptr;
-
-  // The cached `extern "C" void* __cxa_current_primary_exception() noexcept`
-  // declaration used by catching thunks (thunk.cpp).
-  clang::FunctionDecl* cxa_current_primary_exception_decl_ = nullptr;
-
-  // The cached `__carbon_boundary_write` declaration (POSIX `write(2)` under a
-  // distinct identifier) used by the fenced thunks' boundary diagnostic
-  // (thunk.cpp).
-  clang::FunctionDecl* boundary_write_decl_ = nullptr;
-
-  // The helpers of exported C++20 concepts (export.cpp), keyed by helper.
-  llvm::DenseMap<const clang::FunctionTemplateDecl*, ConceptHelper>
-      concept_helpers_;
 
   // Listener for Clang diagnostics while checking this Carbon context.
   std::unique_ptr<CppDiagnosticListener> diagnostic_listener_;

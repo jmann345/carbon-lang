@@ -376,14 +376,8 @@ struct RecognizedTypeInfo {
     CppNullptrT,
     // `Cpp.void` / `Core.CppCompat.VoidBase`.
     CppVoidBase,
-    // `Cpp.Exception` / `Core.CppCompat.Exception`.
-    CppException,
     // `Core.Optional(...)`.
     Optional,
-    // `Core.Result(...)`.
-    Result,
-    // `Core.Slice(...)`.
-    Slice,
     // `str` / `Core.String`.
     // TODO: Rename `Core.String` to `Core.Str`.
     Str,

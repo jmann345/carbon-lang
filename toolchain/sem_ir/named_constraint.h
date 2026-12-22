@@ -32,21 +32,9 @@ struct NamedConstraintFields {
   // The implicit `Self` parameter. This is a SymbolicBinding instruction.
   InstId self_param_id = InstId::None;
 
-  // Whether this is a `template constraint`. Set at the first declaration;
-  // every redeclaration must agree.
-  bool is_template = false;
-
   // The following members are set at the `}` of the constraint definition.
 
   RequireImplsBlockId require_impls_block_id = RequireImplsBlockId::None;
-  // For a `template constraint`, the `FunctionDecl` instructions of its
-  // structural member requirements, in declaration order. `None` for a plain
-  // constraint and for a template constraint still being defined; `Empty` for
-  // a complete template constraint without requirements. Function declarations
-  // with their own compile-time parameters are not collected, because
-  // parameterized member requirements are deferred; see
-  // `docs/design/generics/template_constraints.md`.
-  InstBlockId structural_members_id = InstBlockId::None;
   bool complete = false;
 };
 
@@ -57,13 +45,7 @@ struct NamedConstraint : public EntityWithParamsBase,
   auto Print(llvm::raw_ostream& out) const -> void {
     out << "{";
     PrintBaseFields(out);
-    if (is_template) {
-      out << ", is_template: true";
-    }
     out << ", require_impls_block_id: " << require_impls_block_id;
-    if (structural_members_id.has_value()) {
-      out << ", structural_members_id: " << structural_members_id;
-    }
     out << "}";
   }
 
@@ -85,12 +67,7 @@ struct NamedConstraint : public EntityWithParamsBase,
     body_block_without_self_id = definition.body_block_without_self_id;
     body_block_with_self_id = definition.body_block_with_self_id;
     self_param_id = definition.self_param_id;
-    // `is_template` is deliberately not copied, and not asserted equal: this
-    // runs inside `TryMergeRedecl`, before `BuildNamedConstraintDecl` compares
-    // the stored flag with the redeclaration's, diagnoses a disagreement and
-    // recovers as template.
     require_impls_block_id = definition.require_impls_block_id;
-    structural_members_id = definition.structural_members_id;
     complete = definition.complete;
   }
 };

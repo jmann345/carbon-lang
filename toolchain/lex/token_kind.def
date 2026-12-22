@@ -101,11 +101,7 @@ CARBON_SYMBOL_TOKEN(Greater,             ">")
 CARBON_SYMBOL_TOKEN(Less,                "<")
 CARBON_SYMBOL_TOKEN(Minus,               "-")
 CARBON_SYMBOL_TOKEN(Percent,             "%")
-// The period carries a virtual parse node for the `AlternativePattern`
-// wrapper node of a `match` `case` alternative pattern, which shares the
-// period token with its `AlternativePatternStart` bracketing node.
-CARBON_TOKEN_WITH_VIRTUAL_NODE(
-  CARBON_SYMBOL_TOKEN(Period,              "."))
+CARBON_SYMBOL_TOKEN(Period,              ".")
 CARBON_SYMBOL_TOKEN(Pipe,                "|")
 CARBON_SYMBOL_TOKEN(Plus,                "+")
 CARBON_SYMBOL_TOKEN(Question,            "?")
@@ -175,7 +171,6 @@ CARBON_DECL_INTRODUCER_TOKEN(MatchFirst,  "match_first")
 CARBON_DECL_INTRODUCER_TOKEN(Namespace,   "namespace")
 CARBON_DECL_INTRODUCER_TOKEN(Package,     "package")
 CARBON_DECL_INTRODUCER_TOKEN(Require,     "require")
-CARBON_DECL_INTRODUCER_TOKEN(Union,       "union")
 CARBON_TOKEN_WITH_VIRTUAL_NODE(
   CARBON_DECL_INTRODUCER_TOKEN(Var,       "var"))
 
@@ -194,12 +189,7 @@ CARBON_KEYWORD_TOKEN(Continue,            "continue")
 CARBON_KEYWORD_TOKEN(Core,                "Core")
 CARBON_KEYWORD_TOKEN(Cpp,                 "Cpp")
 CARBON_KEYWORD_TOKEN(Default,             "default")
-CARBON_KEYWORD_TOKEN(Each,                "each")
-// The `else` of a `let`-`else` declaration carries a virtual parse node:
-// the `LetElseDecl` close node rides the introducer token, whose budget
-// the (re-kinded) `LetElseIntroducer` leaf already spends.
-CARBON_TOKEN_WITH_VIRTUAL_NODE(
-  CARBON_KEYWORD_TOKEN(Else,              "else"))
+CARBON_KEYWORD_TOKEN(Else,                "else")
 CARBON_KEYWORD_TOKEN(Eval,                "eval")
 CARBON_KEYWORD_TOKEN(Expand,              "expand")
 CARBON_KEYWORD_TOKEN(Extend,              "extend")
@@ -222,7 +212,6 @@ CARBON_KEYWORD_TOKEN(Not,                 "not")
 CARBON_KEYWORD_TOKEN(Observe,             "observe")
 CARBON_TOKEN_WITH_VIRTUAL_NODE(
   CARBON_KEYWORD_TOKEN(Or,                "or"))
-CARBON_KEYWORD_TOKEN(Overload,            "overload")
 CARBON_KEYWORD_TOKEN(Override,            "override")
 CARBON_KEYWORD_TOKEN(Partial,             "partial")
 CARBON_KEYWORD_TOKEN(Private,             "private")

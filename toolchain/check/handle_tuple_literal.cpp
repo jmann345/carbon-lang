@@ -29,22 +29,6 @@ auto HandleParseNode(Context& context, Parse::TupleLiteralId node_id) -> bool {
   context.node_stack()
       .PopAndDiscardSoloNodeId<Parse::NodeKind::TupleLiteralStart>();
   const auto& inst_block = context.inst_blocks().Get(refs_id);
-  // An element of a pack type is a segment of the tuple, and its type the
-  // segment of the tuple's type: "For a `...` tuple element expression or
-  // pattern, the segments of the operand's type pack become segments of the
-  // type of the enclosing tuple" (docs/design/variadics.md, "Iterative
-  // typechecking of pack expansions"). A tuple of more than one segment is not
-  // implemented.
-  bool has_segment = false;
-  for (auto inst : inst_block) {
-    if (context.types().Is<SemIR::PackType>(
-            context.insts().Get(inst).type_id())) {
-      if (has_segment) {
-        return context.TODO(node_id, "tuple with more than one pack segment");
-      }
-      has_segment = true;
-    }
-  }
   llvm::SmallVector<SemIR::InstId> type_inst_ids;
   type_inst_ids.reserve(inst_block.size());
   for (auto inst : inst_block) {

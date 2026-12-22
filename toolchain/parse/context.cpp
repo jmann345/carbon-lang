@@ -46,16 +46,6 @@ auto Context::VlogAddNode() const -> void {
               tree_->node_impls_.back());
 }
 
-auto Context::ReplaceIntroducerNode(int32_t position, NodeKind old_kind,
-                                    NodeKind new_kind) -> void {
-  CARBON_CHECK(position >= 0 && position < tree_->size(),
-               "position: {0} size: {1}", position, tree_->size());
-  auto* node_impl = &tree_->node_impls_[position];
-  CARBON_CHECK(node_impl->kind() == old_kind, "{0}", node_impl->kind());
-  *node_impl =
-      Tree::NodeImpl(new_kind, node_impl->has_error(), node_impl->token());
-}
-
 auto Context::VlogPushState() const -> void {
   CARBON_VLOG("Push {0}: {1}\n", state_stack_.size() - 1, state_stack_.back());
 }
@@ -102,7 +92,7 @@ auto Context::DiagnoseAndSkipToCloseSymbol(State state, NodeKind close_kind)
 
   CARBON_DIAGNOSTIC(ExpectedCloseSymbol, Error,
                     "unexpected tokens before `{0}`", Lex::TokenKind);
-  CARBON_DIAGNOSTIC_LABEL(GroupOpenedHere, Info, "matching this `{0}`",
+  CARBON_DIAGNOSTIC_LABEL(GroupOpenedHere, "matching this `{0}`",
                           Lex::TokenKind);
   auto matched_close = tokens().GetMatchedClosingToken(state.token);
   emitter_
@@ -355,16 +345,14 @@ static auto ParsingInDeferredDefinitionScope(Context& context) -> bool {
   if (stack.size() < 2 ||
       (stack.back().kind != StateKind::DeclScopeLoopAsClass &&
        stack.back().kind != StateKind::DeclScopeLoopAsInterface &&
-       stack.back().kind != StateKind::DeclScopeLoopAsRegular &&
-       stack.back().kind != StateKind::DeclScopeLoopAsUnion)) {
+       stack.back().kind != StateKind::DeclScopeLoopAsRegular)) {
     return false;
   }
   auto kind = stack[stack.size() - 2].kind;
   return kind == StateKind::DeclDefinitionFinishAsClass ||
          kind == StateKind::DeclDefinitionFinishAsImpl ||
          kind == StateKind::DeclDefinitionFinishAsInterface ||
-         kind == StateKind::DeclDefinitionFinishAsNamedConstraint ||
-         kind == StateKind::DeclDefinitionFinishAsUnion;
+         kind == StateKind::DeclDefinitionFinishAsNamedConstraint;
 }
 
 auto Context::AddFunctionDefinitionStart(Lex::TokenIndex token, bool has_error)

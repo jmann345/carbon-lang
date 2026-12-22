@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_NODE_STACK_H_
 #define CARBON_TOOLCHAIN_CHECK_NODE_STACK_H_
 
+#include <array>
+
 #include "common/vlog.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/parse/node_ids.h"
@@ -416,10 +418,7 @@ class NodeStack {
     switch (node_kind) {
       case Parse::NodeKind::CallExprStart:
       case Parse::NodeKind::IfExprThen:
-      case Parse::NodeKind::MatchCondition:
       case Parse::NodeKind::MatchFirstDefinitionStart:
-      case Parse::NodeKind::MatchHandler:
-      case Parse::NodeKind::MatchStatementStart:
       case Parse::NodeKind::ObserveIntroducer:
       case Parse::NodeKind::RequireIntroducer:
       case Parse::NodeKind::ShortCircuitOperandAnd:
@@ -432,9 +431,6 @@ class NodeStack {
       case Parse::NodeKind::IfCondition:
       case Parse::NodeKind::IfExprIf:
       case Parse::NodeKind::ImplicitParamList:
-      case Parse::NodeKind::LetElse:
-      case Parse::NodeKind::MatchCase:
-      case Parse::NodeKind::MatchGuardedDefault:
       case Parse::NodeKind::WhileConditionStart:
         return Id::KindFor<SemIR::InstBlockId>();
       case Parse::NodeKind::FunctionDefinitionStart:
@@ -446,13 +442,9 @@ class NodeStack {
       case Parse::NodeKind::ChoiceDefinitionStart:
         // TODO: Should we have a separate SemIR::ChoiceId?
       case Parse::NodeKind::ClassDefinitionStart:
-      // A union is a `SemIR::Class` with `is_union`.
-      case Parse::NodeKind::UnionDefinitionStart:
         return Id::KindFor<SemIR::ClassId>();
       case Parse::NodeKind::InterfaceDefinitionStart:
         return Id::KindFor<SemIR::InterfaceId>();
-      case Parse::NodeKind::ImplDefinitionStart:
-        return Id::KindFor<SemIR::ImplId>();
       case Parse::NodeKind::NamedConstraintDefinitionStart:
         return Id::KindFor<SemIR::NamedConstraintId>();
       case Parse::NodeKind::SelfTypeName:
@@ -464,37 +456,24 @@ class NodeStack {
       case Parse::NodeKind::BindingPatternTypeStart:
       case Parse::NodeKind::CompileTimeBindingPatternTypeStart:
         return Id::KindFor<SemIR::ElementIndex>();
-      case Parse::NodeKind::AlternativePatternStart:
       case Parse::NodeKind::AssociatedConstantInitializer:
       case Parse::NodeKind::AssociatedConstantIntroducer:
       case Parse::NodeKind::BuiltinName:
       case Parse::NodeKind::ChoiceIntroducer:
       case Parse::NodeKind::ClassIntroducer:
-      case Parse::NodeKind::UnionIntroducer:
       case Parse::NodeKind::CodeBlockStart:
-      case Parse::NodeKind::EachBindingName:
       case Parse::NodeKind::ExplicitParamListStart:
       case Parse::NodeKind::ForHeaderStart:
       case Parse::NodeKind::FunctionIntroducer:
-      case Parse::NodeKind::IfConditionStart:
       case Parse::NodeKind::IfStatementElse:
       case Parse::NodeKind::ImplIntroducer:
       case Parse::NodeKind::ImplicitParamListStart:
       case Parse::NodeKind::InterfaceIntroducer:
       case Parse::NodeKind::LambdaIntroducer:
-      case Parse::NodeKind::LetElseIntroducer:
       case Parse::NodeKind::LetInitializer:
       case Parse::NodeKind::LetIntroducer:
-      case Parse::NodeKind::MatchCaseGuardIntroducer:
-      case Parse::NodeKind::MatchCaseGuardStart:
-      case Parse::NodeKind::MatchCaseIntroducer:
-      case Parse::NodeKind::MatchDefault:
-      case Parse::NodeKind::MatchDefaultIntroducer:
-      case Parse::NodeKind::MatchHandlerStart:
       case Parse::NodeKind::NamedConstraintIntroducer:
       case Parse::NodeKind::PackExpansionStart:
-      case Parse::NodeKind::PatternConditionInitializer:
-      case Parse::NodeKind::PatternConditionIntroducer:
       case Parse::NodeKind::RefBindingName:
       case Parse::NodeKind::RuntimeBindingName:
       case Parse::NodeKind::ReturnStatementStart:
@@ -538,16 +517,28 @@ class NodeStack {
       case Parse::NodeKind::IdentifierNameQualifierWithParams:
       case Parse::NodeKind::IdentifierNameQualifierWithoutParams:
       case Parse::NodeKind::IdentifierPackageName:
+      case Parse::NodeKind::IfConditionStart:
+      case Parse::NodeKind::ImplDefinitionStart:
       case Parse::NodeKind::ImportIntroducer:
       case Parse::NodeKind::IndexExprStart:
       case Parse::NodeKind::InvalidParseStart:
       case Parse::NodeKind::LibraryIntroducer:
       case Parse::NodeKind::LibrarySpecifier:
       case Parse::NodeKind::InlineImportSpecifier:
+      case Parse::NodeKind::MatchCase:
       case Parse::NodeKind::MatchCaseGuard:
+      case Parse::NodeKind::MatchCaseGuardIntroducer:
+      case Parse::NodeKind::MatchCaseGuardStart:
+      case Parse::NodeKind::MatchCaseIntroducer:
+      case Parse::NodeKind::MatchCondition:
       case Parse::NodeKind::MatchConditionStart:
+      case Parse::NodeKind::MatchDefault:
+      case Parse::NodeKind::MatchDefaultIntroducer:
       case Parse::NodeKind::MatchFirstIntroducer:
+      case Parse::NodeKind::MatchHandlerStart:
+      case Parse::NodeKind::MatchHandler:
       case Parse::NodeKind::MatchIntroducer:
+      case Parse::NodeKind::MatchStatementStart:
       case Parse::NodeKind::NamespaceStart:
       case Parse::NodeKind::PackageIntroducer:
       case Parse::NodeKind::ParenExprStart:

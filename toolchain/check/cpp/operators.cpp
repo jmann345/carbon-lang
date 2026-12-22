@@ -4,18 +4,12 @@
 
 #include "toolchain/check/cpp/operators.h"
 
-#include <optional>
-#include <utility>
-
 #include "clang/Sema/Initialization.h"
 #include "clang/Sema/Overload.h"
 #include "clang/Sema/Sema.h"
-#include "llvm/ADT/STLExtras.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/core_identifier.h"
-#include "toolchain/check/cpp/context.h"
-#include "toolchain/check/cpp/custom_type_mapping.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/overload_resolution.h"
@@ -31,7 +25,6 @@
 #include "toolchain/check/type_completion.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/clang_decl.h"
-#include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/cpp_initializer_list.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
@@ -40,86 +33,11 @@
 
 namespace Carbon::Check {
 
-// The `Core` interface members that implement a C++ arithmetic, bitwise, shift,
-// comparison, compound assignment, increment, decrement or subscript operator,
-// which `GetClangOperatorKind` maps to Clang operator kinds. `OO_Minus` appears
-// twice, for unary `Negate` and binary `SubWith`. `GetBuiltinOperatorInfo`
-// separately maps `&`, `|`, `^` and the six comparisons back to interfaces for
-// builtin operators; it names `OrderedWith` for `==` and `!=`, where this table
-// names `EqWith`.
-static constexpr std::pair<CoreOperatorMember, clang::OverloadedOperatorKind>
-    OperatorMembers[] = {
-        {{CoreIdentifier::AddWith, CoreIdentifier::Op}, clang::OO_Plus},
-        {{CoreIdentifier::SubWith, CoreIdentifier::Op}, clang::OO_Minus},
-        {{CoreIdentifier::MulWith, CoreIdentifier::Op}, clang::OO_Star},
-        {{CoreIdentifier::DivWith, CoreIdentifier::Op}, clang::OO_Slash},
-        {{CoreIdentifier::ModWith, CoreIdentifier::Op}, clang::OO_Percent},
-        {{CoreIdentifier::BitAndWith, CoreIdentifier::Op}, clang::OO_Amp},
-        {{CoreIdentifier::BitOrWith, CoreIdentifier::Op}, clang::OO_Pipe},
-        {{CoreIdentifier::BitXorWith, CoreIdentifier::Op}, clang::OO_Caret},
-        {{CoreIdentifier::LeftShiftWith, CoreIdentifier::Op},
-         clang::OO_LessLess},
-        {{CoreIdentifier::RightShiftWith, CoreIdentifier::Op},
-         clang::OO_GreaterGreater},
-        {{CoreIdentifier::EqWith, CoreIdentifier::Equal}, clang::OO_EqualEqual},
-        {{CoreIdentifier::EqWith, CoreIdentifier::NotEqual},
-         clang::OO_ExclaimEqual},
-        {{CoreIdentifier::OrderedWith, CoreIdentifier::Less}, clang::OO_Less},
-        {{CoreIdentifier::OrderedWith, CoreIdentifier::LessOrEquivalent},
-         clang::OO_LessEqual},
-        {{CoreIdentifier::OrderedWith, CoreIdentifier::Greater},
-         clang::OO_Greater},
-        {{CoreIdentifier::OrderedWith, CoreIdentifier::GreaterOrEquivalent},
-         clang::OO_GreaterEqual},
-        {{CoreIdentifier::AddAssignWith, CoreIdentifier::Op},
-         clang::OO_PlusEqual},
-        {{CoreIdentifier::SubAssignWith, CoreIdentifier::Op},
-         clang::OO_MinusEqual},
-        {{CoreIdentifier::MulAssignWith, CoreIdentifier::Op},
-         clang::OO_StarEqual},
-        {{CoreIdentifier::DivAssignWith, CoreIdentifier::Op},
-         clang::OO_SlashEqual},
-        {{CoreIdentifier::ModAssignWith, CoreIdentifier::Op},
-         clang::OO_PercentEqual},
-        {{CoreIdentifier::BitAndAssignWith, CoreIdentifier::Op},
-         clang::OO_AmpEqual},
-        {{CoreIdentifier::BitOrAssignWith, CoreIdentifier::Op},
-         clang::OO_PipeEqual},
-        {{CoreIdentifier::BitXorAssignWith, CoreIdentifier::Op},
-         clang::OO_CaretEqual},
-        {{CoreIdentifier::LeftShiftAssignWith, CoreIdentifier::Op},
-         clang::OO_LessLessEqual},
-        {{CoreIdentifier::RightShiftAssignWith, CoreIdentifier::Op},
-         clang::OO_GreaterGreaterEqual},
-        {{CoreIdentifier::Negate, CoreIdentifier::Op}, clang::OO_Minus},
-        {{CoreIdentifier::BitComplement, CoreIdentifier::Op}, clang::OO_Tilde},
-        {{CoreIdentifier::Inc, CoreIdentifier::Op}, clang::OO_PlusPlus},
-        {{CoreIdentifier::Dec, CoreIdentifier::Op}, clang::OO_MinusMinus},
-        {{CoreIdentifier::IndexWith, CoreIdentifier::At}, clang::OO_Subscript},
-};
-
-auto GetCoreOperatorMembers(clang::OverloadedOperatorKind op_kind)
-    -> llvm::SmallVector<CoreOperatorMember, 2> {
-  llvm::SmallVector<CoreOperatorMember, 2> members;
-  for (auto [member, kind] : OperatorMembers) {
-    if (kind == op_kind) {
-      members.push_back(member);
-    }
-  }
-  return members;
-}
-
 // Maps Carbon operator interface and operator names to Clang operator kinds.
 static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
                                  CoreIdentifier interface_name,
                                  CoreIdentifier op_name)
     -> std::optional<clang::OverloadedOperatorKind> {
-  for (auto [member, kind] : OperatorMembers) {
-    if (member.interface_name == interface_name && member.op_name == op_name) {
-      return kind;
-    }
-  }
-
   switch (interface_name) {
       // Unary operators.
     case CoreIdentifier::DestroyImpl:
@@ -134,17 +52,153 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
       return std::nullopt;
     }
 
-    // The arithmetic, bitwise, shift, comparison, compound assignment,
-    // increment, decrement and subscript interfaces are mapped by
-    // `OperatorMembers`, before this `switch`.
+    // Increment and decrement.
+    case CoreIdentifier::Inc: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_PlusPlus;
+    }
+    case CoreIdentifier::Dec: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_MinusMinus;
+    }
+
+    // Arithmetic.
+    case CoreIdentifier::Negate: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_Minus;
+    }
+
+    // Bitwise.
+    case CoreIdentifier::BitComplement: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_Tilde;
+    }
+
+    // Binary operators.
+
+    // Arithmetic operators.
+    case CoreIdentifier::AddWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_Plus;
+    }
+    case CoreIdentifier::SubWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_Minus;
+    }
+    case CoreIdentifier::MulWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_Star;
+    }
+    case CoreIdentifier::DivWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_Slash;
+    }
+    case CoreIdentifier::ModWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_Percent;
+    }
+
+    // Bitwise operators.
+    case CoreIdentifier::BitAndWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_Amp;
+    }
+    case CoreIdentifier::BitOrWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_Pipe;
+    }
+    case CoreIdentifier::BitXorWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_Caret;
+    }
+    case CoreIdentifier::LeftShiftWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_LessLess;
+    }
+    case CoreIdentifier::RightShiftWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_GreaterGreater;
+    }
 
     // Assignment.
     case CoreIdentifier::AssignWith: {
-      // This is reached for an assignment to a C++ class, struct or union,
-      // for one that has a `Core.AssignWith` impl and a C++ class operand, and
-      // for impl lookup's `Core.AssignWith(U)` witness for a C++ class.
+      // TODO: This is not yet reached because we don't use the `AssignWith`
+      // interface for assignment yet.
       CARBON_CHECK(op_name == CoreIdentifier::Op);
       return clang::OO_Equal;
+    }
+
+    // Compound assignment arithmetic operators.
+    case CoreIdentifier::AddAssignWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_PlusEqual;
+    }
+    case CoreIdentifier::SubAssignWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_MinusEqual;
+    }
+    case CoreIdentifier::MulAssignWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_StarEqual;
+    }
+    case CoreIdentifier::DivAssignWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_SlashEqual;
+    }
+    case CoreIdentifier::ModAssignWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_PercentEqual;
+    }
+
+    // Compound assignment bitwise operators.
+    case CoreIdentifier::BitAndAssignWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_AmpEqual;
+    }
+    case CoreIdentifier::BitOrAssignWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_PipeEqual;
+    }
+    case CoreIdentifier::BitXorAssignWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_CaretEqual;
+    }
+    case CoreIdentifier::LeftShiftAssignWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_LessLessEqual;
+    }
+    case CoreIdentifier::RightShiftAssignWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_GreaterGreaterEqual;
+    }
+
+    // Relational operators.
+    case CoreIdentifier::EqWith: {
+      if (op_name == CoreIdentifier::Equal) {
+        return clang::OO_EqualEqual;
+      }
+      CARBON_CHECK(op_name == CoreIdentifier::NotEqual);
+      return clang::OO_ExclaimEqual;
+    }
+    case CoreIdentifier::OrderedWith: {
+      switch (op_name) {
+        case CoreIdentifier::Less:
+          return clang::OO_Less;
+        case CoreIdentifier::Greater:
+          return clang::OO_Greater;
+        case CoreIdentifier::LessOrEquivalent:
+          return clang::OO_LessEqual;
+        case CoreIdentifier::GreaterOrEquivalent:
+          return clang::OO_GreaterEqual;
+        default:
+          CARBON_FATAL("Unexpected OrderedWith op `{0}`", op_name);
+      }
+    }
+
+    // Array indexing.
+    case CoreIdentifier::IndexWith: {
+      CARBON_CHECK(op_name == CoreIdentifier::At);
+      return clang::OO_Subscript;
     }
 
     // C++ `operator[]` is found through `IndexWith`, which subscripting falls
@@ -367,56 +421,13 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
       case clang::InitializationSequence::
           SK_ConstructorInitializationFromList: {
         if (auto* ctor =
-                dyn_cast<clang::CXXConstructorDecl>(step.Function.Function)) {
-          if (ctor->isCopyOrMoveConstructor()) {
-            // Skip copy / move constructor calls. They shouldn't be performed
-            // this way because they're not considered conversions in Carbon,
-            // and will frequently lead to infinite recursion because we'll end
-            // up back here when attempting to convert the argument.
-            continue;
-          }
-          // A constructor of a C++ class that the importer mapped to a Carbon
-          // type (`std::span<T>` -> `Core.Slice(T')`, `std::string_view` ->
-          // `str`; custom_type_mapping.h) is not a conversion Carbon can
-          // import. Such a specialization has no Carbon class declaration of
-          // its own -- its `ClangDecl` inst is the mapped type's `ClassType` --
-          // so importing the constructor would cast that inst to a `ClassDecl`
-          // (import.cpp `GetFunctionName`, an ICE) and then add the member to
-          // the prelude class's scope. `std::span`'s range constructor is
-          // selected here for every `std::vector<T>` -> `Core.Slice(const T')`
-          // conversion once the TU includes `<span>`; the conversion belongs to
-          // the Carbon type's own impls (slice.carbon's blanket `ImplicitAs`
-          // over the synthesized `CppContiguousRange` witness), which
-          // `BuildUnaryOperator` consults when no C++ operator is found.
-          //
-          // The decision is the IMPORTER's, not the matcher's: `MapTagType`
-          // applies the `std::span` mapping only when the element type maps
-          // and satisfies `Slice`'s `Copy & Destroy` bound (import.cpp
-          // `LookupCustomRecordType`), and otherwise imports the
-          // specialization as an ordinary class (span.carbon's
-          // `noncopyable_element_is_a_class`), whose constructors import as
-          // they always did. So import the parent type first, which registers
-          // its `ClangDeclKey` either way, and decline only when the
-          // registered inst is not a `ClassDecl`. The matcher check in front
-          // keeps every unmapped class on the untouched path.
-          auto* parent = ctor->getParent();
-          if (GetCustomCppTypeMapping(parent).kind !=
-              CustomCppTypeMapping::None) {
-            auto parent_type = ImportCppType(
-                context, loc_id,
-                context.ast_context().getCanonicalTagType(parent));
-            if (parent_type.type_id == SemIR::ErrorInst::TypeId) {
-              // Already diagnosed while importing the parent (for `std::span`,
-              // its element type).
-              return SemIR::ErrorInst::InstId;
-            }
-            auto parent_inst_id =
-                LookupClangDeclInstId(context, SemIR::ClangDeclKey(parent));
-            if (!parent_inst_id.has_value() ||
-                !context.insts().Is<SemIR::ClassDecl>(parent_inst_id)) {
-              return SemIR::InstId::None;
-            }
-          }
+                dyn_cast<clang::CXXConstructorDecl>(step.Function.Function);
+            ctor && ctor->isCopyOrMoveConstructor()) {
+          // Skip copy / move constructor calls. They shouldn't be performed
+          // this way because they're not considered conversions in Carbon, and
+          // will frequently lead to infinite recursion because we'll end up
+          // back here when attempting to convert the argument.
+          continue;
         }
 
         if (sema.DiagnoseUseOfOverloadedDecl(step.Function.Function, loc)) {
@@ -643,13 +654,13 @@ struct DiagnoseIncompleteOperandTypeInCppOperatorLookup {
   SemIR::TypeId arg_type_id;
   SemIR::LocId loc_id;
 
-  void operator()(auto& builder) const {
-    CARBON_DIAGNOSTIC_CONTEXT(
-        IncompleteOperandTypeInCppOperatorLookup,
+  auto operator()() const -> DiagnosticBuilder {
+    CARBON_DIAGNOSTIC(
+        IncompleteOperandTypeInCppOperatorLookup, Error,
         "looking up a C++ operator with incomplete operand type {0}",
         SemIR::TypeId);
-    builder.Attach(loc_id, IncompleteOperandTypeInCppOperatorLookup,
-                   arg_type_id);
+    return context.emitter().Build(
+        loc_id, IncompleteOperandTypeInCppOperatorLookup, arg_type_id);
   }
 };
 }  // namespace
@@ -662,23 +673,11 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
     -> SemIR::InstId {
-  llvm::SmallVector<CppOperatorOperand, 2> operands;
-  for (SemIR::TypeId arg_type_id : arg_type_ids) {
-    operands.push_back({.type_id = arg_type_id,
-                        .category = CppOperandCategory::AsMappedPRValue});
-  }
-  return LookupCppOperatorRequiringCompleteOperands(context, loc_id, op,
-                                                    operands);
-}
-
-auto LookupCppOperatorRequiringCompleteOperands(
-    Context& context, SemIR::LocId loc_id, Operator op,
-    llvm::ArrayRef<CppOperatorOperand> operands) -> SemIR::InstId {
-  // Register an annotation scope to flush any Clang diagnostics when we return.
+  // Register a context scope to flush any Clang diagnostics when we return.
   // This is important to ensure that Clang diagnostics are properly interleaved
   // with Carbon diagnostics.
-  Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
-                                                    [](auto& /*builder*/) {});
+  Diagnostics::ContextScope diagnostic_context(&context.emitter(),
+                                               [](auto& /*builder*/) {});
 
   if (op.interface_name == CoreIdentifier::ImplicitAs ||
       op.interface_name == CoreIdentifier::As) {
@@ -686,72 +685,59 @@ auto LookupCppOperatorRequiringCompleteOperands(
     return SemIR::ErrorInst::InstId;
   }
 
-  for (const CppOperatorOperand& operand : operands) {
-    if (!RequireCompleteType(context, operand.type_id, loc_id,
-                             DiagnoseIncompleteOperandTypeInCppOperatorLookup{
-                                 .context = context,
-                                 .arg_type_id = operand.type_id,
-                                 .loc_id = loc_id})) {
-      return SemIR::ErrorInst::InstId;
-    }
-  }
-
-  return LookupCppOperatorForOperands(context, loc_id, op, operands);
-}
-
-auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
-                                  Operator op,
-                                  llvm::ArrayRef<CppOperatorOperand> operands)
-    -> SemIR::InstId {
-  // Register an annotation scope to flush any Clang diagnostics when we return.
-  Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
-                                                    [](auto& /*builder*/) {});
-
-  CARBON_CHECK(operands.size() == 1 || operands.size() == 2,
-               "C++ operator lookup with {0} operands", operands.size());
   auto op_kind =
       GetClangOperatorKind(context, loc_id, op.interface_name, op.op_name);
   if (!op_kind) {
     return SemIR::ErrorInst::InstId;
   }
 
-  // The operand expressions are only used during this overload resolution, so
-  // they live on the stack rather than in the `ASTContext`.
-  std::optional<clang::OpaqueValueExpr> operand_exprs[2];
-  llvm::SmallVector<clang::Expr*, 2> arg_exprs;
-  for (auto [operand, operand_expr] : llvm::zip(operands, operand_exprs)) {
-    auto cpp_type = MapToCppType(context, operand.type_id);
-    if (cpp_type.isNull()) {
-      return SemIR::InstId::None;
+  for (SemIR::TypeId arg_type_id : arg_type_ids) {
+    if (!RequireCompleteType(context, arg_type_id, loc_id,
+                             DiagnoseIncompleteOperandTypeInCppOperatorLookup{
+                                 .context = context,
+                                 .arg_type_id = arg_type_id,
+                                 .loc_id = loc_id})) {
+      return SemIR::ErrorInst::InstId;
     }
-    cpp_type = cpp_type.getNonReferenceType();
-    auto value_kind = clang::VK_PRValue;
-    switch (operand.category) {
-      case CppOperandCategory::NonConstLValue:
-        value_kind = clang::VK_LValue;
-        break;
-      case CppOperandCategory::Value:
-        // Non-class prvalues can't be const-qualified in C++.
-        if (cpp_type->isRecordType()) {
-          cpp_type = context.ast_context().getConstType(cpp_type);
-        }
-        break;
-      case CppOperandCategory::AsMappedPRValue:
-        break;
-    }
-    arg_exprs.push_back(
-        &operand_expr.emplace(clang::SourceLocation(), cpp_type, value_kind));
   }
-  return FindClangOperator(context, loc_id, *op_kind, arg_exprs);
+
+  struct Operand {
+    using enum clang::ExprValueKind;
+    explicit Operand(clang::QualType type)
+        : type(type),
+          expression({}, type,
+                     type->isLValueReferenceType()   ? VK_LValue
+                     : type->isRValueReferenceType() ? VK_XValue
+                                                     : VK_PRValue) {}
+    clang::QualType type;
+    clang::OpaqueValueExpr expression;
+  };
+
+  auto cpp_type = MapToCppType(context, arg_type_ids[0]);
+  if (cpp_type.isNull()) {
+    return SemIR::InstId::None;
+  }
+  auto arg0 = Operand(cpp_type);
+  if (arg_type_ids.size() == 1) {
+    return FindClangOperator(context, loc_id, *op_kind, {&arg0.expression});
+  }
+  CARBON_CHECK(arg_type_ids.size() == 2);
+  cpp_type = MapToCppType(context, arg_type_ids[1]);
+  if (cpp_type.isNull()) {
+    return SemIR::InstId::None;
+  }
+  auto arg1 = Operand(cpp_type);
+  return FindClangOperator(context, loc_id, *op_kind,
+                           {&arg0.expression, &arg1.expression});
 }
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::InstId> arg_ids) -> SemIR::InstId {
-  // Register an annotation scope to flush any Clang diagnostics when we return.
+  // Register a context scope to flush any Clang diagnostics when we return.
   // This is important to ensure that Clang diagnostics are properly interleaved
   // with Carbon diagnostics.
-  Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
-                                                    [](auto& /*builder*/) {});
+  Diagnostics::ContextScope diagnostic_context(&context.emitter(),
+                                               [](auto& /*builder*/) {});
 
   // We can only handle concrete types in LookupCppOperator.
   for (auto arg_id : arg_ids) {
@@ -807,18 +793,6 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
   return FindClangOperator(context, loc_id, *op_kind, *maybe_arg_exprs);
 }
 
-// Returns whether `function` is a member of a Carbon class, which here is a
-// Carbon impl's operator member exported to C++.
-static auto IsCarbonExport(Context& context,
-                           const clang::FunctionDecl* function) -> bool {
-  const auto* record_decl =
-      function ? dyn_cast<clang::CXXRecordDecl>(function->getDeclContext())
-               : nullptr;
-  return record_decl &&
-         SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl)
-             .has_value();
-}
-
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               clang::OverloadedOperatorKind op_kind,
                               llvm::ArrayRef<clang::Expr*> arg_exprs)
@@ -845,22 +819,6 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                      "Rewrite targeted builtin operator");
         return TryBuildBuiltinOperator(context, loc_id, op_kind,
                                        best_viable_fn);
-      }
-      // A Carbon class's member here is a Carbon impl's operator member
-      // exported to C++. When C++ would call it with every argument as is,
-      // Carbon drops it and uses its own impl lookup on the operand types. That
-      // is coarser than reaching this export's impl: a `const` difference, or a
-      // `First` step that `isIdentityConversion` ignores (lvalue-to-rvalue, or
-      // array- or function-to-pointer for a pointer operand), still counts as
-      // identity, so Carbon may find another impl or none. Otherwise Carbon
-      // calls the export, as C++ does.
-      if (IsCarbonExport(context, best_viable_fn->Function) &&
-          llvm::all_of(best_viable_fn->Conversions,
-                       [](const clang::ImplicitConversionSequence& conv) {
-                         return conv.isStandard() &&
-                                conv.Standard.isIdentityConversion();
-                       })) {
-        return SemIR::InstId::None;
       }
       if (best_viable_fn->RewriteKind) {
         context.TODO(
@@ -900,19 +858,12 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
     }
     case clang::OverloadingResult::OR_Ambiguous: {
       const char* spelling = clang::getOperatorSpelling(op_kind);
-      // As in Clang's `CreateOverloadedUnaryOp` and `CreateOverloadedBinOp`,
-      // the message names one operand type or two.
-      clang::PartialDiagnostic diag =
-          arg_exprs.size() == 1
-              ? sema.PDiag(clang::diag::err_ovl_ambiguous_oper_unary)
-              : sema.PDiag(clang::diag::err_ovl_ambiguous_oper_binary);
-      diag << spelling << arg_exprs[0]->getType();
-      if (arg_exprs.size() == 2) {
-        diag << arg_exprs[1]->getType();
-      }
-      candidate_set.NoteCandidates(clang::PartialDiagnosticAt(loc, diag), sema,
-                                   clang::OCD_AmbiguousCandidates, arg_exprs,
-                                   spelling, loc);
+      candidate_set.NoteCandidates(
+          clang::PartialDiagnosticAt(
+              loc, sema.PDiag(clang::diag::err_ovl_ambiguous_oper_binary)
+                       << spelling << arg_exprs[0]->getType()
+                       << arg_exprs[1]->getType()),
+          sema, clang::OCD_AmbiguousCandidates, arg_exprs, spelling, loc);
       return SemIR::ErrorInst::InstId;
     }
     case clang::OverloadingResult::OR_Deleted:

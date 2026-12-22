@@ -41,15 +41,12 @@ library "[[@TEST_NAME]]";
 
 import Cpp library "templates.h";
 
-// CHECK:STDERR:        ╭─┤ fail_int_param_mismatch.carbon:[[@LINE+11]]:1
+// CHECK:STDERR:        ╭─┤ fail_int_param_mismatch.carbon:[[@LINE+8]]:1
 // CHECK:STDERR: ->     │ var s: Cpp.Simple(456) = Cpp.MakeSimple123();
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: cannot implicitly convert expression of type `Cpp.Simple` to
-// CHECK:STDERR:        · │  ┃        `Cpp.Simple`
-// CHECK:STDERR:        · │  ┃        [ConversionFailure]
-// CHECK:STDERR:        · ╰────┤ type `Cpp.Simple` does not implement interface
-// CHECK:STDERR:        ·      │ `Core.ImplicitAs(Cpp.Simple)`
-// CHECK:STDERR:        ·      │ [MissingImplInMemberAccessInContext]
+// CHECK:STDERR:        ·    ┃        `Cpp.Simple`
+// CHECK:STDERR:        ·    ┃        [ConversionFailure]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var s: Cpp.Simple(456) = Cpp.MakeSimple123();
@@ -143,15 +140,12 @@ library "[[@TEST_NAME]]";
 
 import Cpp library "templates.h";
 
-// CHECK:STDERR:        ╭─┤ fail_type_argument.carbon:[[@LINE+11]]:26
+// CHECK:STDERR:        ╭─┤ fail_type_argument.carbon:[[@LINE+8]]:26
 // CHECK:STDERR: ->     │ var x: Cpp.TwoNonType(1, Cpp.A) = {};
 // CHECK:STDERR:        ·                          ┳━━━━
 // CHECK:STDERR:        ·                          ┗━━┫ error: cannot implicitly convert expression of
-// CHECK:STDERR:        ·                          │  ┃        type `type` to `i32`
-// CHECK:STDERR:        ·                          │  ┃        [ConversionFailure]
-// CHECK:STDERR:        ·                          ╰────┤ type `type` does not implement interface
-// CHECK:STDERR:        ·                               │ `Core.ImplicitAs(i32)`
-// CHECK:STDERR:        ·                               │ [MissingImplInMemberAccessInContext]
+// CHECK:STDERR:        ·                             ┃        type `type` to `i32`
+// CHECK:STDERR:        ·                             ┃        [ConversionFailure]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var x: Cpp.TwoNonType(1, Cpp.A) = {};
@@ -164,15 +158,12 @@ import Cpp library "templates.h";
 
 var n: i32;
 
-// CHECK:STDERR:        ╭─┤ fail_no_conversion.carbon:[[@LINE+11]]:26
+// CHECK:STDERR:        ╭─┤ fail_no_conversion.carbon:[[@LINE+8]]:26
 // CHECK:STDERR: ->     │ var x: Cpp.TwoNonType(1, &n) = {};
 // CHECK:STDERR:        ·                          ┳━
 // CHECK:STDERR:        ·                          ┗━━┫ error: cannot implicitly convert expression of
-// CHECK:STDERR:        ·                          │  ┃        type `i32*` to `i32`
-// CHECK:STDERR:        ·                          │  ┃        [ConversionFailure]
-// CHECK:STDERR:        ·                          ╰────┤ type `i32*` does not implement interface
-// CHECK:STDERR:        ·                               │ `Core.ImplicitAs(i32)`
-// CHECK:STDERR:        ·                               │ [MissingImplInMemberAccessInContext]
+// CHECK:STDERR:        ·                             ┃        type `i32*` to `i32`
+// CHECK:STDERR:        ·                             ┃        [ConversionFailure]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var x: Cpp.TwoNonType(1, &n) = {};
@@ -188,26 +179,6 @@ template<typename ...T> struct X {
 ''';
 
 fn G() -> i32 {
-  // CHECK:STDERR:        ╭─┤ dependent_parameter_pack.carbon:[[@LINE+20]]:32
-  // CHECK:STDERR:        │   template<T... N> static int n;
-  // CHECK:STDERR:        ·                               ┬
-  // CHECK:STDERR:        ·                               ╰──┤ forward declaration of template entity is
-  // CHECK:STDERR:        ·                                  │ here
-  // CHECK:STDERR:        ·                                  │ [CppInteropParseNote]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Cpp.X(i32, i32).n(1, 2);
-  // CHECK:STDERR:        ·                                ┳
-  // CHECK:STDERR:        ·                                ┗━━┫ warning: instantiation of variable 'X<int,
-  // CHECK:STDERR:        ·                                │  ┃          int>::n<1, 2>' required here, but
-  // CHECK:STDERR:        ·                                │  ┃          no definition is available
-  // CHECK:STDERR:        ·                                │  ┃          [CppInteropParseWarning]
-  // CHECK:STDERR:        ·                                ╰────┤ add an explicit instantiation declaration
-  // CHECK:STDERR:        ·                                     │ to suppress this warning if 'X<int,
-  // CHECK:STDERR:        ·                                     │ int>::n<1, 2>' is explicitly instantiated
-  // CHECK:STDERR:        ·                                     │ in another translation unit
-  // CHECK:STDERR:        ·                                     │ [CppInteropParseNote]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Cpp.X(i32, i32).n(1, 2);
 }
 

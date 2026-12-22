@@ -4,10 +4,8 @@
 
 #include "toolchain/check/eval_inst.h"
 
-#include <algorithm>
 #include <variant>
 
-#include "llvm/ADT/STLExtras.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/action.h"
 #include "toolchain/check/cpp/constant.h"
@@ -21,7 +19,6 @@
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/period_self.h"
-#include "toolchain/check/structural_conformance.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/diagnostic.h"
@@ -30,16 +27,10 @@
 #include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/pattern.h"
+#include "toolchain/sem_ir/stringify.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Check {
-
-// The completion context attached by the eval hooks that complete types
-// during monomorphization: the `RequireCompleteType` hook and the
-// `CustomLayoutType` (choice payload region) hook.
-CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInMonomorphization,
-                          "{0} evaluates to incomplete type {1}", InstIdAsType,
-                          InstIdAsType);
 
 // Performs an access into an aggregate, retrieving the specified element.
 static auto PerformAggregateAccess(Context& context, SemIR::Inst inst)
@@ -68,14 +59,36 @@ auto EvalConstantInst(Context& /*context*/, SemIR::ArrayInit inst)
       SemIR::TupleValue{.type_id = inst.type_id, .elements_id = inst.inits_id});
 }
 
-auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
-                      SemIR::ArrayType inst) -> ConstantEvalResult {
-  auto orig_inst = context.insts().GetAs<SemIR::ArrayType>(inst_id);
-  auto error_loc =
-      context.insts().GetCanonicalLocId(orig_inst.bound_id).has_value()
-          ? orig_inst.bound_id
-          : inst_id;
-  return ValidateArrayType(context, SemIR::LocId(error_loc), inst)
+// Returns the `LocId` corresponding to `source_inst_id`, where `import_ir_id`
+// identifies the IR that `source_inst_id` belongs to.
+//
+// TODO: We shouldn't need to add state to the SemIR just to emit a diagnostic,
+// but fixing that will require changing a lot of functions to to take some
+// other type in place of `LocId`.
+static auto LocIdFromSourceInst(Context& context,
+                                SemIR::ImportIRId import_ir_id,
+                                SemIR::InstId source_inst_id) -> SemIR::LocId {
+  if (import_ir_id != SemIR::ImportIRId::Local) {
+    return context.import_ir_insts().Add(
+        SemIR::ImportIRInst(import_ir_id, source_inst_id));
+  } else {
+    return SemIR::LocId(source_inst_id);
+  }
+}
+
+auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
+                      SemIR::InstId source_inst_id, SemIR::ArrayType inst)
+    -> ConstantEvalResult {
+  const SemIR::File& source_ir = *context.import_irs().Get(import_ir_id).sem_ir;
+  auto source_inst = source_ir.insts().GetAs<SemIR::ArrayType>(source_inst_id);
+  auto source_error_inst_id =
+      source_ir.insts().GetCanonicalLocId(source_inst.bound_id).has_value()
+          ? source_inst.bound_id
+          : source_inst_id;
+  return ValidateArrayType(
+             context,
+             LocIdFromSourceInst(context, import_ir_id, source_error_inst_id),
+             inst)
              ? ConstantEvalResult::NewSamePhase(inst)
              : ConstantEvalResult::Error;
 }
@@ -111,12 +124,14 @@ auto EvalConstantInst(Context& context, SemIR::WrapperBinding inst)
   return ConstantEvalResult::NotConstant;
 }
 
-auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
-                      SemIR::AcquireValue inst) -> ConstantEvalResult {
+auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
+                      SemIR::InstId source_inst_id, SemIR::AcquireValue inst)
+    -> ConstantEvalResult {
   SemIR::ConstantId const_id = SemIR::ConstantId::NotConstant;
   if (const auto* var_decl = GetAsClangVarDecl(context, inst.value_id)) {
-    const_id =
-        EvalCppVarDecl(context, SemIR::LocId(inst_id), var_decl, inst.type_id);
+    const_id = EvalCppVarDecl(
+        context, LocIdFromSourceInst(context, import_ir_id, source_inst_id),
+        var_decl, inst.type_id);
   } else if (auto temporary =
                  context.insts().TryGetAs<SemIR::Temporary>(inst.value_id)) {
     const_id = context.constant_values().Get(temporary->init_id);
@@ -153,27 +168,8 @@ auto EvalConstantInst(Context& context, SemIR::ClassDecl inst)
           context.generics().GetSelfSpecific(class_info.generic_id)});
 }
 
-auto EvalConstantInst(Context& context, SemIR::ClassInit inst)
+auto EvalConstantInst(Context& /*context*/, SemIR::ClassInit inst)
     -> ConstantEvalResult {
-  // A union value has no constant object representation in lowering: its
-  // fields overlap, and a folded `ClassInit` becomes a `StructValue` whose
-  // lowering is an `llvm::ConstantStruct` over the class's LLVM type, which
-  // for a union is a byte array (lower/type.cpp). Union initializers are
-  // therefore always runtime stores (docs/design/unions.md, "Initialization and
-  // assignment"). The gate is the representation, not the flag alone: an empty
-  // imported C++ union keeps the empty `StructType` representation, which
-  // lowers to an empty struct and folds as before.
-  if (auto class_type =
-          context.types().TryGetAs<SemIR::ClassType>(inst.type_id)) {
-    const auto& class_info = context.classes().Get(class_type->class_id);
-    auto object_repr_id =
-        class_info.GetObjectRepr(context.sem_ir(), class_type->specific_id);
-    if (class_info.is_union && object_repr_id.has_value() &&
-        object_repr_id != SemIR::ErrorInst::TypeId &&
-        context.types().Is<SemIR::CustomLayoutType>(object_repr_id)) {
-      return ConstantEvalResult::NotConstant;
-    }
-  }
   // TODO: Add a `ClassValue` to represent a constant class object
   // representation instead of using a `StructValue`.
   return ConstantEvalResult::NewSamePhase(SemIR::StructValue{
@@ -201,150 +197,6 @@ auto EvalConstantInst(Context& context, SemIR::Converted inst)
   // A conversion evaluates to the result of the conversion.
   return ConstantEvalResult::Existing(
       context.constant_values().Get(inst.result_id));
-}
-
-auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
-                      SemIR::CustomLayoutType inst) -> ConstantEvalResult {
-  // A layout with a nonzero alignment word is final: a Clang-computed layout
-  // of an imported C++ class, or a choice payload region whose fields were
-  // concrete at the definition. It passes through unchanged — the max-of-fields
-  // rebuild below is the choice payload layout (docs/design/unions.md,
-  // "Relationship to choice types"), and applying it to a Clang layout would
-  // corrupt its field offsets.
-  const auto& layout = context.custom_layouts().Get(inst.layout_id);
-  if (layout[SemIR::CustomLayoutId::AlignIndex] != SemIR::ObjectSize::Zero()) {
-    return ConstantEvalResult::NewSamePhase(inst);
-  }
-
-  // A zero alignment word marks a layout dependent on a generic parameter
-  // (`ObjectLayout::has_value()`'s encoding): the payload region of a generic
-  // choice with a symbolic payload type. While any field type remains
-  // symbolic, the layout stays dependent.
-  auto fields = context.struct_type_fields().Get(inst.fields_id);
-  for (auto field : fields) {
-    if (!context.types()
-             .GetTypeIdForTypeInstId(field.type_inst_id)
-             .is_concrete()) {
-      return ConstantEvalResult::NewSamePhase(inst);
-    }
-  }
-
-  // All field types are concrete: enforce the choice payload rule on the
-  // substituted element types (deferred from the definition for symbolic
-  // payloads), complete each alternative's payload tuple, and rebuild the
-  // layout with real max-of-fields numbers. Every payload tuple sits at offset
-  // zero of the region.
-  auto diagnose_not_trivial = [&](SemIR::TypeId element_type_id) {
-    CARBON_DIAGNOSTIC(ChoicePayloadNotTrivialInSpecific, Error,
-                      "choice alternative payload type {0} is not "
-                      "trivially copyable and destructible in this "
-                      "specific",
-                      InstIdAsType);
-    context.emitter().Emit(SemIR::LocId(inst_id),
-                           ChoicePayloadNotTrivialInSpecific,
-                           context.types().GetTypeInstId(element_type_id));
-  };
-  auto payload_size = SemIR::ObjectSize::Zero();
-  auto payload_align = SemIR::ObjectSize::Bytes(1);
-  for (auto [i, field] : llvm::enumerate(fields)) {
-    auto tuple_type_id =
-        context.types().GetTypeIdForTypeInstId(field.type_inst_id);
-    auto tuple_type = context.types().GetAs<SemIR::TupleType>(tuple_type_id);
-    llvm::ArrayRef<SemIR::InstId> element_inst_ids =
-        context.inst_blocks().Get(tuple_type.type_elements_id);
-    auto element_type_ids = context.types().GetBlockAsTypeIds(element_inst_ids);
-
-    // Structural pre-filter for the choice payload rule, run BEFORE completing
-    // the tuple: completing an aggregate that the rule disallows can recurse
-    // into this specific's own in-progress resolution — mutual by-value generic
-    // recursion, e.g. `choice P(T: type) { A(x: G(T)) }` with
-    // `class G(T: type) { var p: P(T); }`, where completing `G(i32)` completes
-    // its field `P(i32)`, whose published-but-unfinished definition region then
-    // reads a not-yet-evaluated entry and dies on the forward-reference CHECK
-    // (`GetConstantInSpecific`). The kind classification needs no completeness
-    // except through an adapter's foundation walk, so the kinds classifiable
-    // incompletely — a defined non-adapter class, and every non-class kind —
-    // are rejected here with the real diagnostic; adapters and not-yet-defined
-    // classes fall through to the completion below, which resolves the
-    // foundation walk (or diagnoses incompleteness) ahead of the
-    // post-completion check.
-    for (auto element_type_id : element_type_ids) {
-      auto unqual_type_id = context.types().GetUnqualifiedType(element_type_id);
-      if (auto class_type =
-              context.types().TryGetAs<SemIR::ClassType>(unqual_type_id)) {
-        const auto& class_info = context.classes().Get(class_type->class_id);
-        if (!class_info.is_complete() || class_info.adapt_id.has_value()) {
-          continue;
-        }
-        // A defined non-adapter class is never a scalar.
-        diagnose_not_trivial(element_type_id);
-        return ConstantEvalResult::Error;
-      }
-      // A non-class kind never enters the adapter walk, so the full check is
-      // completeness-independent here.
-      if (!IsInSliceChoicePayloadType(context, element_type_id)) {
-        diagnose_not_trivial(element_type_id);
-        return ConstantEvalResult::Error;
-      }
-    }
-
-    // Complete the substituted payload tuple, bracketed with the
-    // monomorphization diagnostic context the way the `RequireCompleteType`
-    // hook is: {0} is the definition-time (symbolic) payload tuple type, {1}
-    // its substituted evaluation.
-    {
-      Diagnostics::ContextScope diagnostic_context(
-          &context.emitter(), [&](auto& builder) {
-            builder.Attach(inst_id, IncompleteTypeInMonomorphization,
-                           context.struct_type_fields()
-                               .Get(context.insts()
-                                        .GetAs<SemIR::CustomLayoutType>(inst_id)
-                                        .fields_id)[i]
-                               .type_inst_id,
-                           field.type_inst_id);
-          });
-      if (!TryToCompleteType(context, tuple_type_id, SemIR::LocId(inst_id),
-                             /*diagnose=*/true)) {
-        return ConstantEvalResult::Error;
-      }
-    }
-
-    // Post-completion check of the choice payload rule: adapters classify
-    // through their foundation walk only once completion has resolved it.
-    for (auto element_type_id : element_type_ids) {
-      if (!IsInSliceChoicePayloadType(context, element_type_id)) {
-        diagnose_not_trivial(element_type_id);
-        return ConstantEvalResult::Error;
-      }
-    }
-    auto tuple_layout =
-        context.types().GetCompleteTypeInfo(tuple_type_id).object_layout;
-    // A completed-but-dependent layout must not fold into max-of-fields as
-    // zero: the definition path guards this (handle_choice.cpp) and the
-    // recompute must too. Reaching here with an invalid layout means a
-    // concrete-phase element type completed dependently.
-    CARBON_CHECK(tuple_layout.has_value(),
-                 "Dependent payload tuple layout in concrete specific: {0}",
-                 context.types().GetAsInst(tuple_type_id));
-    payload_size = std::max(payload_size, tuple_layout.size);
-    payload_align = std::max(payload_align, tuple_layout.alignment);
-  }
-
-  llvm::SmallVector<SemIR::ObjectSize> new_layout;
-  static_assert(SemIR::CustomLayoutId::SizeIndex == 0);
-  new_layout.push_back(payload_size.AlignedTo(payload_align));
-  static_assert(SemIR::CustomLayoutId::AlignIndex == 1);
-  new_layout.push_back(payload_align);
-  static_assert(SemIR::CustomLayoutId::FirstFieldIndex == 2);
-  new_layout.append(fields.size(), SemIR::ObjectSize::Zero());
-  // The layout block is canonical so that the recomputed constant converges
-  // with a structurally identical one arriving through import: the constant
-  // store deduplicates by the raw block ids, and the import resolver
-  // canonicalizes both blocks (`TryResolveTypedInst` for `CustomLayoutType`).
-  return ConstantEvalResult::NewSamePhase(SemIR::CustomLayoutType{
-      .type_id = inst.type_id,
-      .fields_id = inst.fields_id,
-      .layout_id = context.custom_layouts().AddCanonical(new_layout)});
 }
 
 auto EvalConstantInst(Context& /*context*/, SemIR::Deref /*inst*/)
@@ -407,9 +259,12 @@ auto EvalConstantInst(Context& context, SemIR::FacetValue inst)
   return ConstantEvalResult::NewSamePhase(inst);
 }
 
-auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
-                      SemIR::FloatType inst) -> ConstantEvalResult {
-  return ValidateFloatTypeAndSetKind(context, SemIR::LocId(inst_id), inst)
+auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
+                      SemIR::InstId source_inst_id, SemIR::FloatType inst)
+    -> ConstantEvalResult {
+  return ValidateFloatTypeAndSetKind(
+             context,
+             LocIdFromSourceInst(context, import_ir_id, source_inst_id), inst)
              ? ConstantEvalResult::NewSamePhase(inst)
              : ConstantEvalResult::Error;
 }
@@ -423,16 +278,40 @@ auto EvalConstantInst(Context& /*context*/, SemIR::FunctionDecl inst)
       .type_id = inst.type_id, .elements_id = SemIR::InstBlockId::Empty});
 }
 
+auto EvalConstantInst(Context& /*context*/, SemIR::IdentifiedWitness inst)
+    -> ConstantEvalResult {
+  // IdentifiedWitness comes from LookupImplWitness which is already
+  // canonicalized, and is never subject to its operands being substituted in a
+  // specific, since it only exists during identify. So no need to further
+  // canonicalize the self.
+  return ConstantEvalResult::NewSamePhase(inst);
+}
+
 auto EvalConstantInst(Context& context, SemIR::ImplSelfWitness inst)
     -> ConstantEvalResult {
-  // Canonicalize the self in the same way as LookupImplWitness.
+  // Canonicalize the self in the same way as LookupImplWitness so that we can
+  // compare them.
   inst.period_self = context.constant_values().GetInstId(
       GetCanonicalQuerySelfForLookupImplWitness(
           context, context.constant_values().Get(inst.period_self), nullptr));
   return ConstantEvalResult::NewSamePhase(inst);
 }
 
-auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
+auto EvalConstantInst(Context& context, SemIR::RewriteTarget inst)
+    -> ConstantEvalResult {
+  auto args = context.bundles().Get(inst.args_id);
+  // Canonicalize the self in the same way as LookupImplWitness so that we can
+  // compare them.
+  args.query_self_inst_id = context.constant_values().GetInstId(
+      GetCanonicalQuerySelfForLookupImplWitness(
+          context, context.constant_values().Get(args.query_self_inst_id),
+          nullptr));
+  inst.args_id = context.bundles().AddCanonical(args);
+  return ConstantEvalResult::NewSamePhase(inst);
+}
+
+auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
+                      SemIR::InstId source_inst_id,
                       SemIR::LookupImplWitness inst) -> ConstantEvalResult {
   // Canonicalize the query self to reduce the number of unique witness
   // instructions and enable constant value comparisons.
@@ -442,9 +321,9 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
           context, context.constant_values().Get(inst.query_self_inst_id),
           &self_facet_value_inst_id));
 
-  auto witness_id = EvalLookupSingleFinalWitness(context, SemIR::LocId(inst_id),
-                                                 inst, self_facet_value_inst_id,
-                                                 EvalImplLookupMode::Normal);
+  auto witness_id = EvalLookupSingleFinalWitness(
+      context, LocIdFromSourceInst(context, import_ir_id, source_inst_id), inst,
+      self_facet_value_inst_id, EvalImplLookupMode::Normal);
   if (witness_id == SemIR::ErrorInst::ConstantId) {
     return ConstantEvalResult::Error;
   }
@@ -493,7 +372,7 @@ static auto TryFindValueInRewriteConstraints(
   // can evaluate to the RHS of that rewrite.
   for (auto rewrite : access_identified.rewrites()) {
     auto rewrite_lhs_access =
-        context.constant_values().TryGetInstAs<SemIR::ImplWitnessAccess>(
+        context.constant_values().TryGetInstAs<SemIR::RewriteTarget>(
             rewrite.lhs.RawValue());
     if (!rewrite_lhs_access) {
       continue;
@@ -502,8 +381,7 @@ static auto TryFindValueInRewriteConstraints(
       continue;
     }
 
-    auto rewrite_lhs_witness = context.insts().GetAs<SemIR::IdentifiedWitness>(
-        rewrite_lhs_access->witness_id);
+    auto rewrite_lhs_args = context.bundles().Get(rewrite_lhs_access->args_id);
 
     // The LHS of a rewrite can be an arbitrary type. For example:
     // ```
@@ -539,7 +417,7 @@ static auto TryFindValueInRewriteConstraints(
     // ImplWitnessAccess. But we should also be searching facets in the specific
     // interfaces that would be part of the type structure. That is, we should
     // match the search in `CollectFacetWitnessSources()`.
-    auto rewrite_lhs_self = rewrite_lhs_witness.query_self_inst_id;
+    auto rewrite_lhs_self = rewrite_lhs_args.query_self_inst_id;
     bool mismatching_qualifier = false;
     for (auto qualifier : access_qualifiers) {
       auto rewrite_lhs_access =
@@ -580,7 +458,7 @@ static auto TryFindValueInRewriteConstraints(
     auto rewrite_lhs_interface = EvaluateIdentifiedWitnesses(
         context, loc_id,
         context.specific_interfaces().Get(
-            rewrite_lhs_witness.query_specific_interface_id));
+            rewrite_lhs_args.query_specific_interface_id));
 
     if (rewrite_lhs_interface !=
         context.specific_interfaces().Get(specific_interface_id)) {
@@ -594,7 +472,8 @@ static auto TryFindValueInRewriteConstraints(
   return SemIR::ConstantId::None;
 }
 
-auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
+auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
+                      SemIR::InstId source_inst_id,
                       SemIR::ImplWitnessAccess inst) -> ConstantEvalResult {
   CARBON_DIAGNOSTIC(ImplAccessMemberBeforeSet, Error,
                     "accessing member from impl before it has a defined value");
@@ -617,8 +496,10 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
           // specific definition, which we must ensure is resolved before
           // accessing them.
           if (witness.specific_id.has_value()) {
-            ResolveSpecificDefinition(context, SemIR::LocId(inst_id),
-                                      witness.specific_id);
+            ResolveSpecificDefinition(
+                context,
+                LocIdFromSourceInst(context, import_ir_id, source_inst_id),
+                witness.specific_id);
           }
           return ConstantEvalResult::Existing(GetConstantValueInSpecific(
               context.sem_ir(), witness.specific_id, element));
@@ -627,7 +508,9 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       // If we get here, this impl witness table entry has not been populated
       // yet, because the impl was referenced within its own definition.
       // TODO: Add note pointing to the impl declaration.
-      context.emitter().Emit(inst_id, ImplAccessMemberBeforeSet);
+      context.emitter().Emit(
+          LocIdFromSourceInst(context, import_ir_id, source_inst_id),
+          ImplAccessMemberBeforeSet);
       return ConstantEvalResult::Error;
     }
     case CARBON_KIND(SemIR::CustomWitness custom_witness): {
@@ -642,10 +525,28 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       // If we get here, this synthesized witness table entry has not been
       // populated yet.
       // TODO: Is this reachable? We have no test coverage for this diagnostic.
-      context.emitter().Emit(inst_id, ImplAccessMemberBeforeSet);
+      context.emitter().Emit(
+          LocIdFromSourceInst(context, import_ir_id, source_inst_id),
+          ImplAccessMemberBeforeSet);
       return ConstantEvalResult::Error;
     }
-    case CARBON_KIND(SemIR::LookupImplWitness witness): {
+    case SemIR::LookupImplWitness::Kind:
+    case SemIR::ImplSelfWitness::Kind: {
+      auto destructure_witness = [&](SemIR::InstId witness_id) {
+        CARBON_KIND_SWITCH(context.insts().Get(witness_id)) {
+          case CARBON_KIND(SemIR::LookupImplWitness witness): {
+            return std::make_pair(witness.query_self_inst_id,
+                                  witness.query_specific_interface_id);
+          }
+          case CARBON_KIND(SemIR::ImplSelfWitness witness): {
+            return std::make_pair(witness.period_self,
+                                  witness.specific_interface_id);
+          }
+          default:
+            CARBON_FATAL("unexpected witness {0}",
+                         context.insts().Get(witness_id));
+        }
+      };
       // If the witness is symbolic but has a self type that is a FacetType, it
       // can pull rewrite values from the self's facet type. If the access is
       // for one of those rewrites, evaluate to the RHS of the rewrite.
@@ -654,22 +555,31 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       // look for a rewrite constraint that provides the value for .Z1. But if
       // we don't find it, we try .X1 and .Self.
       llvm::SmallVector<SemIR::ImplWitnessAccess> access_qualifiers;
-      auto search_facet = witness.query_self_inst_id;
+      auto [search_facet, search_interface] =
+          destructure_witness(inst.witness_id);
       while (true) {
         auto const_id = TryFindValueInRewriteConstraints(
-            context, SemIR::LocId(inst_id), access_qualifiers,
-            witness.query_specific_interface_id, inst.index, search_facet);
+            context, LocIdFromSourceInst(context, import_ir_id, source_inst_id),
+            access_qualifiers, search_interface, inst.index, search_facet);
         if (const_id.has_value()) {
           return ConstantEvalResult::Existing(const_id);
         }
         if (auto access = context.insts().TryGetAs<SemIR::ImplWitnessAccess>(
                 search_facet)) {
-          auto witness = context.insts().GetAs<SemIR::LookupImplWitness>(
-              access->witness_id);
           access_qualifiers.push_back(*access);
-          search_facet = witness.query_self_inst_id;
+          search_facet = destructure_witness(access->witness_id).first;
         } else {
           break;
+        }
+      }
+
+      if (!context.where_stack().empty()) {
+        if (auto target = TryGetWhereStackRewriteTarget(context, inst)) {
+          if (auto result =
+                  context.where_stack().Peek().rewrites.Lookup(*target)) {
+            return ConstantEvalResult::Existing(
+                context.constant_values().Get(result.value()));
+          }
         }
       }
       break;
@@ -678,13 +588,6 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       break;
   }
   return ConstantEvalResult::NewSamePhase(inst);
-}
-
-auto EvalConstantInst(Context& context,
-                      SemIR::ImplWitnessAccessSubstituted inst)
-    -> ConstantEvalResult {
-  return ConstantEvalResult::Existing(
-      context.constant_values().Get(inst.value_id));
 }
 
 auto EvalConstantInst(Context& context,
@@ -708,9 +611,12 @@ auto EvalConstantInst(Context& context, SemIR::InPlaceInit inst)
       context.constant_values().Get(inst.src_id));
 }
 
-auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
-                      SemIR::IntType inst) -> ConstantEvalResult {
-  return ValidateIntType(context, SemIR::LocId(inst_id), inst)
+auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
+                      SemIR::InstId source_inst_id, SemIR::IntType inst)
+    -> ConstantEvalResult {
+  return ValidateIntType(
+             context,
+             LocIdFromSourceInst(context, import_ir_id, source_inst_id), inst)
              ? ConstantEvalResult::NewSamePhase(inst)
              : ConstantEvalResult::Error;
 }
@@ -766,7 +672,8 @@ auto EvalConstantInst(Context& context, SemIR::NameRef inst)
       context.constant_values().Get(inst.value_id));
 }
 
-auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
+auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
+                      SemIR::InstId source_inst_id,
                       SemIR::RequireCompleteType inst) -> ConstantEvalResult {
   auto witness_type_id =
       GetSingletonType(context, SemIR::WitnessType::TypeInstId);
@@ -775,22 +682,24 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
   auto complete_type_id =
       context.types().GetTypeIdForTypeInstId(inst.complete_type_inst_id);
   if (complete_type_id.is_concrete()) {
-    Diagnostics::ContextScope diagnostic_context(
-        &context.emitter(), [&](auto& builder) {
-          CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInMonomorphization,
-                                    "{0} evaluates to incomplete type {1}",
-                                    InstIdAsType, InstIdAsType);
-          builder.Attach(inst_id, IncompleteTypeInMonomorphization,
-                         context.insts()
-                             .GetAs<SemIR::RequireCompleteType>(inst_id)
-                             .complete_type_inst_id,
-                         inst.complete_type_inst_id);
-        });
+    auto loc_id = LocIdFromSourceInst(context, import_ir_id, source_inst_id);
+    const auto& source_ir = *context.import_irs().Get(import_ir_id).sem_ir;
     // We use TryToCompleteType() instead of RequireCompleteType() because we
     // are currently evaluating a RequireCompleteType instruction, and calling
     // RequireCompleteType() would insert another copy of the same instruction.
-    if (!TryToCompleteType(context, complete_type_id, SemIR::LocId(inst_id),
-                           true)) {
+    if (!TryToCompleteType(context, complete_type_id, loc_id, [&] {
+          CARBON_DIAGNOSTIC(IncompleteTypeInMonomorphization, Error,
+                            "`{0}` evaluates to incomplete type {1}",
+                            std::string, InstIdAsType);
+          return context.emitter().Build(
+              loc_id, IncompleteTypeInMonomorphization,
+              SemIR::StringifyConstantInst(
+                  source_ir,
+                  source_ir.insts()
+                      .GetAs<SemIR::RequireCompleteType>(source_inst_id)
+                      .complete_type_inst_id),
+              inst.complete_type_inst_id);
+        })) {
       return ConstantEvalResult::Error;
     }
     return ConstantEvalResult::NewAnyPhase(SemIR::CompleteTypeWitness{
@@ -804,230 +713,8 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
   return ConstantEvalResult::NewSamePhase(inst);
 }
 
-// A tuple type's pack segment of known arity is replaced by the pack's element
-// types: `(A, ... «B; 2», ... ⟬C, D⟭)` is `(A, B, B, C, D)`
-// (docs/design/variadics.md, "Reduction rules": "Pack expansion splitting",
-// "Singular expansion removal").
-auto EvalConstantInst(Context& context, SemIR::TupleType inst)
-    -> ConstantEvalResult {
-  auto elements = context.inst_blocks().Get(inst.type_elements_id);
-  bool has_known_segment = false;
-  for (auto element_id : elements) {
-    if (auto pack = context.insts().TryGetAs<SemIR::PackType>(element_id);
-        pack && context.sem_ir().GetZExtIntValue(pack->arity_id) &&
-        (!IsHeterogeneousPackType(context, *pack) ||
-         context.insts().Is<SemIR::PackValue>(pack->element_id))) {
-      has_known_segment = true;
-    }
-  }
-  if (!has_known_segment) {
-    return ConstantEvalResult::NewSamePhase(inst);
-  }
-  llvm::SmallVector<SemIR::InstId> flat_ids;
-  for (auto element_id : elements) {
-    auto pack = context.insts().TryGetAs<SemIR::PackType>(element_id);
-    auto arity =
-        pack ? context.sem_ir().GetZExtIntValue(pack->arity_id) : std::nullopt;
-    if (!arity || (IsHeterogeneousPackType(context, *pack) &&
-                   !context.insts().Is<SemIR::PackValue>(pack->element_id))) {
-      flat_ids.push_back(element_id);
-      continue;
-    }
-    for (auto index : llvm::seq(*arity)) {
-      flat_ids.push_back(context.types().GetTypeInstId(
-          GetPackElementTypeId(context, *pack, index)));
-    }
-  }
-  return ConstantEvalResult::Existing(
-      context.types().GetConstantId(GetTupleType(context, flat_ids)));
-}
-
-// A tuple value's pack segment that is a known pack value is replaced by the
-// pack's elements, as its type's segment is.
-auto EvalConstantInst(Context& context, SemIR::TupleValue inst)
-    -> ConstantEvalResult {
-  auto elements = context.inst_blocks().Get(inst.elements_id);
-  if (!llvm::any_of(elements, [&](SemIR::InstId id) {
-        return context.insts().Is<SemIR::PackValue>(id);
-      })) {
-    return ConstantEvalResult::NewSamePhase(inst);
-  }
-  llvm::SmallVector<SemIR::InstId> flat_ids;
-  for (auto element_id : elements) {
-    if (auto pack = context.insts().TryGetAs<SemIR::PackValue>(element_id)) {
-      auto pack_elements = context.inst_blocks().Get(pack->elements_id);
-      flat_ids.append(pack_elements.begin(), pack_elements.end());
-    } else {
-      flat_ids.push_back(element_id);
-    }
-  }
-  inst.elements_id = context.inst_blocks().AddCanonical(flat_ids);
-  return ConstantEvalResult::NewSamePhase(inst);
-}
-
-// The element type `E` of the pack type `«E; N»`, or `None` for a pack of
-// different types.
-static auto GetHomogeneousPackElementType(Context& context,
-                                          SemIR::PackType pack_type)
-    -> SemIR::TypeId {
-  if (context.types().Is<SemIR::PackType>(
-          context.insts().Get(pack_type.element_id).type_id())) {
-    return SemIR::TypeId::None;
-  }
-  return context.types().GetTypeIdForTypeInstId(
-      context.constant_values().GetConstantTypeInstId(
-          SemIR::TypeInstId::UnsafeMake(pack_type.element_id)));
-}
-
-// Converts `element_id`, the constant element of a compile-time pack of types
-// or facets, to a facet of `facet_type_id`, as `PerformBuiltinConversion`
-// converts a type or facet to a facet type: to its type for `type`, and
-// otherwise to a `FacetValue` of that type, whose witnesses impl lookup finds.
-// Returns `None` if the element does not satisfy the facet type.
-static auto ConvertPackElementToFacet(Context& context, SemIR::LocId loc_id,
-                                      SemIR::InstId element_id,
-                                      SemIR::TypeId facet_type_id)
-    -> SemIR::ConstantId {
-  auto type_const_id = context.constant_values().Get(element_id);
-  if (type_const_id == SemIR::ErrorInst::ConstantId) {
-    return type_const_id;
-  }
-  if (context.insts().Get(element_id).type_id() != SemIR::TypeType::TypeId) {
-    type_const_id = TryEvalInst(
-        context, SemIR::FacetAccessType{.type_id = SemIR::TypeType::TypeId,
-                                        .facet_value_inst_id = element_id});
-  }
-  if (facet_type_id == SemIR::TypeType::TypeId) {
-    return type_const_id;
-  }
-  auto witnesses = LookupImplWitness(
-      context, loc_id, type_const_id,
-      context.types().GetConstantId(facet_type_id), /*diagnose=*/false);
-  if (!witnesses.has_value()) {
-    return SemIR::ConstantId::None;
-  }
-  if (witnesses.has_error_value()) {
-    return SemIR::ErrorInst::ConstantId;
-  }
-  return TryEvalInst(
-      context,
-      SemIR::FacetValue{.type_id = facet_type_id,
-                        .type_inst_id = context.types().GetAsTypeInstId(
-                            context.constant_values().GetInstId(type_const_id)),
-                        .witnesses_block_id = witnesses.inst_block_id()});
-}
-
-// A compile-time pack of types or facets converted to a pack of another facet
-// type is, once the pack's elements are known, the pack of its elements each
-// converted to that facet type ("Expansion convertibility", and the "Pack
-// expanding" reduction of `⟬A, B⟭ as F` to `⟬A as F, B as F⟭`,
-// docs/design/variadics.md, "Reduction rules"). A pack converted twice is its
-// source converted once, and a pack converted to its own type is itself.
-auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
-                      SemIR::PackFacetValue inst) -> ConstantEvalResult {
-  bool changed = false;
-  while (auto inner =
-             context.insts().TryGetAs<SemIR::PackFacetValue>(inst.pack_id)) {
-    inst.pack_id = inner->pack_id;
-    changed = true;
-  }
-  if (context.insts().Get(inst.pack_id).type_id() == inst.type_id) {
-    return ConstantEvalResult::Existing(
-        context.constant_values().Get(inst.pack_id));
-  }
-  auto pack = context.insts().TryGetAs<SemIR::PackValue>(inst.pack_id);
-  if (!pack) {
-    return changed ? ConstantEvalResult::NewAnyPhase(inst)
-                   : ConstantEvalResult::NewSamePhase(inst);
-  }
-  auto facet_type_id = GetHomogeneousPackElementType(
-      context, context.types().GetAs<SemIR::PackType>(inst.type_id));
-  CARBON_CHECK(facet_type_id.has_value(),
-               "Pack of facets converted to a pack of different types");
-  llvm::SmallVector<SemIR::InstId> element_ids;
-  for (auto element_id : context.inst_blocks().Get(pack->elements_id)) {
-    auto converted_id = ConvertPackElementToFacet(
-        context, SemIR::LocId(inst_id), element_id, facet_type_id);
-    if (!converted_id.has_value() ||
-        converted_id == SemIR::ErrorInst::ConstantId) {
-      return ConstantEvalResult::Error;
-    }
-    element_ids.push_back(context.constant_values().GetInstId(converted_id));
-  }
-  return ConstantEvalResult::Existing(TryEvalInst(
-      context,
-      SemIR::PackValue{
-          .type_id = inst.type_id,
-          .elements_id = context.inst_blocks().AddCanonical(element_ids)}));
-}
-
-// A pack type whose element is a pack of facets converted to another facet
-// type, `⟬each U⟭` for `U` the pack `T` as `F`, is the pack type of the source
-// pack, `⟬each T⟭`: converting a facet to a facet type keeps its type, so each
-// element has the same type.
-auto EvalConstantInst(Context& context, SemIR::PackType inst)
-    -> ConstantEvalResult {
-  if (!inst.element_id.has_value()) {
-    return ConstantEvalResult::NewSamePhase(inst);
-  }
-  bool changed = false;
-  while (auto conversion =
-             context.insts().TryGetAs<SemIR::PackFacetValue>(inst.element_id)) {
-    inst.element_id = conversion->pack_id;
-    changed = true;
-  }
-  return changed ? ConstantEvalResult::NewAnyPhase(inst)
-                 : ConstantEvalResult::NewSamePhase(inst);
-}
-
-// An each-name of a compile-time pack, such as `each T` of `[... each T: I]`,
-// is the `$I`th element of the pack once the pack and the pack index are known
-// (docs/design/variadics.md, "Execution Semantics": "An each-name evaluates to
-// the `$I`th value of the pack it refers to").
-// The element of a pack of facets converted to a facet type is the source
-// pack's element converted to that facet type, so that `each U` for `U` the
-// pack `T` as `F` is `each T as F`.
-auto EvalConstantInst(Context& context, SemIR::PackElement inst)
-    -> ConstantEvalResult {
-  if (auto conversion =
-          context.insts().TryGetAs<SemIR::PackFacetValue>(inst.pack_id)) {
-    auto source_element_type_id = GetHomogeneousPackElementType(
-        context, context.types().GetAs<SemIR::PackType>(
-                     context.insts().Get(conversion->pack_id).type_id()));
-    auto element_const_id =
-        source_element_type_id.has_value()
-            ? TryEvalInst(context,
-                          SemIR::PackElement{.type_id = source_element_type_id,
-                                             .pack_id = conversion->pack_id,
-                                             .index_id = inst.index_id})
-            : SemIR::ConstantId::NotConstant;
-    if (element_const_id.is_constant()) {
-      auto converted_id = ConvertPackElementToFacet(
-          context, SemIR::LocId::None,
-          context.constant_values().GetInstId(element_const_id), inst.type_id);
-      if (converted_id.has_value()) {
-        return ConstantEvalResult::Existing(converted_id);
-      }
-    }
-    return ConstantEvalResult::NewSamePhase(inst);
-  }
-  if (auto pack = context.insts().TryGetAs<SemIR::PackValue>(inst.pack_id)) {
-    if (auto index = context.sem_ir().GetZExtIntValue(inst.index_id)) {
-      auto elements = context.inst_blocks().Get(pack->elements_id);
-      CARBON_CHECK(*index < elements.size(), "Pack index {0} out of range",
-                   *index);
-      return ConstantEvalResult::Existing(
-          context.constant_values().Get(elements[*index]));
-    }
-  }
-  if (context.constant_values().Get(inst.pack_id).is_concrete() &&
-      context.constant_values().Get(inst.index_id).is_concrete()) {
-    return ConstantEvalResult::NotConstant;
-  }
-  return ConstantEvalResult::NewSamePhase(inst);
-}
-
-auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
+auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
+                      SemIR::InstId source_inst_id,
                       SemIR::SpecificConstant inst) -> ConstantEvalResult {
   // The SpecificConstant can refer to a constant in the definition region of
   // the generic. This can happen during substitution. If it does, resolve the
@@ -1045,14 +732,16 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
   //     containing instructions to resolve specifics as needed. This would
   //     require us to build more generics, for contexts where we currently use
   //     Subst but could form a specific instead.
+  LoadImportRef(context, inst.inst_id);
   auto const_id = context.constant_values().GetAttached(inst.inst_id);
   if (const_id.has_value() && const_id.is_symbolic()) {
     const auto& symbolic_const =
         context.constant_values().GetSymbolicConstant(const_id);
     if (symbolic_const.index.has_value() &&
         symbolic_const.index.region() == SemIR::GenericInstIndex::Definition) {
-      ResolveSpecificDefinition(context, SemIR::LocId(inst_id),
-                                inst.specific_id);
+      ResolveSpecificDefinition(
+          context, LocIdFromSourceInst(context, import_ir_id, source_inst_id),
+          inst.specific_id);
     }
   }
 
@@ -1061,7 +750,8 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       context.sem_ir(), inst.specific_id, inst.inst_id));
 }
 
-auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
+auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
+                      SemIR::InstId source_inst_id,
                       SemIR::SpecificImplFunction inst) -> ConstantEvalResult {
   auto callee_inst = context.insts().Get(inst.callee_id);
   // If the callee is not a function value, we're not ready to evaluate this
@@ -1107,10 +797,9 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
   CARBON_CHECK(static_cast<int>(interface_fn_args.size()) >= remaining_params);
   args.append(interface_fn_args.end() - remaining_params,
               interface_fn_args.end());
-  auto specific_id =
-      MakeSpecific(context, SemIR::LocId(inst_id), generic_id, args);
-  context.definitions_required_by_use().push_back(
-      {SemIR::LocId(inst_id), specific_id});
+  auto loc_id = LocIdFromSourceInst(context, import_ir_id, source_inst_id);
+  auto specific_id = MakeSpecific(context, loc_id, generic_id, args);
+  context.definitions_required_by_use().push_back({loc_id, specific_id});
 
   return ConstantEvalResult::NewSamePhase(
       SemIR::SpecificFunction{.type_id = inst.type_id,
@@ -1121,11 +810,13 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
 auto EvalConstantInst(Context& context, SemIR::SpecificInst inst)
     -> ConstantEvalResult {
   // Pull the constant value out of the specific.
+  LoadImportRef(context, inst.inst_id);
   return ConstantEvalResult::Existing(SemIR::GetConstantValueInSpecific(
       context.sem_ir(), inst.specific_id, inst.inst_id));
 }
 
-auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
+auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
+                      SemIR::InstId source_inst_id,
                       SemIR::SpecificFunction inst) -> ConstantEvalResult {
   auto callee_function =
       SemIR::GetCalleeAsFunction(context.sem_ir(), inst.callee_id);
@@ -1133,15 +824,12 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
   if (!callee_function.self_type_id.has_value() &&
       fn.GetBuiltinFunctionKind(context.sem_ir()) !=
           SemIR::BuiltinFunctionKind::NoOp &&
-      fn.virtual_modifier != SemIR::Function::VirtualModifier::Abstract &&
-      // Nor is a template's specific for a checked-symbolic argument whose
-      // structural requirements wait for a concrete argument: the caller's
-      // specific for that argument requires its definition.
-      !SpecificDefersStructuralChecks(context, inst.specific_id)) {
+      fn.virtual_modifier != SemIR::Function::VirtualModifier::Abstract) {
     // This is not an associated function. Those will be required to be defined
     // as part of checking that the impl is complete.
     context.definitions_required_by_use().push_back(
-        {SemIR::LocId(inst_id), inst.specific_id});
+        {LocIdFromSourceInst(context, import_ir_id, source_inst_id),
+         inst.specific_id});
   }
   // Create new constant for a specific function.
   return ConstantEvalResult::NewSamePhase(inst);
@@ -1273,13 +961,15 @@ auto EvalConstantInst(Context& context, SemIR::ValueOfInitializer inst)
       context.constant_values().Get(inst.init_id));
 }
 
-auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
-                      SemIR::VarStorage inst) -> ConstantEvalResult {
+auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
+                      SemIR::InstId source_inst_id, SemIR::VarStorage inst)
+    -> ConstantEvalResult {
   if (!inst.pattern_id.has_value()) {
     // This variable was not created from a `var` pattern, so isn't a global
     // variable.
     return ConstantEvalResult::NotConstant;
   }
+  LoadImportRef(context, inst.pattern_id);
 
   // A variable is constant if it's global.
   auto entity_name_id = SemIR::GetFirstBindingNameFromPatternId(
@@ -1304,9 +994,19 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
     return ConstantEvalResult::NotConstant;
   }
 
-  // This is a constant reference expression denoting this global variable.
-  return ConstantEvalResult::Existing(
-      SemIR::ConstantId::ForConcreteConstant(inst_id));
+  // This is a constant reference expression denoting this global variable,
+  // so we treat it like an AlwaysUnique constant.
+  // TODO: This duplicates the code in the AlwaysUnique case in
+  // TryEvalTypedInst.
+  if (import_ir_id != SemIR::ImportIRId::Local) {
+    return ConstantEvalResult::Existing(
+        LoadImportIRInst(context,
+                         SemIR::ImportIRInst(import_ir_id, source_inst_id))
+            .constant_id);
+  } else {
+    return ConstantEvalResult::Existing(
+        SemIR::ConstantId::ForConcreteConstant(source_inst_id));
+  }
 }
 
 }  // namespace Carbon::Check

@@ -9,8 +9,6 @@
 
 #include "common/map.h"
 #include "common/raw_string_ostream.h"
-#include "llvm/ADT/STLFunctionalExtras.h"
-#include "llvm/ADT/StringRef.h"
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/LLVMContext.h"
 #include "llvm/IR/Module.h"
@@ -106,54 +104,6 @@ class FunctionContext {
   // Builds LLVM IR for the specified instruction.
   auto LowerInst(SemIR::InstId inst_id) -> void;
 
-  // Builds LLVM IR for the body of a pack expansion of `arity` elements, once
-  // per element, with the iteration's `PackIndex` lowered to the element's
-  // index (docs/design/variadics.md, "Execution Semantics": the body is
-  // executed N times, with `$I` ranging from 0 to N - 1). `finish_iteration`,
-  // if given, is called with the index after each iteration's body, while the
-  // values that the iteration computed are still available; they are
-  // discarded before the next iteration.
-  auto LowerPackExpansionBody(
-      uint64_t arity, SemIR::InstBlockId body_block_id,
-      llvm::function_ref<auto(uint64_t index)->void> finish_iteration = {})
-      -> void;
-
-  // Returns the pack index of the current iteration of the pack expansion being
-  // lowered, if any.
-  auto current_pack_index() const -> std::optional<uint64_t> {
-    return pack_index_;
-  }
-
-  // Returns the pack index of the current iteration of the pack expansion
-  // being lowered.
-  auto pack_index() const -> uint64_t {
-    CARBON_CHECK(pack_index_, "Pack index used outside a pack expansion");
-    return *pack_index_;
-  }
-
-  // Returns the block that the current iteration of the pack expansion being
-  // lowered continues in when its body ends with `PackExpansionNext`: the next
-  // iteration's first block, or after the last iteration the block in which the
-  // code after the expansion is lowered.
-  auto pack_expansion_next_block() const -> llvm::BasicBlock* {
-    CARBON_CHECK(
-        pack_expansion_next_block_,
-        "PackExpansionNext outside a pack expansion with control flow");
-    return pack_expansion_next_block_;
-  }
-
-  // The storage that the elements of the destination `dest_id` of a
-  // `PackSegmentInit` are initialized in while its body is lowered, when its
-  // tuple is initialized by copy and so has no storage of its own, or null.
-  auto pack_segment_storage(SemIR::InstId dest_id) const -> llvm::Value* {
-    return dest_id == pack_segment_dest_id_ ? pack_segment_storage_ : nullptr;
-  }
-  auto set_pack_segment_storage(SemIR::InstId dest_id, llvm::Value* storage)
-      -> void {
-    pack_segment_dest_id_ = dest_id;
-    pack_segment_storage_ = storage;
-  }
-
   // Returns a phi node corresponding to the block argument of the given basic
   // block.
   auto GetBlockArg(SemIR::InstBlockId block_id, TypeInFile type)
@@ -174,30 +124,11 @@ class FunctionContext {
   auto GetValue(SemIR::InstId inst_id, bool require_value = true)
       -> llvm::Value*;
 
-  // Returns whether `GetValue(inst_id)` serves a constant's VALUE
-  // representation rather than an address. A reference-category instruction
-  // can constant-fold to a value-category constant (for example a
-  // `ClassElementAccess` into a constant-bound aggregate `let`); `LowerInst`
-  // then skips it and `GetValue` serves `FileContext::GetConstant`'s result,
-  // which for a value-category constant of non-pointer value representation
-  // is the constant's value itself, not the referenced object's address.
-  // Consumers that load from a reference operand (`AcquireValue`'s copy arm)
-  // must check this before emitting the load.
-  auto GetValueServesConstantValueRep(SemIR::InstId inst_id) -> bool;
-
   // Sets the value for the given instruction.
   auto SetLocal(SemIR::InstId inst_id, llvm::Value* value) -> void {
     bool added = locals_.Insert(inst_id, value).is_inserted();
     CARBON_CHECK(added, "Duplicate local insert: {0} {1}", inst_id,
                  sem_ir().insts().Get(inst_id));
-    if (pack_index_) {
-      pack_iteration_locals_.push_back(inst_id);
-    }
-  }
-
-  // Returns whether a lowered value has been set for the given instruction.
-  auto HasLocal(SemIR::InstId inst_id) -> bool {
-    return static_cast<bool>(locals_.Lookup(inst_id));
   }
 
   // Returns a lowered type for the given type_id in the given file. This adds
@@ -273,12 +204,6 @@ class FunctionContext {
   // `dest`, which must be pointers to `type` objects.
   auto CopyObject(TypeInFile type, llvm::Value* source, llvm::Value* dest)
       -> void;
-
-  // Emits a value copy for type `type` from `source_id` to `dest_id`.
-  // `source_id` must produce a value representation for `type`, and
-  // `dest_id` must be a pointer to a `type` object.
-  auto CopyValue(TypeInFile type, SemIR::InstId source_id,
-                 SemIR::InstId dest_id) -> void;
 
   // Emits the instructions necessary to initialize the storage at `dest_id`
   // from the repr-initializing expression `source_id`. This assumes the
@@ -371,21 +296,6 @@ class FunctionContext {
     return format_string;
   }
 
-  // The stderr diagnostic of a `Result`-returning `Main.Run` that returns
-  // `.Failure` (the handle.cpp `ReturnExpr` epilogue): a private global created
-  // on first use like `printf_int_format_string`, shared by every `return` in
-  // `Run`. `message` is the same string at every call site.
-  auto entry_point_result_failure_message(llvm::StringRef message)
-      -> llvm::Value* {
-    auto* global = file_context_->entry_point_result_failure_message();
-    if (!global) {
-      global =
-          builder().CreateGlobalString(message, "main.result.failure.message");
-      file_context_->SetEntryPointResultFailureMessage(global);
-    }
-    return global;
-  }
-
   auto GetVtable(SemIR::VtableId vtable_id, SemIR::SpecificId specific_id) const
       -> llvm::Constant* {
     return file_context_->GetVtable(vtable_id, specific_id);
@@ -413,18 +323,17 @@ class FunctionContext {
     SemIR::InstId inst_id_ = SemIR::InstId::None;
   };
 
+  // Emits a value copy for type `type` from `source_id` to `dest_id`.
+  // `source_id` must produce a value representation for `type`, and
+  // `dest_id` must be a pointer to a `type` object.
+  auto CopyValue(TypeInFile type, SemIR::InstId source_id,
+                 SemIR::InstId dest_id) -> void;
+
   // Emits an object representation copy for type `type` from `source_id` to
   // `dest_id`. `source_id` and `dest_id` must produce pointers to `type`
   // objects.
   auto CopyObject(TypeInFile type, SemIR::InstId source_id,
                   SemIR::InstId dest_id) -> void;
-
-  // Emits a copy of `value`, a value representation of `type`, into the object
-  // at `dest_addr`: element by element for a tuple or struct type whose value
-  // representation holds its elements' value representations
-  // (`ValueRepr::ValueAggregate`), and otherwise as a store or an object copy.
-  auto CopyValueReprToObject(TypeInFile type, llvm::Value* value,
-                             llvm::Value* dest_addr) -> void;
 
   // Context for lowering in the file that contains this function's
   // instructions.
@@ -476,26 +385,6 @@ class FunctionContext {
 
   // Maps a function's SemIR::File instructions to lowered values.
   Map<SemIR::InstId, llvm::Value*> locals_;
-
-  // While lowering the body of a pack expansion, the index of the current
-  // element, and the instructions given a value in `locals_` during the
-  // current iteration.
-  std::optional<uint64_t> pack_index_;
-  llvm::SmallVector<SemIR::InstId> pack_iteration_locals_;
-
-  // See `pack_segment_storage`.
-  SemIR::InstId pack_segment_dest_id_ = SemIR::InstId::None;
-  llvm::Value* pack_segment_storage_ = nullptr;
-
-  // While lowering the body of a pack expansion with control flow, the blocks
-  // of its region after the first, each mapped to the block lowered for it in
-  // the current iteration, or to null before the iteration reaches it. Each
-  // iteration lowers every block of the region afresh, so the map is reset
-  // after each iteration.
-  Map<SemIR::InstBlockId, llvm::BasicBlock*> pack_iteration_blocks_;
-
-  // See `pack_expansion_next_block`.
-  llvm::BasicBlock* pack_expansion_next_block_ = nullptr;
 };
 
 namespace Internal {

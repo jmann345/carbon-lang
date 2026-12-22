@@ -5,7 +5,6 @@
 #include "toolchain/check/cpp/overload_resolution.h"
 
 #include "clang/AST/DeclCXX.h"
-#include "clang/AST/Expr.h"
 #include "clang/Basic/DiagnosticSema.h"
 #include "clang/Sema/Overload.h"
 #include "clang/Sema/Sema.h"
@@ -161,17 +160,6 @@ static auto IsMoveEquivalentToCopy(clang::QualType type) {
   if (!record_decl) {
     return true;
   }
-  // An exported Carbon class is defined on demand by the external AST source,
-  // and an xvalue argument of its type completes nothing in overload
-  // resolution, so complete it before reading its special members.
-  if (!record_decl->hasDefinition() &&
-      record_decl->hasExternalLexicalStorage()) {
-    record_decl->getASTContext().getExternalSource()->CompleteType(record_decl);
-  }
-  // The argument is an xvalue of the class type, which a class without a
-  // definition cannot have.
-  CARBON_CHECK(record_decl->hasDefinition(),
-               "Incomplete class type of an xvalue argument");
 
   // - The move constructor is defaulted and deleted or non-existent, in
   //   which case overload resolution for a move will call the copy
@@ -279,11 +267,11 @@ auto PerformCppOverloadResolution(
     const SemIR::CppOverloadSet& overload_set,
     llvm::ArrayRef<SemIR::InstId> template_arg_ids, SemIR::InstId self_id,
     llvm::ArrayRef<SemIR::InstId> arg_ids) -> SemIR::InstId {
-  // Register an annotation scope to flush any Clang diagnostics when we return.
+  // Register a context scope to flush any Clang diagnostics when we return.
   // This is important to ensure that Clang diagnostics are properly interleaved
   // with Carbon diagnostics.
-  Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
-                                                    [](auto& /*builder*/) {});
+  Diagnostics::ContextScope diagnostic_context(&context.emitter(),
+                                               [](auto& /*builder*/) {});
 
   // Map Carbon call argument types to C++ types.
   clang::Expr* self_expr = nullptr;

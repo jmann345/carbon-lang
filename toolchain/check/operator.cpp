@@ -7,18 +7,17 @@
 #include <optional>
 
 #include "toolchain/base/kind_switch.h"
-#include "toolchain/check/action.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/cpp/call.h"
 #include "toolchain/check/cpp/operators.h"
-#include "toolchain/check/facet_type.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/impl_lookup.h"
-#include "toolchain/check/inst.h"
+#include "toolchain/check/interface.h"
 #include "toolchain/check/member_access.h"
 #include "toolchain/check/name_lookup.h"
+#include "toolchain/check/type.h"
 #include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/name_scope.h"
@@ -69,8 +68,7 @@ static auto HasCppClassType(Context& context, SemIR::InstId inst_id) -> bool {
 
 auto BuildUnaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
                         SemIR::InstId operand_id, bool diagnose,
-                        DiagnosticContextFn missing_impl_diagnostic_context)
-    -> SemIR::InstId {
+                        Diagnoser missing_impl_diagnostic) -> SemIR::InstId {
   if (operand_id == SemIR::ErrorInst::InstId) {
     // Exit early for errors, which prevent forming an `Op` function.
     return SemIR::ErrorInst::InstId;
@@ -96,9 +94,8 @@ auto BuildUnaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
   auto op_fn_id = GetOperatorOpFunction(context, loc_id, op);
 
   // Form `operand.(Op)`.
-  auto bound_op_id =
-      PerformCompoundMemberAccess(context, loc_id, operand_id, op_fn_id,
-                                  diagnose, missing_impl_diagnostic_context);
+  auto bound_op_id = PerformCompoundMemberAccess(
+      context, loc_id, operand_id, op_fn_id, diagnose, missing_impl_diagnostic);
   if (bound_op_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
   }
@@ -111,6 +108,28 @@ auto BuildUnaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
 auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)
     -> SemIR::InstId {
   auto loc_id = context.insts().GetLocIdForDesugaring(object_id);
+
+  auto trivial_destroy_id =
+      GetCoreInterfaceId(context, loc_id, CoreIdentifier::TrivialDestroyImpl);
+  if (!trivial_destroy_id.has_value()) {
+    return SemIR::ErrorInst::InstId;
+  }
+
+  // TODO: replace with a no-op implementation when we support closed overload
+  // sets
+  auto interface_type_id =
+      GetInterfaceType(context, trivial_destroy_id, SemIR::SpecificId::None)
+          .AsConstantId();
+  auto type_const_id =
+      context.types().GetConstantId(context.insts().Get(object_id).type_id());
+  auto impls_trivial_destroy =
+      LookupImplWitness(context, loc_id, type_const_id, interface_type_id);
+
+  if (impls_trivial_destroy.has_value() &&
+      !impls_trivial_destroy.has_error_value()) {
+    return SemIR::InstId::None;
+  }
+
   return PerformCall(
       context, loc_id,
       LookupNameInCore(context, loc_id, CoreIdentifier::SelfDestruct),
@@ -119,8 +138,7 @@ auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)
 
 auto BuildBinaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
                          SemIR::InstId lhs_id, SemIR::InstId rhs_id,
-                         bool diagnose,
-                         DiagnosticContextFn missing_impl_diagnostic_context)
+                         bool diagnose, Diagnoser missing_impl_diagnostic)
     -> SemIR::InstId {
   if (lhs_id == SemIR::ErrorInst::InstId) {
     // Exit early for errors, which prevent forming an `Op` function.
@@ -151,9 +169,8 @@ auto BuildBinaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
   auto op_fn_id = GetOperatorOpFunction(context, loc_id, op);
 
   // Form `lhs.(Op)`.
-  auto bound_op_id =
-      PerformCompoundMemberAccess(context, loc_id, lhs_id, op_fn_id, diagnose,
-                                  missing_impl_diagnostic_context);
+  auto bound_op_id = PerformCompoundMemberAccess(
+      context, loc_id, lhs_id, op_fn_id, diagnose, missing_impl_diagnostic);
   if (bound_op_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
   }
@@ -161,55 +178,6 @@ auto BuildBinaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
   // Form `bound_op(rhs)`.
   return PerformCall(context, loc_id, bound_op_id, {rhs_id},
                      /*is_desugared=*/true);
-}
-
-auto ProbeBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
-                             CoreIdentifier interface_name,
-                             SemIR::TypeId self_type_id,
-                             SemIR::TypeId arg_type_id) -> OperatorImplProbe {
-  if (OperandDependence(context.sem_ir(), self_type_id) ==
-          SemIR::ConstantDependence::Template ||
-      OperandDependence(context.sem_ir(), arg_type_id) ==
-          SemIR::ConstantDependence::Template) {
-    return OperatorImplProbe::NotAnswered;
-  }
-  auto interface_inst_id = TryLookupNameInCore(context, loc_id, interface_name);
-  if (!interface_inst_id.has_value()) {
-    return OperatorImplProbe::NotAnswered;
-  }
-  auto generic_interface =
-      context.types().TryGetAs<SemIR::GenericInterfaceType>(
-          context.insts().Get(interface_inst_id).type_id());
-  if (!generic_interface ||
-      generic_interface->enclosing_specific_id.has_value()) {
-    return OperatorImplProbe::NotAnswered;
-  }
-  const auto& interface =
-      context.interfaces().Get(generic_interface->interface_id);
-  if (!interface.generic_id.has_value()) {
-    return OperatorImplProbe::NotAnswered;
-  }
-  auto bindings = context.inst_blocks().Get(
-      context.generics().Get(interface.generic_id).bindings_id);
-  if (bindings.size() != 1 ||
-      context.insts().Get(bindings[0]).type_id() != SemIR::TypeType::TypeId) {
-    return OperatorImplProbe::NotAnswered;
-  }
-
-  context.inst_block_stack().Push();
-  SemIR::InstId args[] = {context.types().GetTypeInstId(arg_type_id)};
-  auto specific_id = MakeSpecific(context, loc_id, interface.generic_id, args);
-  auto facet_type_const_id = EvalOrAddInst<SemIR::FacetType>(
-      context, loc_id,
-      FacetTypeFromInterface(context, generic_interface->interface_id,
-                             specific_id));
-  auto result = LookupImplWitness(context, loc_id,
-                                  context.types().GetConstantId(self_type_id),
-                                  facet_type_const_id, /*diagnose=*/false);
-  context.inst_block_stack().PopAndDiscard();
-  return result.has_value() && !result.has_error_value()
-             ? OperatorImplProbe::Found
-             : OperatorImplProbe::Missing;
 }
 
 }  // namespace Carbon::Check

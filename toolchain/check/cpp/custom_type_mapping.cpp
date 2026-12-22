@@ -4,11 +4,10 @@
 
 #include "toolchain/check/cpp/custom_type_mapping.h"
 
+#include <initializer_list>
+
 #include "clang/AST/DeclCXX.h"
 #include "clang/AST/DeclTemplate.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/Type.h"
-#include "llvm/ADT/APSInt.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringRef.h"
 
@@ -100,97 +99,15 @@ static auto StdStringView(const clang::CXXRecordDecl* record_decl) -> bool {
                             TypeTemplateArgument(StdCharTraitsChar)}))(
       record_decl);
 }
-
-// A matcher that matches any type.
-static auto AnyType(clang::QualType /*type*/) -> bool { return true; }
-
-// A matcher that determines whether the given template argument is the
-// integral value `std::dynamic_extent`, which is `static_cast<size_t>(-1)` --
-// all ones -- in every standard library implementation. A static extent
-// (`std::span<T, 3>`) has a different representation (`{T*}` only) and is not
-// mapped.
-static auto DynamicExtent(clang::TemplateArgument arg) -> bool {
-  return arg.getKind() == clang::TemplateArgument::Integral &&
-         arg.getAsIntegral().isAllOnes();
-}
-
-// A matcher for a dynamic-extent `std::span<T>`.
-static auto StdSpan(const clang::CXXRecordDecl* record_decl) -> bool {
-  return StdClassTemplate(
-      "span", TemplateArgumentsAre(
-                  {TypeTemplateArgument(AnyType), DynamicExtent}))(record_decl);
-}
-// A matcher for a `std::optional<T>` specialization: one type argument.
-static auto StdOptional(const clang::CXXRecordDecl* record_decl) -> bool {
-  return StdClassTemplate(
-      "optional",
-      TemplateArgumentsAre({TypeTemplateArgument(AnyType)}))(record_decl);
-}
-
-// A matcher for a `std::variant<Ts...>` specialization: its single template
-// argument is the pack of alternative types, each a type.
-static auto StdVariant(const clang::CXXRecordDecl* record_decl) -> bool {
-  return StdClassTemplate(
-      "variant", [](const clang::TemplateArgumentList& args) -> bool {
-        if (args.size() != 1 ||
-            args[0].getKind() != clang::TemplateArgument::Pack) {
-          return false;
-        }
-        return llvm::all_of(
-            args[0].pack_elements(), [](const clang::TemplateArgument& arg) {
-              return arg.getKind() == clang::TemplateArgument::Type;
-            });
-      })(record_decl);
-}
 }  // end namespace Matchers
 
 auto GetCustomCppTypeMapping(const clang::CXXRecordDecl* record_decl)
     -> CustomCppTypeMapping {
   if (Matchers::StdStringView(record_decl)) {
-    return {.kind = CustomCppTypeMapping::Str};
+    return CustomCppTypeMapping::Str;
   }
 
-  if (Matchers::StdSpan(record_decl)) {
-    // `StdSpan` matched, so this is a specialization whose first argument is
-    // a type.
-    const auto& args = cast<clang::ClassTemplateSpecializationDecl>(record_decl)
-                           ->getTemplateArgs();
-    return {.kind = CustomCppTypeMapping::Span,
-            .element_type = args[0].getAsType()};
-  }
-
-  return {.kind = CustomCppTypeMapping::None};
-}
-
-auto GetCppSumTypeMapping(const clang::CXXRecordDecl* record_decl)
-    -> CppSumTypeMapping {
-  if (Matchers::StdOptional(record_decl)) {
-    const auto& args = cast<clang::ClassTemplateSpecializationDecl>(record_decl)
-                           ->getTemplateArgs();
-    return {.kind = CppSumTypeMapping::Optional,
-            .alternative_types = {args[0].getAsType()}};
-  }
-  if (Matchers::StdVariant(record_decl)) {
-    const auto& args = cast<clang::ClassTemplateSpecializationDecl>(record_decl)
-                           ->getTemplateArgs();
-    CppSumTypeMapping mapping = {.kind = CppSumTypeMapping::Variant};
-    for (const auto& arg : args[0].pack_elements()) {
-      mapping.alternative_types.push_back(arg.getAsType());
-    }
-    return mapping;
-  }
-  return {.kind = CppSumTypeMapping::None};
-}
-
-auto IsStdMonostate(clang::QualType type) -> bool {
-  const auto* record_decl = type->getAsCXXRecordDecl();
-  if (type.hasQualifiers() || !record_decl ||
-      isa<clang::ClassTemplateSpecializationDecl>(record_decl)) {
-    return false;
-  }
-  const auto* identifier = record_decl->getIdentifier();
-  return identifier && identifier->isStr("monostate") &&
-         record_decl->isInStdNamespace();
+  return CustomCppTypeMapping::None;
 }
 
 }  // namespace Carbon::Check

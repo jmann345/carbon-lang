@@ -22,13 +22,11 @@
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/period_self.h"
-#include "toolchain/check/structural_conformance.h"
 #include "toolchain/check/subst.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/check/type_structure.h"
 #include "toolchain/sem_ir/declared_facet_type.h"
-#include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/impl.h"
 #include "toolchain/sem_ir/inst.h"
@@ -75,7 +73,7 @@ static auto FindAssociatedImportIRs(
         import_ir_inst_id.has_value()) {
       result.push_back(
           sem_ir->import_ir_insts().Get(import_ir_inst_id).ir_id());
-    } else if (import_ir_inst.ir_id().has_value()) {
+    } else if (import_ir_inst.ir_id() != SemIR::ImportIRId::Local) {
       result.push_back(import_ir_inst.ir_id());
     }
   };
@@ -216,7 +214,7 @@ static auto FindAndDiagnoseImplLookupCycle(
         for (const auto& active_entry : llvm::drop_begin(stack, i)) {
           if (active_entry.impl_loc.has_value()) {
             CARBON_DIAGNOSTIC_LABEL(
-                ImplLookupCycleNote, Info,
+                ImplLookupCycleNote,
                 "determining if this impl clause matches", );
             builder.Attach(active_entry.impl_loc, ImplLookupCycleNote);
           }
@@ -272,7 +270,7 @@ static auto TryGetSpecificWitnessIdForImpl(
   // to the facet value here, and if the query was a FacetAccessType we did the
   // same there so they still match.
   auto deduced_self_const_id =
-      GetCanonicalFacet(context, noncanonical_deduced_self_const_id);
+      GetCanonicalFacet(context.sem_ir(), noncanonical_deduced_self_const_id);
   if (query_self_const_id != deduced_self_const_id) {
     return SemIR::ConstantId::None;
   }
@@ -296,7 +294,10 @@ static auto ThawPeriodSelfInRequiredImpl(Context& context, SemIR::LocId loc_id,
                                          SemIR::SpecificInterface interface)
     -> std::pair<SemIR::ConstantId, SemIR::SpecificInterface> {
   auto self_inst_id = context.constant_values().GetInstId(self_facet);
-  self_inst_id = ThawPeriodSelf(context, self_inst_id);
+  // Use `substing_full_facet_type=false` because we're substituting into
+  // individual constraints of a facet type.
+  self_inst_id = ThawPeriodSelf(context, loc_id, self_inst_id,
+                                /*substing_full_facet_type=*/false);
   self_facet = context.constant_values().Get(self_inst_id);
 
   if (interface.specific_id.has_value()) {
@@ -304,7 +305,8 @@ static auto ThawPeriodSelfInRequiredImpl(Context& context, SemIR::LocId loc_id,
     llvm::SmallVector<SemIR::InstId> args(
         context.inst_blocks().Get(specific.args_id));
     for (auto& arg_id : args) {
-      arg_id = ThawPeriodSelf(context, arg_id);
+      arg_id = ThawPeriodSelf(context, loc_id, arg_id,
+                              /*substing_full_facet_type=*/false);
     }
     interface.specific_id =
         MakeSpecific(context, loc_id, specific.generic_id, args);
@@ -331,7 +333,7 @@ static auto CollectFacetWitnessSources(
     SemIR::ConstantId query_facet_type_const_id)
     -> llvm::SmallVector<FacetWitnessSource> {
   auto query_self_inst_id = context.constant_values().GetInstId(
-      GetCanonicalFacet(context, query_self_const_id));
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
   auto query_facet_type_inst_id =
       context.constant_values().GetInstId(query_facet_type_const_id);
 
@@ -459,7 +461,7 @@ static auto CollectFacetWitnessSources(
     // constraints.
     const auto& impls = context.where_stack().Peek().impls;
     for (auto [self_const_id, facet_type_const_id] : impls) {
-      self_const_id = GetCanonicalFacet(context, self_const_id);
+      self_const_id = GetCanonicalFacet(context.sem_ir(), self_const_id);
       // TypeType (and ErrorInst) is never stored in the impls stack, so we
       // always have a FacetType in `facet_type_const_id`.
       auto identified_id = TryToIdentifyFacetType(
@@ -567,130 +569,6 @@ static auto QueryIsConcrete(Context& context, SemIR::ConstantId self_const_id,
   return true;
 }
 
-// Returns whether the constant instruction `inst_id` names a template binding,
-// directly or through its operands. Template dependence alone does not say so:
-// a C++ template instantiated with symbolic arguments and the result of an
-// `eval fn` are template dependent in a checked generic, too.
-static auto NamesTemplateBinding(Context& context, SemIR::InstId inst_id)
-    -> bool {
-  llvm::SmallVector<SemIR::InstId> worklist = {inst_id};
-  llvm::SmallVector<SemIR::InstId> visited;
-  auto push = [&](SemIR::InstId id) {
-    if (!id.has_value() || llvm::is_contained(visited, id)) {
-      return;
-    }
-    auto const_id = context.constant_values().Get(id);
-    if (!const_id.is_symbolic()) {
-      return;
-    }
-    visited.push_back(id);
-    worklist.push_back(id);
-    // An instruction of a generic's body, such as a name reference to an
-    // alias, `B` for `alias B = Cpp.Box(T);`, reaches what it names through
-    // its constant value, not through its operands.
-    auto const_inst_id = context.constant_values().GetInstId(const_id);
-    if (!llvm::is_contained(visited, const_inst_id)) {
-      visited.push_back(const_inst_id);
-      worklist.push_back(const_inst_id);
-    }
-  };
-  auto push_specific = [&](SemIR::SpecificId specific_id) {
-    if (specific_id.has_value()) {
-      for (auto arg_id : context.inst_blocks().Get(
-               context.specifics().Get(specific_id).args_id)) {
-        push(arg_id);
-      }
-    }
-  };
-  while (!worklist.empty()) {
-    auto inst = context.insts().Get(worklist.pop_back_val());
-    if (auto binding = inst.TryAs<SemIR::SymbolicBinding>()) {
-      if (context.entity_names().Get(binding->entity_name_id).is_template) {
-        return true;
-      }
-    }
-    // A symbolic argument of a C++ template name, which
-    // `PerformCallToNonFunction` (call.cpp) wraps so that it is evaluated as a
-    // template: the specialization it names is formed only on instantiation.
-    if (inst.Is<SemIR::TemplateInst>()) {
-      return true;
-    }
-    // A call to a C++ template name or an imported C++ function, which waits
-    // for concrete arguments (`ActionIsPerformable`): a class template's
-    // specific formed for a checked generic's `U`, `C(U).B` for `alias B =
-    // Cpp.Box(T);`, holds `U` itself, not wrapped in a `TemplateInst`.
-    if (auto call = inst.TryAs<SemIR::CallAction>()) {
-      auto inst_ids = context.inst_blocks().Get(call->inst_block_id);
-      if (!inst_ids.empty() &&
-          (context.types().Is<SemIR::CppTemplateNameType>(
-               context.insts().Get(inst_ids.front()).type_id()) ||
-           std::holds_alternative<SemIR::CalleeCppOverloadSet>(
-               SemIR::GetCallee(context.sem_ir(), inst_ids.front())))) {
-        return true;
-      }
-    }
-    for (auto arg : {inst.arg0_and_kind(), inst.arg1_and_kind()}) {
-      if (auto id = arg.TryAs<SemIR::InstId>()) {
-        push(*id);
-      } else if (auto id = arg.TryAs<SemIR::MetaInstId>()) {
-        // An action's operand: a type that an action forms, such as a C++
-        // template's specialization or a member of a template parameter.
-        push(*id);
-      } else if (auto id = arg.TryAs<SemIR::TypeInstId>()) {
-        push(*id);
-      } else if (auto id = arg.TryAs<SemIR::InstBlockId>()) {
-        if (id->has_value()) {
-          for (auto elem_id : context.inst_blocks().Get(*id)) {
-            push(elem_id);
-          }
-        }
-      } else if (auto id = arg.TryAs<SemIR::MetaInstBlockId>()) {
-        if (id->has_value()) {
-          for (auto elem_id : context.inst_blocks().Get(*id)) {
-            push(elem_id);
-          }
-        }
-      } else if (auto id = arg.TryAs<SemIR::SpecificId>()) {
-        push_specific(*id);
-      } else if (auto id = arg.TryAs<SemIR::SpecificInterfaceId>()) {
-        push_specific(context.specific_interfaces().Get(*id).specific_id);
-      } else if (auto id = arg.TryAs<SemIR::StructTypeFieldsId>()) {
-        for (auto field : context.struct_type_fields().Get(*id)) {
-          push(field.type_inst_id);
-        }
-      }
-    }
-  }
-  return false;
-}
-
-// Returns whether impl lookup for the query is delayed until the template it
-// is in is instantiated (proposal 2200: "until all templated types,
-// interfaces, and parameters are known"): its self or its interface names a
-// template binding.
-static auto QueryNamesTemplateBinding(
-    Context& context, SemIR::ConstantId self_const_id,
-    const SemIR::SpecificInterface& specific_interface) -> bool {
-  if (context.constant_values().GetDependence(self_const_id) ==
-          SemIR::ConstantDependence::Template &&
-      NamesTemplateBinding(
-          context, context.constant_values().GetInstId(self_const_id))) {
-    return true;
-  }
-  if (!specific_interface.specific_id.has_value()) {
-    return false;
-  }
-  for (auto arg_id : context.inst_blocks().Get(
-           context.specifics().Get(specific_interface.specific_id).args_id)) {
-    if (context.constant_values().GetDependence(context.constant_values().Get(
-            arg_id)) == SemIR::ConstantDependence::Template &&
-        NamesTemplateBinding(context, arg_id)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 namespace {
 // A class to filter imported impls based on whether they could possibly match a
 // query, prior to importing them. For now we only consider impls that are for
@@ -749,7 +627,7 @@ class ImportImplFilter {
     // Compare the interfaces themselves.
     // TODO: Should we check the scope of the interface before doing this?
     auto local_version_of_import_interface_id =
-        ImportInterface(*context_, import_ir_id_, import_interface_id);
+        ImportId(*context_, import_ir_id_, import_interface_id);
     return local_version_of_import_interface_id == local_interface_id;
   }
 
@@ -770,9 +648,6 @@ struct CandidateImpl {
 
   // Used for sorting the candidates to find the most-specialized match.
   TypeStructure type_structure;
-  // The impl's ranking against the query, which sorts the candidates
-  // (`TypeStructure::IsBetterRanking`).
-  llvm::SmallVector<int, 0> ranking;
   SemIR::InstId match_first_block;
   int match_first_position;
 };
@@ -808,7 +683,7 @@ static auto CollectCandidateImplsForQuery(
       if (filter.IsRelevantImpl(import_impl_id)) {
         // TODO: Track the relevant impls and only consider those ones and any
         // local impls, rather than looping over all impls below.
-        ImportImpl(context, import_ir_id, import_impl_id);
+        ImportId(context, import_ir_id, import_impl_id);
       }
     }
   }
@@ -857,10 +732,9 @@ static auto CollectCandidateImplsForQuery(
     // TODO: We can skip the comparison here if the `impl_interface_const_id` is
     // not symbolic, since when the interface and specific ids match, and they
     // aren't symbolic, the structure will be identical.
-    llvm::SmallVector<int, 0> ranking;
     if (!query_type_structure.CompareStructure(
             TypeStructure::CompareTest::IsEqualToOrMoreSpecificThan,
-            *type_structure, &ranking)) {
+            *type_structure)) {
       // If the query does not match this impl, but the impl is part of a final
       // `match_first` block, then we also check to see if the impl is _more
       // specific_ than the query. Meaning that the query, once specialized,
@@ -882,7 +756,7 @@ static auto CollectCandidateImplsForQuery(
     }
 
     candidates.impls.push_back({id, &impl, std::move(*type_structure),
-                                std::move(ranking), impl.match_first_id,
+                                impl.match_first_id,
                                 impl.match_first_position});
   }
 
@@ -914,7 +788,7 @@ static auto CollectCandidateImplsForQuery(
       return lhs.match_first_position < rhs.match_first_position;
     }
     // Otherwise, specificity wins.
-    return TypeStructure::IsBetterRanking(lhs.ranking, rhs.ranking);
+    return lhs.type_structure < rhs.type_structure;
   };
   // Stable sort is used so that impls that are seen first are preferred when
   // they have an equal priority ordering.
@@ -1025,6 +899,14 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
         query_facet_type_const_id));
   }
 
+  auto query_facet_type_id =
+      context.types().GetTypeIdForTypeConstantId(query_facet_type_const_id);
+  auto diagnoser = [&] {
+    CARBON_DIAGNOSTIC(ImplLookupInUnidentifiedFacetType, Error,
+                      "facet type {0} can not be identified", SemIR::TypeId);
+    return context.emitter().Build(loc_id, ImplLookupInUnidentifiedFacetType,
+                                   query_facet_type_id);
+  };
   // This IdentifiedFacetType holds all the requirements that the impl lookup is
   // trying to satisfy. On success, each `X impls Y` requirement in here will
   // result in a witness being returned that provides the `impls` relationship.
@@ -1032,43 +914,10 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
   // succeed. Since we're doing impl lookup and not defining an `impl` witness,
   // we treat all rewrite requirements as equivalent requirements.
   auto required_identified_id = RequireIdentifiedFacetType(
-      context, loc_id, query_self_const_id,
-      context.types().GetTypeIdForTypeConstantId(query_facet_type_const_id),
-      [&](auto& builder) {
-        CARBON_DIAGNOSTIC_CONTEXT(ImplLookupInUnidentifiedFacetType,
-                                  "facet type {0} can not be identified",
-                                  SemIR::TypeId);
-        builder.Attach(loc_id, ImplLookupInUnidentifiedFacetType,
-                       context.types().GetTypeIdForTypeConstantId(
-                           query_facet_type_const_id));
-      },
-      diagnose);
+      context, loc_id, query_self_const_id, query_facet_type_id,
+      diagnose ? Diagnoser(diagnoser) : nullptr);
   if (!required_identified_id.has_value()) {
     return SemIR::InstBlockIdOrError::MakeError();
-  }
-
-  // The structural requirements of `template constraint`s are checked here,
-  // before the interface witnesses, so that a facet type with no interfaces is
-  // still satisfied only by a type with the required members. An unsatisfied
-  // requirement is plain lookup failure (`None`), explained by the conversion's
-  // diagnostic; a template-phase self is deferred. After an error the
-  // interfaces are still looked up, so that one the type does not implement is
-  // reported.
-  bool structural_error = false;
-  if (!context.identified_facet_types()
-           .Get(required_identified_id)
-           .structural_requirements()
-           .empty()) {
-    switch (CheckStructuralRequirements(context, loc_id, required_identified_id,
-                                        diagnose)) {
-      case StructuralCheckResult::Satisfied:
-        break;
-      case StructuralCheckResult::Unsatisfied:
-        return SemIR::InstBlockId::None;
-      case StructuralCheckResult::Error:
-        structural_error = true;
-        break;
-    }
   }
 
   const auto& required_identified =
@@ -1076,9 +925,6 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
   if (required_identified.required_impls().empty()) {
     CARBON_CHECK(required_identified.equivalents().empty());
     CARBON_CHECK(required_identified.rewrites().empty());
-    if (structural_error) {
-      return SemIR::InstBlockIdOrError::MakeError();
-    }
     // Nothing to do, return an empty success result.
     return SemIR::InstBlockId::Empty;
   }
@@ -1155,15 +1001,6 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
       break;
     }
 
-    // Proposal 2200 ("Use of dependent value is dependent"): impl lookup for a
-    // template-dependent query is performed when the template is
-    // instantiated, so the deferred `LookupImplWitness` is the witness even
-    // when no candidate impl can be shown to apply in the definition.
-    if (QueryNamesTemplateBinding(context, req_self_facet, req_interface)) {
-      result_witness_ids.push_back(result_witness_id);
-      continue;
-    }
-
     // Did not find a final witness. If we find a non-final witness, then we use
     // the `LookupImplWitness` as our witness so that monomorphization can
     // produce a final witness later.
@@ -1198,20 +1035,11 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
   // by real witnesses by this point.
   SubstMatchingWitnessesFromImplLookup subst_witnesses_callbacks(
       &context, req_impls, result_witness_ids);
-  // A requirement with a side that is an error, such as one that reads an
-  // erroneous witness, was already diagnosed, so it cannot be checked and is
-  // not reported. The other requirements are still checked.
-  bool requirement_error = false;
   for (auto equiv : required_identified.equivalents()) {
     auto lhs = equiv.lhs.SubstIdentifiedWitnesses(context, loc_id,
                                                   subst_witnesses_callbacks);
     auto rhs = equiv.rhs.SubstIdentifiedWitnesses(context, loc_id,
                                                   subst_witnesses_callbacks);
-    if (lhs == SemIR::ErrorInst::ConstantId ||
-        rhs == SemIR::ErrorInst::ConstantId) {
-      requirement_error = true;
-      continue;
-    }
     if (lhs != rhs) {
       // TODO: Provide a diagnostic note and location for which rewrite
       // constraint was not satisfied, if a diagnostic is going to be
@@ -1227,11 +1055,6 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
                                                     subst_witnesses_callbacks);
     auto rhs = rewrite.rhs.SubstIdentifiedWitnesses(context, loc_id,
                                                     subst_witnesses_callbacks);
-    if (lhs == SemIR::ErrorInst::ConstantId ||
-        rhs == SemIR::ErrorInst::ConstantId) {
-      requirement_error = true;
-      continue;
-    }
     if (lhs != rhs) {
       // TODO: Provide a diagnostic note and location for which rewrite
       // constraint was not satisfied, if a diagnostic is going to be
@@ -1251,9 +1074,6 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
     return SemIR::InstBlockId::None;
   }
 
-  if (structural_error || requirement_error) {
-    return SemIR::InstBlockIdOrError::MakeError();
-  }
   return context.inst_blocks().AddCanonical(result_witness_ids);
 }
 
@@ -1280,7 +1100,7 @@ auto GetCanonicalQuerySelfForLookupImplWitness(Context& context,
   // LookupImplWitness instruction, avoiding multiple constant values for
   // `<facet value>` and `<facet value> as type`, which always have the same
   // lookup result.
-  return GetCanonicalFacet(context,
+  return GetCanonicalFacet(context.sem_ir(),
                            context.constant_values().Get(self_inst_id));
 }
 
@@ -1350,7 +1170,7 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
   if (!context.declaring_impl_decls().empty()) {
     const auto& declaring = context.declaring_impl_decls().Peek();
     if (query_self_const_id == declaring.self_id ||
-        IsPeriodSelf(context, eval_query.query_self_inst_id)) {
+        IsPeriodSelf(context.sem_ir(), eval_query.query_self_inst_id)) {
       if (query_specific_interface == declaring.specific_interface) {
         return EvalOrAddInst<SemIR::ImplSelfWitness>(
             context, loc_id,
@@ -1413,13 +1233,6 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
   if (!query_is_concrete && context.impl_lookup_no_symbolic_final_lookups()) {
     return SemIR::ConstantId::None;
   }
-  // Proposal 2200: impl lookup for a template-dependent query is performed
-  // when the template is instantiated; no impl is selected in the definition,
-  // not even a final one whose requirements could be proven only then.
-  if (QueryNamesTemplateBinding(context, query_self_const_id,
-                                query_specific_interface)) {
-    return SemIR::ConstantId::None;
-  }
 
   auto query_type_structure = BuildTypeStructure(
       context, context.constant_values().GetInstId(query_self_const_id),
@@ -1463,9 +1276,7 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
     }
   }
 
-  // Only consider candidates when a custom witness didn't apply. The `Destroy`
-  // custom witness declines for a class with a declared `Destroy` impl of its
-  // own (custom_witness.cpp `CanDestroyClass`), so that impl is selected here.
+  // Only consider candidates when a custom witness didn't apply.
   if (!used_custom_witness) {
     for (const auto& candidate : candidates.impls) {
       auto impl_id = candidate.impl_id;
@@ -1522,13 +1333,18 @@ auto MakeWitnessesForPeriodSelfTypeWithoutLookup(Context& context,
   auto period_self_type_id =
       context.constant_values().GetInst(period_self).type_id();
 
+  // The facet type of `.Self` may refer to generic interfaces that use `.Self`
+  // in their arguments, and replacing `.Self` with `facet_value` can fail with
+  // a monomorphization error, which is diagnosed where it happens. The
+  // diagnoser is for a named constraint in the facet type that isn't complete.
   auto identified_period_self_type_id = RequireIdentifiedFacetType(
-      context, loc_id, facet_value, period_self_type_id,
-      // The facet type of `.Self` may refer to generic interfaces that use
-      // `.Self` in their arguments. And when `.Self` is replaced by
-      // `facet_value`, we may fail with a monomorphization error. We pass it
-      // along without adding additional context.
-      [&](auto& /*builder*/) {});
+      context, loc_id, facet_value, period_self_type_id, [&] {
+        CARBON_DIAGNOSTIC(PeriodSelfUnidentifiedFacetType, Error,
+                          "facet type {0} of `.Self` cannot be identified",
+                          SemIR::TypeId);
+        return context.emitter().Build(loc_id, PeriodSelfUnidentifiedFacetType,
+                                       period_self_type_id);
+      });
   if (!identified_period_self_type_id.has_value()) {
     return SemIR::InstBlockIdOrError::MakeError();
   }

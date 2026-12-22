@@ -29,8 +29,8 @@ package Other library "[[@TEST_NAME]]";
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ conflict.carbon
 // CHECK:STDERR:        │ fn C() {}
-// CHECK:STDERR:        · ────┬───
-// CHECK:STDERR:        ·     ╰──┤ name is previously declared here [NameDeclPrevious]
+// CHECK:STDERR:        ·    ┬
+// CHECK:STDERR:        ·    ╰──┤ name is previously declared here [NameDeclPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ fail_conflict_on_export_import.carbon
 // CHECK:STDERR:        │ alias C = Other.C;
@@ -55,8 +55,8 @@ package Other library "[[@TEST_NAME]]";
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ base.carbon
 // CHECK:STDERR:        │ class C {
-// CHECK:STDERR:        · ────┬────
-// CHECK:STDERR:        ·     ╰──┤ name is previously declared here [NameDeclPrevious]
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ name is previously declared here [NameDeclPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ fail_conflict_on_export_name.carbon
 // CHECK:STDERR:        │ alias C = Other.C;
@@ -227,7 +227,7 @@ alias C = Other.C;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C {
-// CHECK:STDOUT:   %field_decl: %C.elem = field_decl x, element0, %.loc23_11.2 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %C.elem = field_decl x, element0, %.loc23_11.2 [concrete] in {
 // CHECK:STDOUT:     %.loc23_11.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc23_11.2: type = converted %.loc23_11.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:   }

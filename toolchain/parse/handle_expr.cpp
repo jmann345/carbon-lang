@@ -80,25 +80,6 @@ auto HandleExprInPostfix(Context& context) -> void {
       context.PushState(state);
       break;
     }
-    case Lex::TokenKind::Each: {
-      // `each` is part of the name syntax, so it binds more tightly than any
-      // expression syntax (docs/design/variadics.md, "Packs and each-names").
-      auto each_token = context.Consume();
-      if (!context.ConsumeAndAddLeafNodeIf(
-              Lex::TokenKind::Identifier,
-              NodeKind::IdentifierNameNotBeforeSignature)) {
-        CARBON_DIAGNOSTIC(ExpectedIdentifierAfterEach, Error,
-                          "expected identifier after `each`");
-        context.emitter().Emit(*context.position(),
-                               ExpectedIdentifierAfterEach);
-        context.AddInvalidParse(*context.position());
-        context.ReturnErrorOnState();
-        state.has_error = true;
-      }
-      context.AddNode(NodeKind::EachNameExpr, each_token, state.has_error);
-      context.PushState(state);
-      break;
-    }
     case Lex::TokenKind::Fn: {
       context.PushState(state);
       context.PushState(StateKind::LambdaIntroducer);
@@ -337,21 +318,6 @@ auto HandleExprInPostfixLoop(Context& context) -> void {
     case Lex::TokenKind::OpenSquareBracket: {
       context.PushState(state);
       context.PushState(state, StateKind::IndexExpr);
-      break;
-    }
-    case Lex::TokenKind::Question: {
-      // A postfix `?` is complete on its own: add the node over the
-      // expression parsed so far and continue the loop, so that `?` chains
-      // with `.`, `->`, calls, indexing, and itself (`x??`). Like the other
-      // suffix components here — and unlike the operators in `ExprLoop` —
-      // no whitespace/fixity check is performed.
-      // `has_error` attaches to the operator node and then resets, following
-      // `ExprLoop`'s operator paths rather than the cascading convention of
-      // the other suffix cases: the error was already diagnosed and marked.
-      context.AddNode(NodeKind::PostfixOperatorQuestion, context.Consume(),
-                      state.has_error);
-      state.has_error = false;
-      context.PushState(state);
       break;
     }
     default: {

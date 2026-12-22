@@ -53,11 +53,7 @@ auto GetAggregateElement(FunctionContext& context, SemIR::InstId aggr_inst_id,
                          llvm::Twine name) -> llvm::Value* {
   auto* aggr_value = context.GetValue(aggr_inst_id);
 
-  // The aggregate can be a splice in a template's specific; its category is
-  // that of the spliced instruction.
-  switch (SemIR::GetExprCategory(context.sem_ir(), aggr_inst_id,
-                                 &context.specific_sem_ir(),
-                                 context.specific_id())) {
+  switch (SemIR::GetExprCategory(context.sem_ir(), aggr_inst_id)) {
     case SemIR::ExprCategory::RefTagged:
     case SemIR::ExprCategory::Error:
     case SemIR::ExprCategory::NotExpr:
@@ -128,26 +124,6 @@ auto GetAggregateElement(FunctionContext& context, SemIR::InstId aggr_inst_id,
   }
 }
 
-// Returns the byte offset of the element at the given index within the
-// object representation of an aggregate.
-static auto GetElementOffset(FunctionContext& context,
-                             FunctionContext::TypeInFile object_repr,
-                             SemIR::ElementIndex idx) -> uint64_t {
-  if (object_repr.file->types().Is<SemIR::CustomLayoutType>(
-          object_repr.type_id)) {
-    // For custom layout types, such as imported C++ classes, the LLVM type is
-    // an array of i8. `GetElementIndex` returns the element's byte offset,
-    // which is also its index into that array.
-    return GetElementIndex(object_repr, idx);
-  }
-  auto* llvm_object_type =
-      llvm::cast<llvm::StructType>(context.GetType(object_repr));
-  return context.llvm_module()
-      .getDataLayout()
-      .getStructLayout(llvm_object_type)
-      ->getElementOffset(GetElementIndex(object_repr, idx));
-}
-
 auto GetEnclosingAggregate(FunctionContext& context,
                            FunctionContext::TypeInFile aggr_type,
                            SemIR::InstId element_id, SemIR::ElementIndex index)
@@ -155,8 +131,13 @@ auto GetEnclosingAggregate(FunctionContext& context,
   auto object_repr = FunctionContext::TypeInFile{
       .file = aggr_type.file,
       .type_id = aggr_type.file->types().GetObjectRepr(aggr_type.type_id)};
-  llvm::APInt offset(64, GetElementOffset(context, object_repr, index),
-                     /*isSigned=*/true);
+  auto* llvm_object_type =
+      llvm::cast<llvm::StructType>(context.GetType(object_repr));
+  const auto* object_layout =
+      context.llvm_module().getDataLayout().getStructLayout(llvm_object_type);
+  llvm::APInt offset(
+      64, object_layout->getElementOffset(GetElementIndex(object_repr, index)),
+      /*isSigned=*/true);
 
   auto* element_addr = context.GetValue(element_id);
   if (offset == 0) {
@@ -244,9 +225,7 @@ auto EmitAggregateInitializer(FunctionContext& context,
       // it'd be nice to emit a memcpy from a constant followed by the
       // non-constant initialization.
       for (auto [i, ref_id] : llvm::enumerate(refs)) {
-        // Whether the element was skipped as a constant is decided in the
-        // specific, as `LowerInst` decides it.
-        if (context.IsConstant(ref_id)) {
+        if (context.sem_ir().constant_values().Get(ref_id).is_constant()) {
           auto [dest_sem_ir, dest_id] =
               SemIR::FindStorageArgForInitializerInSpecific(
                   context.sem_ir(), ref_id, context.specific_sem_ir(),

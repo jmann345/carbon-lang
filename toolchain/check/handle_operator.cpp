@@ -7,11 +7,9 @@
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/core_identifier.h"
-#include "toolchain/check/cpp/import.h"
 #include "toolchain/check/handle.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/operator.h"
-#include "toolchain/check/pending_block.h"
 #include "toolchain/check/pointer_dereference.h"
 #include "toolchain/check/type.h"
 #include "toolchain/diagnostics/emitter.h"
@@ -97,246 +95,28 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
                               CoreIdentifier::BitXorAssignWith);
 }
 
-// Returns whether the simple assignment `lhs_id = rhs_id` is performed by
-// `Core.AssignWith`. Per the assignment design (docs/design/assignment.md,
-// "Simple assignment"), `x = y` with `y: U` is `x.(Core.AssignWith(U).Op)(y)`,
-// and it is for a type that implements that interface. The caller handles every
-// other assignment directly.
-//
-// An assignment to an imported C++ class, struct or union is performed that way
-// too: `BuildBinaryOperator` calls the `operator=` that C++ overload resolution
-// selects for the operands as written. The probe is not asked for such a type,
-// so that `operator=` is selected for the operands as written and a temporary
-// right operand is move-assigned. Impl lookup also finds a `Core.AssignWith`
-// impl for such a type, which models the right operand as a value; that is the
-// impl a generic constrained by `Core.Assign` or `Core.AssignWith(U)` uses.
-// When C++ has no viable candidate for the operands as written,
-// `BuildBinaryOperator` looks up `Core.AssignWith`, and impl lookup selects
-// that C++ impl ahead of a Carbon impl. So an `operator=` that C++ selects only
-// for a value, such as one taking `const U&&`, is called for a right operand
-// that is a reference expression, and a deleted, inaccessible or ambiguous
-// selection for a value is diagnosed. C++ lookup needs concrete types, so an
-// assignment in which the type of either operand is symbolic is left to the
-// probe. A C++ enum is not such a type: the C++ candidates for its assignment
-// are built-in ones, which the operator import does not build for `=`, and it
-// is assigned directly.
-// TODO: A generic constrained by `Core.AssignWith` already calls `operator=`.
-// Decide an assignment in an unconstrained generic, in which the type of an
-// operand is symbolic, when the generic is given its types, so that one to a
-// C++ class calls its `operator=` too.
-//
-// An assignment with a template-dependent operand is decided when the
-// template is instantiated; see `AddAssignAction`.
-// TODO: An assignment that is handled directly pays one impl lookup that finds
-// nothing, which is not cached and leaves one unreferenced instruction. Measure
-// it, and cache or poison a failed lookup if it shows.
-static auto IsAssignedWithInterface(Context& context, SemIR::LocId loc_id,
-                                    SemIR::InstId lhs_id, SemIR::InstId rhs_id)
+auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
     -> bool {
-  auto lhs_type_id = context.insts().Get(lhs_id).type_id();
-  auto rhs_type_id = context.insts().Get(rhs_id).type_id();
-  if (lhs_type_id == SemIR::ErrorInst::TypeId ||
-      rhs_type_id == SemIR::ErrorInst::TypeId) {
-    return false;
-  }
-  if (!lhs_type_id.is_symbolic() && !rhs_type_id.is_symbolic() &&
-      IsImportedCppRecord(context, lhs_type_id)) {
-    return true;
-  }
-  return ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::AssignWith,
-                                 lhs_type_id,
-                                 rhs_type_id) == OperatorImplProbe::Found;
-}
+  // TODO: Switch to using assignment interface for most assignment. Some cases
+  // may need to be handled directly.
+  //
+  //   return HandleBinaryOperator(context, node_id,
+  //                               CoreIdentifier::AssignWith);
 
-// Returns whether the left operand of a simple assignment is assignable, and
-// diagnoses it at `lhs_loc_id` if not. A left operand of dependent category is
-// checked again in each specific.
-static auto CheckAssignable(Context& context, SemIR::LocId lhs_loc_id,
-                            SemIR::InstId lhs_id) -> bool {
+  auto [rhs_node, rhs_id] = context.node_stack().PopExprWithNodeId();
+  auto [lhs_node, lhs_id] = context.node_stack().PopExprWithNodeId();
   auto lhs_type_id = context.insts().Get(lhs_id).type_id();
   auto lhs_quals =
       context.types().GetUnqualifiedTypeAndQualifiers(lhs_type_id).second;
-  auto lhs_cat = SemIR::GetExprCategory(context.sem_ir(), lhs_id);
-  if ((lhs_cat != SemIR::ExprCategory::Dependent &&
+  if (auto lhs_cat = SemIR::GetExprCategory(context.sem_ir(), lhs_id);
+      (lhs_cat != SemIR::ExprCategory::Dependent &&
        lhs_cat != SemIR::ExprCategory::DurableRef &&
        lhs_cat != SemIR::ExprCategory::Error) ||
       lhs_quals.HasAnyOf(SemIR::TypeQualifiers::Const)) {
     CARBON_DIAGNOSTIC(AssignmentToNonAssignable, Error,
                       "expression is not assignable");
-    context.emitter().Emit(lhs_loc_id, AssignmentToNonAssignable);
-    return false;
+    context.emitter().Emit(lhs_node, AssignmentToNonAssignable);
   }
-  return true;
-}
-
-// Builds the call that performs `lhs_id = rhs_id` through `Core.AssignWith`,
-// or a C++ `operator=`.
-static auto BuildAssignWithCall(Context& context, SemIR::LocId loc_id,
-                                SemIR::InstId lhs_id, SemIR::InstId rhs_id)
-    -> SemIR::InstId {
-  SemIR::InstId args[] = {
-      context.types().GetTypeInstId(context.insts().Get(rhs_id).type_id())};
-  return BuildBinaryOperator(context, loc_id,
-                             {.interface_name = CoreIdentifier::AssignWith,
-                              .interface_args_ref = args},
-                             lhs_id, rhs_id);
-}
-
-// Returns whether how `lhs_id = rhs_id` is performed, and whether it is valid,
-// is known only when the template is instantiated: the left operand has
-// dependent category, or the type of an operand is template-dependent.
-static auto IsAssignmentTemplateDependent(Context& context,
-                                          SemIR::InstId lhs_id,
-                                          SemIR::InstId rhs_id) -> bool {
-  auto lhs_type_id = context.insts().Get(lhs_id).type_id();
-  auto rhs_type_id = context.insts().Get(rhs_id).type_id();
-  auto lhs_cat = SemIR::GetExprCategory(context.sem_ir(), lhs_id);
-  if (lhs_cat == SemIR::ExprCategory::Error ||
-      lhs_type_id == SemIR::ErrorInst::TypeId ||
-      rhs_type_id == SemIR::ErrorInst::TypeId) {
-    return false;
-  }
-  return lhs_cat == SemIR::ExprCategory::Dependent ||
-         OperandDependence(context.sem_ir(), lhs_type_id) ==
-             SemIR::ConstantDependence::Template ||
-         OperandDependence(context.sem_ir(), rhs_type_id) ==
-             SemIR::ConstantDependence::Template;
-}
-
-// Adds an `AssignAction` that performs `lhs_id = rhs_id` in each specific, as
-// concrete code performs it for the specific's operands, and returns its
-// result. The right operand's storage arguments are instructions of the
-// template's body, which every specific shares, so each is replaced by a splice
-// of a result of the action, as an `InitializeAction` does.
-static auto AddAssignAction(Context& context, SemIR::LocId loc_id,
-                            SemIR::InstId lhs_id, SemIR::InstId rhs_id)
-    -> SemIR::InstId {
-  PendingBlock storage_block(&context);
-  ConversionTarget target = {.kind = ConversionTarget::Initializing,
-                             .type_id = context.insts().Get(lhs_id).type_id(),
-                             .storage_id = lhs_id,
-                             .storage_access_block = &storage_block};
-  auto action_id = AddDependentActionInst<SemIR::AssignAction>(
-      context, loc_id,
-      {.type_id = GetTemplateInitActionType(context, target, rhs_id),
-       .lhs_id = lhs_id,
-       .rhs_id = rhs_id});
-  if (action_id == SemIR::ErrorInst::InstId) {
-    return action_id;
-  }
-  auto result_id =
-      SpliceTemplateStorageArgs(context, loc_id, target, rhs_id, action_id);
-  storage_block.InsertHere();
-  // The result is the call of `operator=` or `Op`, or the left operand, so its
-  // type is known only in the specific. The action is not registered for a
-  // `DestroyTemporariesAction` (`AddActionCleanupIfInFunctionBody`): it
-  // destroys its own temporaries at the end of the assignment, in a scope that
-  // it pushes inside the one that `BeginPerformDelayedAction` pushes, so it
-  // would leave nothing to record.
-  return AddSpliceInst(context, result_id, SemIR::TypeInstId::None);
-}
-
-auto PerformAction(Context& context, SemIR::SpecificId specific_id,
-                   SemIR::LocId loc_id, SemIR::AssignAction action)
-    -> llvm::SmallVector<SemIR::InstId> {
-  auto result_tuple_type =
-      context.types().GetAs<SemIR::TupleType>(action.type_id);
-  llvm::SmallVector<SemIR::InstId> result_ids(
-      context.inst_blocks().Get(result_tuple_type.type_elements_id).size(),
-      SemIR::InstId::None);
-
-  // The right operand is evaluated before this action. When its storage is
-  // made in this specific, the left operand must be placed where that storage
-  // is, so it is referred to from a pending block.
-  // A temporary made here, such as a right operand materialized for a call, is
-  // destroyed at the end of the assignment, as it is at the end of the
-  // full-expression in concrete code. This scope keeps those cleanups out of
-  // any scope that is open while the specific is formed.
-  context.scope_stack().PushForSameRegion(ScopeStack::CleanupScopeKind::Owned);
-  PendingBlock lhs_block(&context);
-  auto lhs_id =
-      AddSpecificInstToPendingBlock(lhs_block, action.lhs_id, specific_id);
-  auto rhs_id = AddSpecificInst(context, action.rhs_id, specific_id);
-  ConversionTarget target = {.kind = ConversionTarget::Initializing,
-                             .type_id = context.insts().Get(lhs_id).type_id(),
-                             .storage_id = lhs_id,
-                             .storage_access_block = &lhs_block,
-                             .template_storage_args = result_ids};
-
-  {
-    // A call that this assignment builds gives a by-value parameter the right
-    // operand's spliced storage through this scope, as concrete code builds
-    // the right operand in the parameter.
-    ActionStorageScope storage_scope(context, action.rhs_id, result_ids);
-    if (!CheckAssignable(context, SemIR::LocId(action.lhs_id), lhs_id)) {
-      lhs_block.InsertHere();
-      result_ids[0] = SemIR::ErrorInst::InstId;
-    } else if (SemIR::GetExprCategory(context.sem_ir(), lhs_id) ==
-                   SemIR::ExprCategory::DurableRef &&
-               IsAssignedWithInterface(context, loc_id, lhs_id, rhs_id)) {
-      lhs_block.InsertHere();
-      result_ids[0] = BuildAssignWithCall(context, loc_id, lhs_id, rhs_id);
-    } else {
-      // A storage argument of the right operand that is a splice receives the
-      // left operand in `result_ids`, so the template's body is not changed.
-      auto init_id =
-          PerformTemplateInitialization(context, loc_id, rhs_id, target);
-      lhs_block.InsertHere();
-      auto storage_id = lhs_id;
-      if (init_id != SemIR::ErrorInst::InstId) {
-        if (auto storage_arg_id =
-                SemIR::FindStorageArgForInitializer(context.sem_ir(), init_id);
-            storage_arg_id.has_value()) {
-          storage_id = storage_arg_id;
-        }
-      }
-      AddInst<SemIR::Assign>(context, loc_id,
-                             {.lhs_id = storage_id, .rhs_id = init_id});
-      // A spliced storage argument is an instruction of the template's body.
-      // The result must be one of this specific: the left operand, now in its
-      // slot.
-      result_ids[0] = context.insts().Is<SemIR::SpliceInst>(storage_id) ||
-                              context.insts().Is<SemIR::SpliceBlock>(storage_id)
-                          ? lhs_id
-                          : storage_id;
-    }
-  }
-  FillTemplateStorageArgs(context, specific_id, loc_id, target, action.rhs_id,
-                          result_ids);
-  AddAndDiscardTemporaryCleanups(context);
-  context.scope_stack().Pop();
-  return result_ids;
-}
-
-auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
-    -> bool {
-  auto [rhs_node, rhs_id] = context.node_stack().PopExprWithNodeId();
-  auto [lhs_node, lhs_id] = context.node_stack().PopExprWithNodeId();
-  if (!CheckAssignable(context, lhs_node, lhs_id)) {
-    // The left operand was diagnosed, so the assignment is not checked
-    // further. The right operand is left unconverted, as in the template
-    // path.
-    context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
-    return true;
-  }
-  if (IsAssignmentTemplateDependent(context, lhs_id, rhs_id)) {
-    context.node_stack().Push(
-        node_id, AddAssignAction(context, node_id, lhs_id, rhs_id));
-    return true;
-  }
-  if (SemIR::GetExprCategory(context.sem_ir(), lhs_id) ==
-          SemIR::ExprCategory::DurableRef &&
-      IsAssignedWithInterface(context, node_id, lhs_id, rhs_id)) {
-    context.node_stack().Push(
-        node_id, BuildAssignWithCall(context, node_id, lhs_id, rhs_id));
-    return true;
-  }
-  // TODO: Use the assignment interface for every assignment, as the design
-  // describes. Until then, a type that is not an imported C++ class, struct or
-  // union and has no `Core.AssignWith` impl for the right-hand type is
-  // assigned directly. That includes tuples, structs, classes without an impl,
-  // and a right operand that only a conversion built into the compiler
-  // accepts.
   // TODO: Destroy the old value before reinitializing. This will require
   // building the destruction code before we build the RHS subexpression.
   rhs_id = InitializeExisting(context, node_id, lhs_id, rhs_id);
@@ -475,9 +255,6 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorStarEqualId node_id)
   return HandleBinaryOperator(context, node_id, CoreIdentifier::MulAssignWith);
 }
 
-// The `PostfixOperatorQuestion` handler — the `Core.Try` desugar — lives in
-// handle_question.cpp.
-
 auto HandleParseNode(Context& context, Parse::PostfixOperatorStarId node_id)
     -> bool {
   auto value_id = context.node_stack().PopExpr();
@@ -508,7 +285,10 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
       auto diag_loc_id = loc_id.kind() == SemIR::LocId::Kind::NodeId
                              ? LocIdForDiagnostics::TokenOnly(loc_id.node_id())
                              : LocIdForDiagnostics(loc_id);
-      context.emitter().Emit(diag_loc_id, AddrOfNonRef);
+      context.emitter()
+          .Build(diag_loc_id, AddrOfNonRef)
+          .ExtraRange(value_id)
+          .Emit();
       value_id = SemIR::ErrorInst::InstId;
       break;
   }
@@ -625,9 +405,29 @@ auto HandleParseNode(Context& context, Parse::PrefixOperatorRefId node_id)
 auto HandleParseNode(Context& context, Parse::PrefixOperatorStarId node_id)
     -> bool {
   auto base_id = context.node_stack().PopExpr();
-  context.node_stack().Push(
-      node_id, PerformPointerDereference(context, node_id, base_id,
-                                         PointerDereferenceKind::Star));
+
+  auto deref_base_id = PerformPointerDereference(
+      context, node_id, base_id,
+      [&context, &node_id](SemIR::TypeId not_pointer_type_id) {
+        // TODO: Pass in the expression we're trying to dereference to produce a
+        // better diagnostic.
+        // TODO: Check for any facet here, rather than only a type.
+        if (not_pointer_type_id == SemIR::TypeType::TypeId) {
+          CARBON_DIAGNOSTIC(DerefOfType, Error,
+                            "cannot dereference a type; to form a pointer "
+                            "type, write the `*` after the pointee type");
+          context.emitter().Emit(LocIdForDiagnostics::TokenOnly(node_id),
+                                 DerefOfType);
+          return;
+        }
+        CARBON_DIAGNOSTIC(DerefOfNonPointer, Error,
+                          "cannot dereference operand of non-pointer type {0}",
+                          SemIR::TypeId);
+        context.emitter().Emit(LocIdForDiagnostics::TokenOnly(node_id),
+                               DerefOfNonPointer, not_pointer_type_id);
+      });
+
+  context.node_stack().Push(node_id, deref_base_id);
   return true;
 }
 
@@ -661,13 +461,11 @@ static auto HandleShortCircuitOperand(Context& context, Parse::NodeId node_id,
   context.node_stack().Push(cond_node, short_circuit_result_id);
 
   // Push the resumption and the right-hand side blocks, and start emitting the
-  // right-hand operand, which owns the cleanups registered within it; see
-  // `BeginConditionalExprOperand`.
+  // right-hand operand.
   context.inst_block_stack().Pop();
   context.inst_block_stack().Push(end_block_id);
   context.inst_block_stack().Push(rhs_block_id);
   context.region_stack().AddToRegion(rhs_block_id, node_id);
-  BeginConditionalExprOperand(context);
 
   // HandleShortCircuitOperator will follow, and doesn't need the operand on the
   // node stack.
@@ -699,12 +497,8 @@ static auto HandleShortCircuitOperator(Context& context, Parse::NodeId node_id)
 
   // The first operand is wrapped in a ShortCircuitOperand, which we
   // already handled by creating a RHS block and a resumption block, which
-  // are the current block and its enclosing block. Finish the right-hand
-  // operand by destroying its temporaries.
+  // are the current block and its enclosing block.
   rhs_id = ConvertToBoolValue(context, node_id, rhs_id);
-  if (!EndConditionalExprOperand(context, node_id, rhs_id)) {
-    return false;
-  }
 
   // When the second operand is evaluated, the result of `and` and `or` is
   // its value.

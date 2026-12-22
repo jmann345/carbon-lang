@@ -5,8 +5,6 @@
 #ifndef CARBON_TOOLCHAIN_LOWER_FILE_CONTEXT_H_
 #define CARBON_TOOLCHAIN_LOWER_FILE_CONTEXT_H_
 
-#include <utility>
-
 #include "toolchain/lower/context.h"
 #include "toolchain/lower/specific_coalescer.h"
 #include "toolchain/lower/type.h"
@@ -52,13 +50,7 @@ struct FunctionInfo {
   // type was incomplete. If this is set, the function should not be used to
   // emit a definition or a call.
   bool inexact;
-
-  // The `Core.Result(...)` return type of a `Main.Run` entry point, if this is
-  // one; see `FunctionTypeInfo::entry_point_result_type_id`.
-  SemIR::TypeId entry_point_result_type_id = SemIR::TypeId::None;
 };
-
-class FunctionContext;
 
 // Context and shared functionality for lowering within a SemIR file.
 class FileContext {
@@ -191,12 +183,6 @@ class FileContext {
   auto SetPrintfIntFormatString(llvm::Value* printf_int_format_string) {
     context().SetPrintfIntFormatString(printf_int_format_string);
   }
-  auto entry_point_result_failure_message() -> llvm::Value* {
-    return context().entry_point_result_failure_message();
-  }
-  auto SetEntryPointResultFailureMessage(llvm::Value* message) {
-    context().SetEntryPointResultFailureMessage(message);
-  }
 
   // Builds the global for the given instruction, which should then be cached by
   // the caller.
@@ -204,9 +190,7 @@ class FileContext {
       -> llvm::Constant*;
 
   // Builds the global for the given instruction which is known to not be
-  // imported from C++. Reuses an existing `llvm::GlobalVariable` with the same
-  // mangled name if one was already created, so repeated calls for one
-  // variable all yield the same object.
+  // imported from C++.
   auto BuildNonCppGlobalVariableDecl(SemIR::VarStorage var_storage)
       -> llvm::GlobalVariable*;
 
@@ -246,8 +230,7 @@ class FileContext {
   // lowered.
   auto HandleReferencedSpecificFunction(SemIR::FunctionId function_id,
                                         SemIR::SpecificId specific_id,
-                                        llvm::Type* llvm_type,
-                                        llvm::Type* sret_type) -> void;
+                                        llvm::Type* llvm_type) -> void;
 
   // Builds an LLVM function declaration for the given function, or returns an
   // existing one if we've already lowered another declaration of the same
@@ -287,22 +270,6 @@ class FileContext {
 
   auto BuildVtable(const SemIR::Vtable& vtable, SemIR::SpecificId specific_id)
       -> llvm::Constant*;
-
-  // Returns the global variable holding `value`, the constant `const_inst_id`
-  // in the pointee type of its pointer value representation `value_rep`, made
-  // on first use. Used by `GetConstant`.
-  auto GetOrCreateConstantGlobal(SemIR::InstId const_inst_id,
-                                 SemIR::ValueRepr value_rep,
-                                 llvm::Constant* value,
-                                 SemIR::InstId use_inst_id)
-      -> llvm::GlobalVariable*;
-
-  // Returns the value representation of a constant tuple, struct or pack value
-  // whose value representation holds its elements' value representations, or
-  // nullptr for any other constant. Used by `GetConstant`.
-  auto GetElementwiseConstantValueRepr(SemIR::InstId const_inst_id,
-                                       SemIR::InstId use_inst_id)
-      -> llvm::Value*;
 
   // Records a specific that was lowered for a generic. These are added one
   // by one while lowering their definitions.

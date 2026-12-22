@@ -6,7 +6,6 @@
 #define CARBON_TOOLCHAIN_CHECK_ACTION_H_
 
 #include "toolchain/check/context.h"
-#include "toolchain/check/convert.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/pending_block.h"
 #include "toolchain/sem_ir/ids.h"
@@ -136,19 +135,6 @@ auto AddDependentActionInst(Context& context, LocT loc, InstT inst)
   return AddDependentActionInst(context, SemIR::LocIdAndInst(loc, inst));
 }
 
-// Registers `action_id`, whose result is about to be spliced into a template's
-// function body with type `result_type_inst_id`, on the cleanup stack, so that
-// the temporaries it makes in a specific are destroyed where concrete code
-// would destroy its own: `AddCleanups` (`control_flow.cpp`) turns each run of
-// registered actions into a `DestroyTemporariesAction`. Every action so
-// registered has a splice in the body that dominates the places where its
-// cleanups are added. Does nothing for a type-valued result, outside a function
-// scope or a cleanup scope, outside a template's definition region, inside a
-// pack expansion, or while a delayed action is performed.
-auto AddActionCleanupIfInFunctionBody(Context& context, SemIR::InstId action_id,
-                                      SemIR::TypeInstId result_type_inst_id)
-    -> void;
-
 // Adds an instruction to the current block to splice in the result of
 // performing a dependent action.
 auto AddDependentActionSplice(Context& context, SemIR::LocIdAndInst action,
@@ -251,43 +237,37 @@ auto CallPerformAction(Context& context, SemIR::SpecificId specific_id,
 // Performs cleanup steps for performing a delayed action. This is an
 // implementation detail of PerformDelayedAction and should not be called
 // directly.
-auto EndPerformDelayedAction(Context& context, SemIR::InstId action_id,
-                             SemIR::InstId result_id) -> SemIR::InstId;
+auto EndPerformDelayedAction(Context& context, SemIR::InstId result_id)
+    -> SemIR::InstId;
 }  // namespace Internal
 
 // Performs an action as a result of evaluation of a template's eval block.
 template <typename ActionT>
   requires(ActionT::Kind.constant_kind() == SemIR::InstConstantKind::InstAction)
 auto PerformDelayedAction(Context& context, SemIR::SpecificId specific_id,
-                          SemIR::InstId action_id, SemIR::LocId loc_id,
-                          ActionT action_inst) -> SemIR::InstId {
+                          SemIR::LocId loc_id, ActionT action_inst)
+    -> SemIR::InstId {
   if (!ActionIsPerformable(context, action_inst, specific_id)) {
     return SemIR::InstId::None;
   }
-  // The action never sees the storage of an action that is building a call.
-  ActionStorageScope storage_scope(context);
   Internal::BeginPerformDelayedAction(context);
   auto inst_id =
       Internal::CallPerformAction(context, specific_id, loc_id, action_inst);
-  return Internal::EndPerformDelayedAction(context, action_id, inst_id);
+  return Internal::EndPerformDelayedAction(context, inst_id);
 }
 template <typename ActionT>
   requires(ActionT::Kind.constant_kind() ==
            SemIR::InstConstantKind::MultiInstAction)
 auto PerformDelayedAction(Context& context, SemIR::SpecificId specific_id,
-                          SemIR::InstId action_id, SemIR::LocId loc_id,
-                          ActionT action_inst)
+                          SemIR::LocId loc_id, ActionT action_inst)
     -> llvm::SmallVector<SemIR::InstId> {
   if (!ActionIsPerformable(context, action_inst, specific_id)) {
     return {};
   }
-  // As above.
-  ActionStorageScope storage_scope(context);
   Internal::BeginPerformDelayedAction(context);
   auto inst_ids =
       Internal::CallPerformAction(context, specific_id, loc_id, action_inst);
-  inst_ids[0] =
-      Internal::EndPerformDelayedAction(context, action_id, inst_ids[0]);
+  inst_ids[0] = Internal::EndPerformDelayedAction(context, inst_ids[0]);
   return inst_ids;
 }
 

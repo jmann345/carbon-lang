@@ -39,14 +39,14 @@
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/import_ir.h"
-#include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Check {
 
 // Returns the number of imported IRs, to assist in Context construction.
 static auto GetImportedIRCount(UnitAndImports* unit_and_imports) -> int {
-  int count = 0;
+  // 1 for `ImportIRId::Local`.
+  int count = 1;
   for (auto& package_imports : unit_and_imports->package_imports) {
     count += package_imports.imports.size();
   }
@@ -387,7 +387,8 @@ auto CheckUnit::ProcessNodeIds() -> bool {
   // On crash, report which token we were handling.
   PrettyStackTraceFunction node_dumper([&](llvm::raw_ostream& output) {
     const auto& tree = tree_and_subtrees_getter_();
-    auto converted = tree.NodeToDiagnosticLoc(node_id, /*token_only=*/false);
+    auto converted =
+        tree.NodeToDiagnosticLoc(node_id, Parse::LocExtent::Subtree);
     output << Diagnostics::FormatLocation(converted.loc) << ": ";
     output << "Checking " << context_.parse_tree().node_kind(node_id) << "\n";
     // Crash output has a tab indent; try to indent slightly past that.
@@ -509,71 +510,6 @@ auto CheckUnit::CheckRequiredDefinitions() -> bool {
   }
   context_.definitions_required_by_decl().clear();
 
-  // Every member of an `overload fn` set declared in the API file must be
-  // defined by the API file or this implementation file. This is checked once,
-  // in the first resolution cycle, since it does not depend on the cycles, with
-  // this function's diagnostic. A typo in a member's signature across the two
-  // files is then diagnosed, rather than silently declaring a member that is
-  // never defined and fails only at link time. The member's local function, if
-  // this file loaded it, is found through the constant of its API declaration
-  // (a `StructValue` of the function's type); a member this file never loaded
-  // has no definition here.
-  if (!overload_set_definitions_checked_) {
-    overload_set_definitions_checked_ = true;
-    if (const auto* api_ir =
-            context_.import_irs().Get(SemIR::ImportIRId::ApiForImpl).sem_ir) {
-      const auto& api_constant_values =
-          context_
-              .import_ir_constant_values()[SemIR::ImportIRId::ApiForImpl.index];
-      for (const auto& api_overload_set : api_ir->overload_sets().values()) {
-        // The API file's store also holds every set the API file loaded from an
-        // import, localized whole with placeholder member declarations that
-        // carry no definition. Those are another library's members, declared
-        // and defined there; only a set the API file declares is checked. A set
-        // is localized whole, so the first member decides for the set.
-        if (api_ir->insts()
-                .GetImportSource(api_overload_set.member_decl_ids.front())
-                .has_value()) {
-          continue;
-        }
-        for (auto api_member_decl_id : api_overload_set.member_decl_ids) {
-          const auto& api_function = api_ir->functions().Get(
-              api_ir->insts()
-                  .GetAs<SemIR::FunctionDecl>(api_member_decl_id)
-                  .function_id);
-          if (api_function.definition_id.has_value() ||
-              api_function.is_extern) {
-            continue;
-          }
-          auto local_const_id = api_constant_values.Get(api_member_decl_id);
-          if (local_const_id == SemIR::ErrorInst::ConstantId) {
-            // The member could not be localized; that was diagnosed already.
-            continue;
-          }
-          bool has_definition = false;
-          // `None` when this file never loaded the member.
-          if (local_const_id.has_value() && local_const_id.is_constant()) {
-            auto local_inst = context_.insts().Get(
-                context_.constant_values().GetInstId(local_const_id));
-            if (auto function_type =
-                    context_.types().TryGetAs<SemIR::FunctionType>(
-                        local_inst.type_id())) {
-              has_definition = context_.functions()
-                                   .Get(function_type->function_id)
-                                   .definition_id.has_value();
-            }
-          }
-          if (!has_definition) {
-            emitter_.Emit(
-                SemIR::LocId(context_.import_ir_insts().Add(SemIR::ImportIRInst(
-                    SemIR::ImportIRId::ApiForImpl, api_member_decl_id))),
-                MissingDefinitionInImpl);
-          }
-        }
-      }
-    }
-  }
-
   auto new_resolution_occurred = false;
   for (auto [loc, specific_id] :
        GrowingRange(context_.definitions_required_by_use())) {
@@ -588,15 +524,22 @@ auto CheckUnit::CheckRequiredDefinitions() -> bool {
       case DefinitionResolution::NotDefinedYet: {
         CARBON_DIAGNOSTIC(MissingGenericFunctionDefinition, Error,
                           "use of undefined generic function");
-        CARBON_DIAGNOSTIC_LABEL(MissingGenericFunctionDefinitionHere, Info,
+        CARBON_DIAGNOSTIC_LABEL(MissingGenericFunctionDefinitionHere,
                                 "generic function declared here");
         auto generic_decl_id =
             context_.generics()
                 .Get(context_.specifics().Get(specific_id).generic_id)
                 .decl_id;
-        emitter_.Build(loc, MissingGenericFunctionDefinition)
-            .Attach(generic_decl_id, MissingGenericFunctionDefinitionHere)
-            .Emit();
+        auto diag = emitter_.Build(loc, MissingGenericFunctionDefinition);
+        // Only attach a label when the declaration has a location distinct from
+        // the use's.
+        auto decl_loc_id = context_.insts().GetCanonicalLocId(generic_decl_id);
+        if (decl_loc_id.has_value() &&
+            decl_loc_id != context_.insts().GetCanonicalLocId(loc)) {
+          diag.Attach(LocIdForDiagnostics::DeclaredName(generic_decl_id),
+                      MissingGenericFunctionDefinitionHere);
+        }
+        diag.Emit();
         break;
       }
     }
@@ -655,10 +598,10 @@ auto CheckUnit::CheckPoisonedConcreteImplLookupQueries() -> void {
             "use of `{0} as {1}`",
             InstIdAsRawType, SpecificInterfaceIdAsRawType);
         CARBON_DIAGNOSTIC_LABEL(
-            PoisonedImplLookupConcreteResultNoteBadImpl, Info,
+            PoisonedImplLookupConcreteResultNoteBadImpl,
             "the use would select the `impl` here but it was not found yet");
         CARBON_DIAGNOSTIC_LABEL(
-            PoisonedImplLookupConcreteResultNotePreviousImpl, Info,
+            PoisonedImplLookupConcreteResultNotePreviousImpl,
             "the use had selected the `impl` here");
         emitter_
             .Build(poison.loc_id, PoisonedImplLookupConcreteResult,
@@ -675,7 +618,7 @@ auto CheckUnit::CheckPoisonedConcreteImplLookupQueries() -> void {
             "found `impl` for {0} as {1}, which has a custom witness",
             InstIdAsRawType, SpecificInterfaceIdAsRawType);
         CARBON_DIAGNOSTIC_LABEL(
-            PoisonedImplLookupCustomResultNoteBadImpl, Info,
+            PoisonedImplLookupCustomResultNoteBadImpl,
             "the use tried to select the `impl` here, but a custom "
             "witness was already chosen");
 

@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/destroy.carbon
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/none.carbon
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
@@ -10,45 +10,51 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/generic/template/call.carbon
 
-// --- dependent_call_nonconst_arg.carbon
+// --- fail_todo_dependent_call_nonconst_arg.carbon
 library "[[@TEST_NAME]]";
 
 class X {}
 class Y {}
 fn F[template G: type](H: G, x: X) {
+  // CHECK:STDERR:        ╭─┤ fail_todo_dependent_call_nonconst_arg.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR: ->     │   H(x);
+  // CHECK:STDERR:        ·   ━━┳━
+  // CHECK:STDERR:        ·     ┗━━┫ error: value of type `<type of TakeX>` is not callable
+  // CHECK:STDERR:        ·        ┃        [CallToNonCallable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn GoodCall(x: X) { F(TakeX, x); }
+  // CHECK:STDERR:        ·                     ┬
+  // CHECK:STDERR:        ·                     ╰──┤ in monomorphization of `F(<type of TakeX>)` here
+  // CHECK:STDERR:        ·                        │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   H(x);
 }
 fn TakeX(unused x: X) {}
 
 fn GoodCall(x: X) { F(TakeX, x); }
 
-// --- dependent_call_two_callees.carbon
+// --- fail_dependent_call_nonconst_arg_wrong_type.carbon
 library "[[@TEST_NAME]]";
 
 class X {}
+class Y {}
 fn F[template G: type](H: G, x: X) {
+  // CHECK:STDERR:        ╭─┤ fail_dependent_call_nonconst_arg_wrong_type.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR: ->     │   H(x);
+  // CHECK:STDERR:        ·   ━━┳━
+  // CHECK:STDERR:        ·     ┗━━┫ error: value of type `<type of TakeY>` is not callable
+  // CHECK:STDERR:        ·        ┃        [CallToNonCallable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn BadCall(x: X) { F(TakeY, x); }
+  // CHECK:STDERR:        ·                    ┬
+  // CHECK:STDERR:        ·                    ╰──┤ in monomorphization of `F(<type of TakeY>)` here
+  // CHECK:STDERR:        ·                       │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   H(x);
 }
-fn TakeX(unused x: X) {}
-fn AlsoTakeX(unused x: X) {}
+fn TakeY(unused y: Y) {}
 
-fn GoodCalls(x: X) {
-  F(TakeX, x);
-  F(AlsoTakeX, x);
-}
-
-// --- dependent_call_struct_literal_arg_with_field_default.carbon
-library "[[@TEST_NAME]]";
-
-class D {
-  var a: ();
-  var b: () = ();
-}
-class K {
-  fn Take(unused d: D) {}
-}
-fn F(template T: type) {
-  T.Take({.a = ()});
-}
-
-fn GoodCall() { F(K); }
+// TODO: should fail, but not because of UseOfNonExprAsValue
+fn BadCall(x: X) { F(TakeY, x); }

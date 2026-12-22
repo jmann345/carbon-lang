@@ -19,7 +19,6 @@
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/inst_kind.h"
 #include "toolchain/sem_ir/pattern.h"
-#include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Lower {
@@ -277,9 +276,6 @@ class FunctionTypeInfoBuilder {
   // attribute with this type.
   llvm::Type* sret_type_ = nullptr;
 
-  // The `Core.Result(...)` return type of a `Main.Run` entry point, if that is
-  // what is being built (see `FunctionTypeInfo::entry_point_result_type_id`).
-  SemIR::TypeId entry_point_result_type_id_ = SemIR::TypeId::None;
   // How the LLVM function returns its result.
   ReturnKind return_kind_ = ReturnKind::None;
 
@@ -365,16 +361,6 @@ auto FunctionTypeInfoBuilder::TryHandleReturnForm(
               SemIR::GetConstantValueInSpecific(
                   func_ctx.context->sem_ir(), func_ctx.specific_id,
                   init_form.type_component_inst_id));
-      // A `Result`-returning entry point (D10) lowers as the C ABI
-      // `i32 main()`: its return slot is not a parameter (see
-      // `TryHandleParameter`), and the exit code is derived from the returned
-      // alternative by the `ReturnExpr` epilogue (handle.cpp).
-      if (GetEntryPointResultTypeId(func_ctx.context->sem_ir(),
-                                    func_ctx.function_id)
-              .has_value()) {
-        entry_point_result_type_id_ = return_type_id;
-        return SetEntryPointReturnInt32(func_ctx);
-      }
       switch (
           SemIR::InitRepr::ForType(func_ctx.context->sem_ir(), return_type_id)
               .kind) {
@@ -447,7 +433,7 @@ auto FunctionTypeInfoBuilder::TryHandleParameter(
                                    .call_param_patterns_id)[index.index];
   auto param_pattern = sem_ir.insts().Get(
       sem_ir.constant_values().GetConstantInstId(param_pattern_id));
-  auto param_type_id = ExtractScrutineeType(
+  auto param_type_id = ExtractExpectedScrutineeType(
       sem_ir, SemIR::GetTypeOfInstInSpecific(sem_ir, func_ctx.specific_id,
                                              param_pattern_id));
 
@@ -473,12 +459,6 @@ auto FunctionTypeInfoBuilder::TryHandleParameter(
                              ref_lowered_types());
     }
     case SemIR::OutParamPattern::Kind: {
-      // A `Result`-returning entry point returns its `i32` exit code by copy
-      // (`TryHandleReturnForm`); the choice-typed SemIR return slot must not
-      // become a pointer parameter, or `main` would not have the C ABI type.
-      if (entry_point_result_type_id_.has_value()) {
-        return IgnoreParam(index);
-      }
       switch (SemIR::InitRepr::ForType(sem_ir, param_type_id).kind) {
         case SemIR::InitRepr::InPlace:
           return AddLoweredParam(func_ctx, index, param_pattern_id,
@@ -537,8 +517,7 @@ auto FunctionTypeInfoBuilder::Finalize() -> FunctionTypeInfo {
           .param_name_ids = std::move(param_name_ids_),
           .sret_type = sret_type_,
           .return_kind = return_kind_,
-          .inexact = inexact_,
-          .entry_point_result_type_id = entry_point_result_type_id_};
+          .inexact = inexact_};
 }
 
 auto FunctionTypeInfoBuilder::Abort() -> FunctionTypeInfo {
@@ -551,7 +530,6 @@ auto FunctionTypeInfoBuilder::Abort() -> FunctionTypeInfo {
   return_type_ = llvm::Type::getVoidTy(context_->llvm_context());
   return_kind_ = ReturnKind::None;
   param_di_types_.push_back(nullptr);
-  entry_point_result_type_id_ = SemIR::TypeId::None;
   inexact_ = true;
   return Finalize();
 }
@@ -578,25 +556,6 @@ auto FunctionTypeInfoBuilder::GetLoweredTypes(const FunctionInContext& func_ctx,
 auto BuildFunctionTypeInfo(llvm::ArrayRef<FunctionInContext> functions)
     -> FunctionTypeInfo {
   return FunctionTypeInfoBuilder(functions).Build();
-}
-
-auto GetEntryPointResultTypeId(const SemIR::File& sem_ir,
-                               SemIR::FunctionId function_id) -> SemIR::TypeId {
-  if (!SemIR::IsEntryPoint(sem_ir, function_id)) {
-    return SemIR::TypeId::None;
-  }
-  auto return_type_id =
-      sem_ir.functions().Get(function_id).GetDeclaredReturnType(sem_ir);
-  if (!return_type_id.has_value()) {
-    return SemIR::TypeId::None;
-  }
-  auto class_type = sem_ir.types().TryGetAs<SemIR::ClassType>(return_type_id);
-  if (!class_type ||
-      SemIR::RecognizedTypeInfo::ForType(sem_ir, *class_type).kind !=
-          SemIR::RecognizedTypeInfo::Result) {
-    return SemIR::TypeId::None;
-  }
-  return return_type_id;
 }
 
 // Given an LLVM type, build a corresponding type with `padding_bytes` bytes of
@@ -722,6 +681,11 @@ static auto BuildTypeForInst(FileContext& /*context*/,
   CARBON_FATAL("Unexpected ImplWitnessAccess in lowering");
 }
 
+static auto BuildTypeForInst(FileContext& /*context*/,
+                             SemIR::RewriteTarget /*inst*/) -> LoweredTypes {
+  CARBON_FATAL("Unexpected RewriteTarget in lowering");
+}
+
 static auto BuildTypeForInst(FileContext& context, SemIR::IntType inst)
     -> LoweredTypes {
   auto width_inst =
@@ -739,52 +703,6 @@ static auto BuildTypeForInst(FileContext& context, SemIR::PointerType /*inst*/)
     -> LoweredTypes {
   return {llvm::PointerType::get(context.llvm_context(), /*AddressSpace=*/0),
           nullptr};
-}
-
-static auto BuildStructType(FileContext& context,
-                            llvm::MutableArrayRef<llvm::Type*> subtypes,
-                            llvm::ArrayRef<SemIR::ObjectLayout> layouts)
-    -> LoweredTypes;
-
-// A pack type `«E; N»` is laid out as `N` objects of type `E`. A value of a
-// pack type is the address of a pack of its elements' value representations,
-// whose type is lowered the same way.
-static auto BuildTypeForInst(FileContext& context, SemIR::PackType inst)
-    -> LoweredTypes {
-  auto arity = context.sem_ir().GetZExtIntValue(inst.arity_id);
-  CARBON_CHECK(arity, "Lowering pack type of unknown arity");
-  // A pack of different types is laid out as a tuple of them.
-  if (context.sem_ir().types().Is<SemIR::PackType>(
-          context.sem_ir().insts().Get(inst.element_id).type_id())) {
-    llvm::SmallVector<llvm::Type*> subtypes;
-    llvm::SmallVector<SemIR::ObjectLayout> layouts;
-    for (auto index : llvm::seq(*arity)) {
-      auto type_id = SemIR::GetPackElementTypeId(context.sem_ir(), inst, index);
-      subtypes.push_back(context.GetType(type_id));
-      layouts.push_back(
-          context.sem_ir().types().GetCompleteTypeInfo(type_id).object_layout);
-    }
-    return BuildStructType(context, subtypes, layouts);
-  }
-  // A pack of one type is laid out as an array of it, each element at the array
-  // stride of its type, as `BuildTypeForInst` for an `ArrayType` lays out its
-  // elements and `ObjectLayout::ForArray` computes the pack's size.
-  auto elem_type_id = context.sem_ir().types().GetTypeIdForTypeInstId(
-      context.sem_ir().constant_values().GetConstantTypeInstId(
-          SemIR::TypeInstId::UnsafeMake(inst.element_id)));
-  auto stride = context.sem_ir()
-                    .types()
-                    .GetCompleteTypeInfo(elem_type_id)
-                    .object_layout.ArrayStride();
-  auto* elem_type = context.GetType(elem_type_id);
-  auto elem_size = SemIR::ObjectSize::Bytes(
-      context.llvm_module().getDataLayout().getTypeAllocSize(elem_type));
-  if (elem_size != stride) {
-    CARBON_CHECK(elem_size < stride, "Pack element type too large");
-    elem_type =
-        BuildTailPaddedType(elem_type, stride.bytes() - elem_size.bytes());
-  }
-  return {llvm::ArrayType::get(elem_type, *arity), nullptr};
 }
 
 static auto BuildTypeForInst(FileContext& /*context*/,
@@ -929,8 +847,7 @@ template <typename InstT>
            SemIR::FunctionType, SemIR::FunctionTypeWithSelfType,
            SemIR::GenericInterfaceType, SemIR::GenericNamedConstraintType,
            SemIR::InstType, SemIR::IntLiteralType, SemIR::NamespaceType,
-           SemIR::OverloadSetType, SemIR::ParameterizedClassType,
-           SemIR::SpecificFunctionType, SemIR::StructuralRequirementType,
+           SemIR::ParameterizedClassType, SemIR::SpecificFunctionType,
            SemIR::UnboundElementType, SemIR::WhereExpr, SemIR::WitnessType>())
 static auto BuildTypeForInst(FileContext& context, InstT /*inst*/)
     -> LoweredTypes {

@@ -147,9 +147,7 @@ auto NumericTypeLiteralInfo::PrintLiteral(const File& file,
 // list.
 static auto ExpectsArgs(RecognizedTypeInfo::Kind kind) -> bool {
   return kind == RecognizedTypeInfo::Optional ||
-         kind == RecognizedTypeInfo::Array ||
-         kind == RecognizedTypeInfo::Result ||
-         kind == RecognizedTypeInfo::Slice;
+         kind == RecognizedTypeInfo::Array;
 }
 
 auto RecognizedTypeInfo::ForType(const File& file, ClassType class_type)
@@ -190,8 +188,6 @@ auto RecognizedTypeInfo::ForType(const File& file, ClassType class_type)
                     .Case("Array", Array)
                     .Case("Char", Char)
                     .Case("Optional", Optional)
-                    .Case("Result", Result)
-                    .Case("Slice", Slice)
                     .Case("String", Str)
                     .Default(None);
     if (ExpectsArgs(kind) == args_id.has_value()) {
@@ -211,7 +207,6 @@ auto RecognizedTypeInfo::ForType(const File& file, ClassType class_type)
                     .Case("ULongLong64", CppULongLong64)
                     .Case("NullptrT", CppNullptrT)
                     .Case("VoidBase", CppVoidBase)
-                    .Case("Exception", CppException)
                     .Default(None);
     if (ExpectsArgs(kind) == args_id.has_value()) {
       return {.kind = kind, .args_id = args_id};
@@ -280,20 +275,10 @@ auto RecognizedTypeInfo::PrintLiteral(const File& file,
         return true;
       }
       break;
-    case CppException:
-      if (file.cpp_file()) {
-        out << "Cpp.Exception";
-        return true;
-      }
-      break;
     case Optional:
     case Array:
       // Printing these requires stringifying the arguments, which is handled
       // by the caller.
-      break;
-    case Result:
-    case Slice:
-      // No literal spelling; printed through the ordinary class path.
       break;
     case Str:
       out << "str";

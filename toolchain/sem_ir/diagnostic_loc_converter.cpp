@@ -148,18 +148,6 @@ class ClangImportCollector : public clang::DiagnosticRenderer {
 
   void emitIncludeLocation(clang::FullSourceLoc loc,
                            clang::PresumedLoc ploc) override {
-    // Each Carbon file, and the empty buffer that enters its module, is placed
-    // in the main file, and each C++ buffer injected from Carbon in the Carbon
-    // file it comes from, only so that Clang can order their locations. None
-    // of these is an `#include`, so none is context. This relies on the main
-    // file holding no `#include` of its own: it is a remapped `;`.
-    const auto& src_mgr = loc.getManager();
-    auto includer = src_mgr.getFileID(loc);
-    if (includer == src_mgr.getMainFileID() ||
-        src_mgr.getFileID(src_mgr.getIncludeLoc(includer)) ==
-            src_mgr.getMainFileID()) {
-      return;
-    }
     // TODO: If this location is for a `#include` in the generated C++ includes
     // buffer that corresponds to a carbon import, report it as being an Import
     // instead of a CppInclude.
@@ -196,14 +184,14 @@ class ClangImportCollector : public clang::DiagnosticRenderer {
 }  // namespace
 
 auto DiagnosticLocConverter::ConvertWithImports(LocId loc_id,
-                                                bool token_only) const
+                                                Parse::LocExtent extent) const
     -> LocAndImports {
   llvm::SmallVector<AbsoluteNodeRef> absolute_node_refs =
       GetAbsoluteNodeRef(sem_ir_, loc_id);
   auto final_node = absolute_node_refs.pop_back_val();
 
   // Convert the final location.
-  LocAndImports result = {.loc = ConvertImpl(final_node, token_only)};
+  LocAndImports result = {.loc = ConvertImpl(final_node, extent)};
 
   // Convert the import locations.
   for (const auto& absolute_node_ref : absolute_node_refs) {
@@ -213,7 +201,7 @@ auto DiagnosticLocConverter::ConvertWithImports(LocId loc_id,
       continue;
     }
     result.imports.push_back(
-        {.loc = ConvertImpl(absolute_node_ref, false).loc});
+        {.loc = ConvertImpl(absolute_node_ref, Parse::LocExtent::Subtree).loc});
   }
 
   // Convert the C++ import locations.
@@ -237,15 +225,16 @@ auto DiagnosticLocConverter::ConvertWithImports(LocId loc_id,
   return result;
 }
 
-auto DiagnosticLocConverter::Convert(LocId loc_id, bool token_only) const
+auto DiagnosticLocConverter::Convert(LocId loc_id,
+                                     Parse::LocExtent extent) const
     -> Diagnostics::ConvertedLoc {
   llvm::SmallVector<AbsoluteNodeRef> absolute_node_refs =
       GetAbsoluteNodeRef(sem_ir_, loc_id);
-  return ConvertImpl(absolute_node_refs.back(), token_only);
+  return ConvertImpl(absolute_node_refs.back(), extent);
 }
 
 auto DiagnosticLocConverter::ConvertImpl(AbsoluteNodeRef absolute_node_ref,
-                                         bool token_only) const
+                                         Parse::LocExtent extent) const
     -> Diagnostics::ConvertedLoc {
   if (absolute_node_ref.is_cpp()) {
     return ConvertImpl(absolute_node_ref.file(),
@@ -253,16 +242,16 @@ auto DiagnosticLocConverter::ConvertImpl(AbsoluteNodeRef absolute_node_ref,
   }
 
   return ConvertImpl(absolute_node_ref.check_ir_id(),
-                     absolute_node_ref.node_id(), token_only);
+                     absolute_node_ref.node_id(), extent);
 }
 
 auto DiagnosticLocConverter::ConvertImpl(CheckIRId check_ir_id,
                                          Parse::NodeId node_id,
-                                         bool token_only) const
+                                         Parse::LocExtent extent) const
     -> Diagnostics::ConvertedLoc {
   const auto& tree_and_subtrees =
       tree_and_subtrees_getters_->Get(check_ir_id)();
-  return tree_and_subtrees.NodeToDiagnosticLoc(node_id, token_only);
+  return tree_and_subtrees.NodeToDiagnosticLoc(node_id, extent);
 }
 
 auto DiagnosticLocConverter::ConvertImpl(

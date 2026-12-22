@@ -11,7 +11,6 @@
 #include "clang/AST/Decl.h"
 #include "clang/AST/DeclContextInternals.h"
 #include "clang/AST/Mangle.h"
-#include "clang/AST/VTableBuilder.h"
 #include "clang/Basic/DiagnosticParse.h"
 #include "clang/Basic/FileManager.h"
 #include "clang/Basic/Module.h"
@@ -37,13 +36,11 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/cpp/access.h"
-#include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/diagnostic_consumer.h"
 #include "toolchain/check/cpp/diagnostic_listener.h"
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
-#include "toolchain/check/cpp/operators.h"
 #include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
@@ -52,10 +49,11 @@
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/parse/node_ids.h"
+#include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/cpp_domain.h"
 #include "toolchain/sem_ir/cpp_file.h"
+#include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
-#include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/read_only_ast_source.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
@@ -133,11 +131,10 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
       llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool override {
     if (const auto* function_template_decl =
             llvm::dyn_cast<clang::FunctionTemplateDecl>(decl)) {
-      auto* mutable_decl =
-          const_cast<clang::FunctionTemplateDecl*>(function_template_decl);
-      return ExportConceptCheckToCpp(*context_, mutable_decl, template_args) ||
-             ExportFunctionSpecializationToCpp(*context_, mutable_decl,
-                                               template_args);
+      return ExportFunctionSpecializationToCpp(
+          *context_,
+          const_cast<clang::FunctionTemplateDecl*>(function_template_decl),
+          template_args);
     }
 
     if (const auto* class_template_decl =
@@ -168,26 +165,10 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   }
 
  private:
-  // The C++ declarations of the members of a Carbon `overload fn` set, in
-  // declaration order: the one name-lookup result that is a list.
-  using NamedDeclList = llvm::SmallVector<clang::NamedDecl*, 4>;
-
   // Map a Carbon entity to a Clang NamedDecl. Returns null if the entity cannot
-  // currently be represented in C++. A Carbon `overload fn` set maps to the
-  // list of its exportable members' declarations.
-  auto MapInstIdToClangDeclOrType(LookupResult lookup,
-                                  clang::DeclContext* decl_context,
-                                  SemIR::InstId scope_inst_id,
-                                  clang::IdentifierInfo* identifier)
-      -> std::variant<clang::NamedDecl*, clang::QualType, NamedDeclList>;
-
-  // Returns the context that an entity found by a lookup in `decl_context`, the
-  // C++ context of `scope_inst_id`, is declared in: a lookup-only namespace is
-  // mapped to its semantic namespace. Returns null if that fails.
-  auto TryGetSemanticDeclContext(clang::DeclContext* decl_context,
-                                 SemIR::InstId scope_inst_id,
-                                 SemIR::InstId target_inst_id)
-      -> clang::DeclContext*;
+  // currently be represented in C++.
+  auto MapInstIdToClangDeclOrType(LookupResult lookup)
+      -> std::variant<clang::NamedDecl*, clang::QualType>;
 
   // Get a current best-effort location for the current position within C++
   // processing.
@@ -217,38 +198,14 @@ char CarbonExternalASTSource::id;
 
 }  // namespace
 
-auto CarbonExternalASTSource::TryGetSemanticDeclContext(
-    clang::DeclContext* decl_context, SemIR::InstId scope_inst_id,
-    SemIR::InstId target_inst_id) -> clang::DeclContext* {
-  if (auto namespace_info =
-          context_->insts().TryGetAs<SemIR::Namespace>(scope_inst_id)) {
-    return ExportNameScopeToCpp(*context_, SemIR::LocId(target_inst_id),
-                                namespace_info->name_scope_id);
-  }
-  return decl_context;
-}
-
-auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
-    LookupResult lookup, clang::DeclContext* decl_context,
-    SemIR::InstId scope_inst_id, clang::IdentifierInfo* identifier)
-    -> std::variant<clang::NamedDecl*, clang::QualType, NamedDeclList> {
+auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(LookupResult lookup)
+    -> std::variant<clang::NamedDecl*, clang::QualType> {
   auto target_inst_id = lookup.scope_result.target_inst_id();
-  auto target_const_id = context_->constant_values().Get(target_inst_id);
+  auto target_const_id = SemIR::GetConstantValueInSpecific(
+      context_->sem_ir(), lookup.specific_id, target_inst_id);
   auto target_inst = context_->constant_values().GetInst(target_const_id);
 
   if (target_inst.type_id() == SemIR::TypeType::TypeId) {
-    // Under C++20, a facet type, such as an interface, is a concept.
-    if (target_inst.Is<SemIR::FacetType>() &&
-        context_->ast_context().getLangOpts().CPlusPlus20) {
-      if (auto* semantic_decl_context = TryGetSemanticDeclContext(
-              decl_context, scope_inst_id, target_inst_id)) {
-        if (auto* concept_decl = ExportFacetTypeAsConceptToCpp(
-                *context_, target_inst_id, target_const_id,
-                semantic_decl_context, identifier)) {
-          return concept_decl;
-        }
-      }
-    }
     auto type_id =
         context_->types().GetTypeIdForTypeConstantId(target_const_id);
     auto type = MapToCppType(*context_, type_id);
@@ -277,14 +234,25 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
     case SemIR::StructValue::Kind: {
       auto type_inst_id =
           context_->types().GetTypeInstId(target_inst.type_id());
-      auto callee = GetCallee(context_->sem_ir(), target_inst_id);
+      auto callee =
+          GetCallee(context_->sem_ir(), target_inst_id, lookup.specific_id);
       if (auto* callee_function = std::get_if<SemIR::CalleeFunction>(&callee)) {
+        if (callee_function->resolved_specific_id.has_value()) {
+          context_->TODO(GetCurrentCppLocId(),
+                         "interop with specific function");
+          return nullptr;
+        }
         return GetOrExportFunctionToCpp(*context_, SemIR::LocId(target_inst_id),
                                         callee_function->function_id,
-                                        lookup.specific_id);
+                                        callee_function->enclosing_specific_id);
       } else if (auto param_class_type =
                      context_->insts().TryGetAs<SemIR::ParameterizedClassType>(
                          type_inst_id)) {
+        if (param_class_type->enclosing_specific_id.has_value()) {
+          context_->TODO(GetCurrentCppLocId(),
+                         "interop with generic class nested in generic scope");
+          return nullptr;
+        }
         return ExportParameterizedClassToCpp(*context_, *param_class_type);
       }
 
@@ -296,43 +264,6 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
     }
     case CARBON_KIND(SemIR::VarStorage var_storage): {
       return ExportVarToCpp(*context_, target_inst_id, var_storage);
-    }
-    case CARBON_KIND(SemIR::OverloadSetValue set_value): {
-      // Every member of a Carbon `overload fn` set is exported as its own C++
-      // declaration under the shared name — a function in the mapped
-      // namespace, a member function in the mapped class — so C++ sees an
-      // ordinary C++ overload set and resolves calls to it under C++'s rules.
-      // That is the documented divergence from Carbon's declaration-order
-      // first-match (docs/design/functions_overloading.md, "Documented
-      // divergence"): the two sides may select different members, or C++ may
-      // reject a call Carbon accepts, but each member is its own declaration
-      // with its own symbol, so no call crosses the boundary with the wrong
-      // ABI. A member whose signature has no C++ mapping is dropped from the
-      // list after the per-function export path has emitted its semantics TODO
-      // (an error: the unit is rejected until the member maps); the mappable
-      // members are still delivered to Clang, so that TODO is the only
-      // diagnostic and no spurious "no member named" cascade follows. An empty
-      // list is the single-function "no declarations" outcome.
-      const auto& overload_set =
-          context_->overload_sets().Get(set_value.overload_set_id);
-      NamedDeclList member_decls;
-      for (auto member_decl_id : overload_set.member_decl_ids) {
-        auto function_id = context_->insts()
-                               .GetAs<SemIR::FunctionDecl>(member_decl_id)
-                               .function_id;
-        // The scope's specific, as for a single function. A member of a
-        // parameterized class needs it, and then takes the per-member export
-        // TODO.
-        if (auto* member_decl = GetOrExportFunctionToCpp(
-                *context_, SemIR::LocId(member_decl_id), function_id,
-                lookup.specific_id)) {
-          member_decls.push_back(member_decl);
-        }
-      }
-      if (member_decls.empty()) {
-        return nullptr;
-      }
-      return member_decls;
     }
     default:
       return nullptr;
@@ -393,18 +324,6 @@ auto CarbonExternalASTSource::BuildCarbonNamespace() -> void {
       {.key = carbon_key, .inst_id = SemIR::Namespace::PackageInstId});
 }
 
-// Removes the empty entry that Clang added for `decl_name` before asking this
-// source, so that Clang asks again on the next lookup of that name.
-static auto ForgetNegativeLookup(clang::DeclContext* primary_context,
-                                 clang::DeclarationName decl_name) -> void {
-  if (auto* lookup_map = primary_context->getLookupPtr()) {
-    if (auto it = lookup_map->find(decl_name);
-        it != lookup_map->end() && it->second.isNull()) {
-      lookup_map->erase(it);
-    }
-  }
-}
-
 auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     const clang::DeclContext* const_decl_context,
     clang::DeclarationName decl_name, const clang::DeclContext* /*OriginalDC*/)
@@ -434,32 +353,20 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     }
   }
 
-  // An external lookup never exports a second declaration for a name that the
-  // class already declares. Only the virtual functions that `CompleteType`
-  // exports for the vtable need a check here: they are declared hidden, so they
-  // are not in the lookup table, and they are keyed to the vtable entry's
-  // function, which can differ from the function that the lookup below finds.
-  if (isa<clang::CXXRecordDecl>(primary_context)) {
-    llvm::SmallVector<clang::NamedDecl*> virtual_decls;
-    for (auto* member : primary_context->noload_decls()) {
-      if (auto* method = dyn_cast<clang::CXXMethodDecl>(member);
-          method && method->isVirtual() && method->getDeclName() == decl_name) {
-        virtual_decls.push_back(method);
-      }
-    }
-    if (!virtual_decls.empty()) {
-      SetExternalVisibleDeclsForName(primary_context, decl_name, virtual_decls);
-      return true;
-    }
-  }
-
   llvm::SmallVector<Check::LookupScope> lookup_scopes;
 
+  auto lookup_const_id = SemIR::ConstantId::None;
+  if (clang_decl->specific_id.has_value()) {
+    lookup_const_id = SemIR::GetClassSpecializationConstantId(
+        context_->sem_ir(), *clang_decl);
+    CARBON_CHECK(lookup_const_id.has_value());
+  } else {
+    lookup_const_id = context_->constant_values().Get(clang_decl->inst_id);
+  }
   // LocId::None seems fine here because we shouldn't produce any diagnostics
   // here - completeness should've been checked by clang before this point.
   if (!AppendLookupScopesForConstant(
-          *context_, SemIR::LocId::None,
-          context_->constant_values().Get(clang_decl->inst_id),
+          *context_, SemIR::LocId::None, lookup_const_id,
           SemIR::ConstantId::None, /*extended_scope=*/false, &lookup_scopes)) {
     return false;
   }
@@ -472,52 +379,14 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     }
     case clang::DeclarationName::CXXConstructorName: {
       // The Carbon counterpart of a constructor is a function whose name
-      // matches the class name. A constructor name also reaches NON-class
-      // contexts: Clang's unqualified redeclaration lookup for a constructor
-      // declarator walks the enclosing scopes, so a C++-declared class nested
-      // in `namespace Carbon` (the `<carbon/expected.h>` support header's
-      // `unexpected(E)`, for one) asks this source about the namespace with a
-      // constructor name. No Carbon entity answers that; it is not a class.
-      auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
-      if (!record_decl) {
-        return false;
-      }
-      identifier = record_decl->getIdentifier();
+      // matches the class name.
+      identifier =
+          llvm::cast<clang::CXXRecordDecl>(decl_context)->getIdentifier();
       break;
-    }
-    case clang::DeclarationName::CXXOperatorName: {
-      // Outside a class, such as in a namespace, operators keep the negative
-      // result.
-      auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
-      auto op_kind = decl_name.getCXXOverloadedOperator();
-      if (!record_decl || GetCoreOperatorMembers(op_kind).empty()) {
-        SetNoExternalVisibleDeclsForName(primary_context, decl_name);
-        return false;
-      }
-      auto class_type_const_id =
-          context_->constant_values().Get(clang_decl->inst_id);
-      auto class_type = context_->types().TryGetAs<SemIR::ClassType>(
-          context_->types().GetTypeIdForTypeConstantId(class_type_const_id));
-      if (!class_type) {
-        SetNoExternalVisibleDeclsForName(primary_context, decl_name);
-        return false;
-      }
-      auto op_decls =
-          ExportOperatorsToCpp(*context_, record_decl, *class_type, op_kind);
-      if (op_decls.empty()) {
-        // An impl declared later can still be exported.
-        ForgetNegativeLookup(primary_context, decl_name);
-        return false;
-      }
-      SetExternalVisibleDeclsForName(decl_context, decl_name, op_decls);
-      return true;
     }
     default:
       SetNoExternalVisibleDeclsForName(primary_context, decl_name);
       return false;
-  }
-  if (!identifier) {
-    return false;
   }
 
   auto name_id = AddIdentifierName(*context_, identifier->getName());
@@ -546,15 +415,26 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   if (!result.scope_result.is_found()) {
     // Avoid caching a negative lookup, as a declaration with this name may be
     // added in Carbon later.
-    ForgetNegativeLookup(primary_context, decl_name);
+    if (auto* lookup_map = primary_context->getLookupPtr()) {
+      if (auto it = lookup_map->find(decl_name);
+          it != lookup_map->end() && it->second.isNull()) {
+        lookup_map->erase(it);
+      }
+    }
     return false;
   }
 
   // Map the found Carbon entity to a Clang NamedDecl.
-  CARBON_KIND_SWITCH(MapInstIdToClangDeclOrType(result, decl_context,
-                                                clang_decl->inst_id,
-                                                identifier)) {
+  CARBON_KIND_SWITCH(MapInstIdToClangDeclOrType(result)) {
     case CARBON_KIND(clang::NamedDecl* mapped_decl): {
+      if (mapped_decl && isa<clang::CXXRecordDecl>(decl_context) &&
+          mapped_decl->getDeclContext()->getPrimaryContext() !=
+              decl_context->getPrimaryContext()) {
+        context_->TODO(
+            GetCurrentCppLocId(),
+            "interop with class member alias to entity from another scope");
+        mapped_decl = nullptr;
+      }
       if (mapped_decl) {
         SetExternalVisibleDeclsForName(decl_context, decl_name, {mapped_decl});
         return true;
@@ -573,12 +453,16 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       // NamespaceDecls are never the parent DeclContext of exported entities.
       // TODO: If the type is a tag type that was declared with this name in
       // this context, use the tag decl directly.
-      auto* semantic_decl_context =
-          TryGetSemanticDeclContext(decl_context, clang_decl->inst_id,
-                                    result.scope_result.target_inst_id());
-      if (!semantic_decl_context) {
-        SetNoExternalVisibleDeclsForName(decl_context, decl_name);
-        return false;
+      auto* semantic_decl_context = decl_context;
+      if (auto namespace_info = context_->insts().TryGetAs<SemIR::Namespace>(
+              clang_decl->inst_id)) {
+        semantic_decl_context = ExportNameScopeToCpp(
+            *context_, SemIR::LocId(result.scope_result.target_inst_id()),
+            namespace_info->name_scope_id);
+        if (!semantic_decl_context) {
+          SetNoExternalVisibleDeclsForName(decl_context, decl_name);
+          return false;
+        }
       }
       auto& ast_context = context_->ast_context();
       auto loc = GetCppLocation(
@@ -591,14 +475,6 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
             MapToCppAccess(result.scope_result.access_kind()));
       }
       SetExternalVisibleDeclsForName(decl_context, decl_name, {typedef_decl});
-      return true;
-    }
-
-    case CARBON_KIND(NamedDeclList member_decls): {
-      // The members of a Carbon `overload fn` set, which C++ name lookup
-      // receives as one overload set.
-      CARBON_CHECK(!member_decls.empty());
-      SetExternalVisibleDeclsForName(decl_context, decl_name, member_decls);
       return true;
     }
   }
@@ -619,14 +495,12 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   }
   auto& [class_type_id, class_type] = *carbon_class_info;
 
-  auto context_fn = [](DiagnosticContextBuilder& /*builder*/) -> void {};
-  if (!RequireCompleteType(*context_, class_type_id, GetCurrentCppLocId(),
-                           context_fn)) {
-    return;
-  }
-  // A specific that failed to monomorphize was diagnosed while completing it.
-  // Its C++ class stays incomplete.
-  if (context_->specifics().HasError(class_type.specific_id)) {
+  if (!RequireCompleteType(*context_, class_type_id, GetCurrentCppLocId(), [&] {
+        CARBON_DIAGNOSTIC(IncompleteTypeInCppUse, Error,
+                          "use of incomplete Carbon type {0}", SemIR::TypeId);
+        return context_->emitter().Build(GetCurrentCppLocId(),
+                                         IncompleteTypeInCppUse, class_type_id);
+      })) {
     return;
   }
 
@@ -636,11 +510,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
 
   // If the Carbon class is final, mark the C++ class as also being `final`.
   // Abstract classes are handled when generating the destructor declaration.
-  // A `union` is always `Final` on the Carbon side, but `final` is meaningless
-  // on a C++ union, so the attribute is not added: C++ sees an ordinary trivial
-  // union.
-  if (class_info.inheritance_kind == SemIR::Class::InheritanceKind::Final &&
-      !class_info.is_union) {
+  if (class_info.inheritance_kind == SemIR::Class::InheritanceKind::Final) {
     // TODO: Find the location of the `final` modifier and use it here.
     class_decl->addAttr(clang::FinalAttr::Create(
         context_->ast_context(),
@@ -674,15 +544,8 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
 
   // TODO: support exporting destructors for generic classes.
   if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl)) {
-    // A class that is trivially copyable for export gets NO destructor
-    // declaration: Clang's implicitly-declared special members then stay
-    // trivial, so `__is_trivially_copyable` genuinely holds and libc++'s
-    // `std::atomic<T>` triviality gate accepts the class. Other classes keep
-    // the thunk-bodied destructor calling the Carbon `Destroy` operator.
-    if (!IsTriviallyCopyableForExport(*context_, class_info, class_type)) {
-      class_decl->addDecl(
-          ExportDestructorToCpp(*context_, class_info, class_decl));
-    }
+    class_decl->addDecl(
+        ExportDestructorToCpp(*context_, class_info, class_decl));
   }
 
   // TODO: Import any special member functions that affect class properties.
@@ -695,9 +558,6 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     clang::CXXMethodDecl* method_decl;
   };
   llvm::SmallVector<PendingVirtualFunction> pending_virtual_functions;
-  // The vtable index Carbon gave each exported virtual function.
-  llvm::SmallVector<std::pair<clang::CXXMethodDecl*, int32_t>>
-      exported_virtual_indexes;
 
   if (class_info.vtable_decl_id.has_value()) {
     LoadImportRef(*context_, class_info.vtable_decl_id);
@@ -732,7 +592,6 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
         continue;
       }
       context_->clang_sema().AddOverriddenMethods(class_decl, method_decl);
-      exported_virtual_indexes.push_back({method_decl, function.virtual_index});
       context_->clang_decls().Add(
           {.key = SemIR::ClangDeclKey::ForFunctionDecl(
                method_decl,
@@ -750,22 +609,6 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     }
   }
   class_decl->completeDefinition();
-
-  // Carbon calls a virtual function through the slot Carbon numbered, and C++
-  // through the slot Clang numbered, so the two must agree. Computing Clang's
-  // slots lays out the class's vtable now, during check; that is not yet
-  // supported with a virtual base.
-  if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl) &&
-      !class_decl->isInvalidDecl() && class_decl->getNumVBases() == 0) {
-    auto& vtable_context = *llvm::cast<clang::ItaniumVTableContext>(
-        context_->ast_context().getVTableContext());
-    for (auto [method_decl, virtual_index] : exported_virtual_indexes) {
-      uint64_t clang_index = vtable_context.getMethodVTableIndex(method_decl);
-      CARBON_CHECK(clang_index == static_cast<uint64_t>(virtual_index),
-                   "Carbon and C++ give `{0}` different vtable slots",
-                   method_decl->getName());
-    }
-  }
 
   // Now the class is complete, we can define the virtual function thunks.
   if (llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl) &&
@@ -914,9 +757,8 @@ static auto InjectBuffer(CppContext& cpp_context, llvm::StringRef contents,
   auto buffer = llvm::MemoryBuffer::getMemBufferCopy(contents, name);
 
   clang::Preprocessor& preprocessor = cpp_context.sema().getPreprocessor();
-  clang::FileID file_id = preprocessor.getSourceManager().createFileID(
-      std::move(buffer), clang::SrcMgr::C_User, /*LoadedID=*/0,
-      /*LoadedOffset=*/0, import_loc);
+  clang::FileID file_id =
+      preprocessor.getSourceManager().createFileID(std::move(buffer));
   if (preprocessor.EnterSourceFile(file_id, nullptr, import_loc)) {
     CARBON_FATAL("Failed to enter buffer");
   }
@@ -1007,7 +849,7 @@ static auto ImportHeader(Context& context, clang::Module* mod,
       code_stream << "#include \"" << FormatEscaped(name) << "\"\n";
     }
     InjectBuffer(*cpp_context, code_stream.TakeStr(), "<header import>",
-                 import_loc);
+                 clang::SourceLocation());
     ParseInjectedTokens(*cpp_context);
 
     LeaveModule(*cpp_context, import_loc);
@@ -1028,14 +870,10 @@ static auto ParseImports(Context& context,
   auto filename = context.sem_ir().filename();
 
   // Enter the module for this file. Generate a placeholder empty buffer so we
-  // can provide a location for entering the module. Like each Carbon file, it
-  // is placed at the start of the main file, so that its locations are ordered
-  // against every other location.
-  auto& src_mgr = preprocessor.getSourceManager();
+  // can provide a location for entering the module.
   auto file_id =
-      InjectBuffer(*cpp_context, "", filename,
-                   src_mgr.getLocForStartOfFile(src_mgr.getMainFileID()));
-  auto loc = src_mgr.getLocForStartOfFile(file_id);
+      InjectBuffer(*cpp_context, "", filename, clang::SourceLocation());
+  auto loc = preprocessor.getSourceManager().getLocForStartOfFile(file_id);
   auto* mod =
       CreateModuleForCarbonFile(cpp_context->domain(), context.sem_ir());
   EnterModule(*cpp_context, mod, loc);
@@ -1275,12 +1113,12 @@ auto GenerateAst(Context& context,
   CARBON_CHECK(!context.cpp_context());
   CARBON_CHECK(!context.sem_ir().cpp_file());
 
-  // Register an annotation scope to flush any Clang diagnostics when we
-  // return. This ensures C++ diagnostics get flushed before `diags` is
-  // destroyed, and that diagnostics created here don't interleave with later
-  // Carbon diagnostics.
-  Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
-                                                    [](auto& /*builder*/) {});
+  // Register a context scope to flush any Clang diagnostics when we return.
+  // This ensures C++ diagnostics get flushed before `diags` is destroyed, and
+  // that diagnostics created here don't interleave with later Carbon
+  // diagnostics.
+  Diagnostics::ContextScope diagnostic_context(&context.emitter(),
+                                               [](auto& /*builder*/) {});
 
   auto clang_instance = domain.clang_instance_ptr();
 

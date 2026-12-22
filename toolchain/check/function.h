@@ -15,14 +15,10 @@
 
 namespace Carbon::Check {
 
-// Returns the ID of the self parameter pattern, or None. `self` is declared as
-// the first explicit parameter. The implicit parameter list is also searched
-// for error recovery: declaring `self` there is diagnosed, but we still
-// recognize it as `self` afterwards.
+// Returns the ID of the self parameter pattern in `param_patterns_id`, or None.
 // TODO: Do this during initial traversal of the parameters.
-auto FindSelfPattern(Context& context,
-                     SemIR::InstBlockId implicit_param_patterns_id,
-                     SemIR::InstBlockId param_patterns_id) -> SemIR::InstId;
+auto FindSelfPattern(Context& context, SemIR::InstBlockId param_patterns_id)
+    -> SemIR::InstId;
 
 // Creates suitable return patterns for the given return form, and adds them to
 // the current pattern block.
@@ -108,61 +104,36 @@ struct FunctionDeclArgs {
   llvm::ArrayRef<ParamPatternKind> param_kinds = {};
   // The return form, or `None` if the function doesn't declare a return form.
   Context::FormExpr return_form = Context::FormExpr::None;
-  // The return type, used in place of `return_form` when the form must be built
-  // inside the function's own generic declaration region (see `build_generic`).
-  // At most one of `return_form` and `return_type_id` may be set.
-  SemIR::TypeId return_type_id = SemIR::TypeId::None;
-  // Whether to build a generic for the function. Required when any signature
-  // type is symbolic — a generated member of a generic scope, such as a
-  // generic choice's alternative constructor — so the function resolves,
-  // checks, and lowers per specific.
-  bool build_generic = false;
 };
 
 // Generates and returns a function declaration. The caller should update the
 // function object to add a definition. The caller is responsible for ensuring
-// that the signature is non-generic unless `args.build_generic` is set.
+// that the signature is non-generic.
 auto MakeGeneratedFunctionDecl(Context& context, SemIR::LocId loc_id,
                                const FunctionDeclArgs& args)
     -> std::pair<SemIR::InstId, SemIR::FunctionId>;
 
 // Checks that `new_function` has the same return type as `prev_function`, or if
-// `prev_function_id` is specified, a specific version of `prev_function`.
+// `prev_specific_id` is specified, a specific version of `prev_function`.
 // Prints a suitable diagnostic and returns false if not. Never checks for a
 // syntactic match.
-//
-// `new_specific_id`, when specified, is the specific version of `new_function`
-// to compare — a member of a generic class specific matched against a
-// requirement declared outside that generic.
-//
-// `found_error`, when not null, selects the errors-match mode, in which an
-// error return type matches any return type, though not the absence of one, and
-// sets `*found_error`.
-auto CheckFunctionReturnTypeMatches(
-    Context& context, const SemIR::Function& new_function,
-    const SemIR::Function& prev_function, SemIR::SpecificId prev_specific_id,
-    bool diagnose = true,
-    SemIR::SpecificId new_specific_id = SemIR::SpecificId::None,
-    bool* found_error = nullptr) -> bool;
+auto CheckFunctionReturnTypeMatches(Context& context,
+                                    const SemIR::Function& new_function,
+                                    const SemIR::Function& prev_function,
+                                    SemIR::SpecificId prev_specific_id,
+                                    bool diagnose = true) -> bool;
 
 // Checks that `new_function` has the same parameter types and return type as
-// `prev_function`, or if `prev_function_id` is specified, a specific version of
+// `prev_function`, or if `prev_specific_id` is specified, a specific version of
 // `prev_function`. Prints a suitable diagnostic and returns false if not.
 //
 // `check_syntax` is false if the redeclaration can be called via a thunk with
-// implicit conversions from the original declaration. `new_specific_id` is as
-// for `CheckFunctionReturnTypeMatches`.
-//
-// `found_error`, when not null, selects the errors-match mode of
-// `CheckRedeclParamsMatch` and `CheckFunctionReturnTypeMatches`: the comparison
-// is the same, except that a part with an error is compared as they describe
-// instead of failing it, and `*found_error` is set when one is.
-auto CheckFunctionTypeMatches(
-    Context& context, const SemIR::Function& new_function,
-    const SemIR::Function& prev_function, SemIR::SpecificId prev_specific_id,
-    bool check_syntax, bool diagnose = true,
-    SemIR::SpecificId new_specific_id = SemIR::SpecificId::None,
-    bool* found_error = nullptr) -> bool;
+// implicit conversions from the original declaration.
+auto CheckFunctionTypeMatches(Context& context,
+                              const SemIR::Function& new_function,
+                              const SemIR::Function& prev_function,
+                              SemIR::SpecificId prev_specific_id,
+                              bool check_syntax, bool diagnose = true) -> bool;
 
 inline auto CheckFunctionTypeMatches(Context& context,
                                      const SemIR::Function& new_function,
@@ -173,10 +144,10 @@ inline auto CheckFunctionTypeMatches(Context& context,
                                   /*check_syntax=*/true);
 }
 
-// Checks that the scrutinee type of `return_pattern_id` in `specific_id` is
-// concrete. If so, it returns that type; if not, it issues an error and returns
-// SemIR::ErrorInst::TypeId. `return_pattern_id` must be part of a function's
-// return form, or the error message will be nonsensical.
+// Checks that the expected scrutinee type of `return_pattern_id` in
+// `specific_id` is concrete. If so, it returns that type; if not, it issues an
+// error and returns SemIR::ErrorInst::TypeId. `return_pattern_id` must be part
+// of a function's return form, or the error message will be nonsensical.
 auto CheckFunctionReturnPatternType(Context& context, SemIR::LocId loc_id,
                                     SemIR::InstId return_pattern_id,
                                     SemIR::SpecificId specific_id)

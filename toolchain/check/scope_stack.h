@@ -102,14 +102,6 @@ class ScopeStack {
   auto PushForDeclName(NonConstantAccess non_constant_access =
                            NonConstantAccess::Disallowed) -> void;
 
-  // Pushes a scope for a choice alternative's parameter patterns. Like
-  // `PushForDeclName`, the scope is lexical, so the parameter names bind here
-  // rather than in the choice's scope and different alternatives can reuse a
-  // name. Unlike `PushForDeclName`, the scope carries the choice's `ClassDecl`
-  // as its instruction, which pattern checking uses to recognize the
-  // alternative-parameter context (see `IsValidParamForIntroducer`).
-  auto PushForChoiceAlternative(SemIR::InstId choice_decl_id) -> void;
-
   // Pushes a non-function entity scope. Functions must use
   // `PushForFunctionBody` instead.
   auto PushForEntity(SemIR::InstId scope_inst_id, SemIR::NameScopeId scope_id,
@@ -329,9 +321,6 @@ class ScopeStack {
   // Runs verification that the processing cleanly finished.
   auto VerifyOnFinish() const -> void;
 
-  // Returns whether no scope is open, as while a file's imports are processed.
-  auto IsEmpty() const -> bool { return scope_stack_.empty(); }
-
   // Returns whether this is a scope in which cleanups are tracked.
   auto IsCleanupScope() const -> bool {
     return Peek().cleanup_scope_kind != CleanupScopeKind::None;
@@ -417,10 +406,7 @@ class ScopeStack {
 
     // The instruction associated with this entry, if any. This can be one of:
     //
-    // - A `ClassDecl`, for a class definition scope, or for the lexical
-    //   choice-alternative parameter scope (`PushForChoiceAlternative`),
-    //   which carries the choice's `ClassDecl` without being a class
-    //   definition scope.
+    // - A `ClassDecl`, for a class definition scope.
     // - A `FunctionDecl`, for the outermost scope in a function
     //   definition.
     // - Invalid, for any other scope.

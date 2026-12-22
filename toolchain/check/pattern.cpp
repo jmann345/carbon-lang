@@ -8,12 +8,10 @@
 #include "toolchain/check/action.h"
 #include "toolchain/check/class.h"
 #include "toolchain/check/control_flow.h"
-#include "toolchain/check/convert.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/return.h"
 #include "toolchain/check/type.h"
 #include "toolchain/diagnostics/emitter.h"
-#include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/inst_categories.h"
 
@@ -43,7 +41,7 @@ static auto PopExprRegion(Context& context, SemIR::InstId result_id)
 
   // TODO: Is it possible to validate that this region is genuinely
   // single-entry, single-exit?
-  return context.sem_ir().expr_regions().Add(
+  return context.expr_regions().Add(
       {.block_ids = context.region_stack().PopRegion(),
        .result_id = result_id});
 }
@@ -73,23 +71,6 @@ auto EndExprRegionForPattern(Context& context, NodeStack& node_stack) -> void {
   if (maybe_expr_id) {
     // We formed an expression, not a pattern, so convert it to an expression
     // pattern now.
-    //
-    // An initializing expression, such as `2 + 3` inside a `match` tuple
-    // case pattern (its prelude operator call returns through a return
-    // slot), is converted to a value first, while the region is still open,
-    // so the conversion insts land inside the region and the region's
-    // result is a value. Splicing an initializing result would make the
-    // `splice_block` at the use site itself an initializing expression,
-    // which SemIR does not support: an initializer must carry a storage
-    // argument (see `FindStorageArgForInitializer`). This mirrors the
-    // invariant `FinishCasePattern` (handle_match.cpp) maintains for root
-    // case expressions and `MatchCaseGuard` for guards; value-category
-    // expressions, including the type expressions other pattern contexts
-    // put here, are left exactly as they are.
-    if (SemIR::IsInitializerCategory(
-            SemIR::GetExprCategory(context.sem_ir(), *maybe_expr_id))) {
-      *maybe_expr_id = ConvertToValueExpr(context, *maybe_expr_id);
-    }
     auto expr_region_id = PopExprRegion(context, *maybe_expr_id);
     auto pattern_type_id =
         GetPatternType(context, context.insts().Get(*maybe_expr_id).type_id());
@@ -106,7 +87,7 @@ auto EndExprRegionForPattern(Context& context, NodeStack& node_stack) -> void {
 
 auto MakeEmptyRegion(Context& context, SemIR::InstId result_id)
     -> SemIR::ExprRegionId {
-  return context.sem_ir().expr_regions().Add(
+  return context.expr_regions().Add(
       {.block_ids = {SemIR::InstBlockId::Empty}, .result_id = result_id});
 }
 
@@ -164,7 +145,7 @@ auto AddBindingForPattern(Context& context, SemIR::LocId name_loc,
 
 auto AddBindingPattern(Context& context, SemIR::LocId name_loc,
                        SemIR::ExprRegionId type_region_id,
-                       SemIR::TypeId scrutinee_type_id,
+                       SemIR::TypeId expected_type_id,
                        SemIR::AnyBindingPattern pattern) -> BindingPatternInfo {
   // Handle non-static `var` decls in a class by creating a `FieldDecl`.
   if (InNonStaticFieldDecl(context)) {
@@ -174,7 +155,7 @@ auto AddBindingPattern(Context& context, SemIR::LocId name_loc,
     auto& class_info = context.classes().Get(class_decl->class_id);
     auto field_type_id = GetUnboundElementType(
         context, context.types().GetTypeInstId(class_info.self_type_id),
-        context.types().GetTypeInstId(scrutinee_type_id));
+        context.types().GetTypeInstId(expected_type_id));
 
     if (name_id == SemIR::NameId::Underscore) {
       CARBON_DIAGNOSTIC(FieldNamedUnderscore, Error,
@@ -202,7 +183,7 @@ auto AddBindingPattern(Context& context, SemIR::LocId name_loc,
       AddInst(context, SemIR::LocIdAndInst::RuntimeVerified(context.sem_ir(),
                                                             name_loc, pattern));
   auto bind_id =
-      AddBindingForPattern(context, name_loc, pattern, scrutinee_type_id,
+      AddBindingForPattern(context, name_loc, pattern, expected_type_id,
                            /*value_id=*/SemIR::InstId::None);
 
   bool inserted =
@@ -227,8 +208,8 @@ auto GetOrAddVarStorage(Context& context, SemIR::InstId var_pattern_id,
 
   return AddInstWithCleanup(
       context, pattern.loc_id,
-      SemIR::VarStorage{.type_id = ExtractScrutineeType(context.sem_ir(),
-                                                        pattern.inst.type_id()),
+      SemIR::VarStorage{.type_id = ExtractExpectedScrutineeType(
+                            context.sem_ir(), pattern.inst.type_id()),
                         .pattern_id = var_pattern_id});
 }
 

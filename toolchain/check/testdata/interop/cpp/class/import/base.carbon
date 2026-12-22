@@ -149,49 +149,127 @@ struct Polymorphic2 {
 struct OnePolymorphicBase : A, B, Polymorphic1, Empty1 {};
 struct TwoPolymorphicBases : Polymorphic1, Polymorphic2 {};
 
-// --- use_multiple_inheritance.carbon
+// --- fail_todo_use_multiple_inheritance.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp library "multiple_inheritance.h";
 
 fn ConvertA(p: Cpp.C*) -> Cpp.A* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ━┳━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: cannot implicitly convert expression of type `Cpp.C*` to `Cpp.A*`
+  // CHECK:STDERR:        ·       ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertB(p: Cpp.C*) -> Cpp.B* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ━┳━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: cannot implicitly convert expression of type `Cpp.C*` to `Cpp.B*`
+  // CHECK:STDERR:        ·       ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertOneNonEmptyBaseToEmpty1(p: Cpp.OneNonEmptyBase*) -> Cpp.Empty1* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Cpp.OneNonEmptyBase*` to `Cpp.Empty1*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertOneNonEmptyBaseToEmpty2(p: Cpp.OneNonEmptyBase*) -> Cpp.Empty2* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Cpp.OneNonEmptyBase*` to `Cpp.Empty2*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertTwoNonEmptyBasesToA(p: Cpp.TwoNonEmptyBases*) -> Cpp.A* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Cpp.TwoNonEmptyBases*` to `Cpp.A*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertTwoNonEmptyBasesToB(p: Cpp.TwoNonEmptyBases*) -> Cpp.B* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Cpp.TwoNonEmptyBases*` to `Cpp.B*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertOnePolymorphicBaseToA(p: Cpp.OnePolymorphicBase*) -> Cpp.A* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Cpp.OnePolymorphicBase*` to `Cpp.A*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertOnePolymorphicBaseToB(p: Cpp.OnePolymorphicBase*) -> Cpp.B* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Cpp.OnePolymorphicBase*` to `Cpp.B*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertTwoPolymorphicBasesToPolymorphic1(p: Cpp.TwoPolymorphicBases*) -> Cpp.Polymorphic1* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Cpp.TwoPolymorphicBases*` to `Cpp.Polymorphic1*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertTwoPolymorphicBasesToPolymorphic2(p: Cpp.TwoPolymorphicBases*) -> Cpp.Polymorphic2* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Cpp.TwoPolymorphicBases*` to `Cpp.Polymorphic2*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
@@ -231,13 +309,21 @@ fn Convert(p: Cpp.VirtB*) {
   Cpp.UseB(p);
 }
 
-// --- use_virtual_inheritance.carbon
+// --- fail_todo_use_virtual_inheritance.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp library "virtual_inheritance.h";
 
 fn Convert(p: Cpp.VirtB*) -> Cpp.VirtA* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_virtual_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.VirtB*` to
+  // CHECK:STDERR:        ·      ┃        `Cpp.VirtA*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
@@ -266,265 +352,99 @@ library "[[@TEST_NAME]]";
 import Cpp library "diamond.h";
 
 fn ConvertBA(p: Cpp.DiamondB*) -> Cpp.DiamondA* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.DiamondB*` to
+  // CHECK:STDERR:        ·      ┃        `Cpp.DiamondA*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertCA(p: Cpp.DiamondC*) -> Cpp.DiamondA* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.DiamondC*` to
+  // CHECK:STDERR:        ·      ┃        `Cpp.DiamondA*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertDB(p: Cpp.DiamondD*) -> Cpp.DiamondB* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.DiamondD*` to
+  // CHECK:STDERR:        ·      ┃        `Cpp.DiamondB*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn ConvertDC(p: Cpp.DiamondD*) -> Cpp.DiamondC* {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return p;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.DiamondD*` to
+  // CHECK:STDERR:        ·      ┃        `Cpp.DiamondC*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p;
 }
 
 fn AccessBA(d: Cpp.DiamondD) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:11
+  // CHECK:STDERR: ->     │   return (d as Cpp.DiamondB).b;
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert expression of type `Cpp.DiamondD` to
+  // CHECK:STDERR:        ·              ┃        `Cpp.DiamondB` with `as`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return (d as Cpp.DiamondB).b;
 }
 
 fn AccessCA(d: Cpp.DiamondD) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   return (d as Cpp.DiamondC).b;
-  // CHECK:STDERR:        ·          ━━━━━━━━━━┳━━━━━━━━━━
-  // CHECK:STDERR:        ·                    ┗━━┫ error: member name `b` not found in `Cpp.DiamondC`
-  // CHECK:STDERR:        ·                       ┃        [MemberNameNotFoundInInstScope]
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert expression of type `Cpp.DiamondD` to
+  // CHECK:STDERR:        ·              ┃        `Cpp.DiamondC` with `as`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return (d as Cpp.DiamondC).b;
 }
 
 fn AccessDB(d: Cpp.DiamondD) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR: ->     │   return d.b;
+  // CHECK:STDERR:        ·          ┳━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `Cpp.DiamondD`
+  // CHECK:STDERR:        ·             ┃        to `Cpp.DiamondB`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return d.b;
 }
 
 fn AccessDC(d: Cpp.DiamondD) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR: ->     │   return d.c;
+  // CHECK:STDERR:        ·          ┳━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `Cpp.DiamondD`
+  // CHECK:STDERR:        ·             ┃        to `Cpp.DiamondC`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return d.c;
-}
-
-fn ConvertDA(p: Cpp.DiamondD*) -> Cpp.DiamondA* {
-  return p;
-}
-
-fn ConvertConstBA(p: const Cpp.DiamondB*) -> const Cpp.DiamondA* {
-  return p;
-}
-
-fn AccessDA(d: Cpp.DiamondD) -> i32 {
-  return d.a;
-}
-
-fn AccessPointerBA(p: Cpp.DiamondB*) -> i32 {
-  return p->a;
-}
-
-// --- private_virtual.h
-
-struct PrivA { int a; };
-struct PrivB : private virtual PrivA {};
-struct ProtB : protected virtual PrivA {};
-
-// --- fail_private_virtual.carbon
-
-library "[[@TEST_NAME]]";
-
-import Cpp library "private_virtual.h";
-
-fn ConvertPrivate(p: Cpp.PrivB*) -> Cpp.PrivA* {
-  // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `PrivB*` to
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.PrivA*`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.PrivB*` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.PrivA*)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  return p;
-}
-
-fn ConvertProtected(p: Cpp.ProtB*) -> Cpp.PrivA* {
-  // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `ProtB*` to
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.PrivA*`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.ProtB*` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.PrivA*)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  return p;
-}
-
-fn AccessPrivate(p: Cpp.PrivB*) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR: ->     │   return p->a;
-  // CHECK:STDERR:        ·          ━━┳━
-  // CHECK:STDERR:        ·            ┗━━┫ error: cannot access private member `a` of type `Cpp.PrivB`
-  // CHECK:STDERR:        ·               ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ ./private_virtual.h
-  // CHECK:STDERR:        │ struct PrivA { int a; };
-  // CHECK:STDERR:        ·        ┬
-  // CHECK:STDERR:        ·        ╰──┤ declared here [ClassMemberDeclaration]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  return p->a;
-}
-
-// --- virtual_paths.h
-
-struct PathV { int v; };
-struct PathL : virtual PathV { int l; };
-struct PathR : virtual PathV { int r; };
-struct PathPrivFirst : private PathL, public PathR {};
-struct PathPubFirst : public PathR, private PathL {};
-struct PathAllPriv : private PathL, private PathR {};
-struct PathD : PathL, PathR {};
-
-// --- use_virtual_paths.carbon
-
-library "[[@TEST_NAME]]";
-
-import Cpp library "virtual_paths.h";
-
-fn PrivFirstToV(p: Cpp.PathPrivFirst*) -> Cpp.PathV* {
-  return p;
-}
-
-fn PubFirstToV(p: Cpp.PathPubFirst*) -> Cpp.PathV* {
-  return p;
-}
-
-fn PrivFirstReadV(p: Cpp.PathPrivFirst*) -> i32 {
-  return p->v;
-}
-
-class AdaptD {
-  adapt Cpp.PathD;
-}
-
-fn AdaptToL(p: AdaptD*) -> Cpp.PathL* {
-  return p;
-}
-
-fn AdaptToV(p: AdaptD*) -> Cpp.PathV* {
-  return p;
-}
-
-fn ConstAdaptToV(p: const AdaptD*) -> const Cpp.PathV* {
-  return p;
-}
-
-fn AdaptValueAsL(a: AdaptD) -> i32 {
-  return (a as Cpp.PathL).l;
-}
-
-fn AdaptValueAsV(a: AdaptD) -> i32 {
-  return (a as Cpp.PathV).v;
-}
-
-// --- fail_virtual_all_private.carbon
-
-library "[[@TEST_NAME]]";
-
-import Cpp library "virtual_paths.h";
-
-fn AllPrivToV(p: Cpp.PathAllPriv*) -> Cpp.PathV* {
-  // CHECK:STDERR:        ╭─┤ fail_virtual_all_private.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `PathAllPriv*` to
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.PathV*`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.PathAllPriv*` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.PathV*)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  return p;
-}
-
-// --- temporary_bases.h
-
-struct TmpA { int a; };
-struct TmpB : TmpA {};
-struct TmpV { int v; };
-struct TmpL : virtual TmpV {};
-
-inline auto MakeTmpB() -> TmpB { return TmpB(); }
-inline auto MakeTmpL() -> TmpL { return TmpL(); }
-
-// --- fail_virtual_temporary.carbon
-
-library "[[@TEST_NAME]]";
-
-import Cpp library "temporary_bases.h";
-
-fn ReadNonVirtual() -> i32 {
-  return Cpp.MakeTmpB().a;
-}
-
-fn ReadVirtual() -> i32 {
-  return Cpp.MakeTmpL().v;
-}
-
-fn AssignNonVirtual() {
-  // CHECK:STDERR:        ╭─┤ fail_virtual_temporary.carbon:[[@LINE+6]]:3
-  // CHECK:STDERR: ->     │   Cpp.MakeTmpB().a = 1;
-  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━
-  // CHECK:STDERR:        ·           ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  Cpp.MakeTmpB().a = 1;
-}
-
-fn AssignVirtual() {
-  // CHECK:STDERR:        ╭─┤ fail_virtual_temporary.carbon:[[@LINE+6]]:3
-  // CHECK:STDERR: ->     │   Cpp.MakeTmpL().v = 1;
-  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━
-  // CHECK:STDERR:        ·           ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  Cpp.MakeTmpL().v = 1;
-}
-
-fn AddrNonVirtual() -> i32* {
-  // CHECK:STDERR:        ╭─┤ fail_virtual_temporary.carbon:[[@LINE+7]]:10
-  // CHECK:STDERR: ->     │   return &Cpp.MakeTmpB().a;
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot take the address of non-reference expression
-  // CHECK:STDERR:        ·             ┃        [AddrOfNonRef]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  return &Cpp.MakeTmpB().a;
-}
-
-fn AddrVirtual() -> i32* {
-  // CHECK:STDERR:        ╭─┤ fail_virtual_temporary.carbon:[[@LINE+7]]:10
-  // CHECK:STDERR: ->     │   return &Cpp.MakeTmpL().v;
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot take the address of non-reference expression
-  // CHECK:STDERR:        ·             ┃        [AddrOfNonRef]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  return &Cpp.MakeTmpL().v;
-}
-
-// --- use_virtual_base_field_first.carbon
-
-library "[[@TEST_NAME]]";
-
-import Cpp library "virtual_paths.h";
-
-fn ReadV(p: Cpp.PathD*) -> i32 {
-  return p->v;
 }
 
 // --- final.h
@@ -541,8 +461,8 @@ class B {
   // CHECK:STDERR:        ╭─┤ fail_derive_from_final.carbon:[[@LINE+8]]:16
   // CHECK:STDERR: ->     │   extend base: Cpp.FinalA;
   // CHECK:STDERR:        ·                ┳━━━━━━━━━
-  // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `FinalA`; base type must be
-  // CHECK:STDERR:        ·                   ┃        an `abstract` or `base` class
+  // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `Cpp.FinalA`; base type must
+  // CHECK:STDERR:        ·                   ┃        be an `abstract` or `base` class
   // CHECK:STDERR:        ·                   ┃        [BaseIsFinal]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -563,8 +483,8 @@ class V {
   // CHECK:STDERR:        ╭─┤ fail_derive_from_union.carbon:[[@LINE+8]]:16
   // CHECK:STDERR: ->     │   extend base: Cpp.U;
   // CHECK:STDERR:        ·                ┳━━━━
-  // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `U`; base type must be an
-  // CHECK:STDERR:        ·                   ┃        `abstract` or `base` class
+  // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `Cpp.U`; base type must be
+  // CHECK:STDERR:        ·                   ┃        an `abstract` or `base` class
   // CHECK:STDERR:        ·                   ┃        [BaseIsFinal]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -591,15 +511,15 @@ class V {
 // CHECK:STDOUT:   %ConvertPtr: %ConvertPtr.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.20f: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%T.67d) [symbolic]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.f12: %ptr.as.Copy.impl.Op.type.20f = struct_value () [symbolic]
-// CHECK:STDOUT:   %Copy.impl_witness.39c: <witness> = impl_witness imports.%Copy.impl_witness_table.fb0, @ptr.as.Copy.impl(%Base) [concrete]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %ptr.0e0, (%Copy.impl_witness.39c) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.e2a: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.2aa: type = fn_type_with_self_type %Copy.WithSelf.Op.type.e2a, %Copy.facet [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.903: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%Base) [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.982: %ptr.as.Copy.impl.Op.type.903 = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %ptr.as.Copy.impl.Op.982, @ptr.as.Copy.impl.Op(%Base) [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.00a: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%T.67d) [symbolic]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.229: %ptr.as.Copy.impl.Op.type.00a = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.41a: <witness> = impl_witness imports.%Copy.impl_witness_table.39f, @ptr.as.Copy.impl(%Base) [concrete]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %ptr.0e0, (%Copy.impl_witness.41a) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.b40: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.97f: type = fn_type_with_self_type %Copy.WithSelf.Op.type.b40, %Copy.facet [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.ec6: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%Base) [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.d50: %ptr.as.Copy.impl.Op.type.ec6 = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %ptr.as.Copy.impl.Op.d50, @ptr.as.Copy.impl.Op(%Base) [concrete]
 // CHECK:STDOUT:   %AcceptVal.type: type = fn_type @AcceptVal [concrete]
 // CHECK:STDOUT:   %AcceptVal: %AcceptVal.type = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.2f5: type = pattern_type %Derived [concrete]
@@ -617,8 +537,8 @@ class V {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Derived.decl: type = class_decl @Derived [concrete = constants.%Derived] {} {}
 // CHECK:STDOUT:   %Base.decl: type = class_decl @Base [concrete = constants.%Base] {} {}
-// CHECK:STDOUT:   %Core.import_ref.06a: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.20f) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.f12)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.fb0 = impl_witness_table (%Core.import_ref.06a), @ptr.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.318: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.00a) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.229)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.39f = impl_witness_table (%Core.import_ref.318), @ptr.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -662,7 +582,7 @@ class V {
 // CHECK:STDOUT:   %.loc8_11.2: ref %Base = class_element_access %.loc8_11.1, element0
 // CHECK:STDOUT:   %addr: %ptr.0e0 = addr_of %.loc8_11.2
 // CHECK:STDOUT:   %.loc8_11.3: %ptr.0e0 = converted %d.ref, %addr
-// CHECK:STDOUT:   %impl.elem0: %.2aa = impl_witness_access constants.%Copy.impl_witness.39c, element0 [concrete = constants.%ptr.as.Copy.impl.Op.982]
+// CHECK:STDOUT:   %impl.elem0: %.97f = impl_witness_access constants.%Copy.impl_witness.41a, element0 [concrete = constants.%ptr.as.Copy.impl.Op.d50]
 // CHECK:STDOUT:   %bound_method.loc8_11.1: <bound method> = bound_method %.loc8_11.3, %impl.elem0
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @ptr.as.Copy.impl.Op(constants.%Base) [concrete = constants.%ptr.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc8_11.2: <bound method> = bound_method %.loc8_11.3, %specific_fn
@@ -689,15 +609,15 @@ class V {
 // CHECK:STDOUT:   %StaticBase: type = class_type @StaticBase [concrete]
 // CHECK:STDOUT:   %StaticBase.base_fn.cpp_overload_set.type: type = cpp_overload_set_type @StaticBase.base_fn.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %StaticBase.base_fn.cpp_overload_set.value: %StaticBase.base_fn.cpp_overload_set.type = cpp_overload_set_value @StaticBase.base_fn.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %base_fn__carbon_thunk.type: type = fn_type @base_fn__carbon_thunk [concrete]
-// CHECK:STDOUT:   %base_fn__carbon_thunk: %base_fn__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %StaticBase.base_fn.type: type = fn_type @StaticBase.base_fn [concrete]
+// CHECK:STDOUT:   %StaticBase.base_fn: %StaticBase.base_fn.type = struct_value () [concrete]
 // CHECK:STDOUT:   %StaticDerived: type = class_type @StaticDerived [concrete]
 // CHECK:STDOUT:   %StaticDerived.base_fn.cpp_overload_set.type: type = cpp_overload_set_type @StaticDerived.base_fn.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %StaticDerived.base_fn.cpp_overload_set.value: %StaticDerived.base_fn.cpp_overload_set.type = cpp_overload_set_value @StaticDerived.base_fn.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %StaticDerived.derived_fn.cpp_overload_set.type: type = cpp_overload_set_type @StaticDerived.derived_fn.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %StaticDerived.derived_fn.cpp_overload_set.value: %StaticDerived.derived_fn.cpp_overload_set.type = cpp_overload_set_value @StaticDerived.derived_fn.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %derived_fn__carbon_thunk.type: type = fn_type @derived_fn__carbon_thunk [concrete]
-// CHECK:STDOUT:   %derived_fn__carbon_thunk: %derived_fn__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %StaticDerived.derived_fn.type: type = fn_type @StaticDerived.derived_fn [concrete]
+// CHECK:STDOUT:   %StaticDerived.derived_fn: %StaticDerived.derived_fn.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -708,11 +628,11 @@ class V {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %StaticBase.decl: type = class_decl @StaticBase [concrete = constants.%StaticBase] {} {}
 // CHECK:STDOUT:   %StaticBase.base_fn.cpp_overload_set.value: %StaticBase.base_fn.cpp_overload_set.type = cpp_overload_set_value @StaticBase.base_fn.cpp_overload_set [concrete = constants.%StaticBase.base_fn.cpp_overload_set.value]
-// CHECK:STDOUT:   %base_fn__carbon_thunk.decl: %base_fn__carbon_thunk.type = fn_decl @base_fn__carbon_thunk [concrete = constants.%base_fn__carbon_thunk] {} {}
+// CHECK:STDOUT:   %StaticBase.base_fn.decl: %StaticBase.base_fn.type = fn_decl @StaticBase.base_fn [concrete = constants.%StaticBase.base_fn] {} {}
 // CHECK:STDOUT:   %StaticDerived.decl: type = class_decl @StaticDerived [concrete = constants.%StaticDerived] {} {}
 // CHECK:STDOUT:   %StaticDerived.base_fn.cpp_overload_set.value: %StaticDerived.base_fn.cpp_overload_set.type = cpp_overload_set_value @StaticDerived.base_fn.cpp_overload_set [concrete = constants.%StaticDerived.base_fn.cpp_overload_set.value]
 // CHECK:STDOUT:   %StaticDerived.derived_fn.cpp_overload_set.value: %StaticDerived.derived_fn.cpp_overload_set.type = cpp_overload_set_value @StaticDerived.derived_fn.cpp_overload_set [concrete = constants.%StaticDerived.derived_fn.cpp_overload_set.value]
-// CHECK:STDOUT:   %derived_fn__carbon_thunk.decl: %derived_fn__carbon_thunk.type = fn_decl @derived_fn__carbon_thunk [concrete = constants.%derived_fn__carbon_thunk] {} {}
+// CHECK:STDOUT:   %StaticDerived.derived_fn.decl: %StaticDerived.derived_fn.type = fn_decl @StaticDerived.derived_fn [concrete = constants.%StaticDerived.derived_fn] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MyF() {
@@ -720,15 +640,15 @@ class V {
 // CHECK:STDOUT:   %Cpp.ref.loc8: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %StaticBase.ref: type = name_ref StaticBase, imports.%StaticBase.decl [concrete = constants.%StaticBase]
 // CHECK:STDOUT:   %base_fn.ref.loc8: %StaticBase.base_fn.cpp_overload_set.type = name_ref base_fn, imports.%StaticBase.base_fn.cpp_overload_set.value [concrete = constants.%StaticBase.base_fn.cpp_overload_set.value]
-// CHECK:STDOUT:   %base_fn__carbon_thunk.call.loc8: init %empty_tuple.type = call imports.%base_fn__carbon_thunk.decl()
+// CHECK:STDOUT:   %StaticBase.base_fn.call.loc8: init %empty_tuple.type = call imports.%StaticBase.base_fn.decl()
 // CHECK:STDOUT:   %Cpp.ref.loc9: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %StaticDerived.ref.loc9: type = name_ref StaticDerived, imports.%StaticDerived.decl [concrete = constants.%StaticDerived]
 // CHECK:STDOUT:   %base_fn.ref.loc9: %StaticDerived.base_fn.cpp_overload_set.type = name_ref base_fn, imports.%StaticDerived.base_fn.cpp_overload_set.value [concrete = constants.%StaticDerived.base_fn.cpp_overload_set.value]
-// CHECK:STDOUT:   %base_fn__carbon_thunk.call.loc9: init %empty_tuple.type = call imports.%base_fn__carbon_thunk.decl()
+// CHECK:STDOUT:   %StaticBase.base_fn.call.loc9: init %empty_tuple.type = call imports.%StaticBase.base_fn.decl()
 // CHECK:STDOUT:   %Cpp.ref.loc10: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %StaticDerived.ref.loc10: type = name_ref StaticDerived, imports.%StaticDerived.decl [concrete = constants.%StaticDerived]
 // CHECK:STDOUT:   %derived_fn.ref: %StaticDerived.derived_fn.cpp_overload_set.type = name_ref derived_fn, imports.%StaticDerived.derived_fn.cpp_overload_set.value [concrete = constants.%StaticDerived.derived_fn.cpp_overload_set.value]
-// CHECK:STDOUT:   %derived_fn__carbon_thunk.call: init %empty_tuple.type = call imports.%derived_fn__carbon_thunk.decl()
+// CHECK:STDOUT:   %StaticDerived.derived_fn.call: init %empty_tuple.type = call imports.%StaticDerived.derived_fn.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -743,15 +663,15 @@ class V {
 // CHECK:STDOUT:   %FieldBase: type = class_type @FieldBase [concrete]
 // CHECK:STDOUT:   %FieldBase.elem: type = unbound_element_type %FieldBase, %i32 [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.3c1: %Int.as.Copy.impl.Op.type.a1d = struct_value () [symbolic]
-// CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.8af) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.f76: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.2b9: type = fn_type_with_self_type %Copy.WithSelf.Op.type.f76, %Copy.facet [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.648: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.cae: %Int.as.Copy.impl.Op.type.648 = struct_value () [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.cae, @Int.as.Copy.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.032: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.9dc: %Int.as.Copy.impl.Op.type.032 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.a09: <witness> = impl_witness imports.%Copy.impl_witness_table.d7c, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.a09) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c66: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.0fb: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c66, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.1ce: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.ec0: %Int.as.Copy.impl.Op.type.1ce = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.ec0, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -762,8 +682,8 @@ class V {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %FieldDerived.decl: type = class_decl @FieldDerived [concrete = constants.%FieldDerived] {} {}
 // CHECK:STDOUT:   %FieldBase.decl: type = class_decl @FieldBase [concrete = constants.%FieldBase] {} {}
-// CHECK:STDOUT:   %Core.import_ref.72f: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.a1d) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.3c1)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.f44 = impl_witness_table (%Core.import_ref.72f), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @AccessDirect(%d.param: %FieldDerived) -> out %return.param: %i32 {
@@ -774,7 +694,7 @@ class V {
 // CHECK:STDOUT:   %.loc8_11.2: ref %FieldBase = converted %d.ref, %.loc8_11.1
 // CHECK:STDOUT:   %.loc8_11.3: ref %i32 = class_element_access %.loc8_11.2, element0
 // CHECK:STDOUT:   %.loc8_11.4: %i32 = acquire_value %.loc8_11.3
-// CHECK:STDOUT:   %impl.elem0: %.2b9 = impl_witness_access constants.%Copy.impl_witness.8af, element0 [concrete = constants.%Int.as.Copy.impl.Op.cae]
+// CHECK:STDOUT:   %impl.elem0: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
 // CHECK:STDOUT:   %bound_method.loc8_11.1: <bound method> = bound_method %.loc8_11.4, %impl.elem0
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc8_11.2: <bound method> = bound_method %.loc8_11.4, %specific_fn
@@ -792,7 +712,7 @@ class V {
 // CHECK:STDOUT:   %.loc14_11.2: ref %FieldBase = converted %d.ref, %.loc14_11.1
 // CHECK:STDOUT:   %.loc14_11.3: ref %i32 = class_element_access %.loc14_11.2, element1
 // CHECK:STDOUT:   %.loc14_11.4: %i32 = acquire_value %.loc14_11.3
-// CHECK:STDOUT:   %impl.elem0: %.2b9 = impl_witness_access constants.%Copy.impl_witness.8af, element0 [concrete = constants.%Int.as.Copy.impl.Op.cae]
+// CHECK:STDOUT:   %impl.elem0: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
 // CHECK:STDOUT:   %bound_method.loc14_11.1: <bound method> = bound_method %.loc14_11.4, %impl.elem0
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc14_11.2: <bound method> = bound_method %.loc14_11.4, %specific_fn

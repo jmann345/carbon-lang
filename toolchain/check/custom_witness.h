@@ -7,7 +7,6 @@
 
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
-#include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/ids.h"
 
 namespace Carbon::Check {
@@ -46,48 +45,6 @@ auto BuildTrivialSubobjectDestroyWitness(
     Context& context, SemIR::LocId loc_id,
     SemIR::ConstantId query_self_const_id,
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId;
-
-// Returns true if the class's declaration shape admits triviality for export:
-// no base class, no vtable, not dynamic, not abstract. Shared between the top
-// level of `IsTriviallyCopyableForExport` (check/cpp/export.cpp) and the
-// nested-class recursion inside `IsTriviallyDestructible`, so a nested class
-// field passes the same shape gate as the exported class itself.
-auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool;
-
-// Returns true if destroying a value of the given concrete, complete type is
-// trivially a no-op. This is the destroy machinery's own `DestroyFormat`
-// classification (`CanDestroyType`, behind `LookupSubobjectDestroyWitness`)
-// extended
-// through composition: that query answers `NonTrivial` for every destroyable
-// aggregate because its synthesized `SubobjectDestroy.Op` is a placeholder, so
-// this
-// walk recurses where it would look up member witnesses and keeps its scalar
-// `Trivial` arm as the base case. C++-owned classes (destroyed by their
-// imported destructor), choice types, classes failing
-// `HasTrivialClassShapeForExport` (at any nesting depth), and classes covered
-// by a user-declared `Core.Destroy` impl — in this file or in any imported
-// IR's impl store, keyed on the class for a class-typed impl self (concrete
-// or a symbolic specific, so the prelude's `Buf(T)` impl covers only `Buf`)
-// and covering every class only for a blanket `impl forall [T] T as Destroy`
-// (see `HasUserDestroyImpl`) — are never trivially destructible. Consumers:
-// the union field rule (`ComputeUnionObjectRepr`, check/class.cpp) and the
-// C++ export triviality predicate
-// (`IsTriviallyCopyableForExport`, check/cpp/export.cpp) — the single
-// trivially-copyable predicate.
-auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool;
-
-// Returns true if a value of the given concrete, complete type contains,
-// anywhere in its object representation, a class covered by an `impl` of
-// `Core.Copy` that is declared outside package `Core` — the "user-provided
-// copy operation" half of the union field rule (docs/design/unions.md,
-// "Trivially destructible and trivially copyable types"). The prelude's own
-// `Copy` impls are trusted as bitwise over trivially destructible shapes, so
-// `i32`, `T*`, `Core.String` and `Core.Optional(T*)` fields all answer false.
-// Non-class kinds answer false; the destructible half
-// (`IsTriviallyDestructible`) already rejects the kinds this walk does not
-// know. Consumer: the union field rule (`ComputeUnionObjectRepr`,
-// check/class.cpp).
-auto HasNonTrivialUserCopyImpl(Context& context, SemIR::TypeId type_id) -> bool;
 
 // Given an interface, returns the corresponding enum if it's covered by
 // `CoreInterface`, or `Unknown` if it's some other interface.

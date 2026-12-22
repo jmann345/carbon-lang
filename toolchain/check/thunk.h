@@ -26,8 +26,6 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
 // call from a thunk to its target. `param_pattern_ids` contains the parameter
 // patterns of `function_id`. If `override_self_type_id` is not `None`,
 // `callee_id` refers to a virtual function override declared in the given type.
-// If `callee_id` is a `SpecificFunction`, the specific's arguments are passed
-// for the callee's symbolic binding patterns, between the runtime arguments.
 auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
                       SemIR::FunctionId function_id,
                       llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
@@ -46,15 +44,18 @@ auto BuildThunkDefinition(Context& context,
 // function. If the callee has a return value, the thunk returns it
 // through an explicit output parameter. If export_as_constructor is true, the
 // output parameter comes before all other parameters (to match the Itanium ABI
-// for constructors), and otherwise it comes after. If `callee_specific_id` is
-// not `None`, the callee is called with that specific.
-auto BuildThunkDefinitionForExport(
-    Context& context, SemIR::FunctionId thunk_function_id,
-    SemIR::FunctionId callee_function_id, SemIR::InstId thunk_id,
-    SemIR::InstId callee_id, bool export_as_constructor,
-    SemIR::SpecificId callee_specific_id) -> void;
+// for constructors), and otherwise it comes after.
+auto BuildThunkDefinitionForExport(Context& context,
+                                   SemIR::FunctionId thunk_function_id,
+                                   SemIR::FunctionId callee_function_id,
+                                   SemIR::InstId thunk_id,
+                                   SemIR::InstId callee_id,
+                                   SemIR::SpecificId scope_specific_id,
+                                   bool export_as_constructor) -> void;
 
-// Build a function that destroys an object of the given class.
+// Build the Carbon function that the C++ destructor exported for the given
+// class calls. It runs the class's own `Core.DestroyImpl.Op`, and doesn't
+// destroy the fields or base of the class: the C++ destructor does that.
 auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
                        const SemIR::Class& class_info) -> SemIR::FunctionId;
 

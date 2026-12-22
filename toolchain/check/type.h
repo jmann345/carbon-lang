@@ -5,8 +5,6 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_TYPE_H_
 #define CARBON_TOOLCHAIN_CHECK_TYPE_H_
 
-#include <cstdint>
-
 #include "llvm/ADT/ArrayRef.h"
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/ids.h"
@@ -63,19 +61,6 @@ auto GetCppFunctionPointerType(Context& context,
 auto GetCppOverloadSetType(Context& context,
                            SemIR::CppOverloadSetId overload_set_id,
                            SemIR::SpecificId specific_id) -> SemIR::TypeId;
-
-// Gets the type of a Carbon `overload fn` set. The returned type will be
-// complete.
-auto GetOverloadSetType(Context& context, SemIR::OverloadSetId overload_set_id,
-                        SemIR::SpecificId specific_id) -> SemIR::TypeId;
-
-// Gets the type of the requirement `function_id` of a `template constraint`
-// named with no self type that satisfies it; `specific_id` is the constraint's
-// specific, without `Self`. The returned type will be complete.
-auto GetStructuralRequirementType(Context& context,
-                                  SemIR::FunctionId function_id,
-                                  SemIR::SpecificId specific_id)
-    -> SemIR::TypeId;
 
 // Gets a C++ template name type. The returned type will be complete.
 auto GetCppTemplateNameType(Context& context, SemIR::EntityNameId name_id,
@@ -145,47 +130,6 @@ auto TryGetAsArrayType(Context& context, SemIR::LocId loc_id,
                        SemIR::TypeId type_id)
     -> std::optional<SemIR::ArrayType>;
 
-// Gets the pack type `«element_type; arity»`: the type of a pack expansion
-// segment of `arity` elements of type `element_type`. `element_id` can instead
-// be a compile-time pack of types or facets of arity `arity_id`, for the pack
-// type `⟬each T⟭`.
-auto GetPackType(Context& context, SemIR::InstId element_id,
-                 SemIR::InstId arity_id) -> SemIR::TypeId;
-
-// Returns whether `pack_type` is the type of a pack whose elements' types are
-// the elements of a compile-time pack, `⟬each T⟭`.
-auto IsHeterogeneousPackType(Context& context, SemIR::PackType pack_type)
-    -> bool;
-
-// If `type_inst_id` is an each-name of a compile-time pack of types or facets,
-// `each T`, returns that pack and its arity.
-auto GetEachNameTypePack(Context& context, SemIR::TypeInstId type_inst_id)
-    -> std::optional<std::pair<SemIR::InstId, SemIR::InstId>>;
-
-// Gets the type of a pack of `arity_id` elements of type
-// `element_type_inst_id`: `«E; N»`, or `⟬each T⟭` when the element type is the
-// each-name `each T`, whose arity is then `T`'s (docs/design/variadics.md,
-// "Explicit deduced arities": a binding whose type contains an each-name is
-// not rewritten to an arity coercion).
-auto GetPackTypeForElementType(Context& context,
-                               SemIR::TypeInstId element_type_inst_id,
-                               SemIR::InstId arity_id) -> SemIR::TypeId;
-
-// Gets the type of an element of a value of `pack_type` on the current
-// iteration of the enclosing pack expansion: the type of `each x`. For
-// `⟬each T⟭`, this is `each T`, a type that depends on the pack index
-// (docs/design/variadics.md, "Iterative typechecking of pack expansions").
-auto GetPackElementType(Context& context, SemIR::LocId loc_id,
-                        SemIR::PackType pack_type) -> SemIR::TypeId;
-
-// Returns the type of the element at `index` of a value of the pack type
-// `pack_type`, whose arity is known. An element of a pack of facets is the type
-// that the facet is: a symbolic facet whose facet type is exactly the pack's,
-// such as `T` deduced for `each U: I` from `x: T` with `T: I`, is not a
-// `FacetValue`, so its type is its facet access type.
-auto GetPackElementTypeId(Context& context, SemIR::PackType pack_type,
-                          uint64_t index) -> SemIR::TypeId;
-
 // Returns a struct type with the given fields.
 auto GetStructType(Context& context, SemIR::StructTypeFieldsId fields_id)
     -> SemIR::TypeId;
@@ -194,8 +138,8 @@ auto GetStructType(Context& context, SemIR::StructTypeFieldsId fields_id)
 auto GetTupleType(Context& context, llvm::ArrayRef<SemIR::InstId> type_inst_ids)
     -> SemIR::TypeId;
 
-// Returns a pattern type with the given scrutinee type.
-auto GetPatternType(Context& context, SemIR::TypeId scrutinee_type_id)
+// Returns a pattern type with the given expected scrutinee type.
+auto GetPatternType(Context& context, SemIR::TypeId expected_type_id)
     -> SemIR::TypeId;
 
 // Returns the type component of the given form value.
@@ -221,9 +165,9 @@ auto GetUnboundElementType(Context& context, SemIR::TypeInstId class_type_id,
 //
 // For all facets other than `<facet> as type`, the canonical inst from the
 // facet's constant value is returned.
-auto GetCanonicalFacet(Context& context, SemIR::InstId inst_id)
+auto GetCanonicalFacet(const SemIR::File& sem_ir, SemIR::InstId inst_id)
     -> SemIR::InstId;
-auto GetCanonicalFacet(Context& context, SemIR::ConstantId const_id)
+auto GetCanonicalFacet(const SemIR::File& sem_ir, SemIR::ConstantId const_id)
     -> SemIR::ConstantId;
 
 // If `inst_id` is a `facet as type`, return that canonical facet inside the
@@ -231,30 +175,8 @@ auto GetCanonicalFacet(Context& context, SemIR::ConstantId const_id)
 //
 // In particular, this returns None for non-canonical instructions if no
 // conversion was unwrapped, to preserve source locations in the caller.
-auto TryGetCanonicalFacet(Context& context, SemIR::InstId inst_id)
+auto TryGetCanonicalFacet(const SemIR::File& sem_ir, SemIR::InstId inst_id)
     -> SemIR::InstId;
-
-// The 0.1 choice-payload restriction: payload types must be trivially copyable
-// and trivially destructible. This accepts the scalar types for which that
-// property is structural — integer, float, bool, and pointer types, including
-// adapters over them such as `i32` — and rejects everything else; callers
-// diagnose. Deliberately conservative: relaxing it is recorded post-0.1 work,
-// and the match scrutinee gate relies on completed choices having only trivial
-// payloads (a type property, not a syntactic test). Checked at the choice
-// definition for concrete payload types (handle_choice.cpp) and at
-// monomorphization for symbolic ones (`EvalConstantInst` for
-// `CustomLayoutType`, eval_inst.cpp). `type_id` must be concrete; completeness
-// is needed only to classify THROUGH an adapter (the foundation walk reads the
-// specific's resolved values) — non-class kinds and non-adapter classes
-// classify without completion, which the eval hook's recursion pre-filter
-// relies on.
-//
-// Admitted exception: a user-declared adapter over a scalar with its own
-// `Core.Destroy` impl passes this gate without a witness query. Harmless while
-// destroy-op synthesis is a placeholder no-op; when it lands, this must become
-// a destroy-witness triviality check.
-auto IsInSliceChoicePayloadType(Context& context, SemIR::TypeId type_id)
-    -> bool;
 
 }  // namespace Carbon::Check
 

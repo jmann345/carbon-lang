@@ -232,14 +232,3 @@ impl forall [To: IntLiteral, From: AnyInt & IntFitsIn(Float(To))]
 impl forall [To: IntLiteral, From: AnyUInt & IntFitsIn(Float(To))]
     From as ImplicitAs(Float(To));
 }
-
-// Simple assignment.
-final impl forall [N: IntLiteral]
-    Float(N) as AssignWith(Self) {
-  fn Op(ref self, other: Self) = "primitive_assign";
-}
-
-impl forall [N: IntLiteral, U: ImplicitAs(Float(N))]
-    Float(N) as AssignWith(U) {
-  fn Op(ref self, other: Self) = "primitive_assign";
-}

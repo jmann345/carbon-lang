@@ -49,17 +49,99 @@ auto HandleParseNode(Context& context, Parse::ClassIntroducerId node_id)
   return true;
 }
 
-// Pops the class name and introducer and builds the class declaration.
 static auto BuildClassDecl(Context& context, Parse::AnyClassDeclId node_id,
                            bool is_definition)
     -> std::tuple<SemIR::ClassId, SemIR::InstId> {
   auto name = PopNameComponent(context);
+  auto name_context = context.decl_name_stack().FinishName(name);
   context.node_stack()
       .PopAndDiscardSoloNodeId<Parse::NodeKind::ClassIntroducer>();
+
+  // Process modifiers.
+  auto [_, parent_scope_inst] =
+      context.name_scopes().GetInstIfValid(name_context.parent_scope_id);
   auto introducer =
       context.decl_introducer_state_stack().Pop<Lex::TokenKind::Class>();
-  return BuildClassOrUnionDecl(context, node_id, is_definition, name,
-                               introducer, Lex::TokenKind::Class);
+  CheckAccessModifiersOnDecl(context, introducer, parent_scope_inst);
+  auto always_acceptable_modifiers =
+      KeywordModifierSet::Access | KeywordModifierSet::Extern;
+  LimitModifiersOnDecl(context, introducer,
+                       always_acceptable_modifiers | KeywordModifierSet::Class);
+  if (!is_definition) {
+    LimitModifiersOnNotDefinition(context, introducer,
+                                  always_acceptable_modifiers);
+  }
+  RestrictExternModifierOnDecl(context, introducer, parent_scope_inst,
+                               is_definition);
+
+  bool is_extern = introducer.modifier_set.HasAnyOf(KeywordModifierSet::Extern);
+  if (introducer.extern_library.has_value()) {
+    context.TODO(node_id, "extern library");
+  }
+  auto inheritance_kind =
+      introducer.modifier_set.ToEnum<SemIR::Class::InheritanceKind>()
+          .Case(KeywordModifierSet::Abstract, SemIR::Class::Abstract)
+          .Case(KeywordModifierSet::Base, SemIR::Class::Base)
+          .Default(SemIR::Class::Final);
+
+  auto decl_block_id = context.inst_block_stack().Pop();
+
+  // Add the class declaration.
+  auto class_decl = SemIR::ClassDecl{.type_id = SemIR::TypeType::TypeId,
+                                     .class_id = SemIR::ClassId::None,
+                                     .decl_block_id = decl_block_id};
+  auto class_decl_id = AddPlaceholderInst(context, node_id, class_decl);
+
+  // TODO: Store state regarding is_extern.
+  SemIR::Class class_info = {
+      name_context.MakeEntityWithParamsBase(name, class_decl_id, is_extern,
+                                            SemIR::LibraryNameId::None),
+      {// `.self_type_id` depends on the ClassType, so is set below.
+       .self_type_id = SemIR::TypeId::None,
+       .inheritance_kind = inheritance_kind}};
+
+  DiagnoseIfGenericMissingExplicitParameters(context, class_info);
+
+  SemIR::ScopeLookupResult lookup_result =
+      context.decl_name_stack().LookupOrAddName(
+          name_context, class_decl_id, introducer.modifier_set.GetAccessKind());
+  TryMergeRedecl(context, name_context, lookup_result,
+                 MergeRedeclEntityInfo<SemIR::Class>{
+                     .new_entity_decl = class_decl, .new_entity = class_info},
+                 is_definition);
+
+  // Create a new class if this isn't a valid redeclaration.
+  bool is_new_class = !class_decl.class_id.has_value();
+  if (is_new_class) {
+    // TODO: If this is an invalid redeclaration of a non-class entity or there
+    // was an error in the qualifier, we will have lost track of the class name
+    // here. We should keep track of it even if the name is invalid.
+    class_info.generic_id = BuildGenericDecl(context, class_decl_id);
+    class_decl.class_id = context.classes().Add(class_info);
+    if (class_info.has_parameters()) {
+      class_decl.type_id = GetParameterizedClassType(
+          context, class_decl.class_id, context.scope_stack().PeekSpecificId());
+    }
+  } else {
+    auto prev_decl_generic_id =
+        context.classes().Get(class_decl.class_id).generic_id;
+    FinishGenericRedecl(context, prev_decl_generic_id);
+  }
+
+  // Write the class ID into the ClassDecl.
+  ReplaceInstBeforeConstantUse(context, class_decl_id, class_decl);
+
+  if (is_new_class) {
+    // TODO: Form this as part of building the definition, not as part of the
+    // declaration.
+    SetClassSelfType(context, class_decl.class_id);
+  }
+
+  if (!is_definition && context.sem_ir().is_impl() && !is_extern) {
+    context.definitions_required_by_decl().push_back(class_decl_id);
+  }
+
+  return {class_decl.class_id, class_decl_id};
 }
 
 auto HandleParseNode(Context& context, Parse::ClassDeclId node_id) -> bool {
@@ -134,7 +216,7 @@ static auto DiagnoseClassSpecificDeclRepeated(Context& context,
   CARBON_DIAGNOSTIC(BaseDeclRepeated, Error,
                     "multiple `base` declarations in class; multiple "
                     "inheritance is not permitted");
-  CARBON_DIAGNOSTIC_LABEL(ClassSpecificDeclPrevious, Info,
+  CARBON_DIAGNOSTIC_LABEL(ClassSpecificDeclPrevious,
                           "previous `{0}` declaration is here", Lex::TokenKind);
   CARBON_CHECK(tok == Lex::TokenKind::Adapt || tok == Lex::TokenKind::Base);
   context.emitter()
@@ -177,19 +259,21 @@ auto HandleParseNode(Context& context, Parse::AdaptDeclId node_id) -> bool {
       ExprAsType(context, node_id, adapted_type_expr_id);
   if (!RequireConcreteType(
           context, adapted_type_id, node_id,
-          [&](auto& builder) {
-            CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInAdaptDecl,
-                                      "adapted type {0} is an incomplete type",
-                                      InstIdAsType);
-            builder.Attach(node_id, IncompleteTypeInAdaptDecl,
-                           adapted_type_inst_id);
+          [&] {
+            CARBON_DIAGNOSTIC(IncompleteTypeInAdaptDecl, Error,
+                              "adapted type {0} is an incomplete type",
+                              InstIdAsType);
+            return context.emitter().Build(adapted_type_node,
+                                           IncompleteTypeInAdaptDecl,
+                                           adapted_type_inst_id);
           },
-          [&](auto& builder) {
-            CARBON_DIAGNOSTIC_CONTEXT(AbstractTypeInAdaptDecl,
-                                      "adapted type {0} is an abstract type",
-                                      InstIdAsType);
-            builder.Attach(node_id, AbstractTypeInAdaptDecl,
-                           adapted_type_inst_id);
+          [&] {
+            CARBON_DIAGNOSTIC(AbstractTypeInAdaptDecl, Error,
+                              "adapted type {0} is an abstract type",
+                              InstIdAsType);
+            return context.emitter().Build(adapted_type_node,
+                                           AbstractTypeInAdaptDecl,
+                                           adapted_type_inst_id);
           })) {
     adapted_type_id = SemIR::ErrorInst::TypeId;
   }
@@ -253,11 +337,11 @@ static auto CheckBaseType(Context& context, Parse::NodeId node_id,
   if (base_type_id == SemIR::ErrorInst::TypeId) {
     return BaseInfo::Error;
   }
-  if (!RequireCompleteType(context, base_type_id, node_id, [&](auto& builder) {
-        CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInBaseDecl,
-                                  "base {0} is an incomplete type",
-                                  InstIdAsType);
-        builder.Attach(node_id, IncompleteTypeInBaseDecl, base_type_inst_id);
+  if (!RequireCompleteType(context, base_type_id, node_id, [&] {
+        CARBON_DIAGNOSTIC(IncompleteTypeInBaseDecl, Error,
+                          "base {0} is an incomplete type", InstIdAsType);
+        return context.emitter().Build(node_id, IncompleteTypeInBaseDecl,
+                                       base_type_inst_id);
       })) {
     return BaseInfo::Error;
   }
@@ -372,18 +456,11 @@ auto HandleParseNode(Context& context, Parse::FriendDeclId node_id) -> bool {
   auto [scope_node_id, scope_inst_id] =
       context.node_stack().PopWithNodeId<Parse::NodeKind::IdentifierNameExpr>();
 
-  auto access_scope_inst_id = context.scope_stack().PeekInstId();
-  auto access_scope_inst = context.constant_values().GetInst(
-      context.constant_values().Get(access_scope_inst_id));
-  CARBON_KIND_SWITCH(access_scope_inst) {
-    case SemIR::ClassType::Kind:
-    case SemIR::ParameterizedClassType::Kind:
-      break;
-    default:
-      CARBON_DIAGNOSTIC(FriendNotAllowedInScope, Error,
-                        "`friend` declaration in non-class scope");
-      context.emitter().Emit(node_id, FriendNotAllowedInScope);
-      return false;
+  if (!context.scope_stack().TryGetCurrentScopeAs<SemIR::ClassDecl>()) {
+    CARBON_DIAGNOSTIC(FriendNotAllowedInScope, Error,
+                      "`friend` declaration in non-class scope");
+    context.emitter().Emit(node_id, FriendNotAllowedInScope);
+    return false;
   }
 
   auto scope_const_id = context.constant_values().Get(scope_inst_id);
@@ -423,10 +500,6 @@ auto HandleParseNode(Context& context, Parse::ClassDefinitionId node_id)
                          context.field_decls_stack().PeekArray(),
                          context.vtable_stack().PeekCurrentBlockContents(),
                          context.inst_block_stack().PeekCurrentBlockContents());
-
-  // Now that the class is complete, check the `template constraint`
-  // requirements that wait for it.
-  CheckDeferredRequireDeclsAtClassEnd(context, class_id);
 
   context.inst_block_stack().Pop();
   context.field_decls_stack().PopArray();

@@ -5,6 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_PARSE_CONTEXT_H_
 #define CARBON_TOOLCHAIN_PARSE_CONTEXT_H_
 
+#include <initializer_list>
 #include <optional>
 
 #include "common/check.h"
@@ -276,13 +277,6 @@ class Context {
     CARBON_CHECK(node_impl->kind() == NodeKind::Placeholder);
     *node_impl = Tree::NodeImpl(kind, has_error, token);
   }
-
-  // Re-kinds the introducer node at `position` from `old_kind` to `new_kind`,
-  // keeping its token and error flag. Used when the parser learns what a
-  // declaration is only after its introducer node was added, as for a
-  // `let`-`else` declaration at its `else`.
-  auto ReplaceIntroducerNode(int32_t position, NodeKind old_kind,
-                             NodeKind new_kind) -> void;
 
   // Returns the current position and moves past it.
   auto Consume() -> Lex::TokenIndex { return *(position_++); }

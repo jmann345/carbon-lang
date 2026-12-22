@@ -127,7 +127,7 @@ library "[[@TEST_NAME]]";
 // CHECK:STDERR:        ╭─┤ fail_read_from_param_unused_ref.carbon:[[@LINE+10]]:26
 // CHECK:STDERR: ->     │ fn RefParamUnused(unused ref y: i32) {
 // CHECK:STDERR:        ·                          ━━━━━┳━━━━
-// CHECK:STDERR:        ·                               ┗━━┫ error: variable `y` marked `unused` but used
+// CHECK:STDERR:        ·                               ┗━━┫ error: binding `y` marked `unused` but used
 // CHECK:STDERR:        ·                                  ┃        [UnusedButUsed]
 // CHECK:STDERR:        │   var _: i32 = y;
 // CHECK:STDERR:        ·                ┬
@@ -142,12 +142,11 @@ fn RefParamUnused(unused ref y: i32) {
 library "[[@TEST_NAME]]";
 
 fn F() -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_unused_returned_var.carbon:[[@LINE+8]]:23
+  // CHECK:STDERR:        ╭─┤ fail_unused_returned_var.carbon:[[@LINE+7]]:23
   // CHECK:STDERR: ->     │   returned var unused x: i32 = 0;
   // CHECK:STDERR:        ·                       ━━━┳━━
-  // CHECK:STDERR:        ·                          ┗━━┫ error: variable `x` marked `unused` but used
-  // CHECK:STDERR:        ·                          │  ┃        [UnusedButUsed]
-  // CHECK:STDERR:        ·                          ╰────┤ usage here [UnusedButUsedHere]
+  // CHECK:STDERR:        ·                          ┗━━┫ error: binding `x` marked `unused` but used
+  // CHECK:STDERR:        ·                             ┃        [UnusedButUsed]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   returned var unused x: i32 = 0;
@@ -159,11 +158,10 @@ library "[[@TEST_NAME]]";
 
 fn F(x: i32) {
   var _: i32 = x;
-  // CHECK:STDERR:        ╭─┤ fail_read_from_unused_local_var.carbon:[[@LINE+10]]:14
+  // CHECK:STDERR:        ╭─┤ fail_read_from_unused_local_var.carbon:[[@LINE+9]]:14
   // CHECK:STDERR: ->     │   var unused y: i32 = x;
   // CHECK:STDERR:        ·              ━━━┳━━
-  // CHECK:STDERR:        ·                 ┗━━┫ error: variable `y` marked `unused` but used
-  // CHECK:STDERR:        ·                    ┃        [UnusedButUsed]
+  // CHECK:STDERR:        ·                 ┗━━┫ error: binding `y` marked `unused` but used [UnusedButUsed]
   // CHECK:STDERR:        │   var unused z: i32 = y;
   // CHECK:STDERR:        ·                       ┬
   // CHECK:STDERR:        ·                       ╰──┤ usage here [UnusedButUsedHere]
@@ -173,45 +171,25 @@ fn F(x: i32) {
   var unused z: i32 = y;
 }
 
-// --- match_case_bindings.carbon
+// --- fail_todo_match.carbon
 library "[[@TEST_NAME]]";
 
-// Case bindings participate in unused-binding analysis under the arm's
-// implicit `let` introducer the same way `let` and `var` declarations do:
-// a bound-but-unused case binding warns, and `unused`-marked ones do not.
-
-fn UnusedMarkedTuple(p: (i32, i32)) -> i32 {
-  match (p) {
+fn F() -> i32 {
+  var x: i32 = 3;
+  // CHECK:STDERR:        ╭─┤ fail_todo_match.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   match (f(x)) {
+  // CHECK:STDERR:        ·   ━━┳━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: semantics TODO: `HandleMatchIntroducer` [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  match (f(x)) {
     case unused var (a: i32, b: i32) => { return 0; }
+    case (a: i32) if (a < 0) => { return 2; }
+    case var unused a: i32 if (a != x) => { return 3; }
+    default => { return 4; }
   }
   return 0;
-}
-
-fn UnusedMarkedSingle(x: i32) -> i32 {
-  match (x) {
-    case var unused a: i32 => { return 3; }
-  }
-  return 0;
-}
-
-fn UsedInBody(x: i32) -> i32 {
-  match (x) {
-    case var a: i32 => { return a; }
-  }
-  return 0;
-}
-
-fn Warns(x: i32) -> i32 {
-  match (x) {
-    // CHECK:STDERR:        ╭─┤ match_case_bindings.carbon:[[@LINE+6]]:14
-    // CHECK:STDERR: ->     │     case var a: i32 => { return 0; }
-    // CHECK:STDERR:        ·              ━━━┳━━
-    // CHECK:STDERR:        ·                 ┗━━┫ warning: binding `a` unused [UnusedBinding]
-    // CHECK:STDERR:        ╰────
-    // CHECK:STDERR:
-    case var a: i32 => { return 0; }
-  }
-  return 0;
+  // TODO: ensure no warning (after match is implemented).
 }
 
 // --- fail_unused_decl.carbon
@@ -277,11 +255,10 @@ class C {
 library "[[@TEST_NAME]]";
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_multiple_uses_of_unused.carbon:[[@LINE+10]]:14
+  // CHECK:STDERR:        ╭─┤ fail_multiple_uses_of_unused.carbon:[[@LINE+9]]:14
   // CHECK:STDERR: ->     │   var unused x: i32 = 0;
   // CHECK:STDERR:        ·              ━━━┳━━
-  // CHECK:STDERR:        ·                 ┗━━┫ error: variable `x` marked `unused` but used
-  // CHECK:STDERR:        ·                    ┃        [UnusedButUsed]
+  // CHECK:STDERR:        ·                 ┗━━┫ error: binding `x` marked `unused` but used [UnusedButUsed]
   // CHECK:STDERR:        │   x;
   // CHECK:STDERR:        ·   ┬
   // CHECK:STDERR:        ·   ╰──┤ usage here [UnusedButUsedHere]
@@ -364,11 +341,10 @@ class C(unused T: type) {}
 library "[[@TEST_NAME]]";
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_unused_let_multiple_uses.carbon:[[@LINE+11]]:14
+  // CHECK:STDERR:        ╭─┤ fail_unused_let_multiple_uses.carbon:[[@LINE+10]]:14
   // CHECK:STDERR: ->     │   let unused x: i32 = 0;
   // CHECK:STDERR:        ·              ━━━┳━━
-  // CHECK:STDERR:        ·                 ┗━━┫ error: variable `x` marked `unused` but used
-  // CHECK:STDERR:        ·                    ┃        [UnusedButUsed]
+  // CHECK:STDERR:        ·                 ┗━━┫ error: binding `x` marked `unused` but used [UnusedButUsed]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   var y: i32 = x;
   // CHECK:STDERR:        ·                ┬
@@ -416,11 +392,10 @@ fn F() {
 library "[[@TEST_NAME]]";
 
 fn F() -> i32 {
- // CHECK:STDERR:        ╭─┤ fail_unused_tuple.carbon:[[@LINE+11]]:14
+ // CHECK:STDERR:        ╭─┤ fail_unused_tuple.carbon:[[@LINE+10]]:14
  // CHECK:STDERR: ->     │  let unused (a: i32,
  // CHECK:STDERR:        ·              ━━━┳━━
- // CHECK:STDERR:        ·                 ┗━━┫ error: variable `a` marked `unused` but used
- // CHECK:STDERR:        ·                    ┃        [UnusedButUsed]
+ // CHECK:STDERR:        ·                 ┗━━┫ error: binding `a` marked `unused` but used [UnusedButUsed]
  // CHECK:STDERR:        ┆
  // CHECK:STDERR:        │  let i: i32 = a;
  // CHECK:STDERR:        ·               ┬
@@ -428,11 +403,10 @@ fn F() -> i32 {
  // CHECK:STDERR:        ╰────
  // CHECK:STDERR:
  let unused (a: i32,
-             // CHECK:STDERR:        ╭─┤ fail_unused_tuple.carbon:[[@LINE+11]]:14
+             // CHECK:STDERR:        ╭─┤ fail_unused_tuple.carbon:[[@LINE+10]]:14
              // CHECK:STDERR: ->     │              b: i32) = (1, 2);
              // CHECK:STDERR:        ·              ━━━┳━━
-             // CHECK:STDERR:        ·                 ┗━━┫ error: variable `b` marked `unused` but used
-             // CHECK:STDERR:        ·                    ┃        [UnusedButUsed]
+             // CHECK:STDERR:        ·                 ┗━━┫ error: binding `b` marked `unused` but used [UnusedButUsed]
              // CHECK:STDERR:        │  let i: i32 = a;
              // CHECK:STDERR:        │  let unused j: i32 = b;
              // CHECK:STDERR:        ·                      ┬

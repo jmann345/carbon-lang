@@ -5,7 +5,6 @@
 #include "toolchain/check/type.h"
 
 #include "toolchain/check/control_flow.h"
-#include "toolchain/check/convert.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/generic.h"
@@ -149,95 +148,6 @@ static auto GetCompleteTypeImpl(Context& context, EachArgT... each_arg)
   return type_id;
 }
 
-auto GetPackType(Context& context, SemIR::InstId element_id,
-                 SemIR::InstId arity_id) -> SemIR::TypeId {
-  return GetTypeImpl<SemIR::PackType>(context, element_id, arity_id);
-}
-
-auto IsHeterogeneousPackType(Context& context, SemIR::PackType pack_type)
-    -> bool {
-  return context.types().Is<SemIR::PackType>(
-      context.insts().Get(pack_type.element_id).type_id());
-}
-
-auto GetEachNameTypePack(Context& context, SemIR::TypeInstId type_inst_id)
-    -> std::optional<std::pair<SemIR::InstId, SemIR::InstId>> {
-  auto inst_id = context.constant_values().GetConstantInstId(type_inst_id);
-  if (!inst_id.has_value()) {
-    return std::nullopt;
-  }
-  if (auto access = context.insts().TryGetAs<SemIR::FacetAccessType>(inst_id)) {
-    inst_id = context.constant_values().GetConstantInstId(
-        access->facet_value_inst_id);
-  }
-  auto element = context.insts().TryGetAs<SemIR::PackElement>(inst_id);
-  if (!element ||
-      !context.insts().Is<SemIR::PackIndex>(
-          context.constant_values().GetConstantInstId(element->index_id))) {
-    return std::nullopt;
-  }
-  auto pack_id = context.constant_values().GetConstantInstId(element->pack_id);
-  auto pack_type = context.types().TryGetAs<SemIR::PackType>(
-      context.insts().Get(pack_id).type_id());
-  if (!pack_type) {
-    return std::nullopt;
-  }
-  return std::pair{pack_id, pack_type->arity_id};
-}
-
-auto GetPackTypeForElementType(Context& context,
-                               SemIR::TypeInstId element_type_inst_id,
-                               SemIR::InstId arity_id) -> SemIR::TypeId {
-  if (auto each_pack = GetEachNameTypePack(context, element_type_inst_id)) {
-    return GetPackType(context, each_pack->first, each_pack->second);
-  }
-  return GetPackType(context, element_type_inst_id, arity_id);
-}
-
-auto GetPackElementType(Context& context, SemIR::LocId loc_id,
-                        SemIR::PackType pack_type) -> SemIR::TypeId {
-  auto element_type_id = context.insts().Get(pack_type.element_id).type_id();
-  auto element_pack_type =
-      context.types().TryGetAs<SemIR::PackType>(element_type_id);
-  if (!element_pack_type) {
-    return context.types().GetTypeIdForTypeInstId(
-        context.constant_values().GetConstantTypeInstId(
-            SemIR::TypeInstId::UnsafeMake(pack_type.element_id)));
-  }
-  // The element's type is the each-name of the pack of types: the pack's
-  // element at the pack index, as a type.
-  auto index_id = AddInst<SemIR::PackIndex>(
-      context, loc_id,
-      {.type_id =
-           GetSingletonType(context, SemIR::IntLiteralType::TypeInstId)});
-  auto element_id = AddInst<SemIR::PackElement>(
-      context, loc_id,
-      {.type_id = context.types().GetTypeIdForTypeInstId(
-           context.constant_values().GetConstantTypeInstId(
-               element_pack_type->element_id.has_value()
-                   ? SemIR::TypeInstId::UnsafeMake(
-                         element_pack_type->element_id)
-                   : SemIR::TypeInstId::None)),
-       .pack_id = pack_type.element_id,
-       .index_id = index_id});
-  return ExprAsType(context, loc_id, element_id).type_id;
-}
-
-auto GetPackElementTypeId(Context& context, SemIR::PackType pack_type,
-                          uint64_t index) -> SemIR::TypeId {
-  if (auto pack_value =
-          context.insts().TryGetAs<SemIR::PackValue>(pack_type.element_id)) {
-    auto element_id = context.inst_blocks().Get(pack_value->elements_id)[index];
-    auto element_type_id = context.insts().Get(element_id).type_id();
-    if (element_type_id != SemIR::TypeType::TypeId &&
-        element_type_id != SemIR::ErrorInst::TypeId &&
-        !context.insts().Is<SemIR::FacetValue>(element_id)) {
-      return GetFacetAccessType(context, element_id);
-    }
-  }
-  return SemIR::GetPackElementTypeId(context.sem_ir(), pack_type, index);
-}
-
 auto GetStructType(Context& context, SemIR::StructTypeFieldsId fields_id)
     -> SemIR::TypeId {
   return GetTypeImpl<SemIR::StructType>(context, fields_id);
@@ -311,20 +221,6 @@ auto GetCppOverloadSetType(Context& context,
                            SemIR::SpecificId specific_id) -> SemIR::TypeId {
   return GetCompleteTypeImpl<SemIR::CppOverloadSetType>(
       context, overload_set_id, specific_id);
-}
-
-auto GetOverloadSetType(Context& context, SemIR::OverloadSetId overload_set_id,
-                        SemIR::SpecificId specific_id) -> SemIR::TypeId {
-  return GetCompleteTypeImpl<SemIR::OverloadSetType>(context, overload_set_id,
-                                                     specific_id);
-}
-
-auto GetStructuralRequirementType(Context& context,
-                                  SemIR::FunctionId function_id,
-                                  SemIR::SpecificId specific_id)
-    -> SemIR::TypeId {
-  return GetCompleteTypeImpl<SemIR::StructuralRequirementType>(
-      context, function_id, specific_id);
 }
 
 auto GetCppTemplateNameType(Context& context, SemIR::EntityNameId name_id,
@@ -415,15 +311,15 @@ auto TryGetAsArrayType(Context& context, SemIR::LocId loc_id,
   return context.types().TryGetAs<SemIR::ArrayType>(type_id);
 }
 
-auto GetPatternType(Context& context, SemIR::TypeId scrutinee_type_id)
+auto GetPatternType(Context& context, SemIR::TypeId expected_type_id)
     -> SemIR::TypeId {
-  CARBON_CHECK(!context.types().Is<SemIR::PatternType>(scrutinee_type_id),
+  CARBON_CHECK(!context.types().Is<SemIR::PatternType>(expected_type_id),
                "Type is already a pattern type");
-  if (scrutinee_type_id == SemIR::ErrorInst::TypeId) {
+  if (expected_type_id == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::TypeId;
   }
   return GetTypeImpl<SemIR::PatternType>(
-      context, context.types().GetTypeInstId(scrutinee_type_id));
+      context, context.types().GetTypeInstId(expected_type_id));
 }
 
 auto GetUnboundElementType(Context& context, SemIR::TypeInstId class_type_id,
@@ -432,86 +328,42 @@ auto GetUnboundElementType(Context& context, SemIR::TypeInstId class_type_id,
                                                 element_type_id);
 }
 
-auto GetCanonicalFacet(Context& context, SemIR::InstId inst_id)
+auto GetCanonicalFacet(const SemIR::File& sem_ir, SemIR::InstId inst_id)
     -> SemIR::InstId {
-  auto const_inst_id = context.constant_values().GetConstantInstId(inst_id);
+  auto const_inst_id = sem_ir.constant_values().GetConstantInstId(inst_id);
   CARBON_DCHECK(const_inst_id.has_value());
 
   if (auto access =
-          context.insts().TryGetAs<SemIR::FacetAccessType>(const_inst_id)) {
+          sem_ir.insts().TryGetAs<SemIR::FacetAccessType>(const_inst_id)) {
     return access->facet_value_inst_id;
   }
 
   return const_inst_id;
 }
 
-auto GetCanonicalFacet(Context& context, SemIR::ConstantId const_id)
+auto GetCanonicalFacet(const SemIR::File& sem_ir, SemIR::ConstantId const_id)
     -> SemIR::ConstantId {
-  return context.constant_values().Get(GetCanonicalFacet(
-      context, context.constant_values().GetInstId(const_id)));
+  return sem_ir.constant_values().Get(
+      GetCanonicalFacet(sem_ir, sem_ir.constant_values().GetInstId(const_id)));
 }
 
-auto TryGetCanonicalFacet(Context& context, SemIR::InstId inst_id)
+auto TryGetCanonicalFacet(const SemIR::File& sem_ir, SemIR::InstId inst_id)
     -> SemIR::InstId {
-  if (context.insts().Get(inst_id).type_id() != SemIR::TypeType::TypeId) {
+  if (sem_ir.insts().Get(inst_id).type_id() != SemIR::TypeType::TypeId) {
     return SemIR::InstId::None;
   }
 
-  auto const_inst_id = context.constant_values().GetConstantInstId(inst_id);
+  auto const_inst_id = sem_ir.constant_values().GetConstantInstId(inst_id);
   if (!const_inst_id.has_value()) {
     return SemIR::InstId::None;
   }
 
   if (auto access =
-          context.insts().TryGetAs<SemIR::FacetAccessType>(const_inst_id)) {
+          sem_ir.insts().TryGetAs<SemIR::FacetAccessType>(const_inst_id)) {
     return access->facet_value_inst_id;
   }
 
   return SemIR::InstId::None;
-}
-
-// Returns whether `type_id` is the pointer-niche `Core.Optional(T*)`, the type
-// a nullable C++ `T*` imports as. It adapts `MaybeUnformed(T*)`, whose
-// `MaybeUnformed` type qualifier stops the unqualify-then-adapt walk short of
-// the pointer, so it is admitted by name, with the walk that strips qualifiers
-// and adapters together required to reach a pointer; no other qualified adapter
-// is admitted (`Cpp.nullptr_t` and `Core.MaybeUnformed(T)` are not).
-static auto IsCoreOptionalOfPointer(Context& context, SemIR::TypeId type_id)
-    -> bool {
-  auto class_type = context.types().TryGetAs<SemIR::ClassType>(
-      context.types().GetUnqualifiedType(type_id));
-  if (!class_type || !class_type->specific_id.has_value()) {
-    return false;
-  }
-  const auto& class_info = context.classes().Get(class_type->class_id);
-  if (class_info.is_choice ||
-      !context.name_scopes().IsCorePackage(class_info.parent_scope_id) ||
-      context.names().GetAsStringIfIdentifier(class_info.name_id) !=
-          "Optional") {
-    return false;
-  }
-  return context.types().Is<SemIR::PointerType>(
-      context.types().GetTransitiveUnqualifiedAdaptedType(type_id).first);
-}
-
-auto IsInSliceChoicePayloadType(Context& context, SemIR::TypeId type_id)
-    -> bool {
-  auto adapted_type_id = context.types().GetTransitiveAdaptedType(
-      context.types().GetUnqualifiedType(type_id));
-  auto inst = context.types().GetAsInst(adapted_type_id);
-  if (auto tuple_type = inst.TryAs<SemIR::TupleType>()) {
-    // The zero-sized empty tuple `()` is admitted: it is trivially copyable and
-    // destructible, adds nothing to the payload region, and is what `Try`'s
-    // unit break type (`Core.ControlFlow(T, ())`) and `Core.Result((), E)`
-    // spell. This is the one predicate all three sites of the choice payload
-    // rule consult — the definition path (handle_choice.cpp) and the
-    // per-specific evaluation hook's pre-filter and post-completion checks
-    // (eval_inst.cpp) — so no site special-cases it.
-    return context.inst_blocks().Get(tuple_type->type_elements_id).empty();
-  }
-  return inst.Is<SemIR::IntType>() || inst.Is<SemIR::FloatType>() ||
-         inst.Is<SemIR::BoolType>() || inst.Is<SemIR::PointerType>() ||
-         IsCoreOptionalOfPointer(context, type_id);
 }
 
 }  // namespace Carbon::Check

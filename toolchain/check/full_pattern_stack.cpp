@@ -10,12 +10,7 @@
 namespace Carbon::Check {
 
 auto FullPatternStack::StartPatternInitializer() -> void {
-  // A pattern condition or `let`-`else` (`MatchCaseArm`) has an initializer
-  // too, whose evaluation must not see the bindings. Its `var` patterns get
-  // on-demand storage in the bind pass, so no `VarInfo` is recorded for
-  // them and `PopFullPattern`'s consumption check compares an empty frame.
-  CARBON_CHECK(IsAnyNameBindingDeclKind(kind_stack_.back()) ||
-               kind_stack_.back() == Kind::MatchCaseArm);
+  CARBON_CHECK(IsAnyNameBindingDeclKind(kind_stack_.back()));
   for (auto& [name_id, inst_id] : bind_name_stack_.PeekArray()) {
     CARBON_CHECK(
         inst_id == SemIR::InstId::InitTombstone,

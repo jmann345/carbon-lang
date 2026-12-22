@@ -66,17 +66,25 @@ auto Class::GetStructTypeFields(const File& sem_ir,
   if (object_repr_type_id == SemIR::ErrorInst::TypeId) {
     return {};
   }
-  // A native `union`'s object representation is a `CustomLayoutType` (every
-  // field at offset zero); it carries its fields the same way a `StructType`
-  // does.
-  if (auto custom_layout_type =
-          sem_ir.types().TryGetAs<SemIR::CustomLayoutType>(
-              object_repr_type_id)) {
-    return sem_ir.struct_type_fields().Get(custom_layout_type->fields_id);
-  }
   auto struct_type =
       sem_ir.types().GetAs<SemIR::StructType>(object_repr_type_id);
   return sem_ir.struct_type_fields().Get(struct_type.fields_id);
+}
+
+auto GetClassSpecializationConstantId(const File& sem_ir,
+                                      const ClangDecl& clang_decl)
+    -> ConstantId {
+  if (!clang_decl.specific_id.has_value()) {
+    return ConstantId::None;
+  }
+  auto class_decl = sem_ir.insts().TryGetAs<ClassDecl>(clang_decl.inst_id);
+  if (!class_decl) {
+    return ConstantId::None;
+  }
+  return sem_ir.constants().Get(
+      ClassType{.type_id = TypeType::TypeId,
+                .class_id = class_decl->class_id,
+                .specific_id = clang_decl.specific_id});
 }
 
 auto GetAsCarbonOwnedClass(const File& sem_ir, const clang::TagDecl* tag_decl)
@@ -95,8 +103,10 @@ auto GetAsCarbonOwnedClass(const File& sem_ir, const clang::TagDecl* tag_decl)
     return std::nullopt;
   }
 
-  auto inst_id = sem_ir.clang_decls().Get(clang_decl_id).inst_id;
-  auto const_id = sem_ir.constant_values().Get(inst_id);
+  const auto& clang_decl = sem_ir.clang_decls().Get(clang_decl_id);
+  auto const_id = clang_decl.specific_id.has_value()
+                      ? GetClassSpecializationConstantId(sem_ir, clang_decl)
+                      : sem_ir.constant_values().Get(clang_decl.inst_id);
   if (!const_id.has_value()) {
     return std::nullopt;
   }

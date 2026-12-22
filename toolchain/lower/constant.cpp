@@ -6,7 +6,6 @@
 
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/IR/Constants.h"
-#include "llvm/IR/DataLayout.h"
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/Value.h"
 #include "toolchain/base/kind_switch.h"
@@ -61,17 +60,6 @@ class ConstantContext {
   // Gets a callable's function. Returns nullptr for a builtin.
   auto GetFunction(SemIR::FunctionId function_id) -> llvm::Function* {
     return file_context_->GetFunction(function_id);
-  }
-
-  // Returns the address of the value constant `const_id`, as function lowering
-  // forms it when the value representation is a pointer (a cached internal
-  // global), or null when the value representation is not a pointer, so no
-  // element of the value has an address.
-  auto GetValueConstantAddress(SemIR::ConstantId const_id) -> llvm::Constant* {
-    auto* address = file_context_->GetConstant(const_id, SemIR::InstId::None);
-    return address->getType()->isPointerTy()
-               ? llvm::cast<llvm::Constant>(address)
-               : nullptr;
   }
 
   auto GetVtable(SemIR::VtableId vtable_id, SemIR::SpecificId specific_id)
@@ -136,46 +124,18 @@ static auto GetElementType(llvm::ArrayType* array_type, int /*index*/)
 
 // Add padding if necessary to convert the given constant to the specified,
 // possibly-padded LLVM type. The type of the constant will either already be
-// `llvm_type`, or will be a tail-padded type `<{llvm_type, [i8 x N]}>`, or --
-// the one shape where an aggregate constant's element is a sub-object of the
-// field rather than the field itself -- a zero-sized constant placed in a
-// byte region `[N x i8]`.
-//
-// That last shape is a choice alternative constructor's `ClassInit` folded
-// to a `StructValue` (eval_inst.cpp `EvalConstantInst(ClassInit)`): the
-// payload element initializes the alternative's payload TUPLE field inside
-// the `CustomLayoutType` region (handle_choice.cpp, the non-symbolic
-// `InitializeElementInPlace` arm), so the folded element carries the tuple's
-// type, not the region's. It folds only when the tuple's every element is
-// zero-sized (`((),)`, `((), ())`: the empty tuple has one value, so the
-// conversion of the parameter is itself a constant); a non-zero-sized payload
-// depends on the parameter and never folds, and a generic choice's
-// constructor takes the symbolic `UninitializedValue`-cover path instead. A
-// zero-sized constant contributes no bytes, so the region's constant is its
-// zero filler -- the same bytes `EmitAsConstant(UninitializedValue)` emits for
-// the region cover and the runtime zero-size `store` leaves untouched. Any
-// other mismatch is a lowering bug and stays loud.
-static auto PadToType(const llvm::DataLayout& data_layout,
-                      llvm::Constant* constant, llvm::Type* llvm_type)
+// `llvm_type`, or will be a tail-padded type `<{llvm_type, [i8 x N]}>`.
+static auto PadToType(llvm::Constant* constant, llvm::Type* llvm_type)
     -> llvm::Constant* {
   if (constant->getType() == llvm_type) {
     return constant;
   }
-  if (auto* region = dyn_cast<llvm::ArrayType>(llvm_type);
-      region && region->getElementType()->isIntegerTy(8) &&
-      data_layout.getTypeAllocSize(constant->getType()).isZero()) {
-    return llvm::Constant::getNullValue(llvm_type);
-  }
-  auto* padded = dyn_cast<llvm::StructType>(llvm_type);
-  CARBON_CHECK(padded && padded->getNumElements() == 2 &&
+  auto* padded = cast<llvm::StructType>(llvm_type);
+  CARBON_CHECK(padded->getNumElements() == 2 &&
                    padded->getElementType(0) == constant->getType(),
                "Unexpected type {0} for constant {1}", *llvm_type, *constant);
-  // Zeros for the same covering-copy reason as
-  // EmitAsConstant(UninitializedValue) below: this padding sits inside
-  // covering-copied template globals.
   return llvm::ConstantStruct::get(
-      padded, constant,
-      llvm::Constant::getNullValue(padded->getElementType(1)));
+      padded, constant, llvm::PoisonValue::get(padded->getElementType(1)));
 }
 
 // Emits an aggregate constant of LLVM type `Type` whose elements are the
@@ -187,11 +147,10 @@ static auto EmitAggregateConstant(ConstantContext& context,
   auto refs = context.sem_ir().inst_blocks().Get(refs_id);
   llvm::SmallVector<llvm::Constant*> elements;
   elements.reserve(refs.size());
-  const auto& data_layout = context.llvm_module().getDataLayout();
   for (auto [i, ref] : llvm::enumerate(refs)) {
     if (auto* constant = context.GetConstant(ref)) {
       auto* elem_type = GetElementType(llvm_type, i);
-      elements.push_back(PadToType(data_layout, constant, elem_type));
+      elements.push_back(PadToType(constant, elem_type));
     } else {
       return nullptr;
     }
@@ -233,28 +192,6 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::TupleValue inst)
       context, inst.elements_id, cast<llvm::StructType>(llvm_type));
 }
 
-// A constant pack value, such as a specific's pack of types, is laid out as its
-// pack type is.
-static auto EmitAsConstant(ConstantContext& context, SemIR::PackValue inst)
-    -> llvm::Constant* {
-  auto* llvm_type = context.GetType(inst.type_id);
-  // A compile-time pack of types or facets has no run-time content.
-  auto elements = context.sem_ir().inst_blocks().Get(inst.elements_id);
-  if (llvm::all_of(elements, [&](SemIR::InstId element_id) {
-        auto type_id = context.sem_ir().insts().Get(element_id).type_id();
-        return type_id == SemIR::TypeType::TypeId ||
-               context.sem_ir().types().Is<SemIR::FacetType>(type_id);
-      })) {
-    return llvm::Constant::getNullValue(llvm_type);
-  }
-  if (auto* array_type = dyn_cast<llvm::ArrayType>(llvm_type)) {
-    return EmitAggregateConstant<llvm::ConstantArray>(context, inst.elements_id,
-                                                      array_type);
-  }
-  return EmitAggregateConstant<llvm::ConstantStruct>(
-      context, inst.elements_id, cast<llvm::StructType>(llvm_type));
-}
-
 static auto EmitAsConstant(ConstantContext& context, SemIR::AddrOf inst)
     -> llvm::Constant* {
   // A constant reference expression is lowered as a pointer, so `AddrOf` is a
@@ -280,22 +217,6 @@ static auto EmitAsConstant(ConstantContext& context,
   }
   auto* aggr_type = context.GetType(
       context.sem_ir().insts().Get(inst.aggregate_id).type_id());
-
-  // An element access is a reference into its aggregate, but a
-  // `ClassElementAccess` on a constant class VALUE folds to the element's value
-  // constant (eval of a value-category base), and a further access into that
-  // folded constant -- the payload tuple of a constant `choice` alternative,
-  // `match (Opt(i32).None) { case .Some(v: i32) ... }` -- then finds a value
-  // representation where it needs an address. Address it the way function
-  // lowering addresses a value constant whose value representation is a
-  // pointer: the cached internal global of `FileContext::GetConstant`.
-  if (!aggr_addr->getType()->isPointerTy()) {
-    aggr_addr = context.GetValueConstantAddress(
-        context.sem_ir().constant_values().Get(inst.aggregate_id));
-    if (!aggr_addr) {
-      return nullptr;
-    }
-  }
 
   auto* i32_type = llvm::Type::getInt32Ty(context.llvm_context());
   // For now, we rely on the LLVM type's GEP indexes matching the SemIR
@@ -356,12 +277,6 @@ static auto EmitAsConstant(ConstantContext& context,
 
 static auto EmitAsConstant(ConstantContext& context,
                            SemIR::CppOverloadSetValue /*inst*/)
-    -> llvm::Constant* {
-  return context.GetLiteralAsValue();
-}
-
-static auto EmitAsConstant(ConstantContext& context,
-                           SemIR::OverloadSetValue /*inst*/)
     -> llvm::Constant* {
   return context.GetLiteralAsValue();
 }
@@ -440,17 +355,7 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::Temporary inst)
 
 static auto EmitAsConstant(ConstantContext& context,
                            SemIR::UninitializedValue inst) -> llvm::Constant* {
-  // Zeros, not poison: these constants reach memory through covering copies
-  // whose bytes are only PARTIALLY overwritten afterwards — a choice value
-  // template's payload region is memcpy'd whole and then a narrower
-  // alternative's element store covers a prefix of it. Poison filler taints
-  // the whole region when SROA promotes it to a scalar (partial defined bits
-  // do not rescue a partially-poison integer), which licensed the optimizer
-  // to replace a stored Failure payload with an unrelated value at any
-  // optimizing level (the question_generic_diff mixed-width miscompile). Zero
-  // bytes are defined under any partial overwrite; the cost is only lost
-  // UB-detection freedom for reads of genuinely uninitialized storage.
-  return llvm::Constant::getNullValue(context.GetType(inst.type_id));
+  return llvm::PoisonValue::get(context.GetType(inst.type_id));
 }
 
 static auto EmitAsConstant(ConstantContext& context, SemIR::VarStorage inst)

@@ -526,7 +526,7 @@
       "patterns": [
         {
           "comment": "An `impl` declaration (when `impl` does not precede another declaration keyword), scoping the type before `as` with `#type-body` and the interface after `as` with `#inheritance-body`.",
-          "begin": "\\b(impl)\\b(?!\\s*(?:adapt|alias|base|choice|class|constraint|export|fn|impl|import|interface|let|library|match_first|namespace|observe|package|require|union|var)\\b)",
+          "begin": "\\b(impl)\\b(?!\\s*(?:adapt|alias|base|choice|class|constraint|export|fn|impl|import|interface|let|library|match_first|namespace|observe|package|require|var)\\b)",
           "beginCaptures": {
             "1": { "name": "storage.type.carbon" }
           },
@@ -644,7 +644,7 @@
         },
         {
           "name": "storage.type.carbon",
-          "match": "\\b(adapt|alias|choice|class|constraint|fn|inline|interface|let|library|match_first|namespace|observe|require|union|var)\\b"
+          "match": "\\b(adapt|alias|choice|class|constraint|fn|inline|interface|let|library|match_first|namespace|observe|require|var)\\b"
         },
         {
           "comment": "`base` as an introducer (not `base class`).",
@@ -657,7 +657,7 @@
         },
         {
           "name": "storage.type.carbon",
-          "match": "\\b(impl)\\b(?!\\s*(adapt|alias|base|choice|class|constraint|export|fn|impl|import|interface|let|library|match_first|namespace|observe|package|require|union|var)\\b)"
+          "match": "\\b(impl)\\b(?!\\s*(adapt|alias|base|choice|class|constraint|export|fn|impl|import|interface|let|library|match_first|namespace|observe|package|require|var)\\b)"
         },
         {
           "comment": "`package` as an introducer (not `package.`).",
@@ -666,7 +666,7 @@
         },
         {
           "name": "storage.modifier.carbon",
-          "match": "\\b(abstract|const|eval|extend|extern|final|generic|musteval|overload|override|partial|private|protected|ref|runtime|static|template|unsafe|unused|val|virtual)\\b"
+          "match": "\\b(abstract|const|eval|extend|extern|final|generic|musteval|override|partial|private|protected|ref|runtime|static|template|unsafe|unused|val|virtual)\\b"
         },
         {
           "comment": "`default` as a modifier (not `default =>`).",
@@ -683,7 +683,7 @@
         },
         {
           "name": "storage.modifier.carbon",
-          "match": "\\b(impl)\\b(?=\\s*(adapt|alias|base|choice|class|constraint|export|fn|impl|import|interface|let|library|match_first|namespace|observe|package|require|union|var)\\b)"
+          "match": "\\b(impl)\\b(?=\\s*(adapt|alias|base|choice|class|constraint|export|fn|impl|import|interface|let|library|match_first|namespace|observe|package|require|var)\\b)"
         },
         {
           "name": "keyword.control.carbon",

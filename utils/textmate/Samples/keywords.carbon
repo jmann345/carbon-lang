@@ -16,7 +16,7 @@ default =>
 // --- introducer-keywords
 
 adapt alias choice class constraint fn import inline interface let library
-match_first namespace observe require union var
+match_first namespace observe require var
 base
 export
 impl
@@ -24,9 +24,8 @@ package
 
 // --- modifier-keywords
 
-abstract const eval extend extern final generic musteval overload override
-partial private protected ref runtime static template unsafe unused val
-virtual
+abstract const eval extend extern final generic musteval override partial
+private protected ref runtime static template unsafe unused val virtual
 base class
 default
 export import

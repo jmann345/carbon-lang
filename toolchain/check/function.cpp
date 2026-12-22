@@ -26,23 +26,12 @@
 
 namespace Carbon::Check {
 
-auto FindSelfPattern(Context& context,
-                     SemIR::InstBlockId implicit_param_patterns_id,
-                     SemIR::InstBlockId param_patterns_id) -> SemIR::InstId {
-  auto is_self_pattern = [&](auto param_id) {
-    return SemIR::IsSelfPattern(context.sem_ir(), param_id);
-  };
-  // `self` is the first explicit parameter. We also look in the implicit
-  // parameter list for error recovery: declaring `self` there is diagnosed (see
-  // `SelfInImplicitParamList`), but we still treat it as `self` afterwards.
+auto FindSelfPattern(Context& context, SemIR::InstBlockId param_patterns_id)
+    -> SemIR::InstId {
   auto param_patterns = context.inst_blocks().GetOrEmpty(param_patterns_id);
-  if (auto self_id = FindIfOrNone(param_patterns, is_self_pattern);
-      self_id.has_value()) {
-    return self_id;
-  }
-  auto implicit_param_patterns =
-      context.inst_blocks().GetOrEmpty(implicit_param_patterns_id);
-  return FindIfOrNone(implicit_param_patterns, is_self_pattern);
+  return FindIfOrNone(param_patterns, [&](auto param_id) {
+    return SemIR::IsSelfPattern(context.sem_ir(), param_id);
+  });
 }
 
 auto AddReturnPattern(Context& context, SemIR::LocId loc_id,
@@ -203,50 +192,10 @@ static auto MakeFunctionSignature(Context& context, SemIR::LocId loc_id,
   context.full_pattern_stack().EndExplicitParamList();
 
   if (args.return_form.form_inst_id.has_value()) {
-    CARBON_CHECK(!args.return_type_id.has_value(),
-                 "Pass either `return_form` or `return_type_id`, not both");
     insts.return_type_inst_id = args.return_form.type_component_inst_id;
     insts.return_form_inst_id = args.return_form.form_inst_id;
     insts.return_pattern_id =
         AddReturnPattern(context, loc_id, args.return_form);
-  } else if (args.return_type_id.has_value()) {
-    // Build the return form from a type here, inside the generic declaration
-    // region that `MakeGeneratedFunctionDecl` opens when `build_generic` is
-    // set. We always use an initializing form for now.
-    SemIR::InstId return_type_expr_id =
-        context.types().GetTypeInstId(args.return_type_id);
-    if (args.build_generic &&
-        context.types().GetConstantId(args.return_type_id).is_symbolic()) {
-      // The canonical type instruction carries an unattached symbolic
-      // constant, which `Function::GetDeclaredReturnType` cannot resolve
-      // through the function's specifics — a call through a specific would
-      // keep the symbolic return type. Re-add the instruction in the
-      // declaration region: its re-evaluation per specific substitutes its
-      // operands, and `BuildGenericDecl` attaches the constant to the
-      // function's own generic — the position a user-written return type
-      // expression occupies.
-      //
-      // Re-adding is only valid for instructions that merely COMPUTE a type.
-      // A `SymbolicBinding` canonical instruction is a binding DECLARATION:
-      // re-adding it raw here would declare the binding a second time instead
-      // of referencing it, so such a caller must build a `NameRef` to the
-      // existing binding instead. No current caller hits this — choice
-      // constructors, the only `build_generic` users, return the choice's
-      // class type, whose canonical instruction is a `ClassType`.
-      CARBON_CHECK(
-          !context.insts().Is<SemIR::SymbolicBinding>(return_type_expr_id),
-          "build_generic caller passed a return type whose canonical "
-          "instruction is a binding; re-adding it would duplicate the "
-          "binding declaration");
-      return_type_expr_id =
-          AddInst(context, SemIR::LocIdAndInst::RuntimeVerified(
-                               context.sem_ir(), loc_id,
-                               context.insts().Get(return_type_expr_id)));
-    }
-    auto return_form = ReturnExprAsForm(context, loc_id, return_type_expr_id);
-    insts.return_type_inst_id = return_form.type_component_inst_id;
-    insts.return_form_inst_id = return_form.form_inst_id;
-    insts.return_pattern_id = AddReturnPattern(context, loc_id, return_form);
   }
 
   auto match_results =
@@ -268,19 +217,11 @@ static auto MakeFunctionSignature(Context& context, SemIR::LocId loc_id,
 auto MakeGeneratedFunctionDecl(Context& context, SemIR::LocId loc_id,
                                const FunctionDeclArgs& args)
     -> std::pair<SemIR::InstId, SemIR::FunctionId> {
-  // A generic signature's symbolic instructions must attach to the function's
-  // own generic: bracket the signature with a generic declaration region, as a
-  // member function's introducer does (handle_function.cpp), closed by
-  // `BuildGenericDecl` over the finished declaration in `MakeFunctionDecl`.
-  if (args.build_generic) {
-    StartGenericDecl(context);
-  }
   auto insts = MakeFunctionSignature(context, loc_id, args);
 
   // Add the function declaration.
   auto [decl_id, function_id] = MakeFunctionDecl(
-      context, loc_id, insts.decl_block_id,
-      /*build_generic=*/args.build_generic,
+      context, loc_id, insts.decl_block_id, /*build_generic=*/false,
       /*is_definition=*/true,
       SemIR::Function{
           {
@@ -297,6 +238,7 @@ auto MakeGeneratedFunctionDecl(Context& context, SemIR::LocId loc_id,
               .non_owning_decl_id = SemIR::InstId::None,
               // Set by `MakeFunctionDecl`.
               .first_owning_decl_id = SemIR::InstId::None,
+              .return_specifier_node_id = Parse::NodeId::None,
           },
           {
               .call_param_patterns_id = insts.call_param_patterns_id,
@@ -316,30 +258,31 @@ auto CheckFunctionReturnTypeMatches(Context& context,
                                     const SemIR::Function& new_function,
                                     const SemIR::Function& prev_function,
                                     SemIR::SpecificId prev_specific_id,
-                                    bool diagnose,
-                                    SemIR::SpecificId new_specific_id,
-                                    bool* found_error) -> bool {
+                                    bool diagnose) -> bool {
   // TODO: Pass a specific ID for `prev_function` instead of substitutions and
   // use it here.
   auto new_return_type_id =
-      new_function.GetDeclaredReturnType(context.sem_ir(), new_specific_id);
+      new_function.GetDeclaredReturnType(context.sem_ir());
   auto prev_return_type_id =
       prev_function.GetDeclaredReturnType(context.sem_ir(), prev_specific_id);
   if (new_return_type_id == SemIR::ErrorInst::TypeId ||
       prev_return_type_id == SemIR::ErrorInst::TypeId) {
-    // In the errors-match mode, an error return type matches any return type,
-    // though not the absence of one.
-    if (found_error && new_return_type_id.has_value() &&
-        prev_return_type_id.has_value()) {
-      *found_error = true;
-      return true;
-    }
     return false;
   }
   if (!context.types().AreEqualAcrossDeclarations(new_return_type_id,
                                                   prev_return_type_id)) {
     if (new_function.name_id == SemIR::NameId::CppOperator &&
         !prev_return_type_id.has_value()) {
+      return true;
+    }
+    // Template types may not have enough information to compare successfully,
+    // so we fall back to syntax comparison between the decls for those.
+    auto prev_type_dep = context.constant_values().GetDependence(
+        context.types().GetConstantId(prev_return_type_id));
+    auto new_type_dep = context.constant_values().GetDependence(
+        context.types().GetConstantId(new_return_type_id));
+    if (prev_type_dep == SemIR::ConstantDependence::Template &&
+        new_type_dep == SemIR::ConstantDependence::Template) {
       return true;
     }
     if (!diagnose) {
@@ -361,13 +304,13 @@ auto CheckFunctionReturnTypeMatches(Context& context,
             : context.emitter().Build(new_function.latest_decl_id(),
                                       FunctionRedeclReturnTypeDiffersNoReturn);
     if (prev_return_type_id.has_value()) {
-      CARBON_DIAGNOSTIC_LABEL(FunctionRedeclReturnTypePrevious, Info,
+      CARBON_DIAGNOSTIC_LABEL(FunctionRedeclReturnTypePrevious,
                               "previously declared with return type {0}",
                               SemIR::TypeId);
       diag.Attach(prev_function.latest_decl_id(),
                   FunctionRedeclReturnTypePrevious, prev_return_type_id);
     } else {
-      CARBON_DIAGNOSTIC_LABEL(FunctionRedeclReturnTypePreviousNoReturn, Info,
+      CARBON_DIAGNOSTIC_LABEL(FunctionRedeclReturnTypePreviousNoReturn,
                               "previously declared with no return type");
       diag.Attach(prev_function.latest_decl_id(),
                   FunctionRedeclReturnTypePreviousNoReturn);
@@ -409,7 +352,7 @@ static auto CheckFunctionEvaluationModeMatches(
       "{0:=-1:not `eval`|=-2:not `musteval`|=1:`eval`|=2:`musteval`}",
       Diagnostics::IntAsSelect);
   CARBON_DIAGNOSTIC_LABEL(
-      FunctionRedeclEvaluationModePrevious, Info,
+      FunctionRedeclEvaluationModePrevious,
       "previously {0:<0:not |:}declared as "
       "{0:=-1:`eval`|=-2:`musteval`|=1:`eval`|=2:`musteval`}",
       Diagnostics::IntAsSelect);
@@ -423,23 +366,23 @@ static auto CheckFunctionEvaluationModeMatches(
   return false;
 }
 
-// `found_error` passes the errors-match mode through (see function.h).
 auto CheckFunctionTypeMatches(Context& context,
                               const SemIR::Function& new_function,
                               const SemIR::Function& prev_function,
                               SemIR::SpecificId prev_specific_id,
-                              bool check_syntax, bool diagnose,
-                              SemIR::SpecificId new_specific_id,
-                              bool* found_error) -> bool {
-  if (!CheckRedeclParamsMatch(context, DeclParams(new_function),
-                              DeclParams(prev_function), prev_specific_id,
-                              diagnose, check_syntax, new_specific_id,
-                              found_error)) {
+                              bool check_syntax, bool diagnose) -> bool {
+  auto new_entity = DeclParams(new_function);
+  auto prev_entity = DeclParams(prev_function);
+  if (!CheckRedeclParamsMatch(context, new_entity, prev_entity,
+                              prev_specific_id, diagnose, check_syntax)) {
     return false;
   }
   if (!CheckFunctionReturnTypeMatches(context, new_function, prev_function,
-                                      prev_specific_id, diagnose,
-                                      new_specific_id, found_error)) {
+                                      prev_specific_id, diagnose)) {
+    return false;
+  }
+  if (check_syntax && !CheckRedeclReturnSyntaxMatches(context, new_entity,
+                                                      prev_entity, diagnose)) {
     return false;
   }
   if (!CheckFunctionEvaluationModeMatches(context, new_function, prev_function,
@@ -453,7 +396,7 @@ auto CheckFunctionReturnPatternType(Context& context, SemIR::LocId loc_id,
                                     SemIR::InstId return_pattern_id,
                                     SemIR::SpecificId specific_id)
     -> SemIR::TypeId {
-  auto arg_type_id = SemIR::ExtractScrutineeType(
+  auto arg_type_id = SemIR::ExtractExpectedScrutineeType(
       context.sem_ir(), SemIR::GetTypeOfInstInSpecific(
                             context.sem_ir(), specific_id, return_pattern_id));
   auto init_repr = SemIR::InitRepr::ForType(context.sem_ir(), arg_type_id);
@@ -462,19 +405,19 @@ auto CheckFunctionReturnPatternType(Context& context, SemIR::LocId loc_id,
     // definition or call to this function.
     if (!RequireConcreteType(
             context, arg_type_id, SemIR::LocId(return_pattern_id),
-            [&](auto& builder) {
-              CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInFunctionReturnType,
-                                        "function returns incomplete type {0}",
-                                        SemIR::TypeId);
-              builder.Attach(loc_id, IncompleteTypeInFunctionReturnType,
-                             arg_type_id);
+            [&] {
+              CARBON_DIAGNOSTIC(IncompleteTypeInFunctionReturnType, Error,
+                                "function returns incomplete type {0}",
+                                SemIR::TypeId);
+              return context.emitter().Build(
+                  loc_id, IncompleteTypeInFunctionReturnType, arg_type_id);
             },
-            [&](auto& builder) {
-              CARBON_DIAGNOSTIC_CONTEXT(AbstractTypeInFunctionReturnType,
-                                        "function returns abstract type {0}",
-                                        SemIR::TypeId);
-              builder.Attach(loc_id, AbstractTypeInFunctionReturnType,
-                             arg_type_id);
+            [&] {
+              CARBON_DIAGNOSTIC(AbstractTypeInFunctionReturnType, Error,
+                                "function returns abstract type {0}",
+                                SemIR::TypeId);
+              return context.emitter().Build(
+                  loc_id, AbstractTypeInFunctionReturnType, arg_type_id);
             })) {
       return SemIR::ErrorInst::TypeId;
     }
@@ -525,13 +468,13 @@ auto CheckFunctionDefinitionSignature(Context& context,
     // The parameter types need to be complete.
     RequireCompleteType(
         context, context.insts().Get(param_ref_id).type_id(),
-        SemIR::LocId(param_ref_id), [&](auto& builder) {
-          CARBON_DIAGNOSTIC_CONTEXT(
-              IncompleteTypeInFunctionParam,
+        SemIR::LocId(param_ref_id), [&] {
+          CARBON_DIAGNOSTIC(
+              IncompleteTypeInFunctionParam, Error,
               "parameter has incomplete type {0} in function definition",
               TypeOfInstId);
-          builder.Attach(param_ref_id, IncompleteTypeInFunctionParam,
-                         param_ref_id);
+          return context.emitter().Build(
+              param_ref_id, IncompleteTypeInFunctionParam, param_ref_id);
         });
   }
 
@@ -785,10 +728,6 @@ static auto CheckDefaults(Context& context, SemIR::Function& function)
 
     // A count of the number of patterns on this level that have defaults.
     int32_t default_count = 0;
-
-    // A count of the patterns at the end of this level
-    // that have defaults, after its last pattern without one.
-    int32_t trailing_default_count = 0;
   };
 
   llvm::SmallVector<PatternLevelState> level_state_stack;
@@ -826,13 +765,6 @@ static auto CheckDefaults(Context& context, SemIR::Function& function)
                 wrapper_binding_pattern.subpattern_id);
             break;
           }
-          // A pack expansion pattern's operand is its element.
-          case CARBON_KIND(
-              SemIR::PackExpansionPattern pack_expansion_pattern): {
-            state->pattern_work_list.push_back(
-                pack_expansion_pattern.subpattern_id);
-            break;
-          }
           case CARBON_KIND(SemIR::TuplePattern tuple_pattern): {
             auto elements =
                 context.inst_blocks().Get(tuple_pattern.elements_id);
@@ -853,9 +785,6 @@ static auto CheckDefaults(Context& context, SemIR::Function& function)
       }
       // Finished processing this subpattern, detect a missing default if
       // required.
-      state->trailing_default_count = state->current_pattern_has_default
-                                          ? state->trailing_default_count + 1
-                                          : 0;
       if (state->current_pattern_has_default &&
           !state->first_pattern_with_default.has_value()) {
         state->first_pattern_with_default = state->current_id;
@@ -869,12 +798,12 @@ static auto CheckDefaults(Context& context, SemIR::Function& function)
     if (!state->patterns_missing_defaults.empty()) {
       CARBON_DIAGNOSTIC(RequiredPatternDefaultValueMissing, Error,
                         "this pattern is missing a required default value");
-      CARBON_DIAGNOSTIC_LABEL(RequiredPatternDefaultValueFirstDefault, Info,
+      CARBON_DIAGNOSTIC_LABEL(RequiredPatternDefaultValueFirstDefault,
                               "all patterns to the right of this first pattern "
                               "with a default value must also specify a "
                               "default value");
       CARBON_DIAGNOSTIC_LABEL(
-          RequiredPatternDefaultValueMissingAdditional, Primary,
+          RequiredPatternDefaultValueMissingAdditional,
           "this pattern is also missing a required default value");
       auto inst_ref = llvm::ArrayRef(state->patterns_missing_defaults);
       auto builder = context.emitter().Build(
@@ -888,13 +817,8 @@ static auto CheckDefaults(Context& context, SemIR::Function& function)
     }
 
     // Extract the count from the level we just completed, overwriting any
-    // nested level value extracted previously. A level
-    // with a diagnosed missing default counts only its trailing defaults, so
-    // that a caller's arity check never admits a call that omits an argument
-    // for a parameter with no default value.
-    default_count = state->patterns_missing_defaults.empty()
-                        ? state->default_count
-                        : state->trailing_default_count;
+    // nested level value extracted previously.
+    default_count = level_state_stack.back().default_count;
     level_state_stack.pop_back();
   }
 
@@ -938,6 +862,12 @@ auto CheckFunctionReturnOnFinish(Context& context, Parse::NodeId node_id,
           "missing `return` at end of function with declared return type");
       context.emitter().Emit(LocIdForDiagnostics::TokenOnly(node_id),
                              MissingReturnStatement);
+      // Still terminate the block, returning an error, so that later
+      // processing such as compile-time evaluation of the function doesn't
+      // fall off the end of the body.
+      AddReturnInstWithCleanups(context, node_id,
+                                {.expr_id = SemIR::ErrorInst::InstId,
+                                 .dest_id = SemIR::InstId::None});
     } else {
       AddReturnInstWithCleanups(context, node_id);
     }

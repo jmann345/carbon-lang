@@ -332,9 +332,7 @@ auto HandleParseNode(Context& context, Parse::InterfaceDefinitionId node_id)
             context, node_id, interface_info.associated_entities_id);
       case SemIR::CoreInterface::AddAssignWith:
       case SemIR::CoreInterface::AddWith:
-      case SemIR::CoreInterface::AssignWith:
       case SemIR::CoreInterface::Copy:
-      case SemIR::CoreInterface::CppContiguousRange:
       case SemIR::CoreInterface::CppRangeForIterate:
       case SemIR::CoreInterface::CppUnsafeDeref:
       case SemIR::CoreInterface::Dec:
@@ -353,8 +351,7 @@ auto HandleParseNode(Context& context, Parse::InterfaceDefinitionId node_id)
       case SemIR::CoreInterface::OrderedWith:
       case SemIR::CoreInterface::SubAssignWith:
       case SemIR::CoreInterface::SubWith:
-      case SemIR::CoreInterface::Swap:
-      case SemIR::CoreInterface::UnformedInit:
+      case SemIR::CoreInterface::TrivialDestroyImpl:
       case SemIR::CoreInterface::Unknown:
         // TODO: validate other core interfaces
         return true;

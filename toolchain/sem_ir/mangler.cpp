@@ -14,9 +14,7 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/sem_ir/entry_point.h"
 #include "toolchain/sem_ir/ids.h"
-#include "toolchain/sem_ir/inst_categories.h"
 #include "toolchain/sem_ir/name_scope.h"
-#include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/pattern.h"
 #include "toolchain/sem_ir/specific_interface.h"
 #include "toolchain/sem_ir/specific_named_constraint.h"
@@ -214,21 +212,6 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
 
   if (function.name_id.has_value()) {
     MangleNameId(os, function.name_id);
-    if (function.overload_index >= 0) {
-      // Members of an `overload fn` set share a name; distinguish them by
-      // their position in the set. The index is declaration order in
-      // the api file and is mirrored on import, so it is the same in every
-      // file that reaches the member; no fingerprint is involved. A set
-      // declared in this file must agree with the stored index.
-      if (function.overload_set_id.has_value()) {
-        CARBON_CHECK(SemIR::GetOverloadMemberIndex(
-                         sem_ir(),
-                         sem_ir().overload_sets().Get(function.overload_set_id),
-                         function_id) == function.overload_index,
-                     "Overload member index disagrees with its set");
-      }
-      os << ":overload" << function.overload_index;
-    }
   } else {
     os << "fn";
   }
@@ -237,8 +220,15 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
   // For a special function, add a marker to disambiguate.
   switch (function.special_function_kind) {
     case SemIR::Function::SpecialFunctionKind::None:
-    case SemIR::Function::SpecialFunctionKind::CppThunk:
       break;
+
+    case SemIR::Function::SpecialFunctionKind::CppThunk: {
+      os << ":cpp_thunk";
+      CARBON_CHECK(!specific_id.has_value(),
+                   "C++ thunk should not itself be generic");
+      specific_id = sem_ir().thunks().Get(function.cpp_thunk_id()).specific_id;
+      break;
+    }
 
     case SemIR::Function::SpecialFunctionKind::Generated: {
       os << ".";
@@ -401,18 +391,6 @@ auto Mangler::MangleVTable(const SemIR::Class& class_info,
 
   MangleSpecificId(os, specific_id);
 
-  return os.TakeStr();
-}
-
-auto Mangler::MangleSpecificId(SemIR::SpecificId specific_id) -> std::string {
-  RawStringOstream os;
-  MangleSpecificId(os, specific_id);
-  return os.TakeStr();
-}
-
-auto Mangler::MangleInstFingerprint(SemIR::InstId inst_id) -> std::string {
-  RawStringOstream os;
-  MangleFingerprint(os, &sem_ir(), inst_id);
   return os.TakeStr();
 }
 

@@ -5,7 +5,6 @@
 #include <optional>
 #include <utility>
 
-#include "llvm/ADT/STLExtras.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
@@ -29,13 +28,10 @@
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/entry_point.h"
-#include "toolchain/sem_ir/file.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
-#include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/pattern.h"
-#include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Check {
@@ -105,21 +101,18 @@ auto HandleParseNode(Context& context, Parse::ReturnFormId node_id) -> bool {
 
 // Diagnoses issues with the modifiers, removing modifiers that shouldn't be
 // present.
-static auto DiagnoseModifiers(Context& context,
-                              Parse::AnyFunctionDeclId node_id,
-                              DeclIntroducerState& introducer,
-                              bool is_definition,
-                              SemIR::NameScopeId parent_scope_id,
-                              SemIR::InstId parent_scope_inst_id,
-                              std::optional<SemIR::Inst> parent_scope_inst,
-                              SemIR::InstId self_param_id) -> void {
+static auto DiagnoseModifiers(
+    Context& context, Parse::AnyFunctionDeclId node_id,
+    DeclIntroducerState& introducer, bool is_definition,
+    SemIR::NameScopeId parent_scope_id, SemIR::InstId parent_scope_inst_id,
+    std::optional<SemIR::Inst> parent_scope_inst, SemIR::InstId self_param_id,
+    bool has_misplaced_self) -> void {
   CheckAccessModifiersOnDecl(context, introducer, parent_scope_inst);
   LimitModifiersOnDecl(
       context, introducer,
       KeywordModifierSet::Access | KeywordModifierSet::Extern |
           KeywordModifierSet::Export | KeywordModifierSet::Method |
-          KeywordModifierSet::Interface | KeywordModifierSet::Evaluation |
-          KeywordModifierSet::Overload);
+          KeywordModifierSet::Interface | KeywordModifierSet::Evaluation);
   RestrictExternModifierOnDecl(context, introducer, parent_scope_inst,
                                is_definition);
   CheckMethodModifiersOnFunction(context, introducer, parent_scope_inst_id,
@@ -131,8 +124,11 @@ static auto DiagnoseModifiers(Context& context,
 
   if (!self_param_id.has_value() &&
       introducer.modifier_set.HasAnyOf(KeywordModifierSet::Method)) {
-    CARBON_DIAGNOSTIC(VirtualWithoutSelf, Error, "virtual class function");
-    context.emitter().Emit(node_id, VirtualWithoutSelf);
+    // A `self` in the wrong parameter list has already been diagnosed.
+    if (!has_misplaced_self) {
+      CARBON_DIAGNOSTIC(VirtualWithoutSelf, Error, "virtual class function");
+      context.emitter().Emit(node_id, VirtualWithoutSelf);
+    }
     introducer.modifier_set.Remove(KeywordModifierSet::Method);
   }
 }
@@ -170,405 +166,6 @@ static auto GetInterfaceModifier(const KeywordModifierSet& modifier_set)
       .Default(None);
 }
 
-// Tries to merge new_function into the `overload fn` set MEMBER
-// prev_function_id. Since new_function won't have a definition even if one is
-// upcoming, set is_definition to indicate the planned result.
-//
-// This mirrors `TryMergeRedecl<SemIR::Function>`'s body (merge.cpp:
-// `CheckFunctionTypeMatches` → `DiagnoseIfInvalidRedecl` → `MergeDefinition`)
-// for a set member merged against a SPECIFIC member, not the name's prev inst.
-// The template derives its previous entity from `name_context.prev_inst_id()`
-// and its import IR from an `ImportRefLoaded` prev inst; a set member needs the
-// member's own function id, the member's own import IR id and, for a member the
-// API file redeclared, the API file's declaration facts (`prev_decl_override`)
-// — so it is called only from `TryMergeIntoOverloadSet`. A plain function goes
-// through the template.
-//
-// The name's scope entry is never replaced: a member of an `overload fn` set
-// is reached through the set value, never through the name, so the entry stays
-// the set value (the template's `ReplacePrevInstForMerge` step is absent).
-//
-// The redeclaration rules are applied to the previous declaration's facts:
-// `prev_function`'s own, unless `prev_decl_override` carries them. A member
-// of an imported `overload fn` set that the API file redeclared is localized
-// here from the set's library, so whatever the API file did to it (defined it
-// inline, in particular) is visible only in the API IR; the caller passes
-// those facts, and the rules then see the API file's declaration, as they do
-// for a plain function.
-//
-// If merging is successful, returns true and may update the previous function.
-// Otherwise, returns false. Prints a diagnostic when appropriate.
-static auto MergeOverloadMemberRedecl(
-    Context& context, Parse::AnyFunctionDeclId node_id,
-    SemIR::Function& new_function, bool new_is_definition,
-    SemIR::FunctionId prev_function_id, SemIR::ImportIRId prev_import_ir_id,
-    std::optional<RedeclInfo> prev_decl_override) -> bool {
-  auto& prev_function = context.functions().Get(prev_function_id);
-
-  if (!CheckFunctionTypeMatches(context, new_function, prev_function)) {
-    return false;
-  }
-
-  RedeclInfo prev_decl =
-      prev_decl_override
-          ? *prev_decl_override
-          : RedeclInfo(prev_function,
-                       SemIR::LocId(prev_function.latest_decl_id()),
-                       prev_function.has_definition_started());
-  DiagnoseIfInvalidRedecl(context, Lex::TokenKind::Fn, prev_function.name_id,
-                          RedeclInfo(new_function, node_id, new_is_definition),
-                          prev_decl, prev_import_ir_id);
-  if (new_is_definition && prev_decl.is_definition) {
-    return false;
-  }
-
-  if (!prev_function.first_owning_decl_id.has_value()) {
-    prev_function.first_owning_decl_id = new_function.first_owning_decl_id;
-  }
-  if (new_is_definition) {
-    // Track the signature from the definition, so that IDs in the body
-    // match IDs in the signature.
-    prev_function.MergeDefinition(new_function);
-  }
-  return true;
-}
-
-// Diagnoses a declaration of `name_id` that disagrees with a previous
-// declaration on whether it carries the `overload` marker: the marker must be
-// on every declaration of the name or on none
-// (docs/design/functions_overloading.md, "The `overload` modifier").
-static auto DiagnoseOverloadMarkerMismatch(Context& context,
-                                           Parse::AnyFunctionDeclId node_id,
-                                           SemIR::NameId name_id,
-                                           SemIR::LocId prev_loc_id) -> void {
-  CARBON_DIAGNOSTIC(
-      OverloadMarkerMismatch, Error,
-      "`overload` must appear on every declaration of `{0}` or on none",
-      SemIR::NameId);
-  CARBON_DIAGNOSTIC_LABEL(OverloadMarkerPrevious, Info,
-                          "previous declaration of `{0}` here", SemIR::NameId);
-  context.emitter()
-      .Build(node_id, OverloadMarkerMismatch, name_id)
-      .Attach(prev_loc_id, OverloadMarkerPrevious, name_id)
-      .Emit();
-}
-
-namespace {
-// Where the members of an `overload fn` set reached through an import were
-// previously declared, which selects the api/impl or cross-library rules of
-// `DiagnoseIfInvalidRedecl` per member.
-struct ImportedOverloadSetSource {
-  // The previous declaration of one member.
-  struct Member {
-    // The IR that previously declared the member.
-    SemIR::ImportIRId import_ir_id;
-    // When that is the API file (`ApiForImpl`) and the API file redeclared a
-    // member of a set it imported: the API IR's `Function` for the member,
-    // whose state is what the API file declared. Null otherwise.
-    const SemIR::Function* api_function = nullptr;
-  };
-
-  // Returns the previous declaration of member `index`.
-  auto GetMember(size_t index) const -> Member {
-    if (api_overload_set) {
-      CARBON_CHECK(index < api_overload_set->member_decl_ids.size());
-      const auto& api_function = api_ir->functions().Get(
-          api_ir->insts()
-              .GetAs<SemIR::FunctionDecl>(
-                  api_overload_set->member_decl_ids[index])
-              .function_id);
-      if (api_function.first_owning_decl_id.has_value()) {
-        return {.import_ir_id = SemIR::ImportIRId::ApiForImpl,
-                .api_function = &api_function};
-      }
-    }
-    return {.import_ir_id = canonical_ir_id};
-  }
-
-  // The IR that declares the set: the canonical import of the set value.
-  SemIR::ImportIRId canonical_ir_id;
-  // In an implementation file whose API file imported the set from another
-  // library: the API file's IR and its localized copy of the set, so that a
-  // member the API file redeclared — an owning `extern overload fn` declaration
-  // — is treated as previously declared by the API file rather than by the
-  // set's library. Null otherwise.
-  const SemIR::File* api_ir = nullptr;
-  const SemIR::OverloadSet* api_overload_set = nullptr;
-};
-}  // namespace
-
-// Returns the previous-declaration facts of a member of an imported
-// `overload fn` set that the API file redeclared (an owning
-// `extern overload fn`), for `DiagnoseIfInvalidRedecl`'s api/impl rules:
-// whether the API file defined the member, and its latest API declaration for
-// the note. The member's local `Function` cannot supply them: it was localized
-// from the set's library, whose declaration has no body. The API file's own
-// redeclaration names no `extern library` (it is the owner), so that field is
-// `None`, as for a plain function's owning declaration; the set library's value
-// carried on the API `Function` lives in the API IR's string store.
-static auto MakeApiMemberRedeclInfo(Context& context,
-                                    const SemIR::Function& api_function)
-    -> RedeclInfo {
-  RedeclInfo prev_decl(
-      api_function,
-      SemIR::LocId(context.import_ir_insts().Add(SemIR::ImportIRInst(
-          SemIR::ImportIRId::ApiForImpl, api_function.latest_decl_id()))),
-      api_function.has_definition_started());
-  prev_decl.extern_library_id = SemIR::LibraryNameId::None;
-  return prev_decl;
-}
-
-// Returns where the members of the imported `overload fn` set named by
-// `prev_id` (an `ImportRefLoaded`) were previously declared; `canonical_ir_id`
-// is the IR that declares the set. In an implementation file the import ref
-// comes from the API file; when the API file itself imported the set from
-// another library, its own redeclarations of members are not in name lookup
-// (the entry stays the set value), so they are found through the API IR's
-// localized set: the member at the same index whose API `Function` has an
-// owning declaration. A set the API file never loaded has no such members.
-static auto GetImportedOverloadSetSource(Context& context,
-                                         SemIR::InstId prev_id,
-                                         SemIR::ImportIRId canonical_ir_id)
-    -> ImportedOverloadSetSource {
-  ImportedOverloadSetSource source = {.canonical_ir_id = canonical_ir_id};
-  if (canonical_ir_id == SemIR::ImportIRId::ApiForImpl) {
-    return source;
-  }
-  auto import_ir_inst = context.import_ir_insts().Get(
-      context.insts().GetAs<SemIR::ImportRefLoaded>(prev_id).import_ir_inst_id);
-  if (import_ir_inst.ir_id() != SemIR::ImportIRId::ApiForImpl) {
-    return source;
-  }
-  const auto* api_ir =
-      context.import_irs().Get(SemIR::ImportIRId::ApiForImpl).sem_ir;
-  auto api_const_id = api_ir->constant_values().Get(import_ir_inst.inst_id());
-  if (!api_const_id.has_value() || !api_const_id.is_constant()) {
-    return source;
-  }
-  if (auto api_set_value = api_ir->insts().TryGetAs<SemIR::OverloadSetValue>(
-          api_ir->constant_values().GetInstId(api_const_id))) {
-    source.api_ir = api_ir;
-    source.api_overload_set =
-        &api_ir->overload_sets().Get(api_set_value->overload_set_id);
-  }
-  return source;
-}
-
-// Handles a function declaration whose name resolves to an `overload fn` set
-// (docs/design/functions_overloading.md, "New member versus redeclaration").
-// Member identity is parameter-type equality: the first type-equal member is
-// the one being redeclared and is merged into through the ordinary
-// redeclaration path. Otherwise, for a set declared in this file, the
-// declaration is a new member, recorded by setting
-// `function_info.overload_set_id` (the caller appends the declaration once the
-// function exists); for a set reached through an import (`import_source` has a
-// value: the API file seen from its implementation file, or an importing
-// library), the set is closed and the declaration is diagnosed: implementation
-// files may only define members, and no library may add to another's set
-// (docs/design/functions_overloading.md, "Closed, same-library sets").
-static auto TryMergeIntoOverloadSet(
-    Context& context, Parse::AnyFunctionDeclId node_id,
-    const DeclNameStack::NameContext& name_context, bool is_overload,
-    SemIR::OverloadSetId overload_set_id, SemIR::FunctionDecl& function_decl,
-    SemIR::Function& function_info, bool is_definition,
-    std::optional<ImportedOverloadSetSource> import_source) -> void {
-  const auto& overload_set = context.overload_sets().Get(overload_set_id);
-  CARBON_CHECK(!overload_set.member_decl_ids.empty());
-  auto first_member_decl_id = overload_set.member_decl_ids.front();
-
-  if (!is_overload) {
-    // Diagnose once, then recover as if the marker were present so that a
-    // definition still merges into its member and calls still resolve.
-    DiagnoseOverloadMarkerMismatch(context, node_id, name_context.name_id,
-                                   SemIR::LocId(first_member_decl_id));
-  }
-
-  DeclParams new_params(function_info);
-  for (auto [index, member_decl_id] :
-       llvm::enumerate(overload_set.member_decl_ids)) {
-    auto member_function_id =
-        context.insts().GetAs<SemIR::FunctionDecl>(member_decl_id).function_id;
-    const auto& member_function = context.functions().Get(member_function_id);
-    if (!CheckOverloadMemberParamsMatch(context, new_params,
-                                        DeclParams(member_function))) {
-      continue;
-    }
-    // This is a redeclaration of `member_function`. The ordinary path
-    // diagnoses differing binding names, return types, and redefinitions, and
-    // for an imported member applies the api/impl and cross-library rules
-    // (incl. the `extern` ownership rules) according to where THIS member was
-    // previously declared, to THAT declaration's facts: a member the API file
-    // redeclared is judged against the API file's declaration, not against the
-    // local member localized from the set's library. The name's scope entry is
-    // never replaced: the member is reached through the set.
-    auto prev_import_ir_id = SemIR::ImportIRId::None;
-    std::optional<RedeclInfo> prev_decl_override;
-    if (import_source) {
-      auto member_source = import_source->GetMember(index);
-      prev_import_ir_id = member_source.import_ir_id;
-      if (member_source.api_function) {
-        prev_decl_override =
-            MakeApiMemberRedeclInfo(context, *member_source.api_function);
-      }
-    }
-    if (MergeOverloadMemberRedecl(context, node_id, function_info,
-                                  is_definition, member_function_id,
-                                  prev_import_ir_id, prev_decl_override)) {
-      function_decl.function_id = member_function_id;
-      function_decl.type_id = context.insts().Get(member_decl_id).type_id();
-    }
-    return;
-  }
-
-  if (import_source) {
-    // No type-equal member of an imported set: the set is closed. The
-    // declaration continues as a plain function that is not added to name
-    // lookup, so nothing cascades.
-    CARBON_DIAGNOSTIC(OverloadSetFrozen, Error,
-                      "overload set `{0}` is closed; new members may only be "
-                      "declared in the API file of its library",
-                      SemIR::NameId);
-    CARBON_DIAGNOSTIC_LABEL(OverloadSetDeclaredHere, Info,
-                            "overload set declared here");
-    context.emitter()
-        .Build(node_id, OverloadSetFrozen, name_context.name_id)
-        .Attach(SemIR::LocId(first_member_decl_id), OverloadSetDeclaredHere)
-        .Emit();
-    return;
-  }
-
-  // No type-equal member: this declaration is a new member.
-  const auto& first_member_function = context.functions().Get(
-      context.insts()
-          .GetAs<SemIR::FunctionDecl>(first_member_decl_id)
-          .function_id);
-  if (function_info.self_param_id.has_value() !=
-      first_member_function.self_param_id.has_value()) {
-    // Gate (x) of docs/design/functions_overloading.md, "0.1 limits".
-    context.TODO(node_id, "`overload fn` members that disagree on `self`");
-  } else if (function_info.self_param_id.has_value()) {
-    // Members distinguished only by their `self` pattern (`self` vs `ref self`)
-    // are not supported; the explicit parameters after `self` decide.
-    for (auto member_decl_id : overload_set.member_decl_ids) {
-      const auto& member_function = context.functions().Get(
-          context.insts()
-              .GetAs<SemIR::FunctionDecl>(member_decl_id)
-              .function_id);
-      if (CheckRedeclExplicitParamsAfterSelfMatch(
-              context, new_params, DeclParams(member_function))) {
-        context.TODO(node_id,
-                     "`overload fn` members distinguished only by `self`");
-        break;
-      }
-    }
-  }
-  function_info.overload_set_id = overload_set_id;
-  // The caller appends the declaration once the function exists, so the new
-  // member's index is the current size.
-  function_info.overload_index =
-      static_cast<int32_t>(overload_set.member_decl_ids.size());
-}
-
-// The `overload fn` set half of redeclaration handling, run BEFORE upstream's
-// `TryMergeRedecl<SemIR::Function>`. Returns true when this declaration was
-// handled here (merged into a set member, recorded as a new member, or
-// diagnosed), so the caller skips the template; false hands the declaration to
-// the template unchanged. The poisoned-name check is the template's. In order:
-//   (1) the previous inst is an `overload fn` set declared in this file;
-//   (2) the previous inst is an import ref whose import-IR inst is a set —
-//       the import resolver localized it whole, so its constant is the local
-//       set value, or `ErrorInst` when a member could not be localized
-//       (already diagnosed: nothing is said);
-//   (3) a marked declaration against a previous inst that resolves to a plain
-//       FUNCTION (the marker must be on every declaration or none);
-//   (4) otherwise the template decides — including a previous inst that is
-//       not a function at all, which it diagnoses as a duplicate name.
-static auto TryMergeOverloadDecl(Context& context,
-                                 Parse::AnyFunctionDeclId node_id,
-                                 const DeclNameStack::NameContext& name_context,
-                                 bool is_overload,
-                                 SemIR::FunctionDecl& function_decl,
-                                 SemIR::Function& function_info,
-                                 bool is_definition) -> bool {
-  // A poisoned name has no previous instruction to merge into (and
-  // `prev_inst_id()` is a fatal error for it); upstream's `TryMergeRedecl`
-  // diagnoses the poisoning.
-  if (name_context.state == DeclNameStack::NameContext::State::Poisoned) {
-    return false;
-  }
-  auto prev_id = name_context.prev_inst_id();
-  if (!prev_id.has_value()) {
-    return false;
-  }
-
-  // (1) A previous declaration that is an `overload fn` set declared in this
-  // file.
-  if (auto overload_set_value =
-          context.insts().TryGetAs<SemIR::OverloadSetValue>(prev_id)) {
-    TryMergeIntoOverloadSet(context, node_id, name_context, is_overload,
-                            overload_set_value->overload_set_id, function_decl,
-                            function_info, is_definition,
-                            /*import_source=*/std::nullopt);
-    return true;
-  }
-
-  bool prev_is_function = false;
-  CARBON_KIND_SWITCH(context.insts().Get(prev_id)) {
-    case SemIR::AssociatedEntity::Kind:
-    case SemIR::FunctionDecl::Kind: {
-      // A function, in an interface definition scope or elsewhere.
-      prev_is_function = true;
-      break;
-    }
-    case SemIR::ImportRefLoaded::Kind: {
-      auto import_ir_inst = GetCanonicalImportIRInst(context, prev_id);
-      const auto* import_ir =
-          context.import_irs().Get(import_ir_inst.ir_id()).sem_ir;
-
-      // (2) An `overload fn` set reached through an import (not through an
-      // alias, which is a name conflict like any other).
-      if (import_ir->insts().Is<SemIR::OverloadSetValue>(
-              import_ir_inst.inst_id())) {
-        auto const_inst_id =
-            context.constant_values().GetConstantInstId(prev_id);
-        auto overload_set_value =
-            const_inst_id.has_value()
-                ? context.insts().TryGetAs<SemIR::OverloadSetValue>(
-                      const_inst_id)
-                : std::nullopt;
-        if (overload_set_value) {
-          TryMergeIntoOverloadSet(
-              context, node_id, name_context, is_overload,
-              overload_set_value->overload_set_id, function_decl, function_info,
-              is_definition,
-              GetImportedOverloadSetSource(context, prev_id,
-                                           import_ir_inst.ir_id()));
-        }
-        return true;
-      }
-
-      // Verify the decl so that things like aliases are name conflicts.
-      prev_is_function =
-          import_ir->insts().Is<SemIR::FunctionDecl>(import_ir_inst.inst_id());
-      break;
-    }
-    default:
-      break;
-  }
-
-  // (3) a marked declaration against a plain function. Diagnose and do not
-  // merge; the declaration gets its own function and is not added to name
-  // lookup, so no redeclaration diagnostics are emitted on top.
-  if (prev_is_function && is_overload) {
-    DiagnoseOverloadMarkerMismatch(context, node_id, name_context.name_id,
-                                   SemIR::LocId(prev_id));
-    return true;
-  }
-
-  // (4) The template's business: a plain redeclaration, or a duplicate name.
-  return false;
-}
-
 // Adds the declaration to name lookup when appropriate.
 static auto MaybeAddToNameLookup(Context& context,
                                  const DeclNameStack::NameContext& name_context,
@@ -589,25 +186,6 @@ static auto MaybeAddToNameLookup(Context& context,
                 parent_scope_id)) {
       lookup_result_id =
           BuildAssociatedEntity(context, interface_decl->interface_id, decl_id);
-    } else if (auto constraint_decl =
-                   context.name_scopes()
-                       .TryGetInstAs<SemIR::NamedConstraintWithSelfDecl>(
-                           parent_scope_id)) {
-      // At named-constraint scope, a function declaration is a structural
-      // member requirement, which only a `template constraint` can carry
-      // (docs/design/generics/template_constraints.md, "Member requirements").
-      // The requirement itself is collected at the constraint's `}`; the
-      // declaration is added to name lookup either way so that later uses do
-      // not cascade.
-      if (!context.named_constraints()
-               .Get(constraint_decl->named_constraint_id)
-               .is_template) {
-        CARBON_DIAGNOSTIC(FunctionInNonTemplateConstraint, Error,
-                          "function declaration in a non-`template` "
-                          "`constraint`; use `template constraint` to declare "
-                          "a structural requirement");
-        context.emitter().Emit(decl_id, FunctionInNonTemplateConstraint);
-      }
     }
   }
 
@@ -661,7 +239,7 @@ static auto IsValidEntryPointParamList(Context& context, Parse::NodeId node_id,
 
     auto param_type_inst_id = context.types()
                                   .GetAs<SemIR::PatternType>(type_id)
-                                  .scrutinee_type_inst_id;
+                                  .expected_type_inst_id;
     switch (index) {
       case 0: {
         // `argc` should be a 32-bit integer.
@@ -690,40 +268,6 @@ static auto IsValidEntryPointParamList(Context& context, Parse::NodeId node_id,
   return true;
 }
 
-// Returns whether the given type is a `Core.Result(T, E)` specific whose
-// success type `T` is exactly `()` or `i32` — the two `Result` entry-point
-// shapes (docs/design/error_handling.md, "The program entry point"); `E` is
-// unconstrained. `T` is matched by `TypeId` equality like the plain `-> i32`
-// shape, so an adapter over `i32` is rejected in both positions alike. Lowering
-// gives such a `Run` the C ABI `i32 main()` and derives the exit code from the
-// returned alternative (toolchain/lower/handle.cpp).
-static auto IsEntryPointResultReturnType(Context& context,
-                                         Parse::NodeId node_id,
-                                         SemIR::TypeId return_type_id) -> bool {
-  auto class_type = context.types().TryGetAs<SemIR::ClassType>(return_type_id);
-  if (!class_type) {
-    return false;
-  }
-  auto type_info =
-      SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *class_type);
-  if (type_info.kind != SemIR::RecognizedTypeInfo::Result) {
-    return false;
-  }
-  auto args = context.inst_blocks().GetOrEmpty(type_info.args_id);
-  if (args.size() != 2) {
-    return false;
-  }
-  auto success_inst_id = args[0];
-  if (auto facet =
-          context.insts().TryGetAs<SemIR::FacetValue>(success_inst_id)) {
-    success_inst_id = facet->type_inst_id;
-  }
-  auto success_type_id =
-      context.types().GetTypeIdForTypeInstId(success_inst_id);
-  return success_type_id == GetTupleType(context, {}) ||
-         IsI32(context, node_id, success_type_id);
-}
-
 // Returns whether the given return type is valid for the entry point
 // function `Main.Run`.
 static auto IsValidEntryPointReturnType(Context& context, Parse::NodeId node_id,
@@ -739,11 +283,6 @@ static auto IsValidEntryPointReturnType(Context& context, Parse::NodeId node_id,
 
   if (IsI32(context, node_id, return_type_id)) {
     // Explicit return type of `i32` or an adapter for it is OK.
-    return true;
-  }
-
-  // `Core.Result((), E)` and `Core.Result(i32, E)` are OK.
-  if (IsEntryPointResultReturnType(context, node_id, return_type_id)) {
     return true;
   }
 
@@ -777,9 +316,7 @@ static auto ValidateForEntryPoint(Context& context,
                  function_info.GetDeclaredReturnType(context.sem_ir()))) {
     CARBON_DIAGNOSTIC(InvalidMainRunReturnType, Error,
                       "invalid return type for `Main.Run` function; expected "
-                      "`fn (...)`, `fn (...) -> i32`, "
-                      "`fn (...) -> Core.Result((), E)`, or "
-                      "`fn (...) -> Core.Result(i32, E)`");
+                      "`fn (...)` or `fn (...) -> i32`");
     context.emitter().Emit(node_id, InvalidMainRunReturnType);
   }
 }
@@ -909,97 +446,6 @@ static auto CheckDeducedReturnTypeAllowed(
   return true;
 }
 
-// Gates (ix) and (xiii) of docs/design/functions_overloading.md, "0.1 limits":
-// returns whether `parent_scope_id` is an interface or an `impl` body, where an
-// `overload fn` set is not supported in 0.1, diagnosing the gate if so.
-static auto DiagnoseOverloadInInterfaceOrImpl(
-    Context& context, Parse::AnyFunctionDeclId node_id,
-    SemIR::NameScopeId parent_scope_id) -> bool {
-  if (context.name_scopes().InstIs<SemIR::InterfaceWithSelfDecl>(
-          parent_scope_id)) {
-    context.TODO(node_id, "`overload fn` in an interface");
-    return true;
-  }
-  if (context.name_scopes().InstIs<SemIR::ImplDecl>(parent_scope_id)) {
-    context.TODO(node_id, "`overload fn` in an `impl` body");
-    return true;
-  }
-  return false;
-}
-
-// Diagnoses the 0.1 restrictions on `overload fn` members, gates (iii), (v) and
-// (vi) of docs/design/functions_overloading.md, "0.1 limits" (gates (i) generic
-// members, (ii) sets in generic scopes and (iv) `extern` members are lifted),
-// as semantics TODOs at the declaration, so that overload resolution only ever
-// sees supported members. The declaration is still a member.
-//
-// `function_info` is the declaration being checked and `function_id` the
-// function it declares or redeclares; the two differ when the declaration
-// merged into a previous one.
-static auto DiagnoseOverloadGates(
-    Context& context, Parse::AnyFunctionDeclId node_id,
-    const KeywordModifierSet& modifier_set,
-    const DeclNameStack::NameContext& name_context,
-    const SemIR::Function& function_info, SemIR::FunctionId function_id)
-    -> void {
-  // (iii) Explicit parameters after `self` must be by-value binding patterns:
-  // the resolution probe is a value conversion, so `ref` and `var` members
-  // would be accepted by the probe and rejected by the commit. This also gates
-  // destructuring tuple and struct parameter patterns, whose leaf is not a
-  // single `ValueParamPattern`. A default value does not change the kind of
-  // the parameter it wraps: the probe converts only the arguments a call
-  // supplies, and the commit's pattern match fills an omitted one with its
-  // default. The patterns are this declaration's own: a redeclaration of an
-  // imported member merges into a `Function` whose pattern block holds import
-  // refs to the declaring file's patterns, which say nothing about the
-  // parameter kind here.
-  for (auto param_pattern_id :
-       context.inst_blocks().GetOrEmpty(function_info.param_patterns_id)) {
-    if (param_pattern_id == function_info.self_param_id ||
-        param_pattern_id == SemIR::ErrorInst::InstId) {
-      continue;
-    }
-    // Resolution does not group a member's arguments into its pack.
-    if (context.insts().Is<SemIR::PackExpansionPattern>(param_pattern_id)) {
-      context.TODO(param_pattern_id, "variadic member of an overload set");
-      break;
-    }
-    auto binding_pattern_id = param_pattern_id;
-    if (auto default_value =
-            context.insts().TryGetAs<SemIR::DefaultValuePattern>(
-                param_pattern_id)) {
-      binding_pattern_id = default_value->subpattern_id;
-    }
-    bool is_value_param = false;
-    if (auto binding = context.insts().TryGetAs<SemIR::WrapperBindingPattern>(
-            binding_pattern_id)) {
-      is_value_param =
-          context.insts().Is<SemIR::ValueParamPattern>(binding->subpattern_id);
-    }
-    if (!is_value_param) {
-      context.TODO(param_pattern_id,
-                   "`overload fn` with a non-value explicit parameter");
-      break;
-    }
-  }
-  // (v) The entry point mangles to `main`, so every member would alias it.
-  if (SemIR::IsEntryPoint(context.sem_ir(), function_id)) {
-    context.TODO(node_id, "`overload` on the entry point");
-  }
-  // (vi) Every member shares the set's name-scope entry, so the access kind
-  // is fixed by the first member. Block scopes have no entry.
-  if (name_context.parent_scope_id.has_value()) {
-    const auto& name_scope =
-        context.name_scopes().Get(name_context.parent_scope_id);
-    if (auto entry_id = name_scope.Lookup(name_context.name_id)) {
-      if (name_scope.GetEntry(*entry_id).result.access_kind() !=
-          modifier_set.GetAccessKind()) {
-        context.TODO(node_id, "`overload fn` members with differing access");
-      }
-    }
-  }
-}
-
 // Build a FunctionDecl describing the signature of a function. This
 // handles the common logic shared by function declaration syntax and function
 // definition syntax.
@@ -1010,7 +456,7 @@ static auto BuildFunctionDecl(Context& context,
   auto return_specifier = PopReturnSpecifier(context);
 
   auto name = PopNameComponent(context, return_specifier.pattern_id,
-                               return_specifier.has_return_specifier());
+                               return_specifier.node_id);
   auto name_context = context.decl_name_stack().FinishName(name);
 
   bool is_terse_definition = context.parse_tree().node_kind(node_id) ==
@@ -1022,8 +468,10 @@ static auto BuildFunctionDecl(Context& context,
   context.node_stack()
       .PopAndDiscardSoloNodeId<Parse::NodeKind::FunctionIntroducer>();
 
-  auto self_param_id = FindSelfPattern(context, name.implicit_param_patterns_id,
-                                       name.param_patterns_id);
+  auto self_param_id = FindSelfPattern(context, name.param_patterns_id);
+  // A `self` in the implicit parameter list was diagnosed when it was declared.
+  bool has_misplaced_self =
+      FindSelfPattern(context, name.implicit_param_patterns_id).has_value();
 
   // `self` must be the first explicit parameter. (Declaring it in the implicit
   // parameter list or outside any parameter list is diagnosed earlier.)
@@ -1045,10 +493,8 @@ static auto BuildFunctionDecl(Context& context,
       context.decl_introducer_state_stack().Pop<Lex::TokenKind::Fn>();
   DiagnoseModifiers(context, node_id, introducer, is_definition,
                     name_context.parent_scope_id, parent_scope_inst_id,
-                    parent_scope_inst, self_param_id);
+                    parent_scope_inst, self_param_id, has_misplaced_self);
   bool is_extern = introducer.modifier_set.HasAnyOf(KeywordModifierSet::Extern);
-  bool is_overload =
-      introducer.modifier_set.HasAnyOf(KeywordModifierSet::Overload);
   auto virtual_modifier = GetVirtualModifier(introducer.modifier_set);
   auto evaluation_mode = GetEvaluationMode(introducer.modifier_set);
   auto interface_modifier = GetInterfaceModifier(introducer.modifier_set);
@@ -1091,25 +537,11 @@ static auto BuildFunctionDecl(Context& context,
 
   CheckFunctionParams(context, function_info);
 
-  // Gates (ix) and (xiii) of docs/design/functions_overloading.md, "0.1
-  // limits": a marked declaration directly in an interface or `impl` body. The
-  // marker is diagnosed and then ignored, so the declaration is checked as a
-  // plain function.
-  if (is_overload && DiagnoseOverloadInInterfaceOrImpl(
-                         context, node_id, name_context.parent_scope_id)) {
-    is_overload = false;
-  }
-
-  // The `overload fn` set decision runs first; a declaration it does not claim
-  // is a plain redeclaration for upstream's template.
-  if (!TryMergeOverloadDecl(context, node_id, name_context, is_overload,
-                            function_decl, function_info, is_definition)) {
-    TryMergeRedecl(
-        context, name_context, std::nullopt,
-        MergeRedeclEntityInfo<SemIR::Function>{.new_entity_decl = function_decl,
-                                               .new_entity = function_info},
-        is_definition);
-  }
+  TryMergeRedecl(
+      context, name_context, std::nullopt,
+      MergeRedeclEntityInfo<SemIR::Function>{.new_entity_decl = function_decl,
+                                             .new_entity = function_info},
+      is_definition);
 
   // Create a new function if this isn't a valid redeclaration.
   if (!function_decl.function_id.has_value()) {
@@ -1121,12 +553,6 @@ static auto BuildFunctionDecl(Context& context,
     function_decl.type_id =
         GetFunctionType(context, function_decl.function_id,
                         context.scope_stack().PeekSpecificId());
-    if (function_info.overload_set_id.has_value()) {
-      // A new member of an existing set.
-      context.overload_sets()
-          .Get(function_info.overload_set_id)
-          .member_decl_ids.push_back(decl_id);
-    }
   } else {
     auto prev_decl_generic_id =
         context.functions().Get(function_decl.function_id).generic_id;
@@ -1158,72 +584,9 @@ static auto BuildFunctionDecl(Context& context,
                            DefinedAbstractFunction);
   }
 
-  // The member-requirement forms a `template constraint` does not support yet
-  // (docs/design/generics/template_constraints.md, "Member requirements"): a
-  // definition (a default), and a requirement with compile-time parameters of
-  // its own. The latter is also not collected into the constraint's
-  // `structural_members_id`.
-  if (auto constraint_decl =
-          context.name_scopes()
-              .TryGetInstAs<SemIR::NamedConstraintWithSelfDecl>(
-                  name_context.parent_scope_id)) {
-    const auto& constraint_info =
-        context.named_constraints().Get(constraint_decl->named_constraint_id);
-    if (constraint_info.is_template) {
-      if (is_definition) {
-        context.TODO(node_id, "function definition in `template constraint`");
-      } else {
-        auto bindings_count = [&](SemIR::GenericId generic_id) -> size_t {
-          return generic_id.has_value()
-                     ? context.inst_blocks()
-                           .Get(context.generics().Get(generic_id).bindings_id)
-                           .size()
-                     : 0;
-        };
-        if (bindings_count(context.functions()
-                               .Get(function_decl.function_id)
-                               .generic_id) !=
-            bindings_count(constraint_info.generic_with_self_id)) {
-          context.TODO(node_id,
-                       "parameterized requirement in `template constraint`");
-        }
-      }
-    }
-  }
-
-  // A first marked declaration of a name creates its `overload fn` set
-  // (docs/design/functions_overloading.md, "The `overload` modifier"). The set
-  // value is added to the current block right after the member's
-  // `FunctionDecl`, and it — not the member — is the name lookup result.
-  auto lookup_result_id = decl_id;
-  if (is_overload &&
-      name_context.state != DeclNameStack::NameContext::State::Error &&
-      !function_info.overload_set_id.has_value() &&
-      (name_context.state == DeclNameStack::NameContext::State::Poisoned ||
-       !name_context.prev_inst_id().has_value())) {
-    auto overload_set_id = context.overload_sets().Add(
-        {.name_id = name_context.name_id,
-         .parent_scope_id = name_context.parent_scope_id,
-         .member_decl_ids = {decl_id}});
-    auto& first_member = context.functions().Get(function_decl.function_id);
-    first_member.overload_set_id = overload_set_id;
-    first_member.overload_index = 0;
-    lookup_result_id = AddInst<SemIR::OverloadSetValue>(
-        context, node_id,
-        {.type_id = GetOverloadSetType(context, overload_set_id,
-                                       context.scope_stack().PeekSpecificId()),
-         .overload_set_id = overload_set_id});
-  }
-
   // Add to name lookup if needed, now that the decl is built.
   MaybeAddToNameLookup(context, name_context, introducer.modifier_set,
-                       name_context.parent_scope_id, lookup_result_id);
-
-  if (is_overload) {
-    DiagnoseOverloadGates(context, node_id, introducer.modifier_set,
-                          name_context, function_info,
-                          function_decl.function_id);
-  }
+                       name_context.parent_scope_id, decl_id);
 
   // If the return type is deduced, we validate the entry point at the end of
   // the definition, once the return type is known.
@@ -1281,11 +644,6 @@ static auto CheckUnusedBindingsInPattern(Context& context,
       }
       case CARBON_KIND(SemIR::DefaultValuePattern default_value_pattern): {
         work_list.push_back(default_value_pattern.subpattern_id);
-        break;
-      }
-      // The each-name binding of a pack is checked like any other binding.
-      case CARBON_KIND(SemIR::PackExpansionPattern pack_expansion_pattern): {
-        work_list.push_back(pack_expansion_pattern.subpattern_id);
         break;
       }
       default:

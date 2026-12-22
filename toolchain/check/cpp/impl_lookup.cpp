@@ -4,14 +4,11 @@
 
 #include "toolchain/check/cpp/impl_lookup.h"
 
-#include <utility>
-
 #include "clang/Basic/SourceLocation.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/Lookup.h"
 #include "clang/Sema/Overload.h"
 #include "clang/Sema/Sema.h"
-#include "llvm/ADT/StringRef.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
@@ -79,30 +76,6 @@ static auto TypeAsClassDecl(Context& context,
     -> clang::CXXRecordDecl* {
   return dyn_cast_or_null<clang::CXXRecordDecl>(
       TypeAsTagDecl(context, query_self_const_id));
-}
-
-// Returns the C++ class declaration for the given type, completed so that
-// `LookupCppMethod` can look into it, or nullptr if the type is not a C++ class
-// or cannot be completed. Completing a class template specialization
-// instantiates it, and an ill-formed instantiation is diagnosed by Clang. A
-// type for which this returns nullptr implements none of the interfaces whose
-// witnesses read its members: `Core.CppRangeForIterate`,
-// `Core.CppContiguousRange`, `Core.CppUnsafeDeref` and `Core.Default`. That is
-// not diagnosed, as an incomplete type is not destroyable in
-// `custom_witness.cpp`.
-static auto TryGetCompleteCppClassDecl(Context& context, SemIR::LocId loc_id,
-                                       SemIR::ConstantId query_self_const_id)
-    -> clang::CXXRecordDecl* {
-  auto* class_decl = TypeAsClassDecl(context, query_self_const_id);
-  if (!class_decl) {
-    return nullptr;
-  }
-  auto self_type_id =
-      context.types().GetTypeIdForTypeConstantId(query_self_const_id);
-  if (!TryToCompleteType(context, self_type_id, loc_id)) {
-    return nullptr;
-  }
-  return class_decl;
 }
 
 namespace {
@@ -173,13 +146,12 @@ static auto BuildCopyWitness(Context& context, SemIR::LocId loc_id,
   if (auto* class_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl)) {
     auto class_type_id = SemIR::TypeId::ForTypeConstant(query_self_const_id);
     if (!Check::RequireCompleteType(
-            context, class_type_id, SemIR::LocId::None, [&](auto& builder) {
-              CARBON_DIAGNOSTIC_CONTEXT(
-                  IncompleteTypeInCopyWitness,
-                  "argument to C++ call has incomplete type {0}",
-                  SemIR::TypeId);
-              builder.Attach(loc_id, IncompleteTypeInCopyWitness,
-                             class_type_id);
+            context, class_type_id, SemIR::LocId::None, [&] {
+              CARBON_DIAGNOSTIC(IncompleteTypeInCopyWitness, Error,
+                                "argument to C++ call has incomplete type {0}",
+                                SemIR::TypeId);
+              return context.emitter().Build(
+                  loc_id, IncompleteTypeInCopyWitness, class_type_id);
             })) {
       return SemIR::ErrorInst::InstId;
     }
@@ -208,8 +180,7 @@ static auto BuildCppUnsafeDerefWitness(
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
   auto& clang_sema = context.clang_sema();
 
-  auto* class_decl =
-      TryGetCompleteCppClassDecl(context, loc_id, query_self_const_id);
+  auto* class_decl = TypeAsClassDecl(context, query_self_const_id);
   if (!class_decl) {
     return SemIR::InstId::None;
   }
@@ -253,8 +224,7 @@ static auto BuildDefaultWitness(
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
   auto& clang_sema = context.clang_sema();
 
-  auto* class_decl =
-      TryGetCompleteCppClassDecl(context, loc_id, query_self_const_id);
+  auto* class_decl = TypeAsClassDecl(context, query_self_const_id);
   if (!class_decl) {
     return SemIR::InstId::None;
   }
@@ -287,13 +257,8 @@ static auto BuildCppSubobjectDestroyWitness(
   if (!tag_decl) {
     return SemIR::InstId::None;
   }
-  // The destructor of a class can be looked up only once the class is
-  // complete. An incomplete type is not destroyable.
-  auto self_type_id =
-      context.types().GetTypeIdForTypeConstantId(query_self_const_id);
-  if (!TryToCompleteType(context, self_type_id, loc_id)) {
-    return SemIR::InstId::None;
-  }
+
+  // TODO: handle class types that are trivially destructible.
   auto* class_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl);
   if (!class_decl) {
     return BuildTrivialSubobjectDestroyWitness(
@@ -311,34 +276,38 @@ static auto BuildCppSubobjectDestroyWitness(
                             query_specific_interface, {fn_id});
 }
 
-// Returns the category in which a C++ operator lookup models the object of an
-// interface whose `Op` takes `ref self`. A class, struct or union imported from
-// C++ is a non-const lvalue, the object that `ref self` binds, so a member
-// operator takes it by reference and a non-member that takes `C&` is viable.
-// Any other `Self` keeps the prvalue model of the type-based
-// `LookupCppOperator`.
-static auto GetRefSelfCategory(Context& context, SemIR::TypeId self_type_id)
-    -> CppOperandCategory {
-  return IsImportedCppRecord(context, self_type_id)
-             ? CppOperandCategory::NonConstLValue
-             : CppOperandCategory::AsMappedPRValue;
+// Attempts to build a witness a trivially destructible C++ type. Returns
+// `SemIR::InstId::None` if the type isn't trivially destructible.
+static auto BuildCppTrivialDestroyWitness(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ConstantId query_self_const_id,
+    SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
+  auto* tag_decl = TypeAsTagDecl(context, query_self_const_id);
+  if (!tag_decl) {
+    return SemIR::InstId::None;
+  }
+
+  const auto* class_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl);
+  // All non-class types have trivial destruction.
+  if (!class_decl) {
+    return BuildCustomWitness(context, loc_id, query_self_const_id,
+                              query_specific_interface, {});
+  }
+
+  // TODO: handle class types that are trivially destructible.
+  return SemIR::InstId::None;
 }
 
-// Attempts to build a witness table entry for a C++ unary operator. The object
-// is modeled as `ref_self` says: `Core.Inc` and `Core.Dec` take `ref self`, and
-// `Core.Negate` takes `self` by value.
+// Attempts to build a witness table entry for a C++ unary operator.
 static auto BuildCppUnaryOperatorWitness(
     Context& context, SemIR::LocId loc_id, SemIR::CoreInterface core_interface,
-    bool has_associated_result_type, bool ref_self,
-    SemIR::ConstantId query_self_const_id,
+    bool has_associated_result_type, SemIR::ConstantId query_self_const_id,
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
   auto self_type_id =
       context.types().GetTypeIdForTypeConstantId(query_self_const_id);
-  auto self_category = ref_self ? GetRefSelfCategory(context, self_type_id)
-                                : CppOperandCategory::AsMappedPRValue;
-  auto fn_id = LookupCppOperatorRequiringCompleteOperands(
+  auto fn_id = LookupCppOperator(
       context, loc_id, {.interface_name = AsCoreIdentifier(core_interface)},
-      {{.type_id = self_type_id, .category = self_category}});
+      {self_type_id});
   if (fn_id == SemIR::ErrorInst::InstId || fn_id == SemIR::InstId::None) {
     return fn_id;
   }
@@ -360,14 +329,10 @@ static auto BuildCppUnaryOperatorWitness(
                             query_specific_interface, {fn_id});
 }
 
-// Attempts to build a witness table entry for a C++ binary operator. The object
-// is modeled as `ref_self` says: the compound assignments take `ref self`, and
-// the arithmetic operators take `self` by value. The other operand is an
-// `AsMappedPRValue` either way.
+// Attempts to build a witness table entry for a C++ binary operator.
 static auto BuildCppBinaryOperatorWitness(
     Context& context, SemIR::LocId loc_id, SemIR::CoreInterface core_interface,
-    bool has_associated_result_type, bool ref_self,
-    SemIR::ConstantId query_self_const_id,
+    bool has_associated_result_type, SemIR::ConstantId query_self_const_id,
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
   auto self_type_id =
       context.types().GetTypeIdForTypeConstantId(query_self_const_id);
@@ -375,13 +340,9 @@ static auto BuildCppBinaryOperatorWitness(
       context.specifics().Get(query_specific_interface.specific_id).args_id);
   CARBON_CHECK(args.size() == 1, "Binary operator missing an argument");
   auto arg_type_id = context.types().GetTypeIdForTypeInstId(args.front());
-  auto self_category = ref_self ? GetRefSelfCategory(context, self_type_id)
-                                : CppOperandCategory::AsMappedPRValue;
-  auto fn_id = LookupCppOperatorRequiringCompleteOperands(
+  auto fn_id = LookupCppOperator(
       context, loc_id, {.interface_name = AsCoreIdentifier(core_interface)},
-      {{.type_id = self_type_id, .category = self_category},
-       {.type_id = arg_type_id,
-        .category = CppOperandCategory::AsMappedPRValue}});
+      {self_type_id, arg_type_id});
   if (fn_id == SemIR::ErrorInst::InstId || fn_id == SemIR::InstId::None) {
     return fn_id;
   }
@@ -448,17 +409,12 @@ static auto BuildCppComparisonWitness(
                             query_specific_interface, operators);
 }
 
-// Looks up the member function `name_info` of `class_decl`. `class_decl` must
-// be a complete class, as `TryGetCompleteCppClassDecl` returns, because Clang's
-// qualified lookup requires one.
 static auto LookupCppMethod(Context& context, clang::Sema& clang_sema,
                             SemIR::LocId loc_id,
                             const clang::DeclarationNameInfo& name_info,
                             clang::CXXRecordDecl* class_decl,
                             SemIR::ConstantId /*query_self_const_id*/)
     -> SemIR::InstId {
-  CARBON_CHECK(class_decl && class_decl->hasDefinition(),
-               "C++ member lookup in a class that is not complete");
   constexpr auto LookupKind = clang::Sema::LookupMemberName;
   auto lookup_info = clang::LookupResult(clang_sema, name_info, LookupKind);
   clang_sema.LookupQualifiedName(lookup_info, class_decl);
@@ -500,23 +456,15 @@ static auto LookupCppMethod(Context& context, clang::Sema& clang_sema,
   return GetFunctionId(context, loc_id, decl_info);
 }
 
-// Resolves the unqualified call `name(arg, ..., arg)`, with `num_args` lvalues
-// of the type `query_self_const_id`, over the candidates that
-// argument-dependent lookup alone finds. Returns the imported function, or
-// `InstId::None` when no candidate is viable or the call is ambiguous. A
-// deleted best candidate is diagnosed, and then `ErrorInst::InstId` is
-// returned.
-static auto LookupCppAdlCall(Context& context, clang::Sema& clang_sema,
-                             SemIR::LocId loc_id,
-                             const clang::DeclarationNameInfo& name_info,
-                             SemIR::ConstantId query_self_const_id,
-                             int num_args) -> SemIR::InstId {
-  // Argument-dependent lookup can instantiate an associated class template
-  // specialization, such as `Holder<int>` for an argument of type
-  // `Holder<Holder<int>>`, which needs a valid point of instantiation.
-  auto loc = GetCppLocation(context, loc_id);
+static auto LookupCppUnqualified(Context& context, clang::Sema& clang_sema,
+                                 SemIR::LocId loc_id,
+                                 const clang::DeclarationNameInfo& name_info,
+                                 clang::CXXRecordDecl* /*class_decl*/,
+                                 SemIR::ConstantId query_self_const_id)
+    -> SemIR::InstId {
   auto candidate_set = clang::OverloadCandidateSet(
-      loc, clang::OverloadCandidateSet::CandidateSetKind::CSK_Normal);
+      clang::SourceLocation(),
+      clang::OverloadCandidateSet::CandidateSetKind::CSK_Normal);
 
   auto self_type_id =
       context.types().GetTypeIdForTypeConstantId(query_self_const_id);
@@ -527,11 +475,9 @@ static auto LookupCppAdlCall(Context& context, clang::Sema& clang_sema,
 
   auto synthesised_expr =
       clang::OpaqueValueExpr({}, type, clang::ExprValueKind::VK_LValue);
-  // Every argument is an lvalue of the same type, so one expression serves for
-  // all of them.
-  llvm::SmallVector<clang::Expr*, 2> args(num_args, &synthesised_expr);
-  clang_sema.AddArgumentDependentLookupCandidates(name_info.getName(), loc,
-                                                  args, {}, candidate_set);
+  auto* args = static_cast<clang::Expr*>(&synthesised_expr);
+  clang_sema.AddArgumentDependentLookupCandidates(name_info.getName(), {}, args,
+                                                  {}, candidate_set);
 
   if (candidate_set.empty()) {
     return SemIR::InstId::None;
@@ -539,12 +485,13 @@ static auto LookupCppAdlCall(Context& context, clang::Sema& clang_sema,
 
   auto* best_candidate = clang::OverloadCandidateSet::iterator();
   auto overload_result =
-      candidate_set.BestViableFunction(clang_sema, loc, best_candidate);
+      candidate_set.BestViableFunction(clang_sema, {}, best_candidate);
   switch (overload_result) {
     case clang::OR_No_Viable_Function:
     case clang::OR_Ambiguous:
       return SemIR::InstId::None;
     case clang::OR_Deleted: {
+      auto loc = GetCppLocation(context, loc_id);
       clang_sema.DiagnoseUseOfDeletedFunction(
           loc, clang::SourceRange(loc, loc), name_info.getName(), candidate_set,
           best_candidate->Function, args);
@@ -560,16 +507,6 @@ static auto LookupCppAdlCall(Context& context, clang::Sema& clang_sema,
       return GetFunctionId(context, loc_id, decl_info);
     }
   }
-}
-
-static auto LookupCppUnqualified(Context& context, clang::Sema& clang_sema,
-                                 SemIR::LocId loc_id,
-                                 const clang::DeclarationNameInfo& name_info,
-                                 clang::CXXRecordDecl* /*class_decl*/,
-                                 SemIR::ConstantId query_self_const_id)
-    -> SemIR::InstId {
-  return LookupCppAdlCall(context, clang_sema, loc_id, name_info,
-                          query_self_const_id, /*num_args=*/1);
 }
 
 using LookupBeginEndCallees = auto(Context&, clang::Sema&, SemIR::LocId,
@@ -629,11 +566,7 @@ static auto BuildCppRangeForIterateWitness(
     Context& context, SemIR::LocId loc_id,
     SemIR::ConstantId query_self_const_id,
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
-  auto* class_decl =
-      TryGetCompleteCppClassDecl(context, loc_id, query_self_const_id);
-  if (!class_decl) {
-    return SemIR::InstId::None;
-  }
+  auto* class_decl = TypeAsClassDecl(context, query_self_const_id);
   if (auto with_members = BuildCppRangeForIterateWitnessImpl(
           context, loc_id, LookupCppMethod, class_decl, query_self_const_id,
           query_specific_interface);
@@ -644,163 +577,6 @@ static auto BuildCppRangeForIterateWitness(
   return BuildCppRangeForIterateWitnessImpl(
       context, loc_id, LookupCppUnqualified, class_decl, query_self_const_id,
       query_specific_interface);
-}
-
-// Looks up the C++ member function `name` of `class_decl` and returns the
-// `FunctionDecl` inst for it together with its return type inst, or
-// `InstId::None`/`ErrorInst::InstId` in the two components when no single
-// such member exists (`LookupCppMethod` reports an unresolvable overload set),
-// when the member returns `void` (no result type; `None`, so the class is not
-// a contiguous range and a conversion through it fails gracefully), or when
-// its result type has no Carbon mapping (the import already diagnosed it;
-// `ErrorInst` propagates). Unlike `BuildCppRangeForIterateWitnessImpl`'s
-// CHECKs, this path is reached from every `ImplicitAs(Slice(...))` conversion
-// of a C++ class, so it must not be an ICE for `void data();`.
-static auto LookupCppMemberWithResultType(Context& context, SemIR::LocId loc_id,
-                                          llvm::StringRef name,
-                                          clang::CXXRecordDecl* class_decl,
-                                          SemIR::ConstantId query_self_const_id)
-    -> std::pair<SemIR::InstId, SemIR::InstId> {
-  auto& clang_sema = context.clang_sema();
-  auto name_info = clang::DeclarationNameInfo(
-      &clang_sema.PP.getIdentifierTable().get(name), clang::SourceLocation());
-  auto fn_id = LookupCppMethod(context, clang_sema, loc_id, name_info,
-                               class_decl, query_self_const_id);
-  if (fn_id == SemIR::InstId::None || fn_id == SemIR::ErrorInst::InstId) {
-    return {fn_id, fn_id};
-  }
-  auto result_type_id =
-      context.functions()
-          .Get(context.insts().GetAs<SemIR::FunctionDecl>(fn_id).function_id)
-          .return_type_inst_id;
-  if (!result_type_id.has_value()) {
-    return {SemIR::InstId::None, SemIR::InstId::None};
-  }
-  if (result_type_id == SemIR::ErrorInst::InstId) {
-    return {SemIR::ErrorInst::InstId, SemIR::ErrorInst::InstId};
-  }
-  return {fn_id, result_type_id};
-}
-
-// Builds the witness for `Core.CppContiguousRange`: a complete C++ class with
-// member functions `data()` and `size()`, such as the owning containers
-// `std::vector`, `std::array` and `std::string`, is a contiguous range whose
-// elements the prelude views as a `Core.Slice`.
-// Members only: when several overloads exist `LookupCppMethod` keeps the
-// `const`-qualified one, so a `std::vector<int>` yields `data() const` and
-// `Core.Slice(const i32)`. ADL `data`/`size` sources are not consulted (a
-// filed residue; the design's owning containers all have members). The
-// witness table follows the interface's member order: `DataType`, `SizeType`,
-// `Data`, `Size`.
-static auto BuildCppContiguousRangeWitness(
-    Context& context, SemIR::LocId loc_id,
-    SemIR::ConstantId query_self_const_id,
-    SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
-  auto* class_decl =
-      TryGetCompleteCppClassDecl(context, loc_id, query_self_const_id);
-  if (!class_decl) {
-    return SemIR::InstId::None;
-  }
-
-  auto [data_fn_id, data_result_type_id] = LookupCppMemberWithResultType(
-      context, loc_id, "data", class_decl, query_self_const_id);
-  if (data_fn_id == SemIR::InstId::None ||
-      data_fn_id == SemIR::ErrorInst::InstId) {
-    return data_fn_id;
-  }
-
-  auto [size_fn_id, size_result_type_id] = LookupCppMemberWithResultType(
-      context, loc_id, "size", class_decl, query_self_const_id);
-  if (size_fn_id == SemIR::InstId::None ||
-      size_fn_id == SemIR::ErrorInst::InstId) {
-    return size_fn_id;
-  }
-
-  return BuildCustomWitness(
-      context, loc_id, query_self_const_id, query_specific_interface,
-      {data_result_type_id, size_result_type_id, data_fn_id, size_fn_id});
-}
-
-// Builds the witness for `Core.Swap`. A complete C++ class or enumeration type
-// implements it when the unqualified call `swap(a, b)` on two lvalues of the
-// type, with the candidates that argument-dependent lookup alone finds,
-// selects one function that returns `void`. A member `swap` is not consulted,
-// as C++'s swappable requirements do not consult one. An incomplete type does
-// not implement it, and that is not diagnosed here.
-static auto BuildCppSwapWitness(
-    Context& context, SemIR::LocId loc_id,
-    SemIR::ConstantId query_self_const_id,
-    SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
-  if (!TypeAsTagDecl(context, query_self_const_id)) {
-    return SemIR::InstId::None;
-  }
-  auto self_type_id =
-      context.types().GetTypeIdForTypeConstantId(query_self_const_id);
-  if (!TryToCompleteType(context, self_type_id, loc_id)) {
-    return SemIR::InstId::None;
-  }
-
-  auto& clang_sema = context.clang_sema();
-  auto name_info = clang::DeclarationNameInfo(
-      &clang_sema.PP.getIdentifierTable().get("swap"), clang::SourceLocation());
-  auto fn_id = LookupCppAdlCall(context, clang_sema, loc_id, name_info,
-                                query_self_const_id, /*num_args=*/2);
-  if (fn_id == SemIR::InstId::None || fn_id == SemIR::ErrorInst::InstId) {
-    return fn_id;
-  }
-
-  // `Op` returns `()`, so a `swap` that returns a value is not used.
-  auto return_type_id =
-      context.functions()
-          .Get(context.insts().GetAs<SemIR::FunctionDecl>(fn_id).function_id)
-          .return_type_inst_id;
-  if (return_type_id == SemIR::ErrorInst::InstId) {
-    return SemIR::ErrorInst::InstId;
-  }
-  if (return_type_id.has_value()) {
-    return SemIR::InstId::None;
-  }
-
-  return BuildCustomWitness(context, loc_id, query_self_const_id,
-                            query_specific_interface, {fn_id});
-}
-
-// Builds the witness for `Core.AssignWith(U)`. A class, struct or union
-// imported from C++ implements it when C++ overload resolution for `c = u`
-// selects an `operator=`, where `c` is a non-const lvalue of the class type and
-// `u` is a Carbon value of type `U`. Both types are completed first, and if
-// either cannot be completed there is no impl and no diagnostic. A deleted,
-// inaccessible or ambiguous selection is diagnosed, as for the compound
-// assignments. Any other `Self`, including a Carbon class exported to C++,
-// gets no C++ witness here, so that its Carbon or prelude impl is used.
-static auto BuildCppAssignWithWitness(
-    Context& context, SemIR::LocId loc_id,
-    SemIR::ConstantId query_self_const_id,
-    SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
-  auto self_type_id =
-      context.types().GetTypeIdForTypeConstantId(query_self_const_id);
-  if (!IsImportedCppRecord(context, self_type_id)) {
-    return SemIR::InstId::None;
-  }
-  auto args = context.inst_blocks().Get(
-      context.specifics().Get(query_specific_interface.specific_id).args_id);
-  CARBON_CHECK(args.size() == 1, "`AssignWith` missing an argument");
-  auto arg_type_id = context.types().GetTypeIdForTypeInstId(args.front());
-  if (!TryToCompleteType(context, self_type_id, loc_id) ||
-      !TryToCompleteType(context, arg_type_id, loc_id)) {
-    return SemIR::InstId::None;
-  }
-
-  auto fn_id = LookupCppOperatorForOperands(
-      context, loc_id, {.interface_name = CoreIdentifier::AssignWith},
-      {{.type_id = self_type_id,
-        .category = CppOperandCategory::NonConstLValue},
-       {.type_id = arg_type_id, .category = CppOperandCategory::Value}});
-  if (fn_id == SemIR::InstId::None || fn_id == SemIR::ErrorInst::InstId) {
-    return fn_id;
-  }
-  return BuildCustomWitness(context, loc_id, query_self_const_id,
-                            query_specific_interface, {fn_id});
 }
 
 auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
@@ -817,35 +593,32 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
   switch (core_interface) {
     case SemIR::CoreInterface::Inc:
     case SemIR::CoreInterface::Dec:
-      return BuildCppUnaryOperatorWitness(
-          context, loc_id, core_interface,
-          /*has_associated_result_type=*/false,
-          /*ref_self=*/true, query_self_const_id, query_specific_interface);
+      return BuildCppUnaryOperatorWitness(context, loc_id, core_interface,
+                                          /*has_associated_result_type=*/false,
+                                          query_self_const_id,
+                                          query_specific_interface);
     case SemIR::CoreInterface::Negate:
       return BuildCppUnaryOperatorWitness(
           context, loc_id, core_interface, /*has_associated_result_type=*/true,
-          /*ref_self=*/false, query_self_const_id, query_specific_interface);
+          query_self_const_id, query_specific_interface);
     case SemIR::CoreInterface::AddWith:
     case SemIR::CoreInterface::SubWith:
     case SemIR::CoreInterface::MulWith:
     case SemIR::CoreInterface::DivWith:
     case SemIR::CoreInterface::ModWith:
-      return BuildCppBinaryOperatorWitness(
-          context, loc_id, core_interface,
-          /*has_associated_result_type=*/true,
-          /*ref_self=*/false, query_self_const_id, query_specific_interface);
+      return BuildCppBinaryOperatorWitness(context, loc_id, core_interface,
+                                           /*has_associated_result_type=*/true,
+                                           query_self_const_id,
+                                           query_specific_interface);
     case SemIR::CoreInterface::AddAssignWith:
     case SemIR::CoreInterface::SubAssignWith:
     case SemIR::CoreInterface::MulAssignWith:
     case SemIR::CoreInterface::DivAssignWith:
     case SemIR::CoreInterface::ModAssignWith:
-      return BuildCppBinaryOperatorWitness(
-          context, loc_id, core_interface,
-          /*has_associated_result_type=*/false,
-          /*ref_self=*/true, query_self_const_id, query_specific_interface);
-    case SemIR::CoreInterface::AssignWith:
-      return BuildCppAssignWithWitness(context, loc_id, query_self_const_id,
-                                       query_specific_interface);
+      return BuildCppBinaryOperatorWitness(context, loc_id, core_interface,
+                                           /*has_associated_result_type=*/false,
+                                           query_self_const_id,
+                                           query_specific_interface);
     case SemIR::CoreInterface::EqWith:
       return BuildCppComparisonWitness(
           context, loc_id, CoreIdentifier::EqWith,
@@ -870,27 +643,17 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
       return BuildCppSubobjectDestroyWitness(
           context, loc_id, query_self_const_id, query_specific_interface);
 
+    case SemIR::CoreInterface::TrivialDestroyImpl:
+      return BuildCppTrivialDestroyWitness(context, loc_id, query_self_const_id,
+                                           query_specific_interface);
+
     case SemIR::CoreInterface::CppRangeForIterate:
       return BuildCppRangeForIterateWitness(
           context, loc_id, query_self_const_id, query_specific_interface);
 
-    case SemIR::CoreInterface::CppContiguousRange:
-      return BuildCppContiguousRangeWitness(
-          context, loc_id, query_self_const_id, query_specific_interface);
-
-    case SemIR::CoreInterface::Swap:
-      return BuildCppSwapWitness(context, loc_id, query_self_const_id,
-                                 query_specific_interface);
-
     // *FitsIn are implemented only by Carbon primitive types.
     case SemIR::CoreInterface::IntFitsIn:
     case SemIR::CoreInterface::FloatFitsIn:
-      return SemIR::InstId::None;
-
-    // `UnformedInit` is synthesized only for native `union`s
-    // (`LookupCustomWitness`); an imported C++ class reaches
-    // `DefaultOrUnformed` through `Default` (its default constructor).
-    case SemIR::CoreInterface::UnformedInit:
       return SemIR::InstId::None;
 
     case SemIR::CoreInterface::Unknown:

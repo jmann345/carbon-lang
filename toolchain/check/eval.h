@@ -5,7 +5,6 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_EVAL_H_
 #define CARBON_TOOLCHAIN_CHECK_EVAL_H_
 
-#include "llvm/ADT/APInt.h"
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
@@ -13,25 +12,6 @@
 #include "toolchain/sem_ir/inst_kind.h"
 
 namespace Carbon::Check {
-
-// The two range checks of the checked integer conversion builtin
-// (`PerformCheckedIntConvert`), shared with the overload resolution probe so
-// that the probe's silent rejection of a candidate and the builtin's
-// diagnostics cannot drift apart.
-
-// Returns whether `value` is negative and the destination type is unsigned.
-auto IntIsNegativeInUnsignedType(const llvm::APInt& value, bool is_signed)
-    -> bool;
-
-// Returns whether `value`'s significant bits (plus a sign bit for a signed
-// destination) exceed the destination's bit `width`.
-auto IntExceedsIntTypeWidth(const llvm::APInt& value, bool is_signed,
-                            uint64_t width) -> bool;
-
-// Returns whether `value` fits in an integer type with the given signedness and
-// bit width, that is, whether neither check above fails.
-auto IntFitsInIntType(const llvm::APInt& value, bool is_signed, uint64_t width)
-    -> bool;
 
 // Adds a `ConstantId` for a constant that has been imported from another IR.
 // Does not evaluate the instruction, instead trusting that it is already in a
@@ -70,25 +50,12 @@ auto TryEvalInst(Context& context, InstT inst) -> SemIR::ConstantId {
   return TryEvalInstUnsafe(context, SemIR::InstId::None, inst);
 }
 
-// Diagnoses an alias whose value is not a constant: where the alias is
-// declared, or, for a template-dependent value, on instantiation, when the
-// alias binding is evaluated for a specific of the enclosing generic.
-auto DiagnoseAliasRequiresConstantValue(Context& context, SemIR::LocId loc_id)
-    -> void;
-
 // Evaluates the eval block for a region of a specific. Writes a block
 // containing the evaluated constant values of the instructions in the eval
 // block to the specific.
 auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
                              SemIR::SpecificId specific_id,
                              SemIR::GenericInstIndex::Region region) -> void;
-
-// Evaluates the eval block for the definition of a specific once per iteration
-// of its pack expansions, when the definition depends on the pack index and the
-// specific's pack arities are known. Writes the per-iteration values to the
-// specific.
-auto TryEvalPackIterationsForSpecific(Context& context, SemIR::LocId loc_id,
-                                      SemIR::SpecificId specific_id) -> void;
 
 }  // namespace Carbon::Check
 

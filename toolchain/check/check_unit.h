@@ -69,7 +69,7 @@ struct UnitAndImports {
     auto ConvertLoc(Parse::NodeId node_id, ContextFnT /*context_fn*/) const
         -> Diagnostics::ConvertedLoc override {
       return tree_and_subtrees_getter_().NodeToDiagnosticLoc(
-          node_id, /*token_only=*/false);
+          node_id, Parse::LocExtent::Subtree);
     }
 
    private:
@@ -205,11 +205,6 @@ class CheckUnit {
 
   DiagnosticEmitter emitter_;
   Context context_;
-
-  // Whether the API file's `overload fn` set members have been checked for
-  // definitions, once, in the first resolution cycle of
-  // `CheckRequiredDefinitions`.
-  bool overload_set_definitions_checked_ = false;
 };
 
 }  // namespace Carbon::Check

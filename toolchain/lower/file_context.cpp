@@ -4,7 +4,6 @@
 
 #include "toolchain/lower/file_context.h"
 
-#include <algorithm>
 #include <memory>
 #include <optional>
 #include <string>
@@ -14,7 +13,6 @@
 #include "clang/CodeGen/ModuleBuilder.h"
 #include "common/check.h"
 #include "common/pretty_stack_trace_function.h"
-#include "common/set.h"
 #include "common/vlog.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/Sequence.h"
@@ -239,37 +237,12 @@ auto FileContext::GetConstant(SemIR::ConstantId const_id,
 
   auto value_rep = SemIR::ValueRepr::ForType(
       sem_ir(), sem_ir().insts().Get(const_inst_id).type_id());
-  if (value_rep.kind == SemIR::ValueRepr::Pointer) {
-    // The value representation is a pointer. Find and reuse an existing
-    // variable holding the value, or generate one below.
-    if (auto result = global_variables().Lookup(const_inst_id)) {
-      return result.value();
-    }
-  }
-  if (value_rep.aggregate_kind == SemIR::ValueRepr::ValueAggregate &&
-      const_value) {
-    // The value representation is elementwise and is not the object
-    // representation that `const_value` holds.
-    if (auto* elementwise =
-            GetElementwiseConstantValueRepr(const_inst_id, use_inst_id)) {
-      return elementwise;
-    }
-  }
   if (value_rep.kind != SemIR::ValueRepr::Pointer) {
     return const_value;
   }
-  return GetOrCreateConstantGlobal(const_inst_id, value_rep, const_value,
-                                   use_inst_id);
-}
 
-// The global variable that `GetConstant` makes for a constant whose value
-// representation is a pointer, split out so that
-// `GetElementwiseConstantValueRepr` makes the same globals for the elements.
-auto FileContext::GetOrCreateConstantGlobal(SemIR::InstId const_inst_id,
-                                            SemIR::ValueRepr value_rep,
-                                            llvm::Constant* value,
-                                            SemIR::InstId use_inst_id)
-    -> llvm::GlobalVariable* {
+  // The value representation is a pointer. Generate a variable to hold the
+  // value, or find and reuse an existing one.
   if (auto result = global_variables().Lookup(const_inst_id)) {
     return result.value();
   }
@@ -297,147 +270,11 @@ auto FileContext::GetOrCreateConstantGlobal(SemIR::InstId const_inst_id,
 
   auto* global_variable = new llvm::GlobalVariable(
       llvm_module(), GetType(sem_ir().GetPointeeType(value_rep.type_id)),
-      /*isConstant=*/true, llvm::GlobalVariable::InternalLinkage, value,
+      /*isConstant=*/true, llvm::GlobalVariable::InternalLinkage, const_value,
       const_name + sep + use_name);
 
   global_variables_.Insert(const_inst_id, global_variable);
   return global_variable;
-}
-
-// Builds the value representation of the constant tuple, struct or pack value
-// `const_inst_id` whose value representation holds its elements' value
-// representations (`ValueRepr::ValueAggregate`), such as `((1, 2), 3)`, whose
-// value holds the address of the value of `(1, 2)` where its object holds
-// `(1, 2)` itself, from the elements' constants: the value itself, or the
-// address of a global that holds it if the value representation is a pointer.
-// An element of the same kind is built first, by a worklist rather than by
-// recursion. Returns nullptr if the constant is not such a value.
-auto FileContext::GetElementwiseConstantValueRepr(SemIR::InstId const_inst_id,
-                                                  SemIR::InstId use_inst_id)
-    -> llvm::Value* {
-  struct Aggregate {
-    llvm::ArrayRef<SemIR::InstId> elements;
-    SemIR::ValueRepr value_rep;
-    // A struct type, or, for a pack of one type, an array type.
-    llvm::Type* llvm_type;
-  };
-  // Returns the elements of `inst_id` if it is a lowered constant tuple,
-  // struct or pack value whose value representation is elementwise.
-  auto get_aggregate = [&](SemIR::InstId inst_id) -> std::optional<Aggregate> {
-    auto inst = sem_ir().insts().Get(inst_id);
-    auto value_rep = SemIR::ValueRepr::ForType(sem_ir(), inst.type_id());
-    if (value_rep.aggregate_kind != SemIR::ValueRepr::ValueAggregate ||
-        !constants_.Get(inst_id)) {
-      return std::nullopt;
-    }
-    SemIR::InstBlockId elements_id = SemIR::InstBlockId::None;
-    if (auto tuple = inst.TryAs<SemIR::TupleValue>()) {
-      elements_id = tuple->elements_id;
-    } else if (auto struct_value = inst.TryAs<SemIR::StructValue>()) {
-      elements_id = struct_value->elements_id;
-    } else if (auto pack = inst.TryAs<SemIR::PackValue>()) {
-      // A constant pack of values, which `EmitAsConstant` lays out as its pack
-      // type, a pack of the elements' objects, while its value is a pack of
-      // their value representations.
-      elements_id = pack->elements_id;
-    } else {
-      return std::nullopt;
-    }
-    auto repr_type_id = value_rep.kind == SemIR::ValueRepr::Pointer
-                            ? sem_ir().GetPointeeType(value_rep.type_id)
-                            : value_rep.type_id;
-    auto* llvm_type = GetType(repr_type_id);
-    if (!isa<llvm::StructType, llvm::ArrayType>(llvm_type)) {
-      return std::nullopt;
-    }
-    return Aggregate{.elements = sem_ir().inst_blocks().Get(elements_id),
-                     .value_rep = value_rep,
-                     .llvm_type = llvm_type};
-  };
-  auto get_element_inst_id = [&](SemIR::InstId element_id) {
-    return sem_ir().constant_values().GetInstId(
-        sem_ir().constant_values().Get(element_id));
-  };
-
-  if (!get_aggregate(const_inst_id)) {
-    return nullptr;
-  }
-  // Each aggregate is popped once to push its elements of the same kind that
-  // are not built yet, and again, after them, to be built.
-  struct Pending {
-    SemIR::InstId inst_id;
-    bool elements_pushed;
-  };
-  llvm::SmallVector<Pending> worklist = {
-      {.inst_id = const_inst_id, .elements_pushed = false}};
-  // The value representations of the elements built so far.
-  Map<SemIR::InstId, llvm::Value*> built;
-  while (true) {
-    auto [inst_id, elements_pushed] = worklist.back();
-    auto aggregate = *get_aggregate(inst_id);
-    if (!elements_pushed) {
-      worklist.back().elements_pushed = true;
-      for (auto element_id : aggregate.elements) {
-        auto element_inst_id = get_element_inst_id(element_id);
-        if (get_aggregate(element_inst_id) &&
-            !built.Contains(element_inst_id) &&
-            !global_variables().Lookup(element_inst_id)) {
-          worklist.push_back(
-              {.inst_id = element_inst_id, .elements_pushed = false});
-        }
-      }
-      continue;
-    }
-    worklist.pop_back();
-
-    llvm::SmallVector<llvm::Constant*> elements;
-    for (auto [index, element_id] : llvm::enumerate(aggregate.elements)) {
-      auto element_inst_id = get_element_inst_id(element_id);
-      llvm::Value* element_value = nullptr;
-      if (auto nested = built.Lookup(element_inst_id)) {
-        element_value = nested.value();
-      } else {
-        // As `GetConstant` lowers an element of any other kind.
-        auto element_value_rep = SemIR::ValueRepr::ForType(
-            sem_ir(), sem_ir().insts().Get(element_inst_id).type_id());
-        auto* element_constant = constants_.Get(element_inst_id);
-        element_value =
-            element_value_rep.kind == SemIR::ValueRepr::Pointer
-                ? GetOrCreateConstantGlobal(element_inst_id, element_value_rep,
-                                            element_constant, use_inst_id)
-                : element_constant;
-      }
-      auto* element = cast<llvm::Constant>(element_value);
-      auto* element_type =
-          isa<llvm::StructType>(aggregate.llvm_type)
-              ? cast<llvm::StructType>(aggregate.llvm_type)
-                    ->getElementType(index)
-              : cast<llvm::ArrayType>(aggregate.llvm_type)->getElementType();
-      if (element->getType() != element_type) {
-        // A tail-padded element, `<{T, [N x i8]}>`.
-        auto* padded = cast<llvm::StructType>(element_type);
-        element = llvm::ConstantStruct::get(
-            padded, element,
-            llvm::Constant::getNullValue(padded->getElementType(1)));
-      }
-      elements.push_back(element);
-    }
-    llvm::Constant* value =
-        isa<llvm::StructType>(aggregate.llvm_type)
-            ? llvm::ConstantStruct::get(
-                  cast<llvm::StructType>(aggregate.llvm_type), elements)
-            : llvm::ConstantArray::get(
-                  cast<llvm::ArrayType>(aggregate.llvm_type), elements);
-    llvm::Value* result =
-        aggregate.value_rep.kind == SemIR::ValueRepr::Pointer
-            ? GetOrCreateConstantGlobal(inst_id, aggregate.value_rep, value,
-                                        use_inst_id)
-            : value;
-    if (worklist.empty()) {
-      return result;
-    }
-    built.Insert(inst_id, result);
-  }
 }
 
 auto FileContext::GetOrCreateFunctionInfo(
@@ -547,8 +384,8 @@ auto FileContext::GetCppThunkLLVMFunction(
           CreateGlobalDecl(cpp_decl), /*isForDefinition=*/false));
   CARBON_CHECK(llvm_function);
 
-  // The thunk takes all of its parameters by reference, so Clang should lower
-  // them the same way we do. However, some C++ ABIs return `this` from
+  // The thunk takes its parameters by reference or by simple value, so Clang
+  // should lower them the same way we do. Some C++ ABIs return `this` from
   // constructors; `BuildFunctionBody` handles that.
   auto* cpp_type = llvm_function->getFunctionType();
   auto* carbon_type = function_type_info.type;
@@ -573,7 +410,7 @@ auto FileContext::GetCppThunkLLVMFunction(
 
 auto FileContext::HandleReferencedSpecificFunction(
     SemIR::FunctionId function_id, SemIR::SpecificId specific_id,
-    llvm::Type* llvm_type, llvm::Type* sret_type) -> void {
+    llvm::Type* llvm_type) -> void {
   CARBON_CHECK(specific_id.has_value());
 
   // Add this specific function to a list of specific functions whose
@@ -588,7 +425,7 @@ auto FileContext::HandleReferencedSpecificFunction(
   // For now, we compute the function type fingerprint only for specifics,
   // though we might need it for all functions in order to create a canonical
   // fingerprint across translation units.
-  coalescer_.CreateTypeFingerprint(specific_id, llvm_type, sret_type);
+  coalescer_.CreateTypeFingerprint(specific_id, llvm_type);
 }
 
 auto FileContext::GetOrCreateLLVMFunction(
@@ -620,17 +457,7 @@ auto FileContext::GetOrCreateLLVMFunction(
   std::string mangled_name = mangler_.Mangle(function_id, specific_id);
   if (auto* existing = llvm_module().getFunction(mangled_name)) {
     // We might have already lowered this function while lowering a different
-    // file. That's OK, but a specific must still get a type fingerprint in
-    // this file's coalescer: its id can be recorded as a callee of bodies
-    // lowered in this file, and the coalescer must never compare it through
-    // an absent (default) fingerprint. The definition is not re-registered —
-    // the file that created the function owns lowering its body, and this
-    // specific's body fingerprint stays absent here, which the coalescer
-    // treats as not-coalescable.
-    if (specific_id.has_value()) {
-      coalescer_.CreateTypeFingerprint(specific_id, function_type_info.type,
-                                       function_type_info.sret_type);
-    }
+    // file. That's OK.
     // TODO: If the prior function was inexact and the new one is not, we should
     // lower this new one and replace the existing function with it.
     // TODO: CHECK-fail or maybe diagnose if the two LLVM functions are not
@@ -646,8 +473,7 @@ auto FileContext::GetOrCreateLLVMFunction(
   // emit its definition.
   if (specific_id.has_value()) {
     HandleReferencedSpecificFunction(function_id, specific_id,
-                                     function_type_info.type,
-                                     function_type_info.sret_type);
+                                     function_type_info.type);
   }
 
   auto* llvm_function = llvm::Function::Create(function_type_info.type,
@@ -662,10 +488,6 @@ auto FileContext::GetOrCreateLLVMFunction(
     arg.setName(sem_ir().names().GetIRBaseName(name_id));
   }
   if (function_type_info.sret_type != nullptr) {
-    CARBON_CHECK(!llvm_function->arg_empty(),
-                 "Return slot for {0} without parameters: a parameter type was "
-                 "not complete when the function type was built",
-                 mangled_name);
     auto& return_arg = *llvm_function->args().begin();
     return_arg.addAttr(llvm::Attribute::getWithStructRetType(
         llvm_context(), function_type_info.sret_type));
@@ -726,9 +548,7 @@ auto FileContext::BuildFunctionDecl(SemIR::FunctionId function_id,
                std::move(function_type_info.unused_param_indices),
            .llvm_function = llvm_function,
            .return_kind = function_type_info.return_kind,
-           .inexact = function_type_info.inexact,
-           .entry_point_result_type_id =
-               function_type_info.entry_point_result_type_id}};
+           .inexact = function_type_info.inexact}};
 }
 
 // Find the file and function ID describing the definition of a function.
@@ -787,7 +607,7 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
         &context().tree_and_subtrees_getters(), &sem_ir());
     auto converted =
         converter.Convert(SemIR::LocId(declaration_function.definition_id),
-                          /*token_only=*/false);
+                          Parse::LocExtent::Subtree);
     output << Diagnostics::FormatLocation(converted.loc) << ": ";
     output << "Lowering function ";
     if (specific_id.has_value()) {
@@ -900,25 +720,11 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
         function_info->llvm_function->getArg(llvm_index));
   }
 
-  // A `Result`-returning entry point (D10) has no LLVM return parameter — its
-  // LLVM type is `i32 main()` (type.cpp) — so its SemIR return parameter is
-  // bound to a local alloca below instead of a poison value.
-  auto result_return_param_id = SemIR::InstId::None;
-  if (function_info->entry_point_result_type_id.has_value()) {
-    CARBON_CHECK(definition_function.call_param_ranges.return_size() == 1);
-    result_return_param_id =
-        call_param_ids[definition_function.call_param_ranges.return_begin()
-                           .index];
-  }
-
   // Add local variables for the SemIR parameters that aren't LLVM parameters.
   // These shouldn't actually be used, so they're set to poison values.
   for (auto [llvm_index, index] :
        llvm::enumerate(function_info->unused_param_indices)) {
     auto param_id = call_param_ids[index.index];
-    if (param_id == result_return_param_id) {
-      continue;
-    }
     function_lowering.SetLocal(
         param_id,
         llvm::PoisonValue::get(function_lowering.GetTypeOfInst(param_id)));
@@ -946,21 +752,6 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
   };
 
   CARBON_CHECK(function_lowering.llvm_function().isDeclaration());
-  if (result_return_param_id.has_value()) {
-    // The alloca needs the entry block to exist: create the decl block as the
-    // entry block here (`lower_block` below positions into this same block)
-    // and give the return slot real storage, which the in-place initializer
-    // targets and the `ReturnExpr` epilogue reads the alternative back from.
-    auto* entry_block = function_lowering.GetBlock(decl_block_id);
-    entry_block->moveBefore(function_info->llvm_function->end());
-    function_lowering.builder().SetInsertPoint(entry_block);
-    function_lowering.SetLocal(
-        result_return_param_id,
-        function_lowering.CreateAlloca(
-            {.file = &sem_ir(),
-             .type_id = function_info->entry_point_result_type_id},
-            "return"));
-  }
   lower_block(decl_block_id);
 
   // If the decl block is empty, reuse it as the first body block. We don't do
@@ -1107,24 +898,6 @@ auto FileContext::BuildNonCppGlobalVariableDecl(SemIR::VarStorage var_storage)
     return existing;
   }
 
-  // If we already created a global with this mangled name, reuse it — the
-  // mirror of `GetOrCreateLLVMFunction`'s name-keyed early-return for
-  // functions. This function is not cached by its callers: it can run more
-  // than once for one variable (constant lowering and the definition walk in
-  // `LowerGlobalVariables` both reach it, and lowering another file's view of
-  // the variable reaches it again). Each extra `new llvm::GlobalVariable`
-  // with a taken name is silently renamed by LLVM with a `.N` suffix, so the
-  // initializer added by `LowerGlobalVariables` and the references emitted at
-  // use sites can end up on different objects — measured as
-  // `undefined symbol: _Ctotal.Main.2` when linking a file-scope variable
-  // whose type is an imported C++ template specialization.
-  if (!mangled_name.empty()) {
-    if (auto* existing = llvm_module().getGlobalVariable(
-            mangled_name, /*AllowInternal=*/true)) {
-      return existing;
-    }
-  }
-
   auto* type = GetType(var_storage.type_id);
   return new llvm::GlobalVariable(llvm_module(), type,
                                   /*isConstant=*/false, linkage,
@@ -1196,16 +969,8 @@ auto FileContext::BuildVtable(const SemIR::Vtable& vtable,
     // Find the clang decl corresponding to this vtable and specific. For
     // generic classes this will be a `ClassTemplateSpecializationDecl`,
     // otherwise it will be a regular `CXXRecordDecl`.
-    auto lookup_id = SemIR::InstId::None;
-    if (class_info.generic_id.has_value()) {
-      SemIR::ClassType class_type{SemIR::TypeType::TypeId, vtable.class_id,
-                                  specific_id};
-      auto const_id = sem_ir().constants().Get(class_type);
-      lookup_id = sem_ir().constant_values().GetInstId(const_id);
-    } else {
-      lookup_id = class_info.first_decl_id();
-    }
-    const auto* clang_decl = sem_ir().clang_decls().Lookup(lookup_id);
+    const auto* clang_decl =
+        sem_ir().clang_decls().Lookup(class_info.first_decl_id(), specific_id);
     CARBON_CHECK(clang_decl, "Missing Clang declaration for class {0}",
                  class_info.name_id);
     auto* cxx_record_decl = cast<clang::CXXRecordDecl>(clang_decl->key.decl);

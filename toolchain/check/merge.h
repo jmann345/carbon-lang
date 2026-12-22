@@ -66,15 +66,6 @@ auto DiagnoseIfInvalidRedecl(Context& context, Lex::TokenKind decl_kind,
                              RedeclInfo prev_decl,
                              SemIR::ImportIRId prev_import_ir_id) -> void;
 
-// Diagnoses a `template constraint` versus plain `constraint` mismatch between
-// two declarations of one named constraint, with the same "previously declared
-// here" note as the `extern` mismatch. The note's diagnostic lives in
-// merge.cpp, which is why this is declared here rather than beside its caller.
-auto DiagnoseNamedConstraintTemplateMismatch(Context& context,
-                                             SemIR::NameId name_id,
-                                             SemIR::LocId new_loc_id,
-                                             SemIR::LocId prev_loc_id) -> void;
-
 // When the prior name lookup result is an import and we are successfully
 // merging, replace the name lookup result with the reference in the current
 // file.
@@ -90,7 +81,8 @@ struct DeclParams {
         first_param_node_id(base.first_param_node_id),
         last_param_node_id(base.last_param_node_id),
         implicit_param_patterns_id(base.implicit_param_patterns_id),
-        param_patterns_id(base.param_patterns_id) {}
+        param_patterns_id(base.param_patterns_id),
+        return_specifier_node_id(base.return_specifier_node_id) {}
 
   DeclParams(SemIR::LocId loc_id, Parse::NodeId first_param_node_id,
              Parse::NodeId last_param_node_id,
@@ -100,7 +92,8 @@ struct DeclParams {
         first_param_node_id(first_param_node_id),
         last_param_node_id(last_param_node_id),
         implicit_param_patterns_id(implicit_param_patterns_id),
-        param_patterns_id(param_patterns_id) {}
+        param_patterns_id(param_patterns_id),
+        return_specifier_node_id(Parse::NodeId::None) {}
 
   // The location of the declaration of the entity.
   SemIR::LocId loc_id;
@@ -117,52 +110,18 @@ struct DeclParams {
   // The explicit parameters of the entity. Can be `None` if there is no
   // explicit parameter list.
   SemIR::InstBlockId param_patterns_id;
+
+  // Parse tree node for the return specifier, if present. `None` otherwise.
+  Parse::NodeId return_specifier_node_id;
 };
 
 // Checks that the parameters in a redeclaration of an entity match the
 // parameters in the prior declaration. If not, produces a diagnostic if
 // `diagnose` is true, and returns false.
-//
-// `new_specific_id`, when specified, is the specific in which `new_entity`'s
-// parameters are read, as `prev_specific_id` is for `prev_entity` — a member
-// of a generic class specific compared against a requirement declared outside
-// that generic.
-//
-// `found_error`, when not null, selects the errors-match mode, which the
-// structural check uses with `diagnose` false: a parameter with an error no
-// longer fails the comparison as a whole, but is compared as declared with only
-// an erroneous type or default value counted as equal to the type or default
-// value in its place (see `CheckRedeclParam`), and `*found_error` is set when
-// such a parameter is compared. A parameter declared with a form that has an
-// error is the error itself, its binding form included. Everything else,
-// including the binding form of any other parameter with an error and whether a
-// default value is there, is compared as without it.
-auto CheckRedeclParamsMatch(
-    Context& context, const DeclParams& new_entity,
-    const DeclParams& prev_entity, SemIR::SpecificId prev_specific_id,
-    bool diagnose, bool check_syntax,
-    SemIR::SpecificId new_specific_id = SemIR::SpecificId::None,
-    bool* found_error = nullptr) -> bool;
-
-// Returns whether two declarations' parameters match for `overload fn` member
-// identity: as `CheckRedeclParamsMatch` with `check_syntax` false decides,
-// except that default values on explicit parameters are ignored, since a
-// default value is not part of a parameter's type. Nothing is diagnosed;
-// returns false if either has an erroneous parameter.
-auto CheckOverloadMemberParamsMatch(Context& context,
-                                    const DeclParams& new_entity,
-                                    const DeclParams& prev_entity) -> bool;
-
-// Returns whether the explicit parameters AFTER the leading `self` parameter of
-// two method declarations have matching types (binding names, syntax and
-// default values are ignored, and nothing is diagnosed). Used by `overload fn`
-// member identity to detect members that differ only in their `self` pattern.
-// Both entities must have a non-empty explicit parameter list; returns false
-// otherwise or if either has an erroneous parameter.
-auto CheckRedeclExplicitParamsAfterSelfMatch(Context& context,
-                                             const DeclParams& new_entity,
-                                             const DeclParams& prev_entity)
-    -> bool;
+auto CheckRedeclParamsMatch(Context& context, const DeclParams& new_entity,
+                            const DeclParams& prev_entity,
+                            SemIR::SpecificId prev_specific_id, bool diagnose,
+                            bool check_syntax) -> bool;
 
 inline auto CheckRedeclParamsMatch(Context& context,
                                    const DeclParams& new_entity,
@@ -171,6 +130,13 @@ inline auto CheckRedeclParamsMatch(Context& context,
                                 SemIR::SpecificId::None, /*diagnose=*/true,
                                 /*check_syntax=*/true);
 }
+
+// Checks that the syntax for any return specifiers matches. If not, produces a
+// diagnostic if `diagnose` is true, and returns false.
+auto CheckRedeclReturnSyntaxMatches(Context& context,
+                                    const DeclParams& new_entity,
+                                    const DeclParams& prev_entity,
+                                    bool diagnose) -> bool;
 
 // Provides type traits and data for merging redeclarations.
 template <typename EntityT>

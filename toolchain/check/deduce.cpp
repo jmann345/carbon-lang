@@ -6,13 +6,10 @@
 
 #include "llvm/ADT/SmallBitVector.h"
 #include "toolchain/base/kind_switch.h"
-#include "toolchain/check/action.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/generic.h"
-#include "toolchain/check/inst.h"
 #include "toolchain/check/pattern.h"
-#include "toolchain/check/structural_conformance.h"
 #include "toolchain/check/subst.h"
 #include "toolchain/check/type.h"
 #include "toolchain/diagnostics/diagnostic.h"
@@ -212,23 +209,13 @@ class DeductionContext {
   // argument list. Must not be called before deduction is complete.
   auto MakeSpecific() -> SemIR::SpecificId;
 
-  // A call's deduction, not an impl's, defers the structural requirements of a
-  // checked-symbolic argument for a `template` binding to each specific
-  // (`ConvertBindingArg`).
-  auto DeferStructuralChecksOfTemplateArgs() -> void {
-    defer_structural_checks_of_template_args_ = true;
-  }
-
  private:
-  auto ConvertBindingArg(SemIR::InstId binding_id, SemIR::InstId arg_id,
-                         SemIR::TypeId type_id) -> SemIR::InstId;
-
   auto NoteInitializingParam(SemIR::InstId param_id, SemIR::LocId loc_id,
                              auto& builder) -> void {
     if (auto param = context().insts().TryGetAs<SemIR::SymbolicBindingPattern>(
             param_id)) {
       CARBON_DIAGNOSTIC_LABEL(
-          InitializingGenericParam, Info,
+          InitializingGenericParam,
           "initializing generic parameter `{0}` declared here", SemIR::NameId);
       builder.Attach(
           loc_id, InitializingGenericParam,
@@ -242,12 +229,6 @@ class DeductionContext {
   SemIR::LocId loc_id_;
   SemIR::GenericId generic_id_;
   bool diagnose_;
-  // See `DeferStructuralChecksOfTemplateArgs`.
-  bool defer_structural_checks_of_template_args_ = false;
-  // The arguments and binding types whose structural requirements
-  // `ConvertBindingArg` deferred to each specific.
-  llvm::SmallVector<std::pair<SemIR::ConstantId, SemIR::TypeId>>
-      deferred_checks_;
 
   DeductionWorklist worklist_;
 
@@ -260,45 +241,13 @@ class DeductionContext {
 
 }  // namespace
 
-// Unwraps `SpliceInst` layers (including `ConvertToValueAction` /
-// `ConvertAction` wrappers) to find an underlying `CallAction`, if any. An
-// instruction that is not a splice is replaced by its constant value, if that
-// differs from it, before unwrapping continues.
-static auto TryUnwrapCallActionSplice(Context& context, SemIR::InstId inst_id)
-    -> std::optional<SemIR::CallAction> {
-  while (inst_id.has_value()) {
-    auto inst = context.insts().Get(inst_id);
-    auto splice = inst.TryAs<SemIR::SpliceInst>();
-    if (!splice) {
-      auto const_inst_id = context.constant_values().GetConstantInstId(inst_id);
-      if (!const_inst_id.has_value() || const_inst_id == inst_id) {
-        return std::nullopt;
-      }
-      inst_id = const_inst_id;
-      continue;
-    }
-    auto action = context.insts().Get(splice->inst_id);
-    if (auto call = action.TryAs<SemIR::CallAction>()) {
-      return call;
-    }
-    if (auto conv = action.TryAs<SemIR::ConvertToValueAction>()) {
-      inst_id = conv->inst_id;
-      continue;
-    }
-    if (auto conv = action.TryAs<SemIR::ConvertAction>()) {
-      inst_id = conv->inst_id;
-      continue;
-    }
-    return std::nullopt;
-  }
-  return std::nullopt;
-}
-
 static auto NoteGenericHere(Context& context, SemIR::GenericId generic_id,
                             DiagnosticBuilder& diag) -> void {
-  CARBON_DIAGNOSTIC_LABEL(DeductionGenericHere, Info,
+  CARBON_DIAGNOSTIC_LABEL(DeductionGenericHere,
                           "while deducing parameters of generic declared here");
-  diag.Attach(context.generics().Get(generic_id).decl_id, DeductionGenericHere);
+  diag.Attach(LocIdForDiagnostics::DeclaredName(
+                  context.generics().Get(generic_id).decl_id),
+              DeductionGenericHere);
 }
 
 DeductionContext::DeductionContext(Context* context, SemIR::LocId loc_id,
@@ -359,13 +308,13 @@ auto DeductionContext::Deduce() -> bool {
       return false;
     }
     if (context().types().Is<SemIR::PatternType>(param_type_id)) {
-      param_type_id =
-          SemIR::ExtractScrutineeType(context().sem_ir(), param_type_id);
+      param_type_id = SemIR::ExtractExpectedScrutineeType(context().sem_ir(),
+                                                          param_type_id);
     } else if (context().types().Is<SemIR::FacetType>(param_type_id)) {
       // Given `fn F[G: Interface](g: G)`, the type of `g` is `G as type`. For
       // deduction, we want to ignore the `as type`, and check that the argument
       // can convert to the FacetType of the canonical facet.
-      param_id = GetCanonicalFacet(context(), param_id);
+      param_id = GetCanonicalFacet(context().sem_ir(), param_id);
       param = context().insts().Get(param_id);
       param_type_id = param.type_id();
     }
@@ -387,7 +336,7 @@ auto DeductionContext::Deduce() -> bool {
       // compile-time value (e.g. TupleType) that we can decompose further.
       // So we do this conversion here, even though we will later try convert
       // again when we have deduced all of the bindings.
-      Diagnostics::AnnotationScope annotate_diagnostics(
+      Diagnostics::ContextScope diagnostic_context(
           &context().emitter(), [&](auto& builder) {
             if (diagnose_) {
               NoteInitializingParam(param_id, param_loc_id, builder);
@@ -395,7 +344,10 @@ auto DeductionContext::Deduce() -> bool {
           });
       // `want_value` is only set within types and the arguments for symbolic
       // bindings, so this should never perform a runtime conversion.
-      arg_id = ConvertBindingArg(param_id, arg_id, param_type_id);
+      arg_id = diagnose_ ? ConvertToValueOfType(context(), loc_id_, arg_id,
+                                                param_type_id)
+                         : TryConvertToValueOfType(context(), loc_id_, arg_id,
+                                                   param_type_id);
       if (arg_id == SemIR::ErrorInst::InstId) {
         return false;
       }
@@ -486,248 +438,9 @@ auto DeductionContext::Deduce() -> bool {
         continue;
       }
 
-      // Deducing a pack type `«E; N»` against the tuple type `(A1, ..., Ak)`
-      // of a pack literal deduces the arity `N` as `k`, and `E` against each
-      // `Ai` (docs/design/variadics.md, "Typechecking pattern matches").
-      // Against another pack type, as when a call forwards a pack expansion,
-      // it deduces the element type and the arity from the other's.
-      case CARBON_KIND(SemIR::PackType pack_type): {
-        if (auto arg_pack_type =
-                context().insts().TryGetAs<SemIR::PackType>(arg_id)) {
-          // Forwarding a pack of different types to a pack of one element type,
-          // or the reverse, needs the design's "Expansion convertibility"
-          // between a pack of types and an arity coercion `«E; N»`
-          // (docs/design/variadics.md, "Reduction rules").
-          if (IsHeterogeneousPackType(context(), pack_type) !=
-              IsHeterogeneousPackType(context(), *arg_pack_type)) {
-            if (diagnose_) {
-              context().TODO(loc_id_,
-                             "forwarding a pack of different types to a pack "
-                             "of one type, or the reverse");
-            }
-            return false;
-          }
-          Add(pack_type.arity_id, arg_pack_type->arity_id,
-              /*want_value=*/true);
-          Add(pack_type.element_id, arg_pack_type->element_id,
-              /*want_value=*/true);
-          continue;
-        }
-        auto arg_tuple_type =
-            context().insts().TryGetAs<SemIR::TupleType>(arg_id);
-        if (!arg_tuple_type) {
-          break;
-        }
-        auto element_ids =
-            context().inst_blocks().Get(arg_tuple_type->type_elements_id);
-        auto arity_id = GetOrAddInst<SemIR::IntValue>(
-            context(), loc_id_,
-            {.type_id =
-                 GetSingletonType(context(), SemIR::IntLiteralType::TypeInstId),
-             .int_id = context().ints().Add(
-                 static_cast<int64_t>(element_ids.size()))});
-        Add(pack_type.arity_id, arity_id, /*want_value=*/true);
-        // For `⟬each T⟭`, the pack of types `T` is deduced as the pack of the
-        // arguments' types, `⟬A1, ..., Ak⟭`, which deduction then converts to
-        // `T`'s type, such as `«I; k»`.
-        if (IsHeterogeneousPackType(context(), pack_type)) {
-          auto types_type_id =
-              GetPackType(context(), SemIR::TypeType::TypeInstId, arity_id);
-          auto types_id = GetOrAddInst<SemIR::PackValue>(
-              context(), loc_id_,
-              {.type_id = types_type_id,
-               .elements_id = context().inst_blocks().AddCanonical(
-                   llvm::SmallVector<SemIR::InstId>(element_ids))});
-          Add(pack_type.element_id, types_id, /*want_value=*/true);
-          continue;
-        }
-        for (auto element_id : llvm::reverse(element_ids)) {
-          Add(pack_type.element_id, element_id, /*want_value=*/true);
-        }
-        continue;
-      }
-
-      // A tuple type with one pack segment, such as the `(... each T)` of an
-      // impl, matches a tuple type whose elements before and after the segment
-      // match the elements around it, and whose remaining run of elements the
-      // segment matches as a pack literal of those types
-      // (docs/design/variadics.md, "Typechecking pattern matches").
-      case CARBON_KIND(SemIR::TupleType param_tuple): {
-        auto param_elements =
-            context().inst_blocks().Get(param_tuple.type_elements_id);
-        const auto* segment = llvm::find_if(param_elements, [&](auto id) {
-          return context().insts().Is<SemIR::PackType>(id);
-        });
-        auto arg_tuple = context().insts().TryGetAs<SemIR::TupleType>(arg_id);
-        if (!arg_tuple) {
-          break;
-        }
-        if (segment == param_elements.end()) {
-          // Deduce through the tuple's operands as before.
-          worklist_.AddInstArg(param_inst.arg0_and_kind(),
-                               context().insts().Get(arg_id).arg0(),
-                               want_value);
-          continue;
-        }
-        auto arg_elements =
-            context().inst_blocks().Get(arg_tuple->type_elements_id);
-        size_t num_before = segment - param_elements.begin();
-        size_t num_after = param_elements.end() - segment - 1;
-        if (llvm::any_of(arg_elements, [&](auto id) {
-              return context().insts().Is<SemIR::PackType>(id);
-            })) {
-          // A tuple type with a pack segment in the same position, such as the
-          // impl's own self type, matches segment by segment; merging a pack
-          // segment with other elements is not supported.
-          if (arg_elements.size() != param_elements.size() ||
-              !context().insts().Is<SemIR::PackType>(
-                  arg_elements[num_before])) {
-            return false;
-          }
-          for (auto [param_element_id, arg_element_id] :
-               llvm::zip(param_elements, arg_elements)) {
-            Add(param_element_id, arg_element_id, want_value);
-          }
-          continue;
-        }
-        if (arg_elements.size() < num_before + num_after) {
-          return false;
-        }
-        for (auto [param_element_id, arg_element_id] :
-             llvm::zip(param_elements.take_front(num_before),
-                       arg_elements.take_front(num_before))) {
-          Add(param_element_id, arg_element_id, want_value);
-        }
-        for (auto [param_element_id, arg_element_id] :
-             llvm::zip(param_elements.take_back(num_after),
-                       arg_elements.take_back(num_after))) {
-          Add(param_element_id, arg_element_id, want_value);
-        }
-        auto run = arg_elements.drop_front(num_before).drop_back(num_after);
-        llvm::SmallVector<SemIR::InstId> run_ids(run.begin(), run.end());
-        Add(*segment,
-            context().types().GetTypeInstId(GetTupleType(context(), run_ids)),
-            want_value);
-        continue;
-      }
-
       case SemIR::StructValue::Kind:
         // TODO: Match field name order between param and arg.
         break;
-
-      // Deducing through a template-dependent `SpliceInst` wrapping a deferred
-      // `CallAction` to a generic class (e.g., `Holder(T)` or `Vec(N)` where
-      // `T`/`N` is a `template` binding).
-      case SemIR::SpliceInst::Kind: {
-        auto param_call = TryUnwrapCallActionSplice(context(), param_id);
-        if (!param_call) {
-          break;
-        }
-        auto param_call_insts =
-            context().inst_blocks().Get(param_call->inst_block_id);
-        if (param_call_insts.empty()) {
-          break;
-        }
-        auto param_callee_type = context().types().GetAsInst(
-            context().insts().Get(param_call_insts.front()).type_id());
-        auto param_call_args = param_call_insts.drop_front();
-
-        // Match two deferred `CallAction` splices naming the same generic
-        // class (used e.g. when verifying all generic bindings of
-        // `impl forall [template T: type] Box(T) as I` are deducible).
-        if (auto arg_call = TryUnwrapCallActionSplice(context(), arg_id)) {
-          auto arg_call_insts =
-              context().inst_blocks().Get(arg_call->inst_block_id);
-          if (!arg_call_insts.empty()) {
-            auto arg_callee_type = context().types().GetAsInst(
-                context().insts().Get(arg_call_insts.front()).type_id());
-            auto arg_call_args = arg_call_insts.drop_front();
-            if (auto param_gc =
-                    param_callee_type.TryAs<SemIR::ParameterizedClassType>(),
-                arg_gc = arg_callee_type.TryAs<SemIR::ParameterizedClassType>();
-                param_gc && arg_gc && param_gc->class_id == arg_gc->class_id &&
-                param_call_args.size() == arg_call_args.size()) {
-              Add(param_gc->enclosing_specific_id,
-                  arg_gc->enclosing_specific_id);
-              AddAll(param_call_args, arg_call_args, /*want_value=*/true);
-              continue;
-            }
-          }
-          break;
-        }
-
-        // Match a deferred generic class call `Holder(T)` against a concrete
-        // or symbolic `ClassType` of the same class. Each call argument is
-        // deduced from the specific's argument for the class parameter at the
-        // same position. That argument has the class parameter's type; when
-        // the pair is deduced, it is converted to the type of the call
-        // argument, and it is converted again when deduction is checked for
-        // completeness only if the deduced binding's type is symbolic. A class
-        // parameter whose pattern is not a symbolic binding contributes
-        // nothing, which leaves its call argument to be deduced elsewhere or
-        // reported as not deduced.
-        if (auto param_gc =
-                param_callee_type.TryAs<SemIR::ParameterizedClassType>()) {
-          auto canonical_arg_id =
-              context().constant_values().GetConstantInstId(arg_id);
-          if (!canonical_arg_id.has_value()) {
-            canonical_arg_id = arg_id;
-          }
-          auto arg_class =
-              context().insts().TryGetAs<SemIR::ClassType>(canonical_arg_id);
-          if (!arg_class || arg_class->class_id != param_gc->class_id ||
-              !arg_class->specific_id.has_value()) {
-            break;
-          }
-          const auto& class_info = context().classes().Get(param_gc->class_id);
-          auto class_param_patterns =
-              context().inst_blocks().GetOrEmpty(class_info.param_patterns_id);
-          if (param_call_args.size() != class_param_patterns.size()) {
-            break;
-          }
-          auto arg_specific_args = context().inst_blocks().Get(
-              context().specifics().Get(arg_class->specific_id).args_id);
-          if (param_gc->enclosing_specific_id.has_value()) {
-            auto enclosing_args = context().inst_blocks().Get(
-                context()
-                    .specifics()
-                    .Get(param_gc->enclosing_specific_id)
-                    .args_id);
-            if (enclosing_args.size() <= arg_specific_args.size()) {
-              AddAll(enclosing_args,
-                     arg_specific_args.take_front(enclosing_args.size()),
-                     /*want_value=*/true);
-            }
-          }
-          for (auto [call_arg_id, pat_id] : llvm::reverse(
-                   llvm::zip_equal(param_call_args, class_param_patterns))) {
-            auto pat_const_id =
-                context().constant_values().GetConstantInstId(pat_id);
-            if (!pat_const_id.has_value()) {
-              continue;
-            }
-            auto bind_pat =
-                context().insts().TryGetAs<SemIR::SymbolicBindingPattern>(
-                    pat_const_id);
-            if (!bind_pat) {
-              continue;
-            }
-            auto bind_index = context()
-                                  .entity_names()
-                                  .Get(bind_pat->entity_name_id)
-                                  .bind_index();
-            if (!bind_index.has_value() ||
-                static_cast<size_t>(bind_index.index) >=
-                    arg_specific_args.size()) {
-              continue;
-            }
-            Add(call_arg_id, arg_specific_args[bind_index.index],
-                /*want_value=*/true);
-          }
-          continue;
-        }
-        break;
-      }
 
         // TODO: Handle more cases.
 
@@ -829,7 +542,7 @@ auto DeductionContext::CheckDeductionIsComplete() -> bool {
     // that incorrectly.
     auto binding_type_id = context().insts().Get(binding_id).type_id();
     if (binding_type_id.is_symbolic()) {
-      Diagnostics::AnnotationScope annotate_diagnostics(
+      Diagnostics::ContextScope diagnostic_context(
           &context().emitter(), [&](auto& builder) {
             if (diagnose_) {
               NoteInitializingParam(binding_id, SemIR::LocId(binding_id),
@@ -838,14 +551,20 @@ auto DeductionContext::CheckDeductionIsComplete() -> bool {
           });
 
       {
+        // A diagnostic from substituting the generic arguments known so far
+        // into this parameter's type gets a label on the call or impl lookup
+        // being deduced for, naming the parameter.
+        auto name_id = GetEntityNameForGenericBinding(context(), binding_id);
         Diagnostics::ContextScope diag_context(
             &context().emitter(), [&](auto& builder) {
-              CARBON_DIAGNOSTIC_CONTEXT(
+              if (!name_id.has_value()) {
+                return;
+              }
+              CARBON_DIAGNOSTIC_LABEL(
                   SubstitutingGenericParamType,
-                  "constructed invalid specific for {0} from argument",
-                  SemIR::TypeId);
-              builder.Attach(loc_id_, SubstitutingGenericParamType,
-                             binding_type_id);
+                  "while substituting generic arguments into the type of `{0}`",
+                  SemIR::NameId);
+              builder.Attach(loc_id_, SubstitutingGenericParamType, name_id);
             });
         auto param_type_const_id =
             SubstConstant(context(), SemIR::LocId(binding_id),
@@ -856,7 +575,10 @@ auto DeductionContext::CheckDeductionIsComplete() -> bool {
       }
 
       auto converted_arg_id =
-          ConvertBindingArg(binding_id, deduced_arg_id, binding_type_id);
+          diagnose_ ? ConvertToValueOfType(context(), loc_id_, deduced_arg_id,
+                                           binding_type_id)
+                    : TryConvertToValueOfType(context(), loc_id_,
+                                              deduced_arg_id, binding_type_id);
       // The conversion of the argument to the parameter type can fail after
       // applying the enclosing specific, in which case deduction fails.
       if (converted_arg_id == SemIR::ErrorInst::InstId) {
@@ -893,92 +615,6 @@ auto DeductionContext::CheckDeductionIsComplete() -> bool {
   return true;
 }
 
-// Returns whether `binding_id` is a `template` binding or binding pattern.
-static auto IsTemplateBinding(Context& context, SemIR::InstId binding_id)
-    -> bool {
-  auto entity_name_id = SemIR::EntityNameId::None;
-  if (auto binding =
-          context.insts().TryGetAs<SemIR::SymbolicBinding>(binding_id)) {
-    entity_name_id = binding->entity_name_id;
-  } else if (auto pattern =
-                 context.insts().TryGetAs<SemIR::SymbolicBindingPattern>(
-                     binding_id)) {
-    entity_name_id = pattern->entity_name_id;
-  }
-  return entity_name_id.has_value() &&
-         context.entity_names().Get(entity_name_id).is_template;
-}
-
-// Converts `arg_id`, the argument for the binding or binding pattern
-// `binding_id`, to `type_id`.
-//
-// "We have decided to support passing a symbolic constant to a template
-// parameter" (generics/overview.md, leads issue 2153), and such a call "relies
-// on monomorphization" (generics/appendix-witness.md). The call stays an
-// ordinary call with a symbolic specific, as when the binding's constraint is
-// an interface: the deduced value is the argument converted at the definition,
-// a checked-symbolic facet value, so the callee's specific and its declared
-// return type stay checked-symbolic. A structural requirement can be checked
-// only for a concrete self, so when a checked-symbolic argument is converted
-// for a `template` binding whose facet type has structural requirements, the
-// conversion defers them (the facet type's interfaces are still checked here),
-// and a separate requirement is added to the eval block of the enclosing
-// generic: a `ConvertToValueAction` on the argument wrapped in a
-// `TemplateInst`, so that it waits for a concrete argument and is performed in
-// each specific, where a failure is diagnosed. That requirement is not the
-// deduced value. Overload resolution's non-diagnosing probe defers the same
-// requirements without adding it, so that an `overload fn` set's member is
-// chosen as the single function would be, and its commit, which deduces again
-// diagnosing, adds it. A delayed action adds none: it is performed in the
-// resolution of a specific whose argument this is, and the specific for each
-// concrete argument performs it again (`Context::delayed_action_depth`).
-auto DeductionContext::ConvertBindingArg(SemIR::InstId binding_id,
-                                         SemIR::InstId arg_id,
-                                         SemIR::TypeId type_id)
-    -> SemIR::InstId {
-  auto convert = [&] {
-    return diagnose_
-               ? ConvertToValueOfType(context(), loc_id_, arg_id, type_id)
-               : TryConvertToValueOfType(context(), loc_id_, arg_id, type_id);
-  };
-  auto arg_const_id = context().constant_values().Get(arg_id);
-  if (!defer_structural_checks_of_template_args_ ||
-      !IsTemplateBinding(context(), binding_id) ||
-      !arg_const_id.is_symbolic() ||
-      context().constant_values().GetDependence(arg_const_id) !=
-          SemIR::ConstantDependence::Checked ||
-      !FacetTypeHasStructuralRequirements(context(), type_id).has_value()) {
-    return convert();
-  }
-  int deferrals = 0;
-  auto* outer_deferrals =
-      std::exchange(context().structural_check_deferrals(), &deferrals);
-  auto converted_id = convert();
-  context().structural_check_deferrals() = outer_deferrals;
-  if (deferrals == 0 || converted_id == SemIR::ErrorInst::InstId ||
-      !diagnose_ || context().delayed_action_depth() > 0) {
-    return converted_id;
-  }
-  // One requirement per argument and binding type, so that a binding deduced
-  // from two parameters is checked once.
-  auto key = std::pair(arg_const_id, type_id);
-  if (llvm::is_contained(deferred_checks_, key)) {
-    return converted_id;
-  }
-  deferred_checks_.push_back(key);
-  // The `TemplateInst` is in no block: only the action refers to it.
-  auto template_arg_id = AddInstInNoBlock<SemIR::TemplateInst>(
-      context(), loc_id_,
-      {.type_id = context().insts().Get(arg_id).type_id(), .inst_id = arg_id});
-  AddDependentActionInst(
-      context(), loc_id_,
-      SemIR::ConvertToValueAction{
-          .type_id = SemIR::InstType::TypeId,
-          .inst_id = template_arg_id,
-          .target_type_inst_id = context().types().GetTypeInstId(type_id)});
-  return converted_id;
-}
-
 auto DeductionContext::MakeSpecific() -> SemIR::SpecificId {
   // TODO: Convert the deduced values to the types of the bindings.
 
@@ -990,13 +626,10 @@ auto DeduceGenericCallArguments(
     SemIR::SpecificId enclosing_specific_id,
     [[maybe_unused]] SemIR::InstBlockId implicit_param_patterns_id,
     SemIR::InstBlockId param_patterns_id, SemIR::InstId self_id,
-    llvm::ArrayRef<SemIR::InstId> arg_ids, bool diagnose) -> SemIR::SpecificId {
+    llvm::ArrayRef<SemIR::InstId> arg_ids) -> SemIR::SpecificId {
   DeductionContext deduction(&context, loc_id, generic_id,
-                             enclosing_specific_id, diagnose);
-  // Overload resolution's probe, the only non-diagnosing call deduction, defers
-  // too, so that an overload set's first match is the member the call to a
-  // single function would accept (`ConvertBindingArg`).
-  deduction.DeferStructuralChecksOfTemplateArgs();
+                             enclosing_specific_id,
+                             /*diagnose=*/true);
 
   auto argument_count = arg_ids.size();
   // Prepare to perform deduction of the parameters against the explicit
@@ -1065,18 +698,9 @@ auto DeduceImplArguments(Context& context, SemIR::LocId loc_id,
   // instructions to any enclosing generic, so we push a fresh generic region.
   context.inst_block_stack().Push();
   context.generic_region_stack().Push({.generic_id = SemIR::GenericId::None});
-  // Impl deduction does not defer: a structural requirement still rejects a
-  // checked-symbolic self. It may run inside a call's conversion of a
-  // checked-symbolic argument whose structural requirements are deferred
-  // (`ConvertBindingArg`); that deferral is the call's own binding's, so it is
-  // lifted here, and a blanket impl's `template` binding still rejects a
-  // checked-symbolic self.
-  auto* outer_deferrals =
-      std::exchange(context.structural_check_deferrals(), nullptr);
 
   bool success = deduction.Deduce() && deduction.CheckDeductionIsComplete();
 
-  context.structural_check_deferrals() = outer_deferrals;
   context.generic_region_stack().Pop();
   context.inst_block_stack().PopAndDiscard();
 

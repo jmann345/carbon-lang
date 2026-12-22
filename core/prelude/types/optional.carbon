@@ -9,13 +9,12 @@ import library "prelude/default";
 import library "prelude/destroy";
 import library "prelude/operators/as";
 import library "prelude/operators/bitwise";
-import library "prelude/try";
-import library "prelude/operators/comparison";
+import library "prelude/types/bool";
 import library "prelude/types/maybe_unformed";
-import library "prelude/types/string";
+
 // TODO: Decide how to expose this in the public API.
 private interface OptionalStorage {
-  let Type: Destroy;
+  let Type: type;
   fn None() -> Type;
   fn Some(self) -> Type;
   fn Has(value: Type) -> bool;
@@ -24,7 +23,7 @@ private interface OptionalStorage {
   // copy, so that performs two copies.
   fn Copy(value: Type) -> Type;
 }
-// Designed in docs/design/optional.md.
+
 // TODO: We don't have an approved design for an `Optional` type yet, but it's
 // used by the design for `Iterate`. The API here is a placeholder.
 class Optional(T: OptionalStorage) {
@@ -37,42 +36,20 @@ class Optional(T: OptionalStorage) {
   fn HasValue(self) -> bool {
     return T.Has(self as T.Type);
   }
-  fn Get(self) -> T;
-  // Defined at the end of this file, where an empty value fails-stop.
+  fn Get(self) -> T {
+    return T.Get(self as T.Type);
+  }
 
   // TODO: Use `private adapt` or `unsafe adapt` once available.
   adapt T.Type;
 }
 
-// Only `Optional(T*)` is `UnformedInit`: see the end of this file.
+impl forall [T: OptionalStorage & UnformedInit] Optional(T) as UnformedInit {}
 
 impl forall [T: OptionalStorage] Optional(T) as Copy {
   fn Op(self) -> Self {
     return T.Copy(self as T.Type) as Optional(T);
   }
-}
-
-// `Optional` is a `Try` operand with the unit break type (decision D9 of
-// docs/design/error_handling.md): `o?` continues with the held value and
-// propagates absence as `()`, so there is no implicit bridge between
-// `Optional` and `Result` — an `Optional?` inside a `Result`-returning
-// function is a `()`-to-`E` conversion error. The signature is the design
-// sketch's ("The `Core.Try` interface") modulo the bound: `OptionalStorage`
-// is what this placeholder class forces on `T`, and `Destroy` is required
-// because `Branch` moves a `T` payload into `ControlFlow` (the `ImplicitAs`
-// impls below need the same); the body dispatches through the placeholder
-// `HasValue()`/`Get()` API because `Optional` is not a choice — the sketch's
-// `match` form applies once an approved `Optional` design makes it one, and is
-// observationally the same split.
-final impl forall [T: Destroy & OptionalStorage] Optional(T) as Try
-    where .ContinueType = T and .BreakType = () {
-  fn Branch(self) -> ControlFlow(T, ()) {
-    if (self.HasValue()) {
-      return ControlFlow(T, ()).Continue(self.Get());
-    }
-    return ControlFlow(T, ()).Break(());
-  }
-  fn FromBreak(unused b: ()) -> Self { return Optional(T).None(); }
 }
 
 // Support for converting a `T` to an `Optional(U)` if `T` converts to `U`.
@@ -199,176 +176,4 @@ final impl forall [T: type] T* as OptionalStorage
     return value unsafe as T*;
   }
   fn Copy(value: MaybeUnformed(T*)) -> MaybeUnformed(T*) = "primitive_copy";
-}
-
-// Comparison when `T` compares (docs/design/optional.md), with the semantics of
-// C++ `std::optional`'s relational operators and Rust's `Option`. Two empty
-// values are equal; an empty and a non-empty value are not; two non-empty
-// values compare as their values do under `T`'s own operator; and an empty
-// value orders before every non-empty one. Each function tests `HasValue()`
-// before it reads a value, so the storage of an empty operand is never read.
-//
-// The payloads are compared in place, with no `Copy` or `Destroy` of `T` per
-// operand, as comparison_operators.md asks of `EqWith` and `OrderedWith`
-// ("should have no observable side-effects"). Each storage compares through
-// these private interfaces: the default storage reads its `MaybeUnformed(T)`
-// field as a `T` value; any other storage, which in 0.1 is only the pointer
-// niche, compares the values `T.Get` returns, a primitive copy of the pointer,
-// when the program makes the pointer type comparable.
-private interface OptionalStorageEq(T: Destroy & OptionalStorage & Eq) {
-  fn PayloadEqual(a: Self, b: Self) -> bool;
-  fn PayloadNotEqual(a: Self, b: Self) -> bool;
-}
-
-impl forall [T: Destroy & OptionalStorage & Eq]
-    T.(OptionalStorage.Type) as OptionalStorageEq(T) {
-  fn PayloadEqual(a: Self, b: Self) -> bool { return T.Get(a) == T.Get(b); }
-  fn PayloadNotEqual(a: Self, b: Self) -> bool {
-    return T.Get(a) != T.Get(b);
-  }
-}
-
-impl forall [T: Copy & Destroy & Eq]
-    DefaultOptionalStorage(T) as OptionalStorageEq(T) {
-  fn PayloadEqual(a: Self, b: Self) -> bool {
-    return (a.value unsafe as T) == (b.value unsafe as T);
-  }
-  fn PayloadNotEqual(a: Self, b: Self) -> bool {
-    return (a.value unsafe as T) != (b.value unsafe as T);
-  }
-}
-
-private interface OptionalStorageOrdered(
-    T: Destroy & OptionalStorage & Ordered) {
-  fn PayloadLess(a: Self, b: Self) -> bool;
-  fn PayloadLessOrEquivalent(a: Self, b: Self) -> bool;
-  fn PayloadGreater(a: Self, b: Self) -> bool;
-  fn PayloadGreaterOrEquivalent(a: Self, b: Self) -> bool;
-}
-
-impl forall [T: Destroy & OptionalStorage & Ordered]
-    T.(OptionalStorage.Type) as OptionalStorageOrdered(T) {
-  fn PayloadLess(a: Self, b: Self) -> bool { return T.Get(a) < T.Get(b); }
-  fn PayloadLessOrEquivalent(a: Self, b: Self) -> bool {
-    return T.Get(a) <= T.Get(b);
-  }
-  fn PayloadGreater(a: Self, b: Self) -> bool { return T.Get(a) > T.Get(b); }
-  fn PayloadGreaterOrEquivalent(a: Self, b: Self) -> bool {
-    return T.Get(a) >= T.Get(b);
-  }
-}
-
-impl forall [T: Copy & Destroy & Ordered]
-    DefaultOptionalStorage(T) as OptionalStorageOrdered(T) {
-  fn PayloadLess(a: Self, b: Self) -> bool {
-    return (a.value unsafe as T) < (b.value unsafe as T);
-  }
-  fn PayloadLessOrEquivalent(a: Self, b: Self) -> bool {
-    return (a.value unsafe as T) <= (b.value unsafe as T);
-  }
-  fn PayloadGreater(a: Self, b: Self) -> bool {
-    return (a.value unsafe as T) > (b.value unsafe as T);
-  }
-  fn PayloadGreaterOrEquivalent(a: Self, b: Self) -> bool {
-    return (a.value unsafe as T) >= (b.value unsafe as T);
-  }
-}
-
-final impl forall [T: Destroy & OptionalStorage & Eq]
-    Optional(T) as EqWith(Optional(T)) {
-  fn Equal(self, other: Optional(T)) -> bool {
-    if (self.HasValue() != other.HasValue()) {
-      return false;
-    }
-    if (not self.HasValue()) {
-      return true;
-    }
-    return T.Type.(OptionalStorageEq(T).PayloadEqual)(self as T.Type,
-                                                      other as T.Type);
-  }
-  fn NotEqual(self, other: Optional(T)) -> bool {
-    if (self.HasValue() != other.HasValue()) {
-      return true;
-    }
-    if (not self.HasValue()) {
-      return false;
-    }
-    return T.Type.(OptionalStorageEq(T).PayloadNotEqual)(self as T.Type,
-                                                         other as T.Type);
-  }
-}
-
-final impl forall [T: Destroy & OptionalStorage & Ordered]
-    Optional(T) as OrderedWith(Optional(T)) {
-  fn Less(self, other: Optional(T)) -> bool {
-    if (not other.HasValue()) {
-      return false;
-    }
-    if (not self.HasValue()) {
-      return true;
-    }
-    return T.Type.(OptionalStorageOrdered(T).PayloadLess)(self as T.Type,
-                                                          other as T.Type);
-  }
-  fn LessOrEquivalent(self, other: Optional(T)) -> bool {
-    if (not self.HasValue()) {
-      return true;
-    }
-    if (not other.HasValue()) {
-      return false;
-    }
-    return T.Type.(OptionalStorageOrdered(T).PayloadLessOrEquivalent)(
-        self as T.Type, other as T.Type);
-  }
-  fn Greater(self, other: Optional(T)) -> bool {
-    if (not self.HasValue()) {
-      return false;
-    }
-    if (not other.HasValue()) {
-      return true;
-    }
-    return T.Type.(OptionalStorageOrdered(T).PayloadGreater)(self as T.Type,
-                                                             other as T.Type);
-  }
-  fn GreaterOrEquivalent(self, other: Optional(T)) -> bool {
-    if (not other.HasValue()) {
-      return true;
-    }
-    if (not self.HasValue()) {
-      return false;
-    }
-    return T.Type.(OptionalStorageOrdered(T).PayloadGreaterOrEquivalent)(
-        self as T.Type, other as T.Type);
-  }
-}
-
-// An Optional owns the value it holds (docs/design/optional.md). The default
-// storage destroys its value when it holds one, and the `Optional` adapter is
-// destroyed as its storage. The pointer niche's `MaybeUnformed(T*)` declares no
-// `Destroy`, so `Optional(T*)` stays trivially destructible and a union may
-// hold one. `OptionalStorage.Type` is `Destroy` so that a checked generic can
-// destroy an `Optional(T)` it creates.
-impl forall [T: Copy & Destroy] DefaultOptionalStorage(T) as DestroyImpl {
-  fn Op(ref self) {
-    if (self.has_value) {
-      SelfDestruct(ref (self.value unsafe as T));
-    }
-  }
-}
-
-// An unformed default storage would leave `has_value` uninitialized, and its
-// `Destroy` reads it, so only the pointer niche is `UnformedInit`: as for
-// `Buf` (buf.carbon), `var o: Optional(T);` is an error for a non-pointer `T`.
-impl forall [T: type] Optional(T*) as UnformedInit {}
-
-private fn FailStop(message: str) = "fail_stop";
-
-// `Get()` requires `HasValue()`. On an empty value it fails-stop, as a
-// `Core.Slice` bounds violation does, so it never reads unformed storage and
-// never returns the null pointer of the niche.
-fn Optional(T: OptionalStorage).Get(self) -> T {
-  if (not self.HasValue()) {
-    FailStop("carbon: Core.Optional.Get on an empty value; terminating\n");
-  }
-  return T.Get(self as T.Type);
 }

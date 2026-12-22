@@ -6,13 +6,10 @@
 #define CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_H_
 
 #include "clang/AST/Decl.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/ids.h"
 
 namespace clang {
-class ConceptDecl;
 class CXXDestructorDecl;
 class CXXMethodDecl;
 class CXXRecordDecl;
@@ -146,37 +143,10 @@ auto ExportFunctionSpecializationToCpp(
     Context& context, clang::FunctionTemplateDecl* function_template_decl,
     llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool;
 
-// Exports the Carbon facet type `facet_type_const_id`, named by `inst_id`, to
-// C++20 as a concept `identifier<T>` in `decl_context`, satisfied when `T`
-// implements the facet type. Returns nullptr if it cannot be exported there.
-auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
-                                   SemIR::ConstantId facet_type_const_id,
-                                   clang::DeclContext* decl_context,
-                                   clang::IdentifierInfo* identifier)
-    -> clang::ConceptDecl*;
-
-// If `helper_decl` is the helper of an exported concept, defines its
-// specialization for `template_args` and returns true.
-auto ExportConceptCheckToCpp(
-    Context& context, clang::FunctionTemplateDecl* helper_decl,
-    llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool;
-
-// Returns true if the exported C++ record for the given class must be
-// genuinely trivially copyable: a plain concrete class — no base, no virtual
-// members, not abstract (`HasTrivialClassShapeForExport`) — whose destroy is
-// trivial per the destroy machinery's own classification
-// (`IsTriviallyDestructible`, check/custom_witness.cpp; nested class fields
-// pass the same shape gate). A qualifying class is exported WITHOUT a
-// destructor, so Clang's implicitly-declared special members stay trivial and
-// `__is_trivially_copyable` computes true. Everything else keeps the
-// thunk-bodied destructor.
-auto IsTriviallyCopyableForExport(Context& context,
-                                  const SemIR::Class& class_info,
-                                  SemIR::ClassType class_type) -> bool;
-
 // Export a Carbon destructor into C++.
 //
-// The destructor calls the `Destroy` operator.
+// The destructor runs the class's own `Core.DestroyImpl.Op`. As with any C++
+// destructor, C++ then destroys the fields and base of the class.
 auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
                            clang::CXXRecordDecl* record_decl)
     -> clang::CXXDestructorDecl*;
@@ -187,13 +157,6 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
 // diagnosed.
 auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
                     SemIR::VarStorage var_storage) -> clang::VarDecl*;
-
-// Exports Carbon operator `impl`s on `class_type` corresponding to `op_kind`
-// as C++ member operator methods on `record_decl`.
-auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
-                          SemIR::ClassType class_type,
-                          clang::OverloadedOperatorKind op_kind)
-    -> llvm::SmallVector<clang::NamedDecl*>;
 
 }  // namespace Carbon::Check
 

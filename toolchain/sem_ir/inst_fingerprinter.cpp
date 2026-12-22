@@ -28,7 +28,6 @@
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/name_scope.h"
-#include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::SemIR {
@@ -220,9 +219,8 @@ struct Worklist {
   // The file containing the instruction we're currently processing.
   const File* sem_ir = nullptr;
   // The instructions we need to compute fingerprints for.
-  llvm::SmallVector<
-      std::pair<const File*, std::variant<InstId, InstBlockId, ImplId,
-                                          CppOverloadSetId, OverloadSetId>>>
+  llvm::SmallVector<std::pair<
+      const File*, std::variant<InstId, InstBlockId, ImplId, CppOverloadSetId>>>
       todo;
   // Known cached instruction fingerprints.
   StoreT* store;
@@ -446,13 +444,6 @@ struct Worklist {
     Add(cpp_overload_set.parent_scope_id);
   }
 
-  auto Add(OverloadSetId overload_set_id) -> void {
-    const OverloadSet& overload_set =
-        sem_ir->overload_sets().Get(overload_set_id);
-    Add(overload_set.name_id);
-    Add(overload_set.parent_scope_id);
-  }
-
   auto Add(ClangDeclId /*decl_id*/) -> void {
     // TODO: For `CppTemplateNameType` we don't need to fingerprint the
     // `decl_id`, because fingerprinting the `NameId` is sufficient to identify
@@ -578,7 +569,11 @@ struct Worklist {
     };
     add_constraints(facet_type.extend_constraints);
     add_constraints(facet_type.self_impls_constraints);
+    add_constraints(facet_type.extend_named_constraints);
+    add_constraints(facet_type.self_impls_named_constraints);
     add_constraints(facet_type.rewrite_constraints);
+    add_constraints(facet_type.type_impls_interfaces);
+    add_constraints(facet_type.type_impls_named_constraints);
     AddInteger(facet_type.other_requirements);
   }
 
@@ -612,6 +607,11 @@ struct Worklist {
       return;
     }
     Add(sem_ir->specific_interfaces().Get(specific_interface_id));
+  }
+
+  auto Add(SpecificNamedConstraint specific_constraint) -> void {
+    Add(specific_constraint.named_constraint_id);
+    Add(specific_constraint.specific_id);
   }
 
   auto Add(const llvm::APInt& value) -> void { store->AddAPInt(value); }
@@ -682,7 +682,8 @@ struct Worklist {
 
   template <typename T>
     requires(SameAsOneOf<T, BoolValue, CharId, CompileTimeBindIndex,
-                         ElementIndex, FloatKind, IntKind, CallParamIndex>)
+                         ConversionTargetKind, ElementIndex, FloatKind, IntKind,
+                         CallParamIndex>)
   auto Add(T arg) -> void {
     // Index-like ID: just include the value directly.
     AddInteger(arg.index);
@@ -777,9 +778,6 @@ struct Worklist {
             Add(inst_block_id);
             break;
           case CARBON_KIND(CppOverloadSetId overload_set_id):
-            Add(overload_set_id);
-            break;
-          case CARBON_KIND(OverloadSetId overload_set_id):
             Add(overload_set_id);
             break;
         }
@@ -895,14 +893,6 @@ auto InstFingerprinterTemplate<StoreT, ResultT>::GetOrCompute(const File* file,
 template <typename StoreT, typename ResultT>
 auto InstFingerprinterTemplate<StoreT, ResultT>::GetOrCompute(
     const File* file, CppOverloadSetId overload_set_id) -> ResultT {
-  Worklist<StoreT> worklist = {.todo = {{file, overload_set_id}},
-                               .store = store_.get()};
-  return worklist.Run();
-}
-
-template <typename StoreT, typename ResultT>
-auto InstFingerprinterTemplate<StoreT, ResultT>::GetOrCompute(
-    const File* file, OverloadSetId overload_set_id) -> ResultT {
   Worklist<StoreT> worklist = {.todo = {{file, overload_set_id}},
                                .store = store_.get()};
   return worklist.Run();

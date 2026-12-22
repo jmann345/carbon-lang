@@ -16,7 +16,6 @@
 #include "toolchain/check/pattern.h"
 #include "toolchain/check/period_self.h"
 #include "toolchain/check/return.h"
-#include "toolchain/check/structural_conformance.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/check/unused.h"
@@ -78,11 +77,6 @@ static auto IsValidParamForIntroducer(Context& context, SemIR::LocId loc_id,
       return true;
     }
     case Lex::TokenKind::Choice:
-      // A choice alternative's parameter patterns are checked in a scope
-      // carrying the choice's `ClassDecl` (see
-      // `ScopeStack::PushForChoiceAlternative`); the choice type's own
-      // parameter list is instead checked in an instruction-less
-      // declaration-name scope.
       if (context.scope_stack().PeekInstId().has_value()) {
         // We are building a pattern for a choice alternative, not the
         // choice type itself.
@@ -104,16 +98,16 @@ static auto IsValidParamForIntroducer(Context& context, SemIR::LocId loc_id,
         return false;
       }
       if (!is_generic) {
-        CARBON_DIAGNOSTIC(GenericParamMustBeConstant, Error,
-                          "parameters of generic types must be constant");
-        auto builder =
-            context.emitter().Build(loc_id, GenericParamMustBeConstant);
         if (is_var) {
-          CARBON_DIAGNOSTIC_LABEL(VarParamIsRuntime, Info,
-                                  "`var` parameters are runtime");
-          builder.Attach(loc_id, VarParamIsRuntime);
+          CARBON_DIAGNOSTIC(VarParamIsRuntime, Error,
+                            "`var` parameter of a generic type; parameters of "
+                            "generic types must be constant");
+          context.emitter().Emit(loc_id, VarParamIsRuntime);
+        } else {
+          CARBON_DIAGNOSTIC(GenericParamMustBeConstant, Error,
+                            "parameters of generic types must be constant");
+          context.emitter().Emit(loc_id, GenericParamMustBeConstant);
         }
-        builder.Emit();
         return false;
       }
       return true;
@@ -232,7 +226,8 @@ static auto HandleAnyBindingPatternType(
   if (is_generic) {
     // We are leaving the scope of the `.Self`; they should no longer be frozen
     // in the binding's type.
-    auto thawed_inst_id = ThawPeriodSelf(context, original_inst_id);
+    auto thawed_inst_id =
+        ThawPeriodSelf(context, binding_node_id, original_inst_id);
     if (thawed_inst_id != original_inst_id) {
       // If ThawPeriodSelf changed the instruction, it means there is a `.Self`
       // reference in the type. Diagnose if the type is not a facet type.
@@ -310,36 +305,15 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
   auto type_expr = HandleAnyBindingPatternType(
       context, node_id, node_kind, type_start_or_self_type, is_generic);
 
+  SemIR::ExprRegionId type_expr_region_id =
+      ConsumeExprRegionForPattern(context, type_expr.inst_id);
+
   // The name in a generic binding may be wrapped in `template`.
   bool is_template =
       context.node_stack()
           .PopAndDiscardSoloNodeIdIf<Parse::NodeKind::TemplateBindingName>();
   // A non-generic template binding is diagnosed by the parser.
   is_template &= is_generic;
-
-  // A `template constraint` can only constrain a `template` binding. A checked
-  // binding whose facet type mentions one, directly or through a named
-  // constraint's `require` block, is diagnosed here and gets an error type, as
-  // an invalid binding type does, so no use of the binding cascades.
-  if (is_generic && !is_template) {
-    if (auto constraint_id = FacetTypeHasStructuralRequirements(
-            context, type_expr.type_component_id);
-        constraint_id.has_value()) {
-      CARBON_DIAGNOSTIC(
-          TemplateConstraintOnNonTemplateBinding, Error,
-          "template constraint `{0}` can only constrain a `template` binding",
-          SemIR::NameId);
-      context.emitter().Emit(
-          node_id, TemplateConstraintOnNonTemplateBinding,
-          context.named_constraints().Get(constraint_id).name_id);
-      type_expr.inst_id = SemIR::ErrorInst::InstId;
-      type_expr.type_component_id = SemIR::ErrorInst::TypeId;
-      type_expr.type_component_inst_id = SemIR::ErrorInst::TypeInstId;
-    }
-  }
-
-  SemIR::ExprRegionId type_expr_region_id =
-      ConsumeExprRegionForPattern(context, type_expr.inst_id);
 
   // The name in a runtime binding may be wrapped in `runtime`; discard it.
   context.node_stack()
@@ -350,176 +324,7 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
       context.node_stack()
           .PopAndDiscardSoloNodeIdIf<Parse::NodeKind::RefBindingName>();
 
-  // The name may be an each-name, which declares a pack
-  // (docs/design/variadics.md, "Packs and each-names").
-  bool is_each =
-      context.node_stack()
-          .PopAndDiscardSoloNodeIdIf<Parse::NodeKind::EachBindingName>();
-
   auto [name_node, name_id] = context.node_stack().PopNameWithNodeId();
-
-  // The pack expansion pattern whose operand this binding is, if any.
-  Context::PackExpansionScope* pack_scope = nullptr;
-  if (!context.pack_expansion_stack().empty() &&
-      context.pack_expansion_stack().back().kind ==
-          Context::PackExpansionScope::Kind::Pattern) {
-    pack_scope = &context.pack_expansion_stack().back();
-  }
-  if (is_each && !pack_scope) {
-    CARBON_DIAGNOSTIC(EachBindingOutsidePackExpansion, Error,
-                      "each-name binding `each {0}` is not inside a pack "
-                      "expansion pattern",
-                      SemIR::NameId);
-    context.emitter().Emit(name_node, EachBindingOutsidePackExpansion, name_id);
-    is_each = false;
-  } else if (!is_each && pack_scope) {
-    // "a binding pattern within a pack expansion pattern must declare an
-    // each-name" (docs/design/variadics.md, "Pack expansion patterns"). Only
-    // an identifier can follow `each`, so `_` and `self` get no suggestion.
-    if (!name_id.AsIdentifierId().has_value()) {
-      CARBON_DIAGNOSTIC(PackExpansionBindingNotIdentifier, Error,
-                        "binding pattern in a pack expansion must declare an "
-                        "each-name, `each` followed by an identifier");
-      context.emitter().Emit(name_node, PackExpansionBindingNotIdentifier);
-      return false;
-    }
-    CARBON_DIAGNOSTIC(PackExpansionBindingWithoutEach, Error,
-                      "binding pattern in a pack expansion must declare an "
-                      "each-name, such as `each {0}`",
-                      SemIR::NameId);
-    context.emitter().Emit(name_node, PackExpansionBindingWithoutEach, name_id);
-    return false;
-  } else if (is_each) {
-    // A pack's elements are values or compile-time bindings, such as
-    // `... each T: I` in an implicit parameter list, and the operand declares
-    // one each-name.
-    if ((node_kind != Parse::NodeKind::LetBindingPattern &&
-         node_kind != Parse::NodeKind::CompileTimeBindingPattern) ||
-        is_ref || is_template) {
-      return context.TODO(name_node,
-                          "each-name binding that is ref, var or template");
-    }
-    // A compile-time pack is declared by "an implicit parameter list element of
-    // the form `...` pattern" of a function or an impl. A pack among a class's
-    // or an interface's parameters, whose expansions in the members have fixed
-    // arity, and an explicit `generic` pack are not implemented.
-    if (node_kind == Parse::NodeKind::CompileTimeBindingPattern) {
-      auto introducer_kind =
-          context.decl_introducer_state_stack().innermost().kind;
-      if (context.full_pattern_stack().CurrentKind() !=
-              FullPatternStack::Kind::ImplicitParamList ||
-          (introducer_kind != Lex::TokenKind::Fn &&
-           introducer_kind != Lex::TokenKind::Impl)) {
-        return context.TODO(name_node,
-                            "each-name binding of a class, interface or "
-                            "explicit compile-time parameter");
-      }
-    }
-    if (pack_scope->each_binding_pattern_id.has_value()) {
-      return context.TODO(name_node,
-                          "pack expansion pattern declaring more than one "
-                          "each-name");
-    }
-  }
-  // The type of an each-name binding's pack is `«E; N»` for the declared
-  // element type `E` and the pack's deduced arity `N`: "each X: T" becomes
-  // "each X: «T; __N»" (docs/design/variadics.md, "Explicit deduced
-  // arities"). A value of that type holds the elements' values. The rule
-  // applies "if `T` does not contain an each-name"; when `T` is the each-name
-  // `each U` of a compile-time pack, the binding's type is the pack `⟬each U⟭`
-  // and its arity is `U`'s, so no arity is introduced ("If this does not
-  // introduce any usages of `__N`, we remove its declaration").
-  if (is_each) {
-    bool is_error = type_expr.type_component_id == SemIR::ErrorInst::TypeId;
-    SemIR::TypeId pack_type_id = SemIR::TypeId::None;
-    if (auto each_pack = is_error
-                             ? std::nullopt
-                             : GetEachNameTypePack(
-                                   context, type_expr.type_component_inst_id)) {
-      pack_type_id = GetPackType(context, each_pack->first, each_pack->second);
-      // The each-name's pack is a binding of this generic, whose arity binding
-      // the pack's expansions use.
-      pack_scope->arity_binding_id = each_pack->second;
-      if (auto arity =
-              context.pack_binding_arities().Lookup(each_pack->first)) {
-        pack_scope->arity_binding_id = arity.value();
-      }
-    } else if (!is_error && pack_scope->arity_id.has_value()) {
-      // A binding type computed from an each-name, such as `Optional(each T)`,
-      // is a different type in each iteration, which needs the design's "Pack
-      // expanding" reduction (docs/design/variadics.md, "Reduction rules").
-      return context.TODO(type_expr.node_id,
-                          "pack expansion pattern whose binding type is "
-                          "computed from an each-name");
-    } else if (context.full_pattern_stack().CurrentKind() ==
-               FullPatternStack::Kind::NameBindingDecl) {
-      // A `let`'s pack expansion pattern has the fixed arity of the pack its
-      // binding's type names; a deduced arity, from the scrutinee, is not
-      // implemented ("Typechecking patterns").
-      if (!is_error) {
-        return context.TODO(pack_scope->start_node_id,
-                            "pack expansion pattern with deduced arity "
-                            "outside a parameter list");
-      }
-      // The binding's type was diagnosed, and may have named the pack whose
-      // arity the pattern would have: the pattern has the error type, with no
-      // second diagnostic.
-      pack_type_id = SemIR::ErrorInst::TypeId;
-    } else {
-      // Every pack of a generic, and of the generics that enclose it, shares
-      // one deduced arity, so the pack index of a specific has one range; an
-      // expansion pattern that would add a second arity ("each pack expansion
-      // pattern introduces a deduced arity") is a TODO until packs of
-      // independent arities are implemented.
-      auto arity_bind_id = SemIR::InstId::None;
-      for (auto bind_id :
-           context.scope_stack().compile_time_binding_stack().PeekAllValues()) {
-        if (auto bind =
-                context.insts().TryGetAs<SemIR::SymbolicBinding>(bind_id);
-            bind && context.entity_names().Get(bind->entity_name_id).name_id ==
-                        SemIR::NameId::PackArity) {
-          if (!is_error) {
-            return context.TODO(name_node,
-                                "more than one pack arity in a generic");
-          }
-          // The binding's type was diagnosed, and may have named the pack
-          // whose arity this is, as `Optional(each T)` does: the pack keeps
-          // that arity, with no second diagnostic.
-          arity_bind_id = bind_id;
-          break;
-        }
-      }
-      if (!arity_bind_id.has_value()) {
-        auto arity_type_id =
-            GetSingletonType(context, SemIR::IntLiteralType::TypeInstId);
-        auto arity_entity_name_id = AddBindingEntityName(
-            context, SemIR::NameId::PackArity, SemIR::TypeInstId::None,
-            SemIR::InstId::None, /*is_unused=*/false, BindingPhase::Symbolic);
-        auto arity = AddBindingPattern(
-            context, pack_scope->start_node_id, SemIR::ExprRegionId::None,
-            arity_type_id,
-            {.kind = SemIR::SymbolicBindingPattern::Kind,
-             .type_id = GetPatternType(context, arity_type_id),
-             .entity_name_id = arity_entity_name_id,
-             .subpattern_id = SemIR::InstId::None});
-        pack_scope->arity_pattern_id = arity.pattern_id;
-        arity_bind_id = arity.bind_id;
-      }
-      pack_scope->arity_binding_id = arity_bind_id;
-      // An invalid element type was diagnosed; the pack keeps its arity, and
-      // the binding its error type.
-      pack_type_id = GetPackType(
-          context,
-          is_error ? SemIR::InstId::None : type_expr.type_component_inst_id,
-          arity_bind_id);
-    }
-    pack_scope->pack_type_id = pack_type_id;
-    if (!is_error) {
-      type_expr.type_component_id = pack_type_id;
-      type_expr.type_component_inst_id =
-          context.types().GetTypeInstId(pack_type_id);
-    }
-  }
 
   const DeclIntroducerState& introducer =
       context.decl_introducer_state_stack().innermost();
@@ -569,13 +374,12 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
     return binding.pattern_id;
   };
 
-  auto abstract_diagnostic_context = [&](auto& builder) {
-    CARBON_DIAGNOSTIC_CONTEXT(AbstractTypeInVarPattern,
-                              "binding pattern has abstract type {0} in `var` "
-                              "pattern",
-                              SemIR::TypeId);
-    builder.Attach(type_expr.node_id, AbstractTypeInVarPattern,
-                   type_expr.type_component_id);
+  auto abstract_diagnoser = [&] {
+    CARBON_DIAGNOSTIC(AbstractTypeInVarPattern, Error,
+                      "binding pattern has abstract type {0} in `var` pattern",
+                      SemIR::TypeId);
+    return context.emitter().Build(type_expr.node_id, AbstractTypeInVarPattern,
+                                   type_expr.type_component_id);
   };
 
   // A `self` binding must be the first parameter in the explicit parameter
@@ -647,10 +451,8 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
           auto& class_info = context.classes().Get(class_type.class_id);
           if (class_info.inheritance_kind ==
               SemIR::Class::InheritanceKind::Abstract) {
-            Diagnostics::ContextScope scope(&context.emitter(),
-                                            abstract_diagnostic_context);
             DiagnoseAbstractClass(context, class_type.class_id,
-                                  /*direct_use=*/true);
+                                  /*direct_use=*/true, abstract_diagnoser);
             type_expr.type_component_id = SemIR::ErrorInst::TypeId;
           }
         }
@@ -695,16 +497,6 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
           }
           result_inst_id = make_binding_pattern(
               SemIR::WrapperBindingPattern::Kind, param_pattern_id);
-          if (is_each) {
-            // Record the pack for its pack expansion pattern, and for name
-            // lookup of its each-name.
-            pack_scope->each_binding_pattern_id = result_inst_id;
-            context.pack_binding_arities().Insert(context.bind_name_map()
-                                                      .Lookup(result_inst_id)
-                                                      .value()
-                                                      .bind_name_id,
-                                                  pack_scope->arity_binding_id);
-          }
           break;
         }
         case Parse::NodeKind::VarBindingPattern:
@@ -714,21 +506,6 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
         case Parse::NodeKind::CompileTimeBindingPattern:
           result_inst_id =
               make_binding_pattern(SemIR::SymbolicBindingPattern::Kind);
-          if (is_each) {
-            // A compile-time pack, such as the pack of types `T` of
-            // `[... each T: I]`, which the types of later bindings name by its
-            // constant value.
-            pack_scope->each_binding_pattern_id = result_inst_id;
-            auto bind_id = context.bind_name_map()
-                               .Lookup(result_inst_id)
-                               .value()
-                               .bind_name_id;
-            context.pack_binding_arities().Insert(bind_id,
-                                                  pack_scope->arity_binding_id);
-            context.pack_binding_arities().Insert(
-                context.constant_values().GetConstantInstId(bind_id),
-                pack_scope->arity_binding_id);
-          }
           break;
         default:
           CARBON_FATAL("Unexpected node kind {0}", node_kind);
@@ -751,67 +528,36 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
       break;
     }
 
-    case FullPatternStack::Kind::MatchCaseArm:
-      // A binding in a `match` `case` pattern checks like a `let` binding:
-      // bare `name: type` is irrefutable and binds the scrutinee's value in
-      // the arm's scope; a `var`-mode binding becomes a `RefBindingPattern`
-      // under the arm's `VarPattern`, whose per-arm storage the bind pass emits
-      // on demand; and a `ref` binding binds the scrutinee itself, which must
-      // be a durable reference — the conversion machinery diagnoses a value
-      // scrutinee (docs/design/pattern_matching.md, "`ref` binding patterns").
-      // Form bindings in case arms stay behind their own gate, pinned to the
-      // arm's `case` token: upstream has no local form bindings in ANY context
-      // (`support local form bindings` below), so this gate is not specific to
-      // `match`.
-      if (node_kind == Parse::NodeKind::FormBindingPattern) {
-        return context.TODO(
-            context.match_case_stack().back().introducer_node_id,
-            "form binding in match `case` pattern");
-      }
-      [[fallthrough]];
-
     case FullPatternStack::Kind::ClassScopeLetDecl:
     case FullPatternStack::Kind::ClassScopeVarDecl:
     case FullPatternStack::Kind::NameBindingDecl: {
       if (node_kind == Parse::NodeKind::FormBindingPattern) {
         return context.TODO(node_id, "support local form bindings");
       }
-      auto incomplete_diagnostic_context = [&](auto& builder) {
-        CARBON_DIAGNOSTIC_CONTEXT(
-            IncompleteTypeInBindingDecl,
-            "binding pattern has incomplete type {0} in name "
-            "binding declaration",
-            InstIdAsType);
-        builder.Attach(type_expr.node_id, IncompleteTypeInBindingDecl,
-                       type_expr.inst_id);
+      auto incomplete_diagnoser = [&] {
+        CARBON_DIAGNOSTIC(IncompleteTypeInBindingDecl, Error,
+                          "binding pattern has incomplete type {0} in name "
+                          "binding declaration",
+                          InstIdAsType);
+        return context.emitter().Build(
+            type_expr.node_id, IncompleteTypeInBindingDecl, type_expr.inst_id);
       };
       if (node_kind == Parse::NodeKind::VarBindingPattern ||
           node_kind == Parse::NodeKind::StructPatternFieldVarBindingPattern) {
-        if (!RequireConcreteType(
-                context, type_expr.type_component_id, type_expr.node_id,
-                incomplete_diagnostic_context, abstract_diagnostic_context)) {
+        if (!RequireConcreteType(context, type_expr.type_component_id,
+                                 type_expr.node_id, incomplete_diagnoser,
+                                 abstract_diagnoser)) {
           type_expr.type_component_id = SemIR::ErrorInst::TypeId;
         }
       } else {
         if (!RequireCompleteType(context, type_expr.type_component_id,
-                                 type_expr.node_id,
-                                 incomplete_diagnostic_context)) {
+                                 type_expr.node_id, incomplete_diagnoser)) {
           type_expr.type_component_id = SemIR::ErrorInst::TypeId;
         }
       }
 
       auto binding_pattern_id = make_binding_pattern(
           GetLeafBindingPatternInstKind(node_kind, is_ref));
-      if (is_each) {
-        // The pack of a `let`'s pack expansion pattern, whose each-names have
-        // its type's pack's arity.
-        pack_scope->each_binding_pattern_id = binding_pattern_id;
-        context.pack_binding_arities().Insert(context.bind_name_map()
-                                                  .Lookup(binding_pattern_id)
-                                                  .value()
-                                                  .bind_name_id,
-                                              pack_scope->arity_binding_id);
-      }
       if (node_kind == Parse::NodeKind::VarBindingPattern ||
           node_kind == Parse::NodeKind::StructPatternFieldVarBindingPattern) {
         CARBON_CHECK(!is_generic);
@@ -926,17 +672,6 @@ auto HandleParseNode(Context& context,
   // Pop the `.Self` facet value name introduced by the
   // CompileTimeBindingPatternTypeStart.
   context.scope_stack().Pop(/*check_unused=*/true);
-
-  // Gate `match` case-arm bindings before the introducer-dependent logic
-  // below, which would otherwise emit the generic-`let` TODO for them; the
-  // case arm's implicit introducer is a `let`. A compile-time binding
-  // against a runtime match scrutinee is design-open, so the gate is a TODO,
-  // not a rejection.
-  if (context.full_pattern_stack().CurrentKind() ==
-      FullPatternStack::Kind::MatchCaseArm) {
-    return context.TODO(context.match_case_stack().back().introducer_node_id,
-                        "compile-time binding in match `case` pattern");
-  }
 
   auto node_kind = Parse::NodeKind::CompileTimeBindingPattern;
   const DeclIntroducerState& introducer =
@@ -1053,13 +788,6 @@ static auto MarkPatternUnused(Context& context, SemIR::InstId inst_id) -> bool {
         }
         break;
       }
-      case CARBON_KIND(SemIR::StructPattern struct_pattern): {
-        for (auto elem_id :
-             context.inst_blocks().Get(struct_pattern.elements_id)) {
-          worklist.push_back(elem_id);
-        }
-        break;
-      }
       default:
         break;
     }
@@ -1068,6 +796,7 @@ static auto MarkPatternUnused(Context& context, SemIR::InstId inst_id) -> bool {
 }
 
 auto HandleParseNode(Context& context, Parse::UnusedPatternId node_id) -> bool {
+  EndExprRegionForPattern(context, context.node_stack());
   auto [child_node, child_inst_id] =
       context.node_stack().PopPatternWithNodeId();
   if (!MarkPatternUnused(context, child_inst_id)) {
@@ -1076,6 +805,9 @@ auto HandleParseNode(Context& context, Parse::UnusedPatternId node_id) -> bool {
     context.emitter().Emit(node_id, UnusedPatternNoBindings);
   }
   context.node_stack().Push(node_id, child_inst_id);
+  // Start a new pending `ExprRegion`, to maintain the invariant that one is
+  // pending at the end of handling for a pattern.
+  BeginExprRegionForPattern(context);
   return true;
 }
 

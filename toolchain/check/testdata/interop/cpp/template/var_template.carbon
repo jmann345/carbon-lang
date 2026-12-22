@@ -18,7 +18,7 @@ struct B {};
 template<typename T> T var = {};
 
 struct Wrap {
-  template<typename T> static inline T var = {};
+  template<typename T> static T var = {};
 };
 
 // --- use_var_template.carbon
@@ -33,38 +33,6 @@ let pb: Cpp.B* = &Cpp.r#var(Cpp.B);
 let pwa: Cpp.A* = &Cpp.Wrap.r#var(Cpp.A);
 let pwb: Cpp.B* = &Cpp.Wrap.r#var(Cpp.B);
 //@dump-sem-ir-end
-
-// --- non_inline_static.h
-
-struct A {};
-
-struct Wrap {
-  // CHECK:STDERR:        ╷ ╭── included from: fail_non_inline_static_member_template.carbon [InCppInclude]
-  // CHECK:STDERR:        ├─┤ ./non_inline_static.h:[[@LINE+15]]:33
-  // CHECK:STDERR: ->     │   template<typename T> static T var = {};
-  // CHECK:STDERR:        ·                                 ┳     ──
-  // CHECK:STDERR:        ·                                 ┗━━┫ error: non-const static data member must be
-  // CHECK:STDERR:        ·                                    ┃        initialized out of line
-  // CHECK:STDERR:        ·                                    ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ fail_non_inline_static_member_template.carbon
-  // CHECK:STDERR:        │ let pwa: Cpp.A* = &Cpp.Wrap.r#var(Cpp.A);
-  // CHECK:STDERR:        ·                                        ┬
-  // CHECK:STDERR:        ·                                        ╰──┤ in instantiation of static data
-  // CHECK:STDERR:        ·                                           │ member 'Wrap::var<A>' requested here
-  // CHECK:STDERR:        ·                                           │ [CppInteropParseNote]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  template<typename T> static T var = {};
-};
-
-// --- fail_non_inline_static_member_template.carbon
-
-library "[[@TEST_NAME]]";
-
-import Cpp library "non_inline_static.h";
-
-let pwa: Cpp.A* = &Cpp.Wrap.r#var(Cpp.A);
 
 // CHECK:STDOUT: --- use_var_template.carbon = $use_var_template
 // CHECK:STDOUT:

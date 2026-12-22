@@ -29,10 +29,6 @@ CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(MakeUninitialized)
 // the same.
 CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PrimitiveCopy)
 
-// A primitive assignment for the same types: stores a value in an existing
-// object.
-CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PrimitiveAssign)
-
 // Temporary builtins for primitive IO.
 CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PrintChar)
 CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PrintInt)
@@ -155,17 +151,7 @@ CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(BoolNeq)
 // Pointers.
 CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PointerMakeNull)
 CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PointerIsNull)
-CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PointerEq)
-CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PointerNeq)
 CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PointerUnsafeConvert)
-CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PointerOffset)
-
-// Runtime failure.
-CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(FailStop)
-
-// Heap allocation.
-CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(HeapAllocate)
-CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(HeapFree)
 
 // Facet type combination.
 CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(TypeAnd)

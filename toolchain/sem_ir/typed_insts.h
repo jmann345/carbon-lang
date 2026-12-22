@@ -229,26 +229,6 @@ struct Assign {
   InstId rhs_id;
 };
 
-// An action that performs a simple assignment, `lhs = rhs`, in which the left
-// operand has dependent category or the type of an operand is
-// template-dependent.
-struct AssignAction {
-  static constexpr auto Kind = InstKind::AssignAction.Define<Parse::NodeId>(
-      {.ir_name = "assign_action",
-       .expr_category = ActionExprCategory(ExprCategory::Dependent),
-       .constant_kind = InstConstantKind::MultiInstAction,
-       .action_needs_specific_id = true,
-       .is_lowered = false});
-
-  // A tuple of InstTypes: one for the expression that the assignment produces,
-  // then one for each of the storage arguments in the right operand.
-  TypeId type_id;
-  // The left operand.
-  MetaInstId lhs_id;
-  // The right operand.
-  MetaInstId rhs_id;
-};
-
 // An associated constant declaration in an interface, such as `let T: type;`.
 struct AssociatedConstantDecl {
   static constexpr auto Kind =
@@ -632,9 +612,8 @@ struct ConvertAction {
   struct Target {
     // The target type for the conversion.
     TypeInstId target_type_inst_id;
-    // The target conversion kind, a member of the ConversionTarget::Kind enum.
-    // TODO: Consider moving that type into SemIR so we can use it from here.
-    ElementIndex conversion_kind;
+    // The target conversion kind.
+    ConversionTargetKind conversion_kind;
   };
 
   TypeId type_id;
@@ -653,9 +632,8 @@ struct ConvertToCategoryAction {
 
   TypeId type_id;
   MetaInstId inst_id;
-  // The target conversion kind, a member of the ConversionTarget::Kind enum.
-  // TODO: Consider moving that type into SemIR so we can use it from here.
-  ElementIndex conversion_kind;
+  // The target conversion kind.
+  ConversionTargetKind conversion_kind;
 };
 
 // An action that performs simple conversion to a value expression of a given
@@ -744,18 +722,12 @@ struct CppTemplateNameType {
 };
 
 // A type whose layout is determined externally. This is used as the object
-// representation of class types imported from C++, and for the payload region
-// of a payload-carrying `choice`. A layout whose alignment word is zero is
-// dependent on a generic parameter (the same encoding as
-// `ObjectLayout::has_value()`): evaluation recomputes it from the substituted
-// field types once they are concrete, which is why this is `Conditional` with
-// an eval-time hook rather than `WheneverPossible`.
+// representation of class types imported from C++.
 struct CustomLayoutType {
   static constexpr auto Kind = InstKind::CustomLayoutType.Define<Parse::NodeId>(
       {.ir_name = "custom_layout_type",
        .is_type = InstIsType::Always,
-       .constant_kind = InstConstantKind::Conditional,
-       .constant_needs_inst_id = InstConstantNeedsInstIdKind::DuringEvaluation,
+       .constant_kind = InstConstantKind::WheneverPossible,
        .deduce_through = true});
 
   TypeId type_id;
@@ -808,37 +780,6 @@ struct Deref {
 
   TypeId type_id;
   InstId pointer_id;
-};
-
-// An action, in a template, that destroys the temporaries that the given
-// actions made, at a point where concrete code would destroy them, such as the
-// end of the full-expression that the actions are part of. Which temporaries
-// an action makes is known only once it is performed in a specific.
-struct DestroyTemporariesAction {
-  static constexpr auto Kind =
-      InstKind::DestroyTemporariesAction.Define<Parse::NodeId>(
-          {.ir_name = "destroy_temporaries_action",
-           .expr_category = ActionExprCategory(ExprCategory::Dependent),
-           .constant_kind = InstConstantKind::InstAction,
-           .action_needs_specific_id = true,
-           .is_lowered = false});
-
-  TypeId type_id;
-  // The actions whose temporaries are destroyed, in the order they are
-  // destroyed, which is the reverse of the order they were added. These are
-  // not operands whose values are used, so they are not refined when the
-  // action is added (`RefineOperands` in `check/action.cpp`), and they are not
-  // required to dominate this action. They are the keys under which the
-  // actions' temporaries are recorded in a specific; an `AbsoluteInstBlockId`
-  // operand is not replaced by its value when the action is evaluated, as an
-  // `InstBlockId` operand would be, so the keys reach `PerformAction` as they
-  // are.
-  AbsoluteInstBlockId actions_id;
-  // For the end of an operand of a conditional expression, the type of the
-  // operand's value. The temporaries are destroyed only if a value of that
-  // type is a copy, so that it does not refer into them; otherwise checking
-  // the specific reports that this is not supported. `None` elsewhere.
-  TypeInstId value_type_inst_id;
 };
 
 // A reference to the class instance which has `element_id` at index `index`.
@@ -1156,7 +1097,8 @@ struct ImplDecl {
 struct ImplSelfWitness {
   static constexpr auto Kind = InstKind::ImplSelfWitness.Define<Parse::NodeId>(
       {.ir_name = "impl_self_witness",
-       .constant_kind = InstConstantKind::Conditional,
+       .constant_kind = InstConstantKind::SymbolicOnly,
+       .implied_period_self = true,
        .is_lowered = false});
   // Always the type of the builtin `WitnessType` singleton instruction.
   TypeId type_id;
@@ -1177,7 +1119,8 @@ struct IdentifiedWitness {
   static constexpr auto Kind =
       InstKind::IdentifiedWitness.Define<Parse::NodeId>(
           {.ir_name = "identified_witness",
-           .constant_kind = InstConstantKind::Always,
+           .constant_kind = InstConstantKind::SymbolicOnly,
+           .implied_period_self = true,
            .is_lowered = false});
 
   // Always the type of the builtin `WitnessType` singleton instruction.
@@ -1219,26 +1162,6 @@ struct ImplWitnessAccess {
   TypeId type_id;
   InstId witness_id;
   ElementIndex index;
-};
-
-// A substituted value to use in place of an ImplWitnessAccess (which comes from
-// the RHS of a rewrite constraint in the same facet type), while preserving the
-// original reference to an associated constant as an ImplWitnessAccess. This
-// allows the substitution to occur on the LHS of rewrite constraints without
-// losing what is being rewritten by them.
-struct ImplWitnessAccessSubstituted {
-  static constexpr auto Kind =
-      InstKind::ImplWitnessAccessSubstituted.Define<Parse::NodeId>(
-          {.ir_name = "impl_witness_access_substituted",
-           .is_type = InstIsType::Maybe,
-           .constant_kind = InstConstantKind::SymbolicOnly,
-           .is_lowered = false});
-
-  TypeId type_id;
-  // The ImplWitnessAccess instruction that this was created from.
-  InstId impl_witness_access_id;
-  // The value instruction to use in place of the ImplWitnessAccess.
-  InstId value_id;
 };
 
 // An instruction that just points to an associated constant, which exists to
@@ -1362,19 +1285,6 @@ struct ImportRefLoaded {
   TypeId type_id;
   ImportIRInstId import_ir_inst_id;
   EntityNameId entity_name_id;
-};
-
-// An action that indexes a template-dependent operand, `expr[index]`.
-struct IndexAction {
-  static constexpr auto Kind = InstKind::IndexAction.Define<Parse::NodeId>(
-      {.ir_name = "index_action",
-       .expr_category = ActionExprCategory(ExprCategory::Dependent),
-       .constant_kind = InstConstantKind::InstAction,
-       .is_lowered = false});
-
-  TypeId type_id;
-  MetaInstId operand_id;
-  MetaInstId index_id;
 };
 
 // An initializing primitive form.
@@ -1589,9 +1499,8 @@ struct MaybeUnformedType {
   TypeInstId inner_id;
 };
 
-// A name-binding declaration: a declaration introduced with `let` or `var`,
-// or the pattern of a `match` statement's `case` arm, which is checked as an
-// implicit `let`.
+// A name-binding declaration, i.e. a declaration introduced with `let` or
+// `var`.
 struct NameBindingDecl {
   // TODO: Make Parse::NodeId more specific.
   static constexpr auto Kind = InstKind::NameBindingDecl.Define<Parse::NodeId>(
@@ -1709,241 +1618,6 @@ struct OutParamPattern {
   NameId pretty_name_id;
 };
 
-// The type of a Carbon `overload fn` set. `specific_id` is the enclosing
-// specific the set was declared in (the self specific of an enclosing generic),
-// as for `FunctionType`.
-struct OverloadSetType {
-  static constexpr auto Kind = InstKind::OverloadSetType.Define<Parse::NodeId>(
-      {.ir_name = "overload_set_type",
-       .is_type = InstIsType::Always,
-       .constant_kind = InstConstantKind::WheneverPossible});
-
-  TypeId type_id;
-  OverloadSetId overload_set_id;
-  SpecificId specific_id;
-};
-
-// The value that name lookup of an overloaded name resolves to. It is only
-// usable as the callee of a call; overload resolution selects the member.
-struct OverloadSetValue {
-  static constexpr auto Kind = InstKind::OverloadSetValue.Define<Parse::NodeId>(
-      {.ir_name = "overload_set_value",
-       .constant_kind = InstConstantKind::Always});
-
-  TypeId type_id;
-  OverloadSetId overload_set_id;
-};
-
-// The element of a pack that an each-name refers to on the current iteration
-// of the enclosing pack expansion: `each x` is the element of the pack `x` at
-// the pack index `index_id` (docs/design/variadics.md, "Execution Semantics":
-// "An each-name evaluates to the `$I`th value of the pack it refers to").
-// `pack_id` is a value of a `PackType`, which holds its elements' values, so
-// the element is read without copying it.
-//
-// When `pack_id` is a compile-time pack, such as the pack `T` of
-// `[... each T: I]`, the element is a symbolic constant that depends on the
-// pack index, and is the `$I`th element of the pack once both are known.
-//
-// `pack_id` may also be a tuple of one pack segment, a value or a reference,
-// whose element at the pack index this is (docs/design/variadics.md, "Reduction
-// rules": "Tuple indexing"), as a `TupleAccess` is, so it has the tuple's
-// category.
-struct PackElement {
-  static constexpr auto Kind = InstKind::PackElement.Define<Parse::NodeId>(
-      {.ir_name = "pack_element",
-       .expr_category = ComputedExprCategory::SameAsFirstOperand,
-       .is_type = InstIsType::Maybe,
-       .constant_kind = InstConstantKind::SymbolicOnly});
-
-  TypeId type_id;
-  InstId pack_id;
-  InstId index_id;
-};
-
-// A pack expansion element of a call argument list, `... body`
-// (docs/design/variadics.md, "Pack expansion expressions and statements"),
-// evaluated where it is written: `body_block_id` runs once per element of the
-// packs its each-names name, and the value of `result_id` on each iteration
-// becomes the next element of the resulting pack value. The same instruction
-// converts a pack value element by element ("Expansion convertibility"), with
-// a body that reads each element of the source pack.
-struct PackExpansionExpr {
-  static constexpr auto Kind =
-      InstKind::PackExpansionExpr.Define<Parse::NodeId>(
-          {.ir_name = "pack_expansion_expr",
-           .constant_kind = InstConstantKind::Never});
-
-  // Always a `PackType`: the type of `result_id`, repeated by the arity of the
-  // expansion.
-  TypeId type_id;
-  AbsoluteInstBlockId body_block_id;
-  InstId result_id;
-};
-
-// The end of one iteration of a statement pack expansion whose body has control
-// flow, such as `... if (each b) { ... }`: the blocks of the body after its
-// first block are reached by its branches, and each exit of the body that does
-// not return from the function ends with this instruction. Control continues
-// with the next iteration, or after the last one with the statement after the
-// expansion (docs/design/variadics.md, "Execution Semantics": a statement
-// expansion is "evaluated by executing _statement_ N times").
-struct PackExpansionNext {
-  static constexpr auto Kind =
-      InstKind::PackExpansionNext.Define<Parse::PackExpansionStatementId>(
-          {.ir_name = "pack_expansion_next",
-           .constant_kind = InstConstantKind::Never,
-           .terminator_kind = TerminatorKind::Terminator});
-
-  // This is a statement, so has no type.
-};
-
-// A pack expansion pattern, `... subpattern`, in a parameter list
-// (docs/design/variadics.md, "Pack expansion patterns"). `arity_pattern_id` is
-// the binding pattern of the pack's arity, a deduced parameter of the
-// enclosing full pattern ("Explicit deduced arities"): the callee binds it like
-// an implicit parameter, and a call supplies it by deduction.
-struct PackExpansionPattern {
-  static constexpr auto Kind =
-      InstKind::PackExpansionPattern.Define<Parse::PackExpansionPatternId>(
-          {.ir_name = "pack_expansion_pattern",
-           .expr_category = ExprCategory::Pattern,
-           .constant_kind = InstConstantKind::Always,
-           .is_lowered = false});
-
-  // Always a `PatternType` whose scrutinee type is a `PackType`.
-  TypeId type_id;
-  InstId subpattern_id;
-  InstId arity_pattern_id;
-};
-
-// A pack expansion statement, `... body` (docs/design/variadics.md,
-// "Execution Semantics"): `body_block_id` is executed once for each element of
-// the packs its each-names name, `arity_id` times. When the body is an `if`
-// statement, `body_block_id` is the first block of the body's region, whose
-// other blocks its branches reach and whose iterations end at
-// `PackExpansionNext`.
-struct PackExpansionStatement {
-  static constexpr auto Kind =
-      InstKind::PackExpansionStatement.Define<Parse::PackExpansionStatementId>(
-          {.ir_name = "pack_expansion_statement",
-           .constant_kind = InstConstantKind::Never});
-
-  InstId arity_id;
-  AbsoluteInstBlockId body_block_id;
-};
-
-// The compile-time pack `pack_id`, a pack of types or facets such as the pack
-// `T` of `[... each T: I & J]`, converted element by element to the facet type
-// that `type_id` repeats: the pack whose `$I`th element is the `$I`th element
-// of `pack_id` as a facet of that type, as a `FacetValue` is a facet converted
-// to a facet type (docs/design/variadics.md, "Expansion convertibility": "the
-// scalar components of `T` are each convertible to all scalar components of
-// `U`"). Once `pack_id` is a pack value of known arity, this is the pack value
-// of the converted elements; a pack type whose element is this pack is the pack
-// type of `pack_id`, whose elements are the same types.
-struct PackFacetValue {
-  static constexpr auto Kind = InstKind::PackFacetValue.Define<Parse::NodeId>(
-      {.ir_name = "pack_facet_value",
-       .constant_kind = InstConstantKind::SymbolicOnly,
-       .constant_needs_inst_id = InstConstantNeedsInstIdKind::DuringEvaluation,
-       .is_lowered = false});
-
-  // Always a `PackType` `«F; N»` whose element `F` is a facet type.
-  TypeId type_id;
-  InstId pack_id;
-};
-
-// The pack index `$I` of the innermost enclosing pack expansion: the index of
-// the element that an each-name refers to on the current iteration
-// (docs/design/variadics.md, "Execution Semantics": "Although the value of
-// `$I` can vary during execution, it is nevertheless treated as a
-// constant"). Its type is `Core.IntLiteral`; lowering supplies its value as a
-// constant on each iteration.
-//
-// The pack index is a symbolic constant, so that anything computed from it
-// inside an expansion body, such as the type of an each-name of a heterogeneous
-// pack, is evaluated once per iteration of each specific.
-struct PackIndex {
-  static constexpr auto Kind = InstKind::PackIndex.Define<Parse::NodeId>(
-      {.ir_name = "pack_index",
-       .constant_kind = InstConstantKind::SymbolicOnly});
-
-  TypeId type_id;
-};
-
-// The run of arguments that a call matches against a pack expansion pattern,
-// merged into one segment: a pack literal (docs/design/variadics.md,
-// "Tuples, packs, segments, and shapes"). Its type is the tuple of its
-// elements' types; it is only ever converted to a `PackValue`, element by
-// element, and has no value of its own.
-struct PackLiteral {
-  static constexpr auto Kind = InstKind::PackLiteral.Define<Parse::NodeId>(
-      {.ir_name = "pack_literal",
-       .expr_category = ExprCategory::Mixed,
-       .constant_kind = InstConstantKind::Never});
-
-  TypeId type_id;
-  InstBlockId elements_id;
-};
-
-// Initializes the elements of a tuple of one pack segment at `dest_id` by
-// running `body_block_id` once per element, whose instructions initialize the
-// element at the pack index (docs/design/variadics.md, "Pack expansion
-// expressions and statements": "`...` in a tuple literal behaves like a series
-// of comma-separated tuple elements").
-struct PackSegmentInit {
-  static constexpr auto Kind = InstKind::PackSegmentInit.Define<Parse::NodeId>(
-      {.ir_name = "pack_segment_init",
-       .expr_category = ExprCategory::ReprInitializing,
-       .constant_kind = InstConstantKind::Never});
-
-  // A `TupleType` whose only element is a `PackType`.
-  TypeId type_id;
-  AbsoluteInstBlockId body_block_id;
-  DestInstId dest_id;
-};
-
-// The type `«E; N»` of a pack expansion segment: `arity_id` repetitions of
-// `element_id` (docs/design/variadics.md, "Tuples, packs, segments, and
-// shapes"). A pack is a sequence of values, so a value of a pack type holds
-// the value representations of its elements, as a tuple value does, and
-// binding a pack never copies an element.
-//
-// `element_id` is either a type, for `«E; N»`, or a compile-time pack of
-// types or facets of arity `arity_id`, for the pack `⟬each T⟭` whose `$I`th
-// element has the `$I`th type of that pack, as the type of
-// `... each x: each T`. An element that is a `PackFacetValue` is replaced by
-// its source pack, whose elements have the same types.
-struct PackType {
-  static constexpr auto Kind = InstKind::PackType.Define<Parse::NodeId>(
-      {.ir_name = "pack_type",
-       .is_type = InstIsType::Always,
-       .constant_kind = InstConstantKind::Conditional,
-       .deduce_through = true});
-
-  TypeId type_id;
-  InstId element_id;
-  InstId arity_id;
-};
-
-// A value of a `PackType` formed from the values `elements_id`, one per
-// element: a call's pack literal converted to the type of the pack that it
-// initializes (docs/design/variadics.md, "Pattern matching": "the Nth
-// iteration of the pack expansion will initialize the Nth element of the
-// named pack from the Nth scrutinee").
-//
-// A pack value whose elements are constants is a constant, such as the value
-// that a specific gives the pack `T` of `[... each T: I]`.
-struct PackValue {
-  static constexpr auto Kind = InstKind::PackValue.Define<Parse::NodeId>(
-      {.ir_name = "pack_value",
-       .constant_kind = InstConstantKind::WheneverPossible});
-
-  TypeId type_id;
-  InstBlockId elements_id;
-};
-
 // The type of the name of a parameterized class. The corresponding value is an
 // empty `StructValue`.
 struct ParameterizedClassType {
@@ -1972,8 +1646,8 @@ struct PartialType {
   TypeInstId inner_id;
 };
 
-// The type of a pattern that matches scrutinees of type
-// `scrutinee_type_inst_id`.
+// The type of a pattern whose expected scrutinee type is
+// `expected_type_inst_id`.
 struct PatternType {
   static constexpr auto Kind = InstKind::PatternType.Define<Parse::NoneNodeId>(
       {.ir_name = "pattern_type",
@@ -1982,22 +1656,7 @@ struct PatternType {
 
   // Always the builtin type TypeType.
   TypeId type_id;
-  TypeInstId scrutinee_type_inst_id;
-};
-
-// An action that dereferences a template-dependent operand, `*expr`, or the
-// base of `expr->member` when `is_arrow`.
-struct PointerDereferenceAction {
-  static constexpr auto Kind =
-      InstKind::PointerDereferenceAction.Define<Parse::NodeId>(
-          {.ir_name = "pointer_dereference_action",
-           .expr_category = ActionExprCategory(ExprCategory::Dependent),
-           .constant_kind = InstConstantKind::InstAction,
-           .is_lowered = false});
-
-  TypeId type_id;
-  MetaInstId pointer_id;
-  BoolValue is_arrow;
+  TypeInstId expected_type_inst_id;
 };
 
 // Modifies a pointee type to be a pointer. This is tracking the `*` in
@@ -2214,6 +1873,29 @@ struct RequirementRewrite {
   InstId rhs_id;
 };
 
+// The target of a rewrite constraint, pointing to an associated constant.
+// Appears on the LHS of a rewrite.
+struct RewriteTarget {
+  static constexpr auto Kind = InstKind::RewriteTarget.Define<Parse::NodeId>(
+      {.ir_name = "rewrite_target",
+       .is_type = InstIsType::Maybe,
+       .constant_kind = InstConstantKind::SymbolicOnly,
+       .implied_period_self = true,
+       .is_lowered = false});
+
+  struct Args {
+    // The self facet that is being rewritten through.
+    InstId query_self_inst_id;
+    // The interface of the associated constant being rewritten.
+    SpecificInterfaceId query_specific_interface_id;
+  };
+
+  TypeId type_id;
+  BundleId<Args> args_id;
+  // The index in the interface of the associated constant being rewritten.
+  ElementIndex index;
+};
+
 // An observation that two expressions evaluate to the same constant, as
 // specified by an `expr == expr` clause in an `observe` declaration.
 struct ObserveEquivalent {
@@ -2321,8 +2003,8 @@ struct ReturnSlotPattern {
            .constant_kind = InstConstantKind::Always,
            .is_lowered = false});
 
-  // Always a PatternType whose scrutinee type is the return type of the
-  // function.
+  // Always a PatternType whose expected scrutinee type is the return type of
+  // the function.
   TypeId type_id;
 
   InstId subpattern_id;
@@ -2340,7 +2022,7 @@ struct SpecificConstant {
   // TODO: Can we make Parse::NodeId more specific?
   static constexpr auto Kind = InstKind::SpecificConstant.Define<Parse::NodeId>(
       {.ir_name = "specific_constant",
-       .expr_category = ComputedExprCategory::DependsOnOperands,
+       .expr_category = ComputedExprCategory::SameAsFirstOperand,
        .constant_needs_inst_id = InstConstantNeedsInstIdKind::DuringEvaluation,
        .is_lowered = false});
 
@@ -2449,7 +2131,7 @@ struct SpliceInst {
       {.ir_name = "splice_inst",
        .expr_category = ComputedExprCategory::DependsOnOperands,
        .is_type = InstIsType::Maybe,
-       .constant_kind = InstConstantKind::Indirect});
+       .constant_kind = InstConstantKind::SymbolicOnly});
 
   TypeId type_id;
   // The instruction that computes the instruction to splice. The type of this
@@ -2516,14 +2198,10 @@ struct StructPattern {
            .constant_kind = InstConstantKind::Always,
            .is_lowered = false});
 
-  // Always a PatternType whose scrutinee type is a struct of the scrutinee
-  // types of the elements.
+  // Always a PatternType whose expected scrutinee type is a struct of the
+  // expected scrutinee types of the elements.
   TypeId type_id;
   InstBlockId elements_id;
-  // Whether the pattern ends with the `_` field discard
-  // (docs/design/pattern_matching.md, "Struct patterns"). The discard is not
-  // an element: it only licenses unmentioned scrutinee fields.
-  BoolValue has_trailing_discard;
 };
 
 // The type of a struct.
@@ -2547,23 +2225,6 @@ struct StructValue {
 
   TypeId type_id;
   InstBlockId elements_id;
-};
-
-// The type of a requirement `fn` of a `template constraint` named with no self
-// type that satisfies it, such as `HasN.N`. The corresponding value is an empty
-// `StructValue`, which is not a runtime value: it is only the callee of a call
-// (diagnosed), the member of a compound access, or an `alias` target.
-// `specific_id` is the constraint's specific, without `Self`.
-struct StructuralRequirementType {
-  static constexpr auto Kind =
-      InstKind::StructuralRequirementType.Define<Parse::NoneNodeId>(
-          {.ir_name = "structural_requirement_type",
-           .is_type = InstIsType::Always,
-           .constant_kind = InstConstantKind::WheneverPossible});
-
-  TypeId type_id;
-  FunctionId function_id;
-  SpecificId specific_id;
 };
 
 // Binds a symbolic name, such as `x` in `let x: i32 = 7;`. See AnyBinding for
@@ -2648,20 +2309,6 @@ struct TupleAccess {
   ElementIndex index;
 };
 
-// An action that accesses a tuple element of a template-dependent operand,
-// `expr.N`.
-struct TupleIndexAction {
-  static constexpr auto Kind = InstKind::TupleIndexAction.Define<Parse::NodeId>(
-      {.ir_name = "tuple_index_action",
-       .expr_category = ActionExprCategory(ExprCategory::Dependent),
-       .constant_kind = InstConstantKind::InstAction,
-       .is_lowered = false});
-
-  TypeId type_id;
-  MetaInstId tuple_id;
-  MetaInstId index_id;
-};
-
 // Initializes the destination tuple with the given elements.
 struct TupleInit {
   static constexpr auto Kind = InstKind::TupleInit.Define<Parse::NodeId>(
@@ -2695,8 +2342,8 @@ struct TuplePattern {
            .constant_kind = InstConstantKind::Always,
            .is_lowered = false});
 
-  // Always a PatternType whose scrutinee type is a tuple of the scrutinee
-  // types of the elements.
+  // Always a PatternType whose expected scrutinee type is a tuple of the
+  // expected scrutinee types of the elements.
   TypeId type_id;
   InstBlockId elements_id;
 };
@@ -2706,13 +2353,9 @@ struct TupleType {
   static constexpr auto Kind = InstKind::TupleType.Define<Parse::NoneNodeId>(
       {.ir_name = "tuple_type",
        .is_type = InstIsType::Always,
-       .constant_kind = InstConstantKind::Conditional,
+       .constant_kind = InstConstantKind::WheneverPossible,
        .deduce_through = true});
 
-  // An element may be a pack type, `...«E; N»` or `...⟬each T⟭`, a
-  // segment of the tuple whose elements are the pack's
-  // (docs/design/variadics.md, "Tuples, packs, segments, and shapes"); a
-  // segment of known arity is replaced by its elements when evaluated.
   TypeId type_id;
   InstBlockId type_elements_id;
 };
@@ -2721,11 +2364,9 @@ struct TupleType {
 struct TupleValue {
   static constexpr auto Kind = InstKind::TupleValue.Define<Parse::NodeId>(
       {.ir_name = "tuple_value",
-       .constant_kind = InstConstantKind::Conditional,
+       .constant_kind = InstConstantKind::WheneverPossible,
        .deduce_through = true});
 
-  // An element may be a pack value of a pack segment, whose elements are
-  // spliced in when the pack is known.
   TypeId type_id;
   InstBlockId elements_id;
 };

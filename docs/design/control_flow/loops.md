@@ -36,13 +36,6 @@ Carbon provides loops using the `while` and `for` statements. Within a loop, the
 Syntax is:
 
 > `while (` _boolean expression_ `) {` _statements_ `}`
->
-> `while (` `let` | `var` _pattern_ `=` _expression_ `) {` _statements_ `}`
-
-The second form is a _pattern condition_: the loop continues for as long as
-the pattern matches the expression, which is re-evaluated and re-matched each
-iteration, with the pattern's bindings rebound in the body; see
-[refutable pattern bindings](../pattern_matching.md#refutable-pattern-bindings).
 
 For example, this prints `0`, `1`, `2`, then `Done!`:
 
@@ -136,12 +129,6 @@ values:
 
 > **Note:** Any temporaries in `<range>` will remain live until the end of the
 > loop.
-
-> **Fork amendment (2026-10-21, DR-1a).** The fork's `Core.Iterate.Next` takes
-> `ref cursor` as above (W-321). Its `for` calls `Core.Optional`'s `HasValue()`
-> and `Get()` in place of the `match`, as upstream's own checker does under its
-> TODO (toolchain/check/handle_loop_statement.cpp), until `Core.Optional` is
-> matchable (W-320, waiting on W-324).
 
 ### `break`
 

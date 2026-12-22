@@ -5,23 +5,15 @@
 #include <algorithm>
 #include <vector>
 
-#include "clang/AST/DeclCXX.h"
 #include "common/raw_string_ostream.h"
-#include "llvm/IR/Constants.h"
-#include "llvm/IR/DataLayout.h"
-#include "llvm/IR/DerivedTypes.h"
-#include "llvm/IR/Function.h"
-#include "llvm/IR/Intrinsics.h"
 #include "llvm/IR/Type.h"
 #include "llvm/IR/Value.h"
-#include "llvm/Support/Casting.h"
 #include "toolchain/lower/aggregate.h"
 #include "toolchain/lower/function_context.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/cpp_initializer_list.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
-#include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Lower {
@@ -344,54 +336,9 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
       return;
     }
 
-    case SemIR::BuiltinFunctionKind::PrimitiveCopy: {
-      // A `PrimitiveCopy` call carries the return slot as the trailing arg
-      // whenever the call was *built* with one (`PrimitiveCopy` declares
-      // exactly one parameter, so two args means a slot). That includes calls
-      // built against a symbolic `T: Core.Copy` in a generic body: the
-      // dependent init repr forces a slot even when the specific being lowered
-      // binds `T` to a by-copy type like `i32`. So arity alone cannot pick the
-      // lowering — dispatch on the CONCRETE type's init repr, the same
-      // discriminator the initialization consumers use
-      // (`FunctionContext::InitializeStorage`'s switch, function_context.cpp).
-      //
-      // InPlace (e.g. a pointer-rep payload-carrying choice): initialize
-      // the slot here — `CopyValue(type, source, dest)` memcpys the object
-      // repr by way of `CopyObject` — and forward the slot as the call's
-      // value, per the `CppStdInitializerListMake` arm below. Consumers
-      // then treat the initialization as already done (the InPlace arm of
-      // `InitializeStorage` emits nothing for a non-constant source).
-      //
-      // Otherwise (ByCopy/None, including monomorphized copy-rep specifics):
-      // the call's value is the source value, and the consumer's
-      // `InitializeStorage` (ByCopy arm, `CopyValue` -> `StoreObject`) performs
-      // the store into the destination storage itself; the unused slot arg
-      // needs no store here. Setting the slot pointer as the call's value
-      // instead would hand a pointer to value-expecting consumers
-      // (`StoreObject`'s `value->getType() == llvm_type` CHECK).
-      auto type = context.GetTypeIdOfInst(arg_ids[0]);
-      if (arg_ids.size() == 2 &&
-          context.GetInitRepr(type).kind == SemIR::InitRepr::InPlace) {
-        context.CopyValue(type, arg_ids[0], arg_ids[1]);
-        context.SetLocal(inst_id, context.GetValue(arg_ids[1]));
-        return;
-      }
+    case SemIR::BuiltinFunctionKind::PrimitiveCopy:
       context.SetLocal(inst_id, context.GetValue(arg_ids[0]));
       return;
-    }
-
-    case SemIR::BuiltinFunctionKind::PrimitiveAssign: {
-      // Store the value of the second argument in the object that the first
-      // refers to (docs/design/assignment.md, "Built-in types"). This is the
-      // copy that an `assign` instruction of the same type performs
-      // (`FunctionContext::InitializeStorage`, the `ByCopy` arm).
-      context.CopyValue(context.GetTypeIdOfInst(arg_ids[0]), arg_ids[1],
-                        arg_ids[0]);
-      // TODO: Add a helper to get a "no value representation" value.
-      context.SetLocal(inst_id,
-                       llvm::PoisonValue::get(context.GetTypeOfInst(inst_id)));
-      return;
-    }
 
     case SemIR::BuiltinFunctionKind::PrintChar: {
       auto* i32_type = llvm::IntegerType::getInt32Ty(context.llvm_context());
@@ -645,9 +592,9 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
     case SemIR::BuiltinFunctionKind::IntConvertChecked:
     case SemIR::BuiltinFunctionKind::IntConvertFloatChecked: {
       // TODO: Check this statically.
-      CARBON_CHECK(builtin_kind.IsCompTimeOnly(
-          context.sem_ir(), arg_ids,
-          context.sem_ir().insts().Get(inst_id).type_id()));
+      CARBON_CHECK(builtin_kind.IsCompTimeOnlyCall(context.specific_sem_ir(),
+                                                   context.specific_id(),
+                                                   context.sem_ir(), inst_id));
       CARBON_FATAL("Missing constant value for call to comptime-only function");
     }
 
@@ -665,161 +612,8 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
       return;
     }
 
-    case SemIR::BuiltinFunctionKind::PointerEq: {
-      context.SetLocal(inst_id, context.builder().CreateICmpEQ(
-                                    context.GetValue(arg_ids[0]),
-                                    context.GetValue(arg_ids[1])));
-      return;
-    }
-
-    case SemIR::BuiltinFunctionKind::PointerNeq: {
-      context.SetLocal(inst_id, context.builder().CreateICmpNE(
-                                    context.GetValue(arg_ids[0]),
-                                    context.GetValue(arg_ids[1])));
-      return;
-    }
-
     case SemIR::BuiltinFunctionKind::PointerUnsafeConvert: {
       context.SetLocal(inst_id, context.GetValue(arg_ids[0]));
-      return;
-    }
-
-    case SemIR::BuiltinFunctionKind::PointerOffset: {
-      // The address of the element `n` positions after `*p`. The element type
-      // is the pointee of the argument's pointer type, lowered as an array's
-      // element type is. The checker completes the pointee at the call
-      // (`RequireBuiltinCallPointeeComplete`, check/call.cpp): an incomplete
-      // type lowers to the unsized opaque struct, which the LLVM verifier
-      // rejects as a GEP source element type ("GEP into unsized type!").
-      auto pointee_type = context.GetTypeIdOfInst(arg_ids[0]).GetPointeeType();
-      auto* elem_type = context.GetType(pointee_type);
-      CARBON_CHECK(elem_type->isSized(),
-                   "`pointer.offset` pointee {0} is incomplete in the specific",
-                   pointee_type.file->types().GetAsInst(pointee_type.type_id));
-      auto* i64_type = llvm::IntegerType::getInt64Ty(context.llvm_context());
-      llvm::Value* offset = context.builder().CreateSExtOrTrunc(
-          context.GetValue(arg_ids[1]), i64_type);
-      context.SetLocal(inst_id, context.builder().CreateInBoundsGEP(
-                                    elem_type, context.GetValue(arg_ids[0]),
-                                    offset, "ptr.offset"));
-      return;
-    }
-
-    case SemIR::BuiltinFunctionKind::FailStop: {
-      // Write the message to stderr, then abort. The `str` value is loaded as
-      // `StringAt` does above, and `write` is declared with the signature the
-      // `Core.Result` entry-point epilogue uses (lower/handle.cpp), so both
-      // sites share one module-level declaration. No terminator is emitted
-      // here: `abort` is `noreturn`, and the checker's own branch after the
-      // enclosing `if` body terminates the block.
-      auto string_inst_id = arg_ids[0];
-      auto* string_type =
-          context.GetType(context.GetTypeIdOfInst(string_inst_id));
-      auto* string_value = context.builder().CreateLoad(
-          string_type, context.GetValue(string_inst_id), "fail_stop.load");
-      auto* message_ptr = context.builder().CreateExtractValue(
-          string_value, {0}, "fail_stop.ptr");
-      auto* message_size = context.builder().CreateExtractValue(
-          string_value, {1}, "fail_stop.size");
-
-      auto* i32_type = llvm::IntegerType::getInt32Ty(context.llvm_context());
-      auto* i64_type = llvm::IntegerType::getInt64Ty(context.llvm_context());
-      auto* ptr_type = llvm::PointerType::get(context.llvm_context(), 0);
-      llvm::FunctionCallee write = context.llvm_module().getOrInsertFunction(
-          "write", i64_type, i32_type, ptr_type, i64_type);
-      context.builder().CreateCall(
-          write, {llvm::ConstantInt::get(i32_type, 2), message_ptr,
-                  context.builder().CreateSExtOrTrunc(message_size, i64_type)});
-
-      llvm::FunctionCallee abort_fn = context.llvm_module().getOrInsertFunction(
-          "abort", llvm::Type::getVoidTy(context.llvm_context()));
-      llvm::cast<llvm::Function>(abort_fn.getCallee())->setDoesNotReturn();
-      context.builder().CreateCall(abort_fn);
-      // TODO: Add a helper to get a "no value representation" value.
-      context.SetLocal(inst_id,
-                       llvm::PoisonValue::get(context.GetTypeOfInst(inst_id)));
-      return;
-    }
-
-    case SemIR::BuiltinFunctionKind::HeapAllocate: {
-      // `malloc(count * sizeof(T))`. The `generic T` of the declaration is not
-      // a call parameter, so the only argument is the count. The element type
-      // comes from the RESULT type, which in the prelude is the adapter class
-      // `Core.MaybeUnformed(T*)`: unwrap the adapters to the
-      // `MaybeUnformedType`, then take the pointee of its inner pointer type.
-      CARBON_CHECK(arg_ids.size() == 1,
-                   "`heap.allocate` takes only the element count");
-      auto result_type = context.GetTypeIdOfInst(inst_id);
-      const auto& result_types = result_type.file->types();
-      auto maybe_unformed = result_types.TryGetAs<SemIR::MaybeUnformedType>(
-          result_types.GetTransitiveAdaptedType(result_type.type_id));
-      CARBON_CHECK(maybe_unformed,
-                   "`heap.allocate` result is not a `MaybeUnformed(T*)`: {0}",
-                   result_type.type_id);
-      auto pointer_type_id =
-          result_types.GetTypeIdForTypeInstId(maybe_unformed->inner_id);
-      FunctionContext::TypeInFile pointee_type = {
-          .file = result_type.file,
-          .type_id = result_type.file->GetPointeeType(pointer_type_id)};
-      auto* elem_type = context.GetType(pointee_type);
-      // The checker completes the pointee at the call
-      // (`RequireBuiltinCallPointeeComplete`, check/call.cpp); an incomplete
-      // type lowers to the opaque struct, whose alloc size is an LLVM
-      // assertion ("Cannot get layout of opaque structs").
-      CARBON_CHECK(elem_type->isSized(),
-                   "`heap.allocate` pointee {0} is incomplete in the specific",
-                   pointee_type.file->types().GetAsInst(pointee_type.type_id));
-
-      auto* i64_type = llvm::IntegerType::getInt64Ty(context.llvm_context());
-      llvm::Value* count = context.builder().CreateSExtOrTrunc(
-          context.GetValue(arg_ids[0]), i64_type);
-      uint64_t elem_size = context.llvm_module()
-                               .getDataLayout()
-                               .getTypeAllocSize(elem_type)
-                               .getFixedValue();
-      // `count * sizeof(T)` with the wrap detected: a count whose byte size
-      // does not fit in `i64` must fail the allocation, not shrink it to the
-      // wrapped size and let the caller's fill loop write past the block. The
-      // overflow bit joins the null-`malloc` path (a null result), which the
-      // prelude turns into the "heap allocation failed" fail-stop
-      // (core/prelude/types/buf.carbon `Make`).
-      llvm::Value* mul = context.builder().CreateBinaryIntrinsic(
-          llvm::Intrinsic::umul_with_overflow, count,
-          llvm::ConstantInt::get(i64_type, elem_size), {}, "heap.bytes.mul");
-      llvm::Value* bytes =
-          context.builder().CreateExtractValue(mul, {0}, "heap.bytes");
-      llvm::Value* overflow =
-          context.builder().CreateExtractValue(mul, {1}, "heap.bytes.overflow");
-      // `malloc(0)` may return null; a zero-length or zero-sized request still
-      // yields a unique non-null block.
-      llvm::Value* is_zero = context.builder().CreateICmpEQ(
-          bytes, llvm::ConstantInt::get(i64_type, 0), "heap.bytes.is_zero");
-      bytes = context.builder().CreateSelect(
-          is_zero, llvm::ConstantInt::get(i64_type, 1), bytes,
-          "heap.bytes.nonzero");
-
-      auto* ptr_type = llvm::PointerType::get(context.llvm_context(), 0);
-      llvm::FunctionCallee malloc_fn =
-          context.llvm_module().getOrInsertFunction("malloc", ptr_type,
-                                                    i64_type);
-      llvm::Value* block =
-          context.builder().CreateCall(malloc_fn, {bytes}, "heap.block");
-      context.SetLocal(inst_id,
-                       context.builder().CreateSelect(
-                           overflow, llvm::ConstantPointerNull::get(ptr_type),
-                           block, "heap.result"));
-      return;
-    }
-
-    case SemIR::BuiltinFunctionKind::HeapFree: {
-      // `free(p)`.
-      auto* ptr_type = llvm::PointerType::get(context.llvm_context(), 0);
-      llvm::FunctionCallee free_fn = context.llvm_module().getOrInsertFunction(
-          "free", llvm::Type::getVoidTy(context.llvm_context()), ptr_type);
-      context.builder().CreateCall(free_fn, {context.GetValue(arg_ids[0])});
-      // TODO: Add a helper to get a "no value representation" value.
-      context.SetLocal(inst_id,
-                       llvm::PoisonValue::get(context.GetTypeOfInst(inst_id)));
       return;
     }
 
@@ -836,74 +630,8 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
   CARBON_FATAL("Unsupported builtin call.");
 }
 
-// Returns whether a virtual call to `function` reads an Itanium-compatible C++
-// vtable rather than a Carbon relative vtable. A class keeps its base's vtable
-// layout, so this holds both for a C++ method and for a Carbon function of a
-// class whose vtable comes from a C++ base.
-static auto CallsThroughCppVtable(const SemIR::File& sem_ir,
-                                  const SemIR::Function& function) -> bool {
-  if (const auto* clang_decl =
-          sem_ir.clang_decls().Lookup(function.first_decl_id());
-      clang_decl && clang_decl->is_imported) {
-    return true;
-  }
-  // Read the vtable in the file that defines the class, where it is a local
-  // instruction rather than an import that may not have been loaded.
-  auto [class_file, class_inst_id] = SemIR::GetCanonicalFileAndInstId(
-      &sem_ir, sem_ir.name_scopes().Get(function.parent_scope_id).inst_id());
-  auto class_decl =
-      class_file->insts().TryGetAs<SemIR::ClassDecl>(class_inst_id);
-  if (!class_decl) {
-    return false;
-  }
-  const auto& class_info = class_file->classes().Get(class_decl->class_id);
-  if (!class_info.vtable_decl_id.has_value()) {
-    return false;
-  }
-  auto vtable_decl = class_file->insts().TryGetAs<SemIR::VtableDecl>(
-      class_info.vtable_decl_id);
-  if (!vtable_decl) {
-    return false;
-  }
-  return !class_file->vtables()
-              .Get(vtable_decl->vtable_id)
-              .carbon_native_vtable;
-}
-
-// Returns whether the function being lowered is the C++ thunk of `callee`. C++
-// reaches that thunk through the vtable, so its call to `callee` is direct.
-static auto IsCallFromOwnCppThunk(FunctionContext& context,
-                                  const SemIR::File& callee_file,
-                                  const SemIR::Function& callee) -> bool {
-  const auto& caller = context.specific_sem_ir().functions().Get(
-      context.specific_sem_ir_function_id());
-  auto thunk_callee_id = caller.cpp_thunk_callee();
-  if (!thunk_callee_id.has_value()) {
-    return false;
-  }
-  return SemIR::GetCanonicalFileAndInstId(&context.specific_sem_ir(),
-                                          thunk_callee_id) ==
-         SemIR::GetCanonicalFileAndInstId(&callee_file, callee.first_decl_id());
-}
-
-// Returns whether `function` is a C++ destructor. Carbon calls one to destroy
-// an object or a subobject whose type it knows, as C++ does for a member or a
-// base, so the call is direct. Through the vtable, destroying a base subobject
-// would call the derived class's destructor again. This assumes no caller
-// destroys an object through a pointer to its base: `Core.SelfDestruct` on such
-// an object now runs only the base's destructor, and a future `Delete` through
-// a base pointer has to dispatch through the vtable instead.
-static auto IsCppDestructor(const SemIR::File& sem_ir,
-                            const SemIR::Function& function) -> bool {
-  const auto* clang_decl =
-      sem_ir.clang_decls().Lookup(function.first_decl_id());
-  return clang_decl && clang_decl->is_imported &&
-         llvm::isa<clang::CXXDestructorDecl>(clang_decl->key.decl);
-}
-
 static auto HandleVirtualCall(FunctionContext& context,
                               llvm::ArrayRef<llvm::Value*> args,
-                              const SemIR::File& function_file,
                               const SemIR::Function& function,
                               const FunctionInfo& function_info)
     -> llvm::CallInst* {
@@ -922,7 +650,9 @@ static auto HandleVirtualCall(FunctionContext& context,
   auto* pointer_type =
       llvm::PointerType::get(context.llvm_context(), /* address space */ 0);
   llvm::Value* virtual_fn;
-  if (CallsThroughCppVtable(function_file, function)) {
+  const auto* clang_decl =
+      context.sem_ir().clang_decls().Lookup(function.first_decl_id());
+  if (clang_decl && clang_decl->is_imported) {
     // Use absolute vtables for clang interop - the itanium vtable contains
     // function pointers.
     auto* virtual_function_pointer_address = context.builder().CreateGEP(
@@ -956,76 +686,33 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   llvm::ArrayRef<SemIR::InstId> arg_ids =
       context.sem_ir().inst_blocks().Get(inst.args_id);
 
-  // TODO: This duplicates the SpecificId handling in `GetCallee`.
-
-  // TODO: Should the `bound_method` be removed when forming the `call`
-  // instruction? The `self` parameter is transferred into the call argument
-  // list.
-  FunctionContext::InstInFile callee = {.file = &context.sem_ir(),
-                                        .inst_id = inst.callee_id};
-  if (auto bound_method = SemIR::TryGetCalleeAsBoundMethod(
-          context.sem_ir(), callee.inst_id, SemIR::SpecificId::None)) {
-    callee.inst_id = bound_method->function_decl_id;
-  }
-
   // Find the callee that the call instruction was type-checked against. This
   // determines the meaning of the `arg_ids`.
   auto inst_callee_function =
-      SemIR::GetCalleeAsFunction(*callee.file, callee.inst_id);
+      SemIR::GetCalleeAsFunction(context.sem_ir(), inst.callee_id);
 
   // Map to the callee in the specific. This might be in a different file than
   // the one we're currently lowering.
-  if (context.specific_id().has_value()) {
-    // Within an iteration of a pack expansion, the callee is the one of that
-    // iteration.
-    auto [const_file, const_id] = GetConstantValueInSpecific(
-        context.specific_sem_ir(), context.specific_id(), context.sem_ir(),
-        callee.inst_id, context.current_pack_index());
-    callee.file = const_file;
-    callee.inst_id = const_file->constant_values().GetInstIdIfValid(const_id);
-    CARBON_CHECK(callee.inst_id.has_value(),
-                 "Missing callee lowering call to {0}",
-                 context.sem_ir().insts().Get(inst.callee_id));
-  }
-
-  auto callee_function =
-      SemIR::GetCalleeAsFunction(*callee.file, callee.inst_id);
+  auto [callee_file, callee_function] = SemIR::GetCalleeAsFunction(
+      context.sem_ir(), inst.callee_id, context.specific_sem_ir(),
+      context.specific_id());
 
   const SemIR::Function& function =
-      callee.file->functions().Get(callee_function.function_id);
+      callee_file->functions().Get(callee_function.function_id);
+  context.AddCallToCurrentFingerprint(callee_file->check_ir_id(),
+                                      callee_function.function_id,
+                                      callee_function.resolved_specific_id);
 
-  if (auto builtin_kind = function.GetBuiltinFunctionKind(*callee.file);
+  if (auto builtin_kind = function.GetBuiltinFunctionKind(*callee_file);
       builtin_kind != SemIR::BuiltinFunctionKind::None) {
-    // A builtin call is expanded inline: no LLVM function for the callee
-    // specific exists in the module, so its specific_id must not be recorded
-    // in the coalescer's call list — it names a specific that is never
-    // fingerprinted anywhere (and, for a cross-file callee, an id from a
-    // foreign SpecificStore). The coalescer's refuse-absent gate would then
-    // spuriously refuse every pair of callers differing only in such a
-    // callee. Instead, fingerprint the builtin call by value in the common
-    // fingerprint: the callee's identity (file + function, via the call
-    // record with no specific) plus the builtin kind and the call's lowered
-    // result type. The rest of the expansion's specific-dependent content is
-    // hashed by the emission itself (`GetType`/`GetValueRepr`/value adds), so
-    // two callers merge only when the expanded instructions agree.
-    context.AddCallToCurrentFingerprint(callee.file->check_ir_id(),
-                                        callee_function.function_id,
-                                        SemIR::SpecificId::None);
-    context.AddIntToCurrentFingerprint(builtin_kind.AsInt());
-    // GetTypeOfInst adds the lowered result type to the fingerprint.
-    context.GetTypeOfInst(inst_id);
     HandleBuiltinCall(context, inst_id, builtin_kind, arg_ids);
     return;
   }
 
-  context.AddCallToCurrentFingerprint(callee.file->check_ir_id(),
-                                      callee_function.function_id,
-                                      callee_function.resolved_specific_id);
-
   // Get the function info for the callee. If the callee has incomplete types,
   // fall back to using the information from the call instruction.
   const auto& function_info =
-      context.GetFileContext(callee.file)
+      context.GetFileContext(callee_file)
           .GetOrCreateFunctionInfo(callee_function.function_id,
                                    callee_function.resolved_specific_id,
                                    &context.GetFileContext(&context.sem_ir()),
@@ -1055,9 +742,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   args_ok &= args.size() == callee_type->getNumParams();
 
   llvm::CallInst* call;
-  if (function.virtual_index == -1 ||
-      IsCallFromOwnCppThunk(context, *callee.file, function) ||
-      IsCppDestructor(*callee.file, function)) {
+  if (function.virtual_index == -1) {
     auto* llvm_callee = function_info->llvm_function;
     auto describe_call = [&] {
       RawStringOstream out;
@@ -1084,8 +769,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
       call = context.builder().CreateCall(llvm_callee, args);
     }
   } else {
-    call = HandleVirtualCall(context, args, *callee.file, function,
-                             *function_info);
+    call = HandleVirtualCall(context, args, function, *function_info);
   }
 
   context.SetLocal(inst_id, call);

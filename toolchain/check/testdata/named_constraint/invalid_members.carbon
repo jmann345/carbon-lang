@@ -10,52 +10,18 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/named_constraint/invalid_members.carbon
 
-// --- fail_invalid_fn.carbon
+// --- todo_fail_invalid_fn.carbon
 library "[[@TEST_NAME]]";
 
 constraint E {
-  // A fn in a non-template constraint is an error: only a `template
-  // constraint` carries structural member requirements (fork decision F-010 /
-  // SC-1, D-SC-18).
-  // CHECK:STDERR:        ╭─┤ fail_invalid_fn.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   fn DeclaredFunction();
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: function declaration in a non-`template` `constraint`; use
-  // CHECK:STDERR:        ·      ┃        `template constraint` to declare a structural requirement
-  // CHECK:STDERR:        ·      ┃        [FunctionInNonTemplateConstraint]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
+  // TODO: Any fn in a non-template constraint is an error.
   fn DeclaredFunction();
-  // CHECK:STDERR:        ╭─┤ fail_invalid_fn.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   fn DeclaredMethod(self, b: Self);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: function declaration in a non-`template` `constraint`; use
-  // CHECK:STDERR:        ·      ┃        `template constraint` to declare a structural requirement
-  // CHECK:STDERR:        ·      ┃        [FunctionInNonTemplateConstraint]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   fn DeclaredMethod(self, b: Self);
 }
 
 constraint F {
-  // Likewise for a defined fn.
-  // CHECK:STDERR:        ╭─┤ fail_invalid_fn.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   fn DefinedFunction() {}
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: function declaration in a non-`template` `constraint`; use
-  // CHECK:STDERR:        ·      ┃        `template constraint` to declare a structural requirement
-  // CHECK:STDERR:        ·      ┃        [FunctionInNonTemplateConstraint]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
+  // TODO: Any fn in a non-template constraint is an error.
   fn DefinedFunction() {}
-  // CHECK:STDERR:        ╭─┤ fail_invalid_fn.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   fn DefinedMethod(unused self, unused b: Self) {}
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: function declaration in a non-`template` `constraint`; use
-  // CHECK:STDERR:        ·      ┃        `template constraint` to declare a structural requirement
-  // CHECK:STDERR:        ·      ┃        [FunctionInNonTemplateConstraint]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   fn DefinedMethod(unused self, unused b: Self) {}
 }
 
@@ -70,15 +36,21 @@ constraint E {
 // --- fail_todo_invalid_var_template.carbon
 library "[[@TEST_NAME]]";
 
+// CHECK:STDERR:        ╭─┤ fail_todo_invalid_var_template.carbon:[[@LINE+13]]:1
+// CHECK:STDERR: ->     │ template constraint E {
+// CHECK:STDERR:        · ━━━━┳━━━
+// CHECK:STDERR:        ·     ┗━━┫ error: unrecognized declaration introducer [UnrecognizedDecl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_invalid_var_template.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ template constraint E {
+// CHECK:STDERR:        · ━━━━┳━━━
+// CHECK:STDERR:        ·     ┗━━┫ error: semantics TODO: `handle invalid parse trees in `check``
+// CHECK:STDERR:        ·        ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 template constraint E {
   // TODO: Any var in a constraint is an error.
-  // CHECK:STDERR:        ╭─┤ fail_todo_invalid_var_template.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   var c: () = ();
-  // CHECK:STDERR:        ·   ━┳━
-  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO: `field requirement in `template constraint``
-  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   var c: () = ();
 }
 
@@ -93,14 +65,20 @@ constraint E {
 // --- fail_todo_invalid_let_template.carbon
 library "[[@TEST_NAME]]";
 
+// CHECK:STDERR:        ╭─┤ fail_todo_invalid_let_template.carbon:[[@LINE+13]]:1
+// CHECK:STDERR: ->     │ template constraint E {
+// CHECK:STDERR:        · ━━━━┳━━━
+// CHECK:STDERR:        ·     ┗━━┫ error: unrecognized declaration introducer [UnrecognizedDecl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_invalid_let_template.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ template constraint E {
+// CHECK:STDERR:        · ━━━━┳━━━
+// CHECK:STDERR:        ·     ┗━━┫ error: semantics TODO: `handle invalid parse trees in `check``
+// CHECK:STDERR:        ·        ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 template constraint E {
   // TODO: Any let in a constraint is an error.
-  // CHECK:STDERR:        ╭─┤ fail_todo_invalid_let_template.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   var c: () = ();
-  // CHECK:STDERR:        ·   ━┳━
-  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO: `field requirement in `template constraint``
-  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   var c: () = ();
 }

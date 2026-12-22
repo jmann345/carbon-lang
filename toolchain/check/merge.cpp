@@ -14,7 +14,7 @@
 
 namespace Carbon::Check {
 
-CARBON_DIAGNOSTIC_LABEL(RedeclPrevDecl, Info, "previously declared here");
+CARBON_DIAGNOSTIC_LABEL(RedeclPrevDecl, "previously declared here");
 
 // Diagnoses a redeclaration which is redundant.
 static auto DiagnoseRedundant(Context& context, Lex::TokenKind decl_kind,
@@ -25,7 +25,7 @@ static auto DiagnoseRedundant(Context& context, Lex::TokenKind decl_kind,
                     SemIR::NameId);
   context.emitter()
       .Build(new_loc_id, RedeclRedundant, decl_kind, name_id)
-      .Attach(prev_loc_id, RedeclPrevDecl)
+      .Attach(LocIdForDiagnostics::DeclaredName(prev_loc_id), RedeclPrevDecl)
       .Emit();
 }
 
@@ -35,10 +35,10 @@ static auto DiagnoseRedef(Context& context, Lex::TokenKind decl_kind,
                           SemIR::LocId prev_loc_id) -> void {
   CARBON_DIAGNOSTIC(RedeclRedef, Error, "redefinition of `{0} {1}`",
                     Lex::TokenKind, SemIR::NameId);
-  CARBON_DIAGNOSTIC_LABEL(RedeclPrevDef, Info, "previously defined here");
+  CARBON_DIAGNOSTIC_LABEL(RedeclPrevDef, "previously defined here");
   context.emitter()
       .Build(new_loc_id, RedeclRedef, decl_kind, name_id)
-      .Attach(prev_loc_id, RedeclPrevDef)
+      .Attach(LocIdForDiagnostics::DeclaredName(prev_loc_id), RedeclPrevDef)
       .Emit();
 }
 
@@ -52,21 +52,7 @@ static auto DiagnoseExternMismatch(Context& context, Lex::TokenKind decl_kind,
                     Lex::TokenKind, SemIR::NameId);
   context.emitter()
       .Build(new_loc_id, RedeclExternMismatch, decl_kind, name_id)
-      .Attach(prev_loc_id, RedeclPrevDecl)
-      .Emit();
-}
-
-auto DiagnoseNamedConstraintTemplateMismatch(Context& context,
-                                             SemIR::NameId name_id,
-                                             SemIR::LocId new_loc_id,
-                                             SemIR::LocId prev_loc_id) -> void {
-  CARBON_DIAGNOSTIC(
-      NamedConstraintRedeclTemplateMismatch, Error,
-      "redeclarations of `constraint {0}` must match use of `template`",
-      SemIR::NameId);
-  context.emitter()
-      .Build(new_loc_id, NamedConstraintRedeclTemplateMismatch, name_id)
-      .Attach(prev_loc_id, RedeclPrevDecl)
+      .Attach(LocIdForDiagnostics::DeclaredName(prev_loc_id), RedeclPrevDecl)
       .Emit();
 }
 
@@ -81,7 +67,7 @@ static auto DiagnoseExternLibraryInImporter(Context& context,
                     Lex::TokenKind, SemIR::NameId);
   context.emitter()
       .Build(new_loc_id, ExternLibraryInImporter, decl_kind, name_id)
-      .Attach(prev_loc_id, RedeclPrevDecl)
+      .Attach(LocIdForDiagnostics::DeclaredName(prev_loc_id), RedeclPrevDecl)
       .Emit();
 }
 
@@ -93,7 +79,7 @@ static auto DiagnoseExternLibraryIncorrect(Context& context,
       ExternLibraryIncorrect, Error,
       "declaration in {0} doesn't match `extern library` declaration",
       SemIR::LibraryNameId);
-  CARBON_DIAGNOSTIC_LABEL(ExternLibraryExpected, Info,
+  CARBON_DIAGNOSTIC_LABEL(ExternLibraryExpected,
                           "previously declared with `extern library` here");
   context.emitter()
       .Build(new_loc_id, ExternLibraryIncorrect, context.sem_ir().library_id())
@@ -113,7 +99,7 @@ auto DiagnoseIfInvalidRedecl(Context& context, Lex::TokenKind decl_kind,
                              SemIR::NameId name_id, RedeclInfo new_decl,
                              RedeclInfo prev_decl,
                              SemIR::ImportIRId import_ir_id) -> void {
-  if (!import_ir_id.has_value()) {
+  if (import_ir_id == SemIR::ImportIRId::Local) {
     // Check for disallowed redeclarations in the same file.
     if (!new_decl.is_definition) {
       DiagnoseRedundant(context, decl_kind, name_id, new_decl.loc_id,
@@ -219,95 +205,16 @@ static auto EntityHasParamError(Context& context, const DeclParams& info)
   return false;
 }
 
-// A parameter pattern as declared, for the errors-match mode of
-// `CheckRedeclParam`.
-struct DeclaredParamPattern {
-  SemIR::InstKind kind;
-  // The pattern this one wraps: the subpattern of a `DefaultValuePattern`, of a
-  // `var` pattern or of a `WrapperBindingPattern`; `None` for any other.
-  SemIR::InstId subpattern_id = SemIR::InstId::None;
-  // Whether the pattern this one wraps is a `TuplePattern` or an `ExprPattern`
-  // of an import IR, the kinds that no requirement has. It is not imported, as
-  // upstream cannot import an `ExprPattern` or a `TuplePattern` that holds one;
-  // `subpattern_id` is then `None`.
-  bool wraps_unimported_pattern = false;
-};
-
-// Returns the parameter pattern `pattern_id`, whose constant value is
-// `const_inst`, as declared. A pattern with an error has the error as its
-// constant value, so it is read from the instruction that declares it, and the
-// subpattern of an imported one is imported in turn, unless it is a
-// `TuplePattern` or an `ExprPattern` (see `wraps_unimported_pattern`). Returns
-// `std::nullopt` only for a parameter that is the error itself, as one declared
-// with a form that has an error is (`y:? form(ref Undefined)`). The kinds with
-// a subpattern are those of `CheckRedeclParam`'s switch; a kind with a
-// subpattern that it gains is added here too.
-static auto GetDeclaredParamPattern(Context& context, SemIR::InstId pattern_id,
-                                    SemIR::Inst const_inst)
-    -> std::optional<DeclaredParamPattern> {
-  auto inst = const_inst;
-  auto ir_id = SemIR::ImportIRId::None;
-  if (inst.Is<SemIR::ErrorInst>()) {
-    auto import_ir_inst = GetCanonicalImportIRInst(context, pattern_id);
-    ir_id = import_ir_inst.ir_id();
-    const auto* file = ir_id.has_value()
-                           ? context.import_irs().Get(ir_id).sem_ir
-                           : &context.sem_ir();
-    inst = file->insts().Get(import_ir_inst.inst_id());
-  }
-  // The pattern as declared, wrapping `subpattern_id` of the IR that declares
-  // it.
-  auto wrapping = [&](SemIR::InstId subpattern_id) {
-    if (!ir_id.has_value() || !subpattern_id.has_value()) {
-      return DeclaredParamPattern{.kind = inst.kind(),
-                                  .subpattern_id = subpattern_id};
-    }
-    const auto& import_insts = context.import_irs().Get(ir_id).sem_ir->insts();
-    if (import_insts.Is<SemIR::TuplePattern>(subpattern_id) ||
-        import_insts.Is<SemIR::ExprPattern>(subpattern_id)) {
-      return DeclaredParamPattern{.kind = inst.kind(),
-                                  .wraps_unimported_pattern = true};
-    }
-    auto local_id =
-        AddImportRef(context, SemIR::ImportIRInst(ir_id, subpattern_id),
-                     SemIR::EntityNameId::None);
-    LoadImportRef(context, local_id);
-    return DeclaredParamPattern{.kind = inst.kind(), .subpattern_id = local_id};
-  };
-  if (auto default_value_pattern = inst.TryAs<SemIR::DefaultValuePattern>()) {
-    return wrapping(default_value_pattern->subpattern_id);
-  }
-  if (auto var_pattern = inst.TryAs<SemIR::AnyVarPattern>()) {
-    return wrapping(var_pattern->subpattern_id);
-  }
-  if (auto binding_pattern = inst.TryAs<SemIR::AnyBindingPattern>()) {
-    return wrapping(binding_pattern->subpattern_id);
-  }
-  if (inst.Is<SemIR::ErrorInst>()) {
-    return std::nullopt;
-  }
-  // Any other pattern is compared by its kind and type alone: a leaf parameter
-  // pattern, or a member's `TuplePattern` or `ExprPattern`, which no
-  // requirement has, so that it matches only a parameter that is the error
-  // itself.
-  return DeclaredParamPattern{.kind = inst.kind()};
-}
-
 // Returns false if a param differs for a redeclaration. The caller is expected
 // to provide a diagnostic.
-//
-// `found_error`, when not null, selects the errors-match mode that
-// `CheckRedeclParamsMatch` describes.
 static auto CheckRedeclParam(Context& context, bool is_implicit_param,
                              int32_t param_index,
                              SemIR::InstId orig_new_param_pattern_id,
                              SemIR::InstId orig_prev_param_pattern_id,
                              SemIR::SpecificId prev_specific_id, bool diagnose,
-                             bool check_syntax,
-                             SemIR::SpecificId new_specific_id,
-                             bool* found_error) -> bool {
+                             bool check_syntax) -> bool {
   CARBON_DIAGNOSTIC_LABEL(
-      RedeclParamPrevious, Info,
+      RedeclParamPrevious,
       "previous declaration's corresponding {0:implicit |}parameter here",
       Diagnostics::BoolAsSelect);
   auto emit_general_diagnostic = [&]() {
@@ -335,10 +242,6 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
   pattern_stack.push_back({.prev_id = orig_prev_param_pattern_id,
                            .new_id = orig_new_param_pattern_id});
 
-  // When `self_type_override_id` is specified, we need to disable type checking
-  // as soon as we determine this is a `self` parameter, and that decision needs
-  // to persist across the handling of any subpatterns.
-  bool check_type = true;
   do {
     auto patterns = pattern_stack.pop_back_val();
     // Typically the new decl (redecl) is a local instruction and we can just
@@ -346,101 +249,12 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
     // use an imported function in place of a local decl so the `kind()` would
     // be an `ImportRefLoaded`. What we want is the canonical instruction for
     // the new pattern regardless.
-    //
-    // When `new_specific_id` is specified the new pattern is a member of that
-    // generic specific, and is read in it exactly as the previous pattern is
-    // read in `prev_specific_id`, so both sides are compared with their
-    // generic's bindings substituted.
-    auto new_param_pattern =
-        new_specific_id.has_value()
-            ? context.constant_values().GetInst(
-                  SemIR::GetConstantValueInSpecific(
-                      context.sem_ir(), new_specific_id, patterns.new_id))
-            : context.insts().Get(
-                  context.constant_values().GetConstantInstId(patterns.new_id));
-    auto new_param_type_id =
-        new_specific_id.has_value()
-            ? SemIR::GetTypeOfInstInSpecific(context.sem_ir(), new_specific_id,
-                                             patterns.new_id)
-            : new_param_pattern.type_id();
+    auto new_param_pattern = context.insts().Get(
+        context.constant_values().GetConstantInstId(patterns.new_id));
     auto prev_param_const_id = SemIR::GetConstantValueInSpecific(
         context.sem_ir(), prev_specific_id, patterns.prev_id);
     auto prev_param_pattern =
         context.constant_values().GetInst(prev_param_const_id);
-
-    // In the errors-match mode, a pair of patterns of which either has an error
-    // is compared as declared, with only an erroneous type or default value
-    // counted as equal to the type or default value in its place in the other.
-    // A pattern's type is the error when its parameter's type has an error
-    // anywhere in it, and its constant value is then the error too, as is the
-    // default value converted to that type; its constant value alone is the
-    // error when its default value is. The kind of each pattern (so the binding
-    // form, `var` or `ref`, and whether a default value is there) and each type
-    // without an error are compared as without the error. A parameter declared
-    // with a form that has an error is the error itself, its binding form
-    // included, so only whether a default value is there is compared with it.
-    // Types are read in each pattern's own specific.
-    if (found_error) {
-      auto new_type_id = SemIR::GetTypeOfInstInSpecific(
-          context.sem_ir(), new_specific_id, patterns.new_id);
-      auto prev_type_id = SemIR::GetTypeOfInstInSpecific(
-          context.sem_ir(), prev_specific_id, patterns.prev_id);
-      bool new_type_is_error = new_type_id == SemIR::ErrorInst::TypeId;
-      bool prev_type_is_error = prev_type_id == SemIR::ErrorInst::TypeId;
-      if (new_type_is_error || prev_type_is_error ||
-          new_param_pattern.Is<SemIR::ErrorInst>() ||
-          prev_param_pattern.Is<SemIR::ErrorInst>()) {
-        *found_error = true;
-        auto new_declared = GetDeclaredParamPattern(context, patterns.new_id,
-                                                    new_param_pattern);
-        auto prev_declared = GetDeclaredParamPattern(context, patterns.prev_id,
-                                                     prev_param_pattern);
-        if (!new_declared || !prev_declared) {
-          if ((new_declared &&
-               new_declared->kind == SemIR::DefaultValuePattern::Kind) ||
-              (prev_declared &&
-               prev_declared->kind == SemIR::DefaultValuePattern::Kind)) {
-            return false;
-          }
-          continue;
-        }
-        if (new_declared->kind != prev_declared->kind) {
-          return false;
-        }
-        if (!new_type_is_error && !prev_type_is_error &&
-            !context.types().AreEqualAcrossDeclarations(new_type_id,
-                                                        prev_type_id)) {
-          return false;
-        }
-        // An imported `TuplePattern` or `ExprPattern` that one wraps is
-        // compared with the pattern in its place in the other by its kind
-        // alone, as a local one is. No requirement has one, so it matches only
-        // a pattern that is the error itself.
-        if (new_declared->wraps_unimported_pattern ||
-            prev_declared->wraps_unimported_pattern) {
-          auto [other_id, other_specific_id] =
-              new_declared->wraps_unimported_pattern
-                  ? std::pair(prev_declared->subpattern_id, prev_specific_id)
-                  : std::pair(new_declared->subpattern_id, new_specific_id);
-          if (other_id.has_value() &&
-              GetDeclaredParamPattern(
-                  context, other_id,
-                  context.constant_values().GetInst(
-                      SemIR::GetConstantValueInSpecific(
-                          context.sem_ir(), other_specific_id, other_id)))) {
-            return false;
-          }
-          continue;
-        }
-        if (new_declared->subpattern_id.has_value() &&
-            prev_declared->subpattern_id.has_value()) {
-          pattern_stack.push_back({.prev_id = prev_declared->subpattern_id,
-                                   .new_id = new_declared->subpattern_id});
-        }
-        continue;
-      }
-    }
-
     if (new_param_pattern.kind() != prev_param_pattern.kind()) {
       emit_general_diagnostic();
       return false;
@@ -449,8 +263,20 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
     // Conditionally checks for and diagnoses a type mismatch between the old
     // and new parameter patterns. Returns false if a mismatch was found.
     auto check_for_type_mismatch_with = [&](SemIR::TypeId prev_param_type_id) {
-      if (check_type && !context.types().AreEqualAcrossDeclarations(
-                            new_param_type_id, prev_param_type_id)) {
+      if (!context.types().AreEqualAcrossDeclarations(
+              new_param_pattern.type_id(), prev_param_type_id)) {
+        // Template types may not have enough information to compare
+        // successfully, so we fall back to syntax comparison between the decls
+        // for those.
+        auto prev_type_dep = context.constant_values().GetDependence(
+            context.types().GetConstantId(prev_param_type_id));
+        auto new_type_dep = context.constant_values().GetDependence(
+            context.types().GetConstantId(new_param_pattern.type_id()));
+        if (prev_type_dep == SemIR::ConstantDependence::Template &&
+            new_type_dep == SemIR::ConstantDependence::Template) {
+          return true;
+        }
+
         if (diagnose) {
           CARBON_DIAGNOSTIC(
               RedeclParamDiffersType, Error,
@@ -460,7 +286,7 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
           context.emitter()
               .Build(orig_new_param_pattern_id, RedeclParamDiffersType,
                      is_implicit_param, param_index + 1, prev_param_type_id,
-                     new_param_type_id)
+                     new_param_pattern.type_id())
               .Attach(orig_prev_param_pattern_id, RedeclParamPrevious,
                       is_implicit_param)
               .Emit();
@@ -517,19 +343,6 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
         }
         break;
       }
-      case CARBON_KIND(SemIR::PackExpansionPattern new_pack_pattern): {
-        auto prev_pack_pattern =
-            prev_param_pattern.As<SemIR::PackExpansionPattern>();
-        pattern_stack.push_back({.prev_id = prev_pack_pattern.subpattern_id,
-                                 .new_id = new_pack_pattern.subpattern_id});
-        if (prev_pack_pattern.arity_pattern_id.has_value() &&
-            new_pack_pattern.arity_pattern_id.has_value()) {
-          pattern_stack.push_back(
-              {.prev_id = prev_pack_pattern.arity_pattern_id,
-               .new_id = new_pack_pattern.arity_pattern_id});
-        }
-        break;
-      }
       case CARBON_KIND(SemIR::DefaultValuePattern new_default_value_pattern): {
         auto prev_default_value_pattern =
             prev_param_pattern.As<SemIR::DefaultValuePattern>();
@@ -560,45 +373,16 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
   return true;
 }
 
-// Returns false if any pair of corresponding parameter patterns differs for a
-// redeclaration. The two lists must have the same size.
-//
-// `found_error` passes the errors-match mode through to `CheckRedeclParam`.
-static auto CheckRedeclParamLists(
-    Context& context, llvm::ArrayRef<SemIR::InstId> new_param_pattern_ids,
-    llvm::ArrayRef<SemIR::InstId> prev_param_pattern_ids,
-    bool is_implicit_param, SemIR::SpecificId prev_specific_id, bool diagnose,
-    bool check_syntax, SemIR::SpecificId new_specific_id, bool* found_error)
-    -> bool {
-  CARBON_CHECK(new_param_pattern_ids.size() == prev_param_pattern_ids.size());
-  for (auto [index, new_param_pattern_id, prev_param_pattern_id] :
-       llvm::enumerate(new_param_pattern_ids, prev_param_pattern_ids)) {
-    if (!CheckRedeclParam(context, is_implicit_param, index,
-                          new_param_pattern_id, prev_param_pattern_id,
-                          prev_specific_id, diagnose, check_syntax,
-                          new_specific_id, found_error)) {
-      return false;
-    }
-  }
-  return true;
-}
-
 // Returns false if the param refs differ for a redeclaration.
-//
-// `found_error` passes the errors-match mode through to `CheckRedeclParam`.
-static auto CheckRedeclParams(
-    Context& context, SemIR::LocId new_decl_loc_id,
-    SemIR::InstBlockId new_param_patterns_id, SemIR::LocId prev_decl_loc_id,
-    SemIR::InstBlockId prev_param_patterns_id, bool is_implicit_param,
-    SemIR::SpecificId prev_specific_id, bool diagnose, bool check_syntax,
-    SemIR::SpecificId new_specific_id, bool* found_error) -> bool {
+static auto CheckRedeclParams(Context& context, SemIR::LocId new_decl_loc_id,
+                              SemIR::InstBlockId new_param_patterns_id,
+                              SemIR::LocId prev_decl_loc_id,
+                              SemIR::InstBlockId prev_param_patterns_id,
+                              bool is_implicit_param,
+                              SemIR::SpecificId prev_specific_id, bool diagnose,
+                              bool check_syntax) -> bool {
   // This will often occur for empty params.
-  //
-  // With a `new_specific_id`, one present block read in two different specifics
-  // can differ, so it is compared below.
-  if (new_param_patterns_id == prev_param_patterns_id &&
-      (!new_param_patterns_id.has_value() || !new_specific_id.has_value() ||
-       new_specific_id == prev_specific_id)) {
+  if (new_param_patterns_id == prev_param_patterns_id) {
     return true;
   }
 
@@ -614,7 +398,7 @@ static auto CheckRedeclParams(
                       "redeclaration differs because of "
                       "{1:|missing }{0:implicit |}parameter list",
                       Diagnostics::BoolAsSelect, Diagnostics::BoolAsSelect);
-    CARBON_DIAGNOSTIC_LABEL(RedeclParamListPrevious, Info,
+    CARBON_DIAGNOSTIC_LABEL(RedeclParamListPrevious,
                             "previously declared "
                             "{1:with|without} {0:implicit |}parameter list",
                             Diagnostics::BoolAsSelect,
@@ -643,7 +427,7 @@ static auto CheckRedeclParams(
         "redeclaration differs because of {0:implicit |}parameter count of {1}",
         Diagnostics::BoolAsSelect, int32_t);
     CARBON_DIAGNOSTIC_LABEL(
-        RedeclParamCountPrevious, Info,
+        RedeclParamCountPrevious,
         "previously declared with {0:implicit |}parameter count of {1}",
         Diagnostics::BoolAsSelect, int32_t);
     context.emitter()
@@ -654,9 +438,15 @@ static auto CheckRedeclParams(
         .Emit();
     return false;
   }
-  return CheckRedeclParamLists(
-      context, new_param_pattern_ids, prev_param_pattern_ids, is_implicit_param,
-      prev_specific_id, diagnose, check_syntax, new_specific_id, found_error);
+  for (auto [index, new_param_pattern_id, prev_param_pattern_id] :
+       llvm::enumerate(new_param_pattern_ids, prev_param_pattern_ids)) {
+    if (!CheckRedeclParam(context, is_implicit_param, index,
+                          new_param_pattern_id, prev_param_pattern_id,
+                          prev_specific_id, diagnose, check_syntax)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 // Returns true if the two nodes represent the same syntax.
@@ -755,7 +545,7 @@ static auto CheckRedeclParamSyntax(Context& context,
       }
       CARBON_DIAGNOSTIC(RedeclParamSyntaxDiffers, Error,
                         "redeclaration syntax differs here");
-      CARBON_DIAGNOSTIC_LABEL(RedeclParamSyntaxPrevious, Info,
+      CARBON_DIAGNOSTIC_LABEL(RedeclParamSyntaxPrevious,
                               "comparing with previous declaration here");
       context.emitter()
           .Build(new_node_id, RedeclParamSyntaxDiffers)
@@ -779,118 +569,26 @@ static auto CheckRedeclParamSyntax(Context& context,
   return true;
 }
 
-// Returns the explicit parameter patterns of an `overload fn` member with each
-// top-level default value looked through: `overload fn` member identity is
-// parameter-type equality (docs/design/functions_overloading.md, "New member
-// versus redeclaration"), and a default value is not part of a parameter's
-// type. A declaration that differs from a member only in its default values
-// therefore redeclares that member, and the ordinary redeclaration check
-// diagnoses the difference.
-static auto GetOverloadMemberParamPatterns(Context& context,
-                                           SemIR::InstBlockId param_patterns_id)
-    -> llvm::SmallVector<SemIR::InstId> {
-  llvm::SmallVector<SemIR::InstId> pattern_ids;
-  for (auto pattern_id : context.inst_blocks().GetOrEmpty(param_patterns_id)) {
-    auto const_inst_id =
-        context.constant_values().GetConstantInstId(pattern_id);
-    if (auto default_value =
-            context.insts().TryGetAs<SemIR::DefaultValuePattern>(
-                const_inst_id.has_value() ? const_inst_id : pattern_id)) {
-      pattern_id = default_value->subpattern_id;
-    }
-    pattern_ids.push_back(pattern_id);
-  }
-  return pattern_ids;
-}
-
-auto CheckOverloadMemberParamsMatch(Context& context,
-                                    const DeclParams& new_entity,
-                                    const DeclParams& prev_entity) -> bool {
-  if (EntityHasParamError(context, new_entity) ||
-      EntityHasParamError(context, prev_entity)) {
-    return false;
-  }
-  if (!CheckRedeclParams(
-          context, new_entity.loc_id, new_entity.implicit_param_patterns_id,
-          prev_entity.loc_id, prev_entity.implicit_param_patterns_id,
-          /*is_implicit_param=*/true, SemIR::SpecificId::None,
-          /*diagnose=*/false, /*check_syntax=*/false,
-          /*new_specific_id=*/SemIR::SpecificId::None,
-          /*found_error=*/nullptr)) {
-    return false;
-  }
-  if (new_entity.param_patterns_id.has_value() !=
-      prev_entity.param_patterns_id.has_value()) {
-    return false;
-  }
-  auto new_param_pattern_ids =
-      GetOverloadMemberParamPatterns(context, new_entity.param_patterns_id);
-  auto prev_param_pattern_ids =
-      GetOverloadMemberParamPatterns(context, prev_entity.param_patterns_id);
-  if (new_param_pattern_ids.size() != prev_param_pattern_ids.size()) {
-    return false;
-  }
-  return CheckRedeclParamLists(
-      context, new_param_pattern_ids, prev_param_pattern_ids,
-      /*is_implicit_param=*/false, SemIR::SpecificId::None,
-      /*diagnose=*/false, /*check_syntax=*/false,
-      /*new_specific_id=*/SemIR::SpecificId::None,
-      /*found_error=*/nullptr);
-}
-
-auto CheckRedeclExplicitParamsAfterSelfMatch(Context& context,
-                                             const DeclParams& new_entity,
-                                             const DeclParams& prev_entity)
-    -> bool {
-  if (EntityHasParamError(context, new_entity) ||
-      EntityHasParamError(context, prev_entity)) {
-    return false;
-  }
-  if (!new_entity.param_patterns_id.has_value() ||
-      !prev_entity.param_patterns_id.has_value()) {
-    return false;
-  }
-  auto new_param_pattern_ids =
-      GetOverloadMemberParamPatterns(context, new_entity.param_patterns_id);
-  auto prev_param_pattern_ids =
-      GetOverloadMemberParamPatterns(context, prev_entity.param_patterns_id);
-  if (new_param_pattern_ids.empty() || prev_param_pattern_ids.empty() ||
-      new_param_pattern_ids.size() != prev_param_pattern_ids.size()) {
-    return false;
-  }
-  return CheckRedeclParamLists(
-      context, llvm::ArrayRef(new_param_pattern_ids).drop_front(),
-      llvm::ArrayRef(prev_param_pattern_ids).drop_front(),
-      /*is_implicit_param=*/false, SemIR::SpecificId::None,
-      /*diagnose=*/false, /*check_syntax=*/false,
-      /*new_specific_id=*/SemIR::SpecificId::None,
-      /*found_error=*/nullptr);
-}
-
 auto CheckRedeclParamsMatch(Context& context, const DeclParams& new_entity,
                             const DeclParams& prev_entity,
                             SemIR::SpecificId prev_specific_id, bool diagnose,
-                            bool check_syntax,
-                            SemIR::SpecificId new_specific_id,
-                            bool* found_error) -> bool {
-  // In the errors-match mode, a parameter with an error is compared where it
-  // is, by `CheckRedeclParam`.
-  if (!found_error && (EntityHasParamError(context, new_entity) ||
-                       EntityHasParamError(context, prev_entity))) {
+                            bool check_syntax) -> bool {
+  if (EntityHasParamError(context, new_entity) ||
+      EntityHasParamError(context, prev_entity)) {
     return false;
   }
   if (!CheckRedeclParams(
           context, new_entity.loc_id, new_entity.implicit_param_patterns_id,
           prev_entity.loc_id, prev_entity.implicit_param_patterns_id,
-          /*is_implicit_param=*/true, prev_specific_id, diagnose, check_syntax,
-          new_specific_id, found_error)) {
+          /*is_implicit_param=*/true, prev_specific_id, diagnose,
+          check_syntax)) {
     return false;
   }
-  if (!CheckRedeclParams(
-          context, new_entity.loc_id, new_entity.param_patterns_id,
-          prev_entity.loc_id, prev_entity.param_patterns_id,
-          /*is_implicit_param=*/false, prev_specific_id, diagnose, check_syntax,
-          new_specific_id, found_error)) {
+  if (!CheckRedeclParams(context, new_entity.loc_id,
+                         new_entity.param_patterns_id, prev_entity.loc_id,
+                         prev_entity.param_patterns_id,
+                         /*is_implicit_param=*/false, prev_specific_id,
+                         diagnose, check_syntax)) {
     return false;
   }
   if (check_syntax &&
@@ -900,6 +598,71 @@ auto CheckRedeclParamsMatch(Context& context, const DeclParams& new_entity,
                               prev_entity.last_param_node_id, diagnose)) {
     return false;
   }
+  return true;
+}
+
+// Returns the parse nodes of the return specifier of `entity`, in postorder.
+// `entity` must have a return specifier.
+static auto GetReturnSpecifierNodes(Context& context, const DeclParams& entity)
+    -> llvm::iterator_range<Parse::Tree::PostorderIterator> {
+  auto return_node_id = entity.return_specifier_node_id;
+  if (!entity.last_param_node_id.has_value()) {
+    // Without a parameter list, there is no stored node to locate the start of
+    // the return specifier from, so look up its subtree. Note this only happens
+    // on invalid parse trees, so this potentially expensive tree extraction
+    // will only happen on invalid input.
+    return context.parse_tree_and_subtrees().postorder(return_node_id);
+  }
+  // The return specifier is parsed immediately after the parameter lists, so
+  // its nodes are the postorder run starting right after the last parameter
+  // list and ending at its root. Walking that range directly avoids building
+  // `Parse::TreeAndSubtrees` when compiling valid code.
+  Parse::Tree::PostorderIterator first(entity.last_param_node_id);
+  ++first;
+  return Parse::Tree::PostorderIterator::MakeRange(*first, return_node_id);
+}
+
+auto CheckRedeclReturnSyntaxMatches(Context& context,
+                                    const DeclParams& new_entity,
+                                    const DeclParams& prev_entity,
+                                    bool diagnose) -> bool {
+  // Some redeclarations may not have parse nodes for the previous decl. This
+  // can happen in the case of redeclaration of imported functions decls, for
+  // example, or for some generated functions (like thunks or imports) which
+  // don't have associated Carbon source code. Unfortunately in those cases the
+  // presence or absence of the new_return_node_id can't be determined to be a
+  // match, so we treat the absence of one or both nodes as a syntax match.
+  auto new_return_node_id = new_entity.return_specifier_node_id;
+  auto prev_return_node_id = prev_entity.return_specifier_node_id;
+  if (!prev_return_node_id.has_value() || !new_return_node_id.has_value()) {
+    return true;
+  }
+  auto new_nodes = GetReturnSpecifierNodes(context, new_entity);
+  auto prev_nodes = GetReturnSpecifierNodes(context, prev_entity);
+  for (auto [maybe_new_id, maybe_prev_id] :
+       llvm::zip_longest(new_nodes, prev_nodes)) {
+    if (!maybe_new_id || !maybe_prev_id ||
+        !IsNodeSyntaxEqual(context, *maybe_new_id, *maybe_prev_id)) {
+      if (!diagnose) {
+        return false;
+      }
+      CARBON_DIAGNOSTIC(RedeclReturnSyntaxDiffers, Error,
+                        "redeclaration return specifier syntax differs here");
+      CARBON_DIAGNOSTIC_LABEL(
+          RedeclReturnSyntaxPrevious,
+          "comparing with previous declaration's return specifier here");
+      // If we are missing a syntax element from one, just use the root node for
+      // that subtree for error emission.
+      auto new_id = maybe_new_id ? *maybe_new_id : new_return_node_id;
+      auto prev_id = maybe_prev_id ? *maybe_prev_id : prev_return_node_id;
+      context.emitter()
+          .Build(new_id, RedeclReturnSyntaxDiffers)
+          .Attach(prev_id, RedeclReturnSyntaxPrevious)
+          .Emit();
+      return false;
+    }
+  }
+
   return true;
 }
 
@@ -1053,7 +816,7 @@ auto TryMergeRedecl(Context& context,
 
   auto prev_entity_id = MergeRedeclEntityInfo<EntityT>::EntityIdT::None;
   auto prev_type_id = SemIR::TypeId::None;
-  auto prev_import_ir_id = SemIR::ImportIRId::None;
+  auto prev_import_ir_id = SemIR::ImportIRId::Local;
   CARBON_KIND_SWITCH(prev) {
     case CARBON_KIND(SemIR::AssociatedEntity assoc_entity): {
       if constexpr (IsFunction) {
@@ -1133,16 +896,6 @@ auto TryMergeRedecl(Context& context,
     }
   }();
 
-  if constexpr (IsClass) {
-    // A redeclaration that changes between `class` and `union` is a duplicate
-    // name, not a merge.
-    if (prev_entity.is_union != entity_info.new_entity.is_union) {
-      DiagnoseDuplicateName(context, name_context.name_id, name_context.loc_id,
-                            SemIR::LocId(prev_id));
-      return false;
-    }
-  }
-
   if constexpr (IsClass || IsInterface || IsNamedConstraint) {
     if (!CheckRedeclParamsMatch(context, DeclParams(entity_info.new_entity),
                                 DeclParams(prev_entity))) {
@@ -1160,7 +913,9 @@ auto TryMergeRedecl(Context& context,
       context.emitter()
           .Build(entity_info.new_entity.latest_decl_id(),
                  DeducedReturnTypeRedecl)
-          .Attach(prev_entity.latest_decl_id(), RedeclPrevDecl)
+          .Attach(
+              LocIdForDiagnostics::DeclaredName(prev_entity.latest_decl_id()),
+              RedeclPrevDecl)
           .Emit();
       return false;
     }
@@ -1173,15 +928,9 @@ auto TryMergeRedecl(Context& context,
     CARBON_FATAL("Unhandled entity type.");
   }
 
-  auto decl_token_kind = MergeRedeclEntityInfo<EntityT>::DeclTokenKind;
-  if constexpr (IsClass) {
-    // Name a union's redeclaration as `union` in diagnostics.
-    if (entity_info.new_entity.is_union) {
-      decl_token_kind = Lex::TokenKind::Union;
-    }
-  }
   DiagnoseIfInvalidRedecl(
-      context, decl_token_kind, prev_entity.name_id,
+      context, MergeRedeclEntityInfo<EntityT>::DeclTokenKind,
+      prev_entity.name_id,
       RedeclInfo(entity_info.new_entity,
                  SemIR::LocId(entity_info.new_entity.latest_decl_id()),
                  is_definition),
@@ -1208,7 +957,7 @@ auto TryMergeRedecl(Context& context,
     prev_entity.MergeDefinition(entity_info.new_entity);
   }
 
-  auto replace_prev_inst = prev_import_ir_id.has_value();
+  auto replace_prev_inst = prev_import_ir_id != SemIR::ImportIRId::Local;
   if constexpr (IsClass) {
     replace_prev_inst |=
         prev_entity.is_extern && !entity_info.new_entity.is_extern;

@@ -5,8 +5,6 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_IMPORT_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_IMPORT_H_
 
-#include <optional>
-
 #include "clang/AST/Type.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
@@ -22,7 +20,6 @@
 namespace clang {
 class ASTContext;
 class CompilerInvocation;
-class CXXRecordDecl;
 class IdentifierInfo;
 class VarDecl;
 }  // namespace clang
@@ -74,16 +71,6 @@ auto ImportCppConstantFromFile(Context& context, SemIR::LocId loc_id,
 auto ImportCppDecl(Context& context, SemIR::LocId loc_id,
                    SemIR::ClangDeclKey key) -> SemIR::InstId;
 
-// If the declaration identified by `key` was already mapped to an instruction,
-// returns that instruction (the variable's storage for a variable). Otherwise
-// returns `None`. A C++ class with a custom Carbon mapping (`std::span<T>` ->
-// `Core.Slice(T')`, `std::string_view` -> `str`; custom_type_mapping.h) maps
-// to the mapped Carbon type's inst, not to a `ClassDecl` of its own, which is
-// how a caller tells whether the importer applied the mapping to a given
-// specialization.
-auto LookupClangDeclInstId(Context& context, SemIR::ClangDeclKey key)
-    -> SemIR::InstId;
-
 // Imports a function declaration from Clang to Carbon. If successful, returns
 // the new Carbon function declaration `InstId`. If the declaration was already
 // imported, returns the mapped instruction.
@@ -96,20 +83,6 @@ inline auto ImportCppFunctionDecl(Context& context, SemIR::LocId loc_id,
       SemIR::ClangDeclKey::ForFunctionDecl(clang_decl, signature_id));
 }
 
-// Adds the "in thunk for C++ function used here" note anchoring Clang
-// diagnostics produced while building a C++ thunk (the fenced thunk at import,
-// the catching thunk at its first `?`-selected call) to the Carbon use.
-auto NoteInCppThunk(DiagnosticBuilder& builder, SemIR::LocId loc_id) -> void;
-
-// Imports a synthesized C++ thunk declaration (a catching thunk, thunk.cpp)
-// as a Carbon function, exactly as the fenced thunk is imported at the callee's
-// import: the bare function import, with NO thunk-requirement evaluation,
-// dependency walk, or builtin mapping of its own — a thunk is never itself
-// thunked. Returns the new function, or nullopt on failure.
-auto ImportCppThunkFunctionDecl(Context& context, SemIR::LocId loc_id,
-                                clang::FunctionDecl* thunk_clang_decl,
-                                SemIR::ClangDeclSignatureId signature_id)
-    -> std::optional<SemIR::FunctionId>;
 // Imports a notional `__invoke` method of the given function pointer type.
 // The imported carbon function takes the pointer value as a `self` parameter,
 // and the pointer type's parameter types as ordinary parameters.
@@ -177,24 +150,6 @@ auto GetAsClangVarDecl(Context& context, SemIR::InstId inst_id)
 
 // Maps a Clang name to a Carbon `NameId`.
 auto AddIdentifierName(Context& context, llvm::StringRef name) -> SemIR::NameId;
-
-// Returns whether `class_info` is a class imported from C++ whose definition is
-// a C++ aggregate, so that Carbon may initialize it from a struct literal
-// without bypassing a user-provided constructor. Returns false for a class not
-// imported from C++, for an import with no definition, and for a non-aggregate.
-auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
-    -> bool;
-
-// Returns whether `type_id` is a class, struct or union imported from C++.
-// Returns false for an imported C++ enum, which is also a class in a C++
-// scope, and for a Carbon class that adapts or extends a C++ class.
-auto IsImportedCppRecord(Context& context, SemIR::TypeId type_id) -> bool;
-
-// Returns the Clang declaration of `type_id` when it is a class, struct or
-// union imported from C++, and null otherwise. The declaration need not be the
-// definition.
-auto GetImportedCppRecordDecl(Context& context, SemIR::TypeId type_id)
-    -> clang::CXXRecordDecl*;
 }  // namespace Carbon::Check
 
 #endif  // CARBON_TOOLCHAIN_CHECK_CPP_IMPORT_H_

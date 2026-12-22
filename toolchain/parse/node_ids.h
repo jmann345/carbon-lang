@@ -174,11 +174,7 @@ using AnyClassDeclId =
                 // TODO: This may be wrong? But we have choice types produce a
                 // class, so they are a form of class decls. This avoids
                 // duplicating all of SemIR::ClassDecl.
-                ChoiceDefinitionStartId,
-                // A `union` also produces a class (`SemIR::Class` with
-                // `is_union`), for the same reason.
-                UnionDeclId, UnionDefinitionStartId>;
-using AnyUnionDeclId = NodeIdOneOf<UnionDeclId, UnionDefinitionStartId>;
+                ChoiceDefinitionStartId>;
 using AnyFunctionDeclId =
     NodeIdOneOf<FunctionDeclId, FunctionDefinitionStartId,
                 FunctionTerseDefinitionStartId,
@@ -204,7 +200,7 @@ using AnyPointerDeferenceExprId =
     NodeIdOneOf<PrefixOperatorStarId, PointerMemberAccessExprId>;
 using AnyRuntimeBindingPatternName =
     NodeIdOneOf<IdentifierNameNotBeforeSignatureId, SelfValueNameId,
-                UnderscoreNameId, EachBindingNameId>;
+                UnderscoreNameId>;
 using AnyPrimitiveFormIdId =
     NodeIdOneOf<RefPrimitiveFormId, VarPrimitiveFormId, ValPrimitiveFormId>;
 using AnyTerseFunctionDefinitionId =
@@ -220,6 +216,19 @@ struct NodeIdNot : public NodeId {
 
 // Note that the support for extracting these types using the `Tree::Extract*`
 // functions is defined in `extract.cpp`.
+
+// How much of a node's source a diagnostic location for it covers.
+enum class LocExtent : int8_t {
+  // Every token descending from the node.
+  Subtree,
+  // The node's own token alone.
+  Token,
+  // The last name among the node's direct children, which for a declaration
+  // is the name it declares: a qualifier's name is a child of the qualifier.
+  // A node with no name among its direct children, such as an `impl`, covers
+  // its subtree.
+  DeclaredName,
+};
 
 }  // namespace Carbon::Parse
 

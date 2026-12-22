@@ -44,6 +44,7 @@ fn G(x: Cpp.X) {
 // CHECK:STDOUT:     name5:           p
 // CHECK:STDOUT:     name6:           f__carbon_thunk
 // CHECK:STDOUT:   import_irs:
+// CHECK:STDOUT:     'import_ir(Local)': {decl_id: inst<none>, is_export: false, sem_ir: import.carbon}
 // CHECK:STDOUT:     'import_ir(ApiForImpl)': {decl_id: inst<none>, is_export: false}
 // CHECK:STDOUT:     'import_ir(Cpp)':  {decl_id: inst<none>, is_export: false}
 // CHECK:STDOUT:   import_ir_insts:
@@ -61,9 +62,9 @@ fn G(x: Cpp.X) {
 // CHECK:STDOUT:     clang_decl50000003: {key: {decl: "struct X {}"}, inst_id: inst50000012, is_imported: true}
 // CHECK:STDOUT:     clang_decl50000004: {key: {decl: "X * _Nonnull p"}, inst_id: inst50000023, is_imported: true}
 // CHECK:STDOUT:     clang_decl50000005: {key: {decl: "void f(X x = {})", clang_decl_signature_id: clang_decl_signature50000000}, inst_id: inst5000002E, is_imported: true}
-// CHECK:STDOUT:     clang_decl50000006: {key: {decl: "inline void f__carbon_thunk() noexcept", clang_decl_signature_id: clang_decl_signature50000000}, inst_id: inst50000031, is_imported: true}
+// CHECK:STDOUT:     clang_decl50000006: {key: {decl: "inline void f__carbon_thunk()", clang_decl_signature_id: clang_decl_signature50000000}, inst_id: inst50000031, is_imported: true}
 // CHECK:STDOUT:     clang_decl50000007: {key: {decl: "void f(X x = {})", clang_decl_signature_id: clang_decl_signature50000001}, inst_id: inst5000003C, is_imported: true}
-// CHECK:STDOUT:     clang_decl50000008: {key: {decl: "inline void f__carbon_thunk(X * _Nonnull x) noexcept", clang_decl_signature_id: clang_decl_signature50000001}, inst_id: inst50000046, is_imported: true}
+// CHECK:STDOUT:     clang_decl50000008: {key: {decl: "inline void f__carbon_thunk(X * _Nonnull x)", clang_decl_signature_id: clang_decl_signature50000001}, inst_id: inst50000046, is_imported: true}
 // CHECK:STDOUT:     clang_decl50000009: {key: {decl: "X * _Nonnull global"}, inst_id: inst50000051, var_storage_inst_id: inst50000053, is_imported: true}
 // CHECK:STDOUT:   clang_decl_signatures:
 // CHECK:STDOUT:     clang_decl_signature50000000: {kind: normal, num_params: 0}
@@ -80,11 +81,11 @@ fn G(x: Cpp.X) {
 // CHECK:STDOUT:   functions:
 // CHECK:STDOUT:     function50000000: {name: name0, parent_scope: name_scope0, call_param_patterns_id: inst_block50000008, call_params_id: inst_block50000009, body: [inst_block5000000C]}
 // CHECK:STDOUT:     function50000001: {name: name3, parent_scope: name_scope50000001, call_param_patterns_id: inst_block_empty, call_params_id: inst_block_empty, cpp_thunk_decl: inst50000031}
-// CHECK:STDOUT:     function50000002: {name: name6, parent_scope: name_scope50000001, call_param_patterns_id: inst_block_empty, call_params_id: inst_block_empty, cpp_thunk_callee: inst5000002E}
+// CHECK:STDOUT:     function50000002: {name: name6, parent_scope: name_scope50000001, call_param_patterns_id: inst_block_empty, call_params_id: inst_block_empty, cpp_thunk: thunk50000000}
 // CHECK:STDOUT:     function50000003: {name: name3, parent_scope: name_scope50000001, call_param_patterns_id: inst_block50000011, call_params_id: inst_block50000012, cpp_thunk_decl: inst50000046}
-// CHECK:STDOUT:     function50000004: {name: name6, parent_scope: name_scope50000001, call_param_patterns_id: inst_block50000017, call_params_id: inst_block50000018, cpp_thunk_callee: inst5000003C}
+// CHECK:STDOUT:     function50000004: {name: name6, parent_scope: name_scope50000001, call_param_patterns_id: inst_block50000017, call_params_id: inst_block50000018, cpp_thunk: thunk50000001}
 // CHECK:STDOUT:   classes:
-// CHECK:STDOUT:     class50000000:   {name: name2, parent_scope: name_scope50000001, self_type_id: type(inst50000013), inheritance_kind: Base, is_dynamic: 0, is_choice: 0, is_union: 0, scope_id: name_scope50000002, body_block_id: inst_block5000000E, adapt_id: inst<none>, base_id: inst<none>, complete_type_witness_id: inst50000026, vtable_decl_id: inst<none>}
+// CHECK:STDOUT:     class50000000:   {name: name2, parent_scope: name_scope50000001, self_type_id: type(inst50000013), inheritance_kind: Base, is_dynamic: 0, scope_id: name_scope50000002, body_block_id: inst_block5000000E, adapt_id: inst<none>, base_id: inst<none>, complete_type_witness_id: inst50000026, vtable_decl_id: inst<none>}
 // CHECK:STDOUT:   interfaces:      {}
 // CHECK:STDOUT:   associated_constants: {}
 // CHECK:STDOUT:   impls:           {}
@@ -183,6 +184,11 @@ fn G(x: Cpp.X) {
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
+// CHECK:STDOUT:   expr_regions:
+// CHECK:STDOUT:     region50000000:  { result_id: inst50000014, block_ids: {inst_block50000006}}
+// CHECK:STDOUT:     region50000001:  { result_id: inst50000021, block_ids: {inst_block5000000D}}
+// CHECK:STDOUT:     region50000002:  { result_id: inst50000012, block_ids: {inst_block5000000F}}
+// CHECK:STDOUT:     region50000003:  { result_id: inst50000021, block_ids: {inst_block50000015}}
 // CHECK:STDOUT:   declared_facet_types:
 // CHECK:STDOUT:     'declared_facet_type(Empty)': {}
 // CHECK:STDOUT:   insts:

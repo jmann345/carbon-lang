@@ -12,6 +12,7 @@
 #include "toolchain/check/pointer_dereference.h"
 #include "toolchain/check/type.h"
 #include "toolchain/lex/token_kind.h"
+#include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
@@ -46,13 +47,27 @@ auto HandleParseNode(Context& context, Parse::MemberAccessExprId node_id)
 
 auto HandleParseNode(Context& context, Parse::PointerMemberAccessExprId node_id)
     -> bool {
+  auto diagnose_not_pointer = [&context,
+                               &node_id](SemIR::TypeId not_pointer_type_id) {
+    // TODO: Pass in the expression we're trying to dereference to produce a
+    // better diagnostic.
+    CARBON_DIAGNOSTIC(ArrowOperatorOfNonPointer, Error,
+                      "cannot apply `->` operator to non-pointer type {0}",
+                      SemIR::TypeId);
+
+    auto builder =
+        context.emitter().Build(LocIdForDiagnostics::TokenOnly(node_id),
+                                ArrowOperatorOfNonPointer, not_pointer_type_id);
+    builder.Emit();
+  };
+
   auto node_kind = context.node_stack().PeekNodeKind();
 
   if (node_kind == Parse::NodeKind::ParenExpr) {
     auto member_expr_id = context.node_stack().PopExpr();
     auto base_id = context.node_stack().PopExpr();
-    auto deref_base_id = PerformPointerDereference(
-        context, node_id, base_id, PointerDereferenceKind::Arrow);
+    auto deref_base_id = PerformPointerDereference(context, node_id, base_id,
+                                                   diagnose_not_pointer);
     auto member_id = PerformCompoundMemberAccess(context, node_id,
                                                  deref_base_id, member_expr_id);
     context.node_stack().Push(node_id, member_id);
@@ -60,7 +75,7 @@ auto HandleParseNode(Context& context, Parse::PointerMemberAccessExprId node_id)
     auto index_inst_id = context.node_stack().PopExpr();
     auto tuple_pointer_inst_id = context.node_stack().PopExpr();
     auto tuple_inst_id = PerformPointerDereference(
-        context, node_id, tuple_pointer_inst_id, PointerDereferenceKind::Arrow);
+        context, node_id, tuple_pointer_inst_id, diagnose_not_pointer);
     auto tuple_value_inst_id =
         PerformTupleAccess(context, node_id, tuple_inst_id, index_inst_id);
 
@@ -68,8 +83,8 @@ auto HandleParseNode(Context& context, Parse::PointerMemberAccessExprId node_id)
   } else {
     SemIR::NameId name_id = context.node_stack().PopName();
     auto base_id = context.node_stack().PopExpr();
-    auto deref_base_id = PerformPointerDereference(
-        context, node_id, base_id, PointerDereferenceKind::Arrow);
+    auto deref_base_id = PerformPointerDereference(context, node_id, base_id,
+                                                   diagnose_not_pointer);
     auto member_id =
         PerformMemberAccess(context, node_id, deref_base_id, name_id);
     context.node_stack().Push(node_id, member_id);
@@ -96,14 +111,6 @@ static auto GetIdentifierAsNameId(
 static auto HandleNameAsExpr(Context& context, Parse::NodeId node_id,
                              SemIR::NameId name_id) -> SemIR::InstId {
   auto result = LookupUnqualifiedName(context, node_id, name_id);
-  // The design gives a pack's name without `each` no
-  // meaning yet, and leaves it open for operations on the whole sequence
-  // (proposals/p002240-variadics.md, "Omit each-names").
-  if (context.pack_binding_arities().Contains(
-          result.scope_result.target_inst_id())) {
-    context.TODO(node_id, "use of a pack's name without `each`");
-    return SemIR::ErrorInst::InstId;
-  }
   if (!TryGetLookupResultInCurrentScope(context, node_id, name_id, result)) {
     return SemIR::ErrorInst::InstId;
   }
@@ -199,15 +206,13 @@ auto HandleParseNode(Context& context, Parse::DesignatorExprId node_id)
     // `.Self`.
     SemIR::InstId period_self_id = SemIR::InstId::None;
     {
-      // TODO: Instead of annotating the diagnostic, should change
-      // `HandleNameAsExpr` to optionally allow us to produce the diagnostic
-      // instead so we can generate a "name `.Self` implicitly referenced by
-      // designated expression, but not found" diagnostic instead of adding a
-      // note to the current "name `.Self` not found" message.
-      Diagnostics::AnnotationScope annotate_diagnostics(
+      // TODO: Pass a diagnoser to `HandleNameAsExpr`, so that this can emit
+      // "name `.Self` implicitly referenced by designated expression, but not
+      // found" in place of labeling the "name `.Self` not found" diagnostic.
+      Diagnostics::ContextScope diagnostic_context(
           &context.emitter(), [&](auto& builder) {
             CARBON_DIAGNOSTIC_LABEL(
-                NoPeriodSelfForDesignator, Info,
+                NoPeriodSelfForDesignator,
                 "designator may only be used when `.Self` is in scope");
             builder.Attach(SemIR::LocId::None, NoPeriodSelfForDesignator);
           });
@@ -218,6 +223,30 @@ auto HandleParseNode(Context& context, Parse::DesignatorExprId node_id)
         PerformMemberAccess(context, node_id, period_self_id, name_id);
     context.node_stack().Push(node_id, member_id);
   }
+  return true;
+}
+
+auto HandleParseNode(Context& context, Parse::RewriteDesignatorExprId node_id)
+    -> bool {
+  SemIR::NameId name_id = context.node_stack().PopName();
+
+  // Look up `.Self` and then `Member` in `.Self`.
+  SemIR::InstId period_self_id =
+      HandleNameAsExpr(context, node_id, SemIR::NameId::PeriodSelf);
+  auto member_id =
+      BuildRewriteTarget(context, node_id, period_self_id, name_id);
+
+  auto const_id = context.constant_values().Get(member_id);
+  if (const_id != SemIR::ErrorInst::ConstantId &&
+      !context.constant_values().InstIs<SemIR::RewriteTarget>(const_id)) {
+    CARBON_DIAGNOSTIC(RewriteNotDesignator, Error,
+                      "rewrite target is not a member access designator for an "
+                      "associated constant");
+    context.emitter().Emit(node_id, RewriteNotDesignator);
+    member_id = SemIR::ErrorInst::InstId;
+  }
+
+  context.node_stack().Push(node_id, member_id);
   return true;
 }
 

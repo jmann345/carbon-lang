@@ -89,6 +89,7 @@ cc_library(
     srcs = ["busybox_info.cpp"],
     hdrs = ["busybox_info.h"],
     deps = [
+        "//common:env",
         "//common:error",
         "//common:exe_path",
         "//common:filesystem",
@@ -103,6 +104,7 @@ cc_test(
     deps = [
         ":busybox_info",
         "//common:check",
+        "//common:env",
         "//common:filesystem",
         "//testing/base:gtest_main",
         "@googletest//:gtest",
@@ -119,6 +121,7 @@ cc_binary(
         ":busybox_info",
         "//common:all_llvm_targets",
         "//common:bazel_working_dir",
+        "//common:env",
         "//common:error",
         "//common:exe_path",
         "//common:filesystem",
@@ -152,14 +155,6 @@ toolchain_files(
     name = "core_library",
     srcs = ["//core:core_library"],
     prefix = "core/",
-)
-
-# C++ support headers for interop, installed at `include/carbon/...` so that
-# `-isystem <root>/include` (toolchain/base/clang_invocation.cpp) resolves
-# `#include <carbon/expected.h>`. The rule strips the package path.
-toolchain_files(
-    name = "support_hdrs",
-    srcs = ["include/carbon/expected.h"],
 )
 
 toolchain_files(
@@ -273,6 +268,7 @@ toolchain_files(
 toolchain_files(
     name = "libc_internal_libcxx_hdrs",
     srcs = ["@llvm-project//libc:libcxx_shared_headers_hdrs"],
+    base_package = "@llvm-project//libc",
     prefix = "runtimes/libc/internal/",
 )
 
@@ -301,7 +297,6 @@ filegroup(
         ":libcxxabi_hdrs",
         ":libunwind_hdrs",
         ":llvm_bins",
-        ":support_hdrs",
     ],
 )
 
@@ -393,7 +388,6 @@ filegroup(
         ":libcxxabi_textual_srcs",
         ":libunwind_hdrs",
         ":libunwind_srcs",
-        ":support_hdrs",
     ],
 )
 

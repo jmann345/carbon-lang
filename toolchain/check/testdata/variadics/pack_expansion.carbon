@@ -10,15 +10,14 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/variadics/pack_expansion.carbon
 
-// --- fail_pack_expansion_without_each_name.carbon
+// --- fail_todo_pack_expansion_statement.carbon
 library "[[@TEST_NAME]]";
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_pack_expansion_without_each_name.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_pack_expansion_statement.carbon:[[@LINE+6]]:3
   // CHECK:STDERR: ->     │   ... F();
   // CHECK:STDERR:        ·   ━┳━
-  // CHECK:STDERR:        ·    ┗━━┫ error: pack expansion does not use any each-name
-  // CHECK:STDERR:        ·       ┃        [PackExpansionWithoutEachName]
+  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO: `HandlePackExpansionStart` [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ... F();

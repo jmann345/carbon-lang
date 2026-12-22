@@ -85,14 +85,13 @@ fn F(c: Cpp.NonFunctionMemberProtected) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused instance_data: i32 = c.instance_data;
-  // CHECK:STDERR:        ╭─┤ fail_import_non_function_member_protected.carbon:[[@LINE+10]]:33
+  // CHECK:STDERR:        ╭─┤ fail_import_non_function_member_protected.carbon:[[@LINE+9]]:33
   // CHECK:STDERR: ->     │   let unused static_data: i32 = Cpp.NonFunctionMemberProtected.static_data;
   // CHECK:STDERR:        ·                                 ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                                 ┗━━┫ error: cannot access protected member
-  // CHECK:STDERR:        ·                                 │  ┃        `static_data` of type
-  // CHECK:STDERR:        ·                                 │  ┃        `Cpp.NonFunctionMemberProtected`
-  // CHECK:STDERR:        ·                                 │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·                                 ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                                    ┃        `static_data` of type
+  // CHECK:STDERR:        ·                                    ┃        `Cpp.NonFunctionMemberProtected`
+  // CHECK:STDERR:        ·                                    ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused static_data: i32 = Cpp.NonFunctionMemberProtected.static_data;
@@ -123,13 +122,12 @@ fn F(d: Derived) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused instance_data: i32 = d.instance_data;
-  // CHECK:STDERR:        ╭─┤ fail_import_non_function_member_protected_extend.carbon:[[@LINE+9]]:33
+  // CHECK:STDERR:        ╭─┤ fail_import_non_function_member_protected_extend.carbon:[[@LINE+8]]:33
   // CHECK:STDERR: ->     │   let unused static_data: i32 = Derived.static_data;
   // CHECK:STDERR:        ·                                 ┳━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                                 ┗━━┫ error: cannot access protected member
-  // CHECK:STDERR:        ·                                 │  ┃        `static_data` of type `Derived`
-  // CHECK:STDERR:        ·                                 │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·                                 ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                                    ┃        `static_data` of type `Derived`
+  // CHECK:STDERR:        ·                                    ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused static_data: i32 = Derived.static_data;
@@ -186,14 +184,13 @@ fn F(c: Cpp.NonFunctionMemberPrivate) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused instance_data: i32 = c.instance_data;
-  // CHECK:STDERR:        ╭─┤ fail_import_non_function_member_private.carbon:[[@LINE+10]]:33
+  // CHECK:STDERR:        ╭─┤ fail_import_non_function_member_private.carbon:[[@LINE+9]]:33
   // CHECK:STDERR: ->     │   let unused static_data: i32 = Cpp.NonFunctionMemberPrivate.static_data;
   // CHECK:STDERR:        ·                                 ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                                 ┗━━┫ error: cannot access private member
-  // CHECK:STDERR:        ·                                 │  ┃        `static_data` of type
-  // CHECK:STDERR:        ·                                 │  ┃        `Cpp.NonFunctionMemberPrivate`
-  // CHECK:STDERR:        ·                                 │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·                                 ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                                    ┃        `static_data` of type
+  // CHECK:STDERR:        ·                                    ┃        `Cpp.NonFunctionMemberPrivate`
+  // CHECK:STDERR:        ·                                    ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused static_data: i32 = Cpp.NonFunctionMemberPrivate.static_data;
@@ -242,23 +239,21 @@ fn F(d: Derived) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused instance_data: i32 = d.instance_data;
-  // CHECK:STDERR:        ╭─┤ fail_import_non_function_member_private_extend.carbon:[[@LINE+11]]:41
+  // CHECK:STDERR:        ╭─┤ fail_import_non_function_member_private_extend.carbon:[[@LINE+9]]:41
   // CHECK:STDERR: ->     │   let unused derived_static_data: i32 = Derived.static_data;
   // CHECK:STDERR:        ·                                         ━━━━━━━━━┳━━━━━━━━━
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
   // CHECK:STDERR:        · ┃ error: cannot access private member `static_data` of type
   // CHECK:STDERR:        · ┃        `Cpp.NonFunctionMemberPrivate`
   // CHECK:STDERR:        · ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·                                                  ╰──┤ declared here
-  // CHECK:STDERR:        ·                                                     │ [ClassMemberDeclaration]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused derived_static_data: i32 = Derived.static_data;
   // CHECK:STDERR:        ╭─┤ fail_import_non_function_member_private_extend.carbon:[[@LINE+14]]:38
   // CHECK:STDERR:        │   let unused derived_static_data: i32 = Derived.static_data;
-  // CHECK:STDERR:        ·                                         ─────────┬─────────
-  // CHECK:STDERR:        ·                                                  ╰──┤ declared here
-  // CHECK:STDERR:        ·                                                     │ [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                                                 ─────┬─────
+  // CHECK:STDERR:        ·                                                      ╰──┤ declared here
+  // CHECK:STDERR:        ·                                                         │ [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   let unused base_static_data: i32 = Cpp.NonFunctionMemberPrivate.static_data;
   // CHECK:STDERR:        ·                                      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -282,15 +277,13 @@ class Derived {
   fn F() {
     // TODO: `NonFunctionMemberPrivate.static_data` is private, so this
     // should fail.
-    // CHECK:STDERR:        ╭─┤ fail_import_non_function_member_private_extend_static_within_member_function.carbon:[[@LINE+11]]:47
+    // CHECK:STDERR:        ╭─┤ fail_import_non_function_member_private_extend_static_within_member_function.carbon:[[@LINE+9]]:47
     // CHECK:STDERR: ->     │     let unused unqualified_static_data: i32 = static_data;
     // CHECK:STDERR:        ·                                               ━━━━━┳━━━━━
     // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
     // CHECK:STDERR:        · ┃ error: cannot access private member `static_data` of type
     // CHECK:STDERR:        · ┃        `Cpp.NonFunctionMemberPrivate`
     // CHECK:STDERR:        · ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·                                                    ╰──┤ declared here
-    // CHECK:STDERR:        ·                                                       │ [ClassMemberDeclaration]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     let unused unqualified_static_data: i32 = static_data;
@@ -340,23 +333,21 @@ library "[[@TEST_NAME]]";
 import Cpp library "function_member_protected.h";
 
 fn F(c: Cpp.FunctionMemberProtected*) {
-  // CHECK:STDERR:        ╭─┤ fail_import_function_member_protected.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_import_function_member_protected.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   c->instance_fn();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot access protected member `instance_fn` of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.FunctionMemberProtected`
-  // CHECK:STDERR:        ·   │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·   ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·      ┃        `Cpp.FunctionMemberProtected`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   c->instance_fn();
-  // CHECK:STDERR:        ╭─┤ fail_import_function_member_protected.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_import_function_member_protected.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   Cpp.FunctionMemberProtected.static_fn();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot access protected member `static_fn` of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.FunctionMemberProtected`
-  // CHECK:STDERR:        ·   │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·   ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·      ┃        `Cpp.FunctionMemberProtected`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Cpp.FunctionMemberProtected.static_fn();
@@ -432,23 +423,21 @@ import Cpp library "function_member_private.h";
 class Derived {
   extend base: Cpp.FunctionMemberPrivate;
   fn F(self) {
-    // CHECK:STDERR:        ╭─┤ fail_import_function_member_private.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_import_function_member_private.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     self.instance_fn();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `instance_fn` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.FunctionMemberPrivate`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.FunctionMemberPrivate`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     self.instance_fn();
-    // CHECK:STDERR:        ╭─┤ fail_import_function_member_private.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_import_function_member_private.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     static_fn();
     // CHECK:STDERR:        ·     ┳━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `static_fn` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.FunctionMemberPrivate`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.FunctionMemberPrivate`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     static_fn();
@@ -484,8 +473,8 @@ class Derived {
 fn F(c: Cpp.FunctionMemberPrivate*) {
   // CHECK:STDERR:        ╭─┤ fail_import_function_member_private.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     self.instance_fn();
-  // CHECK:STDERR:        ·     ────────┬───────
-  // CHECK:STDERR:        ·             ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·          ─────┬─────
+  // CHECK:STDERR:        ·               ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   c->instance_fn();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━
@@ -817,20 +806,19 @@ library "[[@TEST_NAME]]";
 import Cpp library "overload_set_base_class.h";
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_import_overload_set_protected_base_class.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_import_overload_set_protected_base_class.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   Cpp.OverloadProtected.Overload(Cpp.PublicCall.PublicCall());
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot access protected member `Overload` of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.OverloadProtected`
-  // CHECK:STDERR:        ·   │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·   ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·      ┃        `Cpp.OverloadProtected`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Cpp.OverloadProtected.Overload(Cpp.PublicCall.PublicCall());
   // CHECK:STDERR:        ╭─┤ fail_import_overload_set_protected_base_class.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │   Cpp.OverloadProtected.Overload(Cpp.PublicCall.PublicCall());
-  // CHECK:STDERR:        ·   ───────────────┬──────────────
-  // CHECK:STDERR:        ·                  ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                         ────┬───
+  // CHECK:STDERR:        ·                             ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Cpp.OverloadProtected.Overload(Cpp.ProtectedCall.ProtectedCall());
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -842,8 +830,8 @@ fn F() {
   Cpp.OverloadProtected.Overload(Cpp.ProtectedCall.ProtectedCall());
   // CHECK:STDERR:        ╭─┤ fail_import_overload_set_protected_base_class.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │   Cpp.OverloadProtected.Overload(Cpp.PublicCall.PublicCall());
-  // CHECK:STDERR:        ·   ───────────────┬──────────────
-  // CHECK:STDERR:        ·                  ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                         ────┬───
+  // CHECK:STDERR:        ·                             ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Cpp.OverloadProtected.Overload(Cpp.PrivateCall.PrivateCall());
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -906,20 +894,19 @@ library "[[@TEST_NAME]]";
 import Cpp library "overload_set_base_class.h";
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_import_overload_set_private_base_class.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_import_overload_set_private_base_class.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   Cpp.OverloadPrivate.Overload(Cpp.PublicCall.PublicCall());
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot access private member `Overload` of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.OverloadPrivate`
-  // CHECK:STDERR:        ·   │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·   ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·      ┃        `Cpp.OverloadPrivate`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Cpp.OverloadPrivate.Overload(Cpp.PublicCall.PublicCall());
   // CHECK:STDERR:        ╭─┤ fail_import_overload_set_private_base_class.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │   Cpp.OverloadPrivate.Overload(Cpp.PublicCall.PublicCall());
-  // CHECK:STDERR:        ·   ──────────────┬─────────────
-  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                       ────┬───
+  // CHECK:STDERR:        ·                           ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Cpp.OverloadPrivate.Overload(Cpp.ProtectedCall.ProtectedCall());
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -931,8 +918,8 @@ fn F() {
   Cpp.OverloadPrivate.Overload(Cpp.ProtectedCall.ProtectedCall());
   // CHECK:STDERR:        ╭─┤ fail_import_overload_set_private_base_class.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │   Cpp.OverloadPrivate.Overload(Cpp.PublicCall.PublicCall());
-  // CHECK:STDERR:        ·   ──────────────┬─────────────
-  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                       ────┬───
+  // CHECK:STDERR:        ·                           ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Cpp.OverloadPrivate.Overload(Cpp.PrivateCall.PrivateCall());
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -954,13 +941,12 @@ class Derived {
   extend base: Cpp.OverloadPrivate;
 
   fn F() {
-    // CHECK:STDERR:        ╭─┤ fail_import_overload_set_private_base_class_derived.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_import_overload_set_private_base_class_derived.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     Overload(Cpp.PublicCall.PublicCall());
     // CHECK:STDERR:        ·     ┳━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `Overload` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.OverloadPrivate`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.OverloadPrivate`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     Overload(Cpp.PublicCall.PublicCall());
@@ -1069,20 +1055,19 @@ class Derived {
   extend base: Cpp.Public;
 
   fn CallStatic() {
-    // CHECK:STDERR:        ╭─┤ fail_base_class_public_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_public_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     Cpp.Public.PrivateStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `PrivateStatic` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.Public`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.Public`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     Cpp.Public.PrivateStatic();
     // CHECK:STDERR:        ╭─┤ fail_base_class_public_access_denied.carbon:[[@LINE+12]]:5
     // CHECK:STDERR:        │     Cpp.Public.PrivateStatic();
-    // CHECK:STDERR:        ·     ────────────┬───────────
-    // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·                ──────┬──────
+    // CHECK:STDERR:        ·                      ╰──┤ declared here [ClassMemberDeclaration]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     Self.PrivateStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━
@@ -1096,13 +1081,12 @@ class Derived {
 
   fn CallInstance(var instance: Cpp.Public) {
     //@dump-sem-ir-begin
-    // CHECK:STDERR:        ╭─┤ fail_base_class_public_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_public_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     instance.PrivateInstance();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `PrivateInstance` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.Public`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.Public`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     instance.PrivateInstance();
@@ -1111,20 +1095,19 @@ class Derived {
 }
 
 fn Call(var instance: Cpp.Public) {
-  // CHECK:STDERR:        ╭─┤ fail_base_class_public_access_denied.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_base_class_public_access_denied.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   Cpp.Public.ProtectedStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot access protected member `ProtectedStatic` of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.Public`
-  // CHECK:STDERR:        ·   │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·   ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·      ┃        `Cpp.Public`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Cpp.Public.ProtectedStatic();
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_access_denied.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │   Cpp.Public.ProtectedStatic();
-  // CHECK:STDERR:        ·   ─────────────┬────────────
-  // CHECK:STDERR:        ·                ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·              ───────┬───────
+  // CHECK:STDERR:        ·                     ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Derived.ProtectedStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
@@ -1136,8 +1119,8 @@ fn Call(var instance: Cpp.Public) {
 
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_access_denied.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │     Cpp.Public.PrivateStatic();
-  // CHECK:STDERR:        ·     ────────────┬───────────
-  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                ──────┬──────
+  // CHECK:STDERR:        ·                      ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Cpp.Public.PrivateStatic();
   // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━━━━
@@ -1148,8 +1131,8 @@ fn Call(var instance: Cpp.Public) {
   Cpp.Public.PrivateStatic();
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_access_denied.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │     Cpp.Public.PrivateStatic();
-  // CHECK:STDERR:        ·     ────────────┬───────────
-  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                ──────┬──────
+  // CHECK:STDERR:        ·                      ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Derived.PrivateStatic();
   // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━
@@ -1159,20 +1142,19 @@ fn Call(var instance: Cpp.Public) {
   // CHECK:STDERR:
   Derived.PrivateStatic();
 
-  // CHECK:STDERR:        ╭─┤ fail_base_class_public_access_denied.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_base_class_public_access_denied.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   instance.ProtectedInstance();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot access protected member `ProtectedInstance` of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.Public`
-  // CHECK:STDERR:        ·   │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·   ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·      ┃        `Cpp.Public`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   instance.ProtectedInstance();
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     instance.PrivateInstance();
-  // CHECK:STDERR:        ·     ────────────┬───────────
-  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·              ───────┬───────
+  // CHECK:STDERR:        ·                     ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   instance.PrivateInstance();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━
@@ -1225,20 +1207,19 @@ class Derived {
   extend base: Cpp.Protected;
 
   fn CallStatic() {
-    // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     Cpp.Protected.PrivateStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `PrivateStatic` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.Protected`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.Protected`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     Cpp.Protected.PrivateStatic();
     // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+12]]:5
     // CHECK:STDERR:        │     Cpp.Protected.PrivateStatic();
-    // CHECK:STDERR:        ·     ─────────────┬─────────────
-    // CHECK:STDERR:        ·                  ╰──┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·                   ──────┬──────
+    // CHECK:STDERR:        ·                         ╰──┤ declared here [ClassMemberDeclaration]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     Self.PrivateStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━
@@ -1251,13 +1232,12 @@ class Derived {
   }
 
   fn CallInstance(var instance: Cpp.Protected) {
-    // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     instance.PrivateInstance();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `PrivateInstance` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.Protected`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.Protected`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     instance.PrivateInstance();
@@ -1265,20 +1245,19 @@ class Derived {
 }
 
 fn Call(var instance: Cpp.Protected) {
-  // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   Cpp.Protected.PublicStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot access protected member `PublicStatic` of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.Protected`
-  // CHECK:STDERR:        ·   │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·   ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·      ┃        `Cpp.Protected`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Cpp.Protected.PublicStatic();
   // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │   Cpp.Protected.PublicStatic();
-  // CHECK:STDERR:        ·   ─────────────┬────────────
-  // CHECK:STDERR:        ·                ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                 ──────┬─────
+  // CHECK:STDERR:        ·                       ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Derived.PublicStatic();
   // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━━━━━━
@@ -1288,20 +1267,19 @@ fn Call(var instance: Cpp.Protected) {
   // CHECK:STDERR:
   Derived.PublicStatic();
 
-  // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   Cpp.Protected.ProtectedStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot access protected member `ProtectedStatic` of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.Protected`
-  // CHECK:STDERR:        ·   │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·   ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·      ┃        `Cpp.Protected`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Cpp.Protected.ProtectedStatic();
   // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │   Cpp.Protected.ProtectedStatic();
-  // CHECK:STDERR:        ·   ──────────────┬──────────────
-  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                 ───────┬───────
+  // CHECK:STDERR:        ·                        ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Derived.ProtectedStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
@@ -1313,8 +1291,8 @@ fn Call(var instance: Cpp.Protected) {
 
   // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     Cpp.Protected.PrivateStatic();
-  // CHECK:STDERR:        ·     ─────────────┬─────────────
-  // CHECK:STDERR:        ·                  ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                   ──────┬──────
+  // CHECK:STDERR:        ·                         ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Cpp.Protected.PrivateStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1326,8 +1304,8 @@ fn Call(var instance: Cpp.Protected) {
   Cpp.Protected.PrivateStatic();
   // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     Cpp.Protected.PrivateStatic();
-  // CHECK:STDERR:        ·     ─────────────┬─────────────
-  // CHECK:STDERR:        ·                  ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                   ──────┬──────
+  // CHECK:STDERR:        ·                         ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Derived.PrivateStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━
@@ -1338,30 +1316,28 @@ fn Call(var instance: Cpp.Protected) {
   // CHECK:STDERR:
   Derived.PrivateStatic();
 
-  // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   instance.PublicInstance();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot access protected member `PublicInstance` of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.Protected`
-  // CHECK:STDERR:        ·   │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·   ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·      ┃        `Cpp.Protected`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   instance.PublicInstance();
-  // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   instance.ProtectedInstance();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot access protected member `ProtectedInstance` of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.Protected`
-  // CHECK:STDERR:        ·   │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·   ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·      ┃        `Cpp.Protected`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   instance.ProtectedInstance();
   // CHECK:STDERR:        ╭─┤ fail_base_class_protected_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     instance.PrivateInstance();
-  // CHECK:STDERR:        ·     ────────────┬───────────
-  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·              ───────┬───────
+  // CHECK:STDERR:        ·                     ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   instance.PrivateInstance();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━
@@ -1383,20 +1359,19 @@ class Derived {
   extend base: Cpp.Private;
 
   fn CallStatic() {
-    // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     Cpp.Private.PublicStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `PublicStatic` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.Private`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.Private`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     Cpp.Private.PublicStatic();
     // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+12]]:5
     // CHECK:STDERR:        │     Cpp.Private.PublicStatic();
-    // CHECK:STDERR:        ·     ────────────┬───────────
-    // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·                 ──────┬─────
+    // CHECK:STDERR:        ·                       ╰──┤ declared here [ClassMemberDeclaration]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     Self.PublicStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━
@@ -1407,20 +1382,19 @@ class Derived {
     // CHECK:STDERR:
     Self.PublicStatic();
 
-    // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     Cpp.Private.ProtectedStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `ProtectedStatic` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.Private`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.Private`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     Cpp.Private.ProtectedStatic();
     // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+12]]:5
     // CHECK:STDERR:        │     Cpp.Private.ProtectedStatic();
-    // CHECK:STDERR:        ·     ─────────────┬─────────────
-    // CHECK:STDERR:        ·                  ╰──┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·                 ───────┬───────
+    // CHECK:STDERR:        ·                        ╰──┤ declared here [ClassMemberDeclaration]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     Self.ProtectedStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━
@@ -1431,20 +1405,19 @@ class Derived {
     // CHECK:STDERR:
     Self.ProtectedStatic();
 
-    // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     Cpp.Private.PrivateStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `PrivateStatic` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.Private`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.Private`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     Cpp.Private.PrivateStatic();
     // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+12]]:5
     // CHECK:STDERR:        │     Cpp.Private.PrivateStatic();
-    // CHECK:STDERR:        ·     ────────────┬────────────
-    // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·                 ──────┬──────
+    // CHECK:STDERR:        ·                       ╰──┤ declared here [ClassMemberDeclaration]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     Self.PrivateStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━
@@ -1457,35 +1430,32 @@ class Derived {
   }
 
   fn CallInstance(var instance: Cpp.Private) {
-    // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     instance.PublicInstance();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `PublicInstance` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.Private`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.Private`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     instance.PublicInstance();
 
-    // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     instance.ProtectedInstance();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `ProtectedInstance` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.Private`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.Private`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     instance.ProtectedInstance();
 
-    // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     instance.PrivateInstance();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `PrivateInstance` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.Private`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.Private`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     instance.PrivateInstance();
@@ -1495,8 +1465,8 @@ class Derived {
 fn Call(var instance: Cpp.Private) {
   // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │     Cpp.Private.PublicStatic();
-  // CHECK:STDERR:        ·     ────────────┬───────────
-  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                 ──────┬─────
+  // CHECK:STDERR:        ·                       ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Cpp.Private.PublicStatic();
   // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━━━━
@@ -1507,8 +1477,8 @@ fn Call(var instance: Cpp.Private) {
   Cpp.Private.PublicStatic();
   // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │     Cpp.Private.PublicStatic();
-  // CHECK:STDERR:        ·     ────────────┬───────────
-  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                 ──────┬─────
+  // CHECK:STDERR:        ·                       ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Derived.PublicStatic();
   // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━
@@ -1520,8 +1490,8 @@ fn Call(var instance: Cpp.Private) {
 
   // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     Cpp.Private.ProtectedStatic();
-  // CHECK:STDERR:        ·     ─────────────┬─────────────
-  // CHECK:STDERR:        ·                  ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                 ───────┬───────
+  // CHECK:STDERR:        ·                        ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Cpp.Private.ProtectedStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1533,8 +1503,8 @@ fn Call(var instance: Cpp.Private) {
   Cpp.Private.ProtectedStatic();
   // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     Cpp.Private.ProtectedStatic();
-  // CHECK:STDERR:        ·     ─────────────┬─────────────
-  // CHECK:STDERR:        ·                  ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                 ───────┬───────
+  // CHECK:STDERR:        ·                        ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Derived.ProtectedStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
@@ -1547,8 +1517,8 @@ fn Call(var instance: Cpp.Private) {
 
   // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │     Cpp.Private.PrivateStatic();
-  // CHECK:STDERR:        ·     ────────────┬────────────
-  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                 ──────┬──────
+  // CHECK:STDERR:        ·                       ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Cpp.Private.PrivateStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1559,8 +1529,8 @@ fn Call(var instance: Cpp.Private) {
   Cpp.Private.PrivateStatic();
   // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │     Cpp.Private.PrivateStatic();
-  // CHECK:STDERR:        ·     ────────────┬────────────
-  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                 ──────┬──────
+  // CHECK:STDERR:        ·                       ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Derived.PrivateStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━
@@ -1572,8 +1542,8 @@ fn Call(var instance: Cpp.Private) {
 
   // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     instance.PublicInstance();
-  // CHECK:STDERR:        ·     ───────────┬───────────
-  // CHECK:STDERR:        ·                ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·              ───────┬──────
+  // CHECK:STDERR:        ·                     ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   instance.PublicInstance();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
@@ -1585,8 +1555,8 @@ fn Call(var instance: Cpp.Private) {
   instance.PublicInstance();
   // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     instance.ProtectedInstance();
-  // CHECK:STDERR:        ·     ─────────────┬────────────
-  // CHECK:STDERR:        ·                  ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·              ────────┬────────
+  // CHECK:STDERR:        ·                      ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   instance.ProtectedInstance();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1598,8 +1568,8 @@ fn Call(var instance: Cpp.Private) {
   instance.ProtectedInstance();
   // CHECK:STDERR:        ╭─┤ fail_base_class_private_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     instance.PrivateInstance();
-  // CHECK:STDERR:        ·     ────────────┬───────────
-  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·              ───────┬───────
+  // CHECK:STDERR:        ·                     ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   instance.PrivateInstance();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━
@@ -1652,20 +1622,19 @@ class Derived {
   extend base: Cpp.PublicProtected;
 
   fn CallStatic() {
-    // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     Cpp.PublicProtected.PrivateStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `PrivateStatic` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.PublicProtected`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.PublicProtected`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     Cpp.PublicProtected.PrivateStatic();
     // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+12]]:5
     // CHECK:STDERR:        │     Cpp.PublicProtected.PrivateStatic();
-    // CHECK:STDERR:        ·     ────────────────┬────────────────
-    // CHECK:STDERR:        ·                     ╰──┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·                         ──────┬──────
+    // CHECK:STDERR:        ·                               ╰──┤ declared here [ClassMemberDeclaration]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     Self.PrivateStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━
@@ -1678,13 +1647,12 @@ class Derived {
   }
 
   fn CallInstance(var instance: Cpp.PublicProtected) {
-    // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     instance.PrivateInstance();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `PrivateInstance` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.PublicProtected`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.PublicProtected`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     instance.PrivateInstance();
@@ -1692,20 +1660,19 @@ class Derived {
 }
 
 fn Call(var instance: Cpp.PublicProtected) {
-  // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   Cpp.PublicProtected.PublicStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot access protected member `PublicStatic` of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.PublicProtected`
-  // CHECK:STDERR:        ·   │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·   ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·      ┃        `Cpp.PublicProtected`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Cpp.PublicProtected.PublicStatic();
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │   Cpp.PublicProtected.PublicStatic();
-  // CHECK:STDERR:        ·   ────────────────┬───────────────
-  // CHECK:STDERR:        ·                   ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                       ──────┬─────
+  // CHECK:STDERR:        ·                             ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Derived.PublicStatic();
   // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━━━━━━
@@ -1715,20 +1682,19 @@ fn Call(var instance: Cpp.PublicProtected) {
   // CHECK:STDERR:
   Derived.PublicStatic();
 
-  // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   Cpp.PublicProtected.ProtectedStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot access protected member `ProtectedStatic` of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.PublicProtected`
-  // CHECK:STDERR:        ·   │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·   ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·      ┃        `Cpp.PublicProtected`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Cpp.PublicProtected.ProtectedStatic();
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │   Cpp.PublicProtected.ProtectedStatic();
-  // CHECK:STDERR:        ·   ─────────────────┬─────────────────
-  // CHECK:STDERR:        ·                    ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                       ───────┬───────
+  // CHECK:STDERR:        ·                              ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Derived.ProtectedStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
@@ -1740,8 +1706,8 @@ fn Call(var instance: Cpp.PublicProtected) {
 
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     Cpp.PublicProtected.PrivateStatic();
-  // CHECK:STDERR:        ·     ────────────────┬────────────────
-  // CHECK:STDERR:        ·                     ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                         ──────┬──────
+  // CHECK:STDERR:        ·                               ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Cpp.PublicProtected.PrivateStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1753,8 +1719,8 @@ fn Call(var instance: Cpp.PublicProtected) {
   Cpp.PublicProtected.PrivateStatic();
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     Cpp.PublicProtected.PrivateStatic();
-  // CHECK:STDERR:        ·     ────────────────┬────────────────
-  // CHECK:STDERR:        ·                     ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                         ──────┬──────
+  // CHECK:STDERR:        ·                               ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Derived.PrivateStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━
@@ -1765,30 +1731,28 @@ fn Call(var instance: Cpp.PublicProtected) {
   // CHECK:STDERR:
   Derived.PrivateStatic();
 
-  // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   instance.PublicInstance();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot access protected member `PublicInstance` of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.PublicProtected`
-  // CHECK:STDERR:        ·   │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·   ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·      ┃        `Cpp.PublicProtected`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   instance.PublicInstance();
-  // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   instance.ProtectedInstance();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot access protected member `ProtectedInstance` of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.PublicProtected`
-  // CHECK:STDERR:        ·   │  ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ·   ╰────┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·      ┃        `Cpp.PublicProtected`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   instance.ProtectedInstance();
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_protected_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     instance.PrivateInstance();
-  // CHECK:STDERR:        ·     ────────────┬───────────
-  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·              ───────┬───────
+  // CHECK:STDERR:        ·                     ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   instance.PrivateInstance();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━
@@ -1810,20 +1774,19 @@ class Derived {
   extend base: Cpp.PublicPrivate;
 
   fn CallStatic() {
-    // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     Cpp.PublicPrivate.PublicStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `PublicStatic` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.PublicPrivate`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.PublicPrivate`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     Cpp.PublicPrivate.PublicStatic();
     // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+12]]:5
     // CHECK:STDERR:        │     Cpp.PublicPrivate.PublicStatic();
-    // CHECK:STDERR:        ·     ───────────────┬──────────────
-    // CHECK:STDERR:        ·                    ╰──┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·                       ──────┬─────
+    // CHECK:STDERR:        ·                             ╰──┤ declared here [ClassMemberDeclaration]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     Self.PublicStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━
@@ -1834,20 +1797,19 @@ class Derived {
     // CHECK:STDERR:
     Self.PublicStatic();
 
-    // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     Cpp.PublicPrivate.ProtectedStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `ProtectedStatic` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.PublicPrivate`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.PublicPrivate`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     Cpp.PublicPrivate.ProtectedStatic();
     // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+12]]:5
     // CHECK:STDERR:        │     Cpp.PublicPrivate.ProtectedStatic();
-    // CHECK:STDERR:        ·     ────────────────┬────────────────
-    // CHECK:STDERR:        ·                     ╰──┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·                       ───────┬───────
+    // CHECK:STDERR:        ·                              ╰──┤ declared here [ClassMemberDeclaration]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     Self.ProtectedStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━
@@ -1858,20 +1820,19 @@ class Derived {
     // CHECK:STDERR:
     Self.ProtectedStatic();
 
-    // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     Cpp.PublicPrivate.PrivateStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `PrivateStatic` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.PublicPrivate`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.PublicPrivate`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     Cpp.PublicPrivate.PrivateStatic();
     // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+12]]:5
     // CHECK:STDERR:        │     Cpp.PublicPrivate.PrivateStatic();
-    // CHECK:STDERR:        ·     ───────────────┬───────────────
-    // CHECK:STDERR:        ·                    ╰──┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·                       ──────┬──────
+    // CHECK:STDERR:        ·                             ╰──┤ declared here [ClassMemberDeclaration]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     Self.PrivateStatic();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━
@@ -1884,35 +1845,32 @@ class Derived {
   }
 
   fn CallInstance(var instance: Cpp.PublicPrivate) {
-    // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     instance.PublicInstance();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `PublicInstance` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.PublicPrivate`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.PublicPrivate`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     instance.PublicInstance();
 
-    // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     instance.ProtectedInstance();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `ProtectedInstance` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.PublicPrivate`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.PublicPrivate`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     instance.ProtectedInstance();
 
-    // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+8]]:5
     // CHECK:STDERR: ->     │     instance.PrivateInstance();
     // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━━━━━━━━━━━━
     // CHECK:STDERR:        ·     ┗━━┫ error: cannot access private member `PrivateInstance` of type
-    // CHECK:STDERR:        ·     │  ┃        `Cpp.PublicPrivate`
-    // CHECK:STDERR:        ·     │  ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ·     ╰────┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ·        ┃        `Cpp.PublicPrivate`
+    // CHECK:STDERR:        ·        ┃        [ClassInvalidMemberAccess]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     instance.PrivateInstance();
@@ -1922,8 +1880,8 @@ class Derived {
 fn Call(var instance: Cpp.PublicPrivate) {
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     Cpp.PublicPrivate.PublicStatic();
-  // CHECK:STDERR:        ·     ───────────────┬──────────────
-  // CHECK:STDERR:        ·                    ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                       ──────┬─────
+  // CHECK:STDERR:        ·                             ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Cpp.PublicPrivate.PublicStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1935,8 +1893,8 @@ fn Call(var instance: Cpp.PublicPrivate) {
   Cpp.PublicPrivate.PublicStatic();
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     Cpp.PublicPrivate.PublicStatic();
-  // CHECK:STDERR:        ·     ───────────────┬──────────────
-  // CHECK:STDERR:        ·                    ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                       ──────┬─────
+  // CHECK:STDERR:        ·                             ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Derived.PublicStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━
@@ -1949,8 +1907,8 @@ fn Call(var instance: Cpp.PublicPrivate) {
 
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     Cpp.PublicPrivate.ProtectedStatic();
-  // CHECK:STDERR:        ·     ────────────────┬────────────────
-  // CHECK:STDERR:        ·                     ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                       ───────┬───────
+  // CHECK:STDERR:        ·                              ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Cpp.PublicPrivate.ProtectedStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1962,8 +1920,8 @@ fn Call(var instance: Cpp.PublicPrivate) {
   Cpp.PublicPrivate.ProtectedStatic();
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     Cpp.PublicPrivate.ProtectedStatic();
-  // CHECK:STDERR:        ·     ────────────────┬────────────────
-  // CHECK:STDERR:        ·                     ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                       ───────┬───────
+  // CHECK:STDERR:        ·                              ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Derived.ProtectedStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
@@ -1976,8 +1934,8 @@ fn Call(var instance: Cpp.PublicPrivate) {
 
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     Cpp.PublicPrivate.PrivateStatic();
-  // CHECK:STDERR:        ·     ───────────────┬───────────────
-  // CHECK:STDERR:        ·                    ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                       ──────┬──────
+  // CHECK:STDERR:        ·                             ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Cpp.PublicPrivate.PrivateStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1989,8 +1947,8 @@ fn Call(var instance: Cpp.PublicPrivate) {
   Cpp.PublicPrivate.PrivateStatic();
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     Cpp.PublicPrivate.PrivateStatic();
-  // CHECK:STDERR:        ·     ───────────────┬───────────────
-  // CHECK:STDERR:        ·                    ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·                       ──────┬──────
+  // CHECK:STDERR:        ·                             ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Derived.PrivateStatic();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━
@@ -2003,8 +1961,8 @@ fn Call(var instance: Cpp.PublicPrivate) {
 
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     instance.PublicInstance();
-  // CHECK:STDERR:        ·     ───────────┬───────────
-  // CHECK:STDERR:        ·                ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·              ───────┬──────
+  // CHECK:STDERR:        ·                     ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   instance.PublicInstance();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
@@ -2016,8 +1974,8 @@ fn Call(var instance: Cpp.PublicPrivate) {
   instance.PublicInstance();
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     instance.ProtectedInstance();
-  // CHECK:STDERR:        ·     ─────────────┬────────────
-  // CHECK:STDERR:        ·                  ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·              ────────┬────────
+  // CHECK:STDERR:        ·                      ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   instance.ProtectedInstance();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -2029,8 +1987,8 @@ fn Call(var instance: Cpp.PublicPrivate) {
   instance.ProtectedInstance();
   // CHECK:STDERR:        ╭─┤ fail_base_class_public_private_access_denied.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │     instance.PrivateInstance();
-  // CHECK:STDERR:        ·     ────────────┬───────────
-  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·              ───────┬───────
+  // CHECK:STDERR:        ·                     ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   instance.PrivateInstance();
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━
@@ -2385,12 +2343,12 @@ int G() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %FunctionMemberPublic.instance_fn.cpp_overload_set.type: type = cpp_overload_set_type @FunctionMemberPublic.instance_fn.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %FunctionMemberPublic.instance_fn.cpp_overload_set.value: %FunctionMemberPublic.instance_fn.cpp_overload_set.type = cpp_overload_set_value @FunctionMemberPublic.instance_fn.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %instance_fn__carbon_thunk.type: type = fn_type @instance_fn__carbon_thunk [concrete]
-// CHECK:STDOUT:   %instance_fn__carbon_thunk: %instance_fn__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %FunctionMemberPublic.instance_fn.type: type = fn_type @FunctionMemberPublic.instance_fn [concrete]
+// CHECK:STDOUT:   %FunctionMemberPublic.instance_fn: %FunctionMemberPublic.instance_fn.type = struct_value () [concrete]
 // CHECK:STDOUT:   %FunctionMemberPublic.static_fn.cpp_overload_set.type: type = cpp_overload_set_type @FunctionMemberPublic.static_fn.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %FunctionMemberPublic.static_fn.cpp_overload_set.value: %FunctionMemberPublic.static_fn.cpp_overload_set.type = cpp_overload_set_value @FunctionMemberPublic.static_fn.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %static_fn__carbon_thunk.type: type = fn_type @static_fn__carbon_thunk [concrete]
-// CHECK:STDOUT:   %static_fn__carbon_thunk: %static_fn__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %FunctionMemberPublic.static_fn.type: type = fn_type @FunctionMemberPublic.static_fn [concrete]
+// CHECK:STDOUT:   %FunctionMemberPublic.static_fn: %FunctionMemberPublic.static_fn.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -2400,13 +2358,13 @@ int G() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %FunctionMemberPublic.decl: type = class_decl @FunctionMemberPublic [concrete = constants.%FunctionMemberPublic] {} {}
 // CHECK:STDOUT:   %FunctionMemberPublic.instance_fn.cpp_overload_set.value: %FunctionMemberPublic.instance_fn.cpp_overload_set.type = cpp_overload_set_value @FunctionMemberPublic.instance_fn.cpp_overload_set [concrete = constants.%FunctionMemberPublic.instance_fn.cpp_overload_set.value]
-// CHECK:STDOUT:   %instance_fn__carbon_thunk.decl: %instance_fn__carbon_thunk.type = fn_decl @instance_fn__carbon_thunk [concrete = constants.%instance_fn__carbon_thunk] {
+// CHECK:STDOUT:   %FunctionMemberPublic.instance_fn.decl: %FunctionMemberPublic.instance_fn.type = fn_decl @FunctionMemberPublic.instance_fn [concrete = constants.%FunctionMemberPublic.instance_fn] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %FunctionMemberPublic.static_fn.cpp_overload_set.value: %FunctionMemberPublic.static_fn.cpp_overload_set.type = cpp_overload_set_value @FunctionMemberPublic.static_fn.cpp_overload_set [concrete = constants.%FunctionMemberPublic.static_fn.cpp_overload_set.value]
-// CHECK:STDOUT:   %static_fn__carbon_thunk.decl: %static_fn__carbon_thunk.type = fn_decl @static_fn__carbon_thunk [concrete = constants.%static_fn__carbon_thunk] {} {}
+// CHECK:STDOUT:   %FunctionMemberPublic.static_fn.decl: %FunctionMemberPublic.static_fn.type = fn_decl @FunctionMemberPublic.static_fn [concrete = constants.%FunctionMemberPublic.static_fn] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%s.param: %ptr.9a9) {
@@ -2415,11 +2373,11 @@ int G() {
 // CHECK:STDOUT:   %.loc8: ref %FunctionMemberPublic = deref %s.ref
 // CHECK:STDOUT:   %instance_fn.ref: %FunctionMemberPublic.instance_fn.cpp_overload_set.type = name_ref instance_fn, imports.%FunctionMemberPublic.instance_fn.cpp_overload_set.value [concrete = constants.%FunctionMemberPublic.instance_fn.cpp_overload_set.value]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc8, %instance_fn.ref
-// CHECK:STDOUT:   %instance_fn__carbon_thunk.call: init %empty_tuple.type = call imports.%instance_fn__carbon_thunk.decl(%.loc8)
+// CHECK:STDOUT:   %FunctionMemberPublic.instance_fn.call: init %empty_tuple.type = call imports.%FunctionMemberPublic.instance_fn.decl(%.loc8)
 // CHECK:STDOUT:   %Cpp.ref.loc9: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %FunctionMemberPublic.ref.loc9: type = name_ref FunctionMemberPublic, imports.%FunctionMemberPublic.decl [concrete = constants.%FunctionMemberPublic]
 // CHECK:STDOUT:   %static_fn.ref: %FunctionMemberPublic.static_fn.cpp_overload_set.type = name_ref static_fn, imports.%FunctionMemberPublic.static_fn.cpp_overload_set.value [concrete = constants.%FunctionMemberPublic.static_fn.cpp_overload_set.value]
-// CHECK:STDOUT:   %static_fn__carbon_thunk.call: init %empty_tuple.type = call imports.%static_fn__carbon_thunk.decl()
+// CHECK:STDOUT:   %FunctionMemberPublic.static_fn.call: init %empty_tuple.type = call imports.%FunctionMemberPublic.static_fn.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2465,8 +2423,8 @@ int G() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %FunctionMemberProtected.static_fn.cpp_overload_set.type: type = cpp_overload_set_type @FunctionMemberProtected.static_fn.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %FunctionMemberProtected.static_fn.cpp_overload_set.value: %FunctionMemberProtected.static_fn.cpp_overload_set.type = cpp_overload_set_value @FunctionMemberProtected.static_fn.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %static_fn__carbon_thunk.type: type = fn_type @static_fn__carbon_thunk [concrete]
-// CHECK:STDOUT:   %static_fn__carbon_thunk: %static_fn__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %FunctionMemberProtected.static_fn.type: type = fn_type @FunctionMemberProtected.static_fn [concrete]
+// CHECK:STDOUT:   %FunctionMemberProtected.static_fn: %FunctionMemberProtected.static_fn.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -2476,7 +2434,7 @@ int G() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %FunctionMemberProtected.decl: type = class_decl @FunctionMemberProtected [concrete = constants.%FunctionMemberProtected] {} {}
 // CHECK:STDOUT:   %FunctionMemberProtected.static_fn.cpp_overload_set.value: %FunctionMemberProtected.static_fn.cpp_overload_set.type = cpp_overload_set_value @FunctionMemberProtected.static_fn.cpp_overload_set [concrete = constants.%FunctionMemberProtected.static_fn.cpp_overload_set.value]
-// CHECK:STDOUT:   %static_fn__carbon_thunk.decl: %static_fn__carbon_thunk.type = fn_decl @static_fn__carbon_thunk [concrete = constants.%static_fn__carbon_thunk] {} {}
+// CHECK:STDOUT:   %FunctionMemberProtected.static_fn.decl: %FunctionMemberProtected.static_fn.type = fn_decl @FunctionMemberProtected.static_fn [concrete = constants.%FunctionMemberProtected.static_fn] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Derived {
@@ -2495,14 +2453,14 @@ int G() {
 // CHECK:STDOUT: fn @Derived.F(%self.param: %Derived) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %static_fn.ref.loc10: %FunctionMemberProtected.static_fn.cpp_overload_set.type = name_ref static_fn, imports.%FunctionMemberProtected.static_fn.cpp_overload_set.value [concrete = constants.%FunctionMemberProtected.static_fn.cpp_overload_set.value]
-// CHECK:STDOUT:   %static_fn__carbon_thunk.call.loc10: init %empty_tuple.type = call imports.%static_fn__carbon_thunk.decl()
+// CHECK:STDOUT:   %FunctionMemberProtected.static_fn.call.loc10: init %empty_tuple.type = call imports.%FunctionMemberProtected.static_fn.decl()
 // CHECK:STDOUT:   %Derived.ref: type = name_ref Derived, file.%Derived.decl [concrete = constants.%Derived]
 // CHECK:STDOUT:   %static_fn.ref.loc11: %FunctionMemberProtected.static_fn.cpp_overload_set.type = name_ref static_fn, imports.%FunctionMemberProtected.static_fn.cpp_overload_set.value [concrete = constants.%FunctionMemberProtected.static_fn.cpp_overload_set.value]
-// CHECK:STDOUT:   %static_fn__carbon_thunk.call.loc11: init %empty_tuple.type = call imports.%static_fn__carbon_thunk.decl()
+// CHECK:STDOUT:   %FunctionMemberProtected.static_fn.call.loc11: init %empty_tuple.type = call imports.%FunctionMemberProtected.static_fn.decl()
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %FunctionMemberProtected.ref: type = name_ref FunctionMemberProtected, imports.%FunctionMemberProtected.decl [concrete = constants.%FunctionMemberProtected]
 // CHECK:STDOUT:   %static_fn.ref.loc12: %FunctionMemberProtected.static_fn.cpp_overload_set.type = name_ref static_fn, imports.%FunctionMemberProtected.static_fn.cpp_overload_set.value [concrete = constants.%FunctionMemberProtected.static_fn.cpp_overload_set.value]
-// CHECK:STDOUT:   %static_fn__carbon_thunk.call.loc12: init %empty_tuple.type = call imports.%static_fn__carbon_thunk.decl()
+// CHECK:STDOUT:   %FunctionMemberProtected.static_fn.call.loc12: init %empty_tuple.type = call imports.%FunctionMemberProtected.static_fn.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2523,23 +2481,6 @@ int G() {
 // CHECK:STDOUT:   %ptr.4a0: type = ptr_type %OverloadSet [concrete]
 // CHECK:STDOUT:   %OverloadSet__carbon_thunk.type: type = fn_type @OverloadSet__carbon_thunk [concrete]
 // CHECK:STDOUT:   %OverloadSet__carbon_thunk: %OverloadSet__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %OverloadSet.cpp_destructor.type: type = fn_type @OverloadSet.cpp_destructor [concrete]
-// CHECK:STDOUT:   %OverloadSet.cpp_destructor: %OverloadSet.cpp_destructor.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.fe1878.1: <witness> = custom_witness (%OverloadSet.cpp_destructor), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.9f1: %SubobjectDestroy.type = facet_value %OverloadSet, (%custom_witness.fe1878.1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.61a: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.9f1) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.f72: %Destroy.type = facet_value %OverloadSet, (%DestroyImpl.impl_witness.61a, %custom_witness.fe1878.1) [concrete]
-// CHECK:STDOUT:   %PublicCall.cpp_destructor.type: type = fn_type @PublicCall.cpp_destructor [concrete]
-// CHECK:STDOUT:   %PublicCall.cpp_destructor: %PublicCall.cpp_destructor.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.fe1878.2: <witness> = custom_witness (%PublicCall.cpp_destructor), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f87: %SubobjectDestroy.type = facet_value %PublicCall, (%custom_witness.fe1878.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.cf8: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f87) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.85f: %Destroy.type = facet_value %PublicCall, (%DestroyImpl.impl_witness.cf8, %custom_witness.fe1878.2) [concrete]
 // CHECK:STDOUT:   %OverloadSet.Overload.cpp_overload_set.type: type = cpp_overload_set_type @OverloadSet.Overload.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %OverloadSet.Overload.cpp_overload_set.value: %OverloadSet.Overload.cpp_overload_set.type = cpp_overload_set_value @OverloadSet.Overload.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %Overload__carbon_thunk.type: type = fn_type @Overload__carbon_thunk [concrete]
@@ -2566,8 +2507,6 @@ int G() {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/parts/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %OverloadSet.Overload.cpp_overload_set.value: %OverloadSet.Overload.cpp_overload_set.type = cpp_overload_set_value @OverloadSet.Overload.cpp_overload_set [concrete = constants.%OverloadSet.Overload.cpp_overload_set.value]
 // CHECK:STDOUT:   %Overload__carbon_thunk.decl: %Overload__carbon_thunk.type = fn_decl @Overload__carbon_thunk [concrete = constants.%Overload__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
@@ -2597,18 +2536,6 @@ int G() {
 // CHECK:STDOUT:   %OverloadSet__carbon_thunk.call: init %empty_tuple.type = call imports.%OverloadSet__carbon_thunk.decl(%addr.loc8_58.1, %addr.loc8_58.2)
 // CHECK:STDOUT:   %.loc8_58.2: init %OverloadSet to %.loc8_58.1 = mark_in_place_init %OverloadSet__carbon_thunk.call
 // CHECK:STDOUT:   %.loc8_58.3: ref %OverloadSet = temporary %.loc8_58.1, %.loc8_58.2
-// CHECK:STDOUT:   %Destroy.facet.loc8_58.1: %Destroy.type = facet_value constants.%OverloadSet, (constants.%DestroyImpl.impl_witness.61a, constants.%custom_witness.fe1878.1) [concrete = constants.%Destroy.facet.f72]
-// CHECK:STDOUT:   %.loc8_58.4: %Destroy.type = converted constants.%OverloadSet, %Destroy.facet.loc8_58.1 [concrete = constants.%Destroy.facet.f72]
-// CHECK:STDOUT:   %Destroy.facet.loc8_58.2: %Destroy.type = facet_value constants.%OverloadSet, (constants.%DestroyImpl.impl_witness.61a, constants.%custom_witness.fe1878.1) [concrete = constants.%Destroy.facet.f72]
-// CHECK:STDOUT:   %.loc8_58.5: %Destroy.type = converted constants.%OverloadSet, %Destroy.facet.loc8_58.2 [concrete = constants.%Destroy.facet.f72]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc8_58: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc8_58.3)
-// CHECK:STDOUT:   %Destroy.facet.loc8_57.1: %Destroy.type = facet_value constants.%PublicCall, (constants.%DestroyImpl.impl_witness.cf8, constants.%custom_witness.fe1878.2) [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %.loc8_57.6: %Destroy.type = converted constants.%PublicCall, %Destroy.facet.loc8_57.1 [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %Destroy.facet.loc8_57.2: %Destroy.type = facet_value constants.%PublicCall, (constants.%DestroyImpl.impl_witness.cf8, constants.%custom_witness.fe1878.2) [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %.loc8_57.7: %Destroy.type = converted constants.%PublicCall, %Destroy.facet.loc8_57.2 [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc8_57: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc8_57.3)
 // CHECK:STDOUT:   %Cpp.ref.loc9_3: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %OverloadSet.ref.loc9: type = name_ref OverloadSet, imports.%OverloadSet.decl [concrete = constants.%OverloadSet]
 // CHECK:STDOUT:   %Overload.ref: %OverloadSet.Overload.cpp_overload_set.type = name_ref Overload, imports.%OverloadSet.Overload.cpp_overload_set.value [concrete = constants.%OverloadSet.Overload.cpp_overload_set.value]
@@ -2624,12 +2551,6 @@ int G() {
 // CHECK:STDOUT:   %.loc9_54.5: ref %PublicCall = value_as_ref %.loc9_54.4
 // CHECK:STDOUT:   %addr.loc9_55: %ptr.d0a = addr_of %.loc9_54.5
 // CHECK:STDOUT:   %Overload__carbon_thunk.call: init %empty_tuple.type = call imports.%Overload__carbon_thunk.decl(%addr.loc9_55)
-// CHECK:STDOUT:   %Destroy.facet.loc9_54.1: %Destroy.type = facet_value constants.%PublicCall, (constants.%DestroyImpl.impl_witness.cf8, constants.%custom_witness.fe1878.2) [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %.loc9_54.6: %Destroy.type = converted constants.%PublicCall, %Destroy.facet.loc9_54.1 [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %Destroy.facet.loc9_54.2: %Destroy.type = facet_value constants.%PublicCall, (constants.%DestroyImpl.impl_witness.cf8, constants.%custom_witness.fe1878.2) [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %.loc9_54.7: %Destroy.type = converted constants.%PublicCall, %Destroy.facet.loc9_54.2 [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc9: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%.loc9_54.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2653,17 +2574,6 @@ int G() {
 // CHECK:STDOUT:   %OverloadSet__carbon_thunk.type.c7f6eb.1: type = fn_type @OverloadSet__carbon_thunk.1 [concrete]
 // CHECK:STDOUT:   %OverloadSet__carbon_thunk.e50482.1: %OverloadSet__carbon_thunk.type.c7f6eb.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %.244: type = partial_type %OverloadSet [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %PublicCall.cpp_destructor.type: type = fn_type @PublicCall.cpp_destructor [concrete]
-// CHECK:STDOUT:   %PublicCall.cpp_destructor: %PublicCall.cpp_destructor.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.fe1878.1: <witness> = custom_witness (%PublicCall.cpp_destructor), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f87: %SubobjectDestroy.type = facet_value %PublicCall, (%custom_witness.fe1878.1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.cf8: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f87) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.85f: %Destroy.type = facet_value %PublicCall, (%DestroyImpl.impl_witness.cf8, %custom_witness.fe1878.1) [concrete]
 // CHECK:STDOUT:   %ProtectedCall: type = class_type @ProtectedCall [concrete]
 // CHECK:STDOUT:   %ProtectedCall.ProtectedCall.cpp_overload_set.type: type = cpp_overload_set_type @ProtectedCall.ProtectedCall.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %ProtectedCall.ProtectedCall.cpp_overload_set.value: %ProtectedCall.ProtectedCall.cpp_overload_set.type = cpp_overload_set_value @ProtectedCall.ProtectedCall.cpp_overload_set [concrete]
@@ -2672,12 +2582,6 @@ int G() {
 // CHECK:STDOUT:   %ProtectedCall__carbon_thunk: %ProtectedCall__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %OverloadSet__carbon_thunk.type.c7f6eb.2: type = fn_type @OverloadSet__carbon_thunk.2 [concrete]
 // CHECK:STDOUT:   %OverloadSet__carbon_thunk.e50482.2: %OverloadSet__carbon_thunk.type.c7f6eb.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %ProtectedCall.cpp_destructor.type: type = fn_type @ProtectedCall.cpp_destructor [concrete]
-// CHECK:STDOUT:   %ProtectedCall.cpp_destructor: %ProtectedCall.cpp_destructor.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.fe1878.2: <witness> = custom_witness (%ProtectedCall.cpp_destructor), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.6e5: %SubobjectDestroy.type = facet_value %ProtectedCall, (%custom_witness.fe1878.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.f5c: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.6e5) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.5a7: %Destroy.type = facet_value %ProtectedCall, (%DestroyImpl.impl_witness.f5c, %custom_witness.fe1878.2) [concrete]
 // CHECK:STDOUT:   %OverloadSet.Overload.cpp_overload_set.type: type = cpp_overload_set_type @OverloadSet.Overload.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %OverloadSet.Overload.cpp_overload_set.value: %OverloadSet.Overload.cpp_overload_set.type = cpp_overload_set_value @OverloadSet.Overload.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %Overload__carbon_thunk.type.3dd392.1: type = fn_type @Overload__carbon_thunk.1 [concrete]
@@ -2707,8 +2611,6 @@ int G() {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/parts/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %ProtectedCall.decl: type = class_decl @ProtectedCall [concrete = constants.%ProtectedCall] {} {}
 // CHECK:STDOUT:   %ProtectedCall.ProtectedCall.cpp_overload_set.value: %ProtectedCall.ProtectedCall.cpp_overload_set.type = cpp_overload_set_value @ProtectedCall.ProtectedCall.cpp_overload_set [concrete = constants.%ProtectedCall.ProtectedCall.cpp_overload_set.value]
 // CHECK:STDOUT:   %ProtectedCall__carbon_thunk.decl: %ProtectedCall__carbon_thunk.type = fn_decl @ProtectedCall__carbon_thunk [concrete = constants.%ProtectedCall__carbon_thunk] {
@@ -2775,12 +2677,6 @@ int G() {
 // CHECK:STDOUT:   %.loc11_61.5: init %OverloadSet = as_compatible %.loc11_61.4
 // CHECK:STDOUT:   %.loc11_61.6: init %D to %return.param = class_init (%.loc11_61.5)
 // CHECK:STDOUT:   %.loc11_62: init %D = converted %.loc11_61.2, %.loc11_61.6
-// CHECK:STDOUT:   %Destroy.facet.loc11_59.1: %Destroy.type = facet_value constants.%PublicCall, (constants.%DestroyImpl.impl_witness.cf8, constants.%custom_witness.fe1878.1) [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %.loc11_59.6: %Destroy.type = converted constants.%PublicCall, %Destroy.facet.loc11_59.1 [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %Destroy.facet.loc11_59.2: %Destroy.type = facet_value constants.%PublicCall, (constants.%DestroyImpl.impl_witness.cf8, constants.%custom_witness.fe1878.1) [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %.loc11_59.7: %Destroy.type = converted constants.%PublicCall, %Destroy.facet.loc11_59.2 [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc11_59.3)
 // CHECK:STDOUT:   return %.loc11_62 to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2808,12 +2704,6 @@ int G() {
 // CHECK:STDOUT:   %.loc17_67.5: init %OverloadSet = as_compatible %.loc17_67.4
 // CHECK:STDOUT:   %.loc17_67.6: init %D to %return.param = class_init (%.loc17_67.5)
 // CHECK:STDOUT:   %.loc17_68: init %D = converted %.loc17_67.2, %.loc17_67.6
-// CHECK:STDOUT:   %Destroy.facet.loc17_65.1: %Destroy.type = facet_value constants.%ProtectedCall, (constants.%DestroyImpl.impl_witness.f5c, constants.%custom_witness.fe1878.2) [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   %.loc17_65.6: %Destroy.type = converted constants.%ProtectedCall, %Destroy.facet.loc17_65.1 [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   %Destroy.facet.loc17_65.2: %Destroy.type = facet_value constants.%ProtectedCall, (constants.%DestroyImpl.impl_witness.f5c, constants.%custom_witness.fe1878.2) [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   %.loc17_65.7: %Destroy.type = converted constants.%ProtectedCall, %Destroy.facet.loc17_65.2 [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc17_65.3)
 // CHECK:STDOUT:   return %.loc17_68 to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2832,12 +2722,6 @@ int G() {
 // CHECK:STDOUT:   %.loc23_40.5: ref %PublicCall = value_as_ref %.loc23_40.4
 // CHECK:STDOUT:   %addr.loc23_41: %ptr.d0a = addr_of %.loc23_40.5
 // CHECK:STDOUT:   %Overload__carbon_thunk.call: init %empty_tuple.type = call imports.%Overload__carbon_thunk.decl.c2f84f.1(%addr.loc23_41)
-// CHECK:STDOUT:   %Destroy.facet.loc23_40.1: %Destroy.type = facet_value constants.%PublicCall, (constants.%DestroyImpl.impl_witness.cf8, constants.%custom_witness.fe1878.1) [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %.loc23_40.6: %Destroy.type = converted constants.%PublicCall, %Destroy.facet.loc23_40.1 [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %Destroy.facet.loc23_40.2: %Destroy.type = facet_value constants.%PublicCall, (constants.%DestroyImpl.impl_witness.cf8, constants.%custom_witness.fe1878.1) [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %.loc23_40.7: %Destroy.type = converted constants.%PublicCall, %Destroy.facet.loc23_40.2 [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc23_40.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2856,12 +2740,6 @@ int G() {
 // CHECK:STDOUT:   %.loc29_46.5: ref %ProtectedCall = value_as_ref %.loc29_46.4
 // CHECK:STDOUT:   %addr.loc29_47: %ptr.bc1 = addr_of %.loc29_46.5
 // CHECK:STDOUT:   %Overload__carbon_thunk.call: init %empty_tuple.type = call imports.%Overload__carbon_thunk.decl.c2f84f.2(%addr.loc29_47)
-// CHECK:STDOUT:   %Destroy.facet.loc29_46.1: %Destroy.type = facet_value constants.%ProtectedCall, (constants.%DestroyImpl.impl_witness.f5c, constants.%custom_witness.fe1878.2) [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   %.loc29_46.6: %Destroy.type = converted constants.%ProtectedCall, %Destroy.facet.loc29_46.1 [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   %Destroy.facet.loc29_46.2: %Destroy.type = facet_value constants.%ProtectedCall, (constants.%DestroyImpl.impl_witness.f5c, constants.%custom_witness.fe1878.2) [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   %.loc29_46.7: %Destroy.type = converted constants.%ProtectedCall, %Destroy.facet.loc29_46.2 [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc29_46.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2881,17 +2759,6 @@ int G() {
 // CHECK:STDOUT:   %PublicCall__carbon_thunk: %PublicCall__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Overload__carbon_thunk.type: type = fn_type @Overload__carbon_thunk [concrete]
 // CHECK:STDOUT:   %Overload__carbon_thunk: %Overload__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %PublicCall.cpp_destructor.type: type = fn_type @PublicCall.cpp_destructor [concrete]
-// CHECK:STDOUT:   %PublicCall.cpp_destructor: %PublicCall.cpp_destructor.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.fe1: <witness> = custom_witness (%PublicCall.cpp_destructor), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f87: %SubobjectDestroy.type = facet_value %PublicCall, (%custom_witness.fe1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.cf8: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f87) [concrete]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %PublicCall, (%DestroyImpl.impl_witness.cf8, %custom_witness.fe1) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -2914,8 +2781,6 @@ int G() {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/parts/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() {
@@ -2935,12 +2800,6 @@ int G() {
 // CHECK:STDOUT:   %.loc8_57.5: ref %PublicCall = value_as_ref %.loc8_57.4
 // CHECK:STDOUT:   %addr.loc8_58: %ptr.d0a = addr_of %.loc8_57.5
 // CHECK:STDOUT:   %Overload__carbon_thunk.call: init %empty_tuple.type = call imports.%Overload__carbon_thunk.decl(%addr.loc8_58)
-// CHECK:STDOUT:   %Destroy.facet.loc8_57.1: %Destroy.type = facet_value constants.%PublicCall, (constants.%DestroyImpl.impl_witness.cf8, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc8_57.6: %Destroy.type = converted constants.%PublicCall, %Destroy.facet.loc8_57.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc8_57.2: %Destroy.type = facet_value constants.%PublicCall, (constants.%DestroyImpl.impl_witness.cf8, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc8_57.7: %Destroy.type = converted constants.%PublicCall, %Destroy.facet.loc8_57.2 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc8_57.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2961,17 +2820,6 @@ int G() {
 // CHECK:STDOUT:   %PublicCall__carbon_thunk: %PublicCall__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Overload__carbon_thunk.type.3dd392.1: type = fn_type @Overload__carbon_thunk.1 [concrete]
 // CHECK:STDOUT:   %Overload__carbon_thunk.1c804c.1: %Overload__carbon_thunk.type.3dd392.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %PublicCall.cpp_destructor.type: type = fn_type @PublicCall.cpp_destructor [concrete]
-// CHECK:STDOUT:   %PublicCall.cpp_destructor: %PublicCall.cpp_destructor.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.fe1878.1: <witness> = custom_witness (%PublicCall.cpp_destructor), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f87: %SubobjectDestroy.type = facet_value %PublicCall, (%custom_witness.fe1878.1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.cf8: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f87) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.85f: %Destroy.type = facet_value %PublicCall, (%DestroyImpl.impl_witness.cf8, %custom_witness.fe1878.1) [concrete]
 // CHECK:STDOUT:   %ProtectedCall: type = class_type @ProtectedCall [concrete]
 // CHECK:STDOUT:   %ProtectedCall.ProtectedCall.cpp_overload_set.type: type = cpp_overload_set_type @ProtectedCall.ProtectedCall.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %ProtectedCall.ProtectedCall.cpp_overload_set.value: %ProtectedCall.ProtectedCall.cpp_overload_set.type = cpp_overload_set_value @ProtectedCall.ProtectedCall.cpp_overload_set [concrete]
@@ -2980,12 +2828,6 @@ int G() {
 // CHECK:STDOUT:   %ProtectedCall__carbon_thunk: %ProtectedCall__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Overload__carbon_thunk.type.3dd392.2: type = fn_type @Overload__carbon_thunk.2 [concrete]
 // CHECK:STDOUT:   %Overload__carbon_thunk.1c804c.2: %Overload__carbon_thunk.type.3dd392.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %ProtectedCall.cpp_destructor.type: type = fn_type @ProtectedCall.cpp_destructor [concrete]
-// CHECK:STDOUT:   %ProtectedCall.cpp_destructor: %ProtectedCall.cpp_destructor.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.fe1878.2: <witness> = custom_witness (%ProtectedCall.cpp_destructor), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.6e5: %SubobjectDestroy.type = facet_value %ProtectedCall, (%custom_witness.fe1878.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.f5c: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.6e5) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.5a7: %Destroy.type = facet_value %ProtectedCall, (%DestroyImpl.impl_witness.f5c, %custom_witness.fe1878.2) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -3009,8 +2851,6 @@ int G() {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/parts/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %ProtectedCall.decl: type = class_decl @ProtectedCall [concrete = constants.%ProtectedCall] {} {}
 // CHECK:STDOUT:   %ProtectedCall.ProtectedCall.cpp_overload_set.value: %ProtectedCall.ProtectedCall.cpp_overload_set.type = cpp_overload_set_value @ProtectedCall.ProtectedCall.cpp_overload_set [concrete = constants.%ProtectedCall.ProtectedCall.cpp_overload_set.value]
 // CHECK:STDOUT:   %ProtectedCall__carbon_thunk.decl: %ProtectedCall__carbon_thunk.type = fn_decl @ProtectedCall__carbon_thunk [concrete = constants.%ProtectedCall__carbon_thunk] {
@@ -3052,12 +2892,6 @@ int G() {
 // CHECK:STDOUT:   %.loc11_40.5: ref %PublicCall = value_as_ref %.loc11_40.4
 // CHECK:STDOUT:   %addr.loc11_41: %ptr.d0a = addr_of %.loc11_40.5
 // CHECK:STDOUT:   %Overload__carbon_thunk.call.loc11: init %empty_tuple.type = call imports.%Overload__carbon_thunk.decl.c2f84f.1(%addr.loc11_41)
-// CHECK:STDOUT:   %Destroy.facet.loc11_40.1: %Destroy.type = facet_value constants.%PublicCall, (constants.%DestroyImpl.impl_witness.cf8, constants.%custom_witness.fe1878.1) [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %.loc11_40.6: %Destroy.type = converted constants.%PublicCall, %Destroy.facet.loc11_40.1 [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %Destroy.facet.loc11_40.2: %Destroy.type = facet_value constants.%PublicCall, (constants.%DestroyImpl.impl_witness.cf8, constants.%custom_witness.fe1878.1) [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %.loc11_40.7: %Destroy.type = converted constants.%PublicCall, %Destroy.facet.loc11_40.2 [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc11: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc11_40.3)
 // CHECK:STDOUT:   %Overload.ref.loc12: %OverloadPublic.Overload.cpp_overload_set.type = name_ref Overload, imports.%OverloadPublic.Overload.cpp_overload_set.value [concrete = constants.%OverloadPublic.Overload.cpp_overload_set.value]
 // CHECK:STDOUT:   %Cpp.ref.loc12: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %ProtectedCall.ref.loc12_17: type = name_ref ProtectedCall, imports.%ProtectedCall.decl [concrete = constants.%ProtectedCall]
@@ -3071,12 +2905,6 @@ int G() {
 // CHECK:STDOUT:   %.loc12_46.5: ref %ProtectedCall = value_as_ref %.loc12_46.4
 // CHECK:STDOUT:   %addr.loc12_47: %ptr.bc1 = addr_of %.loc12_46.5
 // CHECK:STDOUT:   %Overload__carbon_thunk.call.loc12: init %empty_tuple.type = call imports.%Overload__carbon_thunk.decl.c2f84f.2(%addr.loc12_47)
-// CHECK:STDOUT:   %Destroy.facet.loc12_46.1: %Destroy.type = facet_value constants.%ProtectedCall, (constants.%DestroyImpl.impl_witness.f5c, constants.%custom_witness.fe1878.2) [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   %.loc12_46.6: %Destroy.type = converted constants.%ProtectedCall, %Destroy.facet.loc12_46.1 [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   %Destroy.facet.loc12_46.2: %Destroy.type = facet_value constants.%ProtectedCall, (constants.%DestroyImpl.impl_witness.f5c, constants.%custom_witness.fe1878.2) [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   %.loc12_46.7: %Destroy.type = converted constants.%ProtectedCall, %Destroy.facet.loc12_46.2 [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc12: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc12_46.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3097,17 +2925,6 @@ int G() {
 // CHECK:STDOUT:   %PublicCall__carbon_thunk: %PublicCall__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Overload__carbon_thunk.type.3dd392.1: type = fn_type @Overload__carbon_thunk.1 [concrete]
 // CHECK:STDOUT:   %Overload__carbon_thunk.1c804c.1: %Overload__carbon_thunk.type.3dd392.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %PublicCall.cpp_destructor.type: type = fn_type @PublicCall.cpp_destructor [concrete]
-// CHECK:STDOUT:   %PublicCall.cpp_destructor: %PublicCall.cpp_destructor.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.fe1878.1: <witness> = custom_witness (%PublicCall.cpp_destructor), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f87: %SubobjectDestroy.type = facet_value %PublicCall, (%custom_witness.fe1878.1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.cf8: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f87) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.85f: %Destroy.type = facet_value %PublicCall, (%DestroyImpl.impl_witness.cf8, %custom_witness.fe1878.1) [concrete]
 // CHECK:STDOUT:   %ProtectedCall: type = class_type @ProtectedCall [concrete]
 // CHECK:STDOUT:   %ProtectedCall.ProtectedCall.cpp_overload_set.type: type = cpp_overload_set_type @ProtectedCall.ProtectedCall.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %ProtectedCall.ProtectedCall.cpp_overload_set.value: %ProtectedCall.ProtectedCall.cpp_overload_set.type = cpp_overload_set_value @ProtectedCall.ProtectedCall.cpp_overload_set [concrete]
@@ -3116,12 +2933,6 @@ int G() {
 // CHECK:STDOUT:   %ProtectedCall__carbon_thunk: %ProtectedCall__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Overload__carbon_thunk.type.3dd392.2: type = fn_type @Overload__carbon_thunk.2 [concrete]
 // CHECK:STDOUT:   %Overload__carbon_thunk.1c804c.2: %Overload__carbon_thunk.type.3dd392.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %ProtectedCall.cpp_destructor.type: type = fn_type @ProtectedCall.cpp_destructor [concrete]
-// CHECK:STDOUT:   %ProtectedCall.cpp_destructor: %ProtectedCall.cpp_destructor.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.fe1878.2: <witness> = custom_witness (%ProtectedCall.cpp_destructor), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.6e5: %SubobjectDestroy.type = facet_value %ProtectedCall, (%custom_witness.fe1878.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.f5c: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.6e5) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.5a7: %Destroy.type = facet_value %ProtectedCall, (%DestroyImpl.impl_witness.f5c, %custom_witness.fe1878.2) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -3145,8 +2956,6 @@ int G() {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/parts/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %ProtectedCall.decl: type = class_decl @ProtectedCall [concrete = constants.%ProtectedCall] {} {}
 // CHECK:STDOUT:   %ProtectedCall.ProtectedCall.cpp_overload_set.value: %ProtectedCall.ProtectedCall.cpp_overload_set.type = cpp_overload_set_value @ProtectedCall.ProtectedCall.cpp_overload_set [concrete = constants.%ProtectedCall.ProtectedCall.cpp_overload_set.value]
 // CHECK:STDOUT:   %ProtectedCall__carbon_thunk.decl: %ProtectedCall__carbon_thunk.type = fn_decl @ProtectedCall__carbon_thunk [concrete = constants.%ProtectedCall__carbon_thunk] {
@@ -3188,12 +2997,6 @@ int G() {
 // CHECK:STDOUT:   %.loc11_40.5: ref %PublicCall = value_as_ref %.loc11_40.4
 // CHECK:STDOUT:   %addr.loc11_41: %ptr.d0a = addr_of %.loc11_40.5
 // CHECK:STDOUT:   %Overload__carbon_thunk.call.loc11: init %empty_tuple.type = call imports.%Overload__carbon_thunk.decl.c2f84f.1(%addr.loc11_41)
-// CHECK:STDOUT:   %Destroy.facet.loc11_40.1: %Destroy.type = facet_value constants.%PublicCall, (constants.%DestroyImpl.impl_witness.cf8, constants.%custom_witness.fe1878.1) [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %.loc11_40.6: %Destroy.type = converted constants.%PublicCall, %Destroy.facet.loc11_40.1 [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %Destroy.facet.loc11_40.2: %Destroy.type = facet_value constants.%PublicCall, (constants.%DestroyImpl.impl_witness.cf8, constants.%custom_witness.fe1878.1) [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   %.loc11_40.7: %Destroy.type = converted constants.%PublicCall, %Destroy.facet.loc11_40.2 [concrete = constants.%Destroy.facet.85f]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc11: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc11_40.3)
 // CHECK:STDOUT:   %Overload.ref.loc12: %OverloadProtected.Overload.cpp_overload_set.type = name_ref Overload, imports.%OverloadProtected.Overload.cpp_overload_set.value [concrete = constants.%OverloadProtected.Overload.cpp_overload_set.value]
 // CHECK:STDOUT:   %Cpp.ref.loc12: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %ProtectedCall.ref.loc12_17: type = name_ref ProtectedCall, imports.%ProtectedCall.decl [concrete = constants.%ProtectedCall]
@@ -3207,12 +3010,6 @@ int G() {
 // CHECK:STDOUT:   %.loc12_46.5: ref %ProtectedCall = value_as_ref %.loc12_46.4
 // CHECK:STDOUT:   %addr.loc12_47: %ptr.bc1 = addr_of %.loc12_46.5
 // CHECK:STDOUT:   %Overload__carbon_thunk.call.loc12: init %empty_tuple.type = call imports.%Overload__carbon_thunk.decl.c2f84f.2(%addr.loc12_47)
-// CHECK:STDOUT:   %Destroy.facet.loc12_46.1: %Destroy.type = facet_value constants.%ProtectedCall, (constants.%DestroyImpl.impl_witness.f5c, constants.%custom_witness.fe1878.2) [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   %.loc12_46.6: %Destroy.type = converted constants.%ProtectedCall, %Destroy.facet.loc12_46.1 [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   %Destroy.facet.loc12_46.2: %Destroy.type = facet_value constants.%ProtectedCall, (constants.%DestroyImpl.impl_witness.f5c, constants.%custom_witness.fe1878.2) [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   %.loc12_46.7: %Destroy.type = converted constants.%ProtectedCall, %Destroy.facet.loc12_46.2 [concrete = constants.%Destroy.facet.5a7]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc12: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc12_46.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3226,20 +3023,20 @@ int G() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Public.PublicStatic.cpp_overload_set.type: type = cpp_overload_set_type @Public.PublicStatic.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %Public.PublicStatic.cpp_overload_set.value: %Public.PublicStatic.cpp_overload_set.type = cpp_overload_set_value @Public.PublicStatic.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk.type: type = fn_type @PublicStatic__carbon_thunk [concrete]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk: %PublicStatic__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Base.PublicStatic.type: type = fn_type @Base.PublicStatic [concrete]
+// CHECK:STDOUT:   %Base.PublicStatic: %Base.PublicStatic.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Public.ProtectedStatic.cpp_overload_set.type: type = cpp_overload_set_type @Public.ProtectedStatic.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %Public.ProtectedStatic.cpp_overload_set.value: %Public.ProtectedStatic.cpp_overload_set.type = cpp_overload_set_value @Public.ProtectedStatic.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk.type: type = fn_type @ProtectedStatic__carbon_thunk [concrete]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk: %ProtectedStatic__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Base.ProtectedStatic.type: type = fn_type @Base.ProtectedStatic [concrete]
+// CHECK:STDOUT:   %Base.ProtectedStatic: %Base.ProtectedStatic.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Public.PublicInstance.cpp_overload_set.type: type = cpp_overload_set_type @Public.PublicInstance.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %Public.PublicInstance.cpp_overload_set.value: %Public.PublicInstance.cpp_overload_set.type = cpp_overload_set_value @Public.PublicInstance.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %PublicInstance__carbon_thunk.type: type = fn_type @PublicInstance__carbon_thunk [concrete]
-// CHECK:STDOUT:   %PublicInstance__carbon_thunk: %PublicInstance__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Base.PublicInstance.type: type = fn_type @Base.PublicInstance [concrete]
+// CHECK:STDOUT:   %Base.PublicInstance: %Base.PublicInstance.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Public.ProtectedInstance.cpp_overload_set.type: type = cpp_overload_set_type @Public.ProtectedInstance.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %Public.ProtectedInstance.cpp_overload_set.value: %Public.ProtectedInstance.cpp_overload_set.type = cpp_overload_set_value @Public.ProtectedInstance.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %ProtectedInstance__carbon_thunk.type: type = fn_type @ProtectedInstance__carbon_thunk [concrete]
-// CHECK:STDOUT:   %ProtectedInstance__carbon_thunk: %ProtectedInstance__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Base.ProtectedInstance.type: type = fn_type @Base.ProtectedInstance [concrete]
+// CHECK:STDOUT:   %Base.ProtectedInstance: %Base.ProtectedInstance.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -3249,17 +3046,17 @@ int G() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Public.decl: type = class_decl @Public [concrete = constants.%Public] {} {}
 // CHECK:STDOUT:   %Public.PublicStatic.cpp_overload_set.value: %Public.PublicStatic.cpp_overload_set.type = cpp_overload_set_value @Public.PublicStatic.cpp_overload_set [concrete = constants.%Public.PublicStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk.decl: %PublicStatic__carbon_thunk.type = fn_decl @PublicStatic__carbon_thunk [concrete = constants.%PublicStatic__carbon_thunk] {} {}
+// CHECK:STDOUT:   %Base.PublicStatic.decl: %Base.PublicStatic.type = fn_decl @Base.PublicStatic [concrete = constants.%Base.PublicStatic] {} {}
 // CHECK:STDOUT:   %Public.ProtectedStatic.cpp_overload_set.value: %Public.ProtectedStatic.cpp_overload_set.type = cpp_overload_set_value @Public.ProtectedStatic.cpp_overload_set [concrete = constants.%Public.ProtectedStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk.decl: %ProtectedStatic__carbon_thunk.type = fn_decl @ProtectedStatic__carbon_thunk [concrete = constants.%ProtectedStatic__carbon_thunk] {} {}
+// CHECK:STDOUT:   %Base.ProtectedStatic.decl: %Base.ProtectedStatic.type = fn_decl @Base.ProtectedStatic [concrete = constants.%Base.ProtectedStatic] {} {}
 // CHECK:STDOUT:   %Public.PublicInstance.cpp_overload_set.value: %Public.PublicInstance.cpp_overload_set.type = cpp_overload_set_value @Public.PublicInstance.cpp_overload_set [concrete = constants.%Public.PublicInstance.cpp_overload_set.value]
-// CHECK:STDOUT:   %PublicInstance__carbon_thunk.decl: %PublicInstance__carbon_thunk.type = fn_decl @PublicInstance__carbon_thunk [concrete = constants.%PublicInstance__carbon_thunk] {
+// CHECK:STDOUT:   %Base.PublicInstance.decl: %Base.PublicInstance.type = fn_decl @Base.PublicInstance [concrete = constants.%Base.PublicInstance] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Public.ProtectedInstance.cpp_overload_set.value: %Public.ProtectedInstance.cpp_overload_set.type = cpp_overload_set_value @Public.ProtectedInstance.cpp_overload_set [concrete = constants.%Public.ProtectedInstance.cpp_overload_set.value]
-// CHECK:STDOUT:   %ProtectedInstance__carbon_thunk.decl: %ProtectedInstance__carbon_thunk.type = fn_decl @ProtectedInstance__carbon_thunk [concrete = constants.%ProtectedInstance__carbon_thunk] {
+// CHECK:STDOUT:   %Base.ProtectedInstance.decl: %Base.ProtectedInstance.type = fn_decl @Base.ProtectedInstance [concrete = constants.%Base.ProtectedInstance] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -3285,17 +3082,17 @@ int G() {
 // CHECK:STDOUT:   %Cpp.ref.loc12: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %Public.ref.loc12: type = name_ref Public, imports.%Public.decl [concrete = constants.%Public]
 // CHECK:STDOUT:   %PublicStatic.ref.loc12: %Public.PublicStatic.cpp_overload_set.type = name_ref PublicStatic, imports.%Public.PublicStatic.cpp_overload_set.value [concrete = constants.%Public.PublicStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk.call.loc12: init %empty_tuple.type = call imports.%PublicStatic__carbon_thunk.decl()
+// CHECK:STDOUT:   %Base.PublicStatic.call.loc12: init %empty_tuple.type = call imports.%Base.PublicStatic.decl()
 // CHECK:STDOUT:   %Self.ref.loc13: type = name_ref Self, constants.%Derived [concrete = constants.%Derived]
 // CHECK:STDOUT:   %PublicStatic.ref.loc13: %Public.PublicStatic.cpp_overload_set.type = name_ref PublicStatic, imports.%Public.PublicStatic.cpp_overload_set.value [concrete = constants.%Public.PublicStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk.call.loc13: init %empty_tuple.type = call imports.%PublicStatic__carbon_thunk.decl()
+// CHECK:STDOUT:   %Base.PublicStatic.call.loc13: init %empty_tuple.type = call imports.%Base.PublicStatic.decl()
 // CHECK:STDOUT:   %Cpp.ref.loc16: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %Public.ref.loc16: type = name_ref Public, imports.%Public.decl [concrete = constants.%Public]
 // CHECK:STDOUT:   %ProtectedStatic.ref.loc16: %Public.ProtectedStatic.cpp_overload_set.type = name_ref ProtectedStatic, imports.%Public.ProtectedStatic.cpp_overload_set.value [concrete = constants.%Public.ProtectedStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk.call.loc16: init %empty_tuple.type = call imports.%ProtectedStatic__carbon_thunk.decl()
+// CHECK:STDOUT:   %Base.ProtectedStatic.call.loc16: init %empty_tuple.type = call imports.%Base.ProtectedStatic.decl()
 // CHECK:STDOUT:   %Self.ref.loc17: type = name_ref Self, constants.%Derived [concrete = constants.%Derived]
 // CHECK:STDOUT:   %ProtectedStatic.ref.loc17: %Public.ProtectedStatic.cpp_overload_set.type = name_ref ProtectedStatic, imports.%Public.ProtectedStatic.cpp_overload_set.value [concrete = constants.%Public.ProtectedStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk.call.loc17: init %empty_tuple.type = call imports.%ProtectedStatic__carbon_thunk.decl()
+// CHECK:STDOUT:   %Base.ProtectedStatic.call.loc17: init %empty_tuple.type = call imports.%Base.ProtectedStatic.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3306,13 +3103,13 @@ int G() {
 // CHECK:STDOUT:   %bound_method.loc24: <bound method> = bound_method %instance.ref.loc24, %PublicInstance.ref
 // CHECK:STDOUT:   %.loc24_5.1: ref %Base = class_element_access %instance.ref.loc24, element0
 // CHECK:STDOUT:   %.loc24_5.2: ref %Base = converted %instance.ref.loc24, %.loc24_5.1
-// CHECK:STDOUT:   %PublicInstance__carbon_thunk.call: init %empty_tuple.type = call imports.%PublicInstance__carbon_thunk.decl(%.loc24_5.2)
+// CHECK:STDOUT:   %Base.PublicInstance.call: init %empty_tuple.type = call imports.%Base.PublicInstance.decl(%.loc24_5.2)
 // CHECK:STDOUT:   %instance.ref.loc26: ref %Public = name_ref instance, %instance
 // CHECK:STDOUT:   %ProtectedInstance.ref: %Public.ProtectedInstance.cpp_overload_set.type = name_ref ProtectedInstance, imports.%Public.ProtectedInstance.cpp_overload_set.value [concrete = constants.%Public.ProtectedInstance.cpp_overload_set.value]
 // CHECK:STDOUT:   %bound_method.loc26: <bound method> = bound_method %instance.ref.loc26, %ProtectedInstance.ref
 // CHECK:STDOUT:   %.loc26_5.1: ref %Base = class_element_access %instance.ref.loc26, element0
 // CHECK:STDOUT:   %.loc26_5.2: ref %Base = converted %instance.ref.loc26, %.loc26_5.1
-// CHECK:STDOUT:   %ProtectedInstance__carbon_thunk.call: init %empty_tuple.type = call imports.%ProtectedInstance__carbon_thunk.decl(%.loc26_5.2)
+// CHECK:STDOUT:   %Base.ProtectedInstance.call: init %empty_tuple.type = call imports.%Base.ProtectedInstance.decl(%.loc26_5.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3321,22 +3118,22 @@ int G() {
 // CHECK:STDOUT:   %Cpp.ref.loc33: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %Public.ref.loc33: type = name_ref Public, imports.%Public.decl [concrete = constants.%Public]
 // CHECK:STDOUT:   %PublicStatic.ref.loc33: %Public.PublicStatic.cpp_overload_set.type = name_ref PublicStatic, imports.%Public.PublicStatic.cpp_overload_set.value [concrete = constants.%Public.PublicStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk.call.loc33: init %empty_tuple.type = call imports.%PublicStatic__carbon_thunk.decl()
+// CHECK:STDOUT:   %Base.PublicStatic.call.loc33: init %empty_tuple.type = call imports.%Base.PublicStatic.decl()
 // CHECK:STDOUT:   %Derived.ref: type = name_ref Derived, file.%Derived.decl [concrete = constants.%Derived]
 // CHECK:STDOUT:   %PublicStatic.ref.loc34: %Public.PublicStatic.cpp_overload_set.type = name_ref PublicStatic, imports.%Public.PublicStatic.cpp_overload_set.value [concrete = constants.%Public.PublicStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk.call.loc34: init %empty_tuple.type = call imports.%PublicStatic__carbon_thunk.decl()
+// CHECK:STDOUT:   %Base.PublicStatic.call.loc34: init %empty_tuple.type = call imports.%Base.PublicStatic.decl()
 // CHECK:STDOUT:   %instance.ref.loc36: ref %Public = name_ref instance, %instance
 // CHECK:STDOUT:   %PublicInstance.ref.loc36: %Public.PublicInstance.cpp_overload_set.type = name_ref PublicInstance, imports.%Public.PublicInstance.cpp_overload_set.value [concrete = constants.%Public.PublicInstance.cpp_overload_set.value]
 // CHECK:STDOUT:   %bound_method.loc36: <bound method> = bound_method %instance.ref.loc36, %PublicInstance.ref.loc36
 // CHECK:STDOUT:   %.loc36_3.1: ref %Base = class_element_access %instance.ref.loc36, element0
 // CHECK:STDOUT:   %.loc36_3.2: ref %Base = converted %instance.ref.loc36, %.loc36_3.1
-// CHECK:STDOUT:   %PublicInstance__carbon_thunk.call.loc36: init %empty_tuple.type = call imports.%PublicInstance__carbon_thunk.decl(%.loc36_3.2)
+// CHECK:STDOUT:   %Base.PublicInstance.call.loc36: init %empty_tuple.type = call imports.%Base.PublicInstance.decl(%.loc36_3.2)
 // CHECK:STDOUT:   %instance.ref.loc37: ref %Public = name_ref instance, %instance
 // CHECK:STDOUT:   %PublicInstance.ref.loc37: %Public.PublicInstance.cpp_overload_set.type = name_ref PublicInstance, imports.%Public.PublicInstance.cpp_overload_set.value [concrete = constants.%Public.PublicInstance.cpp_overload_set.value]
 // CHECK:STDOUT:   %bound_method.loc37: <bound method> = bound_method %instance.ref.loc37, %PublicInstance.ref.loc37
 // CHECK:STDOUT:   %.loc37_3.1: ref %Base = class_element_access %instance.ref.loc37, element0
 // CHECK:STDOUT:   %.loc37_3.2: ref %Base = converted %instance.ref.loc37, %.loc37_3.1
-// CHECK:STDOUT:   %PublicInstance__carbon_thunk.call.loc37: init %empty_tuple.type = call imports.%PublicInstance__carbon_thunk.decl(%.loc37_3.2)
+// CHECK:STDOUT:   %Base.PublicInstance.call.loc37: init %empty_tuple.type = call imports.%Base.PublicInstance.decl(%.loc37_3.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3379,20 +3176,20 @@ int G() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Protected.PublicStatic.cpp_overload_set.type: type = cpp_overload_set_type @Protected.PublicStatic.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %Protected.PublicStatic.cpp_overload_set.value: %Protected.PublicStatic.cpp_overload_set.type = cpp_overload_set_value @Protected.PublicStatic.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk.type: type = fn_type @PublicStatic__carbon_thunk [concrete]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk: %PublicStatic__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Base.PublicStatic.type: type = fn_type @Base.PublicStatic [concrete]
+// CHECK:STDOUT:   %Base.PublicStatic: %Base.PublicStatic.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Protected.ProtectedStatic.cpp_overload_set.type: type = cpp_overload_set_type @Protected.ProtectedStatic.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %Protected.ProtectedStatic.cpp_overload_set.value: %Protected.ProtectedStatic.cpp_overload_set.type = cpp_overload_set_value @Protected.ProtectedStatic.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk.type: type = fn_type @ProtectedStatic__carbon_thunk [concrete]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk: %ProtectedStatic__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Base.ProtectedStatic.type: type = fn_type @Base.ProtectedStatic [concrete]
+// CHECK:STDOUT:   %Base.ProtectedStatic: %Base.ProtectedStatic.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Protected.PublicInstance.cpp_overload_set.type: type = cpp_overload_set_type @Protected.PublicInstance.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %Protected.PublicInstance.cpp_overload_set.value: %Protected.PublicInstance.cpp_overload_set.type = cpp_overload_set_value @Protected.PublicInstance.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %PublicInstance__carbon_thunk.type: type = fn_type @PublicInstance__carbon_thunk [concrete]
-// CHECK:STDOUT:   %PublicInstance__carbon_thunk: %PublicInstance__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Base.PublicInstance.type: type = fn_type @Base.PublicInstance [concrete]
+// CHECK:STDOUT:   %Base.PublicInstance: %Base.PublicInstance.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Protected.ProtectedInstance.cpp_overload_set.type: type = cpp_overload_set_type @Protected.ProtectedInstance.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %Protected.ProtectedInstance.cpp_overload_set.value: %Protected.ProtectedInstance.cpp_overload_set.type = cpp_overload_set_value @Protected.ProtectedInstance.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %ProtectedInstance__carbon_thunk.type: type = fn_type @ProtectedInstance__carbon_thunk [concrete]
-// CHECK:STDOUT:   %ProtectedInstance__carbon_thunk: %ProtectedInstance__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Base.ProtectedInstance.type: type = fn_type @Base.ProtectedInstance [concrete]
+// CHECK:STDOUT:   %Base.ProtectedInstance: %Base.ProtectedInstance.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -3402,17 +3199,17 @@ int G() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Protected.decl: type = class_decl @Protected [concrete = constants.%Protected] {} {}
 // CHECK:STDOUT:   %Protected.PublicStatic.cpp_overload_set.value: %Protected.PublicStatic.cpp_overload_set.type = cpp_overload_set_value @Protected.PublicStatic.cpp_overload_set [concrete = constants.%Protected.PublicStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk.decl: %PublicStatic__carbon_thunk.type = fn_decl @PublicStatic__carbon_thunk [concrete = constants.%PublicStatic__carbon_thunk] {} {}
+// CHECK:STDOUT:   %Base.PublicStatic.decl: %Base.PublicStatic.type = fn_decl @Base.PublicStatic [concrete = constants.%Base.PublicStatic] {} {}
 // CHECK:STDOUT:   %Protected.ProtectedStatic.cpp_overload_set.value: %Protected.ProtectedStatic.cpp_overload_set.type = cpp_overload_set_value @Protected.ProtectedStatic.cpp_overload_set [concrete = constants.%Protected.ProtectedStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk.decl: %ProtectedStatic__carbon_thunk.type = fn_decl @ProtectedStatic__carbon_thunk [concrete = constants.%ProtectedStatic__carbon_thunk] {} {}
+// CHECK:STDOUT:   %Base.ProtectedStatic.decl: %Base.ProtectedStatic.type = fn_decl @Base.ProtectedStatic [concrete = constants.%Base.ProtectedStatic] {} {}
 // CHECK:STDOUT:   %Protected.PublicInstance.cpp_overload_set.value: %Protected.PublicInstance.cpp_overload_set.type = cpp_overload_set_value @Protected.PublicInstance.cpp_overload_set [concrete = constants.%Protected.PublicInstance.cpp_overload_set.value]
-// CHECK:STDOUT:   %PublicInstance__carbon_thunk.decl: %PublicInstance__carbon_thunk.type = fn_decl @PublicInstance__carbon_thunk [concrete = constants.%PublicInstance__carbon_thunk] {
+// CHECK:STDOUT:   %Base.PublicInstance.decl: %Base.PublicInstance.type = fn_decl @Base.PublicInstance [concrete = constants.%Base.PublicInstance] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Protected.ProtectedInstance.cpp_overload_set.value: %Protected.ProtectedInstance.cpp_overload_set.type = cpp_overload_set_value @Protected.ProtectedInstance.cpp_overload_set [concrete = constants.%Protected.ProtectedInstance.cpp_overload_set.value]
-// CHECK:STDOUT:   %ProtectedInstance__carbon_thunk.decl: %ProtectedInstance__carbon_thunk.type = fn_decl @ProtectedInstance__carbon_thunk [concrete = constants.%ProtectedInstance__carbon_thunk] {
+// CHECK:STDOUT:   %Base.ProtectedInstance.decl: %Base.ProtectedInstance.type = fn_decl @Base.ProtectedInstance [concrete = constants.%Base.ProtectedInstance] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -3438,17 +3235,17 @@ int G() {
 // CHECK:STDOUT:   %Cpp.ref.loc12: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %Protected.ref.loc12: type = name_ref Protected, imports.%Protected.decl [concrete = constants.%Protected]
 // CHECK:STDOUT:   %PublicStatic.ref.loc12: %Protected.PublicStatic.cpp_overload_set.type = name_ref PublicStatic, imports.%Protected.PublicStatic.cpp_overload_set.value [concrete = constants.%Protected.PublicStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk.call.loc12: init %empty_tuple.type = call imports.%PublicStatic__carbon_thunk.decl()
+// CHECK:STDOUT:   %Base.PublicStatic.call.loc12: init %empty_tuple.type = call imports.%Base.PublicStatic.decl()
 // CHECK:STDOUT:   %Self.ref.loc13: type = name_ref Self, constants.%Derived [concrete = constants.%Derived]
 // CHECK:STDOUT:   %PublicStatic.ref.loc13: %Protected.PublicStatic.cpp_overload_set.type = name_ref PublicStatic, imports.%Protected.PublicStatic.cpp_overload_set.value [concrete = constants.%Protected.PublicStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk.call.loc13: init %empty_tuple.type = call imports.%PublicStatic__carbon_thunk.decl()
+// CHECK:STDOUT:   %Base.PublicStatic.call.loc13: init %empty_tuple.type = call imports.%Base.PublicStatic.decl()
 // CHECK:STDOUT:   %Cpp.ref.loc16: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %Protected.ref.loc16: type = name_ref Protected, imports.%Protected.decl [concrete = constants.%Protected]
 // CHECK:STDOUT:   %ProtectedStatic.ref.loc16: %Protected.ProtectedStatic.cpp_overload_set.type = name_ref ProtectedStatic, imports.%Protected.ProtectedStatic.cpp_overload_set.value [concrete = constants.%Protected.ProtectedStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk.call.loc16: init %empty_tuple.type = call imports.%ProtectedStatic__carbon_thunk.decl()
+// CHECK:STDOUT:   %Base.ProtectedStatic.call.loc16: init %empty_tuple.type = call imports.%Base.ProtectedStatic.decl()
 // CHECK:STDOUT:   %Self.ref.loc17: type = name_ref Self, constants.%Derived [concrete = constants.%Derived]
 // CHECK:STDOUT:   %ProtectedStatic.ref.loc17: %Protected.ProtectedStatic.cpp_overload_set.type = name_ref ProtectedStatic, imports.%Protected.ProtectedStatic.cpp_overload_set.value [concrete = constants.%Protected.ProtectedStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk.call.loc17: init %empty_tuple.type = call imports.%ProtectedStatic__carbon_thunk.decl()
+// CHECK:STDOUT:   %Base.ProtectedStatic.call.loc17: init %empty_tuple.type = call imports.%Base.ProtectedStatic.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3459,13 +3256,13 @@ int G() {
 // CHECK:STDOUT:   %bound_method.loc24: <bound method> = bound_method %instance.ref.loc24, %PublicInstance.ref
 // CHECK:STDOUT:   %.loc24_5.1: ref %Base = class_element_access %instance.ref.loc24, element0
 // CHECK:STDOUT:   %.loc24_5.2: ref %Base = converted %instance.ref.loc24, %.loc24_5.1
-// CHECK:STDOUT:   %PublicInstance__carbon_thunk.call: init %empty_tuple.type = call imports.%PublicInstance__carbon_thunk.decl(%.loc24_5.2)
+// CHECK:STDOUT:   %Base.PublicInstance.call: init %empty_tuple.type = call imports.%Base.PublicInstance.decl(%.loc24_5.2)
 // CHECK:STDOUT:   %instance.ref.loc26: ref %Protected = name_ref instance, %instance
 // CHECK:STDOUT:   %ProtectedInstance.ref: %Protected.ProtectedInstance.cpp_overload_set.type = name_ref ProtectedInstance, imports.%Protected.ProtectedInstance.cpp_overload_set.value [concrete = constants.%Protected.ProtectedInstance.cpp_overload_set.value]
 // CHECK:STDOUT:   %bound_method.loc26: <bound method> = bound_method %instance.ref.loc26, %ProtectedInstance.ref
 // CHECK:STDOUT:   %.loc26_5.1: ref %Base = class_element_access %instance.ref.loc26, element0
 // CHECK:STDOUT:   %.loc26_5.2: ref %Base = converted %instance.ref.loc26, %.loc26_5.1
-// CHECK:STDOUT:   %ProtectedInstance__carbon_thunk.call: init %empty_tuple.type = call imports.%ProtectedInstance__carbon_thunk.decl(%.loc26_5.2)
+// CHECK:STDOUT:   %Base.ProtectedInstance.call: init %empty_tuple.type = call imports.%Base.ProtectedInstance.decl(%.loc26_5.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3480,20 +3277,20 @@ int G() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %PublicProtected.PublicStatic.cpp_overload_set.type: type = cpp_overload_set_type @PublicProtected.PublicStatic.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %PublicProtected.PublicStatic.cpp_overload_set.value: %PublicProtected.PublicStatic.cpp_overload_set.type = cpp_overload_set_value @PublicProtected.PublicStatic.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk.type: type = fn_type @PublicStatic__carbon_thunk [concrete]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk: %PublicStatic__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Base.PublicStatic.type: type = fn_type @Base.PublicStatic [concrete]
+// CHECK:STDOUT:   %Base.PublicStatic: %Base.PublicStatic.type = struct_value () [concrete]
 // CHECK:STDOUT:   %PublicProtected.ProtectedStatic.cpp_overload_set.type: type = cpp_overload_set_type @PublicProtected.ProtectedStatic.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %PublicProtected.ProtectedStatic.cpp_overload_set.value: %PublicProtected.ProtectedStatic.cpp_overload_set.type = cpp_overload_set_value @PublicProtected.ProtectedStatic.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk.type: type = fn_type @ProtectedStatic__carbon_thunk [concrete]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk: %ProtectedStatic__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Base.ProtectedStatic.type: type = fn_type @Base.ProtectedStatic [concrete]
+// CHECK:STDOUT:   %Base.ProtectedStatic: %Base.ProtectedStatic.type = struct_value () [concrete]
 // CHECK:STDOUT:   %PublicProtected.PublicInstance.cpp_overload_set.type: type = cpp_overload_set_type @PublicProtected.PublicInstance.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %PublicProtected.PublicInstance.cpp_overload_set.value: %PublicProtected.PublicInstance.cpp_overload_set.type = cpp_overload_set_value @PublicProtected.PublicInstance.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %PublicInstance__carbon_thunk.type: type = fn_type @PublicInstance__carbon_thunk [concrete]
-// CHECK:STDOUT:   %PublicInstance__carbon_thunk: %PublicInstance__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Base.PublicInstance.type: type = fn_type @Base.PublicInstance [concrete]
+// CHECK:STDOUT:   %Base.PublicInstance: %Base.PublicInstance.type = struct_value () [concrete]
 // CHECK:STDOUT:   %PublicProtected.ProtectedInstance.cpp_overload_set.type: type = cpp_overload_set_type @PublicProtected.ProtectedInstance.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %PublicProtected.ProtectedInstance.cpp_overload_set.value: %PublicProtected.ProtectedInstance.cpp_overload_set.type = cpp_overload_set_value @PublicProtected.ProtectedInstance.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %ProtectedInstance__carbon_thunk.type: type = fn_type @ProtectedInstance__carbon_thunk [concrete]
-// CHECK:STDOUT:   %ProtectedInstance__carbon_thunk: %ProtectedInstance__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Base.ProtectedInstance.type: type = fn_type @Base.ProtectedInstance [concrete]
+// CHECK:STDOUT:   %Base.ProtectedInstance: %Base.ProtectedInstance.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -3503,17 +3300,17 @@ int G() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %PublicProtected.decl: type = class_decl @PublicProtected [concrete = constants.%PublicProtected] {} {}
 // CHECK:STDOUT:   %PublicProtected.PublicStatic.cpp_overload_set.value: %PublicProtected.PublicStatic.cpp_overload_set.type = cpp_overload_set_value @PublicProtected.PublicStatic.cpp_overload_set [concrete = constants.%PublicProtected.PublicStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk.decl: %PublicStatic__carbon_thunk.type = fn_decl @PublicStatic__carbon_thunk [concrete = constants.%PublicStatic__carbon_thunk] {} {}
+// CHECK:STDOUT:   %Base.PublicStatic.decl: %Base.PublicStatic.type = fn_decl @Base.PublicStatic [concrete = constants.%Base.PublicStatic] {} {}
 // CHECK:STDOUT:   %PublicProtected.ProtectedStatic.cpp_overload_set.value: %PublicProtected.ProtectedStatic.cpp_overload_set.type = cpp_overload_set_value @PublicProtected.ProtectedStatic.cpp_overload_set [concrete = constants.%PublicProtected.ProtectedStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk.decl: %ProtectedStatic__carbon_thunk.type = fn_decl @ProtectedStatic__carbon_thunk [concrete = constants.%ProtectedStatic__carbon_thunk] {} {}
+// CHECK:STDOUT:   %Base.ProtectedStatic.decl: %Base.ProtectedStatic.type = fn_decl @Base.ProtectedStatic [concrete = constants.%Base.ProtectedStatic] {} {}
 // CHECK:STDOUT:   %PublicProtected.PublicInstance.cpp_overload_set.value: %PublicProtected.PublicInstance.cpp_overload_set.type = cpp_overload_set_value @PublicProtected.PublicInstance.cpp_overload_set [concrete = constants.%PublicProtected.PublicInstance.cpp_overload_set.value]
-// CHECK:STDOUT:   %PublicInstance__carbon_thunk.decl: %PublicInstance__carbon_thunk.type = fn_decl @PublicInstance__carbon_thunk [concrete = constants.%PublicInstance__carbon_thunk] {
+// CHECK:STDOUT:   %Base.PublicInstance.decl: %Base.PublicInstance.type = fn_decl @Base.PublicInstance [concrete = constants.%Base.PublicInstance] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %PublicProtected.ProtectedInstance.cpp_overload_set.value: %PublicProtected.ProtectedInstance.cpp_overload_set.type = cpp_overload_set_value @PublicProtected.ProtectedInstance.cpp_overload_set [concrete = constants.%PublicProtected.ProtectedInstance.cpp_overload_set.value]
-// CHECK:STDOUT:   %ProtectedInstance__carbon_thunk.decl: %ProtectedInstance__carbon_thunk.type = fn_decl @ProtectedInstance__carbon_thunk [concrete = constants.%ProtectedInstance__carbon_thunk] {
+// CHECK:STDOUT:   %Base.ProtectedInstance.decl: %Base.ProtectedInstance.type = fn_decl @Base.ProtectedInstance [concrete = constants.%Base.ProtectedInstance] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -3539,17 +3336,17 @@ int G() {
 // CHECK:STDOUT:   %Cpp.ref.loc12: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %PublicProtected.ref.loc12: type = name_ref PublicProtected, imports.%PublicProtected.decl [concrete = constants.%PublicProtected]
 // CHECK:STDOUT:   %PublicStatic.ref.loc12: %PublicProtected.PublicStatic.cpp_overload_set.type = name_ref PublicStatic, imports.%PublicProtected.PublicStatic.cpp_overload_set.value [concrete = constants.%PublicProtected.PublicStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk.call.loc12: init %empty_tuple.type = call imports.%PublicStatic__carbon_thunk.decl()
+// CHECK:STDOUT:   %Base.PublicStatic.call.loc12: init %empty_tuple.type = call imports.%Base.PublicStatic.decl()
 // CHECK:STDOUT:   %Self.ref.loc13: type = name_ref Self, constants.%Derived [concrete = constants.%Derived]
 // CHECK:STDOUT:   %PublicStatic.ref.loc13: %PublicProtected.PublicStatic.cpp_overload_set.type = name_ref PublicStatic, imports.%PublicProtected.PublicStatic.cpp_overload_set.value [concrete = constants.%PublicProtected.PublicStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %PublicStatic__carbon_thunk.call.loc13: init %empty_tuple.type = call imports.%PublicStatic__carbon_thunk.decl()
+// CHECK:STDOUT:   %Base.PublicStatic.call.loc13: init %empty_tuple.type = call imports.%Base.PublicStatic.decl()
 // CHECK:STDOUT:   %Cpp.ref.loc16: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %PublicProtected.ref.loc16: type = name_ref PublicProtected, imports.%PublicProtected.decl [concrete = constants.%PublicProtected]
 // CHECK:STDOUT:   %ProtectedStatic.ref.loc16: %PublicProtected.ProtectedStatic.cpp_overload_set.type = name_ref ProtectedStatic, imports.%PublicProtected.ProtectedStatic.cpp_overload_set.value [concrete = constants.%PublicProtected.ProtectedStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk.call.loc16: init %empty_tuple.type = call imports.%ProtectedStatic__carbon_thunk.decl()
+// CHECK:STDOUT:   %Base.ProtectedStatic.call.loc16: init %empty_tuple.type = call imports.%Base.ProtectedStatic.decl()
 // CHECK:STDOUT:   %Self.ref.loc17: type = name_ref Self, constants.%Derived [concrete = constants.%Derived]
 // CHECK:STDOUT:   %ProtectedStatic.ref.loc17: %PublicProtected.ProtectedStatic.cpp_overload_set.type = name_ref ProtectedStatic, imports.%PublicProtected.ProtectedStatic.cpp_overload_set.value [concrete = constants.%PublicProtected.ProtectedStatic.cpp_overload_set.value]
-// CHECK:STDOUT:   %ProtectedStatic__carbon_thunk.call.loc17: init %empty_tuple.type = call imports.%ProtectedStatic__carbon_thunk.decl()
+// CHECK:STDOUT:   %Base.ProtectedStatic.call.loc17: init %empty_tuple.type = call imports.%Base.ProtectedStatic.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3561,14 +3358,14 @@ int G() {
 // CHECK:STDOUT:   %.loc24_5.1: ref %Protected = class_element_access %instance.ref.loc24, element0
 // CHECK:STDOUT:   %.loc24_5.2: ref %Base = class_element_access %.loc24_5.1, element0
 // CHECK:STDOUT:   %.loc24_5.3: ref %Base = converted %instance.ref.loc24, %.loc24_5.2
-// CHECK:STDOUT:   %PublicInstance__carbon_thunk.call: init %empty_tuple.type = call imports.%PublicInstance__carbon_thunk.decl(%.loc24_5.3)
+// CHECK:STDOUT:   %Base.PublicInstance.call: init %empty_tuple.type = call imports.%Base.PublicInstance.decl(%.loc24_5.3)
 // CHECK:STDOUT:   %instance.ref.loc26: ref %PublicProtected = name_ref instance, %instance
 // CHECK:STDOUT:   %ProtectedInstance.ref: %PublicProtected.ProtectedInstance.cpp_overload_set.type = name_ref ProtectedInstance, imports.%PublicProtected.ProtectedInstance.cpp_overload_set.value [concrete = constants.%PublicProtected.ProtectedInstance.cpp_overload_set.value]
 // CHECK:STDOUT:   %bound_method.loc26: <bound method> = bound_method %instance.ref.loc26, %ProtectedInstance.ref
 // CHECK:STDOUT:   %.loc26_5.1: ref %Protected = class_element_access %instance.ref.loc26, element0
 // CHECK:STDOUT:   %.loc26_5.2: ref %Base = class_element_access %.loc26_5.1, element0
 // CHECK:STDOUT:   %.loc26_5.3: ref %Base = converted %instance.ref.loc26, %.loc26_5.2
-// CHECK:STDOUT:   %ProtectedInstance__carbon_thunk.call: init %empty_tuple.type = call imports.%ProtectedInstance__carbon_thunk.decl(%.loc26_5.3)
+// CHECK:STDOUT:   %Base.ProtectedInstance.call: init %empty_tuple.type = call imports.%Base.ProtectedInstance.decl(%.loc26_5.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

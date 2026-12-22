@@ -27,10 +27,84 @@
 #include "toolchain/sem_ir/singleton_insts.h"
 #include "toolchain/sem_ir/specific_interface.h"
 #include "toolchain/sem_ir/specific_named_constraint.h"
+#include "toolchain/sem_ir/thunk.h"
 #include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::SemIR {
+
+auto TextualNamespace::Name::GetFullName() const -> llvm::StringRef {
+  if (!value_) {
+    return "<null name>";
+  }
+  llvm::StringMapEntry<NameResult>* value = value_;
+  while (value->second.ambiguous && value->second.fallback) {
+    value = value->second.fallback.value_;
+  }
+  return value->first();
+}
+
+auto TextualNamespace::Name::GetBaseName() const -> llvm::StringRef {
+  if (!value_) {
+    return "<null name>";
+  }
+  return value_->first().take_front(base_name_size_);
+}
+
+auto TextualNamespace::AllocateNameWithSuffixes(
+    std::string full_name, llvm::ArrayRef<ssize_t> name_sizes) -> Name {
+  // The best (shortest) name for this instruction so far, and the current
+  // name for it.
+  Name best;
+  Name current;
+
+  const size_t base_name_size = name_sizes[0];
+
+  // Add `name` as a name for this entity.
+  auto add_name = [&](llvm::StringRef name, bool mark_ambiguous = true) {
+    auto [it, added] = allocated_.insert({name, NameResult()});
+    Name new_name = Name(it, base_name_size);
+
+    if (!added) {
+      if (mark_ambiguous) {
+        // This name was allocated for a different instruction. Mark it as
+        // ambiguous and keep looking for a name for this instruction.
+        new_name.SetAmbiguous();
+      }
+    } else {
+      if (!best) {
+        best = new_name;
+      } else {
+        CARBON_CHECK(current);
+        current.SetFallback(new_name);
+      }
+      current = new_name;
+    }
+    return added;
+  };
+
+  int previous_size = -1;
+  for (auto name_size : name_sizes) {
+    CARBON_CHECK(name_size > previous_size, "`name_sizes` not sorted");
+    previous_size = name_size;
+    if (name_size > 0) {
+      add_name(llvm::StringRef(full_name).take_front(name_size));
+    }
+  }
+  CARBON_CHECK(static_cast<size_t>(previous_size) == full_name.size(),
+               "`name_sizes` doesn't end with the size of `full_name`");
+
+  // Append numbers until we find an available name.
+  full_name.push_back('.');
+  auto name_size_without_counter = full_name.size();
+  for (int counter = 1;; ++counter) {
+    full_name.resize(name_size_without_counter);
+    llvm::raw_string_ostream(full_name) << counter;
+    if (add_name(full_name, /*mark_ambiguous=*/false)) {
+      return best;
+    }
+  }
+}
 
 class InstNamer::NamingContext {
  public:
@@ -107,7 +181,8 @@ InstNamer::InstNamer(const File* sem_ir, int total_ir_count)
     : sem_ir_(sem_ir), fingerprinter_(total_ir_count) {
   CARBON_CHECK(sem_ir_->is_complete(),
                "Can't create InstNamer for pending SemIR::File");
-  insts_.resize(sem_ir->insts().size(), {ScopeId::None, Namespace::Name()});
+  insts_.resize(sem_ir->insts().size(),
+                {ScopeId::None, TextualNamespace::Name()});
   labels_.resize(sem_ir->inst_blocks().size());
   scopes_.resize(GetScopeIdOffset(ScopeIdTypeEnum::None));
   generic_scopes_.resize(sem_ir->generics().size(), ScopeId::None);
@@ -201,10 +276,6 @@ auto InstNamer::GetScopeIdOffset(ScopeIdTypeEnum id_enum) const -> int {
       offset += sem_ir_->observes().size();
       [[fallthrough]];
     case ScopeIdTypeEnum::For<ObserveId>:
-
-      offset += sem_ir_->overload_sets().size();
-      [[fallthrough]];
-    case ScopeIdTypeEnum::For<OverloadSetId>:
 
       offset += sem_ir_->require_impls().size();
       [[fallthrough]];
@@ -330,79 +401,6 @@ auto InstNamer::GetLabelFor(ScopeId scope_id, InstBlockId block_id) const
   return (GetScopeName(label_scope) + ".!" + label_name.GetFullName()).str();
 }
 
-auto InstNamer::Namespace::Name::GetFullName() const -> llvm::StringRef {
-  if (!value_) {
-    return "<null name>";
-  }
-  llvm::StringMapEntry<NameResult>* value = value_;
-  while (value->second.ambiguous && value->second.fallback) {
-    value = value->second.fallback.value_;
-  }
-  return value->first();
-}
-
-auto InstNamer::Namespace::Name::GetBaseName() const -> llvm::StringRef {
-  if (!value_) {
-    return "<null name>";
-  }
-  return value_->first().take_front(base_name_size_);
-}
-
-auto InstNamer::Namespace::AllocateNameWithSuffixes(
-    std::string full_name, llvm::ArrayRef<ssize_t> name_sizes) -> Name {
-  // The best (shortest) name for this instruction so far, and the current
-  // name for it.
-  Name best;
-  Name current;
-
-  const size_t base_name_size = name_sizes[0];
-
-  // Add `name` as a name for this entity.
-  auto add_name = [&](llvm::StringRef name, bool mark_ambiguous = true) {
-    auto [it, added] = allocated_.insert({name, NameResult()});
-    Name new_name = Name(it, base_name_size);
-
-    if (!added) {
-      if (mark_ambiguous) {
-        // This name was allocated for a different instruction. Mark it as
-        // ambiguous and keep looking for a name for this instruction.
-        new_name.SetAmbiguous();
-      }
-    } else {
-      if (!best) {
-        best = new_name;
-      } else {
-        CARBON_CHECK(current);
-        current.SetFallback(new_name);
-      }
-      current = new_name;
-    }
-    return added;
-  };
-
-  int previous_size = -1;
-  for (auto name_size : name_sizes) {
-    CARBON_CHECK(name_size > previous_size, "`name_sizes` not sorted");
-    previous_size = name_size;
-    if (name_size > 0) {
-      add_name(llvm::StringRef(full_name).take_front(name_size));
-    }
-  }
-  CARBON_CHECK(static_cast<size_t>(previous_size) == full_name.size(),
-               "`name_sizes` doesn't end with the size of `full_name`");
-
-  // Append numbers until we find an available name.
-  full_name.push_back('.');
-  auto name_size_without_counter = full_name.size();
-  for (int counter = 1;; ++counter) {
-    full_name.resize(name_size_without_counter);
-    llvm::raw_string_ostream(full_name) << counter;
-    if (add_name(full_name, /*mark_ambiguous=*/false)) {
-      return best;
-    }
-  }
-}
-
 auto InstNamer::FileNamespace::AllocateName(
     const InstNamer& inst_namer,
     std::variant<LocId, uint64_t> loc_id_or_fingerprint, std::string name)
@@ -483,22 +481,6 @@ struct BranchNames {
 
       case Parse::NodeKind::IfStatement:
         return {{.prefix = "if", .branch = "done"}};
-
-      case Parse::NodeKind::LetElse:
-        return {{.prefix = "let", .branch_if = "then", .branch = "else"}};
-
-      case Parse::NodeKind::MatchCase:
-        return {{.prefix = "match",
-                 .branch_if = "case.then",
-                 .branch = "case.else"}};
-
-      case Parse::NodeKind::MatchGuardedDefault:
-        return {{.prefix = "match",
-                 .branch_if = "default.then",
-                 .branch = "default.else"}};
-
-      case Parse::NodeKind::MatchStatement:
-        return {{.prefix = "match", .branch = "done"}};
 
       case Parse::NodeKind::ShortCircuitOperandAnd:
         return {
@@ -665,12 +647,27 @@ auto InstNamer::PushEntity(FunctionId function_id, ScopeId scope_id,
 
   auto scope_prefix = GetNameForParentNameScope(fn.parent_scope_id);
 
+  llvm::StringRef suffix;
+  std::variant<LocId, uint64_t> disambiguator = fn_loc;
+  if (auto cpp_thunk_id = fn.cpp_thunk_id(); cpp_thunk_id.has_value()) {
+    const auto* clang_decl = sem_ir_->clang_decls().Lookup(fn.first_decl_id());
+    if (!clang_decl || !clang_decl->is_imported) {
+      suffix = ".cpp_thunk";
+    }
+    if (auto specific_id = sem_ir_->thunks().Get(cpp_thunk_id).specific_id;
+        specific_id.has_value()) {
+      disambiguator = fingerprinter_.GetOrCompute(
+          sem_ir_, sem_ir_->specifics().Get(specific_id).args_id);
+    }
+  }
+
   scope.name = globals_.AllocateName(
-      *this, fn_loc,
-      llvm::formatv("{0}{1}{2}", scope_prefix, scope_prefix.empty() ? "" : ".",
-                    fn.name_id.has_value()
-                        ? sem_ir_->names().GetIRBaseName(fn.name_id)
-                        : "fn"));
+      *this, disambiguator,
+      llvm::formatv(
+          "{0}{1}{2}{3}", scope_prefix, scope_prefix.empty() ? "" : ".",
+          fn.name_id.has_value() ? sem_ir_->names().GetIRBaseName(fn.name_id)
+                                 : "fn",
+          suffix));
   if (!fn.body_block_ids.empty()) {
     AddBlockLabel(scope_id, fn.body_block_ids.front(), "entry", fn_loc);
   }
@@ -770,20 +767,6 @@ auto InstNamer::PushEntity(CppOverloadSetId cpp_overload_set_id,
   scope.name = globals_.AllocateName(
       *this, fingerprint,
       llvm::formatv("{0}{1}{2}.cpp_overload_set", scope_prefix,
-                    scope_prefix.empty() ? "" : ".",
-                    sem_ir_->names().GetIRBaseName(overload_set.name_id)));
-}
-
-auto InstNamer::PushEntity(OverloadSetId overload_set_id, ScopeId /*scope_id*/,
-                           Scope& scope) -> void {
-  const OverloadSet& overload_set =
-      sem_ir_->overload_sets().Get(overload_set_id);
-  uint64_t fingerprint = fingerprinter_.GetOrCompute(sem_ir_, overload_set_id);
-
-  auto scope_prefix = GetNameForParentNameScope(overload_set.parent_scope_id);
-  scope.name = globals_.AllocateName(
-      *this, fingerprint,
-      llvm::formatv("{0}{1}{2}.overload_set", scope_prefix,
                     scope_prefix.empty() ? "" : ".",
                     sem_ir_->names().GetIRBaseName(overload_set.name_id)));
 }
@@ -1222,18 +1205,6 @@ auto InstNamer::NamingContext::NameInst() -> void {
       AddEntityNameAndMaybePush(inst.overload_set_id, ".type");
       return;
     }
-    case CARBON_KIND(OverloadSetValue inst): {
-      AddEntityNameAndMaybePush(inst.overload_set_id, ".value");
-      return;
-    }
-    case CARBON_KIND(OverloadSetType inst): {
-      AddEntityNameAndMaybePush(inst.overload_set_id, ".type");
-      return;
-    }
-    case CARBON_KIND(StructuralRequirementType inst): {
-      AddEntityNameAndMaybePush(inst.function_id, ".requirement.type");
-      return;
-    }
     case CARBON_KIND(ParameterizedClassType inst): {
       AddEntityNameAndMaybePush(inst.class_id, ".type");
       return;
@@ -1286,18 +1257,9 @@ auto InstNamer::NamingContext::NameInst() -> void {
       return;
     }
     case CARBON_KIND(ImplWitnessAccess inst): {
-      // TODO: Include information about the impl?
+      // TODO: Include information about the interface?
       RawStringOstream out;
       out << "impl.elem" << inst.index.index;
-      AddInstName(out.TakeStr());
-      return;
-    }
-    case CARBON_KIND(ImplWitnessAccessSubstituted inst): {
-      // TODO: Include information about the impl?
-      RawStringOstream out;
-      auto access = sem_ir().insts().GetAs<ImplWitnessAccess>(
-          inst.impl_witness_access_id);
-      out << "impl.elem" << access.index.index << ".subst";
       AddInstName(out.TakeStr());
       return;
     }
@@ -1476,6 +1438,13 @@ auto InstNamer::NamingContext::NameInst() -> void {
       AddInstNameId(NameId::ReturnSlot, ".patt");
       return;
     }
+    case CARBON_KIND(RewriteTarget inst): {
+      // TODO: Include information about the interface?
+      RawStringOstream out;
+      out << "rewrite.elem" << inst.index.index;
+      AddInstName(out.TakeStr());
+      return;
+    }
     case CARBON_KIND(SpecificFunction inst): {
       auto type_id = sem_ir().insts().Get(inst.callee_id).type_id();
       if (auto fn_ty = sem_ir().types().TryGetAs<FunctionType>(type_id)) {
@@ -1498,30 +1467,6 @@ auto InstNamer::NamingContext::NameInst() -> void {
       AddInstNameId(NameId::ReturnSlot);
       return;
     }
-    case CARBON_KIND(PackExpansionExpr inst): {
-      PushBlockId(scope_id_, inst.body_block_id);
-      AddInstName("");
-      return;
-    }
-    case CARBON_KIND(PackExpansionStatement inst): {
-      // A pack expansion body with control flow forms a region of blocks; push
-      // them in reverse so the LIFO worklist visits them in forward order.
-      auto body_blocks =
-          GetPackExpansionBodyBlocks(sem_ir(), inst.body_block_id);
-      for (auto block_id : llvm::reverse(body_blocks)) {
-        PushBlockId(scope_id_, block_id);
-      }
-      return;
-    }
-    case CARBON_KIND(PackSegmentInit inst): {
-      PushBlockId(scope_id_, inst.body_block_id);
-      AddInstName("");
-      return;
-    }
-    case PackType::Kind: {
-      AddInstName("pack_type");
-      return;
-    }
     case CARBON_KIND(SpliceBlock inst): {
       PushBlockId(scope_id_, inst.block_id);
       AddInstName("");
@@ -1539,10 +1484,6 @@ auto InstNamer::NamingContext::NameInst() -> void {
       CARBON_KIND_SWITCH(sem_ir().types().GetAsInst(inst.type_id)) {
         case CARBON_KIND(FunctionType fn_ty): {
           AddEntityNameAndMaybePush(fn_ty.function_id);
-          break;
-        }
-        case CARBON_KIND(StructuralRequirementType requirement_ty): {
-          AddEntityNameAndMaybePush(requirement_ty.function_id, ".requirement");
           break;
         }
         case CARBON_KIND(ClassType class_ty): {
@@ -1653,6 +1594,10 @@ auto InstNamer::NamingContext::NameInst() -> void {
       } else {
         AddInstName("var");
       }
+      return;
+    }
+    case CARBON_KIND(AccessMemberAction inst): {
+      AddInstNameId(inst.name_id);
       return;
     }
     default: {

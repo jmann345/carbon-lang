@@ -423,15 +423,6 @@ struct RuntimeBindingName {
   AnyRuntimeBindingPatternName name;
 };
 
-// An each-name declared by a binding pattern: `each name`.
-struct EachBindingName {
-  static constexpr auto Kind =
-      NodeKind::EachBindingName.Define({.child_count = 1});
-
-  Lex::EachTokenIndex token;
-  IdentifierNameNotBeforeSignatureId name;
-};
-
 struct BindingPatternTypeStart {
   static constexpr auto Kind =
       NodeKind::BindingPatternTypeStart.Define({.child_count = 0});
@@ -447,7 +438,7 @@ struct LetBindingPattern {
 
   // TODO: is there some way to reuse AnyRuntimeBindingPatternName here?
   NodeIdOneOf<IdentifierNameNotBeforeSignature, SelfValueName, UnderscoreName,
-              EachBindingName, RefBindingName, RuntimeBindingName>
+              RefBindingName, RuntimeBindingName>
       name;
   BindingPatternTypeStartId introducer;
   Lex::ColonTokenIndex token;
@@ -473,7 +464,7 @@ struct VarBindingPattern {
 
   // TODO: is there some way to reuse AnyRuntimeBindingPatternName here?
   NodeIdOneOf<IdentifierNameNotBeforeSignature, SelfValueName, UnderscoreName,
-              EachBindingName, RuntimeBindingName>
+              RuntimeBindingName>
       name;
   BindingPatternTypeStartId introducer;
   Lex::ColonTokenIndex token;
@@ -517,7 +508,7 @@ struct CompileTimeBindingPattern {
 
   // TODO: is there some way to reuse AnyRuntimeBindingPatternName here?
   NodeIdOneOf<IdentifierNameNotBeforeSignature, SelfValueName, UnderscoreName,
-              EachBindingName, TemplateBindingName>
+              TemplateBindingName>
       name;
   CompileTimeBindingPatternTypeStartId introducer;
   Lex::ColonTokenIndex token;
@@ -787,48 +778,6 @@ struct VariablePattern {
   AnyPatternId inner;
 };
 
-// `let`-`else` nodes
-// ------------------
-
-// `let` or `var` opening a `let`-`else` declaration (re-kinded from
-// LetIntroducer/VariableIntroducer when the `else` is reached).
-using LetElseIntroducer =
-    LeafNode<NodeKind::LetElseIntroducer, Lex::TokenIndex>;
-using LetElse = LeafNode<NodeKind::LetElse, Lex::ElseTokenIndex>;
-
-// The `= expr` part of a `let`-`else` declaration, grouped so `LetElseDecl`
-// stays within struct reflection's eight-field limit
-// (common/struct_reflection.h).
-struct LetElseInit {
-  NodeIdOneOf<LetInitializer, VariableInitializer> equals;
-  AnyExprId initializer;
-};
-
-// A `let`-`else` declaration: `let P = e else { <diverging block> }`. The
-// parser cannot tell statement `let` from file or class scope `let`, so the
-// node is admitted wherever a declaration is (`Decl` category, so `File`
-// and `ClassDefinition` extract it) and check rejects it outside a function
-// body; in a function body it is a statement.
-struct LetElseDecl {
-  static constexpr auto Kind = NodeKind::LetElseDecl.Define(
-      {.category = NodeCategory::Statement | NodeCategory::Decl,
-       .bracketed_by = LetElseIntroducer::Kind});
-
-  LetElseIntroducerId introducer;
-  llvm::SmallVector<AnyModifierId> modifiers;
-  // `returned var P = e else {...}`: the parser's `HandleVarAsReturned`
-  // shares `VarFinish`, so the re-kind reaches this form too; check rejects
-  // it (`ReturnedNotAllowedOnLetElse`). Cf. `VariableDecl::returned`.
-  std::optional<ReturnedModifierId> returned;
-  AnyPatternId pattern;  // a VariablePattern for the `var` spelling
-  // Absent for `let P else {...}`; check diagnoses the missing initializer
-  // (`ExpectedInitializerAfterLet`), like `LetDecl::initializer`.
-  std::optional<LetElseInit> init;
-  LetElseId else_token;
-  CodeBlockId else_block;
-  Lex::TokenIndex token;  // the introducer token
-};
-
 // Statement nodes
 // ---------------
 
@@ -978,31 +927,15 @@ struct ForStatement {
   CodeBlockId body;
 };
 
-// `let`/`var` inside a pattern condition.
-using PatternConditionIntroducer =
-    LeafNode<NodeKind::PatternConditionIntroducer, Lex::TokenIndex>;
-using PatternConditionInitializer =
-    LeafNode<NodeKind::PatternConditionInitializer, Lex::EqualTokenIndex>;
-
-// `let P =` or `var P =` in front of a condition's expression, making the
-// condition a refutable pattern binding; see IfCondition.
-struct PatternConditionPrefix {
-  PatternConditionIntroducerId introducer;
-  AnyPatternId pattern;  // a VariablePattern for the `var` spelling
-  PatternConditionInitializerId equals;
-};
-
 using IfConditionStart =
     LeafNode<NodeKind::IfConditionStart, Lex::OpenParenTokenIndex>;
 
-// The condition portion of an `if` statement: `(expr)` or `(let P = expr)`.
+// The condition portion of an `if` statement: `(expr)`.
 struct IfCondition {
-  static constexpr auto Kind =
-      NodeKind::IfCondition.Define({.bracketed_by = IfConditionStart::Kind});
+  static constexpr auto Kind = NodeKind::IfCondition.Define(
+      {.bracketed_by = IfConditionStart::Kind, .child_count = 2});
 
   IfConditionStartId left_paren;
-  std::optional<PatternConditionPrefix> pattern;
-  // The boolean condition, or the initializer when `pattern` is set.
   AnyExprId condition;
   Lex::CloseParenTokenIndex token;
 };
@@ -1029,15 +962,12 @@ struct IfStatement {
 using WhileConditionStart =
     LeafNode<NodeKind::WhileConditionStart, Lex::OpenParenTokenIndex>;
 
-// The condition portion of a `while` statement: `(expr)` or
-// `(let P = expr)`.
+// The condition portion of a `while` statement: `(expr)`.
 struct WhileCondition {
   static constexpr auto Kind = NodeKind::WhileCondition.Define(
-      {.bracketed_by = WhileConditionStart::Kind});
+      {.bracketed_by = WhileConditionStart::Kind, .child_count = 2});
 
   WhileConditionStartId left_paren;
-  std::optional<PatternConditionPrefix> pattern;
-  // The boolean condition, or the initializer when `pattern` is set.
   AnyExprId condition;
   Lex::CloseParenTokenIndex token;
 };
@@ -1071,45 +1001,6 @@ struct PackExpansionStatement {
   // This is a virtual token. The `...` token is owned by the
   // PackExpansionStart node.
   Lex::PeriodPeriodPeriodTokenIndex token;
-};
-
-// A pack expansion element of a tuple literal or call argument list:
-// `... expression`.
-struct PackExpansionExpr {
-  static constexpr auto Kind = NodeKind::PackExpansionExpr.Define(
-      {.category = NodeCategory::Expr,
-       .bracketed_by = PackExpansionStart::Kind,
-       .child_count = 2});
-
-  PackExpansionStartId start;
-  AnyExprId body;
-  // This is a virtual token. The `...` token is owned by the
-  // PackExpansionStart node.
-  Lex::PeriodPeriodPeriodTokenIndex token;
-};
-
-// A pack expansion element of a tuple pattern or parameter list:
-// `... pattern`.
-struct PackExpansionPattern {
-  static constexpr auto Kind = NodeKind::PackExpansionPattern.Define(
-      {.category = NodeCategory::Pattern,
-       .bracketed_by = PackExpansionStart::Kind,
-       .child_count = 2});
-
-  PackExpansionStartId start;
-  AnyPatternId body;
-  // This is a virtual token. The `...` token is owned by the
-  // PackExpansionStart node.
-  Lex::PeriodPeriodPeriodTokenIndex token;
-};
-
-// An each-name used in an expression: `each name`.
-struct EachNameExpr {
-  static constexpr auto Kind = NodeKind::EachNameExpr.Define(
-      {.category = NodeCategory::Expr, .child_count = 1});
-
-  Lex::EachTokenIndex token;
-  IdentifierNameNotBeforeSignatureId name;
 };
 
 using MatchConditionStart =
@@ -1152,26 +1043,6 @@ struct MatchCaseGuard {
   Lex::CloseParenTokenIndex token;
 };
 
-using AlternativePatternStart =
-    LeafNode<NodeKind::AlternativePatternStart, Lex::PeriodTokenIndex>;
-
-// A choice alternative pattern in a `match` `case`: `.Name` for an
-// alternative declared without a parameter list, or `.Name(<subpatterns>)`
-// for an alternative declared with one — parentheses are present in the
-// pattern exactly when the alternative declares a parameter list. The
-// wrapper node shares the period token with its bracketing start node (the
-// period's virtual parse node).
-struct AlternativePattern {
-  static constexpr auto Kind = NodeKind::AlternativePattern.Define(
-      {.category = NodeCategory::Pattern,
-       .bracketed_by = AlternativePatternStart::Kind});
-
-  AlternativePatternStartId period;
-  IdentifierNameNotBeforeSignatureId name;
-  std::optional<AnyPatternId> payload;
-  Lex::PeriodTokenIndex token;
-};
-
 struct MatchCase {
   static constexpr auto Kind =
       NodeKind::MatchCase.Define({.bracketed_by = MatchCaseIntroducer::Kind});
@@ -1193,24 +1064,11 @@ struct MatchDefault {
   Lex::EqualGreaterTokenIndex token;
 };
 
-// A guarded `default` arm (`default if (E) => ...`); unlike `MatchDefault`,
-// it can fail its guard, so it neither has to be the last arm nor
-// discharges the `default` requirement. The guard reuses the `case` guard's
-// node family.
-struct MatchGuardedDefault {
-  static constexpr auto Kind = NodeKind::MatchGuardedDefault.Define(
-      {.bracketed_by = MatchDefaultIntroducer::Kind, .child_count = 2});
-
-  MatchDefaultIntroducerId introducer;
-  MatchCaseGuardId guard;
-  Lex::EqualGreaterTokenIndex token;
-};
-
 struct MatchHandlerStart {
   static constexpr auto Kind =
       NodeKind::MatchHandlerStart.Define({.child_count = 1});
 
-  NodeIdOneOf<MatchCase, MatchDefault, MatchGuardedDefault> label;
+  NodeIdOneOf<MatchCase, MatchDefault> label;
   Lex::OpenCurlyBraceTokenIndex token;
 };
 
@@ -1588,10 +1446,19 @@ struct DesignatorExpr {
   NodeIdOneOf<IdentifierNameNotBeforeSignature, SelfTypeName> name;
 };
 
+// `.Member` on the LHS of a rewrite requirement.
+struct RewriteDesignatorExpr {
+  static constexpr auto Kind = NodeKind::RewriteDesignatorExpr.Define(
+      {.category = NodeCategory::Expr, .child_count = 1});
+
+  Lex::PeriodTokenIndex token;
+  IdentifierNameNotBeforeSignatureId name;
+};
+
 struct RequirementEqual {
   static constexpr auto Kind = NodeKind::RequirementEqual.Define(
       {.category = NodeCategory::Requirement, .child_count = 2});
-  DesignatorExprId lhs;
+  RewriteDesignatorExprId lhs;
   Lex::EqualTokenIndex token;
   AnyExprId rhs;
 };
@@ -1638,20 +1505,17 @@ struct WhereExpr {
 using WhereAssignmentIntroducer =
     LeafNode<NodeKind::WhereAssignmentIntroducer, Lex::WhereTokenIndex>;
 
-struct WhereAssignmentOperator {
-  static constexpr auto Kind =
-      NodeKind::WhereAssignmentOperator.Define({.child_count = 2});
-  IdentifierNameNotBeforeSignatureId lhs;
-  Lex::EqualTokenIndex token;
-  AnyExprId rhs;
-};
+using WhereAssignmentOperator =
+    LeafNode<NodeKind::WhereAssignmentOperator, Lex::EqualTokenIndex>;
 
 struct WhereAssignmentDecl {
   static constexpr auto Kind = NodeKind::WhereAssignmentDecl.Define(
       {.category = NodeCategory::Decl,
        .bracketed_by = WhereAssignmentIntroducer::Kind});
   WhereAssignmentIntroducerId introducer;
+  IdentifierNameNotBeforeSignatureId lhs;
   WhereAssignmentOperatorId op;
+  AnyExprId rhs;
   Lex::SemiTokenIndex token;
 };
 
@@ -1856,47 +1720,6 @@ struct ClassDefinition {
        .bracketed_by = ClassDefinitionStart::Kind});
 
   ClassDefinitionStartId signature;
-  llvm::SmallVector<AnyDeclId> members;
-  Lex::CloseCurlyBraceTokenIndex token;
-};
-
-// `union` declarations and definitions
-// ------------------------------------
-
-// `union`
-using UnionIntroducer =
-    LeafNode<NodeKind::UnionIntroducer, Lex::UnionTokenIndex>;
-
-// A union signature `union U`. A sibling of `ClassSignature` rather than a
-// further parameter on it: the introducer member type and `bracketed_by` are
-// what distinguish the two.
-template <const NodeKind& KindT, typename TokenKind,
-          NodeCategory::RawEnumType Category>
-struct UnionSignature {
-  static constexpr auto Kind = KindT.Define(
-      {.category = Category, .bracketed_by = UnionIntroducer::Kind});
-
-  UnionIntroducerId introducer;
-  llvm::SmallVector<AnyModifierId> modifiers;
-  DeclName name;
-  TokenKind token;
-};
-
-// `union U;`
-using UnionDecl = UnionSignature<NodeKind::UnionDecl, Lex::SemiTokenIndex,
-                                 NodeCategory::Decl>;
-// `union U {`
-using UnionDefinitionStart =
-    UnionSignature<NodeKind::UnionDefinitionStart,
-                   Lex::OpenCurlyBraceTokenIndex, NodeCategory::None>;
-
-// `union U { ... }`
-struct UnionDefinition {
-  static constexpr auto Kind = NodeKind::UnionDefinition.Define(
-      {.category = NodeCategory::Decl,
-       .bracketed_by = UnionDefinitionStart::Kind});
-
-  UnionDefinitionStartId signature;
   llvm::SmallVector<AnyDeclId> members;
   Lex::CloseCurlyBraceTokenIndex token;
 };

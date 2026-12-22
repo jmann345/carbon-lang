@@ -39,7 +39,6 @@
 #include "toolchain/sem_ir/name_scope.h"
 #include "toolchain/sem_ir/named_constraint.h"
 #include "toolchain/sem_ir/observe.h"
-#include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/require_impls.h"
 #include "toolchain/sem_ir/singleton_insts.h"
 #include "toolchain/sem_ir/specific_interface.h"
@@ -67,7 +66,16 @@ namespace Carbon::SemIR {
 // should be used via a `SpliceBlock` inst. Otherwise, the region should be used
 // by branching to the entry block, and the last inst in the exit block will
 // likewise be a branch.
-struct ExprRegion {
+struct ExprRegion : public Printable<ExprRegion> {
+  auto Print(llvm::raw_ostream& out) const -> void {
+    out << "{ result_id: " << result_id << ", block_ids: {";
+    llvm::ListSeparator sep;
+    for (auto block_id : block_ids) {
+      out << sep << block_id;
+    }
+    out << "}}";
+  }
+
   llvm::SmallVector<InstBlockId> block_ids;
   InstId result_id;
 };
@@ -184,10 +192,6 @@ class File : public Printable<File> {
   auto cpp_overload_sets() const -> const CppOverloadSetStore& {
     return cpp_overload_sets_;
   }
-  auto overload_sets() -> OverloadSetStore& { return overload_sets_; }
-  auto overload_sets() const -> const OverloadSetStore& {
-    return overload_sets_;
-  }
   auto thunks() -> ThunkStore& { return thunks_; }
   auto thunks() const -> const ThunkStore& { return thunks_; }
   auto classes() -> ClassStore& { return classes_; }
@@ -263,6 +267,8 @@ class File : public Printable<File> {
   auto import_ir_insts() const -> const ImportIRInstStore& {
     return import_ir_insts_;
   }
+  auto import_refs() -> ImportRefStore& { return import_refs_; }
+  auto import_refs() const -> const ImportRefStore& { return import_refs_; }
   auto cpp_file() -> SemIR::CppFile* { return cpp_file_.get(); }
   auto cpp_file() const -> const SemIR::CppFile* { return cpp_file_.get(); }
   // TODO: We should be able to create the initial C++ AST before creating the
@@ -400,9 +406,6 @@ class File : public Printable<File> {
   // Storage for CppOverloadSet.
   CppOverloadSetStore cpp_overload_sets_;
 
-  // Storage for Carbon `overload fn` sets.
-  OverloadSetStore overload_sets_;
-
   // Storage for thunk info records.
   ThunkStore thunks_;
 
@@ -455,6 +458,9 @@ class File : public Printable<File> {
   // Related IR instructions. These are created for LocIds for instructions
   // that are import-related.
   ImportIRInstStore import_ir_insts_;
+
+  // `ImportRef` instructions, keyed by the `ImportIRInstId` they import.
+  ImportRefStore import_refs_;
 
   // The C++ file to use when looking up `Cpp` names. Null if there are no `Cpp`
   // imports.

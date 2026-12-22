@@ -460,7 +460,7 @@ static auto IsImported(Context& context, ImportKey key) -> bool {
 
 // If `decl` already mapped to an instruction, returns that instruction.
 // Otherwise returns `None`.
-auto LookupClangDeclInstId(Context& context, SemIR::ClangDeclKey key)
+static auto LookupClangDeclInstId(Context& context, SemIR::ClangDeclKey key)
     -> SemIR::InstId {
   const auto& clang_decls = context.clang_decls();
   if (auto context_clang_decl_id = clang_decls.LookupId(key);
@@ -468,9 +468,13 @@ auto LookupClangDeclInstId(Context& context, SemIR::ClangDeclKey key)
     const auto& clang_decl = clang_decls.Get(context_clang_decl_id);
     if (clang_decl.var_storage_inst_id.has_value()) {
       return clang_decl.var_storage_inst_id;
-    } else {
-      return clang_decls.Get(context_clang_decl_id).inst_id;
     }
+    if (auto const_id = SemIR::GetClassSpecializationConstantId(
+            context.sem_ir(), clang_decl);
+        const_id.has_value()) {
+      return context.constant_values().GetInstId(const_id);
+    }
+    return clang_decl.inst_id;
   }
   return SemIR::InstId::None;
 }
@@ -580,7 +584,8 @@ static auto BuildClassDecl(Context& context,
        .is_extern = false,
        .extern_library_id = SemIR::LibraryNameId::None,
        .non_owning_decl_id = SemIR::InstId::None,
-       .first_owning_decl_id = class_decl_id},
+       .first_owning_decl_id = class_decl_id,
+       .return_specifier_node_id = Parse::NodeId::None},
       {// `.self_type_id` depends on the ClassType, so is set below.
        .self_type_id = SemIR::TypeId::None,
        // TODO: Support Dynamic classes.
@@ -968,17 +973,6 @@ static auto BuildClassDefinition(Context& context,
 
   class_info.inheritance_kind = GetInheritanceKind(clang_def);
 
-  // An imported C++ union is a Carbon union (docs/design/unions.md, "Importing
-  // C++ unions"): the flag routes a struct literal to the designated
-  // single-field initialization of `ConvertStructToUnion` (only for a C++
-  // aggregate; see `IsImportedCppAggregate`). Its copy stays on the C++
-  // copy-constructor path (`LookupCppImpl`), so Clang's deletions for a union
-  // with a non-trivial member are preserved. The flag is set here, on
-  // definition import only: a forward-declared-only imported union keeps
-  // `is_union == false` (its `SemIR::Class` never reaches this function), and a
-  // future class-versus-union redeclaration check must account for that.
-  class_info.is_union = clang_def->isUnion();
-
   class_info.is_dynamic = clang_def->isDynamicClass();
 
   // Compute the class's object representation.
@@ -997,36 +991,22 @@ static auto BuildClassDefinition(Context& context,
     auto& vtable_context = *cast<clang::ItaniumVTableContext>(
         context.ast_context().getVTableContext());
     const auto& vtable_layout = vtable_context.getVTableLayout(clang_def);
-    // Number the slots as the Itanium ABI does: one per entry of the primary
-    // vtable from its address point to its end. Destructor and unused entries
-    // are holes, so that a virtual function a Carbon class adds gets the index
-    // Clang gives it.
-    auto address_point = vtable_layout.getAddressPoint(
-        clang::BaseSubobject(clang_def, clang::CharUnits::Zero()));
-    CARBON_CHECK(address_point.VTableIndex == 0);
-    auto slots = vtable_layout.vtable_components()
-                     .slice(vtable_layout.getVTableOffset(0),
-                            vtable_layout.getVTableSize(0))
-                     .drop_front(address_point.AddressPointIndex);
-    vtable.reserve(slots.size());
-    for (const auto& vtable_component : slots) {
+    auto vtable_components = vtable_layout.vtable_components();
+    vtable.reserve(vtable_components.size());
+    for (const auto& vtable_component : vtable_components) {
       if (vtable_component.getKind() !=
           clang::VTableComponent::CK_FunctionPointer) {
-        vtable.push_back(SemIR::InstId::None);
         continue;
       }
       const auto* method_decl = vtable_component.getFunctionDecl();
-      // An override whose return type needs adjusting also fills the slot of
-      // the function it overrides, through a thunk. Keep each function only at
-      // its own slot.
-      if (vtable_context.getMethodVTableIndex(method_decl) != vtable.size()) {
-        vtable.push_back(SemIR::InstId::None);
-        continue;
+      auto virtual_index = vtable_context.getMethodVTableIndex(method_decl);
+      if (virtual_index >= vtable.size()) {
+        vtable.resize(virtual_index + 1, SemIR::InstId::None);
       }
-      vtable.push_back(ImportCppFunctionDecl(
+      vtable[virtual_index] = ImportCppFunctionDecl(
           context, SemIR::LocId(import_ir_inst_id),
           const_cast<clang::CXXMethodDecl*>(method_decl),
-          MakeVirtualFunctionSignature(context, method_decl)));
+          MakeVirtualFunctionSignature(context, method_decl));
     }
     auto vtable_id = context.vtables().Add(
         {{.class_id = class_id,
@@ -1327,59 +1307,14 @@ static auto MapBuiltinType(Context& context, SemIR::LocId loc_id,
   return TypeExpr::None;
 }
 
-// Returns whether the type `element_type_inst_id` satisfies the bound of
-// `Core.Slice`'s element parameter (`T: Copy & Destroy`, slice.carbon), without
-// diagnosing the bound. (Finding the witness for a C++ element may still
-// require a complete type and diagnose that, as any `Copy` lookup does.) The
-// bound is read from `Slice`'s own generic binding so that it cannot drift
-// from the prelude. An element that fails it -- a Carbon class with no `Copy`
-// impl, say -- leaves `std::span<T>` an ordinary class import rather than
-// diagnosing at the header's `span` declaration; a C++ element whose copy
-// constructor is deleted does NOT fail it (the deleted decl is imported as the
-// `Copy` witness), so such a `std::span<T>` maps to a `Core.Slice(T)` whose
-// element copies fail at the use site.
-static auto SliceElementSatisfiesBound(Context& context, SemIR::LocId loc_id,
-                                       SemIR::InstId element_type_inst_id)
-    -> bool {
-  auto slice_inst_id = LookupNameInCore(context, loc_id, CoreIdentifier::Slice);
-  auto generic_class_type =
-      context.types().TryGetAs<SemIR::ParameterizedClassType>(
-          context.insts().Get(slice_inst_id).type_id());
-  if (!generic_class_type) {
-    return false;
-  }
-  const auto& generic = context.generics().Get(
-      context.classes().Get(generic_class_type->class_id).generic_id);
-  auto bindings = context.inst_blocks().GetOrEmpty(generic.bindings_id);
-  if (bindings.size() != 1) {
-    return false;
-  }
-  auto bound_type_id = context.insts().Get(bindings[0]).type_id();
-  return TryConvertToValueOfType(context, loc_id, element_type_inst_id,
-                                 bound_type_id) != SemIR::ErrorInst::InstId;
-}
-
-// Returns the type `Core.Slice(T)`, where `T` is described by
-// `element_type_inst_id`. The shape of `MakeOptionalType` below.
-static auto MakeSliceType(Context& context, SemIR::LocId loc_id,
-                          SemIR::InstId element_type_inst_id) -> TypeExpr {
-  auto fn_inst_id = LookupNameInCore(context, loc_id, CoreIdentifier::Slice);
-  auto call_id =
-      PerformCall(context, loc_id, fn_inst_id, {element_type_inst_id});
-  return ExprAsType(context, loc_id, call_id);
-}
-
-// Determines whether `record_decl` is a C++ class with a non-wrapper custom
-// mapping into Carbon, and if so, returns the corresponding Carbon type.
-// Wrapper custom mappings such as `std::span<T>` are unwrapped iteratively by
-// `MapType` instead.
+// Determines whether record_decl is a C++ class that has a custom mapping into
+// Carbon, and if so, returns the corresponding Carbon type. Otherwise returns
+// None.
 static auto LookupCustomRecordType(Context& context,
                                    const clang::CXXRecordDecl* record_decl)
     -> TypeExpr {
-  auto mapping = GetCustomCppTypeMapping(record_decl);
-  switch (mapping.kind) {
+  switch (GetCustomCppTypeMapping(record_decl)) {
     case CustomCppTypeMapping::None:
-    case CustomCppTypeMapping::Span:
       return TypeExpr::None;
 
     case CustomCppTypeMapping::Str:
@@ -1387,46 +1322,6 @@ static auto LookupCustomRecordType(Context& context,
           context,
           AddImportIRInst(context.sem_ir(), record_decl->getLocation()));
   }
-}
-
-// Finishes mapping a dynamic-extent `std::span<T>` record once its element
-// type has been mapped. Maps to `Core.Slice(T')` when the element maps and
-// satisfies `Core.Slice`'s bound (`Copy & Destroy`); otherwise falls back to
-// importing the specialization as an ordinary class.
-static auto MapSpanType(Context& context, clang::CXXRecordDecl* record_decl,
-                        TypeExpr element) -> TypeExpr {
-  auto key = SemIR::ClangDeclKey(record_decl);
-  auto loc_id = AddImportIRInst(context.sem_ir(), record_decl->getLocation());
-  bool satisfies_bound =
-      element.inst_id.has_value() &&
-      SliceElementSatisfiesBound(context, loc_id, element.inst_id);
-  // Checking `SliceElementSatisfiesBound` may complete the element class and
-  // re-entrantly import this `std::span<T>` specialization (for example, a
-  // self-referential class holding a `std::span<Self>` field). Reuse that
-  // mapping rather than inserting a second distinct inst under the same key.
-  if (SemIR::InstId existing_inst_id = LookupClangDeclInstId(context, key);
-      existing_inst_id.has_value()) {
-    SemIR::TypeInstId record_type_inst_id =
-        context.types().GetAsTypeInstId(existing_inst_id);
-    return {
-        .inst_id = record_type_inst_id,
-        .type_id = context.types().GetTypeIdForTypeInstId(record_type_inst_id)};
-  }
-  if (satisfies_bound) {
-    auto slice_type = MakeSliceType(context, loc_id, element.inst_id);
-    if (slice_type.inst_id.has_value()) {
-      context.clang_decls().Add(
-          {.key = key, .inst_id = slice_type.inst_id, .is_imported = true});
-      return slice_type;
-    }
-  }
-
-  SemIR::InstId tag_inst_id = ImportTagDecl(context, record_decl);
-  SemIR::TypeInstId record_type_inst_id =
-      context.types().GetAsTypeInstId(tag_inst_id);
-  return {
-      .inst_id = record_type_inst_id,
-      .type_id = context.types().GetTypeIdForTypeInstId(record_type_inst_id)};
 }
 
 // Maps a C++ tag type (class, struct, union, enum) to a Carbon type.
@@ -1618,20 +1513,6 @@ static auto MapType(Context& context, SemIR::LocId loc_id, clang::QualType type)
       type = type.getNonReferenceType();
     } else if (const auto* array_type = type->getAsArrayTypeUnsafe()) {
       type = array_type->getElementType();
-    } else if (const auto* tag_type = type->getAs<clang::TagType>()) {
-      if (auto* record_decl =
-              dyn_cast<clang::CXXRecordDecl>(tag_type->getDecl());
-          record_decl &&
-          !LookupClangDeclInstId(context, SemIR::ClangDeclKey(record_decl))
-               .has_value()) {
-        auto mapping = GetCustomCppTypeMapping(record_decl);
-        if (mapping.kind == CustomCppTypeMapping::Span) {
-          type = mapping.element_type;
-          wrapper_types.push_back(orig_type);
-          continue;
-        }
-      }
-      break;
     } else {
       break;
     }
@@ -1641,20 +1522,9 @@ static auto MapType(Context& context, SemIR::LocId loc_id, clang::QualType type)
   auto mapped = MapNonWrapperType(context, loc_id, type);
 
   for (auto wrapper : llvm::reverse(wrapper_types)) {
-    if (mapped.type_id == SemIR::ErrorInst::TypeId) {
+    if (!mapped.inst_id.has_value() ||
+        mapped.type_id == SemIR::ErrorInst::TypeId) {
       break;
-    }
-
-    if (!wrapper.hasQualifiers() && !wrapper->isObjectPointerType() &&
-        !wrapper->isReferenceType() && !wrapper->getAsArrayTypeUnsafe()) {
-      auto* record_decl = cast<clang::CXXRecordDecl>(
-          wrapper->getAs<clang::TagType>()->getDecl());
-      mapped = MapSpanType(context, record_decl, mapped);
-      continue;
-    }
-
-    if (!mapped.inst_id.has_value()) {
-      continue;
     }
 
     if (wrapper.hasQualifiers()) {
@@ -2130,6 +2000,7 @@ static auto ImportFunction(Context& context, SemIR::LocId loc_id,
               .non_owning_decl_id = SemIR::InstId::None,
               // Set by `MakeFunctionDecl`.
               .first_owning_decl_id = SemIR::InstId::None,
+              .return_specifier_node_id = Parse::NodeId::None,
           },
           {
               .call_param_patterns_id =
@@ -2143,8 +2014,7 @@ static auto ImportFunction(Context& context, SemIR::LocId loc_id,
               .virtual_index = virtual_index,
               .evaluation_mode = evaluation_mode,
               .self_param_id = FindSelfPattern(
-                  context, function_params_insts->implicit_param_patterns_id,
-                  function_params_insts->param_patterns_id),
+                  context, function_params_insts->param_patterns_id),
           }});
   context.imports().push_back(decl_id);
   return decl_id;
@@ -2183,7 +2053,8 @@ static auto DefineAsThunkCall(Context& context, SemIR::LocId loc_id,
   auto thunk_function_id =
       context.insts().GetAs<SemIR::FunctionDecl>(*thunk_decl_id).function_id;
   auto& thunk_function = context.functions().Get(thunk_function_id);
-  thunk_function.SetCppThunk(function.first_owning_decl_id);
+  thunk_function.SetCppThunk(
+      context.thunks().Add({.callee_id = function.first_owning_decl_id}));
   function.SetHasCppThunk(*thunk_decl_id);
 }
 
@@ -2192,30 +2063,6 @@ static auto DefineAsThunkCall(Context& context, SemIR::LocId loc_id,
 // function signature. `signature.num_params` may be less than the number of
 // parameters that the C++ function has if default arguments are available for
 // the trailing parameters.
-auto NoteInCppThunk(DiagnosticBuilder& builder, SemIR::LocId loc_id) -> void {
-  CARBON_DIAGNOSTIC_LABEL(InCppThunk, Info,
-                          "in thunk for C++ function used here");
-  builder.Attach(loc_id, InCppThunk);
-}
-
-auto ImportCppThunkFunctionDecl(Context& context, SemIR::LocId loc_id,
-                                clang::FunctionDecl* thunk_clang_decl,
-                                SemIR::ClangDeclSignatureId signature_id)
-    -> std::optional<SemIR::FunctionId> {
-  // The same bare import `DefineAsThunkCall` gives the fenced thunk.
-  CppCalleeFunctionInfo thunk_callee_info(context, thunk_clang_decl,
-                                          signature_id);
-  auto thunk_decl_id = ImportFunction(context, loc_id, thunk_callee_info);
-  if (thunk_decl_id == std::nullopt) {
-    return std::nullopt;
-  }
-  context.clang_decls().Add({.key = SemIR::ClangDeclKey::ForFunctionDecl(
-                                 thunk_clang_decl, signature_id),
-                             .inst_id = *thunk_decl_id,
-                             .is_imported = true});
-  return context.insts().GetAs<SemIR::FunctionDecl>(*thunk_decl_id).function_id;
-}
-
 static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
                                clang::FunctionDecl* clang_decl,
                                SemIR::ClangDeclSignatureId signature_id)
@@ -2256,51 +2103,13 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
       context.insts().GetAs<SemIR::FunctionDecl>(*function_decl_id).function_id;
   SemIR::Function& imported_function = context.functions().Get(function_id);
   if (IsCppThunkRequired(context, callee_info)) {
-    Diagnostics::AnnotationScope annotate_diagnostics(
-        &context.emitter(),
-        [&](auto& builder) { NoteInCppThunk(builder, loc_id); });
+    Diagnostics::ContextScope diagnostic_context(
+        &context.emitter(), [&](auto& builder) {
+          CARBON_DIAGNOSTIC_LABEL(InCppThunk,
+                                  "in thunk for C++ function used here");
+          builder.Attach(loc_id, InCppThunk);
+        });
     DefineAsThunkCall(context, loc_id, callee_info, imported_function);
-    // A potentially-throwing callee must not fall back to an unfenced
-    // direct call
-    // (docs/design/error_handling.md#the-fenced-boundary-terminate-semantics),
-    // so a failed fence-thunk build is an error, not a fallback.
-    //
-    // Reachability: for a fence-only thunk (callee otherwise thunk-exempt),
-    // no reachable failure is known and this branch is defense-in-depth.
-    // `BuildCppThunk` fails only when `BuildThunkBody` (thunk.cpp) produces
-    // an invalid body, and each failure return there is excluded for
-    // fence-only shapes: constructors always need an ABI thunk (their
-    // effective return type is the class type, never a simple ABI type), the
-    // member-callee path builds its `MemberExpr` with an explicit public
-    // access pair, and otherwise the body is an argument-type-exact call
-    // (each thunk parameter type equals the callee's simple ABI parameter
-    // type per `GetThunkParameterType`), so Sema performs only identity
-    // conversions on a callee this import already accepted: unsupported
-    // parameter/object/return types failed `ImportFunction` above, variadic
-    // and template callees were rejected earlier in this function, and
-    // deleted callees are diagnosed during overload resolution before import
-    // (overload_resolution.cpp). Importing the thunk itself reuses those
-    // same already-accepted types. A callee that also needs an ABI thunk can
-    // still hit the pre-existing ABI-thunk build failures; those now surface
-    // here (previously a silent unthunked fallback). Concrete reachable
-    // shape (fail_fence_thunk_unbuildable.carbon): a by-value parameter of a
-    // class with deleted copy and move constructors — the thunk body
-    // forwards the parameter through a deref-of-pointer lvalue (ByValue) or
-    // an xvalue cast (ByVar), and either initialization needs a constructor
-    // the class deletes, while decl import checks only type mappability.
-    // Shapes attempted and excluded: non-simple return types (the placement
-    // `new (ret) T(call())` parens-init is guaranteed elision, no copy
-    // needed); member callees (explicit public `DeclAccessPair` bypasses
-    // access control); classes with a deleted move constructor but an
-    // explicitly defaulted/provided copy constructor (the ByValue lvalue
-    // copy still succeeds; note a user-declared move ctor deletes the
-    // IMPLICIT copy ctor, so this exclusion needs the copy ctor spelled).
-    if (!imported_function.cpp_thunk_decl_id().has_value() &&
-        IsCppThunkFenceRequired(context, clang_decl)) {
-      context.TODO(loc_id,
-                   "Unsupported: fenced thunk for potentially-throwing C++ "
-                   "function could not be built");
-    }
   } else {
     // Inform Clang that the function has been referenced. This will trigger
     // instantiation if needed.
@@ -2361,10 +2170,10 @@ auto ImportFunctionPointerInvoke(
     context.TODO(loc_id,
                  "invoking a C++ member function pointer is unsupported");
   }
-  Diagnostics::AnnotationScope annotate_diagnostics(
+  Diagnostics::ContextScope diagnostic_context(
       &context.emitter(), [&](auto& builder) {
         CARBON_DIAGNOSTIC_LABEL(
-            InCppFunctionPointerThunk, Info,
+            InCppFunctionPointerThunk,
             "in thunk for C++ function pointer type used here");
         builder.Attach(loc_id, InCppFunctionPointerThunk);
       });
@@ -2380,33 +2189,8 @@ auto ImportFunctionPointerInvoke(
     result.function_id = context.insts()
                              .GetAs<SemIR::FunctionDecl>(*function_decl_id)
                              .function_id;
-    auto& invoke_function = context.functions().Get(result.function_id);
-    DefineAsThunkCall(context, loc_id, callee_info, invoke_function);
-    // The pointer's `__invoke` is fenced through its thunk
-    // (`CreateThunkFunctionDecl`'s `noexcept` spec and `BuildThunkBody`'s
-    // boundary wrap key on `callee_info.function_type`, with no declaration).
-    // Lowering calls the pointer DIRECTLY when the thunk is absent
-    // (lower/handle_call.cpp, `CppFunctionPointerThunk`), which for a
-    // potentially-throwing pointer type would be the unfenced call the design
-    // forbids — so, as for a declared callee, a failed fence-thunk build is
-    // an error, never a fallback. The error is the TODO itself: nothing is
-    // lowered after it, so the imported `__invoke` is kept rather than
-    // replaced by `ErrorInst`, and the call site's own diagnosis of the
-    // shape that made the thunk unbuildable still runs (upstream's
-    // `IncompleteTypeInFunctionReturnType` for a pointer returning an
-    // incomplete class, function_ptr.carbon `fail_use_forward_decl`;
-    // `CallArgCountMismatch` after the member-pointer TODO above,
-    // method_ptr.carbon `fail_todo_call_method_ptr`). Both shapes fail
-    // upstream's thunk build the same way (the same Clang error is in its
-    // goldens), so no fenced thunk is lost here; the TODO only replaces
-    // upstream's silent fallback.
-    if (!invoke_function.cpp_thunk_decl_id().has_value() &&
-        IsCppThunkFenceRequired(context, callee_info.function_type,
-                                /*decl_or_null=*/nullptr)) {
-      context.TODO(loc_id,
-                   "Unsupported: fenced thunk for potentially-throwing C++ "
-                   "function pointer could not be built");
-    }
+    DefineAsThunkCall(context, loc_id, callee_info,
+                      context.functions().Get(result.function_id));
   }
   context.clang_function_pointer_types().Update(clang_type_id, result);
   return result;
@@ -2497,12 +2281,7 @@ static auto AddUnimportedDependencies(Context& context, ImportKey key,
         AddUnimportedDependenciesForFunctionType(
             context, clang_function_decl->getType(), num_params, worklist);
       } else if (auto* type_decl = dyn_cast<clang::TypeDecl>(clang_decl)) {
-        if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(clang_decl)) {
-          auto mapping = GetCustomCppTypeMapping(record_decl);
-          if (mapping.kind == CustomCppTypeMapping::Span) {
-            PushType(context, mapping.element_type, worklist);
-          }
-        } else if (!isa<clang::TagDecl>(clang_decl)) {
+        if (!isa<clang::TagDecl>(clang_decl)) {
           PushType(context,
                    type_decl->getASTContext().getTypeDeclType(type_decl),
                    worklist);
@@ -2820,16 +2599,6 @@ static auto LookupBuiltinName(Context& context, SemIR::LocId loc_id,
       return GetOrAddInst<SemIR::UninitializedValue>(
           context, SemIR::LocId::None, {.type_id = type_id});
     }
-    if (*name == "Exception") {
-      // `Cpp.Exception` is the synthesized, file-less representation of a
-      // caught C++ exception (docs/design/error_handling.md,
-      // "`Cpp.Exception`"): the prelude class `Core.CppCompat.Exception`, an
-      // adapter over the Itanium primary exception object pointer.
-      // `ImportNameFromCpp` reserves this name before Clang lookup, so a
-      // header's own `Exception` never reaches here.
-      return MakeCppCompatType(context, loc_id, CoreIdentifier::Exception)
-          .inst_id;
-    }
     return SemIR::InstId::None;
   }
 
@@ -3008,11 +2777,10 @@ auto GetClangIdentifierInfo(Context& context, SemIR::NameId name_id)
 auto ImportNameFromCpp(Context& context, SemIR::LocId loc_id,
                        SemIR::NameScopeId scope_id, SemIR::NameId name_id)
     -> SemIR::ScopeLookupResult {
-  Diagnostics::AnnotationScope annotate_diagnostics(
+  Diagnostics::ContextScope diagnostic_context(
       &context.emitter(), [&](auto& builder) {
-        CARBON_DIAGNOSTIC_LABEL(InCppNameLookup, Info,
-                                "in `Cpp` name lookup for `{0}`",
-                                SemIR::NameId);
+        CARBON_DIAGNOSTIC_LABEL(
+            InCppNameLookup, "in `Cpp` name lookup for `{0}`", SemIR::NameId);
         builder.Attach(loc_id, InCppNameLookup, name_id);
       });
   if (IsIncompleteClass(context, scope_id)) {
@@ -3023,30 +2791,6 @@ auto ImportNameFromCpp(Context& context, SemIR::LocId loc_id,
       GetClangIdentifierInfo(context, name_id);
   if (!identifier_info) {
     return SemIR::ScopeLookupResult::MakeNotFound();
-  }
-
-  // `Exception` is a compiler-reserved name at the top level of the `Cpp`
-  // package (docs/design/error_handling.md, "`Cpp.Exception`"): the built-in
-  // type is imported unconditionally, BEFORE the macro and Clang lookups
-  // below, so a header's global `struct Exception` or `#define Exception`
-  // cannot shadow it. The colliding C++ entity is then unreachable under this
-  // name, which is reported as a warning at the use; the interop workaround
-  // is a C++-side alias in bridge code. No other builtin name needs this:
-  // `long`, `nullptr` and friends cannot be declared by a header.
-  if (IsTopCppScope(context, scope_id) &&
-      context.names().GetAsStringIfIdentifier(name_id) == "Exception") {
-    auto result =
-        ImportBuiltinNameIntoScope(context, loc_id, scope_id, name_id);
-    if (LookupMacro(context, scope_id, identifier_info) ||
-        ClangLookupName(context, scope_id, identifier_info)) {
-      CARBON_DIAGNOSTIC(
-          CppReservedNameShadowed, Warning,
-          "C++ entity `Exception` declared at global scope is not reachable "
-          "as `Cpp.Exception`, which names the Carbon built-in type; name it "
-          "through a C++-side alias in bridge code");
-      context.emitter().Emit(loc_id, CppReservedNameShadowed);
-    }
-    return result;
   }
 
   if (clang::MacroInfo* macro_info =
@@ -3086,22 +2830,6 @@ auto ImportNameFromCpp(Context& context, SemIR::LocId loc_id,
   if (IsDeclInjectedClassName(context, scope_id, name_id,
                               lookup->getFoundDecl())) {
     return ImportConstructorsIntoScope(context, loc_id, scope_id, name_id);
-  }
-  // A field is imported when its class is completed. Completing a class
-  // completes the classes of its non-virtual bases, but not of its virtual
-  // bases, which import leaves out of the layout, so complete the class of a
-  // field found by name before importing the field.
-  if (isa<clang::FieldDecl, clang::IndirectFieldDecl>(lookup->getFoundDecl())) {
-    if (auto* record_decl = dyn_cast<clang::RecordDecl>(
-            lookup->getFoundDecl()->getDeclContext())) {
-      auto record_type_id =
-          ImportCppType(context, loc_id,
-                        context.ast_context().getCanonicalTagType(record_decl))
-              .type_id;
-      if (record_type_id.has_value()) {
-        TryToCompleteType(context, record_type_id, loc_id);
-      }
-    }
   }
   auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(lookup->getFoundDecl());
   return ImportNameDeclIntoScope(context, loc_id, scope_id, name_id, key,
@@ -3158,50 +2886,6 @@ auto GetAsClangVarDecl(Context& context, SemIR::InstId inst_id)
   }
 
   return nullptr;
-}
-
-// Returns the Clang declaration of `class_info` when it is a class, struct or
-// union imported from C++, and null otherwise. An imported C++ enum is also a
-// class in a C++ scope, and its declaration is not a record.
-static auto GetImportedCppRecordDecl(Context& context,
-                                     const SemIR::Class& class_info)
-    -> clang::CXXRecordDecl* {
-  if (!class_info.scope_id.has_value() ||
-      !context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
-    return nullptr;
-  }
-  // An imported class maps its first declaration to the Clang declaration
-  // (`ImportTagDecl`), which need not be the definition.
-  const auto* clang_decl =
-      context.clang_decls().Lookup(class_info.first_decl_id());
-  if (!clang_decl) {
-    return nullptr;
-  }
-  return dyn_cast<clang::CXXRecordDecl>(clang_decl->decl());
-}
-
-auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
-    -> bool {
-  auto* record_decl = GetImportedCppRecordDecl(context, class_info);
-  if (!record_decl) {
-    return false;
-  }
-  auto* record_def = record_decl->getDefinition();
-  return record_def && record_def->isAggregate();
-}
-
-auto IsImportedCppRecord(Context& context, SemIR::TypeId type_id) -> bool {
-  return GetImportedCppRecordDecl(context, type_id) != nullptr;
-}
-
-auto GetImportedCppRecordDecl(Context& context, SemIR::TypeId type_id)
-    -> clang::CXXRecordDecl* {
-  auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
-  if (!class_type) {
-    return nullptr;
-  }
-  return GetImportedCppRecordDecl(context,
-                                  context.classes().Get(class_type->class_id));
 }
 
 }  // namespace Carbon::Check

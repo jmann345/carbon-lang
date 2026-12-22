@@ -744,6 +744,7 @@ parameters. This checking proceeds as follows:
 -   Argument deduction is performed by comparing the declared parameter types
     against the actual argument types and deducing values for implicit arguments
     that make the types equal.
+
 -   Then, for each binding in the explicit parameter list in turn, all argument
     values that have been deduced are substituted into the parameter.
 
@@ -879,11 +880,6 @@ Other designs build upon basic function syntax to add advanced features:
     deduced parameters and compile-time parameters.
 -   [Member functions](classes.md#member-functions) adds support for methods and
     non-instance member functions.
--   [Function overloading](functions_overloading.md) adds support for marked,
-    closed overload sets (`overload fn`) resolved by declaration-order
-    first-match, including how overloaded members compose with
-    [redeclaration matching](#redeclaration-matching) (fork amendment
-    2026-09-27).
 
 ## Alternatives considered
 

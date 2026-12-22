@@ -4,7 +4,6 @@
 
 #include "toolchain/sem_ir/clang_decl.h"
 
-#include "clang/AST/Decl.h"
 #include "clang/AST/DeclBase.h"
 #include "clang/AST/TextNodeDumper.h"
 #include "common/hashtable_key_context.h"

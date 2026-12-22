@@ -284,13 +284,9 @@ auto WrapInstForSpecific(Context& context, SemIR::LocId loc_id,
       (context.constant_values().Get(inst_id).is_symbolic() ||
        context.insts().Get(inst_id).type_id().is_symbolic())) {
     if (context.constant_values().Get(inst_id).is_constant()) {
-      auto target_id = inst_id;
       inst_id = AddInst<SemIR::SpecificConstant>(
           context, loc_id,
           {.type_id = type_id, .inst_id = inst_id, .specific_id = specific_id});
-      // An alias of a C++ template-dependent member is checked again in each
-      // specific.
-      AddAliasUseCheckToCurrentGeneric(context, loc_id, target_id, inst_id);
     } else {
       inst_id = AddInst<SemIR::SpecificInst>(
           context, loc_id,

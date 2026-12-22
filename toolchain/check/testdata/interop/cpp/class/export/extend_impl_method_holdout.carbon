@@ -125,6 +125,13 @@ class Val {
 }
 inline Cpp '''
 int UseGet(Carbon::Val v) { return v.Get(); }
+// CHECK:STDERR:        ╭─┤ fail_assoc_constant.carbon:[[@LINE+7]]:24
+// CHECK:STDERR: ->     │ using U = Carbon::Val::T;
+// CHECK:STDERR:        ·           ────────────╴╻
+// CHECK:STDERR:        ·                        ┗━━┫ error: no type named 'T' in 'Carbon::Main::Val'
+// CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 using U = Carbon::Val::T;
 ''';
 
@@ -134,6 +141,14 @@ import Cpp;
 interface HasGet { fn Get(self: Self) -> i32; }
 class Val {
   var v: i32;
+  // CHECK:STDERR:        ╭─┤ fail_bad_return_type.carbon:[[@LINE+8]]:49
+  // CHECK:STDERR: ->     │   extend impl as HasGet { fn Get(self: Self) -> Undeclared { return self.v; } }
+  // CHECK:STDERR:        ·                                                 ┳━━━━━━━━━
+  // CHECK:STDERR:        ·                                                 ┗━━┫ error: name `Undeclared`
+  // CHECK:STDERR:        ·                                                    ┃        not found
+  // CHECK:STDERR:        ·                                                    ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   extend impl as HasGet { fn Get(self: Self) -> Undeclared { return self.v; } }
 }
 inline Cpp '''

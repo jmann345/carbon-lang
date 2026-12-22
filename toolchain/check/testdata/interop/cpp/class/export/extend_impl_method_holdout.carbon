@@ -101,3 +101,41 @@ fn Run() -> i32 {
   var d: Derived = {.base = {.b = 1}, .d = 2};
   return d.Get();
 }
+
+// --- cpp_derived_class.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+interface HasGet { fn Get(self: Self) -> i32; }
+base class Val {
+  var v: i32;
+  extend impl as HasGet { fn Get(self: Self) -> i32 { return self.v; } }
+}
+inline Cpp '''
+struct D : Carbon::Val { int Twice() const { return Get() * 2; } };
+int UseD(const D& d) { return d.Get() + d.Twice(); }
+''';
+
+// --- fail_assoc_constant.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+interface Z { let T: type; fn Get(self: Self) -> i32; }
+class Val {
+  var v: i32;
+  extend impl as Z where .T = i32 { fn Get(self: Self) -> i32 { return self.v; } }
+}
+inline Cpp '''
+int UseGet(Carbon::Val v) { return v.Get(); }
+using U = Carbon::Val::T;
+''';
+
+// --- fail_bad_return_type.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+interface HasGet { fn Get(self: Self) -> i32; }
+class Val {
+  var v: i32;
+  extend impl as HasGet { fn Get(self: Self) -> Undeclared { return self.v; } }
+}
+inline Cpp '''
+int UseGet(Carbon::Val v) { return v.Get(); }
+''';

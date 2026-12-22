@@ -755,8 +755,8 @@ deliberations are archived in git history at commit `cb7821735`.
     with a separately declared impl, as in Carbon); `alias G = HasGet.Get;`
     is not exported.
 -   A separately declared impl (`impl Val as HasGet`) adds no member, as in
-    Carbon, so `interop/cpp_concept_export_predicate.carbon`, which uses
-    one, still waits. When a base class extends the impl, a derived class's
+    Carbon; `interop/cpp_concept_export_predicate.carbon` uses an
+    `extend impl` and runs. When a base class extends the impl, a derived class's
     own separately declared impl is exported as the derived class's member,
     because Carbon's `d.Get()` also does impl lookup on the derived class; a
     derived class with no impl of its own reaches the base's member through

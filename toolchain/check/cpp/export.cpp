@@ -2567,9 +2567,9 @@ static auto GetClassDefiningIR(Context& context, const SemIR::Class& class_info)
 // is only declared so far, or the entry is not a function. A member that the
 // impl takes from the interface's `default fn` is skipped too: a thunk cannot
 // yet call it with its own specific.
-static auto GetImplMemberFunction(Context& context, SemIR::InstId witness_id,
-                                  const SemIR::Interface& interface,
-                                  SemIR::ElementIndex index)
+static auto TryGetImplMemberFunction(Context& context, SemIR::InstId witness_id,
+                                     const SemIR::Interface& interface,
+                                     SemIR::ElementIndex index)
     -> std::optional<SemIR::FunctionType> {
   LoadImportRef(context, witness_id);
   // An imported impl's witness can be an error.
@@ -2732,8 +2732,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     if (!assoc_entity) {
       continue;
     }
-    auto fn_type = GetImplMemberFunction(context, impl.witness_id, interface,
-                                         assoc_entity->index);
+    auto fn_type = TryGetImplMemberFunction(context, impl.witness_id, interface,
+                                            assoc_entity->index);
     if (!fn_type) {
       continue;
     }
@@ -3177,7 +3177,7 @@ auto ExportExtendedImplMemberToCpp(Context& context,
       context.inst_blocks().Get(witnesses.inst_block_id()).size() != 1) {
     return nullptr;
   }
-  auto fn_type = GetImplMemberFunction(
+  auto fn_type = TryGetImplMemberFunction(
       context, context.inst_blocks().Get(witnesses.inst_block_id()).front(),
       context.interfaces().Get(assoc_type.interface_id), assoc_entity.index);
   if (!fn_type || fn_type->specific_id.has_value()) {

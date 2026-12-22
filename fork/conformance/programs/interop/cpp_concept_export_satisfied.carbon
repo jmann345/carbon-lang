@@ -16,8 +16,9 @@
 // of two overloads of `Score`: a class with `impl ... as HasGet` scores 1, and
 // a class without one or a C++ `int` scores 0. An alias of `HasGet & HasSet`
 // is satisfied only by a class that implements both.
-// Calling an interface method such as `t.Get()` from C++ is not exported yet,
-// which `interop/cpp_concept_export_predicate.carbon` still waits on.
+// C++ can call `t.Get()` only for an `extend impl`
+// (`interop/cpp_concept_export_predicate.carbon`); these classes use separately
+// declared impls, so C++ only tests the concept here.
 
 import Core library "io";
 import Cpp;

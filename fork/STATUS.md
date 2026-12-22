@@ -34,7 +34,7 @@ Last updated: 2026-12-22
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 186 `dev/cpp-export-extend-impl-members` | Let C++ call the methods of an interface that a Carbon class extends (`extend impl`) as members of the class (PR 86's fourth slice) | Design Gate pending |
+| PR 188 `dev/cpp-export-extend-impl-members` | Let C++ call the methods of an interface that a Carbon class extends (`extend impl`) as members of the class (PR 86's fourth slice) | Design Gate pending |
 
 Landed from 2026-12-15 to 2026-12-22: PRs 105 to 115, 118 to 149, 151 to 161,
 and 165 to 178 (merge commits in `git log --first-parent trunk`). The 14 pull

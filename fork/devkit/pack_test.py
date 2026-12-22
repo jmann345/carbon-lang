@@ -200,9 +200,11 @@ class PackTest(unittest.TestCase):
 
     def test_contents_can_be_used(self) -> None:
         self.packed()
-        with tarfile.open(self.target) as tar:
-            tar.extractall(self.root / "kit", filter="data")
         kit = self.root / "kit"
+        kit.mkdir()
+        # Not `tarfile`: the `data` filter of Python 3.10 refuses valid links.
+        command = ["tar", "-xzf", self.target, "-C", kit]
+        subprocess.run(command, check=True)
         self.assertEqual((kit / "llvm/bin/clang").read_text(), "bin/clang")
         # The tools run what the session links.
         (kit / "root" / pack.BUSYBOX).write_text("built by the session")

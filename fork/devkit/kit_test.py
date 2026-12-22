@@ -64,9 +64,9 @@ def write(file: Path, text: str) -> Path:
     return file
 
 
-def compile_step(name: str) -> dict[str, Any]:
-    source = f"toolchain/base/{name}.cpp"
-    out = f"{BASE}/{name}.pic.o"
+def compile_step(name: str, at: str = "toolchain/base") -> dict[str, Any]:
+    source = f"{at}/{name}.cpp"
+    out = f"{pack.BIN}/{at}/_objs/{name}.pic.o"
     args = [f"{LLVM}/bin/clang", "-c", source, "-o", out]
     return {"out": out, "args": args, "source": source, "objects": []}
 
@@ -89,6 +89,7 @@ class KitTest(unittest.TestCase):
         self.edit("toolchain/base/b.cpp", "// b\n")
         self.edit("toolchain/base/runtimes.cpp", info)
         self.edit("toolchain/base/0_stamp.cpp", "// stamp\n")
+        self.edit("testing/base/helper.cpp", "// helper\n")
         self.edit("toolchain/check/testdata/one.carbon", "")
         self.edit("toolchain/install/include/carbon/expected.h", "")
         self.edit("core/prelude.carbon", "")
@@ -118,7 +119,7 @@ class KitTest(unittest.TestCase):
         text = 'names[] = {\n    "core/prelude.carbon",\n};\n'
         write(place / "root" / kit.RUNTIMES, text)
         write(generated / kit.RUNTIMES, text)
-        for name in ("toolchain", "core"):
+        for name in ("toolchain", "core", "testing"):
             (generated / name).symlink_to(self.repo / name)
         # The build's version stamp, which Bazel compiles with other flags.
         stamp = compile_step("0_stamp")
@@ -134,8 +135,13 @@ class KitTest(unittest.TestCase):
         for step in steps:
             step["signature"] = signatures.of(step)
             write(place / "root" / step["out"], f"kit {step['source']}\n")
-        objects = [s["out"] for s in steps]
-        for goal in (pack.BUSYBOX, pack.FILE_TEST):
+        helper = compile_step("helper", "testing/base")
+        helper["signature"] = signatures.of(helper)
+        steps.append(helper)
+        write(place / "root" / helper["out"], "kit testing/base/helper.cpp\n")
+        every = [s["out"] for s in steps]
+        links = {pack.BUSYBOX: every[:-1], pack.FILE_TEST: every}
+        for goal, objects in links.items():
             args = [f"{LLVM}/bin/clang", "-o", goal, *objects]
             link = {"out": goal, "args": args, "source": "", "objects": objects}
             steps.append(link)
@@ -158,14 +164,14 @@ class KitTest(unittest.TestCase):
         write(place / "root" / kit.TEST_LIST, text)
         return place
 
-    def build(self) -> tuple[list[str], str]:
+    def build(self, goal: str = pack.BUSYBOX) -> tuple[list[str], str]:
         """Build in a new process's stead; return what was compiled and what
         was printed besides."""
         printed = io.StringIO()
         with contextlib.redirect_stderr(printed):
             workspace = kit.Workspace(self.repo, self.kit)
-            workspace.build(pack.BUSYBOX)
-        self.binary = (workspace.exec / pack.BUSYBOX).read_text("utf-8")
+            workspace.build(goal)
+        self.binary = (workspace.exec / goal).read_text("utf-8")
         self.exec = workspace.exec
         lines = printed.getvalue().splitlines()
         compiled = [
@@ -211,6 +217,16 @@ class KitTest(unittest.TestCase):
         self.assertNotIn("base/b", self.binary)
         self.edit("toolchain/other/d.cpp", "")
         self.assertIn("not compiled: toolchain/other/d.cpp", self.build()[1])
+
+    def test_new_file_is_linked_where_its_neighbours_are(self) -> None:
+        self.edit("toolchain/base/c.cpp", "// new c\n")
+        self.edit("testing/base/more.cpp", "// for tests\n")
+        # `carbon` has none of the libraries that a file for tests needs.
+        self.assertEqual(self.build(), (["c.cpp"], ""))
+        self.assertNotIn("// for tests", self.binary)
+        self.assertEqual(self.build(pack.FILE_TEST), (["more.cpp"], ""))
+        self.assertIn("// for tests", self.binary)
+        self.assertIn("// new c", self.binary)
 
     def test_failed_compile_is_not_kept(self) -> None:
         self.edit("toolchain/base/b.cpp", "syntax error\n")
@@ -313,9 +329,10 @@ class KitTest(unittest.TestCase):
             time.sleep(0.05)
             raise KeyboardInterrupt
 
-        with mock.patch.object(kit.Workspace, "run", stopped):
-            with self.assertRaises(KeyboardInterrupt):
-                self.build()
+        with mock.patch.object(os, "cpu_count", lambda: 4):
+            with mock.patch.object(kit.Workspace, "run", stopped):
+                with self.assertRaises(KeyboardInterrupt):
+                    self.build()
         self.assertLess(len(started), 40)
 
     def test_edit_during_a_compile(self) -> None:
@@ -334,6 +351,25 @@ class KitTest(unittest.TestCase):
         self.assertEqual(self.build(), (["b.cpp"], ""))
         self.assertNotIn("second", self.binary)
 
+    def test_edit_before_a_compile(self) -> None:
+        for name in ("a", "b", "c"):
+            text = '#include "toolchain/base/a.h"\n// changed\n'
+            self.edit(f"toolchain/base/{name}.cpp", text)
+        started = []
+
+        def edited(_: kit.Workspace, step: pack.Step) -> str:
+            started.append(step["source"])
+            self.edit("toolchain/base/a.h", "// changed\n")
+            return ""
+
+        # What was not compiled yet would be thrown away.
+        with mock.patch.object(os, "cpu_count", lambda: 1):
+            with mock.patch.object(kit.Workspace, "run", edited):
+                with self.assertRaisesRegex(SystemExit, "3 step"):
+                    self.build()
+        self.assertEqual(len(started), 1)
+        self.assertEqual(self.build(), (["a.cpp", "b.cpp", "c.cpp"], ""))
+
     def test_a_step_holds_the_lock(self) -> None:
         with (self.root / "lock").open("w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
@@ -351,6 +387,20 @@ class KitTest(unittest.TestCase):
                 fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
             thread.join()
             fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_main_gives_its_steps_the_lock(self) -> None:
+        self.edit("toolchain/base/b.cpp", "// changed\n")
+        held = []
+
+        def run(workspace: kit.Workspace, _: pack.Step) -> str:
+            held.append(os.path.samestat(os.fstat(workspace.lock), lock.stat()))
+            return "stop here"
+
+        lock = self.root / "cache/lock"
+        with mock.patch.object(kit.Workspace, "run", run):
+            with self.assertRaises(SystemExit):
+                self.call_main("build")
+        self.assertEqual(held, [True])
 
     def test_two_checkouts_have_two_workspaces(self) -> None:
         self.build()

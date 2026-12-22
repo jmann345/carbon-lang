@@ -215,6 +215,8 @@ class PackTest(unittest.TestCase):
         self.assertLessEqual({*pack.TARGETS, *pack.DATA}, set(build))
         # CI's settings leave files in the remote cache.
         self.assertIn("--remote_download_outputs=all", build)
+        # Like the gate's other builds, for a download that fails.
+        self.assertIn("--attempts=3", build)
         # `CppLinkstampCompile` is one of the build's own steps.
         (query,) = (c for c in calls if c.startswith("aquery"))
         self.assertIn("CppCompile|CppLink.*", query)
@@ -321,6 +323,8 @@ class PackTest(unittest.TestCase):
             "toolchain/base/info.tpl.h",
             "common/version.tmpl.cpp",
             "toolchain/runtimes/configure.py",
+            "toolchain/install/bazel/toolchain.txt",
+            "toolchain/install/carbon_install.txt",
         ):
             self.write(path, "changed")
             after, _ = self.packed()

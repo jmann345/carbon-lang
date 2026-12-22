@@ -236,7 +236,8 @@ class Workspace:
             and not re.search(r"_(test|fuzzer|benchmark)\.cpp$", f)
             and (self.exec / f).exists()
         ]
-        added = []
+        # By output, the objects of the files in the same directory.
+        added: dict[str, set[str]] = {}
         for file in new:
             near = [
                 s
@@ -257,14 +258,16 @@ class Workspace:
             ]
             out = f"{stem}.pic.o"
             steps[out] = {"out": out, "source": file, "args": args}
-            added.append(out)
+            added[out] = {s["out"] for s in near}
         for step in steps.values():
             if not step["source"]:
-                args = [a for a in step["args"] if a not in gone]
-                step["args"] = [*args, *added]
-                step["objects"] = [
-                    o for o in [*step["objects"], *added] if o not in gone
-                ]
+                # `carbon` cannot link what is in `testing/`: a new file goes
+                # where its directory already is.
+                old = set(step["objects"])
+                here = [o for o, near in added.items() if near & old]
+                for part in ("args", "objects"):
+                    kept = [a for a in step[part] if a not in gone]
+                    step[part] = [*kept, *here]
         return steps
 
     def run(self, step: Step) -> str:
@@ -289,11 +292,18 @@ class Workspace:
 
     def compile(self, step: Step, signature: str) -> str:
         """Run a compile step; return what is wrong if it failed."""
-        error = self.run(step)
-        # The compiler read the files later than the signature did.
-        if not error and Signatures(self.exec).of(step) != signature:
-            return f"{step['source']} changed while it was compiled: try again"
-        return error
+
+        # The compiler reads the files later than the signature did, by the time
+        # that the queue takes. An edit that is undone before the compiler is
+        # done stays unseen.
+        def same() -> bool:
+            return Signatures(self.exec).of(step) == signature
+
+        if same():
+            error = self.run(step)
+            if error or same():
+                return error
+        return f"{step['source']} changed during the build: try again"
 
     def build(self, goal: str) -> None:
         """Bring a binary up to date with the checkout."""

@@ -17,12 +17,14 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #   update [FILE...]       rewrite the expected output of the golden tests
 #   carbon ARG...          run `carbon ARG...`, for example `carbon compile`
 #   conformance [ARG...]   run fork/conformance/runner.py with that `carbon`
+#                          (the gate adds --extra-compile-arg=--verify-llvm-ir)
 #
 # DIR is the checkout to build, by default the one that holds this file. With
 # `--pr` the kit is the one that the gate packed for the head of that pull
 # request; without it, the newest one of a commit that DIR contains.
 #
-# What it downloads and builds is in ~/.cache/devkit, or in $CARBON_DEVKIT.
+# What it downloads and builds is in ~/.cache/devkit, or in $CARBON_DEVKIT. It
+# stays there, 1.6 GB for each kit: delete that directory to free the space.
 # The C++ unit tests are not in the kit: only `Fork CI` runs them.
 
 import argparse
@@ -82,11 +84,8 @@ def fetch(repo: Path, pull: int | None) -> Path:
     kit = next(filter(landed, kits), kits[0])
     place = CACHE / "kits" / str(kit["id"])
     if not place.exists():
-        print(
-            f"Fetching the kit of {kit['workflow_run']['head_sha'][:9]} "
-            f"({kit['size_in_bytes'] >> 20} MB)",
-            file=sys.stderr,
-        )
+        commit = kit["workflow_run"]["head_sha"][:9]
+        print(f"Fetching the kit of {commit}", file=sys.stderr)
         part = place.with_suffix(".part")
         shutil.rmtree(part, ignore_errors=True)
         part.mkdir(parents=True)
@@ -152,11 +151,29 @@ class Workspace:
             path.unlink(missing_ok=True)
             path.write_text(text, "utf-8")
 
+    def save(self) -> None:
+        """Record what is built; this process may be stopped at any time."""
+        part = self.state.with_suffix(".part")
+        part.write_text(json.dumps(self.built), "utf-8")
+        part.replace(self.state)
+
     def link(self, path: Path, target: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         if not path.is_symlink() or path.readlink() != target:
             path.unlink(missing_ok=True)
             path.symlink_to(target)
+
+    def relist(self, path: str, pattern: str, names: list[str]) -> None:
+        """Replace the strings of a generated list that match a pattern."""
+        text = (self.exec / path).read_text("utf-8")
+        entry = re.compile(f'^    "{pattern}",\n', re.M)
+        old = entry.findall(text)
+        new = [f'    "{name}",\n' for name in names]
+        if set(old) != set(new):
+            first = text.index(old[0])
+            text = entry.sub("", text)
+            text = "".join([text[:first], *new, text[first:]])
+            self.put(self.exec / path, text)
 
     def lay_out(self) -> None:
         """Point the workspace at the checkout as it is now."""
@@ -176,33 +193,20 @@ class Workspace:
             for file in new:
                 self.link(install / "core" / file, core / file)
         # The build compiles the prelude's file names into the toolchain.
-        text = (self.exec / RUNTIMES).read_text("utf-8")
-        entry = re.compile(r'^    "core/prelude[./].*",\n', re.M)
-        old = entry.findall(text)
-        new = [f'    "core/{f}",\n' for f in files if f.startswith("prelude")]
-        if set(old) != set(new):
-            first = text.index(old[0])
-            text = entry.sub("", text)
-            text = "".join([text[:first], *new, text[first:]])
-            self.put(self.exec / RUNTIMES, text)
+        prelude_files = [f"core/{f}" for f in files if f.startswith("prelude")]
+        self.relist(RUNTIMES, "core/prelude[./].*", prelude_files)
         support = "include/carbon/expected.h"
         self.link(install / support, self.repo / "toolchain/install" / support)
         # The list of test files is compiled into the test binary.
-        text = (self.exec / TEST_LIST).read_text("utf-8")
-        old = set(re.findall(r'^    "(.*)",$', text, re.M))
-        now = {
+        tests = [
             str(f.relative_to(self.repo))
             for data in self.repo.glob("toolchain/*/testdata")
             if data.parent.name != "testing"
             for f in data.rglob("*.c*")
             if f.suffix == ".carbon"
             or (f.suffix == ".cpp" and data.parent.name == "driver")
-        }
-        if old != now:
-            head = text.split("\n", 2)[:2]
-            lines = [f'    "{f}",' for f in sorted(now)]
-            text = "\n".join([*head, *lines, "    nullptr,", "};", ""])
-            self.put(self.exec / TEST_LIST, text)
+        ]
+        self.relist(TEST_LIST, "toolchain/.*", sorted(tests))
         # The test binary finds its data like in Bazel's runfiles tree.
         main = self.root / "run/_main"
         for entry in (self.repo / "toolchain").iterdir():
@@ -229,6 +233,7 @@ class Workspace:
             if f.startswith(("toolchain/", "common/"))
             and "/testdata/" not in f
             and not re.search(r"_(test|fuzzer|benchmark)\.cpp$", f)
+            and (self.exec / f).exists()
         ]
         added = []
         for file in new:
@@ -236,16 +241,13 @@ class Workspace:
                 s
                 for s in steps.values()
                 if os.path.dirname(s["source"]) == os.path.dirname(file)
-                # Not the build's version stamp, which has flags of its own.
-                and s["out"].endswith(".pic.o")
             ]
-            if not (self.exec / file).exists():
-                continue
             if not near:
                 message = f"WARNING: no neighbour, not compiled: {file}"
                 print(message, file=sys.stderr)
                 continue
-            like = near[0]
+            # The one with the most include directories, so it finds them all.
+            like = max(near, key=lambda s: len(s["args"]))
             old = like["out"].removesuffix(".pic.o")
             stem = f"{os.path.dirname(old)}/{Path(file).stem}"
             args = [
@@ -287,6 +289,10 @@ class Workspace:
             s for s in objects if self.built.get(s["out"]) != wanted[s["out"]]
         ]
         failed = 0
+        # From here to its record, an output is not what it was.
+        for step in stale:
+            self.built.pop(step["out"], None)
+        self.save()
         with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
             jobs = {pool.submit(self.run, s): s for s in stale}
             for n, job in enumerate(concurrent.futures.as_completed(jobs), 1):
@@ -295,24 +301,27 @@ class Workspace:
                 if job.result():
                     failed += 1
                     print(job.result(), file=sys.stderr)
-                    self.built.pop(step["out"], None)
                 else:
                     self.built[step["out"]] = wanted[step["out"]]
+                    self.save()
         link = steps[goal]
         parts = [*link["args"], *(wanted[s["out"]] for s in objects)]
         signature = hashlib.sha1("\0".join(parts).encode()).hexdigest()
         if not failed and self.built.get(goal) != signature:
             print(f"Linking {goal}", file=sys.stderr)
+            self.built.pop(goal, None)
+            self.save()
             error = self.run(link)
             if error:
                 failed += 1
                 print(error, file=sys.stderr)
-            self.built[goal] = "" if error else signature
-        if goal == BUSYBOX:
-            self.stamp(signature)
-        self.state.write_text(json.dumps(self.built), "utf-8")
+            else:
+                self.built[goal] = signature
+        self.save()
         if failed:
             sys.exit(f"{failed} step(s) failed")
+        if goal == BUSYBOX:
+            self.stamp(signature)
 
     def stamp(self, signature: str) -> None:
         """Give the installation the digest of its compiler and its library.
@@ -320,7 +329,7 @@ class Workspace:
         The driver keeps the prelude and the runtimes that it compiles in a
         cache, by this digest.
         """
-        parts = [signature]
+        parts = [self.kit.name, signature]
         for file in sorted((self.repo / "core").rglob("*.carbon")):
             parts += [str(file.relative_to(self.repo)), file.read_text("utf-8")]
         digest = hashlib.sha256("\0".join(parts).encode()).hexdigest()
@@ -363,25 +372,24 @@ def main() -> int:
         print(carbon)
         return 0
     if options.command in ("test", "update"):
-        update = options.command == "update"
-        flag = "--autoupdate" if update else "--gtest_brief=1"
+        flags = {"test": "--gtest_brief=1", "update": "--autoupdate"}
+        run = workspace.root / "run"
         temporary = workspace.root / "tmp"
         temporary.mkdir(exist_ok=True)
-        run = workspace.root / "run"
+        folders = {"RUNFILES_DIR": str(run), "TEST_TMPDIR": str(temporary)}
         return subprocess.run(
-            workspace.test_command(options.args, flag),
+            workspace.test_command(options.args, flags[options.command]),
             cwd=run / "_main",
-            env={
-                **os.environ,
-                "RUNFILES_DIR": str(run),
-                "TEST_TMPDIR": str(temporary),
-            },
+            env=os.environ | folders,
             stdin=subprocess.DEVNULL,
         ).returncode
     command = [carbon, *options.args]
     if options.command == "conformance":
         runner = str(repo / "fork/conformance/runner.py")
-        command = [sys.executable, "-B", runner, "--toolchain", *command]
+        # The runner's own default is the tracked scoreboard.
+        out = f"--out={workspace.root / 'conformance'}"
+        command = [sys.executable, "-B", runner, "--toolchain", carbon]
+        command += [out, *options.args]
     return subprocess.run(command).returncode
 
 

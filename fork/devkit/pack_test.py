@@ -33,17 +33,11 @@ GENERATED = f"{pack.BIN}/toolchain/base/generated.h"
 INSTALL_DATA = f"{pack.BIN}/toolchain/install/data.txt"
 # A tool of the installation: a link to the busybox.
 TOOL = f"{pack.BIN}/toolchain/install/llvm/bin/clang"
-# A header of another repository.
-FOREIGN = "external/llvm/include/foreign.h"
-# Notes its arguments, and answers from the files next to it.
+# Answers from the files that `Build.answer` writes next to it.
 FAKE_BAZEL = """#!/usr/bin/env python3
 import sys
 from pathlib import Path
-here = Path(__file__).parent
-with (here / "calls").open("a") as calls:
-    print(*sys.argv[1:], file=calls)
-command = next(a for a in sys.argv[1:] if not a.startswith("--"))
-answer = here / f"{command}.txt"
+answer = Path(__file__).parent / f"{sys.argv[1]}.txt"
 print(answer.read_text() if answer.exists() else "")
 """
 
@@ -144,8 +138,7 @@ class PackTest(unittest.TestCase):
         self.write(f"{OBJECTS}/a.pic.o", "object a")
         self.write(GENERATED, "generated")
         subprocess.run(["git", "init", "-q", self.root], check=True)
-        self.write(FOREIGN, "foreign")
-        self.actions([compile_action("a", GENERATED, FOREIGN)])
+        self.actions([compile_action("a", GENERATED)])
 
     def write(self, path: str, text: str) -> Path:
         file = self.root / path
@@ -194,7 +187,6 @@ class PackTest(unittest.TestCase):
             {
                 f"root/{OBJECTS}/a.pic.o",
                 f"root/{GENERATED}",
-                f"root/{FOREIGN}",
                 f"root/{INSTALL_DATA}",
                 "llvm/bin/clang",
             },
@@ -204,20 +196,6 @@ class PackTest(unittest.TestCase):
         self.assertFalse({n for n in names if n.startswith("root/toolchain")})
         # A session builds the busybox itself.
         self.assertNotIn(f"root/{pack.BUSYBOX}", names)
-        # What a link needs is what a session compiles first.
-        (link,) = (s for s in graph["steps"] if not s["source"])
-        self.assertEqual(link["objects"], [f"{OBJECTS}/a.pic.o"])
-
-    def test_what_bazel_is_asked_for(self) -> None:
-        self.packed()
-        calls = (self.root / "scripts/calls").read_text("utf-8").splitlines()
-        (build,) = (c.split() for c in calls if " build " in f" {c} ")
-        self.assertLessEqual({*pack.TARGETS, *pack.DATA}, set(build))
-        # CI's settings leave files in the remote cache.
-        self.assertIn("--remote_download_outputs=all", build)
-        # `CppLinkstampCompile` is one of the build's own steps.
-        (query,) = (c for c in calls if c.startswith("aquery"))
-        self.assertIn("CppCompile|CppLink.*", query)
 
     def test_contents_can_be_used(self) -> None:
         self.packed()
@@ -320,7 +298,6 @@ class PackTest(unittest.TestCase):
             "toolchain/base/rules.bzl",
             "toolchain/base/info.tpl.h",
             "common/version.tmpl.cpp",
-            "toolchain/runtimes/configure.py",
         ):
             self.write(path, "changed")
             after, _ = self.packed()

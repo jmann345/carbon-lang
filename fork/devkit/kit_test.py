@@ -17,10 +17,12 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import unittest
 import zipfile
 from pathlib import Path
@@ -47,6 +49,9 @@ for a in "$@"; do
   esac
 done
 if grep "syntax error" "$out.new" >&2; then exit 1; fi
+case "$out" in
+  *carbon-busybox) if [ -e no-link ]; then exit 1; fi ;;
+esac
 cat "$out.new" > "$out"
 """
 
@@ -121,6 +126,8 @@ class KitTest(unittest.TestCase):
         stamp |= {"args": args, "out": out}
         names = ("a", "b", "runtimes")
         steps = [stamp, *(compile_step(name) for name in names)]
+        # As in `toolchain/sem_ir`, the first file needs fewer directories.
+        steps[3]["args"].insert(1, "-isystem-more")
         signatures = pack.Signatures(generated)
         for step in steps:
             step["signature"] = signatures.of(step)
@@ -196,6 +203,7 @@ class KitTest(unittest.TestCase):
         self.assertIn("// new c", self.binary)
         new = (self.exec / BASE / "c.pic.o").read_text("utf-8")
         self.assertNotIn("-stamp", new)
+        self.assertIn("-isystem-more", new)
         (self.repo / "toolchain/base/b.cpp").unlink()
         self.assertEqual(self.build(), ([], ""))
         self.assertNotIn("base/b", self.binary)
@@ -227,8 +235,83 @@ class KitTest(unittest.TestCase):
         self.assertEqual(digest(), first)
         self.edit("toolchain/base/b.cpp", "// changed\n")
         self.assertNotEqual(digest(), first)
+        place = self.exec
+        other = self.kit.with_name("2")
+        shutil.copytree(self.kit, other, symlinks=True)
+        self.kit = other
+        self.edit("toolchain/base/b.cpp", "// b\n")
+        self.assertNotEqual(digest(), first)
+        self.assertNotEqual(self.exec, place)
         packed = self.kit / "root" / kit.INSTALL / "install_digest.txt"
         self.assertEqual(packed.read_text("utf-8"), "kit's")
+
+    def test_interrupted_build_leaves_nothing_behind(self) -> None:
+        self.build()
+        self.edit("toolchain/base/b.cpp", "// abandoned\n")
+        self.edit("toolchain/base/a.h", "// abandoned\n")
+        run = kit.Workspace.run
+
+        def stopped(workspace: kit.Workspace, step: pack.Step) -> str:
+            if step["source"].endswith("a.cpp"):
+                while f"{BASE}/b.pic.o" not in workspace.built:
+                    time.sleep(0.01)
+                raise KeyboardInterrupt
+            return run(workspace, step)
+
+        with mock.patch.object(kit.Workspace, "run", stopped):
+            with self.assertRaises(KeyboardInterrupt):
+                self.build()
+            # The next attempt goes on where this one stopped.
+            with self.assertRaises(KeyboardInterrupt):
+                with mock.patch.object(kit, "print", create=True) as printed:
+                    self.build()
+            self.assertNotIn("b.cpp", str(printed.mock_calls))
+        self.edit("toolchain/base/b.cpp", "// b\n")
+        self.edit("toolchain/base/a.h", "// a\n")
+        self.assertEqual(self.build(), (["a.cpp", "b.cpp"], ""))
+        self.assertNotIn("abandoned", self.binary)
+
+    def test_failed_link_is_not_kept(self) -> None:
+        self.edit("no-link", "")
+        for _ in range(2):
+            with self.assertRaisesRegex(SystemExit, "1 step"):
+                self.build()
+        (self.repo / "no-link").unlink()
+        self.assertEqual(self.build(), ([], ""))
+        self.assertIn("kit toolchain/base/a.cpp", self.binary)
+
+    def call_main(self, *args: str) -> int:
+        command = ["kit.py", "--repo", str(self.repo), *args]
+        with mock.patch.object(kit, "fetch", lambda *_: self.kit):
+            with mock.patch.object(sys, "argv", command):
+                with contextlib.redirect_stderr(io.StringIO()):
+                    return kit.main()
+
+    def test_main_returns_what_the_tests_return(self) -> None:
+        self.build()
+        # What the link makes here is no program.
+        with contextlib.redirect_stderr(io.StringIO()):
+            workspace = kit.Workspace(self.repo, self.kit)
+            workspace.build(pack.FILE_TEST)
+        binary = workspace.exec / pack.FILE_TEST
+        note = self.root / "note"
+        for command, flag in (
+            ("test", "--gtest_brief=1"),
+            ("update", "--autoupdate"),
+        ):
+            write(binary, f'#!/bin/sh\necho "$@" > {note}\nexit 3\n')
+            binary.chmod(0o755)
+            self.assertEqual(self.call_main(command), 3)
+            self.assertEqual(note.read_text("utf-8"), f"{flag}\n")
+
+    def test_main_keeps_the_tracked_scoreboard(self) -> None:
+        note = self.root / "note"
+        runner = f"import sys\nopen({str(note)!r}, 'w').write(str(sys.argv))\n"
+        self.edit("fork/conformance/runner.py", runner + "sys.exit(4)\n")
+        self.assertEqual(self.call_main("conformance", "--filter", "x"), 4)
+        args = note.read_text("utf-8")
+        self.assertIn(f"--out={self.root}/cache/work/", args)
+        self.assertIn("'--filter', 'x'", args)
 
     def test_change_of_the_build_is_named(self) -> None:
         self.edit("toolchain/base/BUILD", "changed")

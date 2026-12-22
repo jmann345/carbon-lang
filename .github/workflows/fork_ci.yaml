@@ -127,6 +127,7 @@ jobs:
           python3 -B fork/ci/check_pr_policy_test.py
           python3 -B fork/devkit/pack_test.py
           python3 -B fork/devkit/kit_test.py
+          python3 -B .claude/hooks/post_edit_invariants_test.py
 
       - name: Anti-Goodhart PR diff guard (base-revision guard when present)
         if: github.event_name == 'pull_request'

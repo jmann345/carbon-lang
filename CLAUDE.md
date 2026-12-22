@@ -19,7 +19,9 @@ so on 2026-12-22 (quoted in pull request 184):
     `push`;
 -   `git clone` and `git fetch` of
     `https://github.com/carbon-language/carbon-lang.git`;
--   its public web pages, for pull requests and issues.
+-   its public web pages, for pull requests and issues. `gh api` answers 403
+    there, because it serves only the repositories of the session; that is no
+    refusal of the ways above.
 
 This says nothing about writing there or about any other repository. When a
 permission check refuses such a read all the same, report the refusal to the

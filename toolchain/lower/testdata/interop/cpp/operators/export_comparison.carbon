@@ -64,7 +64,7 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMake.Meters.Main(ptr sret({ i32 }) %return, i32 %n) #0 !dbg !20 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_49.2.value = getelementptr inbounds nuw { i32 }, ptr %return, i32 0, i32 0, !dbg !26
+// CHECK:STDOUT:   %.loc7_49.2.value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !26
 // CHECK:STDOUT:   store i32 %n, ptr %.loc7_49.2.value, align 4, !dbg !26
 // CHECK:STDOUT:   ret void, !dbg !27
 // CHECK:STDOUT: }
@@ -72,9 +72,9 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @"_CEqual.Meters.Main:EqWith.b69bc498d15e4c3c.Core"(ptr %self, ptr %other) #0 !dbg !29 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc11_54.1.value = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !36
+// CHECK:STDOUT:   %.loc11_54.1.value = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !36
 // CHECK:STDOUT:   %.loc11_54.2 = load i32, ptr %.loc11_54.1.value, align 4, !dbg !36
-// CHECK:STDOUT:   %.loc11_69.1.value = getelementptr inbounds nuw { i32 }, ptr %other, i32 0, i32 0, !dbg !37
+// CHECK:STDOUT:   %.loc11_69.1.value = getelementptr inbounds nuw i8, ptr %other, i64 0, !dbg !37
 // CHECK:STDOUT:   %.loc11_69.2 = load i32, ptr %.loc11_69.1.value, align 4, !dbg !37
 // CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.call = icmp eq i32 %.loc11_54.2, %.loc11_69.2, !dbg !36
 // CHECK:STDOUT:   ret i1 %Int.as.EqWith.impl.Equal.call, !dbg !38
@@ -83,9 +83,9 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @"_CLess.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr %self, ptr %other) #0 !dbg !40 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc15_53.1.value = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !47
+// CHECK:STDOUT:   %.loc15_53.1.value = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !47
 // CHECK:STDOUT:   %.loc15_53.2 = load i32, ptr %.loc15_53.1.value, align 4, !dbg !47
-// CHECK:STDOUT:   %.loc15_67.1.value = getelementptr inbounds nuw { i32 }, ptr %other, i32 0, i32 0, !dbg !48
+// CHECK:STDOUT:   %.loc15_67.1.value = getelementptr inbounds nuw i8, ptr %other, i64 0, !dbg !48
 // CHECK:STDOUT:   %.loc15_67.2 = load i32, ptr %.loc15_67.1.value, align 4, !dbg !48
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Less.call = icmp slt i32 %.loc15_53.2, %.loc15_67.2, !dbg !47
 // CHECK:STDOUT:   ret i1 %Int.as.OrderedWith.impl.Less.call, !dbg !49
@@ -94,9 +94,9 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @"_CLessOrEquivalent.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr %self, ptr %other) #0 !dbg !51 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc17_16.1.value = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !58
+// CHECK:STDOUT:   %.loc17_16.1.value = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !58
 // CHECK:STDOUT:   %.loc17_16.2 = load i32, ptr %.loc17_16.1.value, align 4, !dbg !58
-// CHECK:STDOUT:   %.loc17_31.1.value = getelementptr inbounds nuw { i32 }, ptr %other, i32 0, i32 0, !dbg !59
+// CHECK:STDOUT:   %.loc17_31.1.value = getelementptr inbounds nuw i8, ptr %other, i64 0, !dbg !59
 // CHECK:STDOUT:   %.loc17_31.2 = load i32, ptr %.loc17_31.1.value, align 4, !dbg !59
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.LessOrEquivalent.call = icmp sle i32 %.loc17_16.2, %.loc17_31.2, !dbg !58
 // CHECK:STDOUT:   ret i1 %Int.as.OrderedWith.impl.LessOrEquivalent.call, !dbg !60
@@ -105,9 +105,9 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @"_CGreater.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr %self, ptr %other) #0 !dbg !62 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc19_56.1.value = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !69
+// CHECK:STDOUT:   %.loc19_56.1.value = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !69
 // CHECK:STDOUT:   %.loc19_56.2 = load i32, ptr %.loc19_56.1.value, align 4, !dbg !69
-// CHECK:STDOUT:   %.loc19_70.1.value = getelementptr inbounds nuw { i32 }, ptr %other, i32 0, i32 0, !dbg !70
+// CHECK:STDOUT:   %.loc19_70.1.value = getelementptr inbounds nuw i8, ptr %other, i64 0, !dbg !70
 // CHECK:STDOUT:   %.loc19_70.2 = load i32, ptr %.loc19_70.1.value, align 4, !dbg !70
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call = icmp sgt i32 %.loc19_56.2, %.loc19_70.2, !dbg !69
 // CHECK:STDOUT:   ret i1 %Int.as.OrderedWith.impl.Greater.call, !dbg !71
@@ -116,24 +116,23 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @"_CGreaterOrEquivalent.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr %self, ptr %other) #0 !dbg !73 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc21_16.1.value = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !80
+// CHECK:STDOUT:   %.loc21_16.1.value = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !80
 // CHECK:STDOUT:   %.loc21_16.2 = load i32, ptr %.loc21_16.1.value, align 4, !dbg !80
-// CHECK:STDOUT:   %.loc21_31.1.value = getelementptr inbounds nuw { i32 }, ptr %other, i32 0, i32 0, !dbg !81
+// CHECK:STDOUT:   %.loc21_31.1.value = getelementptr inbounds nuw i8, ptr %other, i64 0, !dbg !81
 // CHECK:STDOUT:   %.loc21_31.2 = load i32, ptr %.loc21_31.1.value, align 4, !dbg !81
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.GreaterOrEquivalent.call = icmp sge i32 %.loc21_16.2, %.loc21_31.2, !dbg !80
 // CHECK:STDOUT:   ret i1 %Int.as.OrderedWith.impl.GreaterOrEquivalent.call, !dbg !82
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMake__carbon_thunk.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !84 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Meters.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !84 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_29.2 = load i32, ptr %_, align 4, !dbg !87
-// CHECK:STDOUT:   call void @_CMake.Meters.Main(ptr %_1, i32 %.loc7_29.2), !dbg !87
+// CHECK:STDOUT:   call void @_CMake.Meters.Main(ptr %_1, i32 %_), !dbg !87
 // CHECK:STDOUT:   ret void, !dbg !87
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CEqual__carbon_thunk.EqWith.Equal.44e831d6e88fe267.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 1 dereferenceable(1) %_1) #1 !dbg !89 {
+// CHECK:STDOUT: define linkonce_odr void @"_CEqual:cpp_thunk.Meters.Main:EqWith.b69bc498d15e4c3c.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 1 dereferenceable(1) %_1) #1 !dbg !89 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Meters.as.EqWith.impl.Equal.call = call i1 @"_CEqual.Meters.Main:EqWith.b69bc498d15e4c3c.Core"(ptr %self, ptr %_), !dbg !94
 // CHECK:STDOUT:   %0 = zext i1 %Meters.as.EqWith.impl.Equal.call to i8, !dbg !93
@@ -142,7 +141,7 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CLess__carbon_thunk.OrderedWith.Less.b10bc09192253d04.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 1 dereferenceable(1) %_1) #1 !dbg !96 {
+// CHECK:STDOUT: define linkonce_odr void @"_CLess:cpp_thunk.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 1 dereferenceable(1) %_1) #1 !dbg !96 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Meters.as.OrderedWith.impl.Less.call = call i1 @"_CLess.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr %self, ptr %_), !dbg !101
 // CHECK:STDOUT:   %0 = zext i1 %Meters.as.OrderedWith.impl.Less.call to i8, !dbg !100
@@ -151,7 +150,7 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CLessOrEquivalent__carbon_thunk.OrderedWith.LessOrEquivalent.b10bc09192253d04.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 1 dereferenceable(1) %_1) #1 !dbg !103 {
+// CHECK:STDOUT: define linkonce_odr void @"_CLessOrEquivalent:cpp_thunk.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 1 dereferenceable(1) %_1) #1 !dbg !103 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Meters.as.OrderedWith.impl.LessOrEquivalent.call = call i1 @"_CLessOrEquivalent.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr %self, ptr %_), !dbg !108
 // CHECK:STDOUT:   %0 = zext i1 %Meters.as.OrderedWith.impl.LessOrEquivalent.call to i8, !dbg !107
@@ -160,7 +159,7 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CGreater__carbon_thunk.OrderedWith.Greater.b10bc09192253d04.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 1 dereferenceable(1) %_1) #1 !dbg !110 {
+// CHECK:STDOUT: define linkonce_odr void @"_CGreater:cpp_thunk.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 1 dereferenceable(1) %_1) #1 !dbg !110 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Meters.as.OrderedWith.impl.Greater.call = call i1 @"_CGreater.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr %self, ptr %_), !dbg !115
 // CHECK:STDOUT:   %0 = zext i1 %Meters.as.OrderedWith.impl.Greater.call to i8, !dbg !114
@@ -169,7 +168,7 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CGreaterOrEquivalent__carbon_thunk.OrderedWith.GreaterOrEquivalent.b10bc09192253d04.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 1 dereferenceable(1) %_1) #1 !dbg !117 {
+// CHECK:STDOUT: define linkonce_odr void @"_CGreaterOrEquivalent:cpp_thunk.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 1 dereferenceable(1) %_1) #1 !dbg !117 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Meters.as.OrderedWith.impl.GreaterOrEquivalent.call = call i1 @"_CGreaterOrEquivalent.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr %self, ptr %_), !dbg !122
 // CHECK:STDOUT:   %0 = zext i1 %Meters.as.OrderedWith.impl.GreaterOrEquivalent.call to i8, !dbg !121
@@ -240,15 +239,15 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT:   %y = alloca %"class.Carbon::Main::Meters", align 4
 // CHECK:STDOUT:   store i32 %a, ptr %a.addr, align 4, !tbaa !132
 // CHECK:STDOUT:   store i32 %b, ptr %b.addr, align 4, !tbaa !132
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %x) #0
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %x)
 // CHECK:STDOUT:   %0 = load i32, ptr %a.addr, align 4, !tbaa !132
 // CHECK:STDOUT:   %call = call i32 @_ZN6Carbon4Main6Meters4MakeEi(i32 noundef %0)
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %"class.Carbon::Main::Meters", ptr %x, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %x, i64 0
 // CHECK:STDOUT:   store i32 %call, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %y) #0
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %y)
 // CHECK:STDOUT:   %1 = load i32, ptr %b.addr, align 4, !tbaa !132
 // CHECK:STDOUT:   %call1 = call i32 @_ZN6Carbon4Main6Meters4MakeEi(i32 noundef %1)
-// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw %"class.Carbon::Main::Meters", ptr %y, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw i8, ptr %y, i64 0
 // CHECK:STDOUT:   store i32 %call1, ptr %coerce.dive2, align 4
 // CHECK:STDOUT:   %call3 = call noundef zeroext i1 @_ZNK6Carbon4Main6MeterseqERKS1_(ptr noundef nonnull align 4 dereferenceable(4) %x, ptr noundef nonnull align 4 dereferenceable(4) %y)
 // CHECK:STDOUT:   %conv = zext i1 %call3 to i32
@@ -273,8 +272,8 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT:   %conv19 = zext i1 %call18 to i32
 // CHECK:STDOUT:   %mul20 = mul nsw i32 32, %conv19
 // CHECK:STDOUT:   %add21 = add nsw i32 %add17, %mul20
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %y) #0
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %x) #0
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %y)
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %x)
 // CHECK:STDOUT:   ret i32 %add21
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -305,10 +304,11 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Meters", align 4
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !132
-// CHECK:STDOUT:   call void @_CMake__carbon_thunk.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %"class.Carbon::Main::Meters", ptr %retval, i32 0, i32 0
-// CHECK:STDOUT:   %1 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   ret i32 %1
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !132
+// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Meters.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
+// CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive, align 4
+// CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -321,7 +321,7 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !136
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !136, !nonnull !137, !align !138
-// CHECK:STDOUT:   call void @_CEqual__carbon_thunk.EqWith.Equal.44e831d6e88fe267.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %1, ptr noundef nonnull align 1 dereferenceable(1) %retval)
+// CHECK:STDOUT:   call void @"_CEqual:cpp_thunk.Meters.Main:EqWith.b69bc498d15e4c3c.Core"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %1, ptr noundef nonnull align 1 dereferenceable(1) %retval)
 // CHECK:STDOUT:   %2 = load i1, ptr %retval, align 1
 // CHECK:STDOUT:   ret i1 %2
 // CHECK:STDOUT: }
@@ -336,7 +336,7 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !136
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !136, !nonnull !137, !align !138
-// CHECK:STDOUT:   call void @_CLess__carbon_thunk.OrderedWith.Less.b10bc09192253d04.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %1, ptr noundef nonnull align 1 dereferenceable(1) %retval)
+// CHECK:STDOUT:   call void @"_CLess:cpp_thunk.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %1, ptr noundef nonnull align 1 dereferenceable(1) %retval)
 // CHECK:STDOUT:   %2 = load i1, ptr %retval, align 1
 // CHECK:STDOUT:   ret i1 %2
 // CHECK:STDOUT: }
@@ -351,7 +351,7 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !136
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !136, !nonnull !137, !align !138
-// CHECK:STDOUT:   call void @_CLessOrEquivalent__carbon_thunk.OrderedWith.LessOrEquivalent.b10bc09192253d04.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %1, ptr noundef nonnull align 1 dereferenceable(1) %retval)
+// CHECK:STDOUT:   call void @"_CLessOrEquivalent:cpp_thunk.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %1, ptr noundef nonnull align 1 dereferenceable(1) %retval)
 // CHECK:STDOUT:   %2 = load i1, ptr %retval, align 1
 // CHECK:STDOUT:   ret i1 %2
 // CHECK:STDOUT: }
@@ -366,7 +366,7 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !136
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !136, !nonnull !137, !align !138
-// CHECK:STDOUT:   call void @_CGreater__carbon_thunk.OrderedWith.Greater.b10bc09192253d04.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %1, ptr noundef nonnull align 1 dereferenceable(1) %retval)
+// CHECK:STDOUT:   call void @"_CGreater:cpp_thunk.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %1, ptr noundef nonnull align 1 dereferenceable(1) %retval)
 // CHECK:STDOUT:   %2 = load i1, ptr %retval, align 1
 // CHECK:STDOUT:   ret i1 %2
 // CHECK:STDOUT: }
@@ -381,7 +381,7 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !136
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !136, !nonnull !137, !align !138
-// CHECK:STDOUT:   call void @_CGreaterOrEquivalent__carbon_thunk.OrderedWith.GreaterOrEquivalent.b10bc09192253d04.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %1, ptr noundef nonnull align 1 dereferenceable(1) %retval)
+// CHECK:STDOUT:   call void @"_CGreaterOrEquivalent:cpp_thunk.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %1, ptr noundef nonnull align 1 dereferenceable(1) %retval)
 // CHECK:STDOUT:   %2 = load i1, ptr %retval, align 1
 // CHECK:STDOUT:   ret i1 %2
 // CHECK:STDOUT: }
@@ -464,40 +464,40 @@ fn Run() -> i32 { return Cpp.CompareInCpp(1, 2); }
 // CHECK:STDOUT: !81 = !DILocation(line: 21, column: 26, scope: !73)
 // CHECK:STDOUT: !82 = !DILocation(line: 21, column: 5, scope: !73)
 // CHECK:STDOUT: !83 = !{!74, !75}
-// CHECK:STDOUT: !84 = distinct !DISubprogram(name: "Make__carbon_thunk", linkageName: "_CMake__carbon_thunk.Meters.Main", scope: null, file: !4, line: 7, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !88)
+// CHECK:STDOUT: !84 = distinct !DISubprogram(name: "Make", linkageName: "_CMake:cpp_thunk.Meters.Main", scope: null, file: !4, line: 7, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !88)
 // CHECK:STDOUT: !85 = !DILocalVariable(arg: 1, scope: !84, type: !6)
 // CHECK:STDOUT: !86 = !DILocalVariable(arg: 2, scope: !84, type: !7)
 // CHECK:STDOUT: !87 = !DILocation(line: 7, column: 3, scope: !84)
 // CHECK:STDOUT: !88 = !{!85, !86}
-// CHECK:STDOUT: !89 = distinct !DISubprogram(name: "Equal__carbon_thunk.EqWith.Equal.44e831d6e88fe267", linkageName: "_CEqual__carbon_thunk.EqWith.Equal.44e831d6e88fe267.Meters.Main", scope: null, file: !4, line: 10, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !95)
+// CHECK:STDOUT: !89 = distinct !DISubprogram(name: "Equal", linkageName: "_CEqual:cpp_thunk.Meters.Main:EqWith.b69bc498d15e4c3c.Core", scope: null, file: !4, line: 10, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !95)
 // CHECK:STDOUT: !90 = !DILocalVariable(arg: 1, scope: !89, type: !7)
 // CHECK:STDOUT: !91 = !DILocalVariable(arg: 2, scope: !89, type: !7)
 // CHECK:STDOUT: !92 = !DILocalVariable(arg: 3, scope: !89, type: !7)
 // CHECK:STDOUT: !93 = !DILocation(line: 10, column: 1, scope: !89)
 // CHECK:STDOUT: !94 = !DILocation(line: 11, column: 3, scope: !89)
 // CHECK:STDOUT: !95 = !{!90, !91, !92}
-// CHECK:STDOUT: !96 = distinct !DISubprogram(name: "Less__carbon_thunk.OrderedWith.Less.b10bc09192253d04", linkageName: "_CLess__carbon_thunk.OrderedWith.Less.b10bc09192253d04.Meters.Main", scope: null, file: !4, line: 14, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !102)
+// CHECK:STDOUT: !96 = distinct !DISubprogram(name: "Less", linkageName: "_CLess:cpp_thunk.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core", scope: null, file: !4, line: 14, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !102)
 // CHECK:STDOUT: !97 = !DILocalVariable(arg: 1, scope: !96, type: !7)
 // CHECK:STDOUT: !98 = !DILocalVariable(arg: 2, scope: !96, type: !7)
 // CHECK:STDOUT: !99 = !DILocalVariable(arg: 3, scope: !96, type: !7)
 // CHECK:STDOUT: !100 = !DILocation(line: 14, column: 1, scope: !96)
 // CHECK:STDOUT: !101 = !DILocation(line: 15, column: 3, scope: !96)
 // CHECK:STDOUT: !102 = !{!97, !98, !99}
-// CHECK:STDOUT: !103 = distinct !DISubprogram(name: "LessOrEquivalent__carbon_thunk.OrderedWith.LessOrEquivalent.b10bc09192253d04", linkageName: "_CLessOrEquivalent__carbon_thunk.OrderedWith.LessOrEquivalent.b10bc09192253d04.Meters.Main", scope: null, file: !4, line: 14, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !109)
+// CHECK:STDOUT: !103 = distinct !DISubprogram(name: "LessOrEquivalent", linkageName: "_CLessOrEquivalent:cpp_thunk.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core", scope: null, file: !4, line: 14, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !109)
 // CHECK:STDOUT: !104 = !DILocalVariable(arg: 1, scope: !103, type: !7)
 // CHECK:STDOUT: !105 = !DILocalVariable(arg: 2, scope: !103, type: !7)
 // CHECK:STDOUT: !106 = !DILocalVariable(arg: 3, scope: !103, type: !7)
 // CHECK:STDOUT: !107 = !DILocation(line: 14, column: 1, scope: !103)
 // CHECK:STDOUT: !108 = !DILocation(line: 16, column: 3, scope: !103)
 // CHECK:STDOUT: !109 = !{!104, !105, !106}
-// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "Greater__carbon_thunk.OrderedWith.Greater.b10bc09192253d04", linkageName: "_CGreater__carbon_thunk.OrderedWith.Greater.b10bc09192253d04.Meters.Main", scope: null, file: !4, line: 14, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !116)
+// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "Greater", linkageName: "_CGreater:cpp_thunk.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core", scope: null, file: !4, line: 14, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !116)
 // CHECK:STDOUT: !111 = !DILocalVariable(arg: 1, scope: !110, type: !7)
 // CHECK:STDOUT: !112 = !DILocalVariable(arg: 2, scope: !110, type: !7)
 // CHECK:STDOUT: !113 = !DILocalVariable(arg: 3, scope: !110, type: !7)
 // CHECK:STDOUT: !114 = !DILocation(line: 14, column: 1, scope: !110)
 // CHECK:STDOUT: !115 = !DILocation(line: 19, column: 3, scope: !110)
 // CHECK:STDOUT: !116 = !{!111, !112, !113}
-// CHECK:STDOUT: !117 = distinct !DISubprogram(name: "GreaterOrEquivalent__carbon_thunk.OrderedWith.GreaterOrEquivalent.b10bc09192253d04", linkageName: "_CGreaterOrEquivalent__carbon_thunk.OrderedWith.GreaterOrEquivalent.b10bc09192253d04.Meters.Main", scope: null, file: !4, line: 14, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !123)
+// CHECK:STDOUT: !117 = distinct !DISubprogram(name: "GreaterOrEquivalent", linkageName: "_CGreaterOrEquivalent:cpp_thunk.Meters.Main:OrderedWith.b69bc498d15e4c3c.Core", scope: null, file: !4, line: 14, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !123)
 // CHECK:STDOUT: !118 = !DILocalVariable(arg: 1, scope: !117, type: !7)
 // CHECK:STDOUT: !119 = !DILocalVariable(arg: 2, scope: !117, type: !7)
 // CHECK:STDOUT: !120 = !DILocalVariable(arg: 3, scope: !117, type: !7)

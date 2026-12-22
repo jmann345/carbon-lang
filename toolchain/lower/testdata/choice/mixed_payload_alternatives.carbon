@@ -50,8 +50,8 @@ let some: MaybeInt = MakeSome(42);
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CNone.MaybeInt.Main(ptr sret(<{ <{ i2, [7 x i8] }>, [8 x i8] }>) %return) #0 !dbg !13 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc20_17.1.discriminant = getelementptr inbounds nuw <{ <{ i2, [7 x i8] }>, [8 x i8] }>, ptr %return, i32 0, i32 0, !dbg !14
-// CHECK:STDOUT:   %.loc20_17.4.payload = getelementptr inbounds nuw <{ <{ i2, [7 x i8] }>, [8 x i8] }>, ptr %return, i32 0, i32 1, !dbg !14
+// CHECK:STDOUT:   %.loc20_17.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !14
+// CHECK:STDOUT:   %.loc20_17.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !14
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @MaybeInt.val.d84.loc20_17.6, i64 16, i1 false), !dbg !14
 // CHECK:STDOUT:   ret void, !dbg !14
 // CHECK:STDOUT: }
@@ -59,9 +59,9 @@ let some: MaybeInt = MakeSome(42);
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CSome.MaybeInt.Main(ptr sret(<{ <{ i2, [7 x i8] }>, [8 x i8] }>) %return, i64 %_) #0 !dbg !15 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc20_17.1.discriminant = getelementptr inbounds nuw <{ <{ i2, [7 x i8] }>, [8 x i8] }>, ptr %return, i32 0, i32 0, !dbg !17
-// CHECK:STDOUT:   %.loc20_17.4.payload = getelementptr inbounds nuw <{ <{ i2, [7 x i8] }>, [8 x i8] }>, ptr %return, i32 0, i32 1, !dbg !17
-// CHECK:STDOUT:   %.loc20_17.5.Some = getelementptr inbounds nuw [8 x i8], ptr %.loc20_17.4.payload, i32 0, i32 0, !dbg !17
+// CHECK:STDOUT:   %.loc20_17.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !17
+// CHECK:STDOUT:   %.loc20_17.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !17
+// CHECK:STDOUT:   %.loc20_17.5.Some = getelementptr inbounds nuw i8, ptr %.loc20_17.4.payload, i64 0, !dbg !17
 // CHECK:STDOUT:   %.loc24_1.2.tuple.init = insertvalue { i64 } poison, i64 %_, 0, !dbg !17
 // CHECK:STDOUT:   store { i64 } %.loc24_1.2.tuple.init, ptr %.loc20_17.5.Some, align 8, !dbg !17
 // CHECK:STDOUT:   store i8 2, ptr %.loc20_17.1.discriminant, align 1, !dbg !17

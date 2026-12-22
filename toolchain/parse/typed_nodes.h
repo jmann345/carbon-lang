@@ -1588,10 +1588,19 @@ struct DesignatorExpr {
   NodeIdOneOf<IdentifierNameNotBeforeSignature, SelfTypeName> name;
 };
 
+// `.Member` on the LHS of a rewrite requirement.
+struct RewriteDesignatorExpr {
+  static constexpr auto Kind = NodeKind::RewriteDesignatorExpr.Define(
+      {.category = NodeCategory::Expr, .child_count = 1});
+
+  Lex::PeriodTokenIndex token;
+  IdentifierNameNotBeforeSignatureId name;
+};
+
 struct RequirementEqual {
   static constexpr auto Kind = NodeKind::RequirementEqual.Define(
       {.category = NodeCategory::Requirement, .child_count = 2});
-  DesignatorExprId lhs;
+  RewriteDesignatorExprId lhs;
   Lex::EqualTokenIndex token;
   AnyExprId rhs;
 };
@@ -1638,20 +1647,17 @@ struct WhereExpr {
 using WhereAssignmentIntroducer =
     LeafNode<NodeKind::WhereAssignmentIntroducer, Lex::WhereTokenIndex>;
 
-struct WhereAssignmentOperator {
-  static constexpr auto Kind =
-      NodeKind::WhereAssignmentOperator.Define({.child_count = 2});
-  IdentifierNameNotBeforeSignatureId lhs;
-  Lex::EqualTokenIndex token;
-  AnyExprId rhs;
-};
+using WhereAssignmentOperator =
+    LeafNode<NodeKind::WhereAssignmentOperator, Lex::EqualTokenIndex>;
 
 struct WhereAssignmentDecl {
   static constexpr auto Kind = NodeKind::WhereAssignmentDecl.Define(
       {.category = NodeCategory::Decl,
        .bracketed_by = WhereAssignmentIntroducer::Kind});
   WhereAssignmentIntroducerId introducer;
+  IdentifierNameNotBeforeSignatureId lhs;
   WhereAssignmentOperatorId op;
+  AnyExprId rhs;
   Lex::SemiTokenIndex token;
 };
 

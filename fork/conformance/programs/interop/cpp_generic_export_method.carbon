@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates
-// KNOWN-FAIL: COMPILE-FAIL C++ cannot call the methods of a generic Carbon class
 // EXPECT-EXIT: 42
 //
 // C++ calls a method of a Carbon generic class. C++ uses the methods of a

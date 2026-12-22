@@ -207,13 +207,22 @@ import Cpp library "traits.h";
 fn Consume(x: i32);
 
 fn F[... each T: type](... unused each x: each T) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_template_on_hetero_element.carbon:[[@LINE+9]]:15
+  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_template_on_hetero_element.carbon:[[@LINE+18]]:15
   // CHECK:STDERR: ->     │   ... Consume(Cpp.Traits(each T).size);
   // CHECK:STDERR:        ·               ━━━━━━━━━┳━━━━━━━━
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━┛
   // CHECK:STDERR:        · ┃ error: semantics TODO:
   // CHECK:STDERR:        · ┃        `C++ or template-dependent action on an element of a pack of different types`
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR: ->     ╭─┤ fail_todo_cpp_template_on_tuple_of_pack.carbon
+  // CHECK:STDERR:        · ┗━━┫ error: semantics TODO: `unsupported type used as template argument`
+  // CHECK:STDERR:        ·    ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   F(1 as i32, 2 as i64, true);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ in monomorphization of `F(⟬i32, i64, bool⟭)` here [ResolvingSpecificHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ... Consume(Cpp.Traits(each T).size);
@@ -229,17 +238,6 @@ fn F[... each T: type](... unused each x: each T) -> i32 {
 }
 
 fn Call() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_template_on_tuple_of_pack.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR: ->     │   F(1 as i32, 2 as i64, true);
-  // CHECK:STDERR:        ·   ┳
-  // CHECK:STDERR:        ·   ┗━━┫ error: unable to monomorphize specific `F(⟬i32, i64, bool⟭)`
-  // CHECK:STDERR:        ·      ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ fail_todo_cpp_template_on_tuple_of_pack.carbon
-  // CHECK:STDERR:        · ╰──┤ semantics TODO: `unsupported type used as template argument`
-  // CHECK:STDERR:        ·    │ [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   F(1 as i32, 2 as i64, true);
 }
 

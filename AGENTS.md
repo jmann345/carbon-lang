@@ -17,6 +17,7 @@ here through pull requests and PR review comments under the owner's account.
     merges. One that changes a design gets a Design Gate first
     ([fork/process.md](/fork/process.md), step 3). Fixes that follow settled
     design, documents, comments and upstream syncs need no gate.
+
 -   Never execute the review skill in your own context. Start a fresh agent with
     an empty context and give it exactly this message, with the mode and the
     number filled in. The owner allows every session to read upstream

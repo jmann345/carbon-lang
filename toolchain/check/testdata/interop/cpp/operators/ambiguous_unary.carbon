@@ -74,9 +74,9 @@ fn NegatePtr[T: Core.Negate](unused p: T*) {}
 fn G() {
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_witness.carbon:[[@LINE+22]]:26
   // CHECK:STDERR:        │ fn NegatePtr[T: Core.Negate](unused p: T*) {}
-  // CHECK:STDERR:        · ──────────────────────┬─────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ────┬────
+  // CHECK:STDERR:        ·        ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·           │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   NegatePtr(Cpp.CreateS());
   // CHECK:STDERR:        ·                          ┳
@@ -123,9 +123,9 @@ fn NegatePtrTo[Result: type, T: Core.Negate where .Result = Result](
 fn G() {
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_witness_rewrite.carbon:[[@LINE+23]]:43
   // CHECK:STDERR:        │ fn NegatePtrTo[Result: type, T: Core.Negate where .Result = Result](
-  // CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ─────┬─────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   NegatePtrTo(Cpp.CreateS(), Cpp.CreateS());
   // CHECK:STDERR:        ·                                           ┳
@@ -165,9 +165,9 @@ fn NegatePtrVia[Result: type, T: NegatesTo(Result)](
 fn G() {
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_witness_equivalent.carbon:[[@LINE+23]]:44
   // CHECK:STDERR:        │ fn NegatePtrVia[Result: type, T: NegatesTo(Result)](
-  // CHECK:STDERR:        · ─────────────────────────┬──────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ──────┬─────
+  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   NegatePtrVia(Cpp.CreateS(), Cpp.CreateS());
   // CHECK:STDERR:        ·                                            ┳
@@ -207,9 +207,9 @@ fn NegateAndAddPtr[Result: type, T: Core.Negate & AddsTo(Result)](
 fn G() {
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_independent_mismatch.carbon:[[@LINE+37]]:47
   // CHECK:STDERR:        │ fn NegateAndAddPtr[Result: type, T: Core.Negate & AddsTo(Result)](
-  // CHECK:STDERR:        · ─────────────────────────┬────────────────────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───────┬───────
+  // CHECK:STDERR:        ·           ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·              │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   NegateAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
   // CHECK:STDERR:        ·                                               ┳
@@ -231,9 +231,9 @@ fn G() {
   // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_independent_mismatch.carbon:[[@LINE+13]]:3
   // CHECK:STDERR:        │ fn NegateAndAddPtr[Result: type, T: Core.Negate & AddsTo(Result)](
-  // CHECK:STDERR:        · ─────────────────────────┬────────────────────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───────┬───────
+  // CHECK:STDERR:        ·           ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·              │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   NegateAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -266,9 +266,9 @@ fn NegateViaAndAddPtr[
 fn G() {
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_erroneous_equivalence_and_mismatch.carbon:[[@LINE+38]]:50
   // CHECK:STDERR:        │ fn NegateViaAndAddPtr[
-  // CHECK:STDERR:        · ───────────┬──────────
-  // CHECK:STDERR:        ·            ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·               │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ─────────┬────────
+  // CHECK:STDERR:        ·             ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   NegateViaAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
   // CHECK:STDERR:        ·                                                  ┳
@@ -290,9 +290,9 @@ fn G() {
   // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_erroneous_equivalence_and_mismatch.carbon:[[@LINE+14]]:3
   // CHECK:STDERR:        │ fn NegateViaAndAddPtr[
-  // CHECK:STDERR:        · ───────────┬──────────
-  // CHECK:STDERR:        ·            ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·               │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ─────────┬────────
+  // CHECK:STDERR:        ·             ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   NegateViaAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
   // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━
@@ -325,9 +325,9 @@ fn NegateToAndAddPtr[
 fn G() {
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_erroneous_rewrite_and_mismatch.carbon:[[@LINE+37]]:49
   // CHECK:STDERR:        │ fn NegateToAndAddPtr[
-  // CHECK:STDERR:        · ──────────┬──────────
-  // CHECK:STDERR:        ·           ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·              │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ────────┬────────
+  // CHECK:STDERR:        ·            ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·               │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   NegateToAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
   // CHECK:STDERR:        ·                                                 ┳
@@ -349,9 +349,9 @@ fn G() {
   // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_unary_erroneous_rewrite_and_mismatch.carbon:[[@LINE+13]]:3
   // CHECK:STDERR:        │ fn NegateToAndAddPtr[
-  // CHECK:STDERR:        · ──────────┬──────────
-  // CHECK:STDERR:        ·           ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·              │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ────────┬────────
+  // CHECK:STDERR:        ·            ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·               │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   NegateToAndAddPtr(Cpp.CreateU(), Cpp.CreateM());
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -424,9 +424,9 @@ fn DecPtr[T: Core.Dec](unused p: T*) {}
 fn G() {
   // CHECK:STDERR:        ╭─┤ fail_holdout_ambiguous_dec_witness.carbon:[[@LINE+22]]:23
   // CHECK:STDERR:        │ fn DecPtr[T: Core.Dec](unused p: T*) {}
-  // CHECK:STDERR:        · ───────────────────┬──────────────────
-  // CHECK:STDERR:        ·                    ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                       │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬──
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   DecPtr(Cpp.CreateQ());
   // CHECK:STDERR:        ·                       ┳

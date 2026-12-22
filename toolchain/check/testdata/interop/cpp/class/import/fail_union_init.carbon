@@ -117,15 +117,12 @@ import Cpp library "non_aggregate.h";
 // bailout and the ordinary conversion failure, exactly as for a non-aggregate
 // class (non_aggregate_init.carbon).
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_init_non_aggregate.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        ╭─┤ fail_init_non_aggregate.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   var unused u: Cpp.U = {.a = 1};
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·   │  ┃        `{.a: Core.IntLiteral}` to `Cpp.U`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `{.a: Core.IntLiteral}` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.U)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·      ┃        `{.a: Core.IntLiteral}` to `Cpp.U`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused u: Cpp.U = {.a = 1};

@@ -29,7 +29,7 @@
 // fail_atomic_of_nontrivial_carbon_class.carbon.
 //
 // The adapter_of_scalar split pins the recorded F8b deviation (plan §2.2 is
-// silent on `adapt`; the recursion follows `CanDestroyClass`'s identical
+// silent on `adapt`; the recursion follows `GetClassDestroyFormat`'s same
 // adapted-type dispatch): an adapter of a scalar with no user `Core.Destroy`
 // impl exports destructor-free too. The same R-2 falsifier applies to it —
 // its static_assert succeeding while a destructor declaration is attached
@@ -71,7 +71,7 @@ import Cpp library "atomic.h";
 
 // An adapter of a scalar, no user Destroy: destroy-trivial through the
 // adapted i32 (`IsTriviallyDestructible`'s adapted-type recursion —
-// `CanDestroyClass`'s identical dispatch), so the export carries no
+// `GetClassDestroyFormat`'s identical dispatch), so the export carries no
 // destructor and the mock triviality gate accepts it.
 class Meters {
   adapt i32;

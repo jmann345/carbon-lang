@@ -65,8 +65,8 @@ overload fn F(unused x: i32) -> i32 { return 1; }
 
 // CHECK:STDERR:        ╭─┤ fail_redefinition.carbon:[[@LINE+10]]:1
 // CHECK:STDERR:        │ overload fn F(unused x: i32) -> i32 { return 1; }
-// CHECK:STDERR:        · ──────────────────┬──────────────────
-// CHECK:STDERR:        ·                   ╰──┤ previously defined here [RedeclPrevDef]
+// CHECK:STDERR:        ·             ┬
+// CHECK:STDERR:        ·             ╰──┤ previously defined here [RedeclPrevDef]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ overload fn F(unused x: i32) -> i32 { return 2; }
 // CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━
@@ -83,8 +83,8 @@ overload fn F(x: i32) -> i32;
 
 // CHECK:STDERR:        ╭─┤ fail_redundant.carbon:[[@LINE+10]]:1
 // CHECK:STDERR:        │ overload fn F(x: i32) -> i32;
-// CHECK:STDERR:        · ──────────────┬──────────────
-// CHECK:STDERR:        ·               ╰──┤ previously declared here [RedeclPrevDecl]
+// CHECK:STDERR:        ·             ┬
+// CHECK:STDERR:        ·             ╰──┤ previously declared here [RedeclPrevDecl]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ overload fn F(x: i32) -> i32;
 // CHECK:STDERR:        · ━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━

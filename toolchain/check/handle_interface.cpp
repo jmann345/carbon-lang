@@ -354,6 +354,7 @@ auto HandleParseNode(Context& context, Parse::InterfaceDefinitionId node_id)
       case SemIR::CoreInterface::SubAssignWith:
       case SemIR::CoreInterface::SubWith:
       case SemIR::CoreInterface::Swap:
+      case SemIR::CoreInterface::TrivialDestroyImpl:
       case SemIR::CoreInterface::UnformedInit:
       case SemIR::CoreInterface::Unknown:
         // TODO: validate other core interfaces

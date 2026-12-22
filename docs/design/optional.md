@@ -395,15 +395,17 @@ that [Unions](unions.md#trivially-destructible-and-trivially-copyable-types)
 admits; a `Destroy` declared on `Optional(T)` itself would have reached the
 pointer niche too.
 
-Under [Destructors](classes.md#destructors), a class that defines a destructor
-with a non-empty body is not `TrivialDestructor`, so the default storage is
+Under [Trivial destruction](values.md#trivial-destruction), a type has trivial
+destruction only if it and all of its subobjects use the default
+implementation of `Core.Destroy`. The default storage has its own, so it does
 not, and by F-016 neither is `Core.Optional(T)` for a non-pointer `T`, even
 when `T` is trivially destructible: a `Core.Optional(i32)` is not a union field
 type, and destroying one tests whether it holds a value and, when it does,
 calls the value's destroy, which for `i32` is an out-of-line call that does
 nothing (W-196). Proposal p001154's way to make it conditional, a
 `TrivialDestructor` impl for `Optional(U)` when `U` has one, was considered
-there and not adopted. Because the storage's destroy reads whether it holds a
+there and not adopted, and proposal p007362 makes an impl of `TrivialDestroy` by
+a user an error. Because the storage's destroy reads whether it holds a
 value, only `Core.Optional(T*)` may be declared without an initializer and left
 unformed, as `Core.Buf` may not be (W-200). The programs
 fork/conformance/programs/stdlib/optional_destroys_value.carbon,
@@ -427,9 +429,8 @@ sub-object exists only when it holds one, so under Strict Carbon assigning an
 Assignment `o = p;` does not destroy the old value of any class with a
 `Destroy`; that is not specific to `Core.Optional`, and is filed by the strings
 workstream (W-160: assignment does not destroy the overwritten value). A class
-that declares its own `Destroy` does not yet destroy its fields after that
-`Destroy` runs, so an Optional field of such a class keeps its value (W-126); a
-class without one destroys its fields, an Optional field included.
+destroys its fields, an Optional field included, also when it declares its own
+`Destroy`, which runs first.
 
 ## Propagation and iteration
 
@@ -549,10 +550,7 @@ Each limit is a filed fork work item, with the condition under which it closes:
     `Core.Optional(i32)` is not a union field type, and destroying one tests
     whether it holds a value and calls the value's out-of-line destroy, where
     C++'s `std::optional<int>` is trivially destructible. Closes when a
-    conditional `TrivialDestructor` rule is designed and adopted.
--   **W-199: a `const C` object never runs `C`'s declared `Destroy`.** So a
-    `Core.Optional(const C)` keeps its held value. Filed under classes. Closes
-    when a `const C` is destroyed as a `C` is.
+    conditional rule for trivial destruction is designed and adopted.
 -   **W-200: only `Core.Optional(T*)` may be declared without an
     initializer.** An unformed default storage would leave the flag that says
     whether it holds a value uninitialized for its destroy to read. For the
@@ -573,9 +571,6 @@ Each limit is a filed fork work item, with the condition under which it closes:
     from C++.
 -   **Assignment does not destroy the overwritten value** (W-160, filed by the
     strings workstream). Closes with assignment that destroys the old value.
--   **A class that declares its own `Destroy` does not destroy its fields**
-    (W-126), so an Optional field of such a class keeps its value. Closes when
-    such a class's fields are destroyed after its `Destroy` runs.
 
 ## Alternatives considered
 
@@ -636,8 +631,9 @@ Each limit is a filed fork work item, with the condition under which it closes:
     important language support"
 -   Proposal
     [p002188: Pattern matching syntax and semantics](/proposals/p002188-pattern-matching-syntax-and-semantics.md)
--   Proposal [p001154: Destructors](/proposals/p001154-destructors.md) and
-    [Classes: destructors](classes.md#destructors)
+-   Proposals [p001154: Destructors](/proposals/p001154-destructors.md) and
+    [p007362: Regularise Carbon destructors](/proposals/p007362-regularise-carbon-destructors.md),
+    and [Values: object destruction](values.md#object-destruction)
 -   Proposal
     [p005337: Interface extension and `final impl` update](/proposals/p005337-interface-extension-and-final-impl-update.md)
 -   [Unions](unions.md#trivially-destructible-and-trivially-copyable-types)

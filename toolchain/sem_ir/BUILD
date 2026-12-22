@@ -243,6 +243,7 @@ cc_library(
         ":typed_insts",
         "//common:check",
         "//common:concepts",
+        "//common:ostream",
         "//common:raw_string_ostream",
         "//toolchain/base:kind_switch",
         "@llvm-project//clang:ast",
@@ -366,6 +367,7 @@ cc_library(
     srcs = ["dump.cpp"],
     hdrs = ["dump.h"],
     deps = [
+        ":expr_info",
         ":file",
         ":stringify",
         ":typed_insts",

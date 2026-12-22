@@ -239,17 +239,21 @@ and report what fails:
     object, not accidentally `typeof(T)` / `FacetType` or an unconstructible
     compile-time-only builtin. When testing that a type cannot be destroyed,
     check whether objects of that type can even be created.
+
 -   **Minimal, non-repetitive tests:** Reject copy-pasted test files, duplicate
     helper libraries, and heavy preludes where `min_prelude/none` or inline
     types are clearer and faster.
+
 -   **Explicit `TODO`s and diagnostic precision:** Every `todo_` test must
     explain _why_ it is a `TODO`. Inspect caret/range placement (catch carets
     drifting onto the previous token), duplicate diagnostics for a single error,
     and swallowed earlier syntax errors.
+
 -   **Golden diff audit:** Apply
     [review_testdata_changes](../review_testdata_changes/SKILL.md) to every
     changed `// CHECK:` line — reject unexplained SemIR instructions or silent
     diagnostic downgrades.
+
 -   **Adversarial holdout.** On a pull request whose own changes touch a file
     under `toolchain/` or `core/` other than documentation (`*.md`), write at
     least **one concrete program or test** for the trickiest case that the

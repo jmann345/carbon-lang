@@ -107,6 +107,9 @@ auto HandleParseNode(Context& context, Parse::AliasId /*node_id*/) -> bool {
   if (!check_in_specific &&
       !context.constant_values().Get(expr_id).is_constant()) {
     DiagnoseAliasRequiresConstantValue(context, SemIR::LocId(expr_node));
+    // Uses of the alias assume it has a constant value, so replace the
+    // runtime value with an error.
+    expr_id = SemIR::ErrorInst::InstId;
   }
   SemIR::AliasBinding alias = {
       .type_id = context.insts().Get(expr_id).type_id(),

@@ -5,6 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_THUNK_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_THUNK_H_
 
+#include "clang/AST/ASTContext.h"
 #include "clang/AST/DeclarationName.h"
 #include "clang/AST/TypeBase.h"
 #include "toolchain/check/context.h"
@@ -162,6 +163,11 @@ struct CppCalleeFunctionInfo {
   // If not, we'll return through an out parameter instead.
   bool has_simple_return_type;
 };
+
+// Whether a C++ type has the same ABI when passed by value in Carbon.
+// Only pointers and 32- or 64-bit builtin integers are considered.
+auto IsSimpleCppValueAbiType(clang::ASTContext& ast_context,
+                             clang::QualType type) -> bool;
 
 // Returns whether, with C++ exceptions enabled, a callee of function type
 // `function_type` is potentially throwing, so that its calls must cross the

@@ -9,6 +9,30 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/interop/cpp/class/export/non_type_generic_holdout.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/class/export/non_type_generic_holdout.carbon
+// CHECK:STDERR:        ╷ ╭── imported from: fail_dependent_negative_size.carbon [InImport]
+// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon:18:22
+// CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
+// CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
+// CHECK:STDERR:        ·                               ┃        [ArrayBoundNegative]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ holdout_lib.carbon
+// CHECK:STDERR:        │   var data: array(i32, N);
+// CHECK:STDERR:        ·             ──────┬──────
+// CHECK:STDERR:        ·                   ╰──┤ in monomorphization of `array(i32, -1)` here
+// CHECK:STDERR:        ·                   │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                   ╰────┤ in completion of type `array(i32, -1)` here
+// CHECK:STDERR:        ·                        │ [InTypeCompletion]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_dependent_negative_size.carbon
+// CHECK:STDERR:        │ inline int UseNegative() { return SizeOf<-1>(); }
+// CHECK:STDERR:        ·                                   ┬
+// CHECK:STDERR:        ·                                   ╰──┤ in monomorphization of `Buf(-1)` here
+// CHECK:STDERR:        ·                                   │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                                   ╰────┤ in completion of type `Buf(-1)` here
+// CHECK:STDERR:        ·                                        │ [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 
 // --- carbon_first_value_args.carbon
 library "[[@TEST_NAME]]";
@@ -83,38 +107,13 @@ import library "holdout_lib";
 import Cpp;
 
 inline Cpp '''
-template <int N> int SizeOf() { return sizeof(Carbon::Buf<N>); }
-// CHECK:STDERR:        ╭─┤ fail_dependent_negative_size.carbon:[[@LINE+44]]:35
-// CHECK:STDERR: ->     │ inline int UseNegative() { return SizeOf<-1>(); }
-// CHECK:STDERR:        ·                                   ┳
-// CHECK:STDERR:        ·                                   ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                                      ┃        `Buf(-1)`
-// CHECK:STDERR:        ·                                      ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │ ╭── imported from: fail_dependent_negative_size.carbon [InImport]
-// CHECK:STDERR:        ├─┤ holdout_lib.carbon
-// CHECK:STDERR:        │   var data: array(i32, N);
-// CHECK:STDERR:        ·             ┬────────────
-// CHECK:STDERR:        ·             ╰──┤ `array(i32, (N).Convert())` evaluates to incomplete type
-// CHECK:STDERR:        ·                │ `array(i32, -1)`
-// CHECK:STDERR:        ·                │ [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │ ╭── imported from: fail_dependent_negative_size.carbon [InImport]
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
-// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
-// CHECK:STDERR:        ·                      ──────┬──────
-// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
-// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_dependent_negative_size.carbon:[[@LINE-24]]:40
+// CHECK:STDERR:        ╭─┤ fail_dependent_negative_size.carbon:[[@LINE+20]]:40
 // CHECK:STDERR: ->     │ template <int N> int SizeOf() { return sizeof(Carbon::Buf<N>); }
 // CHECK:STDERR:        ·                                        ┳
 // CHECK:STDERR:        ·                                        ┗━━┫ error: implicit instantiation of
 // CHECK:STDERR:        ·                                           ┃        undefined template
 // CHECK:STDERR:        ·                                           ┃        'Carbon::Main::Buf<-1>'
 // CHECK:STDERR:        ·                                           ┃        [CppInteropParseError]
-// CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ inline int UseNegative() { return SizeOf<-1>(); }
 // CHECK:STDERR:        ·                                   ┬
 // CHECK:STDERR:        ·                                   ╰──┤ in instantiation of function template
@@ -128,5 +127,6 @@ template <int N> int SizeOf() { return sizeof(Carbon::Buf<N>); }
 // CHECK:STDERR:        ·                   ╰──┤ template is declared here [CppInteropParseNote]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+template <int N> int SizeOf() { return sizeof(Carbon::Buf<N>); }
 inline int UseNegative() { return SizeOf<-1>(); }
 ''';

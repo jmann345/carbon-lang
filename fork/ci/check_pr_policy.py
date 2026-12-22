@@ -56,8 +56,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # One rule needs no name of a pull request. `Fork CI` fails on any failing
 # conformance program, whatever the tracked scoreboard says, so a pull request
 # that only refreshes that file protects nothing: one that changes nothing but
-# the scoreboard and `fork/STATUS.md` fails unless the new scoreboard is at
-# least 13 days newer than the tracked one.
+# the scoreboard and the records that go with it (`RECORDS`) fails unless the
+# new scoreboard is at least 13 days newer than the tracked one.
 #
 # The output holds one result for each cap. When the diff or the facts
 # cannot be read, it holds that alone and no cap is evaluated. Without the
@@ -107,6 +107,14 @@ TEST_LINE_CAP = 1200
 WAIVER_LABEL = "owner-waiver"
 SCOREBOARD = "fork/conformance/out/scoreboard.json"
 UNCOUNTED_FILES = frozenset({"MODULE.bazel.lock", SCOREBOARD})
+RECORDS = frozenset(
+    {
+        SCOREBOARD,
+        "fork/STATUS.md",
+        "fork/decision-log.md",
+        "fork/gap-analysis.md",
+    }
+)
 REFRESH_DAYS = 13
 GOLDEN_ROOT = "toolchain/"
 TEST_PREFIX = "fork/conformance/programs/"
@@ -454,7 +462,7 @@ def refresh_rule(
     repo: Path, base: str, head: str, paths: list[str]
 ) -> tuple[bool, str]:
     """Return `(ok, message)` for a pull request that refreshes the records."""
-    if SCOREBOARD not in paths or set(paths) - {SCOREBOARD, "fork/STATUS.md"}:
+    if SCOREBOARD not in paths or set(paths) - RECORDS:
         return True, "refresh: OK (not a scoreboard-only change)"
     old, new = scoreboard_time(repo, base), scoreboard_time(repo, head)
     if not old or not new or new - old >= timedelta(days=REFRESH_DAYS):
@@ -463,12 +471,13 @@ def refresh_rule(
     return (
         False,
         "BLOCKED (refresh): this pull request changes only the tracked "
-        "scoreboard, and the tracked one is less than "
+        "scoreboard and records, and the tracked one is less than "
         f"{REFRESH_DAYS} days older than the new one.\n"
         "What to do next: close it. `Fork CI` fails on any failing program "
         "whatever that file says, so nothing is lost. Refresh it with the "
-        f"next owner digest, from a run at or after {due}, or in a pull "
-        "request that changes something else too.",
+        f"next owner digest, from a run at or after {due}. A status or "
+        "decision that must be recorded goes in the pull request that makes "
+        "it, or in one that leaves the scoreboard alone.",
     )
 
 

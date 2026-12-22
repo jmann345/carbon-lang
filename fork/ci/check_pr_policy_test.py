@@ -449,8 +449,9 @@ class RefreshTest(RepoTest):
         self.assertFalse(ok)
         self.assertIn("BLOCKED (refresh)", message)
         self.assertIn("at or after 2026-12-14T00:00:00Z", message)
-        head = self.commit(early, parent=self.base)
-        self.assertFalse(self.check(head)[0])
+        for files in (early, {**early, "fork/decision-log.md": "F-099\n"}):
+            head = self.commit(files, parent=self.base)
+            self.assertFalse(self.check(head)[0])
 
     def test_a_refresh_that_is_due_passes(self) -> None:
         head = self.commit(self.scoreboard("2026-12-14T00:00:00+00:00"))
@@ -461,7 +462,7 @@ class RefreshTest(RepoTest):
         head = self.commit({**early, "fork/conformance/programs/a.c": "x\n"})
         self.assertTrue(self.check(head)[0])
 
-    def test_a_status_change_alone_passes(self) -> None:
+    def test_a_record_alone_passes(self) -> None:
         self.assertTrue(self.check(self.commit({"fork/STATUS.md": "x\n"}))[0])
 
     def test_a_scoreboard_without_a_time_passes(self) -> None:

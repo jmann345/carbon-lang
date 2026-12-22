@@ -13,17 +13,18 @@ concise sentences.
 
 ## Scoreboard
 
-**21 DONE / 34 PARTIAL / 1 MISSING / 0 DESIGN-ONLY** across 56 milestone
-bullets. The conformance suite has 314 programs: 258 pass, 53 are known failures
+**20 DONE / 35 PARTIAL / 1 MISSING / 0 DESIGN-ONLY** across 56 milestone
+bullets. The conformance suite has 325 programs: 258 pass, 64 are known failures
 and 3 are skipped. The table in
 [conformance/README.md](/fork/conformance/README.md) marks each known failure. A
 bullet with a known failure fails, and it is not `DONE` here (`runner.py
---self-test` checks that): 26 bullets pass, 27 fail and 3 have only skipped
+--self-test` checks that): 25 bullets pass, 28 fail and 3 have only skipped
 programs.
 
 Until 2026-12-22 this page said 37 DONE, and the scoreboard had no failure,
 because the gate accepted none. 41 ordinary programs, written from the design
-pages by agents that did not know the suite, then found 67 defects.
+pages by agents that did not know the suite, then found 67 defects. Reviews of
+the fixes, and programs written to break them, found more on the same day.
 
 ## Per-bullet status
 
@@ -34,9 +35,9 @@ pages by agents that did not know the suite, then found 67 defects.
 | Code organization: Implementation files | PARTIAL | api/impl pairing and implicit imports work; residual driver gap `W-003` (`carbon link` does not yet link `core/io.impl.carbon`). Known failures: `code_org/impl_files_impl_defined_fn`. |
 | Code organization: Importing | DONE | Lazy cross-IR import (`check/import_ref.cpp`), cycle diagnostics, `import Cpp`, and inline imports tested end to end. |
 | Code organization: Namespaces | DONE | Nesting, aliasing, shadowing, cross-import merging, and conflict diagnostics tested across 23 goldens and conformance programs. |
-| Type system: User-defined types (classes) | PARTIAL | Classes, fields, methods, `adapt`, `abstract`/`base`/`final`, access control, and adapter destruction (`F-016`) implemented; residual `W-126` (declared `Destroy` field cleanup) and `W-199` (`const` destruction). Known failures: `types/assign_from_own_elements`, `types/class_assign_destroys_old_value`. |
+| Type system: User-defined types (classes) | PARTIAL | Classes, fields, methods, `adapt`, `abstract`/`base`/`final`, access control, and adapter destruction (`F-016`) implemented; residual `W-126` (declared `Destroy` field cleanup) and `W-199` (`const` destruction). Known failures: `types/assign_from_own_elements`, `types/class_assign_destroys_old_value`, `types/class_method_var_self`, `types/const_variable_from_literal`. |
 | Type system: C++ interop — importing C++ types / exporting Carbon types | PARTIAL | Classes, enums, unions, and templates import and Carbon classes export (including symbolic Carbon class args under `F-021`); struct/tuple template args (`W-300`) and several export cases remain `fail_todo`. |
-| Type system: Single inheritance | DONE | `base class`/`extend base`, derived-to-base conversion, and shadowing tested across ~19 inheritance goldens and conformance programs. |
+| Type system: Single inheritance | PARTIAL | `base class`/`extend base`, derived-to-base conversion, and shadowing tested across ~19 inheritance goldens and conformance programs. Known failures: `types/derived_literal_argument`. |
 | Type system: Virtual dispatch | PARTIAL | Vtables, override checks, and thunks lowered to `llvm.load.relative.i32` and verified by differential conformance tests. Known failures: `types/abstract_base_concrete_class`. |
 | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | PARTIAL | Single-base Carbon-extends-C++ and C++-derives-Carbon work with thunks; a C++ class converts to any unambiguous base, non-virtual (PR 145, F-031) or virtual on a public path (PR 153, F-032). A Carbon class deriving from a C++ class with a virtual base, and abstract non-virtual-dtor export, remain (`W-046`). |
 | Type system: Operator overloading | PARTIAL | All operators route through Core interfaces (`check/operator.h`, `core/prelude/operators`), verified with goldens and differential tests. Known failures: `types/operator_compound_assign_default`. |
@@ -44,7 +45,7 @@ pages by agents that did not know the suite, then found 67 defects.
 | Type system: C++ interop — exporting Carbon operator overloads into C++ | PARTIAL | The ten binary operators, the six comparisons, the ten compound assignments, the unary `-`, `~`, `++` and `--`, and `[]` export as C++ member operators (F-035, F-037 to F-040); postfix `++` and `--`, a reference-returning `[]`, non-member operators, and default members such as `!=` remain (`W-054`). |
 | Type system: Sum types (discriminated unions) | PARTIAL | `choice` types with payloads work (generics, `Core.Copy` and exhaustiveness included), but the toolchain accepts only scalars and pointers as payloads. Known failures: `types/choice_array_index`, `types/choice_payload_tuple_and_str`, `types/choice_pointer_to_self`. |
 | Type system: Unions (un-discriminated) + C++ union mapping | DONE | Native `union` (`F-007`) and bidirectional C++ `TagTypeKind::Union` mapping pass 4/4 conformance programs; generic unions (`W-088`) and choice/C++ fields (`W-086`, `W-087`) remain gated. |
-| Generics: generic functions and types | PARTIAL | Definition-checked generic classes/functions/methods with monomorphizing lowering verified across goldens and conformance tests. Known failures: `generics/generic_class_method_literal`, `generics/generic_returned_var`. |
+| Generics: generic functions and types | PARTIAL | Definition-checked generic classes/functions/methods with monomorphizing lowering verified across goldens and conformance tests. Known failures: `generics/generic_class_literal_field_call`, `generics/generic_class_method_literal`, `generics/generic_returned_var`. |
 | Generics: Checked generics | PARTIAL | Interfaces, `forall`/blanket/`final` impls, witness tables, associated constants, `where` rewrites, named constraints, and `match_first` tested across ~227 goldens. Known failures: `generics/call_interface`, `generics/for_over_generic_array`, `generics/interface_default_let`, `generics/interface_requires_interface`, `generics/where_impls_ordered`. |
 | Generics: Definition-checked variadics | PARTIAL | Single-pack and heterogeneous-pack functions, tuple pack segments, and variadic impls pass 15 conformance programs; multi-pack, class/interface packs, `...and`/`...or`/`...expand`, and C++ variadic interop remain open (`W-013`). |
 | Generics: Integrated templates | PARTIAL | Same-file template lowering (`SpliceInst`), deferred actions, constraint lookup, and deduction through a class's arguments (`W-396`, F-033) work; cross-library templates (`W-250`) and dependent `match` (`W-397`) remain open. |
@@ -67,7 +68,7 @@ pages by agents that did not know the suite, then found 67 defects.
 | Error handling: dedicated control flow constructs | PARTIAL | Postfix `?` (`F-006`) desugars through `Core.Try`, `Core.Result(T, E)` (`Success`/`Failure`), and `Core.ControlFlow(C, B)`, verified with differential C++ oracles. Known failures: `error_handling/result_enum_error`, `error_handling/result_leading_period`. |
 | Error handling: C++ exception interop (-fno-except config, calling throwing C++, exporting Carbon errors as std::expected/exceptions) | PARTIAL | `--cpp-exceptions={auto,none,catch}`, catching thunks returning `Core.Result(T, Cpp.Exception)`, and `carbon/expected.h` landed; remaining exception-interop residues (`W-083`..`W-085`, `W-123`) stay open. |
 | Stdlib: fundamental types (bool, iN, fN) | PARTIAL | `bool`, `Int(N)`, `UInt(N)`, `Char`, and `Float(N)` implemented in `core/prelude/` with checked arithmetic and differential tests. Known failures: `stdlib/char_digit_from_literal`, `stdlib/char_plus_integer_literal`, `stdlib/shift_count_other_type`. |
-| Stdlib: tuple/array library parts | PARTIAL | Array `Iterate` and variadic tuple `Copy`/`Eq`/`Ordered` impls pass conformance tests; broader array/tuple stdlib helpers remain open (`Core.Array` arrives at upstream sync `947c1eb52`). |
+| Stdlib: tuple/array library parts | PARTIAL | Array `Iterate` and variadic tuple `Copy`/`Eq`/`Ordered` impls pass conformance tests; broader array/tuple stdlib helpers remain open (`Core.Array` arrives at upstream sync `947c1eb52`). Known failures: `types/tuple_from_global_elements`. |
 | Stdlib: pointer types | DONE | Pointer `Copy`, `UnformedInit`, `const` conversions, `UnsafeAs`, `Optional(T*)` null-niche, and same-type address `==`/`!=` (`F-025`) work; comparing `T*` with `const T*` remains open. |
 | Stdlib: interfaces powering language syntax (operators, conversions) | DONE | Core operator, indexing (`IndirectIndexWith`), conversion, copy, destroy, and iteration interfaces power syntax end to end. |
 | Stdlib: String and string-literal types | DONE | Byte-wise `str` comparisons, `i64` indexing, `+`/`+=`, and owning `Core.StringBuf` (`F-014`) pass 6/6 conformance programs; `String.Reserve`/`Append` remain open. |

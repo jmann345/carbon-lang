@@ -382,6 +382,7 @@ fails if this table is stale):
 | `generics/checked_generics.carbon` | Generics: Checked generics | run |
 | `generics/for_over_generic_array.carbon` | Generics: Checked generics | known failure |
 | `generics/generic_class.carbon` | Generics: generic functions and types | run |
+| `generics/generic_class_literal_field_call.carbon` | Generics: generic functions and types | known failure |
 | `generics/generic_class_method_literal.carbon` | Generics: generic functions and types | known failure |
 | `generics/generic_returned_var.carbon` | Generics: generic functions and types | known failure |
 | `generics/interface_default_let.carbon` | Generics: Checked generics | known failure |
@@ -422,12 +423,14 @@ fails if this table is stale):
 | `generics/variadics_sum_diff.carbon` | Generics: Definition-checked variadics | differential |
 | `generics/variadics_tuple_param.carbon` | Generics: Definition-checked variadics | run |
 | `generics/where_impls_ordered.carbon` | Generics: Checked generics | known failure |
+| `interop/cpp_adapter_across_libraries` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure, multi-unit (2 units) |
 | `interop/cpp_adl_swap_diff.carbon` | Functions: C++ interop — open overload sets as extension points (swap etc.) | differential |
 | `interop/cpp_adl_swap_extension_point.carbon` | Functions: C++ interop — open overload sets as extension points (swap etc.) | run |
 | `interop/cpp_assign_template_diff.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | differential |
 | `interop/cpp_assign_with_generic_diff.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | differential |
 | `interop/cpp_atomic_carbon_class_diff.carbon` | C++ interop: threading, atomics, memory model, synchronization | differential |
 | `interop/cpp_atomic_global_counter_diff.carbon` | C++ interop: threading, atomics, memory model, synchronization | differential |
+| `interop/cpp_call_in_imported_generic` | Generics: C++ interop — importing C++ templates, instantiating on Carbon types | known failure, multi-unit (2 units) |
 | `interop/cpp_compat_long_adapters.carbon` | Stdlib C++ interop: transparent fundamental-type mapping | run |
 | `interop/cpp_concept_export_predicate.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | known failure |
 | `interop/cpp_concept_export_satisfied.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | run |
@@ -435,11 +438,14 @@ fails if this table is stale):
 | `interop/cpp_const_element_operators.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | known failure |
 | `interop/cpp_const_string_to_str.carbon` | Stdlib C++ interop: transparent non-owning string mapping | known failure |
 | `interop/cpp_constexpr_object.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
+| `interop/cpp_constructor_with_carbon_global.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
+| `interop/cpp_conversion_function_to_derived.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
 | `interop/cpp_export_function.carbon` | Functions: C++ interop — exporting Carbon functions/methods to C++ | run |
 | `interop/cpp_export_method.carbon` | Functions: C++ interop — exporting Carbon functions/methods to C++ | run |
 | `interop/cpp_export_overload_set.carbon` | Functions: function overloading (Carbon-native) | run |
 | `interop/cpp_export_overload_set_divergence.carbon` | Functions: function overloading (Carbon-native) | run |
 | `interop/cpp_export_override_method.carbon` | Functions: C++ interop — exporting Carbon functions/methods to C++ | known failure |
+| `interop/cpp_extern_array_redeclared.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
 | `interop/cpp_fundamental_types.carbon` | Stdlib C++ interop: transparent fundamental-type mapping | run |
 | `interop/cpp_generic_export_deduced_builtin.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | run |
 | `interop/cpp_generic_export_interface_dispatch.carbon` | Generics: C++ interop — exporting Carbon templates/checked generics as C++ templates | run |
@@ -468,6 +474,7 @@ fails if this table is stale):
 | `interop/cpp_overload_set_by_type.carbon` | Functions: C++ interop — importing C++ overload sets | run |
 | `interop/cpp_overload_set_default_args.carbon` | Functions: C++ interop — importing C++ overload sets | run |
 | `interop/cpp_overload_set_literals.carbon` | Functions: C++ interop — importing C++ overload sets | run |
+| `interop/cpp_override_across_libraries` | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | known failure, multi-unit (2 units) |
 | `interop/cpp_range_adl_begin_end_iterate.carbon` | Functions: C++ interop — open overload sets as extension points (swap etc.) | run |
 | `interop/cpp_range_member_begin_end_iterate.carbon` | Functions: C++ interop — open overload sets as extension points (swap etc.) | run |
 | `interop/cpp_range_unordered_containers.carbon` | Stdlib C++ interop: transparent iteration-abstraction mapping | known failure |
@@ -611,11 +618,15 @@ fails if this table is stale):
 | `types/choice_payload_tuple_and_str.carbon` | Type system: Sum types (discriminated unions) | known failure |
 | `types/choice_pointer_to_self.carbon` | Type system: Sum types (discriminated unions) | known failure |
 | `types/class_assign_destroys_old_value.carbon` | Type system: User-defined types (classes) | known failure |
+| `types/class_method_var_self.carbon` | Type system: User-defined types (classes) | known failure |
 | `types/classes.carbon` | Type system: User-defined types (classes) | run |
+| `types/const_variable_from_literal.carbon` | Type system: User-defined types (classes) | known failure |
+| `types/derived_literal_argument.carbon` | Type system: Single inheritance | known failure |
 | `types/inheritance.carbon` | Type system: Single inheritance | run |
 | `types/operator_compound_assign_default.carbon` | Type system: Operator overloading | known failure |
 | `types/operator_overloading.carbon` | Type system: Operator overloading | run |
 | `types/operator_overloading_diff.carbon` | Type system: Operator overloading | differential |
+| `types/tuple_from_global_elements.carbon` | Stdlib: tuple/array library parts | known failure |
 | `types/union_basic.carbon` | Type system: Unions (un-discriminated) + C++ union mapping | run |
 | `types/union_cpp_export.carbon` | Type system: Unions (un-discriminated) + C++ union mapping | run |
 | `types/union_cpp_import.carbon` | Type system: Unions (un-discriminated) + C++ union mapping | run |

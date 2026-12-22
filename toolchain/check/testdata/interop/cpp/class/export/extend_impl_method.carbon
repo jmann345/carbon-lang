@@ -585,5 +585,13 @@ class C(N: i32) {
 }
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_class.carbon:[[@LINE+8]]:39
+// CHECK:STDERR: ->     │ int UseGet(Carbon::C<3> c) { return c.Get(); }
+// CHECK:STDERR:        ·                                     ─ ┳
+// CHECK:STDERR:        ·                                       ┗━━┫ error: no member named 'Get' in
+// CHECK:STDERR:        ·                                          ┃        'Carbon::Main::C<3>'
+// CHECK:STDERR:        ·                                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 int UseGet(Carbon::C<3> c) { return c.Get(); }
 ''';

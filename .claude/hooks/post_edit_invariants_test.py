@@ -53,7 +53,9 @@ class HookTest(unittest.TestCase):
         license = LICENSE if path.endswith(".carbon") else ""
         file.write_text(license + text, "utf-8")
 
-    def hook(self, path: str, old: str | None) -> tuple[int, str]:
+    def hook(
+        self, path: str, old: str | None, **tool_input: str
+    ) -> tuple[int, str]:
         """Return what the hook says after a file changed from `old`."""
         file = self.root / path
         new = file.read_text("utf-8")
@@ -71,7 +73,7 @@ class HookTest(unittest.TestCase):
             ["bash", HOOK],
             input=json.dumps(
                 {
-                    "tool_input": {"file_path": str(file)},
+                    "tool_input": {"file_path": str(file), **tool_input},
                     "tool_response": response,
                 }
             ),
@@ -86,7 +88,7 @@ class HookTest(unittest.TestCase):
         text = file.read_text("utf-8")
         self.assertIn(old, text)
         file.write_text(text.replace(old, new), "utf-8")
-        return self.hook(path, text)
+        return self.hook(path, text, old_string=old, new_string=new)
 
     def test_source_of_a_golden_can_be_edited(self) -> None:
         self.assertEqual(self.edit(GOLDEN, "fn F();", "fn G();"), (0, ""))

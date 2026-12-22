@@ -11,6 +11,7 @@
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
 #include "clang/Sema/Sema.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/Support/Casting.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/class.h"
@@ -26,12 +27,15 @@
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/function.h"
 #include "toolchain/check/generic.h"
+#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/pattern.h"
 #include "toolchain/check/thunk.h"
 #include "toolchain/check/type.h"
+#include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/format_providers.h"
+#include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/mangler.h"
 #include "toolchain/sem_ir/pattern.h"
@@ -2746,6 +2750,249 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     }
   }
   return exported;
+}
+
+// Returns `<typename T>` for an exported concept or its helper.
+static auto MakeConceptTemplateParams(Context& context,
+                                      clang::DeclContext* decl_context,
+                                      clang::SourceLocation clang_loc)
+    -> clang::TemplateParameterList* {
+  auto& ast_context = context.ast_context();
+  clang::NamedDecl* param = clang::TemplateTypeParmDecl::Create(
+      ast_context, decl_context, /*KeyLoc=*/clang_loc, /*NameLoc=*/clang_loc,
+      /*D=*/0, /*P=*/0, &ast_context.Idents.get("T"), /*Typename=*/true,
+      /*ParameterPack=*/false);
+  return clang::TemplateParameterList::Create(
+      ast_context, /*TemplateLoc=*/clang_loc, /*LAngleLoc=*/clang_loc, {param},
+      /*RAngleLoc=*/clang_loc, /*RequiresClause=*/nullptr);
+}
+
+// Returns the template argument list `<type>`.
+static auto MakeTypeTemplateArgs(Context& context, clang::QualType type,
+                                 clang::SourceLocation clang_loc)
+    -> clang::TemplateArgumentListInfo {
+  clang::TemplateArgumentListInfo args(clang_loc, clang_loc);
+  args.addArgument(clang::TemplateArgumentLoc(
+      clang::TemplateArgument(type),
+      context.ast_context().getTrivialTypeSourceInfo(type, clang_loc)));
+  return args;
+}
+
+// Returns the constraint of an interface's concept: a call of a hidden
+// `constexpr bool` helper template, whose specialization for each `T` is
+// defined by `ExportConceptCheckToCpp` when Clang asks for it.
+static auto MakeInterfaceConstraint(Context& context, SemIR::InstId decl_id,
+                                    clang::DeclContext* decl_context,
+                                    clang::IdentifierInfo* identifier,
+                                    clang::QualType param_type,
+                                    clang::SourceLocation clang_loc)
+    -> clang::Expr* {
+  auto& ast_context = context.ast_context();
+  auto* helper_ident = &ast_context.Idents.get(
+      llvm::formatv("__carbon_concept_{0}", identifier->getName()).str());
+  auto helper_type = ast_context.getFunctionType(
+      ast_context.BoolTy, {}, clang::FunctionProtoType::ExtProtoInfo());
+  auto* helper_fn = clang::FunctionDecl::Create(
+      ast_context, decl_context, clang_loc, clang_loc, helper_ident,
+      helper_type, ast_context.getTrivialTypeSourceInfo(helper_type, clang_loc),
+      clang::SC_None, /*UsesFPIntrin=*/false, /*isInlineSpecified=*/true,
+      /*hasWrittenPrototype=*/true, clang::ConstexprSpecKind::Constexpr);
+  auto* helper_decl = clang::FunctionTemplateDecl::Create(
+      ast_context, decl_context, clang_loc, helper_ident,
+      MakeConceptTemplateParams(context, decl_context, clang_loc), helper_fn);
+  helper_fn->setDescribedFunctionTemplate(helper_decl);
+  decl_context->addHiddenDecl(helper_decl);
+  context.cpp_context()->concept_helpers().insert(
+      {helper_decl,
+       {.loc_id = SemIR::LocId(decl_id),
+        .facet_type_const_id = context.constant_values().Get(decl_id)}});
+
+  auto args = MakeTypeTemplateArgs(context, param_type, clang_loc);
+  clang::UnresolvedSet<1> helper_set;
+  helper_set.addDecl(helper_decl);
+  auto* callee = clang::UnresolvedLookupExpr::Create(
+      ast_context, /*NamingClass=*/nullptr, clang::NestedNameSpecifierLoc(),
+      /*TemplateKWLoc=*/clang::SourceLocation(),
+      clang::DeclarationNameInfo(helper_ident, clang_loc),
+      /*RequiresADL=*/false, &args, helper_set.begin(), helper_set.end(),
+      /*KnownDependent=*/true, /*KnownInstantiationDependent=*/true);
+  return clang::CallExpr::Create(ast_context, callee, {},
+                                 ast_context.DependentTy, clang::VK_PRValue,
+                                 clang_loc, clang::FPOptionsOverride());
+}
+
+// Declares the concept `identifier<T>` for `inst_id`. Its constraint is the
+// interface helper call if `interface_decl_id` has a value, and otherwise the
+// conjunction of the concept-ids of `interfaces`.
+static auto CreateConcept(Context& context, SemIR::InstId inst_id,
+                          clang::DeclContext* decl_context,
+                          clang::IdentifierInfo* identifier,
+                          SemIR::InstId interface_decl_id,
+                          llvm::ArrayRef<clang::ConceptDecl*> interfaces)
+    -> clang::ConceptDecl* {
+  auto& ast_context = context.ast_context();
+  auto clang_loc = GetCppLocation(context, SemIR::LocId(inst_id));
+  auto* params = MakeConceptTemplateParams(context, decl_context, clang_loc);
+  auto param_type =
+      ast_context.getTypeDeclType(cast<clang::TypeDecl>(params->getParam(0)));
+  clang::Expr* constraint = nullptr;
+  if (interface_decl_id.has_value()) {
+    constraint =
+        MakeInterfaceConstraint(context, interface_decl_id, decl_context,
+                                identifier, param_type, clang_loc);
+  }
+  for (auto* interface_concept : interfaces) {
+    auto args = MakeTypeTemplateArgs(context, param_type, clang_loc);
+    auto concept_id = context.clang_sema().CheckConceptTemplateId(
+        clang::CXXScopeSpec(), /*TemplateKWLoc=*/clang::SourceLocation(),
+        clang::DeclarationNameInfo(interface_concept->getDeclName(), clang_loc),
+        interface_concept, interface_concept, &args);
+    if (concept_id.isInvalid()) {
+      return nullptr;
+    }
+    constraint = constraint ? clang::BinaryOperator::Create(
+                                  ast_context, constraint, concept_id.get(),
+                                  clang::BO_LAnd, ast_context.BoolTy,
+                                  clang::VK_PRValue, clang::OK_Ordinary,
+                                  clang_loc, clang::FPOptionsOverride())
+                            : concept_id.get();
+  }
+  auto* concept_decl = clang::ConceptDecl::Create(
+      ast_context, decl_context, clang_loc, identifier, params, constraint);
+  decl_context->addHiddenDecl(concept_decl);
+  context.clang_decls().Add(
+      {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(concept_decl),
+       .inst_id = inst_id});
+  return concept_decl;
+}
+
+// Returns the concept that a non-generic interface has under its own name in
+// its own scope, or nullptr if it cannot be exported.
+static auto GetInterfaceConcept(Context& context,
+                                SemIR::InterfaceId interface_id)
+    -> clang::ConceptDecl* {
+  const auto& interface = context.interfaces().Get(interface_id);
+  auto decl_id = interface.first_decl_id();
+  if (const auto* clang_decl = context.clang_decls().Lookup(decl_id)) {
+    return dyn_cast<clang::ConceptDecl>(clang_decl->decl());
+  }
+  auto* identifier = GetClangIdentifierInfo(context, interface.name_id);
+  auto* decl_context = ExportNameScopeToCpp(context, SemIR::LocId(decl_id),
+                                            interface.parent_scope_id);
+  if (interface.generic_id.has_value() || !identifier || !decl_context ||
+      !decl_context->isFileContext()) {
+    return nullptr;
+  }
+  return CreateConcept(context, decl_id, decl_context, identifier, decl_id, {});
+}
+
+auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
+                                   SemIR::ConstantId facet_type_const_id,
+                                   clang::DeclContext* decl_context,
+                                   clang::IdentifierInfo* identifier)
+    -> clang::ConceptDecl* {
+  // Only a facet type that requires non-generic interfaces of `Self`, and
+  // nothing else, is exported. A named constraint, including a template
+  // constraint, is not yet.
+  const auto& declared = context.declared_facet_types().Get(
+      context.constant_values()
+          .GetInstAs<SemIR::FacetType>(facet_type_const_id)
+          .declared_facet_type_id);
+  if (!decl_context->isFileContext() ||
+      !declared.extend_named_constraints.empty() ||
+      !declared.self_impls_named_constraints.empty() ||
+      !declared.type_impls_interfaces.empty() ||
+      !declared.type_impls_named_constraints.empty() ||
+      !declared.rewrite_constraints.empty() || declared.other_requirements) {
+    return nullptr;
+  }
+  llvm::SmallVector<clang::ConceptDecl*> interfaces;
+  for (const auto& required : llvm::concat<const SemIR::SpecificInterface>(
+           declared.extend_constraints, declared.self_impls_constraints)) {
+    auto* interface_concept =
+        required.specific_id.has_value()
+            ? nullptr
+            : GetInterfaceConcept(context, required.interface_id);
+    if (!interface_concept) {
+      return nullptr;
+    }
+    interfaces.push_back(interface_concept);
+  }
+
+  // An interface named by its own name in its own scope is its own concept.
+  // Any other name, such as an alias, is a concept whose constraint is the
+  // concept-ids of the interfaces, so that C++ sees the same atomic
+  // constraints and orders the two by subsumption.
+  if (interfaces.size() == 1 &&
+      interfaces.front()->getIdentifier() == identifier &&
+      interfaces.front()->getDeclContext()->Equals(decl_context)) {
+    return interfaces.front();
+  }
+  if (const auto* clang_decl = context.clang_decls().Lookup(inst_id)) {
+    return dyn_cast<clang::ConceptDecl>(clang_decl->decl());
+  }
+  return interfaces.empty()
+             ? nullptr
+             : CreateConcept(context, inst_id, decl_context, identifier,
+                             SemIR::InstId::None, interfaces);
+}
+
+auto ExportConceptCheckToCpp(
+    Context& context, clang::FunctionTemplateDecl* helper_decl,
+    llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool {
+  auto it = context.cpp_context()->concept_helpers().find(helper_decl);
+  if (it == context.cpp_context()->concept_helpers().end()) {
+    return false;
+  }
+  auto [loc_id, facet_type_const_id] = it->second;
+  if (template_args.size() != 1 ||
+      template_args[0].getKind() != clang::TemplateArgument::Type ||
+      template_args[0].isDependent()) {
+    return false;
+  }
+
+  // Look for an impl without diagnosing a failure, so that the concept is
+  // just not satisfied, as C++ expects. A type that Carbon does not import
+  // (`None` or an error) does not satisfy it.
+  bool satisfied = false;
+  context.inst_block_stack().Push();
+  auto self_type =
+      ImportCppType(context, loc_id, template_args[0].getAsType()).type_id;
+  if (self_type.has_value() && self_type != SemIR::ErrorInst::TypeId) {
+    TryToCompleteType(context, self_type, loc_id);
+    auto witnesses = LookupImplWitness(context, loc_id,
+                                       context.types().GetConstantId(self_type),
+                                       facet_type_const_id, /*diagnose=*/false);
+    satisfied = witnesses.has_value() && !witnesses.has_error_value();
+  }
+  context.inst_block_stack().PopAndDiscard();
+
+  // Define the specialization as `return satisfied;`.
+  auto& ast_context = context.ast_context();
+  auto* decl_context = helper_decl->getDeclContext();
+  auto clang_loc = helper_decl->getLocation();
+  auto fn_type = helper_decl->getTemplatedDecl()->getType();
+  auto* spec = clang::FunctionDecl::Create(
+      ast_context, decl_context, clang_loc, clang_loc,
+      helper_decl->getDeclName(), fn_type,
+      ast_context.getTrivialTypeSourceInfo(fn_type, clang_loc), clang::SC_None,
+      /*UsesFPIntrin=*/false, /*isInlineSpecified=*/true,
+      /*hasWrittenPrototype=*/true, clang::ConstexprSpecKind::Constexpr);
+  decl_context->addHiddenDecl(spec);
+  auto* value = clang::CXXBoolLiteralExpr::Create(
+      ast_context, satisfied, ast_context.BoolTy, clang_loc);
+  spec->setBody(clang::CompoundStmt::Create(
+      ast_context,
+      {clang::ReturnStmt::Create(ast_context, clang_loc, value,
+                                 /*NRVOCandidate=*/nullptr)},
+      clang::FPOptionsOverride(), clang_loc, clang_loc));
+  spec->setFunctionTemplateSpecialization(
+      helper_decl,
+      clang::TemplateArgumentList::CreateCopy(ast_context, template_args),
+      /*InsertPos=*/llvm::FoldingSetInsertToken(),
+      clang::TSK_ExplicitSpecialization, /*TemplateArgsAsWritten=*/nullptr,
+      /*PointOfInstantiation=*/clang::SourceLocation());
+  return true;
 }
 
 }  // namespace Carbon::Check

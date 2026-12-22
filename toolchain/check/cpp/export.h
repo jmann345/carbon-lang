@@ -12,6 +12,7 @@
 #include "toolchain/sem_ir/ids.h"
 
 namespace clang {
+class ConceptDecl;
 class CXXDestructorDecl;
 class CXXMethodDecl;
 class CXXRecordDecl;
@@ -143,6 +144,21 @@ auto DefineExportedVirtualFunction(Context& context, SemIR::LocId loc_id,
 // Returns true if a specialization was added, false otherwise.
 auto ExportFunctionSpecializationToCpp(
     Context& context, clang::FunctionTemplateDecl* function_template_decl,
+    llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool;
+
+// Exports the Carbon facet type `facet_type_const_id`, named by `inst_id`, to
+// C++20 as a concept `identifier<T>` in `decl_context`, satisfied when `T`
+// implements the facet type. Returns nullptr if it cannot be exported there.
+auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
+                                   SemIR::ConstantId facet_type_const_id,
+                                   clang::DeclContext* decl_context,
+                                   clang::IdentifierInfo* identifier)
+    -> clang::ConceptDecl*;
+
+// If `helper_decl` is the helper of an exported concept, defines its
+// specialization for `template_args` and returns true.
+auto ExportConceptCheckToCpp(
+    Context& context, clang::FunctionTemplateDecl* helper_decl,
     llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool;
 
 // Returns true if the exported C++ record for the given class must be

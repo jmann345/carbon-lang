@@ -44,18 +44,22 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     `fork/ci/check_oracle_integrity.py` runs from the base revision when present
     and hard-fails on: deleted/moved/symlinked conformance programs or
     `.diff.cpp` oracles, edited `.diff.cpp` bodies, adding `// SKIP:` or
-    altering `EXPECT-*`/`BUILD-SCRIPT`/`COMPILE-ARGS`/`CONFORMANCE-BULLET`,
+    `// KNOWN-FAIL:` to a program that had to pass, altering a known failure's
+    status or `EXPECT-*`/`BUILD-SCRIPT`/`COMPILE-ARGS`/`CONFORMANCE-BULLET`,
     deleting/downgrading `testdata/` files or `// ---` splits, adding
     `NOAUTOUPDATE`/`SET-CHECK-SUBSET`, unauthorized edits to protected harness
     files, untracked `.github/workflows/*.yaml` files, or any monotonic
     scoreboard regression. Legitimate oracle changes require exact-path (or
     existing `dir/`) `ALLOW-ORACLE-CHANGE:` git trailers on non-merge commits
     (no blanket tokens), audited in the Code Review. Never hand-edit golden
-    `CHECK` lines — use `Fork CI` (`mode=autoupdate`). A `MISSING`/`PARTIAL`
-    bullet graduates to `DONE` only with at least 3 non-trivial runtime
-    programs, at least 1 `.diff.cpp` oracle (or bidirectional interop test),
-    negative diagnostic `file_test` coverage, and clean `--optimize=speed`
-    execution (plus multi-OS verification where claimed).
+    `CHECK` lines — use `Fork CI` (`mode=autoupdate`). Whoever confirms a defect
+    adds a program with the right result, marked `// KNOWN-FAIL:` until it is
+    fixed ([README](/fork/conformance/README.md)), and sets its bullet to
+    `PARTIAL`; never write around a defect. A `MISSING`/`PARTIAL` bullet
+    graduates to `DONE` only with no known failure, at least 3 non-trivial
+    runtime programs, at least 1 `.diff.cpp` oracle (or bidirectional interop
+    test), negative diagnostic `file_test` coverage, and clean
+    `--optimize=speed` execution (plus multi-OS verification where claimed).
 -   **R4. Small, orthogonal PRs with real unit tests.** A PR adds at most 400
     source lines and 1,200 test lines: `Fork CI` fails above that
     (`fork/ci/check_pr_policy.py` says what is counted). Split a PR instead of

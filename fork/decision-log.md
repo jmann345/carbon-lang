@@ -755,14 +755,13 @@ deliberations are archived in git history at commit `cb7821735`.
     with a separately declared impl, as in Carbon); `alias G = HasGet.Get;`
     is not exported.
 -   A separately declared impl (`impl Val as HasGet`) adds no member, as in
-    Carbon; `interop/cpp_concept_export_predicate.carbon` uses an
-    `extend impl` and runs. When a base class extends the impl, a derived class's
-    own separately declared impl is exported as the derived class's member,
-    because Carbon's `d.Get()` also does impl lookup on the derived class; a
-    derived class with no impl of its own reaches the base's member through
-    its C++ base. Members taken from an interface's `default fn`,
-    generic interfaces, generic classes and generic methods are not
-    exported.
+    Carbon; `interop/cpp_concept_export_predicate.carbon` uses an `extend impl`
+    and runs. When a base class extends the impl, a derived class's own
+    separately declared impl is exported as the derived class's member, because
+    Carbon's `d.Get()` also does impl lookup on the derived class; a derived
+    class with no impl of its own reaches the base's member through its C++
+    base. Members taken from an interface's `default fn`, generic interfaces,
+    generic classes and generic methods are not exported.
 -   Upstream at `428a0800c` does not look into a class's extended scopes
     from C++. Prune when upstream exports interface members to C++: adopt
     upstream's form.

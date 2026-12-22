@@ -61,7 +61,7 @@ struct D { D(C); ~D(); };
 ''';
 
 fn UseConcrete() {
-  // CHECK:STDERR:        ╭─┤ fail_by_var_converted_arg.carbon:[[@LINE+20]]:3
+  // CHECK:STDERR:        ╭─┤ fail_by_var_converted_arg.carbon:[[@LINE+18]]:3
   // CHECK:STDERR:        │ struct A { A(A&&); A(const A&) = delete; ~A(); static auto Make() -> A; };
   // CHECK:STDERR:        ·                    ┬
   // CHECK:STDERR:        ·                    ╰──┤ 'A' has been explicitly marked deleted here
@@ -72,35 +72,31 @@ fn UseConcrete() {
   // CHECK:STDERR:        ·   ┗━━┫ error: attempt to use a deleted function [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_by_var_converted_arg.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_by_var_converted_arg.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   var unused d: Cpp.D = Cpp.A.Make();
   // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·      ┗━━┫ error: cannot implicitly convert expression of type `Cpp.A` to `Cpp.D`
-  // CHECK:STDERR:        ·      │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·      ╰────┤ type `Cpp.A` does not implement interface `Core.ImplicitAs(Cpp.D)`
-  // CHECK:STDERR:        ·           │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·         ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused d: Cpp.D = Cpp.A.Make();
 }
 
 fn F(template T: type) {
+  // CHECK:STDERR:        ╭─┤ fail_by_var_converted_arg.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR: ->     │   var unused d: T = Cpp.A.Make();
+  // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot implicitly convert expression of type `Cpp.A` to `Cpp.D`
+  // CHECK:STDERR:        ·         ┃        [ConversionFailure]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   F(Cpp.D);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ in monomorphization of `F(Cpp.D)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   var unused d: T = Cpp.A.Make();
 }
 
 fn UseTemplate() {
-  // CHECK:STDERR:        ╭─┤ fail_by_var_converted_arg.carbon:[[@LINE+13]]:3
-  // CHECK:STDERR:        │   var unused d: T = Cpp.A.Make();
-  // CHECK:STDERR:        ·   ─────┬─────────
-  // CHECK:STDERR:        ·        ╰──┤ cannot implicitly convert expression of type `Cpp.A` to `Cpp.D`
-  // CHECK:STDERR:        ·        │  │ [ConversionFailure]
-  // CHECK:STDERR:        ·        ╰────┤ type `Cpp.A` does not implement interface `Core.ImplicitAs(Cpp.D)`
-  // CHECK:STDERR:        ·             │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   F(Cpp.D);
-  // CHECK:STDERR:        ·   ┳
-  // CHECK:STDERR:        ·   ┗━━┫ error: unable to monomorphize specific `F(Cpp.D)` [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   F(Cpp.D);
 }

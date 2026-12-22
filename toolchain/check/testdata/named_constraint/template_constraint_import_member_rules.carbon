@@ -66,9 +66,9 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 // CHECK:STDERR:        ╭─┤ fail_private.carbon:[[@LINE+22]]:31
 // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-// CHECK:STDERR:        · ──────────────────────┬──────────────────────
-// CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ───┬───
+// CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·          │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Test(p: P) -> i32 { return CallGet(p); }
 // CHECK:STDERR:        ·                               ┳━━━━━━━━━
@@ -82,8 +82,8 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ a.carbon
 // CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Test(p: P) -> i32 { return CallGet(p); }
@@ -101,9 +101,9 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 // CHECK:STDERR:        ╭─┤ fail_alias_of_requirement.carbon:[[@LINE+22]]:31
 // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-// CHECK:STDERR:        · ──────────────────────┬──────────────────────
-// CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ───┬───
+// CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·          │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Test(r: R) -> i32 { return CallGet(r); }
 // CHECK:STDERR:        ·                               ┳━━━━━━━━━
@@ -117,8 +117,8 @@ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ a.carbon
 // CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Test(r: R) -> i32 { return CallGet(r); }

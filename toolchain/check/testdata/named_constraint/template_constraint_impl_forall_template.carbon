@@ -78,9 +78,9 @@ fn G[template T: NewF](x: T) { x.(NewF.DoF)(); }
 
 // CHECK:STDERR:        ╭─┤ fail_ladder_unsatisfied.carbon:[[@LINE+13]]:17
 // CHECK:STDERR:        │ fn G[template T: NewF](x: T) { x.(NewF.DoF)(); }
-// CHECK:STDERR:        · ───────────────┬──────────────
-// CHECK:STDERR:        ·                ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                   │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ┬
+// CHECK:STDERR:        ·    ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·       │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Test(d: D) { G(d); }
 // CHECK:STDERR:        ·                 ┳━━━

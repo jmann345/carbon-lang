@@ -84,15 +84,12 @@ union IntOrBytes {
 }
 
 fn F() -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_element_conversion.carbon:[[@LINE+11]]:23
+  // CHECK:STDERR:        ╭─┤ fail_element_conversion.carbon:[[@LINE+8]]:23
   // CHECK:STDERR: ->     │   var u: IntOrBytes = {.word = "text"};
   // CHECK:STDERR:        ·                       ┳━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                       ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·                       │  ┃        `str` to `i32`
-  // CHECK:STDERR:        ·                       │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·                       ╰────┤ type `str` does not implement interface
-  // CHECK:STDERR:        ·                            │ `Core.ImplicitAs(i32)`
-  // CHECK:STDERR:        ·                            │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                          ┃        `str` to `i32`
+  // CHECK:STDERR:        ·                          ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var u: IntOrBytes = {.word = "text"};
@@ -108,15 +105,12 @@ union IntOrBytes {
 }
 
 fn F() -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_scalar_init.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        ╭─┤ fail_scalar_init.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   var u: IntOrBytes = 5;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Core.IntLiteral` to
-  // CHECK:STDERR:        ·   │  ┃        `IntOrBytes`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Core.IntLiteral` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(IntOrBytes)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·      ┃        `IntOrBytes`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var u: IntOrBytes = 5;

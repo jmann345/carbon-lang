@@ -212,20 +212,20 @@ auto DiagnoseCppSumTypeNotMapped(Context& context, SemIR::LocId loc_id,
   CARBON_DIAGNOSTIC(CppSumTypeNotMapped, Error,
                     "C++ type `{0}` has no Carbon sum type", std::string);
   CARBON_DIAGNOSTIC_LABEL(
-      CppSumTypeTooManyAlternatives, Info,
+      CppSumTypeTooManyAlternatives,
       "`std::variant` with {0} alternatives; at most {1} have a "
       "Carbon sum type",
       int, int);
-  CARBON_DIAGNOSTIC_LABEL(CppSumTypeNotTriviallyCopyable, Info,
+  CARBON_DIAGNOSTIC_LABEL(CppSumTypeNotTriviallyCopyable,
                           "`{0}` is not trivially copyable and trivially "
                           "destructible",
                           std::string);
   CARBON_DIAGNOSTIC_LABEL(
-      CppSumTypeQualifiedAlternative, Info,
+      CppSumTypeQualifiedAlternative,
       "alternative {0} has qualified or reference type `{1}`", int,
       std::string);
   CARBON_DIAGNOSTIC_LABEL(
-      CppSumTypeAlternativeNotAdmitted, Info,
+      CppSumTypeAlternativeNotAdmitted,
       "alternative {0} has type `{1}`, which is not a choice "
       "payload type in 0.1",
       int, std::string);

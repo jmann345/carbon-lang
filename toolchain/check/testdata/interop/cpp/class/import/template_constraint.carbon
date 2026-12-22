@@ -87,13 +87,13 @@ fn CallGet[template T: HasGet](p: T*) -> i32 { return p->Get(); }
 fn Test(c: Cpp.Counter*) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_value_self.carbon:[[@LINE+24]]:10
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: HasGet](p: T*) -> i32 { return p->Get(); }
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(c);
   // CHECK:STDERR:        ·          ┳━━━━━━━━━
@@ -127,13 +127,13 @@ fn CallGet[template T: HasGet](p: T*) -> i32 { return p->Get(); }
 fn Test(o: Cpp.Overloaded*) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_overloaded.carbon:[[@LINE+20]]:10
   // CHECK:STDERR:        │   fn Get(ref self) -> i32;
-  // CHECK:STDERR:        ·   ────────────┬───────────
-  // CHECK:STDERR:        ·               ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: HasGet](p: T*) -> i32 { return p->Get(); }
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(o);
   // CHECK:STDERR:        ·          ┳━━━━━━━━━
@@ -165,13 +165,13 @@ fn CallGet[template T: HasGet](p: T*) -> i32 { return p->Get(); }
 fn Test(g: Cpp.ConstGetter*) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_const_method.carbon:[[@LINE+24]]:10
   // CHECK:STDERR:        │   fn Get(ref self) -> i32;
-  // CHECK:STDERR:        ·   ────────────┬───────────
-  // CHECK:STDERR:        ·               ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: HasGet](p: T*) -> i32 { return p->Get(); }
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(g);
   // CHECK:STDERR:        ·          ┳━━━━━━━━━

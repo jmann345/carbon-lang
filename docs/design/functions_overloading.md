@@ -281,6 +281,7 @@ In 0.1, `overload` is permitted on:
 -   Namespace-scope and file-scope function declarations, including
     [generic functions](generics/overview.md#generic-functions) with deduced
     and compile-time parameters.
+
 -   [Member functions of classes](classes.md#member-functions), including
     methods, which declare `self` (or, for mutation, `ref self`) as the first
     parameter in the explicit parameter list per
@@ -301,6 +302,7 @@ In 0.1, `overload` is permitted on:
     deferred to the open cross-boundary rules recorded in
     [classes: overloaded member functions](classes.md#overloaded-member-functions);
     this design does not decide it.
+
 -   Member functions of [unions](unions.md#union-members), under the same
     rules as classes (pinned by the `union_scope_set` golden; fork amendment
     2026-09-27).
@@ -946,7 +948,7 @@ member reaches C++ as an inline C++ function of the member's name whose body
 calls the member's generated Carbon thunk through a declaration carrying that
 thunk's Carbon mangled name as an asm label (`toolchain/check/cpp/export.cpp`).
 _Fork amendment 2026-10-05 (OV-3):_ a set member's thunk carries the member's
-index too, so it mangles `_CPick__carbon_thunk:overload0.Main` and calls the
+index too, so it mangles `_CPick:overload0:cpp_thunk.Main` and calls the
 member's own `_CPick:overload0.Main`: C++ sees N distinct symbol pairs behind N
 same-named declarations, and the member that C++ resolution selects is the
 member that runs (lower golden

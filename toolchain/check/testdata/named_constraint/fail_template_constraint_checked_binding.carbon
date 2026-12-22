@@ -120,6 +120,25 @@ template constraint HasGet {
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 fn Caller[U: type](x: U) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_symbolic_arg_unsatisfied.carbon:[[@LINE+19]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallGet(x);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `D` into type implementing `HasGet`
+  // CHECK:STDERR:        ·          │  ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ╰────┤ type `D` has no member named `Get` required by template
+  // CHECK:STDERR:        ·               │ constraint `HasGet`
+  // CHECK:STDERR:        ·               │ [StructuralMemberMissing]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn Use(d: D) -> i32 { return Caller(d); }
+  // CHECK:STDERR:        ·                              ───┬──
+  // CHECK:STDERR:        ·                                 ╰──┤ in monomorphization of `Caller(D)` here
+  // CHECK:STDERR:        ·                                    │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return CallGet(x);
 }
 
@@ -127,26 +146,6 @@ class D {
   var v: i32;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_symbolic_arg_unsatisfied.carbon:[[@LINE+20]]:30
-// CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   return CallGet(x);
-// CHECK:STDERR:        ·          ┬─────────
-// CHECK:STDERR:        ·          ╰──┤ type `D` has no member named `Get` required by template constraint
-// CHECK:STDERR:        ·          │  │ `HasGet`
-// CHECK:STDERR:        ·          │  │ [StructuralMemberMissing]
-// CHECK:STDERR:        ·          ╰────┤ cannot convert type `D` into type implementing `HasGet`
-// CHECK:STDERR:        ·               │ [ConversionFailureTypeToFacet]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn Use(d: D) -> i32 { return Caller(d); }
-// CHECK:STDERR:        ·                              ┳━━━━━
-// CHECK:STDERR:        ·                              ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                                 ┃        `Caller(D)`
-// CHECK:STDERR:        ·                                 ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn Use(d: D) -> i32 { return Caller(d); }
 
 // --- fail_symbolic_arg_mismatch.carbon
@@ -160,6 +159,28 @@ template constraint HasGet {
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 fn Caller[U: type](x: U) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_symbolic_arg_mismatch.carbon:[[@LINE+22]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return CallGet(x);
+  // CHECK:STDERR:        ·          ━━━━┳━━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: cannot convert type `E` into type implementing `HasGet`
+  // CHECK:STDERR:        ·                 ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   fn Get(unused self) -> bool { return true; }
+  // CHECK:STDERR:        ·   ┬────────────────────────────
+  // CHECK:STDERR:        ·   ╰──┤ member `Get` of type `E` does not match the signature required by
+  // CHECK:STDERR:        ·      │ template constraint `HasGet`
+  // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn Use(e: E) -> i32 { return Caller(e); }
+  // CHECK:STDERR:        ·                              ───┬──
+  // CHECK:STDERR:        ·                                 ╰──┤ in monomorphization of `Caller(E)` here
+  // CHECK:STDERR:        ·                                    │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return CallGet(x);
 }
 
@@ -168,29 +189,6 @@ class E {
   fn Get(unused self) -> bool { return true; }
 }
 
-// CHECK:STDERR:        ╭─┤ fail_symbolic_arg_mismatch.carbon:[[@LINE+23]]:30
-// CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   return CallGet(x);
-// CHECK:STDERR:        ·          ─────┬────
-// CHECK:STDERR:        ·               ╰──┤ cannot convert type `E` into type implementing `HasGet`
-// CHECK:STDERR:        ·                  │ [ConversionFailureTypeToFacet]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   fn Get(unused self) -> bool { return true; }
-// CHECK:STDERR:        ·   ┬────────────────────────────
-// CHECK:STDERR:        ·   ╰──┤ member `Get` of type `E` does not match the signature required by
-// CHECK:STDERR:        ·      │ template constraint `HasGet`
-// CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn Use(e: E) -> i32 { return Caller(e); }
-// CHECK:STDERR:        ·                              ┳━━━━━
-// CHECK:STDERR:        ·                              ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                                 ┃        `Caller(E)`
-// CHECK:STDERR:        ·                                 ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn Use(e: E) -> i32 { return Caller(e); }
 
 // --- fail_symbolic_arg_result_misused.carbon
@@ -206,15 +204,12 @@ template constraint HasGet {
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
 
 fn Caller[U: type](x: U) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_symbolic_arg_result_misused.carbon:[[@LINE+11]]:24
+  // CHECK:STDERR:        ╭─┤ fail_symbolic_arg_result_misused.carbon:[[@LINE+8]]:24
   // CHECK:STDERR: ->     │   let unused b: bool = CallGet(x);
   // CHECK:STDERR:        ·                        ┳━━━━━━━━━
   // CHECK:STDERR:        ·                        ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·                        │  ┃        `i32` to `bool`
-  // CHECK:STDERR:        ·                        │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·                        ╰────┤ type `i32` does not implement interface
-  // CHECK:STDERR:        ·                             │ `Core.ImplicitAs(bool)`
-  // CHECK:STDERR:        ·                             │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                           ┃        `i32` to `bool`
+  // CHECK:STDERR:        ·                           ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused b: bool = CallGet(x);
@@ -260,13 +255,13 @@ class D {
 
 // CHECK:STDERR:        ╭─┤ fail_concrete_arg_beside_symbolic.carbon:[[@LINE+22]]:43
 // CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn G[template T: HasGet, V: type](x: T, unused y: V) -> i32 { return x.Get(); }
-// CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ┬
+// CHECK:STDERR:        ·    ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·       │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn H[U: type](d: D, u: U) -> i32 { return G(d, u); }
 // CHECK:STDERR:        ·                                           ┳━━━━━━
@@ -345,6 +340,25 @@ class Holder(template T: HasGet) {
 }
 
 fn Make[U: type](unused x: U) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_symbolic_class_arg_unsatisfied.carbon:[[@LINE+19]]:10
+  // CHECK:STDERR:        │   fn Get(self) -> i32;
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   var h: Holder(U) = {.n = 3};
+  // CHECK:STDERR:        ·          ┳━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `D` into type implementing `HasGet`
+  // CHECK:STDERR:        ·          │  ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ╰────┤ type `D` has no member named `Get` required by template
+  // CHECK:STDERR:        ·               │ constraint `HasGet`
+  // CHECK:STDERR:        ·               │ [StructuralMemberMissing]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn Use(d: D) -> i32 { return Make(d); }
+  // CHECK:STDERR:        ·                              ──┬─
+  // CHECK:STDERR:        ·                                ╰──┤ in monomorphization of `Make(D)` here
+  // CHECK:STDERR:        ·                                   │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   var h: Holder(U) = {.n = 3};
   return h.n;
 }
@@ -353,26 +367,6 @@ class D {
   var v: i32;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_symbolic_class_arg_unsatisfied.carbon:[[@LINE+20]]:30
-// CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   var h: Holder(U) = {.n = 3};
-// CHECK:STDERR:        ·          ┬────────
-// CHECK:STDERR:        ·          ╰──┤ type `D` has no member named `Get` required by template constraint
-// CHECK:STDERR:        ·          │  │ `HasGet`
-// CHECK:STDERR:        ·          │  │ [StructuralMemberMissing]
-// CHECK:STDERR:        ·          ╰────┤ cannot convert type `D` into type implementing `HasGet`
-// CHECK:STDERR:        ·               │ [ConversionFailureTypeToFacet]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn Use(d: D) -> i32 { return Make(d); }
-// CHECK:STDERR:        ·                              ┳━━━
-// CHECK:STDERR:        ·                              ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                                 ┃        `Make(D)`
-// CHECK:STDERR:        ·                                 ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn Use(d: D) -> i32 { return Make(d); }
 
 // --- symbolic_interface_arg.carbon
@@ -449,15 +443,12 @@ template constraint HasGet {
 
 fn Id[template T: HasGet](x: T) -> T { return x; }
 
-// CHECK:STDERR:        ╭─┤ fail_symbolic_arg_return_type.carbon:[[@LINE+11]]:36
+// CHECK:STDERR:        ╭─┤ fail_symbolic_arg_return_type.carbon:[[@LINE+8]]:36
 // CHECK:STDERR: ->     │ fn Caller[U: type](x: U) -> bool { return Id(x); }
 // CHECK:STDERR:        ·                                    ┳━━━━━━━━━━━━
 // CHECK:STDERR:        ·                                    ┗━━┫ error: cannot implicitly convert
-// CHECK:STDERR:        ·                                    │  ┃        expression of type `U` to `bool`
-// CHECK:STDERR:        ·                                    │  ┃        [ConversionFailure]
-// CHECK:STDERR:        ·                                    ╰────┤ type `U` does not implement interface
-// CHECK:STDERR:        ·                                         │ `Core.ImplicitAs(bool)`
-// CHECK:STDERR:        ·                                         │ [MissingImplInMemberAccessInContext]
+// CHECK:STDERR:        ·                                       ┃        expression of type `U` to `bool`
+// CHECK:STDERR:        ·                                       ┃        [ConversionFailure]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Caller[U: type](x: U) -> bool { return Id(x); }
@@ -491,9 +482,9 @@ fn Id[template T: HasGet](x: T) -> T { return x; }
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
 // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-// CHECK:STDERR:        · ───────────────────┬───────────────────
-// CHECK:STDERR:        ·                    ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                       │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──────┬─────
+// CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·             │ [DeductionGenericHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Caller[U: type](x: U) -> i32 { return Id(x).Missing(); }
@@ -513,15 +504,12 @@ class Holder(template T: HasGet) {
 }
 
 fn Make[U: type](unused x: U) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_symbolic_class_member_result.carbon:[[@LINE+11]]:24
+  // CHECK:STDERR:        ╭─┤ fail_symbolic_class_member_result.carbon:[[@LINE+8]]:24
   // CHECK:STDERR: ->     │   let unused b: bool = Holder(U).Make();
   // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                        ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·                        │  ┃        `U` to `bool`
-  // CHECK:STDERR:        ·                        │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·                        ╰────┤ type `U` does not implement interface
-  // CHECK:STDERR:        ·                             │ `Core.ImplicitAs(bool)`
-  // CHECK:STDERR:        ·                             │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                           ┃        `U` to `bool`
+  // CHECK:STDERR:        ·                           ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused b: bool = Holder(U).Make();
@@ -680,34 +668,34 @@ template constraint HasGet {
 overload fn Pick[template T: HasGet](x: T) -> i32 { return x.Get(); }
 overload fn Pick[template T: type](unused x: T) -> i32 { return 7; }
 
+// CHECK:STDERR:        ╭─┤ fail_todo_symbolic_arg_overload_unsatisfied.carbon:[[@LINE+22]]:42
+// CHECK:STDERR:        │   fn Get(self) -> i32;
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn Caller[U: type](x: U) -> i32 { return Pick(x); }
+// CHECK:STDERR:        ·                                          ┳━━━━━━
+// CHECK:STDERR:        ·                                          ┗━━┫ error: cannot convert type `D`
+// CHECK:STDERR:        ·                                          │  ┃        into type implementing
+// CHECK:STDERR:        ·                                          │  ┃        `HasGet`
+// CHECK:STDERR:        ·                                          │  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                                          ╰────┤ type `D` has no member named
+// CHECK:STDERR:        ·                                               │ `Get` required by template
+// CHECK:STDERR:        ·                                               │ constraint `HasGet`
+// CHECK:STDERR:        ·                                               │ [StructuralMemberMissing]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Use(d: D) -> i32 { return Caller(d); }
+// CHECK:STDERR:        ·                              ───┬──
+// CHECK:STDERR:        ·                                 ╰──┤ in monomorphization of `Caller(D)` here
+// CHECK:STDERR:        ·                                    │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn Caller[U: type](x: U) -> i32 { return Pick(x); }
 
 class D {
   var v: i32;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_todo_symbolic_arg_overload_unsatisfied.carbon:[[@LINE+22]]:30
-// CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │ fn Caller[U: type](x: U) -> i32 { return Pick(x); }
-// CHECK:STDERR:        ·                                          ┬──────
-// CHECK:STDERR:        ·                                          ╰──┤ type `D` has no member named `Get`
-// CHECK:STDERR:        ·                                          │  │ required by template constraint
-// CHECK:STDERR:        ·                                          │  │ `HasGet`
-// CHECK:STDERR:        ·                                          │  │ [StructuralMemberMissing]
-// CHECK:STDERR:        ·                                          ╰────┤ cannot convert type `D` into
-// CHECK:STDERR:        ·                                               │ type implementing `HasGet`
-// CHECK:STDERR:        ·                                               │ [ConversionFailureTypeToFacet]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn Use(d: D) -> i32 { return Caller(d); }
-// CHECK:STDERR:        ·                              ┳━━━━━
-// CHECK:STDERR:        ·                              ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                                 ┃        `Caller(D)`
-// CHECK:STDERR:        ·                                 ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn Use(d: D) -> i32 { return Caller(d); }
 
 // --- symbolic_arg_through_template.carbon
@@ -755,35 +743,36 @@ template constraint HasGet {
 }
 
 fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-fn Twice[template T: type](x: T) -> i32 { return CallGet(x) * 2; }
-// CHECK:STDERR:        ╭─┤ fail_symbolic_arg_through_template_unsatisfied.carbon:[[@LINE+28]]:42
+// CHECK:STDERR:        ╭─┤ fail_symbolic_arg_through_template_unsatisfied.carbon:[[@LINE+29]]:50
 // CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallGet[template T: HasGet](x: T) -> i32 { return x.Get(); }
-// CHECK:STDERR:        · ──────────────────────┬──────────────────────
-// CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                          │ [DeductionGenericHere]
-// CHECK:STDERR:        │ fn Twice[template T: type](x: T) -> i32 { return CallGet(x) * 2; }
-// CHECK:STDERR:        ·                                                  ┬─────────
-// CHECK:STDERR:        ·                                                  ╰──┤ type `D` has no member
-// CHECK:STDERR:        ·                                                  │  │ named `Get` required by
-// CHECK:STDERR:        ·                                                  │  │ template constraint
-// CHECK:STDERR:        ·                                                  │  │ `HasGet`
-// CHECK:STDERR:        ·                                                  │  │ [StructuralMemberMissing]
-// CHECK:STDERR:        ·                                                  ╰────┤ cannot convert type `D`
-// CHECK:STDERR:        ·                                                       │ into type implementing
-// CHECK:STDERR:        ·                                                       │ `HasGet`
-// CHECK:STDERR:        ·                                                       │ [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·    ───┬───
+// CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·          │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn Caller[U: type](x: U) -> i32 { return Twice(x); }
-// CHECK:STDERR:        ·                                          ┳━━━━
-// CHECK:STDERR:        ·                                          ┗━━┫ error: unable to monomorphize
-// CHECK:STDERR:        ·                                             ┃        specific `Twice(D)`
-// CHECK:STDERR:        ·                                             ┃        [ResolvingSpecificHere]
+// CHECK:STDERR: ->     │ fn Twice[template T: type](x: T) -> i32 { return CallGet(x) * 2; }
+// CHECK:STDERR:        ·                                                  ┳━━━━━━━━━
+// CHECK:STDERR:        ·                                                  ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                                  │  ┃        `D` into type
+// CHECK:STDERR:        ·                                                  │  ┃        implementing
+// CHECK:STDERR:        ·                                                  │  ┃        `HasGet`
+// CHECK:STDERR:        ·                                                  │  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                                                  ╰────┤ type `D` has no member
+// CHECK:STDERR:        ·                                                       │ named `Get` required by
+// CHECK:STDERR:        ·                                                       │ template constraint
+// CHECK:STDERR:        ·                                                       │ `HasGet`
+// CHECK:STDERR:        ·                                                       │ [StructuralMemberMissing]
+// CHECK:STDERR:        │ fn Caller[U: type](x: U) -> i32 { return Twice(x); }
+// CHECK:STDERR:        ·                                          ┬────
+// CHECK:STDERR:        ·                                          ╰──┤ in monomorphization of `Twice(D)`
+// CHECK:STDERR:        ·                                             │ here
+// CHECK:STDERR:        ·                                             │ [ResolvingSpecificHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+fn Twice[template T: type](x: T) -> i32 { return CallGet(x) * 2; }
 fn Caller[U: type](x: U) -> i32 { return Twice(x); }
 
 class D {
@@ -869,13 +858,13 @@ impl W as I {
 
 // CHECK:STDERR:        ╭─┤ fail_symbolic_arg_impl_thunk_unsatisfied.carbon:[[@LINE+39]]:30
 // CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn F[template T: HasGet](x: T) -> i32 { return x.Get(); }
-// CHECK:STDERR:        ·   ───────────────────┬───────────────────
-// CHECK:STDERR:        ·                      ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                         │ [DeductionGenericHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Use(d: D) -> i32 { return W.(I.F)(d); }
 // CHECK:STDERR:        ·                              ┳━━━━━━━━━
@@ -887,23 +876,23 @@ impl W as I {
 // CHECK:STDERR:        ·                                   │ [StructuralMemberMissing]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_symbolic_arg_impl_thunk_unsatisfied.carbon:[[@LINE+19]]:30
+// CHECK:STDERR:        ╭─┤ fail_symbolic_arg_impl_thunk_unsatisfied.carbon:[[@LINE-23]]:3
 // CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   fn F[template T: HasGet](x: T) -> i32 { return x.Get(); }
-// CHECK:STDERR:        ·   ┬──────────────────────────────────────
-// CHECK:STDERR:        ·   ╰──┤ type `D` has no member named `Get` required by template constraint
-// CHECK:STDERR:        ·   │  │ `HasGet`
-// CHECK:STDERR:        ·   │  │ [StructuralMemberMissing]
-// CHECK:STDERR:        ·   ╰────┤ cannot convert type `D` into type implementing `HasGet`
-// CHECK:STDERR:        ·        │ [ConversionFailureTypeToFacet]
+// CHECK:STDERR: ->     │   fn F[template T: HasGet](x: T) -> i32 { return x.Get(); }
+// CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `D` into type implementing `HasGet`
+// CHECK:STDERR:        ·   │  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·   ╰────┤ type `D` has no member named `Get` required by template constraint
+// CHECK:STDERR:        ·        │ `HasGet`
+// CHECK:STDERR:        ·        │ [StructuralMemberMissing]
 // CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn Use(d: D) -> i32 { return W.(I.F)(d); }
-// CHECK:STDERR:        ·                              ━┳━━━━━
-// CHECK:STDERR:        ·                               ┗━━┫ error: unable to monomorphize specific `F(D)`
-// CHECK:STDERR:        ·                                  ┃        [ResolvingSpecificHere]
+// CHECK:STDERR:        │ fn Use(d: D) -> i32 { return W.(I.F)(d); }
+// CHECK:STDERR:        ·                              ───┬───
+// CHECK:STDERR:        ·                                 ╰──┤ in monomorphization of `F(D)` here
+// CHECK:STDERR:        ·                                    │ [ResolvingSpecificHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Use(d: D) -> i32 { return W.(I.F)(d); }
@@ -955,7 +944,7 @@ interface I {
 
 // CHECK:STDERR:        ╭─┤ fail_require_in_interface_blanket.carbon:[[@LINE+8]]:1
 // CHECK:STDERR: ->     │ impl forall [T: type] T as I {}
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: interface `I` being implemented requires that `T` implements
 // CHECK:STDERR:        ·    ┃        `HasGet`
 // CHECK:STDERR:        ·    ┃        [InterfaceRequireImplsNotImplemented]
@@ -1050,8 +1039,8 @@ interface I {
 
 // CHECK:STDERR:        ╭─┤ fail_extend_require_in_interface_symbolic.carbon:[[@LINE+14]]:34
 // CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn G[T: I](x: T) -> i32 { return x.Get(); }
 // CHECK:STDERR:        ·                                  ┳━━━━━━
@@ -1088,9 +1077,9 @@ fn CallF[template T: HasGet & I](unused x: T) -> i32 { return T.(I.F)(); }
 
 // CHECK:STDERR:        ╭─┤ fail_symbolic_arg_impl_deduction.carbon:[[@LINE+14]]:42
 // CHECK:STDERR:        │ fn CallF[template T: HasGet & I](unused x: T) -> i32 { return T.(I.F)(); }
-// CHECK:STDERR:        · ─────────────────────────┬────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Caller[U: type](x: U) -> i32 { return CallF(x); }
 // CHECK:STDERR:        ·                                          ┳━━━━━━━

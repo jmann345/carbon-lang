@@ -596,6 +596,7 @@ class InFlightTest(unittest.TestCase):
         for paths, held in (
             (["fork/STATUS.md"], False),
             (["fork/ci/check_pr_policy.py", "AGENTS.md"], False),
+            (["fork/devkit/kit.py", "CLAUDE.md"], False),
             (
                 [".github/workflows/fork_ci.yaml", ".claude/settings.json"],
                 False,

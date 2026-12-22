@@ -18,15 +18,12 @@
 library "[[@TEST_NAME]]";
 
 fn C(s: Core.StringBuf) {
-  // CHECK:STDERR:        ╭─┤ fail_copy.carbon:[[@LINE+11]]:34
+  // CHECK:STDERR:        ╭─┤ fail_copy.carbon:[[@LINE+8]]:34
   // CHECK:STDERR: ->     │   var unused t: Core.StringBuf = s;
   // CHECK:STDERR:        ·                                  ┳
   // CHECK:STDERR:        ·                                  ┗━━┫ error: cannot copy value of type
-  // CHECK:STDERR:        ·                                  │  ┃        `StringBuf`
-  // CHECK:STDERR:        ·                                  │  ┃        [CopyOfUncopyableType]
-  // CHECK:STDERR:        ·                                  ╰────┤ type `Core.StringBuf` does not implement
-  // CHECK:STDERR:        ·                                       │ interface `Core.Copy`
-  // CHECK:STDERR:        ·                                       │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                                     ┃        `Core.StringBuf`
+  // CHECK:STDERR:        ·                                     ┃        [CopyOfUncopyableType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused t: Core.StringBuf = s;
@@ -38,13 +35,11 @@ library "[[@TEST_NAME]]";
 
 fn R() -> Core.StringBuf {
   var s: Core.StringBuf = Core.StringBuf.Make("x");
-  // CHECK:STDERR:        ╭─┤ fail_return_var.carbon:[[@LINE+9]]:10
+  // CHECK:STDERR:        ╭─┤ fail_return_var.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return s;
   // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `StringBuf`
-  // CHECK:STDERR:        ·          │  ┃        [CopyOfUncopyableType]
-  // CHECK:STDERR:        ·          ╰────┤ type `Core.StringBuf` does not implement interface `Core.Copy`
-  // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `Core.StringBuf`
+  // CHECK:STDERR:        ·             ┃        [CopyOfUncopyableType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return s;
@@ -70,16 +65,13 @@ fn U() {
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR:        ╭─┤ fail_view_to_owned.carbon:[[@LINE+12]]:34
+// CHECK:STDERR:        ╭─┤ fail_view_to_owned.carbon:[[@LINE+9]]:34
 // CHECK:STDERR: ->     │ fn V(v: str) -> Core.StringBuf { return v; }
 // CHECK:STDERR:        ·                                  ┳━━━━━━━━
 // CHECK:STDERR:        ·                                  ┗━━┫ error: cannot implicitly convert
-// CHECK:STDERR:        ·                                  │  ┃        expression of type `str` to
-// CHECK:STDERR:        ·                                  │  ┃        `Core.StringBuf`
-// CHECK:STDERR:        ·                                  │  ┃        [ConversionFailure]
-// CHECK:STDERR:        ·                                  ╰────┤ type `str` does not implement interface
-// CHECK:STDERR:        ·                                       │ `Core.ImplicitAs(Core.StringBuf)`
-// CHECK:STDERR:        ·                                       │ [MissingImplInMemberAccessInContext]
+// CHECK:STDERR:        ·                                     ┃        expression of type `str` to
+// CHECK:STDERR:        ·                                     ┃        `Core.StringBuf`
+// CHECK:STDERR:        ·                                     ┃        [ConversionFailure]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn V(v: str) -> Core.StringBuf { return v; }

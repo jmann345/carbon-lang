@@ -15,8 +15,8 @@ class C;
 fn F(p: C*) {
   // CHECK:STDERR:        ╭─┤ fail_incomplete_scrutinee.carbon:[[@LINE+11]]:10
   // CHECK:STDERR:        │ class C;
-  // CHECK:STDERR:        · ────┬───
-  // CHECK:STDERR:        ·     ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   match (*p) {
   // CHECK:STDERR:        ·          ━┳

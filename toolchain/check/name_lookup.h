@@ -147,15 +147,6 @@ auto LookupQualifiedName(Context& context, SemIR::LocId loc_id,
                          std::optional<AccessInfo> access_info = std::nullopt,
                          bool diagnose = true) -> LookupResult;
 
-// Returns whether an access of a member with `access_kind` is prohibited by the
-// access modifiers from the context described by `access_info`. No access
-// information (`nullopt`) means nothing is prohibited. Exposed so the
-// structural-conformance check can apply the access decision to a lookup result
-// without a diagnostic.
-auto IsAccessProhibited(Context& context, std::optional<AccessInfo> access_info,
-                        SemIR::AccessKind access_kind, bool is_parent_access)
-    -> bool;
-
 // Returns the `InstId` corresponding to a qualified name in the `Core` package,
 // or BuiltinErrorInst if not found.
 auto LookupNameInCore(Context& context, SemIR::LocId loc_id,
@@ -181,6 +172,11 @@ inline auto TryLookupNameInCore(Context& context, SemIR::LocId loc_id,
                                 CoreIdentifier identifier) -> SemIR::InstId {
   return TryLookupNameInCore(context, loc_id, llvm::ArrayRef{identifier});
 }
+
+// Returns whether access to a member with `access_kind` is prohibited in the
+// given access context.
+auto IsAccessProhibited(Context& context, std::optional<AccessInfo> access_info,
+                        SemIR::AccessKind access_kind) -> bool;
 
 // Checks whether a name is accessible in the given access context. Produces a
 // diagnostic if not.

@@ -37,88 +37,42 @@ fn G() -> i32 {
 // CHECK:STDOUT: declare i32 @_CF.Main()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CG.Main() #0 !dbg !28 {
+// CHECK:STDOUT: define i32 @_CG.Main() #0 !dbg !27 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %a.var = alloca [3 x i32], align 4, !dbg !31
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !31
-// CHECK:STDOUT:   %F.call = call i32 @_CF.Main(), !dbg !32
-// CHECK:STDOUT:   %.loc29_36.2.array.index = getelementptr inbounds [3 x i32], ptr %a.var, i32 0, i64 0, !dbg !33
-// CHECK:STDOUT:   store i32 %F.call, ptr %.loc29_36.2.array.index, align 4, !dbg !33
-// CHECK:STDOUT:   %.loc29_36.5.array.index = getelementptr inbounds [3 x i32], ptr %a.var, i32 0, i64 1, !dbg !33
-// CHECK:STDOUT:   %.loc29_36.8.array.index = getelementptr inbounds [3 x i32], ptr %a.var, i32 0, i64 2, !dbg !33
-// CHECK:STDOUT:   store i32 2, ptr %.loc29_36.5.array.index, align 4, !dbg !33
-// CHECK:STDOUT:   store i32 3, ptr %.loc29_36.8.array.index, align 4, !dbg !33
-// CHECK:STDOUT:   %.loc30_13.1.array.index = getelementptr inbounds [3 x i32], ptr %a.var, i32 0, i32 1, !dbg !35
-// CHECK:STDOUT:   %.loc30_13.2 = load i32, ptr %.loc30_13.1.array.index, align 4, !dbg !35
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3c9880f178514995(ptr %a.var), !dbg !31
-// CHECK:STDOUT:   ret i32 %.loc30_13.2, !dbg !36
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.95c1f38708147abd:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !37 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc29_3.1.array.index = getelementptr inbounds [3 x i32], ptr %self, i32 0, i64 2, !dbg !39
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f127f30143696d51(ptr %.loc29_3.1.array.index), !dbg !39
-// CHECK:STDOUT:   %.loc29_3.4.array.index = getelementptr inbounds [3 x i32], ptr %self, i32 0, i64 1, !dbg !39
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f127f30143696d51(ptr %.loc29_3.4.array.index), !dbg !39
-// CHECK:STDOUT:   %.loc29_3.7.array.index = getelementptr inbounds [3 x i32], ptr %self, i32 0, i64 0, !dbg !39
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f127f30143696d51(ptr %.loc29_3.7.array.index), !dbg !39
-// CHECK:STDOUT:   ret void, !dbg !39
+// CHECK:STDOUT:   %a.var = alloca [3 x i32], align 4, !dbg !30
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !30
+// CHECK:STDOUT:   %F.call = call i32 @_CF.Main(), !dbg !31
+// CHECK:STDOUT:   %.loc29_36.2.array.index = getelementptr inbounds i8, ptr %a.var, i64 0, !dbg !32
+// CHECK:STDOUT:   store i32 %F.call, ptr %.loc29_36.2.array.index, align 4, !dbg !32
+// CHECK:STDOUT:   %.loc29_36.5.array.index = getelementptr inbounds i8, ptr %a.var, i64 4, !dbg !32
+// CHECK:STDOUT:   %.loc29_36.8.array.index = getelementptr inbounds i8, ptr %a.var, i64 8, !dbg !32
+// CHECK:STDOUT:   store i32 2, ptr %.loc29_36.5.array.index, align 4, !dbg !32
+// CHECK:STDOUT:   store i32 3, ptr %.loc29_36.8.array.index, align 4, !dbg !32
+// CHECK:STDOUT:   %.loc30_13.1.array.index = getelementptr inbounds i8, ptr %a.var, i64 4, !dbg !34
+// CHECK:STDOUT:   %.loc30_13.2 = load i32, ptr %.loc30_13.1.array.index, align 4, !dbg !34
+// CHECK:STDOUT:   ret i32 %.loc30_13.2, !dbg !35
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.3c9880f178514995(ptr %t) #0 !dbg !43 {
-// CHECK:STDOUT:   call void @"_COp.95c1f38708147abd:core.SubobjectDestroy.Core"(ptr %t), !dbg !47
-// CHECK:STDOUT:   ret void, !dbg !48
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.f127f30143696d51(ptr %t) #0 !dbg !50 {
-// CHECK:STDOUT:   ret void, !dbg !55
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.f127f30143696d51, { 2, 1, 0 }
-// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!21}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!24}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !14 = !DIFile(filename: "min_prelude/parts/destroy.carbon", directory: "")
-// CHECK:STDOUT: !20 = !DIFile(filename: "mixed_constant_init.carbon", directory: "")
-// CHECK:STDOUT: !21 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !20, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !22 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !23 = !{!22}
-// CHECK:STDOUT: !24 = !DISubroutineType(types: !23)
-// CHECK:STDOUT: !25 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
-// CHECK:STDOUT: !26 = !{null, !25}
-// CHECK:STDOUT: !27 = !DISubroutineType(types: !26)
-// CHECK:STDOUT: !28 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main", scope: null, file: !20, line: 28, type: !24, spFlags: DISPFlagDefinition, unit: !21)
-// CHECK:STDOUT: !31 = !DILocation(line: 29, column: 3, scope: !28)
-// CHECK:STDOUT: !32 = !DILocation(line: 29, column: 27, scope: !28)
-// CHECK:STDOUT: !33 = !DILocation(line: 29, column: 26, scope: !28)
-// CHECK:STDOUT: !35 = !DILocation(line: 30, column: 10, scope: !28)
-// CHECK:STDOUT: !36 = !DILocation(line: 30, column: 3, scope: !28)
-// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "Op", linkageName: "_COp.95c1f38708147abd:core.SubobjectDestroy.Core", scope: null, file: !20, line: 29, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !42)
-// CHECK:STDOUT: !38 = !DILocalVariable(arg: 1, scope: !37, type: !25)
-// CHECK:STDOUT: !39 = !DILocation(line: 29, column: 3, scope: !37)
-// CHECK:STDOUT: !40 = !{null, !22}
-// CHECK:STDOUT: !41 = !DISubroutineType(types: !40)
-// CHECK:STDOUT: !42 = !{!38}
-// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.3c9880f178514995", scope: null, file: !14, line: 32, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !49)
-// CHECK:STDOUT: !44 = !DILocalVariable(arg: 1, scope: !43, type: !25)
-// CHECK:STDOUT: !47 = !DILocation(line: 34, column: 5, scope: !43)
-// CHECK:STDOUT: !48 = !DILocation(line: 32, column: 1, scope: !43)
-// CHECK:STDOUT: !49 = !{!44}
-// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f127f30143696d51", scope: null, file: !14, line: 32, type: !41, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !56)
-// CHECK:STDOUT: !51 = !DILocalVariable(arg: 1, scope: !50, type: !22)
-// CHECK:STDOUT: !55 = !DILocation(line: 32, column: 1, scope: !50)
-// CHECK:STDOUT: !56 = !{!51}
+// CHECK:STDOUT: !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !23 = !DIFile(filename: "mixed_constant_init.carbon", directory: "")
+// CHECK:STDOUT: !24 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !23, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !25 = !{!6}
+// CHECK:STDOUT: !26 = !DISubroutineType(types: !25)
+// CHECK:STDOUT: !27 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main", scope: null, file: !23, line: 28, type: !26, spFlags: DISPFlagDefinition, unit: !24)
+// CHECK:STDOUT: !30 = !DILocation(line: 29, column: 3, scope: !27)
+// CHECK:STDOUT: !31 = !DILocation(line: 29, column: 27, scope: !27)
+// CHECK:STDOUT: !32 = !DILocation(line: 29, column: 26, scope: !27)
+// CHECK:STDOUT: !34 = !DILocation(line: 30, column: 10, scope: !27)
+// CHECK:STDOUT: !35 = !DILocation(line: 30, column: 3, scope: !27)
 // CHECK:STDOUT:

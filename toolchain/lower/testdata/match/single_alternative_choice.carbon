@@ -36,9 +36,9 @@ fn Get(o: OneShot) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_COnly.OneShot.Main(ptr sret({ {}, [4 x i8] }) %return, i32 %_) #0 !dbg !12 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc21_16.1.discriminant = getelementptr inbounds nuw { {}, [4 x i8] }, ptr %return, i32 0, i32 0, !dbg !14
-// CHECK:STDOUT:   %.loc21_16.4.payload = getelementptr inbounds nuw { {}, [4 x i8] }, ptr %return, i32 0, i32 1, !dbg !14
-// CHECK:STDOUT:   %.loc21_16.5.Only = getelementptr inbounds nuw [4 x i8], ptr %.loc21_16.4.payload, i32 0, i32 0, !dbg !14
+// CHECK:STDOUT:   %.loc21_16.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !14
+// CHECK:STDOUT:   %.loc21_16.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !14
+// CHECK:STDOUT:   %.loc21_16.5.Only = getelementptr inbounds nuw i8, ptr %.loc21_16.4.payload, i64 0, !dbg !14
 // CHECK:STDOUT:   %.loc23_1.4.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !14
 // CHECK:STDOUT:   store { i32 } %.loc23_1.4.tuple.init, ptr %.loc21_16.5.Only, align 4, !dbg !14
 // CHECK:STDOUT:   ret void, !dbg !14
@@ -50,9 +50,9 @@ fn Get(o: OneShot) -> i32 {
 // CHECK:STDOUT:   br i1 true, label %match.case.then, label %match.done, !dbg !22
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then:                                  ; preds = %entry
-// CHECK:STDOUT:   %.loc27_24.1.payload = getelementptr inbounds nuw { {}, [4 x i8] }, ptr %o, i32 0, i32 1, !dbg !22
-// CHECK:STDOUT:   %.loc27_24.2.Only = getelementptr inbounds nuw [4 x i8], ptr %.loc27_24.1.payload, i32 0, i32 0, !dbg !22
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw { i32 }, ptr %.loc27_24.2.Only, i32 0, i32 0, !dbg !22
+// CHECK:STDOUT:   %.loc27_24.1.payload = getelementptr inbounds nuw i8, ptr %o, i64 0, !dbg !22
+// CHECK:STDOUT:   %.loc27_24.2.Only = getelementptr inbounds nuw i8, ptr %.loc27_24.1.payload, i64 0, !dbg !22
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc27_24.2.Only, i64 0, !dbg !22
 // CHECK:STDOUT:   %.loc27_24.3 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !22
 // CHECK:STDOUT:   ret i32 %.loc27_24.3, !dbg !25
 // CHECK:STDOUT:

@@ -80,17 +80,24 @@ static auto CheckCallArity(Context& context, SemIR::LocId loc_id,
                       Diagnostics::IntAsSelect, Diagnostics::IntAsSelect,
                       Diagnostics::IntAsSelect);
     CARBON_DIAGNOSTIC_LABEL(
-        InCallToEntity, Info,
+        InCallToEntity,
         "calling {0:=0:function|=1:generic class|=2:generic "
         "interface|=3:generic constraint}"
         " declared here",
         Diagnostics::IntAsSelect);
-    context.emitter()
-        .Build(loc_id, CallArgCountMismatch, arg_ids.size(),
-               static_cast<int>(entity_kind_for_diagnostic), expected_args_size)
-        .Attach(entity.latest_decl_id(), InCallToEntity,
-                static_cast<int>(entity_kind_for_diagnostic))
-        .Emit();
+    auto diag = context.emitter().Build(
+        loc_id, CallArgCountMismatch, arg_ids.size(),
+        static_cast<int>(entity_kind_for_diagnostic), expected_args_size);
+    // Only attach a label when the declaration has a location distinct from
+    // the call's.
+    auto decl_loc_id =
+        context.insts().GetCanonicalLocId(entity.latest_decl_id());
+    if (decl_loc_id.has_value() &&
+        decl_loc_id != context.insts().GetCanonicalLocId(loc_id)) {
+      diag.Attach(LocIdForDiagnostics::DeclaredName(entity.latest_decl_id()),
+                  InCallToEntity, static_cast<int>(entity_kind_for_diagnostic));
+    }
+    diag.Emit();
     return false;
   }
   return true;
@@ -301,13 +308,13 @@ static auto RequireBuiltinCallPointeeComplete(
   }
   auto pointee_type_id =
       context.types().GetTypeIdForTypeInstId(pointer_type->pointee_id);
-  RequireCompleteType(context, pointee_type_id, loc_id, [&](auto& builder) {
-    CARBON_DIAGNOSTIC_CONTEXT(
-        IncompleteTypeInBuiltinCall,
+  RequireCompleteType(context, pointee_type_id, loc_id, [&] {
+    CARBON_DIAGNOSTIC(
+        IncompleteTypeInBuiltinCall, Error,
         "pointee type {0} is incomplete in call to builtin function {1}",
         SemIR::TypeId, std::string);
-    builder.Attach(loc_id, IncompleteTypeInBuiltinCall, pointee_type_id,
-                   builtin_name.str());
+    return context.emitter().Build(loc_id, IncompleteTypeInBuiltinCall,
+                                   pointee_type_id, builtin_name.str());
   });
 }
 
@@ -382,8 +389,8 @@ static auto GroupPackArguments(
     return false;
   }
   // A bound `self` matches the first explicit parameter. When that is not the
-  // `self` pattern, the declaration put `self` elsewhere, which was diagnosed
-  // there (`SelfNotFirstParam`, `SelfInImplicitParamList`).
+  // `self` pattern, the declaration put `self` after it, which was diagnosed
+  // there (`SelfNotFirstParam`).
   size_t self_size = 0;
   if (self_id.has_value()) {
     if (!SemIR::IsSelfPattern(context.sem_ir(), param_patterns.front())) {
@@ -399,12 +406,13 @@ static auto GroupPackArguments(
                       "{0} argument{0:s} passed to function expecting at "
                       "least {1} argument{1:s}",
                       Diagnostics::IntAsSelect, Diagnostics::IntAsSelect);
-    CARBON_DIAGNOSTIC_LABEL(InCallToVariadicFunction, Info,
+    CARBON_DIAGNOSTIC_LABEL(InCallToVariadicFunction,
                             "calling function declared here");
     context.emitter()
         .Build(loc_id, CallArgCountTooFewForPack, arg_ids.size(),
                num_before + num_after)
-        .Attach(function.latest_decl_id(), InCallToVariadicFunction)
+        .Attach(LocIdForDiagnostics::DeclaredName(function.latest_decl_id()),
+                InCallToVariadicFunction)
         .Emit();
     return false;
   }
@@ -515,7 +523,7 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
                       "call to `{0}` before its return type is known",
                       SemIR::NameId);
     CARBON_DIAGNOSTIC_LABEL(
-        ReturnTypeDeducedFromDefinition, Info,
+        ReturnTypeDeducedFromDefinition,
         "return type of `{0}` is deduced from its definition", SemIR::NameId);
     context.emitter()
         .Build(loc_id, CallBeforeReturnTypeDeduced, callee.name_id)
@@ -533,9 +541,9 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
 
   auto return_arg_id = SemIR::InstId::None;
   if (callee.return_pattern_id.has_value()) {
-    Diagnostics::AnnotationScope annotate_diagnostics(
+    Diagnostics::ContextScope diagnostic_context(
         &context.emitter(), [&](auto& builder) {
-          CARBON_DIAGNOSTIC_LABEL(IncompleteReturnTypeHere, Info,
+          CARBON_DIAGNOSTIC_LABEL(IncompleteReturnTypeHere,
                                   "return type declared here");
           builder.Attach(callee.return_pattern_id, IncompleteReturnTypeHere);
         });
@@ -641,15 +649,10 @@ static auto GetExplicitArityRange(Context& context,
       context.inst_blocks().GetOrEmpty(function.param_patterns_id);
   size_t expected_args_size =
       param_patterns.size() - (self_id.has_value() ? 1 : 0);
+  // A receiver is bound only for a member with an explicit `self` parameter,
+  // which has no default value, so the defaults never outnumber the arguments.
   auto default_value_arity = static_cast<size_t>(function.default_value_arity);
-  if (default_value_arity > expected_args_size) {
-    // Only a bound receiver and a `self` declared in the implicit parameter
-    // list reach this: that `self` is diagnosed (`SelfInImplicitParamList`)
-    // and still found by `FindSelfPattern`, but it is not one of the explicit
-    // parameters the receiver is counted against. `ResolveCalleeInCall` would
-    // abort on this member for every argument count, so it accepts none.
-    return {1, 0};
-  }
+  CARBON_CHECK(default_value_arity <= expected_args_size);
   return {expected_args_size - default_value_arity, expected_args_size};
 }
 
@@ -753,8 +756,8 @@ static auto ProbeOverloadCandidateInScratchScope(
       // The bound receiver.
       continue;
     }
-    auto param_type_id =
-        GetScrutineeTypeInSpecific(context, param_pattern_id, specific_id);
+    auto param_type_id = GetExpectedScrutineeTypeInSpecific(
+        context, param_pattern_id, specific_id);
     if (index == 0 && function.self_param_id.has_value()) {
       // An explicit receiver for a method member reached without a bound
       // receiver, such as `C.M(c, 1)`: argument 0 is matched against the
@@ -946,7 +949,7 @@ static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
                     "no member of overload set `{0}` accepts this call",
                     SemIR::NameId);
   CARBON_DIAGNOSTIC_LABEL(
-      OverloadCandidateRejected, Info,
+      OverloadCandidateRejected,
       "candidate {0:=0:takes a different number of arguments"
       "|=1:has a parameter its argument cannot implicitly "
       "convert to"

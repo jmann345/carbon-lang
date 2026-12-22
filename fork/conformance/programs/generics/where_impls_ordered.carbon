@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes on a call of a function with a `where .Assoc impls` constraint that names a named constraint
 // EXPECT-EXIT: 10
 //
 // A generic function requires the elements of its container to be ordered and

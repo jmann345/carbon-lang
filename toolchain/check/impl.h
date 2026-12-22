@@ -46,13 +46,13 @@ auto AddImpl(Context& context, const SemIR::Impl& impl,
 // placeholder witness table is created, to be replaced in the impl definition.
 //
 // Adds and returns an `ImplWitness` instruction (created with location set to
-// `loc_id`) that shows the "`Self` type" (from a facet in `impl.self_id`)
+// `impl_loc_id`) that shows the "`Self` type" (from a facet in `impl.self_id`)
 // implements an identified interface (from a facet type in
 // `impl.constraint_id`). This witness reflects the values assigned to
 // associated constant members of that interface by rewrite constraints in the
 // constraint facet type. `self_specific_id` will be the `specific_id` of the
 // resulting witness.
-auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId loc_id,
+auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId impl_loc_id,
                                   SemIR::LocId constraint_loc_id,
                                   const SemIR::Impl& impl,
                                   IdentifiedFacetTypeId identified_id,
@@ -65,18 +65,22 @@ auto ImplWitnessStartDefinition(Context& context, SemIR::Impl& impl) -> void;
 // Adds the function members to the witness for `impl`.
 auto FinishImplWitness(Context& context, const SemIR::Impl& impl_id) -> void;
 
-// Checks that any `require` declarations in the interface being implemented by
-// `impl` are satisfied. Otherwise, a diagnostic is issued and the `impl` is
-// made invalid.
-auto CheckRequireDeclsSatisfied(Context& context, SemIR::LocId loc_id,
-                                SemIR::Impl& impl,
-                                SemIR::TypeInstId full_constraint_id,
-                                IdentifiedFacetTypeId identified_id) -> void;
+// Checks that the impl's definition meets its requirements:
+// - That every associated constant in the witness table was given a value.
+// - That any equivalent-type and impls requirements in its facet type are
+//   satisfied.
+// - That any `require` declarations in the interface being implemented by
+//   `impl` are satisfied.
+// Otherwise, a diagnostic is issued.
+auto CheckImplRequirementsAtEndOfDefinition(
+    Context& context, SemIR::LocId loc_id, SemIR::Impl& impl,
+    SemIR::TypeInstId full_constraint_id, IdentifiedFacetTypeId identified_id)
+    -> void;
 
 // At the end of the definition of the class or union `class_id`, checks the
 // `require` declarations naming a `template constraint` whose self is that
-// class, which `CheckRequireDeclsSatisfied` deferred while the class was being
-// defined.
+// class, which `CheckImplRequirementsAtEndOfDefinition` deferred while the
+// class was being defined.
 auto CheckDeferredRequireDeclsAtClassEnd(Context& context,
                                          SemIR::ClassId class_id) -> void;
 
@@ -117,6 +121,14 @@ auto CheckConstraintIsInterface(Context& context, SemIR::LocId loc_id,
 auto GetImplInterfaceInSpecific(Context& context, const SemIR::Impl& impl,
                                 SemIR::SpecificId specific_id)
     -> SemIR::SpecificInterface;
+
+// Sets a single entry in the impl's witness table. If the entry name is
+// invalid, the entry is already set to a different value, or the value is of
+// the wrong type, then an error will be diagnosed.
+auto SetImplWitnessTableEntry(Context& context, SemIR::LocId loc_id,
+                              const SemIR::Impl& impl,
+                              SemIR::NameId lhs_name_id,
+                              SemIR::InstId rhs_inst_id) -> void;
 
 }  // namespace Carbon::Check
 

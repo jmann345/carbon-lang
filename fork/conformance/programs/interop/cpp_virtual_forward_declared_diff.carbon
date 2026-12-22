@@ -5,12 +5,14 @@
 // CONFORMANCE-BULLET: Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping
 // EXPECT-EXIT: 0
 //
-// A forward declaration of a C++ class changes nothing about it. `Square` and
-// `Circle` are declared before they are defined, `Triangle` is not, and a call
-// through `Shape&` reaches the override of each, whether Carbon declares the
-// object, calls the implicit constructor or derives a class. `std::ios_base` is
-// declared before it is defined as well, and every standard stream derives from
-// it.
+// A forward declaration of a C++ class changes nothing about it. `Square`,
+// `Circle` and `Pentagon` are declared before they are defined, `Triangle` is
+// not, and a call through `Shape&` reaches the override of each, whether Carbon
+// declares the object, calls the implicit constructor or derives a class.
+// `Pentagon` has a virtual function of its own, and only a call of its implicit
+// constructor uses it: that constructor must belong to the definition too.
+// `std::ios_base` is declared before it is defined as well, and every standard
+// stream derives from it.
 
 import Core library "io";
 import Cpp library "<fstream>";
@@ -19,6 +21,7 @@ import Cpp library "<string>";
 import Cpp inline '''
 struct Square;
 struct Circle;
+struct Pentagon;
 
 struct Shape {
   virtual ~Shape() {}
@@ -31,6 +34,11 @@ struct Square : Shape {
 };
 struct Circle : Shape {
   auto id() -> int override { return 3; }
+};
+struct Pentagon : Shape {
+  auto corners() -> int override { return 5; }
+  auto id() -> int override { return 4; }
+  virtual auto side() -> int { return 1; }
 };
 struct Triangle : Shape {
   auto corners() -> int override { return 3; }
@@ -61,6 +69,8 @@ fn Run() -> i32 {
   Core.Print(Cpp.describe(ref triangle));
   var called: Cpp.Square = Cpp.Square.Square();
   Core.Print(Cpp.describe(ref called));
+  var pentagon: Cpp.Pentagon = Cpp.Pentagon.Pentagon();
+  Core.Print(Cpp.describe(ref pentagon));
   var hexagon: Hexagon = {.base = Cpp.Square.Square()};
   Core.Print(Cpp.describe(ref hexagon));
 

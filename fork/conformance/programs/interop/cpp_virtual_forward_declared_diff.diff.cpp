@@ -10,6 +10,7 @@
 
 struct Square;
 struct Circle;
+struct Pentagon;
 
 struct Shape {
   virtual ~Shape() {}
@@ -22,6 +23,11 @@ struct Square : Shape {
 };
 struct Circle : Shape {
   auto id() -> int override { return 3; }
+};
+struct Pentagon : Shape {
+  auto corners() -> int override { return 5; }
+  auto id() -> int override { return 4; }
+  virtual auto side() -> int { return 1; }
 };
 struct Triangle : Shape {
   auto corners() -> int override { return 3; }
@@ -44,6 +50,8 @@ auto main() -> int {
   print(describe(triangle));
   Square called = Square();
   print(describe(called));
+  Pentagon pentagon = Pentagon();
+  print(describe(pentagon));
   Hexagon hexagon;
   print(describe(hexagon));
 

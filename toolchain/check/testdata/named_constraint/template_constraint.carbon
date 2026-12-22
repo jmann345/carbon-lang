@@ -70,56 +70,44 @@ template constraint HasN {
 }
 
 fn AliasOfSelf() {
-  // CHECK:STDERR:        ╭─┤ fail_self_dependent_name.carbon:[[@LINE+11]]:27
+  // CHECK:STDERR:        ╭─┤ fail_self_dependent_name.carbon:[[@LINE+8]]:27
   // CHECK:STDERR: ->     │   let unused y: HasN.A* = 1;
   // CHECK:STDERR:        ·                           ┳
   // CHECK:STDERR:        ·                           ┗━━┫ error: cannot implicitly convert expression of
-  // CHECK:STDERR:        ·                           │  ┃        type `Core.IntLiteral` to `Self*`
-  // CHECK:STDERR:        ·                           │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·                           ╰────┤ type `Core.IntLiteral` does not implement
-  // CHECK:STDERR:        ·                                │ interface `Core.ImplicitAs(Self*)`
-  // CHECK:STDERR:        ·                                │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                              ┃        type `Core.IntLiteral` to `Self*`
+  // CHECK:STDERR:        ·                              ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused y: HasN.A* = 1;
 }
 
 fn NestedClassAs() {
-  // CHECK:STDERR:        ╭─┤ fail_self_dependent_name.carbon:[[@LINE+22]]:24
+  // CHECK:STDERR:        ╭─┤ fail_self_dependent_name.carbon:[[@LINE+16]]:24
   // CHECK:STDERR: ->     │   let unused x: bool = 1 as HasN.Inner;
   // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                        ┗━━┫ error: cannot convert expression of type
-  // CHECK:STDERR:        ·                        │  ┃        `Core.IntLiteral` to `Inner` with `as`
-  // CHECK:STDERR:        ·                        │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·                        ╰────┤ type `Core.IntLiteral` does not implement
-  // CHECK:STDERR:        ·                             │ interface `Core.As(Inner)`
-  // CHECK:STDERR:        ·                             │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                           ┃        `Core.IntLiteral` to `Inner` with `as`
+  // CHECK:STDERR:        ·                           ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_self_dependent_name.carbon:[[@LINE+11]]:24
+  // CHECK:STDERR:        ╭─┤ fail_self_dependent_name.carbon:[[@LINE+8]]:24
   // CHECK:STDERR: ->     │   let unused x: bool = 1 as HasN.Inner;
   // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                        ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·                        │  ┃        `Inner` to `bool`
-  // CHECK:STDERR:        ·                        │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·                        ╰────┤ type `Inner` does not implement interface
-  // CHECK:STDERR:        ·                             │ `Core.ImplicitAs(bool)`
-  // CHECK:STDERR:        ·                             │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                           ┃        `Inner` to `bool`
+  // CHECK:STDERR:        ·                           ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused x: bool = 1 as HasN.Inner;
 }
 
 fn NestedClassPointer() {
-  // CHECK:STDERR:        ╭─┤ fail_self_dependent_name.carbon:[[@LINE+11]]:31
+  // CHECK:STDERR:        ╭─┤ fail_self_dependent_name.carbon:[[@LINE+8]]:31
   // CHECK:STDERR: ->     │   let unused y: HasN.Inner* = 1;
   // CHECK:STDERR:        ·                               ┳
   // CHECK:STDERR:        ·                               ┗━━┫ error: cannot implicitly convert expression
-  // CHECK:STDERR:        ·                               │  ┃        of type `Core.IntLiteral` to `Inner*`
-  // CHECK:STDERR:        ·                               │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·                               ╰────┤ type `Core.IntLiteral` does not implement
-  // CHECK:STDERR:        ·                                    │ interface `Core.ImplicitAs(Inner*)`
-  // CHECK:STDERR:        ·                                    │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                                  ┃        of type `Core.IntLiteral` to `Inner*`
+  // CHECK:STDERR:        ·                                  ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused y: HasN.Inner* = 1;
@@ -160,7 +148,7 @@ template constraint HasNM {
   // CHECK:STDERR:        ╭─┤ fail_todo_self_member_in_signature.carbon:[[@LINE+12]]:18
   // CHECK:STDERR:        │ template constraint HasNM {
   // CHECK:STDERR:        · ─────────────┬─────────────
-  // CHECK:STDERR:        ·              ╰──┤ constraint is currently being defined
+  // CHECK:STDERR:        ·              ╰──┤ constraint is incomplete within its definition
   // CHECK:STDERR:        ·                 │ [NamedConstraintIncompleteWithinDefinition]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   fn M(p: typeof(Self.N)*) -> i32;
@@ -177,7 +165,7 @@ template constraint HasA {
   // CHECK:STDERR:        ╭─┤ fail_todo_self_member_in_signature.carbon:[[@LINE+12]]:19
   // CHECK:STDERR:        │ template constraint HasA {
   // CHECK:STDERR:        · ─────────────┬────────────
-  // CHECK:STDERR:        ·              ╰──┤ constraint is currently being defined
+  // CHECK:STDERR:        ·              ╰──┤ constraint is incomplete within its definition
   // CHECK:STDERR:        ·                 │ [NamedConstraintIncompleteWithinDefinition]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   fn Get(self) -> Self.A;
@@ -508,8 +496,8 @@ fn CallN[template T: HasNM](unused x: T) -> i32 { return T.N(); }
 
 // CHECK:STDERR:        ╭─┤ fail_todo_unqualified_requirement_in_signature.carbon:[[@LINE+23]]:31
 // CHECK:STDERR:        │   fn M(p: typeof(N)*) -> i32;
-// CHECK:STDERR:        ·   ─────────────┬─────────────
-// CHECK:STDERR:        ·                ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn M(unused p: typeof(N)*) -> i32 { return 2; }
 // CHECK:STDERR:        ·   ┬──────────────────────────────────
@@ -518,9 +506,9 @@ fn CallN[template T: HasNM](unused x: T) -> i32 { return T.N(); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallN[template T: HasNM](unused x: T) -> i32 { return T.N(); }
-// CHECK:STDERR:        · ────────────────────────┬────────────────────────
-// CHECK:STDERR:        ·                         ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                            │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·         │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Test(c: C) -> i32 { return CallN(c); }
 // CHECK:STDERR:        ·                               ┳━━━━━━━

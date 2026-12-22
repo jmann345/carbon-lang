@@ -56,7 +56,7 @@ auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool;
 
 // Returns true if destroying a value of the given concrete, complete type is
 // trivially a no-op. This is the destroy machinery's own `DestroyFormat`
-// classification (`CanDestroyType`, behind `LookupSubobjectDestroyWitness`)
+// classification (`GetDestroyFormat`, behind `LookupSubobjectDestroyWitness`)
 // extended
 // through composition: that query answers `NonTrivial` for every destroyable
 // aggregate because its synthesized `SubobjectDestroy.Op` is a placeholder, so

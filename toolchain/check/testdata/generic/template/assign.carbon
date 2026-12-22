@@ -49,22 +49,21 @@ class Copyable {
 
 // The failed lookup of `Missing` is the only error; the assignment adds none.
 fn F[template T: type](ref dst: T) {
+  // CHECK:STDERR:        ╭─┤ fail_right_operand_error_on_instantiation.carbon:[[@LINE+11]]:9
+  // CHECK:STDERR: ->     │   dst = T.Missing();
+  // CHECK:STDERR:        ·         ━━━━┳━━━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: member name `Missing` not found in `Copyable`
+  // CHECK:STDERR:        ·                ┃        [MemberNameNotFoundInInstScope]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   F(ref c);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ in monomorphization of `F(Copyable)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   dst = T.Missing();
 }
 
 fn G(ref c: Copyable) {
-  // CHECK:STDERR:        ╭─┤ fail_right_operand_error_on_instantiation.carbon:[[@LINE+12]]:3
-  // CHECK:STDERR:        │   dst = T.Missing();
-  // CHECK:STDERR:        ·         ────┬────
-  // CHECK:STDERR:        ·             ╰──┤ member name `Missing` not found in `Copyable`
-  // CHECK:STDERR:        ·                │ [MemberNameNotFoundInInstScope]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   F(ref c);
-  // CHECK:STDERR:        ·   ┳
-  // CHECK:STDERR:        ·   ┗━━┫ error: unable to monomorphize specific `F(Copyable)`
-  // CHECK:STDERR:        ·      ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   F(ref c);
 }
 

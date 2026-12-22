@@ -25,23 +25,23 @@ struct C {
 
 fn Template[template T: type](unused ref a: T) -> i32 {
   //@dump-sem-ir-begin
+  // CHECK:STDERR:        ╭─┤ fail_named_action_fails_in_specific.carbon:[[@LINE+12]]:27
+  // CHECK:STDERR: ->     │   return T.Make().Get() + T.Make().Missing();
+  // CHECK:STDERR:        ·                           ┳━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                           ┗━━┫ error: member name `Missing` not found in `Cpp.C`
+  // CHECK:STDERR:        ·                              ┃        [MemberNameNotFoundInInstScope]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Template(ref c);
+  // CHECK:STDERR:        ·          ────┬───
+  // CHECK:STDERR:        ·              ╰──┤ in monomorphization of `Template(Cpp.C)` here
+  // CHECK:STDERR:        ·                 │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return T.Make().Get() + T.Make().Missing();
   //@dump-sem-ir-end
 }
 
 fn F(ref c: Cpp.C) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_named_action_fails_in_specific.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   return T.Make().Get() + T.Make().Missing();
-  // CHECK:STDERR:        ·                           ───────┬────────
-  // CHECK:STDERR:        ·                                  ╰──┤ member name `Missing` not found in `Cpp.C`
-  // CHECK:STDERR:        ·                                     │ [MemberNameNotFoundInInstScope]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Template(ref c);
-  // CHECK:STDERR:        ·          ━━━━┳━━━
-  // CHECK:STDERR:        ·              ┗━━┫ error: unable to monomorphize specific `Template(Cpp.C)`
-  // CHECK:STDERR:        ·                 ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Template(ref c);
 }
 
@@ -58,34 +58,34 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %.6951bd.1: type = type_of_inst @Template.%.loc15_11.3 [template]
-// CHECK:STDOUT:   %.e6bb03.1: %.6951bd.1 = splice_inst @Template.%.loc15_11.3 [template]
-// CHECK:STDOUT:   %.5e1a30.1: type = type_of_inst @Template.%.loc15_17.3 [template]
-// CHECK:STDOUT:   %.03fafa.1: %.5e1a30.1 = splice_inst @Template.%.loc15_17.3 [template]
-// CHECK:STDOUT:   %.1c3: type = type_of_inst @Template.%.loc15_18.3 [template]
-// CHECK:STDOUT:   %.3a7: %.1c3 = splice_inst @Template.%.loc15_18.3 [template]
-// CHECK:STDOUT:   %.c54: type = type_of_inst @Template.%.loc15_23.3 [template]
-// CHECK:STDOUT:   %.424: %.c54 = splice_inst @Template.%.loc15_23.3 [template]
-// CHECK:STDOUT:   %.6951bd.2: type = type_of_inst @Template.%.loc15_28.3 [template]
-// CHECK:STDOUT:   %.e6bb03.2: %.6951bd.2 = splice_inst @Template.%.loc15_28.3 [template]
-// CHECK:STDOUT:   %.5e1a30.2: type = type_of_inst @Template.%.loc15_34.3 [template]
-// CHECK:STDOUT:   %.03fafa.2: %.5e1a30.2 = splice_inst @Template.%.loc15_34.3 [template]
-// CHECK:STDOUT:   %.f98: type = type_of_inst @Template.%.loc15_35.3 [template]
-// CHECK:STDOUT:   %.d44: %.f98 = splice_inst @Template.%.loc15_35.3 [template]
-// CHECK:STDOUT:   %.4e6: type = type_of_inst @Template.%.loc15_44.3 [template]
-// CHECK:STDOUT:   %.936: %.4e6 = splice_inst @Template.%.loc15_44.3 [template]
+// CHECK:STDOUT:   %.6951bd.1: type = type_of_inst @Template.%.loc27_11.3 [template]
+// CHECK:STDOUT:   %.e6bb03.1: %.6951bd.1 = splice_inst @Template.%.loc27_11.3 [template]
+// CHECK:STDOUT:   %.5e1a30.1: type = type_of_inst @Template.%.loc27_17.3 [template]
+// CHECK:STDOUT:   %.03fafa.1: %.5e1a30.1 = splice_inst @Template.%.loc27_17.3 [template]
+// CHECK:STDOUT:   %.1c3: type = type_of_inst @Template.%.loc27_18.3 [template]
+// CHECK:STDOUT:   %.3a7: %.1c3 = splice_inst @Template.%.loc27_18.3 [template]
+// CHECK:STDOUT:   %.c54: type = type_of_inst @Template.%.loc27_23.3 [template]
+// CHECK:STDOUT:   %.424: %.c54 = splice_inst @Template.%.loc27_23.3 [template]
+// CHECK:STDOUT:   %.6951bd.2: type = type_of_inst @Template.%.loc27_28.3 [template]
+// CHECK:STDOUT:   %.e6bb03.2: %.6951bd.2 = splice_inst @Template.%.loc27_28.3 [template]
+// CHECK:STDOUT:   %.5e1a30.2: type = type_of_inst @Template.%.loc27_34.3 [template]
+// CHECK:STDOUT:   %.03fafa.2: %.5e1a30.2 = splice_inst @Template.%.loc27_34.3 [template]
+// CHECK:STDOUT:   %.f98: type = type_of_inst @Template.%.loc27_35.3 [template]
+// CHECK:STDOUT:   %.d44: %.f98 = splice_inst @Template.%.loc27_35.3 [template]
+// CHECK:STDOUT:   %.4e6: type = type_of_inst @Template.%.loc27_44.3 [template]
+// CHECK:STDOUT:   %.936: %.4e6 = splice_inst @Template.%.loc27_44.3 [template]
 // CHECK:STDOUT:   %AddWith.type.2ef: type = generic_interface_type @AddWith [concrete]
 // CHECK:STDOUT:   %AddWith.generic: %AddWith.type.2ef = struct_value () [concrete]
-// CHECK:STDOUT:   %.a04: type = type_of_inst @Template.%.loc15_25.9 [template]
-// CHECK:STDOUT:   %.6c4: %.a04 = splice_inst @Template.%.loc15_25.9 [template]
-// CHECK:STDOUT:   %.77d: type = type_of_inst @Template.%.loc15_25.12 [template]
-// CHECK:STDOUT:   %.984: %.77d = splice_inst @Template.%.loc15_25.12 [template]
-// CHECK:STDOUT:   %.8cb: type = type_of_inst @Template.%.loc15_25.15 [template]
-// CHECK:STDOUT:   %.c23: %.8cb = splice_inst @Template.%.loc15_25.15 [template]
-// CHECK:STDOUT:   %.816: type = type_of_inst @Template.%.loc15_25.18 [template]
-// CHECK:STDOUT:   %.597: %.816 = splice_inst @Template.%.loc15_25.18 [template]
-// CHECK:STDOUT:   %.25d: %i32 = splice_inst @Template.%.loc15_45.3 [template]
-// CHECK:STDOUT:   %.029: %empty_tuple.type = splice_inst @Template.%.loc15_45.5 [template]
+// CHECK:STDOUT:   %.a04: type = type_of_inst @Template.%.loc27_25.9 [template]
+// CHECK:STDOUT:   %.6c4: %.a04 = splice_inst @Template.%.loc27_25.9 [template]
+// CHECK:STDOUT:   %.77d: type = type_of_inst @Template.%.loc27_25.12 [template]
+// CHECK:STDOUT:   %.984: %.77d = splice_inst @Template.%.loc27_25.12 [template]
+// CHECK:STDOUT:   %.8cb: type = type_of_inst @Template.%.loc27_25.15 [template]
+// CHECK:STDOUT:   %.c23: %.8cb = splice_inst @Template.%.loc27_25.15 [template]
+// CHECK:STDOUT:   %.816: type = type_of_inst @Template.%.loc27_25.18 [template]
+// CHECK:STDOUT:   %.597: %.816 = splice_inst @Template.%.loc27_25.18 [template]
+// CHECK:STDOUT:   %.25d: %i32 = splice_inst @Template.%.loc27_45.3 [template]
+// CHECK:STDOUT:   %.029: %empty_tuple.type = splice_inst @Template.%.loc27_45.5 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
@@ -193,78 +193,78 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %.loc15_11.3: <instruction> = access_member_action %T.ref.loc15_10, Make [template]
-// CHECK:STDOUT:   %.loc15_11.4: type = type_of_inst %.loc15_11.3 [template = %.loc15_11.4 (constants.%.6951bd.1)]
-// CHECK:STDOUT:   %.loc15_11.5: @Template.%.loc15_11.4 (%.6951bd.1) = splice_inst %.loc15_11.3 [template = %.loc15_11.5 (constants.%.e6bb03.1)]
-// CHECK:STDOUT:   %.loc15_17.3: <instruction> = call_action (%.loc15_11.2), false [template]
-// CHECK:STDOUT:   %.loc15_17.4: type = type_of_inst %.loc15_17.3 [template = %.loc15_17.4 (constants.%.5e1a30.1)]
-// CHECK:STDOUT:   %.loc15_17.5: @Template.%.loc15_17.4 (%.5e1a30.1) = splice_inst %.loc15_17.3 [template = %.loc15_17.5 (constants.%.03fafa.1)]
-// CHECK:STDOUT:   %.loc15_18.3: <instruction> = access_member_action %.loc15_17.2, Get [template]
-// CHECK:STDOUT:   %.loc15_18.4: type = type_of_inst %.loc15_18.3 [template = %.loc15_18.4 (constants.%.1c3)]
-// CHECK:STDOUT:   %.loc15_18.5: @Template.%.loc15_18.4 (%.1c3) = splice_inst %.loc15_18.3 [template = %.loc15_18.5 (constants.%.3a7)]
-// CHECK:STDOUT:   %.loc15_23.3: <instruction> = call_action (%.loc15_18.2), false [template]
-// CHECK:STDOUT:   %.loc15_23.4: type = type_of_inst %.loc15_23.3 [template = %.loc15_23.4 (constants.%.c54)]
-// CHECK:STDOUT:   %.loc15_23.5: @Template.%.loc15_23.4 (%.c54) = splice_inst %.loc15_23.3 [template = %.loc15_23.5 (constants.%.424)]
-// CHECK:STDOUT:   %.loc15_28.3: <instruction> = access_member_action %T.ref.loc15_27, Make [template]
-// CHECK:STDOUT:   %.loc15_28.4: type = type_of_inst %.loc15_28.3 [template = %.loc15_28.4 (constants.%.6951bd.2)]
-// CHECK:STDOUT:   %.loc15_28.5: @Template.%.loc15_28.4 (%.6951bd.2) = splice_inst %.loc15_28.3 [template = %.loc15_28.5 (constants.%.e6bb03.2)]
-// CHECK:STDOUT:   %.loc15_34.3: <instruction> = call_action (%.loc15_28.2), false [template]
-// CHECK:STDOUT:   %.loc15_34.4: type = type_of_inst %.loc15_34.3 [template = %.loc15_34.4 (constants.%.5e1a30.2)]
-// CHECK:STDOUT:   %.loc15_34.5: @Template.%.loc15_34.4 (%.5e1a30.2) = splice_inst %.loc15_34.3 [template = %.loc15_34.5 (constants.%.03fafa.2)]
-// CHECK:STDOUT:   %.loc15_35.3: <instruction> = access_member_action %.loc15_34.2, Missing [template]
-// CHECK:STDOUT:   %.loc15_35.4: type = type_of_inst %.loc15_35.3 [template = %.loc15_35.4 (constants.%.f98)]
-// CHECK:STDOUT:   %.loc15_35.5: @Template.%.loc15_35.4 (%.f98) = splice_inst %.loc15_35.3 [template = %.loc15_35.5 (constants.%.d44)]
-// CHECK:STDOUT:   %.loc15_44.3: <instruction> = call_action (%.loc15_35.2), false [template]
-// CHECK:STDOUT:   %.loc15_44.4: type = type_of_inst %.loc15_44.3 [template = %.loc15_44.4 (constants.%.4e6)]
-// CHECK:STDOUT:   %.loc15_44.5: @Template.%.loc15_44.4 (%.4e6) = splice_inst %.loc15_44.3 [template = %.loc15_44.5 (constants.%.936)]
-// CHECK:STDOUT:   %.loc15_25.9: <instruction> = call_action (constants.%AddWith.generic, %.loc15_44.4), false [template]
-// CHECK:STDOUT:   %.loc15_25.10: type = type_of_inst %.loc15_25.9 [template = %.loc15_25.10 (constants.%.a04)]
-// CHECK:STDOUT:   %.loc15_25.11: @Template.%.loc15_25.10 (%.a04) = splice_inst %.loc15_25.9 [template = %.loc15_25.11 (constants.%.6c4)]
-// CHECK:STDOUT:   %.loc15_25.12: <instruction> = access_member_action %.loc15_25.2, Op [template]
-// CHECK:STDOUT:   %.loc15_25.13: type = type_of_inst %.loc15_25.12 [template = %.loc15_25.13 (constants.%.77d)]
-// CHECK:STDOUT:   %.loc15_25.14: @Template.%.loc15_25.13 (%.77d) = splice_inst %.loc15_25.12 [template = %.loc15_25.14 (constants.%.984)]
-// CHECK:STDOUT:   %.loc15_25.15: <instruction> = compound_member_access_action %.loc15_23.2, %.loc15_25.4 [template]
-// CHECK:STDOUT:   %.loc15_25.16: type = type_of_inst %.loc15_25.15 [template = %.loc15_25.16 (constants.%.8cb)]
-// CHECK:STDOUT:   %.loc15_25.17: @Template.%.loc15_25.16 (%.8cb) = splice_inst %.loc15_25.15 [template = %.loc15_25.17 (constants.%.c23)]
-// CHECK:STDOUT:   %.loc15_25.18: <instruction> = call_action (%.loc15_25.6, %.loc15_44.2), true [template]
-// CHECK:STDOUT:   %.loc15_25.19: type = type_of_inst %.loc15_25.18 [template = %.loc15_25.19 (constants.%.816)]
-// CHECK:STDOUT:   %.loc15_25.20: @Template.%.loc15_25.19 (%.816) = splice_inst %.loc15_25.18 [template = %.loc15_25.20 (constants.%.597)]
-// CHECK:STDOUT:   %.loc15_45.3: <instruction> = convert_action %.loc15_25.8, constants.%i32, element10 [template]
-// CHECK:STDOUT:   %.loc15_45.4: %i32 = splice_inst %.loc15_45.3 [template = %.loc15_45.4 (constants.%.25d)]
-// CHECK:STDOUT:   %.loc15_45.5: <instruction> = destroy_temporaries_action (%.loc15_45.3, %.loc15_25.18, %.loc15_25.15, %.loc15_25.12, %.loc15_25.9, %.loc15_44.3, %.loc15_35.3, %.loc15_34.3, %.loc15_28.3, %.loc15_23.3, %.loc15_18.3, %.loc15_17.3, %.loc15_11.3), invalid [template]
-// CHECK:STDOUT:   %.loc15_45.6: %empty_tuple.type = splice_inst %.loc15_45.5 [template = %.loc15_45.6 (constants.%.029)]
+// CHECK:STDOUT:   %.loc27_11.3: <instruction> = access_member_action %T.ref.loc27_10, Make [template]
+// CHECK:STDOUT:   %.loc27_11.4: type = type_of_inst %.loc27_11.3 [template = %.loc27_11.4 (constants.%.6951bd.1)]
+// CHECK:STDOUT:   %.loc27_11.5: @Template.%.loc27_11.4 (%.6951bd.1) = splice_inst %.loc27_11.3 [template = %.loc27_11.5 (constants.%.e6bb03.1)]
+// CHECK:STDOUT:   %.loc27_17.3: <instruction> = call_action (%.loc27_11.2), false [template]
+// CHECK:STDOUT:   %.loc27_17.4: type = type_of_inst %.loc27_17.3 [template = %.loc27_17.4 (constants.%.5e1a30.1)]
+// CHECK:STDOUT:   %.loc27_17.5: @Template.%.loc27_17.4 (%.5e1a30.1) = splice_inst %.loc27_17.3 [template = %.loc27_17.5 (constants.%.03fafa.1)]
+// CHECK:STDOUT:   %.loc27_18.3: <instruction> = access_member_action %.loc27_17.2, Get [template]
+// CHECK:STDOUT:   %.loc27_18.4: type = type_of_inst %.loc27_18.3 [template = %.loc27_18.4 (constants.%.1c3)]
+// CHECK:STDOUT:   %.loc27_18.5: @Template.%.loc27_18.4 (%.1c3) = splice_inst %.loc27_18.3 [template = %.loc27_18.5 (constants.%.3a7)]
+// CHECK:STDOUT:   %.loc27_23.3: <instruction> = call_action (%.loc27_18.2), false [template]
+// CHECK:STDOUT:   %.loc27_23.4: type = type_of_inst %.loc27_23.3 [template = %.loc27_23.4 (constants.%.c54)]
+// CHECK:STDOUT:   %.loc27_23.5: @Template.%.loc27_23.4 (%.c54) = splice_inst %.loc27_23.3 [template = %.loc27_23.5 (constants.%.424)]
+// CHECK:STDOUT:   %.loc27_28.3: <instruction> = access_member_action %T.ref.loc27_27, Make [template]
+// CHECK:STDOUT:   %.loc27_28.4: type = type_of_inst %.loc27_28.3 [template = %.loc27_28.4 (constants.%.6951bd.2)]
+// CHECK:STDOUT:   %.loc27_28.5: @Template.%.loc27_28.4 (%.6951bd.2) = splice_inst %.loc27_28.3 [template = %.loc27_28.5 (constants.%.e6bb03.2)]
+// CHECK:STDOUT:   %.loc27_34.3: <instruction> = call_action (%.loc27_28.2), false [template]
+// CHECK:STDOUT:   %.loc27_34.4: type = type_of_inst %.loc27_34.3 [template = %.loc27_34.4 (constants.%.5e1a30.2)]
+// CHECK:STDOUT:   %.loc27_34.5: @Template.%.loc27_34.4 (%.5e1a30.2) = splice_inst %.loc27_34.3 [template = %.loc27_34.5 (constants.%.03fafa.2)]
+// CHECK:STDOUT:   %.loc27_35.3: <instruction> = access_member_action %.loc27_34.2, Missing [template]
+// CHECK:STDOUT:   %.loc27_35.4: type = type_of_inst %.loc27_35.3 [template = %.loc27_35.4 (constants.%.f98)]
+// CHECK:STDOUT:   %.loc27_35.5: @Template.%.loc27_35.4 (%.f98) = splice_inst %.loc27_35.3 [template = %.loc27_35.5 (constants.%.d44)]
+// CHECK:STDOUT:   %.loc27_44.3: <instruction> = call_action (%.loc27_35.2), false [template]
+// CHECK:STDOUT:   %.loc27_44.4: type = type_of_inst %.loc27_44.3 [template = %.loc27_44.4 (constants.%.4e6)]
+// CHECK:STDOUT:   %.loc27_44.5: @Template.%.loc27_44.4 (%.4e6) = splice_inst %.loc27_44.3 [template = %.loc27_44.5 (constants.%.936)]
+// CHECK:STDOUT:   %.loc27_25.9: <instruction> = call_action (constants.%AddWith.generic, %.loc27_44.4), false [template]
+// CHECK:STDOUT:   %.loc27_25.10: type = type_of_inst %.loc27_25.9 [template = %.loc27_25.10 (constants.%.a04)]
+// CHECK:STDOUT:   %.loc27_25.11: @Template.%.loc27_25.10 (%.a04) = splice_inst %.loc27_25.9 [template = %.loc27_25.11 (constants.%.6c4)]
+// CHECK:STDOUT:   %.loc27_25.12: <instruction> = access_member_action %.loc27_25.2, Op [template]
+// CHECK:STDOUT:   %.loc27_25.13: type = type_of_inst %.loc27_25.12 [template = %.loc27_25.13 (constants.%.77d)]
+// CHECK:STDOUT:   %.loc27_25.14: @Template.%.loc27_25.13 (%.77d) = splice_inst %.loc27_25.12 [template = %.loc27_25.14 (constants.%.984)]
+// CHECK:STDOUT:   %.loc27_25.15: <instruction> = compound_member_access_action %.loc27_23.2, %.loc27_25.4 [template]
+// CHECK:STDOUT:   %.loc27_25.16: type = type_of_inst %.loc27_25.15 [template = %.loc27_25.16 (constants.%.8cb)]
+// CHECK:STDOUT:   %.loc27_25.17: @Template.%.loc27_25.16 (%.8cb) = splice_inst %.loc27_25.15 [template = %.loc27_25.17 (constants.%.c23)]
+// CHECK:STDOUT:   %.loc27_25.18: <instruction> = call_action (%.loc27_25.6, %.loc27_44.2), true [template]
+// CHECK:STDOUT:   %.loc27_25.19: type = type_of_inst %.loc27_25.18 [template = %.loc27_25.19 (constants.%.816)]
+// CHECK:STDOUT:   %.loc27_25.20: @Template.%.loc27_25.19 (%.816) = splice_inst %.loc27_25.18 [template = %.loc27_25.20 (constants.%.597)]
+// CHECK:STDOUT:   %.loc27_45.3: <instruction> = convert_action %.loc27_25.8, constants.%i32, element10 [template]
+// CHECK:STDOUT:   %.loc27_45.4: %i32 = splice_inst %.loc27_45.3 [template = %.loc27_45.4 (constants.%.25d)]
+// CHECK:STDOUT:   %.loc27_45.5: <instruction> = destroy_temporaries_action (%.loc27_45.3, %.loc27_25.18, %.loc27_25.15, %.loc27_25.12, %.loc27_25.9, %.loc27_44.3, %.loc27_35.3, %.loc27_34.3, %.loc27_28.3, %.loc27_23.3, %.loc27_18.3, %.loc27_17.3, %.loc27_11.3), invalid [template]
+// CHECK:STDOUT:   %.loc27_45.6: %empty_tuple.type = splice_inst %.loc27_45.5 [template = %.loc27_45.6 (constants.%.029)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%a.param: ref @Template.%T.loc13_23.1 (%T.67d)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %T.ref.loc15_10: type = name_ref T, %T.loc13_23.2 [template = %T.loc13_23.1 (constants.%T.67d)]
-// CHECK:STDOUT:     %.loc15_11.1: type = type_of_inst %.loc15_11.3 [template = %.loc15_11.4 (constants.%.6951bd.1)]
-// CHECK:STDOUT:     %.loc15_11.2: @Template.%.loc15_11.4 (%.6951bd.1) = splice_inst %.loc15_11.3 [template = %.loc15_11.5 (constants.%.e6bb03.1)]
-// CHECK:STDOUT:     %.loc15_17.1: type = type_of_inst %.loc15_17.3 [template = %.loc15_17.4 (constants.%.5e1a30.1)]
-// CHECK:STDOUT:     %.loc15_17.2: @Template.%.loc15_17.4 (%.5e1a30.1) = splice_inst %.loc15_17.3 [template = %.loc15_17.5 (constants.%.03fafa.1)]
-// CHECK:STDOUT:     %.loc15_18.1: type = type_of_inst %.loc15_18.3 [template = %.loc15_18.4 (constants.%.1c3)]
-// CHECK:STDOUT:     %.loc15_18.2: @Template.%.loc15_18.4 (%.1c3) = splice_inst %.loc15_18.3 [template = %.loc15_18.5 (constants.%.3a7)]
-// CHECK:STDOUT:     %.loc15_23.1: type = type_of_inst %.loc15_23.3 [template = %.loc15_23.4 (constants.%.c54)]
-// CHECK:STDOUT:     %.loc15_23.2: @Template.%.loc15_23.4 (%.c54) = splice_inst %.loc15_23.3 [template = %.loc15_23.5 (constants.%.424)]
-// CHECK:STDOUT:     %T.ref.loc15_27: type = name_ref T, %T.loc13_23.2 [template = %T.loc13_23.1 (constants.%T.67d)]
-// CHECK:STDOUT:     %.loc15_28.1: type = type_of_inst %.loc15_28.3 [template = %.loc15_28.4 (constants.%.6951bd.2)]
-// CHECK:STDOUT:     %.loc15_28.2: @Template.%.loc15_28.4 (%.6951bd.2) = splice_inst %.loc15_28.3 [template = %.loc15_28.5 (constants.%.e6bb03.2)]
-// CHECK:STDOUT:     %.loc15_34.1: type = type_of_inst %.loc15_34.3 [template = %.loc15_34.4 (constants.%.5e1a30.2)]
-// CHECK:STDOUT:     %.loc15_34.2: @Template.%.loc15_34.4 (%.5e1a30.2) = splice_inst %.loc15_34.3 [template = %.loc15_34.5 (constants.%.03fafa.2)]
-// CHECK:STDOUT:     %.loc15_35.1: type = type_of_inst %.loc15_35.3 [template = %.loc15_35.4 (constants.%.f98)]
-// CHECK:STDOUT:     %.loc15_35.2: @Template.%.loc15_35.4 (%.f98) = splice_inst %.loc15_35.3 [template = %.loc15_35.5 (constants.%.d44)]
-// CHECK:STDOUT:     %.loc15_44.1: type = type_of_inst %.loc15_44.3 [template = %.loc15_44.4 (constants.%.4e6)]
-// CHECK:STDOUT:     %.loc15_44.2: @Template.%.loc15_44.4 (%.4e6) = splice_inst %.loc15_44.3 [template = %.loc15_44.5 (constants.%.936)]
-// CHECK:STDOUT:     %.loc15_25.1: type = type_of_inst %.loc15_25.9 [template = %.loc15_25.10 (constants.%.a04)]
-// CHECK:STDOUT:     %.loc15_25.2: @Template.%.loc15_25.10 (%.a04) = splice_inst %.loc15_25.9 [template = %.loc15_25.11 (constants.%.6c4)]
-// CHECK:STDOUT:     %.loc15_25.3: type = type_of_inst %.loc15_25.12 [template = %.loc15_25.13 (constants.%.77d)]
-// CHECK:STDOUT:     %.loc15_25.4: @Template.%.loc15_25.13 (%.77d) = splice_inst %.loc15_25.12 [template = %.loc15_25.14 (constants.%.984)]
-// CHECK:STDOUT:     %.loc15_25.5: type = type_of_inst %.loc15_25.15 [template = %.loc15_25.16 (constants.%.8cb)]
-// CHECK:STDOUT:     %.loc15_25.6: @Template.%.loc15_25.16 (%.8cb) = splice_inst %.loc15_25.15 [template = %.loc15_25.17 (constants.%.c23)]
-// CHECK:STDOUT:     %.loc15_25.7: type = type_of_inst %.loc15_25.18 [template = %.loc15_25.19 (constants.%.816)]
-// CHECK:STDOUT:     %.loc15_25.8: @Template.%.loc15_25.19 (%.816) = splice_inst %.loc15_25.18 [template = %.loc15_25.20 (constants.%.597)]
-// CHECK:STDOUT:     %.loc15_45.1: %i32 = splice_inst %.loc15_45.3 [template = %.loc15_45.4 (constants.%.25d)]
-// CHECK:STDOUT:     %.loc15_45.2: %empty_tuple.type = splice_inst %.loc15_45.5 [template = %.loc15_45.6 (constants.%.029)]
-// CHECK:STDOUT:     return %.loc15_45.1
+// CHECK:STDOUT:     %T.ref.loc27_10: type = name_ref T, %T.loc13_23.2 [template = %T.loc13_23.1 (constants.%T.67d)]
+// CHECK:STDOUT:     %.loc27_11.1: type = type_of_inst %.loc27_11.3 [template = %.loc27_11.4 (constants.%.6951bd.1)]
+// CHECK:STDOUT:     %.loc27_11.2: @Template.%.loc27_11.4 (%.6951bd.1) = splice_inst %.loc27_11.3 [template = %.loc27_11.5 (constants.%.e6bb03.1)]
+// CHECK:STDOUT:     %.loc27_17.1: type = type_of_inst %.loc27_17.3 [template = %.loc27_17.4 (constants.%.5e1a30.1)]
+// CHECK:STDOUT:     %.loc27_17.2: @Template.%.loc27_17.4 (%.5e1a30.1) = splice_inst %.loc27_17.3 [template = %.loc27_17.5 (constants.%.03fafa.1)]
+// CHECK:STDOUT:     %.loc27_18.1: type = type_of_inst %.loc27_18.3 [template = %.loc27_18.4 (constants.%.1c3)]
+// CHECK:STDOUT:     %.loc27_18.2: @Template.%.loc27_18.4 (%.1c3) = splice_inst %.loc27_18.3 [template = %.loc27_18.5 (constants.%.3a7)]
+// CHECK:STDOUT:     %.loc27_23.1: type = type_of_inst %.loc27_23.3 [template = %.loc27_23.4 (constants.%.c54)]
+// CHECK:STDOUT:     %.loc27_23.2: @Template.%.loc27_23.4 (%.c54) = splice_inst %.loc27_23.3 [template = %.loc27_23.5 (constants.%.424)]
+// CHECK:STDOUT:     %T.ref.loc27_27: type = name_ref T, %T.loc13_23.2 [template = %T.loc13_23.1 (constants.%T.67d)]
+// CHECK:STDOUT:     %.loc27_28.1: type = type_of_inst %.loc27_28.3 [template = %.loc27_28.4 (constants.%.6951bd.2)]
+// CHECK:STDOUT:     %.loc27_28.2: @Template.%.loc27_28.4 (%.6951bd.2) = splice_inst %.loc27_28.3 [template = %.loc27_28.5 (constants.%.e6bb03.2)]
+// CHECK:STDOUT:     %.loc27_34.1: type = type_of_inst %.loc27_34.3 [template = %.loc27_34.4 (constants.%.5e1a30.2)]
+// CHECK:STDOUT:     %.loc27_34.2: @Template.%.loc27_34.4 (%.5e1a30.2) = splice_inst %.loc27_34.3 [template = %.loc27_34.5 (constants.%.03fafa.2)]
+// CHECK:STDOUT:     %.loc27_35.1: type = type_of_inst %.loc27_35.3 [template = %.loc27_35.4 (constants.%.f98)]
+// CHECK:STDOUT:     %.loc27_35.2: @Template.%.loc27_35.4 (%.f98) = splice_inst %.loc27_35.3 [template = %.loc27_35.5 (constants.%.d44)]
+// CHECK:STDOUT:     %.loc27_44.1: type = type_of_inst %.loc27_44.3 [template = %.loc27_44.4 (constants.%.4e6)]
+// CHECK:STDOUT:     %.loc27_44.2: @Template.%.loc27_44.4 (%.4e6) = splice_inst %.loc27_44.3 [template = %.loc27_44.5 (constants.%.936)]
+// CHECK:STDOUT:     %.loc27_25.1: type = type_of_inst %.loc27_25.9 [template = %.loc27_25.10 (constants.%.a04)]
+// CHECK:STDOUT:     %.loc27_25.2: @Template.%.loc27_25.10 (%.a04) = splice_inst %.loc27_25.9 [template = %.loc27_25.11 (constants.%.6c4)]
+// CHECK:STDOUT:     %.loc27_25.3: type = type_of_inst %.loc27_25.12 [template = %.loc27_25.13 (constants.%.77d)]
+// CHECK:STDOUT:     %.loc27_25.4: @Template.%.loc27_25.13 (%.77d) = splice_inst %.loc27_25.12 [template = %.loc27_25.14 (constants.%.984)]
+// CHECK:STDOUT:     %.loc27_25.5: type = type_of_inst %.loc27_25.15 [template = %.loc27_25.16 (constants.%.8cb)]
+// CHECK:STDOUT:     %.loc27_25.6: @Template.%.loc27_25.16 (%.8cb) = splice_inst %.loc27_25.15 [template = %.loc27_25.17 (constants.%.c23)]
+// CHECK:STDOUT:     %.loc27_25.7: type = type_of_inst %.loc27_25.18 [template = %.loc27_25.19 (constants.%.816)]
+// CHECK:STDOUT:     %.loc27_25.8: @Template.%.loc27_25.19 (%.816) = splice_inst %.loc27_25.18 [template = %.loc27_25.20 (constants.%.597)]
+// CHECK:STDOUT:     %.loc27_45.1: %i32 = splice_inst %.loc27_45.3 [template = %.loc27_45.4 (constants.%.25d)]
+// CHECK:STDOUT:     %.loc27_45.2: %empty_tuple.type = splice_inst %.loc27_45.5 [template = %.loc27_45.6 (constants.%.029)]
+// CHECK:STDOUT:     return %.loc27_45.1
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -285,45 +285,45 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.d47
-// CHECK:STDOUT:   %.loc15_11.3 => constants.%inst.name_ref.426619.1
-// CHECK:STDOUT:   %.loc15_11.4 => constants.%C.Make.cpp_overload_set.type
-// CHECK:STDOUT:   %.loc15_11.5 => constants.%C.Make.cpp_overload_set.value
-// CHECK:STDOUT:   %.loc15_17.3 => constants.%inst.splice_block.426619.1
-// CHECK:STDOUT:   %.loc15_17.4 => constants.%C
-// CHECK:STDOUT:   %.loc15_17.5 => <not constant>
-// CHECK:STDOUT:   %.loc15_18.3 => constants.%inst.splice_block.426619.2
-// CHECK:STDOUT:   %.loc15_18.4 => <bound method>
-// CHECK:STDOUT:   %.loc15_18.5 => <not constant>
-// CHECK:STDOUT:   %.loc15_23.3 => constants.%inst.splice_block.426619.3
-// CHECK:STDOUT:   %.loc15_23.4 => constants.%i32
-// CHECK:STDOUT:   %.loc15_23.5 => <not constant>
-// CHECK:STDOUT:   %.loc15_28.3 => constants.%inst.name_ref.426619.2
-// CHECK:STDOUT:   %.loc15_28.4 => constants.%C.Make.cpp_overload_set.type
-// CHECK:STDOUT:   %.loc15_28.5 => constants.%C.Make.cpp_overload_set.value
-// CHECK:STDOUT:   %.loc15_34.3 => constants.%inst.splice_block.426619.4
-// CHECK:STDOUT:   %.loc15_34.4 => constants.%C
-// CHECK:STDOUT:   %.loc15_34.5 => <not constant>
-// CHECK:STDOUT:   %.loc15_35.3 => constants.%inst.splice_block.426619.5
-// CHECK:STDOUT:   %.loc15_35.4 => <error>
-// CHECK:STDOUT:   %.loc15_35.5 => <error>
-// CHECK:STDOUT:   %.loc15_44.3 => <error>
-// CHECK:STDOUT:   %.loc15_44.4 => <error>
-// CHECK:STDOUT:   %.loc15_44.5 => <error>
-// CHECK:STDOUT:   %.loc15_25.9 => <error>
-// CHECK:STDOUT:   %.loc15_25.10 => <error>
-// CHECK:STDOUT:   %.loc15_25.11 => <error>
-// CHECK:STDOUT:   %.loc15_25.12 => <error>
-// CHECK:STDOUT:   %.loc15_25.13 => <error>
-// CHECK:STDOUT:   %.loc15_25.14 => <error>
-// CHECK:STDOUT:   %.loc15_25.15 => <error>
-// CHECK:STDOUT:   %.loc15_25.16 => <error>
-// CHECK:STDOUT:   %.loc15_25.17 => <error>
-// CHECK:STDOUT:   %.loc15_25.18 => <error>
-// CHECK:STDOUT:   %.loc15_25.19 => <error>
-// CHECK:STDOUT:   %.loc15_25.20 => <error>
-// CHECK:STDOUT:   %.loc15_45.3 => <error>
-// CHECK:STDOUT:   %.loc15_45.4 => <error>
-// CHECK:STDOUT:   %.loc15_45.5 => constants.%inst.splice_block.426619.6
-// CHECK:STDOUT:   %.loc15_45.6 => <not constant>
+// CHECK:STDOUT:   %.loc27_11.3 => constants.%inst.name_ref.426619.1
+// CHECK:STDOUT:   %.loc27_11.4 => constants.%C.Make.cpp_overload_set.type
+// CHECK:STDOUT:   %.loc27_11.5 => constants.%C.Make.cpp_overload_set.value
+// CHECK:STDOUT:   %.loc27_17.3 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc27_17.4 => constants.%C
+// CHECK:STDOUT:   %.loc27_17.5 => <not constant>
+// CHECK:STDOUT:   %.loc27_18.3 => constants.%inst.splice_block.426619.2
+// CHECK:STDOUT:   %.loc27_18.4 => <bound method>
+// CHECK:STDOUT:   %.loc27_18.5 => <not constant>
+// CHECK:STDOUT:   %.loc27_23.3 => constants.%inst.splice_block.426619.3
+// CHECK:STDOUT:   %.loc27_23.4 => constants.%i32
+// CHECK:STDOUT:   %.loc27_23.5 => <not constant>
+// CHECK:STDOUT:   %.loc27_28.3 => constants.%inst.name_ref.426619.2
+// CHECK:STDOUT:   %.loc27_28.4 => constants.%C.Make.cpp_overload_set.type
+// CHECK:STDOUT:   %.loc27_28.5 => constants.%C.Make.cpp_overload_set.value
+// CHECK:STDOUT:   %.loc27_34.3 => constants.%inst.splice_block.426619.4
+// CHECK:STDOUT:   %.loc27_34.4 => constants.%C
+// CHECK:STDOUT:   %.loc27_34.5 => <not constant>
+// CHECK:STDOUT:   %.loc27_35.3 => constants.%inst.splice_block.426619.5
+// CHECK:STDOUT:   %.loc27_35.4 => <error>
+// CHECK:STDOUT:   %.loc27_35.5 => <error>
+// CHECK:STDOUT:   %.loc27_44.3 => <error>
+// CHECK:STDOUT:   %.loc27_44.4 => <error>
+// CHECK:STDOUT:   %.loc27_44.5 => <error>
+// CHECK:STDOUT:   %.loc27_25.9 => <error>
+// CHECK:STDOUT:   %.loc27_25.10 => <error>
+// CHECK:STDOUT:   %.loc27_25.11 => <error>
+// CHECK:STDOUT:   %.loc27_25.12 => <error>
+// CHECK:STDOUT:   %.loc27_25.13 => <error>
+// CHECK:STDOUT:   %.loc27_25.14 => <error>
+// CHECK:STDOUT:   %.loc27_25.15 => <error>
+// CHECK:STDOUT:   %.loc27_25.16 => <error>
+// CHECK:STDOUT:   %.loc27_25.17 => <error>
+// CHECK:STDOUT:   %.loc27_25.18 => <error>
+// CHECK:STDOUT:   %.loc27_25.19 => <error>
+// CHECK:STDOUT:   %.loc27_25.20 => <error>
+// CHECK:STDOUT:   %.loc27_45.3 => <error>
+// CHECK:STDOUT:   %.loc27_45.4 => <error>
+// CHECK:STDOUT:   %.loc27_45.5 => constants.%inst.splice_block.426619.6
+// CHECK:STDOUT:   %.loc27_45.6 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

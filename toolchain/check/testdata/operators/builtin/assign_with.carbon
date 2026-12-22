@@ -216,13 +216,11 @@ library "[[@TEST_NAME]]";
 
 // `i64` does not convert implicitly to `i32`, so `i32` has no impl for it.
 fn Narrowing(ref n: i32, wide: i64) {
-  // CHECK:STDERR:        ╭─┤ fail_no_implicit_conversion.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_no_implicit_conversion.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   n = wide;
   // CHECK:STDERR:        ·   ━━━━┳━━━
   // CHECK:STDERR:        ·       ┗━━┫ error: cannot implicitly convert expression of type `i64` to `i32`
-  // CHECK:STDERR:        ·       │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·       ╰────┤ type `i64` does not implement interface `Core.ImplicitAs(i32)`
-  // CHECK:STDERR:        ·            │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·          ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   n = wide;
@@ -247,15 +245,12 @@ fn LiteralTooLarge(ref n: i8) {
 }
 
 fn IntToBool(ref b: bool) {
-  // CHECK:STDERR:        ╭─┤ fail_no_implicit_conversion.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        ╭─┤ fail_no_implicit_conversion.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   b = 1;
   // CHECK:STDERR:        ·   ┳━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Core.IntLiteral` to
-  // CHECK:STDERR:        ·   │  ┃        `bool`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Core.IntLiteral` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(bool)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·      ┃        `bool`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   b = 1;

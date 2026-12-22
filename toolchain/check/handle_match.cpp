@@ -707,7 +707,7 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
       // The first covering arm wins the note (arm order; deterministic).
       for (const auto& prior_arm : match_context.useful_arms) {
         if (UsefulnessKeySubsumes(prior_arm.key, *key)) {
-          CARBON_DIAGNOSTIC_LABEL(MatchCaseNeverMatchesPriorArm, Info,
+          CARBON_DIAGNOSTIC_LABEL(MatchCaseNeverMatchesPriorArm,
                                   "pattern is fully covered by this prior arm");
           context.emitter()
               .Build(introducer_node_id, MatchCaseNeverMatches)
@@ -745,7 +745,7 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
           // "all alternatives of `bool`", licensed by the design's
           // bool-as-choice rule.
           CARBON_DIAGNOSTIC_LABEL(
-              MatchCaseNeverMatchesFullCoverage, Info,
+              MatchCaseNeverMatchesFullCoverage,
               "all alternatives of {0} are matched by prior "
               "arms",
               SemIR::TypeId);
@@ -1075,7 +1075,7 @@ static auto DiagnoseDeadDefault(Context& context,
           Context::MatchStatementContext::UsefulnessKeyNode::Kind::Wildcard};
   for (const auto& prior_arm : match_context.useful_arms) {
     if (UsefulnessKeySubsumes(prior_arm.key, default_key_node)) {
-      CARBON_DIAGNOSTIC_LABEL(MatchDefaultNeverMatchesPriorArm, Info,
+      CARBON_DIAGNOSTIC_LABEL(MatchDefaultNeverMatchesPriorArm,
                               "every value is matched by this prior arm");
       context.emitter()
           .Build(introducer_node_id, MatchDefaultNeverMatches)
@@ -1104,7 +1104,7 @@ static auto DiagnoseDeadDefault(Context& context,
       IsMatchableChoiceType(context, scrutinee_type_id)) {
     if (UnguardedArmsCoverWholeDomain(context, unqualified_type_id,
                                       match_context)) {
-      CARBON_DIAGNOSTIC_LABEL(MatchDefaultNeverMatchesFullCoverage, Info,
+      CARBON_DIAGNOSTIC_LABEL(MatchDefaultNeverMatchesFullCoverage,
                               "all alternatives of {0} are matched by prior "
                               "arms",
                               SemIR::TypeId);

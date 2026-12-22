@@ -262,16 +262,13 @@ fn F(ref a: Cpp.N, t: (i32, i32)) {
 library "[[@TEST_NAME]]";
 
 import Cpp inline '''c++
-// CHECK:STDERR:        ╭─┤ fail_todo_struct_literal_to_aggregate.carbon:[[@LINE+16]]:8
+// CHECK:STDERR:        ╭─┤ fail_todo_struct_literal_to_aggregate.carbon:[[@LINE+13]]:8
 // CHECK:STDERR: ->     │ struct P {
 // CHECK:STDERR:        ·        ┳
 // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type
 // CHECK:STDERR:        ·        │  ┃        `{.x: Core.IntLiteral, .y: Core.IntLiteral}` to `Cpp.P`
 // CHECK:STDERR:        ·        │  ┃        [ConversionFailure]
 // CHECK:STDERR:        ·        ╰────┤ initializing function parameter [InCallToFunctionParam]
-// CHECK:STDERR:        ·        ╰──────┤ type `{.x: Core.IntLiteral, .y: Core.IntLiteral}` does not
-// CHECK:STDERR:        ·               │ implement interface `Core.ImplicitAs(Cpp.P)`
-// CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   a = {.x = 1, .y = 2};
 // CHECK:STDERR:        ·       ────────┬───────
@@ -381,12 +378,10 @@ class W {
 // The assignment is the direct one, which copies `b`, and an adapter does not
 // get the `Core.Copy` impl of the class that it adapts.
 fn F(ref a: W, b: W) {
-  // CHECK:STDERR:        ╭─┤ fail_adapter_is_assigned_directly.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR:        ╭─┤ fail_adapter_is_assigned_directly.carbon:[[@LINE+6]]:7
   // CHECK:STDERR: ->     │   a = b;
   // CHECK:STDERR:        ·       ┳
   // CHECK:STDERR:        ·       ┗━━┫ error: cannot copy value of type `W` [CopyOfUncopyableType]
-  // CHECK:STDERR:        ·       ╰────┤ type `W` does not implement interface `Core.Copy`
-  // CHECK:STDERR:        ·            │ [MissingImplInMemberAccessInContext]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   a = b;
@@ -603,26 +598,26 @@ struct D {
 ''';
 
 fn AssignTemplate[template T: type](ref dst: T, src: T) {
-  dst = src;
-}
-
-fn F(ref a: Cpp.D, b: Cpp.D) {
-  // CHECK:STDERR:        ╭─┤ fail_template_deleted_on_instantiation.carbon:[[@LINE+16]]:3
+  // CHECK:STDERR:        ╭─┤ fail_template_deleted_on_instantiation.carbon:[[@LINE+16]]:7
   // CHECK:STDERR:        │   auto operator=(const D&) -> D& = delete;
   // CHECK:STDERR:        ·        ┬
   // CHECK:STDERR:        ·        ╰──┤ candidate function has been explicitly deleted [CppInteropParseNote]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │   dst = src;
-  // CHECK:STDERR:        ·       ┬
-  // CHECK:STDERR:        ·       ╰──┤ overload resolution selected deleted operator '='
-  // CHECK:STDERR:        ·          │ [CppInteropParseError]
+  // CHECK:STDERR: ->     │   dst = src;
+  // CHECK:STDERR:        ·       ┳
+  // CHECK:STDERR:        ·       ┗━━┫ error: overload resolution selected deleted operator '='
+  // CHECK:STDERR:        ·          ┃        [CppInteropParseError]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   AssignTemplate(ref a, b);
-  // CHECK:STDERR:        ·   ━━━━━━━┳━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `AssignTemplate(Cpp.D)`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        │   AssignTemplate(ref a, b);
+  // CHECK:STDERR:        ·   ───────┬──────
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `AssignTemplate(Cpp.D)` here
+  // CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
+  dst = src;
+}
+
+fn F(ref a: Cpp.D, b: Cpp.D) {
   AssignTemplate(ref a, b);
 }
 
@@ -638,23 +633,23 @@ struct N {
 
 // No C++ `operator=` takes a `bool`, and there is no Carbon impl.
 fn AssignFrom[template U: type](ref dst: Cpp.N, src: U) {
+  // CHECK:STDERR:        ╭─┤ fail_template_no_candidate_on_instantiation.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR: ->     │   dst = src;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `Core.AssignWith(bool)` in type
+  // CHECK:STDERR:        ·      ┃        `Cpp.N` that does not implement that interface
+  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   AssignFrom(ref a, true);
+  // CHECK:STDERR:        ·   ─────┬────
+  // CHECK:STDERR:        ·        ╰──┤ in monomorphization of `AssignFrom(bool)` here
+  // CHECK:STDERR:        ·           │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   dst = src;
 }
 
 fn F(ref a: Cpp.N) {
-  // CHECK:STDERR:        ╭─┤ fail_template_no_candidate_on_instantiation.carbon:[[@LINE+13]]:3
-  // CHECK:STDERR:        │   dst = src;
-  // CHECK:STDERR:        ·   ┬────────
-  // CHECK:STDERR:        ·   ╰──┤ cannot access member of interface `Core.AssignWith(bool)` in type `Cpp.N`
-  // CHECK:STDERR:        ·      │ that does not implement that interface
-  // CHECK:STDERR:        ·      │ [MissingImplInMemberAccess]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   AssignFrom(ref a, true);
-  // CHECK:STDERR:        ·   ━━━━━┳━━━━
-  // CHECK:STDERR:        ·        ┗━━┫ error: unable to monomorphize specific `AssignFrom(bool)`
-  // CHECK:STDERR:        ·           ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   AssignFrom(ref a, true);
 }
 
@@ -1048,12 +1043,10 @@ class Point {
 // `Point` does not implement `Core.Copy`. The copy assignment that C++ would
 // give its declaration of `Point` is not used.
 fn F(ref b: Cpp.Box(Point), q: Point) {
-  // CHECK:STDERR:        ╭─┤ fail_carbon_class_seen_by_cpp_without_copy.carbon:[[@LINE+8]]:13
+  // CHECK:STDERR:        ╭─┤ fail_carbon_class_seen_by_cpp_without_copy.carbon:[[@LINE+6]]:13
   // CHECK:STDERR: ->     │   b.value = q;
   // CHECK:STDERR:        ·             ┳
   // CHECK:STDERR:        ·             ┗━━┫ error: cannot copy value of type `Point` [CopyOfUncopyableType]
-  // CHECK:STDERR:        ·             ╰────┤ type `Point` does not implement interface `Core.Copy`
-  // CHECK:STDERR:        ·                  │ [MissingImplInMemberAccessInContext]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   b.value = q;

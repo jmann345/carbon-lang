@@ -245,17 +245,14 @@ struct Agg {
 };
 
 // CHECK:STDERR:        ╷ ╭── included from: fail_param_rvalue_ref_from_struct_literal.carbon [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./param_rvalue_ref_aggregate.h:[[@LINE+18]]:26
+// CHECK:STDERR:        ├─┤ ./param_rvalue_ref_aggregate.h:[[@LINE+15]]:26
 // CHECK:STDERR: ->     │ auto TakesAggRValue(Agg&&) -> void;
 // CHECK:STDERR:        ·                          ┳
 // CHECK:STDERR:        ·                          ┗━━┫ error: cannot implicitly convert expression of
 // CHECK:STDERR:        ·                          │  ┃        type `{.e: Cpp.E}` to `Cpp.Agg`
 // CHECK:STDERR:        ·                          │  ┃        [ConversionFailure]
 // CHECK:STDERR:        ·                          ╰────┤ initializing function parameter
-// CHECK:STDERR:        ·                          │    │ [InCallToFunctionParam]
-// CHECK:STDERR:        ·                          ╰──────┤ type `{.e: Cpp.E}` does not implement
-// CHECK:STDERR:        ·                                 │ interface `Core.ImplicitAs(Cpp.Agg)`
-// CHECK:STDERR:        ·                                 │ [MissingImplInMemberAccessInContext]
+// CHECK:STDERR:        ·                               │ [InCallToFunctionParam]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ fail_param_rvalue_ref_from_struct_literal.carbon
 // CHECK:STDERR:        │   Cpp.TakesAggRValue({.e = {} as Cpp.E});
@@ -502,15 +499,12 @@ library "[[@TEST_NAME]]";
 import Cpp library "return_const_lvalue_ref.h";
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_call_return_const_lvalue_ref_const_correctness.carbon:[[@LINE+11]]:29
+  // CHECK:STDERR:        ╭─┤ fail_call_return_const_lvalue_ref_const_correctness.carbon:[[@LINE+8]]:29
   // CHECK:STDERR: ->     │   let unused ref s: Cpp.S = Cpp.ReturnConstLValue();
   // CHECK:STDERR:        ·                             ┳━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·                             ┗━━┫ error: cannot implicitly convert expression of
-  // CHECK:STDERR:        ·                             │  ┃        type `const Cpp.S` to `Cpp.S`
-  // CHECK:STDERR:        ·                             │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·                             ╰────┤ type `const Cpp.S` does not implement
-  // CHECK:STDERR:        ·                                  │ interface `Core.ImplicitAs(Cpp.S)`
-  // CHECK:STDERR:        ·                                  │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                                ┃        type `const Cpp.S` to `Cpp.S`
+  // CHECK:STDERR:        ·                                ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused ref s: Cpp.S = Cpp.ReturnConstLValue();

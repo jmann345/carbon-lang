@@ -115,35 +115,34 @@ class X {
 // runtime value; the template's alias is rejected the same way for each
 // specific, in the class and in the member function that uses it.
 class C(template T: type) {
+  // CHECK:STDERR:        ╭─┤ fail_alias_of_template_call_on_instantiation.carbon:[[@LINE+12]]:13
+  // CHECK:STDERR: ->     │   alias A = T.Make();
+  // CHECK:STDERR:        ·             ━━━━┳━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: alias refers to a runtime value
+  // CHECK:STDERR:        ·                    ┃        [AliasRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return C(X).F();
+  // CHECK:STDERR:        ·          ───┬──
+  // CHECK:STDERR:        ·             ╰──┤ in monomorphization of `C(X)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ·             ╰────┤ in completion of type `C(X)` here [InTypeCompletion]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   alias A = T.Make();
+  // CHECK:STDERR:        ╭─┤ fail_alias_of_template_call_on_instantiation.carbon:[[@LINE+11]]:26
+  // CHECK:STDERR: ->     │   fn F() -> i32 { return A; }
+  // CHECK:STDERR:        ·                          ┳
+  // CHECK:STDERR:        ·                          ┗━━┫ error: alias refers to a runtime value
+  // CHECK:STDERR:        ·                             ┃        [AliasRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return C(X).F();
+  // CHECK:STDERR:        ·          ───┬──
+  // CHECK:STDERR:        ·             ╰──┤ in monomorphization of `F()` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn F() -> i32 { return A; }
 }
 
 fn Use() -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_alias_of_template_call_on_instantiation.carbon:[[@LINE+24]]:10
-  // CHECK:STDERR:        │   alias A = T.Make();
-  // CHECK:STDERR:        ·             ────┬───
-  // CHECK:STDERR:        ·                 ╰──┤ alias refers to a runtime value
-  // CHECK:STDERR:        ·                    │ [AliasRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return C(X).F();
-  // CHECK:STDERR:        ·          ━━━┳━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: member access into incomplete class `C(X)`
-  // CHECK:STDERR:        ·                ┃        [QualifiedExprInIncompleteClassScope]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_alias_of_template_call_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   fn F() -> i32 { return A; }
-  // CHECK:STDERR:        ·                          ┬
-  // CHECK:STDERR:        ·                          ╰──┤ alias refers to a runtime value
-  // CHECK:STDERR:        ·                             │ [AliasRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return C(X).F();
-  // CHECK:STDERR:        ·          ━━━┳━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: unable to monomorphize specific `F()`
-  // CHECK:STDERR:        ·                ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return C(X).F();
 }
 
@@ -179,25 +178,25 @@ fn Use() -> i32 {
 library "[[@TEST_NAME]]";
 
 fn F[template T: type](x: T) -> T {
+  // CHECK:STDERR:        ╭─┤ fail_var_uninit_tuple_on_instantiation.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR: ->     │   var y: T;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `Core.DefaultOrUnformed` in type
+  // CHECK:STDERR:        ·      ┃        `(i32, i32)` that does not implement that interface
+  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return F(t);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F((i32, i32))` here
+  // CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   var y: T;
   y = x;
   return y;
 }
 
 fn Use(t: (i32, i32)) -> (i32, i32) {
-  // CHECK:STDERR:        ╭─┤ fail_var_uninit_tuple_on_instantiation.carbon:[[@LINE+13]]:10
-  // CHECK:STDERR:        │   var y: T;
-  // CHECK:STDERR:        ·   ┬────────
-  // CHECK:STDERR:        ·   ╰──┤ cannot access member of interface `Core.DefaultOrUnformed` in type
-  // CHECK:STDERR:        ·      │ `(i32, i32)` that does not implement that interface
-  // CHECK:STDERR:        ·      │ [MissingImplInMemberAccess]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(t);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((i32, i32))`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return F(t);
 }
 
@@ -398,18 +397,18 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.687: type = fn_type @SubobjectDestroy.WithSelf.Op.loc5 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f: %SubobjectDestroy.WithSelf.Op.type.687 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.49a: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc5_3.2 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.49a: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.2) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.077: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.49a) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.c2b307.1: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.c2b307.1: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80ef6.2) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.9ad: init %empty_tuple.type = splice_block %SelfDestruct.call {
 // CHECK:STDOUT:       %.fa7: ref %i32 = specific_inst @F.%y.var, @F(%i32)
-// CHECK:STDOUT:       %Destroy.facet.c2b307.2: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80) [concrete = %Destroy.facet.c2b307.1]
+// CHECK:STDOUT:       %Destroy.facet.c2b307.2: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80ef6.2) [concrete = %Destroy.facet.c2b307.1]
 // CHECK:STDOUT:       %.e9d4d1.1: %Destroy.type = converted %i32, %Destroy.facet.c2b307.2 [concrete = %Destroy.facet.c2b307.1]
-// CHECK:STDOUT:       %Destroy.facet.c2b307.3: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80) [concrete = %Destroy.facet.c2b307.1]
+// CHECK:STDOUT:       %Destroy.facet.c2b307.3: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80ef6.2) [concrete = %Destroy.facet.c2b307.1]
 // CHECK:STDOUT:       %.e9d4d1.2: %Destroy.type = converted %i32, %Destroy.facet.c2b307.3 [concrete = %Destroy.facet.c2b307.1]
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:       %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.845230.2(%.fa7)
@@ -529,7 +528,9 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc5(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc5_3.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc5_3.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%T.67db0b.1) {
 // CHECK:STDOUT:   %T.patt.loc4_16.2 => constants.%T.patt.3a0592.1

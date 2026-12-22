@@ -134,7 +134,7 @@ library "[[@TEST_NAME]]";
 import Cpp inline '''c++
 template <typename T>
 class Inv {
-  // CHECK:STDERR:        ╭─┤ fail_invalid_instantiation.carbon:[[@LINE+18]]:12
+  // CHECK:STDERR:        ╭─┤ fail_invalid_instantiation.carbon:[[@LINE+22]]:12
   // CHECK:STDERR:        │ class Inv {
   // CHECK:STDERR:        ·       ┬
   // CHECK:STDERR:        ·       ╰──┤ in instantiation of template class 'Inv<int>' requested here
@@ -150,6 +150,10 @@ class Inv {
   // CHECK:STDERR:        ·                        ────┬──────────
   // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `_` declared here
   // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   NeedDefault(Cpp.InvInt);
+  // CHECK:STDERR:        ·   ───────────┬───────────
+  // CHECK:STDERR:        ·              ╰──┤ in completion of type `Cpp.Inv` here [InTypeCompletion]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   typename T::type member;

@@ -122,7 +122,7 @@ inline int IndexInCpp() {
   const Carbon::Ramp r = Carbon::Ramp::Make(30);
   // CHECK:STDERR:        ╭─┤ fail_impl_error.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   return r[0];
-  // CHECK:STDERR:        ·          ╴╻╶
+  // CHECK:STDERR:        ·          ╸╻╺
   // CHECK:STDERR:        ·           ┗━━┫ error: type 'const Carbon::Ramp' (aka 'const Carbon::Main::Ramp')
   // CHECK:STDERR:        ·              ┃        does not provide a subscript operator
   // CHECK:STDERR:        ·              ┃        [CppInteropParseError]
@@ -182,7 +182,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Main.import_ref.2ba884.2 = import_ref Main//ramp, loc11_60, unloaded
+// CHECK:STDOUT:   %Main.import_ref.2ba884.2 = import_ref Main//ramp, loc11_35, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b7b16e.2: %Ramp.as.IndexWith.impl.At.type.f6be33.2 = import_ref Main//ramp, loc12_39, loaded [concrete = constants.%Ramp.as.IndexWith.impl.At.25eb93.2]
 // CHECK:STDOUT:   %IndexWith.impl_witness_table.064 = impl_witness_table (%Main.import_ref.2ba884.2, %Main.import_ref.b7b16e.2), @Ramp.as.IndexWith.impl.663 [concrete]
 // CHECK:STDOUT:   %operator_Subscript__carbon_thunk.decl.3a15c0.1: %operator_Subscript__carbon_thunk.type.1f7622.1 = fn_decl @operator_Subscript__carbon_thunk.1 [concrete = constants.%operator_Subscript__carbon_thunk.8fe9f1.1] {

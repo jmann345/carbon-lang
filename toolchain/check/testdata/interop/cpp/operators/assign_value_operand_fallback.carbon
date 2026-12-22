@@ -215,9 +215,9 @@ fn F(ref h: Cpp.H, ref x: Cpp.X) {
   // CHECK:STDERR:        ·      ╰──┤ candidate function has been explicitly deleted [CppInteropParseNote]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn AssignGeneric[T: Core.AssignWith(Cpp.X)](ref t: T, ref x: Cpp.X) {
-  // CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ──────┬──────
+  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   AssignGeneric(ref h, ref x);
   // CHECK:STDERR:        ·                             ┳

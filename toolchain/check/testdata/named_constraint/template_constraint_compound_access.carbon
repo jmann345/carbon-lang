@@ -51,30 +51,30 @@ class D {
   fn Other(self) -> i32 { return 0; }
 }
 
+// CHECK:STDERR:        ╭─┤ fail_compound_unsatisfied.carbon:[[@LINE+21]]:46
+// CHECK:STDERR:        │   fn Get(self) -> i32;
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F[template T: type](x: T) -> i32 { return x.(HasGet.Get)(); }
+// CHECK:STDERR:        ·                                              ┳━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                              ┗━━┫ error: cannot convert type `D`
+// CHECK:STDERR:        ·                                              │  ┃        into type implementing
+// CHECK:STDERR:        ·                                              │  ┃        `HasGet`
+// CHECK:STDERR:        ·                                              │  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                                              ╰────┤ type `D` has no member named
+// CHECK:STDERR:        ·                                                   │ `Get` required by template
+// CHECK:STDERR:        ·                                                   │ constraint `HasGet`
+// CHECK:STDERR:        ·                                                   │ [StructuralMemberMissing]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   return F(d);
+// CHECK:STDERR:        ·          ┬
+// CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F(D)` here [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn F[template T: type](x: T) -> i32 { return x.(HasGet.Get)(); }
 
 fn Test(d: D) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_compound_unsatisfied.carbon:[[@LINE+21]]:10
-  // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ fn F[template T: type](x: T) -> i32 { return x.(HasGet.Get)(); }
-  // CHECK:STDERR:        ·                                              ┬─────────────
-  // CHECK:STDERR:        ·                                              ╰──┤ type `D` has no member named
-  // CHECK:STDERR:        ·                                              │  │ `Get` required by template
-  // CHECK:STDERR:        ·                                              │  │ constraint `HasGet`
-  // CHECK:STDERR:        ·                                              │  │ [StructuralMemberMissing]
-  // CHECK:STDERR:        ·                                              ╰────┤ cannot convert type `D` into
-  // CHECK:STDERR:        ·                                                   │ type implementing `HasGet`
-  // CHECK:STDERR:        ·                                                   │ [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(d);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F(D)`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return F(d);
 }
 
@@ -119,8 +119,8 @@ class D {}
 fn Test() -> D {
   // CHECK:STDERR:        ╭─┤ fail_assoc_fn_compound_unsatisfied.carbon:[[@LINE+14]]:10
   // CHECK:STDERR:        │   fn Make() -> Self;
-  // CHECK:STDERR:        ·   ─────────┬────────
-  // CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ──┬─
+  // CHECK:STDERR:        ·        ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return D.(HasMake.Make)();
   // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━
@@ -835,7 +835,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %W.elem: type = unbound_element_type %W, %HasN.WithSelf.N.requirement.type [concrete]
 // CHECK:STDOUT:   %struct_type.f: type = struct_type {.f: %HasN.WithSelf.N.requirement.type} [concrete]
 // CHECK:STDOUT:   %complete_type.3e0: <witness> = complete_type_witness %struct_type.f [concrete]
-// CHECK:STDOUT:   %.ff6: <witness> = impl_self_witness %HasN.WithSelf.N.requirement.type, @Z [concrete]
+// CHECK:STDOUT:   %.ff6: <witness> = impl_self_witness %HasN.WithSelf.N.requirement.type, @Z [symbolic_self]
 // CHECK:STDOUT:   %Z.impl_witness: <witness> = impl_witness @HasN.WithSelf.N.requirement.type.as.Z.impl.%Z.impl_witness_table [concrete]
 // CHECK:STDOUT:   %HasN.WithSelf.N.requirement.type.as.Z.impl.F.type: type = fn_type @HasN.WithSelf.N.requirement.type.as.Z.impl.F [concrete]
 // CHECK:STDOUT:   %HasN.WithSelf.N.requirement.type.as.Z.impl.F: %HasN.WithSelf.N.requirement.type.as.Z.impl.F.type = struct_value () [concrete]
@@ -920,7 +920,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %Z.ref: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc32: <witness> = impl_self_witness @HasN.WithSelf.N.requirement.type.as.Z.impl.%.loc32, @Z [concrete = constants.%.ff6]
+// CHECK:STDOUT:   %.loc32: <witness> = impl_self_witness @HasN.WithSelf.N.requirement.type.as.Z.impl.%.loc32, @Z [symbolic_self = constants.%.ff6]
 // CHECK:STDOUT:   %Generic.decl: %Generic.type = fn_decl @Generic [concrete = constants.%Generic] {
 // CHECK:STDOUT:     %T.patt.loc36_13.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc36_13.2 (constants.%T.patt.3a0)]
 // CHECK:STDOUT:     %x.param_patt.loc36_29.1: @Generic.%pattern_type.loc36_29 (%pattern_type.51d1c4.3) = value_param_pattern [symbolic = %x.param_patt.loc36_29.2 (constants.%x.param_patt)]

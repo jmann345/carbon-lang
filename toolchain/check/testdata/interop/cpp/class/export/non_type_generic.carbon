@@ -9,6 +9,27 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/interop/cpp/class/export/non_type_generic.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/class/export/non_type_generic.carbon
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:13:22
+// CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
+// CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
+// CHECK:STDERR:        ·                               ┃        [ArrayBoundNegative]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_negative_size.carbon
+// CHECK:STDERR:        │   var data: array(i8, N);
+// CHECK:STDERR:        ·             ──────┬─────
+// CHECK:STDERR:        ·                   ╰──┤ in monomorphization of `array(i8, -1)` here
+// CHECK:STDERR:        ·                   │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                   ╰────┤ in completion of type `array(i8, -1)` here
+// CHECK:STDERR:        ·                        │ [InTypeCompletion]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ Carbon::Buf<-1> b;
+// CHECK:STDERR:        ·                  ┬
+// CHECK:STDERR:        ·                  ╰──┤ in monomorphization of `Buf(-1)` here
+// CHECK:STDERR:        ·                  │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                  ╰────┤ in completion of type `Buf(-1)` here [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 
 // --- array_size.carbon
 library "[[@TEST_NAME]]";
@@ -117,25 +138,6 @@ class Buf(N: i32) {
 }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_negative_size.carbon:[[@LINE+31]]:18
-// CHECK:STDERR:        │   var data: array(i8, N);
-// CHECK:STDERR:        ·             ┬───────────
-// CHECK:STDERR:        ·             ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
-// CHECK:STDERR:        ·                │ `array(i8, -1)`
-// CHECK:STDERR:        ·                │ [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ Carbon::Buf<-1> b;
-// CHECK:STDERR:        ·                  ┳
-// CHECK:STDERR:        ·                  ┗━━┫ error: unable to monomorphize specific `Buf(-1)`
-// CHECK:STDERR:        ·                     ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
-// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
-// CHECK:STDERR:        ·                      ──────┬──────
-// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
-// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_negative_size.carbon:[[@LINE+12]]:17
 // CHECK:STDERR:        │ class Buf(N: i32) {
 // CHECK:STDERR:        ·                   ┬
@@ -189,11 +191,31 @@ class Letter(C: char) {
 }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_char_param.carbon:[[@LINE+7]]:9
+// CHECK:STDERR:        ╭─┤ fail_todo_char_param.carbon:[[@LINE+27]]:9
 // CHECK:STDERR: ->     │ Carbon::Letter<'a'>* p;
-// CHECK:STDERR:        · ───────╴╻
+// CHECK:STDERR:        · ━━━━━━━╸╻
 // CHECK:STDERR:        ·         ┗━━┫ error: no template named 'Letter' in namespace 'Carbon'
 // CHECK:STDERR:        ·            ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:13:22
+// CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
+// CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
+// CHECK:STDERR:        ·                               ┃        [ArrayBoundNegative]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_carbon_negative_size.carbon
+// CHECK:STDERR:        │   var data: array(i8, N);
+// CHECK:STDERR:        ·             ──────┬─────
+// CHECK:STDERR:        ·                   ╰──┤ in monomorphization of `array(i8, -1)` here
+// CHECK:STDERR:        ·                   │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                   ╰────┤ in completion of type `array(i8, -1)` here
+// CHECK:STDERR:        ·                        │ [InTypeCompletion]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ var b: Buf(-1);
+// CHECK:STDERR:        ·        ───┬───
+// CHECK:STDERR:        ·           ╰──┤ in monomorphization of `Buf(-1)` here [ResolvingSpecificHere]
+// CHECK:STDERR:        ·           ╰────┤ in completion of type `Buf(-1)` here [InTypeCompletion]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 Carbon::Letter<'a'>* p;
@@ -206,32 +228,36 @@ class Buf(N: i32) {
   var data: array(i8, N);
 }
 
-// CHECK:STDERR:        ╭─┤ fail_carbon_negative_size.carbon:[[@LINE+28]]:8
-// CHECK:STDERR:        │   var data: array(i8, N);
-// CHECK:STDERR:        ·             ┬───────────
-// CHECK:STDERR:        ·             ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
-// CHECK:STDERR:        ·                │ `array(i8, -1)`
-// CHECK:STDERR:        ·                │ [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ var b: Buf(-1);
-// CHECK:STDERR:        ·        ┳━━━━━━
-// CHECK:STDERR:        ·        ┗━━┫ error: binding pattern has incomplete type `Buf(-1)` in name binding
-// CHECK:STDERR:        ·           ┃        declaration
-// CHECK:STDERR:        ·           ┃        [IncompleteTypeInBindingDecl]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
-// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
-// CHECK:STDERR:        ·                      ──────┬──────
-// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
-// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_carbon_negative_size.carbon:[[@LINE+8]]:1
+// CHECK:STDERR:        ╭─┤ fail_carbon_negative_size.carbon:[[@LINE+32]]:1
 // CHECK:STDERR: ->     │ var b: Buf(-1);
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: cannot convert type `Buf(-1)` into type implementing
 // CHECK:STDERR:        ·    ┃        `Core.DefaultOrUnformed`
 // CHECK:STDERR:        ·    ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:13:22
+// CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
+// CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
+// CHECK:STDERR:        ·                               ┃        [ArrayBoundNegative]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_alias_negative_size.carbon
+// CHECK:STDERR:        │   var data: array(i8, N);
+// CHECK:STDERR:        ·             ──────┬─────
+// CHECK:STDERR:        ·                   ╰──┤ in monomorphization of `array(i8, -1)` here
+// CHECK:STDERR:        ·                   │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                   ╰────┤ in completion of type `array(i8, -1)` here
+// CHECK:STDERR:        ·                        │ [InTypeCompletion]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ inline int SizeInCpp() { return sizeof(Carbon::BufNeg); }
+// CHECK:STDERR:        ·                                                       ┬
+// CHECK:STDERR:        ·                                                       ╰──┤ in monomorphization
+// CHECK:STDERR:        ·                                                       │  │ of `Buf(-1)` here
+// CHECK:STDERR:        ·                                                       │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                                                       ╰────┤ in completion of
+// CHECK:STDERR:        ·                                                            │ type `Buf(-1)` here
+// CHECK:STDERR:        ·                                                            │ [InTypeCompletion]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var b: Buf(-1);
@@ -247,29 +273,7 @@ class Buf(N: i32) {
 alias BufNeg = Buf(-1);
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_alias_negative_size.carbon:[[@LINE+34]]:55
-// CHECK:STDERR:        │   var data: array(i8, N);
-// CHECK:STDERR:        ·             ┬───────────
-// CHECK:STDERR:        ·             ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
-// CHECK:STDERR:        ·                │ `array(i8, -1)`
-// CHECK:STDERR:        ·                │ [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ inline int SizeInCpp() { return sizeof(Carbon::BufNeg); }
-// CHECK:STDERR:        ·                                                       ┳
-// CHECK:STDERR:        ·                                                       ┗━━┫ error: unable to
-// CHECK:STDERR:        ·                                                          ┃        monomorphize
-// CHECK:STDERR:        ·                                                          ┃        specific
-// CHECK:STDERR:        ·                                                          ┃        `Buf(-1)`
-// CHECK:STDERR:        ·                                                          ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
-// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
-// CHECK:STDERR:        ·                      ──────┬──────
-// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
-// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_alias_negative_size.carbon:[[@LINE+12]]:33
+// CHECK:STDERR:        ╭─┤ fail_alias_negative_size.carbon:[[@LINE+36]]:33
 // CHECK:STDERR:        │ class Buf(N: i32) {
 // CHECK:STDERR:        ·                   ┬
 // CHECK:STDERR:        ·                   ╰──┤ template is declared here [CppInteropParseNote]
@@ -279,6 +283,30 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                 ┗━━┫ error: implicit instantiation of undefined
 // CHECK:STDERR:        ·                                    ┃        template 'Carbon::Main::Buf<-1>'
 // CHECK:STDERR:        ·                                    ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:13:22
+// CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
+// CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
+// CHECK:STDERR:        ·                               ┃        [ArrayBoundNegative]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_negative_size_twice.carbon
+// CHECK:STDERR:        │   var data: array(i8, N);
+// CHECK:STDERR:        ·             ──────┬─────
+// CHECK:STDERR:        ·                   ╰──┤ in monomorphization of `array(i8, -1)` here
+// CHECK:STDERR:        ·                   │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                   ╰────┤ in completion of type `array(i8, -1)` here
+// CHECK:STDERR:        ·                        │ [InTypeCompletion]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ inline int First() { return sizeof(Carbon::Buf<-1>); }
+// CHECK:STDERR:        ·                                                    ┬
+// CHECK:STDERR:        ·                                                    ╰──┤ in monomorphization of
+// CHECK:STDERR:        ·                                                    │  │ `Buf(-1)` here
+// CHECK:STDERR:        ·                                                    │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                                                    ╰────┤ in completion of type
+// CHECK:STDERR:        ·                                                         │ `Buf(-1)` here
+// CHECK:STDERR:        ·                                                         │ [InTypeCompletion]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 inline int SizeInCpp() { return sizeof(Carbon::BufNeg); }
@@ -296,28 +324,6 @@ class Buf(N: i32) {
 
 // The second use of the same failed specific is not diagnosed again by Carbon.
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_negative_size_twice.carbon:[[@LINE+34]]:52
-// CHECK:STDERR:        │   var data: array(i8, N);
-// CHECK:STDERR:        ·             ┬───────────
-// CHECK:STDERR:        ·             ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
-// CHECK:STDERR:        ·                │ `array(i8, -1)`
-// CHECK:STDERR:        ·                │ [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ inline int First() { return sizeof(Carbon::Buf<-1>); }
-// CHECK:STDERR:        ·                                                    ┳
-// CHECK:STDERR:        ·                                                    ┗━━┫ error: unable to
-// CHECK:STDERR:        ·                                                       ┃        monomorphize
-// CHECK:STDERR:        ·                                                       ┃        specific
-// CHECK:STDERR:        ·                                                       ┃        `Buf(-1)`
-// CHECK:STDERR:        ·                                                       ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
-// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
-// CHECK:STDERR:        ·                      ──────┬──────
-// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
-// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_negative_size_twice.carbon:[[@LINE+12]]:29
 // CHECK:STDERR:        │ class Buf(N: i32) {
 // CHECK:STDERR:        ·                   ┬
@@ -376,11 +382,38 @@ inline Cpp '''
 inline int UseFirst() {
   Carbon::Buf<2> b;
   b.data[0] = 7;
-  // CHECK:STDERR:        ╭─┤ fail_todo_generic_function_takes_specific.carbon:[[@LINE+7]]:18
+  // CHECK:STDERR:        ╭─┤ fail_todo_generic_function_takes_specific.carbon:[[@LINE+34]]:18
   // CHECK:STDERR: ->     │   return Carbon::First<2>(&b);
   // CHECK:STDERR:        ·                  ━━┳━━
   // CHECK:STDERR:        ·                    ┗━━┫ error: no member named 'First' in namespace 'Carbon'
   // CHECK:STDERR:        ·                       ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╷ ╭── imported from: fail_other_library_negative_size.carbon [InImport]
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon:13:22
+  // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
+  // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
+  // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
+  // CHECK:STDERR:        ·                               ┃        [ArrayBoundNegative]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ buf_lib.carbon
+  // CHECK:STDERR:        │   var data: array(i8, N);
+  // CHECK:STDERR:        ·             ──────┬─────
+  // CHECK:STDERR:        ·                   ╰──┤ in monomorphization of `array(i8, -1)` here
+  // CHECK:STDERR:        ·                   │  │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ·                   ╰────┤ in completion of type `array(i8, -1)` here
+  // CHECK:STDERR:        ·                        │ [InTypeCompletion]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ fail_other_library_negative_size.carbon
+  // CHECK:STDERR:        │ inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
+  // CHECK:STDERR:        ·                                                        ┬
+  // CHECK:STDERR:        ·                                                        ╰──┤ in monomorphization
+  // CHECK:STDERR:        ·                                                        │  │ of `Buf(-1)` here
+  // CHECK:STDERR:        ·                                                        │  │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ·                                                        ╰────┤ in completion of
+  // CHECK:STDERR:        ·                                                             │ type `Buf(-1)`
+  // CHECK:STDERR:        ·                                                             │ here
+  // CHECK:STDERR:        ·                                                             │ [InTypeCompletion]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Carbon::First<2>(&b);
@@ -419,31 +452,6 @@ import library "buf_lib";
 import Cpp;
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_other_library_negative_size.carbon:[[@LINE+38]]:56
-// CHECK:STDERR: ->     │ inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
-// CHECK:STDERR:        ·                                                        ┳
-// CHECK:STDERR:        ·                                                        ┗━━┫ error: unable to
-// CHECK:STDERR:        ·                                                           ┃        monomorphize
-// CHECK:STDERR:        ·                                                           ┃        specific
-// CHECK:STDERR:        ·                                                           ┃        `Buf(-1)`
-// CHECK:STDERR:        ·                                                           ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │ ╭── imported from: fail_other_library_negative_size.carbon [InImport]
-// CHECK:STDERR:        ├─┤ buf_lib.carbon
-// CHECK:STDERR:        │   var data: array(i8, N);
-// CHECK:STDERR:        ·             ┬───────────
-// CHECK:STDERR:        ·             ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
-// CHECK:STDERR:        ·                │ `array(i8, -1)`
-// CHECK:STDERR:        ·                │ [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │ ╭── imported from: fail_other_library_negative_size.carbon [InImport]
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
-// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
-// CHECK:STDERR:        ·                      ──────┬──────
-// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
-// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_other_library_negative_size.carbon:[[@LINE+13]]:33
 // CHECK:STDERR: ->     │ inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
 // CHECK:STDERR:        ·                                 ┳

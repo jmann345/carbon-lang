@@ -57,21 +57,20 @@ auto MakeCell() -> Cell;
 // The left operand's type is template-dependent, so the assignment is decided
 // per specific. The right operand initializes a temporary with a destructor.
 fn F[template T: type](p: T*) {
+  // CHECK:STDERR:        ╭─┤ fail_template_left_operand_initializing_right.carbon:[[@LINE+10]]:3
+  // CHECK:STDERR: ->     │   *p = Cpp.MakeCell();
+  // CHECK:STDERR:        ·   ━┳
+  // CHECK:STDERR:        ·    ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   F(c);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ in monomorphization of `F(const Cpp.Cell)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   *p = Cpp.MakeCell();
 }
 
 fn G(c: const Cpp.Cell*, d: Cpp.Cell*) {
-  // CHECK:STDERR:        ╭─┤ fail_template_left_operand_initializing_right.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR:        │   *p = Cpp.MakeCell();
-  // CHECK:STDERR:        ·   ─┬
-  // CHECK:STDERR:        ·    ╰──┤ expression is not assignable [AssignmentToNonAssignable]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   F(c);
-  // CHECK:STDERR:        ·   ┳
-  // CHECK:STDERR:        ·   ┗━━┫ error: unable to monomorphize specific `F(const Cpp.Cell)`
-  // CHECK:STDERR:        ·      ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   F(c);
   F(d);
 }

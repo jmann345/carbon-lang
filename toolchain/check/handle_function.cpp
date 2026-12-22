@@ -245,11 +245,12 @@ static auto DiagnoseOverloadMarkerMismatch(Context& context,
       OverloadMarkerMismatch, Error,
       "`overload` must appear on every declaration of `{0}` or on none",
       SemIR::NameId);
-  CARBON_DIAGNOSTIC_LABEL(OverloadMarkerPrevious, Info,
+  CARBON_DIAGNOSTIC_LABEL(OverloadMarkerPrevious,
                           "previous declaration of `{0}` here", SemIR::NameId);
   context.emitter()
       .Build(node_id, OverloadMarkerMismatch, name_id)
-      .Attach(prev_loc_id, OverloadMarkerPrevious, name_id)
+      .Attach(LocIdForDiagnostics::DeclaredName(prev_loc_id),
+              OverloadMarkerPrevious, name_id)
       .Emit();
 }
 
@@ -401,7 +402,7 @@ static auto TryMergeIntoOverloadSet(
     // redeclared is judged against the API file's declaration, not against the
     // local member localized from the set's library. The name's scope entry is
     // never replaced: the member is reached through the set.
-    auto prev_import_ir_id = SemIR::ImportIRId::None;
+    auto prev_import_ir_id = SemIR::ImportIRId::Local;
     std::optional<RedeclInfo> prev_decl_override;
     if (import_source) {
       auto member_source = import_source->GetMember(index);
@@ -428,11 +429,12 @@ static auto TryMergeIntoOverloadSet(
                       "overload set `{0}` is closed; new members may only be "
                       "declared in the API file of its library",
                       SemIR::NameId);
-    CARBON_DIAGNOSTIC_LABEL(OverloadSetDeclaredHere, Info,
+    CARBON_DIAGNOSTIC_LABEL(OverloadSetDeclaredHere,
                             "overload set declared here");
     context.emitter()
         .Build(node_id, OverloadSetFrozen, name_context.name_id)
-        .Attach(SemIR::LocId(first_member_decl_id), OverloadSetDeclaredHere)
+        .Attach(LocIdForDiagnostics::DeclaredName(first_member_decl_id),
+                OverloadSetDeclaredHere)
         .Emit();
     return;
   }

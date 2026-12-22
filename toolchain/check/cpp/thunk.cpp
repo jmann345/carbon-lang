@@ -1155,7 +1155,7 @@ auto GetOrBuildCppCatchingThunkDecl(Context& context, SemIR::LocId loc_id,
   // one the fenced thunk already built at import, the store is the same
   // placement new (or a `void` expression statement), and the handler is
   // synthesized — so this is defense in depth, not a pinned lane.
-  Diagnostics::AnnotationScope annotate_diagnostics(
+  Diagnostics::ContextScope diagnostic_context(
       &context.emitter(),
       [&](auto& builder) { NoteInCppThunk(builder, loc_id); });
 
@@ -1352,10 +1352,7 @@ static auto PerformCppCatchingThunkCall(
       exception_type.type_id == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::InstId;
   }
-  auto no_diagnostic_context =
-      [](DiagnosticContextBuilder& /*builder*/) -> void {};
-  CARBON_CHECK(RequireCompleteType(context, result_type.type_id, loc_id,
-                                   no_diagnostic_context) &&
+  CARBON_CHECK(TryToCompleteType(context, result_type.type_id, loc_id) &&
                    context.types().GetObjectRepr(result_type.type_id) !=
                        SemIR::ErrorInst::TypeId,
                "catching success type {0} passed IsInSliceChoicePayloadType "

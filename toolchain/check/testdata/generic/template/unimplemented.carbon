@@ -31,20 +31,21 @@ class C {
 }
 
 fn F[template T: type](x: T) {
+  // CHECK:STDERR:        ╭─┤ fail_deref_dependent_member_non_pointer.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR: ->     │   *x.n;
+  // CHECK:STDERR:        ·   ┳
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot dereference operand of non-pointer type `i32`
+  // CHECK:STDERR:        ·      ┃        [DerefOfNonPointer]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   F(c);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ in monomorphization of `F(C)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   *x.n;
 }
 
 fn G(c: C) {
-  // CHECK:STDERR:        ╭─┤ fail_deref_dependent_member_non_pointer.carbon:[[@LINE+10]]:3
-  // CHECK:STDERR:        │   *x.n;
-  // CHECK:STDERR:        ·   ┬
-  // CHECK:STDERR:        ·   ╰──┤ cannot dereference operand of non-pointer type `i32` [DerefOfNonPointer]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   F(c);
-  // CHECK:STDERR:        ·   ┳
-  // CHECK:STDERR:        ·   ┗━━┫ error: unable to monomorphize specific `F(C)` [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   F(c);
 }
 
@@ -181,13 +182,13 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T [template]
-// CHECK:STDOUT:   %.237: type = type_of_inst @F.%.loc9_5.3 [template]
-// CHECK:STDOUT:   %.f96: %.237 = splice_inst @F.%.loc9_5.3 [template]
-// CHECK:STDOUT:   %.6c8: type = type_of_inst @F.%.loc9_3.5 [template]
-// CHECK:STDOUT:   %.5d5: %.6c8 = splice_inst @F.%.loc9_3.5 [template]
+// CHECK:STDOUT:   %.237: type = type_of_inst @F.%.loc20_5.3 [template]
+// CHECK:STDOUT:   %.f96: %.237 = splice_inst @F.%.loc20_5.3 [template]
+// CHECK:STDOUT:   %.6c8: type = type_of_inst @F.%.loc20_3.5 [template]
+// CHECK:STDOUT:   %.5d5: %.6c8 = splice_inst @F.%.loc20_3.5 [template]
 // CHECK:STDOUT:   %require_complete.695: <witness> = require_complete_type %.6c8 [template]
-// CHECK:STDOUT:   %.b0f: %.6c8 = splice_inst @F.%.loc9_3.8 [template]
-// CHECK:STDOUT:   %.986: %empty_tuple.type = splice_inst @F.%.loc9_3.10 [template]
+// CHECK:STDOUT:   %.b0f: %.6c8 = splice_inst @F.%.loc20_3.8 [template]
+// CHECK:STDOUT:   %.986: %empty_tuple.type = splice_inst @F.%.loc20_3.10 [template]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %c.param_patt: %pattern_type.98b = value_param_pattern [concrete]
 // CHECK:STDOUT:   %c.patt: %pattern_type.98b = wrapper_binding_pattern c, %c.param_patt [concrete]
@@ -276,27 +277,27 @@ fn F(template c: C) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc8: <witness> = require_complete_type %T.loc8_16.1 [template = %require_complete.loc8 (constants.%require_complete.944)]
-// CHECK:STDOUT:   %.loc9_5.3: <instruction> = access_member_action %x.ref, n [template]
-// CHECK:STDOUT:   %.loc9_5.4: type = type_of_inst %.loc9_5.3 [template = %.loc9_5.4 (constants.%.237)]
-// CHECK:STDOUT:   %.loc9_5.5: @F.%.loc9_5.4 (%.237) = splice_inst %.loc9_5.3 [template = %.loc9_5.5 (constants.%.f96)]
-// CHECK:STDOUT:   %.loc9_3.5: <instruction> = pointer_dereference_action %.loc9_5.2, false [template]
-// CHECK:STDOUT:   %.loc9_3.6: type = type_of_inst %.loc9_3.5 [template = %.loc9_3.6 (constants.%.6c8)]
-// CHECK:STDOUT:   %.loc9_3.7: @F.%.loc9_3.6 (%.6c8) = splice_inst %.loc9_3.5 [template = %.loc9_3.7 (constants.%.5d5)]
-// CHECK:STDOUT:   %require_complete.loc9: <witness> = require_complete_type %.loc9_3.6 [template = %require_complete.loc9 (constants.%require_complete.695)]
-// CHECK:STDOUT:   %.loc9_3.8: <instruction> = convert_to_category_action %.loc9_3.2, element9 [template]
-// CHECK:STDOUT:   %.loc9_3.9: @F.%.loc9_3.6 (%.6c8) = splice_inst %.loc9_3.8 [template = %.loc9_3.9 (constants.%.b0f)]
-// CHECK:STDOUT:   %.loc9_3.10: <instruction> = destroy_temporaries_action (%.loc9_3.8, %.loc9_3.5, %.loc9_5.3), invalid [template]
-// CHECK:STDOUT:   %.loc9_3.11: %empty_tuple.type = splice_inst %.loc9_3.10 [template = %.loc9_3.11 (constants.%.986)]
+// CHECK:STDOUT:   %.loc20_5.3: <instruction> = access_member_action %x.ref, n [template]
+// CHECK:STDOUT:   %.loc20_5.4: type = type_of_inst %.loc20_5.3 [template = %.loc20_5.4 (constants.%.237)]
+// CHECK:STDOUT:   %.loc20_5.5: @F.%.loc20_5.4 (%.237) = splice_inst %.loc20_5.3 [template = %.loc20_5.5 (constants.%.f96)]
+// CHECK:STDOUT:   %.loc20_3.5: <instruction> = pointer_dereference_action %.loc20_5.2, false [template]
+// CHECK:STDOUT:   %.loc20_3.6: type = type_of_inst %.loc20_3.5 [template = %.loc20_3.6 (constants.%.6c8)]
+// CHECK:STDOUT:   %.loc20_3.7: @F.%.loc20_3.6 (%.6c8) = splice_inst %.loc20_3.5 [template = %.loc20_3.7 (constants.%.5d5)]
+// CHECK:STDOUT:   %require_complete.loc20: <witness> = require_complete_type %.loc20_3.6 [template = %require_complete.loc20 (constants.%require_complete.695)]
+// CHECK:STDOUT:   %.loc20_3.8: <instruction> = convert_to_category_action %.loc20_3.2, element9 [template]
+// CHECK:STDOUT:   %.loc20_3.9: @F.%.loc20_3.6 (%.6c8) = splice_inst %.loc20_3.8 [template = %.loc20_3.9 (constants.%.b0f)]
+// CHECK:STDOUT:   %.loc20_3.10: <instruction> = destroy_temporaries_action (%.loc20_3.8, %.loc20_3.5, %.loc20_5.3), invalid [template]
+// CHECK:STDOUT:   %.loc20_3.11: %empty_tuple.type = splice_inst %.loc20_3.10 [template = %.loc20_3.11 (constants.%.986)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @F.%T.loc8_16.1 (%T)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref: @F.%T.loc8_16.1 (%T) = name_ref x, %x
-// CHECK:STDOUT:     %.loc9_5.1: type = type_of_inst %.loc9_5.3 [template = %.loc9_5.4 (constants.%.237)]
-// CHECK:STDOUT:     %.loc9_5.2: @F.%.loc9_5.4 (%.237) = splice_inst %.loc9_5.3 [template = %.loc9_5.5 (constants.%.f96)]
-// CHECK:STDOUT:     %.loc9_3.1: type = type_of_inst %.loc9_3.5 [template = %.loc9_3.6 (constants.%.6c8)]
-// CHECK:STDOUT:     %.loc9_3.2: @F.%.loc9_3.6 (%.6c8) = splice_inst %.loc9_3.5 [template = %.loc9_3.7 (constants.%.5d5)]
-// CHECK:STDOUT:     %.loc9_3.3: @F.%.loc9_3.6 (%.6c8) = splice_inst %.loc9_3.8 [template = %.loc9_3.9 (constants.%.b0f)]
-// CHECK:STDOUT:     %.loc9_3.4: %empty_tuple.type = splice_inst %.loc9_3.10 [template = %.loc9_3.11 (constants.%.986)]
+// CHECK:STDOUT:     %.loc20_5.1: type = type_of_inst %.loc20_5.3 [template = %.loc20_5.4 (constants.%.237)]
+// CHECK:STDOUT:     %.loc20_5.2: @F.%.loc20_5.4 (%.237) = splice_inst %.loc20_5.3 [template = %.loc20_5.5 (constants.%.f96)]
+// CHECK:STDOUT:     %.loc20_3.1: type = type_of_inst %.loc20_3.5 [template = %.loc20_3.6 (constants.%.6c8)]
+// CHECK:STDOUT:     %.loc20_3.2: @F.%.loc20_3.6 (%.6c8) = splice_inst %.loc20_3.5 [template = %.loc20_3.7 (constants.%.5d5)]
+// CHECK:STDOUT:     %.loc20_3.3: @F.%.loc20_3.6 (%.6c8) = splice_inst %.loc20_3.8 [template = %.loc20_3.9 (constants.%.b0f)]
+// CHECK:STDOUT:     %.loc20_3.4: %empty_tuple.type = splice_inst %.loc20_3.10 [template = %.loc20_3.11 (constants.%.986)]
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -327,17 +328,17 @@ fn F(template c: C) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc8 => constants.%complete_type.31e
-// CHECK:STDOUT:   %.loc9_5.3 => constants.%inst.splice_block.426619.1
-// CHECK:STDOUT:   %.loc9_5.4 => constants.%i32
-// CHECK:STDOUT:   %.loc9_5.5 => <not constant>
-// CHECK:STDOUT:   %.loc9_3.5 => constants.%inst.deref
-// CHECK:STDOUT:   %.loc9_3.6 => <error>
-// CHECK:STDOUT:   %.loc9_3.7 => <error>
-// CHECK:STDOUT:   %require_complete.loc9 => <error>
-// CHECK:STDOUT:   %.loc9_3.8 => <error>
-// CHECK:STDOUT:   %.loc9_3.9 => <error>
-// CHECK:STDOUT:   %.loc9_3.10 => constants.%inst.splice_block.426619.2
-// CHECK:STDOUT:   %.loc9_3.11 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc20_5.3 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc20_5.4 => constants.%i32
+// CHECK:STDOUT:   %.loc20_5.5 => <not constant>
+// CHECK:STDOUT:   %.loc20_3.5 => constants.%inst.deref
+// CHECK:STDOUT:   %.loc20_3.6 => <error>
+// CHECK:STDOUT:   %.loc20_3.7 => <error>
+// CHECK:STDOUT:   %require_complete.loc20 => <error>
+// CHECK:STDOUT:   %.loc20_3.8 => <error>
+// CHECK:STDOUT:   %.loc20_3.9 => <error>
+// CHECK:STDOUT:   %.loc20_3.10 => constants.%inst.splice_block.426619.2
+// CHECK:STDOUT:   %.loc20_3.11 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- deref_dependent_value.carbon = $deref_dependent_value

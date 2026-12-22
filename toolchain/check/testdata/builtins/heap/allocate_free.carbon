@@ -48,8 +48,8 @@ fn Alloc(generic T: type, n: i64) -> Core.MaybeUnformed(T*) = "heap.allocate";
 fn F(n: i64) -> Core.MaybeUnformed(Incomplete*) {
   // CHECK:STDERR:        ╭─┤ fail_incomplete_pointee.carbon:[[@LINE+12]]:10
   // CHECK:STDERR:        │ class Incomplete;
-  // CHECK:STDERR:        · ────────┬────────
-  // CHECK:STDERR:        ·         ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ·       ─────┬────
+  // CHECK:STDERR:        ·            ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return Alloc(Incomplete, n);
   // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━

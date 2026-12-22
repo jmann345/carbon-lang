@@ -92,12 +92,10 @@ import library "box";
 
 // `T` is not known to be `Core.Copy`, so the impl for `Box(T)` does not apply.
 fn AssignAnyBox[T: type](ref dst: Box(T), src: Box(T)) {
-  // CHECK:STDERR:        ╭─┤ fail_generic_impl_requirement_not_met.carbon:[[@LINE+8]]:9
+  // CHECK:STDERR:        ╭─┤ fail_generic_impl_requirement_not_met.carbon:[[@LINE+6]]:9
   // CHECK:STDERR: ->     │   dst = src;
   // CHECK:STDERR:        ·         ━┳━
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `Box(T)` [CopyOfUncopyableType]
-  // CHECK:STDERR:        ·          ╰────┤ type `Box(T)` does not implement interface `Core.Copy`
-  // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   dst = src;
@@ -149,7 +147,7 @@ class C {
   var n: i32;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_impl_missing_op.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        ╭─┤ fail_impl_missing_op.carbon:[[@LINE+12]]:1
 // CHECK:STDERR: ->     │ impl C as Core.AssignWith(C) {}
 // CHECK:STDERR:        · ━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·         ┗━━┫ error: missing implementation of Op in impl of interface AssignWith
@@ -157,9 +155,8 @@ class C {
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ {{.*}}/prelude/operators/assign.carbon
 // CHECK:STDERR:        │   fn Op(ref self, other: Other);
-// CHECK:STDERR:        ·   ───────────────┬──────────────
-// CHECK:STDERR:        ·                  ╰──┤ associated function Op declared here
-// CHECK:STDERR:        ·                     │ [AssociatedFunctionHere]
+// CHECK:STDERR:        ·      ─┬
+// CHECK:STDERR:        ·       ╰──┤ associated function Op declared here [AssociatedFunctionHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl C as Core.AssignWith(C) {}

@@ -131,7 +131,7 @@ inline void AddToConst() {
   // CHECK:STDERR:        ·                                           │ [CppInteropParseNote]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   m += 2;
-  // CHECK:STDERR:        ·   ─ ┳  ─
+  // CHECK:STDERR:        ·   ━ ┳  ━
   // CHECK:STDERR:        ·     ┗━━┫ error: no viable overloaded '+=' [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -154,7 +154,7 @@ inline void AddWithoutImpl() {
   Carbon::Meters m = Carbon::Meters::Make(1);
   // CHECK:STDERR:        ╭─┤ fail_no_impl.carbon:[[@LINE+6]]:5
   // CHECK:STDERR: ->     │   m += 2;
-  // CHECK:STDERR:        ·   ─ ┳  ─
+  // CHECK:STDERR:        ·   ━ ┳  ━
   // CHECK:STDERR:        ·     ┗━━┫ error: no viable overloaded '+=' [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -188,7 +188,7 @@ inline void AddToTemporary() {
   // CHECK:STDERR:        ·                                           │ [CppInteropParseNote]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Carbon::Meters::Make(1) += 2;
-  // CHECK:STDERR:        ·   ─────────────────────── ┳  ─
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━━━━ ┳  ━
   // CHECK:STDERR:        ·                           ┗━━┫ error: no viable overloaded '+='
   // CHECK:STDERR:        ·                              ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
@@ -216,7 +216,7 @@ inline void AddTwice() {
   Carbon::Meters m = Carbon::Meters::Make(1);
   // CHECK:STDERR:        ╭─┤ fail_chained.carbon:[[@LINE+7]]:12
   // CHECK:STDERR: ->     │   (m += 1) += 2;
-  // CHECK:STDERR:        ·   ──────── ┳  ─
+  // CHECK:STDERR:        ·   ━━━━━━━━ ┳  ━
   // CHECK:STDERR:        ·            ┗━━┫ error: invalid operands to binary expression ('void' and 'int')
   // CHECK:STDERR:        ·               ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
@@ -244,7 +244,7 @@ inline int UseResult() {
   Carbon::Meters m = Carbon::Meters::Make(1);
   // CHECK:STDERR:        ╭─┤ fail_use_result.carbon:[[@LINE+8]]:7
   // CHECK:STDERR: ->     │   int r = (m += 2);
-  // CHECK:STDERR:        ·       ┳   ────────
+  // CHECK:STDERR:        ·       ┳   ━━━━━━━━
   // CHECK:STDERR:        ·       ┗━━┫ error: cannot initialize a variable of type 'int' with an rvalue of
   // CHECK:STDERR:        ·          ┃        type 'void'
   // CHECK:STDERR:        ·          ┃        [CppInteropParseError]
@@ -350,7 +350,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %AddAssignWith.type.2fb: type = generic_interface_type @AddAssignWith [concrete]
 // CHECK:STDOUT:   %AddAssignWith.generic: %AddAssignWith.type.2fb = struct_value () [concrete]
 // CHECK:STDOUT:   %AddAssignWith.type.1ad: type = facet_type <@AddAssignWith, @AddAssignWith(%i32)> [concrete]
-// CHECK:STDOUT:   %.9b1: <witness> = impl_self_witness %Meters, @AddAssignWith, @AddAssignWith(%i32) [concrete]
+// CHECK:STDOUT:   %.9b1: <witness> = impl_self_witness %Meters, @AddAssignWith, @AddAssignWith(%i32) [symbolic_self]
 // CHECK:STDOUT:   %AddAssignWith.impl_witness.02d: <witness> = impl_witness @Meters.as.AddAssignWith.impl.%AddAssignWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %self.param_patt.6e2: %pattern_type.8b4 = ref_param_pattern [concrete]
 // CHECK:STDOUT:   %self.patt.09d: %pattern_type.8b4 = wrapper_binding_pattern self, %self.param_patt.6e2 [concrete]
@@ -422,7 +422,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %AddAssignWith.type: type = facet_type <@AddAssignWith, @AddAssignWith(constants.%i32)> [concrete = constants.%AddAssignWith.type.1ad]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc11: <witness> = impl_self_witness @Meters.as.AddAssignWith.impl.%Meters.ref, @AddAssignWith, @AddAssignWith(constants.%i32) [concrete = constants.%.9b1]
+// CHECK:STDOUT:   %.loc11: <witness> = impl_self_witness @Meters.as.AddAssignWith.impl.%Meters.ref, @AddAssignWith, @AddAssignWith(constants.%i32) [symbolic_self = constants.%.9b1]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: impl @Meters.as.AddAssignWith.impl: %Meters.ref as %AddAssignWith.type {

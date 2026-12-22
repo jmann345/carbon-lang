@@ -333,30 +333,24 @@ library "[[@TEST_NAME]]";
 import Cpp library "private_virtual.h";
 
 fn ConvertPrivate(p: Cpp.PrivB*) -> Cpp.PrivA* {
-  // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   return p;
   // CHECK:STDERR:        ·   ┳━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `PrivB*` to
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.PrivA*`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.PrivB*` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.PrivA*)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·      ┃        `Cpp.PrivA*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
 }
 
 fn ConvertProtected(p: Cpp.ProtB*) -> Cpp.PrivA* {
-  // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        ╭─┤ fail_private_virtual.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   return p;
   // CHECK:STDERR:        ·   ┳━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `ProtB*` to
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.PrivA*`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.ProtB*` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.PrivA*)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·      ┃        `Cpp.PrivA*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
@@ -437,15 +431,12 @@ library "[[@TEST_NAME]]";
 import Cpp library "virtual_paths.h";
 
 fn AllPrivToV(p: Cpp.PathAllPriv*) -> Cpp.PathV* {
-  // CHECK:STDERR:        ╭─┤ fail_virtual_all_private.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        ╭─┤ fail_virtual_all_private.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   return p;
   // CHECK:STDERR:        ·   ┳━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `PathAllPriv*` to
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.PathV*`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.PathAllPriv*` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Cpp.PathV*)`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·      ┃        `Cpp.PathV*`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
@@ -498,7 +489,7 @@ fn AssignVirtual() {
 fn AddrNonVirtual() -> i32* {
   // CHECK:STDERR:        ╭─┤ fail_virtual_temporary.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return &Cpp.MakeTmpB().a;
-  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ╻╺━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot take the address of non-reference expression
   // CHECK:STDERR:        ·             ┃        [AddrOfNonRef]
   // CHECK:STDERR:        ╰────
@@ -509,7 +500,7 @@ fn AddrNonVirtual() -> i32* {
 fn AddrVirtual() -> i32* {
   // CHECK:STDERR:        ╭─┤ fail_virtual_temporary.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return &Cpp.MakeTmpL().v;
-  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ╻╺━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot take the address of non-reference expression
   // CHECK:STDERR:        ·             ┃        [AddrOfNonRef]
   // CHECK:STDERR:        ╰────

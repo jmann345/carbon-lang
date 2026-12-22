@@ -98,8 +98,8 @@ import library "requirement_type_a";
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ requirement_type_a.carbon
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
@@ -109,17 +109,13 @@ import library "requirement_type_a";
 // CHECK:STDERR:
 fn TakeName() -> i32 { return Take(A); }
 
-// CHECK:STDERR:        ╭─┤ fail_requirement_type_value.carbon:[[@LINE+19]]:55
+// CHECK:STDERR:        ╭─┤ fail_requirement_type_value.carbon:[[@LINE+15]]:55
 // CHECK:STDERR: ->     │ fn Mismatch(p: typeof(Has(i32).N)*) -> i32 { return P(p); }
 // CHECK:STDERR:        ·                                                       ┳
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot implicitly convert expression of type `<type of Has(i32).N>*` to
 // CHECK:STDERR:        · ┃        `<type of HasN.N>*`
 // CHECK:STDERR:        · ┃        [ConversionFailure]
-// CHECK:STDERR:        · ╭─────────────────────────────────────────────────────╯
-// CHECK:STDERR:        · │ type `<type of Has(i32).N>*` does not implement interface
-// CHECK:STDERR:        · │ `Core.ImplicitAs(<type of HasN.N>*)`
-// CHECK:STDERR:        · │ [MissingImplInMemberAccessInContext]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ requirement_type_a.carbon
 // CHECK:STDERR:        │ fn P(unused p: typeof(HasN.N)*) -> i32 { return 3; }

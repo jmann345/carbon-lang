@@ -72,23 +72,23 @@ fn Use(v: Vec(bool)) -> i32 {
 library "[[@TEST_NAME]]";
 
 fn Second[template T: type](p: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_non_tuple_on_instantiation.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR: ->     │   return p.1;
+  // CHECK:STDERR:        ·          ┳━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: type `i32` does not support tuple indexing; only tuples can
+  // CHECK:STDERR:        ·             ┃        be indexed that way
+  // CHECK:STDERR:        ·             ┃        [TupleIndexOnANonTupleType]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Second(n);
+  // CHECK:STDERR:        ·          ───┬──
+  // CHECK:STDERR:        ·             ╰──┤ in monomorphization of `Second(i32)` here
+  // CHECK:STDERR:        ·                │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p.1;
 }
 
 fn Use(n: i32) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_tuple_index_non_tuple_on_instantiation.carbon:[[@LINE+13]]:10
-  // CHECK:STDERR:        │   return p.1;
-  // CHECK:STDERR:        ·          ┬──
-  // CHECK:STDERR:        ·          ╰──┤ type `i32` does not support tuple indexing; only tuples can be
-  // CHECK:STDERR:        ·             │ indexed that way
-  // CHECK:STDERR:        ·             │ [TupleIndexOnANonTupleType]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Second(n);
-  // CHECK:STDERR:        ·          ━━━┳━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: unable to monomorphize specific `Second(i32)`
-  // CHECK:STDERR:        ·                ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Second(n);
 }
 
@@ -98,24 +98,23 @@ library "[[@TEST_NAME]]";
 class Empty {}
 
 fn At1[template T: type](a: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_index_non_indexable_on_instantiation.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR: ->     │   return a[1];
+  // CHECK:STDERR:        ·          ┳━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot access member of interface
+  // CHECK:STDERR:        ·             ┃        `Core.IndexWith(Core.IntLiteral)` in type `Empty` that does
+  // CHECK:STDERR:        ·             ┃        not implement that interface
+  // CHECK:STDERR:        ·             ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return At1(e);
+  // CHECK:STDERR:        ·          ─┬─
+  // CHECK:STDERR:        ·           ╰──┤ in monomorphization of `At1(Empty)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return a[1];
 }
 
 fn Use(e: Empty) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_index_non_indexable_on_instantiation.carbon:[[@LINE+14]]:10
-  // CHECK:STDERR:        │   return a[1];
-  // CHECK:STDERR:        ·          ┬───
-  // CHECK:STDERR:        ·          ╰──┤ cannot access member of interface
-  // CHECK:STDERR:        ·             │ `Core.IndexWith(Core.IntLiteral)` in type `Empty` that does not
-  // CHECK:STDERR:        ·             │ implement that interface
-  // CHECK:STDERR:        ·             │ [MissingImplInMemberAccess]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return At1(e);
-  // CHECK:STDERR:        ·          ━┳━
-  // CHECK:STDERR:        ·           ┗━━┫ error: unable to monomorphize specific `At1(Empty)`
-  // CHECK:STDERR:        ·              ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return At1(e);
 }
 
@@ -123,23 +122,23 @@ fn Use(e: Empty) -> i32 {
 library "[[@TEST_NAME]]";
 
 fn Second[template T: type](p: const T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_const_param_on_instantiation.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR: ->     │   return p.1;
+  // CHECK:STDERR:        ·          ┳━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: type `const (i32, i32)` does not support tuple indexing;
+  // CHECK:STDERR:        ·             ┃        only tuples can be indexed that way
+  // CHECK:STDERR:        ·             ┃        [TupleIndexOnANonTupleType]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Second(t as const (i32, i32));
+  // CHECK:STDERR:        ·          ───┬──
+  // CHECK:STDERR:        ·             ╰──┤ in monomorphization of `Second((i32, i32))` here
+  // CHECK:STDERR:        ·                │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return p.1;
 }
 
 fn Use(t: (i32, i32)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_tuple_index_const_param_on_instantiation.carbon:[[@LINE+13]]:10
-  // CHECK:STDERR:        │   return p.1;
-  // CHECK:STDERR:        ·          ┬──
-  // CHECK:STDERR:        ·          ╰──┤ type `const (i32, i32)` does not support tuple indexing; only
-  // CHECK:STDERR:        ·             │ tuples can be indexed that way
-  // CHECK:STDERR:        ·             │ [TupleIndexOnANonTupleType]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Second(t as const (i32, i32));
-  // CHECK:STDERR:        ·          ━━━┳━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: unable to monomorphize specific `Second((i32, i32))`
-  // CHECK:STDERR:        ·                ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Second(t as const (i32, i32));
 }
 
@@ -173,40 +172,34 @@ fn Use(c: Pairs) -> i32 {
 library "[[@TEST_NAME]]";
 
 fn Make(template T: type, template a: T) -> i32 {
-  var r: array(i32, a[0]);
-  r[0] = 5;
-  return r[0];
-}
-
-fn Use() -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_index_in_array_bound_on_instantiation.carbon:[[@LINE+36]]:10
-  // CHECK:STDERR:        │   var r: array(i32, a[0]);
-  // CHECK:STDERR:        ·                     ──┬─
-  // CHECK:STDERR:        ·                       ╰──┤ non-constant call to compile-time-only function
-  // CHECK:STDERR:        ·                          │ [NonConstantCallToCompTimeOnlyFunction]
+  // CHECK:STDERR:        ╭─┤ fail_index_in_array_bound_on_instantiation.carbon:[[@LINE+36]]:21
+  // CHECK:STDERR: ->     │   var r: array(i32, a[0]);
+  // CHECK:STDERR:        ·                     ━┳━━
+  // CHECK:STDERR:        ·                      ┗━━┫ error: non-constant call to compile-time-only function
+  // CHECK:STDERR:        ·                         ┃        [NonConstantCallToCompTimeOnlyFunction]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Make(array(i32, 1), (1,));
-  // CHECK:STDERR:        ·          ┳━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `Make(array(i32, 1), (1,))`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        │   return Make(array(i32, 1), (1,));
+  // CHECK:STDERR:        ·          ──┬─
+  // CHECK:STDERR:        ·            ╰──┤ in monomorphization of `Make(array(i32, 1), (1,))` here
+  // CHECK:STDERR:        ·               │ [ResolvingSpecificHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/int.carbon
   // CHECK:STDERR:        │   fn Convert(self) -> IntLiteral = "int.convert_checked";
-  // CHECK:STDERR:        ·   ────────────────┬───────────────
-  // CHECK:STDERR:        ·                   ╰──┤ compile-time-only function declared here
-  // CHECK:STDERR:        ·                      │ [CompTimeOnlyFunctionHere]
+  // CHECK:STDERR:        ·      ───┬───
+  // CHECK:STDERR:        ·         ╰──┤ compile-time-only function declared here [CompTimeOnlyFunctionHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_index_in_array_bound_on_instantiation.carbon:[[@LINE+18]]:10
-  // CHECK:STDERR:        │   var r: array(i32, a[0]);
-  // CHECK:STDERR:        ·          ─────┬──────────
-  // CHECK:STDERR:        ·               ╰──┤ argument for generic parameter is not a compile-time constant
-  // CHECK:STDERR:        ·                  │ [CompTimeArgumentNotConstant]
+  // CHECK:STDERR:        ╭─┤ fail_index_in_array_bound_on_instantiation.carbon:[[@LINE+19]]:10
+  // CHECK:STDERR: ->     │   var r: array(i32, a[0]);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: argument for generic parameter is not a compile-time
+  // CHECK:STDERR:        ·             ┃        constant
+  // CHECK:STDERR:        ·             ┃        [CompTimeArgumentNotConstant]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Make(array(i32, 1), (1,));
-  // CHECK:STDERR:        ·          ┳━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `Make(array(i32, 1), (1,))`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        │   return Make(array(i32, 1), (1,));
+  // CHECK:STDERR:        ·          ──┬─
+  // CHECK:STDERR:        ·            ╰──┤ in monomorphization of `Make(array(i32, 1), (1,))` here
+  // CHECK:STDERR:        ·               │ [ResolvingSpecificHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
   // CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
@@ -215,6 +208,12 @@ fn Use() -> i32 {
   // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
+  var r: array(i32, a[0]);
+  r[0] = 5;
+  return r[0];
+}
+
+fn Use() -> i32 {
   return Make(array(i32, 1), (1,));
 }
 
@@ -391,23 +390,23 @@ fn U(template P: type, template p: P) -> C((*p).(J.G)());
 library "[[@TEST_NAME]]";
 
 fn F[template T: type](x: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_type_on_instantiation.carbon:[[@LINE+12]]:17
+  // CHECK:STDERR: ->     │   let unused a: x.0 = 1;
+  // CHECK:STDERR:        ·                 ━┳━
+  // CHECK:STDERR:        ·                  ┗━━┫ error: expression is runtime; expected constant
+  // CHECK:STDERR:        ·                     ┃        [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return F(t);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F((type, type))` here
+  // CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   let unused a: x.0 = 1;
   return 0;
 }
 
 fn Use(t: (type, type)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_type_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   let unused a: x.0 = 1;
-  // CHECK:STDERR:        ·                 ─┬─
-  // CHECK:STDERR:        ·                  ╰──┤ expression is runtime; expected constant
-  // CHECK:STDERR:        ·                     │ [EvalRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(t);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, type))`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return F(t);
 }
 
@@ -415,23 +414,23 @@ fn Use(t: (type, type)) -> i32 {
 library "[[@TEST_NAME]]";
 
 fn F[template T: type](x: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_index_as_type_on_instantiation.carbon:[[@LINE+12]]:17
+  // CHECK:STDERR: ->     │   let unused a: x[0] = 1;
+  // CHECK:STDERR:        ·                 ━━┳━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: expression is runtime; expected constant
+  // CHECK:STDERR:        ·                      ┃        [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return F(a);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F(array(type, 1))` here
+  // CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   let unused a: x[0] = 1;
   return 0;
 }
 
 fn Use(a: array(type, 1)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_index_as_type_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   let unused a: x[0] = 1;
-  // CHECK:STDERR:        ·                 ──┬─
-  // CHECK:STDERR:        ·                   ╰──┤ expression is runtime; expected constant
-  // CHECK:STDERR:        ·                      │ [EvalRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(a);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F(array(type, 1))`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return F(a);
 }
 
@@ -439,23 +438,23 @@ fn Use(a: array(type, 1)) -> i32 {
 library "[[@TEST_NAME]]";
 
 fn F[template T: type](x: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_tuple_type_element_on_instantiation.carbon:[[@LINE+12]]:17
+  // CHECK:STDERR: ->     │   let unused a: (x.0, i32) = (1, 2);
+  // CHECK:STDERR:        ·                 ━━━━━┳━━━━
+  // CHECK:STDERR:        ·                      ┗━━┫ error: expression is runtime; expected constant
+  // CHECK:STDERR:        ·                         ┃        [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return F(t);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F((type, type))` here
+  // CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   let unused a: (x.0, i32) = (1, 2);
   return 0;
 }
 
 fn Use(t: (type, type)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_tuple_type_element_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   let unused a: (x.0, i32) = (1, 2);
-  // CHECK:STDERR:        ·                 ─────┬────
-  // CHECK:STDERR:        ·                      ╰──┤ expression is runtime; expected constant
-  // CHECK:STDERR:        ·                         │ [EvalRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(t);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, type))`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return F(t);
 }
 
@@ -463,23 +462,23 @@ fn Use(t: (type, type)) -> i32 {
 library "[[@TEST_NAME]]";
 
 fn F[template T: type](x: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_struct_type_field_on_instantiation.carbon:[[@LINE+12]]:22
+  // CHECK:STDERR: ->     │   let unused a: {.p: x.0, .q: i32} = {.p = 5, .q = 7};
+  // CHECK:STDERR:        ·                      ━┳━
+  // CHECK:STDERR:        ·                       ┗━━┫ error: expression is runtime; expected constant
+  // CHECK:STDERR:        ·                          ┃        [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return F(t);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F((type, type))` here
+  // CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   let unused a: {.p: x.0, .q: i32} = {.p = 5, .q = 7};
   return 0;
 }
 
 fn Use(t: (type, type)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_struct_type_field_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   let unused a: {.p: x.0, .q: i32} = {.p = 5, .q = 7};
-  // CHECK:STDERR:        ·                      ─┬─
-  // CHECK:STDERR:        ·                       ╰──┤ expression is runtime; expected constant
-  // CHECK:STDERR:        ·                          │ [EvalRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(t);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, type))`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return F(t);
 }
 
@@ -489,22 +488,16 @@ library "[[@TEST_NAME]]";
 fn MakeT(unused n: i32) -> type { return i32; }
 
 fn F[template T: type](x: T) -> i32 {
-  let unused a: array(MakeT(x), 1) = (1,);
-  return 0;
-}
-
-fn Use(n: i32) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_array_element_type_on_instantiation.carbon:[[@LINE+19]]:10
-  // CHECK:STDERR:        │   let unused a: array(MakeT(x), 1) = (1,);
-  // CHECK:STDERR:        ·                 ┬─────────────────
-  // CHECK:STDERR:        ·                 ╰──┤ argument for generic parameter is not a compile-time
-  // CHECK:STDERR:        ·                    │ constant
-  // CHECK:STDERR:        ·                    │ [CompTimeArgumentNotConstant]
+  // CHECK:STDERR:        ╭─┤ fail_array_element_type_on_instantiation.carbon:[[@LINE+18]]:17
+  // CHECK:STDERR: ->     │   let unused a: array(MakeT(x), 1) = (1,);
+  // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: argument for generic parameter is not a compile-time
+  // CHECK:STDERR:        ·                    ┃        constant
+  // CHECK:STDERR:        ·                    ┃        [CompTimeArgumentNotConstant]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(n);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F(i32)`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        │   return F(n);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F(i32)` here [ResolvingSpecificHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
   // CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
@@ -513,6 +506,11 @@ fn Use(n: i32) -> i32 {
   // CHECK:STDERR:        ·                   │ [InitializingGenericParam]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
+  let unused a: array(MakeT(x), 1) = (1,);
+  return 0;
+}
+
+fn Use(n: i32) -> i32 {
   return F(n);
 }
 
@@ -520,23 +518,23 @@ fn Use(n: i32) -> i32 {
 library "[[@TEST_NAME]]";
 
 fn F[template T: type](x: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_type_of_used_binding_on_instantiation.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR: ->     │   let a: x.0 = 1;
+  // CHECK:STDERR:        ·          ━┳━
+  // CHECK:STDERR:        ·           ┗━━┫ error: expression is runtime; expected constant
+  // CHECK:STDERR:        ·              ┃        [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return F(t);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F((type, type))` here
+  // CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   let a: x.0 = 1;
   return a;
 }
 
 fn Use(t: (type, type)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_type_of_used_binding_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   let a: x.0 = 1;
-  // CHECK:STDERR:        ·          ─┬─
-  // CHECK:STDERR:        ·           ╰──┤ expression is runtime; expected constant
-  // CHECK:STDERR:        ·              │ [EvalRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(t);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, type))`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return F(t);
 }
 
@@ -544,45 +542,45 @@ fn Use(t: (type, type)) -> i32 {
 library "[[@TEST_NAME]]";
 
 fn F[template T: type](x: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_conversion_target_on_instantiation.carbon:[[@LINE+12]]:15
+  // CHECK:STDERR: ->     │   return 2 as x.0;
+  // CHECK:STDERR:        ·               ━┳━
+  // CHECK:STDERR:        ·                ┗━━┫ error: expression is runtime; expected constant
+  // CHECK:STDERR:        ·                   ┃        [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return F(t);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F((type, type))` here
+  // CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return 2 as x.0;
 }
 
 fn Use(t: (type, type)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_conversion_target_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   return 2 as x.0;
-  // CHECK:STDERR:        ·               ─┬─
-  // CHECK:STDERR:        ·                ╰──┤ expression is runtime; expected constant
-  // CHECK:STDERR:        ·                   │ [EvalRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(t);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, type))`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return F(t);
 }
 
 // --- fail_tuple_index_as_return_type_on_instantiation.carbon
 library "[[@TEST_NAME]]";
 
+// CHECK:STDERR:        ╭─┤ fail_tuple_index_as_return_type_on_instantiation.carbon:[[@LINE+12]]:33
+// CHECK:STDERR: ->     │ fn F[template T: type](x: T) -> x.0 {
+// CHECK:STDERR:        ·                                 ┳━━
+// CHECK:STDERR:        ·                                 ┗━━┫ error: expression is runtime; expected
+// CHECK:STDERR:        ·                                    ┃        constant
+// CHECK:STDERR:        ·                                    ┃        [EvalRequiresConstantValue]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   F(t);
+// CHECK:STDERR:        ·   ──┬─
+// CHECK:STDERR:        ·     ╰──┤ in monomorphization of `F((type, type))` here [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn F[template T: type](x: T) -> x.0 {
   return 1;
 }
 
 fn Use(t: (type, type)) {
-  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_return_type_on_instantiation.carbon:[[@LINE+12]]:3
-  // CHECK:STDERR:        │ fn F[template T: type](x: T) -> x.0 {
-  // CHECK:STDERR:        ·                                 ─┬─
-  // CHECK:STDERR:        ·                                  ╰──┤ expression is runtime; expected constant
-  // CHECK:STDERR:        ·                                     │ [EvalRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   F(t);
-  // CHECK:STDERR:        ·   ━━┳━
-  // CHECK:STDERR:        ·     ┗━━┫ error: unable to monomorphize specific `F((type, type))`
-  // CHECK:STDERR:        ·        ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   F(t);
 }
 
@@ -590,12 +588,24 @@ fn Use(t: (type, type)) {
 library "[[@TEST_NAME]]";
 
 fn F[template T: type](x: T) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_var_type_on_instantiation.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_var_type_on_instantiation.carbon:[[@LINE+20]]:3
   // CHECK:STDERR: ->     │   var a: x.0;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `x.0` into type implementing
   // CHECK:STDERR:        ·      ┃        `Core.DefaultOrUnformed`
   // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_var_type_on_instantiation.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR: ->     │   var a: x.0;
+  // CHECK:STDERR:        ·          ━┳━
+  // CHECK:STDERR:        ·           ┗━━┫ error: expression is runtime; expected constant
+  // CHECK:STDERR:        ·              ┃        [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return F(t);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F((type, type))` here
+  // CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var a: x.0;
@@ -604,18 +614,6 @@ fn F[template T: type](x: T) -> i32 {
 }
 
 fn Use(t: (type, type)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_tuple_index_as_var_type_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   var a: x.0;
-  // CHECK:STDERR:        ·          ─┬─
-  // CHECK:STDERR:        ·           ╰──┤ expression is runtime; expected constant
-  // CHECK:STDERR:        ·              │ [EvalRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(t);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, type))`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return F(t);
 }
 
@@ -623,7 +621,7 @@ fn Use(t: (type, type)) -> i32 {
 library "[[@TEST_NAME]]";
 
 fn F[template T: type](x: T) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE+44]]:3
   // CHECK:STDERR: ->     │   var a: array(x.0, x.1);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `{}(x.0, x.1)` into type implementing
@@ -631,39 +629,34 @@ fn F[template T: type](x: T) -> i32 {
   // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  var a: array(x.0, x.1);
-  return a[0];
-}
-
-fn Use(t: (type, i32)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE+36]]:10
-  // CHECK:STDERR:        │   var a: array(x.0, x.1);
-  // CHECK:STDERR:        ·                     ─┬─
-  // CHECK:STDERR:        ·                      ╰──┤ non-constant call to compile-time-only function
-  // CHECK:STDERR:        ·                         │ [NonConstantCallToCompTimeOnlyFunction]
+  // CHECK:STDERR:        ╭─┤ fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE+36]]:21
+  // CHECK:STDERR: ->     │   var a: array(x.0, x.1);
+  // CHECK:STDERR:        ·                     ━┳━
+  // CHECK:STDERR:        ·                      ┗━━┫ error: non-constant call to compile-time-only function
+  // CHECK:STDERR:        ·                         ┃        [NonConstantCallToCompTimeOnlyFunction]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(t);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, i32))`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        │   return F(t);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F((type, i32))` here
+  // CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/int.carbon
   // CHECK:STDERR:        │   fn Convert(self) -> IntLiteral = "int.convert_checked";
-  // CHECK:STDERR:        ·   ────────────────┬───────────────
-  // CHECK:STDERR:        ·                   ╰──┤ compile-time-only function declared here
-  // CHECK:STDERR:        ·                      │ [CompTimeOnlyFunctionHere]
+  // CHECK:STDERR:        ·      ───┬───
+  // CHECK:STDERR:        ·         ╰──┤ compile-time-only function declared here [CompTimeOnlyFunctionHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE+18]]:10
-  // CHECK:STDERR:        │   var a: array(x.0, x.1);
-  // CHECK:STDERR:        ·          ─────┬─────────
-  // CHECK:STDERR:        ·               ╰──┤ argument for generic parameter is not a compile-time constant
-  // CHECK:STDERR:        ·                  │ [CompTimeArgumentNotConstant]
+  // CHECK:STDERR:        ╭─┤ fail_array_type_two_runtime_operands_on_instantiation.carbon:[[@LINE+19]]:10
+  // CHECK:STDERR: ->     │   var a: array(x.0, x.1);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: argument for generic parameter is not a compile-time
+  // CHECK:STDERR:        ·             ┃        constant
+  // CHECK:STDERR:        ·             ┃        [CompTimeArgumentNotConstant]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(t);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, i32))`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        │   return F(t);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F((type, i32))` here
+  // CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
   // CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
@@ -672,6 +665,11 @@ fn Use(t: (type, i32)) -> i32 {
   // CHECK:STDERR:        ·                   │ [InitializingGenericParam]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
+  var a: array(x.0, x.1);
+  return a[0];
+}
+
+fn Use(t: (type, i32)) -> i32 {
   return F(t);
 }
 
@@ -679,23 +677,23 @@ fn Use(t: (type, i32)) -> i32 {
 library "[[@TEST_NAME]]";
 
 fn F[template T: type](x: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_tuple_type_two_runtime_elements_on_instantiation.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR: ->     │   let p: (x.0, x.1) = (1, 2);
+  // CHECK:STDERR:        ·          ━━━━━┳━━━━
+  // CHECK:STDERR:        ·               ┗━━┫ error: expression is runtime; expected constant
+  // CHECK:STDERR:        ·                  ┃        [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return F(t);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F((type, type))` here
+  // CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   let p: (x.0, x.1) = (1, 2);
   return p.1;
 }
 
 fn Use(t: (type, type)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_tuple_type_two_runtime_elements_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   let p: (x.0, x.1) = (1, 2);
-  // CHECK:STDERR:        ·          ─────┬────
-  // CHECK:STDERR:        ·               ╰──┤ expression is runtime; expected constant
-  // CHECK:STDERR:        ·                  │ [EvalRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(t);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F((type, type))`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return F(t);
 }
 
@@ -1211,6 +1209,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %tuple.type.35f: type = tuple_type (%i32, %i32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %pattern_type.354: type = pattern_type %tuple.type.35f [concrete]
 // CHECK:STDOUT:   %Container.impl_witness: <witness> = impl_witness @Pairs.as.Container.impl.%Container.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.333: type = pattern_type %Pairs [concrete]
@@ -1321,24 +1320,17 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.1: type = fn_type @SubobjectDestroy.WithSelf.Op.loc17_25.1 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.1: %SubobjectDestroy.WithSelf.Op.type.6870fd.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.1), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc17_25.2 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.49a: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.077: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.49a) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.c2b: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80ef6.1) [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.ec1: %SubobjectDestroy.type = facet_value %tuple.type.35f, (%custom_witness.b80ef6.2) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.3: type = fn_type @SubobjectDestroy.WithSelf.Op.loc17_25.3 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.3: %SubobjectDestroy.WithSelf.Op.type.6870fd.3 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.3: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.3), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.ec1: %SubobjectDestroy.type = facet_value %tuple.type.35f, (%custom_witness.b80ef6.3) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.df1: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.ec1) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.58e5d9.1: %Destroy.type = facet_value %tuple.type.35f, (%DestroyImpl.impl_witness.df1, %custom_witness.b80ef6.2) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.58e5d9.1: %Destroy.type = facet_value %tuple.type.35f, (%DestroyImpl.impl_witness.df1, %custom_witness.b80ef6.3) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.d7f: init %empty_tuple.type = splice_block %SelfDestruct.call {
-// CHECK:STDOUT:       %Destroy.facet.58e5d9.2: %Destroy.type = facet_value %tuple.type.35f, (%DestroyImpl.impl_witness.df1, %custom_witness.b80ef6.2) [concrete = %Destroy.facet.58e5d9.1]
+// CHECK:STDOUT:       %Destroy.facet.58e5d9.2: %Destroy.type = facet_value %tuple.type.35f, (%DestroyImpl.impl_witness.df1, %custom_witness.b80ef6.3) [concrete = %Destroy.facet.58e5d9.1]
 // CHECK:STDOUT:       %.d23279.1: %Destroy.type = converted %tuple.type.35f, %Destroy.facet.58e5d9.2 [concrete = %Destroy.facet.58e5d9.1]
-// CHECK:STDOUT:       %Destroy.facet.58e5d9.3: %Destroy.type = facet_value %tuple.type.35f, (%DestroyImpl.impl_witness.df1, %custom_witness.b80ef6.2) [concrete = %Destroy.facet.58e5d9.1]
+// CHECK:STDOUT:       %Destroy.facet.58e5d9.3: %Destroy.type = facet_value %tuple.type.35f, (%DestroyImpl.impl_witness.df1, %custom_witness.b80ef6.3) [concrete = %Destroy.facet.58e5d9.1]
 // CHECK:STDOUT:       %.d23279.2: %Destroy.type = converted %tuple.type.35f, %Destroy.facet.58e5d9.3 [concrete = %Destroy.facet.58e5d9.1]
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:       %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.269a2a.2(%.a57)
@@ -1442,28 +1434,11 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_25.1(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_25.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_25.2(%self.param: ref %tuple.type.35f) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
-// CHECK:STDOUT:   %tuple.elem1: ref %i32 = tuple_access %self.param, element1
-// CHECK:STDOUT:   %Destroy.facet.loc17_25.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %.loc17_25.1: %Destroy.type = converted constants.%i32, %Destroy.facet.loc17_25.1 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc17_25.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %.loc17_25.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc17_25.2 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc17_25.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%tuple.elem1)
-// CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
-// CHECK:STDOUT:   %tuple.elem0: ref %i32 = tuple_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc17_25.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %.loc17_25.3: %Destroy.type = converted constants.%i32, %Destroy.facet.loc17_25.3 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc17_25.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %.loc17_25.4: %Destroy.type = converted constants.%i32, %Destroy.facet.loc17_25.4 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc17_25.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%tuple.elem0)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_25.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_25.3(%self.param: ref %tuple.type.35f) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @First(constants.%T.473) {
 // CHECK:STDOUT:   %T.patt.loc16_20.2 => constants.%T.patt.466

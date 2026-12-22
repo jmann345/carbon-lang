@@ -315,9 +315,9 @@ fn F(ref a: Cpp.Deleted, b: Cpp.Deleted) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn AssignSame[T: Core.Assign](ref dst: T, src: T) {
-  // CHECK:STDERR:        · ─────────────────────────┬─────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   AssignSame(ref a, b);
@@ -356,9 +356,9 @@ fn F(ref a: Cpp.MoveOnly, ref b: Cpp.MoveOnly) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn AssignSame[T: Core.Assign](ref dst: T, src: T) {
-  // CHECK:STDERR:        · ─────────────────────────┬─────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   AssignSame(ref a, b);
@@ -389,9 +389,9 @@ fn F(ref a: Cpp.Ambiguous, n: i32) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn AssignFrom[U: type, T: Core.AssignWith(U)](ref dst: T, src: U) {
-  // CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   AssignFrom(ref a, n);
@@ -421,9 +421,9 @@ fn F(ref a: Cpp.Private, b: Cpp.Private) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn AssignSame[T: Core.Assign](ref dst: T, src: T) {
-  // CHECK:STDERR:        · ─────────────────────────┬─────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   AssignSame(ref a, b);
@@ -455,9 +455,9 @@ fn F() {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn AssertNotAssignableFrom(generic U: type,
-  // CHECK:STDERR:        · ─────────────────────┬─────────────────────
-  // CHECK:STDERR:        ·                      ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───────────┬───────────
+  // CHECK:STDERR:        ·               ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·                  │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   AssertNotAssignableFrom(Cpp.Deleted, Cpp.Deleted);

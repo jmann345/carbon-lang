@@ -43,6 +43,32 @@ fn Pair[template T: type](x: T) -> (T, T) {
 }
 
 fn Narrow[template T: type](x: T) -> ((i32, i32), (i32, i32)) {
+  // CHECK:STDERR:        ╭─┤ fail_convert_in_one_specific.carbon:[[@LINE+26]]:11
+  // CHECK:STDERR: ->     │   return (Pair(x), Pair(x));
+  // CHECK:STDERR:        ·           ┳━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot implicitly convert expression of type `bool` to
+  // CHECK:STDERR:        ·              ┃        `i32`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailure]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Narrow(true);
+  // CHECK:STDERR:        ·          ───┬──
+  // CHECK:STDERR:        ·             ╰──┤ in monomorphization of `Narrow(bool)` here
+  // CHECK:STDERR:        ·                │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_convert_in_one_specific.carbon:[[@LINE+13]]:20
+  // CHECK:STDERR: ->     │   return (Pair(x), Pair(x));
+  // CHECK:STDERR:        ·                    ┳━━━━━━
+  // CHECK:STDERR:        ·                    ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·                       ┃        `bool` to `i32`
+  // CHECK:STDERR:        ·                       ┃        [ConversionFailure]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Narrow(true);
+  // CHECK:STDERR:        ·          ───┬──
+  // CHECK:STDERR:        ·             ╰──┤ in monomorphization of `Narrow(bool)` here
+  // CHECK:STDERR:        ·                │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return (Pair(x), Pair(x));
 }
 
@@ -51,36 +77,6 @@ fn UseInt() -> ((i32, i32), (i32, i32)) {
 }
 
 fn UseBool() -> ((i32, i32), (i32, i32)) {
-  // CHECK:STDERR:        ╭─┤ fail_convert_in_one_specific.carbon:[[@LINE+30]]:10
-  // CHECK:STDERR:        │   return (Pair(x), Pair(x));
-  // CHECK:STDERR:        ·           ┬──────
-  // CHECK:STDERR:        ·           ╰──┤ cannot implicitly convert expression of type `bool` to `i32`
-  // CHECK:STDERR:        ·           │  │ [ConversionFailure]
-  // CHECK:STDERR:        ·           ╰────┤ type `bool` does not implement interface `Core.ImplicitAs(i32)`
-  // CHECK:STDERR:        ·                │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Narrow(true);
-  // CHECK:STDERR:        ·          ━━━┳━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: unable to monomorphize specific `Narrow(bool)`
-  // CHECK:STDERR:        ·                ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_convert_in_one_specific.carbon:[[@LINE+16]]:10
-  // CHECK:STDERR:        │   return (Pair(x), Pair(x));
-  // CHECK:STDERR:        ·                    ┬──────
-  // CHECK:STDERR:        ·                    ╰──┤ cannot implicitly convert expression of type `bool` to
-  // CHECK:STDERR:        ·                    │  │ `i32`
-  // CHECK:STDERR:        ·                    │  │ [ConversionFailure]
-  // CHECK:STDERR:        ·                    ╰────┤ type `bool` does not implement interface
-  // CHECK:STDERR:        ·                         │ `Core.ImplicitAs(i32)`
-  // CHECK:STDERR:        ·                         │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Narrow(true);
-  // CHECK:STDERR:        ·          ━━━┳━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: unable to monomorphize specific `Narrow(bool)`
-  // CHECK:STDERR:        ·                ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Narrow(true);
 }
 

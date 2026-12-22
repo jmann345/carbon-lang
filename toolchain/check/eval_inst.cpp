@@ -34,12 +34,21 @@
 
 namespace Carbon::Check {
 
-// The completion context attached by the eval hooks that complete types
-// during monomorphization: the `RequireCompleteType` hook and the
-// `CustomLayoutType` (choice payload region) hook.
-CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInMonomorphization,
-                          "{0} evaluates to incomplete type {1}", InstIdAsType,
-                          InstIdAsType);
+// Builds the diagnostic for a type that is incomplete when an eval hook that
+// completes types during monomorphization evaluates it: the
+// `RequireCompleteType` hook and the `CustomLayoutType` (choice payload region)
+// hook. `generic_type_inst_id` is the type as written in the generic, and
+// `type_inst_id` is what it evaluates to.
+static auto BuildIncompleteTypeInMonomorphization(
+    Context& context, SemIR::InstId inst_id,
+    SemIR::TypeInstId generic_type_inst_id, SemIR::TypeInstId type_inst_id)
+    -> DiagnosticBuilder {
+  CARBON_DIAGNOSTIC(IncompleteTypeInMonomorphization, Error,
+                    "{0} evaluates to incomplete type {1}", InstIdAsType,
+                    InstIdAsType);
+  return context.emitter().Build(inst_id, IncompleteTypeInMonomorphization,
+                                 generic_type_inst_id, type_inst_id);
+}
 
 // Performs an access into an aggregate, retrieving the specified element.
 static auto PerformAggregateAccess(Context& context, SemIR::Inst inst)
@@ -288,25 +297,20 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       }
     }
 
-    // Complete the substituted payload tuple, bracketed with the
-    // monomorphization diagnostic context the way the `RequireCompleteType`
-    // hook is: {0} is the definition-time (symbolic) payload tuple type, {1}
-    // its substituted evaluation.
-    {
-      Diagnostics::ContextScope diagnostic_context(
-          &context.emitter(), [&](auto& builder) {
-            builder.Attach(inst_id, IncompleteTypeInMonomorphization,
-                           context.struct_type_fields()
-                               .Get(context.insts()
-                                        .GetAs<SemIR::CustomLayoutType>(inst_id)
-                                        .fields_id)[i]
-                               .type_inst_id,
-                           field.type_inst_id);
-          });
-      if (!TryToCompleteType(context, tuple_type_id, SemIR::LocId(inst_id),
-                             /*diagnose=*/true)) {
-        return ConstantEvalResult::Error;
-      }
+    // Complete the substituted payload tuple. An incomplete one is diagnosed
+    // the way the `RequireCompleteType` hook does, naming the definition-time
+    // (symbolic) payload tuple type and its substituted evaluation.
+    if (!TryToCompleteType(context, tuple_type_id, SemIR::LocId(inst_id), [&] {
+          return BuildIncompleteTypeInMonomorphization(
+              context, inst_id,
+              context.struct_type_fields()
+                  .Get(context.insts()
+                           .GetAs<SemIR::CustomLayoutType>(inst_id)
+                           .fields_id)[i]
+                  .type_inst_id,
+              field.type_inst_id);
+        })) {
+      return ConstantEvalResult::Error;
     }
 
     // Post-completion check of the choice payload rule: adapters classify
@@ -421,6 +425,15 @@ auto EvalConstantInst(Context& /*context*/, SemIR::FunctionDecl inst)
   // TODO: Eventually we may need to handle captures here.
   return ConstantEvalResult::NewSamePhase(SemIR::StructValue{
       .type_id = inst.type_id, .elements_id = SemIR::InstBlockId::Empty});
+}
+
+auto EvalConstantInst(Context& /*context*/, SemIR::IdentifiedWitness inst)
+    -> ConstantEvalResult {
+  // IdentifiedWitness comes from LookupImplWitness which is already
+  // canonicalized, and is never subject to its operands being substituted in a
+  // specific, since it only exists during identify. So no need to further
+  // canonicalize the self.
+  return ConstantEvalResult::NewSamePhase(inst);
 }
 
 auto EvalConstantInst(Context& context, SemIR::ImplSelfWitness inst)
@@ -775,22 +788,18 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
   auto complete_type_id =
       context.types().GetTypeIdForTypeInstId(inst.complete_type_inst_id);
   if (complete_type_id.is_concrete()) {
-    Diagnostics::ContextScope diagnostic_context(
-        &context.emitter(), [&](auto& builder) {
-          CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInMonomorphization,
-                                    "{0} evaluates to incomplete type {1}",
-                                    InstIdAsType, InstIdAsType);
-          builder.Attach(inst_id, IncompleteTypeInMonomorphization,
-                         context.insts()
-                             .GetAs<SemIR::RequireCompleteType>(inst_id)
-                             .complete_type_inst_id,
-                         inst.complete_type_inst_id);
-        });
     // We use TryToCompleteType() instead of RequireCompleteType() because we
     // are currently evaluating a RequireCompleteType instruction, and calling
     // RequireCompleteType() would insert another copy of the same instruction.
-    if (!TryToCompleteType(context, complete_type_id, SemIR::LocId(inst_id),
-                           true)) {
+    if (!TryToCompleteType(
+            context, complete_type_id, SemIR::LocId(inst_id), [&] {
+              return BuildIncompleteTypeInMonomorphization(
+                  context, inst_id,
+                  context.insts()
+                      .GetAs<SemIR::RequireCompleteType>(inst_id)
+                      .complete_type_inst_id,
+                  inst.complete_type_inst_id);
+            })) {
       return ConstantEvalResult::Error;
     }
     return ConstantEvalResult::NewAnyPhase(SemIR::CompleteTypeWitness{

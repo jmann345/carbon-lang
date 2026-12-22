@@ -37,9 +37,10 @@ void f() {
 // CHECK:STDOUT: define dso_local void @_Z1fv() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %a = alloca %"class.Carbon::Main::OneArg", align 1
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a) #4
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a)
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main6OneArgC2Ei(ptr noundef nonnull align 1 %a, i32 noundef 42)
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %a) #4
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main6OneArgD2Ev(ptr noundef nonnull align 1 %a) #6
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %a)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -89,22 +90,33 @@ void f() {
 // CHECK:STDOUT: !8 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !11 = !{null, !8, !7}
 // CHECK:STDOUT: !12 = !DISubroutineType(types: !11)
-// CHECK:STDOUT: !13 = distinct !DISubprogram(name: "OneArg__carbon_thunk", linkageName: "_COneArg__carbon_thunk.OneArg.Main", scope: null, file: !5, line: 6, type: !12, spFlags: DISPFlagDefinition, unit: !6, retainedNodes: !17)
-// CHECK:STDOUT: !14 = !DILocalVariable(arg: 1, scope: !13, type: !8)
-// CHECK:STDOUT: !15 = !DILocalVariable(arg: 2, scope: !13, type: !7)
-// CHECK:STDOUT: !16 = !DILocation(line: 6, column: 3, scope: !13)
-// CHECK:STDOUT: !17 = !{!14, !15}
-// CHECK:STDOUT: !18 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !19 = !{!"omnipotent char", !18, i64 0}
-// CHECK:STDOUT: !20 = !{!"any pointer", !19, i64 0}
-// CHECK:STDOUT: !21 = !{!"p1 _ZTSN6Carbon4Main6OneArgE", !20, i64 0}
-// CHECK:STDOUT: !22 = !{!21, !21, i64 0}
-// CHECK:STDOUT: !23 = !{!"int", !19, i64 0}
-// CHECK:STDOUT: !24 = !{!23, !23, i64 0}
-// CHECK:STDOUT: !25 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !26 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !27 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !28 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !29 = !{!"__libc_errno", !23, i64 0}
-// CHECK:STDOUT: !30 = !{!29, !23, i64 0}
+// CHECK:STDOUT: !13 = !{null, !8, !7}
+// CHECK:STDOUT: !14 = !DISubroutineType(types: !13)
+// CHECK:STDOUT: !15 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.OneArg.Main", scope: null, file: !5, line: 5, type: !12, spFlags: DISPFlagDefinition, unit: !6, retainedNodes: !18)
+// CHECK:STDOUT: !16 = !DILocalVariable(arg: 1, scope: !15, type: !8)
+// CHECK:STDOUT: !17 = !DILocation(line: 5, column: 1, scope: !15)
+// CHECK:STDOUT: !18 = !{!16}
+// CHECK:STDOUT: !19 = distinct !DISubprogram(name: "OneArg__carbon_thunk", linkageName: "_COneArg__carbon_thunk.OneArg.Main", scope: null, file: !5, line: 6, type: !14, spFlags: DISPFlagDefinition, unit: !6, retainedNodes: !23)
+// CHECK:STDOUT: !20 = !DILocalVariable(arg: 1, scope: !19, type: !8)
+// CHECK:STDOUT: !21 = !DILocalVariable(arg: 2, scope: !19, type: !7)
+// CHECK:STDOUT: !22 = !DILocation(line: 6, column: 3, scope: !19)
+// CHECK:STDOUT: !23 = !{!20, !21}
+// CHECK:STDOUT: !24 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !25 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f5db22251d2a7ef4", scope: null, file: !24, line: 35, type: !12, spFlags: DISPFlagDefinition, unit: !6, retainedNodes: !31)
+// CHECK:STDOUT: !26 = !DILocalVariable(arg: 1, scope: !25, type: !8)
+// CHECK:STDOUT: !30 = !DILocation(line: 35, column: 1, scope: !25)
+// CHECK:STDOUT: !31 = !{!26}
+// CHECK:STDOUT: !32 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !33 = !{!"omnipotent char", !32, i64 0}
+// CHECK:STDOUT: !34 = !{!"any pointer", !33, i64 0}
+// CHECK:STDOUT: !35 = !{!"p1 _ZTSN6Carbon4Main6OneArgE", !34, i64 0}
+// CHECK:STDOUT: !36 = !{!35, !35, i64 0}
+// CHECK:STDOUT: !37 = !{!"int", !33, i64 0}
+// CHECK:STDOUT: !38 = !{!37, !37, i64 0}
+// CHECK:STDOUT: !39 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !40 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !41 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !42 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !43 = !{!"__libc_errno", !37, i64 0}
+// CHECK:STDOUT: !44 = !{!43, !37, i64 0}
 // CHECK:STDOUT:

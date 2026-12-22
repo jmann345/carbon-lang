@@ -60,7 +60,7 @@ fn SetD[template T: type](ref t: T) {
 }
 
 fn UseConcrete(ref h: Holder) {
-  // CHECK:STDERR:        ╭─┤ fail_deleted_with_non_dependent_initializer.carbon:[[@LINE+14]]:7
+  // CHECK:STDERR:        ╭─┤ fail_deleted_with_non_dependent_initializer.carbon:[[@LINE+32]]:7
   // CHECK:STDERR:        │   auto operator=(const D&) -> D& = delete;
   // CHECK:STDERR:        ·        ┬
   // CHECK:STDERR:        ·        ╰──┤ candidate function has been explicitly deleted [CppInteropParseNote]
@@ -74,11 +74,7 @@ fn UseConcrete(ref h: Holder) {
   // CHECK:STDERR:        ·          ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  h.d = Cpp.D.Make();
-}
-
-fn UseTemplate(ref h: Holder) {
-  // CHECK:STDERR:        ╭─┤ fail_deleted_with_non_dependent_initializer.carbon:[[@LINE+19]]:3
+  // CHECK:STDERR:        ╭─┤ fail_deleted_with_non_dependent_initializer.carbon:[[@LINE-18]]:7
   // CHECK:STDERR:        │   auto operator=(const D&) -> D& = delete;
   // CHECK:STDERR:        ·        ┬
   // CHECK:STDERR:        ·        ╰──┤ candidate function has been explicitly deleted [CppInteropParseNote]
@@ -86,17 +82,20 @@ fn UseTemplate(ref h: Holder) {
   // CHECK:STDERR:        ·        ┬
   // CHECK:STDERR:        ·        ╰──┤ candidate function has been explicitly deleted [CppInteropParseNote]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │   t.d = Cpp.D.Make();
-  // CHECK:STDERR:        ·       ┬
-  // CHECK:STDERR:        ·       ╰──┤ overload resolution selected deleted operator '='
-  // CHECK:STDERR:        ·          │ [CppInteropParseError]
+  // CHECK:STDERR: ->     │   t.d = Cpp.D.Make();
+  // CHECK:STDERR:        ·       ┳
+  // CHECK:STDERR:        ·       ┗━━┫ error: overload resolution selected deleted operator '='
+  // CHECK:STDERR:        ·          ┃        [CppInteropParseError]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   SetD(ref h);
-  // CHECK:STDERR:        ·   ━━┳━
-  // CHECK:STDERR:        ·     ┗━━┫ error: unable to monomorphize specific `SetD(Holder)`
-  // CHECK:STDERR:        ·        ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        │   SetD(ref h);
+  // CHECK:STDERR:        ·   ──┬─
+  // CHECK:STDERR:        ·     ╰──┤ in monomorphization of `SetD(Holder)` here [ResolvingSpecificHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
+  h.d = Cpp.D.Make();
+}
+
+fn UseTemplate(ref h: Holder) {
   SetD(ref h);
 }
 

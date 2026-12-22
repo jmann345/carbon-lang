@@ -2320,7 +2320,7 @@ auto ExportFunctionToCppPointerConversion(
           ExportedFunctionPtrTypeMismatch, Error,
           "can't convert exported {0:member |}function pointer to `{1}`",
           Diagnostics::BoolAsSelect, CppType);
-      CARBON_DIAGNOSTIC_LABEL(ExportedFromFunction, Info,
+      CARBON_DIAGNOSTIC_LABEL(ExportedFromFunction,
                               "function exported with pointer type `{0}`",
                               CppType);
       context.emitter()
@@ -2528,7 +2528,8 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
   return var_decl;
 }
 
-// Returns the IR that defines `class_info`, or `None` if it is this IR.
+// Returns the IR that defines `class_info`, which is `Local` if it is this IR,
+// or `None` if the class has no owning declaration.
 static auto GetClassDefiningIR(Context& context, const SemIR::Class& class_info)
     -> SemIR::ImportIRId {
   if (!class_info.first_owning_decl_id.has_value()) {
@@ -2544,7 +2545,8 @@ static auto GetClassDefiningIR(Context& context, const SemIR::Class& class_info)
 static auto ImportClassIROperatorImpls(Context& context,
                                        SemIR::ImportIRId class_ir,
                                        CoreIdentifier interface_name) -> void {
-  if (!class_ir.has_value() || class_ir == SemIR::ImportIRId::Cpp) {
+  if (!class_ir.has_value() || class_ir == SemIR::ImportIRId::Local ||
+      class_ir == SemIR::ImportIRId::Cpp) {
     return;
   }
   const auto* import_ir = context.import_irs().Get(class_ir).sem_ir;
@@ -2638,7 +2640,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     // result does not depend on which other impls happen to be imported.
     auto impl_ir =
         GetCanonicalImportIRInst(context, impl.latest_decl_id()).ir_id();
-    if (impl_ir.has_value() && impl_ir != class_ir) {
+    if (impl_ir != SemIR::ImportIRId::Local && impl_ir != class_ir) {
       continue;
     }
     auto impl_self_const_id =

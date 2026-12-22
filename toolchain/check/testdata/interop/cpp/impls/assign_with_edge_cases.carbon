@@ -195,7 +195,7 @@ fn F(ref a: Cpp.Copyable, b: Undeclared) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %R.decl: type = class_decl @R [concrete = constants.%R] {} {}
 // CHECK:STDOUT:   %FromRShort.decl: type = class_decl @FromRShort [concrete = constants.%FromRShort] {} {}
-// CHECK:STDOUT:   %Main.import_ref.84c: bool = import_ref Main//generic, loc17_26, loaded [concrete = constants.%true]
+// CHECK:STDOUT:   %Main.import_ref.84c: bool = import_ref Main//generic, loc17_5, loaded [concrete = constants.%true]
 // CHECK:STDOUT:   %IsAssignableFrom.impl_witness_table.407 = impl_witness_table (%Main.import_ref.84c), @T.as_type.as.IsAssignableFrom.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

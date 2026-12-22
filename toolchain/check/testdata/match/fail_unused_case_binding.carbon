@@ -19,7 +19,7 @@ fn F(x: i32) -> i32 {
     // CHECK:STDERR:        ╭─┤ fail_unused_case_binding.carbon:[[@LINE+9]]:17
     // CHECK:STDERR: ->     │     case unused a: i32 => { return a; }
     // CHECK:STDERR:        ·                 ━━━┳━━             ┬
-    // CHECK:STDERR:        ·                    ┗━━━━━━━━━━━━━━━━━━┫ error: variable `a` marked `unused` but
+    // CHECK:STDERR:        ·                    ┗━━━━━━━━━━━━━━━━━━┫ error: binding `a` marked `unused` but
     // CHECK:STDERR:        ·                                    │  ┃        used
     // CHECK:STDERR:        ·                                    │  ┃        [UnusedButUsed]
     // CHECK:STDERR:        ·                                    ╰────┤ usage here [UnusedButUsedHere]

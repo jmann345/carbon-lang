@@ -34,8 +34,8 @@ class C {
 
 // CHECK:STDERR:        ╭─┤ fail_direct_call.carbon:[[@LINE+13]]:24
 // CHECK:STDERR:        │   fn Count() -> i32;
-// CHECK:STDERR:        ·   ─────────┬────────
-// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ──┬──
+// CHECK:STDERR:        ·        ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn K() -> i32 { return HasCount.Count(); }
 // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━━
@@ -49,8 +49,8 @@ fn K() -> i32 { return HasCount.Count(); }
 
 // CHECK:STDERR:        ╭─┤ fail_direct_call.carbon:[[@LINE+13]]:22
 // CHECK:STDERR:        │   fn Make() -> Self;
-// CHECK:STDERR:        ·   ─────────┬────────
-// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ──┬─
+// CHECK:STDERR:        ·        ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn M() -> C { return HasMake.Make(); }
 // CHECK:STDERR:        ·                      ┳━━━━━━━━━━━━━
@@ -82,8 +82,8 @@ fn ViaLet() -> C {
   let F: HasMake = C;
   // CHECK:STDERR:        ╭─┤ fail_todo_runtime_facet.carbon:[[@LINE+12]]:10
   // CHECK:STDERR:        │   fn Make() -> Self;
-  // CHECK:STDERR:        ·   ─────────┬────────
-  // CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ──┬─
+  // CHECK:STDERR:        ·        ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return F.Make();
   // CHECK:STDERR:        ·          ┳━━━━━━━
@@ -155,8 +155,8 @@ fn Compound[T: type](unused x: T) -> i32 { return C.(Has(T).N)(); }
 
 // CHECK:STDERR:        ╭─┤ fail_todo_symbolic_facet.carbon:[[@LINE+16]]:52
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn ThroughAs[T: type](unused x: T) -> i32 { return (C as Has(T)).N(); }
 // CHECK:STDERR:        ·                                                    ┳━━━━━━━━━━━━━━━━
@@ -223,12 +223,12 @@ class C {
 impl C as I {
   // CHECK:STDERR:        ╭─┤ fail_impl_member_alias.carbon:[[@LINE+15]]:9
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   fn F(self) -> i32;
-  // CHECK:STDERR:        ·   ─────────┬────────
-  // CHECK:STDERR:        ·            ╰──┤ associated function F declared here [AssociatedFunctionHere]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ associated function F declared here [AssociatedFunctionHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   alias F = HasGet.Get;
   // CHECK:STDERR:        ·         ┳
@@ -239,12 +239,12 @@ impl C as I {
   alias F = HasGet.Get;
   // CHECK:STDERR:        ╭─┤ fail_impl_member_alias.carbon:[[@LINE+15]]:9
   // CHECK:STDERR:        │   fn Make() -> Self;
-  // CHECK:STDERR:        ·   ─────────┬────────
-  // CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ──┬─
+  // CHECK:STDERR:        ·        ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   fn Mk() -> Self;
-  // CHECK:STDERR:        ·   ────────┬───────
-  // CHECK:STDERR:        ·           ╰──┤ associated function Mk declared here [AssociatedFunctionHere]
+  // CHECK:STDERR:        ·      ─┬
+  // CHECK:STDERR:        ·       ╰──┤ associated function Mk declared here [AssociatedFunctionHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   alias Mk = HasMake.Make;
   // CHECK:STDERR:        ·         ━┳
@@ -260,12 +260,12 @@ class D {
   extend impl as I {
     // CHECK:STDERR:        ╭─┤ fail_impl_member_alias.carbon:[[@LINE+15]]:11
     // CHECK:STDERR:        │   fn Get(self) -> i32;
-    // CHECK:STDERR:        ·   ──────────┬─────────
-    // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+    // CHECK:STDERR:        ·      ─┬─
+    // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR:        │   fn F(self) -> i32;
-    // CHECK:STDERR:        ·   ─────────┬────────
-    // CHECK:STDERR:        ·            ╰──┤ associated function F declared here [AssociatedFunctionHere]
+    // CHECK:STDERR:        ·      ┬
+    // CHECK:STDERR:        ·      ╰──┤ associated function F declared here [AssociatedFunctionHere]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     alias F = HasGet.Get;
     // CHECK:STDERR:        ·           ┳
@@ -290,13 +290,13 @@ fn ViaHasF[template T: HasF](x: T) -> i32 { return x.F(); }
 
 // CHECK:STDERR:        ╭─┤ fail_impl_member_alias.carbon:[[@LINE+22]]:42
 // CHECK:STDERR:        │   fn F(self) -> i32;
-// CHECK:STDERR:        ·   ─────────┬────────
-// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn ViaHasF[template T: HasF](x: T) -> i32 { return x.F(); }
-// CHECK:STDERR:        · ─────────────────────┬─────────────────────
-// CHECK:STDERR:        ·                      ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                         │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ───┬───
+// CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·          │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn UseStructurally(d: D) -> i32 { return ViaHasF(d); }
 // CHECK:STDERR:        ·                                          ┳━━━━━━━━━
@@ -329,8 +329,8 @@ class E {
 impl E as OnlyF {
   // CHECK:STDERR:        ╭─┤ fail_impl_member_alias.carbon:[[@LINE+11]]:9
   // CHECK:STDERR:        │   fn F(self) -> i32;
-  // CHECK:STDERR:        ·   ─────────┬────────
-  // CHECK:STDERR:        ·            ╰──┤ associated function F declared here [AssociatedFunctionHere]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ associated function F declared here [AssociatedFunctionHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   alias F = I2.Get;
   // CHECK:STDERR:        ·         ┳
@@ -373,8 +373,8 @@ fn Take[T: type](unused f: T) -> i32 { return 1; }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_as_value.carbon:[[@LINE+12]]:18
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Statement() { HasN.N; }
 // CHECK:STDERR:        ·                  ┳━━━━━
@@ -387,8 +387,8 @@ fn Statement() { HasN.N; }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_as_value.carbon:[[@LINE+18]]:31
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
@@ -407,8 +407,8 @@ fn Arg() -> i32 { return Take(HasN.N); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_as_value.carbon:[[@LINE+19]]:34
 // CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
@@ -428,8 +428,8 @@ fn Method() -> i32 { return Take(HasGet.Get); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_as_value.carbon:[[@LINE+20]]:45
 // CHECK:STDERR:        │   fn N() -> X;
-// CHECK:STDERR:        ·   ──────┬─────
-// CHECK:STDERR:        ·         ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
@@ -450,8 +450,8 @@ fn GenericConstraint() -> i32 { return Take(Has(i32).N); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_as_value.carbon:[[@LINE+19]]:37
 // CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
@@ -471,8 +471,8 @@ fn FacetType() -> i32 { return Take((HasGet & J).Get); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_as_value.carbon:[[@LINE+19]]:41
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
@@ -492,8 +492,8 @@ fn TupleElement() -> i32 { return Take((HasN.N, 1)); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_as_value.carbon:[[@LINE+20]]:45
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
@@ -516,13 +516,13 @@ fn TemplateParam[template U: type](unused template f: U) -> i32 { return 1; }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_as_value.carbon:[[@LINE+19]]:41
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn TemplateParam[template U: type](unused template f: U) -> i32 { return 1; }
-// CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──────┬──────
+// CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·             │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TemplateValueParam() -> i32 { return TemplateParam(HasN.N); }
 // CHECK:STDERR:        ·                                         ┳━━━━━━━━━━━━━━━━━━━━
@@ -539,13 +539,13 @@ fn GenericParam[U: type](unused generic f: U) -> i32 { return 1; }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_as_value.carbon:[[@LINE+19]]:40
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn GenericParam[U: type](unused generic f: U) -> i32 { return 1; }
-// CHECK:STDERR:        · ─────────────────────────┬────────────────────────────
-// CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ──────┬─────
+// CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·             │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn GenericValueParam() -> i32 { return GenericParam(HasN.N); }
 // CHECK:STDERR:        ·                                        ┳━━━━━━━━━━━━━━━━━━━
@@ -584,8 +584,8 @@ fn Overload() -> i32 { return P(HasN.N); }
 // finding MINOR-3: it added "type `<error>` does not support tuple indexing").
 // CHECK:STDERR:        ╭─┤ fail_requirement_as_value.carbon:[[@LINE+13]]:34
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TupleIndex() -> i32 { return (HasN.N, 1).1; }
 // CHECK:STDERR:        ·                                  ┳━━━━━
@@ -624,8 +624,8 @@ fn Take[T: type](unused f: T) -> i32 { return 1; }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_through_checked_binding_as_value.carbon:[[@LINE+20]]:50
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
@@ -646,8 +646,8 @@ fn Assoc[T: I](unused x: T) -> i32 { return Take(T.N); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_through_checked_binding_as_value.carbon:[[@LINE+20]]:43
 // CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
@@ -668,8 +668,8 @@ fn Bound[T: K](x: T) -> i32 { return Take(x.Get); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_through_checked_binding_as_value.carbon:[[@LINE+22]]:51
 // CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
@@ -692,8 +692,8 @@ fn BoundInTuple[T: K](x: T) -> i32 { return Take((x.Get, 1)); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_through_checked_binding_as_value.carbon:[[@LINE+24]]:57
 // CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
@@ -740,285 +740,284 @@ interface J {}
 
 fn Take[T: type](unused f: T) -> i32 { return 1; }
 
-fn Tuple(template T: type) -> i32 { return Take((T.N, 1)); }
-// CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+25]]:31
+// CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+24]]:49
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
 // CHECK:STDERR:        ·                           ╰──┤ initializing function parameter
 // CHECK:STDERR:        ·                              │ [InCallToFunctionParam]
-// CHECK:STDERR:        │
-// CHECK:STDERR:        │ fn Tuple(template T: type) -> i32 { return Take((T.N, 1)); }
-// CHECK:STDERR:        ·                                                 ┬───────
-// CHECK:STDERR:        ·                                                 ╰──┤ requirement `N` of template
-// CHECK:STDERR:        ·                                                    │ constraint `HasN` can only
-// CHECK:STDERR:        ·                                                    │ be used through a type that
-// CHECK:STDERR:        ·                                                    │ satisfies it
-// CHECK:STDERR:        ·                                                    │ [StructuralRequirementUsed]
 // CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn UseTuple() -> i32 { return Tuple(HasN); }
-// CHECK:STDERR:        ·                               ┳━━━━
-// CHECK:STDERR:        ·                               ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                                  ┃        `Tuple(HasN)`
-// CHECK:STDERR:        ·                                  ┃        [ResolvingSpecificHere]
+// CHECK:STDERR: ->     │ fn Tuple(template T: type) -> i32 { return Take((T.N, 1)); }
+// CHECK:STDERR:        ·                                                 ┳━━━━━━━
+// CHECK:STDERR:        ·                                                 ┗━━┫ error: requirement `N` of
+// CHECK:STDERR:        ·                                                    ┃        template constraint
+// CHECK:STDERR:        ·                                                    ┃        `HasN` can only be
+// CHECK:STDERR:        ·                                                    ┃        used through a type
+// CHECK:STDERR:        ·                                                    ┃        that satisfies it
+// CHECK:STDERR:        ·                                                    ┃        [StructuralRequirementUsed]
+// CHECK:STDERR:        │ fn UseTuple() -> i32 { return Tuple(HasN); }
+// CHECK:STDERR:        ·                               ──┬──
+// CHECK:STDERR:        ·                                 ╰──┤ in monomorphization of `Tuple(HasN)` here
+// CHECK:STDERR:        ·                                    │ [ResolvingSpecificHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+fn Tuple(template T: type) -> i32 { return Take((T.N, 1)); }
 fn UseTuple() -> i32 { return Tuple(HasN); }
 
-fn Struct(template T: type) -> i32 { return Take({.f = T.N}); }
-// CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+25]]:32
+// CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+24]]:50
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
 // CHECK:STDERR:        ·                           ╰──┤ initializing function parameter
 // CHECK:STDERR:        ·                              │ [InCallToFunctionParam]
 // CHECK:STDERR:        ┆
-// CHECK:STDERR:        │ fn Struct(template T: type) -> i32 { return Take({.f = T.N}); }
-// CHECK:STDERR:        ·                                                  ┬─────────
-// CHECK:STDERR:        ·                                                  ╰──┤ requirement `N` of
-// CHECK:STDERR:        ·                                                     │ template constraint `HasN`
-// CHECK:STDERR:        ·                                                     │ can only be used through a
-// CHECK:STDERR:        ·                                                     │ type that satisfies it
-// CHECK:STDERR:        ·                                                     │ [StructuralRequirementUsed]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn UseStruct() -> i32 { return Struct(HasN); }
-// CHECK:STDERR:        ·                                ┳━━━━━
-// CHECK:STDERR:        ·                                ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                                   ┃        `Struct(HasN)`
-// CHECK:STDERR:        ·                                   ┃        [ResolvingSpecificHere]
+// CHECK:STDERR: ->     │ fn Struct(template T: type) -> i32 { return Take({.f = T.N}); }
+// CHECK:STDERR:        ·                                                  ┳━━━━━━━━━
+// CHECK:STDERR:        ·                                                  ┗━━┫ error: requirement `N` of
+// CHECK:STDERR:        ·                                                     ┃        template constraint
+// CHECK:STDERR:        ·                                                     ┃        `HasN` can only be
+// CHECK:STDERR:        ·                                                     ┃        used through a type
+// CHECK:STDERR:        ·                                                     ┃        that satisfies it
+// CHECK:STDERR:        ·                                                     ┃        [StructuralRequirementUsed]
+// CHECK:STDERR:        │ fn UseStruct() -> i32 { return Struct(HasN); }
+// CHECK:STDERR:        ·                                ──┬───
+// CHECK:STDERR:        ·                                  ╰──┤ in monomorphization of `Struct(HasN)` here
+// CHECK:STDERR:        ·                                     │ [ResolvingSpecificHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+fn Struct(template T: type) -> i32 { return Take({.f = T.N}); }
 fn UseStruct() -> i32 { return Struct(HasN); }
 
 fn Nested(template T: type) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+22]]:15
+  // CHECK:STDERR:        │   fn N() -> i32;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                         ──┬─
+  // CHECK:STDERR:        ·                           ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                              │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Take({.a = 1, .b = ((T.N, 1), 2)});
+  // CHECK:STDERR:        ·               ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·               ┗━━┫ error: requirement `N` of template constraint `HasN` can only
+  // CHECK:STDERR:        ·                  ┃        be used through a type that satisfies it
+  // CHECK:STDERR:        ·                  ┃        [StructuralRequirementUsed]
+  // CHECK:STDERR:        │ }
+  // CHECK:STDERR:        │ fn UseNested() -> i32 { return Nested(HasN); }
+  // CHECK:STDERR:        ·                                ──┬───
+  // CHECK:STDERR:        ·                                  ╰──┤ in monomorphization of `Nested(HasN)` here
+  // CHECK:STDERR:        ·                                     │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return Take({.a = 1, .b = ((T.N, 1), 2)});
 }
-// CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+23]]:32
-// CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
-// CHECK:STDERR:        ·                         ──┬─
-// CHECK:STDERR:        ·                           ╰──┤ initializing function parameter
-// CHECK:STDERR:        ·                              │ [InCallToFunctionParam]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   return Take({.a = 1, .b = ((T.N, 1), 2)});
-// CHECK:STDERR:        ·               ┬───────────────────────────
-// CHECK:STDERR:        ·               ╰──┤ requirement `N` of template constraint `HasN` can only be
-// CHECK:STDERR:        ·                  │ used through a type that satisfies it
-// CHECK:STDERR:        ·                  │ [StructuralRequirementUsed]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn UseNested() -> i32 { return Nested(HasN); }
-// CHECK:STDERR:        ·                                ┳━━━━━
-// CHECK:STDERR:        ·                                ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                                   ┃        `Nested(HasN)`
-// CHECK:STDERR:        ·                                   ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn UseNested() -> i32 { return Nested(HasN); }
 
 fn IfTuple(template T: type) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+37]]:28
+  // CHECK:STDERR:        │   fn N() -> i32;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Take(if true then (T.N, 1) else (T.N, 2));
+  // CHECK:STDERR:        ·                            ┳━━━━━━━
+  // CHECK:STDERR:        ·                            ┗━━┫ error: requirement `N` of template constraint
+  // CHECK:STDERR:        ·                               ┃        `HasN` can only be used through a type
+  // CHECK:STDERR:        ·                               ┃        that satisfies it
+  // CHECK:STDERR:        ·                               ┃        [StructuralRequirementUsed]
+  // CHECK:STDERR:        │ }
+  // CHECK:STDERR:        │ fn UseIfTuple() -> i32 { return IfTuple(HasN); }
+  // CHECK:STDERR:        ·                                 ┬──────
+  // CHECK:STDERR:        ·                                 ╰──┤ in monomorphization of `IfTuple(HasN)` here
+  // CHECK:STDERR:        ·                                    │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+19]]:42
+  // CHECK:STDERR:        │   fn N() -> i32;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return Take(if true then (T.N, 1) else (T.N, 2));
+  // CHECK:STDERR:        ·                                          ┳━━━━━━━
+  // CHECK:STDERR:        ·                                          ┗━━┫ error: requirement `N` of template
+  // CHECK:STDERR:        ·                                             ┃        constraint `HasN` can only
+  // CHECK:STDERR:        ·                                             ┃        be used through a type that
+  // CHECK:STDERR:        ·                                             ┃        satisfies it
+  // CHECK:STDERR:        ·                                             ┃        [StructuralRequirementUsed]
+  // CHECK:STDERR:        │ }
+  // CHECK:STDERR:        │ fn UseIfTuple() -> i32 { return IfTuple(HasN); }
+  // CHECK:STDERR:        ·                                 ┬──────
+  // CHECK:STDERR:        ·                                 ╰──┤ in monomorphization of `IfTuple(HasN)` here
+  // CHECK:STDERR:        ·                                    │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return Take(if true then (T.N, 1) else (T.N, 2));
 }
-// CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+38]]:33
-// CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   return Take(if true then (T.N, 1) else (T.N, 2));
-// CHECK:STDERR:        ·                            ┬───────
-// CHECK:STDERR:        ·                            ╰──┤ requirement `N` of template constraint `HasN`
-// CHECK:STDERR:        ·                               │ can only be used through a type that satisfies
-// CHECK:STDERR:        ·                               │ it
-// CHECK:STDERR:        ·                               │ [StructuralRequirementUsed]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn UseIfTuple() -> i32 { return IfTuple(HasN); }
-// CHECK:STDERR:        ·                                 ┳━━━━━━
-// CHECK:STDERR:        ·                                 ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                                    ┃        `IfTuple(HasN)`
-// CHECK:STDERR:        ·                                    ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+19]]:33
-// CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   return Take(if true then (T.N, 1) else (T.N, 2));
-// CHECK:STDERR:        ·                                          ┬───────
-// CHECK:STDERR:        ·                                          ╰──┤ requirement `N` of template
-// CHECK:STDERR:        ·                                             │ constraint `HasN` can only be used
-// CHECK:STDERR:        ·                                             │ through a type that satisfies it
-// CHECK:STDERR:        ·                                             │ [StructuralRequirementUsed]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn UseIfTuple() -> i32 { return IfTuple(HasN); }
-// CHECK:STDERR:        ·                                 ┳━━━━━━
-// CHECK:STDERR:        ·                                 ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                                    ┃        `IfTuple(HasN)`
-// CHECK:STDERR:        ·                                    ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn UseIfTuple() -> i32 { return IfTuple(HasN); }
 
 fn LetTuple(template T: type) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+20]]:38
+  // CHECK:STDERR:        │   fn N() -> i32;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   let unused t: (typeof(T.N), i32) = (T.N, 1);
+  // CHECK:STDERR:        ·                                      ┳━━━━━━━
+  // CHECK:STDERR:        ·                                      ┗━━┫ error: requirement `N` of template
+  // CHECK:STDERR:        ·                                         ┃        constraint `HasN` can only be
+  // CHECK:STDERR:        ·                                         ┃        used through a type that
+  // CHECK:STDERR:        ·                                         ┃        satisfies it
+  // CHECK:STDERR:        ·                                         ┃        [StructuralRequirementUsed]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn UseLetTuple() -> i32 { return LetTuple(HasN); }
+  // CHECK:STDERR:        ·                                  ┬───────
+  // CHECK:STDERR:        ·                                  ╰──┤ in monomorphization of `LetTuple(HasN)`
+  // CHECK:STDERR:        ·                                     │ here
+  // CHECK:STDERR:        ·                                     │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   let unused t: (typeof(T.N), i32) = (T.N, 1);
   return 0;
 }
-// CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+19]]:34
-// CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   let unused t: (typeof(T.N), i32) = (T.N, 1);
-// CHECK:STDERR:        ·                                      ┬───────
-// CHECK:STDERR:        ·                                      ╰──┤ requirement `N` of template constraint
-// CHECK:STDERR:        ·                                         │ `HasN` can only be used through a type
-// CHECK:STDERR:        ·                                         │ that satisfies it
-// CHECK:STDERR:        ·                                         │ [StructuralRequirementUsed]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn UseLetTuple() -> i32 { return LetTuple(HasN); }
-// CHECK:STDERR:        ·                                  ┳━━━━━━━
-// CHECK:STDERR:        ·                                  ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                                     ┃        `LetTuple(HasN)`
-// CHECK:STDERR:        ·                                     ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn UseLetTuple() -> i32 { return LetTuple(HasN); }
 
-fn MethodTuple(template T: type) -> i32 { return Take((T.Get, 1)); }
-// CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+26]]:37
+// CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+29]]:55
 // CHECK:STDERR:        │   fn Get(self) -> i32;
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
 // CHECK:STDERR:        ·                           ╰──┤ initializing function parameter
 // CHECK:STDERR:        ·                              │ [InCallToFunctionParam]
 // CHECK:STDERR:        ┆
-// CHECK:STDERR:        │ fn MethodTuple(template T: type) -> i32 { return Take((T.Get, 1)); }
-// CHECK:STDERR:        ·                                                       ┬─────────
-// CHECK:STDERR:        ·                                                       ╰──┤ requirement `Get` of
-// CHECK:STDERR:        ·                                                          │ template constraint
-// CHECK:STDERR:        ·                                                          │ `HasGet` can only be
-// CHECK:STDERR:        ·                                                          │ used through a type
-// CHECK:STDERR:        ·                                                          │ that satisfies it
-// CHECK:STDERR:        ·                                                          │ [StructuralRequirementUsed]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn UseMethodTuple() -> i32 { return MethodTuple(HasGet & J); }
-// CHECK:STDERR:        ·                                     ┳━━━━━━━━━━
-// CHECK:STDERR:        ·                                     ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                                        ┃        `MethodTuple(J & HasGet)`
-// CHECK:STDERR:        ·                                        ┃        [ResolvingSpecificHere]
+// CHECK:STDERR: ->     │ fn MethodTuple(template T: type) -> i32 { return Take((T.Get, 1)); }
+// CHECK:STDERR:        ·                                                       ┳━━━━━━━━━
+// CHECK:STDERR:        ·                                                       ┗━━┫ error: requirement
+// CHECK:STDERR:        ·                                                          ┃        `Get` of
+// CHECK:STDERR:        ·                                                          ┃        template
+// CHECK:STDERR:        ·                                                          ┃        constraint
+// CHECK:STDERR:        ·                                                          ┃        `HasGet` can
+// CHECK:STDERR:        ·                                                          ┃        only be used
+// CHECK:STDERR:        ·                                                          ┃        through a type
+// CHECK:STDERR:        ·                                                          ┃        that satisfies
+// CHECK:STDERR:        ·                                                          ┃        it
+// CHECK:STDERR:        ·                                                          ┃        [StructuralRequirementUsed]
+// CHECK:STDERR:        │ fn UseMethodTuple() -> i32 { return MethodTuple(HasGet & J); }
+// CHECK:STDERR:        ·                                     ┬──────────
+// CHECK:STDERR:        ·                                     ╰──┤ in monomorphization of
+// CHECK:STDERR:        ·                                        │ `MethodTuple(J & HasGet)` here
+// CHECK:STDERR:        ·                                        │ [ResolvingSpecificHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+fn MethodTuple(template T: type) -> i32 { return Take((T.Get, 1)); }
 fn UseMethodTuple() -> i32 { return MethodTuple(HasGet & J); }
 
 fn Discard(template T: type) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+17]]:3
+  // CHECK:STDERR:        │   fn N() -> i32;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   T.N;
+  // CHECK:STDERR:        ·   ┳━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: requirement `N` of template constraint `HasN` can only be used
+  // CHECK:STDERR:        ·      ┃        through a type that satisfies it
+  // CHECK:STDERR:        ·      ┃        [StructuralRequirementUsed]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn UseDiscard() -> i32 { return Discard(HasN); }
+  // CHECK:STDERR:        ·                                 ┬──────
+  // CHECK:STDERR:        ·                                 ╰──┤ in monomorphization of `Discard(HasN)` here
+  // CHECK:STDERR:        ·                                    │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   T.N;
   return 0;
 }
-// CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+18]]:33
-// CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   T.N;
-// CHECK:STDERR:        ·   ┬──
-// CHECK:STDERR:        ·   ╰──┤ requirement `N` of template constraint `HasN` can only be used through a
-// CHECK:STDERR:        ·      │ type that satisfies it
-// CHECK:STDERR:        ·      │ [StructuralRequirementUsed]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn UseDiscard() -> i32 { return Discard(HasN); }
-// CHECK:STDERR:        ·                                 ┳━━━━━━
-// CHECK:STDERR:        ·                                 ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                                    ┃        `Discard(HasN)`
-// CHECK:STDERR:        ·                                    ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn UseDiscard() -> i32 { return Discard(HasN); }
 
 fn DiscardTuple(template T: type) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+18]]:3
+  // CHECK:STDERR:        │   fn N() -> i32;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   (T.N, 1);
+  // CHECK:STDERR:        ·   ┳━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: requirement `N` of template constraint `HasN` can only be used
+  // CHECK:STDERR:        ·      ┃        through a type that satisfies it
+  // CHECK:STDERR:        ·      ┃        [StructuralRequirementUsed]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn UseDiscardTuple() -> i32 { return DiscardTuple(HasN); }
+  // CHECK:STDERR:        ·                                      ┬───────────
+  // CHECK:STDERR:        ·                                      ╰──┤ in monomorphization of
+  // CHECK:STDERR:        ·                                         │ `DiscardTuple(HasN)` here
+  // CHECK:STDERR:        ·                                         │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   (T.N, 1);
   return 0;
 }
-// CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+18]]:38
-// CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   (T.N, 1);
-// CHECK:STDERR:        ·   ┬───────
-// CHECK:STDERR:        ·   ╰──┤ requirement `N` of template constraint `HasN` can only be used through a
-// CHECK:STDERR:        ·      │ type that satisfies it
-// CHECK:STDERR:        ·      │ [StructuralRequirementUsed]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn UseDiscardTuple() -> i32 { return DiscardTuple(HasN); }
-// CHECK:STDERR:        ·                                      ┳━━━━━━━━━━━
-// CHECK:STDERR:        ·                                      ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                                         ┃        `DiscardTuple(HasN)`
-// CHECK:STDERR:        ·                                         ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn UseDiscardTuple() -> i32 { return DiscardTuple(HasN); }
 
 fn DiscardStruct(template T: type) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+18]]:3
+  // CHECK:STDERR:        │   fn N() -> i32;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   {.a = T.N};
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: requirement `N` of template constraint `HasN` can only be used
+  // CHECK:STDERR:        ·      ┃        through a type that satisfies it
+  // CHECK:STDERR:        ·      ┃        [StructuralRequirementUsed]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn UseDiscardStruct() -> i32 { return DiscardStruct(HasN); }
+  // CHECK:STDERR:        ·                                       ┬────────────
+  // CHECK:STDERR:        ·                                       ╰──┤ in monomorphization of
+  // CHECK:STDERR:        ·                                          │ `DiscardStruct(HasN)` here
+  // CHECK:STDERR:        ·                                          │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   {.a = T.N};
   return 0;
 }
-// CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+18]]:39
-// CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   {.a = T.N};
-// CHECK:STDERR:        ·   ┬─────────
-// CHECK:STDERR:        ·   ╰──┤ requirement `N` of template constraint `HasN` can only be used through a
-// CHECK:STDERR:        ·      │ type that satisfies it
-// CHECK:STDERR:        ·      │ [StructuralRequirementUsed]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn UseDiscardStruct() -> i32 { return DiscardStruct(HasN); }
-// CHECK:STDERR:        ·                                       ┳━━━━━━━━━━━━
-// CHECK:STDERR:        ·                                       ┗━━┫ error: unable to monomorphize
-// CHECK:STDERR:        ·                                          ┃        specific `DiscardStruct(HasN)`
-// CHECK:STDERR:        ·                                          ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn UseDiscardStruct() -> i32 { return DiscardStruct(HasN); }
 
 class Box(template FT: type) {
+  // CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+23]]:31
+  // CHECK:STDERR:        │   fn N() -> i32;
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                         ──┬─
+  // CHECK:STDERR:        ·                           ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                              │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn F() -> i32 { return Take((FT.N, 1)); }
+  // CHECK:STDERR:        ·                               ┳━━━━━━━━
+  // CHECK:STDERR:        ·                               ┗━━┫ error: requirement `N` of template constraint
+  // CHECK:STDERR:        ·                                  ┃        `HasN` can only be used through a type
+  // CHECK:STDERR:        ·                                  ┃        that satisfies it
+  // CHECK:STDERR:        ·                                  ┃        [StructuralRequirementUsed]
+  // CHECK:STDERR:        │ }
+  // CHECK:STDERR:        │ fn UseBox() -> i32 { return Box(HasN).F(); }
+  // CHECK:STDERR:        ·                             ─────┬─────
+  // CHECK:STDERR:        ·                                  ╰──┤ in monomorphization of `F()` here
+  // CHECK:STDERR:        ·                                     │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn F() -> i32 { return Take((FT.N, 1)); }
 }
-// CHECK:STDERR:        ╭─┤ fail_requirement_through_template_instantiation.carbon:[[@LINE+23]]:29
-// CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
-// CHECK:STDERR:        ·                         ──┬─
-// CHECK:STDERR:        ·                           ╰──┤ initializing function parameter
-// CHECK:STDERR:        ·                              │ [InCallToFunctionParam]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   fn F() -> i32 { return Take((FT.N, 1)); }
-// CHECK:STDERR:        ·                               ┬────────
-// CHECK:STDERR:        ·                               ╰──┤ requirement `N` of template constraint `HasN`
-// CHECK:STDERR:        ·                                  │ can only be used through a type that
-// CHECK:STDERR:        ·                                  │ satisfies it
-// CHECK:STDERR:        ·                                  │ [StructuralRequirementUsed]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn UseBox() -> i32 { return Box(HasN).F(); }
-// CHECK:STDERR:        ·                             ━━━┳━━━━━━━
-// CHECK:STDERR:        ·                                ┗━━┫ error: unable to monomorphize specific `F()`
-// CHECK:STDERR:        ·                                   ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn UseBox() -> i32 { return Box(HasN).F(); }
 
 // --- fail_requirement_typeof_value.carbon
@@ -1038,8 +1037,8 @@ fn Take[T: type](unused f: T) -> i32 { return 1; }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_typeof_value.carbon:[[@LINE+12]]:17
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Param(unused f: typeof(HasN.N)) {}
 // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━━━━━
@@ -1056,8 +1055,8 @@ class W {
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_typeof_value.carbon:[[@LINE+14]]:37
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Field(w: W) -> i32 { return Take(w.f); }
 // CHECK:STDERR:        ·                                     ┳━━
@@ -1072,8 +1071,8 @@ fn Field(w: W) -> i32 { return Take(w.f); }
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_typeof_value.carbon:[[@LINE+14]]:40
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Return() -> typeof(HasN.N) { return HasN.N; }
 // CHECK:STDERR:        ·                                        ┳━━━━━
@@ -1100,8 +1099,8 @@ fn ReadField() {
   Ref(ref w.f);
   // CHECK:STDERR:        ╭─┤ fail_requirement_typeof_value.carbon:[[@LINE+13]]:34
   // CHECK:STDERR:        │   fn N() -> i32;
-  // CHECK:STDERR:        ·   ───────┬──────
-  // CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   let unused v: typeof(HasN.N) = w.f;
   // CHECK:STDERR:        ·                                  ┳━━
@@ -1114,8 +1113,8 @@ fn ReadField() {
   let unused v: typeof(HasN.N) = w.f;
   // CHECK:STDERR:        ╭─┤ fail_requirement_typeof_value.carbon:[[@LINE+17]]:7
   // CHECK:STDERR:        │   fn N() -> i32;
-  // CHECK:STDERR:        ·   ───────┬──────
-  // CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn Ref(unused ref f: typeof(HasN.N)) {}
   // CHECK:STDERR:        ·               ──────────┬──────────
@@ -1144,8 +1143,8 @@ impl V as Core.UnformedInit {}
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_typeof_value.carbon:[[@LINE+13]]:22
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn ConstParam(unused v: const typeof(HasN.N)) {}
 // CHECK:STDERR:        ·                      ┳━━━━━━━━━━━━━━━━━━━━━━
@@ -1162,8 +1161,8 @@ fn ConstPointer() -> i32 {
   let p: const typeof(HasN.N)* = &v.f;
   // CHECK:STDERR:        ╭─┤ fail_requirement_typeof_value.carbon:[[@LINE+17]]:15
   // CHECK:STDERR:        │   fn N() -> i32;
-  // CHECK:STDERR:        ·   ───────┬──────
-  // CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
   // CHECK:STDERR:        ·                         ──┬─
@@ -1201,8 +1200,8 @@ class E {
   var s: {.f: typeof(HasN.N), .x: i32};
   // CHECK:STDERR:        ╭─┤ fail_requirement_typeof_value.carbon:[[@LINE+13]]:32
   // CHECK:STDERR:        │   fn N() -> i32;
-  // CHECK:STDERR:        ·   ───────┬──────
-  // CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   fn Get(self) -> i32 { return self.t.1; }
   // CHECK:STDERR:        ·                                ┳━━━━━
@@ -1218,8 +1217,8 @@ class E {
 
 // CHECK:STDERR:        ╭─┤ fail_requirement_typeof_value.carbon:[[@LINE+14]]:38
 // CHECK:STDERR:        │   fn N() -> i32;
-// CHECK:STDERR:        ·   ───────┬──────
-// CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn StructField(e: E) -> i32 { return e.s.x; }
 // CHECK:STDERR:        ·                                      ┳━━
@@ -1241,8 +1240,8 @@ fn CallVarParam() {
   var w: W;
   // CHECK:STDERR:        ╭─┤ fail_requirement_typeof_value.carbon:[[@LINE+18]]:12
   // CHECK:STDERR:        │   fn N() -> i32;
-  // CHECK:STDERR:        ·   ───────┬──────
-  // CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn VarParam(var x: typeof(HasN.N)) { Ref(ref x); }
   // CHECK:STDERR:        ·             ──────────┬──────────
@@ -1264,40 +1263,33 @@ fn CallVarParam() {
 // instantiation and refused (round 6's review 1 finding MINOR-1); a `let` typed
 // by the parameter records no action and is accepted (lower
 // `requirement_typeof_object`, `LetValue`).
+// CHECK:STDERR:        ╭─┤ fail_requirement_typeof_value.carbon:[[@LINE+23]]:64
+// CHECK:STDERR:        │   fn N() -> i32;
+// CHECK:STDERR:        ·      ┬
+// CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
+// CHECK:STDERR:        ·                         ──┬─
+// CHECK:STDERR:        ·                           ╰──┤ initializing function parameter
+// CHECK:STDERR:        ·                              │ [InCallToFunctionParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn TemplateDeref[template U: type](p: U*) -> i32 { return Take(*p); }
+// CHECK:STDERR:        ·                                                                ━┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: requirement `N` of template constraint `HasN` can only be used through
+// CHECK:STDERR:        · ┃        a type that satisfies it
+// CHECK:STDERR:        · ┃        [StructuralRequirementUsed]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   return TemplateDeref(&w.f);
+// CHECK:STDERR:        ·          ─────┬───────
+// CHECK:STDERR:        ·               ╰──┤ in monomorphization of `TemplateDeref(<type of HasN.N>)` here
+// CHECK:STDERR:        ·                  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn TemplateDeref[template U: type](p: U*) -> i32 { return Take(*p); }
 
 fn UseTemplateDeref() -> i32 {
   var w: W;
-  // CHECK:STDERR:        ╭─┤ fail_requirement_typeof_value.carbon:[[@LINE+30]]:10
-  // CHECK:STDERR:        │   fn N() -> i32;
-  // CHECK:STDERR:        ·   ───────┬──────
-  // CHECK:STDERR:        ·          ╰──┤ requirement declared here [StructuralRequirementHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
-  // CHECK:STDERR:        ·                         ──┬─
-  // CHECK:STDERR:        ·                           ╰──┤ initializing function parameter
-  // CHECK:STDERR:        ·                              │ [InCallToFunctionParam]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ fn TemplateDeref[template U: type](p: U*) -> i32 { return Take(*p); }
-  // CHECK:STDERR:        ·                                                                ┬─
-  // CHECK:STDERR:        ·                                                                ╰──┤ requirement
-  // CHECK:STDERR:        ·                                                                   │ `N` of
-  // CHECK:STDERR:        ·                                                                   │ template
-  // CHECK:STDERR:        ·                                                                   │ constraint
-  // CHECK:STDERR:        ·                                                                   │ `HasN` can
-  // CHECK:STDERR:        ·                                                                   │ only be used
-  // CHECK:STDERR:        ·                                                                   │ through a
-  // CHECK:STDERR:        ·                                                                   │ type that
-  // CHECK:STDERR:        ·                                                                   │ satisfies it
-  // CHECK:STDERR:        ·                                                                   │ [StructuralRequirementUsed]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return TemplateDeref(&w.f);
-  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific
-  // CHECK:STDERR:        ·             ┃        `TemplateDeref(<type of HasN.N>)`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return TemplateDeref(&w.f);
 }
 
@@ -1321,8 +1313,8 @@ fn Take[T: type](unused f: T) -> i32 { return 1; }
 fn Init() {
   // CHECK:STDERR:        ╭─┤ fail_nested_requirement_as_value.carbon:[[@LINE+13]]:23
   // CHECK:STDERR:        │     fn N() -> i32;
-  // CHECK:STDERR:        ·     ───────┬──────
-  // CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   let unused x: i32 = Outer.Inner.N;
   // CHECK:STDERR:        ·                       ┳━━━━━━━━━━━━
@@ -1337,8 +1329,8 @@ fn Init() {
 
 // CHECK:STDERR:        ╭─┤ fail_nested_requirement_as_value.carbon:[[@LINE+12]]:18
 // CHECK:STDERR:        │     fn N() -> i32;
-// CHECK:STDERR:        ·     ───────┬──────
-// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·        ┬
+// CHECK:STDERR:        ·        ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Statement() { Outer.Inner.N; }
 // CHECK:STDERR:        ·                  ┳━━━━━━━━━━━━
@@ -1351,8 +1343,8 @@ fn Statement() { Outer.Inner.N; }
 
 // CHECK:STDERR:        ╭─┤ fail_nested_requirement_as_value.carbon:[[@LINE+13]]:27
 // CHECK:STDERR:        │     fn N() -> i32;
-// CHECK:STDERR:        ·     ───────┬──────
-// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·        ┬
+// CHECK:STDERR:        ·        ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Call() -> i32 { return Outer.Inner.N(); }
 // CHECK:STDERR:        ·                           ┳━━━━━━━━━━━━━━
@@ -1366,8 +1358,8 @@ fn Call() -> i32 { return Outer.Inner.N(); }
 
 // CHECK:STDERR:        ╭─┤ fail_nested_requirement_as_value.carbon:[[@LINE+18]]:31
 // CHECK:STDERR:        │     fn N() -> i32;
-// CHECK:STDERR:        ·     ───────┬──────
-// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·        ┬
+// CHECK:STDERR:        ·        ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Take[T: type](unused f: T) -> i32 { return 1; }
 // CHECK:STDERR:        ·                         ──┬─
@@ -1401,12 +1393,12 @@ interface NewF {
 impl forall [template T: HasGet] T as NewF {
   // CHECK:STDERR:        ╭─┤ fail_ladder_alias.carbon:[[@LINE+15]]:9
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   fn DoF(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ associated function DoF declared here [AssociatedFunctionHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ associated function DoF declared here [AssociatedFunctionHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   alias DoF = HasGet.Get;
   // CHECK:STDERR:        ·         ━┳━

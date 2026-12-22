@@ -243,23 +243,24 @@ class C {
   }
 }
 
-fn ViaT(template T: HasMake & J) -> T { return T.Make(); }
-
-// CHECK:STDERR:        ╭─┤ fail_todo_ambiguous_with_interface.carbon:[[@LINE+15]]:25
-// CHECK:STDERR:        │ fn ViaT(template T: HasMake & J) -> T { return T.Make(); }
-// CHECK:STDERR:        ·                                                ┬─────
-// CHECK:STDERR:        ·                                                ╰──┤ ambiguous use of name `Make`
-// CHECK:STDERR:        ·                                                   │ found in multiple extended
-// CHECK:STDERR:        ·                                                   │ scopes
-// CHECK:STDERR:        ·                                                   │ [NameAmbiguousDueToExtend]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn Test() -> C { return ViaT(C); }
-// CHECK:STDERR:        ·                         ┳━━━
-// CHECK:STDERR:        ·                         ┗━━┫ error: unable to monomorphize specific
-// CHECK:STDERR:        ·                            ┃        `ViaT(C as J & HasMake)`
-// CHECK:STDERR:        ·                            ┃        [ResolvingSpecificHere]
+// CHECK:STDERR:        ╭─┤ fail_todo_ambiguous_with_interface.carbon:[[@LINE+16]]:48
+// CHECK:STDERR: ->     │ fn ViaT(template T: HasMake & J) -> T { return T.Make(); }
+// CHECK:STDERR:        ·                                                ┳━━━━━
+// CHECK:STDERR:        ·                                                ┗━━┫ error: ambiguous use of name
+// CHECK:STDERR:        ·                                                   ┃        `Make` found in
+// CHECK:STDERR:        ·                                                   ┃        multiple extended
+// CHECK:STDERR:        ·                                                   ┃        scopes
+// CHECK:STDERR:        ·                                                   ┃        [NameAmbiguousDueToExtend]
+// CHECK:STDERR:        │
+// CHECK:STDERR:        │ fn Test() -> C { return ViaT(C); }
+// CHECK:STDERR:        ·                         ┬───
+// CHECK:STDERR:        ·                         ╰──┤ in monomorphization of `ViaT(C as J & HasMake)`
+// CHECK:STDERR:        ·                            │ here
+// CHECK:STDERR:        ·                            │ [ResolvingSpecificHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+fn ViaT(template T: HasMake & J) -> T { return T.Make(); }
+
 fn Test() -> C { return ViaT(C); }
 
 // CHECK:STDOUT: --- method.carbon = $method
@@ -499,7 +500,7 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
+// CHECK:STDOUT:   %.0b3e: Core.Form = init_form %i32 [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
 // CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
@@ -548,7 +549,7 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc18: Core.Form = init_form %i32 [concrete = constants.%.0b3]
+// CHECK:STDOUT:     %.loc18: Core.Form = init_form %i32 [concrete = constants.%.0b3e]
 // CHECK:STDOUT:     %c.param: %C = value_param call_param0
 // CHECK:STDOUT:     %C.ref.loc18: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     %c: %C = wrapper_binding c, %c.param

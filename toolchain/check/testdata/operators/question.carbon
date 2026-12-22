@@ -232,7 +232,7 @@ library "[[@TEST_NAME]]";
 // The W-071 discharge test (fork/b2/plan.md §2.2-2.3), restored POSITIVE
 // from the B1b fail_todo_generic TODO pin: `?` on a SYMBOLIC operand type is
 // ungated. The symbolic `Core.ControlFlow` carrier specific's standard
-// cleanup discharge resolves through `CanDestroyClass`'s choice clause
+// cleanup discharge resolves through `GetClassDestroyFormat`'s choice clause
 // (custom_witness.cpp) — destroyable-deferred `NonTrivial` on the strength
 // of SF-6's per-specific payload guarantee, with each concrete
 // monomorphization re-deriving its own witness.
@@ -446,6 +446,7 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
 // CHECK:STDOUT:   %MyResult.Success.type.375: type = fn_type @MyResult.Success, @MyResult(%T.67d, %E) [symbolic]
 // CHECK:STDOUT:   %MyResult.Success.d8d: %MyResult.Success.type.375 = struct_value () [symbolic]
+// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.2a3: type = facet_type <@ImplicitAs, @ImplicitAs(%u1)> [concrete]
 // CHECK:STDOUT:   %To.fe9: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
@@ -497,6 +498,7 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %return.patt.ece: %pattern_type.d55 = return_slot_pattern %return.param_patt.942, %MyResult.0b0 [concrete]
 // CHECK:STDOUT:   %Open.type: type = fn_type @Open [concrete]
 // CHECK:STDOUT:   %Open: %Open.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
 // CHECK:STDOUT:   %.145: type = custom_layout_type {size=4, align=4, .Success@0: %tuple.type.294, .Failure@0: %tuple.type.294} [concrete]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.6bc: type = struct_type {.discriminant: %u1, .payload: %.145} [concrete]
@@ -568,43 +570,25 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.1: type = fn_type @SubobjectDestroy.WithSelf.Op.loc45_23.1 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.1: %SubobjectDestroy.WithSelf.Op.type.6870fd.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.1), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc45_23.2 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %pattern_type.6e0: type = pattern_type %tuple.type.294 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.49a: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.077: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.49a) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.c2b: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80ef6.2) [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.4: type = fn_type @SubobjectDestroy.WithSelf.Op.loc45_23.4 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.4: %SubobjectDestroy.WithSelf.Op.type.6870fd.4 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.4: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.4), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.329: %SubobjectDestroy.type = facet_value %.fbf, (%custom_witness.b80ef6.4) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.d40: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.329) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.eb0: %Destroy.type = facet_value %.fbf, (%DestroyImpl.impl_witness.d40, %custom_witness.b80ef6.4) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.b66: %SubobjectDestroy.type = facet_value %u1, (%custom_witness.b80ef6.1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.1e5: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b66) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.e08: %Destroy.type = facet_value %u1, (%DestroyImpl.impl_witness.1e5, %custom_witness.b80ef6.1) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.6: type = fn_type @SubobjectDestroy.WithSelf.Op.loc45_23.6 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.6: %SubobjectDestroy.WithSelf.Op.type.6870fd.6 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.6: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.6), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.929: %SubobjectDestroy.type = facet_value %ControlFlow.dfc, (%custom_witness.b80ef6.6) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.49a: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.4) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.077: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.49a) [concrete]
+// CHECK:STDOUT:   %pattern_type.6e0: type = pattern_type %tuple.type.294 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.8: type = fn_type @SubobjectDestroy.WithSelf.Op.loc45_23.8 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.8: %SubobjectDestroy.WithSelf.Op.type.6870fd.8 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.8: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.8), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.929: %SubobjectDestroy.type = facet_value %ControlFlow.dfc, (%custom_witness.b80ef6.8) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.f67: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.929) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.7c5: %Destroy.type = facet_value %ControlFlow.dfc, (%DestroyImpl.impl_witness.f67, %custom_witness.b80ef6.6) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.7: type = fn_type @SubobjectDestroy.WithSelf.Op.loc45_22.1 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.7: %SubobjectDestroy.WithSelf.Op.type.6870fd.7 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.7: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.7), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.7c6: %SubobjectDestroy.type = facet_value %.145, (%custom_witness.b80ef6.7) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.39f: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.7c6) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.937: %Destroy.type = facet_value %.145, (%DestroyImpl.impl_witness.39f, %custom_witness.b80ef6.7) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.9: type = fn_type @SubobjectDestroy.WithSelf.Op.loc45_22.3 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.9: %SubobjectDestroy.WithSelf.Op.type.6870fd.9 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.9: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.9), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.be8: %SubobjectDestroy.type = facet_value %MyResult.0b0, (%custom_witness.b80ef6.9) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.7c5: %Destroy.type = facet_value %ControlFlow.dfc, (%DestroyImpl.impl_witness.f67, %custom_witness.b80ef6.8) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.11: type = fn_type @SubobjectDestroy.WithSelf.Op.loc45_22.3 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.11: %SubobjectDestroy.WithSelf.Op.type.6870fd.11 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.11: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.11), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.be8: %SubobjectDestroy.type = facet_value %MyResult.0b0, (%custom_witness.b80ef6.11) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.49d: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.be8) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.069: %Destroy.type = facet_value %MyResult.0b0, (%DestroyImpl.impl_witness.49d, %custom_witness.b80ef6.9) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.069: %Destroy.type = facet_value %MyResult.0b0, (%DestroyImpl.impl_witness.49d, %custom_witness.b80ef6.11) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.c2b: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80ef6.4) [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.3c1: %Int.as.Copy.impl.Op.type.a1d = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
@@ -656,12 +640,12 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %v.patt.73c: %pattern_type.831 = ref_binding_pattern v [concrete]
 // CHECK:STDOUT:   %v.var_patt.e6b: %pattern_type.831 = var_pattern %v.patt.73c [concrete]
 // CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.10: type = fn_type @SubobjectDestroy.WithSelf.Op.loc104 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.10: %SubobjectDestroy.WithSelf.Op.type.6870fd.10 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.10: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.10), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.a87: %SubobjectDestroy.type = facet_value bool, (%custom_witness.b80ef6.10) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.12: type = fn_type @SubobjectDestroy.WithSelf.Op.loc104 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.12: %SubobjectDestroy.WithSelf.Op.type.6870fd.12 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.12: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.12), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.a87: %SubobjectDestroy.type = facet_value bool, (%custom_witness.b80ef6.12) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.778: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.a87) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.e68: %Destroy.type = facet_value bool, (%DestroyImpl.impl_witness.778, %custom_witness.b80ef6.10) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.e68: %Destroy.type = facet_value bool, (%DestroyImpl.impl_witness.778, %custom_witness.b80ef6.12) [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.5e1: <witness> = impl_witness imports.%Copy.impl_witness_table.bda [concrete]
 // CHECK:STDOUT:   %Copy.facet.7af: %Copy.type = facet_value bool, (%Copy.impl_witness.5e1) [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.c98: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.7af) [concrete]
@@ -892,21 +876,21 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %specific_fn.loc45_23.4: <specific function> = specific_function %impl.elem3, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc44_38.1: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call: init %MyResult.0b0 to %.loc44_38.1 = call %specific_fn.loc45_23.4(%.loc45_23.11)
-// CHECK:STDOUT:   %Destroy.facet.loc45_23.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc45_23.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc45_23.13: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc45_23.1 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc45_23.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc45_23.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc45_23.14: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc45_23.2 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc45_23.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc45_23.2)
-// CHECK:STDOUT:   %Destroy.facet.loc45_22.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc45_22.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc45_22.4: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc45_22.1 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc45_22.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc45_22.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc45_22.5: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc45_22.2 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc45_22.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc45_22.2)
-// CHECK:STDOUT:   %Destroy.facet.loc45_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc45_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc45_3.1: %Destroy.type = converted constants.%i32, %Destroy.facet.loc45_3.1 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc45_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc45_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc45_3.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc45_3.2 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc45_3.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%f.var)
@@ -960,101 +944,48 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %.loc46_39.2: %i32 = value_of_initializer %Int.as.AddWith.impl.Op.call
 // CHECK:STDOUT:   %.loc46_39.3: %i32 = converted %Int.as.AddWith.impl.Op.call, %.loc46_39.2
 // CHECK:STDOUT:   %MyResult.Success.call: init %MyResult.0b0 to %.loc44_38.2 = call %MyResult.Success.specific_fn(%.loc46_39.3)
-// CHECK:STDOUT:   %Destroy.facet.loc45_23.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc45_23.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc45_23.18: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc45_23.3 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc45_23.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc45_23.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc45_23.19: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc45_23.4 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc45_23.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%.loc45_23.2)
-// CHECK:STDOUT:   %Destroy.facet.loc45_22.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc45_22.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc45_22.6: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc45_22.3 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc45_22.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc45_22.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc45_22.7: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc45_22.4 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc45_22.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.5(%.loc45_22.2)
-// CHECK:STDOUT:   %Destroy.facet.loc45_3.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc45_3.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc45_3.3: %Destroy.type = converted constants.%i32, %Destroy.facet.loc45_3.3 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc45_3.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc45_3.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc45_3.4: %Destroy.type = converted constants.%i32, %Destroy.facet.loc45_3.4 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc45_3.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.6(%f.var)
 // CHECK:STDOUT:   return %MyResult.Success.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.1(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.1(%self.param: ref %u1.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.2(%self.param: ref %u1) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.3(%self.param: ref %tuple.type.294) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:   %tuple.elem0: ref %i32 = tuple_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc45_23.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %.loc45_23.1: %Destroy.type = converted constants.%i32, %Destroy.facet.loc45_23.1 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc45_23.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %.loc45_23.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc45_23.2 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%tuple.elem0)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.3(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.4(%self.param: ref %.fbf) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.4(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.5(%self.param: ref %struct_type.discriminant.payload.e33) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc45_23.1: ref %.fbf = struct_access %self.param, element1
-// CHECK:STDOUT:   %Destroy.facet.loc45_23.1: %Destroy.type = facet_value constants.%.fbf, (constants.%DestroyImpl.impl_witness.d40, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.eb0]
-// CHECK:STDOUT:   %.loc45_23.2: %Destroy.type = converted constants.%.fbf, %Destroy.facet.loc45_23.1 [concrete = constants.%Destroy.facet.eb0]
-// CHECK:STDOUT:   %Destroy.facet.loc45_23.2: %Destroy.type = facet_value constants.%.fbf, (constants.%DestroyImpl.impl_witness.d40, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.eb0]
-// CHECK:STDOUT:   %.loc45_23.3: %Destroy.type = converted constants.%.fbf, %Destroy.facet.loc45_23.2 [concrete = constants.%Destroy.facet.eb0]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc45_23.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc45_23.1)
-// CHECK:STDOUT:   %.loc45_23.4: ref %u1 = struct_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc45_23.3: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc45_23.5: %Destroy.type = converted constants.%u1, %Destroy.facet.loc45_23.3 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %Destroy.facet.loc45_23.4: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc45_23.6: %Destroy.type = converted constants.%u1, %Destroy.facet.loc45_23.4 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc45_23.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc45_23.4)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.5(%self.param: ref %tuple.type.294) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.6(%self.param: ref %ControlFlow.dfc) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.6(%self.param: ref %.fbf) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_22.1(%self.param: ref %.145) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.7(%self.param: ref %struct_type.discriminant.payload.e33) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_22.2(%self.param: ref %struct_type.discriminant.payload.6bc) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc45_22.1: ref %.145 = struct_access %self.param, element1
-// CHECK:STDOUT:   %Destroy.facet.loc45_22.1: %Destroy.type = facet_value constants.%.145, (constants.%DestroyImpl.impl_witness.39f, constants.%custom_witness.b80ef6.7) [concrete = constants.%Destroy.facet.937]
-// CHECK:STDOUT:   %.loc45_22.2: %Destroy.type = converted constants.%.145, %Destroy.facet.loc45_22.1 [concrete = constants.%Destroy.facet.937]
-// CHECK:STDOUT:   %Destroy.facet.loc45_22.2: %Destroy.type = facet_value constants.%.145, (constants.%DestroyImpl.impl_witness.39f, constants.%custom_witness.b80ef6.7) [concrete = constants.%Destroy.facet.937]
-// CHECK:STDOUT:   %.loc45_22.3: %Destroy.type = converted constants.%.145, %Destroy.facet.loc45_22.2 [concrete = constants.%Destroy.facet.937]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc45_22.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc45_22.1)
-// CHECK:STDOUT:   %.loc45_22.4: ref %u1 = struct_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc45_22.3: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc45_22.5: %Destroy.type = converted constants.%u1, %Destroy.facet.loc45_22.3 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %Destroy.facet.loc45_22.4: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc45_22.6: %Destroy.type = converted constants.%u1, %Destroy.facet.loc45_22.4 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc45_22.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc45_22.4)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.8(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_22.3(%self.param: ref %MyResult.0b0) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_22.1(%self.param: ref %.145) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_22.2(%self.param: ref %struct_type.discriminant.payload.6bc) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_22.3(%self.param: ref %MyResult.0b0) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Statement(%n.param: %i32) -> out %return.param: %MyResult.0b0 {
 // CHECK:STDOUT: !entry:
@@ -1101,15 +1032,15 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %specific_fn.loc51_10.4: <specific function> = specific_function %impl.elem3, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc50_42.1: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call: init %MyResult.0b0 to %.loc50_42.1 = call %specific_fn.loc51_10.4(%.loc51_10.11)
-// CHECK:STDOUT:   %Destroy.facet.loc51_10.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc51_10.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc51_10.13: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc51_10.1 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc51_10.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc51_10.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc51_10.14: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc51_10.2 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc51_10.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc51_10.2)
-// CHECK:STDOUT:   %Destroy.facet.loc51_9.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc51_9.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc51_9.4: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc51_9.1 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc51_9.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc51_9.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc51_9.5: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc51_9.2 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc51_9.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc51_9.2)
@@ -1120,15 +1051,15 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %.loc51_10.16: ref %tuple.type.294 = class_element_access %.loc51_10.15, element0
 // CHECK:STDOUT:   %tuple.elem0.loc51_10.2: ref %i32 = tuple_access %.loc51_10.16, element0
 // CHECK:STDOUT:   %.loc51_10.17: %i32 = acquire_value %tuple.elem0.loc51_10.2
-// CHECK:STDOUT:   %Destroy.facet.loc51_10.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc51_10.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc51_10.18: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc51_10.3 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc51_10.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc51_10.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc51_10.19: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc51_10.4 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc51_10.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%.loc51_10.2)
-// CHECK:STDOUT:   %Destroy.facet.loc51_9.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc51_9.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc51_9.6: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc51_9.3 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc51_9.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc51_9.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc51_9.7: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc51_9.4 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc51_9.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%.loc51_9.2)
@@ -1192,21 +1123,21 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %specific_fn.loc59_28.4: <specific function> = specific_function %impl.elem3.loc59_28, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc58_38.1: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call.loc59_28: init %MyResult.0b0 to %.loc58_38.1 = call %specific_fn.loc59_28.4(%.loc59_28.11)
-// CHECK:STDOUT:   %Destroy.facet.loc59_28.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc59_28.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc59_28.13: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc59_28.1 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc59_28.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc59_28.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc59_28.14: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc59_28.2 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc59_28.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc59_28.2)
-// CHECK:STDOUT:   %Destroy.facet.loc59_27.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc59_27.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc59_27.4: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc59_27.1 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc59_27.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc59_27.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc59_27.5: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc59_27.2 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc59_27.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc59_27.2)
-// CHECK:STDOUT:   %Destroy.facet.loc59_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc59_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc59_3.1: %Destroy.type = converted constants.%i32, %Destroy.facet.loc59_3.1 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc59_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc59_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc59_3.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc59_3.2 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc59_3.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%t.var)
@@ -1258,33 +1189,33 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %specific_fn.loc59_30.4: <specific function> = specific_function %impl.elem3.loc59_30, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc58_38.2: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call.loc59_30: init %MyResult.0b0 to %.loc58_38.2 = call %specific_fn.loc59_30.4(%.loc59_30.11)
-// CHECK:STDOUT:   %Destroy.facet.loc59_30.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc59_30.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc59_30.13: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc59_30.1 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc59_30.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc59_30.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc59_30.14: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc59_30.2 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc59_30.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%.loc59_30.2)
-// CHECK:STDOUT:   %Destroy.facet.loc59_29.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc59_29.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc59_29.4: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc59_29.1 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc59_29.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc59_29.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc59_29.5: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc59_29.2 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc59_29.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.5(%.loc59_29.2)
-// CHECK:STDOUT:   %Destroy.facet.loc59_28.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc59_28.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc59_28.18: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc59_28.3 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc59_28.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc59_28.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc59_28.19: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc59_28.4 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc59_28.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.6(%.loc59_28.2)
-// CHECK:STDOUT:   %Destroy.facet.loc59_27.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc59_27.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc59_27.6: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc59_27.3 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc59_27.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc59_27.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc59_27.7: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc59_27.4 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc59_27.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.7(%.loc59_27.2)
-// CHECK:STDOUT:   %Destroy.facet.loc59_3.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc59_3.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc59_3.3: %Destroy.type = converted constants.%i32, %Destroy.facet.loc59_3.3 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc59_3.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc59_3.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc59_3.4: %Destroy.type = converted constants.%i32, %Destroy.facet.loc59_3.4 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc59_3.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.8(%t.var)
@@ -1318,33 +1249,33 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %.loc58_38.3: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %.loc60_37: %i32 = acquire_value %t.ref
 // CHECK:STDOUT:   %MyResult.Success.call: init %MyResult.0b0 to %.loc58_38.3 = call %MyResult.Success.specific_fn(%.loc60_37)
-// CHECK:STDOUT:   %Destroy.facet.loc59_30.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc59_30.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc59_30.18: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc59_30.3 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc59_30.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc59_30.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc59_30.19: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc59_30.4 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc59_30.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.9(%.loc59_30.2)
-// CHECK:STDOUT:   %Destroy.facet.loc59_29.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc59_29.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc59_29.6: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc59_29.3 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc59_29.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc59_29.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc59_29.7: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc59_29.4 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc59_29.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.10(%.loc59_29.2)
-// CHECK:STDOUT:   %Destroy.facet.loc59_28.5: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc59_28.5: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc59_28.20: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc59_28.5 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc59_28.6: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc59_28.6: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc59_28.21: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc59_28.6 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc59_28.3: init %empty_tuple.type = call %SelfDestruct.specific_fn.11(%.loc59_28.2)
-// CHECK:STDOUT:   %Destroy.facet.loc59_27.5: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc59_27.5: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc59_27.8: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc59_27.5 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc59_27.6: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc59_27.6: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc59_27.9: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc59_27.6 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc59_27.3: init %empty_tuple.type = call %SelfDestruct.specific_fn.12(%.loc59_27.2)
-// CHECK:STDOUT:   %Destroy.facet.loc59_3.5: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc59_3.5: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc59_3.5: %Destroy.type = converted constants.%i32, %Destroy.facet.loc59_3.5 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc59_3.6: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc59_3.6: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc59_3.6: %Destroy.type = converted constants.%i32, %Destroy.facet.loc59_3.6 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc59_3.3: init %empty_tuple.type = call %SelfDestruct.specific_fn.13(%t.var)
@@ -1399,21 +1330,21 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %specific_fn.loc66_33.4: <specific function> = specific_function %impl.elem3, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc65_41.1: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call: init %MyResult.0b0 to %.loc65_41.1 = call %specific_fn.loc66_33.4(%.loc66_33.11)
-// CHECK:STDOUT:   %Destroy.facet.loc66_33.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc66_33.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc66_33.13: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc66_33.1 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc66_33.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc66_33.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc66_33.14: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc66_33.2 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc66_33.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc66_33.2)
-// CHECK:STDOUT:   %Destroy.facet.loc66_32.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc66_32.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc66_32.4: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc66_32.1 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc66_32.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc66_32.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc66_32.5: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc66_32.2 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc66_32.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc66_32.2)
-// CHECK:STDOUT:   %Destroy.facet.loc66_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc66_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc66_3.1: %Destroy.type = converted constants.%i32, %Destroy.facet.loc66_3.1 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc66_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc66_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc66_3.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc66_3.2 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc66_3.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%v.var)
@@ -1443,21 +1374,21 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %.loc65_41.2: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %.loc67_37: %i32 = acquire_value %v.ref
 // CHECK:STDOUT:   %MyResult.Success.call: init %MyResult.0b0 to %.loc65_41.2 = call %MyResult.Success.specific_fn(%.loc67_37)
-// CHECK:STDOUT:   %Destroy.facet.loc66_33.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc66_33.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc66_33.18: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc66_33.3 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc66_33.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc66_33.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc66_33.19: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc66_33.4 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc66_33.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%.loc66_33.2)
-// CHECK:STDOUT:   %Destroy.facet.loc66_32.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc66_32.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc66_32.6: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc66_32.3 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc66_32.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc66_32.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc66_32.7: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc66_32.4 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc66_32.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.5(%.loc66_32.2)
-// CHECK:STDOUT:   %Destroy.facet.loc66_3.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc66_3.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc66_3.3: %Destroy.type = converted constants.%i32, %Destroy.facet.loc66_3.3 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc66_3.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc66_3.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc66_3.4: %Destroy.type = converted constants.%i32, %Destroy.facet.loc66_3.4 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc66_3.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.6(%v.var)
@@ -1541,21 +1472,21 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %specific_fn.loc77_27.4: <specific function> = specific_function %impl.elem3, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc74_53.1: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call: init %MyResult.0b0 to %.loc74_53.1 = call %specific_fn.loc77_27.4(%.loc77_27.11)
-// CHECK:STDOUT:   %Destroy.facet.loc77_27.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc77_27.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc77_27.13: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc77_27.1 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc77_27.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc77_27.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc77_27.14: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc77_27.2 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc77_27.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc77_27.2)
-// CHECK:STDOUT:   %Destroy.facet.loc77_26.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc77_26.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc77_26.4: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc77_26.1 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc77_26.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc77_26.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc77_26.5: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc77_26.2 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc77_26.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc77_26.2)
-// CHECK:STDOUT:   %Destroy.facet.loc77_7.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc77_7.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc77_7.1: %Destroy.type = converted constants.%i32, %Destroy.facet.loc77_7.1 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc77_7.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc77_7.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc77_7.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc77_7.2 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc77_7.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%w.var)
@@ -1589,21 +1520,21 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %.loc74_53.2: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %.loc78_41: %i32 = acquire_value %w.ref
 // CHECK:STDOUT:   %MyResult.Success.call: init %MyResult.0b0 to %.loc74_53.2 = call %MyResult.Success.specific_fn(%.loc78_41)
-// CHECK:STDOUT:   %Destroy.facet.loc77_27.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc77_27.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc77_27.18: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc77_27.3 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc77_27.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc77_27.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc77_27.19: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc77_27.4 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc77_27.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%.loc77_27.2)
-// CHECK:STDOUT:   %Destroy.facet.loc77_26.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc77_26.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc77_26.6: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc77_26.3 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc77_26.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc77_26.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc77_26.7: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc77_26.4 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc77_26.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.5(%.loc77_26.2)
-// CHECK:STDOUT:   %Destroy.facet.loc77_7.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc77_7.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc77_7.3: %Destroy.type = converted constants.%i32, %Destroy.facet.loc77_7.3 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc77_7.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc77_7.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc77_7.4: %Destroy.type = converted constants.%i32, %Destroy.facet.loc77_7.4 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc77_7.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.6(%w.var)
@@ -1726,21 +1657,21 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %specific_fn.loc94_33.4: <specific function> = specific_function %impl.elem3.loc94_33, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc93_50.1: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call.loc94_33: init %MyResult.0b0 to %.loc93_50.1 = call %specific_fn.loc94_33.4(%.loc94_33.11)
-// CHECK:STDOUT:   %Destroy.facet.loc94_33.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc94_33.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc94_33.13: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc94_33.1 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc94_33.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc94_33.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc94_33.14: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc94_33.2 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc94_33.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc94_33.2)
-// CHECK:STDOUT:   %Destroy.facet.loc94_32.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc94_32.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc94_32.4: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc94_32.1 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc94_32.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc94_32.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc94_32.5: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc94_32.2 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc94_32.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc94_32.2)
-// CHECK:STDOUT:   %Destroy.facet.loc94_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc94_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc94_3.1: %Destroy.type = converted constants.%i32, %Destroy.facet.loc94_3.1 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc94_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc94_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc94_3.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc94_3.2 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc94_3.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%v.var)
@@ -1751,15 +1682,15 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %.loc94_33.16: ref %tuple.type.294 = class_element_access %.loc94_33.15, element0
 // CHECK:STDOUT:   %tuple.elem0.loc94_33.2: ref %i32 = tuple_access %.loc94_33.16, element0
 // CHECK:STDOUT:   %.loc94_33.17: %i32 = acquire_value %tuple.elem0.loc94_33.2
-// CHECK:STDOUT:   %Destroy.facet.loc94_33.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc94_33.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc94_33.18: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc94_33.3 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc94_33.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc94_33.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc94_33.19: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc94_33.4 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc94_33.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%.loc94_33.2)
-// CHECK:STDOUT:   %Destroy.facet.loc94_32.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc94_32.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc94_32.6: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc94_32.3 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc94_32.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc94_32.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc94_32.7: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc94_32.4 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc94_32.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.5(%.loc94_32.2)
@@ -1829,21 +1760,21 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %specific_fn.loc94_51.4: <specific function> = specific_function %impl.elem3.loc94_51, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc93_50.2: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call.loc94_51: init %MyResult.0b0 to %.loc93_50.2 = call %specific_fn.loc94_51.4(%.loc94_51.11)
-// CHECK:STDOUT:   %Destroy.facet.loc94_51.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc94_51.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc94_51.13: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc94_51.1 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc94_51.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc94_51.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc94_51.14: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc94_51.2 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc94_51.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.6(%.loc94_51.2)
-// CHECK:STDOUT:   %Destroy.facet.loc94_50.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc94_50.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc94_50.4: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc94_50.1 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc94_50.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc94_50.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc94_50.5: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc94_50.2 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc94_50.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.7(%.loc94_50.2)
-// CHECK:STDOUT:   %Destroy.facet.loc94_3.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc94_3.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc94_3.3: %Destroy.type = converted constants.%i32, %Destroy.facet.loc94_3.3 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc94_3.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc94_3.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc94_3.4: %Destroy.type = converted constants.%i32, %Destroy.facet.loc94_3.4 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc94_3.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.8(%v.var)
@@ -1854,15 +1785,15 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %.loc94_51.16: ref %tuple.type.294 = class_element_access %.loc94_51.15, element0
 // CHECK:STDOUT:   %tuple.elem0.loc94_51.2: ref %i32 = tuple_access %.loc94_51.16, element0
 // CHECK:STDOUT:   %.loc94_51.17: %i32 = acquire_value %tuple.elem0.loc94_51.2
-// CHECK:STDOUT:   %Destroy.facet.loc94_51.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc94_51.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc94_51.18: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc94_51.3 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc94_51.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc94_51.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc94_51.19: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc94_51.4 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc94_51.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.9(%.loc94_51.2)
-// CHECK:STDOUT:   %Destroy.facet.loc94_50.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc94_50.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc94_50.6: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc94_50.3 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc94_50.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc94_50.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc94_50.7: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc94_50.4 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc94_50.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.10(%.loc94_50.2)
@@ -1893,9 +1824,9 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %.loc93_50.3: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %.loc95_37: %i32 = acquire_value %v.ref
 // CHECK:STDOUT:   %MyResult.Success.call: init %MyResult.0b0 to %.loc93_50.3 = call %MyResult.Success.specific_fn(%.loc95_37)
-// CHECK:STDOUT:   %Destroy.facet.loc94_3.5: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc94_3.5: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc94_3.5: %Destroy.type = converted constants.%i32, %Destroy.facet.loc94_3.5 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc94_3.6: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc94_3.6: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc94_3.6: %Destroy.type = converted constants.%i32, %Destroy.facet.loc94_3.6 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc94_3.3: init %empty_tuple.type = call %SelfDestruct.specific_fn.11(%v.var)
@@ -1953,21 +1884,21 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %specific_fn.loc104_30.4: <specific function> = specific_function %impl.elem3, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc103_56.1: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call: init %MyResult.0b0 to %.loc103_56.1 = call %specific_fn.loc104_30.4(%.loc104_30.11)
-// CHECK:STDOUT:   %Destroy.facet.loc104_30.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc104_30.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc104_30.13: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc104_30.1 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc104_30.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc104_30.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc104_30.14: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc104_30.2 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc104_30.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc104_30.2)
-// CHECK:STDOUT:   %Destroy.facet.loc104_29.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc104_29.1: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc104_29.4: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc104_29.1 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc104_29.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc104_29.2: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc104_29.5: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc104_29.2 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc104_29.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc104_29.2)
-// CHECK:STDOUT:   %Destroy.facet.loc104_3.1: %Destroy.type = facet_value bool, (constants.%DestroyImpl.impl_witness.778, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.e68]
+// CHECK:STDOUT:   %Destroy.facet.loc104_3.1: %Destroy.type = facet_value bool, (constants.%DestroyImpl.impl_witness.778, constants.%custom_witness.b80ef6.12) [concrete = constants.%Destroy.facet.e68]
 // CHECK:STDOUT:   %.loc104_3.1: %Destroy.type = converted bool, %Destroy.facet.loc104_3.1 [concrete = constants.%Destroy.facet.e68]
-// CHECK:STDOUT:   %Destroy.facet.loc104_3.2: %Destroy.type = facet_value bool, (constants.%DestroyImpl.impl_witness.778, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.e68]
+// CHECK:STDOUT:   %Destroy.facet.loc104_3.2: %Destroy.type = facet_value bool, (constants.%DestroyImpl.impl_witness.778, constants.%custom_witness.b80ef6.12) [concrete = constants.%Destroy.facet.e68]
 // CHECK:STDOUT:   %.loc104_3.2: %Destroy.type = converted bool, %Destroy.facet.loc104_3.2 [concrete = constants.%Destroy.facet.e68]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc104_3.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%v.var)
@@ -1998,15 +1929,15 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call: init bool = call %bound_method.loc104_32.3(%.loc104_30.17, %.loc104_34.2)
 // CHECK:STDOUT:   %.loc104_19.1: bool = value_of_initializer %Int.as.OrderedWith.impl.Greater.call
 // CHECK:STDOUT:   %.loc104_19.2: bool = converted %Int.as.OrderedWith.impl.Greater.call, %.loc104_19.1
-// CHECK:STDOUT:   %Destroy.facet.loc104_30.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc104_30.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc104_30.18: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc104_30.3 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc104_30.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc104_30.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc104_30.19: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc104_30.4 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc104_30.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%.loc104_30.2)
-// CHECK:STDOUT:   %Destroy.facet.loc104_29.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc104_29.3: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc104_29.6: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc104_29.3 [concrete = constants.%Destroy.facet.069]
-// CHECK:STDOUT:   %Destroy.facet.loc104_29.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.069]
+// CHECK:STDOUT:   %Destroy.facet.loc104_29.4: %Destroy.type = facet_value constants.%MyResult.0b0, (constants.%DestroyImpl.impl_witness.49d, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   %.loc104_29.7: %Destroy.type = converted constants.%MyResult.0b0, %Destroy.facet.loc104_29.4 [concrete = constants.%Destroy.facet.069]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc104_29.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.5(%.loc104_29.2)
@@ -2061,9 +1992,9 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %MyResult.Success.specific_fn: <specific function> = specific_function %Success.ref, @MyResult.Success(constants.%i32, constants.%i32) [concrete = constants.%MyResult.Success.specific_fn]
 // CHECK:STDOUT:   %.loc103_56.2: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.Success.call: init %MyResult.0b0 to %.loc103_56.2 = call %MyResult.Success.specific_fn(%.loc105_37)
-// CHECK:STDOUT:   %Destroy.facet.loc104_3.3: %Destroy.type = facet_value bool, (constants.%DestroyImpl.impl_witness.778, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.e68]
+// CHECK:STDOUT:   %Destroy.facet.loc104_3.3: %Destroy.type = facet_value bool, (constants.%DestroyImpl.impl_witness.778, constants.%custom_witness.b80ef6.12) [concrete = constants.%Destroy.facet.e68]
 // CHECK:STDOUT:   %.loc104_3.3: %Destroy.type = converted bool, %Destroy.facet.loc104_3.3 [concrete = constants.%Destroy.facet.e68]
-// CHECK:STDOUT:   %Destroy.facet.loc104_3.4: %Destroy.type = facet_value bool, (constants.%DestroyImpl.impl_witness.778, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.e68]
+// CHECK:STDOUT:   %Destroy.facet.loc104_3.4: %Destroy.type = facet_value bool, (constants.%DestroyImpl.impl_witness.778, constants.%custom_witness.b80ef6.12) [concrete = constants.%Destroy.facet.e68]
 // CHECK:STDOUT:   %.loc104_3.4: %Destroy.type = converted bool, %Destroy.facet.loc104_3.4 [concrete = constants.%Destroy.facet.e68]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc104_3.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.6(%v.var)
@@ -2086,7 +2017,7 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
 // CHECK:STDOUT:   %MyResult.Success.type.375: type = fn_type @MyResult.Success, @MyResult(%T.67d, %E) [symbolic]
 // CHECK:STDOUT:   %MyResult.Success.d8d: %MyResult.Success.type.375 = struct_value () [symbolic]
-// CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
+// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.2a3: type = facet_type <@ImplicitAs, @ImplicitAs(%u1)> [concrete]
 // CHECK:STDOUT:   %To.fe9: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.be5: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.bd8(%To.fe9) [symbolic]
@@ -2135,8 +2066,10 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %Both.type: type = fn_type @Both [concrete]
 // CHECK:STDOUT:   %Both: %Both.type = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
 // CHECK:STDOUT:   %pattern_type.c0e: type = pattern_type %i64 [concrete]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %tuple.type.27c: type = tuple_type (%i64) [concrete]
 // CHECK:STDOUT:   %MyResult.Success.type.b18: type = fn_type @MyResult.Success, @MyResult(%i64, %i32) [concrete]
 // CHECK:STDOUT:   %MyResult.Success.866: %MyResult.Success.type.b18 = struct_value () [concrete]
@@ -2167,30 +2100,18 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.1: type = fn_type @SubobjectDestroy.WithSelf.Op.loc39_17.1 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.1: %SubobjectDestroy.WithSelf.Op.type.6870fd.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.1), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc39_17.2 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.49a: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.077: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.49a) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.c2b: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80ef6.2) [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.4: type = fn_type @SubobjectDestroy.WithSelf.Op.loc39_17.4 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.4: %SubobjectDestroy.WithSelf.Op.type.6870fd.4 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.4: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.4), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.329: %SubobjectDestroy.type = facet_value %.fbf, (%custom_witness.b80ef6.4) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.d40: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.329) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.eb0: %Destroy.type = facet_value %.fbf, (%DestroyImpl.impl_witness.d40, %custom_witness.b80ef6.4) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.b66: %SubobjectDestroy.type = facet_value %u1, (%custom_witness.b80ef6.1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.1e5: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b66) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.e08: %Destroy.type = facet_value %u1, (%DestroyImpl.impl_witness.1e5, %custom_witness.b80ef6.1) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.6: type = fn_type @SubobjectDestroy.WithSelf.Op.loc39_17.6 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.6: %SubobjectDestroy.WithSelf.Op.type.6870fd.6 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.6: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.6), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.929: %SubobjectDestroy.type = facet_value %ControlFlow.dfc, (%custom_witness.b80ef6.6) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.49a: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.4) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.077: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.49a) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.8: type = fn_type @SubobjectDestroy.WithSelf.Op.loc39_17.8 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.8: %SubobjectDestroy.WithSelf.Op.type.6870fd.8 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.8: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.8), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.929: %SubobjectDestroy.type = facet_value %ControlFlow.dfc, (%custom_witness.b80ef6.8) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.f67: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.929) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.7c5: %Destroy.type = facet_value %ControlFlow.dfc, (%DestroyImpl.impl_witness.f67, %custom_witness.b80ef6.6) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.7c5: %Destroy.type = facet_value %ControlFlow.dfc, (%DestroyImpl.impl_witness.f67, %custom_witness.b80ef6.8) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.c2b: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80ef6.4) [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.3c1: %Int.as.Copy.impl.Op.type.a1d = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
@@ -2207,24 +2128,18 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %MyResult.as.Try.impl.Branch.specific_fn.d5b: <specific function> = specific_function %MyResult.as.Try.impl.Branch.aba, @MyResult.as.Try.impl.Branch(%i64, %i32) [concrete]
 // CHECK:STDOUT:   %.54e: type = custom_layout_type {size=8, align=8, .Continue@0: %tuple.type.27c, .Break@0: %tuple.type.294} [concrete]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.1d8: type = struct_type {.discriminant: %u1, .payload: %.54e} [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.7: type = fn_type @SubobjectDestroy.WithSelf.Op.loc40_17.1 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.7: %SubobjectDestroy.WithSelf.Op.type.6870fd.7 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.7: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.7), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.0fbb: %SubobjectDestroy.type = facet_value %i64, (%custom_witness.b80ef6.7) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.10: type = fn_type @SubobjectDestroy.WithSelf.Op.loc40_17.2 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.10: %SubobjectDestroy.WithSelf.Op.type.6870fd.10 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.10: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.10), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.0fbb: %SubobjectDestroy.type = facet_value %i64, (%custom_witness.b80ef6.10) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.92e: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.0fbb) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.7f9: %Destroy.type = facet_value %i64, (%DestroyImpl.impl_witness.92e, %custom_witness.b80ef6.7) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.9: type = fn_type @SubobjectDestroy.WithSelf.Op.loc40_17.3 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.9: %SubobjectDestroy.WithSelf.Op.type.6870fd.9 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.9: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.9), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.5a4: %SubobjectDestroy.type = facet_value %.54e, (%custom_witness.b80ef6.9) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.3bf: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.5a4) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.77a: %Destroy.type = facet_value %.54e, (%DestroyImpl.impl_witness.3bf, %custom_witness.b80ef6.9) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.11: type = fn_type @SubobjectDestroy.WithSelf.Op.loc40_17.5 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.11: %SubobjectDestroy.WithSelf.Op.type.6870fd.11 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.11: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.11), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.e4a: %SubobjectDestroy.type = facet_value %ControlFlow.4c2, (%custom_witness.b80ef6.11) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.14: type = fn_type @SubobjectDestroy.WithSelf.Op.loc40_17.6 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.14: %SubobjectDestroy.WithSelf.Op.type.6870fd.14 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.14: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.14), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.e4a: %SubobjectDestroy.type = facet_value %ControlFlow.4c2, (%custom_witness.b80ef6.14) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.a51: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.e4a) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.193: %Destroy.type = facet_value %ControlFlow.4c2, (%DestroyImpl.impl_witness.a51, %custom_witness.b80ef6.11) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.193: %Destroy.type = facet_value %ControlFlow.4c2, (%DestroyImpl.impl_witness.a51, %custom_witness.b80ef6.14) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.7f9: %Destroy.type = facet_value %i64, (%DestroyImpl.impl_witness.92e, %custom_witness.b80ef6.10) [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.ecc: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_64) [concrete]
 // CHECK:STDOUT:   %Copy.facet.85f: %Copy.type = facet_value %i64, (%Copy.impl_witness.ecc) [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.bb9: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.85f) [concrete]
@@ -2357,15 +2272,15 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %specific_fn.loc39_17.4: <specific function> = specific_function %impl.elem3.loc39, @MyResult.as.Try.impl.FromBreak(constants.%i64, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc38_75.1: ref %MyResult.98d = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call.loc39: init %MyResult.98d to %.loc38_75.1 = call %specific_fn.loc39_17.4(%.loc39_17.11)
-// CHECK:STDOUT:   %Destroy.facet.loc39_17.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc39_17.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc39_17.13: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc39_17.1 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc39_17.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc39_17.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc39_17.14: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc39_17.2 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc39_17.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc39_17.2)
-// CHECK:STDOUT:   %Destroy.facet.loc39_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc39_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc39_3.1: %Destroy.type = converted constants.%i32, %Destroy.facet.loc39_3.1 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc39_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc39_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc39_3.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc39_3.2 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc39_3.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%x.var)
@@ -2427,27 +2342,27 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %specific_fn.loc40_17.4: <specific function> = specific_function %impl.elem3.loc40, @MyResult.as.Try.impl.FromBreak(constants.%i64, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc38_75.2: ref %MyResult.98d = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call.loc40: init %MyResult.98d to %.loc38_75.2 = call %specific_fn.loc40_17.4(%.loc40_17.11)
-// CHECK:STDOUT:   %Destroy.facet.loc40_17.1: %Destroy.type = facet_value constants.%ControlFlow.4c2, (constants.%DestroyImpl.impl_witness.a51, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.193]
+// CHECK:STDOUT:   %Destroy.facet.loc40_17.1: %Destroy.type = facet_value constants.%ControlFlow.4c2, (constants.%DestroyImpl.impl_witness.a51, constants.%custom_witness.b80ef6.14) [concrete = constants.%Destroy.facet.193]
 // CHECK:STDOUT:   %.loc40_17.13: %Destroy.type = converted constants.%ControlFlow.4c2, %Destroy.facet.loc40_17.1 [concrete = constants.%Destroy.facet.193]
-// CHECK:STDOUT:   %Destroy.facet.loc40_17.2: %Destroy.type = facet_value constants.%ControlFlow.4c2, (constants.%DestroyImpl.impl_witness.a51, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.193]
+// CHECK:STDOUT:   %Destroy.facet.loc40_17.2: %Destroy.type = facet_value constants.%ControlFlow.4c2, (constants.%DestroyImpl.impl_witness.a51, constants.%custom_witness.b80ef6.14) [concrete = constants.%Destroy.facet.193]
 // CHECK:STDOUT:   %.loc40_17.14: %Destroy.type = converted constants.%ControlFlow.4c2, %Destroy.facet.loc40_17.2 [concrete = constants.%Destroy.facet.193]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc40_17.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%.loc40_17.2)
-// CHECK:STDOUT:   %Destroy.facet.loc40_3.1: %Destroy.type = facet_value constants.%i64, (constants.%DestroyImpl.impl_witness.92e, constants.%custom_witness.b80ef6.7) [concrete = constants.%Destroy.facet.7f9]
+// CHECK:STDOUT:   %Destroy.facet.loc40_3.1: %Destroy.type = facet_value constants.%i64, (constants.%DestroyImpl.impl_witness.92e, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.7f9]
 // CHECK:STDOUT:   %.loc40_3.1: %Destroy.type = converted constants.%i64, %Destroy.facet.loc40_3.1 [concrete = constants.%Destroy.facet.7f9]
-// CHECK:STDOUT:   %Destroy.facet.loc40_3.2: %Destroy.type = facet_value constants.%i64, (constants.%DestroyImpl.impl_witness.92e, constants.%custom_witness.b80ef6.7) [concrete = constants.%Destroy.facet.7f9]
+// CHECK:STDOUT:   %Destroy.facet.loc40_3.2: %Destroy.type = facet_value constants.%i64, (constants.%DestroyImpl.impl_witness.92e, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.7f9]
 // CHECK:STDOUT:   %.loc40_3.2: %Destroy.type = converted constants.%i64, %Destroy.facet.loc40_3.2 [concrete = constants.%Destroy.facet.7f9]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc40_3.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%y.var)
-// CHECK:STDOUT:   %Destroy.facet.loc39_17.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc39_17.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc39_17.18: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc39_17.3 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc39_17.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc39_17.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc39_17.19: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc39_17.4 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc39_17.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.5(%.loc39_17.2)
-// CHECK:STDOUT:   %Destroy.facet.loc39_3.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc39_3.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc39_3.3: %Destroy.type = converted constants.%i32, %Destroy.facet.loc39_3.3 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc39_3.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc39_3.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc39_3.4: %Destroy.type = converted constants.%i32, %Destroy.facet.loc39_3.4 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc39_3.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.6(%x.var)
@@ -2498,122 +2413,60 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %.loc41_39.1: %i64 = value_of_initializer %Int.as.AddWith.impl.Op.call
 // CHECK:STDOUT:   %.loc41_39.2: %i64 = converted %Int.as.AddWith.impl.Op.call, %.loc41_39.1
 // CHECK:STDOUT:   %MyResult.Success.call: init %MyResult.98d to %.loc38_75.3 = call %MyResult.Success.specific_fn(%.loc41_39.2)
-// CHECK:STDOUT:   %Destroy.facet.loc40_17.3: %Destroy.type = facet_value constants.%ControlFlow.4c2, (constants.%DestroyImpl.impl_witness.a51, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.193]
+// CHECK:STDOUT:   %Destroy.facet.loc40_17.3: %Destroy.type = facet_value constants.%ControlFlow.4c2, (constants.%DestroyImpl.impl_witness.a51, constants.%custom_witness.b80ef6.14) [concrete = constants.%Destroy.facet.193]
 // CHECK:STDOUT:   %.loc40_17.18: %Destroy.type = converted constants.%ControlFlow.4c2, %Destroy.facet.loc40_17.3 [concrete = constants.%Destroy.facet.193]
-// CHECK:STDOUT:   %Destroy.facet.loc40_17.4: %Destroy.type = facet_value constants.%ControlFlow.4c2, (constants.%DestroyImpl.impl_witness.a51, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.193]
+// CHECK:STDOUT:   %Destroy.facet.loc40_17.4: %Destroy.type = facet_value constants.%ControlFlow.4c2, (constants.%DestroyImpl.impl_witness.a51, constants.%custom_witness.b80ef6.14) [concrete = constants.%Destroy.facet.193]
 // CHECK:STDOUT:   %.loc40_17.19: %Destroy.type = converted constants.%ControlFlow.4c2, %Destroy.facet.loc40_17.4 [concrete = constants.%Destroy.facet.193]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc40_17.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.7(%.loc40_17.2)
-// CHECK:STDOUT:   %Destroy.facet.loc40_3.3: %Destroy.type = facet_value constants.%i64, (constants.%DestroyImpl.impl_witness.92e, constants.%custom_witness.b80ef6.7) [concrete = constants.%Destroy.facet.7f9]
+// CHECK:STDOUT:   %Destroy.facet.loc40_3.3: %Destroy.type = facet_value constants.%i64, (constants.%DestroyImpl.impl_witness.92e, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.7f9]
 // CHECK:STDOUT:   %.loc40_3.3: %Destroy.type = converted constants.%i64, %Destroy.facet.loc40_3.3 [concrete = constants.%Destroy.facet.7f9]
-// CHECK:STDOUT:   %Destroy.facet.loc40_3.4: %Destroy.type = facet_value constants.%i64, (constants.%DestroyImpl.impl_witness.92e, constants.%custom_witness.b80ef6.7) [concrete = constants.%Destroy.facet.7f9]
+// CHECK:STDOUT:   %Destroy.facet.loc40_3.4: %Destroy.type = facet_value constants.%i64, (constants.%DestroyImpl.impl_witness.92e, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.7f9]
 // CHECK:STDOUT:   %.loc40_3.4: %Destroy.type = converted constants.%i64, %Destroy.facet.loc40_3.4 [concrete = constants.%Destroy.facet.7f9]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc40_3.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.8(%y.var)
-// CHECK:STDOUT:   %Destroy.facet.loc39_17.5: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc39_17.5: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc39_17.20: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc39_17.5 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc39_17.6: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc39_17.6: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc39_17.21: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc39_17.6 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc39_17.3: init %empty_tuple.type = call %SelfDestruct.specific_fn.9(%.loc39_17.2)
-// CHECK:STDOUT:   %Destroy.facet.loc39_3.5: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc39_3.5: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc39_3.5: %Destroy.type = converted constants.%i32, %Destroy.facet.loc39_3.5 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc39_3.6: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc39_3.6: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc39_3.6: %Destroy.type = converted constants.%i32, %Destroy.facet.loc39_3.6 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc39_3.3: init %empty_tuple.type = call %SelfDestruct.specific_fn.10(%x.var)
 // CHECK:STDOUT:   return %MyResult.Success.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.1(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.1(%self.param: ref %u1.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.2(%self.param: ref %u1) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.3(%self.param: ref %tuple.type.294) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:   %tuple.elem0: ref %i32 = tuple_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc39_17.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %.loc39_17.1: %Destroy.type = converted constants.%i32, %Destroy.facet.loc39_17.1 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc39_17.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %.loc39_17.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc39_17.2 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%tuple.elem0)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.3(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.4(%self.param: ref %.fbf) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.4(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.5(%self.param: ref %struct_type.discriminant.payload.e33) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc39_17.1: ref %.fbf = struct_access %self.param, element1
-// CHECK:STDOUT:   %Destroy.facet.loc39_17.1: %Destroy.type = facet_value constants.%.fbf, (constants.%DestroyImpl.impl_witness.d40, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.eb0]
-// CHECK:STDOUT:   %.loc39_17.2: %Destroy.type = converted constants.%.fbf, %Destroy.facet.loc39_17.1 [concrete = constants.%Destroy.facet.eb0]
-// CHECK:STDOUT:   %Destroy.facet.loc39_17.2: %Destroy.type = facet_value constants.%.fbf, (constants.%DestroyImpl.impl_witness.d40, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.eb0]
-// CHECK:STDOUT:   %.loc39_17.3: %Destroy.type = converted constants.%.fbf, %Destroy.facet.loc39_17.2 [concrete = constants.%Destroy.facet.eb0]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc39_17.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc39_17.1)
-// CHECK:STDOUT:   %.loc39_17.4: ref %u1 = struct_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc39_17.3: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc39_17.5: %Destroy.type = converted constants.%u1, %Destroy.facet.loc39_17.3 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %Destroy.facet.loc39_17.4: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc39_17.6: %Destroy.type = converted constants.%u1, %Destroy.facet.loc39_17.4 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc39_17.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc39_17.4)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.5(%self.param: ref %tuple.type.294) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.6(%self.param: ref %ControlFlow.dfc) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.6(%self.param: ref %.fbf) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.1(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.7(%self.param: ref %struct_type.discriminant.payload.e33) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.2(%self.param: ref %tuple.type.27c) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:   %tuple.elem0: ref %i64 = tuple_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc40_17.1: %Destroy.type = facet_value constants.%i64, (constants.%DestroyImpl.impl_witness.92e, constants.%custom_witness.b80ef6.7) [concrete = constants.%Destroy.facet.7f9]
-// CHECK:STDOUT:   %.loc40_17.1: %Destroy.type = converted constants.%i64, %Destroy.facet.loc40_17.1 [concrete = constants.%Destroy.facet.7f9]
-// CHECK:STDOUT:   %Destroy.facet.loc40_17.2: %Destroy.type = facet_value constants.%i64, (constants.%DestroyImpl.impl_witness.92e, constants.%custom_witness.b80ef6.7) [concrete = constants.%Destroy.facet.7f9]
-// CHECK:STDOUT:   %.loc40_17.2: %Destroy.type = converted constants.%i64, %Destroy.facet.loc40_17.2 [concrete = constants.%Destroy.facet.7f9]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%tuple.elem0)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.8(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.3(%self.param: ref %.54e) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.1(%self.param: ref %i64.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.4(%self.param: ref %struct_type.discriminant.payload.1d8) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc40_17.1: ref %.54e = struct_access %self.param, element1
-// CHECK:STDOUT:   %Destroy.facet.loc40_17.1: %Destroy.type = facet_value constants.%.54e, (constants.%DestroyImpl.impl_witness.3bf, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.77a]
-// CHECK:STDOUT:   %.loc40_17.2: %Destroy.type = converted constants.%.54e, %Destroy.facet.loc40_17.1 [concrete = constants.%Destroy.facet.77a]
-// CHECK:STDOUT:   %Destroy.facet.loc40_17.2: %Destroy.type = facet_value constants.%.54e, (constants.%DestroyImpl.impl_witness.3bf, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.77a]
-// CHECK:STDOUT:   %.loc40_17.3: %Destroy.type = converted constants.%.54e, %Destroy.facet.loc40_17.2 [concrete = constants.%Destroy.facet.77a]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc40_17.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc40_17.1)
-// CHECK:STDOUT:   %.loc40_17.4: ref %u1 = struct_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc40_17.3: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc40_17.5: %Destroy.type = converted constants.%u1, %Destroy.facet.loc40_17.3 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %Destroy.facet.loc40_17.4: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc40_17.6: %Destroy.type = converted constants.%u1, %Destroy.facet.loc40_17.4 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc40_17.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc40_17.4)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.2(%self.param: ref %i64) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.5(%self.param: ref %ControlFlow.4c2) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.3(%self.param: ref %tuple.type.27c) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.4(%self.param: ref %.54e) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.5(%self.param: ref %struct_type.discriminant.payload.1d8) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.6(%self.param: ref %ControlFlow.4c2) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- repeat.carbon = $repeat
 // CHECK:STDOUT:
@@ -2624,6 +2477,7 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %Outer: type = class_type @Outer [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.228: <witness> = impl_witness @Outer.as.Copy.impl.%Copy.impl_witness_table [concrete]
@@ -2638,6 +2492,7 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %Try.type: type = facet_type <@Try> [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
+// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %int_1.5c2: %u1 = int_value 1 [concrete]
 // CHECK:STDOUT:   %Try.impl_witness.f65: <witness> = impl_witness @Inner.as.Try.impl.%Try.impl_witness_table [concrete]
 // CHECK:STDOUT:   %ControlFlow.dfc: type = class_type @ControlFlow, @ControlFlow(%i32, %i32) [concrete]
@@ -2649,7 +2504,6 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
 // CHECK:STDOUT:   %.fbf: type = custom_layout_type {size=4, align=4, .Continue@0: %tuple.type.294, .Break@0: %tuple.type.294} [concrete]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.e33: type = struct_type {.discriminant: %u1, .payload: %.fbf} [concrete]
-// CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %M: Core.IntLiteral = symbolic_binding M, 1 [symbolic]
 // CHECK:STDOUT:   %To.fe9: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Try.impl_witness.edf: <witness> = impl_witness @Outer.as.Try.impl.%Try.impl_witness_table [concrete]
@@ -2702,49 +2556,25 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.1: type = fn_type @SubobjectDestroy.WithSelf.Op.loc47_17.1 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.1: %SubobjectDestroy.WithSelf.Op.type.6870fd.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.1), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc47_17.2 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.3: type = fn_type @SubobjectDestroy.WithSelf.Op.loc47_17.3 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.3: %SubobjectDestroy.WithSelf.Op.type.6870fd.3 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.3: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.3), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.3c6: %SubobjectDestroy.type = facet_value %Inner, (%custom_witness.b80ef6.3) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.1c7: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.3c6) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.f1a: %Destroy.type = facet_value %Inner, (%DestroyImpl.impl_witness.1c7, %custom_witness.b80ef6.3) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.49a: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.2) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.4: type = fn_type @SubobjectDestroy.WithSelf.Op.loc47_17.4 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.4: %SubobjectDestroy.WithSelf.Op.type.6870fd.4 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.4: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.4), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.49a: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.4) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.077: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.49a) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.c2b: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80ef6.2) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.6: type = fn_type @SubobjectDestroy.WithSelf.Op.loc47_17.6 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.6: %SubobjectDestroy.WithSelf.Op.type.6870fd.6 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.6: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.6), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f3b: %SubobjectDestroy.type = facet_value %.17c, (%custom_witness.b80ef6.6) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.231: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f3b) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.e24: %Destroy.type = facet_value %.17c, (%DestroyImpl.impl_witness.231, %custom_witness.b80ef6.6) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.b66: %SubobjectDestroy.type = facet_value %u1, (%custom_witness.b80ef6.1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.1e5: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b66) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.e08: %Destroy.type = facet_value %u1, (%DestroyImpl.impl_witness.1e5, %custom_witness.b80ef6.1) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.8: type = fn_type @SubobjectDestroy.WithSelf.Op.loc47_17.8 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.8: %SubobjectDestroy.WithSelf.Op.type.6870fd.8 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.8: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.8), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.52d: %SubobjectDestroy.type = facet_value %ControlFlow.9df, (%custom_witness.b80ef6.8) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.10: type = fn_type @SubobjectDestroy.WithSelf.Op.loc47_17.10 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.10: %SubobjectDestroy.WithSelf.Op.type.6870fd.10 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.10: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.10), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.52d: %SubobjectDestroy.type = facet_value %ControlFlow.9df, (%custom_witness.b80ef6.10) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.fef: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.52d) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.f6b: %Destroy.type = facet_value %ControlFlow.9df, (%DestroyImpl.impl_witness.fef, %custom_witness.b80ef6.8) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.f6b: %Destroy.type = facet_value %ControlFlow.9df, (%DestroyImpl.impl_witness.fef, %custom_witness.b80ef6.10) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.c2b: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80ef6.4) [concrete]
 // CHECK:STDOUT:   %.e61: type = fn_type_with_self_type %Try.WithSelf.Branch.type.29e, %Try.facet.5c9 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.9: type = fn_type @SubobjectDestroy.WithSelf.Op.loc47_18.1 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.9: %SubobjectDestroy.WithSelf.Op.type.6870fd.9 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.9: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.9), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.329: %SubobjectDestroy.type = facet_value %.fbf, (%custom_witness.b80ef6.9) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.d40: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.329) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.eb0: %Destroy.type = facet_value %.fbf, (%DestroyImpl.impl_witness.d40, %custom_witness.b80ef6.9) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.11: type = fn_type @SubobjectDestroy.WithSelf.Op.loc47_18.3 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.11: %SubobjectDestroy.WithSelf.Op.type.6870fd.11 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.11: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.11), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.929: %SubobjectDestroy.type = facet_value %ControlFlow.dfc, (%custom_witness.b80ef6.11) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.13: type = fn_type @SubobjectDestroy.WithSelf.Op.loc47_18.3 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.13: %SubobjectDestroy.WithSelf.Op.type.6870fd.13 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.13: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.13), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.929: %SubobjectDestroy.type = facet_value %ControlFlow.dfc, (%custom_witness.b80ef6.13) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.f67: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.929) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.7c5: %Destroy.type = facet_value %ControlFlow.dfc, (%DestroyImpl.impl_witness.f67, %custom_witness.b80ef6.11) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.7c5: %Destroy.type = facet_value %ControlFlow.dfc, (%DestroyImpl.impl_witness.f67, %custom_witness.b80ef6.13) [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.3c1: %Int.as.Copy.impl.Op.type.a1d = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
@@ -2822,15 +2652,15 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %.loc47_17.12: %Try.type = converted constants.%Outer, %Try.facet.loc47_17 [concrete = constants.%Try.facet.a46]
 // CHECK:STDOUT:   %impl.elem3.loc47_17: %.f86 = impl_witness_access constants.%Try.impl_witness.edf, element3 [concrete = constants.%Outer.as.Try.impl.FromBreak]
 // CHECK:STDOUT:   %Outer.as.Try.impl.FromBreak.call.loc47_17: init %Outer = call %impl.elem3.loc47_17(%.loc47_17.11)
-// CHECK:STDOUT:   %Destroy.facet.loc47_17.1: %Destroy.type = facet_value constants.%ControlFlow.9df, (constants.%DestroyImpl.impl_witness.fef, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.f6b]
+// CHECK:STDOUT:   %Destroy.facet.loc47_17.1: %Destroy.type = facet_value constants.%ControlFlow.9df, (constants.%DestroyImpl.impl_witness.fef, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.f6b]
 // CHECK:STDOUT:   %.loc47_17.13: %Destroy.type = converted constants.%ControlFlow.9df, %Destroy.facet.loc47_17.1 [concrete = constants.%Destroy.facet.f6b]
-// CHECK:STDOUT:   %Destroy.facet.loc47_17.2: %Destroy.type = facet_value constants.%ControlFlow.9df, (constants.%DestroyImpl.impl_witness.fef, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.f6b]
+// CHECK:STDOUT:   %Destroy.facet.loc47_17.2: %Destroy.type = facet_value constants.%ControlFlow.9df, (constants.%DestroyImpl.impl_witness.fef, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.f6b]
 // CHECK:STDOUT:   %.loc47_17.14: %Destroy.type = converted constants.%ControlFlow.9df, %Destroy.facet.loc47_17.2 [concrete = constants.%Destroy.facet.f6b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc47_17.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc47_17.2)
-// CHECK:STDOUT:   %Destroy.facet.loc47_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc47_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc47_3.1: %Destroy.type = converted constants.%i32, %Destroy.facet.loc47_3.1 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc47_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc47_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc47_3.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc47_3.2 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc47_3.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%v.var)
@@ -2874,21 +2704,21 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %.loc47_18.12: %Try.type = converted constants.%Outer, %Try.facet.loc47_18 [concrete = constants.%Try.facet.a46]
 // CHECK:STDOUT:   %impl.elem3.loc47_18: %.f86 = impl_witness_access constants.%Try.impl_witness.edf, element3 [concrete = constants.%Outer.as.Try.impl.FromBreak]
 // CHECK:STDOUT:   %Outer.as.Try.impl.FromBreak.call.loc47_18: init %Outer = call %impl.elem3.loc47_18(%.loc47_18.11)
-// CHECK:STDOUT:   %Destroy.facet.loc47_18.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc47_18.1: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.13) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc47_18.13: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc47_18.1 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc47_18.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc47_18.2: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.13) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc47_18.14: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc47_18.2 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc47_18.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%.loc47_18.2)
-// CHECK:STDOUT:   %Destroy.facet.loc47_17.3: %Destroy.type = facet_value constants.%ControlFlow.9df, (constants.%DestroyImpl.impl_witness.fef, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.f6b]
+// CHECK:STDOUT:   %Destroy.facet.loc47_17.3: %Destroy.type = facet_value constants.%ControlFlow.9df, (constants.%DestroyImpl.impl_witness.fef, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.f6b]
 // CHECK:STDOUT:   %.loc47_17.18: %Destroy.type = converted constants.%ControlFlow.9df, %Destroy.facet.loc47_17.3 [concrete = constants.%Destroy.facet.f6b]
-// CHECK:STDOUT:   %Destroy.facet.loc47_17.4: %Destroy.type = facet_value constants.%ControlFlow.9df, (constants.%DestroyImpl.impl_witness.fef, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.f6b]
+// CHECK:STDOUT:   %Destroy.facet.loc47_17.4: %Destroy.type = facet_value constants.%ControlFlow.9df, (constants.%DestroyImpl.impl_witness.fef, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.f6b]
 // CHECK:STDOUT:   %.loc47_17.19: %Destroy.type = converted constants.%ControlFlow.9df, %Destroy.facet.loc47_17.4 [concrete = constants.%Destroy.facet.f6b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc47_17.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%.loc47_17.2)
-// CHECK:STDOUT:   %Destroy.facet.loc47_3.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc47_3.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc47_3.3: %Destroy.type = converted constants.%i32, %Destroy.facet.loc47_3.3 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc47_3.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc47_3.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc47_3.4: %Destroy.type = converted constants.%i32, %Destroy.facet.loc47_3.4 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc47_3.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.5(%v.var)
@@ -2919,116 +2749,52 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %impl.elem0.loc48: %.3b4 = impl_witness_access constants.%Copy.impl_witness.228, element0 [concrete = constants.%Outer.as.Copy.impl.Op]
 // CHECK:STDOUT:   %bound_method.loc48: <bound method> = bound_method %.loc48_12.3, %impl.elem0.loc48
 // CHECK:STDOUT:   %Outer.as.Copy.impl.Op.call: init %Outer = call %bound_method.loc48(%.loc48_12.3)
-// CHECK:STDOUT:   %Destroy.facet.loc47_18.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc47_18.3: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.13) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc47_18.18: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc47_18.3 [concrete = constants.%Destroy.facet.7c5]
-// CHECK:STDOUT:   %Destroy.facet.loc47_18.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.7c5]
+// CHECK:STDOUT:   %Destroy.facet.loc47_18.4: %Destroy.type = facet_value constants.%ControlFlow.dfc, (constants.%DestroyImpl.impl_witness.f67, constants.%custom_witness.b80ef6.13) [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   %.loc47_18.19: %Destroy.type = converted constants.%ControlFlow.dfc, %Destroy.facet.loc47_18.4 [concrete = constants.%Destroy.facet.7c5]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc47_18.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.6(%.loc47_18.2)
-// CHECK:STDOUT:   %Destroy.facet.loc47_17.5: %Destroy.type = facet_value constants.%ControlFlow.9df, (constants.%DestroyImpl.impl_witness.fef, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.f6b]
+// CHECK:STDOUT:   %Destroy.facet.loc47_17.5: %Destroy.type = facet_value constants.%ControlFlow.9df, (constants.%DestroyImpl.impl_witness.fef, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.f6b]
 // CHECK:STDOUT:   %.loc47_17.20: %Destroy.type = converted constants.%ControlFlow.9df, %Destroy.facet.loc47_17.5 [concrete = constants.%Destroy.facet.f6b]
-// CHECK:STDOUT:   %Destroy.facet.loc47_17.6: %Destroy.type = facet_value constants.%ControlFlow.9df, (constants.%DestroyImpl.impl_witness.fef, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.f6b]
+// CHECK:STDOUT:   %Destroy.facet.loc47_17.6: %Destroy.type = facet_value constants.%ControlFlow.9df, (constants.%DestroyImpl.impl_witness.fef, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.f6b]
 // CHECK:STDOUT:   %.loc47_17.21: %Destroy.type = converted constants.%ControlFlow.9df, %Destroy.facet.loc47_17.6 [concrete = constants.%Destroy.facet.f6b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc47_17.3: init %empty_tuple.type = call %SelfDestruct.specific_fn.7(%.loc47_17.2)
-// CHECK:STDOUT:   %Destroy.facet.loc47_3.5: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc47_3.5: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc47_3.5: %Destroy.type = converted constants.%i32, %Destroy.facet.loc47_3.5 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc47_3.6: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc47_3.6: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc47_3.6: %Destroy.type = converted constants.%i32, %Destroy.facet.loc47_3.6 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc47_3.3: init %empty_tuple.type = call %SelfDestruct.specific_fn.8(%v.var)
 // CHECK:STDOUT:   return %Outer.as.Copy.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.1(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.1(%self.param: ref %u1.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.2(%self.param: ref %u1) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.3(%self.param: ref %Inner) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.3(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.4(%self.param: ref %tuple.type.c08) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:   %tuple.elem0: ref %Inner = tuple_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc47_17.1: %Destroy.type = facet_value constants.%Inner, (constants.%DestroyImpl.impl_witness.1c7, constants.%custom_witness.b80ef6.3) [concrete = constants.%Destroy.facet.f1a]
-// CHECK:STDOUT:   %.loc47_17.1: %Destroy.type = converted constants.%Inner, %Destroy.facet.loc47_17.1 [concrete = constants.%Destroy.facet.f1a]
-// CHECK:STDOUT:   %Destroy.facet.loc47_17.2: %Destroy.type = facet_value constants.%Inner, (constants.%DestroyImpl.impl_witness.1c7, constants.%custom_witness.b80ef6.3) [concrete = constants.%Destroy.facet.f1a]
-// CHECK:STDOUT:   %.loc47_17.2: %Destroy.type = converted constants.%Inner, %Destroy.facet.loc47_17.2 [concrete = constants.%Destroy.facet.f1a]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%tuple.elem0)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.4(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.5(%self.param: ref %tuple.type.294) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:   %tuple.elem0: ref %i32 = tuple_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc47_17.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %.loc47_17.1: %Destroy.type = converted constants.%i32, %Destroy.facet.loc47_17.1 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc47_17.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %.loc47_17.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc47_17.2 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%tuple.elem0)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.5(%self.param: ref %Inner) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.6(%self.param: ref %.17c) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.6(%self.param: ref %tuple.type.c08) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.7(%self.param: ref %struct_type.discriminant.payload.81f) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc47_17.1: ref %.17c = struct_access %self.param, element1
-// CHECK:STDOUT:   %Destroy.facet.loc47_17.1: %Destroy.type = facet_value constants.%.17c, (constants.%DestroyImpl.impl_witness.231, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.e24]
-// CHECK:STDOUT:   %.loc47_17.2: %Destroy.type = converted constants.%.17c, %Destroy.facet.loc47_17.1 [concrete = constants.%Destroy.facet.e24]
-// CHECK:STDOUT:   %Destroy.facet.loc47_17.2: %Destroy.type = facet_value constants.%.17c, (constants.%DestroyImpl.impl_witness.231, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.e24]
-// CHECK:STDOUT:   %.loc47_17.3: %Destroy.type = converted constants.%.17c, %Destroy.facet.loc47_17.2 [concrete = constants.%Destroy.facet.e24]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc47_17.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc47_17.1)
-// CHECK:STDOUT:   %.loc47_17.4: ref %u1 = struct_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc47_17.3: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc47_17.5: %Destroy.type = converted constants.%u1, %Destroy.facet.loc47_17.3 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %Destroy.facet.loc47_17.4: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc47_17.6: %Destroy.type = converted constants.%u1, %Destroy.facet.loc47_17.4 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc47_17.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc47_17.4)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.7(%self.param: ref %tuple.type.294) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.8(%self.param: ref %ControlFlow.9df) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.8(%self.param: ref %.17c) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_18.1(%self.param: ref %.fbf) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.9(%self.param: ref %struct_type.discriminant.payload.81f) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_18.2(%self.param: ref %struct_type.discriminant.payload.e33) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc47_18.1: ref %.fbf = struct_access %self.param, element1
-// CHECK:STDOUT:   %Destroy.facet.loc47_18.1: %Destroy.type = facet_value constants.%.fbf, (constants.%DestroyImpl.impl_witness.d40, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.eb0]
-// CHECK:STDOUT:   %.loc47_18.2: %Destroy.type = converted constants.%.fbf, %Destroy.facet.loc47_18.1 [concrete = constants.%Destroy.facet.eb0]
-// CHECK:STDOUT:   %Destroy.facet.loc47_18.2: %Destroy.type = facet_value constants.%.fbf, (constants.%DestroyImpl.impl_witness.d40, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.eb0]
-// CHECK:STDOUT:   %.loc47_18.3: %Destroy.type = converted constants.%.fbf, %Destroy.facet.loc47_18.2 [concrete = constants.%Destroy.facet.eb0]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc47_18.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc47_18.1)
-// CHECK:STDOUT:   %.loc47_18.4: ref %u1 = struct_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc47_18.3: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc47_18.5: %Destroy.type = converted constants.%u1, %Destroy.facet.loc47_18.3 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %Destroy.facet.loc47_18.4: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc47_18.6: %Destroy.type = converted constants.%u1, %Destroy.facet.loc47_18.4 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc47_18.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc47_18.4)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.10(%self.param: ref %ControlFlow.9df) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_18.3(%self.param: ref %ControlFlow.dfc) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_18.1(%self.param: ref %.fbf) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_18.2(%self.param: ref %struct_type.discriminant.payload.e33) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_18.3(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- generic.carbon = $generic
 // CHECK:STDOUT:
@@ -3168,6 +2934,8 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.cd7: <witness> = lookup_impl_witness %ControlFlow.402, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.74f: <witness> = lookup_impl_witness %ControlFlow.402, @SubobjectDestroy [symbolic]
 // CHECK:STDOUT:   %Destroy.facet.8ad: %Destroy.type = facet_value %ControlFlow.402, (%DestroyImpl.lookup_impl_witness.cd7, %SubobjectDestroy.lookup_impl_witness.74f) [symbolic]
@@ -3270,6 +3038,8 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:     .EqWith = %Core.EqWith
 // CHECK:STDOUT:     .Int = %Core.Int
 // CHECK:STDOUT:     .SelfDestruct = %Core.SelfDestruct
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     .Copy = %Core.Copy
 // CHECK:STDOUT:     .Negate = %Core.Negate
 // CHECK:STDOUT:     import Core//prelude
@@ -3295,6 +3065,8 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/types/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT:   %Core.import_ref.547: @Try.WithSelf.%Try.WithSelf.FromBreak.type (%Try.WithSelf.FromBreak.type.c8a) = import_ref Core//prelude/try, loc{{\d+_\d+}}, loaded [symbolic = @Try.WithSelf.%Try.WithSelf.FromBreak (constants.%Try.WithSelf.FromBreak.e6e)]
 // CHECK:STDOUT:   %Core.SelfDestruct: %SelfDestruct.type = import_ref Core//prelude/destroy, SelfDestruct, loaded [concrete = constants.%SelfDestruct]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.6b6.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl.6b6 [concrete]
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/copy, Copy, loaded [concrete = constants.%Copy.type]
@@ -3968,7 +3740,7 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
 // CHECK:STDOUT:   %MyResult.Success.type.375: type = fn_type @MyResult.Success, @MyResult(%T.67d, %E) [symbolic]
 // CHECK:STDOUT:   %MyResult.Success.d8d: %MyResult.Success.type.375 = struct_value () [symbolic]
-// CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
+// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.2a3: type = facet_type <@ImplicitAs, @ImplicitAs(%u1)> [concrete]
 // CHECK:STDOUT:   %To.fe9: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.be5: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert.1, @Core.IntLiteral.as.ImplicitAs.impl.bd8(%To.fe9) [symbolic]
@@ -4001,6 +3773,7 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %ErrA: type = class_type @ErrA [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %ErrB: type = class_type @ErrB [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.4b1: type = facet_type <@ImplicitAs, @ImplicitAs(%ErrB)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.5b9: <witness> = impl_witness @ErrA.as.ImplicitAs.impl.%ImplicitAs.impl_witness_table [concrete]
@@ -4052,48 +3825,24 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.1: type = fn_type @SubobjectDestroy.WithSelf.Op.loc62_24.1 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.1: %SubobjectDestroy.WithSelf.Op.type.6870fd.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.1), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc62_24.2 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.49a: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.077: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.49a) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.c2b: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80ef6.2) [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.4: type = fn_type @SubobjectDestroy.WithSelf.Op.loc62_24.4 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.4: %SubobjectDestroy.WithSelf.Op.type.6870fd.4 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.4: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.4), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.017: %SubobjectDestroy.type = facet_value %ErrA, (%custom_witness.b80ef6.4) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.7d7: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.017) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.7cf: %Destroy.type = facet_value %ErrA, (%DestroyImpl.impl_witness.7d7, %custom_witness.b80ef6.4) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.6: type = fn_type @SubobjectDestroy.WithSelf.Op.loc62_24.6 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.6: %SubobjectDestroy.WithSelf.Op.type.6870fd.6 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.6: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.6), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.cee: %SubobjectDestroy.type = facet_value %.3a6, (%custom_witness.b80ef6.6) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.be0: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.cee) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.f33: %Destroy.type = facet_value %.3a6, (%DestroyImpl.impl_witness.be0, %custom_witness.b80ef6.6) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.b66: %SubobjectDestroy.type = facet_value %u1, (%custom_witness.b80ef6.1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.1e5: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b66) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.e08: %Destroy.type = facet_value %u1, (%DestroyImpl.impl_witness.1e5, %custom_witness.b80ef6.1) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.8: type = fn_type @SubobjectDestroy.WithSelf.Op.loc62_24.8 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.8: %SubobjectDestroy.WithSelf.Op.type.6870fd.8 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.8: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.8), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.001: %SubobjectDestroy.type = facet_value %ControlFlow.0ce, (%custom_witness.b80ef6.8) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.49a: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.4) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.077: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.49a) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.10: type = fn_type @SubobjectDestroy.WithSelf.Op.loc62_24.10 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.10: %SubobjectDestroy.WithSelf.Op.type.6870fd.10 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.10: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.10), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.001: %SubobjectDestroy.type = facet_value %ControlFlow.0ce, (%custom_witness.b80ef6.10) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.ff3: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.001) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.d14: %Destroy.type = facet_value %ControlFlow.0ce, (%DestroyImpl.impl_witness.ff3, %custom_witness.b80ef6.8) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.9: type = fn_type @SubobjectDestroy.WithSelf.Op.loc62_23.1 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.9: %SubobjectDestroy.WithSelf.Op.type.6870fd.9 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.9: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.9), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.cf2: %SubobjectDestroy.type = facet_value %.f8d, (%custom_witness.b80ef6.9) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.153: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.cf2) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.5be: %Destroy.type = facet_value %.f8d, (%DestroyImpl.impl_witness.153, %custom_witness.b80ef6.9) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.11: type = fn_type @SubobjectDestroy.WithSelf.Op.loc62_23.3 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.11: %SubobjectDestroy.WithSelf.Op.type.6870fd.11 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.11: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.11), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.66e: %SubobjectDestroy.type = facet_value %MyResult.762, (%custom_witness.b80ef6.11) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.d14: %Destroy.type = facet_value %ControlFlow.0ce, (%DestroyImpl.impl_witness.ff3, %custom_witness.b80ef6.10) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.13: type = fn_type @SubobjectDestroy.WithSelf.Op.loc62_23.3 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.13: %SubobjectDestroy.WithSelf.Op.type.6870fd.13 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.13: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.13), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.66e: %SubobjectDestroy.type = facet_value %MyResult.762, (%custom_witness.b80ef6.13) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.886: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.66e) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.cfd: %Destroy.type = facet_value %MyResult.762, (%DestroyImpl.impl_witness.886, %custom_witness.b80ef6.11) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.cfd: %Destroy.type = facet_value %MyResult.762, (%DestroyImpl.impl_witness.886, %custom_witness.b80ef6.13) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.c2b: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80ef6.4) [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.3c1: %Int.as.Copy.impl.Op.type.a1d = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
@@ -4197,21 +3946,21 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %.loc62_24.13: %ErrB = value_of_initializer %ErrA.as.ImplicitAs.impl.Convert.call
 // CHECK:STDOUT:   %.loc62_24.14: %ErrB = converted %.loc62_24.11, %.loc62_24.13
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call: init %MyResult.a91 to %.loc61_39.1 = call %specific_fn.loc62_24.4(%.loc62_24.14)
-// CHECK:STDOUT:   %Destroy.facet.loc62_24.1: %Destroy.type = facet_value constants.%ControlFlow.0ce, (constants.%DestroyImpl.impl_witness.ff3, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.d14]
+// CHECK:STDOUT:   %Destroy.facet.loc62_24.1: %Destroy.type = facet_value constants.%ControlFlow.0ce, (constants.%DestroyImpl.impl_witness.ff3, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.d14]
 // CHECK:STDOUT:   %.loc62_24.15: %Destroy.type = converted constants.%ControlFlow.0ce, %Destroy.facet.loc62_24.1 [concrete = constants.%Destroy.facet.d14]
-// CHECK:STDOUT:   %Destroy.facet.loc62_24.2: %Destroy.type = facet_value constants.%ControlFlow.0ce, (constants.%DestroyImpl.impl_witness.ff3, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.d14]
+// CHECK:STDOUT:   %Destroy.facet.loc62_24.2: %Destroy.type = facet_value constants.%ControlFlow.0ce, (constants.%DestroyImpl.impl_witness.ff3, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.d14]
 // CHECK:STDOUT:   %.loc62_24.16: %Destroy.type = converted constants.%ControlFlow.0ce, %Destroy.facet.loc62_24.2 [concrete = constants.%Destroy.facet.d14]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc62_24.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc62_24.2)
-// CHECK:STDOUT:   %Destroy.facet.loc62_23.1: %Destroy.type = facet_value constants.%MyResult.762, (constants.%DestroyImpl.impl_witness.886, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.cfd]
+// CHECK:STDOUT:   %Destroy.facet.loc62_23.1: %Destroy.type = facet_value constants.%MyResult.762, (constants.%DestroyImpl.impl_witness.886, constants.%custom_witness.b80ef6.13) [concrete = constants.%Destroy.facet.cfd]
 // CHECK:STDOUT:   %.loc62_23.4: %Destroy.type = converted constants.%MyResult.762, %Destroy.facet.loc62_23.1 [concrete = constants.%Destroy.facet.cfd]
-// CHECK:STDOUT:   %Destroy.facet.loc62_23.2: %Destroy.type = facet_value constants.%MyResult.762, (constants.%DestroyImpl.impl_witness.886, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.cfd]
+// CHECK:STDOUT:   %Destroy.facet.loc62_23.2: %Destroy.type = facet_value constants.%MyResult.762, (constants.%DestroyImpl.impl_witness.886, constants.%custom_witness.b80ef6.13) [concrete = constants.%Destroy.facet.cfd]
 // CHECK:STDOUT:   %.loc62_23.5: %Destroy.type = converted constants.%MyResult.762, %Destroy.facet.loc62_23.2 [concrete = constants.%Destroy.facet.cfd]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc62_23.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc62_23.2)
-// CHECK:STDOUT:   %Destroy.facet.loc62_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc62_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc62_3.1: %Destroy.type = converted constants.%i32, %Destroy.facet.loc62_3.1 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc62_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc62_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc62_3.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc62_3.2 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc62_3.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%v.var)
@@ -4245,116 +3994,52 @@ fn Passthrough(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %.loc61_39.2: ref %MyResult.a91 = splice_block %return.param {}
 // CHECK:STDOUT:   %.loc63_38: %i32 = acquire_value %v.ref
 // CHECK:STDOUT:   %MyResult.Success.call: init %MyResult.a91 to %.loc61_39.2 = call %MyResult.Success.specific_fn(%.loc63_38)
-// CHECK:STDOUT:   %Destroy.facet.loc62_24.3: %Destroy.type = facet_value constants.%ControlFlow.0ce, (constants.%DestroyImpl.impl_witness.ff3, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.d14]
+// CHECK:STDOUT:   %Destroy.facet.loc62_24.3: %Destroy.type = facet_value constants.%ControlFlow.0ce, (constants.%DestroyImpl.impl_witness.ff3, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.d14]
 // CHECK:STDOUT:   %.loc62_24.20: %Destroy.type = converted constants.%ControlFlow.0ce, %Destroy.facet.loc62_24.3 [concrete = constants.%Destroy.facet.d14]
-// CHECK:STDOUT:   %Destroy.facet.loc62_24.4: %Destroy.type = facet_value constants.%ControlFlow.0ce, (constants.%DestroyImpl.impl_witness.ff3, constants.%custom_witness.b80ef6.8) [concrete = constants.%Destroy.facet.d14]
+// CHECK:STDOUT:   %Destroy.facet.loc62_24.4: %Destroy.type = facet_value constants.%ControlFlow.0ce, (constants.%DestroyImpl.impl_witness.ff3, constants.%custom_witness.b80ef6.10) [concrete = constants.%Destroy.facet.d14]
 // CHECK:STDOUT:   %.loc62_24.21: %Destroy.type = converted constants.%ControlFlow.0ce, %Destroy.facet.loc62_24.4 [concrete = constants.%Destroy.facet.d14]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc62_24.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%.loc62_24.2)
-// CHECK:STDOUT:   %Destroy.facet.loc62_23.3: %Destroy.type = facet_value constants.%MyResult.762, (constants.%DestroyImpl.impl_witness.886, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.cfd]
+// CHECK:STDOUT:   %Destroy.facet.loc62_23.3: %Destroy.type = facet_value constants.%MyResult.762, (constants.%DestroyImpl.impl_witness.886, constants.%custom_witness.b80ef6.13) [concrete = constants.%Destroy.facet.cfd]
 // CHECK:STDOUT:   %.loc62_23.6: %Destroy.type = converted constants.%MyResult.762, %Destroy.facet.loc62_23.3 [concrete = constants.%Destroy.facet.cfd]
-// CHECK:STDOUT:   %Destroy.facet.loc62_23.4: %Destroy.type = facet_value constants.%MyResult.762, (constants.%DestroyImpl.impl_witness.886, constants.%custom_witness.b80ef6.11) [concrete = constants.%Destroy.facet.cfd]
+// CHECK:STDOUT:   %Destroy.facet.loc62_23.4: %Destroy.type = facet_value constants.%MyResult.762, (constants.%DestroyImpl.impl_witness.886, constants.%custom_witness.b80ef6.13) [concrete = constants.%Destroy.facet.cfd]
 // CHECK:STDOUT:   %.loc62_23.7: %Destroy.type = converted constants.%MyResult.762, %Destroy.facet.loc62_23.4 [concrete = constants.%Destroy.facet.cfd]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc62_23.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.5(%.loc62_23.2)
-// CHECK:STDOUT:   %Destroy.facet.loc62_3.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc62_3.3: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc62_3.3: %Destroy.type = converted constants.%i32, %Destroy.facet.loc62_3.3 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc62_3.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
+// CHECK:STDOUT:   %Destroy.facet.loc62_3.4: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   %.loc62_3.4: %Destroy.type = converted constants.%i32, %Destroy.facet.loc62_3.4 [concrete = constants.%Destroy.facet.c2b]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc62_3.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.6(%v.var)
 // CHECK:STDOUT:   return %MyResult.Success.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.1(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.1(%self.param: ref %u1.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.2(%self.param: ref %u1) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.3(%self.param: ref %tuple.type.294) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:   %tuple.elem0: ref %i32 = tuple_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc62_24.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %.loc62_24.1: %Destroy.type = converted constants.%i32, %Destroy.facet.loc62_24.1 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %Destroy.facet.loc62_24.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   %.loc62_24.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc62_24.2 [concrete = constants.%Destroy.facet.c2b]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%tuple.elem0)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.3(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.4(%self.param: ref %ErrA) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.4(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.5(%self.param: ref %tuple.type.bb7) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:   %tuple.elem0: ref %ErrA = tuple_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc62_24.1: %Destroy.type = facet_value constants.%ErrA, (constants.%DestroyImpl.impl_witness.7d7, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.7cf]
-// CHECK:STDOUT:   %.loc62_24.1: %Destroy.type = converted constants.%ErrA, %Destroy.facet.loc62_24.1 [concrete = constants.%Destroy.facet.7cf]
-// CHECK:STDOUT:   %Destroy.facet.loc62_24.2: %Destroy.type = facet_value constants.%ErrA, (constants.%DestroyImpl.impl_witness.7d7, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet.7cf]
-// CHECK:STDOUT:   %.loc62_24.2: %Destroy.type = converted constants.%ErrA, %Destroy.facet.loc62_24.2 [concrete = constants.%Destroy.facet.7cf]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%tuple.elem0)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.5(%self.param: ref %tuple.type.294) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.6(%self.param: ref %.3a6) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.6(%self.param: ref %ErrA) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.7(%self.param: ref %struct_type.discriminant.payload.630) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc62_24.1: ref %.3a6 = struct_access %self.param, element1
-// CHECK:STDOUT:   %Destroy.facet.loc62_24.1: %Destroy.type = facet_value constants.%.3a6, (constants.%DestroyImpl.impl_witness.be0, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.f33]
-// CHECK:STDOUT:   %.loc62_24.2: %Destroy.type = converted constants.%.3a6, %Destroy.facet.loc62_24.1 [concrete = constants.%Destroy.facet.f33]
-// CHECK:STDOUT:   %Destroy.facet.loc62_24.2: %Destroy.type = facet_value constants.%.3a6, (constants.%DestroyImpl.impl_witness.be0, constants.%custom_witness.b80ef6.6) [concrete = constants.%Destroy.facet.f33]
-// CHECK:STDOUT:   %.loc62_24.3: %Destroy.type = converted constants.%.3a6, %Destroy.facet.loc62_24.2 [concrete = constants.%Destroy.facet.f33]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc62_24.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc62_24.1)
-// CHECK:STDOUT:   %.loc62_24.4: ref %u1 = struct_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc62_24.3: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc62_24.5: %Destroy.type = converted constants.%u1, %Destroy.facet.loc62_24.3 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %Destroy.facet.loc62_24.4: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc62_24.6: %Destroy.type = converted constants.%u1, %Destroy.facet.loc62_24.4 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc62_24.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc62_24.4)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.7(%self.param: ref %tuple.type.bb7) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.8(%self.param: ref %ControlFlow.0ce) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.8(%self.param: ref %.3a6) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_23.1(%self.param: ref %.f8d) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.9(%self.param: ref %struct_type.discriminant.payload.630) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_23.2(%self.param: ref %struct_type.discriminant.payload.5f4) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc62_23.1: ref %.f8d = struct_access %self.param, element1
-// CHECK:STDOUT:   %Destroy.facet.loc62_23.1: %Destroy.type = facet_value constants.%.f8d, (constants.%DestroyImpl.impl_witness.153, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.5be]
-// CHECK:STDOUT:   %.loc62_23.2: %Destroy.type = converted constants.%.f8d, %Destroy.facet.loc62_23.1 [concrete = constants.%Destroy.facet.5be]
-// CHECK:STDOUT:   %Destroy.facet.loc62_23.2: %Destroy.type = facet_value constants.%.f8d, (constants.%DestroyImpl.impl_witness.153, constants.%custom_witness.b80ef6.9) [concrete = constants.%Destroy.facet.5be]
-// CHECK:STDOUT:   %.loc62_23.3: %Destroy.type = converted constants.%.f8d, %Destroy.facet.loc62_23.2 [concrete = constants.%Destroy.facet.5be]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc62_23.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc62_23.1)
-// CHECK:STDOUT:   %.loc62_23.4: ref %u1 = struct_access %self.param, element0
-// CHECK:STDOUT:   %Destroy.facet.loc62_23.3: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc62_23.5: %Destroy.type = converted constants.%u1, %Destroy.facet.loc62_23.3 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %Destroy.facet.loc62_23.4: %Destroy.type = facet_value constants.%u1, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   %.loc62_23.6: %Destroy.type = converted constants.%u1, %Destroy.facet.loc62_23.4 [concrete = constants.%Destroy.facet.e08]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc62_23.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc62_23.4)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_24.10(%self.param: ref %ControlFlow.0ce) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_23.3(%self.param: ref %MyResult.762) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_23.1(%self.param: ref %.f8d) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_23.2(%self.param: ref %struct_type.discriminant.payload.5f4) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc62_23.3(%self.param: ref %MyResult.762) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- return_choice_binding.carbon = $return_choice_binding
 // CHECK:STDOUT:

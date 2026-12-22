@@ -50,7 +50,7 @@ inline int AddInCpp() {
   Carbon::Meters a = Carbon::Meters::Make(30);
   // CHECK:STDERR:        ╭─┤ fail_import_error_impl.carbon:[[@LINE+8]]:13
   // CHECK:STDERR: ->     │   return (a + a).value;
-  // CHECK:STDERR:        ·           ─ ┳ ─
+  // CHECK:STDERR:        ·           ━ ┳ ━
   // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
   // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'Carbon::Meters')
   // CHECK:STDERR:        ·                ┃        [CppInteropParseError]

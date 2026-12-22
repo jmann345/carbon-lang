@@ -29,9 +29,9 @@ fn ForEach[... each T: Code](... each x: each T);
 fn Call(a: A, c: C) {
   // CHECK:STDERR:        ╭─┤ fail_missing_impl.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │ fn ForEach[... each T: Code](... each x: each T);
-  // CHECK:STDERR:        · ────────────────────────┬────────────────────────
-  // CHECK:STDERR:        ·                         ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                            │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   ForEach(a, c);
   // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━
@@ -66,7 +66,7 @@ library "[[@TEST_NAME]]";
 fn Consume(x: i64);
 
 fn ForEach[... each T: type](... each x: each T) {
-  // CHECK:STDERR:        ╭─┤ fail_convert_element.carbon:[[@LINE+15]]:15
+  // CHECK:STDERR:        ╭─┤ fail_convert_element.carbon:[[@LINE+12]]:15
   // CHECK:STDERR:        │ fn Consume(x: i64);
   // CHECK:STDERR:        ·            ───┬──
   // CHECK:STDERR:        ·               ╰──┤ initializing function parameter [InCallToFunctionParam]
@@ -74,11 +74,8 @@ fn ForEach[... each T: type](... each x: each T) {
   // CHECK:STDERR: ->     │   ... Consume(each x);
   // CHECK:STDERR:        ·               ┳━━━━━
   // CHECK:STDERR:        ·               ┗━━┫ error: cannot implicitly convert expression of type `each T`
-  // CHECK:STDERR:        ·               │  ┃        to `i64`
-  // CHECK:STDERR:        ·               │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·               ╰────┤ type `each T` does not implement interface
-  // CHECK:STDERR:        ·                    │ `Core.ImplicitAs(i64)`
-  // CHECK:STDERR:        ·                    │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                  ┃        to `i64`
+  // CHECK:STDERR:        ·                  ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ... Consume(each x);

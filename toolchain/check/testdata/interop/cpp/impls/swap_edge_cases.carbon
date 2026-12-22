@@ -125,9 +125,9 @@ fn Test(ref x: Cpp.n.RvalueOnly, ref y: Cpp.n.RvalueOnly) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn SwapAny[T: Core.Swap](ref a: T, ref b: T) {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   SwapAny(ref x, ref y);
@@ -156,9 +156,9 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn SwapAny[T: Core.Swap](ref a: T, ref b: T) {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   SwapAny(ref x, ref y);

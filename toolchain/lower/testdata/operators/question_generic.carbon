@@ -111,8 +111,8 @@ impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // `i32`) that carries a USER `Core.Destroy` impl. The payload allowlist does
 // not query destroy witnesses, so this passes SF-6; the concrete destroy
 // re-derivation of `MyResult(Tag, i32)` finds the user witness for `Tag`
-// (through impl lookup — the destroy custom witness yields to a declared
-// impl, custom_witness.cpp `CanDestroyClass`) and answers `NonTrivial`.
+// (through impl lookup, custom_witness.cpp `GetDestroyFormatForOneType`)
+// and answers `NonTrivial`.
 // While member destruction in destroy-op synthesis is a placeholder, the
 // lowered destroy calls on the propagation path (on `MyResult`/`ControlFlow`
 // temporaries, never on a `Tag` object) remain calls to EMPTY no-op bodies

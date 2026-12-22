@@ -89,22 +89,21 @@ fn F[template T: type](c: C(T)) -> T {
 library "[[@TEST_NAME]]";
 
 fn Deref[template T: type](p: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_deref_non_pointer_on_instantiation.carbon:[[@LINE+11]]:10
+  // CHECK:STDERR: ->     │   return *p;
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot dereference operand of non-pointer type `i32`
+  // CHECK:STDERR:        ·             ┃        [DerefOfNonPointer]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Deref(n);
+  // CHECK:STDERR:        ·          ──┬──
+  // CHECK:STDERR:        ·            ╰──┤ in monomorphization of `Deref(i32)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return *p;
 }
 
 fn Use(n: i32) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_deref_non_pointer_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   return *p;
-  // CHECK:STDERR:        ·          ┬
-  // CHECK:STDERR:        ·          ╰──┤ cannot dereference operand of non-pointer type `i32`
-  // CHECK:STDERR:        ·             │ [DerefOfNonPointer]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Deref(n);
-  // CHECK:STDERR:        ·          ━━┳━━
-  // CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `Deref(i32)`
-  // CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Deref(n);
 }
 
@@ -127,22 +126,21 @@ class Node {
 }
 
 fn Next[template T: type](x: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_arrow_non_pointer_on_instantiation.carbon:[[@LINE+11]]:11
+  // CHECK:STDERR: ->     │   return x->n;
+  // CHECK:STDERR:        ·           ━┳
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot apply `->` operator to non-pointer type `Node`
+  // CHECK:STDERR:        ·               ┃        [ArrowOperatorOfNonPointer]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Next(node);
+  // CHECK:STDERR:        ·          ──┬─
+  // CHECK:STDERR:        ·            ╰──┤ in monomorphization of `Next(Node)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return x->n;
 }
 
 fn Use(node: Node) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_arrow_non_pointer_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   return x->n;
-  // CHECK:STDERR:        ·           ─┬
-  // CHECK:STDERR:        ·            ╰──┤ cannot apply `->` operator to non-pointer type `Node`
-  // CHECK:STDERR:        ·               │ [ArrowOperatorOfNonPointer]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Next(node);
-  // CHECK:STDERR:        ·          ━━┳━
-  // CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `Next(Node)`
-  // CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Next(node);
 }
 
@@ -154,23 +152,23 @@ class Counter {
 }
 
 fn Read[template T: type](x: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_addr_of_value_on_instantiation.carbon:[[@LINE+12]]:17
+  // CHECK:STDERR: ->     │   let p: i32* = &x.n;
+  // CHECK:STDERR:        ·                 ━┳━━
+  // CHECK:STDERR:        ·                  ┗━━┫ error: cannot take the address of non-reference expression
+  // CHECK:STDERR:        ·                     ┃        [AddrOfNonRef]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Read(c);
+  // CHECK:STDERR:        ·          ──┬─
+  // CHECK:STDERR:        ·            ╰──┤ in monomorphization of `Read(Counter)` here
+  // CHECK:STDERR:        ·               │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   let p: i32* = &x.n;
   return *p;
 }
 
 fn Use(c: Counter) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_addr_of_value_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   let p: i32* = &x.n;
-  // CHECK:STDERR:        ·                 ──┬─
-  // CHECK:STDERR:        ·                   ╰──┤ cannot take the address of non-reference expression
-  // CHECK:STDERR:        ·                      │ [AddrOfNonRef]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Read(c);
-  // CHECK:STDERR:        ·          ━━┳━
-  // CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `Read(Counter)`
-  // CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Read(c);
 }
 
@@ -178,23 +176,22 @@ fn Use(c: Counter) -> i32 {
 library "[[@TEST_NAME]]";
 
 fn F[template T: type](p: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_deref_as_type_on_instantiation.carbon:[[@LINE+11]]:17
+  // CHECK:STDERR: ->     │   let unused a: *p = 1;
+  // CHECK:STDERR:        ·                 ━┳
+  // CHECK:STDERR:        ·                  ┗━━┫ error: expression is runtime; expected constant
+  // CHECK:STDERR:        ·                     ┃        [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return F(p);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F(type*)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   let unused a: *p = 1;
   return 0;
 }
 
 fn Use(p: type*) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_deref_as_type_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   let unused a: *p = 1;
-  // CHECK:STDERR:        ·                 ─┬
-  // CHECK:STDERR:        ·                  ╰──┤ expression is runtime; expected constant
-  // CHECK:STDERR:        ·                     │ [EvalRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(p);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F(type*)`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return F(p);
 }
 
@@ -204,23 +201,22 @@ library "[[@TEST_NAME]]";
 fn MakeT(unused n: i32) -> type { return i32; }
 
 fn F[template T: type](x: T, y: i32*) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_pointee_type_on_instantiation.carbon:[[@LINE+11]]:17
+  // CHECK:STDERR: ->     │   let unused a: MakeT(x)* = y;
+  // CHECK:STDERR:        ·                 ━━━━┳━━━━
+  // CHECK:STDERR:        ·                     ┗━━┫ error: expression is runtime; expected constant
+  // CHECK:STDERR:        ·                        ┃        [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return F(n, p);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F(i32)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   let unused a: MakeT(x)* = y;
   return 0;
 }
 
 fn Use(n: i32, p: i32*) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_pointee_type_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   let unused a: MakeT(x)* = y;
-  // CHECK:STDERR:        ·                 ────┬────
-  // CHECK:STDERR:        ·                     ╰──┤ expression is runtime; expected constant
-  // CHECK:STDERR:        ·                        │ [EvalRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return F(n, p);
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F(i32)`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return F(n, p);
 }
 

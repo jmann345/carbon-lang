@@ -1032,7 +1032,7 @@ fn F(p: C*, q: C*) -> bool { return p < q; }
 // CHECK:STDOUT:   %return.param_patt.5a1: %pattern_type.831 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %.f34: Core.Form = init_form bool [concrete]
 // CHECK:STDOUT:   %EqWith.type.00a: type = facet_type <@EqWith, @EqWith(%ptr.6b6)> [concrete]
-// CHECK:STDOUT:   %.ca5: <witness> = impl_self_witness %ptr.6b6, @EqWith, @EqWith(%ptr.6b6) [concrete]
+// CHECK:STDOUT:   %.ca5: <witness> = impl_self_witness %ptr.6b6, @EqWith, @EqWith(%ptr.6b6) [symbolic_self]
 // CHECK:STDOUT:   %EqWith.impl_witness.55e: <witness> = impl_witness @ptr.as.EqWith.impl.2b3.%EqWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.fcb: type = pattern_type %ptr.6b6 [concrete]
 // CHECK:STDOUT:   %self.param_patt.f80: %pattern_type.fcb = value_param_pattern [concrete]
@@ -1099,7 +1099,7 @@ fn F(p: C*, q: C*) -> bool { return p < q; }
 // CHECK:STDOUT:     %ptr.loc11_25: type = ptr_type %C.ref.loc11_24 [concrete = constants.%ptr.6b6]
 // CHECK:STDOUT:     %EqWith.type: type = facet_type <@EqWith, @EqWith(constants.%ptr.6b6)> [concrete = constants.%EqWith.type.00a]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc11: <witness> = impl_self_witness @ptr.as.EqWith.impl.2b3.%ptr.loc11_7, @EqWith, @EqWith(constants.%ptr.6b6) [concrete = constants.%.ca5]
+// CHECK:STDOUT:   %.loc11: <witness> = impl_self_witness @ptr.as.EqWith.impl.2b3.%ptr.loc11_7, @EqWith, @EqWith(constants.%ptr.6b6) [symbolic_self = constants.%.ca5]
 // CHECK:STDOUT:   %Same.decl: %Same.type = fn_decl @Same [concrete = constants.%Same] {
 // CHECK:STDOUT:     %p.param_patt: %pattern_type.fcb = value_param_pattern [concrete = constants.%p.param_patt]
 // CHECK:STDOUT:     %p.patt: %pattern_type.fcb = wrapper_binding_pattern p, %p.param_patt [concrete = constants.%p.patt]

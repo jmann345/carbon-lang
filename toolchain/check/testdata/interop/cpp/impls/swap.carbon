@@ -176,9 +176,9 @@ fn Test(ref a: Cpp.ns.MemberOnly, ref b: Cpp.ns.MemberOnly) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn SwapAny[T: Core.Swap](ref a: T, ref b: T) {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   SwapAny(ref a, ref b);
@@ -201,9 +201,9 @@ fn Test(ref a: Cpp.ns.NoSwap, ref b: Cpp.ns.NoSwap) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn SwapAny[T: Core.Swap](ref a: T, ref b: T) {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   SwapAny(ref a, ref b);
@@ -226,9 +226,9 @@ fn Test(ref a: Cpp.ns.Ambiguous, ref b: Cpp.ns.Ambiguous) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn SwapAny[T: Core.Swap](ref a: T, ref b: T) {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   SwapAny(ref a, ref b);
@@ -256,9 +256,9 @@ fn Test(ref a: Cpp.del.Deleted, ref b: Cpp.del.Deleted) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn SwapAny[T: Core.Swap](ref a: T, ref b: T) {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   SwapAny(ref a, ref b);
@@ -283,9 +283,9 @@ fn Test(a: Cpp.ns.Incomplete*, b: Cpp.ns.Incomplete*) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn SwapAny[T: Core.Swap](ref a: T, ref b: T) {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   SwapAny(ref *a, ref *b);
@@ -311,9 +311,9 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn SwapAny[T: Core.Swap](ref a: T, ref b: T) {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   SwapAny(ref a, ref b);

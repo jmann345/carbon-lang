@@ -73,8 +73,8 @@ class C;
 
 // CHECK:STDERR:        ╭─┤ fail_class_then_union.carbon:[[@LINE+11]]:7
 // CHECK:STDERR:        │ class C;
-// CHECK:STDERR:        · ────┬───
-// CHECK:STDERR:        ·     ╰──┤ name is previously declared here [NameDeclPrevious]
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ name is previously declared here [NameDeclPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ union C {
 // CHECK:STDERR:        ·       ┳
@@ -95,8 +95,8 @@ union D {
 
 // CHECK:STDERR:        ╭─┤ fail_redefinition.carbon:[[@LINE+10]]:1
 // CHECK:STDERR:        │ union D {
-// CHECK:STDERR:        · ────┬────
-// CHECK:STDERR:        ·     ╰──┤ previously defined here [RedeclPrevDef]
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ previously defined here [RedeclPrevDef]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ union D {
 // CHECK:STDERR:        · ━━━━┳━━━━

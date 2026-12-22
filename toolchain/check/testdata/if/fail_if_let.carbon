@@ -476,8 +476,8 @@ class C;
 fn F(p: C*) {
   // CHECK:STDERR:        ╭─┤ fail_incomplete_scrutinee.carbon:[[@LINE+11]]:27
   // CHECK:STDERR:        │ class C;
-  // CHECK:STDERR:        · ────┬───
-  // CHECK:STDERR:        ·     ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   if (let .Some(n: i32) = *p) {
   // CHECK:STDERR:        ·                           ━┳

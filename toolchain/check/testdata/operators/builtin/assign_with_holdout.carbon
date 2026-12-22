@@ -100,13 +100,11 @@ fn F(ref n: i32, ref p: i32*) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   n = Undeclared;
-  // CHECK:STDERR:        ╭─┤ fail_error_operand.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_error_operand.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   p = n;
   // CHECK:STDERR:        ·   ━━┳━━
   // CHECK:STDERR:        ·     ┗━━┫ error: cannot implicitly convert expression of type `i32` to `i32*`
-  // CHECK:STDERR:        ·     │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·     ╰────┤ type `i32` does not implement interface `Core.ImplicitAs(i32*)`
-  // CHECK:STDERR:        ·          │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·        ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   p = n;

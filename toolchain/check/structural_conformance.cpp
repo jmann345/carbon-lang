@@ -97,10 +97,10 @@ struct ComparisonSpecifics {
 
 // A template-phase self is deferred
 // (docs/design/generics/template_constraints.md, "When satisfaction is
-// checked"). At the `require` entry point (`CheckRequireDeclsSatisfied`) it is
-// checked at monomorphization, and a conversion of it to a facet type adds a
-// requirement that each specific performs (convert.cpp,
-// `PerformBuiltinConversion`).
+// checked"). At the `require` entry point
+// (`CheckImplRequirementsAtEndOfDefinition`) it is checked at monomorphization,
+// and a conversion of it to a facet type adds a requirement that each specific
+// performs (convert.cpp, `PerformBuiltinConversion`).
 static auto SelfIsTemplatePhase(Context& context, SemIR::ConstantId self)
     -> bool {
   return context.constant_values().GetDependence(self) ==
@@ -108,21 +108,21 @@ static auto SelfIsTemplatePhase(Context& context, SemIR::ConstantId self)
 }
 
 // The self type must be complete (docs/design/generics/template_constraints.md,
-// "Completeness and caching"). In check mode with `diagnose` this is an error
-// with a context note; otherwise an incomplete type is silently unsatisfied.
+// "Completeness and caching"). In check mode with `diagnose` this is an error;
+// otherwise an incomplete type is silently unsatisfied.
 static auto RequirementTargetIsComplete(
     Context& context, SemIR::LocId loc_id, SemIR::TypeId self_type_id,
     const SemIR::NamedConstraint& constraint, ReportMode mode)
     -> StructuralCheckResult {
   if (mode.diagnose) {
-    if (!RequireCompleteType(context, self_type_id, loc_id, [&](auto& builder) {
-          CARBON_DIAGNOSTIC_CONTEXT(
-              StructuralRequirementIncompleteType,
-              "incomplete type {0} cannot satisfy template "
-              "constraint `{1}`",
-              SemIR::TypeId, SemIR::NameId);
-          builder.Attach(loc_id, StructuralRequirementIncompleteType,
-                         self_type_id, constraint.name_id);
+    if (!RequireCompleteType(context, self_type_id, loc_id, [&] {
+          CARBON_DIAGNOSTIC(StructuralRequirementIncompleteType, Error,
+                            "incomplete type {0} cannot satisfy template "
+                            "constraint `{1}`",
+                            SemIR::TypeId, SemIR::NameId);
+          return context.emitter().Build(loc_id,
+                                         StructuralRequirementIncompleteType,
+                                         self_type_id, constraint.name_id);
         })) {
       return StructuralCheckResult::Error;
     }
@@ -134,12 +134,12 @@ static auto RequirementTargetIsComplete(
 }
 
 // Finds the self type's own member named `name_id` through the member-access
-// lookup path, without diagnostics and without an access check (the access
-// decision is applied by the caller;
-// docs/design/generics/template_constraints.md, "Member requirements"). Returns
-// `None` if the type has no such member, and the member's `NameRef` otherwise.
-// The lookup uses a desugared location so that the `NameRef` does not land in
-// the caller's block.
+// lookup path, without diagnostics. The access allowed from here decides as it
+// does for a member access (docs/design/generics/template_constraints.md,
+// "Member requirements"). Returns `None` if the type has no such member or only
+// one that is not accessible, which `out_info` tells apart, and the member's
+// `NameRef` otherwise. The lookup uses a desugared location so that the
+// `NameRef` does not land in the caller's block.
 static auto FindStructuralMember(Context& context, SemIR::LocId loc_id,
                                  SemIR::TypeId self_type_id,
                                  SemIR::NameId name_id,
@@ -152,11 +152,14 @@ static auto FindStructuralMember(Context& context, SemIR::LocId loc_id,
     // Not a name scope: no members at all.
     return SemIR::InstId::None;
   }
+  AccessInfo access_info = {.constant_id = self_type_const_id,
+                            .highest_allowed_access = GetHighestAllowedAccess(
+                                context, self_type_const_id)};
   auto member_id = LookupMemberNameInTypeScopes(
       context, context.insts().GetLocIdForDesugaring(loc_id),
       context.types().GetTypeInstId(self_type_id), name_id, self_type_const_id,
       lookup_scopes, /*lookup_in_type_of_base=*/false, /*required=*/false,
-      /*access_info=*/std::nullopt, /*diagnose=*/false, out_info);
+      access_info, /*diagnose=*/false, out_info);
   if (!out_info->found) {
     return SemIR::InstId::None;
   }
@@ -341,9 +344,10 @@ static auto GetComparisonSpecifics(
 
 auto NoteStructuralRequirementHere(DiagnosticBuilder& builder,
                                    SemIR::InstId requirement_decl_id) -> void {
-  CARBON_DIAGNOSTIC_LABEL(StructuralRequirementHere, Info,
+  CARBON_DIAGNOSTIC_LABEL(StructuralRequirementHere,
                           "requirement declared here");
-  builder.Attach(requirement_decl_id, StructuralRequirementHere);
+  builder.Attach(LocIdForDiagnostics::DeclaredName(requirement_decl_id),
+                 StructuralRequirementHere);
 }
 
 // Explain mode: notes for one unsatisfied requirement of a concrete self. The
@@ -359,7 +363,7 @@ static auto NoteMemberFailure(Context& context, DiagnosticBuilder& builder,
                               SemIR::InstId requirement_decl_id) -> void {
   switch (info.failure) {
     case MemberFailure::Missing: {
-      CARBON_DIAGNOSTIC_LABEL(StructuralMemberMissing, Info,
+      CARBON_DIAGNOSTIC_LABEL(StructuralMemberMissing,
                               "type {0} has no member named `{1}` required by "
                               "template constraint `{2}`",
                               SemIR::TypeId, SemIR::NameId, SemIR::NameId);
@@ -369,7 +373,7 @@ static auto NoteMemberFailure(Context& context, DiagnosticBuilder& builder,
     }
     case MemberFailure::Mismatch: {
       CARBON_DIAGNOSTIC_LABEL(
-          StructuralMemberMismatch, Info,
+          StructuralMemberMismatch,
           "member `{1}` of type {0} does not match the signature "
           "required by template constraint `{2}`",
           SemIR::TypeId, SemIR::NameId, SemIR::NameId);
@@ -382,7 +386,7 @@ static auto NoteMemberFailure(Context& context, DiagnosticBuilder& builder,
     }
     case MemberFailure::Inaccessible: {
       CARBON_DIAGNOSTIC_LABEL(
-          StructuralMemberInaccessible, Info,
+          StructuralMemberInaccessible,
           "member `{1}` of type {0} is {2:private|protected} here "
           "and cannot satisfy template constraint `{3}`",
           SemIR::TypeId, SemIR::NameId, Diagnostics::BoolAsSelect,
@@ -395,7 +399,7 @@ static auto NoteMemberFailure(Context& context, DiagnosticBuilder& builder,
     }
     case MemberFailure::IsRequirement: {
       CARBON_DIAGNOSTIC_LABEL(
-          StructuralMemberIsRequirement, Info,
+          StructuralMemberIsRequirement,
           "name `{1}` in type {0} refers to a requirement of "
           "template constraint `{2}`, not to a member of the "
           "type",
@@ -422,9 +426,9 @@ static auto CheckRequirementFunction(
                                         requirement_fn.name_id, &info);
   if (!member_id.has_value()) {
     if (info.found_but_prohibited) {
-      // A private member of a base class: lookup through the extended scope
-      // prohibits it regardless of the access context, so it is reported as
-      // inaccessible, not missing.
+      // A private member satisfies only from inside its own class or a friend
+      // of it (docs/design/generics/template_constraints.md, "Member
+      // requirements").
       return MemberFailureInfo{.failure = MemberFailure::Inaccessible,
                                .access_kind = info.access_kind};
     }
@@ -434,19 +438,6 @@ static auto CheckRequirementFunction(
     // The lookup found something it could not resolve (such as an alias of an
     // associated entity with no `impl`); the member is not a function.
     return MemberFailureInfo{.failure = MemberFailure::Mismatch};
-  }
-
-  // The access decision, applied to the found member against the access allowed
-  // from here (docs/design/generics/template_constraints.md, "Member
-  // requirements"). A private member satisfies only from inside its own class.
-  auto self_type_const_id = context.types().GetConstantId(self_type_id);
-  AccessInfo access_info = {.constant_id = self_type_const_id,
-                            .highest_allowed_access = GetHighestAllowedAccess(
-                                context, self_type_const_id)};
-  if (IsAccessProhibited(context, access_info, info.access_kind,
-                         /*is_parent_access=*/false)) {
-    return MemberFailureInfo{.failure = MemberFailure::Inaccessible,
-                             .access_kind = info.access_kind};
   }
 
   // The member must be exactly one function
@@ -597,7 +588,7 @@ static auto CheckRequirements(Context& context, SemIR::LocId loc_id,
       }
       if (mode.explain) {
         CARBON_DIAGNOSTIC_LABEL(
-            StructuralRequirementNeedsConcreteType, Info,
+            StructuralRequirementNeedsConcreteType,
             "template constraint `{0}` can only be satisfied by "
             "a concrete type; {1} is a checked generic binding",
             SemIR::NameId, InstIdAsConstant);

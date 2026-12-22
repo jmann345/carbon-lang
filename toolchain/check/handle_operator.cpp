@@ -508,7 +508,10 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
       auto diag_loc_id = loc_id.kind() == SemIR::LocId::Kind::NodeId
                              ? LocIdForDiagnostics::TokenOnly(loc_id.node_id())
                              : LocIdForDiagnostics(loc_id);
-      context.emitter().Emit(diag_loc_id, AddrOfNonRef);
+      context.emitter()
+          .Build(diag_loc_id, AddrOfNonRef)
+          .ExtraRange(value_id)
+          .Emit();
       value_id = SemIR::ErrorInst::InstId;
       break;
   }

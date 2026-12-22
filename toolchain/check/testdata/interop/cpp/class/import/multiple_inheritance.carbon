@@ -92,13 +92,11 @@ library "[[@TEST_NAME]]";
 import Cpp library "ambiguous_base.h";
 
 fn ConvertEToA(p: Cpp.E*) -> Cpp.A* {
-  // CHECK:STDERR:        ╭─┤ fail_ambiguous_base.carbon:[[@LINE+25]]:3
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_base.carbon:[[@LINE+23]]:3
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ━━━┳━━━━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: cannot implicitly convert expression of type `E*` to `Cpp.A*`
-  // CHECK:STDERR:        ·      │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·      ╰────┤ type `Cpp.E*` does not implement interface `Core.ImplicitAs(Cpp.A*)`
-  // CHECK:STDERR:        ·           │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·   ━━━━┳━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: cannot implicitly convert expression of type `E*` to `Cpp.A*`
+  // CHECK:STDERR:        ·          ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   // CHECK:STDERR: ->     ╭─┤ <no location>

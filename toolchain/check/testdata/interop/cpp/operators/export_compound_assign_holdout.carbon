@@ -95,7 +95,7 @@ class Meters {
   fn Make(n: i32) -> Meters { return {.value = n}; }
 }
 
-// CHECK:STDERR:        ╭─┤ fail_impl_missing_op.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        ╭─┤ fail_impl_missing_op.carbon:[[@LINE+12]]:1
 // CHECK:STDERR: ->     │ impl Meters as Core.AddAssignWith(i32) {}
 // CHECK:STDERR:        · ━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·      ┗━━┫ error: missing implementation of Op in impl of interface AddAssignWith
@@ -103,9 +103,8 @@ class Meters {
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ {{.*}}/prelude/operators/arithmetic.carbon
 // CHECK:STDERR:        │   fn Op(ref self, other: Other);
-// CHECK:STDERR:        ·   ───────────────┬──────────────
-// CHECK:STDERR:        ·                  ╰──┤ associated function Op declared here
-// CHECK:STDERR:        ·                     │ [AssociatedFunctionHere]
+// CHECK:STDERR:        ·      ─┬
+// CHECK:STDERR:        ·       ╰──┤ associated function Op declared here [AssociatedFunctionHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl Meters as Core.AddAssignWith(i32) {}
@@ -115,7 +114,7 @@ inline void AddWithBrokenImpl() {
   Carbon::Meters m = Carbon::Meters::Make(1);
   // CHECK:STDERR:        ╭─┤ fail_impl_missing_op.carbon:[[@LINE+6]]:5
   // CHECK:STDERR: ->     │   m += 2;
-  // CHECK:STDERR:        ·   ─ ┳  ─
+  // CHECK:STDERR:        ·   ━ ┳  ━
   // CHECK:STDERR:        ·     ┗━━┫ error: no viable overloaded '+=' [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

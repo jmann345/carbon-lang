@@ -93,13 +93,61 @@ fn Run() {
 // CHECK:STDOUT:   %b = alloca %"class.Carbon::Main::B", align 1
 // CHECK:STDOUT:   %agg.tmp = alloca %"class.Carbon::Main::A", align 1
 // CHECK:STDOUT:   %agg.tmp1 = alloca %"class.Carbon::Main::B", align 1
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a) #3
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b) #3
-// CHECK:STDOUT:   call void @_ZN6Carbon4Main1FINS0_1AEEEvRKT_()
-// CHECK:STDOUT:   call void @_ZN6Carbon4Main1FINS0_1BEEEvRKT_()
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %b) #3
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %a) #3
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a)
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b)
+// CHECK:STDOUT:   invoke void @_ZN6Carbon4MainL1FENS0_1AE()
+// CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main1AD2Ev(ptr noundef nonnull align 1 %agg.tmp) #4
+// CHECK:STDOUT:   invoke void @_ZN6Carbon4MainL1FENS0_1BE()
+// CHECK:STDOUT:           to label %invoke.cont3 unwind label %lpad2
+// CHECK:STDOUT:
+// CHECK:STDOUT: invoke.cont3:                                     ; preds = %invoke.cont
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main1BD2Ev(ptr noundef nonnull align 1 %agg.tmp1) #4
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main1BD2Ev(ptr noundef nonnull align 1 %b) #4
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %b)
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main1AD2Ev(ptr noundef nonnull align 1 %a) #4
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %a)
 // CHECK:STDOUT:   ret void
+// CHECK:STDOUT:
+// CHECK:STDOUT: lpad:                                             ; preds = %entry
+// CHECK:STDOUT:   %0 = landingpad { ptr, i32 }
+// CHECK:STDOUT:           cleanup
+// CHECK:STDOUT:   %1 = extractvalue { ptr, i32 } %0, 0
+// CHECK:STDOUT:   store ptr %1, ptr %exn.slot, align 8
+// CHECK:STDOUT:   %2 = extractvalue { ptr, i32 } %0, 1
+// CHECK:STDOUT:   store i32 %2, ptr %ehselector.slot, align 4
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main1AD2Ev(ptr noundef nonnull align 1 %agg.tmp) #4
+// CHECK:STDOUT:   br label %ehcleanup
+// CHECK:STDOUT:
+// CHECK:STDOUT: lpad2:                                            ; preds = %invoke.cont
+// CHECK:STDOUT:   %3 = landingpad { ptr, i32 }
+// CHECK:STDOUT:           cleanup
+// CHECK:STDOUT:   %4 = extractvalue { ptr, i32 } %3, 0
+// CHECK:STDOUT:   store ptr %4, ptr %exn.slot, align 8
+// CHECK:STDOUT:   %5 = extractvalue { ptr, i32 } %3, 1
+// CHECK:STDOUT:   store i32 %5, ptr %ehselector.slot, align 4
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main1BD2Ev(ptr noundef nonnull align 1 %agg.tmp1) #4
+// CHECK:STDOUT:   br label %ehcleanup
+// CHECK:STDOUT:
+// CHECK:STDOUT: ehcleanup:                                        ; preds = %lpad2, %lpad
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main1BD2Ev(ptr noundef nonnull align 1 %b) #4
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %b)
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main1AD2Ev(ptr noundef nonnull align 1 %a) #4
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %a)
+// CHECK:STDOUT:   br label %eh.resume
+// CHECK:STDOUT:
+// CHECK:STDOUT: eh.resume:                                        ; preds = %ehcleanup
+// CHECK:STDOUT:   %exn = load ptr, ptr %exn.slot, align 8
+// CHECK:STDOUT:   %sel = load i32, ptr %ehselector.slot, align 4
+// CHECK:STDOUT:   %lpad.val = insertvalue { ptr, i32 } poison, ptr %exn, 0
+// CHECK:STDOUT:   %lpad.val7 = insertvalue { ptr, i32 } %lpad.val, i32 %sel, 1
+// CHECK:STDOUT:   resume { ptr, i32 } %lpad.val7
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT:   uselistorder ptr %a, { 0, 2, 1, 3, 4 }
+// CHECK:STDOUT:   uselistorder ptr %b, { 0, 2, 1, 3, 4 }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)

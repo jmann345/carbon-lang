@@ -113,9 +113,9 @@ fn AddAssign[U: type, T: Core.AddAssignWith(U)](ref x: T, y: U) {
 fn F(ref r: Cpp.R, n: i32) {
   // CHECK:STDERR:        ╭─┤ fail_generic_rvalue_qualified.carbon:[[@LINE+13]]:3
   // CHECK:STDERR:        │ fn AddAssign[U: type, T: Core.AddAssignWith(U)](ref x: T, y: U) {
-  // CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ────┬────
+  // CHECK:STDERR:        ·        ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·           │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   AddAssign(ref r, n);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━
@@ -145,9 +145,9 @@ fn AddAssign[U: type, T: Core.AddAssignWith(U)](ref x: T, y: U) {
 fn F(ref i: i32, u: Cpp.U) {
   // CHECK:STDERR:        ╭─┤ fail_carbon_self_nonmember_lvalue.carbon:[[@LINE+13]]:3
   // CHECK:STDERR:        │ fn AddAssign[U: type, T: Core.AddAssignWith(U)](ref x: T, y: U) {
-  // CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ────┬────
+  // CHECK:STDERR:        ·        ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·           │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   AddAssign(ref i, u);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━

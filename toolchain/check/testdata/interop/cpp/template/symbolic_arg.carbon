@@ -361,21 +361,21 @@ import Cpp library "box.h";
 fn F[T: type](v: T) -> T {
   var b: Cpp.Box(T);
   b.value = v;
+  // CHECK:STDERR:        ╭─┤ fail_member_missing_on_instantiation.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR: ->     │   return b.nope;
+  // CHECK:STDERR:        ·          ━━━┳━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: member name `nope` not found in `Cpp.Box`
+  // CHECK:STDERR:        ·                ┃        [MemberNameNotFoundInInstScope]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn G() -> i32 { return F(1 as i32); }
+  // CHECK:STDERR:        ·                        ┬
+  // CHECK:STDERR:        ·                        ╰──┤ in monomorphization of `F(i32)` here
+  // CHECK:STDERR:        ·                           │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return b.nope;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_member_missing_on_instantiation.carbon:[[@LINE+12]]:24
-// CHECK:STDERR:        │   return b.nope;
-// CHECK:STDERR:        ·          ───┬──
-// CHECK:STDERR:        ·             ╰──┤ member name `nope` not found in `Cpp.Box`
-// CHECK:STDERR:        ·                │ [MemberNameNotFoundInInstScope]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn G() -> i32 { return F(1 as i32); }
-// CHECK:STDERR:        ·                        ┳
-// CHECK:STDERR:        ·                        ┗━━┫ error: unable to monomorphize specific `F(i32)`
-// CHECK:STDERR:        ·                           ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn G() -> i32 { return F(1 as i32); }
 
 // --- fail_copy_into_specialization_on_instantiation.carbon
@@ -390,40 +390,39 @@ class NoCopy {
 
 fn F[T: type](v: T) -> Cpp.Box(T) {
   var b: Cpp.Box(T);
+  // CHECK:STDERR:        ╭─┤ fail_copy_into_specialization_on_instantiation.carbon:[[@LINE+29]]:13
+  // CHECK:STDERR: ->     │   b.value = v;
+  // CHECK:STDERR:        ·             ┳
+  // CHECK:STDERR:        ·             ┗━━┫ error: cannot copy value of type `NoCopy`
+  // CHECK:STDERR:        ·                ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn G() -> i32 { return F({.x = 8} as NoCopy).value.x; }
+  // CHECK:STDERR:        ·                        ┬
+  // CHECK:STDERR:        ·                        ╰──┤ in monomorphization of `F(NoCopy)` here
+  // CHECK:STDERR:        ·                           │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╷ ╭── included from: fail_cpp_error_on_instantiation.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./box.h:8:46
+  // CHECK:STDERR: ->     │ template<typename T> T Twice(T x) { return x + x; }
+  // CHECK:STDERR:        ·                        ┬                   ━ ┳ ━
+  // CHECK:STDERR:        ·                        │                     ┗━━┫ error: invalid operands to
+  // CHECK:STDERR:        ·                        │                        ┃        binary expression
+  // CHECK:STDERR:        ·                        │                        ┃        ('Carbon::Main::Point'
+  // CHECK:STDERR:        ·                        │                        ┃        and
+  // CHECK:STDERR:        ·                        │                        ┃        'Carbon::Main::Point')
+  // CHECK:STDERR:        ·                        │                        ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ·                        ╰──────────────────────────┤ in instantiation of function
+  // CHECK:STDERR:        ·                                                   │ template specialization
+  // CHECK:STDERR:        ·                                                   │ 'Twice<Carbon::Main::Point>'
+  // CHECK:STDERR:        ·                                                   │ requested here
+  // CHECK:STDERR:        ·                                                   │ [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   b.value = v;
   return b;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_copy_into_specialization_on_instantiation.carbon:[[@LINE+30]]:24
-// CHECK:STDERR:        │   b.value = v;
-// CHECK:STDERR:        ·             ┬
-// CHECK:STDERR:        ·             ╰──┤ cannot copy value of type `NoCopy` [CopyOfUncopyableType]
-// CHECK:STDERR:        ·             ╰────┤ type `NoCopy` does not implement interface `Core.Copy`
-// CHECK:STDERR:        ·                  │ [MissingImplInMemberAccessInContext]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn G() -> i32 { return F({.x = 8} as NoCopy).value.x; }
-// CHECK:STDERR:        ·                        ┳
-// CHECK:STDERR:        ·                        ┗━━┫ error: unable to monomorphize specific `F(NoCopy)`
-// CHECK:STDERR:        ·                           ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╷ ╭── included from: fail_cpp_error_on_instantiation.carbon [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./box.h:8:46
-// CHECK:STDERR: ->     │ template<typename T> T Twice(T x) { return x + x; }
-// CHECK:STDERR:        ·                        ┬                   ─ ┳ ─
-// CHECK:STDERR:        ·                        │                     ┗━━┫ error: invalid operands to
-// CHECK:STDERR:        ·                        │                        ┃        binary expression
-// CHECK:STDERR:        ·                        │                        ┃        ('Carbon::Main::Point'
-// CHECK:STDERR:        ·                        │                        ┃        and
-// CHECK:STDERR:        ·                        │                        ┃        'Carbon::Main::Point')
-// CHECK:STDERR:        ·                        │                        ┃        [CppInteropParseError]
-// CHECK:STDERR:        ·                        ╰──────────────────────────┤ in instantiation of function
-// CHECK:STDERR:        ·                                                   │ template specialization
-// CHECK:STDERR:        ·                                                   │ 'Twice<Carbon::Main::Point>'
-// CHECK:STDERR:        ·                                                   │ requested here
-// CHECK:STDERR:        ·                                                   │ [CppInteropParseNote]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn G() -> i32 { return F({.x = 8} as NoCopy).value.x; }
 
 // --- fail_cpp_error_on_instantiation.carbon
@@ -452,15 +451,13 @@ import Cpp library "box.h";
 // `Core.Copy` or `Core.Destroy`, whatever initializes the `var`.
 fn F[T: type](v: T) -> T {
   var r: T = Cpp.Twice(v);
-  // CHECK:STDERR:        ╭─┤ fail_copy_symbolic_value_in_definition.carbon:[[@LINE+21]]:10
+  // CHECK:STDERR:        ╭─┤ fail_copy_symbolic_value_in_definition.carbon:[[@LINE+19]]:10
   // CHECK:STDERR: ->     │   return r;
   // CHECK:STDERR:        ·          ┳
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `T` [CopyOfUncopyableType]
-  // CHECK:STDERR:        ·          ╰────┤ type `T` does not implement interface `Core.Copy`
-  // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_copy_symbolic_value_in_definition.carbon:[[@LINE-9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_copy_symbolic_value_in_definition.carbon:[[@LINE-7]]:3
   // CHECK:STDERR: ->     │   var r: T = Cpp.Twice(v);
   // CHECK:STDERR:        ·   ━━━━┳━━━
   // CHECK:STDERR:        ·       ┗━━┫ error: cannot convert type `T` into type implementing `Core.Destroy`
@@ -468,9 +465,9 @@ fn F[T: type](v: T) -> T {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
   // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-  // CHECK:STDERR:        · ───────────────────┬───────────────────
-  // CHECK:STDERR:        ·                    ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                       │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ──────┬─────
+  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return r;
@@ -529,26 +526,23 @@ import Cpp library "box.h";
 fn G(n: i32) -> i32 { return n; }
 
 fn F[T: type](x: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_cpp_result_contagion_on_instantiation.carbon:[[@LINE+13]]:17
+  // CHECK:STDERR: ->     │   let b: bool = G(Cpp.TakeInt(Cpp.Twice(x)));
+  // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: cannot implicitly convert expression of type `i32`
+  // CHECK:STDERR:        ·                    ┃        to `bool`
+  // CHECK:STDERR:        ·                    ┃        [ConversionFailure]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn H() -> i32 { return F(1 as i32); }
+  // CHECK:STDERR:        ·                        ┬
+  // CHECK:STDERR:        ·                        ╰──┤ in monomorphization of `F(i32)` here
+  // CHECK:STDERR:        ·                           │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   let b: bool = G(Cpp.TakeInt(Cpp.Twice(x)));
   return if b then 1 else 0;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_cpp_result_contagion_on_instantiation.carbon:[[@LINE+16]]:24
-// CHECK:STDERR:        │   let b: bool = G(Cpp.TakeInt(Cpp.Twice(x)));
-// CHECK:STDERR:        ·                 ┬───────────────────────────
-// CHECK:STDERR:        ·                 ╰──┤ cannot implicitly convert expression of type `i32` to
-// CHECK:STDERR:        ·                 │  │ `bool`
-// CHECK:STDERR:        ·                 │  │ [ConversionFailure]
-// CHECK:STDERR:        ·                 ╰────┤ type `i32` does not implement interface
-// CHECK:STDERR:        ·                      │ `Core.ImplicitAs(bool)`
-// CHECK:STDERR:        ·                      │ [MissingImplInMemberAccessInContext]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn H() -> i32 { return F(1 as i32); }
-// CHECK:STDERR:        ·                        ┳
-// CHECK:STDERR:        ·                        ┗━━┫ error: unable to monomorphize specific `F(i32)`
-// CHECK:STDERR:        ·                           ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn H() -> i32 { return F(1 as i32); }
 
 // --- fail_alias_of_template_call_on_instantiation.carbon
@@ -567,48 +561,50 @@ class Checked(T: type) {
 }
 
 class Template(template T: type) {
+  // CHECK:STDERR:        ╭─┤ fail_alias_of_template_call_on_instantiation.carbon:[[@LINE+39]]:13
+  // CHECK:STDERR: ->     │   alias N = Cpp.Static(T).Count();
+  // CHECK:STDERR:        ·             ━━━━━━━━━━┳━━━━━━━━━━
+  // CHECK:STDERR:        ·                       ┗━━┫ error: alias refers to a runtime value
+  // CHECK:STDERR:        ·                          ┃        [AliasRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   var unused t: Template(i32) = {};
+  // CHECK:STDERR:        ·                 ──────┬──────
+  // CHECK:STDERR:        ·                       ╰──┤ in monomorphization of `Template(i32)` here
+  // CHECK:STDERR:        ·                       │  │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ·                       ╰────┤ in completion of type `Template(i32)` here
+  // CHECK:STDERR:        ·                            │ [InTypeCompletion]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_alias_of_template_call_on_instantiation.carbon:[[@LINE-19]]:13
+  // CHECK:STDERR: ->     │   alias N = Cpp.Static(T).Count();
+  // CHECK:STDERR:        ·             ━━━━━━━━━━┳━━━━━━━━━━
+  // CHECK:STDERR:        ·                       ┗━━┫ error: alias refers to a runtime value
+  // CHECK:STDERR:        ·                          ┃        [AliasRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Checked(i32).F();
+  // CHECK:STDERR:        ·          ───────┬──────
+  // CHECK:STDERR:        ·                 ╰──┤ in monomorphization of `Checked(i32)` here
+  // CHECK:STDERR:        ·                 │  │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ·                 ╰────┤ in completion of type `Checked(i32)` here
+  // CHECK:STDERR:        ·                      │ [InTypeCompletion]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_alias_of_template_call_on_instantiation.carbon:[[@LINE-32]]:26
+  // CHECK:STDERR: ->     │   fn F() -> i32 { return N; }
+  // CHECK:STDERR:        ·                          ┳
+  // CHECK:STDERR:        ·                          ┗━━┫ error: alias refers to a runtime value
+  // CHECK:STDERR:        ·                             ┃        [AliasRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Checked(i32).F();
+  // CHECK:STDERR:        ·          ───────┬──────
+  // CHECK:STDERR:        ·                 ╰──┤ in monomorphization of `F()` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   alias N = Cpp.Static(T).Count();
 }
 
 fn G() -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_alias_of_template_call_on_instantiation.carbon:[[@LINE+13]]:17
-  // CHECK:STDERR:        │   alias N = Cpp.Static(T).Count();
-  // CHECK:STDERR:        ·             ──────────┬──────────
-  // CHECK:STDERR:        ·                       ╰──┤ alias refers to a runtime value
-  // CHECK:STDERR:        ·                          │ [AliasRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   var unused t: Template(i32) = {};
-  // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                 ┗━━┫ error: binding pattern has incomplete type `Template(i32)`
-  // CHECK:STDERR:        ·                    ┃        in name binding declaration
-  // CHECK:STDERR:        ·                    ┃        [IncompleteTypeInBindingDecl]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   var unused t: Template(i32) = {};
-  // CHECK:STDERR:        ╭─┤ fail_alias_of_template_call_on_instantiation.carbon:[[@LINE+24]]:10
-  // CHECK:STDERR:        │   alias N = Cpp.Static(T).Count();
-  // CHECK:STDERR:        ·             ──────────┬──────────
-  // CHECK:STDERR:        ·                       ╰──┤ alias refers to a runtime value
-  // CHECK:STDERR:        ·                          │ [AliasRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Checked(i32).F();
-  // CHECK:STDERR:        ·          ━━━━━━━┳━━━━━━
-  // CHECK:STDERR:        ·                 ┗━━┫ error: member access into incomplete class `Checked(i32)`
-  // CHECK:STDERR:        ·                    ┃        [QualifiedExprInIncompleteClassScope]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_alias_of_template_call_on_instantiation.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   fn F() -> i32 { return N; }
-  // CHECK:STDERR:        ·                          ┬
-  // CHECK:STDERR:        ·                          ╰──┤ alias refers to a runtime value
-  // CHECK:STDERR:        ·                             │ [AliasRequiresConstantValue]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Checked(i32).F();
-  // CHECK:STDERR:        ·          ━━━━━━━┳━━━━━━
-  // CHECK:STDERR:        ·                 ┗━━┫ error: unable to monomorphize specific `F()`
-  // CHECK:STDERR:        ·                    ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Checked(i32).F();
 }
 
@@ -620,12 +616,21 @@ import Core library "prelude/types/form";
 import Cpp library "box.h";
 
 fn F(generic Fm: Core.Form, x:? Fm) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_form_dependent_arg.carbon:[[@LINE+8]]:22
+  // CHECK:STDERR:        ╭─┤ fail_todo_form_dependent_arg.carbon:[[@LINE+17]]:22
   // CHECK:STDERR: ->     │   return Cpp.TakeInt(x);
   // CHECK:STDERR:        ·                      ┳
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━┛
   // CHECK:STDERR:        · ┃ error: semantics TODO: `Support passing form-dependent args to C++ functions.`
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR: ->     ╭─┤ fail_todo_struct_arg.carbon
+  // CHECK:STDERR:        · ┗━━┫ error: semantics TODO: `unsupported type used as template argument`
+  // CHECK:STDERR:        ·    ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return F(s).a;
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F({.a: i32})` here [ResolvingSpecificHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Cpp.TakeInt(x);
@@ -645,17 +650,6 @@ fn F[T: type](v: T) -> T {
 
 fn G() -> i32 {
   let s: {.a: i32} = {.a = 46};
-  // CHECK:STDERR:        ╭─┤ fail_todo_struct_arg.carbon:[[@LINE+11]]:10
-  // CHECK:STDERR: ->     │   return F(s).a;
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific `F({.a: i32})`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ fail_todo_struct_arg.carbon
-  // CHECK:STDERR:        · ╰──┤ semantics TODO: `unsupported type used as template argument`
-  // CHECK:STDERR:        ·    │ [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return F(s).a;
 }
 
@@ -694,9 +688,9 @@ fn Get[T: type](b: Cpp.Box(T)) -> T {
 
 // CHECK:STDERR:        ╭─┤ fail_todo_deduce_through_specialization.carbon:[[@LINE+12]]:24
 // CHECK:STDERR:        │ fn Get[T: type](b: Cpp.Box(T)) -> T {
-// CHECK:STDERR:        · ──────────────────┬──────────────────
-// CHECK:STDERR:        ·                   ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                      │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ─┬─
+// CHECK:STDERR:        ·     ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·        │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn G() -> i32 { return Get(Cpp.MakeBox(50 as i32)); }
 // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -735,48 +729,50 @@ library "[[@TEST_NAME]]";
 
 import Cpp library "box.h";
 
+// CHECK:STDERR:        ╭─┤ fail_todo_choice_payload_specialization.carbon:[[@LINE+20]]:1
+// CHECK:STDERR: ->     │ choice Holder(T: type) {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: choice alternative payload type `Cpp.Box` is not trivially copyable
+// CHECK:STDERR:        ·    ┃        and destructible in this specific
+// CHECK:STDERR:        ·    ┃        [ChoicePayloadNotTrivialInSpecific]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   let unused h: Holder(T) = Holder(T).Empty;
+// CHECK:STDERR:        ·                 ────┬────
+// CHECK:STDERR:        ·                     ╰──┤ in monomorphization of `Holder(i32)` here
+// CHECK:STDERR:        ·                     │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                     ╰────┤ in completion of type `Holder(i32)` here
+// CHECK:STDERR:        ·                          │ [InTypeCompletion]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn G() -> i32 { return F(1 as i32); }
+// CHECK:STDERR:        ·                        ┬
+// CHECK:STDERR:        ·                        ╰──┤ in monomorphization of `F(i32)` here
+// CHECK:STDERR:        ·                           │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 choice Holder(T: type) {
   Full(b: Cpp.Box(T)),
   Empty
 }
 
 fn F[T: type](unused v: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_todo_choice_payload_specialization.carbon:[[@LINE+14]]:29
+  // CHECK:STDERR: ->     │   let unused h: Holder(T) = Holder(T).Empty;
+  // CHECK:STDERR:        ·                             ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                             ┗━━┫ error: choice alternative payload type
+  // CHECK:STDERR:        ·                                ┃        `Cpp.Box` is not trivially copyable and
+  // CHECK:STDERR:        ·                                ┃        destructible in this specific
+  // CHECK:STDERR:        ·                                ┃        [ChoicePayloadNotTrivialInSpecific]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn G() -> i32 { return F(1 as i32); }
+  // CHECK:STDERR:        ·                        ┬
+  // CHECK:STDERR:        ·                        ╰──┤ in monomorphization of `F(i32)` here
+  // CHECK:STDERR:        ·                           │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   let unused h: Holder(T) = Holder(T).Empty;
   return 2;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_todo_choice_payload_specialization.carbon:[[@LINE+32]]:24
-// CHECK:STDERR:        │ choice Holder(T: type) {
-// CHECK:STDERR:        · ┬───────────────────────
-// CHECK:STDERR:        · ╰──┤ choice alternative payload type `Cpp.Box` is not trivially copyable and
-// CHECK:STDERR:        ·    │ destructible in this specific
-// CHECK:STDERR:        ·    │ [ChoicePayloadNotTrivialInSpecific]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   let unused h: Holder(T) = Holder(T).Empty;
-// CHECK:STDERR:        ·                 ────┬────
-// CHECK:STDERR:        ·                     ╰──┤ `Holder(T)` evaluates to incomplete type `Holder(i32)`
-// CHECK:STDERR:        ·                        │ [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn G() -> i32 { return F(1 as i32); }
-// CHECK:STDERR:        ·                        ┳
-// CHECK:STDERR:        ·                        ┗━━┫ error: unable to monomorphize specific `F(i32)`
-// CHECK:STDERR:        ·                           ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_choice_payload_specialization.carbon:[[@LINE+14]]:24
-// CHECK:STDERR:        │   let unused h: Holder(T) = Holder(T).Empty;
-// CHECK:STDERR:        ·                             ┬──────────────
-// CHECK:STDERR:        ·                             ╰──┤ choice alternative payload type `Cpp.Box` is
-// CHECK:STDERR:        ·                                │ not trivially copyable and destructible in this
-// CHECK:STDERR:        ·                                │ specific
-// CHECK:STDERR:        ·                                │ [ChoicePayloadNotTrivialInSpecific]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn G() -> i32 { return F(1 as i32); }
-// CHECK:STDERR:        ·                        ┳
-// CHECK:STDERR:        ·                        ┗━━┫ error: unable to monomorphize specific `F(i32)`
-// CHECK:STDERR:        ·                           ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn G() -> i32 { return F(1 as i32); }
 
 // --- fail_todo_member_through_constraint.carbon
@@ -812,24 +808,24 @@ fn Compound[T: Show](v: T) -> i32 {
 fn Simple[T: Show](v: T) -> i32 {
   var b: Cpp.Box(T);
   b.value = v;
+  // CHECK:STDERR:        ╭─┤ fail_todo_member_through_constraint.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR: ->     │   return b.value.Get();
+  // CHECK:STDERR:        ·          ━━━━━┳━━━━━
+  // CHECK:STDERR:        ·               ┗━━┫ error: member name `Get` not found in `S`
+  // CHECK:STDERR:        ·                  ┃        [MemberNameNotFoundInInstScope]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Direct(s) + Compound(s) + Simple(s);
+  // CHECK:STDERR:        ·                                    ┬─────
+  // CHECK:STDERR:        ·                                    ╰──┤ in monomorphization of
+  // CHECK:STDERR:        ·                                       │ `Simple(S as Show)` here
+  // CHECK:STDERR:        ·                                       │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return b.value.Get();
 }
 
 fn G() -> i32 {
   let s: S = {.v = 49};
-  // CHECK:STDERR:        ╭─┤ fail_todo_member_through_constraint.carbon:[[@LINE+13]]:36
-  // CHECK:STDERR:        │   return b.value.Get();
-  // CHECK:STDERR:        ·          ─────┬─────
-  // CHECK:STDERR:        ·               ╰──┤ member name `Get` not found in `S`
-  // CHECK:STDERR:        ·                  │ [MemberNameNotFoundInInstScope]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Direct(s) + Compound(s) + Simple(s);
-  // CHECK:STDERR:        ·                                    ┳━━━━━
-  // CHECK:STDERR:        ·                                    ┗━━┫ error: unable to monomorphize specific
-  // CHECK:STDERR:        ·                                       ┃        `Simple(S as Show)`
-  // CHECK:STDERR:        ·                                       ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Direct(s) + Compound(s) + Simple(s);
 }
 

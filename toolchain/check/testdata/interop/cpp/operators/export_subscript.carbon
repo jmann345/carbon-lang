@@ -196,9 +196,9 @@ fn Run() -> i32 {
   let d: Cpp.D = Cpp.MakeD(1);
   // CHECK:STDERR:        ╭─┤ fail_generic_index_derived_cpp_class.carbon:[[@LINE+14]]:10
   // CHECK:STDERR:        │ fn Index[T: Core.IndexWith(i32) where .ElementType = i32](t: T, i: i32)
-  // CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ──┬──
+  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return Index(d, 2);
   // CHECK:STDERR:        ·          ━━━━━┳━━━━━
@@ -231,7 +231,7 @@ inline void AssignInCpp() {
   Carbon::Ramp r = Carbon::Ramp::Make(1);
   // CHECK:STDERR:        ╭─┤ fail_assign_through_subscript.carbon:[[@LINE+6]]:8
   // CHECK:STDERR: ->     │   r[0] = 3;
-  // CHECK:STDERR:        ·   ──── ┳
+  // CHECK:STDERR:        ·   ━━━━ ┳
   // CHECK:STDERR:        ·        ┗━━┫ error: expression is not assignable [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -261,7 +261,7 @@ inline int IndexCellInCpp() {
   Carbon::Cell c = Carbon::Cell::Make(&n);
   // CHECK:STDERR:        ╭─┤ fail_indirect_index_only.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   return c[0];
-  // CHECK:STDERR:        ·          ╴╻╶
+  // CHECK:STDERR:        ·          ╸╻╺
   // CHECK:STDERR:        ·           ┗━━┫ error: type 'Carbon::Cell' (aka 'Carbon::Main::Cell') does not
   // CHECK:STDERR:        ·              ┃        provide a subscript operator
   // CHECK:STDERR:        ·              ┃        [CppInteropParseError]
@@ -286,7 +286,7 @@ inline int IndexWithoutImpl() {
   Carbon::Ramp r = Carbon::Ramp::Make(1);
   // CHECK:STDERR:        ╭─┤ fail_no_impl.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   return r[0];
-  // CHECK:STDERR:        ·          ╴╻╶
+  // CHECK:STDERR:        ·          ╸╻╺
   // CHECK:STDERR:        ·           ┗━━┫ error: type 'Carbon::Ramp' (aka 'Carbon::Main::Ramp') does not
   // CHECK:STDERR:        ·              ┃        provide a subscript operator
   // CHECK:STDERR:        ·              ┃        [CppInteropParseError]
@@ -328,7 +328,7 @@ inline int IndexWithoutImpl() {
 // CHECK:STDOUT:   %.ab3: <witness> = impl_self_witness %.Self.697, @IndexWith, @IndexWith(%i32) [symbolic_self]
 // CHECK:STDOUT:   %impl.elem0.79a: type = impl_witness_access %.ab3, element0 [symbolic_self]
 // CHECK:STDOUT:   %IndexWith_where.type.c88: type = facet_type <@IndexWith, @IndexWith(%i32) where %impl.elem0.79a = %i32> [concrete]
-// CHECK:STDOUT:   %.c54: <witness> = impl_self_witness %Ramp, @IndexWith, @IndexWith(%i32) [concrete]
+// CHECK:STDOUT:   %.c54: <witness> = impl_self_witness %Ramp, @IndexWith, @IndexWith(%i32) [symbolic_self]
 // CHECK:STDOUT:   %IndexWith.impl_witness.085: <witness> = impl_witness @Ramp.as.IndexWith.impl.%IndexWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %self.param_patt.e68: %pattern_type.915 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %self.patt.59f: %pattern_type.915 = wrapper_binding_pattern self, %self.param_patt.e68 [concrete]
@@ -401,7 +401,7 @@ inline int IndexWithoutImpl() {
 // CHECK:STDOUT:       %rewrite.loc11_53.2 = requirement_rewrite %impl.elem0.loc11_40.2, %i32.loc11_55 [concrete]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc11: <witness> = impl_self_witness @Ramp.as.IndexWith.impl.%Ramp.ref, @IndexWith, @IndexWith(constants.%i32) [concrete = constants.%.c54]
+// CHECK:STDOUT:   %.loc11: <witness> = impl_self_witness @Ramp.as.IndexWith.impl.%Ramp.ref, @IndexWith, @IndexWith(constants.%i32) [symbolic_self = constants.%.c54]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: impl @Ramp.as.IndexWith.impl: %Ramp.ref as %IndexWith.type {

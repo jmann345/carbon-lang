@@ -116,24 +116,24 @@ library "[[@TEST_NAME]]";
 // returns no discriminant and the match keeps the scrutinee TODO.
 class C {}
 
+// CHECK:STDERR:        ╭─┤ fail_all_payloads_rejected.carbon:[[@LINE+13]]:1
+// CHECK:STDERR: ->     │ choice P(T: type) {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: choice alternative payload type `C` is not trivially copyable and
+// CHECK:STDERR:        ·    ┃        destructible in this specific
+// CHECK:STDERR:        ·    ┃        [ChoicePayloadNotTrivialInSpecific]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn F(p: P(C)) -> i32 {
+// CHECK:STDERR:        ·      ───┬───
+// CHECK:STDERR:        ·         ╰──┤ in monomorphization of `P(C)` here [ResolvingSpecificHere]
+// CHECK:STDERR:        ·         ╰────┤ in completion of type `P(C)` here [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 choice P(T: type) {
   A(x: T),
   B(y: T)
 }
 
-// CHECK:STDERR:        ╭─┤ fail_all_payloads_rejected.carbon:[[@LINE+13]]:6
-// CHECK:STDERR:        │ choice P(T: type) {
-// CHECK:STDERR:        · ┬──────────────────
-// CHECK:STDERR:        · ╰──┤ choice alternative payload type `C` is not trivially copyable and
-// CHECK:STDERR:        ·    │ destructible in this specific
-// CHECK:STDERR:        ·    │ [ChoicePayloadNotTrivialInSpecific]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn F(p: P(C)) -> i32 {
-// CHECK:STDERR:        ·      ━━━┳━━━
-// CHECK:STDERR:        ·         ┗━━┫ error: parameter has incomplete type `P(C)` in function definition
-// CHECK:STDERR:        ·            ┃        [IncompleteTypeInFunctionParam]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn F(p: P(C)) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_all_payloads_rejected.carbon:[[@LINE+7]]:9
   // CHECK:STDERR: ->     │   match (p) {

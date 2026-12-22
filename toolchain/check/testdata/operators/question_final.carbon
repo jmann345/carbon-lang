@@ -853,8 +853,8 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.MyResult: %MyResult.type = import_ref Main//lib, MyResult, loaded [concrete = constants.%MyResult.generic]
 // CHECK:STDOUT:   %Main.import_ref.005: @MyResult.%MyResult.Success.type (%MyResult.Success.type) = import_ref Main//lib, loc3_35, loaded [symbolic = @MyResult.%MyResult.Success (constants.%MyResult.Success)]
-// CHECK:STDOUT:   %Main.import_ref.0b3 = import_ref Main//lib, loc19_48, unloaded
-// CHECK:STDOUT:   %Main.import_ref.6e9 = import_ref Main//lib, loc19_48, unloaded
+// CHECK:STDOUT:   %Main.import_ref.0b3 = import_ref Main//lib, loc19_5, unloaded
+// CHECK:STDOUT:   %Main.import_ref.6e9 = import_ref Main//lib, loc19_5, unloaded
 // CHECK:STDOUT:   %Main.import_ref.4cf: @MyResult.as.Try.impl.%MyResult.as.Try.impl.Branch.type (%MyResult.as.Try.impl.Branch.type) = import_ref Main//lib, loc20_45, loaded [symbolic = @MyResult.as.Try.impl.%MyResult.as.Try.impl.Branch (constants.%MyResult.as.Try.impl.Branch)]
 // CHECK:STDOUT:   %Main.import_ref.e1b: @MyResult.as.Try.impl.%MyResult.as.Try.impl.FromBreak.type (%MyResult.as.Try.impl.FromBreak.type) = import_ref Main//lib, loc28_30, loaded [symbolic = @MyResult.as.Try.impl.%MyResult.as.Try.impl.FromBreak (constants.%MyResult.as.Try.impl.FromBreak)]
 // CHECK:STDOUT:   %Try.impl_witness_table = impl_witness_table (%Main.import_ref.0b3, %Main.import_ref.6e9, %Main.import_ref.4cf, %Main.import_ref.e1b), @MyResult.as.Try.impl [concrete]

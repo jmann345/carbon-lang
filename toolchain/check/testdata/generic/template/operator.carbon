@@ -36,22 +36,21 @@ class C {
 }
 
 fn F[template T: type](ref t: T) {
+  // CHECK:STDERR:        ╭─┤ fail_assign_const.carbon:[[@LINE+10]]:3
+  // CHECK:STDERR: ->     │   t.x = 456;
+  // CHECK:STDERR:        ·   ━┳━
+  // CHECK:STDERR:        ·    ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   F(ref c);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ in monomorphization of `F(const C)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   t.x = 456;
 }
 
 fn G() {
   var c: const C = {.x = 123};
-  // CHECK:STDERR:        ╭─┤ fail_assign_const.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR:        │   t.x = 456;
-  // CHECK:STDERR:        ·   ─┬─
-  // CHECK:STDERR:        ·    ╰──┤ expression is not assignable [AssignmentToNonAssignable]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   F(ref c);
-  // CHECK:STDERR:        ·   ┳
-  // CHECK:STDERR:        ·   ┗━━┫ error: unable to monomorphize specific `F(const C)`
-  // CHECK:STDERR:        ·      ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   F(ref c);
 }
 
@@ -74,6 +73,16 @@ fn G() {
 library "[[@TEST_NAME]]";
 
 fn F(template T: type) {
+  // CHECK:STDERR:        ╭─┤ fail_assign_let.carbon:[[@LINE+10]]:3
+  // CHECK:STDERR: ->     │   T.x = 0;
+  // CHECK:STDERR:        ·   ━┳━
+  // CHECK:STDERR:        ·    ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   F(B);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ in monomorphization of `F(B)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   T.x = 0;
 }
 
@@ -82,16 +91,6 @@ class B {
 }
 
 fn G() {
-  // CHECK:STDERR:        ╭─┤ fail_assign_let.carbon:[[@LINE+10]]:3
-  // CHECK:STDERR:        │   T.x = 0;
-  // CHECK:STDERR:        ·   ─┬─
-  // CHECK:STDERR:        ·    ╰──┤ expression is not assignable [AssignmentToNonAssignable]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   F(B);
-  // CHECK:STDERR:        ·   ┳
-  // CHECK:STDERR:        ·   ┗━━┫ error: unable to monomorphize specific `F(B)` [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   F(B);
 }
 

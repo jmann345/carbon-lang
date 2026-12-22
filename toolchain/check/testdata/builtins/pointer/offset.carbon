@@ -58,8 +58,8 @@ fn Offset[T: type](p: T*, n: i64) -> T* = "pointer.offset";
 fn F(p: Incomplete*) -> Incomplete* {
   // CHECK:STDERR:        ╭─┤ fail_incomplete_pointee.carbon:[[@LINE+12]]:10
   // CHECK:STDERR:        │ class Incomplete;
-  // CHECK:STDERR:        · ────────┬────────
-  // CHECK:STDERR:        ·         ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ·       ─────┬────
+  // CHECK:STDERR:        ·            ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return Offset(p, 1);
   // CHECK:STDERR:        ·          ┳━━━━━━━━━━━

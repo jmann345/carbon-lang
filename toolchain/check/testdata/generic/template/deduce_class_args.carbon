@@ -159,24 +159,23 @@ class Arr(template N: i32) {
 }
 
 fn Make(template N: i32) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_class_template_literal_with_dependent_array_bound_count_on_instantiation.carbon:[[@LINE+12]]:25
+  // CHECK:STDERR: ->     │   var c: Arr(N) = {.a = (1, 2), .n = N};
+  // CHECK:STDERR:        ·                         ┳━━━━━
+  // CHECK:STDERR:        ·                         ┗━━┫ error: cannot initialize array of 3 elements from 2
+  // CHECK:STDERR:        ·                            ┃        initializers
+  // CHECK:STDERR:        ·                            ┃        [ArrayInitFromLiteralArgCountMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Make(3);
+  // CHECK:STDERR:        ·          ──┬─
+  // CHECK:STDERR:        ·            ╰──┤ in monomorphization of `Make(3)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   var c: Arr(N) = {.a = (1, 2), .n = N};
   return c.n;
 }
 
 fn Use() -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_class_template_literal_with_dependent_array_bound_count_on_instantiation.carbon:[[@LINE+13]]:10
-  // CHECK:STDERR:        │   var c: Arr(N) = {.a = (1, 2), .n = N};
-  // CHECK:STDERR:        ·                         ┬─────
-  // CHECK:STDERR:        ·                         ╰──┤ cannot initialize array of 3 elements from 2
-  // CHECK:STDERR:        ·                            │ initializers
-  // CHECK:STDERR:        ·                            │ [ArrayInitFromLiteralArgCountMismatch]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Make(3);
-  // CHECK:STDERR:        ·          ━━┳━
-  // CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `Make(3)`
-  // CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Make(3);
 }
 
@@ -369,6 +368,22 @@ library "[[@TEST_NAME]]";
 
 class D(template N: i32) {
   var a: i32;
+  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_literal.carbon:[[@LINE+16]]:16
+  // CHECK:STDERR: ->     │   var k: i32 = N + 1;
+  // CHECK:STDERR:        ·                ━━┳━━
+  // CHECK:STDERR:        ·                  ┗━━┫ error: value of type `<bound method>` is not callable
+  // CHECK:STDERR:        ·                     ┃        [CallToNonCallable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   var d: D(N) = {.a = 4};
+  // CHECK:STDERR:        ·                 ────┬───
+  // CHECK:STDERR:        ·                     ╰──┤ in monomorphization of `D(M)` here
+  // CHECK:STDERR:        ·                        │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Make(M);
+  // CHECK:STDERR:        ·          ──┬─
+  // CHECK:STDERR:        ·            ╰──┤ in monomorphization of `Make(M)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   var k: i32 = N + 1;
 }
 
@@ -378,18 +393,6 @@ fn Make(template N: i32) -> i32 {
 }
 
 fn H(generic M: i32) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_literal.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   var k: i32 = N + 1;
-  // CHECK:STDERR:        ·                ──┬──
-  // CHECK:STDERR:        ·                  ╰──┤ value of type `<bound method>` is not callable
-  // CHECK:STDERR:        ·                     │ [CallToNonCallable]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Make(M);
-  // CHECK:STDERR:        ·          ━━┳━
-  // CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `Make(M)`
-  // CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Make(M);
 }
 
@@ -398,6 +401,22 @@ library "[[@TEST_NAME]]";
 
 class D(template N: i32) {
   var a: i32;
+  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_value.carbon:[[@LINE+16]]:16
+  // CHECK:STDERR: ->     │   var k: i32 = N + 1;
+  // CHECK:STDERR:        ·                ━━┳━━
+  // CHECK:STDERR:        ·                  ┗━━┫ error: value of type `<bound method>` is not callable
+  // CHECK:STDERR:        ·                     ┃        [CallToNonCallable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   let d: D(N) = {.a = 4};
+  // CHECK:STDERR:        ·                 ────┬───
+  // CHECK:STDERR:        ·                     ╰──┤ in monomorphization of `D(M)` here
+  // CHECK:STDERR:        ·                        │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Make(M);
+  // CHECK:STDERR:        ·          ──┬─
+  // CHECK:STDERR:        ·            ╰──┤ in monomorphization of `Make(M)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   var k: i32 = N + 1;
 }
 
@@ -407,18 +426,6 @@ fn Make(template N: i32) -> i32 {
 }
 
 fn H(generic M: i32) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_value.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   var k: i32 = N + 1;
-  // CHECK:STDERR:        ·                ──┬──
-  // CHECK:STDERR:        ·                  ╰──┤ value of type `<bound method>` is not callable
-  // CHECK:STDERR:        ·                     │ [CallToNonCallable]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Make(M);
-  // CHECK:STDERR:        ·          ━━┳━
-  // CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `Make(M)`
-  // CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Make(M);
 }
 
@@ -427,6 +434,22 @@ library "[[@TEST_NAME]]";
 
 class D(template N: i32) {
   var a: i32;
+  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_runtime_literal.carbon:[[@LINE+16]]:16
+  // CHECK:STDERR: ->     │   var k: i32 = N + 1;
+  // CHECK:STDERR:        ·                ━━┳━━
+  // CHECK:STDERR:        ·                  ┗━━┫ error: value of type `<bound method>` is not callable
+  // CHECK:STDERR:        ·                     ┃        [CallToNonCallable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   var d: D(N) = {.a = x};
+  // CHECK:STDERR:        ·                 ────┬───
+  // CHECK:STDERR:        ·                     ╰──┤ in monomorphization of `D(M)` here
+  // CHECK:STDERR:        ·                        │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Make(M, x);
+  // CHECK:STDERR:        ·          ──┬─
+  // CHECK:STDERR:        ·            ╰──┤ in monomorphization of `Make(M)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   var k: i32 = N + 1;
 }
 
@@ -436,18 +459,6 @@ fn Make(template N: i32, x: i32) -> i32 {
 }
 
 fn H(generic M: i32, x: i32) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_runtime_literal.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR:        │   var k: i32 = N + 1;
-  // CHECK:STDERR:        ·                ──┬──
-  // CHECK:STDERR:        ·                  ╰──┤ value of type `<bound method>` is not callable
-  // CHECK:STDERR:        ·                     │ [CallToNonCallable]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Make(M, x);
-  // CHECK:STDERR:        ·          ━━┳━
-  // CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `Make(M)`
-  // CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Make(M, x);
 }
 
@@ -567,9 +578,9 @@ fn Get[template T: type](h: Holder(T)) -> T {
 fn Use(o: Other(i32)) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_other_class.carbon:[[@LINE+12]]:10
   // CHECK:STDERR:        │ fn Get[template T: type](h: Holder(T)) -> T {
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ─┬─
+  // CHECK:STDERR:        ·     ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·        │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return Get(o);
   // CHECK:STDERR:        ·          ━━━┳━━
@@ -594,9 +605,9 @@ fn Both[template T: type](a: Holder(T), unused b: Holder(T)) -> T {
 fn Use(a: Holder(i32), b: Holder(bool)) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_conflict.carbon:[[@LINE+12]]:10
   // CHECK:STDERR:        │ fn Both[template T: type](a: Holder(T), unused b: Holder(T)) -> T {
-  // CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ──┬─
+  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return Both(a, b);
   // CHECK:STDERR:        ·          ━┳━━━━━━━━
@@ -621,9 +632,9 @@ fn Get[template T: type](h: Holder(T)) -> T {
 fn Use() -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_non_class_arg.carbon:[[@LINE+12]]:10
   // CHECK:STDERR:        │ fn Get[template T: type](h: Holder(T)) -> T {
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ─┬─
+  // CHECK:STDERR:        ·     ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·        │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return Get(1);
   // CHECK:STDERR:        ·          ━━━┳━━
@@ -665,7 +676,7 @@ fn Get[template T: type](h: Outer(bool).Inner(T)) -> T {
 }
 
 fn Use(h: Outer(i32).Inner(i32)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_nested_in_generic_class_wrong_outer.carbon:[[@LINE+16]]:14
+  // CHECK:STDERR:        ╭─┤ fail_nested_in_generic_class_wrong_outer.carbon:[[@LINE+13]]:14
   // CHECK:STDERR:        │ fn Get[template T: type](h: Outer(bool).Inner(T)) -> T {
   // CHECK:STDERR:        ·                          ───────────┬───────────
   // CHECK:STDERR:        ·                                     ╰──┤ initializing function parameter
@@ -674,11 +685,8 @@ fn Use(h: Outer(i32).Inner(i32)) -> i32 {
   // CHECK:STDERR: ->     │   return Get(h);
   // CHECK:STDERR:        ·              ┳
   // CHECK:STDERR:        ·              ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·              │  ┃        `Inner(i32)` to `Inner(i32)`
-  // CHECK:STDERR:        ·              │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·              ╰────┤ type `Inner(i32)` does not implement interface
-  // CHECK:STDERR:        ·                   │ `Core.ImplicitAs(Inner(i32))`
-  // CHECK:STDERR:        ·                   │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                 ┃        `Inner(i32)` to `Inner(i32)`
+  // CHECK:STDERR:        ·                 ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Get(h);
@@ -724,7 +732,7 @@ fn Get[T: Core.Copy](h: Outer(bool).Inner(T)) -> T {
 }
 
 fn Use(h: Outer(i32).Inner(i32)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_nested_in_generic_class_wrong_outer_checked.carbon:[[@LINE+16]]:14
+  // CHECK:STDERR:        ╭─┤ fail_nested_in_generic_class_wrong_outer_checked.carbon:[[@LINE+13]]:14
   // CHECK:STDERR:        │ fn Get[T: Core.Copy](h: Outer(bool).Inner(T)) -> T {
   // CHECK:STDERR:        ·                      ───────────┬───────────
   // CHECK:STDERR:        ·                                 ╰──┤ initializing function parameter
@@ -733,11 +741,8 @@ fn Use(h: Outer(i32).Inner(i32)) -> i32 {
   // CHECK:STDERR: ->     │   return Get(h);
   // CHECK:STDERR:        ·              ┳
   // CHECK:STDERR:        ·              ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·              │  ┃        `Inner(i32)` to `Inner(i32)`
-  // CHECK:STDERR:        ·              │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·              ╰────┤ type `Inner(i32)` does not implement interface
-  // CHECK:STDERR:        ·                   │ `Core.ImplicitAs(Inner(i32))`
-  // CHECK:STDERR:        ·                   │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                 ┃        `Inner(i32)` to `Inner(i32)`
+  // CHECK:STDERR:        ·                 ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Get(h);
@@ -753,18 +758,16 @@ fn Template[template M: i32](unused v: V(M)) -> i32 {
 }
 
 fn Use(v: V(5)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_class_param_type_differs.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        ╭─┤ fail_class_param_type_differs.carbon:[[@LINE+12]]:10
   // CHECK:STDERR:        │ fn Template[template M: i32](unused v: V(M)) -> i32 {
-  // CHECK:STDERR:        · ─────────────────────────┬───────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ────┬───
+  // CHECK:STDERR:        ·        ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·           │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return Template(v);
   // CHECK:STDERR:        ·          ┳━━━━━━━━━━
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `i64` to `i32`
-  // CHECK:STDERR:        ·          │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·          ╰────┤ type `i64` does not implement interface `Core.ImplicitAs(i32)`
-  // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Template(v);

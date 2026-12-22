@@ -351,8 +351,8 @@ fn R(x: i32 = 1, (a: i32, b: i32), z: i32 = 3) -> i32 { return x + a + b + z; }
 // CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_default_not_trailing.carbon:[[@LINE+41]]:33
 // CHECK:STDERR:        │ fn P(unused x: i32 = 1, unused y: i32) -> i32 { return 1; }
-// CHECK:STDERR:        · ───────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ calling function declared here [InCallToEntity]
+// CHECK:STDERR:        ·    ┬
+// CHECK:STDERR:        ·    ╰──┤ calling function declared here [InCallToEntity]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Use() -> i32 { return F(5) + P(5) + Q(5, 6) + Q(5) + R((1, 2)); }
 // CHECK:STDERR:        ·                                 ┳━━━
@@ -363,8 +363,8 @@ fn R(x: i32 = 1, (a: i32, b: i32), z: i32 = 3) -> i32 { return x + a + b + z; }
 // CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_default_not_trailing.carbon:[[@LINE+29]]:50
 // CHECK:STDERR:        │ fn Q(x: i32 = 1, y: i32, z: i32 = 3) -> i32 { return x + y + z; }
-// CHECK:STDERR:        · ──────────────────────┬──────────────────────
-// CHECK:STDERR:        ·                       ╰──┤ calling function declared here [InCallToEntity]
+// CHECK:STDERR:        ·    ┬
+// CHECK:STDERR:        ·    ╰──┤ calling function declared here [InCallToEntity]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Use() -> i32 { return F(5) + P(5) + Q(5, 6) + Q(5) + R((1, 2)); }
 // CHECK:STDERR:        ·                                                  ┳━━━
@@ -377,8 +377,8 @@ fn R(x: i32 = 1, (a: i32, b: i32), z: i32 = 3) -> i32 { return x + a + b + z; }
 // CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_default_not_trailing.carbon:[[@LINE+15]]:57
 // CHECK:STDERR:        │ fn R(x: i32 = 1, (a: i32, b: i32), z: i32 = 3) -> i32 { return x + a + b + z; }
-// CHECK:STDERR:        · ───────────────────────────┬───────────────────────────
-// CHECK:STDERR:        ·                            ╰──┤ calling function declared here [InCallToEntity]
+// CHECK:STDERR:        ·    ┬
+// CHECK:STDERR:        ·    ╰──┤ calling function declared here [InCallToEntity]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Use() -> i32 { return F(5) + P(5) + Q(5, 6) + Q(5) + R((1, 2)); }
 // CHECK:STDERR:        ·                                                         ┳━━━━━━━━
@@ -431,6 +431,19 @@ library "[[@TEST_NAME]]";
 // not fall through to member 1. A member that resolution never reaches is
 // never substituted: `Box2(bool).Get()` selects its member 0 first.
 class Box(template T: type) {
+  // CHECK:STDERR:        ╭─┤ fail_template_default_specific.carbon:[[@LINE+13]]:33
+  // CHECK:STDERR: ->     │   overload fn Get(unused y: T = 0) -> i32 { return 1; }
+  // CHECK:STDERR:        ·                                 ┳
+  // CHECK:STDERR:        ·                                 ┗━━┫ error: cannot implicitly convert expression
+  // CHECK:STDERR:        ·                                    ┃        of type `Core.IntLiteral` to `bool`
+  // CHECK:STDERR:        ·                                    ┃        [ConversionFailure]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return Box(i32).Get() + Box(bool).Get() + Box2(bool).Get() + Box2(i32).Get(5);
+  // CHECK:STDERR:        ·                           ───────┬───────
+  // CHECK:STDERR:        ·                                  ╰──┤ in monomorphization of `Get(bool)` here
+  // CHECK:STDERR:        ·                                     │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   overload fn Get(unused y: T = 0) -> i32 { return 1; }
   overload fn Get() -> i32 { return 2; }
 }
@@ -441,23 +454,6 @@ class Box2(template T: type) {
 }
 
 fn Use() -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_template_default_specific.carbon:[[@LINE+17]]:27
-  // CHECK:STDERR:        │   overload fn Get(unused y: T = 0) -> i32 { return 1; }
-  // CHECK:STDERR:        ·                                 ┬
-  // CHECK:STDERR:        ·                                 ╰──┤ cannot implicitly convert expression of
-  // CHECK:STDERR:        ·                                 │  │ type `Core.IntLiteral` to `bool`
-  // CHECK:STDERR:        ·                                 │  │ [ConversionFailure]
-  // CHECK:STDERR:        ·                                 ╰────┤ type `Core.IntLiteral` does not implement
-  // CHECK:STDERR:        ·                                      │ interface `Core.ImplicitAs(bool)`
-  // CHECK:STDERR:        ·                                      │ [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Box(i32).Get() + Box(bool).Get() + Box2(bool).Get() + Box2(i32).Get(5);
-  // CHECK:STDERR:        ·                           ┳━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                           ┗━━┫ error: unable to monomorphize specific
-  // CHECK:STDERR:        ·                              ┃        `Get(bool)`
-  // CHECK:STDERR:        ·                              ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Box(i32).Get() + Box(bool).Get() + Box2(bool).Get() + Box2(i32).Get(5);
 }
 

@@ -252,14 +252,12 @@ library "[[@TEST_NAME]]";
 // after it IS diagnosed, STACKING on the arm's conversion error: the
 // same documented behavior as fail_case_after_bind_error_arm.carbon.
 fn F(b: bool) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_bind_error_arm_prior.carbon:[[@LINE+10]]:10
+  // CHECK:STDERR:        ╭─┤ fail_bind_error_arm_prior.carbon:[[@LINE+8]]:10
   // CHECK:STDERR: ->     │   match (b) {
   // CHECK:STDERR:        ·          ┳
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `bool` to
-  // CHECK:STDERR:        ·          │  ┃        `i32`
-  // CHECK:STDERR:        ·          │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·          ╰────┤ type `bool` does not implement interface `Core.ImplicitAs(i32)`
-  // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·             ┃        `i32`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (b) {
@@ -422,14 +420,12 @@ library "[[@TEST_NAME]]";
 // after it IS diagnosed, stacking on the arm's conversion error (the
 // integer mirror of fail_bind_error_arm_prior above).
 fn F(x: i32) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_int_bind_error_arm_prior.carbon:[[@LINE+10]]:10
+  // CHECK:STDERR:        ╭─┤ fail_int_bind_error_arm_prior.carbon:[[@LINE+8]]:10
   // CHECK:STDERR: ->     │   match (x) {
   // CHECK:STDERR:        ·          ┳
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `i32` to
-  // CHECK:STDERR:        ·          │  ┃        `bool`
-  // CHECK:STDERR:        ·          │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·          ╰────┤ type `i32` does not implement interface `Core.ImplicitAs(bool)`
-  // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·             ┃        `bool`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (x) {

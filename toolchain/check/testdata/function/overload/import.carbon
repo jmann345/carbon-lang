@@ -87,8 +87,8 @@ overload fn H(b: bool) -> i32 { if (b) { return 1; } return 0; }
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ frozen.carbon
 // CHECK:STDERR:        │ overload fn H(x: i32) -> i32;
-// CHECK:STDERR:        · ──────────────┬──────────────
-// CHECK:STDERR:        ·               ╰──┤ overload set declared here [OverloadSetDeclaredHere]
+// CHECK:STDERR:        ·             ┬
+// CHECK:STDERR:        ·             ╰──┤ overload set declared here [OverloadSetDeclaredHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 overload fn H(unused x: i32, unused y: i32) -> i32 { return 3; }
@@ -109,8 +109,8 @@ import library "lib";
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ lib.carbon
 // CHECK:STDERR:        │ overload fn F(unused x: i32) -> i32 { return 1; }
-// CHECK:STDERR:        · ──────────────────┬──────────────────
-// CHECK:STDERR:        ·                   ╰──┤ overload set declared here [OverloadSetDeclaredHere]
+// CHECK:STDERR:        ·             ┬
+// CHECK:STDERR:        ·             ╰──┤ overload set declared here [OverloadSetDeclaredHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 overload fn F(unused x: i32, unused y: i32) -> i32 { return 3; }
@@ -137,8 +137,8 @@ impl library "[[@TEST_NAME]]";
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ unmarked.carbon
 // CHECK:STDERR:        │ overload fn K(x: i32) -> i32;
-// CHECK:STDERR:        · ──────────────┬──────────────
-// CHECK:STDERR:        ·               ╰──┤ previous declaration of `K` here [OverloadMarkerPrevious]
+// CHECK:STDERR:        ·             ┬
+// CHECK:STDERR:        ·             ╰──┤ previous declaration of `K` here [OverloadMarkerPrevious]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn K(x: i32) -> i32 { return x; }
@@ -181,9 +181,9 @@ import library "extern_lib";
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ extern_lib.carbon
 // CHECK:STDERR:        │ extern library "extern_owner" overload fn E(x: i32) -> i32;
-// CHECK:STDERR:        · ─────────────────────────────┬─────────────────────────────
-// CHECK:STDERR:        ·                              ╰──┤ overload set declared here
-// CHECK:STDERR:        ·                                 │ [OverloadSetDeclaredHere]
+// CHECK:STDERR:        ·                                           ┬
+// CHECK:STDERR:        ·                                           ╰──┤ overload set declared here
+// CHECK:STDERR:        ·                                              │ [OverloadSetDeclaredHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 extern overload fn E(x: i32, y: i32) -> i32;
@@ -422,8 +422,8 @@ impl library "[[@TEST_NAME]]";
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ extern_api_defined.carbon
 // CHECK:STDERR:        │ extern overload fn A(x: i32) -> i32 { return x; }
-// CHECK:STDERR:        · ──────────────────┬──────────────────
-// CHECK:STDERR:        ·                   ╰──┤ previously defined here [RedeclPrevDef]
+// CHECK:STDERR:        ·                    ┬
+// CHECK:STDERR:        ·                    ╰──┤ previously defined here [RedeclPrevDef]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_extern_api_defined.impl.carbon:[[@LINE+7]]:1
@@ -442,7 +442,7 @@ extern overload fn A(x: i32) -> i32 { return x + 1; }
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ extern_api_defined.carbon
 // CHECK:STDERR:        │ extern overload fn A(b: bool) -> i32 { if (b) { return 1; } return 0; }
-// CHECK:STDERR:        · ───────────────────┬──────────────────
+// CHECK:STDERR:        ·                    ┬
 // CHECK:STDERR:        ·                    ╰──┤ previously declared here [RedeclPrevDecl]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:

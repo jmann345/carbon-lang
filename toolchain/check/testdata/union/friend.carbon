@@ -44,8 +44,8 @@ union U {
 fn F(u: U) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_non_friend.carbon:[[@LINE+11]]:10
   // CHECK:STDERR:        │   private var word: i32;
-  // CHECK:STDERR:        ·               ────┬────
-  // CHECK:STDERR:        ·                   ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·               ──┬─
+  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return u.word;
   // CHECK:STDERR:        ·          ━━━┳━━

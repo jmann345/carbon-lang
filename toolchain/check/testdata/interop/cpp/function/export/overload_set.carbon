@@ -203,7 +203,7 @@ class Box(T: type) {
 inline Cpp '''
 // CHECK:STDERR:        ╭─┤ fail_todo_generic_class_set.carbon:[[@LINE+8]]:44
 // CHECK:STDERR: ->     │ inline void Drive(Carbon::Box<int>& b) { b.Add(1); }
-// CHECK:STDERR:        ·                                          ─ ┳
+// CHECK:STDERR:        ·                                          ━ ┳
 // CHECK:STDERR:        ·                                            ┗━━┫ error: no member named 'Add' in
 // CHECK:STDERR:        ·                                               ┃        'Carbon::Main::Box<int>'
 // CHECK:STDERR:        ·                                               ┃        [CppInteropParseError]

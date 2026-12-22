@@ -16,31 +16,30 @@ library "[[@TEST_NAME]]";
 // SF-6 enforcement moves to monomorphization for symbolic payload types
 // (fork/w5-s3/plan.md §2.3): `P(C)`'s substituted payload element `C` is not
 // trivially copyable and destructible, so the specific fails to resolve at
-// the use that forces it — the recorded trade is that the diagnostic lands
-// here, not at the declaration (the `IncompleteTypeInMonomorphization`
-// placement precedent).
+// the use that forces it — the recorded trade is that only such a use is
+// diagnosed: the error is at the declaration, and its labels name the use (the
+// `IncompleteTypeInMonomorphization` placement precedent).
 class C {}
 
+// CHECK:STDERR:        ╭─┤ fail_not_trivial_in_specific.carbon:[[@LINE+13]]:1
+// CHECK:STDERR: ->     │ choice P(T: type) {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: choice alternative payload type `C` is not trivially copyable and
+// CHECK:STDERR:        ·    ┃        destructible in this specific
+// CHECK:STDERR:        ·    ┃        [ChoicePayloadNotTrivialInSpecific]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   var p: P(C);
+// CHECK:STDERR:        ·          ──┬─
+// CHECK:STDERR:        ·            ╰──┤ in monomorphization of `P(C)` here [ResolvingSpecificHere]
+// CHECK:STDERR:        ·            ╰────┤ in completion of type `P(C)` here [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 choice P(T: type) {
   Wrap(a: T),
   None
 }
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_not_trivial_in_specific.carbon:[[@LINE+28]]:10
-  // CHECK:STDERR:        │ choice P(T: type) {
-  // CHECK:STDERR:        · ┬──────────────────
-  // CHECK:STDERR:        · ╰──┤ choice alternative payload type `C` is not trivially copyable and
-  // CHECK:STDERR:        ·    │ destructible in this specific
-  // CHECK:STDERR:        ·    │ [ChoicePayloadNotTrivialInSpecific]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   var p: P(C);
-  // CHECK:STDERR:        ·          ┳━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: binding pattern has incomplete type `P(C)` in name binding
-  // CHECK:STDERR:        ·             ┃        declaration
-  // CHECK:STDERR:        ·             ┃        [IncompleteTypeInBindingDecl]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_not_trivial_in_specific.carbon:[[@LINE+14]]:3
   // CHECK:STDERR: ->     │   var p: P(C);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━
@@ -74,8 +73,8 @@ class G(T: type);
 choice P(T: type) {
   // CHECK:STDERR:        ╭─┤ fail_mutual_by_value_recursion.carbon:[[@LINE+11]]:4
   // CHECK:STDERR:        │ class G(T: type);
-  // CHECK:STDERR:        · ────────┬────────
-  // CHECK:STDERR:        ·         ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   A(x: G(T)),
   // CHECK:STDERR:        ·    ━━━━┳━━━━

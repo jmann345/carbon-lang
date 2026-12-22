@@ -127,7 +127,7 @@ library "[[@TEST_NAME]]";
 import Cpp inline '''c++
 template <typename T>
 class Bad {
-  // CHECK:STDERR:        ╭─┤ fail_ill_formed_instantiation.carbon:[[@LINE+19]]:17
+  // CHECK:STDERR:        ╭─┤ fail_ill_formed_instantiation.carbon:[[@LINE+23]]:17
   // CHECK:STDERR:        │ class Bad {
   // CHECK:STDERR:        ·       ┬
   // CHECK:STDERR:        ·       ╰──┤ in instantiation of template class 'Bad<int>' requested here
@@ -144,6 +144,10 @@ class Bad {
   // CHECK:STDERR:        ·                        ────┬──────────
   // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `_` declared here
   // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   NeedDefault(Cpp.BadInt);
+  // CHECK:STDERR:        ·   ───────────┬───────────
+  // CHECK:STDERR:        ·              ╰──┤ in completion of type `Cpp.Bad` here [InTypeCompletion]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   static_assert(sizeof(T) == 0);

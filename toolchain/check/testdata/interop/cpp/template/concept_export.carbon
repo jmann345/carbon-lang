@@ -385,6 +385,96 @@ static_assert(H<Carbon::Both>() == 1);
 static_assert(H<Carbon::All>() == 2);
 ''';
 
+// --- named_constraint_holdout.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+interface HasSet {
+  fn Set(ref self: Self, v: i32);
+}
+
+constraint GetAndSetAsType {
+  require impls HasGet;
+  require (Self as type) impls HasSet;
+}
+
+constraint Later;
+constraint Later {
+  require impls HasGet;
+}
+
+class OnlyGet {
+  var v: i32;
+}
+impl OnlyGet as HasGet {
+  fn Get(self: Self) -> i32 { return self.v; }
+}
+
+class Both {
+  var v: i32;
+}
+impl Both as HasGet {
+  fn Get(self: Self) -> i32 { return self.v; }
+}
+impl Both as HasSet {
+  fn Set(ref self: Self, v: i32) { self.v = v; }
+}
+
+inline Cpp '''
+static_assert(Carbon::GetAndSetAsType<Carbon::Both>);
+static_assert(!Carbon::GetAndSetAsType<Carbon::OnlyGet>);
+static_assert(Carbon::Later<Carbon::OnlyGet>);
+static_assert(!Carbon::Later<int>);
+template <Carbon::HasGet T> constexpr int F() { return 1; }
+template <Carbon::GetAndSetAsType T> constexpr int F() { return 2; }
+static_assert(F<Carbon::OnlyGet>() == 1);
+static_assert(F<Carbon::Both>() == 2);
+''';
+
+// --- fail_todo_named_constraint_holdout.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+interface HasNested {
+  let Nested: type;
+}
+
+constraint NestedGets {
+  extend require impls HasNested;
+  require Self.(Nested) impls HasGet;
+}
+
+constraint NeverDefined;
+
+inline Cpp '''
+static_assert(!Carbon::NestedGets<int>);
+static_assert(!Carbon::NeverDefined<int>);
+''';
+
+// --- named_constraint_import_walk.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+import library "named_constraint";
+
+inline Cpp '''
+static_assert(!Carbon::GetTwice<Carbon::OnlyGet>);
+static_assert(Carbon::GetTwice<Carbon::Both>);
+template <Carbon::GetTwice T> constexpr int K() { return 1; }
+template <Carbon::GetSetMark T> constexpr int K() { return 2; }
+static_assert(K<Carbon::Both>() == 1);
+static_assert(K<Carbon::All>() == 2);
+static_assert(Carbon::Empty<int>);
+''';
+
 // --- blanket_impl.carbon
 library "[[@TEST_NAME]]";
 

@@ -2832,12 +2832,12 @@ static auto GetConceptParamType(Context& context,
 // Returns the conjunction of the concept-ids `C<param_type>` for each concept
 // `C` in `interfaces`, or nullptr if one is invalid.
 static auto MakeConjunction(Context& context,
-                            llvm::ArrayRef<clang::ConceptDecl*> interfaces,
+                            llvm::ArrayRef<clang::ConceptDecl*> concepts,
                             clang::QualType param_type,
                             clang::SourceLocation clang_loc) -> clang::Expr* {
   auto& ast_context = context.ast_context();
   clang::Expr* constraint = nullptr;
-  for (auto* interface_concept : interfaces) {
+  for (auto* interface_concept : concepts) {
     auto args = MakeTypeTemplateArgs(context, param_type, clang_loc);
     auto concept_id = context.clang_sema().CheckConceptTemplateId(
         clang::CXXScopeSpec(), /*TemplateKWLoc=*/clang::SourceLocation(),
@@ -2978,11 +2978,11 @@ static auto AppendSelfRequirements(
   return true;
 }
 
-// Returns the concept that a non-generic named constraint has under its own
-// name in its own scope: the conjunction of the concepts of what it requires
-// of `Self`, so that C++ orders it against them, or `true` if it requires
-// nothing. Returns nullptr for a template constraint, or one that requires
-// anything else.
+// Returns the concept that a named constraint has under its own name in its
+// own scope: the conjunction of the concepts of what it requires of `Self`, so
+// that C++ orders it against them, or `true` if it requires nothing. Returns
+// nullptr for a template, generic or incomplete constraint, one whose name or
+// scope C++ cannot use, or one that requires anything else.
 static auto TryGetConstraintConcept(Context& context,
                                     SemIR::NamedConstraintId root_id)
     -> clang::ConceptDecl* {
@@ -3058,15 +3058,20 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
       context.constant_values()
           .GetInstAs<SemIR::FacetType>(facet_type_const_id)
           .declared_facet_type_id);
+  if (!decl_context->isFileContext() ||
+      !declared.type_impls_interfaces.empty() ||
+      !declared.type_impls_named_constraints.empty() ||
+      !declared.rewrite_constraints.empty() || declared.other_requirements) {
+    return nullptr;
+  }
   for (const auto& required :
        llvm::concat<const SemIR::SpecificNamedConstraint>(
            declared.extend_named_constraints,
            declared.self_impls_named_constraints)) {
     TryGetConstraintConcept(context, required.named_constraint_id);
   }
-  llvm::SmallVector<clang::ConceptDecl*> interfaces;
-  if (!decl_context->isFileContext() ||
-      !AppendRequiredConcepts(context, declared, interfaces)) {
+  llvm::SmallVector<clang::ConceptDecl*> concepts;
+  if (!AppendRequiredConcepts(context, declared, concepts)) {
     return nullptr;
   }
 
@@ -3074,21 +3079,20 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
   // its own concept. Any other name, such as an alias, is a concept whose
   // constraint is the concept-ids of what it requires, so that C++ sees the
   // same atomic constraints and orders the two by subsumption.
-  if (interfaces.size() == 1 &&
-      interfaces.front()->getIdentifier() == identifier &&
-      interfaces.front()->getDeclContext()->Equals(decl_context)) {
-    return interfaces.front();
+  if (concepts.size() == 1 && concepts.front()->getIdentifier() == identifier &&
+      concepts.front()->getDeclContext()->Equals(decl_context)) {
+    return concepts.front();
   }
   if (const auto* clang_decl = context.clang_decls().Lookup(inst_id)) {
     return dyn_cast<clang::ConceptDecl>(clang_decl->decl());
   }
-  if (interfaces.empty()) {
+  if (concepts.empty()) {
     return nullptr;
   }
   auto clang_loc = GetCppLocation(context, SemIR::LocId(inst_id));
   auto* params = MakeConceptTemplateParams(context, decl_context, clang_loc);
   auto* constraint = MakeConjunction(
-      context, interfaces, GetConceptParamType(context, params), clang_loc);
+      context, concepts, GetConceptParamType(context, params), clang_loc);
   return constraint ? CreateConcept(context, inst_id, decl_context, identifier,
                                     params, constraint)
                     : nullptr;

@@ -720,7 +720,9 @@ deliberations are archived in git history at commit `cb7821735`.
     Its constraint is the conjunction of the concepts of what it requires
     (F-042's interface concepts and other named constraints' concepts), so C++
     orders it against them by subsumption, and satisfaction is Carbon impl
-    lookup for each interface. One with no requirement is `true`.
+    lookup for each interface. One with no requirement is `true`, so it holds
+    for every C++ type, even one that Carbon cannot import, for which an
+    interface's concept is false.
 -   A named constraint that requires something of another type, or has a
     rewrite, and template and generic named constraints, keep the TODO
     `interop with unsupported type`.

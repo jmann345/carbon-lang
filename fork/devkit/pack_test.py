@@ -272,6 +272,17 @@ class PackTest(unittest.TestCase):
         self.actions([compile_action("a", "toolchain/base/b.cpp")])
         self.signature()
 
+    def test_link_stamp_is_a_compile(self) -> None:
+        # Bazel makes it an action of the link, after all other objects.
+        stamp = compile_action("stamp", f"{OBJECTS}/a.pic.o")
+        stamp["mnemonic"] = "CppLinkstampCompile"
+        self.write("toolchain/base/stamp.cpp", "")
+        self.write(stamp["out"], "object stamp")
+        self.actions([compile_action("a", GENERATED), stamp])
+        graph, _ = self.packed()
+        steps = {s["source"]: s for s in graph["steps"]}
+        self.assertIn("signature", steps["toolchain/base/stamp.cpp"])
+
     def test_build_inputs(self) -> None:
         self.write("bazel/llvm_project/one.patch", "patch")
         before, _ = self.packed()

@@ -181,7 +181,8 @@ def read_steps() -> tuple[list[Step], set[str]]:
                 inputs |= {files[a] for a in direct}
         read |= inputs
         source = ""
-        if action["mnemonic"] == "CppCompile":
+        # `CppCompile`, or `CppLinkstampCompile` for the build's version data.
+        if action["mnemonic"] != "CppLink":
             args = action["arguments"]
             (source,) = (a for a in args if a.endswith(SOURCE_SUFFIXES))
         steps.append(

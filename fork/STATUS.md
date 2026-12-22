@@ -34,7 +34,7 @@ Last updated: 2026-12-21
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| PR 177 `dev/scoreboard-after-176` | Refresh the tracked scoreboard and this file after PR 176 | Review pending |
+| PR 178 `dev/cpp-export-facet-concept` | Export Carbon interfaces to C++20 as concepts (PR 86's second slice) | Design Gate approved (comment 7932844234); Code Review pending |
 
 Landed from 2026-12-15 to 2026-12-21: PRs 105 to 115, 118 to 149, 151 to 161,
 and 165 to 176 (merge commits in `git log --first-parent trunk`). The 14 pull
@@ -143,8 +143,9 @@ in PR 161; they were closed unmerged on 2026-12-20.
         templates; functions landed as PR 161 (F-036), classes as PR 174
         (F-041).
     -   PR 86: exporting Carbon interfaces and constraints as C++20 concepts.
-        The import program runs under C++20 since PR 176; the export
-        direction is open.
+        The import program runs under C++20 since PR 176, and interfaces and
+        their aliases export as concepts since PR 178 (F-042); named
+        constraints and calling interface members from C++ are open.
     -   PR 87: `match` and refutable bindings on template-dependent choices and
         `Int(N)`.
     -   PR 88: the `Core.Match` protocol and matching on `Core.Optional`.

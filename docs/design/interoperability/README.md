@@ -718,9 +718,12 @@ destroyed when it is discarded, bound with `let`, read for a member or passed
 by value (W-309), though a `var` holding it is. C++20 concepts can be used: a
 C++20 concept `IsLarge` applied to a C++ type is a compile-time `bool`, so
 `Cpp.IsLarge(Cpp.Small)` can be a generic argument
-(`toolchain/check/testdata/interop/cpp/template/concept.carbon`); Carbon
-constraints are not exported as C++ concepts (W-029); the design of both
-directions is in
+(`toolchain/check/testdata/interop/cpp/template/concept.carbon`). Under
+C++20, a Carbon interface is a C++ concept that holds when the type implements
+it, and an alias of interfaces is the conjunction of their concepts
+(`toolchain/check/testdata/interop/cpp/template/concept_export.carbon`, F-042);
+named constraints are not exported yet (W-029); the design of both directions
+is in
 [Template constraints](../generics/template_constraints.md#mapping-to-and-from-c20-concepts).
 Using Carbon generics from C++ is described in
 [Using Carbon from C++](#using-carbon-from-c).

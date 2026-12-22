@@ -681,3 +681,31 @@ deliberations are archived in git history at commit `cb7821735`.
     monomorphization triggered by the C++ code", which is what this does.
     Pinned in `class/export/non_type_generic.carbon`.
 -   Prune when upstream exports non-type parameters: adopt upstream's form.
+
+### F-042: Carbon interfaces are C++20 concepts (2026-12-22)
+
+-   Shipping default: under C++20, a non-generic Carbon interface is a C++
+    concept `Name<T>` in the C++ namespace of its own scope
+    (`ExportFacetTypeAsConceptToCpp` in `toolchain/check/cpp/export.cpp`,
+    PR 178). Its constraint calls a hidden `constexpr bool` helper template
+    whose specialization for each type asks Carbon impl lookup, without
+    diagnostics. This is the `interface I (nominal)` row of
+    `docs/design/generics/template_constraints.md`; it follows F-010j's
+    recommended side and does not decide it.
+-   An alias of one or more such interfaces (`HasGet`, `HasGet & HasSet`) is a
+    concept whose constraint is the conjunction of the interfaces'
+    concept-ids, so C++ orders it against them by subsumption.
+-   The answer for a type is computed when Clang first asks and kept, as C++
+    caches a concept's satisfaction. An impl declared after that first use is
+    not seen by later C++ uses, and nothing diagnoses it (pinned by
+    `impl_after_first_query` in `interop/cpp/template/concept_export.carbon`).
+-   Under C++17, the toolchain's default, and for named constraints, template
+    constraints (F-010i stays open), specifics of generic interfaces,
+    rewrites and interfaces declared in a class, C++ lookup keeps the TODO
+    `interop with unsupported type`; a generic interface itself is not
+    found, as today. C++ cannot yet call an interface's members (`t.Get()`).
+-   Upstream at the merge-base `7a3608bab` uses `clang::ConceptDecl` only to
+    import C++ concepts (`toolchain/check/cpp/call.cpp:326`), and lists
+    "named predicates into C++20 concepts" as a milestone
+    (`docs/project/milestones.md:149` to `:150`).
+-   Prune when upstream exports interfaces to C++: adopt upstream's form.

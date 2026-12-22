@@ -133,10 +133,11 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
       llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool override {
     if (const auto* function_template_decl =
             llvm::dyn_cast<clang::FunctionTemplateDecl>(decl)) {
-      return ExportFunctionSpecializationToCpp(
-          *context_,
-          const_cast<clang::FunctionTemplateDecl*>(function_template_decl),
-          template_args);
+      auto* mutable_decl =
+          const_cast<clang::FunctionTemplateDecl*>(function_template_decl);
+      return ExportConceptCheckToCpp(*context_, mutable_decl, template_args) ||
+             ExportFunctionSpecializationToCpp(*context_, mutable_decl,
+                                               template_args);
     }
 
     if (const auto* class_template_decl =
@@ -174,8 +175,19 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   // Map a Carbon entity to a Clang NamedDecl. Returns null if the entity cannot
   // currently be represented in C++. A Carbon `overload fn` set maps to the
   // list of its exportable members' declarations.
-  auto MapInstIdToClangDeclOrType(LookupResult lookup)
+  auto MapInstIdToClangDeclOrType(LookupResult lookup,
+                                  clang::DeclContext* decl_context,
+                                  SemIR::InstId scope_inst_id,
+                                  clang::IdentifierInfo* identifier)
       -> std::variant<clang::NamedDecl*, clang::QualType, NamedDeclList>;
+
+  // Returns the context that an entity found by a lookup in `decl_context`, the
+  // C++ context of `scope_inst_id`, is declared in: a lookup-only namespace is
+  // mapped to its semantic namespace. Returns null if that fails.
+  auto TryGetSemanticDeclContext(clang::DeclContext* decl_context,
+                                 SemIR::InstId scope_inst_id,
+                                 SemIR::InstId target_inst_id)
+      -> clang::DeclContext*;
 
   // Get a current best-effort location for the current position within C++
   // processing.
@@ -205,13 +217,38 @@ char CarbonExternalASTSource::id;
 
 }  // namespace
 
-auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(LookupResult lookup)
+auto CarbonExternalASTSource::TryGetSemanticDeclContext(
+    clang::DeclContext* decl_context, SemIR::InstId scope_inst_id,
+    SemIR::InstId target_inst_id) -> clang::DeclContext* {
+  if (auto namespace_info =
+          context_->insts().TryGetAs<SemIR::Namespace>(scope_inst_id)) {
+    return ExportNameScopeToCpp(*context_, SemIR::LocId(target_inst_id),
+                                namespace_info->name_scope_id);
+  }
+  return decl_context;
+}
+
+auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
+    LookupResult lookup, clang::DeclContext* decl_context,
+    SemIR::InstId scope_inst_id, clang::IdentifierInfo* identifier)
     -> std::variant<clang::NamedDecl*, clang::QualType, NamedDeclList> {
   auto target_inst_id = lookup.scope_result.target_inst_id();
   auto target_const_id = context_->constant_values().Get(target_inst_id);
   auto target_inst = context_->constant_values().GetInst(target_const_id);
 
   if (target_inst.type_id() == SemIR::TypeType::TypeId) {
+    // Under C++20, a facet type, such as an interface, is a concept.
+    if (target_inst.Is<SemIR::FacetType>() &&
+        context_->ast_context().getLangOpts().CPlusPlus20) {
+      if (auto* semantic_decl_context = TryGetSemanticDeclContext(
+              decl_context, scope_inst_id, target_inst_id)) {
+        if (auto* concept_decl = ExportFacetTypeAsConceptToCpp(
+                *context_, target_inst_id, target_const_id,
+                semantic_decl_context, identifier)) {
+          return concept_decl;
+        }
+      }
+    }
     auto type_id =
         context_->types().GetTypeIdForTypeConstantId(target_const_id);
     auto type = MapToCppType(*context_, type_id);
@@ -514,7 +551,9 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   }
 
   // Map the found Carbon entity to a Clang NamedDecl.
-  CARBON_KIND_SWITCH(MapInstIdToClangDeclOrType(result)) {
+  CARBON_KIND_SWITCH(MapInstIdToClangDeclOrType(result, decl_context,
+                                                clang_decl->inst_id,
+                                                identifier)) {
     case CARBON_KIND(clang::NamedDecl* mapped_decl): {
       if (mapped_decl) {
         SetExternalVisibleDeclsForName(decl_context, decl_name, {mapped_decl});
@@ -534,16 +573,12 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       // NamespaceDecls are never the parent DeclContext of exported entities.
       // TODO: If the type is a tag type that was declared with this name in
       // this context, use the tag decl directly.
-      auto* semantic_decl_context = decl_context;
-      if (auto namespace_info = context_->insts().TryGetAs<SemIR::Namespace>(
-              clang_decl->inst_id)) {
-        semantic_decl_context = ExportNameScopeToCpp(
-            *context_, SemIR::LocId(result.scope_result.target_inst_id()),
-            namespace_info->name_scope_id);
-        if (!semantic_decl_context) {
-          SetNoExternalVisibleDeclsForName(decl_context, decl_name);
-          return false;
-        }
+      auto* semantic_decl_context =
+          TryGetSemanticDeclContext(decl_context, clang_decl->inst_id,
+                                    result.scope_result.target_inst_id());
+      if (!semantic_decl_context) {
+        SetNoExternalVisibleDeclsForName(decl_context, decl_name);
+        return false;
       }
       auto& ast_context = context_->ast_context();
       auto loc = GetCppLocation(

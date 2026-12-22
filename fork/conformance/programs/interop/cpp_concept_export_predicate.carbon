@@ -6,17 +6,13 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5
-// SKIP: known-missing slice — the export direction (Carbon named predicates usable as C++20 concepts in C++ code) is unimplemented: naming the Carbon interface from the inline Cpp block fails on nightly 2026.07.19 (even with `--clang-arg=-std=c++20` added by hand to rule out the C++17 importer default) with: error: semantics TODO: `interop with unsupported type` and: error: no member named 'HasGet' in namespace 'Carbon' at `requires Carbon::HasGet<T>` — interfaces are not exported to C++ at all, matching the gap-analysis audit ("the export direction (Carbon predicates as C++20 concepts) has no trace").
+// SKIP: known-missing slice — this program waits on two things. It has no `COMPILE-ARGS: --clang-arg=-std=c++20`, so it compiles as C++17, where `Carbon::HasGet` still gives: error: semantics TODO: `interop with unsupported type` and: error: no member named 'HasGet' in namespace 'Carbon' (pinned by toolchain/check/testdata/interop/cpp/template/concept_export_cpp17.carbon). Under C++20, since PR 178 (F-042), the `requires Carbon::HasGet<T>` clause is satisfied, but `t.Get()` then fails with: error: no member named 'Get' in 'Carbon::Main::Val' (pinned by `fail_todo_call_method` in toolchain/check/testdata/interop/cpp/template/concept_export.carbon).
 //
-// The missing slice of this PARTIAL bullet: a Carbon interface (the named
-// predicate) used as a C++20 concept in a `requires` clause of C++ code that
-// consumes Carbon types. Carbon classes and their members DO export
-// (Carbon::Tally in cpp_type_export_carbon_class.carbon, same mid-file
-// `inline Cpp '''...'''` form from check/testdata/interop/cpp/class/export/),
-// so the constrained function call below is the first thing that should
-// start passing once interface export lands: UseGet's `requires
-// Carbon::HasGet<T>` would be satisfied by `impl Val as HasGet` and return
-// 5.
+// The missing slice of this PARTIAL bullet: C++ code that both constrains on a
+// Carbon interface and calls its member. The constraint part works under
+// C++20 since PR 178 (`interop/cpp_concept_export_satisfied.carbon`). This
+// program can return 5 once it is compiled as C++20 and the interface's
+// methods are exported as members of the C++ class.
 
 import Core library "io";
 import Cpp;

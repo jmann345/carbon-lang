@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: C++ interop — importing C++ templates, instantiating on Carbon types
-// KNOWN-FAIL: LINK-FAIL a call of `std::move` is not emitted, so the program does not link
 // EXPECT-EXIT: 5
 //
 // `std::move` is called as any C++ function template is, here to initialize one

@@ -239,8 +239,102 @@ constraint UsesWrapGets {
 }
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+24]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::WrapGets<int>);
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                           ┃        `interop with unsupported type`
+// CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+16]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::WrapGets<int>);
+// CHECK:STDERR:        ·                        ┳━━━━━━━
+// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'WrapGets' in namespace
+// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+8]]:36
+// CHECK:STDERR: ->     │ static_assert(!Carbon::WrapGets<int>);
+// CHECK:STDERR:        ·                                 ──╴╻
+// CHECK:STDERR:        ·                                    ┗━━┫ error: expected '(' for function-style
+// CHECK:STDERR:        ·                                       ┃        cast or type construction
+// CHECK:STDERR:        ·                                       ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 static_assert(!Carbon::WrapGets<int>);
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+31]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                           ┃        `interop with unsupported type`
+// CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE-9]]:37
+// CHECK:STDERR: ->     │ static_assert(!Carbon::WrapGets<int>);
+// CHECK:STDERR:        ·                                     ┳
+// CHECK:STDERR:        ·                                     ┗━━┫ error: expected expression
+// CHECK:STDERR:        ·                                        ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+16]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
+// CHECK:STDERR:        ·                        ┳━━━━━━
+// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'HasIntN' in namespace
+// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+8]]:35
+// CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
+// CHECK:STDERR:        ·                                ──╴╻
+// CHECK:STDERR:        ·                                   ┗━━┫ error: expected '(' for function-style
+// CHECK:STDERR:        ·                                      ┃        cast or type construction
+// CHECK:STDERR:        ·                                      ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 static_assert(!Carbon::HasIntN<int>);
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+39]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::UsesWrapGets<int>);
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                           ┃        `interop with unsupported type`
+// CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE-9]]:36
+// CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
+// CHECK:STDERR:        ·                                    ┳
+// CHECK:STDERR:        ·                                    ┗━━┫ error: expected expression
+// CHECK:STDERR:        ·                                       ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+24]]:24
+// CHECK:STDERR: ->     │ static_assert(!Carbon::UsesWrapGets<int>);
+// CHECK:STDERR:        ·                        ┳━━━━━━━━━━━
+// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'UsesWrapGets' in namespace
+// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+16]]:40
+// CHECK:STDERR: ->     │ static_assert(!Carbon::UsesWrapGets<int>);
+// CHECK:STDERR:        ·                                     ──╴╻
+// CHECK:STDERR:        ·                                        ┗━━┫ error: expected '(' for
+// CHECK:STDERR:        ·                                           ┃        function-style cast or type
+// CHECK:STDERR:        ·                                           ┃        construction
+// CHECK:STDERR:        ·                                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+7]]:41
+// CHECK:STDERR: ->     │ static_assert(!Carbon::UsesWrapGets<int>);
+// CHECK:STDERR:        ·                                         ┳
+// CHECK:STDERR:        ·                                         ┗━━┫ error: expected expression
+// CHECK:STDERR:        ·                                            ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 static_assert(!Carbon::UsesWrapGets<int>);
 ''';
 

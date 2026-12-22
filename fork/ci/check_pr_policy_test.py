@@ -433,42 +433,61 @@ class OneDiffTest(RepoTest):
 
 
 class RefreshTest(RepoTest):
-    """The base tracks a scoreboard of 2026-12-01."""
+    """The base tracks a scoreboard of 2026-12-01 in which `a` passes."""
 
     def setUp(self) -> None:
         super().setUp()
         self.base = self.commit(self.scoreboard("2026-12-01T00:00:00+00:00"))
+        self.early = "2026-12-13T23:59:59+00:00"
 
-    def scoreboard(self, generated: str) -> dict[str, str | bytes]:
-        return {policy.SCOREBOARD: json.dumps({"generated": generated})}
+    def scoreboard(
+        self, generated: str, **status: str
+    ) -> dict[str, str | bytes]:
+        rows = [
+            {"path": path, "status": value}
+            for path, value in ({"a": "PASS"} | status).items()
+        ]
+        text = json.dumps({"generated": generated, "programs": rows})
+        return {policy.SCOREBOARD: text}
 
     def test_an_early_refresh_blocks(self) -> None:
-        early = self.scoreboard("2026-12-13T23:59:59+00:00")
-        head = self.commit({**early, "fork/STATUS.md": "253\n"})
-        ok, message = self.check(head)
-        self.assertFalse(ok)
-        self.assertIn("BLOCKED (refresh)", message)
-        self.assertIn("at or after 2026-12-14T00:00:00Z", message)
-        for files in (early, {**early, "fork/decision-log.md": "F-099\n"}):
-            head = self.commit(files, parent=self.base)
-            self.assertFalse(self.check(head)[0])
+        early = self.scoreboard(self.early, b="PASS")
+        for files in (
+            early,
+            {**early, "fork/STATUS.md": "253\n"},
+            {**early, "fork/decision-log.md": "F-099\n"},
+        ):
+            ok, message = self.check(self.commit(files, parent=self.base))
+            self.assertFalse(ok)
+            self.assertIn("BLOCKED (refresh)", message)
 
     def test_a_refresh_that_is_due_passes(self) -> None:
         head = self.commit(self.scoreboard("2026-12-14T00:00:00+00:00"))
         self.assertTrue(self.check(head)[0])
 
+    def test_a_program_that_no_longer_passes_is_recorded_at_once(self) -> None:
+        head = self.commit(self.scoreboard(self.early, a="SKIP"))
+        self.assertTrue(self.check(head)[0])
+        gone = json.dumps({"generated": self.early, "programs": []})
+        head = self.commit({policy.SCOREBOARD: gone}, parent=self.base)
+        self.assertTrue(self.check(head)[0])
+
     def test_a_refresh_with_another_change_passes(self) -> None:
-        early = self.scoreboard("2026-12-02T00:00:00+00:00")
+        early = self.scoreboard(self.early)
         head = self.commit({**early, "fork/conformance/programs/a.c": "x\n"})
         self.assertTrue(self.check(head)[0])
 
     def test_a_record_alone_passes(self) -> None:
         self.assertTrue(self.check(self.commit({"fork/STATUS.md": "x\n"}))[0])
 
-    def test_a_scoreboard_without_a_time_passes(self) -> None:
-        for text in ("{}", "not JSON"):
-            head = self.commit({policy.SCOREBOARD: text}, parent=self.base)
-            self.assertTrue(self.check(head)[0])
+    def test_a_scoreboard_that_cannot_be_read(self) -> None:
+        for text in ("{}", "not JSON", '{"generated": "x", "programs": []}'):
+            bad = self.commit({policy.SCOREBOARD: text}, parent=self.base)
+            self.assertIn("cannot be read", self.check(bad)[1])
+            self.assertFalse(self.check(bad)[0])
+            # A pull request that repairs it passes.
+            good = self.commit(self.scoreboard(self.early), parent=bad)
+            self.assertTrue(self.check(good, bad)[0])
 
 
 class AgeTest(unittest.TestCase):

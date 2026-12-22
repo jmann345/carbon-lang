@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks a pull request against the fork's size, age and in-flight caps."""
+"""Checks a pull request against the fork's caps and its refresh rule."""
 
 __copyright__ = """
 Part of the Carbon Language project, under the Apache License v2.0 with LLVM
@@ -53,13 +53,17 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #     changes only record or harness files is not held by this cap; a moved
 #     file counts under its old name and under its new one.
 #
-# One rule needs no name of a pull request. `Fork CI` fails on any failing
-# conformance program, whatever the tracked scoreboard says, so a pull request
-# that only refreshes that file protects nothing: one that changes nothing but
-# the scoreboard and the records that go with it (`RECORDS`) fails unless the
-# new scoreboard is at least 13 days newer than the tracked one.
+# The refresh rule holds back a pull request that changes nothing but the
+# tracked scoreboard and the records that go with it (`RECORDS`). `Fork CI`
+# fails on any failing program, and the oracle guard on a program that is
+# deleted or newly skipped, so a row that is missing from the tracked
+# scoreboard loses nothing. Such a pull request passes when
 #
-# The output holds one result for each cap. When the diff or the facts
+#   - a program that passes in the tracked scoreboard does not in the new one:
+#     the guard compares every later run with the tracked file; or
+#   - the new scoreboard is at least 13 days newer than the tracked one.
+#
+# The output holds one result for each rule. When the diff or the facts
 # cannot be read, it holds that alone and no cap is evaluated. Without the
 # name of a pull request (a run by hand) the age and in-flight caps are not
 # evaluated.
@@ -70,6 +74,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #   - how much golden test data a pull request adds: every file in a
 #     `testdata` directory under `toolchain/` is uncounted, of any type and
 #     any size;
+#   - a scoreboard refresh that also changes any file outside `RECORDS`, and
+#     whether the scoreboard's `generated` time is true;
 #   - who set the label: the agents post under the owner's account, so this
 #     holds that the waiver is a visible act on the pull request, not that
 #     the owner made it;
@@ -448,14 +454,18 @@ def in_flight_rule(facts: Facts, paths: list[str]) -> tuple[bool, str]:
     )
 
 
-def scoreboard_time(repo: Path, commit: str) -> datetime | None:
-    """Return when the scoreboard that `commit` tracks was generated."""
+def scoreboard(repo: Path, commit: str) -> tuple[datetime, set[str]] | None:
+    """Return when the scoreboard that `commit` tracks was generated and the
+    programs that pass in it, or None if it cannot be read."""
     shown = git(repo, ["show", f"{commit}:{SCOREBOARD}"])
     try:
-        made = datetime.fromisoformat(json.loads(shown.stdout)["generated"])
+        data = json.loads(shown.stdout)
+        made = datetime.fromisoformat(data["generated"])
+        rows = data["programs"]
+        passing = {row["path"] for row in rows if row["status"] == "PASS"}
     except (KeyError, TypeError, ValueError):
         return None
-    return made if made.tzinfo else made.replace(tzinfo=timezone.utc)
+    return made if made.tzinfo else made.replace(tzinfo=timezone.utc), passing
 
 
 def refresh_rule(
@@ -464,20 +474,26 @@ def refresh_rule(
     """Return `(ok, message)` for a pull request that refreshes the records."""
     if SCOREBOARD not in paths or set(paths) - RECORDS:
         return True, "refresh: OK (not a scoreboard-only change)"
-    old, new = scoreboard_time(repo, base), scoreboard_time(repo, head)
-    if not old or not new or new - old >= timedelta(days=REFRESH_DAYS):
+    new, old = scoreboard(repo, head), scoreboard(repo, base)
+    if new is None:
+        return False, f"BLOCKED (refresh): {SCOREBOARD} cannot be read."
+    if old is None:
+        return True, "refresh: OK (the tracked scoreboard cannot be read)"
+    if old[1] - new[1]:
+        return True, "refresh: OK (a program that passed no longer does)"
+    if new[0] - old[0] >= timedelta(days=REFRESH_DAYS):
         return True, "refresh: OK (the tracked scoreboard is old enough)"
-    due = (old + timedelta(days=REFRESH_DAYS)).strftime(TIME_FORMAT)
     return (
         False,
         "BLOCKED (refresh): this pull request changes only the tracked "
-        "scoreboard and records, and the tracked one is less than "
-        f"{REFRESH_DAYS} days older than the new one.\n"
-        "What to do next: close it. `Fork CI` fails on any failing program "
-        "whatever that file says, so nothing is lost. Refresh it with the "
-        f"next owner digest, from a run at or after {due}. A status or "
-        "decision that must be recorded goes in the pull request that makes "
-        "it, or in one that leaves the scoreboard alone.",
+        "scoreboard and records, the tracked one is less than "
+        f"{REFRESH_DAYS} days older than the new one, and every program that "
+        "passes in it still does.\n"
+        "What to do next: close it. A program that is missing from the "
+        "tracked scoreboard still fails the gate when it fails. The next "
+        "owner digest refreshes the file. A status or decision that must be "
+        "recorded goes in the pull request that makes it, or in one that "
+        "leaves the scoreboard alone.",
     )
 
 

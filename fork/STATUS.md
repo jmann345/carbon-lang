@@ -21,7 +21,7 @@ Last updated: 2026-12-22
 | Upstream `trunk` tip | `d100d97d5` (2026-12-15), 125 commits after the merge-base (`git fetch` of upstream `trunk`, observed by the Design Gate 3 record of PR 112, comment 7739575071) |
 | Authoritative CI gate | GitHub-hosted `.github/workflows/fork_ci.yaml` (`Gate Result`); it is the only active workflow, the other 14 are `disabled_manually` (API, 2026-12-14) |
 | Branch protection (`trunk`) | Ruleset enabled (API, 2026-12-14): `Gate Result` required on an up-to-date branch, merge commits only, no deletion, no force push |
-| Pull-request policy | The size, age and in-flight caps of rulebook R4 and the scoreboard-only rule of `fork/process.md` step 7, checked by the lint job with the base revision's `fork/ci/check_pr_policy.py` |
+| Pull-request policy | The size, age and in-flight caps of rulebook R4, checked by the lint job with the base revision's `fork/ci/check_pr_policy.py` |
 | Tracked baseline (`fork/conformance/out/scoreboard.json`) | `253 PASS / 0 FAIL / 7 SKIP` over 260 programs, from the gate run `50957851169` on the head `65ff6d7fc` of PR 178, whose merge into `58049a363` is the merge `trunk` `10f1c1e9d` records (Bazel job `157313347561`, generated 2026-12-22T03:27:19Z, SHA-256 `f2bd3871…`), read from the job log; the change since the last refresh is PR 178's new program `interop/cpp_concept_export_satisfied.carbon`, which passes, and the new SKIP reason of `interop/cpp_concept_export_predicate.carbon` |
 | Measured on `trunk` `10f1c1e9d` | `253 PASS / 0 FAIL / 7 SKIP` over 260 programs and 95 of 95 Bazel tests, in the gate run `50957851169` on the same merge (job `157313347561`, 2026-12-22); 53 of 56 gap-analysis bullets PASS |
 | `deep-verify`, Linux | Green in run `49494340309` on `trunk` `9cd3a1c47` (job `152368466815`, 2026-12-15): ASan 88 of 88 tests, `-c opt` 55 of 55 tests, `--optimize=speed` conformance `229 / 0 / 14` |
@@ -34,7 +34,7 @@ Last updated: 2026-12-22
 
 | PR / Branch | Scope / Lane | State |
 | --- | --- | --- |
-| None listed | Read the open PRs | |
+| PR 179 `dev/scoreboard-after-178` | Refresh the tracked scoreboard and this file after PR 178 | Review pending |
 
 Landed from 2026-12-15 to 2026-12-22: PRs 105 to 115, 118 to 149, 151 to 161,
 and 165 to 178 (merge commits in `git log --first-parent trunk`). The 14 pull

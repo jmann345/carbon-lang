@@ -118,12 +118,15 @@ fresh-context reviewers.
     record on the PR is a `PASS` that counts ("Which `PASS` counts" below),
     merge into `trunk` with a merge commit (never squash). What a change needs
     in `fork/STATUS.md`, `fork/decision-log.md` or `fork/gap-analysis.md` goes
-    in the PR that makes it. No PR follows to refresh
-    `fork/conformance/out/scoreboard.json`: a failing program fails the gate
-    whatever that file says. It is refreshed with the biweekly digest, from the
-    uploaded `conformance-scoreboard` artifact and with an exact-path
-    `ALLOW-ORACLE-CHANGE:` trailer, and `Fork CI` fails an earlier PR that does
-    nothing else.
+    in the PR that makes it. These three files are not part of a `Touches:`
+    lock: the PR that lands second keeps both entries. No PR follows to
+    refresh `fork/conformance/out/scoreboard.json`, because a program that is
+    missing from it still fails the gate when it fails: the biweekly digest
+    refreshes it, and `Fork CI` fails an earlier PR that does nothing else. A
+    PR that withdraws, renames or removes a passing program carries the
+    refreshed file itself (from its gate run's `conformance-scoreboard`
+    artifact, with an exact-path `ALLOW-ORACLE-CHANGE:` trailer): every later
+    gate run compares against it.
 
 ## Who reviews
 
@@ -212,5 +215,7 @@ this fork):
     email transport (or post in owner chat / digest PR when email transport is
     not configured), and open a small PR updating
     [fork/LESSONS.md](/fork/LESSONS.md) with the distilled introspection
-    takeaways (pruning stale lines to stay under 150 lines) plus updating the
-    `Last biweekly owner digest` date in [fork/STATUS.md](/fork/STATUS.md).
+    takeaways (pruning stale lines to stay under 150 lines), refreshing
+    `fork/conformance/out/scoreboard.json` from the newest gate run, and
+    updating the `Last biweekly owner digest` date in
+    [fork/STATUS.md](/fork/STATUS.md).

@@ -90,6 +90,7 @@ The following words are interpreted as keywords:
 -   `not`
 -   `observe`
 -   `or`
+-   `overload`
 -   `override`
 -   `package`
 -   `partial`
@@ -108,6 +109,7 @@ The following words are interpreted as keywords:
 -   `true`
 -   `type`
 -   `typeof`
+-   `union`
 -   `unused`
 -   `val`
 -   `var`

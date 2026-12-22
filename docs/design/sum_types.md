@@ -13,6 +13,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -   [Overview](#overview)
 -   [`choice` declarations](#choice-declarations)
 -   [User-defined sum types](#user-defined-sum-types)
+-   [C++ `std::optional` and `std::variant`](#c-stdoptional-and-stdvariant)
 -   [Alternatives considered](#alternatives-considered)
 -   [References](#references)
 
@@ -25,6 +26,17 @@ named cases, called _alternatives_. A value of a sum type notionally consists of
 a _discriminator_ tag that identifies which alternative is present, together
 with that alternative's value if it has one. Sum types are typically handled
 with pattern matching.
+
+A [`choice`](#choice-declarations) type is Carbon's type-safe tagged union —
+the equivalent of a Rust `enum` — and the **default recommendation** for
+expressing "one of several alternatives". Carbon also has un-discriminated
+[unions](unions.md), which exist for C++ interoperability and migration only;
+see [When to use `choice` vs `union`](unions.md#when-to-use-choice-vs-union).
+Note that payload-carrying `choice` alternatives are not yet implemented in
+the toolchain (fork workstream W5; see
+[fork/gap-analysis.md](/fork/gap-analysis.md)); when they land, they lower
+onto the overlapping-storage contract in
+[Relationship to choice types](unions.md#relationship-to-choice-types).
 
 ## `choice` declarations
 
@@ -90,11 +102,19 @@ declaration, but gives the author full control over the representation and class
 members.
 
 The ability to create instances of the sum type can be straightforwardly
-emulated with factory functions and static constants, and the internal storage
-layout will presumably involve untagged unions or some other low-level storage
-primitive which hasn't been designed yet, but the key to defining a sum type's
-interface is enabling it to support pattern matching. To do that, the sum type
-has to specify two things:
+emulated with factory functions and static constants. The internal storage
+layout will typically involve an un-discriminated [union](unions.md) when the
+alternatives' types satisfy the
+[0.1 union field rules](unions.md#field-rules-in-01) (trivially copyable and
+destructible); for other alternative types, a 0.1 class-based sum type stores
+its alternatives in ordinary non-overlapping fields, as the `Optional` example
+below does, until those field rules are relaxed. Payload-carrying `choice` types
+lower onto the same overlapping-storage _layout_ that unions specify, but at the
+level of the compiler's layout machinery, where the source-level union field
+rules do not apply — see
+[Relationship to choice types](unions.md#relationship-to-choice-types). The key
+to defining a sum type's interface is enabling it to support pattern matching.
+To do that, the sum type has to specify two things:
 
 -   The set of all possible alternatives, including their names and parameter
     types, so that the compiler can typecheck the `match` body, identify any
@@ -226,6 +246,105 @@ contain the code in the `case` body (or whatever code is in the scope of the
 pattern). For example, they might only store the parameter values and then
 return an index that identifies the `case` body to be executed.
 
+## C++ `std::optional` and `std::variant`
+
+> **Fork addition 2026-10-21 (F-020; fork/sumtype-interop/plan.md).** Upstream
+> has no mapping of these C++ types; this section records the fork's.
+
+A C++ `std::optional<T>` or `std::variant<T0, ..., Tn>` imported into Carbon
+stays a C++ class, and its member functions work as for any imported class.
+When its alternatives qualify, it also has a Carbon sum type: a specific of a
+`choice` that the prelude declares in `Core.CppCompat`.
+
+```carbon
+choice CppCompat.StdOptional(T: type) {
+  Some(value: T),
+  None
+}
+
+choice CppCompat.StdVariant2(T0: type, T1: type) {
+  Alt0(value: T0),
+  Alt1(value: T1)
+}
+```
+
+`StdOptional(T)` is the `Optional(T)` declaration of
+[`choice` declarations](#choice-declarations). `StdVariant1` to `StdVariant8`
+name a variant's alternatives by C++ index, because C++ gives them no names: a
+value with `index() == 1` is `.Alt1`. A `std::monostate` alternative has the
+payload `()`. Two alternatives of the same type are told apart by index.
+
+A `match`, `if let`, `while let` or `let ... else` scrutinee of the C++ class is
+converted to its sum type, so alternative patterns consume it, with the
+coverage rules of any `choice`: a `match` that names every alternative needs no
+`default`. A C++ `std::optional<T>` also converts in one implicit step to and
+from `Core.Optional(T)` when `T` is not a pointer type; a `Core.Optional(T)` is
+not itself matched through `StdOptional(T)`, since that view was retired as a
+second spelling of the `Match` route (amended 2026-11-05):
+
+```carbon
+import Core library "io";
+import Cpp inline '''c++
+#include <optional>
+#include <variant>
+inline auto MaybeSeven() -> std::optional<int> { return 7; }
+inline auto Measure() -> std::variant<int, double> { return 2.5; }
+inline auto Take(std::optional<int> o) -> int { return o ? *o : -1; }
+''';
+
+fn Run() -> i32 {
+  match (Cpp.MaybeSeven()) {
+    case .Some(n: i32) => { Core.Print(n); }
+    case .None => { return 1; }
+  }
+  match (Cpp.Measure()) {
+    case .Alt0(i: i32) => { Core.Print(i); }
+    case .Alt1(_: f64) => { Core.Print(-1); }
+  }
+  let o: Core.Optional(i32) = Cpp.MaybeSeven();
+  Core.Print(Cpp.Take(o));
+  return 0;
+}
+```
+
+The conversions copy by value, through the class's own accessors
+(`has_value()` and `value()`, `index()` and `std::get<I>()`) in one direction
+and its default constructor and `emplace` in the other. They never
+reinterpret the object's bytes: a standard library lays these classes out
+differently from the discriminant-first layout of a `choice`
+([Relationship to choice types](unions.md#relationship-to-choice-types)). A
+Carbon sum value converts to C++ only as the class whose sum type it is, so no
+C++ converting constructor can narrow its payload.
+
+In 0.1, each of these is diagnosed and recorded as a fork work item:
+
+-   a class that is not trivially copyable and destructible, or an alternative
+    that is a class, such as a struct or a nested `std::optional`, by value
+    (W-275);
+-   a `std::variant` of more than eight alternatives (W-276);
+-   a `const`, `volatile` or reference alternative (W-277);
+-   a conversion that a template defers to its instantiation (W-279), or one
+    in a file-scope initializer or a parameter's default value (W-036);
+-   a Carbon sum value passed to a C++ `T&&` parameter, alone or preferred to
+    a `const T&` overload such as `std::vector::push_back` (W-285);
+-   a conversion of a VA-1 pack element, in an expansion body or a pack
+    converted to a pack of another element type (W-284);
+-   a `ref` payload binding, since the scrutinee is a copy (W-280);
+-   a C++ `std::optional` or `std::variant` nested in a tuple or struct
+    scrutinee (W-281);
+-   a `Core.Optional(T)` scrutinee whose `T` is generic or not a scalar or
+    pointer type (W-177).
+
+> **Fork amendment (2026-10-21, DR-1 D-DR-15).** The view described above, which
+> matched a `Core.Optional(T)` scrutinee as `Core.CppCompat.StdOptional(T)`,
+> is retired: it was a second spelling of the `Match` route this page
+> designs for classes (fork/rulebook.md R32 (d)). A `Core.Optional(T)`
+> scrutinee is not matched until `Core.Optional` implements `Match` (W-320),
+> which waits on a conflict in upstream's own pages over how `Match` declares
+> `Continuation` (W-324). A `std::optional` scrutinee is still matched as
+> `StdOptional(T)` (`.Some(<pattern>)`, `.None`), and a `Core.Optional(T)`
+> still converts to and from a C++ `std::optional<T'>` as described above.
+
 ## Alternatives considered
 
 -   [Providing `choice` types only](/proposals/p000157-design-direction-for-sum-types.md#choice-types-only),
@@ -237,8 +356,13 @@ return an index that identifies the `case` body to be executed.
     rather than callbacks.
 -   Implementing user-defined sum types in terms of invertible
     [pattern functions](/proposals/p000157-design-direction-for-sum-types.md#pattern-functions).
+-   Replacing an imported `std::optional` or `std::variant` by a Carbon
+    `choice`, as `std::span` is replaced by `Core.Slice`: the layouts differ,
+    and a pointer or reference to the C++ object could not be represented
+    (fork decision F-020).
 
 ## References
 
+-   [Unions](unions.md)
 -   Proposal
     [#157: Design direction for sum types](https://github.com/carbon-language/carbon-lang/pull/157)

@@ -68,12 +68,14 @@ in PR 161; they were closed unmerged on 2026-12-20.
     a `var` parameter of an imported function fails, the error has no source
     line of its own; the note marks the argument
     (`function/call/fail_var_param_note_holdout.carbon`).
+
 2.  **Witness builders on incomplete C++ classes:** PR 112 and PR 129 landed.
     Every C++ witness builder that reads a class's members completes the class
     first, so a class template specialization that nothing instantiated works
     and a class that cannot be completed implements none of those interfaces
     (F-028,
     `toolchain/check/testdata/interop/cpp/impls/incomplete_class.carbon`).
+
 3.  **Upstream sync step 2:** merge the 125 commits after `7a3608bab` (observed
     2026-12-15). The merge was recorded as adding `benchmarks.yaml`, which
     rulebook R9 requires to be listed and disabled. `fork/tools/carbonbuild/` is
@@ -88,8 +90,10 @@ in PR 161; they were closed unmerged on 2026-12-20.
     `interop/cpp/const/access.carbon` and
     `operators/builtin/fail_assignment_to_non_assignable.carbon` under
     `toolchain/check/testdata/`).
+
 4.  **macOS:** run `deep-verify` on a `trunk` later than `1e8949210` until its
     macOS job gets a runner.
+
 5.  **Root blockers (nothing out of scope, R1):**
     -   Exporting Carbon operator overloads to C++ (`W-054`, PARTIAL since
         PR 157 exported binary operators, PR 166 comparisons, PR 168 compound
@@ -105,6 +109,7 @@ in PR 161; they were closed unmerged on 2026-12-20.
         requirements.
     -   Multi-OS & shallow-bullet hardening: real macOS/Windows verification and
         `.diff.cpp` oracle backfill.
+
 6.  **Cut again from the closed pull requests,** each as a new pull request
     from `trunk` under the caps, with a conformance program first and a Design
     Gate before any code under `toolchain/` or `core/`. The closed branch is a

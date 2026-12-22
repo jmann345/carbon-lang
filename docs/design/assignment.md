@@ -158,7 +158,97 @@ respectively. For floating-point types, these operators are not provided.
 
 ## Tuples, structs, choice types, and data classes
 
-_TODO_: Describe the rules for assignment in these cases.
+> **Fork status (2026-10-14).** No accepted proposal states these rules:
+> proposal 2511 leaves the semantics of assignment for these types to leads
+> issue 686, below, whose answer no proposal incorporates yet. The 0.1
+> toolchain implements the following.
+
+A tuple or a struct assigns element by element from a value of the same type,
+including a tuple or struct literal; struct fields are matched by name, so
+`s = {.b = 6, .a = 5};` assigns `.a` from `5`. A class whose fields are all
+accessible assigns from a struct literal that names every field. A choice value
+assigns as a whole.
+
+```carbon
+import Core library "io";
+
+choice Light {
+  Red,
+  Green
+}
+
+class Point {
+  var x: i32;
+  var y: i32;
+}
+
+fn Run() -> i32 {
+  // Tuples and structs assign element by element, from a literal or from
+  // another object of the same type.
+  var t: (i32, i32) = (1, 2);
+  t = (3, 4);
+  var s: {.a: i32, .b: i32} = {.a = 1, .b = 2};
+  let other: {.a: i32, .b: i32} = {.a = 5, .b = 6};
+  s = other;
+  // A class assigns from a struct literal naming every field.
+  var p: Point = {.x = 0, .y = 0};
+  p = {.x = 7, .y = 8};
+  // A choice value assigns as a whole.
+  var light: Light = Light.Red;
+  light = Light.Green;
+  Core.Print(t.0 + t.1);
+  Core.Print(s.a + s.b);
+  Core.Print(p.x + p.y);
+  match (light) {
+    case .Red => { Core.Print(0); }
+    case .Green => { Core.Print(1); }
+  }
+  // To exchange elements, copy the old value first.
+  var old: (i32, i32) = t;
+  t = (old.1, old.0);
+  Core.Print(t.0);
+  return 0;
+}
+```
+
+This prints `7`, `11`, `15`, `1`, and `4`. It compiles only with the fork's
+toolchain, where choice values are copyable; the upstream nightly reports
+``cannot copy value of type `Light` ``, and it does not implement `match`
+([`match` in the 0.1 toolchain](pattern_matching.md#match-in-the-01-toolchain)).
+
+Assigning one class object from another copies it, so the class must implement
+`Core.Copy`, which a class does not do by default:
+
+```carbon
+class Point {
+  var x: i32;
+  var y: i32;
+}
+
+fn Reset(ref p: Point, q: Point) {
+  p = q;
+}
+```
+
+The toolchain reports ``cannot copy value of type `Point` ``. It also accepts a
+struct literal for a class with `private` fields outside the class, which the
+[construction rule](classes.md#access-control-for-construction) forbids (fork
+work item W-167).
+
+When the right-hand side reads the object being assigned, the result depends
+on how the statement is written. With `t` holding `(1, 2)`, `t = (t.1, t.0);`
+assigns element by element from the literal and leaves `(2, 2)`, and
+`s = {.a = s.b, .b = s.a};` does the same to a struct holding `.a = 1` and
+`.b = 2`. Binding the right-hand side first,
+`let u: (i32, i32) = (t.1, t.0); t = u;`, or copying into a `var` first, as
+the last lines of the example do, leaves `(2, 1)`. Leads issue 686, linked
+below, was answered in 2022: by default, assignment initializes a temporary
+from the right-hand side, destroys the destination, and moves the temporary
+into it, and a type may customize assignment where a different approach is
+more efficient. No proposal incorporates that answer yet (proposal 2511 does
+not; [issue 2489](https://github.com/carbon-language/carbon-lang/issues/2489)
+tracks one). Under it, both literal forms leave `(2, 1)`; the 0.1 toolchain's
+`(2, 2)` differs (fork work item W-188).
 
 See leads issue
 [#686: Operation order in struct/class assignment/initialization](https://github.com/carbon-language/carbon-lang/issues/686)
@@ -182,6 +272,47 @@ constraint Assign { extend AssignWith(Self); }
 Given `var x: T` and `y: U`:
 
 -   The statement `x = y;` is rewritten to `x.(AssignWith(U).Op)(y);`.
+
+> **Fork status (2026-12-15).** The 0.1 toolchain performs this rewrite when
+> impl lookup, at the statement, finds an impl of `AssignWith(U)` for the type
+> of `x`, with `U` the type of `y` as written. An assignment to a class, struct
+> or union imported from C++ calls the `operator=` that C++ overload resolution
+> selects
+> ([operator interoperability](interoperability/README.md#the-operator-interoperability-model)).
+> C++ decides which right operands that assignment accepts, except as described
+> below for a right operand that C++ accepts only as a value: a conversion to
+> the class that only a Carbon `ImplicitAs` impl provides is not applied, and `x
+> = y as Cpp.C` applies it. Such a class also implements `AssignWith(U)` through
+> impl lookup, by the `operator=` that C++ selects for a non-const lvalue of the
+> class and a value of type `U`, so a checked generic that requires `Assign` or
+> `AssignWith(U)` accepts it and calls that `operator=`, also for a temporary
+> argument. A Carbon value is a `const` object to C++, so for a class that
+> declares the usual copy and move assignments this is copy assignment, and a
+> template `operator=` can be selected instead. When C++ has no viable candidate
+> for the operands as written, the statement looks up `AssignWith(U)`, and that
+> C++ impl is selected ahead of a Carbon impl of `AssignWith(U)` for the C++
+> type: the Carbon impl is called only when C++ has no viable `operator=` for a
+> value either, and a deleted, inaccessible or ambiguous selection for a value
+> is an error. So an `operator=` that takes only `const U&&` is called for a
+> right operand that names a variable, which C++ itself rejects. In a template,
+> an assignment whose left operand or the type of either operand depends on a
+> template parameter is decided when the template is instantiated, by these same
+> rules applied to the specific's operands. Every other assignment is performed
+> directly: the left operand is initialized in place from the right operand,
+> converted to its type. `Core.Int(N)`, `Core.UInt(N)`, `Core.Float(N)`, `bool`
+> and every pointer type implement `AssignWith(Self)`, with a `final` impl, and
+> `AssignWith(U)` for every `U` that implicitly converts to them, so they
+> satisfy `Assign`. Other built-in types, such as `Core.Char` and the literal
+> types, and tuples, structs and choice types have no impl and are assigned
+> directly. Three consequences differ from the rule above and are pinned by
+> tests: a type with an impl for one `U` is still assigned directly from any
+> other right-hand type that converts to it; a checked generic that does not
+> require `AssignWith` assigns directly whatever type it is given; and an
+> assignment above the declaration of its impl in the same file is direct and is
+> not diagnosed. The first includes a right operand of type `const C` where the
+> impl is for `AssignWith(C)`: `U` is `const C`, as it is for the other
+> operators, and no test pins that instance yet. See fork decisions
+> [F-022, F-023 and F-024](/fork/decision-log.md).
 
 ### Arithmetic
 

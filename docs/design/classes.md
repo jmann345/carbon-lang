@@ -1801,6 +1801,19 @@ The rules for adapters are:
     explicitly cast between them, but there is no implicit conversion between
     these types.
 
+> **Fork amendment (2026-10-14, OP-2, F-016).** An adapter declares no fields
+> and has the same data representation as its adapted type
+> ([Generics: adapting types](generics/details.md#adapting-types)), so its
+> object is an object of the adapted type, and that object is the adapter's data
+> member for the `TrivialDestructor` rule under
+> [Object destruction](values.md#object-destruction). Destroying an adapter
+> destroys that object as the adapted type's destructor does, and an adapter is
+> trivially destructible exactly when its adapted type is. So an adapter may
+> implement `UnformedInit`, whose unformed object is left uninitialized in 0.1,
+> only when its adapted type's destructor accepts such an object. The fork's 0.1
+> toolchain implements this (fork/optional2/plan.md, D-OP2-3); before it, an
+> adapter's object was never destroyed.
+
 Inside an adapter, the `Self` type matches the adapter. Members of the original
 type may be accessed by a cast:
 
@@ -2215,7 +2228,9 @@ also complicate how constructors work.
 
 Carbon will need some way for users to specify the memory layout of class types
 beyond simple ordering of fields, such as controlling the packing and alignment
-for the whole type or individual members.
+for the whole type or individual members. _(Amended 2026-09-27, UN-1 —
+fork/unions/plan.md §8.6: unions are the one place layout is guaranteed today;
+see [unions.md#layout](unions.md#layout).)_
 
 We may allow members of a derived class like to put data members in the final
 padding of its base class prefix. Tail-padding reuse has both advantages and

@@ -141,6 +141,23 @@ let integer: i64 = 1_000_000_000_000_000_000;
 let eq: bool = float == integer;
 ```
 
+> **Fork note (2026-12-15).** The list above gives no comparison of pointers,
+> and no accepted design gives one. In 0.1, two pointers of the same type `T*`
+> compare with `==` and `!=` by address: the prelude implements `T* as
+> Core.EqWith(T*)` for every type `T`
+> (`core/prelude/operators/comparison.carbon`), and `p == q` is true exactly
+> when `p` and `q` hold the same address, as `==` means in the pointer examples
+> of [Alias](../classes.md#alias) and [Is a derived
+> class](../generics/details.md#is-a-derived-class). Neither pointee is read,
+> and the comparison is evaluated at run time only. `T*` does not compare with
+> `const T*` or with a pointer to another type, and pointers have no `<`, `<=`,
+> `>` or `>=`. The impl is not `final`: a library can implement `C* as
+> Core.EqWith(C*)` for a class `C` of its own, and `==` on `C*` then uses that
+> impl, also in a checked generic over `T*` whose `T` is `C` (fork decision
+> F-025). That impl must be declared in the same file before any use that
+> looks up `C* as Core.EqWith(C*)`, such as `==` or `!=` on two `C*`; a use
+> before it is an error.
+
 Comparisons involving integer and floating-point constants are not covered by
 these rules and are [discussed separately](#comparisons-with-constants).
 
@@ -475,6 +492,12 @@ the equivalence relation provided by
 
 **TODO:** Support a lower-level extensibility mechanism that allows a result
 type other than `bool`.
+
+> **Fork note (2026-10-14).** No design exists yet for comparison results
+> other than `bool`. In 0.1, the comparison interfaces' functions return `bool`
+> (`core/prelude/operators/comparison.carbon`), as the rules above specify, and
+> a C++ comparison operator whose result is not `bool` is not usable where
+> Carbon needs a `bool` (fork work item W-045).
 
 ### Default implementations for basic types
 

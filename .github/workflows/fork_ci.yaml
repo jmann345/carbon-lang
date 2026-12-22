@@ -508,18 +508,18 @@ jobs:
           matrix_runner: 'ubuntu-22.04'
           remote_cache_upload: '--noremote_upload_local_results'
 
-      - name: Record the build
+      - name: Pack the developer kit
         env:
           BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
-        run: bash fork/devkit/probe.sh "$RUNNER_TEMP/probe"
+        run: python3 -B fork/devkit/kit.py pack "$RUNNER_TEMP/devkit.tar.gz"
 
-      - name: Upload
-        if: always()
+      - name: Upload the developer kit
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
-          name: devkit-probe
-          path: ${{ runner.temp }}/probe
-          retention-days: 3
+          name: devkit
+          path: ${{ runner.temp }}/devkit.tar.gz
+          compression-level: 0
+          retention-days: 14
 
   autoupdate:
     name: 'Autoupdate Goldens (Patch Artifact)'

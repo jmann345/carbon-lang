@@ -11,7 +11,8 @@
 // declares the object, calls the implicit constructor or derives a class.
 // `Pentagon` has a virtual function of its own, and only a call of its implicit
 // constructor uses it: that constructor must belong to the definition too.
-// `std::ios_base` is declared before it is defined as well, and every standard
+// `Star`, a member class of a class template, is first declared without its
+// definition too. `std::ios_base` is declared before it is defined as well, and every standard
 // stream derives from it.
 
 import Core library "io";
@@ -43,9 +44,23 @@ struct Pentagon : Shape {
 struct Triangle : Shape {
   auto corners() -> int override { return 3; }
 };
+// Clang makes the definition of `Star` only when something needs it.
+template <typename T>
+struct Drawing {
+  struct Star;
+};
+template <typename T>
+struct Drawing<T>::Star : Shape {
+  auto id() -> int override { return 5; }
+  virtual auto points() -> T { return 1; }
+};
+using Star = Drawing<int>::Star;
 
 inline auto describe(Shape& s) -> int { return 10 * s.id() + s.corners(); }
 ''';
+
+// Names `Star` before anything needs its definition.
+fn Ignore(unused star: Cpp.Star*) {}
 
 class Hexagon {
   extend base: Cpp.Square;
@@ -71,6 +86,8 @@ fn Run() -> i32 {
   Core.Print(Cpp.describe(ref called));
   var pentagon: Cpp.Pentagon = Cpp.Pentagon.Pentagon();
   Core.Print(Cpp.describe(ref pentagon));
+  var star: Cpp.Star;
+  Core.Print(Cpp.describe(ref star));
   var hexagon: Hexagon = {.base = Cpp.Square.Square()};
   Core.Print(Cpp.describe(ref hexagon));
 

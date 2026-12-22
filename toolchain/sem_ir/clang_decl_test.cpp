@@ -7,6 +7,7 @@
 #include <gtest/gtest.h>
 
 #include <memory>
+#include <utility>
 
 #include "clang/AST/ASTContext.h"
 #include "clang/AST/Decl.h"
@@ -20,42 +21,47 @@
 namespace Carbon::SemIR {
 namespace {
 
-class ClangDeclTest : public ::testing::Test {
- protected:
-  // Parses `code` and maps its only entity from its last declaration. All the
-  // declarations in `code` must be of that entity.
-  auto Import(llvm::StringRef code) -> ClangDecl {
-    ast_ = clang::tooling::buildASTFromCode(code);
-    decls_.clear();
-    for (auto* decl : ast_->getASTContext().getTranslationUnitDecl()->decls()) {
-      if (!decl->isImplicit() && !llvm::isa<clang::TemplateDecl>(decl)) {
-        decls_.push_back(decl);
-      }
-    }
-    return {.key = ClangDeclKey::ForNonFunctionDecl(decls_.back()),
-            .inst_id = InstId::None};
-  }
-
-  std::unique_ptr<clang::ASTUnit> ast_;
-  llvm::SmallVector<clang::Decl*> decls_;
+// The only entity of some C++ code, mapped to Carbon.
+struct ImportedEntity {
+  // Owns the declarations.
+  std::unique_ptr<clang::ASTUnit> ast;
+  // The declarations of the entity, in the order of the code.
+  llvm::SmallVector<clang::Decl*> redecls;
+  ClangDecl clang_decl;
 };
 
-TEST_F(ClangDeclTest, ClassDefinitionAfterDeclaration) {
-  auto clang_decl = Import("struct C; struct C { int n; }; struct C;");
-  ASSERT_EQ(decls_.size(), 3U);
-  EXPECT_EQ(clang_decl.key.decl, decls_[0]);
-  EXPECT_EQ(clang_decl.decl(), decls_[1]);
+// Parses `code` and maps its entity from the last declaration. All the
+// declarations in `code` must be of that entity.
+auto Import(llvm::StringRef code) -> ImportedEntity {
+  auto ast = clang::tooling::buildASTFromCode(code);
+  llvm::SmallVector<clang::Decl*> redecls;
+  for (auto* decl : ast->getASTContext().getTranslationUnitDecl()->decls()) {
+    if (!decl->isImplicit() && !llvm::isa<clang::TemplateDecl>(decl)) {
+      redecls.push_back(decl);
+    }
+  }
+  auto key = ClangDeclKey::ForNonFunctionDecl(redecls.back());
+  return {.ast = std::move(ast),
+          .redecls = std::move(redecls),
+          .clang_decl = {.key = key, .inst_id = InstId::None}};
 }
 
-TEST_F(ClangDeclTest, EnumDefinitionAfterDeclaration) {
-  auto clang_decl = Import("enum E : int; enum E : int { Enumerator };");
-  ASSERT_EQ(decls_.size(), 2U);
-  EXPECT_EQ(clang_decl.key.decl, decls_[0]);
-  EXPECT_EQ(clang_decl.decl(), decls_[1]);
+TEST(ClangDeclTest, ClassDefinitionAfterDeclaration) {
+  auto entity = Import("struct C; struct C { int n; }; struct C;");
+  ASSERT_EQ(entity.redecls.size(), 3U);
+  EXPECT_EQ(entity.clang_decl.key.decl, entity.redecls[0]);
+  EXPECT_EQ(entity.clang_decl.decl(), entity.redecls[1]);
 }
 
-TEST_F(ClangDeclTest, SpecializationDefinitionAfterDeclaration) {
-  auto clang_decl = Import(R"cpp(
+TEST(ClangDeclTest, EnumDefinitionAfterDeclaration) {
+  auto entity = Import("enum E : int; enum E : int { Enumerator };");
+  ASSERT_EQ(entity.redecls.size(), 2U);
+  EXPECT_EQ(entity.clang_decl.key.decl, entity.redecls[0]);
+  EXPECT_EQ(entity.clang_decl.decl(), entity.redecls[1]);
+}
+
+TEST(ClangDeclTest, SpecializationDefinitionAfterDeclaration) {
+  auto entity = Import(R"cpp(
     template <typename T>
     struct Template;
     template <>
@@ -65,23 +71,23 @@ TEST_F(ClangDeclTest, SpecializationDefinitionAfterDeclaration) {
       int n;
     };
   )cpp");
-  ASSERT_EQ(decls_.size(), 2U);
-  EXPECT_EQ(clang_decl.key.decl, decls_[0]);
-  EXPECT_EQ(clang_decl.decl(), decls_[1]);
+  ASSERT_EQ(entity.redecls.size(), 2U);
+  EXPECT_EQ(entity.clang_decl.key.decl, entity.redecls[0]);
+  EXPECT_EQ(entity.clang_decl.decl(), entity.redecls[1]);
 }
 
-TEST_F(ClangDeclTest, IncompleteClass) {
-  auto clang_decl = Import("struct C; struct C;");
-  ASSERT_EQ(decls_.size(), 2U);
-  EXPECT_EQ(clang_decl.key.decl, decls_[0]);
-  EXPECT_EQ(clang_decl.decl(), decls_[0]);
+TEST(ClangDeclTest, IncompleteClass) {
+  auto entity = Import("struct C; struct C;");
+  ASSERT_EQ(entity.redecls.size(), 2U);
+  EXPECT_EQ(entity.clang_decl.key.decl, entity.redecls[0]);
+  EXPECT_EQ(entity.clang_decl.decl(), entity.redecls[0]);
 }
 
-TEST_F(ClangDeclTest, Variable) {
-  auto clang_decl = Import("extern int v; int v = 1;");
-  ASSERT_EQ(decls_.size(), 2U);
-  EXPECT_EQ(clang_decl.key.decl, decls_[0]);
-  EXPECT_EQ(clang_decl.decl(), decls_[0]);
+TEST(ClangDeclTest, Variable) {
+  auto entity = Import("extern int v; int v = 1;");
+  ASSERT_EQ(entity.redecls.size(), 2U);
+  EXPECT_EQ(entity.clang_decl.key.decl, entity.redecls[0]);
+  EXPECT_EQ(entity.clang_decl.decl(), entity.redecls[0]);
 }
 
 }  // namespace

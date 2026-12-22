@@ -32,6 +32,17 @@ struct Pentagon : Shape {
 struct Triangle : Shape {
   auto corners() -> int override { return 3; }
 };
+// Clang makes the definition of `Star` only when something needs it.
+template <typename T>
+struct Drawing {
+  struct Star;
+};
+template <typename T>
+struct Drawing<T>::Star : Shape {
+  auto id() -> int override { return 5; }
+  virtual auto points() -> T { return 1; }
+};
+using Star = Drawing<int>::Star;
 
 struct Hexagon : Square {
   auto corners() -> int override { return 6; }
@@ -52,6 +63,8 @@ auto main() -> int {
   print(describe(called));
   Pentagon pentagon = Pentagon();
   print(describe(pentagon));
+  Star star;
+  print(describe(star));
   Hexagon hexagon;
   print(describe(hexagon));
 

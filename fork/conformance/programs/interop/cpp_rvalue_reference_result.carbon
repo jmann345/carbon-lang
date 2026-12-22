@@ -6,9 +6,10 @@
 // KNOWN-FAIL: RUN-FAIL the result of a C++ function that returns `T&&` is taken for an lvalue
 // EXPECT-EXIT: 22
 //
-// The result of a C++ function that returns `T&&` selects the `T&&` constructor
-// and the `T&&` overload: a call is resolved under C++'s rules, exactly
-// (docs/design/interoperability/README.md, "Overload resolution").
+// The result of a C++ function that returns `T&&` selects the `T&&` overload: a
+// call is resolved under C++'s rules, exactly
+// (docs/design/interoperability/README.md, "Overload resolution"). It selects
+// the `T&&` constructor too, as in C++; the page does not say that.
 
 import Cpp inline '''c++
 struct Text {

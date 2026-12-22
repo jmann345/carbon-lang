@@ -17,7 +17,7 @@
 // `--include-carbon-core`, toolchain/driver/compile_driver.cpp), so the
 // call below type-checks today — only the impl file's *object* is missing
 // at link. Unblock: link core impl objects (or run under `carbon build` /
-// the bazel carbon_binary rule, which do link them), then drop the SKIP.
+// the bazel carbon_binary rule, which do link them).
 //
 // The feature itself works end-to-end on this exact toolchain when the
 // harness's one-file-per-program shape is lifted; verified manually

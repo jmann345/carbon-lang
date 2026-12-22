@@ -9,7 +9,8 @@
 // A generic function builds its result in a variable of type `T` and returns it
 // with `return var;` (docs/design/control_flow/return.md, "`returned var`").
 
-fn Larger[T: Core.Ordered & Core.Copy & Core.Destroy](a: T, b: T) -> T {
+fn Larger[T: Core.Ordered & Core.Copy & Core.Assign & Core.Destroy]
+    (a: T, b: T) -> T {
   returned var result: T = a;
   if (result < b) { result = b; }
   return var;

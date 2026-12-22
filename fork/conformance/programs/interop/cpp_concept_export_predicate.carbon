@@ -6,13 +6,13 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5
-// KNOWN-FAIL: COMPILE-FAIL a Carbon predicate cannot constrain a C++ template: in C++17, C++ does not find it, and in C++20 the constrained function cannot call the method that the predicate requires
+// COMPILE-ARGS: --clang-arg=-std=c++20
+// KNOWN-FAIL: COMPILE-FAIL a C++ template that a Carbon interface constrains cannot call the interface's method on a Carbon class
 //
 // The missing slice of this PARTIAL bullet: C++ code that both constrains on a
-// Carbon interface and calls its member. The constraint part works under
-// C++20 since PR 178 (`interop/cpp_concept_export_satisfied.carbon`). This
-// program can return 5 once it is compiled as C++20 and the interface's
-// methods are exported as members of the C++ class.
+// Carbon interface and calls its member. The constraint part works
+// (`interop/cpp_concept_export_satisfied.carbon`). The call needs the
+// interface's methods as members of the exported C++ class.
 
 import Core library "io";
 import Cpp;

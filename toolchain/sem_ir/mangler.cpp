@@ -237,8 +237,15 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
   // For a special function, add a marker to disambiguate.
   switch (function.special_function_kind) {
     case SemIR::Function::SpecialFunctionKind::None:
-    case SemIR::Function::SpecialFunctionKind::CppThunk:
       break;
+
+    case SemIR::Function::SpecialFunctionKind::CppThunk: {
+      os << ":cpp_thunk";
+      CARBON_CHECK(!specific_id.has_value(),
+                   "C++ thunk should not itself be generic");
+      specific_id = sem_ir().thunks().Get(function.cpp_thunk_id()).specific_id;
+      break;
+    }
 
     case SemIR::Function::SpecialFunctionKind::Generated: {
       os << ".";
@@ -401,18 +408,6 @@ auto Mangler::MangleVTable(const SemIR::Class& class_info,
 
   MangleSpecificId(os, specific_id);
 
-  return os.TakeStr();
-}
-
-auto Mangler::MangleSpecificId(SemIR::SpecificId specific_id) -> std::string {
-  RawStringOstream os;
-  MangleSpecificId(os, specific_id);
-  return os.TakeStr();
-}
-
-auto Mangler::MangleInstFingerprint(SemIR::InstId inst_id) -> std::string {
-  RawStringOstream os;
-  MangleFingerprint(os, &sem_ir(), inst_id);
   return os.TakeStr();
 }
 

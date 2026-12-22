@@ -143,12 +143,18 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
     // already been handled, so we need to freeze them again here.
     for (const auto& rewrite : base_declared_facet_type.rewrite_constraints) {
       if (rewrite.lhs_id != SemIR::ErrorInst::InstId) {
-        auto const_id = context.constant_values().Get(
-            GetImplWitnessAccessWithoutSubstitution(context.sem_ir(),
-                                                    rewrite.lhs_id));
-        auto frozen_const_id = FreezePeriodSelf(context, const_id);
-        context.where_stack().Peek().rewrites.Insert(frozen_const_id,
-                                                     rewrite.rhs_id);
+        auto frozen_access = FreezePeriodSelf(
+            context, context.constant_values().Get(
+                         GetImplWitnessAccessWithoutSubstitution(
+                             context.sem_ir(), rewrite.lhs_id)));
+        if (auto access =
+                context.constant_values()
+                    .TryGetInstAs<SemIR::ImplWitnessAccess>(frozen_access)) {
+          if (auto target = TryGetWhereStackRewriteTarget(context, *access)) {
+            context.where_stack().Peek().rewrites.Insert(*target,
+                                                         rewrite.rhs_id);
+          }
+        }
       }
     }
 
@@ -323,10 +329,13 @@ auto HandleParseNode(Context& context, Parse::RequirementEqualId node_id)
     // Note that the where_stack rewrites need to be frozen. Since this
     // expression is inside of facet type construction, it will already be
     // frozen.
-    context.where_stack().Peek().rewrites.Insert(
-        context.constant_values().Get(
-            GetImplWitnessAccessWithoutSubstitution(context.sem_ir(), lhs_id)),
-        rhs_id);
+    if (auto access = context.insts().TryGetAs<SemIR::ImplWitnessAccess>(
+            GetImplWitnessAccessWithoutSubstitution(context.sem_ir(),
+                                                    lhs_id))) {
+      if (auto target = TryGetWhereStackRewriteTarget(context, *access)) {
+        context.where_stack().Peek().rewrites.Insert(*target, rhs_id);
+      }
+    }
   }
   return true;
 }
@@ -350,32 +359,6 @@ auto HandleParseNode(Context& context, Parse::RequirementEqualEqualId node_id)
       AddInst<SemIR::RequirementEquivalent>(
           context, node_id, {.lhs_id = lhs_id, .rhs_id = rhs_id}));
   return true;
-}
-
-// Returns whether `inst_id` is `.Self` or an access into `.Self`, possibly
-// nested.
-static auto IsPeriodSelfAccess(Context& context, SemIR::InstId inst_id)
-    -> bool {
-  // Walks through nested `ImplWitnessAccess(LookupImplWitness(...))`
-  // instructions until it either finds `.Self` and returns true, or finds
-  // anything else and returns false.
-  while (true) {
-    if (IsPeriodSelf(context, inst_id)) {
-      return true;
-    }
-    // Recurse through ImplWitnessAccess into the self type being accessed.
-    auto access = context.insts().TryGetAs<SemIR::ImplWitnessAccess>(
-        GetImplWitnessAccessWithoutSubstitution(context.sem_ir(), inst_id));
-    if (!access) {
-      return false;
-    }
-    auto lookup =
-        context.insts().TryGetAs<SemIR::LookupImplWitness>(access->witness_id);
-    if (!lookup) {
-      return false;
-    }
-    inst_id = lookup->query_self_inst_id;
-  }
 }
 
 static auto FindDesignatorInSpecific(Context& context,
@@ -459,29 +442,6 @@ auto HandleParseNode(Context& context, Parse::RequirementImplsId node_id)
         context.constant_values().Get(lhs_as_type.inst_id),
         context.constant_values().Get(rhs_as_type.inst_id),
     });
-
-    // Track any rewrites that are inherited from the impls constraint as the
-    // LHS can be referring to `.Self` or a member of it, which makes those
-    // rewrites modification of this facet type's self.
-    //
-    // Note that the where_stack rewrites need to be frozen. Since this
-    // expression is inside of facet type construction, it will already be
-    // frozen.
-    //
-    // TODO: Now that we don't allow nested `where`, there should be no rewrites
-    // to add here?
-    if (IsPeriodSelfAccess(context, lhs_as_type.inst_id)) {
-      auto facet_type =
-          context.types().GetAs<SemIR::FacetType>(rhs_as_type.type_id);
-      const auto& declared_facet_type =
-          context.declared_facet_types().Get(facet_type.declared_facet_type_id);
-      for (const auto& rewrite : declared_facet_type.rewrite_constraints) {
-        auto lhs_id = SubstPeriodSelf(
-            context, rhs_node, context.constant_values().Get(rewrite.lhs_id),
-            context.constant_values().Get(lhs_as_type.inst_id));
-        context.where_stack().Peek().rewrites.Insert(lhs_id, rewrite.rhs_id);
-      }
-    }
   }
   return true;
 }

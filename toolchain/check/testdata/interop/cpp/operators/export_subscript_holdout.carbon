@@ -142,19 +142,18 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Ramp: type = class_type @Ramp [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
-// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %IndexWith.type.778: type = facet_type <@IndexWith, @IndexWith(bool)> [concrete]
+// CHECK:STDOUT:   %IndexWith.type.8ba: type = facet_type <@IndexWith, @IndexWith(bool)> [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %IndexWith.impl_witness.2c8: <witness> = impl_witness imports.%IndexWith.impl_witness_table.064 [concrete]
+// CHECK:STDOUT:   %IndexWith.impl_witness.47a: <witness> = impl_witness imports.%IndexWith.impl_witness_table.f69 [concrete]
 // CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.type.f6be33.2: type = fn_type @Ramp.as.IndexWith.impl.At.2 [concrete]
 // CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.25eb93.2: %Ramp.as.IndexWith.impl.At.type.f6be33.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
 // CHECK:STDOUT:   %x.patt.16f: %pattern_type.d94 = value_binding_pattern x [concrete]
-// CHECK:STDOUT:   %IndexWith.facet.be1: %IndexWith.type.778 = facet_value %Ramp, (%IndexWith.impl_witness.2c8) [concrete]
-// CHECK:STDOUT:   %IndexWith.WithSelf.At.type.b78: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(bool, %IndexWith.facet.be1) [concrete]
-// CHECK:STDOUT:   %.ef3: type = fn_type_with_self_type %IndexWith.WithSelf.At.type.b78, %IndexWith.facet.be1 [concrete]
+// CHECK:STDOUT:   %IndexWith.facet.0f4: %IndexWith.type.8ba = facet_value %Ramp, (%IndexWith.impl_witness.47a) [concrete]
+// CHECK:STDOUT:   %IndexWith.WithSelf.At.type.0b6: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(bool, %IndexWith.facet.0f4) [concrete]
+// CHECK:STDOUT:   %.6d3: type = fn_type_with_self_type %IndexWith.WithSelf.At.type.0b6, %IndexWith.facet.0f4 [concrete]
 // CHECK:STDOUT:   %y.patt: %pattern_type.d94 = value_binding_pattern y [concrete]
 // CHECK:STDOUT:   %operator_Subscript__carbon_thunk.type.1f7622.1: type = fn_type @operator_Subscript__carbon_thunk.1 [concrete]
 // CHECK:STDOUT:   %operator_Subscript__carbon_thunk.8fe9f1.1: %operator_Subscript__carbon_thunk.type.1f7622.1 = struct_value () [concrete]
@@ -162,29 +161,18 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %ptr.bb2: type = ptr_type bool [concrete]
 // CHECK:STDOUT:   %operator_Subscript__carbon_thunk.type.1f7622.2: type = fn_type @operator_Subscript__carbon_thunk.2 [concrete]
 // CHECK:STDOUT:   %operator_Subscript__carbon_thunk.8fe9f1.2: %operator_Subscript__carbon_thunk.type.1f7622.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Copy.impl_witness.5e1: <witness> = impl_witness imports.%Copy.impl_witness_table.bda [concrete]
-// CHECK:STDOUT:   %Copy.facet.7af: %Copy.type = facet_value bool, (%Copy.impl_witness.5e1) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c98: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.7af) [concrete]
-// CHECK:STDOUT:   %.68a: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c98, %Copy.facet.7af [concrete]
+// CHECK:STDOUT:   %Copy.impl_witness.9c1: <witness> = impl_witness imports.%Copy.impl_witness_table.296 [concrete]
+// CHECK:STDOUT:   %Copy.facet.767: %Copy.type = facet_value bool, (%Copy.impl_witness.9c1) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.93a: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.767) [concrete]
+// CHECK:STDOUT:   %.41c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.93a, %Copy.facet.767 [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.type: type = fn_type @bool.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op: %bool.as.Copy.impl.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.1: type = fn_type @SubobjectDestroy.WithSelf.Op.loc24 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.1: %SubobjectDestroy.WithSelf.Op.type.6870fd.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.1), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.a87: %SubobjectDestroy.type = facet_value bool, (%custom_witness.b80ef6.1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.778: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.a87) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.e68: %Destroy.type = facet_value bool, (%DestroyImpl.impl_witness.778, %custom_witness.b80ef6.1) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.import_ref.2ba884.2 = import_ref Main//ramp, loc11_35, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b7b16e.2: %Ramp.as.IndexWith.impl.At.type.f6be33.2 = import_ref Main//ramp, loc12_39, loaded [concrete = constants.%Ramp.as.IndexWith.impl.At.25eb93.2]
-// CHECK:STDOUT:   %IndexWith.impl_witness_table.064 = impl_witness_table (%Main.import_ref.2ba884.2, %Main.import_ref.b7b16e.2), @Ramp.as.IndexWith.impl.663 [concrete]
+// CHECK:STDOUT:   %IndexWith.impl_witness_table.f69 = impl_witness_table (%Main.import_ref.2ba884.2, %Main.import_ref.b7b16e.2), @Ramp.as.IndexWith.impl.bb8 [concrete]
 // CHECK:STDOUT:   %operator_Subscript__carbon_thunk.decl.3a15c0.1: %operator_Subscript__carbon_thunk.type.1f7622.1 = fn_decl @operator_Subscript__carbon_thunk.1 [concrete = constants.%operator_Subscript__carbon_thunk.8fe9f1.1] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -196,9 +184,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import_ref.9c3: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
-// CHECK:STDOUT:   %Copy.impl_witness_table.bda = impl_witness_table (%Core.import_ref.9c3), @bool.as.Copy.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %Copy.impl_witness_table.296 = impl_witness_table (%Core.import_ref.9c3), @bool.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
@@ -206,7 +192,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %r.ref: %Ramp = name_ref r, %r
 // CHECK:STDOUT:   %b.ref.loc22: bool = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem1.loc22: %.ef3 = impl_witness_access constants.%IndexWith.impl_witness.2c8, element1 [concrete = constants.%Ramp.as.IndexWith.impl.At.25eb93.2]
+// CHECK:STDOUT:   %impl.elem1.loc22: %.6d3 = impl_witness_access constants.%IndexWith.impl_witness.47a, element1 [concrete = constants.%Ramp.as.IndexWith.impl.At.25eb93.2]
 // CHECK:STDOUT:   %bound_method.loc22: <bound method> = bound_method %r.ref, %impl.elem1.loc22
 // CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.call: init %i32 = call %bound_method.loc22(%r.ref, %b.ref.loc22)
 // CHECK:STDOUT:   %.loc22_19.1: %i32 = value_of_initializer %Ramp.as.IndexWith.impl.At.call
@@ -234,7 +220,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc24_16.1: ref %Ramp = class_element_access %d.ref.loc24, element0
 // CHECK:STDOUT:   %.loc24_16.2: ref %Ramp = converted %d.ref.loc24, %.loc24_16.1
 // CHECK:STDOUT:   %.loc24_16.3: %Ramp = acquire_value %.loc24_16.2
-// CHECK:STDOUT:   %impl.elem0.loc24: %.68a = impl_witness_access constants.%Copy.impl_witness.5e1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:   %impl.elem0.loc24: %.41c = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
 // CHECK:STDOUT:   %bound_method.loc24: <bound method> = bound_method %b.ref.loc24, %impl.elem0.loc24
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.call: init bool = call %bound_method.loc24(%b.ref.loc24)
 // CHECK:STDOUT:   %.loc24_18.1: ref bool = temporary_storage
@@ -248,13 +234,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %z.patt: %pattern_type.d94 = value_binding_pattern z [concrete = constants.%z.patt]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Destroy.facet.loc24_18.1: %Destroy.type = facet_value bool, (constants.%DestroyImpl.impl_witness.778, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e68]
-// CHECK:STDOUT:   %.loc24_18.3: %Destroy.type = converted bool, %Destroy.facet.loc24_18.1 [concrete = constants.%Destroy.facet.e68]
-// CHECK:STDOUT:   %Destroy.facet.loc24_18.2: %Destroy.type = facet_value bool, (constants.%DestroyImpl.impl_witness.778, constants.%custom_witness.b80ef6.1) [concrete = constants.%Destroy.facet.e68]
-// CHECK:STDOUT:   %.loc24_18.4: %Destroy.type = converted bool, %Destroy.facet.loc24_18.2 [concrete = constants.%Destroy.facet.e68]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc24: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc24_18.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

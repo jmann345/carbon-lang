@@ -104,22 +104,21 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #1 !dbg !40 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %F__carbon_thunk.call = call i32 @_Z1Fv.carbon_thunk.(), !dbg !43
-// CHECK:STDOUT:   ret i32 %F__carbon_thunk.call, !dbg !44
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_Z1Fv.carbon_thunk.() #2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %call = call noundef i32 @_Z1Fv()
-// CHECK:STDOUT:   ret i32 %call
+// CHECK:STDOUT:   ret void, !dbg !45
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #1 !dbg !45 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   store i32 123, ptr @_Cx.C.Main, align 4, !dbg !46
-// CHECK:STDOUT:   ret void, !dbg !47
+// CHECK:STDOUT:   %F.call = call i32 @_Z1Fv(), !dbg !50
+// CHECK:STDOUT:   ret i32 %F.call, !dbg !51
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define internal void @_C__global_init.Main() #2 !dbg !52 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   store i32 123, ptr @_Cx.C.Main, align 4, !dbg !53
+// CHECK:STDOUT:   ret void, !dbg !54
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
@@ -127,8 +126,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!37}
-// CHECK:STDOUT: !llvm.module.flags = !{!48, !49, !50, !51, !6, !7}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!53}
+// CHECK:STDOUT: !llvm.module.flags = !{!55, !56, !57, !58, !6, !7}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!60}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !0 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !1 = !{!"omnipotent char", !0, i64 0}
@@ -141,18 +140,25 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !26 = !DISubroutineType(types: !25)
 // CHECK:STDOUT: !36 = !DIFile(filename: "static_export.carbon", directory: "")
 // CHECK:STDOUT: !37 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !36, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !38 = !{!24}
-// CHECK:STDOUT: !39 = !DISubroutineType(types: !38)
-// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !36, line: 14, type: !39, spFlags: DISPFlagDefinition, unit: !37)
-// CHECK:STDOUT: !43 = !DILocation(line: 15, column: 10, scope: !40)
-// CHECK:STDOUT: !44 = !DILocation(line: 15, column: 3, scope: !40)
-// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !36, type: !26, spFlags: DISPFlagDefinition, unit: !37)
-// CHECK:STDOUT: !46 = !DILocation(line: 5, column: 10, scope: !45)
-// CHECK:STDOUT: !47 = !DILocation(line: 0, scope: !45)
-// CHECK:STDOUT: !48 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !49 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !50 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !51 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !52 = !{!"__libc_errno", !2, i64 0}
-// CHECK:STDOUT: !53 = !{!52, !2, i64 0}
+// CHECK:STDOUT: !38 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !39 = !{null, !38}
+// CHECK:STDOUT: !40 = !DISubroutineType(types: !39)
+// CHECK:STDOUT: !41 = !{!24}
+// CHECK:STDOUT: !42 = !DISubroutineType(types: !41)
+// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.C.Main", scope: null, file: !36, line: 4, type: !40, spFlags: DISPFlagDefinition, unit: !37, retainedNodes: !46)
+// CHECK:STDOUT: !44 = !DILocalVariable(arg: 1, scope: !43, type: !38)
+// CHECK:STDOUT: !45 = !DILocation(line: 4, column: 1, scope: !43)
+// CHECK:STDOUT: !46 = !{!44}
+// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !36, line: 14, type: !42, spFlags: DISPFlagDefinition, unit: !37)
+// CHECK:STDOUT: !50 = !DILocation(line: 15, column: 10, scope: !47)
+// CHECK:STDOUT: !51 = !DILocation(line: 15, column: 3, scope: !47)
+// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !36, type: !26, spFlags: DISPFlagDefinition, unit: !37)
+// CHECK:STDOUT: !53 = !DILocation(line: 5, column: 10, scope: !52)
+// CHECK:STDOUT: !54 = !DILocation(line: 0, scope: !52)
+// CHECK:STDOUT: !55 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !56 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !57 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !58 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !59 = !{!"__libc_errno", !2, i64 0}
+// CHECK:STDOUT: !60 = !{!59, !2, i64 0}
 // CHECK:STDOUT:

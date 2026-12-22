@@ -53,25 +53,9 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !49 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %EnclosingTemplate.call = call i32 @_CEnclosingTemplate.Main.d82ccacf0414a2bc(), !dbg !52
-// CHECK:STDOUT:   %F.call = call i32 @_CF.Main.2fad9574e050607e(i32 %EnclosingTemplate.call), !dbg !53
-// CHECK:STDOUT:   ret i32 %F.call, !dbg !56
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.4d465ab19434f81c:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !57 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc23_21.1.n = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !59
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f127f30143696d51(ptr %.loc23_21.1.n), !dbg !59
-// CHECK:STDOUT:   ret void, !dbg !59
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.591112c5d1362e19:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !63 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc23_21.1.n = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !65
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f127f30143696d51(ptr %.loc23_21.1.n), !dbg !65
-// CHECK:STDOUT:   ret void, !dbg !65
+// CHECK:STDOUT:   %EnclosingTemplate.call = call i32 @_CEnclosingTemplate.Main.d82ccacf0414a2bc(), !dbg !50
+// CHECK:STDOUT:   %F.call = call i32 @_CF.Main.c1e78edb0fdb70ce(i32 %EnclosingTemplate.call), !dbg !51
+// CHECK:STDOUT:   ret i32 %F.call, !dbg !54
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -90,15 +74,10 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CF.Main.2fad9574e050607e(i32 %y) #0 !dbg !76 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CF.Main.c1e78edb0fdb70ce(i32 %y) #0 !dbg !64 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %G.call = call i32 @"_CG:enclosed.2fad9574e050607e"(i32 %y), !dbg !82
-// CHECK:STDOUT:   ret i32 %G.call, !dbg !83
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.f127f30143696d51(ptr %t) #0 !dbg !85 {
-// CHECK:STDOUT:   ret void, !dbg !90
+// CHECK:STDOUT:   %G.call = call i32 @"_CG:enclosed.c1e78edb0fdb70ce"(i32 %y), !dbg !70
+// CHECK:STDOUT:   ret i32 %G.call, !dbg !71
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -111,9 +90,9 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.329147a990cea0d1(ptr %t) #0 !dbg !100 {
-// CHECK:STDOUT:   call void @"_COp.591112c5d1362e19:core.SubobjectDestroy.Core"(ptr %t), !dbg !104
-// CHECK:STDOUT:   ret void, !dbg !105
+// CHECK:STDOUT: define linkonce_odr i32 @"_CG:enclosed.c1e78edb0fdb70ce"(i32 %x) #0 !dbg !81 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret i32 %x, !dbg !87
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -142,52 +121,31 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !39 = !DISubroutineType(types: !38)
 // CHECK:STDOUT: !40 = !{!36}
 // CHECK:STDOUT: !41 = !DISubroutineType(types: !40)
-// CHECK:STDOUT: !42 = !{null, !37}
-// CHECK:STDOUT: !43 = !DISubroutineType(types: !42)
-// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.S.Main", scope: null, file: !34, line: 18, type: !39, spFlags: DISPFlagDefinition, unit: !35)
-// CHECK:STDOUT: !47 = !DILocation(line: 18, column: 27, scope: !44)
-// CHECK:STDOUT: !48 = !DILocation(line: 18, column: 20, scope: !44)
-// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !34, line: 35, type: !41, spFlags: DISPFlagDefinition, unit: !35)
-// CHECK:STDOUT: !52 = !DILocation(line: 36, column: 17, scope: !49)
-// CHECK:STDOUT: !53 = !DILocation(line: 36, column: 10, scope: !49)
-// CHECK:STDOUT: !54 = !{!36, !36}
-// CHECK:STDOUT: !55 = !DISubroutineType(types: !54)
-// CHECK:STDOUT: !56 = !DILocation(line: 36, column: 3, scope: !49)
-// CHECK:STDOUT: !57 = distinct !DISubprogram(name: "Op", linkageName: "_COp.4d465ab19434f81c:core.SubobjectDestroy.Core", scope: null, file: !34, line: 23, type: !43, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !62)
-// CHECK:STDOUT: !58 = !DILocalVariable(arg: 1, scope: !57, type: !37)
-// CHECK:STDOUT: !59 = !DILocation(line: 23, column: 14, scope: !57)
-// CHECK:STDOUT: !60 = !{null, !36}
-// CHECK:STDOUT: !61 = !DISubroutineType(types: !60)
-// CHECK:STDOUT: !62 = !{!58}
-// CHECK:STDOUT: !63 = distinct !DISubprogram(name: "Op", linkageName: "_COp.591112c5d1362e19:core.SubobjectDestroy.Core", scope: null, file: !34, line: 23, type: !43, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !66)
-// CHECK:STDOUT: !64 = !DILocalVariable(arg: 1, scope: !63, type: !37)
-// CHECK:STDOUT: !65 = !DILocation(line: 23, column: 14, scope: !63)
-// CHECK:STDOUT: !66 = !{!64}
-// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "EnclosingTemplate", linkageName: "_CEnclosingTemplate.Main.d82ccacf0414a2bc", scope: null, file: !34, line: 22, type: !41, spFlags: DISPFlagDefinition, unit: !35)
-// CHECK:STDOUT: !70 = !DILocation(line: 23, column: 14, scope: !67)
-// CHECK:STDOUT: !73 = !DILocation(line: 27, column: 16, scope: !67)
-// CHECK:STDOUT: !74 = !DILocation(line: 27, column: 10, scope: !67)
-// CHECK:STDOUT: !75 = !DILocation(line: 27, column: 3, scope: !67)
-// CHECK:STDOUT: !76 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.2fad9574e050607e", scope: null, file: !34, line: 30, type: !55, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !84)
-// CHECK:STDOUT: !77 = !DILocalVariable(arg: 1, scope: !76, type: !36)
-// CHECK:STDOUT: !82 = !DILocation(line: 32, column: 10, scope: !76)
-// CHECK:STDOUT: !83 = !DILocation(line: 32, column: 3, scope: !76)
-// CHECK:STDOUT: !84 = !{!77}
-// CHECK:STDOUT: !85 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f127f30143696d51", scope: null, file: !26, line: 32, type: !61, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !91)
-// CHECK:STDOUT: !86 = !DILocalVariable(arg: 1, scope: !85, type: !36)
-// CHECK:STDOUT: !90 = !DILocation(line: 32, column: 1, scope: !85)
-// CHECK:STDOUT: !91 = !{!86}
-// CHECK:STDOUT: !92 = distinct !DISubprogram(name: "Local", linkageName: "_CLocal:enclosed.d82ccacf0414a2bc", scope: null, file: !34, line: 24, type: !55, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !99)
-// CHECK:STDOUT: !93 = !DILocalVariable(arg: 1, scope: !92, type: !36)
-// CHECK:STDOUT: !98 = !DILocation(line: 25, column: 5, scope: !92)
-// CHECK:STDOUT: !99 = !{!93}
-// CHECK:STDOUT: !100 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.329147a990cea0d1", scope: null, file: !26, line: 32, type: !43, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !106)
-// CHECK:STDOUT: !101 = !DILocalVariable(arg: 1, scope: !100, type: !37)
-// CHECK:STDOUT: !104 = !DILocation(line: 34, column: 5, scope: !100)
-// CHECK:STDOUT: !105 = !DILocation(line: 32, column: 1, scope: !100)
-// CHECK:STDOUT: !106 = !{!101}
-// CHECK:STDOUT: !107 = distinct !DISubprogram(name: "G", linkageName: "_CG:enclosed.2fad9574e050607e", scope: null, file: !34, line: 31, type: !55, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !114)
-// CHECK:STDOUT: !108 = !DILocalVariable(arg: 1, scope: !107, type: !36)
-// CHECK:STDOUT: !113 = !DILocation(line: 31, column: 21, scope: !107)
-// CHECK:STDOUT: !114 = !{!108}
+// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.S.Main", scope: null, file: !34, line: 18, type: !39, spFlags: DISPFlagDefinition, unit: !35)
+// CHECK:STDOUT: !45 = !DILocation(line: 18, column: 27, scope: !42)
+// CHECK:STDOUT: !46 = !DILocation(line: 18, column: 20, scope: !42)
+// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !34, line: 35, type: !41, spFlags: DISPFlagDefinition, unit: !35)
+// CHECK:STDOUT: !50 = !DILocation(line: 36, column: 17, scope: !47)
+// CHECK:STDOUT: !51 = !DILocation(line: 36, column: 10, scope: !47)
+// CHECK:STDOUT: !52 = !{!36, !36}
+// CHECK:STDOUT: !53 = !DISubroutineType(types: !52)
+// CHECK:STDOUT: !54 = !DILocation(line: 36, column: 3, scope: !47)
+// CHECK:STDOUT: !55 = distinct !DISubprogram(name: "EnclosingTemplate", linkageName: "_CEnclosingTemplate.Main.d82ccacf0414a2bc", scope: null, file: !34, line: 22, type: !41, spFlags: DISPFlagDefinition, unit: !35)
+// CHECK:STDOUT: !58 = !DILocation(line: 23, column: 14, scope: !55)
+// CHECK:STDOUT: !61 = !DILocation(line: 27, column: 16, scope: !55)
+// CHECK:STDOUT: !62 = !DILocation(line: 27, column: 10, scope: !55)
+// CHECK:STDOUT: !63 = !DILocation(line: 27, column: 3, scope: !55)
+// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.c1e78edb0fdb70ce", scope: null, file: !34, line: 30, type: !53, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !72)
+// CHECK:STDOUT: !65 = !DILocalVariable(arg: 1, scope: !64, type: !36)
+// CHECK:STDOUT: !70 = !DILocation(line: 32, column: 10, scope: !64)
+// CHECK:STDOUT: !71 = !DILocation(line: 32, column: 3, scope: !64)
+// CHECK:STDOUT: !72 = !{!65}
+// CHECK:STDOUT: !73 = distinct !DISubprogram(name: "Local", linkageName: "_CLocal:enclosed.d82ccacf0414a2bc", scope: null, file: !34, line: 24, type: !53, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !80)
+// CHECK:STDOUT: !74 = !DILocalVariable(arg: 1, scope: !73, type: !36)
+// CHECK:STDOUT: !79 = !DILocation(line: 25, column: 5, scope: !73)
+// CHECK:STDOUT: !80 = !{!74}
+// CHECK:STDOUT: !81 = distinct !DISubprogram(name: "G", linkageName: "_CG:enclosed.c1e78edb0fdb70ce", scope: null, file: !34, line: 31, type: !53, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !88)
+// CHECK:STDOUT: !82 = !DILocalVariable(arg: 1, scope: !81, type: !36)
+// CHECK:STDOUT: !87 = !DILocation(line: 31, column: 21, scope: !81)
+// CHECK:STDOUT: !88 = !{!82}
 // CHECK:STDOUT:

@@ -149,31 +149,30 @@ fn K(unused p: Cpp.NoCopySpan*) {}
 // CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
 // CHECK:STDOUT:   %i64: type = class_type @Int, @Int(%int_64) [concrete]
 // CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %facet_type.bd0: type = facet_type <@Copy & @Destroy> [concrete]
-// CHECK:STDOUT:   %T.f84392.1: %facet_type.bd0 = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %facet_type.130: type = facet_type <@Copy & @Destroy> [concrete]
+// CHECK:STDOUT:   %T.ee8: %facet_type.130 = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.type.0ff: type = generic_interface_type @ImplicitAs [concrete]
 // CHECK:STDOUT:   %ImplicitAs.generic: %ImplicitAs.type.0ff = struct_value () [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
-// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
+// CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc14_23.2 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.49a: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.077: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.49a) [concrete]
-// CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %facet_value.521: %facet_type.bd0 = facet_value %i32, (%custom_witness.b80ef6.2, %DestroyImpl.impl_witness.077, %Copy.impl_witness.8af) [concrete]
-// CHECK:STDOUT:   %Slice.679: type = class_type @Slice, @Slice(%facet_value.521) [concrete]
-// CHECK:STDOUT:   %pattern_type.a9e: type = pattern_type %Slice.679 [concrete]
-// CHECK:STDOUT:   %s.param_patt.98f: %pattern_type.a9e = value_param_pattern [concrete]
-// CHECK:STDOUT:   %s.patt.428: %pattern_type.a9e = wrapper_binding_pattern s, %s.param_patt.98f [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.825: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80ef6.2) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.6dc: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.825) [concrete]
+// CHECK:STDOUT:   %Copy.impl_witness.a09: <witness> = impl_witness imports.%Copy.impl_witness_table.d7c, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %facet_value.57f: %facet_type.130 = facet_value %i32, (%custom_witness.b80ef6.2, %DestroyImpl.impl_witness.6dc, %Copy.impl_witness.a09) [concrete]
+// CHECK:STDOUT:   %Slice.865: type = class_type @Slice, @Slice(%facet_value.57f) [concrete]
+// CHECK:STDOUT:   %pattern_type.02c: type = pattern_type %Slice.865 [concrete]
+// CHECK:STDOUT:   %s.param_patt.0b4: %pattern_type.02c = value_param_pattern [concrete]
+// CHECK:STDOUT:   %s.patt.0a5: %pattern_type.02c = wrapper_binding_pattern s, %s.param_patt.0b4 [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Consume.cpp_overload_set.type: type = cpp_overload_set_type @Consume.cpp_overload_set [concrete]
@@ -182,43 +181,36 @@ fn K(unused p: Cpp.NoCopySpan*) {}
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.3: type = fn_type @SubobjectDestroy.WithSelf.Op.2 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.3: %SubobjectDestroy.WithSelf.Op.type.6870fd.3 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.3: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.3), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.7d5: %SubobjectDestroy.type = facet_value %const.003, (%custom_witness.b80ef6.3) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.e17: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.7d5) [concrete]
-// CHECK:STDOUT:   %Copy.facet.95d: %Copy.type = facet_value %i32, (%Copy.impl_witness.8af) [concrete]
-// CHECK:STDOUT:   %Copy.impl_witness.526: <witness> = impl_witness imports.%Copy.impl_witness_table.aca, @const.as.Copy.impl(%Copy.facet.95d) [concrete]
-// CHECK:STDOUT:   %facet_value.c96: %facet_type.bd0 = facet_value %const.003, (%custom_witness.b80ef6.3, %DestroyImpl.impl_witness.e17, %Copy.impl_witness.526) [concrete]
-// CHECK:STDOUT:   %Slice.fdf: type = class_type @Slice, @Slice(%facet_value.c96) [concrete]
-// CHECK:STDOUT:   %ptr.520: type = ptr_type %Slice.fdf [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.460: %SubobjectDestroy.type = facet_value %const.003, (%custom_witness.b80ef6.3) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.1d7: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.460) [concrete]
+// CHECK:STDOUT:   %Copy.facet.b1b: %Copy.type = facet_value %i32, (%Copy.impl_witness.a09) [concrete]
+// CHECK:STDOUT:   %Copy.impl_witness.745: <witness> = impl_witness imports.%Copy.impl_witness_table.567, @const.as.Copy.impl(%Copy.facet.b1b) [concrete]
+// CHECK:STDOUT:   %facet_value.a04: %facet_type.130 = facet_value %const.003, (%custom_witness.b80ef6.3, %DestroyImpl.impl_witness.1d7, %Copy.impl_witness.745) [concrete]
+// CHECK:STDOUT:   %Slice.010: type = class_type @Slice, @Slice(%facet_value.a04) [concrete]
+// CHECK:STDOUT:   %ptr.cb3: type = ptr_type %Slice.010 [concrete]
 // CHECK:STDOUT:   %Consume__carbon_thunk.type: type = fn_type @Consume__carbon_thunk [concrete]
 // CHECK:STDOUT:   %Consume__carbon_thunk: %Consume__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.75b: type = ptr_type %const.003 [concrete]
 // CHECK:STDOUT:   %struct_type.ptr.size.132: type = struct_type {.ptr: %ptr.75b, .size: %i64} [concrete]
-// CHECK:STDOUT:   %ImplicitAs.type.1ae: type = facet_type <@ImplicitAs, @ImplicitAs(%Slice.fdf)> [concrete]
-// CHECK:STDOUT:   %Slice.as.ImplicitAs.impl.Convert.type.21c: type = fn_type @Slice.as.ImplicitAs.impl.Convert, @Slice.as.ImplicitAs.impl(%T.f84392.1) [symbolic]
-// CHECK:STDOUT:   %Slice.as.ImplicitAs.impl.Convert.819: %Slice.as.ImplicitAs.impl.Convert.type.21c = struct_value () [symbolic]
-// CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
-// CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.81c: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.0ea, @Slice.as.ImplicitAs.impl(%facet_value.521) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.1ae = facet_value %Slice.679, (%ImplicitAs.impl_witness.81c) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.1e5: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%Slice.fdf, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %.594: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.1e5, %ImplicitAs.facet [concrete]
-// CHECK:STDOUT:   %Slice.as.ImplicitAs.impl.Convert.type.42e: type = fn_type @Slice.as.ImplicitAs.impl.Convert, @Slice.as.ImplicitAs.impl(%facet_value.521) [concrete]
-// CHECK:STDOUT:   %Slice.as.ImplicitAs.impl.Convert.aac: %Slice.as.ImplicitAs.impl.Convert.type.42e = struct_value () [concrete]
-// CHECK:STDOUT:   %Slice.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Slice.as.ImplicitAs.impl.Convert.aac, @Slice.as.ImplicitAs.impl.Convert(%facet_value.521) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.8: type = fn_type @SubobjectDestroy.WithSelf.Op.loc15_15.5 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.8: %SubobjectDestroy.WithSelf.Op.type.6870fd.8 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.8: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.8), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.a72: %SubobjectDestroy.type = facet_value %Slice.fdf, (%custom_witness.b80ef6.8) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.f4c: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.a72) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.850: %Destroy.type = facet_value %Slice.fdf, (%custom_witness.b80ef6.8, %DestroyImpl.impl_witness.f4c) [concrete]
-// CHECK:STDOUT:   %.4c4: Core.Form = init_form %Slice.679 [concrete]
-// CHECK:STDOUT:   %return.param_patt.719: %pattern_type.a9e = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.9d5: %pattern_type.a9e = return_slot_pattern %return.param_patt.719, %Slice.679 [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.e6d: type = facet_type <@ImplicitAs, @ImplicitAs(%Slice.010)> [concrete]
+// CHECK:STDOUT:   %Slice.as.ImplicitAs.impl.Convert.type.9ac: type = fn_type @Slice.as.ImplicitAs.impl.Convert, @Slice.as.ImplicitAs.impl(%T.ee8) [symbolic]
+// CHECK:STDOUT:   %Slice.as.ImplicitAs.impl.Convert.df5: %Slice.as.ImplicitAs.impl.Convert.type.9ac = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.564: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.bf2, @Slice.as.ImplicitAs.impl(%facet_value.57f) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.e6d = facet_value %Slice.865, (%ImplicitAs.impl_witness.564) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.66c: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%Slice.010, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.0d8: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.66c, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Slice.as.ImplicitAs.impl.Convert.type.128: type = fn_type @Slice.as.ImplicitAs.impl.Convert, @Slice.as.ImplicitAs.impl(%facet_value.57f) [concrete]
+// CHECK:STDOUT:   %Slice.as.ImplicitAs.impl.Convert.8e4: %Slice.as.ImplicitAs.impl.Convert.type.128 = struct_value () [concrete]
+// CHECK:STDOUT:   %Slice.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Slice.as.ImplicitAs.impl.Convert.8e4, @Slice.as.ImplicitAs.impl.Convert(%facet_value.57f) [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %.612: Core.Form = init_form %Slice.865 [concrete]
+// CHECK:STDOUT:   %return.param_patt.99d: %pattern_type.02c = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.e69: %pattern_type.02c = return_slot_pattern %return.param_patt.99d, %Slice.865 [concrete]
 // CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
 // CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Produce.cpp_overload_set.type: type = cpp_overload_set_type @Produce.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %Produce.cpp_overload_set.value: %Produce.cpp_overload_set.type = cpp_overload_set_value @Produce.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %ptr.8d0: type = ptr_type %Slice.679 [concrete]
+// CHECK:STDOUT:   %ptr.e6a: type = ptr_type %Slice.865 [concrete]
 // CHECK:STDOUT:   %Produce__carbon_thunk.type: type = fn_type @Produce__carbon_thunk [concrete]
 // CHECK:STDOUT:   %Produce__carbon_thunk: %Produce__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -230,7 +222,7 @@ fn K(unused p: Cpp.NoCopySpan*) {}
 // CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
 // CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     .ImplicitAs = %Core.ImplicitAs
-// CHECK:STDOUT:     .SelfDestruct = %Core.SelfDestruct
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
@@ -243,12 +235,12 @@ fn K(unused p: Cpp.NoCopySpan*) {}
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/types/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
-// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.49d = import_ref Core//prelude/copy, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Copy.impl_witness_table.aca = impl_witness_table (%Core.import_ref.49d), @const.as.Copy.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.6e2 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Copy.impl_witness_table.f44 = impl_witness_table (%Core.import_ref.6e2), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.81b = import_ref Core//prelude/copy, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Copy.impl_witness_table.567 = impl_witness_table (%Core.import_ref.81b), @const.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.56a = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.56a), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Consume.cpp_overload_set.value: %Consume.cpp_overload_set.type = cpp_overload_set_value @Consume.cpp_overload_set [concrete = constants.%Consume.cpp_overload_set.value]
 // CHECK:STDOUT:   %Consume__carbon_thunk.decl: %Consume__carbon_thunk.type = fn_decl @Consume__carbon_thunk [concrete = constants.%Consume__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
@@ -256,9 +248,9 @@ fn K(unused p: Cpp.NoCopySpan*) {}
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.ImplicitAs: %ImplicitAs.type.0ff = import_ref Core//prelude/operators/as, ImplicitAs, loaded [concrete = constants.%ImplicitAs.generic]
-// CHECK:STDOUT:   %Core.import_ref.7b8: @Slice.as.ImplicitAs.impl.%Slice.as.ImplicitAs.impl.Convert.type (%Slice.as.ImplicitAs.impl.Convert.type.21c) = import_ref Core//prelude/types/slice, loc{{\d+_\d+}}, loaded [symbolic = @Slice.as.ImplicitAs.impl.%Slice.as.ImplicitAs.impl.Convert (constants.%Slice.as.ImplicitAs.impl.Convert.819)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.0ea = impl_witness_table (%Core.import_ref.7b8), @Slice.as.ImplicitAs.impl [concrete]
-// CHECK:STDOUT:   %Core.SelfDestruct: %SelfDestruct.type = import_ref Core//prelude/destroy, SelfDestruct, loaded [concrete = constants.%SelfDestruct]
+// CHECK:STDOUT:   %Core.import_ref.3a5: @Slice.as.ImplicitAs.impl.%Slice.as.ImplicitAs.impl.Convert.type (%Slice.as.ImplicitAs.impl.Convert.type.9ac) = import_ref Core//prelude/types/slice, loc{{\d+_\d+}}, loaded [symbolic = @Slice.as.ImplicitAs.impl.%Slice.as.ImplicitAs.impl.Convert (constants.%Slice.as.ImplicitAs.impl.Convert.df5)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.bf2 = impl_witness_table (%Core.import_ref.3a5), @Slice.as.ImplicitAs.impl [concrete]
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
 // CHECK:STDOUT:   %Produce.cpp_overload_set.value: %Produce.cpp_overload_set.type = cpp_overload_set_value @Produce.cpp_overload_set [concrete = constants.%Produce.cpp_overload_set.value]
 // CHECK:STDOUT:   %Produce__carbon_thunk.decl: %Produce__carbon_thunk.type = fn_decl @Produce__carbon_thunk [concrete = constants.%Produce__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
@@ -269,33 +261,33 @@ fn K(unused p: Cpp.NoCopySpan*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
-// CHECK:STDOUT:     %s.param_patt: %pattern_type.a9e = value_param_pattern [concrete = constants.%s.param_patt.98f]
-// CHECK:STDOUT:     %s.patt: %pattern_type.a9e = wrapper_binding_pattern s, %s.param_patt [concrete = constants.%s.patt.428]
+// CHECK:STDOUT:     %s.param_patt: %pattern_type.02c = value_param_pattern [concrete = constants.%s.param_patt.0b4]
+// CHECK:STDOUT:     %s.patt: %pattern_type.02c = wrapper_binding_pattern s, %s.param_patt [concrete = constants.%s.patt.0a5]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %s.param: %Slice.679 = value_param call_param0
-// CHECK:STDOUT:     %.loc14_23.1: type = splice_block %Slice.loc14 [concrete = constants.%Slice.679] {
+// CHECK:STDOUT:     %s.param: %Slice.865 = value_param call_param0
+// CHECK:STDOUT:     %.loc14_23.1: type = splice_block %Slice.loc14 [concrete = constants.%Slice.865] {
 // CHECK:STDOUT:       %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Slice.ref: %Slice.type = name_ref Slice, imports.%Core.Slice [concrete = constants.%Slice.generic]
 // CHECK:STDOUT:       %i32.loc14: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %facet_value.loc14: %facet_type.bd0 = facet_value %i32.loc14, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.077, constants.%Copy.impl_witness.8af) [concrete = constants.%facet_value.521]
-// CHECK:STDOUT:       %.loc14_23.2: %facet_type.bd0 = converted %i32.loc14, %facet_value.loc14 [concrete = constants.%facet_value.521]
-// CHECK:STDOUT:       %Slice.loc14: type = class_type @Slice, @Slice(constants.%facet_value.521) [concrete = constants.%Slice.679]
+// CHECK:STDOUT:       %facet_value.loc14: %facet_type.130 = facet_value %i32.loc14, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.6dc, constants.%Copy.impl_witness.a09) [concrete = constants.%facet_value.57f]
+// CHECK:STDOUT:       %.loc14_23.2: %facet_type.130 = converted %i32.loc14, %facet_value.loc14 [concrete = constants.%facet_value.57f]
+// CHECK:STDOUT:       %Slice.loc14: type = class_type @Slice, @Slice(constants.%facet_value.57f) [concrete = constants.%Slice.865]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %s: %Slice.679 = wrapper_binding s, %s.param
+// CHECK:STDOUT:     %s: %Slice.865 = wrapper_binding s, %s.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %G.decl: %G.type = fn_decl @G [concrete = constants.%G] {
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.a9e = out_param_pattern [concrete = constants.%return.param_patt.719]
-// CHECK:STDOUT:     %return.patt: %pattern_type.a9e = return_slot_pattern %return.param_patt, %Slice.loc22 [concrete = constants.%return.patt.9d5]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.02c = out_param_pattern [concrete = constants.%return.param_patt.99d]
+// CHECK:STDOUT:     %return.patt: %pattern_type.02c = return_slot_pattern %return.param_patt, %Slice.loc22 [concrete = constants.%return.patt.e69]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:     %Slice.ref: %Slice.type = name_ref Slice, imports.%Core.Slice [concrete = constants.%Slice.generic]
 // CHECK:STDOUT:     %i32.loc22: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %facet_value.loc22: %facet_type.bd0 = facet_value %i32.loc22, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.077, constants.%Copy.impl_witness.8af) [concrete = constants.%facet_value.521]
-// CHECK:STDOUT:     %.loc22_25.2: %facet_type.bd0 = converted %i32.loc22, %facet_value.loc22 [concrete = constants.%facet_value.521]
-// CHECK:STDOUT:     %Slice.loc22: type = class_type @Slice, @Slice(constants.%facet_value.521) [concrete = constants.%Slice.679]
-// CHECK:STDOUT:     %.loc22_25.3: Core.Form = init_form %Slice.loc22 [concrete = constants.%.4c4]
-// CHECK:STDOUT:     %return.param: ref %Slice.679 = out_param call_param0
-// CHECK:STDOUT:     %return: ref %Slice.679 = return_slot %return.param
+// CHECK:STDOUT:     %facet_value.loc22: %facet_type.130 = facet_value %i32.loc22, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.6dc, constants.%Copy.impl_witness.a09) [concrete = constants.%facet_value.57f]
+// CHECK:STDOUT:     %.loc22_25.2: %facet_type.130 = converted %i32.loc22, %facet_value.loc22 [concrete = constants.%facet_value.57f]
+// CHECK:STDOUT:     %Slice.loc22: type = class_type @Slice, @Slice(constants.%facet_value.57f) [concrete = constants.%Slice.865]
+// CHECK:STDOUT:     %.loc22_25.3: Core.Form = init_form %Slice.loc22 [concrete = constants.%.612]
+// CHECK:STDOUT:     %return.param: ref %Slice.865 = out_param call_param0
+// CHECK:STDOUT:     %return: ref %Slice.865 = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -303,30 +295,24 @@ fn K(unused p: Cpp.NoCopySpan*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_23.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @F(%s.param: %Slice.679) {
+// CHECK:STDOUT: fn @F(%s.param: %Slice.865) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %Consume.ref: %Consume.cpp_overload_set.type = name_ref Consume, imports.%Consume.cpp_overload_set.value [concrete = constants.%Consume.cpp_overload_set.value]
-// CHECK:STDOUT:   %s.ref: %Slice.679 = name_ref s, %s
+// CHECK:STDOUT:   %s.ref: %Slice.865 = name_ref s, %s
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.594 = impl_witness_access constants.%ImplicitAs.impl_witness.81c, element0 [concrete = constants.%Slice.as.ImplicitAs.impl.Convert.aac]
+// CHECK:STDOUT:   %impl.elem0: %.0d8 = impl_witness_access constants.%ImplicitAs.impl_witness.564, element0 [concrete = constants.%Slice.as.ImplicitAs.impl.Convert.8e4]
 // CHECK:STDOUT:   %bound_method.loc15_15.1: <bound method> = bound_method %s.ref, %impl.elem0
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Slice.as.ImplicitAs.impl.Convert(constants.%facet_value.521) [concrete = constants.%Slice.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Slice.as.ImplicitAs.impl.Convert(constants.%facet_value.57f) [concrete = constants.%Slice.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc15_15.2: <bound method> = bound_method %s.ref, %specific_fn
-// CHECK:STDOUT:   %.loc15_15.1: ref %Slice.fdf = temporary_storage
-// CHECK:STDOUT:   %Slice.as.ImplicitAs.impl.Convert.call: init %Slice.fdf to %.loc15_15.1 = call %bound_method.loc15_15.2(%s.ref)
-// CHECK:STDOUT:   %.loc15_15.2: init %Slice.fdf = converted %s.ref, %Slice.as.ImplicitAs.impl.Convert.call
-// CHECK:STDOUT:   %.loc15_15.3: ref %Slice.fdf = temporary %.loc15_15.1, %.loc15_15.2
-// CHECK:STDOUT:   %.loc15_15.4: %Slice.fdf = acquire_value %.loc15_15.3
-// CHECK:STDOUT:   %.loc15_15.5: ref %Slice.fdf = value_as_ref %.loc15_15.4
-// CHECK:STDOUT:   %addr: %ptr.520 = addr_of %.loc15_15.5
+// CHECK:STDOUT:   %.loc15_15.1: ref %Slice.010 = temporary_storage
+// CHECK:STDOUT:   %Slice.as.ImplicitAs.impl.Convert.call: init %Slice.010 to %.loc15_15.1 = call %bound_method.loc15_15.2(%s.ref)
+// CHECK:STDOUT:   %.loc15_15.2: init %Slice.010 = converted %s.ref, %Slice.as.ImplicitAs.impl.Convert.call
+// CHECK:STDOUT:   %.loc15_15.3: ref %Slice.010 = temporary %.loc15_15.1, %.loc15_15.2
+// CHECK:STDOUT:   %.loc15_15.4: %Slice.010 = acquire_value %.loc15_15.3
+// CHECK:STDOUT:   %.loc15_15.5: ref %Slice.010 = value_as_ref %.loc15_15.4
+// CHECK:STDOUT:   %addr: %ptr.cb3 = addr_of %.loc15_15.5
 // CHECK:STDOUT:   %Consume__carbon_thunk.call: init %empty_tuple.type = call imports.%Consume__carbon_thunk.decl(%addr)
-// CHECK:STDOUT:   %Destroy.facet.loc15_15.1: %Destroy.type = facet_value constants.%Slice.fdf, (constants.%custom_witness.b80ef6.8, constants.%DestroyImpl.impl_witness.f4c) [concrete = constants.%Destroy.facet.850]
-// CHECK:STDOUT:   %.loc15_15.6: %Destroy.type = converted constants.%Slice.fdf, %Destroy.facet.loc15_15.1 [concrete = constants.%Destroy.facet.850]
-// CHECK:STDOUT:   %Destroy.facet.loc15_15.2: %Destroy.type = facet_value constants.%Slice.fdf, (constants.%custom_witness.b80ef6.8, constants.%DestroyImpl.impl_witness.f4c) [concrete = constants.%Destroy.facet.850]
-// CHECK:STDOUT:   %.loc15_15.7: %Destroy.type = converted constants.%Slice.fdf, %Destroy.facet.loc15_15.2 [concrete = constants.%Destroy.facet.850]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc15_15.3)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -338,17 +324,17 @@ fn K(unused p: Cpp.NoCopySpan*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_15.4(%self.param: ref %struct_type.ptr.size.132) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_15.5(%self.param: ref %Slice.fdf) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_15.5(%self.param: ref %Slice.010) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @G() -> out %return.param: %Slice.679 {
+// CHECK:STDOUT: fn @G() -> out %return.param: %Slice.865 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %Produce.ref: %Produce.cpp_overload_set.type = name_ref Produce, imports.%Produce.cpp_overload_set.value [concrete = constants.%Produce.cpp_overload_set.value]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %.loc22_25.1: ref %Slice.679 = splice_block %return.param {}
-// CHECK:STDOUT:   %addr: %ptr.8d0 = addr_of %.loc22_25.1
+// CHECK:STDOUT:   %.loc22_25.1: ref %Slice.865 = splice_block %return.param {}
+// CHECK:STDOUT:   %addr: %ptr.e6a = addr_of %.loc22_25.1
 // CHECK:STDOUT:   %Produce__carbon_thunk.call: init %empty_tuple.type = call imports.%Produce__carbon_thunk.decl(%addr)
-// CHECK:STDOUT:   %.loc23: init %Slice.679 to %.loc22_25.1 = mark_in_place_init %Produce__carbon_thunk.call
+// CHECK:STDOUT:   %.loc23: init %Slice.865 to %.loc22_25.1 = mark_in_place_init %Produce__carbon_thunk.call
 // CHECK:STDOUT:   return %.loc23 to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

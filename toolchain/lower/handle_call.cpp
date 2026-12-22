@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include <algorithm>
+#include <utility>
 #include <vector>
 
 #include "clang/AST/DeclCXX.h"
@@ -22,6 +23,7 @@
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/import_ir.h"
+#include "toolchain/sem_ir/thunk.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Lower {
@@ -877,10 +879,12 @@ static auto IsCallFromOwnCppThunk(FunctionContext& context,
                                   const SemIR::Function& callee) -> bool {
   const auto& caller = context.specific_sem_ir().functions().Get(
       context.specific_sem_ir_function_id());
-  auto thunk_callee_id = caller.cpp_thunk_callee();
-  if (!thunk_callee_id.has_value()) {
+  auto cpp_thunk_id = caller.cpp_thunk_id();
+  if (!cpp_thunk_id.has_value()) {
     return false;
   }
+  auto thunk_callee_id =
+      context.specific_sem_ir().thunks().Get(cpp_thunk_id).callee_id;
   return SemIR::GetCanonicalFileAndInstId(&context.specific_sem_ir(),
                                           thunk_callee_id) ==
          SemIR::GetCanonicalFileAndInstId(&callee_file, callee.first_decl_id());
@@ -951,50 +955,52 @@ static auto HandleVirtualCall(FunctionContext& context,
   return context.builder().CreateCall(function_info.type, virtual_fn, args);
 }
 
+// Returns the function that a call to `callee_id` calls in the specific being
+// lowered, and the file that contains it.
+static auto GetCalleeInSpecific(FunctionContext& context,
+                                SemIR::InstId callee_id)
+    -> std::pair<const SemIR::File*, SemIR::CalleeFunction> {
+  auto pack_index = context.current_pack_index();
+  if (!pack_index || !context.specific_id().has_value()) {
+    return SemIR::GetCalleeAsFunction(context.sem_ir(), callee_id,
+                                      context.specific_sem_ir(),
+                                      context.specific_id());
+  }
+
+  // Within an iteration of a pack expansion, the callee is the one of that
+  // iteration.
+  if (auto bound_method = SemIR::TryGetCalleeAsBoundMethod(
+          context.sem_ir(), callee_id, SemIR::SpecificId::None)) {
+    callee_id = bound_method->function_decl_id;
+  }
+  auto [const_file, const_id] = GetConstantValueInSpecific(
+      context.specific_sem_ir(), context.specific_id(), context.sem_ir(),
+      callee_id, pack_index);
+  auto const_inst_id = const_file->constant_values().GetInstIdIfValid(const_id);
+  CARBON_CHECK(const_inst_id.has_value(), "Missing callee lowering call to {0}",
+               context.sem_ir().insts().Get(callee_id));
+  return {const_file, SemIR::GetCalleeAsFunction(*const_file, const_inst_id)};
+}
+
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::Call inst) -> void {
   llvm::ArrayRef<SemIR::InstId> arg_ids =
       context.sem_ir().inst_blocks().Get(inst.args_id);
 
-  // TODO: This duplicates the SpecificId handling in `GetCallee`.
-
-  // TODO: Should the `bound_method` be removed when forming the `call`
-  // instruction? The `self` parameter is transferred into the call argument
-  // list.
-  FunctionContext::InstInFile callee = {.file = &context.sem_ir(),
-                                        .inst_id = inst.callee_id};
-  if (auto bound_method = SemIR::TryGetCalleeAsBoundMethod(
-          context.sem_ir(), callee.inst_id, SemIR::SpecificId::None)) {
-    callee.inst_id = bound_method->function_decl_id;
-  }
-
   // Find the callee that the call instruction was type-checked against. This
   // determines the meaning of the `arg_ids`.
   auto inst_callee_function =
-      SemIR::GetCalleeAsFunction(*callee.file, callee.inst_id);
+      SemIR::GetCalleeAsFunction(context.sem_ir(), inst.callee_id);
 
   // Map to the callee in the specific. This might be in a different file than
   // the one we're currently lowering.
-  if (context.specific_id().has_value()) {
-    // Within an iteration of a pack expansion, the callee is the one of that
-    // iteration.
-    auto [const_file, const_id] = GetConstantValueInSpecific(
-        context.specific_sem_ir(), context.specific_id(), context.sem_ir(),
-        callee.inst_id, context.current_pack_index());
-    callee.file = const_file;
-    callee.inst_id = const_file->constant_values().GetInstIdIfValid(const_id);
-    CARBON_CHECK(callee.inst_id.has_value(),
-                 "Missing callee lowering call to {0}",
-                 context.sem_ir().insts().Get(inst.callee_id));
-  }
-
-  auto callee_function =
-      SemIR::GetCalleeAsFunction(*callee.file, callee.inst_id);
+  auto [callee_file, callee_function] =
+      GetCalleeInSpecific(context, inst.callee_id);
 
   const SemIR::Function& function =
-      callee.file->functions().Get(callee_function.function_id);
+      callee_file->functions().Get(callee_function.function_id);
 
-  if (auto builtin_kind = function.GetBuiltinFunctionKind(*callee.file);
+  if (auto builtin_kind = function.GetBuiltinFunctionKind(*callee_file);
       builtin_kind != SemIR::BuiltinFunctionKind::None) {
     // A builtin call is expanded inline: no LLVM function for the callee
     // specific exists in the module, so its specific_id must not be recorded
@@ -1008,7 +1014,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
     // result type. The rest of the expansion's specific-dependent content is
     // hashed by the emission itself (`GetType`/`GetValueRepr`/value adds), so
     // two callers merge only when the expanded instructions agree.
-    context.AddCallToCurrentFingerprint(callee.file->check_ir_id(),
+    context.AddCallToCurrentFingerprint(callee_file->check_ir_id(),
                                         callee_function.function_id,
                                         SemIR::SpecificId::None);
     context.AddIntToCurrentFingerprint(builtin_kind.AsInt());
@@ -1018,14 +1024,14 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
     return;
   }
 
-  context.AddCallToCurrentFingerprint(callee.file->check_ir_id(),
+  context.AddCallToCurrentFingerprint(callee_file->check_ir_id(),
                                       callee_function.function_id,
                                       callee_function.resolved_specific_id);
 
   // Get the function info for the callee. If the callee has incomplete types,
   // fall back to using the information from the call instruction.
   const auto& function_info =
-      context.GetFileContext(callee.file)
+      context.GetFileContext(callee_file)
           .GetOrCreateFunctionInfo(callee_function.function_id,
                                    callee_function.resolved_specific_id,
                                    &context.GetFileContext(&context.sem_ir()),
@@ -1056,8 +1062,8 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 
   llvm::CallInst* call;
   if (function.virtual_index == -1 ||
-      IsCallFromOwnCppThunk(context, *callee.file, function) ||
-      IsCppDestructor(*callee.file, function)) {
+      IsCallFromOwnCppThunk(context, *callee_file, function) ||
+      IsCppDestructor(*callee_file, function)) {
     auto* llvm_callee = function_info->llvm_function;
     auto describe_call = [&] {
       RawStringOstream out;
@@ -1084,7 +1090,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
       call = context.builder().CreateCall(llvm_callee, args);
     }
   } else {
-    call = HandleVirtualCall(context, args, *callee.file, function,
+    call = HandleVirtualCall(context, args, *callee_file, function,
                              *function_info);
   }
 

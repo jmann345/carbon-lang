@@ -263,11 +263,15 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
       return unit_value();
     }
   }
+  // There is no call for a temporary whose type has trivial destruction.
   auto result_id = SemIR::InstId::None;
   for (auto destroy_id : destroy_ids) {
-    result_id = BuildSelfDestructCall(context, destroy_id);
+    auto self_destruct_call = BuildSelfDestructCall(context, destroy_id);
+    if (self_destruct_call.has_value()) {
+      result_id = self_destruct_call;
+    }
   }
-  return result_id;
+  return result_id.has_value() ? result_id : unit_value();
 }
 
 auto AddAndDiscardTemporaryCleanups(Context& context) -> void {

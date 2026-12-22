@@ -188,17 +188,23 @@ static auto GetGlobalDecl(const clang::FunctionDecl* decl)
 // Returns the C++ thunk mangled name given the callee function. A catching
 // thunk (`BuildCppCatchingThunk`) carries the `_catch` marker so it never
 // collides with the fenced thunk of the same callee.
-static auto GenerateThunkMangledName(
-    clang::MangleContext& mangle_context,
-    const clang::FunctionDecl* callee_function_decl,
-    const SemIR::ClangDeclSignature& signature, bool is_catching = false)
-    -> std::string {
+static auto GenerateThunkMangledName(clang::MangleContext& mangle_context,
+                                     const CppCalleeFunctionInfo& callee_info,
+                                     bool is_catching = false) -> std::string {
   RawStringOstream mangled_name_stream;
-  if (callee_function_decl != nullptr) {
-    mangle_context.mangleName(GetGlobalDecl(callee_function_decl),
+  if (callee_info.self_param_kind ==
+      CppCalleeFunctionInfo::SelfParamKind::FunctionPointer) {
+    // We don't model `__invoke` as a C++ overload set, so we have to mangle
+    // the function type into the name manually.
+    mangled_name_stream << "__invoke.";
+    mangle_context.mangleCanonicalTypeName(
+        clang::QualType(callee_info.function_type, /*Quals=*/0),
+        mangled_name_stream);
+  } else {
+    mangle_context.mangleName(GetGlobalDecl(callee_info.decl),
                               mangled_name_stream);
   }
-  switch (signature.kind) {
+  switch (callee_info.signature->kind) {
     case SemIR::ClangDeclSignature::Normal:
       mangled_name_stream << ".carbon_thunk";
       break;
@@ -228,24 +234,35 @@ static auto GenerateThunkMangledName(
     }
   };
 
-  // If there is no decl, the callee is a function pointer, which we treat as
-  // the thunk's `self` parameter.
-  if (callee_function_decl == nullptr ||
-      IsObjectMemberFunction(*callee_function_decl)) {
-    append_mode(signature.self_passing_mode);
+  if (callee_info.self_param_kind !=
+      CppCalleeFunctionInfo::SelfParamKind::None) {
+    append_mode(callee_info.signature->self_passing_mode);
   }
-  for (auto mode : signature.passing_modes) {
+  for (auto mode : callee_info.signature->passing_modes) {
     append_mode(mode);
   }
 
   return mangled_name_stream.TakeStr();
 }
 
+auto IsSimpleCppValueAbiType(clang::ASTContext& ast_context,
+                             clang::QualType type) -> bool {
+  if (type->isPointerType()) {
+    return true;
+  }
+  if (const auto* builtin_type = type->getAs<clang::BuiltinType>();
+      builtin_type && builtin_type->isIntegerType()) {
+    uint64_t type_size = ast_context.getIntWidth(type);
+    return type_size == 32 || type_size == 64;
+  }
+  return false;
+}
+
 // Returns whether the Carbon lowering for a parameter or return of this type is
 // known to match the C++ lowering.
 static auto IsSimpleAbiType(clang::ASTContext& ast_context,
                             clang::QualType type, bool for_parameter) -> bool {
-  if (type->isVoidType() || type->isPointerType()) {
+  if (type->isVoidType()) {
     return true;
   }
 
@@ -274,14 +291,7 @@ static auto IsSimpleAbiType(clang::ASTContext& ast_context,
     }
   }
 
-  if (const auto* builtin_type = type->getAs<clang::BuiltinType>()) {
-    if (builtin_type->isIntegerType()) {
-      uint64_t type_size = ast_context.getIntWidth(type);
-      return type_size == 32 || type_size == 64;
-    }
-  }
-
-  return false;
+  return IsSimpleCppValueAbiType(ast_context, type);
 }
 
 CppCalleeFunctionInfo::CppCalleeFunctionInfo(
@@ -644,8 +654,7 @@ static auto CreateThunkFunctionDecl(
   thunk_function_decl->addAttr(clang::AsmLabelAttr::CreateImplicit(
       ast_context,
       GenerateThunkMangledName(context.cpp_context()->clang_mangle_context(),
-                               callee_info.decl, *callee_info.signature,
-                               is_catching),
+                               callee_info, is_catching),
       clang_loc));
 
   // Set function declaration type source info.
@@ -1183,8 +1192,10 @@ auto GetOrBuildCppCatchingThunkDecl(Context& context, SemIR::LocId loc_id,
     if (auto thunk_function_id = ImportCppThunkFunctionDecl(
             context, loc_id, thunk_clang_decl, thunk_signature_id)) {
       auto& thunk_function = context.functions().Get(*thunk_function_id);
+      auto callee_decl_id =
+          context.functions().Get(callee_function_id).first_owning_decl_id;
       thunk_function.SetCppThunk(
-          context.functions().Get(callee_function_id).first_owning_decl_id);
+          context.thunks().Add({.callee_id = callee_decl_id}));
       thunk_decl_id = thunk_function.first_owning_decl_id;
     }
   }

@@ -115,7 +115,7 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %n2.var), !dbg !46
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc9_34.1.temp), !dbg !47
 // CHECK:STDOUT:   call void @_ZN9NeedThunkC1ERKS_.carbon_thunk._(ptr %n, ptr %n2.var), !dbg !47
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a232ab5552c0c8a5(ptr %n2.var), !dbg !46
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c48e1e89e233f3b6(ptr %n2.var), !dbg !46
 // CHECK:STDOUT:   ret void, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -167,14 +167,14 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.60e3c6e2415a2ad6.Core:NeedThunk.Cpp"(ptr sret([1 x i8]) %return, ptr %self) #2 !dbg !52 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.7ca0dc97ec4f5564.Core:NeedThunk.Cpp"(ptr sret([1 x i8]) %return, ptr %self) #2 !dbg !52 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN9NeedThunkC1ERKS_.carbon_thunk._(ptr %self, ptr %return), !dbg !54
 // CHECK:STDOUT:   ret void, !dbg !54
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:SubobjectDestroy.6b4f1dd80a288d4e.Core:NeedThunk.Cpp"(ptr %self) #2 !dbg !56 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:SubobjectDestroy.8d7a3109ff9cbccf.Core:NeedThunk.Cpp"(ptr %self) #2 !dbg !56 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !58
 // CHECK:STDOUT: }
@@ -183,8 +183,8 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a232ab5552c0c8a5(ptr %t) #0 !dbg !60 {
-// CHECK:STDOUT:   call void @"_COp:thunk:SubobjectDestroy.6b4f1dd80a288d4e.Core:NeedThunk.Cpp"(ptr %t), !dbg !64
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c48e1e89e233f3b6(ptr %t) #0 !dbg !60 {
+// CHECK:STDOUT:   call void @"_COp:thunk:SubobjectDestroy.8d7a3109ff9cbccf.Core:NeedThunk.Cpp"(ptr %t), !dbg !64
 // CHECK:STDOUT:   ret void, !dbg !65
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -242,15 +242,15 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT: !49 = !DILocation(line: 8, column: 1, scope: !43)
 // CHECK:STDOUT: !50 = !{!44}
 // CHECK:STDOUT: !51 = !DIFile(filename: "./need_thunk.h", directory: "")
-// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.60e3c6e2415a2ad6.Core:NeedThunk.Cpp", scope: null, file: !51, line: 4, type: !42, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !55)
+// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.7ca0dc97ec4f5564.Core:NeedThunk.Cpp", scope: null, file: !51, line: 4, type: !42, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !55)
 // CHECK:STDOUT: !53 = !DILocalVariable(arg: 1, scope: !52, type: !36)
 // CHECK:STDOUT: !54 = !DILocation(line: 4, column: 3, scope: !52)
 // CHECK:STDOUT: !55 = !{!53}
-// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:SubobjectDestroy.6b4f1dd80a288d4e.Core:NeedThunk.Cpp", scope: null, file: !51, line: 5, type: !38, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !59)
+// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:SubobjectDestroy.8d7a3109ff9cbccf.Core:NeedThunk.Cpp", scope: null, file: !51, line: 5, type: !38, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !59)
 // CHECK:STDOUT: !57 = !DILocalVariable(arg: 1, scope: !56, type: !36)
 // CHECK:STDOUT: !58 = !DILocation(line: 5, column: 3, scope: !56)
 // CHECK:STDOUT: !59 = !{!57}
-// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a232ab5552c0c8a5", scope: null, file: !26, line: 32, type: !38, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !66)
+// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c48e1e89e233f3b6", scope: null, file: !26, line: 32, type: !38, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !66)
 // CHECK:STDOUT: !61 = !DILocalVariable(arg: 1, scope: !60, type: !36)
 // CHECK:STDOUT: !64 = !DILocation(line: 34, column: 5, scope: !60)
 // CHECK:STDOUT: !65 = !DILocation(line: 32, column: 1, scope: !60)
@@ -292,8 +292,8 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b2.var), !dbg !90
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc13_35.1.temp), !dbg !91
 // CHECK:STDOUT:   call void @_ZN3BoxI1BEC1ERKS1_.carbon_thunk._(ptr %b, ptr %b2.var), !dbg !91
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d1e44ef097900801(ptr %b2.var), !dbg !90
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5fbb58cefed751bc(ptr %a2.var), !dbg !87
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.2dc6872a40dd8c25(ptr %b2.var), !dbg !90
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5ff4b9c8674aba11(ptr %a2.var), !dbg !87
 // CHECK:STDOUT:   ret void, !dbg !93
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -345,7 +345,7 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.c0735c73762b4d1c.Core:Box.Cpp"(ptr sret([1 x i8]) %return, ptr %self) #2 !dbg !96 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.aa231707732a3944.Core:Box.Cpp"(ptr sret([1 x i8]) %return, ptr %self) #2 !dbg !96 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN3BoxI1AEC1ERKS1_.carbon_thunk._(ptr %self, ptr %return), !dbg !98
 // CHECK:STDOUT:   ret void, !dbg !98
@@ -399,7 +399,7 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.2c1dd62357f2b914.Core:Box.Cpp"(ptr sret([1 x i8]) %return, ptr %self) #2 !dbg !100 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.9d7a3de91f76f078.Core:Box.Cpp"(ptr sret([1 x i8]) %return, ptr %self) #2 !dbg !100 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN3BoxI1BEC1ERKS1_.carbon_thunk._(ptr %self, ptr %return), !dbg !102
 // CHECK:STDOUT:   ret void, !dbg !102
@@ -415,13 +415,13 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.d1e44ef097900801(ptr %t) #0 !dbg !104 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.2dc6872a40dd8c25(ptr %t) #0 !dbg !104 {
 // CHECK:STDOUT:   call void @_ZN3BoxI1BED1Ev(ptr %t), !dbg !108
 // CHECK:STDOUT:   ret void, !dbg !109
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.5fbb58cefed751bc(ptr %t) #0 !dbg !111 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.5ff4b9c8674aba11(ptr %t) #0 !dbg !111 {
 // CHECK:STDOUT:   call void @_ZN3BoxI1AED1Ev(ptr %t), !dbg !115
 // CHECK:STDOUT:   ret void, !dbg !116
 // CHECK:STDOUT: }
@@ -502,20 +502,20 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT: !93 = !DILocation(line: 11, column: 1, scope: !82)
 // CHECK:STDOUT: !94 = !{!83, !84}
 // CHECK:STDOUT: !95 = !DIFile(filename: "./box.h", directory: "")
-// CHECK:STDOUT: !96 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.c0735c73762b4d1c.Core:Box.Cpp", scope: null, file: !95, line: 8, type: !42, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !99)
+// CHECK:STDOUT: !96 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.aa231707732a3944.Core:Box.Cpp", scope: null, file: !95, line: 8, type: !42, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !99)
 // CHECK:STDOUT: !97 = !DILocalVariable(arg: 1, scope: !96, type: !36)
 // CHECK:STDOUT: !98 = !DILocation(line: 8, column: 3, scope: !96)
 // CHECK:STDOUT: !99 = !{!97}
-// CHECK:STDOUT: !100 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.2c1dd62357f2b914.Core:Box.Cpp", scope: null, file: !95, line: 8, type: !42, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !103)
+// CHECK:STDOUT: !100 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.9d7a3de91f76f078.Core:Box.Cpp", scope: null, file: !95, line: 8, type: !42, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !103)
 // CHECK:STDOUT: !101 = !DILocalVariable(arg: 1, scope: !100, type: !36)
 // CHECK:STDOUT: !102 = !DILocation(line: 8, column: 3, scope: !100)
 // CHECK:STDOUT: !103 = !{!101}
-// CHECK:STDOUT: !104 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.d1e44ef097900801", scope: null, file: !26, line: 32, type: !38, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !110)
+// CHECK:STDOUT: !104 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.2dc6872a40dd8c25", scope: null, file: !26, line: 32, type: !38, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !110)
 // CHECK:STDOUT: !105 = !DILocalVariable(arg: 1, scope: !104, type: !36)
 // CHECK:STDOUT: !108 = !DILocation(line: 34, column: 5, scope: !104)
 // CHECK:STDOUT: !109 = !DILocation(line: 32, column: 1, scope: !104)
 // CHECK:STDOUT: !110 = !{!105}
-// CHECK:STDOUT: !111 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.5fbb58cefed751bc", scope: null, file: !26, line: 32, type: !38, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !117)
+// CHECK:STDOUT: !111 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.5ff4b9c8674aba11", scope: null, file: !26, line: 32, type: !38, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !117)
 // CHECK:STDOUT: !112 = !DILocalVariable(arg: 1, scope: !111, type: !36)
 // CHECK:STDOUT: !115 = !DILocation(line: 34, column: 5, scope: !111)
 // CHECK:STDOUT: !116 = !DILocation(line: 32, column: 1, scope: !111)
@@ -553,8 +553,8 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b2.var), !dbg !136
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc13_36.1.temp), !dbg !137
 // CHECK:STDOUT:   call void @_ZN12_GLOBAL__N_17CollideC1ERKS0_.carbon_thunk._(ptr %b, ptr %b2.var), !dbg !137
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c89f00da2163eb95(ptr %b2.var), !dbg !136
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.0b81af486af557dc(ptr %a2.var), !dbg !133
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.450e569fadfb34b3(ptr %b2.var), !dbg !136
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d50ee64eaac871f2(ptr %a2.var), !dbg !133
 // CHECK:STDOUT:   ret void, !dbg !139
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -606,7 +606,7 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.9e522bb4dbf82e5c.Core:Collide.Cpp"(ptr sret([1 x i8]) %return, ptr %self) #2 !dbg !142 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.b0399add5f1e7202.Core:Collide.Cpp"(ptr sret([1 x i8]) %return, ptr %self) #2 !dbg !142 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN7CollideC1ERKS_.carbon_thunk._(ptr %self, ptr %return), !dbg !144
 // CHECK:STDOUT:   ret void, !dbg !144
@@ -660,7 +660,7 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.d1fe27f3241437fa.Core:Collide..Cpp"(ptr sret([1 x i8]) %return, ptr %self) #2 !dbg !146 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.9efd7dc5893dcdd0.Core:Collide..Cpp"(ptr sret([1 x i8]) %return, ptr %self) #2 !dbg !146 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN12_GLOBAL__N_17CollideC1ERKS0_.carbon_thunk._(ptr %self, ptr %return), !dbg !148
 // CHECK:STDOUT:   ret void, !dbg !148
@@ -688,13 +688,13 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c89f00da2163eb95(ptr %t) #0 !dbg !150 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.450e569fadfb34b3(ptr %t) #0 !dbg !150 {
 // CHECK:STDOUT:   call void @_ZN12_GLOBAL__N_17CollideD2Ev(ptr %t), !dbg !154
 // CHECK:STDOUT:   ret void, !dbg !155
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.0b81af486af557dc(ptr %t) #0 !dbg !157 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.d50ee64eaac871f2(ptr %t) #0 !dbg !157 {
 // CHECK:STDOUT:   call void @_ZN7CollideD2Ev(ptr %t), !dbg !161
 // CHECK:STDOUT:   ret void, !dbg !162
 // CHECK:STDOUT: }
@@ -793,20 +793,20 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT: !139 = !DILocation(line: 11, column: 1, scope: !128)
 // CHECK:STDOUT: !140 = !{!129, !130}
 // CHECK:STDOUT: !141 = !DIFile(filename: "./anonymous_namespace_collision.h", directory: "")
-// CHECK:STDOUT: !142 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.9e522bb4dbf82e5c.Core:Collide.Cpp", scope: null, file: !141, line: 17, type: !42, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !145)
+// CHECK:STDOUT: !142 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.b0399add5f1e7202.Core:Collide.Cpp", scope: null, file: !141, line: 17, type: !42, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !145)
 // CHECK:STDOUT: !143 = !DILocalVariable(arg: 1, scope: !142, type: !36)
 // CHECK:STDOUT: !144 = !DILocation(line: 17, column: 3, scope: !142)
 // CHECK:STDOUT: !145 = !{!143}
-// CHECK:STDOUT: !146 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.d1fe27f3241437fa.Core:Collide..Cpp", scope: null, file: !141, line: 8, type: !42, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !149)
+// CHECK:STDOUT: !146 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.9efd7dc5893dcdd0.Core:Collide..Cpp", scope: null, file: !141, line: 8, type: !42, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !149)
 // CHECK:STDOUT: !147 = !DILocalVariable(arg: 1, scope: !146, type: !36)
 // CHECK:STDOUT: !148 = !DILocation(line: 8, column: 3, scope: !146)
 // CHECK:STDOUT: !149 = !{!147}
-// CHECK:STDOUT: !150 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c89f00da2163eb95", scope: null, file: !26, line: 32, type: !38, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !156)
+// CHECK:STDOUT: !150 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.450e569fadfb34b3", scope: null, file: !26, line: 32, type: !38, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !156)
 // CHECK:STDOUT: !151 = !DILocalVariable(arg: 1, scope: !150, type: !36)
 // CHECK:STDOUT: !154 = !DILocation(line: 34, column: 5, scope: !150)
 // CHECK:STDOUT: !155 = !DILocation(line: 32, column: 1, scope: !150)
 // CHECK:STDOUT: !156 = !{!151}
-// CHECK:STDOUT: !157 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.0b81af486af557dc", scope: null, file: !26, line: 32, type: !38, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !163)
+// CHECK:STDOUT: !157 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.d50ee64eaac871f2", scope: null, file: !26, line: 32, type: !38, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !163)
 // CHECK:STDOUT: !158 = !DILocalVariable(arg: 1, scope: !157, type: !36)
 // CHECK:STDOUT: !161 = !DILocation(line: 34, column: 5, scope: !157)
 // CHECK:STDOUT: !162 = !DILocation(line: 32, column: 1, scope: !157)

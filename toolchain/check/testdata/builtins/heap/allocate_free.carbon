@@ -118,14 +118,14 @@ fn Bad[T: type](p: T*) -> i32 = "heap.free";
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.687: type = fn_type @SubobjectDestroy.WithSelf.Op.loc8 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f: %SubobjectDestroy.WithSelf.Op.type.687 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.d4d: %SubobjectDestroy.type = facet_value %ptr.a17, (%custom_witness.b80) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.b8f: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.d4d) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.553: %Destroy.type = facet_value %ptr.a17, (%custom_witness.b80, %DestroyImpl.impl_witness.b8f) [concrete]
-// CHECK:STDOUT:   %MaybeUnformed.729: type = class_type @MaybeUnformed, @MaybeUnformed(%Destroy.facet.553) [concrete]
-// CHECK:STDOUT:   %.7ea: Core.Form = init_form %MaybeUnformed.729 [concrete]
-// CHECK:STDOUT:   %pattern_type.a6e: type = pattern_type %MaybeUnformed.729 [concrete]
-// CHECK:STDOUT:   %return.param_patt.6f9: %pattern_type.a6e = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.241: %pattern_type.a6e = return_slot_pattern %return.param_patt.6f9, %MaybeUnformed.729 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.99d: %SubobjectDestroy.type = facet_value %ptr.a17, (%custom_witness.b80) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.fd7: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.99d) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.656: %Destroy.type = facet_value %ptr.a17, (%custom_witness.b80, %DestroyImpl.impl_witness.fd7) [concrete]
+// CHECK:STDOUT:   %MaybeUnformed.ee9: type = class_type @MaybeUnformed, @MaybeUnformed(%Destroy.facet.656) [concrete]
+// CHECK:STDOUT:   %.125: Core.Form = init_form %MaybeUnformed.ee9 [concrete]
+// CHECK:STDOUT:   %pattern_type.311: type = pattern_type %MaybeUnformed.ee9 [concrete]
+// CHECK:STDOUT:   %return.param_patt.d2e: %pattern_type.311 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.ef1: %pattern_type.311 = return_slot_pattern %return.param_patt.d2e, %MaybeUnformed.ee9 [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Alloc.specific_fn: <specific function> = specific_function %Alloc, @Alloc(%i32) [concrete]
@@ -145,30 +145,30 @@ fn Bad[T: type](p: T*) -> i32 = "heap.free";
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/types/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT:   %Core.MaybeUnformed: %MaybeUnformed.type = import_ref Core//prelude/types/maybe_unformed, MaybeUnformed, loaded [concrete = constants.%MaybeUnformed.generic]
-// CHECK:STDOUT:   %Core.import_ref.9fa = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.9fa), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.480 = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.480), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
 // CHECK:STDOUT:     %n.param_patt: %pattern_type.c0e = value_param_pattern [concrete = constants.%n.param_patt]
 // CHECK:STDOUT:     %n.patt: %pattern_type.c0e = wrapper_binding_pattern n, %n.param_patt [concrete = constants.%n.patt]
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.a6e = out_param_pattern [concrete = constants.%return.param_patt.6f9]
-// CHECK:STDOUT:     %return.patt: %pattern_type.a6e = return_slot_pattern %return.param_patt, %MaybeUnformed [concrete = constants.%return.patt.241]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.311 = out_param_pattern [concrete = constants.%return.param_patt.d2e]
+// CHECK:STDOUT:     %return.patt: %pattern_type.311 = return_slot_pattern %return.param_patt, %MaybeUnformed [concrete = constants.%return.patt.ef1]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:     %MaybeUnformed.ref: %MaybeUnformed.type = name_ref MaybeUnformed, imports.%Core.MaybeUnformed [concrete = constants.%MaybeUnformed.generic]
 // CHECK:STDOUT:     %i32.loc8: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %ptr: type = ptr_type %i32.loc8 [concrete = constants.%ptr.a17]
-// CHECK:STDOUT:     %Destroy.facet: %Destroy.type = facet_value %ptr, (constants.%custom_witness.b80, constants.%DestroyImpl.impl_witness.b8f) [concrete = constants.%Destroy.facet.553]
-// CHECK:STDOUT:     %.loc8_40.1: %Destroy.type = converted %ptr, %Destroy.facet [concrete = constants.%Destroy.facet.553]
-// CHECK:STDOUT:     %MaybeUnformed: type = class_type @MaybeUnformed, @MaybeUnformed(constants.%Destroy.facet.553) [concrete = constants.%MaybeUnformed.729]
-// CHECK:STDOUT:     %.loc8_40.2: Core.Form = init_form %MaybeUnformed [concrete = constants.%.7ea]
+// CHECK:STDOUT:     %Destroy.facet: %Destroy.type = facet_value %ptr, (constants.%custom_witness.b80, constants.%DestroyImpl.impl_witness.fd7) [concrete = constants.%Destroy.facet.656]
+// CHECK:STDOUT:     %.loc8_40.1: %Destroy.type = converted %ptr, %Destroy.facet [concrete = constants.%Destroy.facet.656]
+// CHECK:STDOUT:     %MaybeUnformed: type = class_type @MaybeUnformed, @MaybeUnformed(constants.%Destroy.facet.656) [concrete = constants.%MaybeUnformed.ee9]
+// CHECK:STDOUT:     %.loc8_40.2: Core.Form = init_form %MaybeUnformed [concrete = constants.%.125]
 // CHECK:STDOUT:     %n.param: %i64 = value_param call_param0
 // CHECK:STDOUT:     %i64: type = type_literal constants.%i64 [concrete = constants.%i64]
 // CHECK:STDOUT:     %n: %i64 = wrapper_binding n, %n.param
-// CHECK:STDOUT:     %return.param: ref %MaybeUnformed.729 = out_param call_param1
-// CHECK:STDOUT:     %return: ref %MaybeUnformed.729 = return_slot %return.param
+// CHECK:STDOUT:     %return.param: ref %MaybeUnformed.ee9 = out_param call_param1
+// CHECK:STDOUT:     %return: ref %MaybeUnformed.ee9 = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %G.decl: %G.type = fn_decl @G [concrete = constants.%G] {
 // CHECK:STDOUT:     %p.param_patt: %pattern_type.7dc = value_param_pattern [concrete = constants.%p.param_patt.3c8]
@@ -185,13 +185,13 @@ fn Bad[T: type](p: T*) -> i32 = "heap.free";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %ptr.a17) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @F(%n.param: %i64) -> out %return.param: %MaybeUnformed.729 {
+// CHECK:STDOUT: fn @F(%n.param: %i64) -> out %return.param: %MaybeUnformed.ee9 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Alloc.ref: %Alloc.type = name_ref Alloc, file.%Alloc.decl [concrete = constants.%Alloc]
 // CHECK:STDOUT:   %i32.loc9: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   %n.ref: %i64 = name_ref n, %n
 // CHECK:STDOUT:   %Alloc.specific_fn: <specific function> = specific_function %Alloc.ref, @Alloc(constants.%i32) [concrete = constants.%Alloc.specific_fn]
-// CHECK:STDOUT:   %Alloc.call: init %MaybeUnformed.729 = call %Alloc.specific_fn(%n.ref)
+// CHECK:STDOUT:   %Alloc.call: init %MaybeUnformed.ee9 = call %Alloc.specific_fn(%n.ref)
 // CHECK:STDOUT:   return %Alloc.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

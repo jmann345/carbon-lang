@@ -323,11 +323,15 @@ static auto BuildCppTrivialDestroyWitness(
     return SemIR::InstId::None;
   }
 
-  // TODO: handle class types that are trivially destructible.
   const auto* class_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl);
-  return class_decl ? BuildCustomWitness(context, loc_id, query_self_const_id,
-                                         query_specific_interface, {})
-                    : SemIR::InstId::None;
+  // All non-class types have trivial destruction.
+  if (!class_decl) {
+    return BuildCustomWitness(context, loc_id, query_self_const_id,
+                              query_specific_interface, {});
+  }
+
+  // TODO: handle class types that are trivially destructible.
+  return SemIR::InstId::None;
 }
 
 // Returns the category in which a C++ operator lookup models the object of an

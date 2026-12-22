@@ -316,20 +316,20 @@ inline int IndexWithoutImpl() {
 // CHECK:STDOUT:   %IndexWith.generic: %IndexWith.type.df6 = struct_value () [concrete]
 // CHECK:STDOUT:   %SubscriptType: type = symbolic_binding SubscriptType, 0 [symbolic]
 // CHECK:STDOUT:   %IndexWith.assoc_type.783: type = assoc_entity_type @IndexWith, @IndexWith(%SubscriptType) [symbolic]
-// CHECK:STDOUT:   %IndexWith.type.dc4: type = facet_type <@IndexWith, @IndexWith(%i32)> [concrete]
-// CHECK:STDOUT:   %.Self.frozen.11f: %IndexWith.type.dc4 = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %IndexWith.type.c82: type = facet_type <@IndexWith, @IndexWith(%i32)> [concrete]
+// CHECK:STDOUT:   %.Self.frozen.6bb: %IndexWith.type.c82 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %IndexWith.assoc_type.3f2: type = assoc_entity_type @IndexWith, @IndexWith(%i32) [concrete]
 // CHECK:STDOUT:   %assoc0.3fe: %IndexWith.assoc_type.3f2 = assoc_entity element0, imports.%Core.import_ref.fc2 [concrete]
-// CHECK:STDOUT:   %.Self.frozen.as_type.dec: type = facet_access_type %.Self.frozen.11f [symbolic_self]
+// CHECK:STDOUT:   %.Self.frozen.as_type.5bf: type = facet_access_type %.Self.frozen.6bb [symbolic_self]
 // CHECK:STDOUT:   %assoc0.276285.2: %IndexWith.assoc_type.783 = assoc_entity element0, imports.%Core.import_ref.6b6e53.2 [symbolic]
-// CHECK:STDOUT:   %.a06: <witness> = impl_self_witness %.Self.frozen.11f, @IndexWith, @IndexWith(%i32) [symbolic_self]
-// CHECK:STDOUT:   %impl.elem0.102: type = impl_witness_access %.a06, element0 [symbolic_self]
-// CHECK:STDOUT:   %.Self.697: %IndexWith.type.dc4 = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %.ab3: <witness> = impl_self_witness %.Self.697, @IndexWith, @IndexWith(%i32) [symbolic_self]
-// CHECK:STDOUT:   %impl.elem0.79a: type = impl_witness_access %.ab3, element0 [symbolic_self]
-// CHECK:STDOUT:   %IndexWith_where.type.c88: type = facet_type <@IndexWith, @IndexWith(%i32) where %impl.elem0.79a = %i32> [concrete]
+// CHECK:STDOUT:   %.ff5: <witness> = impl_self_witness %.Self.frozen.6bb, @IndexWith, @IndexWith(%i32) [symbolic_self]
+// CHECK:STDOUT:   %impl.elem0.c33: type = impl_witness_access %.ff5, element0 [symbolic_self]
+// CHECK:STDOUT:   %.Self.8df: %IndexWith.type.c82 = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %.29e: <witness> = impl_self_witness %.Self.8df, @IndexWith, @IndexWith(%i32) [symbolic_self]
+// CHECK:STDOUT:   %impl.elem0.42b: type = impl_witness_access %.29e, element0 [symbolic_self]
+// CHECK:STDOUT:   %IndexWith_where.type.e1f: type = facet_type <@IndexWith, @IndexWith(%i32) where %impl.elem0.42b = %i32> [concrete]
 // CHECK:STDOUT:   %.c54: <witness> = impl_self_witness %Ramp, @IndexWith, @IndexWith(%i32) [symbolic_self]
-// CHECK:STDOUT:   %IndexWith.impl_witness.085: <witness> = impl_witness @Ramp.as.IndexWith.impl.%IndexWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %IndexWith.impl_witness.555: <witness> = impl_witness @Ramp.as.IndexWith.impl.%IndexWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %self.param_patt.e68: %pattern_type.915 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %self.patt.59f: %pattern_type.915 = wrapper_binding_pattern self, %self.param_patt.e68 [concrete]
 // CHECK:STDOUT:   %i.param_patt: %pattern_type.d94 = value_param_pattern [concrete]
@@ -339,18 +339,18 @@ inline int IndexWithoutImpl() {
 // CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At: %Ramp.as.IndexWith.impl.At.type = struct_value () [concrete]
 // CHECK:STDOUT:   %AddWith.type.2ef: type = generic_interface_type @AddWith [concrete]
 // CHECK:STDOUT:   %AddWith.generic: %AddWith.type.2ef = struct_value () [concrete]
-// CHECK:STDOUT:   %AddWith.type.ff2: type = facet_type <@AddWith, @AddWith(%i32)> [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.543: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.d0c(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.9b8: %Int.as.AddWith.impl.Op.type.543 = struct_value () [symbolic]
+// CHECK:STDOUT:   %AddWith.type.5d6: type = facet_type <@AddWith, @AddWith(%i32)> [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.7bd: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.3ed(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.651: %Int.as.AddWith.impl.Op.type.7bd = struct_value () [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.type.0ff: type = generic_interface_type @ImplicitAs [concrete]
 // CHECK:STDOUT:   %ImplicitAs.generic: %ImplicitAs.type.0ff = struct_value () [concrete]
-// CHECK:STDOUT:   %AddWith.impl_witness.d3a: <witness> = impl_witness imports.%AddWith.impl_witness_table.174, @Int.as.AddWith.impl.d0c(%int_32) [concrete]
-// CHECK:STDOUT:   %AddWith.facet.06d: %AddWith.type.ff2 = facet_value %i32, (%AddWith.impl_witness.d3a) [concrete]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.590: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%i32, %AddWith.facet.06d) [concrete]
-// CHECK:STDOUT:   %.abe: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.590, %AddWith.facet.06d [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.e40: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.d0c(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.f9e: %Int.as.AddWith.impl.Op.type.e40 = struct_value () [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.specific_fn.3df: <specific function> = specific_function %Int.as.AddWith.impl.Op.f9e, @Int.as.AddWith.impl.Op.1(%int_32) [concrete]
+// CHECK:STDOUT:   %AddWith.impl_witness.3ca: <witness> = impl_witness imports.%AddWith.impl_witness_table.6b9, @Int.as.AddWith.impl.3ed(%int_32) [concrete]
+// CHECK:STDOUT:   %AddWith.facet.c3c: %AddWith.type.5d6 = facet_value %i32, (%AddWith.impl_witness.3ca) [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.80c: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%i32, %AddWith.facet.c3c) [concrete]
+// CHECK:STDOUT:   %.f5a: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.80c, %AddWith.facet.c3c [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.73f: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.3ed(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.2f9: %Int.as.AddWith.impl.Op.type.73f = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.specific_fn.1d6: <specific function> = specific_function %Int.as.AddWith.impl.Op.2f9, @Int.as.AddWith.impl.Op.1(%int_32) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -372,8 +372,8 @@ inline int IndexWithoutImpl() {
 // CHECK:STDOUT:   %ElementType: type = assoc_const_decl @ElementType [concrete] {}
 // CHECK:STDOUT:   %Core.AddWith: %AddWith.type.2ef = import_ref Core//prelude/operators/arithmetic, AddWith, loaded [concrete = constants.%AddWith.generic]
 // CHECK:STDOUT:   %Core.import_ref.dcfa65.1 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.7d7: @Int.as.AddWith.impl.d0c.%Int.as.AddWith.impl.Op.type (%Int.as.AddWith.impl.Op.type.543) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.d0c.%Int.as.AddWith.impl.Op (constants.%Int.as.AddWith.impl.Op.9b8)]
-// CHECK:STDOUT:   %AddWith.impl_witness_table.174 = impl_witness_table (%Core.import_ref.dcfa65.1, %Core.import_ref.7d7), @Int.as.AddWith.impl.d0c [concrete]
+// CHECK:STDOUT:   %Core.import_ref.efa: @Int.as.AddWith.impl.3ed.%Int.as.AddWith.impl.Op.type (%Int.as.AddWith.impl.Op.type.7bd) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.3ed.%Int.as.AddWith.impl.Op (constants.%Int.as.AddWith.impl.Op.651)]
+// CHECK:STDOUT:   %AddWith.impl_witness_table.6b9 = impl_witness_table (%Core.import_ref.dcfa65.1, %Core.import_ref.efa), @Int.as.AddWith.impl.3ed [concrete]
 // CHECK:STDOUT:   %Core.ImplicitAs: %ImplicitAs.type.0ff = import_ref Core//prelude/operators/as, ImplicitAs, loaded [concrete = constants.%ImplicitAs.generic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -383,20 +383,20 @@ inline int IndexWithoutImpl() {
 // CHECK:STDOUT:     %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:     %IndexWith.ref: %IndexWith.type.df6 = name_ref IndexWith, imports.%Core.IndexWith [concrete = constants.%IndexWith.generic]
 // CHECK:STDOUT:     %i32.loc11_29: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %IndexWith.type: type = facet_type <@IndexWith, @IndexWith(constants.%i32)> [concrete = constants.%IndexWith.type.dc4]
-// CHECK:STDOUT:     %.Self.frozen: %IndexWith.type.dc4 = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.11f]
+// CHECK:STDOUT:     %IndexWith.type: type = facet_type <@IndexWith, @IndexWith(constants.%i32)> [concrete = constants.%IndexWith.type.c82]
+// CHECK:STDOUT:     %.Self.frozen: %IndexWith.type.c82 = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.6bb]
 // CHECK:STDOUT:     %base_facet_type = requirement_base_facet_type %IndexWith.type [concrete]
-// CHECK:STDOUT:     %.Self.ref: %IndexWith.type.dc4 = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen.11f]
-// CHECK:STDOUT:     %.Self.as_type: type = facet_access_type %.Self.ref [symbolic_self = constants.%.Self.frozen.as_type.dec]
-// CHECK:STDOUT:     %.loc11_40.1: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type.dec]
-// CHECK:STDOUT:     %.loc11_40.2: %IndexWith.assoc_type.3f2 = specific_constant imports.%Core.import_ref.ef0, @IndexWith.WithSelf(constants.%i32, constants.%.Self.frozen.11f) [concrete = constants.%assoc0.3fe]
+// CHECK:STDOUT:     %.Self.ref: %IndexWith.type.c82 = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen.6bb]
+// CHECK:STDOUT:     %.Self.as_type: type = facet_access_type %.Self.ref [symbolic_self = constants.%.Self.frozen.as_type.5bf]
+// CHECK:STDOUT:     %.loc11_40.1: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type.5bf]
+// CHECK:STDOUT:     %.loc11_40.2: %IndexWith.assoc_type.3f2 = specific_constant imports.%Core.import_ref.ef0, @IndexWith.WithSelf(constants.%i32, constants.%.Self.frozen.6bb) [concrete = constants.%assoc0.3fe]
 // CHECK:STDOUT:     %ElementType.ref: %IndexWith.assoc_type.3f2 = name_ref ElementType, %.loc11_40.2 [concrete = constants.%assoc0.3fe]
-// CHECK:STDOUT:     %impl.elem0.loc11_40.1: type = impl_witness_access constants.%.a06, element0 [symbolic_self = constants.%impl.elem0.102]
+// CHECK:STDOUT:     %impl.elem0.loc11_40.1: type = impl_witness_access constants.%.ff5, element0 [symbolic_self = constants.%impl.elem0.c33]
 // CHECK:STDOUT:     %i32.loc11_55: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %rewrite.loc11_53.1 = requirement_rewrite %impl.elem0.loc11_40.1, %i32.loc11_55 [concrete]
-// CHECK:STDOUT:     %impl.elem0.loc11_40.2: type = impl_witness_access constants.%.ab3, element0 [symbolic_self = constants.%impl.elem0.79a]
+// CHECK:STDOUT:     %impl.elem0.loc11_40.2: type = impl_witness_access constants.%.29e, element0 [symbolic_self = constants.%impl.elem0.42b]
 // CHECK:STDOUT:     %rewrite.loc11_53.2 = requirement_rewrite %impl.elem0.loc11_40.2, %i32.loc11_55 [concrete]
-// CHECK:STDOUT:     %.loc11_34: type = where_expr [concrete = constants.%IndexWith_where.type.c88] {
+// CHECK:STDOUT:     %.loc11_34: type = where_expr [concrete = constants.%IndexWith_where.type.e1f] {
 // CHECK:STDOUT:       %base_facet_type = requirement_base_facet_type %IndexWith.type [concrete]
 // CHECK:STDOUT:       %rewrite.loc11_53.2 = requirement_rewrite %impl.elem0.loc11_40.2, %i32.loc11_55 [concrete]
 // CHECK:STDOUT:     }
@@ -425,7 +425,7 @@ inline int IndexWithoutImpl() {
 // CHECK:STDOUT:     %return: ref %i32 = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %IndexWith.impl_witness_table = impl_witness_table (%impl_witness_assoc_constant, %Ramp.as.IndexWith.impl.At.decl), @Ramp.as.IndexWith.impl [concrete]
-// CHECK:STDOUT:   %IndexWith.impl_witness: <witness> = impl_witness %IndexWith.impl_witness_table [concrete = constants.%IndexWith.impl_witness.085]
+// CHECK:STDOUT:   %IndexWith.impl_witness: <witness> = impl_witness %IndexWith.impl_witness_table [concrete = constants.%IndexWith.impl_witness.555]
 // CHECK:STDOUT:   %impl_witness_assoc_constant: type = impl_witness_assoc_constant constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -441,21 +441,20 @@ inline int IndexWithoutImpl() {
 // CHECK:STDOUT:   %.loc12_43.1: ref %i32 = class_element_access %self.ref, element0
 // CHECK:STDOUT:   %.loc12_43.2: %i32 = acquire_value %.loc12_43.1
 // CHECK:STDOUT:   %i.ref: %i32 = name_ref i, %i
-// CHECK:STDOUT:   %impl.elem1: %.abe = impl_witness_access constants.%AddWith.impl_witness.d3a, element1 [concrete = constants.%Int.as.AddWith.impl.Op.f9e]
+// CHECK:STDOUT:   %impl.elem1: %.f5a = impl_witness_access constants.%AddWith.impl_witness.3ca, element1 [concrete = constants.%Int.as.AddWith.impl.Op.2f9]
 // CHECK:STDOUT:   %bound_method.loc12_50.1: <bound method> = bound_method %.loc12_43.2, %impl.elem1
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem1, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.3df]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem1, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.1d6]
 // CHECK:STDOUT:   %bound_method.loc12_50.2: <bound method> = bound_method %.loc12_43.2, %specific_fn
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call: init %i32 = call %bound_method.loc12_50.2(%.loc12_43.2, %i.ref)
 // CHECK:STDOUT:   return %Int.as.AddWith.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @Ramp.At__carbon_thunk.IndexWith.At.36df3f0982557271(%self.param: ref %Ramp, %_.param.loc11_59.1: ref %i32, %_.param.loc11_59.2: ref %i32) {
+// CHECK:STDOUT: fn @Ramp.as.IndexWith.impl.At.cpp_thunk(%self.param: ref %Ramp, %_.param.loc11_59.1: %i32, %_.param.loc11_59.2: ref %i32) [cpp_thunk @Ramp.as.IndexWith.impl.%Ramp.as.IndexWith.impl.At.decl] {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %At__carbon_thunk.IndexWith.At.36df3f0982557271.ref: %Ramp.as.IndexWith.impl.At.type = name_ref At__carbon_thunk.IndexWith.At.36df3f0982557271, @Ramp.as.IndexWith.impl.%Ramp.as.IndexWith.impl.At.decl [concrete = constants.%Ramp.as.IndexWith.impl.At]
-// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.bound: <bound method> = bound_method %self.param, %At__carbon_thunk.IndexWith.At.36df3f0982557271.ref
-// CHECK:STDOUT:   %.loc11_59.1: %Ramp = acquire_value %self.param
-// CHECK:STDOUT:   %.loc11_59.2: %i32 = acquire_value %_.param.loc11_59.1
-// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.call: init %i32 = call %Ramp.as.IndexWith.impl.At.bound(%.loc11_59.1, %.loc11_59.2)
+// CHECK:STDOUT:   %At.ref: %Ramp.as.IndexWith.impl.At.type = name_ref At, @Ramp.as.IndexWith.impl.%Ramp.as.IndexWith.impl.At.decl [concrete = constants.%Ramp.as.IndexWith.impl.At]
+// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.bound: <bound method> = bound_method %self.param, %At.ref
+// CHECK:STDOUT:   %.loc11: %Ramp = acquire_value %self.param
+// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.call: init %i32 = call %Ramp.as.IndexWith.impl.At.bound(%.loc11, %_.param.loc11_59.1)
 // CHECK:STDOUT:   assign %_.param.loc11_59.2, %Ramp.as.IndexWith.impl.At.call
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
@@ -468,14 +467,14 @@ inline int IndexWithoutImpl() {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %IndexWith.type.dc4: type = facet_type <@IndexWith, @IndexWith(%i32)> [concrete]
-// CHECK:STDOUT:   %IndexWith.impl_witness.085: <witness> = impl_witness @Ramp.as.IndexWith.impl.%IndexWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %IndexWith.type.c82: type = facet_type <@IndexWith, @IndexWith(%i32)> [concrete]
+// CHECK:STDOUT:   %IndexWith.impl_witness.555: <witness> = impl_witness @Ramp.as.IndexWith.impl.%IndexWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.type: type = fn_type @Ramp.as.IndexWith.impl.At [concrete]
 // CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At: %Ramp.as.IndexWith.impl.At.type = struct_value () [concrete]
-// CHECK:STDOUT:   %IndexWith.facet.4c7: %IndexWith.type.dc4 = facet_value %Ramp, (%IndexWith.impl_witness.085) [concrete]
-// CHECK:STDOUT:   %IndexWith.WithSelf.At.type.5b5: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(%i32, %IndexWith.facet.4c7) [concrete]
+// CHECK:STDOUT:   %IndexWith.facet.871: %IndexWith.type.c82 = facet_value %Ramp, (%IndexWith.impl_witness.555) [concrete]
+// CHECK:STDOUT:   %IndexWith.WithSelf.At.type.f05: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(%i32, %IndexWith.facet.871) [concrete]
 // CHECK:STDOUT:   %x.patt.16f: %pattern_type.d94 = value_binding_pattern x [concrete]
-// CHECK:STDOUT:   %.9ec: type = fn_type_with_self_type %IndexWith.WithSelf.At.type.5b5, %IndexWith.facet.4c7 [concrete]
+// CHECK:STDOUT:   %.16d: type = fn_type_with_self_type %IndexWith.WithSelf.At.type.f05, %IndexWith.facet.871 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
@@ -483,7 +482,7 @@ inline int IndexWithoutImpl() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %r.ref: %Ramp = name_ref r, %r
 // CHECK:STDOUT:   %i.ref: %i32 = name_ref i, %i
-// CHECK:STDOUT:   %impl.elem1.loc25: %.9ec = impl_witness_access constants.%IndexWith.impl_witness.085, element1 [concrete = constants.%Ramp.as.IndexWith.impl.At]
+// CHECK:STDOUT:   %impl.elem1.loc25: %.16d = impl_witness_access constants.%IndexWith.impl_witness.555, element1 [concrete = constants.%Ramp.as.IndexWith.impl.At]
 // CHECK:STDOUT:   %bound_method.loc25: <bound method> = bound_method %r.ref, %impl.elem1.loc25
 // CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.call: init %i32 = call %bound_method.loc25(%r.ref, %i.ref)
 // CHECK:STDOUT:   %.loc25_19.1: %i32 = value_of_initializer %Ramp.as.IndexWith.impl.At.call
@@ -546,14 +545,14 @@ inline int IndexWithoutImpl() {
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
 // CHECK:STDOUT:   %Key: type = class_type @Key [concrete]
-// CHECK:STDOUT:   %IndexWith.type.a04: type = facet_type <@IndexWith, @IndexWith(%Key)> [concrete]
-// CHECK:STDOUT:   %IndexWith.impl_witness.0d8: <witness> = impl_witness @Ramp.as.IndexWith.impl.%IndexWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %IndexWith.type.6be: type = facet_type <@IndexWith, @IndexWith(%Key)> [concrete]
+// CHECK:STDOUT:   %IndexWith.impl_witness.e98: <witness> = impl_witness @Ramp.as.IndexWith.impl.%IndexWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.type: type = fn_type @Ramp.as.IndexWith.impl.At [concrete]
 // CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At: %Ramp.as.IndexWith.impl.At.type = struct_value () [concrete]
-// CHECK:STDOUT:   %IndexWith.facet.006: %IndexWith.type.a04 = facet_value %Ramp, (%IndexWith.impl_witness.0d8) [concrete]
-// CHECK:STDOUT:   %IndexWith.WithSelf.At.type.dfb: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(%Key, %IndexWith.facet.006) [concrete]
+// CHECK:STDOUT:   %IndexWith.facet.649: %IndexWith.type.6be = facet_value %Ramp, (%IndexWith.impl_witness.e98) [concrete]
+// CHECK:STDOUT:   %IndexWith.WithSelf.At.type.57d: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(%Key, %IndexWith.facet.649) [concrete]
 // CHECK:STDOUT:   %x.patt.16f: %pattern_type.d94 = value_binding_pattern x [concrete]
-// CHECK:STDOUT:   %.624: type = fn_type_with_self_type %IndexWith.WithSelf.At.type.dfb, %IndexWith.facet.006 [concrete]
+// CHECK:STDOUT:   %.cbf: type = fn_type_with_self_type %IndexWith.WithSelf.At.type.57d, %IndexWith.facet.649 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
@@ -561,7 +560,7 @@ inline int IndexWithoutImpl() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %r.ref: %Ramp = name_ref r, %r
 // CHECK:STDOUT:   %key.ref: %Key = name_ref key, %key
-// CHECK:STDOUT:   %impl.elem1.loc32: %.624 = impl_witness_access constants.%IndexWith.impl_witness.0d8, element1 [concrete = constants.%Ramp.as.IndexWith.impl.At]
+// CHECK:STDOUT:   %impl.elem1.loc32: %.cbf = impl_witness_access constants.%IndexWith.impl_witness.e98, element1 [concrete = constants.%Ramp.as.IndexWith.impl.At]
 // CHECK:STDOUT:   %bound_method.loc32: <bound method> = bound_method %r.ref, %impl.elem1.loc32
 // CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.call: init %i32 = call %bound_method.loc32(%r.ref, %key.ref)
 // CHECK:STDOUT:   %.loc32_21.1: %i32 = value_of_initializer %Ramp.as.IndexWith.impl.At.call

@@ -277,11 +277,17 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
     case SemIR::StructValue::Kind: {
       auto type_inst_id =
           context_->types().GetTypeInstId(target_inst.type_id());
-      auto callee = GetCallee(context_->sem_ir(), target_inst_id);
+      auto callee =
+          GetCallee(context_->sem_ir(), target_inst_id, lookup.specific_id);
       if (auto* callee_function = std::get_if<SemIR::CalleeFunction>(&callee)) {
+        if (callee_function->resolved_specific_id.has_value()) {
+          context_->TODO(GetCurrentCppLocId(),
+                         "interop with specific function");
+          return nullptr;
+        }
         return GetOrExportFunctionToCpp(*context_, SemIR::LocId(target_inst_id),
                                         callee_function->function_id,
-                                        lookup.specific_id);
+                                        callee_function->enclosing_specific_id);
       } else if (auto param_class_type =
                      context_->insts().TryGetAs<SemIR::ParameterizedClassType>(
                          type_inst_id)) {
@@ -315,17 +321,20 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
       // list is the single-function "no declarations" outcome.
       const auto& overload_set =
           context_->overload_sets().Get(set_value.overload_set_id);
+      // The specific that encloses the set, as for a single function. It isn't
+      // always that of the lookup: an alias can name a set of another class.
+      auto callee =
+          GetCallee(context_->sem_ir(), target_inst_id, lookup.specific_id);
+      auto enclosing_specific_id =
+          std::get<SemIR::CalleeOverloadSet>(callee).enclosing_specific_id;
       NamedDeclList member_decls;
       for (auto member_decl_id : overload_set.member_decl_ids) {
         auto function_id = context_->insts()
                                .GetAs<SemIR::FunctionDecl>(member_decl_id)
                                .function_id;
-        // The scope's specific, as for a single function. A member of a
-        // parameterized class needs it, and then takes the per-member export
-        // TODO.
         if (auto* member_decl = GetOrExportFunctionToCpp(
                 *context_, SemIR::LocId(member_decl_id), function_id,
-                lookup.specific_id)) {
+                enclosing_specific_id)) {
           member_decls.push_back(member_decl);
         }
       }
@@ -555,6 +564,14 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
                                                 clang_decl->inst_id,
                                                 identifier)) {
     case CARBON_KIND(clang::NamedDecl* mapped_decl): {
+      if (mapped_decl && isa<clang::CXXRecordDecl>(decl_context) &&
+          mapped_decl->getDeclContext()->getPrimaryContext() !=
+              decl_context->getPrimaryContext()) {
+        context_->TODO(
+            GetCurrentCppLocId(),
+            "interop with class member alias to entity from another scope");
+        mapped_decl = nullptr;
+      }
       if (mapped_decl) {
         SetExternalVisibleDeclsForName(decl_context, decl_name, {mapped_decl});
         return true;
@@ -598,6 +615,16 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       // The members of a Carbon `overload fn` set, which C++ name lookup
       // receives as one overload set.
       CARBON_CHECK(!member_decls.empty());
+      // Every member is declared in the scope of the set.
+      if (isa<clang::CXXRecordDecl>(decl_context) &&
+          member_decls.front()->getDeclContext()->getPrimaryContext() !=
+              decl_context->getPrimaryContext()) {
+        context_->TODO(
+            GetCurrentCppLocId(),
+            "interop with class member alias to entity from another scope");
+        SetNoExternalVisibleDeclsForName(decl_context, decl_name);
+        return false;
+      }
       SetExternalVisibleDeclsForName(decl_context, decl_name, member_decls);
       return true;
     }

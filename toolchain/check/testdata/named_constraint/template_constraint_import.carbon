@@ -153,31 +153,31 @@ fn Mismatch(p: typeof(Has(i32).N)*) -> i32 { return P(p); }
 // CHECK:STDOUT:   %P: %P.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Has.type.9ba: type = generic_named_constaint_type @Has [concrete]
 // CHECK:STDOUT:   %empty_struct: %Has.type.9ba = struct_value () [concrete]
-// CHECK:STDOUT:   %Has.type.d682d6.2: type = facet_type <@Has, @Has(%i32)> [concrete]
+// CHECK:STDOUT:   %Has.type.1f4: type = facet_type <@Has, @Has(%i32)> [concrete]
 // CHECK:STDOUT:   %Has.WithSelf.N.requirement.type: type = structural_requirement_type @Has.WithSelf.N, @Has(%i32) [concrete]
 // CHECK:STDOUT:   %Has.WithSelf.N.requirement: %Has.WithSelf.N.requirement.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
-// CHECK:STDOUT:   %Self.013: %Z.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Z.WithSelf.F.type.908: type = fn_type @Z.WithSelf.F, @Z.WithSelf(%Self.013) [symbolic]
-// CHECK:STDOUT:   %Z.WithSelf.F.526: %Z.WithSelf.F.type.908 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Self.b24: %Z.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Z.WithSelf.F.type.9ff: type = fn_type @Z.WithSelf.F, @Z.WithSelf(%Self.b24) [symbolic]
+// CHECK:STDOUT:   %Z.WithSelf.F.fb3: %Z.WithSelf.F.type.9ff = struct_value () [symbolic]
 // CHECK:STDOUT:   %Z.assoc_type: type = assoc_entity_type @Z [concrete]
-// CHECK:STDOUT:   %assoc0.7c7: %Z.assoc_type = assoc_entity element0, imports.%Main.import_ref.b5a [concrete]
+// CHECK:STDOUT:   %assoc0.092: %Z.assoc_type = assoc_entity element0, imports.%Main.import_ref.642 [concrete]
 // CHECK:STDOUT:   %Z.impl_witness: <witness> = impl_witness imports.%Z.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Z.facet: %Z.type = facet_value %Has.WithSelf.N.requirement.type, (%Z.impl_witness) [concrete]
-// CHECK:STDOUT:   %Z.WithSelf.F.type.6bf: type = fn_type @Z.WithSelf.F, @Z.WithSelf(%Z.facet) [concrete]
-// CHECK:STDOUT:   %.fa3: type = fn_type_with_self_type %Z.WithSelf.F.type.6bf, %Z.facet [concrete]
+// CHECK:STDOUT:   %Z.WithSelf.F.type.8cc: type = fn_type @Z.WithSelf.F, @Z.WithSelf(%Z.facet) [concrete]
+// CHECK:STDOUT:   %.7e6: type = fn_type_with_self_type %Z.WithSelf.F.type.8cc, %Z.facet [concrete]
 // CHECK:STDOUT:   %Has.WithSelf.N.requirement.type.as.Z.impl.F.type: type = fn_type @Has.WithSelf.N.requirement.type.as.Z.impl.F [concrete]
 // CHECK:STDOUT:   %Has.WithSelf.N.requirement.type.as.Z.impl.F: %Has.WithSelf.N.requirement.type.as.Z.impl.F.type = struct_value () [concrete]
-// CHECK:STDOUT:   %AddWith.type.ff2: type = facet_type <@AddWith, @AddWith(%i32)> [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.543: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.d0c(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.9b8: %Int.as.AddWith.impl.Op.type.543 = struct_value () [symbolic]
-// CHECK:STDOUT:   %AddWith.impl_witness.d3a: <witness> = impl_witness imports.%AddWith.impl_witness_table.174, @Int.as.AddWith.impl.d0c(%int_32) [concrete]
-// CHECK:STDOUT:   %AddWith.facet.06d: %AddWith.type.ff2 = facet_value %i32, (%AddWith.impl_witness.d3a) [concrete]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.590: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%i32, %AddWith.facet.06d) [concrete]
-// CHECK:STDOUT:   %.abe: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.590, %AddWith.facet.06d [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.e40: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.d0c(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.f9e: %Int.as.AddWith.impl.Op.type.e40 = struct_value () [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.specific_fn.3df: <specific function> = specific_function %Int.as.AddWith.impl.Op.f9e, @Int.as.AddWith.impl.Op.1(%int_32) [concrete]
+// CHECK:STDOUT:   %AddWith.type.5d6: type = facet_type <@AddWith, @AddWith(%i32)> [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.7bd: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.3ed(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.651: %Int.as.AddWith.impl.Op.type.7bd = struct_value () [symbolic]
+// CHECK:STDOUT:   %AddWith.impl_witness.3ca: <witness> = impl_witness imports.%AddWith.impl_witness_table.6b9, @Int.as.AddWith.impl.3ed(%int_32) [concrete]
+// CHECK:STDOUT:   %AddWith.facet.c3c: %AddWith.type.5d6 = facet_value %i32, (%AddWith.impl_witness.3ca) [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.80c: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%i32, %AddWith.facet.c3c) [concrete]
+// CHECK:STDOUT:   %.f5a: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.80c, %AddWith.facet.c3c [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.73f: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.3ed(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.2f9: %Int.as.AddWith.impl.Op.type.73f = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.specific_fn.1d6: <specific function> = specific_function %Int.as.AddWith.impl.Op.2f9, @Int.as.AddWith.impl.Op.1(%int_32) [concrete]
 // CHECK:STDOUT:   %HasN.facet: %HasN.type = facet_value %C, () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -186,13 +186,13 @@ fn Mismatch(p: typeof(Has(i32).N)*) -> i32 { return P(p); }
 // CHECK:STDOUT:   %Main.Z: type = import_ref Main//requirement_type_a, Z, loaded [concrete = constants.%Z.type]
 // CHECK:STDOUT:   %Main.A: %HasN.WithSelf.N.requirement.type = import_ref Main//requirement_type_a, A, loaded [concrete = constants.%HasN.WithSelf.N.requirement]
 // CHECK:STDOUT:   %Main.P: %P.type = import_ref Main//requirement_type_a, P, loaded [concrete = constants.%P]
-// CHECK:STDOUT:   %Main.import_ref.069: %Z.assoc_type = import_ref Main//requirement_type_a, loc16_16, loaded [concrete = constants.%assoc0.7c7]
-// CHECK:STDOUT:   %Main.import_ref.b5a: @Z.WithSelf.%Z.WithSelf.F.type (%Z.WithSelf.F.type.908) = import_ref Main//requirement_type_a, loc16_16, loaded [symbolic = @Z.WithSelf.%Z.WithSelf.F (constants.%Z.WithSelf.F.526)]
+// CHECK:STDOUT:   %Main.import_ref.345: %Z.assoc_type = import_ref Main//requirement_type_a, loc16_16, loaded [concrete = constants.%assoc0.092]
+// CHECK:STDOUT:   %Main.import_ref.642: @Z.WithSelf.%Z.WithSelf.F.type (%Z.WithSelf.F.type.9ff) = import_ref Main//requirement_type_a, loc16_16, loaded [symbolic = @Z.WithSelf.%Z.WithSelf.F (constants.%Z.WithSelf.F.fb3)]
 // CHECK:STDOUT:   %Main.import_ref.0d0: %Has.WithSelf.N.requirement.type.as.Z.impl.F.type = import_ref Main//requirement_type_a, loc24_17, loaded [concrete = constants.%Has.WithSelf.N.requirement.type.as.Z.impl.F]
 // CHECK:STDOUT:   %Z.impl_witness_table = impl_witness_table (%Main.import_ref.0d0), @Has.WithSelf.N.requirement.type.as.Z.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.dcfa65.1 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.7d7: @Int.as.AddWith.impl.d0c.%Int.as.AddWith.impl.Op.type (%Int.as.AddWith.impl.Op.type.543) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.d0c.%Int.as.AddWith.impl.Op (constants.%Int.as.AddWith.impl.Op.9b8)]
-// CHECK:STDOUT:   %AddWith.impl_witness_table.174 = impl_witness_table (%Core.import_ref.dcfa65.1, %Core.import_ref.7d7), @Int.as.AddWith.impl.d0c [concrete]
+// CHECK:STDOUT:   %Core.import_ref.efa: @Int.as.AddWith.impl.3ed.%Int.as.AddWith.impl.Op.type (%Int.as.AddWith.impl.Op.type.7bd) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.3ed.%Int.as.AddWith.impl.Op (constants.%Int.as.AddWith.impl.Op.651)]
+// CHECK:STDOUT:   %AddWith.impl_witness_table.6b9 = impl_witness_table (%Core.import_ref.dcfa65.1, %Core.import_ref.efa), @Int.as.AddWith.impl.3ed [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -225,18 +225,18 @@ fn Mismatch(p: typeof(Has(i32).N)*) -> i32 { return P(p); }
 // CHECK:STDOUT:   %.loc13_34: type = type_of %N.ref.loc13_32 in [concrete = constants.%Has.WithSelf.N.requirement.type] {
 // CHECK:STDOUT:     %Has.ref: %Has.type.9ba = name_ref Has, imports.%Main.Has [concrete = constants.%empty_struct]
 // CHECK:STDOUT:     %i32.loc13: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %Has.type: type = facet_type <@Has, @Has(constants.%i32)> [concrete = constants.%Has.type.d682d6.2]
+// CHECK:STDOUT:     %Has.type: type = facet_type <@Has, @Has(constants.%i32)> [concrete = constants.%Has.type.1f4]
 // CHECK:STDOUT:     %N.ref.loc13_32: %Has.WithSelf.N.requirement.type = name_ref N, constants.%Has.WithSelf.N.requirement [concrete = constants.%Has.WithSelf.N.requirement]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Z.ref: type = name_ref Z, imports.%Main.Z [concrete = constants.%Z.type]
-// CHECK:STDOUT:   %F.ref: %Z.assoc_type = name_ref F, imports.%Main.import_ref.069 [concrete = constants.%assoc0.7c7]
+// CHECK:STDOUT:   %F.ref: %Z.assoc_type = name_ref F, imports.%Main.import_ref.345 [concrete = constants.%assoc0.092]
 // CHECK:STDOUT:   %Z.facet: %Z.type = facet_value %.loc13_34, (constants.%Z.impl_witness) [concrete = constants.%Z.facet]
 // CHECK:STDOUT:   %.loc13_35: %Z.type = converted %.loc13_34, %Z.facet [concrete = constants.%Z.facet]
-// CHECK:STDOUT:   %impl.elem0: %.fa3 = impl_witness_access constants.%Z.impl_witness, element0 [concrete = constants.%Has.WithSelf.N.requirement.type.as.Z.impl.F]
+// CHECK:STDOUT:   %impl.elem0: %.7e6 = impl_witness_access constants.%Z.impl_witness, element0 [concrete = constants.%Has.WithSelf.N.requirement.type.as.Z.impl.F]
 // CHECK:STDOUT:   %Has.WithSelf.N.requirement.type.as.Z.impl.F.call: init %i32 = call %impl.elem0()
-// CHECK:STDOUT:   %impl.elem1.loc13_15: %.abe = impl_witness_access constants.%AddWith.impl_witness.d3a, element1 [concrete = constants.%Int.as.AddWith.impl.Op.f9e]
+// CHECK:STDOUT:   %impl.elem1.loc13_15: %.f5a = impl_witness_access constants.%AddWith.impl_witness.3ca, element1 [concrete = constants.%Int.as.AddWith.impl.Op.2f9]
 // CHECK:STDOUT:   %bound_method.loc13_15.1: <bound method> = bound_method %P.call, %impl.elem1.loc13_15
-// CHECK:STDOUT:   %specific_fn.loc13_15: <specific function> = specific_function %impl.elem1.loc13_15, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.3df]
+// CHECK:STDOUT:   %specific_fn.loc13_15: <specific function> = specific_function %impl.elem1.loc13_15, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.1d6]
 // CHECK:STDOUT:   %bound_method.loc13_15.2: <bound method> = bound_method %P.call, %specific_fn.loc13_15
 // CHECK:STDOUT:   %.loc13_13.1: %i32 = value_of_initializer %P.call
 // CHECK:STDOUT:   %.loc13_13.2: %i32 = converted %P.call, %.loc13_13.1
@@ -249,9 +249,9 @@ fn Mismatch(p: typeof(Has(i32).N)*) -> i32 { return P(p); }
 // CHECK:STDOUT:   %.loc13_47: %HasN.type = converted %C.ref, %HasN.facet [concrete = constants.%HasN.facet]
 // CHECK:STDOUT:   %N.ref.loc13_47: %C.N.type = name_ref N, @C.%C.N.decl [concrete = constants.%C.N]
 // CHECK:STDOUT:   %C.N.call: init %i32 = call %N.ref.loc13_47()
-// CHECK:STDOUT:   %impl.elem1.loc13_44: %.abe = impl_witness_access constants.%AddWith.impl_witness.d3a, element1 [concrete = constants.%Int.as.AddWith.impl.Op.f9e]
+// CHECK:STDOUT:   %impl.elem1.loc13_44: %.f5a = impl_witness_access constants.%AddWith.impl_witness.3ca, element1 [concrete = constants.%Int.as.AddWith.impl.Op.2f9]
 // CHECK:STDOUT:   %bound_method.loc13_44.1: <bound method> = bound_method %Int.as.AddWith.impl.Op.call.loc13_15, %impl.elem1.loc13_44
-// CHECK:STDOUT:   %specific_fn.loc13_44: <specific function> = specific_function %impl.elem1.loc13_44, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.3df]
+// CHECK:STDOUT:   %specific_fn.loc13_44: <specific function> = specific_function %impl.elem1.loc13_44, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.1d6]
 // CHECK:STDOUT:   %bound_method.loc13_44.2: <bound method> = bound_method %Int.as.AddWith.impl.Op.call.loc13_15, %specific_fn.loc13_44
 // CHECK:STDOUT:   %.loc13_15.1: %i32 = value_of_initializer %Int.as.AddWith.impl.Op.call.loc13_15
 // CHECK:STDOUT:   %.loc13_15.2: %i32 = converted %Int.as.AddWith.impl.Op.call.loc13_15, %.loc13_15.1

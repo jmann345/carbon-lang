@@ -186,9 +186,6 @@ class DestroyFormatWitnessContext {
   // Returns `std::nullopt` if `SubobjectDestroy` or `Destroy` can't be found.
   static auto PrepareForLookup(Context& context, SemIR::LocId loc_id)
       -> std::optional<DestroyFormatWitnessContext> {
-    context.inst_block_stack().Push();
-    StartGenericDecl(context);
-
     auto subobject_destroy_interface_id =
         GetCoreInterfaceId(context, loc_id, CoreIdentifier::SubobjectDestroy);
     if (!subobject_destroy_interface_id.has_value()) {
@@ -288,7 +285,10 @@ class DestroyFormatWitnessContext {
             .interface_id = subobject_destroy_interface_id,
             .specific_id = SemIR::SpecificId::None},
         destroy_interface_{.interface_id = destroy_interface_id,
-                           .specific_id = SemIR::SpecificId::None} {}
+                           .specific_id = SemIR::SpecificId::None} {
+    context.inst_block_stack().Push();
+    StartGenericDecl(context);
+  }
 };
 }  // namespace
 
@@ -1175,7 +1175,9 @@ static auto DestroyStructFields(
     auto member_id = PerformMemberAccess(context, loc_id, callee_self_param_id,
                                          struct_fields[i].name_id);
     auto self_destruct_call = BuildSelfDestructCall(context, member_id);
-    DiscardExpr(context, self_destruct_call);
+    if (self_destruct_call.has_value()) {
+      DiscardExpr(context, self_destruct_call);
+    }
   }
 }
 
@@ -1248,7 +1250,10 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
           auto adapted_id = AddInst<SemIR::AsCompatible>(
               context, loc_id,
               {.type_id = adapted_type_id, .source_id = callee_self_param_id});
-          DiscardExpr(context, BuildSelfDestructCall(context, adapted_id));
+          auto self_destruct_call = BuildSelfDestructCall(context, adapted_id);
+          if (self_destruct_call.has_value()) {
+            DiscardExpr(context, self_destruct_call);
+          }
           return;
         }
         auto access_context =

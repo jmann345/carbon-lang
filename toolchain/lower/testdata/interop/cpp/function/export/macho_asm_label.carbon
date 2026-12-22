@@ -74,9 +74,10 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !36
-// CHECK:STDOUT:   call void @"\01__CF__carbon_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(4) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %1 = load i32, ptr %retval, align 4
-// CHECK:STDOUT:   ret i32 %1
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !36
+// CHECK:STDOUT:   call void @"\01__CF:cpp_thunk.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
+// CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -86,10 +87,9 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"\01__CF__carbon_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #3 !dbg !26 {
+// CHECK:STDOUT: define linkonce_odr void @"\01__CF:cpp_thunk.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #3 !dbg !26 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc6 = load i32, ptr %_, align 4, !dbg !29
-// CHECK:STDOUT:   %F.call = call i32 @_CF.Main(i32 %.loc6), !dbg !29
+// CHECK:STDOUT:   %F.call = call i32 @_CF.Main(i32 %_), !dbg !29
 // CHECK:STDOUT:   store i32 %F.call, ptr %_1, align 4, !dbg !29
 // CHECK:STDOUT:   ret void, !dbg !29
 // CHECK:STDOUT: }
@@ -190,7 +190,7 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT: !19 = !DILocalVariable(arg: 1, scope: !18, type: !11)
 // CHECK:STDOUT: !24 = !DILocation(line: 6, column: 23, scope: !18)
 // CHECK:STDOUT: !25 = !{!19}
-// CHECK:STDOUT: !26 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk.Main", scope: null, file: !9, line: 6, type: !15, spFlags: DISPFlagDefinition, unit: !10, retainedNodes: !30)
+// CHECK:STDOUT: !26 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.Main", scope: null, file: !9, line: 6, type: !15, spFlags: DISPFlagDefinition, unit: !10, retainedNodes: !30)
 // CHECK:STDOUT: !27 = !DILocalVariable(arg: 1, scope: !26, type: !11)
 // CHECK:STDOUT: !28 = !DILocalVariable(arg: 2, scope: !26, type: !11)
 // CHECK:STDOUT: !29 = !DILocation(line: 6, column: 1, scope: !26)
@@ -237,10 +237,10 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !85
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !77
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !36
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   %call = call noundef ptr @"\01__CC__carbon_thunk.C.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %.addr)
+// CHECK:STDOUT:   %call = call noundef ptr @"\01__CC:cpp_thunk.C.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %.addr)
 // CHECK:STDOUT:   ret ptr %this1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -248,7 +248,7 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT: define linkonce_odr noundef ptr @_ZN6Carbon4Main1CD1Ev(ptr noundef nonnull returned align 4 dead_on_return(4) dereferenceable(4) %this) unnamed_addr #3 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !85
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !77
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %call = call noundef ptr @_ZN6Carbon4Main1CD2Ev(ptr noundef nonnull align 4 dead_on_return(4) dereferenceable(4) %this1) #4
 // CHECK:STDOUT:   ret ptr %this1
@@ -268,12 +268,11 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.C.Main"(ptr %self) #5 !dbg !61 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.356af3b6aef18564(ptr %self), !dbg !63
 // CHECK:STDOUT:   ret void, !dbg !63
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr noundef ptr @"\01__CC__carbon_thunk.C.Main"(ptr noundef nonnull returned align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) unnamed_addr #6 !dbg !65 {
+// CHECK:STDOUT: define linkonce_odr noundef ptr @"\01__CC:cpp_thunk.C.Main"(ptr noundef nonnull returned align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) unnamed_addr #6 !dbg !65 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7_24.2 = load i32, ptr %_1, align 4, !dbg !68
 // CHECK:STDOUT:   call void @_CC.C.Main(ptr %_, i32 %.loc7_24.2), !dbg !68
@@ -287,16 +286,11 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT:   ret i32 %G.call, !dbg !74
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.356af3b6aef18564(ptr %t) #4 !dbg !76 {
-// CHECK:STDOUT:   ret void, !dbg !81
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind ssp uwtable(sync)
 // CHECK:STDOUT: define linkonce_odr noundef ptr @_ZN6Carbon4Main1CD2Ev(ptr noundef nonnull returned align 4 dead_on_return(4) dereferenceable(4) %this) unnamed_addr #3 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !85
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !77
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   invoke void @"\01__C__destroy_thunk:thunk.C.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %terminate.lpad
@@ -400,7 +394,7 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT: !62 = !DILocalVariable(arg: 1, scope: !61, type: !45)
 // CHECK:STDOUT: !63 = !DILocation(line: 6, column: 1, scope: !61)
 // CHECK:STDOUT: !64 = !{!62}
-// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "C__carbon_thunk", linkageName: "_CC__carbon_thunk.C.Main", scope: null, file: !43, line: 7, type: !51, spFlags: DISPFlagDefinition, unit: !44, retainedNodes: !69)
+// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "C", linkageName: "_CC:cpp_thunk.C.Main", scope: null, file: !43, line: 7, type: !51, spFlags: DISPFlagDefinition, unit: !44, retainedNodes: !69)
 // CHECK:STDOUT: !66 = !DILocalVariable(arg: 1, scope: !65, type: !45)
 // CHECK:STDOUT: !67 = !DILocalVariable(arg: 2, scope: !65, type: !11)
 // CHECK:STDOUT: !68 = !DILocation(line: 7, column: 3, scope: !65)
@@ -408,12 +402,7 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT: !70 = distinct !DISubprogram(name: "H", linkageName: "_CH.Main", scope: null, file: !43, line: 21, type: !17, spFlags: DISPFlagDefinition, unit: !44)
 // CHECK:STDOUT: !73 = !DILocation(line: 21, column: 24, scope: !70)
 // CHECK:STDOUT: !74 = !DILocation(line: 21, column: 17, scope: !70)
-// CHECK:STDOUT: !75 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !76 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.356af3b6aef18564", scope: null, file: !75, line: 35, type: !49, spFlags: DISPFlagDefinition, unit: !44, retainedNodes: !82)
-// CHECK:STDOUT: !77 = !DILocalVariable(arg: 1, scope: !76, type: !45)
-// CHECK:STDOUT: !81 = !DILocation(line: 35, column: 1, scope: !76)
-// CHECK:STDOUT: !82 = !{!77}
-// CHECK:STDOUT: !83 = !{!"any pointer", !1, i64 0}
-// CHECK:STDOUT: !84 = !{!"p1 _ZTSN6Carbon4Main1CE", !83, i64 0}
-// CHECK:STDOUT: !85 = !{!84, !84, i64 0}
+// CHECK:STDOUT: !75 = !{!"any pointer", !1, i64 0}
+// CHECK:STDOUT: !76 = !{!"p1 _ZTSN6Carbon4Main1CE", !75, i64 0}
+// CHECK:STDOUT: !77 = !{!76, !76, i64 0}
 // CHECK:STDOUT:

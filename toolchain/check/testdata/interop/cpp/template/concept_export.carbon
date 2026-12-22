@@ -389,6 +389,21 @@ static_assert(Carbon::HasGet<Carbon::Val>);
 static_assert(!Carbon::HasGet<Carbon::NoImpl>);
 ''';
 
+// --- named_constraint_other_library.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+import library "named_constraint";
+
+inline Cpp '''
+static_assert(Carbon::GetAndSet<Carbon::Both>);
+static_assert(!Carbon::GetSetMark<Carbon::Both>);
+template <Carbon::HasGet T> constexpr int H() { return 1; }
+template <Carbon::GetSetMark T> constexpr int H() { return 2; }
+static_assert(H<Carbon::Both>() == 1);
+static_assert(H<Carbon::All>() == 2);
+''';
+
 // --- blanket_impl.carbon
 library "[[@TEST_NAME]]";
 

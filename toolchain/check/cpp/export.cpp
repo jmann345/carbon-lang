@@ -3098,6 +3098,92 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
                     : nullptr;
 }
 
+auto ExportExtendedImplMemberToCpp(Context& context,
+                                   clang::CXXRecordDecl* record_decl,
+                                   SemIR::AssociatedEntity assoc_entity)
+    -> clang::NamedDecl* {
+  auto class_info = SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl);
+  auto assoc_type =
+      context.types().GetAs<SemIR::AssociatedEntityType>(assoc_entity.type_id);
+  if (!class_info || class_info->second.specific_id.has_value() ||
+      assoc_type.interface_without_self_specific_id.has_value()) {
+    return nullptr;
+  }
+  auto class_const_id = GetCanonicalFacet(
+      context, context.types().GetConstantId(class_info->first));
+
+  // Carbon name lookup in the class found this member, so the class extends an
+  // impl of the member's interface. Find that impl and the function in its
+  // witness table.
+  for (const auto& impl : context.impls().values()) {
+    if (impl.interface.interface_id != assoc_type.interface_id ||
+        impl.interface.specific_id.has_value() || !impl.is_complete() ||
+        impl.generic_id.has_value() ||
+        impl.witness_id == SemIR::ErrorInst::InstId ||
+        GetCanonicalFacet(context, context.constant_values().Get(
+                                       impl.self_id)) != class_const_id) {
+      continue;
+    }
+    LoadImportRef(context, impl.witness_id);
+    auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
+        context.constant_values().GetConstantInstId(impl.witness_id));
+    if (!witness) {
+      return nullptr;
+    }
+    LoadImportRef(context, witness->witness_table_id);
+    auto table = context.insts().GetAs<SemIR::ImplWitnessTable>(
+        context.constant_values().GetConstantInstId(witness->witness_table_id));
+    auto entry_id =
+        context.inst_blocks().Get(table.elements_id)[assoc_entity.index.index];
+    LoadImportRef(context, entry_id);
+    auto fn_type = context.types().TryGetAs<SemIR::FunctionType>(
+        context.insts()
+            .Get(context.constant_values().GetConstantInstId(entry_id))
+            .type_id());
+    if (!fn_type || fn_type->specific_id.has_value()) {
+      return nullptr;
+    }
+    const auto& function = context.functions().Get(fn_type->function_id);
+    const auto& interface = context.interfaces().Get(assoc_type.interface_id);
+    // A member that the impl takes from the interface's `default fn` is not
+    // exported: a thunk cannot yet call it with its own specific.
+    if (function.generic_id.has_value() ||
+        function.parent_scope_id == interface.scope_with_self_id ||
+        function.parent_scope_id == interface.scope_without_self_id) {
+      return nullptr;
+    }
+    if (auto clang_decl_id =
+            context.clang_decls().LookupId(function.first_decl_id());
+        clang_decl_id.has_value()) {
+      return llvm::cast<clang::NamedDecl>(
+          context.clang_decls().Get(clang_decl_id).decl());
+    }
+
+    // Export the impl's function as a member of the class.
+    FunctionInfo target(context, fn_type->function_id, SemIR::SpecificId::None,
+                        function, record_decl,
+                        /*export_as_constructor=*/false);
+    auto* exported = ExportNonGenericFunctionToCpp(
+        context, SemIR::LocId(function.first_decl_id()), target);
+    if (!exported) {
+      return nullptr;
+    }
+    SemIR::ClangDeclSignature thunk_signature{
+        .kind = SemIR::ClangDeclSignature::Normal,
+        .num_params = static_cast<int32_t>(exported->getNumParams())};
+    thunk_signature.passing_modes.assign(
+        thunk_signature.num_params,
+        SemIR::ClangDeclSignature::PassingMode::ByValue);
+    context.clang_decls().Add(
+        {.key = SemIR::ClangDeclKey::ForFunctionDecl(
+             exported,
+             context.clang_decl_signatures().Add(std::move(thunk_signature))),
+         .inst_id = function.first_decl_id()});
+    return exported;
+  }
+  return nullptr;
+}
+
 auto ExportConceptCheckToCpp(
     Context& context, clang::FunctionTemplateDecl* helper_decl,
     llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool {

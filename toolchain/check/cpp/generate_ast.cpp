@@ -54,6 +54,7 @@
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/sem_ir/cpp_domain.h"
 #include "toolchain/sem_ir/cpp_file.h"
+#include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/read_only_ast_source.h"
@@ -288,6 +289,14 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
         return ExportParameterizedClassToCpp(*context_, *param_class_type);
       }
 
+      return nullptr;
+    }
+    case CARBON_KIND(SemIR::AssociatedEntity assoc_entity): {
+      // A member of an interface that a class extends with `extend impl`.
+      if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context)) {
+        return ExportExtendedImplMemberToCpp(*context_, record_decl,
+                                             assoc_entity);
+      }
       return nullptr;
     }
     case CARBON_KIND(SemIR::FieldDecl field_decl): {
@@ -540,6 +549,48 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     // so Clang reports the ambiguity.
     if (result.scope_result.is_found()) {
       break;
+    }
+  }
+
+  // A class's member can also come from an interface that it extends with
+  // `extend impl`. C++ looks in base classes itself, so only facet types are
+  // searched here.
+  if (!result.scope_result.is_found() &&
+      isa<clang::CXXRecordDecl>(decl_context)) {
+    auto class_const_id = context_->constant_values().Get(clang_decl->inst_id);
+    llvm::SmallVector<Check::LookupScope> extended_scopes;
+    for (auto lookup_scope : lookup_scopes) {
+      if (!lookup_scope.name_scope_id.has_value()) {
+        continue;
+      }
+      for (auto extended_id : context_->name_scopes()
+                                  .Get(lookup_scope.name_scope_id)
+                                  .extended_scopes()) {
+        LoadImportRef(*context_, extended_id);
+        auto const_id = GetConstantValueInSpecific(
+            context_->sem_ir(), lookup_scope.specific_id, extended_id);
+        if (!context_->constant_values()
+                 .GetInst(const_id)
+                 .Is<SemIR::FacetType>()) {
+          continue;
+        }
+        AppendLookupScopesForConstant(*context_, SemIR::LocId::None, const_id,
+                                      class_const_id, /*extended_scope=*/true,
+                                      &extended_scopes);
+      }
+    }
+    for (auto lookup_scope : extended_scopes) {
+      auto scope_id = lookup_scope.name_scope_id;
+      if (!scope_id.has_value()) {
+        continue;
+      }
+      result.scope_result = LookupNameInExactScope(
+          *context_, GetCurrentCppLocId(), name_id, scope_id,
+          context_->name_scopes().Get(scope_id));
+      result.specific_id = lookup_scope.specific_id;
+      if (result.scope_result.is_found()) {
+        break;
+      }
     }
   }
 

@@ -155,6 +155,15 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
                                    clang::IdentifierInfo* identifier)
     -> clang::ConceptDecl*;
 
+// Exports the function that implements `assoc_entity`, a member of an
+// interface that a Carbon class extends with `extend impl`, as a member
+// function of `record_decl`, the class's C++ declaration. Returns null if it
+// cannot be exported.
+auto ExportExtendedImplMemberToCpp(Context& context,
+                                   clang::CXXRecordDecl* record_decl,
+                                   SemIR::AssociatedEntity assoc_entity)
+    -> clang::NamedDecl*;
+
 // If `helper_decl` is the helper of an exported concept, defines its
 // specialization for `template_args` and returns true.
 auto ExportConceptCheckToCpp(

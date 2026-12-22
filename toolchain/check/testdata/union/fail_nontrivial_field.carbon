@@ -37,6 +37,53 @@ union U {
   var w: i32;
 }
 
+// --- fail_array_destroy_impl_field.carbon
+library "[[@TEST_NAME]]";
+
+// A destructor that the program declares for an array type counts, unlike the
+// one that the prelude declares for every array.
+class C { var n: i32; }
+
+impl array(C, 2) as Core.DestroyImpl {
+  fn Op(unused ref self) {}
+}
+
+union U {
+  // CHECK:STDERR:        ╭─┤ fail_array_destroy_impl_field.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   var a: array(C, 2);
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: union field `a` has type `array(C, 2)`, which is not trivially
+  // CHECK:STDERR:        ·          ┃        copyable and destructible
+  // CHECK:STDERR:        ·          ┃        [UnionFieldNotTriviallyCopyable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var a: array(C, 2);
+  var w: i32;
+}
+
+// --- fail_array_adapter_destroy_impl_field.carbon
+library "[[@TEST_NAME]]";
+
+class Pair {
+  adapt array(i32, 2);
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
+union U {
+  // CHECK:STDERR:        ╭─┤ fail_array_adapter_destroy_impl_field.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   var p: Pair;
+  // CHECK:STDERR:        ·       ┳━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: union field `p` has type `Pair`, which is not trivially
+  // CHECK:STDERR:        ·          ┃        copyable and destructible
+  // CHECK:STDERR:        ·          ┃        [UnionFieldNotTriviallyCopyable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var p: Pair;
+  var w: i32;
+}
+
 // --- fail_choice_field.carbon
 library "[[@TEST_NAME]]";
 

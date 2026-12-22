@@ -487,8 +487,8 @@ fn UseLater() -> i32 { return F(true); }
 library "[[@TEST_NAME]]";
 
 // A `self` declared in the implicit parameter list is diagnosed and does not
-// make a method, so member 0 takes no bound receiver, whatever its defaults
-// (W-363), and nothing more is said about the members disagreeing on `self`:
+// make a method, so member 0 takes no bound receiver, whatever its defaults,
+// and nothing more is said about the members disagreeing on `self`:
 // `c.M(true)` selects member 1, and no member accepts `c.M()`.
 class C {
   var v: i32;

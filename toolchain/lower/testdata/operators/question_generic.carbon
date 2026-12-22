@@ -26,9 +26,8 @@
 // symbolic answer is `NonTrivial`-deferred, never `Trivial`), and the
 // choice's synthesized destroy op stays a placeholder no-op that runs no
 // member destructor, so the user impl is never invoked on the propagation
-// path. Since SL-1 (fork/slices/plan.md R-12, amended 2026-10-05) the
-// adapter's OWN destroy witness is its declared impl, not a synthesized one:
-// no `_COp…core.Destroy.Core` definition for `Tag` is emitted any more.
+// path. The adapter's OWN destroy witness is its declared impl, not a
+// synthesized one: no `_COp…core.Destroy.Core` definition for `Tag` is emitted.
 
 // --- generic.carbon
 library "[[@TEST_NAME]]";

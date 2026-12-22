@@ -428,6 +428,7 @@ fails if this table is stale):
 | `generics/where_impls_ordered.carbon` | Generics: Checked generics | run |
 | `interop/cpp_adl_swap_diff.carbon` | Functions: C++ interop — open overload sets as extension points (swap etc.) | differential |
 | `interop/cpp_adl_swap_extension_point.carbon` | Functions: C++ interop — open overload sets as extension points (swap etc.) | run |
+| `interop/cpp_array_field_destructor.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
 | `interop/cpp_assign_template_diff.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | differential |
 | `interop/cpp_assign_with_generic_diff.carbon` | Type system: C++ interop — synthesizing Carbon overloads for imported C++ types | differential |
 | `interop/cpp_atomic_carbon_class_diff.carbon` | C++ interop: threading, atomics, memory model, synchronization | differential |
@@ -439,6 +440,7 @@ fails if this table is stale):
 | `interop/cpp_const_element_operators.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | known failure |
 | `interop/cpp_const_string_to_str.carbon` | Stdlib C++ interop: transparent non-owning string mapping | known failure |
 | `interop/cpp_constexpr_object.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
+| `interop/cpp_destroys_adapter_field.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
 | `interop/cpp_destroys_generic_field.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
 | `interop/cpp_export_function.carbon` | Functions: C++ interop — exporting Carbon functions/methods to C++ | run |
 | `interop/cpp_export_method.carbon` | Functions: C++ interop — exporting Carbon functions/methods to C++ | run |

@@ -669,6 +669,27 @@ static auto IsCoreInterfaceInFile(const SemIR::File& sem_ir,
          interface.name_id.AsIdentifierId().has_value();
 }
 
+// Returns true if `interface_id` in `sem_ir` is `Core.DestroyImpl`, the
+// declared-destructor interface, which is not a `CoreInterface` kind (the
+// custom witnesses serve `SubobjectDestroy` and `TrivialDestroyImpl`), so
+// unlike `IsCoreInterfaceInFile` there is no per-interface tag to read. The
+// name is compared as a string through the IR's OWN identifier store: a
+// `NameId` is an index into its compilation unit's `SharedValueStores`, so the
+// check unit's `CoreIdentifierCache` id means nothing in an imported IR.
+static auto IsCoreDestroyImplInFile(const SemIR::File& sem_ir,
+                                    SemIR::InterfaceId interface_id) -> bool {
+  if (!interface_id.has_value()) {
+    return false;
+  }
+  const auto& interface = sem_ir.interfaces().Get(interface_id);
+  if (!sem_ir.name_scopes().IsCorePackage(interface.parent_scope_id)) {
+    return false;
+  }
+  auto identifier_id = interface.name_id.AsIdentifierId();
+  return identifier_id.has_value() && sem_ir.identifiers().Get(identifier_id) ==
+                                          CoreIdentifier::DestroyImpl.name();
+}
+
 // Returns true if a user-declared `impl` of `Core.Destroy` covers the given
 // class (`self_const_id` is the class type's constant in this file). This
 // mirrors, read-only, the impl population the destroy lookup's candidate
@@ -678,7 +699,7 @@ static auto IsCoreInterfaceInFile(const SemIR::File& sem_ir,
 // `ImportId` and then matches them through the local store's canonical
 // constants; this scan needs only existence — no witness — so it matches
 // each imported store in place and materializes nothing:
-//   - interface identity across IRs by `IsCoreInterfaceInFile` above;
+//   - interface identity across IRs by `IsCoreDestroyImplInFile` above;
 //   - self identity across IRs by canonical defining declaration: two class
 //     types in different IRs denote the same class iff their defining decls
 //     canonicalize to the same (file, inst) pair (`GetCanonicalFileAndInstId`,
@@ -710,34 +731,19 @@ static auto IsCoreInterfaceInFile(const SemIR::File& sem_ir,
 // `SubobjectDestroy.Op` of a choice or union holding such a class is still a
 // placeholder (the `is_choice` and `CustomLayoutType` clauses in
 // `MakeSubobjectDestroyOpBody`), which runs no member destructors.
-// Returns true if `interface_id` in `sem_ir` is `Core.DestroyImpl`, the
-// declared-destructor interface, which is not a `CoreInterface` kind (the
-// custom witnesses serve `SubobjectDestroy` and `TrivialDestroyImpl`), so
-// unlike `IsCoreInterfaceInFile` there is no per-interface tag to read. The
-// name is compared as a string through the IR's OWN identifier store: a
-// `NameId` is an index into its compilation unit's `SharedValueStores`, so the
-// check unit's `CoreIdentifierCache` id means nothing in an imported IR.
-static auto IsCoreDestroyImplInFile(const SemIR::File& sem_ir,
-                                    SemIR::InterfaceId interface_id) -> bool {
-  if (!interface_id.has_value()) {
-    return false;
-  }
-  const auto& interface = sem_ir.interfaces().Get(interface_id);
-  if (!sem_ir.name_scopes().IsCorePackage(interface.parent_scope_id)) {
-    return false;
-  }
-  auto identifier_id = interface.name_id.AsIdentifierId();
-  return identifier_id.has_value() && sem_ir.identifiers().Get(identifier_id) ==
-                                          CoreIdentifier::DestroyImpl.name();
-}
-
+//
+// With `outside_core_only`, impls declared in package `Core` do not count, as
+// for `HasClassKeyedImpl`.
 static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
-                               const SemIR::Class& class_info) -> bool {
+                               const SemIR::Class& class_info,
+                               bool outside_core_only) -> bool {
   // The local store: impls declared in this file, plus any already
   // materialized here from imports (whose classes are deduplicated into this
   // file's class store, so `class_id` identity holds for them too).
+  bool in_core = context.sem_ir().package_id() == PackageNameId::Core;
   for (auto [_, impl] : context.impls().enumerate()) {
-    if (!IsCoreDestroyImplInFile(context.sem_ir(),
+    if ((outside_core_only && in_core) ||
+        !IsCoreDestroyImplInFile(context.sem_ir(),
                                  impl.interface.interface_id)) {
       continue;
     }
@@ -762,7 +768,7 @@ static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
       // A blanket impl covers every class, except the prelude's own `impl
       // forall [T: SubobjectDestroy] T as DestroyImpl`, whose `Op` is a
       // `no_op`.
-      if (context.sem_ir().package_id() == PackageNameId::Core) {
+      if (in_core) {
         continue;
       }
       return true;
@@ -785,6 +791,10 @@ static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
       continue;
     }
     const auto& import_sem_ir = *import_ir.sem_ir;
+    if (outside_core_only &&
+        import_sem_ir.package_id() == PackageNameId::Core) {
+      continue;
+    }
     for (auto [_, impl] : import_sem_ir.impls().enumerate()) {
       if (!IsCoreDestroyImplInFile(import_sem_ir,
                                    impl.interface.interface_id)) {
@@ -1078,12 +1088,13 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
         }
         auto object_repr_id =
             class_info.GetAdaptedType(context.sem_ir(), class_type.specific_id);
-        // The `Core.Destroy` impls of `Core.Array` in the prelude only destroy
-        // the elements, so an array is as trivially destructible as they are,
-        // as `GetClassDestroyFormat` also finds.
+        // The `Core.DestroyImpl` impls of `Core.Array` in the prelude only
+        // destroy the elements, so without an impl that the program declares,
+        // an array is as trivially destructible as its elements are.
         bool is_array = object_repr_id.has_value() &&
                         context.types().Is<SemIR::ArrayType>(object_repr_id);
-        if (!is_array && HasUserDestroyImpl(context, class_type, class_info)) {
+        if (HasUserDestroyImpl(context, class_type, class_info,
+                               /*outside_core_only=*/is_array)) {
           return false;
         }
         // Walk into the adapted type or the object representation — the

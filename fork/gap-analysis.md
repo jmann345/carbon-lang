@@ -14,7 +14,7 @@ concise sentences.
 ## Scoreboard
 
 **21 DONE / 34 PARTIAL / 1 MISSING / 0 DESIGN-ONLY** across 56 milestone
-bullets. The conformance suite has 316 programs: 262 pass, 51 are known failures
+bullets. The conformance suite has 318 programs: 262 pass, 53 are known failures
 and 3 are skipped. The table in
 [conformance/README.md](/fork/conformance/README.md) marks each known failure. A
 bullet with a known failure fails, and it is not `DONE` here (`runner.py
@@ -35,7 +35,7 @@ pages by agents that did not know the suite, then found 67 defects.
 | Code organization: Importing | DONE | Lazy cross-IR import (`check/import_ref.cpp`), cycle diagnostics, `import Cpp`, and inline imports tested end to end. |
 | Code organization: Namespaces | DONE | Nesting, aliasing, shadowing, cross-import merging, and conflict diagnostics tested across 23 goldens and conformance programs. |
 | Type system: User-defined types (classes) | PARTIAL | Classes, fields, methods, `adapt`, `abstract`/`base`/`final`, access control, and adapter destruction (`F-016`) implemented. Known failures: `types/class_destroy_impl`, `types/assign_from_own_elements`, `types/class_assign_destroys_old_value`. |
-| Type system: C++ interop — importing C++ types / exporting Carbon types | PARTIAL | Classes, enums, unions, and templates import and Carbon classes export (including symbolic Carbon class args under `F-021`); struct/tuple template args (`W-300`) and several export cases remain `fail_todo`. |
+| Type system: C++ interop — importing C++ types / exporting Carbon types | PARTIAL | Classes, enums, unions, and templates import and Carbon classes export (including symbolic Carbon class args under `F-021`); struct/tuple template args (`W-300`) and several export cases remain `fail_todo`. C++ does not destroy every kind of field of an exported class (`interop/cpp_destroys_generic_field`, `interop/cpp_destroys_adapter_field`, `interop/cpp_array_field_destructor`). |
 | Type system: Single inheritance | DONE | `base class`/`extend base`, derived-to-base conversion, and shadowing tested across ~19 inheritance goldens and conformance programs. |
 | Type system: Virtual dispatch | PARTIAL | Vtables, override checks, and thunks lowered to `llvm.load.relative.i32` and verified by differential conformance tests. Known failures: `types/abstract_base_concrete_class`. |
 | Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping | PARTIAL | Single-base Carbon-extends-C++ and C++-derives-Carbon work with thunks; a C++ class converts to any unambiguous base, non-virtual (PR 145, F-031) or virtual on a public path (PR 153, F-032). A Carbon class deriving from a C++ class with a virtual base, and abstract non-virtual-dtor export, remain (`W-046`). |

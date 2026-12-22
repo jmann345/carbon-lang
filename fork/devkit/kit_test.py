@@ -1,0 +1,415 @@
+#!/usr/bin/env python3
+"""Tests for kit.py."""
+
+__copyright__ = """
+Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+Exceptions. See /LICENSE for license information.
+SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+"""
+
+# Each test makes a small checkout and a kit of it. The kit's compiler is a
+# script that writes its arguments and the source into the output, so that an
+# object shows what it was made from.
+#
+# Usage: python3 -B fork/devkit/kit_test.py
+
+import contextlib
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import unittest
+import zipfile
+from pathlib import Path
+from typing import Any
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import kit  # noqa: E402
+import pack  # noqa: E402
+
+BASE = f"{pack.BIN}/toolchain/base/_objs"
+LLVM = "external/llvm"
+COMPILER = """#!/bin/sh
+for a in "$@"; do
+  if [ "$last" = -o ]; then out=$a; fi
+  last=$a
+done
+echo "$@" > "$out.new"
+for a in "$@"; do
+  case "$a" in
+    "$out") ;;
+    *.cpp | *.o) cat "$a" >> "$out.new" || exit 1 ;;
+  esac
+done
+if grep "syntax error" "$out.new" >&2; then exit 1; fi
+case "$out" in
+  *carbon-busybox) if [ -e no-link ]; then exit 1; fi ;;
+esac
+cat "$out.new" > "$out"
+"""
+
+
+def write(file: Path, text: str) -> Path:
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(text, "utf-8")
+    return file
+
+
+def compile_step(name: str) -> dict[str, Any]:
+    source = f"toolchain/base/{name}.cpp"
+    out = f"{BASE}/{name}.pic.o"
+    args = [f"{LLVM}/bin/clang", "-c", source, "-o", out]
+    return {"out": out, "args": args, "source": source, "objects": []}
+
+
+class KitTest(unittest.TestCase):
+    def setUp(self) -> None:
+        place = tempfile.TemporaryDirectory()
+        self.addCleanup(place.cleanup)
+        self.root = Path(place.name)
+        self.repo = self.root / "repo"
+        cache = mock.patch.object(kit, "CACHE", self.root / "cache")
+        cache.start()
+        self.addCleanup(cache.stop)
+
+        self.edit("MODULE.bazel", "module")
+        self.edit("toolchain/base/BUILD", "build")
+        self.edit("toolchain/base/a.cpp", '#include "toolchain/base/a.h"\n')
+        self.edit("toolchain/base/a.h", "// a\n")
+        info = '#include "toolchain/base/runtimes_build_info.h"\n'
+        self.edit("toolchain/base/b.cpp", "// b\n")
+        self.edit("toolchain/base/runtimes.cpp", info)
+        self.edit("toolchain/base/0_stamp.cpp", "// stamp\n")
+        self.edit("toolchain/check/testdata/one.carbon", "")
+        self.edit("toolchain/install/include/carbon/expected.h", "")
+        self.edit("core/prelude.carbon", "")
+        self.edit("core/io.carbon", "")
+        self.git("init", "-q")
+        self.commit()
+        self.kit = self.make_kit()
+
+    def git(self, *args: str) -> str:
+        name = ["-c", "user.name=T", "-c", "user.email=t@example.com"]
+        command = ["git", "-C", str(self.repo), *name, *args]
+        return subprocess.check_output(command, text=True).strip()
+
+    def commit(self) -> str:
+        self.git("add", "-A")
+        self.git("commit", "-q", "--allow-empty", "-m", "commit")
+        return self.git("rev-parse", "HEAD")
+
+    def edit(self, path: str, text: str) -> None:
+        write(self.repo / path, text)
+
+    def make_kit(self) -> Path:
+        """Write the kit of the checkout as it is, like `pack.pack` does."""
+        place = self.root / "cache/kits/1"
+        # What the build generates is only in the kit.
+        generated = self.root / "generated"
+        text = 'names[] = {\n    "core/prelude.carbon",\n};\n'
+        write(place / "root" / kit.RUNTIMES, text)
+        write(generated / kit.RUNTIMES, text)
+        for name in ("toolchain", "core"):
+            (generated / name).symlink_to(self.repo / name)
+        # The build's version stamp, which Bazel compiles with other flags.
+        stamp = compile_step("0_stamp")
+        out = f"{pack.BIN}/toolchain/install/_objs/stamp.o"
+        source = stamp["source"]
+        args = [f"{LLVM}/bin/clang", "-stamp", source, "-o", out]
+        stamp |= {"args": args, "out": out}
+        names = ("a", "b", "runtimes")
+        steps = [stamp, *(compile_step(name) for name in names)]
+        # As in `toolchain/sem_ir`, the first file needs fewer directories.
+        steps[3]["args"].insert(1, "-isystem-more")
+        signatures = pack.Signatures(generated)
+        for step in steps:
+            step["signature"] = signatures.of(step)
+            write(place / "root" / step["out"], f"kit {step['source']}\n")
+        objects = [s["out"] for s in steps]
+        for goal in (pack.BUSYBOX, pack.FILE_TEST):
+            args = [f"{LLVM}/bin/clang", "-o", goal, *objects]
+            link = {"out": goal, "args": args, "source": "", "objects": objects}
+            steps.append(link)
+        graph = {
+            "llvm": LLVM,
+            "inputs": pack.build_inputs(self.repo),
+            "absent": [],
+            "sources": self.git("ls-files", "*.cpp").split(),
+            "steps": steps,
+        }
+        write(place / "graph.json", json.dumps(graph))
+        write(place / "llvm/bin/clang", COMPILER).chmod(0o755)
+        core = place / "root" / kit.INSTALL / "core"
+        write(core / "prelude_manifest.txt", "prelude.carbon\n")
+        write(core / "core_library_manifest.txt", "io.carbon\n")
+        write(place / "root" / kit.INSTALL / "install_digest.txt", "kit's")
+        head = "// Generated.\nconst char* tests[] = {\n"
+        entry = '    "toolchain/check/testdata/one.carbon",\n'
+        text = f"{head}{entry}    nullptr,\n}};\n"
+        write(place / "root" / kit.TEST_LIST, text)
+        return place
+
+    def build(self) -> tuple[list[str], str]:
+        """Build in a new process's stead; return what was compiled and what
+        was printed besides."""
+        printed = io.StringIO()
+        with contextlib.redirect_stderr(printed):
+            workspace = kit.Workspace(self.repo, self.kit)
+            workspace.build(pack.BUSYBOX)
+        self.binary = (workspace.exec / pack.BUSYBOX).read_text("utf-8")
+        self.exec = workspace.exec
+        lines = printed.getvalue().splitlines()
+        compiled = [
+            line.split("] ")[1].rsplit("/", 1)[1]
+            for line in lines
+            if line.startswith("[")
+        ]
+        rest = [line for line in lines if not line.startswith(("[", "Link"))]
+        return sorted(compiled), "\n".join(rest)
+
+    def test_unchanged_checkout_compiles_nothing(self) -> None:
+        self.assertEqual(self.build(), ([], ""))
+        self.assertIn("kit toolchain/base/a.cpp", self.binary)
+
+    def test_edit_compiles_what_reads_the_file(self) -> None:
+        self.build()
+        self.edit("toolchain/base/a.h", "// changed\n")
+        self.assertEqual(self.build(), (["a.cpp"], ""))
+        self.assertNotIn("kit toolchain/base/a.cpp", self.binary)
+        self.assertIn("kit toolchain/base/b.cpp", self.binary)
+        self.assertEqual(self.build(), ([], ""))
+        # The kit is shared by all checkouts and must stay as it was.
+        packed = self.kit / "root" / BASE / "a.pic.o"
+        self.assertEqual(packed.read_text(), "kit toolchain/base/a.cpp\n")
+
+    def test_going_back_compiles_again(self) -> None:
+        self.edit("toolchain/base/b.cpp", "// changed\n")
+        self.assertEqual(self.build()[0], ["b.cpp"])
+        self.edit("toolchain/base/b.cpp", "// b\n")
+        self.assertEqual(self.build()[0], ["b.cpp"])
+        self.assertNotIn("changed", self.binary)
+
+    def test_new_and_removed_sources(self) -> None:
+        self.edit("toolchain/base/c.cpp", "// new c\n")
+        self.edit("toolchain/base/c_test.cpp", "// a unit test\n")
+        self.assertEqual(self.build(), (["c.cpp"], ""))
+        self.assertIn("// new c", self.binary)
+        new = (self.exec / BASE / "c.pic.o").read_text("utf-8")
+        self.assertNotIn("-stamp", new)
+        self.assertIn("-isystem-more", new)
+        (self.repo / "toolchain/base/b.cpp").unlink()
+        self.assertEqual(self.build(), ([], ""))
+        self.assertNotIn("base/b", self.binary)
+        self.edit("toolchain/other/d.cpp", "")
+        self.assertIn("not compiled: toolchain/other/d.cpp", self.build()[1])
+
+    def test_failed_compile_is_not_kept(self) -> None:
+        self.edit("toolchain/base/b.cpp", "syntax error\n")
+        for _ in range(2):
+            with self.assertRaisesRegex(SystemExit, "1 step"):
+                self.build()
+        # What was there before the failed compile is gone.
+        self.edit("toolchain/base/b.cpp", "// b\n")
+        self.assertEqual(self.build()[0], ["b.cpp"])
+        self.assertIn("// b\n", self.binary)
+
+    def test_digest_follows_the_installation(self) -> None:
+        # The driver would link the prelude of another build without it.
+        def digest() -> str:
+            self.build()
+            file = self.exec / kit.INSTALL / "install_digest.txt"
+            return file.read_text("utf-8")
+
+        first = digest()
+        self.assertEqual(digest(), first)
+        self.edit("core/prelude.carbon", "// changed\n")
+        self.assertNotEqual(digest(), first)
+        self.edit("core/prelude.carbon", "")
+        self.assertEqual(digest(), first)
+        self.edit("toolchain/base/b.cpp", "// changed\n")
+        self.assertNotEqual(digest(), first)
+        place = self.exec
+        other = self.kit.with_name("2")
+        shutil.copytree(self.kit, other, symlinks=True)
+        self.kit = other
+        self.edit("toolchain/base/b.cpp", "// b\n")
+        self.assertNotEqual(digest(), first)
+        self.assertNotEqual(self.exec, place)
+        packed = self.kit / "root" / kit.INSTALL / "install_digest.txt"
+        self.assertEqual(packed.read_text("utf-8"), "kit's")
+
+    def test_interrupted_build_leaves_nothing_behind(self) -> None:
+        self.build()
+        self.edit("toolchain/base/b.cpp", "// abandoned\n")
+        self.edit("toolchain/base/a.h", "// abandoned\n")
+        run = kit.Workspace.run
+
+        def stopped(workspace: kit.Workspace, step: pack.Step) -> str:
+            if step["source"].endswith("a.cpp"):
+                while f"{BASE}/b.pic.o" not in workspace.built:
+                    time.sleep(0.01)
+                raise KeyboardInterrupt
+            return run(workspace, step)
+
+        with mock.patch.object(kit.Workspace, "run", stopped):
+            with self.assertRaises(KeyboardInterrupt):
+                self.build()
+            # The next attempt goes on where this one stopped.
+            with self.assertRaises(KeyboardInterrupt):
+                with mock.patch.object(kit, "print", create=True) as printed:
+                    self.build()
+            self.assertNotIn("b.cpp", str(printed.mock_calls))
+        self.edit("toolchain/base/b.cpp", "// b\n")
+        self.edit("toolchain/base/a.h", "// a\n")
+        self.assertEqual(self.build(), (["a.cpp", "b.cpp"], ""))
+        self.assertNotIn("abandoned", self.binary)
+
+    def test_failed_link_is_not_kept(self) -> None:
+        self.edit("no-link", "")
+        for _ in range(2):
+            with self.assertRaisesRegex(SystemExit, "1 step"):
+                self.build()
+        (self.repo / "no-link").unlink()
+        self.assertEqual(self.build(), ([], ""))
+        self.assertIn("kit toolchain/base/a.cpp", self.binary)
+
+    def call_main(self, *args: str) -> int:
+        command = ["kit.py", "--repo", str(self.repo), *args]
+        with mock.patch.object(kit, "fetch", lambda *_: self.kit):
+            with mock.patch.object(sys, "argv", command):
+                with contextlib.redirect_stderr(io.StringIO()):
+                    return kit.main()
+
+    def test_main_returns_what_the_tests_return(self) -> None:
+        self.build()
+        # What the link makes here is no program.
+        with contextlib.redirect_stderr(io.StringIO()):
+            workspace = kit.Workspace(self.repo, self.kit)
+            workspace.build(pack.FILE_TEST)
+        binary = workspace.exec / pack.FILE_TEST
+        note = self.root / "note"
+        for command, flag in (
+            ("test", "--gtest_brief=1"),
+            ("update", "--autoupdate"),
+        ):
+            write(binary, f'#!/bin/sh\necho "$@" > {note}\nexit 3\n')
+            binary.chmod(0o755)
+            self.assertEqual(self.call_main(command), 3)
+            self.assertEqual(note.read_text("utf-8"), f"{flag}\n")
+
+    def test_main_keeps_the_tracked_scoreboard(self) -> None:
+        note = self.root / "note"
+        runner = f"import sys\nopen({str(note)!r}, 'w').write(str(sys.argv))\n"
+        self.edit("fork/conformance/runner.py", runner + "sys.exit(4)\n")
+        self.assertEqual(self.call_main("conformance", "--filter", "x"), 4)
+        args = note.read_text("utf-8")
+        self.assertIn(f"--out={self.root}/cache/work/", args)
+        self.assertIn("'--filter', 'x'", args)
+
+    def test_change_of_the_build_is_named(self) -> None:
+        self.edit("toolchain/base/BUILD", "changed")
+        self.edit("bazel/new.bzl", "new")
+        warning = self.build()[1]
+        self.assertIn("WARNING", warning)
+        self.assertIn("bazel/new.bzl, toolchain/base/BUILD", warning)
+        self.assertNotIn("MODULE.bazel", warning)
+
+    def test_lists_follow_the_checkout(self) -> None:
+        self.edit("toolchain/check/testdata/two.carbon", "")
+        (self.repo / "toolchain/check/testdata/one.carbon").unlink()
+        self.edit("core/prelude/new.carbon", "")
+        # The prelude's file names are compiled into the toolchain.
+        self.assertEqual(self.build(), (["runtimes.cpp"], ""))
+        header = (self.exec / kit.RUNTIMES).read_text("utf-8")
+        names = '    "core/prelude.carbon",\n    "core/prelude/new.carbon",\n'
+        self.assertEqual(header, f"names[] = {{\n{names}}};\n")
+        packed = (self.kit / "root" / kit.RUNTIMES).read_text("utf-8")
+        self.assertNotIn("new.carbon", packed)
+        tests = (self.exec / kit.TEST_LIST).read_text("utf-8")
+        self.assertIn('"toolchain/check/testdata/two.carbon",', tests)
+        self.assertNotIn("one.carbon", tests)
+        core = self.exec / kit.INSTALL / "core"
+        manifest = (core / "prelude_manifest.txt").read_text("utf-8")
+        self.assertEqual(manifest.split(), sorted(manifest.split()))
+        self.assertIn("prelude/new.carbon", manifest)
+        self.assertTrue((core / "prelude/new.carbon").exists())
+
+    def test_unknown_test_is_an_error(self) -> None:
+        workspace = kit.Workspace(self.repo, self.kit)
+        one = "toolchain/check/testdata/one.carbon"
+        command = workspace.test_command([str(self.repo / one)], "--flag")
+        self.assertEqual(command[1:], ["--flag", f"--file_tests={one}"])
+        wrong = str(self.repo / "toolchain/check/testdata/wrong.carbon")
+        with self.assertRaisesRegex(SystemExit, "wrong.carbon"):
+            workspace.test_command([wrong], "--flag")
+
+    def fetch(self, artifacts: list[dict[str, Any]], **answers: str) -> str:
+        """Run `kit.fetch` with a `gh` that has these artifacts; return the
+        name of the kit it chose."""
+        fake = self.root / "gh"
+        data = io.BytesIO()
+        with tarfile.open(fileobj=data, mode="w:gz") as tar:
+            tar.add(self.kit / "graph.json", "graph.json")
+        fake.mkdir(exist_ok=True)
+        with zipfile.ZipFile(fake / "zip", "w") as archive:
+            archive.writestr("devkit.tar.gz", data.getvalue())
+        write(fake / "list", json.dumps({"artifacts": artifacts}))
+        write(fake / "head", answers.get("head", ""))
+        script = f"""#!/bin/sh
+        case "$2" in
+          */zip) cat {fake}/zip;;
+          */pulls/*) cat {fake}/head;;
+          *) cat {fake}/list;;
+        esac
+        """
+        write(fake / "bin/gh", script).chmod(0o755)
+        path = f"{fake}/bin:{os.environ['PATH']}"
+        pull = 7 if "head" in answers else None
+        with mock.patch.dict(os.environ, PATH=path):
+            with contextlib.redirect_stderr(io.StringIO()):
+                place = kit.fetch(self.repo, pull)
+        self.assertTrue((place / "graph.json").exists())
+        return place.name
+
+    def test_fetch_chooses(self) -> None:
+        def artifact(number: int, sha: str, **more: Any) -> dict[str, Any]:
+            run = {"head_sha": sha, "repository_id": 5, "head_repository_id": 5}
+            return {
+                "id": number,
+                "expired": False,
+                "size_in_bytes": 1,
+                "created_at": f"2026-01-01T00:00:{number}Z",
+                "workflow_run": {**run, **more.pop("run", {})},
+                **more,
+            }
+
+        old, new = self.git("rev-parse", "HEAD"), self.commit()
+        kits = [
+            artifact(11, old),
+            artifact(12, new),
+            artifact(13, "f" * 40),
+            artifact(14, new, expired=True),
+            artifact(15, new, run={"head_repository_id": 6}),
+        ]
+        # The newest of a commit that the checkout holds.
+        self.assertEqual(self.fetch(kits), "12")
+        self.assertEqual(self.fetch([kits[2], kits[0]]), "11")
+        # Without one, the newest of any commit.
+        self.assertEqual(self.fetch([kits[2]]), "13")
+        # The kit of a pull request's head, and no other.
+        self.assertEqual(self.fetch(kits, head="f" * 40), "13")
+        with self.assertRaisesRegex(SystemExit, "No kit"):
+            self.fetch(kits, head="e" * 40)
+        with self.assertRaisesRegex(SystemExit, "No kit"):
+            self.fetch(kits[3:])
+
+
+if __name__ == "__main__":
+    unittest.main()

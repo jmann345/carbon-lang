@@ -10,7 +10,9 @@
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/Value.h"
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/lower/aggregate.h"
 #include "toolchain/lower/file_context.h"
+#include "toolchain/lower/function_context.h"
 #include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -278,8 +280,10 @@ static auto EmitAsConstant(ConstantContext& context,
   if (!aggr_addr) {
     return nullptr;
   }
-  auto* aggr_type = context.GetType(
-      context.sem_ir().insts().Get(inst.aggregate_id).type_id());
+  auto object_repr = FunctionContext::TypeInFile{
+      .file = &context.sem_ir(),
+      .type_id = context.sem_ir().types().GetObjectRepr(
+          context.sem_ir().insts().Get(inst.aggregate_id).type_id())};
 
   // An element access is a reference into its aggregate, but a
   // `ClassElementAccess` on a constant class VALUE folds to the element's value
@@ -289,6 +293,8 @@ static auto EmitAsConstant(ConstantContext& context,
   // representation where it needs an address. Address it the way function
   // lowering addresses a value constant whose value representation is a
   // pointer: the cached internal global of `FileContext::GetConstant`.
+  // For a custom layout, that global holds the object representation, so the
+  // same offsets apply.
   if (!aggr_addr->getType()->isPointerTy()) {
     aggr_addr = context.GetValueConstantAddress(
         context.sem_ir().constant_values().Get(inst.aggregate_id));
@@ -297,18 +303,16 @@ static auto EmitAsConstant(ConstantContext& context,
     }
   }
 
-  auto* i32_type = llvm::Type::getInt32Ty(context.llvm_context());
-  // For now, we rely on the LLVM type's GEP indexes matching the SemIR
-  // aggregate element indexes.
-  llvm::Constant* indexes[2] = {
-      llvm::ConstantInt::get(i32_type, 0),
-      llvm::ConstantInt::get(i32_type, inst.index.index),
-  };
+  const auto& data_layout = context.llvm_module().getDataLayout();
+  auto* offset = llvm::ConstantInt::get(
+      llvm::Type::getInt64Ty(context.llvm_context()),
+      GetElementOffset(data_layout, context.GetType(object_repr.type_id),
+                       object_repr, inst.index));
   auto no_wrap_flags =
       llvm::GEPNoWrapFlags::inBounds() | llvm::GEPNoWrapFlags::noUnsignedWrap();
   return llvm::ConstantExpr::getGetElementPtr(
-      context.llvm_module().getDataLayout(), aggr_type, aggr_addr, indexes,
-      no_wrap_flags);
+      data_layout, llvm::Type::getInt8Ty(context.llvm_context()), aggr_addr,
+      offset, no_wrap_flags);
 }
 
 template <typename InstT>

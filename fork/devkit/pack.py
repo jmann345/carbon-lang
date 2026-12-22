@@ -57,7 +57,6 @@ DATA = (
 LLVM_PARTS = (
     "bin/clang",
     "bin/clang++",
-    "bin/clang-21",
     "bin/ld.lld",
     "bin/lld",
     "bin/llvm-symbolizer",
@@ -204,7 +203,9 @@ def pack(target: Path) -> None:
     busybox = (root / BUSYBOX).resolve()
     with tarfile.open(target, "w:gz", compresslevel=5) as tar:
         tar.add(stage / "graph.json", "graph.json")
-        for part in LLVM_PARTS:
+        # `clang` is a link to a file that has the version in its name.
+        program = f"bin/{(llvm / 'bin/clang').resolve().name}"
+        for part in dict.fromkeys((*LLVM_PARTS, program)):
             tar.add(llvm / part, f"llvm/{part}")
         for name in sorted(kept):
             file = (root / name).resolve()

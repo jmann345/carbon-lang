@@ -21,7 +21,7 @@ class C {
   impl as J {
     // A compiler-made thunk forwards the interface's `b: bool` into the `var`
     // parameter `b: Self`, whose initialization fails.
-    // CHECK:STDERR:        ╭─┤ fail_thunk_into_var_param.carbon:[[@LINE+39]]:22
+    // CHECK:STDERR:        ╭─┤ fail_thunk_into_var_param.carbon:[[@LINE+31]]:22
     // CHECK:STDERR:        │ interface J { fn F(self: bool, b: bool) -> bool; }
     // CHECK:STDERR:        ·               ─┬────────────────────────────────
     // CHECK:STDERR:        ·                ╰──┤ while building thunk to match the signature of this function
@@ -33,10 +33,7 @@ class C {
     // CHECK:STDERR:        ·                      │  ┃        `bool` to `C`
     // CHECK:STDERR:        ·                      │  ┃        [ConversionFailure]
     // CHECK:STDERR:        ·                      ╰────┤ initializing function parameter
-    // CHECK:STDERR:        ·                      │    │ [InCallToFunctionParam]
-    // CHECK:STDERR:        ·                      ╰──────┤ type `bool` does not implement interface
-    // CHECK:STDERR:        ·                             │ `Core.ImplicitAs(C)`
-    // CHECK:STDERR:        ·                             │ [MissingImplInMemberAccessInContext]
+    // CHECK:STDERR:        ·                           │ [InCallToFunctionParam]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     // CHECK:STDERR: ->     ╭─┤ fail_imported_var_param.carbon
@@ -47,11 +44,6 @@ class C {
     // CHECK:STDERR:        │   TakeVar(1.0);
     // CHECK:STDERR:        ·           ─┬─
     // CHECK:STDERR:        ·            ╰──┤ argument passed here [InCallArgForVarParam]
-    // CHECK:STDERR:        ┆
-    // CHECK:STDERR:        ├─┤ fail_imported_var_param.carbon
-    // CHECK:STDERR:        · ╰──┤ type `Core.FloatLiteral` does not implement interface
-    // CHECK:STDERR:        ·    │ `Core.ImplicitAs(i32)`
-    // CHECK:STDERR:        ·    │ [MissingImplInMemberAccessInContext]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR:        ├─┤ var_param_lib.carbon
     // CHECK:STDERR:        │ fn TakeVar(unused var a: i32) {}

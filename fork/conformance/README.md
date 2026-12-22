@@ -160,16 +160,19 @@ The convention, enforced by discovery (and therefore by `--self-test`):
     program. The marker is case-sensitive — a `Main.carbon` is not a marker,
     and its directory's files fall to single-file semantics. The program's
     scoreboard path is the directory (for example `code_org/my_program`).
+
 -   **All directives live in `main.carbon`** (`CONFORMANCE-BULLET`,
     `COMPILE-ARGS`, `EXPECT-*`, `SKIP`, `KNOWN-FAIL` — so they stay in-file
     markers, exactly as for single-file programs). A directive in the leading
     comment block of any other unit is an error, not silently ignored.
+
 -   **Compile order**: library units sorted by filename, `main.carbon` last.
     No numbering convention is needed — command-line order is immaterial to
     import resolution, because `Check::CheckParseTrees` orders units by
     import dependency internally (`toolchain/check/check.cpp`); the fixed
     order only keeps object names, diagnostics, and link lines
     deterministic.
+
 -   **Compilation** mirrors upstream's own multi-unit build rule
     (`bazel/carbon_rules/defs.bzl`). The driver writes only one object per
     invocation — `--output` names the **last** input's object
@@ -188,9 +191,11 @@ The convention, enforced by discovery (and therefore by `--self-test`):
     ordinary `COMPILE-FAIL` (the detail names the failing unit); link, run,
     output, and differential checking work exactly as for single-file
     programs. No new scoreboard statuses exist.
+
 -   **Differential oracle**: `main.diff.cpp` inside the program directory
     (the C++ oracle stays a single file; any other `*.diff.cpp` in the
     directory is an error).
+
 -   Guard rails: the directory must be flat (no subdirectories), must hold
     at least one library unit besides `main.carbon`, and its name must not
     collide with a sibling single-file program's name. `--self-test`

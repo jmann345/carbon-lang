@@ -56,9 +56,9 @@ fn QuestionSide[R: Core.Try where .BreakType = i32](e: i32) -> R {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
   // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-  // CHECK:STDERR:        · ───────────────────┬───────────────────
-  // CHECK:STDERR:        ·                    ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                       │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ──────┬─────
+  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_symbolic_temporary_uniformity.carbon:[[@LINE+16]]:34
@@ -72,9 +72,9 @@ fn QuestionSide[R: Core.Try where .BreakType = i32](e: i32) -> R {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
   // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-  // CHECK:STDERR:        · ───────────────────┬───────────────────
-  // CHECK:STDERR:        ·                    ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                       │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ──────┬─────
+  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused c: R.ContinueType = MakeR(R)?;
@@ -95,8 +95,8 @@ fn MakeR(generic R2: Core.Try where .BreakType = i32) -> R2 {
 // probes below never run, they only need to CHECK.
 // CHECK:STDERR:        ╭─┤ fail_symbolic_temporary_uniformity.carbon:[[@LINE+11]]:1
 // CHECK:STDERR:        │ fn MakeR(generic R2: Core.Try where .BreakType = i32) -> R2 {
-// CHECK:STDERR:        · ──────────────────────────────┬──────────────────────────────
-// CHECK:STDERR:        ·                               ╰──┤ previously defined here [RedeclPrevDef]
+// CHECK:STDERR:        ·    ──┬──
+// CHECK:STDERR:        ·      ╰──┤ previously defined here [RedeclPrevDef]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn MakeR(generic R2: Core.Try where .BreakType = i32) -> R2 {
 // CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -117,9 +117,9 @@ fn MakeR(generic R2: Core.Try where .BreakType = i32) -> R2 {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
   // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-  // CHECK:STDERR:        · ───────────────────┬───────────────────
-  // CHECK:STDERR:        ·                    ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                       │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ──────┬─────
+  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused x: R = MakeR(R);
@@ -143,6 +143,39 @@ class Fat {
   var b: i32;
 }
 
+// CHECK:STDERR:        ╭─┤ fail_sf6_rejected_instantiation.carbon:[[@LINE+33]]:1
+// CHECK:STDERR: ->     │ choice MyResult(T: type, E: type) {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: choice alternative payload type `Fat` is not trivially copyable and
+// CHECK:STDERR:        ·    ┃        destructible in this specific
+// CHECK:STDERR:        ·    ┃        [ChoicePayloadNotTrivialInSpecific]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   var unused mr: MyResult(T, i32) = MyResult(T, i32).Failure(0);
+// CHECK:STDERR:        ·                  ────────┬───────
+// CHECK:STDERR:        ·                          ╰──┤ in monomorphization of `MyResult(Fat, i32)` here
+// CHECK:STDERR:        ·                          │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                          ╰────┤ in completion of type `MyResult(Fat, i32)` here
+// CHECK:STDERR:        ·                               │ [InTypeCompletion]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   Widened(Fat);
+// CHECK:STDERR:        ·   ───┬───
+// CHECK:STDERR:        ·      ╰──┤ in monomorphization of `Widened(Fat)` here [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_sf6_rejected_instantiation.carbon:[[@LINE+14]]:1
+// CHECK:STDERR: ->     │ choice MyResult(T: type, E: type) {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: choice alternative payload type `Fat` is not trivially copyable and
+// CHECK:STDERR:        ·    ┃        destructible in this specific
+// CHECK:STDERR:        ·    ┃        [ChoicePayloadNotTrivialInSpecific]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   var unused mr: MyResult(T, i32) = MyResult(T, i32).Failure(0);
+// CHECK:STDERR:        ·                                     ┬───────────────────────
+// CHECK:STDERR:        ·                                     ╰──┤ in monomorphization of `Failure(i32)`
+// CHECK:STDERR:        ·                                        │ here
+// CHECK:STDERR:        ·                                        │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 choice MyResult(T: type, E: type) {
   Success(v: T),
   Failure(e: E)
@@ -156,38 +189,5 @@ fn Widened(generic T: type) {
 }
 
 fn Trigger() {
-  // CHECK:STDERR:        ╭─┤ fail_sf6_rejected_instantiation.carbon:[[@LINE+33]]:3
-  // CHECK:STDERR:        │ choice MyResult(T: type, E: type) {
-  // CHECK:STDERR:        · ┬──────────────────────────────────
-  // CHECK:STDERR:        · ╰──┤ choice alternative payload type `Fat` is not trivially copyable and
-  // CHECK:STDERR:        ·    │ destructible in this specific
-  // CHECK:STDERR:        ·    │ [ChoicePayloadNotTrivialInSpecific]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │   var unused mr: MyResult(T, i32) = MyResult(T, i32).Failure(0);
-  // CHECK:STDERR:        ·                  ┬───────────────
-  // CHECK:STDERR:        ·                  ╰──┤ `MyResult(T, i32)` evaluates to incomplete type
-  // CHECK:STDERR:        ·                     │ `MyResult(Fat, i32)`
-  // CHECK:STDERR:        ·                     │ [IncompleteTypeInMonomorphization]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   Widened(Fat);
-  // CHECK:STDERR:        ·   ━━━┳━━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: unable to monomorphize specific `Widened(Fat)`
-  // CHECK:STDERR:        ·         ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_sf6_rejected_instantiation.carbon:[[@LINE-23]]:37
-  // CHECK:STDERR:        │ choice MyResult(T: type, E: type) {
-  // CHECK:STDERR:        · ┬──────────────────────────────────
-  // CHECK:STDERR:        · ╰──┤ choice alternative payload type `Fat` is not trivially copyable and
-  // CHECK:STDERR:        ·    │ destructible in this specific
-  // CHECK:STDERR:        ·    │ [ChoicePayloadNotTrivialInSpecific]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   var unused mr: MyResult(T, i32) = MyResult(T, i32).Failure(0);
-  // CHECK:STDERR:        ·                                     ┳━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                                     ┗━━┫ error: unable to monomorphize specific
-  // CHECK:STDERR:        ·                                        ┃        `Failure(i32)`
-  // CHECK:STDERR:        ·                                        ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   Widened(Fat);
 }

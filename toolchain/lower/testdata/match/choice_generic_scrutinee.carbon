@@ -48,7 +48,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CClassify.Main(ptr %p) #0 !dbg !13 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc26_13.3.discriminant = getelementptr inbounds nuw { i1 }, ptr %p, i32 0, i32 0, !dbg !19
+// CHECK:STDOUT:   %.loc26_13.3.discriminant = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !19
 // CHECK:STDOUT:   %.loc26_13.4 = load i8, ptr %.loc26_13.3.discriminant, align 1, !dbg !19
 // CHECK:STDOUT:   %.loc26_13.41 = trunc i8 %.loc26_13.4 to i1, !dbg !19
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc26 = icmp eq i1 false, %.loc26_13.41, !dbg !19
@@ -58,7 +58,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   ret i32 0, !dbg !20
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else.loc26:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc27_13.3.discriminant = getelementptr inbounds nuw { i1 }, ptr %p, i32 0, i32 0, !dbg !21
+// CHECK:STDOUT:   %.loc27_13.3.discriminant = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !21
 // CHECK:STDOUT:   %.loc27_13.4 = load i8, ptr %.loc27_13.3.discriminant, align 1, !dbg !21
 // CHECK:STDOUT:   %.loc27_13.42 = trunc i8 %.loc27_13.4 to i1, !dbg !21
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc27 = icmp eq i1 true, %.loc27_13.42, !dbg !21

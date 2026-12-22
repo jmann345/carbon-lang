@@ -74,15 +74,12 @@ library "[[@TEST_NAME]]";
 // guard expression.
 fn F(x: i32) -> i32 {
   match (x) {
-    // CHECK:STDERR:        ╭─┤ fail_non_bool_guard.carbon:[[@LINE+11]]:17
+    // CHECK:STDERR:        ╭─┤ fail_non_bool_guard.carbon:[[@LINE+8]]:17
     // CHECK:STDERR: ->     │     default if (x + 1) => { return 1; }
     // CHECK:STDERR:        ·                 ┳━━━━
     // CHECK:STDERR:        ·                 ┗━━┫ error: cannot implicitly convert expression of type `i32`
-    // CHECK:STDERR:        ·                 │  ┃        to `bool`
-    // CHECK:STDERR:        ·                 │  ┃        [ConversionFailure]
-    // CHECK:STDERR:        ·                 ╰────┤ type `i32` does not implement interface
-    // CHECK:STDERR:        ·                      │ `Core.ImplicitAs(bool)`
-    // CHECK:STDERR:        ·                      │ [MissingImplInMemberAccessInContext]
+    // CHECK:STDERR:        ·                    ┃        to `bool`
+    // CHECK:STDERR:        ·                    ┃        [ConversionFailure]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     default if (x + 1) => { return 1; }

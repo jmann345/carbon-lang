@@ -46,9 +46,9 @@ fn F(ref a: Cpp.A, n: i32) {
   // CHECK:STDERR:        ·    ╰──┤ candidate function [CppInteropParseNote]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn AddAssign[U: type, T: Core.AddAssignWith(U)](ref x: T, y: U) {
-  // CHECK:STDERR:        · ─────────────────────────┬───────────────────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ────┬────
+  // CHECK:STDERR:        ·        ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·           │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   AddAssign(ref a, n);
   // CHECK:STDERR:        ·                     ┳
@@ -68,9 +68,9 @@ fn F(ref a: Cpp.A, n: i32) {
   // CHECK:STDERR:        ·    ╰──┤ candidate function [CppInteropParseNote]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn Inc[T: Core.Inc](ref x: T) {
-  // CHECK:STDERR:        · ───────────────┬───────────────
-  // CHECK:STDERR:        ·                ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                   │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ─┬─
+  // CHECK:STDERR:        ·     ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·        │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Inc(ref a);
   // CHECK:STDERR:        ·            ┳

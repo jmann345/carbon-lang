@@ -87,14 +87,14 @@ fn ReadShort(t: Cpp.TwoHolders) -> i16 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!35}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!36}
 // CHECK:STDOUT: !llvm.module.flags = !{!37, !38, !39, !40, !2, !3}
 // CHECK:STDOUT: !llvm.errno.tbaa = !{!45}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !34 = !DIFile(filename: "ext.carbon", directory: "")
-// CHECK:STDOUT: !35 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !34, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !35 = !DIFile(filename: "ext.carbon", directory: "")
+// CHECK:STDOUT: !36 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !35, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !37 = !{i32 2, !"debugger-tuning", !"gdb"}
 // CHECK:STDOUT: !38 = !{i32 8, !"PIC Level", i32 2}
 // CHECK:STDOUT: !39 = !{i32 7, !"PIE Level", i32 2}
@@ -114,17 +114,17 @@ fn ReadShort(t: Cpp.TwoHolders) -> i16 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define ptr @_CExtToB.Main(ptr %p) #0 !dbg !53 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc8_11.2.base = getelementptr inbounds nuw { [8 x i8] }, ptr %p, i32 0, i32 0, !dbg !59
-// CHECK:STDOUT:   %.loc8_11.3.base = getelementptr inbounds nuw [8 x i8], ptr %.loc8_11.2.base, i32 0, i32 4, !dbg !59
+// CHECK:STDOUT:   %.loc8_11.2.base = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !59
+// CHECK:STDOUT:   %.loc8_11.3.base = getelementptr inbounds nuw i8, ptr %.loc8_11.2.base, i64 4, !dbg !59
 // CHECK:STDOUT:   ret ptr %.loc8_11.3.base, !dbg !59
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CReadExtB.Main(ptr %e) #0 !dbg !61 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc12_11.1.base = getelementptr inbounds nuw { [8 x i8] }, ptr %e, i32 0, i32 0, !dbg !66
-// CHECK:STDOUT:   %.loc12_11.2.base = getelementptr inbounds nuw [8 x i8], ptr %.loc12_11.1.base, i32 0, i32 4, !dbg !66
-// CHECK:STDOUT:   %.loc12_11.4.b = getelementptr inbounds nuw [4 x i8], ptr %.loc12_11.2.base, i32 0, i32 0, !dbg !66
+// CHECK:STDOUT:   %.loc12_11.1.base = getelementptr inbounds nuw i8, ptr %e, i64 0, !dbg !66
+// CHECK:STDOUT:   %.loc12_11.2.base = getelementptr inbounds nuw i8, ptr %.loc12_11.1.base, i64 4, !dbg !66
+// CHECK:STDOUT:   %.loc12_11.4.b = getelementptr inbounds nuw i8, ptr %.loc12_11.2.base, i64 0, !dbg !66
 // CHECK:STDOUT:   %.loc12_11.5 = load i32, ptr %.loc12_11.4.b, align 4, !dbg !66
 // CHECK:STDOUT:   ret i32 %.loc12_11.5, !dbg !67
 // CHECK:STDOUT: }
@@ -137,7 +137,7 @@ fn ReadShort(t: Cpp.TwoHolders) -> i16 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !36 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
 // CHECK:STDOUT: !37 = !{i32 2, !"debugger-tuning", !"gdb"}
 // CHECK:STDOUT: !38 = !{i32 8, !"PIC Level", i32 2}
 // CHECK:STDOUT: !39 = !{i32 7, !"PIE Level", i32 2}
@@ -152,7 +152,7 @@ fn ReadShort(t: Cpp.TwoHolders) -> i16 {
 // CHECK:STDOUT: !48 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !49 = !{!48, !48}
 // CHECK:STDOUT: !50 = !DISubroutineType(types: !49)
-// CHECK:STDOUT: !51 = !{!36, !48}
+// CHECK:STDOUT: !51 = !{!6, !48}
 // CHECK:STDOUT: !52 = !DISubroutineType(types: !51)
 // CHECK:STDOUT: !53 = distinct !DISubprogram(name: "ExtToB", linkageName: "_CExtToB.Main", scope: null, file: !46, line: 7, type: !50, spFlags: DISPFlagDefinition, unit: !47, retainedNodes: !60)
 // CHECK:STDOUT: !54 = !DILocalVariable(arg: 1, scope: !53, type: !48)
@@ -173,15 +173,15 @@ fn ReadShort(t: Cpp.TwoHolders) -> i16 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define ptr @_CDToB.Main(ptr %p) #0 !dbg !73 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_11.2.base = getelementptr inbounds nuw [8 x i8], ptr %p, i32 0, i32 0, !dbg !79
-// CHECK:STDOUT:   %.loc7_11.3.base = getelementptr inbounds nuw [8 x i8], ptr %.loc7_11.2.base, i32 0, i32 4, !dbg !79
+// CHECK:STDOUT:   %.loc7_11.2.base = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !79
+// CHECK:STDOUT:   %.loc7_11.3.base = getelementptr inbounds nuw i8, ptr %.loc7_11.2.base, i64 4, !dbg !79
 // CHECK:STDOUT:   ret ptr %.loc7_11.3.base, !dbg !79
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define ptr @_CConstCToB.Main(ptr %p) #0 !dbg !81 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc11_11.2.base = getelementptr inbounds nuw [8 x i8], ptr %p, i32 0, i32 4, !dbg !87
+// CHECK:STDOUT:   %.loc11_11.2.base = getelementptr inbounds nuw i8, ptr %p, i64 4, !dbg !87
 // CHECK:STDOUT:   ret ptr %.loc11_11.2.base, !dbg !87
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -189,7 +189,7 @@ fn ReadShort(t: Cpp.TwoHolders) -> i16 {
 // CHECK:STDOUT: define void @_CCopyB.Main(ptr sret([4 x i8]) %return, ptr %c) #0 !dbg !89 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc15_11.4.temp = alloca [4 x i8], align 4, !dbg !95
-// CHECK:STDOUT:   %.loc15_11.1.base = getelementptr inbounds nuw [8 x i8], ptr %c, i32 0, i32 4, !dbg !95
+// CHECK:STDOUT:   %.loc15_11.1.base = getelementptr inbounds nuw i8, ptr %c, i64 4, !dbg !95
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_11.4.temp), !dbg !95
 // CHECK:STDOUT:   call void @_ZN1BC1ERKS_.carbon_thunk._(ptr %.loc15_11.1.base, ptr %return), !dbg !95
 // CHECK:STDOUT:   ret void, !dbg !95
@@ -209,7 +209,7 @@ fn ReadShort(t: Cpp.TwoHolders) -> i16 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.ba49fb0c44bf0483.Core:B.Cpp"(ptr sret([4 x i8]) %return, ptr %self) #2 !dbg !98 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.310a76c5d638d925.Core:B.Cpp"(ptr sret([4 x i8]) %return, ptr %self) #2 !dbg !98 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN1BC1ERKS_.carbon_thunk._(ptr %self, ptr %return), !dbg !100
 // CHECK:STDOUT:   ret void, !dbg !100
@@ -259,7 +259,7 @@ fn ReadShort(t: Cpp.TwoHolders) -> i16 {
 // CHECK:STDOUT: !95 = !DILocation(line: 15, column: 3, scope: !89)
 // CHECK:STDOUT: !96 = !{!90}
 // CHECK:STDOUT: !97 = !DIFile(filename: "./bases.h", directory: "")
-// CHECK:STDOUT: !98 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.ba49fb0c44bf0483.Core:B.Cpp", scope: null, file: !97, line: 3, type: !50, spFlags: DISPFlagDefinition, unit: !70, retainedNodes: !101)
+// CHECK:STDOUT: !98 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.310a76c5d638d925.Core:B.Cpp", scope: null, file: !97, line: 3, type: !50, spFlags: DISPFlagDefinition, unit: !70, retainedNodes: !101)
 // CHECK:STDOUT: !99 = !DILocalVariable(arg: 1, scope: !98, type: !48)
 // CHECK:STDOUT: !100 = !DILocation(line: 3, column: 8, scope: !98)
 // CHECK:STDOUT: !101 = !{!99}
@@ -278,22 +278,22 @@ fn ReadShort(t: Cpp.TwoHolders) -> i16 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define ptr @_CToIntHolder.Main(ptr %p) #0 !dbg !113 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_11.2.base = getelementptr inbounds nuw [8 x i8], ptr %p, i32 0, i32 0, !dbg !119
+// CHECK:STDOUT:   %.loc7_11.2.base = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !119
 // CHECK:STDOUT:   ret ptr %.loc7_11.2.base, !dbg !119
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define ptr @_CToShortHolder.Main(ptr %p) #0 !dbg !121 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc11_11.2.base = getelementptr inbounds nuw [8 x i8], ptr %p, i32 0, i32 4, !dbg !127
+// CHECK:STDOUT:   %.loc11_11.2.base = getelementptr inbounds nuw i8, ptr %p, i64 4, !dbg !127
 // CHECK:STDOUT:   ret ptr %.loc11_11.2.base, !dbg !127
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i16 @_CReadShort.Main(ptr %t) #0 !dbg !129 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc15_13.1.base = getelementptr inbounds nuw [8 x i8], ptr %t, i32 0, i32 4, !dbg !134
-// CHECK:STDOUT:   %.loc15_32.1.v = getelementptr inbounds nuw [2 x i8], ptr %.loc15_13.1.base, i32 0, i32 0, !dbg !135
+// CHECK:STDOUT:   %.loc15_13.1.base = getelementptr inbounds nuw i8, ptr %t, i64 4, !dbg !134
+// CHECK:STDOUT:   %.loc15_32.1.v = getelementptr inbounds nuw i8, ptr %.loc15_13.1.base, i64 0, !dbg !135
 // CHECK:STDOUT:   %.loc15_32.2 = load i16, ptr %.loc15_32.1.v, align 2, !dbg !135
 // CHECK:STDOUT:   ret i16 %.loc15_32.2, !dbg !136
 // CHECK:STDOUT: }

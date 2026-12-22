@@ -7,6 +7,7 @@
 # disabled via `gh workflow disable` after merge (only fork_ci.yaml stays on).
 
 .github/workflows/auto_label_prs.yaml
+.github/workflows/benchmarks.yaml
 .github/workflows/check_dependent_pr.yaml
 .github/workflows/clangd_tidy.yaml
 .github/workflows/dependabot_pr_description.yaml

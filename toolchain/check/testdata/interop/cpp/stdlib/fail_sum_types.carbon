@@ -350,25 +350,25 @@ import Cpp library "sum.h";
 // A template defers the conversion of its dependent value to instantiation,
 // where no control flow can be built (§1.10).
 fn Pass[template T: type](x: T) -> Core.CppCompat.StdOptional(i32) {
+  // CHECK:STDERR:        ╭─┤ fail_todo_template_conversion.carbon:[[@LINE+15]]:3
+  // CHECK:STDERR: ->     │   return x;
+  // CHECK:STDERR:        ·   ━━━━┳━━━━
+  // CHECK:STDERR:        · ┏━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `conversion of a C++ `std::optional` or `std::variant` outside a function body (at file scope, or deferred to a template's instantiation)`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   let unused s: Core.CppCompat.StdOptional(i32) = Pass(Cpp.MakeOptional(1));
+  // CHECK:STDERR:        ·                                                   ──┬─
+  // CHECK:STDERR:        · ╭───────────────────────────────────────────────────╯
+  // CHECK:STDERR:        · │ in monomorphization of `Pass(Cpp.std.__1.optional)` here
+  // CHECK:STDERR:        · │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return x;
 }
 
 fn U() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_template_conversion.carbon:[[@LINE+15]]:51
-  // CHECK:STDERR:        │   return x;
-  // CHECK:STDERR:        ·   ────┬────
-  // CHECK:STDERR:        · ╭─────╯
-  // CHECK:STDERR:        · │ semantics TODO:
-  // CHECK:STDERR:        · │ `conversion of a C++ `std::optional` or `std::variant` outside a function body (at file scope, or deferred to a template's instantiation)`
-  // CHECK:STDERR:        · │ [SemanticsTodo]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   let unused s: Core.CppCompat.StdOptional(i32) = Pass(Cpp.MakeOptional(1));
-  // CHECK:STDERR:        ·                                                   ━━┳━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: unable to monomorphize specific `Pass(Cpp.std.__1.optional)`
-  // CHECK:STDERR:        · ┃        [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   let unused s: Core.CppCompat.StdOptional(i32) = Pass(Cpp.MakeOptional(1));
 }
 
@@ -491,14 +491,13 @@ import Cpp library "incomplete.h";
 // `Core.Optional` is not offered to C++ as one (§1.5), and a C++ value of one
 // has no Carbon sum type (§1.11).
 fn Twin(p: Cpp.std.optional(i32)*) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+26]]:19
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+25]]:19
   // CHECK:STDERR: ->     │   return Cpp.Take(*p);
   // CHECK:STDERR:        ·                   ┳━
   // CHECK:STDERR:        ·                   ┗━━┫ error: forming value of incomplete type
   // CHECK:STDERR:        ·                      ┃        `Cpp.std.optional`
   // CHECK:STDERR:        ·                      ┃        [IncompleteTypeInValueConversion]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ ╭── included from: fail_incomplete_specialization.carbon [InCppInclude]
   // CHECK:STDERR:        ├─┤ ./incomplete.h
   // CHECK:STDERR:        │   class optional;
   // CHECK:STDERR:        ·         ┬
@@ -600,28 +599,24 @@ fn V() -> i32 {
 }
 
 fn Back(p: Cpp.std.optional(i32)*) -> Core.CppCompat.StdOptional(i32) {
-  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+31]]:3
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+27]]:3
   // CHECK:STDERR: ->     │   return *p;
   // CHECK:STDERR:        ·   ━━━━━┳━━━━
   // CHECK:STDERR:        ·        ┗━━┫ error: argument to C++ call has incomplete type `Cpp.std.optional`
   // CHECK:STDERR:        ·           ┃        [IncompleteTypeInCopyWitness]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ ╭── included from: fail_incomplete_specialization.carbon [InCppInclude]
   // CHECK:STDERR:        ├─┤ ./incomplete.h
   // CHECK:STDERR:        │   class optional;
   // CHECK:STDERR:        ·         ┬
   // CHECK:STDERR:        ·         ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+18]]:3
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+15]]:3
   // CHECK:STDERR: ->     │   return *p;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.std.optional` to
-  // CHECK:STDERR:        ·   │  ┃        `Core.CppCompat.StdOptional(i32)`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.std.optional` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Core.CppCompat.StdOptional(i32))`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·      ┃        `Core.CppCompat.StdOptional(i32)`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/cpp/sum.carbon:39:1
@@ -636,28 +631,24 @@ fn Back(p: Cpp.std.optional(i32)*) -> Core.CppCompat.StdOptional(i32) {
 
 fn BackVariant(p: Cpp.std.variant(i32, i16)*)
     -> Core.CppCompat.StdVariant2(i32, i16) {
-  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+24]]:3
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+20]]:3
   // CHECK:STDERR: ->     │   return *p;
   // CHECK:STDERR:        ·   ━━━━━┳━━━━
   // CHECK:STDERR:        ·        ┗━━┫ error: argument to C++ call has incomplete type `Cpp.std.variant`
   // CHECK:STDERR:        ·           ┃        [IncompleteTypeInCopyWitness]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ ╭── included from: fail_incomplete_specialization.carbon [InCppInclude]
   // CHECK:STDERR:        ├─┤ ./incomplete.h
   // CHECK:STDERR:        │   class variant;
   // CHECK:STDERR:        ·         ┬
   // CHECK:STDERR:        ·         ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_specialization.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   return *p;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.std.variant` to
-  // CHECK:STDERR:        ·   │  ┃        `Core.CppCompat.StdVariant2(i32, i16)`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.std.variant` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Core.CppCompat.StdVariant2(i32, i16))`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·      ┃        `Core.CppCompat.StdVariant2(i32, i16)`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return *p;
@@ -708,14 +699,13 @@ import Cpp library "declared_specialization.h";
 // The same for a specialization of a defined template that C++ declares and
 // does not define (§1.5, §1.11).
 fn Twin(p: Cpp.std.optional(i16)*) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_undefined_explicit_specialization.carbon:[[@LINE+26]]:24
+  // CHECK:STDERR:        ╭─┤ fail_undefined_explicit_specialization.carbon:[[@LINE+25]]:24
   // CHECK:STDERR: ->     │   return Cpp.TakeShort(*p);
   // CHECK:STDERR:        ·                        ┳━
   // CHECK:STDERR:        ·                        ┗━━┫ error: forming value of incomplete type
   // CHECK:STDERR:        ·                           ┃        `Cpp.std.__1.optional`
   // CHECK:STDERR:        ·                           ┃        [IncompleteTypeInValueConversion]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ ╭── included from: fail_undefined_explicit_specialization.carbon [InCppInclude]
   // CHECK:STDERR:        ├─┤ ./declared_specialization.h
   // CHECK:STDERR:        │     class optional<short>;
   // CHECK:STDERR:        ·           ┬
@@ -798,28 +788,24 @@ fn V() -> i32 {
 }
 
 fn Back(p: Cpp.std.optional(i16)*) -> Core.CppCompat.StdOptional(i16) {
-  // CHECK:STDERR:        ╭─┤ fail_undefined_explicit_specialization.carbon:[[@LINE+24]]:3
+  // CHECK:STDERR:        ╭─┤ fail_undefined_explicit_specialization.carbon:[[@LINE+20]]:3
   // CHECK:STDERR: ->     │   return *p;
   // CHECK:STDERR:        ·   ━━━┳━━━━━━
   // CHECK:STDERR:        ·      ┗━━┫ error: argument to C++ call has incomplete type `Cpp.std.__1.optional`
   // CHECK:STDERR:        ·         ┃        [IncompleteTypeInCopyWitness]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ ╭── included from: fail_undefined_explicit_specialization.carbon [InCppInclude]
   // CHECK:STDERR:        ├─┤ ./declared_specialization.h
   // CHECK:STDERR:        │     class optional<short>;
   // CHECK:STDERR:        ·           ┬
   // CHECK:STDERR:        ·           ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_undefined_explicit_specialization.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        ╭─┤ fail_undefined_explicit_specialization.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   return *p;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·   │  ┃        `Cpp.std.__1.optional` to `Core.CppCompat.StdOptional(i16)`
-  // CHECK:STDERR:        ·   │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·   ╰────┤ type `Cpp.std.__1.optional` does not implement interface
-  // CHECK:STDERR:        ·        │ `Core.ImplicitAs(Core.CppCompat.StdOptional(i16))`
-  // CHECK:STDERR:        ·        │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·      ┃        `Cpp.std.__1.optional` to `Core.CppCompat.StdOptional(i16)`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return *p;

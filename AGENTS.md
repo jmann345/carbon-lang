@@ -16,10 +16,12 @@ here through pull requests and PR review comments under the owner's account.
 -   Before writing code under `toolchain/` or `core/`, get a Design Gate
     `APPROVE` from a fresh-context reviewer, with the record posted on the pull
     request. An upstream-sync merge needs none.
+
 -   Before merge, get a Code Review from a fresh-context reviewer and post it.
     Merge only when `Gate Result` is green and the latest review record is a
     fresh-context `PASS` that covers the head
     ([fork/process.md](/fork/process.md), "Who reviews").
+
 -   Never execute the review skill in your own context. Start a fresh agent with
     an empty context and give it exactly this message, with the mode and the
     number filled in and nothing added. The last line lists the repositories

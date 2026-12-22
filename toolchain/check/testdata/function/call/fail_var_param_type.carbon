@@ -11,16 +11,13 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/function/call/fail_var_param_type.carbon
 
-// CHECK:STDERR:        ╭─┤ fail_var_param_type.carbon:[[@LINE+16]]:13
+// CHECK:STDERR:        ╭─┤ fail_var_param_type.carbon:[[@LINE+13]]:13
 // CHECK:STDERR: ->     │ fn G(unused var a: i32) {}
 // CHECK:STDERR:        ·             ┳━━━━━━━━━
 // CHECK:STDERR:        ·             ┗━━┫ error: cannot implicitly convert expression of type
 // CHECK:STDERR:        ·             │  ┃        `Core.FloatLiteral` to `i32`
 // CHECK:STDERR:        ·             │  ┃        [ConversionFailure]
 // CHECK:STDERR:        ·             ╰────┤ initializing function parameter [InCallToFunctionParam]
-// CHECK:STDERR:        ·             ╰──────┤ type `Core.FloatLiteral` does not implement interface
-// CHECK:STDERR:        ·                    │ `Core.ImplicitAs(i32)`
-// CHECK:STDERR:        ·                    │ [MissingImplInMemberAccessInContext]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   G(1.0);
 // CHECK:STDERR:        ·     ─┬─

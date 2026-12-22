@@ -29,7 +29,7 @@ fn Read(s: Core.Slice(i32)) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CWrite.Main(ptr %s, i64 %i) #0 !dbg !13 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Slice.as.IndirectIndexWith.impl.Ref.call = call ptr @"_CRef.Slice.b30481ddd22ae53e.Core:IndirectIndexWith.91c23f20d9f8e694.Core.de74407914bccca6"(ptr %s, i64 %i), !dbg !18
+// CHECK:STDOUT:   %Slice.as.IndirectIndexWith.impl.Ref.call = call ptr @"_CRef.Slice.535cb57531807375.Core:IndirectIndexWith.91c23f20d9f8e694.Core.aa25305c681a8dd8"(ptr %s, i64 %i), !dbg !18
 // CHECK:STDOUT:   store i32 5, ptr %Slice.as.IndirectIndexWith.impl.Ref.call, align 4, !dbg !18
 // CHECK:STDOUT:   ret void, !dbg !22
 // CHECK:STDOUT: }
@@ -37,19 +37,19 @@ fn Read(s: Core.Slice(i32)) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CRead.Main(ptr %s) #0 !dbg !24 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Slice.as.IndirectIndexWith.impl.Ref.call = call ptr @"_CRef.Slice.b30481ddd22ae53e.Core:IndirectIndexWith.91c23f20d9f8e694.Core.de74407914bccca6"(ptr %s, i64 1), !dbg !29
+// CHECK:STDOUT:   %Slice.as.IndirectIndexWith.impl.Ref.call = call ptr @"_CRef.Slice.535cb57531807375.Core:IndirectIndexWith.91c23f20d9f8e694.Core.aa25305c681a8dd8"(ptr %s, i64 1), !dbg !29
 // CHECK:STDOUT:   %.loc18_13 = load i32, ptr %Slice.as.IndirectIndexWith.impl.Ref.call, align 4, !dbg !29
 // CHECK:STDOUT:   ret i32 %.loc18_13, !dbg !30
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @"_CRef.Slice.b30481ddd22ae53e.Core:IndirectIndexWith.91c23f20d9f8e694.Core.de74407914bccca6"(ptr %self, i64 %subscript) #0 !dbg !34 {
+// CHECK:STDOUT: define linkonce_odr ptr @"_CRef.Slice.535cb57531807375.Core:IndirectIndexWith.91c23f20d9f8e694.Core.aa25305c681a8dd8"(ptr %self, i64 %subscript) #0 !dbg !34 {
 // CHECK:STDOUT:   %1 = icmp slt i64 %subscript, 0, !dbg !41
 // CHECK:STDOUT:   %2 = xor i1 %1, true, !dbg !41
 // CHECK:STDOUT:   br i1 %2, label %3, label %6, !dbg !41
 // CHECK:STDOUT:
 // CHECK:STDOUT: 3:                                                ; preds = %0
-// CHECK:STDOUT:   %4 = call i64 @_CSize.Slice.Core.de74407914bccca6(ptr %self), !dbg !43
+// CHECK:STDOUT:   %4 = call i64 @_CSize.Slice.Core.aa25305c681a8dd8(ptr %self), !dbg !43
 // CHECK:STDOUT:   %5 = icmp sge i64 %subscript, %4, !dbg !42
 // CHECK:STDOUT:   br label %6, !dbg !41
 // CHECK:STDOUT:
@@ -66,14 +66,14 @@ fn Read(s: Core.Slice(i32)) -> i32 {
 // CHECK:STDOUT:   br label %10, !dbg !48
 // CHECK:STDOUT:
 // CHECK:STDOUT: 10:                                               ; preds = %8, %6
-// CHECK:STDOUT:   %11 = call ptr @_CData.Slice.Core.de74407914bccca6(ptr %self), !dbg !49
-// CHECK:STDOUT:   %ptr.offset = getelementptr inbounds i32, ptr %11, i64 %subscript, !dbg !53
+// CHECK:STDOUT:   %11 = call ptr @_CData.Slice.Core.aa25305c681a8dd8(ptr %self), !dbg !49
+// CHECK:STDOUT:   %ptr.offset = getelementptr inbounds [4 x i8], ptr %11, i64 %subscript, !dbg !53
 // CHECK:STDOUT:   ret ptr %ptr.offset, !dbg !55
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @_CSize.Slice.Core.de74407914bccca6(ptr %self) #0 !dbg !57 {
-// CHECK:STDOUT:   %size = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 1, !dbg !62
+// CHECK:STDOUT: define linkonce_odr i64 @_CSize.Slice.Core.aa25305c681a8dd8(ptr %self) #0 !dbg !57 {
+// CHECK:STDOUT:   %size = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !62
 // CHECK:STDOUT:   %1 = load i64, ptr %size, align 8, !dbg !62
 // CHECK:STDOUT:   ret i64 %1, !dbg !63
 // CHECK:STDOUT: }
@@ -84,14 +84,14 @@ fn Read(s: Core.Slice(i32)) -> i32 {
 // CHECK:STDOUT: declare void @abort() #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @_CData.Slice.Core.de74407914bccca6(ptr %self) #0 !dbg !65 {
-// CHECK:STDOUT:   %ptr = getelementptr inbounds nuw { ptr, i64 }, ptr %self, i32 0, i32 0, !dbg !70
+// CHECK:STDOUT: define linkonce_odr ptr @_CData.Slice.Core.aa25305c681a8dd8(ptr %self) #0 !dbg !65 {
+// CHECK:STDOUT:   %ptr = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !70
 // CHECK:STDOUT:   %1 = load ptr, ptr %ptr, align 8, !dbg !70
 // CHECK:STDOUT:   ret ptr %1, !dbg !71
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @"_CRef.Slice.b30481ddd22ae53e.Core:IndirectIndexWith.91c23f20d9f8e694.Core.de74407914bccca6", { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @"_CRef.Slice.535cb57531807375.Core:IndirectIndexWith.91c23f20d9f8e694.Core.aa25305c681a8dd8", { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { noreturn }
@@ -124,7 +124,7 @@ fn Read(s: Core.Slice(i32)) -> i32 {
 // CHECK:STDOUT: !30 = !DILocation(line: 18, column: 3, scope: !24)
 // CHECK:STDOUT: !31 = !{!25}
 // CHECK:STDOUT: !33 = !DIFile(filename: "{{.*}}/prelude/types/slice.carbon", directory: "")
-// CHECK:STDOUT: !34 = distinct !DISubprogram(name: "Ref", linkageName: "_CRef.Slice.b30481ddd22ae53e.Core:IndirectIndexWith.91c23f20d9f8e694.Core.de74407914bccca6", scope: null, file: !33, line: 76, type: !21, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !56)
+// CHECK:STDOUT: !34 = distinct !DISubprogram(name: "Ref", linkageName: "_CRef.Slice.535cb57531807375.Core:IndirectIndexWith.91c23f20d9f8e694.Core.aa25305c681a8dd8", scope: null, file: !33, line: 76, type: !21, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !56)
 // CHECK:STDOUT: !35 = !DILocalVariable(arg: 1, scope: !34, type: !8)
 // CHECK:STDOUT: !36 = !DILocalVariable(arg: 2, scope: !34, type: !7)
 // CHECK:STDOUT: !41 = !DILocation(line: 77, column: 9, scope: !34)
@@ -141,12 +141,12 @@ fn Read(s: Core.Slice(i32)) -> i32 {
 // CHECK:STDOUT: !53 = !DILocation(line: 80, column: 13, scope: !34)
 // CHECK:STDOUT: !55 = !DILocation(line: 80, column: 5, scope: !34)
 // CHECK:STDOUT: !56 = !{!35, !36}
-// CHECK:STDOUT: !57 = distinct !DISubprogram(name: "Size", linkageName: "_CSize.Slice.Core.de74407914bccca6", scope: null, file: !33, line: 34, type: !45, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !64)
+// CHECK:STDOUT: !57 = distinct !DISubprogram(name: "Size", linkageName: "_CSize.Slice.Core.aa25305c681a8dd8", scope: null, file: !33, line: 34, type: !45, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !64)
 // CHECK:STDOUT: !58 = !DILocalVariable(arg: 1, scope: !57, type: !8)
 // CHECK:STDOUT: !62 = !DILocation(line: 34, column: 33, scope: !57)
 // CHECK:STDOUT: !63 = !DILocation(line: 34, column: 26, scope: !57)
 // CHECK:STDOUT: !64 = !{!58}
-// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "Data", linkageName: "_CData.Slice.Core.de74407914bccca6", scope: null, file: !33, line: 37, type: !51, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !72)
+// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "Data", linkageName: "_CData.Slice.Core.aa25305c681a8dd8", scope: null, file: !33, line: 37, type: !51, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !72)
 // CHECK:STDOUT: !66 = !DILocalVariable(arg: 1, scope: !65, type: !8)
 // CHECK:STDOUT: !70 = !DILocation(line: 37, column: 32, scope: !65)
 // CHECK:STDOUT: !71 = !DILocation(line: 37, column: 25, scope: !65)

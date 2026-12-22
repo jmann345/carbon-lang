@@ -23,8 +23,8 @@ overload fn F(unused x: i32) -> i32 { return 1; }
 // Diagnosed once, then recovers as if marked: the declaration is a member.
 // CHECK:STDERR:        ╭─┤ fail_unmarked_second.carbon:[[@LINE+11]]:1
 // CHECK:STDERR:        │ overload fn F(unused x: i32) -> i32 { return 1; }
-// CHECK:STDERR:        · ──────────────────┬──────────────────
-// CHECK:STDERR:        ·                   ╰──┤ previous declaration of `F` here [OverloadMarkerPrevious]
+// CHECK:STDERR:        ·             ┬
+// CHECK:STDERR:        ·             ╰──┤ previous declaration of `F` here [OverloadMarkerPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn F(unused b: bool) -> i32 { return 2; }
 // CHECK:STDERR:        · ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━
@@ -45,8 +45,8 @@ fn F(unused x: i32) -> i32 { return 1; }
 // Diagnosed and not merged; no redeclaration diagnostic is emitted on top.
 // CHECK:STDERR:        ╭─┤ fail_marked_second.carbon:[[@LINE+11]]:1
 // CHECK:STDERR:        │ fn F(unused x: i32) -> i32 { return 1; }
-// CHECK:STDERR:        · ──────────────┬─────────────
-// CHECK:STDERR:        ·               ╰──┤ previous declaration of `F` here [OverloadMarkerPrevious]
+// CHECK:STDERR:        ·    ┬
+// CHECK:STDERR:        ·    ╰──┤ previous declaration of `F` here [OverloadMarkerPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ overload fn F(unused b: bool) -> i32 { return 2; }
 // CHECK:STDERR:        · ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

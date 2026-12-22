@@ -474,7 +474,8 @@ fails if this table is stale):
 | `interop/cpp_span_roundtrip_diff.carbon` | Stdlib C++ interop: transparent non-owning contiguous container mapping (incl. owning->view) | differential |
 | `interop/cpp_span_view.carbon` | Stdlib C++ interop: transparent non-owning contiguous container mapping (incl. owning->view) | run |
 | `interop/cpp_span_write_through_diff.carbon` | Stdlib C++ interop: transparent non-owning contiguous container mapping (incl. owning->view) | differential |
-| `interop/cpp_std_move_call.carbon` | Generics: C++ interop — importing C++ templates, instantiating on Carbon types | known failure |
+| `interop/cpp_std_builtin_functions_diff.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | differential |
+| `interop/cpp_std_move_call.carbon` | Generics: C++ interop — importing C++ templates, instantiating on Carbon types | run |
 | `interop/cpp_string_literal_argument.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | known failure |
 | `interop/cpp_structural_conformance.carbon` | Generics: Template-style structural conformance to nominal constraints | run |
 | `interop/cpp_sum_type_roundtrip_diff.carbon` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | differential |

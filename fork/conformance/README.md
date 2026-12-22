@@ -94,7 +94,7 @@ comment block:
 // EXPECT-STDOUT:              (optional; if absent, stdout is unchecked)
 //   <literal line 1>
 //   <literal line 2>
-// SKIP: <reason>              (optional; marks a not-yet-runnable program)
+// SKIP: <reason>              (optional; the runner cannot judge the program)
 // KNOWN-FAIL: <status> <reason> (optional; the program shows a defect)
 // BUILD-SCRIPT: <script> [args] (optional; an external build arbitrates instead)
 ```
@@ -117,17 +117,18 @@ comment block:
     reach it yet: a confirmed defect, or a feature that is not implemented
     (write-tests-first). `<status>` is how it fails (`COMPILE-FAIL`,
     `LINK-FAIL`, `RUN-FAIL`, `OUTPUT-MISMATCH` or `DIFF-MISMATCH`), and
-    `<reason>` says what is wrong in the toolchain. The program runs every
-    time. As long as it fails like that, its result is `KNOWN-FAIL`, which
-    fails its bullet and not the gate. When it passes, the result is
-    `UNEXPECTED-PASS`, which fails the gate until the directive is removed, so
-    the change that fixes a defect also closes its program. Adding the
-    directive to a program that had to pass, or changing its `<status>`, needs
-    an `ALLOW-ORACLE-CHANGE:` trailer. `COMPILE-FAIL` and `RUN-FAIL` do not tell
-    a crash or a timeout from an ordinary failure; the detail of the result
-    does. The program must fail in the same way every time, with and without
-    `--optimize=speed`, because `deep-verify` runs both. A defect that does not
-    is no known failure: give it a program that shows a stable part of it.
+    `<reason>` says what is wrong in the toolchain. The program runs every time.
+    As long as it fails like that, its result is `KNOWN-FAIL`, which fails its
+    bullet and not the gate. When it passes, the result is `UNEXPECTED-PASS`,
+    which fails the gate until the directive is removed, so the change that
+    fixes a defect also closes its program. Adding the directive to a program
+    that had to pass, or changing its `<status>`, needs an
+    `ALLOW-ORACLE-CHANGE:` trailer. `COMPILE-FAIL` and `RUN-FAIL` do not tell a
+    crash or a timeout from an ordinary failure; the detail of the result does.
+    The program must fail in the same way every time, with and without
+    `--optimize=speed`: the gate runs without it, `deep-verify` with it. A
+    defect that does not is no known failure: give it a program that shows a
+    stable part of it.
 -   `SKIP` is only for a program that the runner cannot judge: it cannot run it
     at all, or a review of documents decides its bullet and not its result. One
     that runs and fails is a `KNOWN-FAIL`.
@@ -426,7 +427,7 @@ fails if this table is stale):
 | `interop/cpp_atomic_carbon_class_diff.carbon` | C++ interop: threading, atomics, memory model, synchronization | differential |
 | `interop/cpp_atomic_global_counter_diff.carbon` | C++ interop: threading, atomics, memory model, synchronization | differential |
 | `interop/cpp_compat_long_adapters.carbon` | Stdlib C++ interop: transparent fundamental-type mapping | run |
-| `interop/cpp_concept_export_predicate.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | SKIP |
+| `interop/cpp_concept_export_predicate.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | known failure |
 | `interop/cpp_concept_export_satisfied.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | run |
 | `interop/cpp_concept_import_predicate.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | run |
 | `interop/cpp_const_element_operators.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | known failure |

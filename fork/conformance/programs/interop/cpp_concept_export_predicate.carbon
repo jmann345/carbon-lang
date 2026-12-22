@@ -6,7 +6,7 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5
-// SKIP: known-missing slice — this program waits on two things. It has no `COMPILE-ARGS: --clang-arg=-std=c++20`, so it compiles as C++17, where `Carbon::HasGet` still gives: error: semantics TODO: `interop with unsupported type` and: error: no member named 'HasGet' in namespace 'Carbon' (pinned by toolchain/check/testdata/interop/cpp/template/concept_export_cpp17.carbon). Under C++20, since PR 178 (F-042), the `requires Carbon::HasGet<T>` clause is satisfied, but `t.Get()` then fails with: error: no member named 'Get' in 'Carbon::Main::Val' (pinned by `fail_todo_call_method` in toolchain/check/testdata/interop/cpp/template/concept_export.carbon).
+// KNOWN-FAIL: COMPILE-FAIL a Carbon predicate cannot constrain a C++ template: in C++17, C++ does not find it, and in C++20 the constrained function cannot call the method that the predicate requires
 //
 // The missing slice of this PARTIAL bullet: C++ code that both constrains on a
 // Carbon interface and calls its member. The constraint part works under

@@ -29,11 +29,15 @@ ROOT="$(./scripts/run_bazel.py info execution_root)"
   \( -name '*.a' -o -name '*.lo' -o -name '*.o' -o -name '*.params' \
   -o -name '*.h' -o -name '*.inc' -o -name '*.def' -o -name '*.cppmap' \
   -o -name '*.pcm' \) -printf '%s %p\n' 2>/dev/null) > "$OUT/files.txt" || true
-ls -lL "$ROOT/bazel-out/k8-fastbuild/bin/toolchain/testing/" > "$OUT/ls.txt"
-ls -lL "$ROOT/bazel-out/k8-fastbuild/bin/toolchain/install/" >> "$OUT/ls.txt"
-ls -l "$ROOT" >> "$OUT/ls.txt"
-du -shL "$HOME/llvm" >> "$OUT/ls.txt"
-ls -l "$HOME/llvm" "$HOME/llvm/lib" "$HOME/llvm/include" >> "$OUT/ls.txt"
+set +e
+{
+  B="$ROOT/bazel-out/k8-fastbuild/bin"
+  ls -lL "$B/toolchain/testing/" "$B/toolchain/install/"
+  ls -l "$ROOT" "$ROOT/external" "$HOME/llvm" "$HOME/llvm/lib" "$HOME/llvm/include"
+  du -shL "$HOME/llvm"
+  df -h
+} > "$OUT/ls.txt" 2>&1
 clang++ -v -x c++ -E /dev/null > /dev/null 2> "$OUT/clang-v.txt"
-df -h > "$OUT/df.txt"
+cp "$ROOT/bazel-out/k8-fastbuild/bin/toolchain/testing/file_test.runfiles_manifest" "$OUT/"
+./scripts/run_bazel.py cquery --output=files //toolchain/install:install_data > "$OUT/install_files.txt"
 (cd "$OUT" && zstd -q --rm aquery.json links.json files.txt && ls -l)

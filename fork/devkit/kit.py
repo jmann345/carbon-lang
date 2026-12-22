@@ -155,9 +155,16 @@ def read_steps() -> tuple[list[Step], set[str]]:
 
 def pack(target: Path) -> None:
     """Build the toolchain with Bazel and write the kit."""
-    bazel("build", *TARGETS.split(" + "), INSTALL_DATA)
+    # CI's settings leave a file that came from the remote cache there.
+    fetch_outputs = "--remote_download_outputs=toplevel"
+    bazel("build", fetch_outputs, *TARGETS.split(" + "), INSTALL_DATA)
     root = Path(bazel("info", "execution_root").strip())
     steps, read = read_steps()
+    # A generated source that is not on disk was not compiled here: its
+    # object came from the cache, and the kit only holds the object.
+    steps = [
+        s for s in steps if not s["source"] or (root / s["source"]).exists()
+    ]
     signatures = Signatures(root)
     for step in steps:
         if step["source"]:
@@ -168,6 +175,8 @@ def pack(target: Path) -> None:
     kept = {f for f in read if f.startswith(("bazel-out/", "external/"))}
     kept |= set(installed)
     kept -= {BUSYBOX}
+    absent = {f for f in kept if not (root / f).exists()}
+    kept -= absent
     stage = target.parent / "devkit-stage"
 
     def strip(name: str) -> None:
@@ -203,6 +212,7 @@ def pack(target: Path) -> None:
                 stripped = stage / name
                 tar.add(stripped if stripped.exists() else file, f"root/{name}")
     print(f"kit: {len(steps)} steps, {len(kept)} files, {target}")
+    print(f"not on disk: {len(absent)} {sorted(absent)[:20]}")
 
 
 def fetch(repo: Path, pull: int | None) -> Path:

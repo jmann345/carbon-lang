@@ -579,18 +579,25 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
                                       &extended_scopes);
       }
     }
+    // As in Carbon, a name found in more than one extended interface is
+    // ambiguous, so C++ sees no member.
+    int num_found = 0;
     for (auto lookup_scope : extended_scopes) {
       auto scope_id = lookup_scope.name_scope_id;
       if (!scope_id.has_value()) {
         continue;
       }
-      result.scope_result = LookupNameInExactScope(
+      auto scope_result = LookupNameInExactScope(
           *context_, GetCurrentCppLocId(), name_id, scope_id,
           context_->name_scopes().Get(scope_id));
-      result.specific_id = lookup_scope.specific_id;
-      if (result.scope_result.is_found()) {
-        break;
+      if (scope_result.is_found()) {
+        ++num_found;
+        result = {.specific_id = lookup_scope.specific_id,
+                  .scope_result = scope_result};
       }
+    }
+    if (num_found > 1) {
+      result.scope_result = SemIR::ScopeLookupResult::MakeNotFound();
     }
   }
 

@@ -2752,8 +2752,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   return exported;
 }
 
-// Returns the template parameter list `<typename T>` of an exported concept or
-// its helper.
+// Returns `<typename T>` for an exported concept or its helper.
 static auto MakeConceptTemplateParams(Context& context,
                                       clang::DeclContext* decl_context,
                                       clang::SourceLocation clang_loc)
@@ -2768,121 +2767,18 @@ static auto MakeConceptTemplateParams(Context& context,
       /*RAngleLoc=*/clang_loc, /*RequiresClause=*/nullptr);
 }
 
-// Returns the concept-id `concept_decl<T>`, where `T` is `param_type`.
-static auto MakeConceptId(Context& context, clang::ConceptDecl* concept_decl,
-                          clang::QualType param_type,
-                          clang::SourceLocation clang_loc) -> clang::Expr* {
+// Returns the template argument list `<type>`.
+static auto MakeTypeTemplateArgs(Context& context, clang::QualType type,
+                                 clang::SourceLocation clang_loc)
+    -> clang::TemplateArgumentListInfo {
   clang::TemplateArgumentListInfo args(clang_loc, clang_loc);
   args.addArgument(clang::TemplateArgumentLoc(
-      clang::TemplateArgument(param_type),
-      context.ast_context().getTrivialTypeSourceInfo(param_type, clang_loc)));
-  auto result = context.clang_sema().CheckConceptTemplateId(
-      clang::CXXScopeSpec(), /*TemplateKWLoc=*/clang::SourceLocation(),
-      clang::DeclarationNameInfo(concept_decl->getDeclName(), clang_loc),
-      concept_decl, concept_decl, &args);
-  return result.isInvalid() ? nullptr : result.get();
+      clang::TemplateArgument(type),
+      context.ast_context().getTrivialTypeSourceInfo(type, clang_loc)));
+  return args;
 }
 
-namespace {
-// An interface or named constraint that a facet type requires of `Self`.
-struct ConceptPart {
-  SemIR::InterfaceId interface_id = SemIR::InterfaceId::None;
-  SemIR::NamedConstraintId named_constraint_id = SemIR::NamedConstraintId::None;
-};
-}  // namespace
-
-// Appends the interfaces and named constraints that `declared` requires of
-// `Self`. Returns false if it has any other requirement, or a generic one.
-static auto AppendConceptParts(const SemIR::DeclaredFacetType& declared,
-                               llvm::SmallVector<ConceptPart>& parts) -> bool {
-  if (!declared.type_impls_interfaces.empty() ||
-      !declared.type_impls_named_constraints.empty() ||
-      !declared.rewrite_constraints.empty() || declared.other_requirements) {
-    return false;
-  }
-  for (const auto& required : llvm::concat<const SemIR::SpecificInterface>(
-           declared.extend_constraints, declared.self_impls_constraints)) {
-    if (required.specific_id.has_value()) {
-      return false;
-    }
-    parts.push_back({.interface_id = required.interface_id});
-  }
-  for (const auto& required :
-       llvm::concat<const SemIR::SpecificNamedConstraint>(
-           declared.extend_named_constraints,
-           declared.self_impls_named_constraints)) {
-    if (required.specific_id.has_value()) {
-      return false;
-    }
-    parts.push_back({.named_constraint_id = required.named_constraint_id});
-  }
-  return true;
-}
-
-static auto GetPartConcept(Context& context, ConceptPart part)
-    -> clang::ConceptDecl*;
-
-// Builds the constraint `P1<T> && P2<T> && ...` over the concepts of `parts`,
-// or `true` if there are none. Returns nullptr if a part has no concept.
-static auto MakePartsConstraint(Context& context,
-                                llvm::ArrayRef<ConceptPart> parts,
-                                clang::QualType param_type,
-                                clang::SourceLocation clang_loc)
-    -> clang::Expr* {
-  auto& ast_context = context.ast_context();
-  clang::Expr* constraint = nullptr;
-  for (auto part : parts) {
-    auto* part_concept = GetPartConcept(context, part);
-    if (!part_concept) {
-      return nullptr;
-    }
-    auto* concept_id =
-        MakeConceptId(context, part_concept, param_type, clang_loc);
-    if (!concept_id) {
-      return nullptr;
-    }
-    constraint = constraint ? clang::BinaryOperator::Create(
-                                  ast_context, constraint, concept_id,
-                                  clang::BO_LAnd, ast_context.BoolTy,
-                                  clang::VK_PRValue, clang::OK_Ordinary,
-                                  clang_loc, clang::FPOptionsOverride())
-                            : concept_id;
-  }
-  if (!constraint) {
-    constraint = clang::CXXBoolLiteralExpr::Create(ast_context, true,
-                                                   ast_context.BoolTy, clang_loc);
-  }
-  return constraint;
-}
-
-// Declares the concept `identifier<T>` with the constraint that
-// `make_constraint(T)` returns, or returns nullptr if that is nullptr.
-template <typename MakeConstraintFn>
-static auto CreateConcept(Context& context, SemIR::InstId inst_id,
-                          clang::DeclContext* decl_context,
-                          clang::IdentifierInfo* identifier,
-                          MakeConstraintFn make_constraint)
-    -> clang::ConceptDecl* {
-  auto& ast_context = context.ast_context();
-  auto clang_loc = GetCppLocation(context, SemIR::LocId(inst_id));
-  auto* params = MakeConceptTemplateParams(context, decl_context, clang_loc);
-  auto* param = cast<clang::TemplateTypeParmDecl>(params->getParam(0));
-  auto param_type = ast_context.getTemplateTypeParmType(
-      param->getDepth(), param->getIndex(), /*ParameterPack=*/false, param);
-  auto* constraint = make_constraint(param_type, clang_loc);
-  if (!constraint) {
-    return nullptr;
-  }
-  auto* concept_decl = clang::ConceptDecl::Create(
-      ast_context, decl_context, clang_loc, identifier, params, constraint);
-  decl_context->addHiddenDecl(concept_decl);
-  context.clang_decls().Add(
-      {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(concept_decl),
-       .inst_id = inst_id});
-  return concept_decl;
-}
-
-// Builds the constraint of an interface's own concept: a call to a hidden
+// Returns the constraint of an interface's concept: a call of a hidden
 // `constexpr bool` helper template, whose specialization for each `T` is
 // defined by `ExportConceptCheckToCpp` when Clang asks for it.
 static auto MakeInterfaceConstraint(Context& context, SemIR::InstId decl_id,
@@ -2911,10 +2807,7 @@ static auto MakeInterfaceConstraint(Context& context, SemIR::InstId decl_id,
        {.loc_id = SemIR::LocId(decl_id),
         .facet_type_const_id = context.constant_values().Get(decl_id)}});
 
-  clang::TemplateArgumentListInfo args(clang_loc, clang_loc);
-  args.addArgument(clang::TemplateArgumentLoc(
-      clang::TemplateArgument(param_type),
-      ast_context.getTrivialTypeSourceInfo(param_type, clang_loc)));
+  auto args = MakeTypeTemplateArgs(context, param_type, clang_loc);
   clang::UnresolvedSet<1> helper_set;
   helper_set.addDecl(helper_decl);
   auto* callee = clang::UnresolvedLookupExpr::Create(
@@ -2928,83 +2821,71 @@ static auto MakeInterfaceConstraint(Context& context, SemIR::InstId decl_id,
                                  clang_loc, clang::FPOptionsOverride());
 }
 
-// Returns whether `require` is a requirement on the named constraint's own
-// `Self`, as `require impls I` and `extend require impls I` are.
-static auto IsRequireOnSelf(Context& context, const SemIR::RequireImpls& require,
-                            const SemIR::NamedConstraint& constraint) -> bool {
-  if (require.extend_self) {
-    return true;
-  }
-  auto self_access = context.insts().TryGetAs<SemIR::FacetAccessType>(
-      context.constant_values().GetConstantInstId(require.self_id));
-  return self_access &&
-         context.constant_values().GetConstantInstId(
-             self_access->facet_value_inst_id) ==
-             context.constant_values().GetConstantInstId(
-                 constraint.self_param_id);
-}
-
-// Returns the concept that an interface or named constraint has under its own
-// name in its own scope. An interface's concept asks Carbon impl lookup. A
-// named constraint's concept is the conjunction of the concepts of what it
-// requires of `Self`, so that C++ orders it against them. A template
-// constraint, a generic one, or one with any other requirement has none.
-static auto GetPartConcept(Context& context, ConceptPart part)
+// Declares the concept `identifier<T>` for `inst_id`. Its constraint is the
+// interface helper call if `interface_decl_id` has a value, and otherwise the
+// conjunction of the concept-ids of `interfaces`.
+static auto CreateConcept(Context& context, SemIR::InstId inst_id,
+                          clang::DeclContext* decl_context,
+                          clang::IdentifierInfo* identifier,
+                          SemIR::InstId interface_decl_id,
+                          llvm::ArrayRef<clang::ConceptDecl*> interfaces)
     -> clang::ConceptDecl* {
-  const SemIR::EntityWithParamsBase* entity = nullptr;
-  if (part.interface_id.has_value()) {
-    entity = &context.interfaces().Get(part.interface_id);
-  } else {
-    const auto& constraint =
-        context.named_constraints().Get(part.named_constraint_id);
-    if (constraint.is_template || !constraint.is_complete()) {
+  auto& ast_context = context.ast_context();
+  auto clang_loc = GetCppLocation(context, SemIR::LocId(inst_id));
+  auto* params = MakeConceptTemplateParams(context, decl_context, clang_loc);
+  auto param_type =
+      ast_context.getTypeDeclType(cast<clang::TypeDecl>(params->getParam(0)));
+  clang::Expr* constraint = nullptr;
+  if (interface_decl_id.has_value()) {
+    constraint = MakeInterfaceConstraint(context, interface_decl_id,
+                                         decl_context, identifier, param_type,
+                                         clang_loc);
+  }
+  for (auto* interface_concept : interfaces) {
+    auto args = MakeTypeTemplateArgs(context, param_type, clang_loc);
+    auto concept_id = context.clang_sema().CheckConceptTemplateId(
+        clang::CXXScopeSpec(), /*TemplateKWLoc=*/clang::SourceLocation(),
+        clang::DeclarationNameInfo(interface_concept->getDeclName(),
+                                   clang_loc),
+        interface_concept, interface_concept, &args);
+    if (concept_id.isInvalid()) {
       return nullptr;
     }
-    entity = &constraint;
+    constraint = constraint ? clang::BinaryOperator::Create(
+                                  ast_context, constraint, concept_id.get(),
+                                  clang::BO_LAnd, ast_context.BoolTy,
+                                  clang::VK_PRValue, clang::OK_Ordinary,
+                                  clang_loc, clang::FPOptionsOverride())
+                            : concept_id.get();
   }
-  if (entity->generic_id.has_value()) {
-    return nullptr;
-  }
-  auto decl_id = entity->first_decl_id();
+  auto* concept_decl = clang::ConceptDecl::Create(
+      ast_context, decl_context, clang_loc, identifier, params, constraint);
+  decl_context->addHiddenDecl(concept_decl);
+  context.clang_decls().Add(
+      {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(concept_decl),
+       .inst_id = inst_id});
+  return concept_decl;
+}
+
+// Returns the concept that a non-generic interface has under its own name in
+// its own scope, or nullptr if it cannot be exported.
+static auto GetInterfaceConcept(Context& context,
+                                SemIR::InterfaceId interface_id)
+    -> clang::ConceptDecl* {
+  const auto& interface = context.interfaces().Get(interface_id);
+  auto decl_id = interface.first_decl_id();
   if (const auto* clang_decl = context.clang_decls().Lookup(decl_id)) {
     return dyn_cast<clang::ConceptDecl>(clang_decl->decl());
   }
-  auto* identifier = GetClangIdentifierInfo(context, entity->name_id);
+  auto* identifier = GetClangIdentifierInfo(context, interface.name_id);
   auto* decl_context = ExportNameScopeToCpp(context, SemIR::LocId(decl_id),
-                                            entity->parent_scope_id);
-  if (!identifier || !decl_context || !decl_context->isFileContext()) {
+                                            interface.parent_scope_id);
+  if (interface.generic_id.has_value() || !identifier || !decl_context ||
+      !decl_context->isFileContext()) {
     return nullptr;
   }
-  if (part.interface_id.has_value()) {
-    return CreateConcept(context, decl_id, decl_context, identifier,
-                         [&](clang::QualType param_type,
-                             clang::SourceLocation clang_loc) {
-                           return MakeInterfaceConstraint(
-                               context, decl_id, decl_context, identifier,
-                               param_type, clang_loc);
-                         });
-  }
-  const auto& constraint =
-      context.named_constraints().Get(part.named_constraint_id);
-  llvm::SmallVector<ConceptPart> parts;
-  for (auto require_id :
-       context.require_impls_blocks().Get(constraint.require_impls_block_id)) {
-    const auto& require = context.require_impls().Get(require_id);
-    auto facet_type = context.insts().TryGetAs<SemIR::FacetType>(
-        context.constant_values().GetConstantInstId(
-            require.facet_type_inst_id));
-    if (!facet_type || !IsRequireOnSelf(context, require, constraint) ||
-        !AppendConceptParts(context.declared_facet_types().Get(
-                                facet_type->declared_facet_type_id),
-                            parts)) {
-      return nullptr;
-    }
-  }
-  return CreateConcept(
-      context, decl_id, decl_context, identifier,
-      [&](clang::QualType param_type, clang::SourceLocation clang_loc) {
-        return MakePartsConstraint(context, parts, param_type, clang_loc);
-      });
+  return CreateConcept(context, decl_id, decl_context, identifier, decl_id,
+                       {});
 }
 
 auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
@@ -3012,42 +2893,50 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
                                    clang::DeclContext* decl_context,
                                    clang::IdentifierInfo* identifier)
     -> clang::ConceptDecl* {
-  if (!decl_context->isFileContext()) {
+  // Only a facet type that requires non-generic interfaces of `Self`, and
+  // nothing else, is exported. A named constraint, including a template
+  // constraint, is not yet.
+  const auto& declared = context.declared_facet_types().Get(
+      context.constant_values()
+          .GetInstAs<SemIR::FacetType>(facet_type_const_id)
+          .declared_facet_type_id);
+  if (!decl_context->isFileContext() ||
+      !declared.extend_named_constraints.empty() ||
+      !declared.self_impls_named_constraints.empty() ||
+      !declared.type_impls_interfaces.empty() ||
+      !declared.type_impls_named_constraints.empty() ||
+      !declared.rewrite_constraints.empty() || declared.other_requirements) {
     return nullptr;
   }
-  auto facet_type =
-      context.constant_values().GetInstAs<SemIR::FacetType>(facet_type_const_id);
-  llvm::SmallVector<ConceptPart> parts;
-  if (!AppendConceptParts(
-          context.declared_facet_types().Get(facet_type.declared_facet_type_id),
-          parts) ||
-      parts.empty()) {
-    return nullptr;
-  }
-
-  // An interface or named constraint named by its own name in its own scope is
-  // its own concept.
-  if (parts.size() == 1) {
-    auto* part_concept = GetPartConcept(context, parts.front());
-    if (!part_concept) {
+  llvm::SmallVector<clang::ConceptDecl*> interfaces;
+  for (const auto& required : llvm::concat<const SemIR::SpecificInterface>(
+           declared.extend_constraints, declared.self_impls_constraints)) {
+    auto* interface_concept =
+        required.specific_id.has_value()
+            ? nullptr
+            : GetInterfaceConcept(context, required.interface_id);
+    if (!interface_concept) {
       return nullptr;
     }
-    if (part_concept->getIdentifier() == identifier &&
-        part_concept->getDeclContext()->Equals(decl_context)) {
-      return part_concept;
-    }
+    interfaces.push_back(interface_concept);
   }
 
+  // An interface named by its own name in its own scope is its own concept.
   // Any other name, such as an alias, is a concept whose constraint is the
-  // concept-ids of the parts, so that C++ sees the same atomic constraints.
+  // concept-ids of the interfaces, so that C++ sees the same atomic
+  // constraints and orders the two by subsumption.
+  if (interfaces.size() == 1 &&
+      interfaces.front()->getIdentifier() == identifier &&
+      interfaces.front()->getDeclContext()->Equals(decl_context)) {
+    return interfaces.front();
+  }
   if (const auto* clang_decl = context.clang_decls().Lookup(inst_id)) {
     return dyn_cast<clang::ConceptDecl>(clang_decl->decl());
   }
-  return CreateConcept(
-      context, inst_id, decl_context, identifier,
-      [&](clang::QualType param_type, clang::SourceLocation clang_loc) {
-        return MakePartsConstraint(context, parts, param_type, clang_loc);
-      });
+  return interfaces.empty()
+             ? nullptr
+             : CreateConcept(context, inst_id, decl_context, identifier,
+                             SemIR::InstId::None, interfaces);
 }
 
 auto ExportConceptCheckToCpp(

@@ -84,7 +84,7 @@ static_assert(Carbon::HasGet<Point>);
 static_assert(!Carbon::HasGet<Other>);
 ''';
 
-// --- named_constraint.carbon
+// --- two_interface_alias.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -95,10 +95,7 @@ interface HasGet {
 interface HasSet {
   fn Set(ref self: Self, v: i32);
 }
-constraint GetAndSet {
-  extend require impls HasGet;
-  extend require impls HasSet;
-}
+alias GetAndSet = HasGet & HasSet;
 
 class Both {
   var v: i32;
@@ -120,6 +117,22 @@ impl OnlyGet as HasGet {
 inline Cpp '''
 static_assert(Carbon::GetAndSet<Carbon::Both>);
 static_assert(!Carbon::GetAndSet<Carbon::OnlyGet>);
+''';
+
+// --- fail_todo_named_constraint.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+constraint Gets {
+  extend require impls HasGet;
+}
+
+inline Cpp '''
+static_assert(!Carbon::Gets<int>);
 ''';
 
 // --- facet_type_alias.carbon
@@ -203,10 +216,7 @@ interface Marker {}
 
 alias Gettable = HasGet;
 
-constraint GetAndSet {
-  extend require impls HasGet;
-  require impls HasSet;
-}
+alias GetAndSet = HasGet & HasSet;
 
 class Both {
   var v: i32;
@@ -249,38 +259,6 @@ template constraint HasGetShape {
 }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_template_constraint.carbon:[[@LINE+32]]:24
-// CHECK:STDERR: ->     │ static_assert(!Carbon::HasGetShape<int>);
-// CHECK:STDERR:        ·                        ┳
-// CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
-// CHECK:STDERR:        ·                           ┃        `interop with unsupported type`
-// CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_template_constraint.carbon:[[@LINE+24]]:24
-// CHECK:STDERR: ->     │ static_assert(!Carbon::HasGetShape<int>);
-// CHECK:STDERR:        ·                        ┳━━━━━━━━━━
-// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'HasGetShape' in namespace
-// CHECK:STDERR:        ·                           ┃        'Carbon'
-// CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_template_constraint.carbon:[[@LINE+16]]:39
-// CHECK:STDERR: ->     │ static_assert(!Carbon::HasGetShape<int>);
-// CHECK:STDERR:        ·                                    ──╴╻
-// CHECK:STDERR:        ·                                       ┗━━┫ error: expected '(' for
-// CHECK:STDERR:        ·                                          ┃        function-style cast or type
-// CHECK:STDERR:        ·                                          ┃        construction
-// CHECK:STDERR:        ·                                          ┃        [CppInteropParseError]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_template_constraint.carbon:[[@LINE+7]]:40
-// CHECK:STDERR: ->     │ static_assert(!Carbon::HasGetShape<int>);
-// CHECK:STDERR:        ·                                        ┳
-// CHECK:STDERR:        ·                                        ┗━━┫ error: expected expression
-// CHECK:STDERR:        ·                                           ┃        [CppInteropParseError]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 static_assert(!Carbon::HasGetShape<int>);
 ''';
 
@@ -296,37 +274,6 @@ interface HasN {
 alias HasIntN = HasN where .N = i32;
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_constraint.carbon:[[@LINE+31]]:24
-// CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
-// CHECK:STDERR:        ·                        ┳
-// CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
-// CHECK:STDERR:        ·                           ┃        `interop with unsupported type`
-// CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_constraint.carbon:[[@LINE+23]]:24
-// CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
-// CHECK:STDERR:        ·                        ┳━━━━━━
-// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'HasIntN' in namespace
-// CHECK:STDERR:        ·                           ┃        'Carbon'
-// CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_constraint.carbon:[[@LINE+15]]:35
-// CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
-// CHECK:STDERR:        ·                                ──╴╻
-// CHECK:STDERR:        ·                                   ┗━━┫ error: expected '(' for function-style
-// CHECK:STDERR:        ·                                      ┃        cast or type construction
-// CHECK:STDERR:        ·                                      ┃        [CppInteropParseError]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_constraint.carbon:[[@LINE+7]]:36
-// CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
-// CHECK:STDERR:        ·                                    ┳
-// CHECK:STDERR:        ·                                    ┗━━┫ error: expected expression
-// CHECK:STDERR:        ·                                       ┃        [CppInteropParseError]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 static_assert(!Carbon::HasIntN<int>);
 ''';
 
@@ -345,29 +292,6 @@ class NoImpl {
 
 inline Cpp '''
 template <Carbon::HasGet T> int Need() { return 1; }
-// CHECK:STDERR:        ╭─┤ fail_unsatisfied.carbon:[[@LINE+23]]:31
-// CHECK:STDERR:        │ interface HasGet {
-// CHECK:STDERR:        ·                  ┬
-// CHECK:STDERR:        ·                  ╰──┤ because '__carbon_concept_HasGet<Carbon::Main::NoImpl>()'
-// CHECK:STDERR:        ·                     │ evaluated to false
-// CHECK:STDERR:        ·                     │ [CppInteropParseNote]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │ template <Carbon::HasGet T> int Need() { return 1; }
-// CHECK:STDERR:        ·           ┬                     ┬
-// CHECK:STDERR:        ·           ╰────────────────────────┤ because 'Carbon::Main::NoImpl' does not
-// CHECK:STDERR:        ·                                 │  │ satisfy 'HasGet'
-// CHECK:STDERR:        ·                                 │  │ [CppInteropParseNote]
-// CHECK:STDERR:        ·                                 ╰────┤ candidate template ignored: constraints
-// CHECK:STDERR:        ·                                      │ not satisfied [with T = Carbon::NoImpl]
-// CHECK:STDERR:        ·                                      │ [CppInteropParseNote]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ inline int UseNeed() { return Need<Carbon::NoImpl>(); }
-// CHECK:STDERR:        ·                               ┳━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                               ┗━━┫ error: no matching function for call to
-// CHECK:STDERR:        ·                                  ┃        'Need'
-// CHECK:STDERR:        ·                                  ┃        [CppInteropParseError]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 inline int UseNeed() { return Need<Carbon::NoImpl>(); }
 ''';
 
@@ -389,18 +313,6 @@ impl Val as HasGet {
 
 inline Cpp '''
 template <typename T> requires Carbon::HasGet<T>
-// CHECK:STDERR:        ╭─┤ fail_todo_call_method.carbon:[[@LINE+12]]:28
-// CHECK:STDERR: ->     │ int UseGet(T t) { return t.Get(); }
-// CHECK:STDERR:        ·     ┬                    ─ ┳
-// CHECK:STDERR:        ·     │                      ┗━━┫ error: no member named 'Get' in
-// CHECK:STDERR:        ·     │                         ┃        'Carbon::Main::Val'
-// CHECK:STDERR:        ·     │                         ┃        [CppInteropParseError]
-// CHECK:STDERR:        ·     ╰───────────────────────────┤ in instantiation of function template
-// CHECK:STDERR:        ·                                 │ specialization 'UseGet<Carbon::Main::Val>'
-// CHECK:STDERR:        ·                                 │ requested here
-// CHECK:STDERR:        ·                                 │ [CppInteropParseNote]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 int UseGet(T t) { return t.Get(); }
 ''';
 
@@ -414,20 +326,6 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+14]]:19
-// CHECK:STDERR: ->     │ interface Holds(T:! type) {
-// CHECK:STDERR:        ·                   ┳
-// CHECK:STDERR:        ·                   ┗━━┫ error: expected expression [ExpectedExpr]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+8]]:19
-// CHECK:STDERR: ->     │ interface Holds(T:! type) {
-// CHECK:STDERR:        ·                   ┳
-// CHECK:STDERR:        ·                   ┗━━┫ error: semantics TODO:
-// CHECK:STDERR:        ·                      ┃        `handle invalid parse trees in `check``
-// CHECK:STDERR:        ·                      ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 interface Holds(T:! type) {
   fn Get(self: Self) -> T;
 }

@@ -14,8 +14,8 @@
 // The export direction's first slice: a Carbon interface is a C++20 concept.
 // C++ code tests `Carbon::HasGet<T>` in a `requires` clause, which picks one
 // of two overloads of `Score`: a class with `impl ... as HasGet` scores 1, and
-// a class without one or a C++ `int` scores 0. A named constraint that needs
-// `HasGet` and `HasSet` is satisfied only by a class that implements both.
+// a class without one or a C++ `int` scores 0. An alias of `HasGet & HasSet`
+// is satisfied only by a class that implements both.
 // Calling an interface method such as `t.Get()` from C++ is not exported yet,
 // which `interop/cpp_concept_export_predicate.carbon` still waits on.
 
@@ -30,10 +30,7 @@ interface HasSet {
   fn Set(ref self: Self, v: i32);
 }
 
-constraint GetAndSet {
-  extend require impls HasGet;
-  extend require impls HasSet;
-}
+alias GetAndSet = HasGet & HasSet;
 
 class Val {
   var v: i32;

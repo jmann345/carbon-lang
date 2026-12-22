@@ -978,14 +978,33 @@ def rollup_bullets(programs, results, all_bullets):
     return rollup
 
 
-def done_with_known_failure(programs, bullets):
-    """Return a message for each known failure of a bullet that says DONE."""
-    return [
-        f"{prog.rel}: a known failure, but {GAP_ANALYSIS.name} says DONE for "
-        f"its bullet: {prog.bullet!r}"
-        for prog in programs
-        if prog.known_failure and bullets.get(prog.bullet) == "DONE"
-    ]
+def bullet_problems(programs, bullets):
+    """Return a message for each program that contradicts the bullet table."""
+    problems = []
+    for prog in programs:
+        if prog.bullet not in bullets:
+            problems.append(
+                f"bullet mismatch: {prog.rel}: CONFORMANCE-BULLET not in "
+                f"{GAP_ANALYSIS.name} table:\n  {prog.bullet!r}"
+            )
+        elif prog.known_failure and bullets[prog.bullet] == "DONE":
+            problems.append(
+                f"{prog.rel}: a known failure, but {GAP_ANALYSIS.name} says "
+                f"DONE for its bullet: {prog.bullet!r}"
+            )
+    return problems
+
+
+def check_programs(programs_dir, filter_substr, bullets):
+    """Return the programs, or None after printing what is wrong with them."""
+    programs, errors = discover_programs(programs_dir, filter_substr)
+    problems = [f"directive error: {e}" for e in errors]
+    if not programs and not errors:
+        problems.append("error: no programs found")
+    problems += bullet_problems(programs, bullets)
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    return None if problems else programs
 
 
 README_PATH = SCRIPT_DIR / "README.md"
@@ -1163,19 +1182,23 @@ def discovery_self_check():
             f"{directives!r} not rejected: {errors}",
         )
 
-    # 2c. A bullet with a known failure is not DONE.
-    programs, _ = run_fixture(
-        {
-            "cat/known.carbon": bullet + "// KNOWN-FAIL: RUN-FAIL a defect\n",
-            "cat/passes.carbon": bullet + "fn Run() {}\n",
-        }
-    )
-    for gap_status, count in (("DONE", 1), ("PARTIAL", 0)):
-        found = done_with_known_failure(programs, {"B": gap_status})
-        check(
-            len(found) == count,
-            f"known failure of a {gap_status} bullet: {found}",
-        )
+    # 2c. Every bullet is in the table, and one with a known failure is not
+    # DONE there. A wrong header and an empty suite are errors too.
+    known = bullet + "// KNOWN-FAIL: RUN-FAIL a defect\n"
+    for text, table, want in (
+        (known, {"B": "PARTIAL"}, True),
+        (known, {"B": "DONE"}, False),
+        (known, {"C": "PARTIAL"}, False),
+        (bullet, {"B": "DONE"}, True),
+        ("// EXPECT-EXIT: 0\n", {"B": "DONE"}, False),
+        (None, {"B": "DONE"}, False),
+    ):
+        with tempfile.TemporaryDirectory() as td:
+            if text is not None:
+                (Path(td) / "p.carbon").write_text(text, encoding="utf-8")
+            with contextlib.redirect_stderr(io.StringIO()):
+                found = check_programs(Path(td), "", table) is not None
+        check(found == want, f"{text!r} with {table}: {found}, not {want}")
 
     # 3. Directives in a library unit are rejected, not ignored.
     programs, errors = run_fixture(
@@ -1976,24 +1999,9 @@ def self_test(programs_dir, filter_substr):
     if not bullets:
         print(f"error: no bullets parsed from {GAP_ANALYSIS}", file=sys.stderr)
         return 1
-    programs, errors = discover_programs(programs_dir, filter_substr)
-    for e in errors:
-        ok = False
-        print(f"directive error: {e}", file=sys.stderr)
-    if not programs and not errors:
-        print("error: no programs found", file=sys.stderr)
+    programs = check_programs(programs_dir, filter_substr, bullets)
+    if programs is None:
         return 1
-    for prog in programs:
-        if prog.bullet not in bullets:
-            ok = False
-            print(
-                f"bullet mismatch: {prog.rel}: CONFORMANCE-BULLET not in "
-                f"{GAP_ANALYSIS.name} table:\n  {prog.bullet!r}",
-                file=sys.stderr,
-            )
-    for problem in done_with_known_failure(programs, bullets):
-        ok = False
-        print(problem, file=sys.stderr)
     # BUILD-SCRIPT programs must be byte-identical to a file their script
     # builds (the identity rule), so the promoted program proves the
     # example and not a retyped copy.

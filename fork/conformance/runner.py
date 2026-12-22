@@ -119,15 +119,23 @@ LINK_FAIL = "LINK-FAIL"
 RUN_FAIL = "RUN-FAIL"
 OUTPUT_MISMATCH = "OUTPUT-MISMATCH"
 DIFF_MISMATCH = "DIFF-MISMATCH"
+# The two results of a program with a KNOWN-FAIL directive: it fails in the way
+# that the directive says, or it passes and the directive has to go.
+KNOWN_FAIL = "KNOWN-FAIL"
+UNEXPECTED_PASS = "UNEXPECTED-PASS"
 SKIP = "SKIP"
 
-FAIL_STATUSES = (
+# The ways in which a program can fail.
+FAILURES = (
     COMPILE_FAIL,
     LINK_FAIL,
     RUN_FAIL,
     OUTPUT_MISMATCH,
     DIFF_MISMATCH,
 )
+# The statuses that make a run of the suite fail.
+FAIL_STATUSES = (*FAILURES, UNEXPECTED_PASS)
+ALL_STATUSES = (PASS, *FAIL_STATUSES, KNOWN_FAIL, SKIP)
 
 # Location of the toolchain's own clang++ inside an installed tree, relative
 # to the tree root (the directory containing bin/carbon). Verified against an
@@ -166,6 +174,7 @@ DIRECTIVE_PREFIXES = (
     "// EXPECT-EXIT:",
     "// EXPECT-STDOUT:",
     "// SKIP:",
+    "// KNOWN-FAIL:",
     "// BUILD-SCRIPT:",
 )
 
@@ -186,6 +195,10 @@ class Program:
         self.expect_exit = 0
         self.expect_stdout = None  # None => stdout unchecked; else exact str
         self.skip_reason = None
+        # From `// KNOWN-FAIL:`: which of FAILURES the program ends with until
+        # the defect that it shows is fixed, and what that defect is.
+        self.known_failure = None
+        self.known_failure_reason = None
         # Extra `carbon compile` arguments (from `// COMPILE-ARGS:`), e.g.
         # `--cpp-exceptions=none` for programs that pin a boundary mode.
         self.compile_args = []
@@ -210,6 +223,7 @@ def parse_directives(path, rel):
       // EXPECT-EXIT: <int>                          (default 0)
       // EXPECT-STDOUT:                              (then `//   <line>` lines)
       // SKIP: <reason>
+      // KNOWN-FAIL: <one of FAILURES> <reason>
       // BUILD-SCRIPT: <repository-root-relative script> [args...]
     """
     prog = Program(path, rel)
@@ -264,6 +278,16 @@ def parse_directives(path, rel):
             prog.skip_reason = (
                 comment[len("// SKIP:") :].strip() or "(no reason)"
             )
+        elif comment.startswith("// KNOWN-FAIL:"):
+            value = comment[len("// KNOWN-FAIL:") :].strip()
+            status, _, reason = value.partition(" ")
+            if status not in FAILURES or not reason.strip():
+                raise DirectiveError(
+                    f"{rel}: KNOWN-FAIL needs one of {', '.join(FAILURES)}, "
+                    f"then a reason"
+                )
+            prog.known_failure = status
+            prog.known_failure_reason = reason.strip()
         elif comment.startswith("// BUILD-SCRIPT:"):
             value = comment[len("// BUILD-SCRIPT:") :].strip()
             if not value:
@@ -473,6 +497,12 @@ def discover_programs(programs_dir, filter_substr, root=REPO_ROOT):
     # them before any toolchain is touched.
     valid = []
     for prog in programs:
+        if prog.skip_reason and prog.known_failure:
+            errors.append(
+                f"{prog.rel}: SKIP and KNOWN-FAIL exclude each other; a "
+                f"program that can run needs no SKIP"
+            )
+            continue
         if prog.build_script is not None:
             try:
                 validate_build_script(prog, root)
@@ -890,12 +920,25 @@ def execute_program(
     return PASS, ""
 
 
+def judge_known_failure(prog, status, detail):
+    """Compare a result with the program's KNOWN-FAIL directive, if any."""
+    if prog.known_failure is None:
+        return status, detail
+    if status == prog.known_failure:
+        reason = prog.known_failure_reason
+        return KNOWN_FAIL, f"{status}: {detail}; known: {reason}"
+    if status == PASS:
+        return UNEXPECTED_PASS, "it passes now: remove its KNOWN-FAIL"
+    return status, f"{detail}; its KNOWN-FAIL says {prog.known_failure}"
+
+
 def rollup_bullets(programs, results, all_bullets):
     """Roll program results up to per-bullet statuses.
 
     A bullet PASSes only if all of its (non-SKIP) programs pass and at least
-    one program actually ran. Bullets in the gap-analysis table with no
-    programs are NOT-WRITTEN (per fork/process.md's scoreboard definition).
+    one program actually ran; a known failure is a failure here. Bullets in the
+    gap-analysis table with no programs are NOT-WRITTEN (per fork/process.md's
+    scoreboard definition).
     """
     per_bullet = {}
     for prog in programs:
@@ -912,7 +955,7 @@ def rollup_bullets(programs, results, all_bullets):
             }
             continue
         statuses = [results[p.rel][0] for p in progs]
-        if any(s in FAIL_STATUSES for s in statuses):
+        if any(s in (*FAIL_STATUSES, KNOWN_FAIL) for s in statuses):
             status = BULLET_FAIL
         elif all(s == SKIP for s in statuses):
             status = BULLET_SKIP
@@ -935,6 +978,16 @@ def rollup_bullets(programs, results, all_bullets):
     return rollup
 
 
+def done_with_known_failure(programs, bullets):
+    """Return a message for each known failure of a bullet that says DONE."""
+    return [
+        f"{prog.rel}: a known failure, but {GAP_ANALYSIS.name} says DONE for "
+        f"its bullet: {prog.bullet!r}"
+        for prog in programs
+        if prog.known_failure and bullets.get(prog.bullet) == "DONE"
+    ]
+
+
 README_PATH = SCRIPT_DIR / "README.md"
 TABLE_BEGIN = (
     "<!-- BEGIN PROGRAM TABLE (generated by runner.py "
@@ -955,6 +1008,8 @@ def generate_program_table(programs):
         kind = []
         if prog.skip_reason is not None:
             kind.append("SKIP")
+        if prog.known_failure is not None:
+            kind.append("known failure")
         if len(prog.units) > 1:
             kind.append(f"multi-unit ({len(prog.units)} units)")
         if prog.diff_cpp is not None:
@@ -1093,6 +1148,35 @@ def discovery_self_check():
         "SKIP directive in main.carbon not honored",
     )
 
+    # 2b. KNOWN-FAIL needs a way to fail and a reason, and excludes SKIP.
+    for directives, message in (
+        ("// KNOWN-FAIL: later\n", "needs one of"),
+        ("// KNOWN-FAIL: SKIP later\n", "needs one of"),
+        ("// KNOWN-FAIL: UNEXPECTED-PASS later\n", "needs one of"),
+        ("// KNOWN-FAIL: RUN-FAIL\n", "then a reason"),
+        ("// SKIP: a\n// KNOWN-FAIL: RUN-FAIL b\n", "exclude each other"),
+    ):
+        text = bullet + directives + "fn Run() {}\n"
+        programs, errors = run_fixture({"cat/known.carbon": text})
+        check(
+            not programs and any(message in e for e in errors),
+            f"{directives!r} not rejected: {errors}",
+        )
+
+    # 2c. A bullet with a known failure is not DONE.
+    programs, _ = run_fixture(
+        {
+            "cat/known.carbon": bullet + "// KNOWN-FAIL: RUN-FAIL a defect\n",
+            "cat/passes.carbon": bullet + "fn Run() {}\n",
+        }
+    )
+    for gap_status, count in (("DONE", 1), ("PARTIAL", 0)):
+        found = done_with_known_failure(programs, {"B": gap_status})
+        check(
+            len(found) == count,
+            f"known failure of a {gap_status} bullet: {found}",
+        )
+
     # 3. Directives in a library unit are rejected, not ignored.
     programs, errors = run_fixture(
         {
@@ -1230,6 +1314,7 @@ def directive_sync_self_check():
             "// EXPECT-STDOUT:\n"
             "//   hi\n"
             "// SKIP: soon\n"
+            "// KNOWN-FAIL: RUN-FAIL a defect\n"
             "// BUILD-SCRIPT: examples/x/test.sh --only y\n"
             "fn Run() {}\n",
             encoding="utf-8",
@@ -1241,8 +1326,11 @@ def directive_sync_self_check():
         "// EXPECT-EXIT:": prog.expect_exit == 7,
         "// EXPECT-STDOUT:": prog.expect_stdout == "hi\n",
         "// SKIP:": prog.skip_reason == "soon",
-        # The combination guard (BUILD-SCRIPT with COMPILE-ARGS) lives in
-        # discovery, so this parse-only fixture may carry both.
+        "// KNOWN-FAIL:": (prog.known_failure, prog.known_failure_reason)
+        == (RUN_FAIL, "a defect"),
+        # The combination guards (BUILD-SCRIPT with COMPILE-ARGS, SKIP with
+        # KNOWN-FAIL) live in discovery, so this parse-only fixture may carry
+        # all of them.
         "// BUILD-SCRIPT:": prog.build_script
         == ["examples/x/test.sh", "--only", "y"],
     }
@@ -1352,6 +1440,9 @@ def execution_self_check():
         scoreboard entry; no stub compile/link/run happens for it.
       - BUILD-SCRIPT exit 2 -> COMPILE-FAIL; stdout `bye` against an
         expected `hi` -> OUTPUT-MISMATCH.
+      - KNOWN-FAIL: a program that fails as its directive says does not fail
+        the run, but its bullet; one that passes, or fails in another way,
+        fails the run.
 
     Returns (failures, skip_reason): skip_reason is non-None when the
     platform cannot exec the stub script (for example a noexec temp
@@ -1403,10 +1494,90 @@ def execution_self_check():
             + "// BUILD-SCRIPT: scripts/bye.sh\n"
             + "// EXPECT-STDOUT:\n//   hi\nfn Run() {}\n",
         }
+        known = {
+            "known/compile.carbon": header
+            + "// KNOWN-FAIL: COMPILE-FAIL the defect\n"
+            + "// STUB-COMPILE-FAIL\nfn Run() {}\n",
+            "known/output.carbon": header
+            + "// KNOWN-FAIL: OUTPUT-MISMATCH the defect\n"
+            + "// EXPECT-STDOUT:\n//   41\nfn Run() {}\n",
+        }
+        fixed = {
+            "fixed/passes.carbon": header
+            + "// KNOWN-FAIL: RUN-FAIL the defect\nfn Run() {}\n",
+        }
+        other = {
+            "other/compile.carbon": header
+            + "// KNOWN-FAIL: RUN-FAIL the defect\n"
+            + "// STUB-COMPILE-FAIL\nfn Run() {}\n",
+        }
         for relpath, text in files.items():
             path = progs_dir / relpath
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
+
+        # --- KNOWN-FAIL, in a tree and a run of its own for each case. ---
+        for case, case_files, want_rc, want_status, want_details in (
+            (
+                "known",
+                known,
+                0,
+                KNOWN_FAIL,
+                {
+                    # What was observed, and what is known about it.
+                    "known/compile.carbon": (
+                        "COMPILE-FAIL: compile exited with 1; known: the defect"
+                    ),
+                    "known/output.carbon": (
+                        "OUTPUT-MISMATCH: stdout does not match EXPECT-STDOUT; "
+                        "known: the defect"
+                    ),
+                },
+            ),
+            (
+                "fixed",
+                fixed,
+                1,
+                UNEXPECTED_PASS,
+                {"fixed/passes.carbon": "it passes now: remove its KNOWN-FAIL"},
+            ),
+            (
+                "other",
+                other,
+                1,
+                COMPILE_FAIL,
+                {
+                    "other/compile.carbon": (
+                        "compile exited with 1; its KNOWN-FAIL says RUN-FAIL"
+                    )
+                },
+            ),
+        ):
+            for relpath, text in case_files.items():
+                path = root / case / relpath
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            case_out = root / f"{case}_out"
+            command = ["--toolchain", str(stub), "--programs", str(root / case)]
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = main([*command, "--out", str(case_out)])
+            check(rc == want_rc, f"{case}: main() exited {rc}, not {want_rc}")
+            board = json.loads((case_out / "scoreboard.json").read_text())
+            details = {e["path"]: e["detail"] for e in board["programs"]}
+            check(
+                details == want_details,
+                f"{case}: details {details}, expected {want_details}",
+            )
+            check(
+                board["totals"][want_status] == len(case_files),
+                f"{case}: totals {board['totals']}",
+            )
+            check(
+                board["bullets"][bullet]["status"] == BULLET_FAIL,
+                f"{case}: a known failure must fail its bullet: "
+                f"{board['bullets'][bullet]}",
+            )
+        log_path.unlink()
         env_record = root / "env.json"
         scripts = {
             # Records its arguments, working directory and the three
@@ -1820,6 +1991,9 @@ def self_test(programs_dir, filter_substr):
                 f"{GAP_ANALYSIS.name} table:\n  {prog.bullet!r}",
                 file=sys.stderr,
             )
+    for problem in done_with_known_failure(programs, bullets):
+        ok = False
+        print(problem, file=sys.stderr)
     # BUILD-SCRIPT programs must be byte-identical to a file their script
     # builds (the identity rule), so the promoted program proves the
     # example and not a retyped copy.
@@ -1855,6 +2029,11 @@ def self_test(programs_dir, filter_substr):
             marks = []
             if prog.skip_reason:
                 marks.append(f"SKIP: {prog.skip_reason}")
+            if prog.known_failure:
+                marks.append(
+                    f"KNOWN-FAIL: {prog.known_failure} "
+                    f"{prog.known_failure_reason}"
+                )
             if prog.expect_stdout is not None:
                 marks.append(
                     f"stdout: {len(prog.expect_stdout.splitlines())} lines"
@@ -1903,15 +2082,7 @@ def print_table(programs, results, rollup, totals):
 
     print()
     print("=== totals ===")
-    for key in (
-        PASS,
-        COMPILE_FAIL,
-        LINK_FAIL,
-        RUN_FAIL,
-        OUTPUT_MISMATCH,
-        DIFF_MISMATCH,
-        SKIP,
-    ):
+    for key in ALL_STATUSES:
         print(f"  {key:<16} {totals[key]}")
     bullet_pass = sum(1 for r in rollup.values() if r["status"] == BULLET_PASS)
     bullet_fail = sum(1 for r in rollup.values() if r["status"] == BULLET_FAIL)
@@ -2060,24 +2231,14 @@ def main(argv=None):
             args.repo_root,
             extra_compile_args=args.extra_compile_arg,
         )
+        status, detail = judge_known_failure(prog, status, detail)
         results[prog.rel] = (status, detail)
         line = f"[{status}] {prog.rel}"
         if detail:
             line += f" ({detail})"
         print(line, flush=True)
 
-    totals = {
-        k: 0
-        for k in (
-            PASS,
-            COMPILE_FAIL,
-            LINK_FAIL,
-            RUN_FAIL,
-            OUTPUT_MISMATCH,
-            DIFF_MISMATCH,
-            SKIP,
-        )
-    }
+    totals = {k: 0 for k in ALL_STATUSES}
     for status, _ in results.values():
         totals[status] += 1
 

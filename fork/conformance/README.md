@@ -35,8 +35,8 @@ python3 fork/conformance/runner.py --toolchain ... --out /tmp/conformance-out
 python3 fork/conformance/runner.py --self-test
 ```
 
-Pure python3 stdlib; no bazel, no network. Exit code is 1 if any non-SKIP
-program fails.
+Pure python3 stdlib; no bazel, no network. Exit code is 1 if a program fails,
+unless it fails in the way that its `KNOWN-FAIL` directive says.
 
 Outputs under `--out`:
 
@@ -95,6 +95,7 @@ comment block:
 //   <literal line 1>
 //   <literal line 2>
 // SKIP: <reason>              (optional; marks a not-yet-runnable program)
+// KNOWN-FAIL: <status> <reason> (optional; the program shows a defect)
 // BUILD-SCRIPT: <script> [args] (optional; an external build arbitrates instead)
 ```
 
@@ -110,11 +111,26 @@ comment block:
     command line right after `compile` (before the runner's own `--output` /
     `--output-last-input-only` flags). Programs use it to pin a per-program
     compile configuration — for example `--cpp-exceptions=none` for the
-    error-handling boundary programs. A program whose flags the driver rejects
-    is an honest `COMPILE-FAIL` (write-tests-first: red until the flag lands).
--   `SKIP` exists for programs written ahead of their feature
-    (write-tests-first, per process.md step 1). Keep SKIPs rare; prefer
-    writing programs against constructs that already work.
+    error-handling boundary programs. A program whose flags the driver does not
+    know yet is a `KNOWN-FAIL: COMPILE-FAIL` until the flag lands.
+-   `KNOWN-FAIL` is for a program that states the right result and does not
+    reach it yet: a confirmed defect, or a feature that is not implemented
+    (write-tests-first). `<status>` is how it fails (`COMPILE-FAIL`,
+    `LINK-FAIL`, `RUN-FAIL`, `OUTPUT-MISMATCH` or `DIFF-MISMATCH`), and
+    `<reason>` says what is wrong in the toolchain. The program runs every
+    time. As long as it fails like that, its result is `KNOWN-FAIL`, which
+    fails its bullet and not the gate. When it passes, the result is
+    `UNEXPECTED-PASS`, which fails the gate until the directive is removed, so
+    the change that fixes a defect also closes its program. Adding the
+    directive to a program that had to pass, or changing its `<status>`, needs
+    an `ALLOW-ORACLE-CHANGE:` trailer. `COMPILE-FAIL` and `RUN-FAIL` do not tell
+    a crash or a timeout from an ordinary failure; the detail of the result
+    does. The program must fail in the same way every time, with and without
+    `--optimize=speed`, because `deep-verify` runs both. A defect that does not
+    is no known failure: give it a program that shows a stable part of it.
+-   `SKIP` is only for a program that the runner cannot judge: it cannot run it
+    at all, or a review of documents decides its bullet and not its result. One
+    that runs and fails is a `KNOWN-FAIL`.
 -   `BUILD-SCRIPT` hands the program to an external build system's own script
     instead of the runner's compile/link/run — see "External-build programs
     (BUILD-SCRIPT)" below. The program's body must be byte-identical to a file
@@ -143,9 +159,9 @@ The convention, enforced by discovery (and therefore by `--self-test`):
     scoreboard path is the directory (for example `code_org/my_program`), and
     the generated table marks it `multi-unit (N units)`.
 -   **All directives live in `main.carbon`** (`CONFORMANCE-BULLET`,
-    `COMPILE-ARGS`, `EXPECT-*`, `SKIP` — so SKIP stays an in-file marker,
-    exactly as for single-file programs). A directive in the leading comment
-    block of any other unit is an error, not silently ignored.
+    `COMPILE-ARGS`, `EXPECT-*`, `SKIP`, `KNOWN-FAIL` — so they stay in-file
+    markers, exactly as for single-file programs). A directive in the leading
+    comment block of any other unit is an error, not silently ignored.
 -   **Compile order**: library units sorted by filename, `main.carbon` last.
     No numbering convention is needed — command-line order is immaterial to
     import resolution, because `Check::CheckParseTrees` orders units by
@@ -269,7 +285,7 @@ pairs) spawn `std::thread`, and it is neutral for non-threaded oracles
 Statuses per program: `PASS`, `COMPILE-FAIL`, `LINK-FAIL`, `RUN-FAIL`
 (crash, timeout, or wrong exit code), `OUTPUT-MISMATCH`, `DIFF-MISMATCH`
 (Carbon and differential C++ diverge, or the C++ side fails to build/run),
-`SKIP`.
+`KNOWN-FAIL`, `UNEXPECTED-PASS`, `SKIP`.
 
 ## Bullet mapping and rollup
 
@@ -277,7 +293,7 @@ Every program names the milestone bullet it arbitrates. The rollup rule:
 
 -   A bullet **PASSes** only if _all_ of its programs pass (skips don't count
     against it, but a bullet with only SKIPs is `SKIP`, not `PASS`).
--   Any program failure makes its bullet **FAIL**.
+-   Any program failure makes its bullet **FAIL**, a `KNOWN-FAIL` included.
 -   Bullets in the gap-analysis table with no programs are **NOT-WRITTEN** —
     visible debt: growing this suite is a permanent first-class workstream.
 

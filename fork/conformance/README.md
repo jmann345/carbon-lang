@@ -438,6 +438,7 @@ fails if this table is stale):
 | `interop/cpp_concept_export_predicate.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | known failure |
 | `interop/cpp_concept_export_satisfied.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | run |
 | `interop/cpp_concept_import_predicate.carbon` | Generics: C++ interop — C++20 concepts <-> named predicates mapping | run |
+| `interop/cpp_const_array_parameter_diff.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | differential |
 | `interop/cpp_const_element_operators.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | known failure |
 | `interop/cpp_const_string_to_str.carbon` | Stdlib C++ interop: transparent non-owning string mapping | known failure |
 | `interop/cpp_constexpr_object.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |

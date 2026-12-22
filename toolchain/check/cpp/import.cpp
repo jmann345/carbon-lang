@@ -1530,14 +1530,29 @@ static auto IsClangTypeNonNull(clang::QualType type) -> bool {
 }
 
 // Like `clang::QualType::getUnqualifiedType()`, retrieves the unqualified
-// variant of the given type, but preserves `_Nonnull`.
+// variant of the given type, but preserves `_Nonnull`. The qualifiers of an
+// array type are those of its elements, so they are removed there.
 static auto ClangGetUnqualifiedTypePreserveNonNull(
     Context& context, clang::QualType original_type) -> clang::QualType {
-  clang::QualType type = original_type.getUnqualifiedType();
+  auto& ast_context = context.ast_context();
+  llvm::SmallVector<const clang::ConstantArrayType*> array_types;
+  while (const auto* array_type =
+             ast_context.getAsConstantArrayType(original_type)) {
+    array_types.push_back(array_type);
+    original_type = array_type->getElementType();
+  }
+
+  clang::QualType type = ast_context.getUnqualifiedArrayType(original_type);
   // Preserve non-nullability.
   if (IsClangTypeNonNull(original_type) && !IsClangTypeNonNull(type)) {
-    type = context.ast_context().getAttributedType(
-        clang::NullabilityKind::NonNull, type, type);
+    type = ast_context.getAttributedType(clang::NullabilityKind::NonNull, type,
+                                         type);
+  }
+
+  for (const auto* array_type : llvm::reverse(array_types)) {
+    type = ast_context.getConstantArrayType(
+        type, array_type->getSize(), array_type->getSizeExpr(),
+        array_type->getSizeModifier(), /*IndexTypeQuals=*/0);
   }
   return type;
 }

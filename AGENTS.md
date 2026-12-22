@@ -83,8 +83,9 @@ you push. `Fork CI` stays the gate, and it alone runs the C++ unit tests.
     in the environment. It fixes the formatting itself. Half of the failed
     pull-request runs were formatting, and such a failure hides the result of
     the tests. For a change of a conformance program also run
-    `python3 -B fork/conformance/runner.py --self-test`. The lint job runs the
-    other checks.
+    `python3 -B fork/conformance/runner.py --self-test`. After a change of a
+    heading or a file name in documents also run
+    `uvx prek run check-links --all-files`. The lint job runs the other checks.
 
 ## Bazel Usage
 

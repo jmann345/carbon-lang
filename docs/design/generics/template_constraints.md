@@ -96,7 +96,7 @@ depends on several unimplemented toolchain features; see
 Sub-decisions within this design that have more than one defensible answer are
 not decided here: each is marked **OPEN (sub-fork)** in place and collected in
 [Open sub-forks](#open-sub-forks) for user decision, per the fork's
-[human-in-the-loop rule](/fork/process.md#human-in-the-loop-rule).
+[human-in-the-loop rule](/fork/process.md#the-owner).
 
 ### Structural, not nominal
 
@@ -1071,7 +1071,7 @@ relitigating it.
 
 ## Open sub-forks
 
-Per the fork's [sub-fork rule](/fork/process.md#human-in-the-loop-rule), the
+Per the fork's [sub-fork rule](/fork/process.md#the-owner), the
 following points have more than one defensible answer and are **not decided by
 this document**; each is marked OPEN at its point of definition above and awaits
 a user decision. Recommendations repeat the inline markers. SC-1 (2026-10-12)

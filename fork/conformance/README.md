@@ -35,8 +35,8 @@ python3 fork/conformance/runner.py --toolchain ... --out /tmp/conformance-out
 python3 fork/conformance/runner.py --self-test
 ```
 
-Pure python3 stdlib; no bazel, no network. Exit code is 1 if any non-SKIP
-program fails.
+Pure python3 stdlib; no bazel, no network. Exit code is 1 if a program fails,
+unless it fails in the way that its `KNOWN-FAIL` directive says.
 
 Outputs under `--out`:
 
@@ -95,6 +95,7 @@ comment block:
 //   <literal line 1>
 //   <literal line 2>
 // SKIP: <reason>              (optional; marks a not-yet-runnable program)
+// KNOWN-FAIL: <status> <reason> (optional; the program shows a defect)
 // BUILD-SCRIPT: <script> [args] (optional; an external build arbitrates instead)
 ```
 
@@ -112,9 +113,19 @@ comment block:
     compile configuration — for example `--cpp-exceptions=none` for the
     error-handling boundary programs. A program whose flags the driver rejects
     is an honest `COMPILE-FAIL` (write-tests-first: red until the flag lands).
--   `SKIP` exists for programs written ahead of their feature
-    (write-tests-first, per process.md step 1). Keep SKIPs rare; prefer
-    writing programs against constructs that already work.
+-   `KNOWN-FAIL` is for a program that states the right result and does not
+    reach it yet: a confirmed defect, or a feature that is not implemented
+    (write-tests-first). `<status>` is how it fails (`COMPILE-FAIL`,
+    `LINK-FAIL`, `RUN-FAIL`, `OUTPUT-MISMATCH` or `DIFF-MISMATCH`), and
+    `<reason>` says what is wrong in the toolchain. The program runs every
+    time. As long as it fails like that, its result is `KNOWN-FAIL`, which
+    fails its bullet and not the gate. When it passes, the result is
+    `UNEXPECTED-PASS`, which fails the gate until the directive is removed, so
+    the change that fixes a defect also closes its program. Adding the
+    directive to a program that had to pass needs an `ALLOW-ORACLE-CHANGE:`
+    trailer, like `SKIP`.
+-   `SKIP` is only for a program that the runner cannot run at all. One that
+    runs and fails is a `KNOWN-FAIL`.
 -   `BUILD-SCRIPT` hands the program to an external build system's own script
     instead of the runner's compile/link/run — see "External-build programs
     (BUILD-SCRIPT)" below. The program's body must be byte-identical to a file
@@ -269,7 +280,7 @@ pairs) spawn `std::thread`, and it is neutral for non-threaded oracles
 Statuses per program: `PASS`, `COMPILE-FAIL`, `LINK-FAIL`, `RUN-FAIL`
 (crash, timeout, or wrong exit code), `OUTPUT-MISMATCH`, `DIFF-MISMATCH`
 (Carbon and differential C++ diverge, or the C++ side fails to build/run),
-`SKIP`.
+`KNOWN-FAIL`, `UNEXPECTED-PASS`, `SKIP`.
 
 ## Bullet mapping and rollup
 
@@ -277,7 +288,7 @@ Every program names the milestone bullet it arbitrates. The rollup rule:
 
 -   A bullet **PASSes** only if _all_ of its programs pass (skips don't count
     against it, but a bullet with only SKIPs is `SKIP`, not `PASS`).
--   Any program failure makes its bullet **FAIL**.
+-   Any program failure makes its bullet **FAIL**, a `KNOWN-FAIL` included.
 -   Bullets in the gap-analysis table with no programs are **NOT-WRITTEN** —
     visible debt: growing this suite is a permanent first-class workstream.
 

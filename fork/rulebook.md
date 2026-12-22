@@ -44,15 +44,19 @@ every agent contributing to `jmann345/carbon-lang`. Historical rules (`R1` to
     `fork/ci/check_oracle_integrity.py` runs from the base revision when present
     and hard-fails on: deleted/moved/symlinked conformance programs or
     `.diff.cpp` oracles, edited `.diff.cpp` bodies, adding `// SKIP:` or
-    altering `EXPECT-*`/`BUILD-SCRIPT`/`COMPILE-ARGS`/`CONFORMANCE-BULLET`,
+    `// KNOWN-FAIL:` to a program that had to pass, altering
+    `EXPECT-*`/`BUILD-SCRIPT`/`COMPILE-ARGS`/`CONFORMANCE-BULLET`,
     deleting/downgrading `testdata/` files or `// ---` splits, adding
     `NOAUTOUPDATE`/`SET-CHECK-SUBSET`, unauthorized edits to protected harness
     files, untracked `.github/workflows/*.yaml` files, or any monotonic
     scoreboard regression. Legitimate oracle changes require exact-path (or
     existing `dir/`) `ALLOW-ORACLE-CHANGE:` git trailers on non-merge commits
     (no blanket tokens), audited in the Code Review. Never hand-edit golden
-    `CHECK` lines — use `Fork CI` (`mode=autoupdate`). A `MISSING`/`PARTIAL`
-    bullet graduates to `DONE` only with at least 3 non-trivial runtime
+    `CHECK` lines — use `Fork CI` (`mode=autoupdate`). Whoever confirms a defect
+    adds a program that states the right result, with `// KNOWN-FAIL:` until the
+    defect is fixed ([README](/fork/conformance/README.md)); never write around
+    a defect to keep a program green. A `MISSING`/`PARTIAL` bullet graduates to
+    `DONE` only with no `KNOWN-FAIL` program, at least 3 non-trivial runtime
     programs, at least 1 `.diff.cpp` oracle (or bidirectional interop test),
     negative diagnostic `file_test` coverage, and clean `--optimize=speed`
     execution (plus multi-OS verification where claimed).

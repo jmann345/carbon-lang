@@ -22,6 +22,7 @@ FAIL_STATUSES = (
     "RUN-FAIL",
     "OUTPUT-MISMATCH",
     "DIFF-MISMATCH",
+    "UNEXPECTED-PASS",
 )
 
 PROGRAMS_PREFIX = "fork/conformance/programs/"
@@ -129,6 +130,7 @@ def git_dir_exists(repo: Path, rev_a: str, rev_b: str, dir_prefix: str) -> bool:
 def parse_conformance_oracle(text: str) -> dict[str, object]:
     """Extracts leading conformance header directives and remaining body."""
     skip = False
+    known_failure = False
     expect_exit = "0"
     stdout_lines: list[str] | None = None
     build_script: str | None = None
@@ -154,6 +156,8 @@ def parse_conformance_oracle(text: str) -> dict[str, object]:
             in_stdout = False
         if stripped.startswith("// SKIP:"):
             skip = True
+        elif stripped.startswith("// KNOWN-FAIL:"):
+            known_failure = True
         elif stripped.startswith("// EXPECT-EXIT:"):
             expect_exit = stripped[len("// EXPECT-EXIT:") :].strip()
         elif stripped.startswith("// EXPECT-STDOUT:"):
@@ -169,6 +173,7 @@ def parse_conformance_oracle(text: str) -> dict[str, object]:
     body = "\n".join(lines[body_start:]).strip()
     return {
         "skip": skip,
+        "known_failure": known_failure,
         "expect_exit": expect_exit,
         "expect_stdout": stdout_lines,
         "build_script": build_script,
@@ -441,7 +446,24 @@ def check_diff(
                         notes,
                     )
                     flagged = True
-                elif not old_meta["skip"] and not new_meta["skip"]:
+                # Un-skipping a program into a known failure is no loss.
+                if (
+                    not (old_meta["skip"] or old_meta["known_failure"])
+                    and new_meta["known_failure"]
+                ):
+                    record_violation(
+                        repo,
+                        mb,
+                        head,
+                        [new_path, path],
+                        f"Added `// KNOWN-FAIL:` to a conformance program "
+                        f"that had to pass: {new_path}",
+                        token_map,
+                        errors,
+                        notes,
+                    )
+                    flagged = True
+                if not old_meta["skip"] and not new_meta["skip"]:
                     if (
                         old_meta["expect_exit"] != new_meta["expect_exit"]
                         or old_meta["expect_stdout"]
@@ -864,6 +886,8 @@ def compare_scoreboards(
     notes.append(
         f"Scoreboard comparison: PASS {base_pass} -> {new_pass} "
         f"(delta {new_pass - base_pass:+d}), FAIL {fails}, "
+        f"KNOWN-FAIL {base_totals.get('KNOWN-FAIL', 0)} -> "
+        f"{new_totals.get('KNOWN-FAIL', 0)}, "
         f"SKIP {base_totals.get('SKIP', 0)} -> {new_totals.get('SKIP', 0)}"
     )
     return errors, notes
@@ -1113,6 +1137,39 @@ def run_self_test() -> int:
         commit("drop baseline and skip")
         errs, _ = check_diff(repo, base_sha, "HEAD")
         check_case(len(errs) == 2, f"scoreboard edit + SKIP missed: {errs}")
+
+        # 8b. KNOWN-FAIL on a program that had to pass -> MUST FAIL.
+        known_txt = "// KNOWN-FAIL: RUN-FAIL dodge\n" + base_prog_txt
+        reset()
+        prog.write_text(known_txt, encoding="utf-8")
+        commit("excuse a program")
+        errs, _ = check_diff(repo, base_sha, "HEAD")
+        check_case(
+            len(errs) == 1 and "KNOWN-FAIL" in errs[0],
+            f"KNOWN-FAIL on a passing program missed: {errs}",
+        )
+
+        # 8c. The directive goes when the defect is fixed, but the expectation
+        # of the program stays -> OK without, MUST FAIL with an edited one.
+        known_base = run_git(repo, "rev-parse", "HEAD").strip()
+        prog.write_text(base_prog_txt, encoding="utf-8")
+        commit("fix the defect")
+        errs, _ = check_diff(repo, known_base, "HEAD")
+        check_case(not errs, f"removing KNOWN-FAIL falsely flagged: {errs}")
+        dodge = known_txt.replace("EXPECT-EXIT: 0", "EXPECT-EXIT: 9")
+        prog.write_text(dodge, encoding="utf-8")
+        commit("change what the known failure expects")
+        errs, _ = check_diff(repo, known_base, "HEAD")
+        check_case(len(errs) == 1, f"edited expectation missed: {errs}")
+
+        # 8d. From SKIP to KNOWN-FAIL: the program runs now -> OK.
+        prog.write_text("// SKIP: later\n" + base_prog_txt, encoding="utf-8")
+        commit("a skipped program")
+        skip_base = run_git(repo, "rev-parse", "HEAD").strip()
+        prog.write_text(known_txt, encoding="utf-8")
+        commit("run it")
+        errs, _ = check_diff(repo, skip_base, "HEAD")
+        check_case(not errs, f"SKIP -> KNOWN-FAIL falsely flagged: {errs}")
 
         # 9. Golden file renamed to fail_todo_* -> MUST FAIL.
         reset()
@@ -1380,6 +1437,31 @@ def run_self_test() -> int:
             sb_r_base, sb_r_skip, repo=repo, base_rev=base_sha, head_rev="HEAD"
         )
         check_case(len(bad_errs) >= 1, f"renamed SKIP missed: {bad_errs}")
+
+        # 24b. A new known failure is fine; a program that passed is none, and
+        # one that passes in spite of its directive fails.
+        def board(name: str, **statuses: str) -> Path:
+            totals: dict[str, int] = {}
+            for status in statuses.values():
+                key = status.replace("_", "-")
+                totals[key] = totals.get(key, 0) + 1
+            file = Path(tmp) / f"{name}.json"
+            programs = [
+                {"path": f"types/{n}.carbon", "status": s.replace("_", "-")}
+                for n, s in statuses.items()
+            ]
+            data = {"totals": totals, "programs": programs}
+            file.write_text(json.dumps(data), encoding="utf-8")
+            return file
+
+        one = board("one", a="PASS")
+        for new, count in (
+            (board("added", a="PASS", b="KNOWN_FAIL"), 0),
+            (board("lost", a="KNOWN_FAIL"), 2),
+            (board("fixed", a="PASS", b="UNEXPECTED_PASS"), 1),
+        ):
+            errs, _ = compare_scoreboards(one, new)
+            check_case(len(errs) == count, f"{new.name}: {errs}")
 
         # 25. Untracked new workflow file -> MUST FAIL workflow check.
         reset()

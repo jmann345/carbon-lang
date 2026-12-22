@@ -32,6 +32,8 @@
 #         LLVM -O2 (--optimize=speed --verify-llvm-ir), and macOS verification.
 #   - Manual `autoupdate` mode (run on branches; never dispatched on `trunk`):
 #       - Regenerates golden CHECK lines and uploads autoupdate.patch artifact.
+#   The Bazel job and `autoupdate` also upload the developer kit
+#   (fork/devkit/pack.py).
 #   A manual dispatch runs on the ref it is dispatched on, so a branch can be
 #   verified before it merges.
 #
@@ -285,6 +287,25 @@ jobs:
           path: |
             ${{ runner.temp }}/conformance-out/scoreboard.json
             ${{ runner.temp }}/conformance-out/logs/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # What this job built, for `fork/devkit/`: a session that fetches it
+      # compiles and tests without Bazel. Also after a failed test, which is
+      # when a session needs it.
+      - name: Pack the developer kit
+        if: ${{ !cancelled() }}
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: python3 -B fork/devkit/pack.py "$RUNNER_TEMP/devkit.tar.gz"
+
+      - name: Upload the developer kit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: devkit
+          path: ${{ runner.temp }}/devkit.tar.gz
+          compression-level: 0
           if-no-files-found: ignore
           retention-days: 14
 
@@ -543,3 +564,20 @@ jobs:
           name: autoupdate-patch
           path: ${{ runner.temp }}/autoupdate.patch
           retention-days: 7
+
+      # As in the gate: this mode is how a kit is made without a pull request.
+      - name: Pack the developer kit
+        if: ${{ !cancelled() }}
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: python3 -B fork/devkit/pack.py "$RUNNER_TEMP/devkit.tar.gz"
+
+      - name: Upload the developer kit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: devkit
+          path: ${{ runner.temp }}/devkit.tar.gz
+          compression-level: 0
+          if-no-files-found: ignore
+          retention-days: 14

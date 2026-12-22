@@ -128,7 +128,9 @@ comment block:
     The program must fail in the same way every time, with and without
     `--optimize=speed`: the gate runs without it, `deep-verify` with it. A
     defect that does not is no known failure: give it a program that shows a
-    stable part of it.
+    stable part of it. Both runs use an optimized toolchain without LLVM's
+    assertions, so a defect that only an assertion shows belongs in a golden
+    test.
 -   `SKIP` is only for a program that the runner cannot judge: it cannot run it
     at all, or a review of documents decides its bullet and not its result. One
     that runs and fails is a `KNOWN-FAIL`.
@@ -474,7 +476,6 @@ fails if this table is stale):
 | `interop/cpp_span_view.carbon` | Stdlib C++ interop: transparent non-owning contiguous container mapping (incl. owning->view) | run |
 | `interop/cpp_span_write_through_diff.carbon` | Stdlib C++ interop: transparent non-owning contiguous container mapping (incl. owning->view) | differential |
 | `interop/cpp_std_move_call.carbon` | Generics: C++ interop — importing C++ templates, instantiating on Carbon types | known failure |
-| `interop/cpp_stream_state.carbon` | Type system: C++ interop — importing C++ types / exporting Carbon types | known failure |
 | `interop/cpp_string_literal_argument.carbon` | Functions: C++ interop — importing/calling C++ functions and methods | known failure |
 | `interop/cpp_structural_conformance.carbon` | Generics: Template-style structural conformance to nominal constraints | run |
 | `interop/cpp_sum_type_roundtrip_diff.carbon` | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | differential |

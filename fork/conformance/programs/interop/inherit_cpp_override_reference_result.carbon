@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes on an override of a C++ virtual method that returns a reference
+// KNOWN-FAIL: COMPILE-FAIL a Carbon class cannot override a C++ virtual method that returns a reference
 // EXPECT-EXIT: 42
 //
 // C++ writes to a field of a Carbon class through the `int&` that the class's

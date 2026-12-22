@@ -77,8 +77,9 @@ in PR 161; they were closed unmerged on 2026-12-20.
 3.  **Upstream sync step 2:** merge the 125 commits after `7a3608bab` (observed
     2026-12-15). The merge was recorded as adding `benchmarks.yaml`, which
     rulebook R9 requires to be listed and disabled. `fork/tools/carbonbuild/` is
-    still in the tree; step 1 was to retire it. Needs the owner-waiver label
-    and a session whose repository scope includes `carbon-language/carbon-lang`.
+    still in the tree; step 1 was to retire it. Needs the owner-waiver
+    label. A session whose repository scope lacks `carbon-language/carbon-lang`
+    adds it with `add_repo` and `read` access first ([CLAUDE.md](/CLAUDE.md)).
     Keep PR 126's golden for `fail_error_in_witness_table` in
     `toolchain/check/testdata/facet/validate_rewrite_constraints.carbon`: one
     error, where upstream also reports `ConversionFailureTypeToFacet`. Keep

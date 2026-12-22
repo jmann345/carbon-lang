@@ -394,20 +394,11 @@ which it is removed:
     calls ([`Core.StaticDestroy`](values.md#corestaticdestroy)) or a
     `Core.TrivialDestroy` constraint, and an `Allocator` design, land;
     `Buf` then gains an allocator parameter defaulting to the global one.
--   **A `Core.Buf` stored in a field of a class that declares its own
-    `impl as Destroy`, or in a choice payload, is not freed.** A class, struct,
-    tuple or array that holds a `Buf` and declares no `Destroy` impl destroys it
-    through the toolchain's synthesized `SubobjectDestroy` walk, which calls
-    each field's `Destroy.SelfDestruct` and so `Buf`'s `impl as Destroy` (since
-    the 2026-10 upstream advance; pinned by
-    toolchain/lower/testdata/slice/buf_field.carbon, where the owner's destroy
-    sequence reaches `call void @free`). An owner that declares its own `impl as
-    Destroy` runs that impl's `Op` and the `Destroy` interface's placeholder
-    `SubobjectDestroy`, so its `Buf` field leaks (the same golden's
-    `declared_owner` split has no `free`; W-126); a `Buf` in a choice payload is
-    not destroyed either (W-125). Removed when the toolchain's `Destroy`
-    interface gains the `require impls SubobjectDestroy` entry its prelude TODO
-    names, so a declared impl's subobjects are walked too.
+-   **A `Core.Buf` stored in a choice payload is not freed** (W-125). A class,
+    struct, tuple or array that holds a `Buf` destroys it, also a class that
+    declares its own destructor
+    (toolchain/lower/testdata/slice/buf_field.carbon). Removed when the payload
+    of a choice is destroyed.
 -   **Over-aligned element types** (alignment above `max_align_t`) are not
     supported: `malloc` guarantees 16 bytes.
 -   **A byte count that overflows fails-stop.** `Make(size, fill)` computes

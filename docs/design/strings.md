@@ -368,15 +368,6 @@ removed:
     `--strict-checks=error` as the default" (on held PR 53's ledger)) lands and
     diagnoses them; until then, follow the rules of
     [Ownership and lifetime](#ownership-and-lifetime).
--   **W-167: struct-literal construction of a class bypasses private-field
-    access control.** [Classes](classes.md#access-control-for-construction)
-    allows construction only with access to every field, but the toolchain does
-    not check it, so user code can forge a `Core.StringBuf`, or a `Core.Buf`,
-    whose `Destroy` frees a pointer that was never allocated. Removed when
-    construction checks field access.
--   **A class that declares its own `Destroy` does not destroy a
-    `Core.StringBuf` field** (W-126). Removed when a declared destructor
-    destroys the object's fields.
 -   **An `if` expression with a `Core.StringBuf` temporary in an arm is a
     semantics TODO** (W-122). Build the string in each branch where it is used.
 

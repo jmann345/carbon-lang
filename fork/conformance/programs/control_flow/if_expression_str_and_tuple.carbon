@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Control flow: conditions
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes while lowering an `if` expression of type `str` or of a tuple type
 // EXPECT-EXIT: 23
 //
 // An `if` expression selects a string or a tuple as it selects an integer: its

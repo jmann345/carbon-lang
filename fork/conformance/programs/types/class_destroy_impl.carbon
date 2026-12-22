@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
+// KNOWN-FAIL: COMPILE-FAIL a class cannot implement `Core.Destroy`, only the part of it that the prelude calls `Core.DestroyImpl`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

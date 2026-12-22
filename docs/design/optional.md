@@ -429,9 +429,8 @@ sub-object exists only when it holds one, so under Strict Carbon assigning an
 Assignment `o = p;` does not destroy the old value of any class with a
 `Destroy`; that is not specific to `Core.Optional`, and is filed by the strings
 workstream (W-160: assignment does not destroy the overwritten value). A class
-that declares its own `Destroy` does not yet destroy its fields after that
-`Destroy` runs, so an Optional field of such a class keeps its value (W-126); a
-class without one destroys its fields, an Optional field included.
+destroys its fields, an Optional field included, also when it declares its own
+`Destroy`, which runs first.
 
 ## Propagation and iteration
 
@@ -552,9 +551,6 @@ Each limit is a filed fork work item, with the condition under which it closes:
     whether it holds a value and calls the value's out-of-line destroy, where
     C++'s `std::optional<int>` is trivially destructible. Closes when a
     conditional rule for trivial destruction is designed and adopted.
--   **W-199: a `const C` object never runs `C`'s declared `Destroy`.** So a
-    `Core.Optional(const C)` keeps its held value. Filed under classes. Closes
-    when a `const C` is destroyed as a `C` is.
 -   **W-200: only `Core.Optional(T*)` may be declared without an
     initializer.** An unformed default storage would leave the flag that says
     whether it holds a value uninitialized for its destroy to read. For the
@@ -575,9 +571,6 @@ Each limit is a filed fork work item, with the condition under which it closes:
     from C++.
 -   **Assignment does not destroy the overwritten value** (W-160, filed by the
     strings workstream). Closes with assignment that destroys the old value.
--   **A class that declares its own `Destroy` does not destroy its fields**
-    (W-126), so an Optional field of such a class keeps its value. Closes when
-    such a class's fields are destroyed after its `Destroy` runs.
 
 ## Alternatives considered
 

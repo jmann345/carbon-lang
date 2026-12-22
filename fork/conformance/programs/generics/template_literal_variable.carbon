@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Integrated templates
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when a variable has the type of a real or character literal
 // EXPECT-EXIT: 42
 //
 // A template function deduces the type of a literal argument and has a variable

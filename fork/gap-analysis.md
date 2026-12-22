@@ -14,11 +14,11 @@ concise sentences.
 ## Scoreboard
 
 **21 DONE / 34 PARTIAL / 1 MISSING / 0 DESIGN-ONLY** across 56 milestone
-bullets. The conformance suite has 312 programs: 255 pass, 54 are known failures
+bullets. The conformance suite has 316 programs: 262 pass, 51 are known failures
 and 3 are skipped. The table in
 [conformance/README.md](/fork/conformance/README.md) marks each known failure. A
 bullet with a known failure fails, and it is not `DONE` here (`runner.py
---self-test` checks that): 26 bullets pass, 27 fail and 3 have only skipped
+--self-test` checks that): 27 bullets pass, 26 fail and 3 have only skipped
 programs.
 
 Until 2026-12-22 this page said 37 DONE, and the scoreboard had no failure,
@@ -34,7 +34,7 @@ pages by agents that did not know the suite, then found 67 defects.
 | Code organization: Implementation files | PARTIAL | api/impl pairing and implicit imports work; residual driver gap `W-003` (`carbon link` does not yet link `core/io.impl.carbon`). Known failures: `code_org/impl_files_impl_defined_fn`. |
 | Code organization: Importing | DONE | Lazy cross-IR import (`check/import_ref.cpp`), cycle diagnostics, `import Cpp`, and inline imports tested end to end. |
 | Code organization: Namespaces | DONE | Nesting, aliasing, shadowing, cross-import merging, and conflict diagnostics tested across 23 goldens and conformance programs. |
-| Type system: User-defined types (classes) | PARTIAL | Classes, fields, methods, `adapt`, `abstract`/`base`/`final`, access control, and adapter destruction (`F-016`) implemented; residual `W-126` (declared `Destroy` field cleanup) and `W-199` (`const` destruction). Known failures: `types/assign_from_own_elements`, `types/class_assign_destroys_old_value`. |
+| Type system: User-defined types (classes) | PARTIAL | Classes, fields, methods, `adapt`, `abstract`/`base`/`final`, access control, and adapter destruction (`F-016`) implemented. Known failures: `types/class_destroy_impl`, `types/assign_from_own_elements`, `types/class_assign_destroys_old_value`. |
 | Type system: C++ interop — importing C++ types / exporting Carbon types | PARTIAL | Classes, enums, unions, and templates import and Carbon classes export (including symbolic Carbon class args under `F-021`); struct/tuple template args (`W-300`) and several export cases remain `fail_todo`. |
 | Type system: Single inheritance | DONE | `base class`/`extend base`, derived-to-base conversion, and shadowing tested across ~19 inheritance goldens and conformance programs. |
 | Type system: Virtual dispatch | PARTIAL | Vtables, override checks, and thunks lowered to `llvm.load.relative.i32` and verified by differential conformance tests. Known failures: `types/abstract_base_concrete_class`. |
@@ -45,7 +45,7 @@ pages by agents that did not know the suite, then found 67 defects.
 | Type system: Sum types (discriminated unions) | PARTIAL | `choice` types with payloads work (generics, `Core.Copy` and exhaustiveness included), but the toolchain accepts only scalars and pointers as payloads. Known failures: `types/choice_array_index`, `types/choice_payload_tuple_and_str`, `types/choice_pointer_to_self`. |
 | Type system: Unions (un-discriminated) + C++ union mapping | DONE | Native `union` (`F-007`) and bidirectional C++ `TagTypeKind::Union` mapping pass 4/4 conformance programs; generic unions (`W-088`) and choice/C++ fields (`W-086`, `W-087`) remain gated. |
 | Generics: generic functions and types | PARTIAL | Definition-checked generic classes/functions/methods with monomorphizing lowering verified across goldens and conformance tests. Known failures: `generics/generic_class_method_literal`, `generics/generic_returned_var`. |
-| Generics: Checked generics | PARTIAL | Interfaces, `forall`/blanket/`final` impls, witness tables, associated constants, `where` rewrites, named constraints, and `match_first` tested across ~227 goldens. Known failures: `generics/call_interface`, `generics/for_over_generic_array`, `generics/interface_default_let`, `generics/interface_requires_interface`, `generics/where_impls_ordered`. |
+| Generics: Checked generics | PARTIAL | Interfaces, `forall`/blanket/`final` impls, witness tables, associated constants, `where` rewrites, named constraints, and `match_first` tested across ~227 goldens. Known failures: `generics/call_interface`, `generics/for_over_generic_array`, `generics/interface_default_let`, `generics/interface_requires_interface`. |
 | Generics: Definition-checked variadics | PARTIAL | Single-pack and heterogeneous-pack functions, tuple pack segments, and variadic impls pass 15 conformance programs; multi-pack, class/interface packs, `...and`/`...or`/`...expand`, and C++ variadic interop remain open (`W-013`). |
 | Generics: Integrated templates | PARTIAL | Same-file template lowering (`SpliceInst`), deferred actions, constraint lookup, and deduction through a class's arguments (`W-396`, F-033) work; cross-library templates (`W-250`) and dependent `match` (`W-397`) remain open. |
 | Generics: Template-style structural conformance to nominal constraints | PARTIAL | `template constraint` method and associated-function requirements (`F-010`) pass 2 conformance programs including C++ classes; field requirements (`W-134`), `require` validity blocks (`W-028`), and concept mapping (`W-029`) remain open. |
@@ -58,7 +58,7 @@ pages by agents that did not know the suite, then found 67 defects.
 | Functions: C++ interop — exporting Carbon functions/methods to C++ | PARTIAL | Reverse interop exports Carbon functions, methods, and statics to C++ with `linkonce_odr`/`weak_odr` thunks. Known failures: `interop/cpp_export_override_method`, `interop/cpp_local_function_callback`. |
 | Functions: C++ interop — importing C++ overload sets | DONE | Clang Sema overload resolution including default arguments and literal conversions tested in `check/cpp/`. |
 | Functions: C++ interop — open overload sets as extension points (swap etc.) | PARTIAL | ADL `begin`/`end` maps to `Core.Iterate`, and ADL `swap` returning `void` maps to `Core.Swap` (F-026). Other open overload sets, a non-`void` `swap`, and the move-exchange fallback remain unimplemented. |
-| Control flow: conditions | PARTIAL | `if`/`else` statements and expressions checked and lowered with golden and conformance coverage. Known failures: `control_flow/if_expression_call_arms`, `control_flow/if_expression_str_and_tuple`. |
+| Control flow: conditions | PARTIAL | `if`/`else` statements and expressions checked and lowered with golden and conformance coverage. Known failures: `control_flow/if_expression_call_arms`. |
 | Control flow: loops incl. range-based and C/C++ loop equivalents | PARTIAL | `while`, `for`-in over arrays/ranges/C++ ranges (`Core.Iterate.Next` taking `ref cursor`), `break`, and `continue` work end to end; `for` desugaring through `Core.Match` waits on `W-320`. Known failures: `control_flow/while_true_returns`. |
 | Control flow: matching — good switch equivalents | DONE | `match` supports ints, bools, choices, tuples, bindings, guards, exhaustiveness, and dead-arm checks (11/11 conformance programs PASS); fork struct-pattern layer will adopt upstream `c6b54b57e` at sync. |
 | Control flow: matching — sum-type consumption incl. std::variant/std::optional interop | PARTIAL | Choice payloads and `std::optional`/`std::variant` interop (`F-020`, `StdOptional`/`StdVariant1..8`) pass 10 conformance programs; non-trivial alternatives (`W-275`), >8 alternatives (`W-276`), and `Core.Optional` `Match` (`W-320`) remain open. |

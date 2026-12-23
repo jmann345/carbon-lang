@@ -2679,7 +2679,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc20: <bound method> = bound_method %c.ref.loc20, %impl.elem0.loc20
 // CHECK:STDOUT:   %.loc20_13.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Op.ref.loc20: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
-// CHECK:STDOUT:   %.loc20_14.2: ref %C = struct_access %s.ref, element0
+// CHECK:STDOUT:   %.loc20_14.2: ref %C = splice_block %.loc20_14.4 {
+// CHECK:STDOUT:     %.loc20_5.2: ref %struct_type.c.9c9 = assign_storage %s.ref
+// CHECK:STDOUT:     %.loc20_14.4: ref %C = struct_access %.loc20_5.2, element0
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc20_13.2: ref %C = value_as_ref %c.ref.loc20
 // CHECK:STDOUT:   %addr.loc20_13.1: %ptr.0a2 = addr_of %.loc20_13.2
 // CHECK:STDOUT:   %.loc20_13.3: %ptr.0d3 = as_compatible %addr.loc20_13.1
@@ -2687,9 +2690,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %addr.loc20_13.2: %ptr.0a2 = addr_of %.loc20_14.2
 // CHECK:STDOUT:   %C__carbon_thunk.call.loc20: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc20_13.4, %addr.loc20_13.2)
 // CHECK:STDOUT:   %.loc20_13.5: init %C to %.loc20_14.2 = mark_in_place_init %C__carbon_thunk.call.loc20
-// CHECK:STDOUT:   %.loc20_14.3: init %struct_type.c.9c9 to %s.ref = struct_init (%.loc20_13.5)
-// CHECK:STDOUT:   %.loc20_5: init %struct_type.c.9c9 = converted %.loc20_14.1, %.loc20_14.3
-// CHECK:STDOUT:   assign %s.ref, %.loc20_5
+// CHECK:STDOUT:   %.loc20_14.3: init %struct_type.c.9c9 to %.loc20_5.2 = struct_init (%.loc20_13.5)
+// CHECK:STDOUT:   %.loc20_5.1: init %struct_type.c.9c9 = converted %.loc20_14.1, %.loc20_14.3
+// CHECK:STDOUT:   assign %.loc20_5.2, %.loc20_5.1
+// CHECK:STDOUT:   finish_assign %s.ref, %.loc20_5.2
 // CHECK:STDOUT:   %t.ref: ref %tuple.type.d91 = name_ref t, %t
 // CHECK:STDOUT:   %c.ref.loc21: %C = name_ref c, %c
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]

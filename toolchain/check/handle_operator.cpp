@@ -259,7 +259,9 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   if (!needs_storage) {
     return init.storage_id;
   }
-  // TODO: Destroy the old value of the left operand here.
+  // TODO: Destroy the old value of the left operand here, if the storage is a
+  // temporary. If lowering chose the left operand itself, the old value is gone
+  // already.
   AddInst<SemIR::FinishAssign>(
       context, loc_id, {.lhs_id = lhs_id, .storage_id = init.storage_id});
   return lhs_id;

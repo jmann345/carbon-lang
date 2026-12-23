@@ -83,5 +83,9 @@ fn Run() -> i32 {
   Core.Print(copy.0.id);
   list[0] = (MakeCounted(19),);
   Core.Print(list[0].0.id);
+
+  // An element without a value.
+  var unused empty: ((),) = Wrap(());
+  var unused empty_box: Generic(()) = {.v = ((),)};
   return 0;
 }

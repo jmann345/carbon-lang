@@ -656,8 +656,9 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
     auto field_info = GetNestedInfo(field_type_id);
     if (fields.size() == 1 &&
         field_info.value_repr.kind == SemIR::ValueRepr::Dependent) {
-      // The representations of the struct are of the same kind as those of its
-      // only field.
+      // Whether the value representation of the field is its object
+      // representation decides how the struct is initialized, and only a
+      // specific knows that.
       return MakeDependentTypeInfo(type_id);
     }
     if (!field_info.value_repr.IsCopyOfObjectRepr(context_->sem_ir(),

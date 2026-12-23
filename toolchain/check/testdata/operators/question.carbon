@@ -603,7 +603,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %MyResult.as.Try.impl.Branch.specific_fn: <specific function> = specific_function %MyResult.as.Try.impl.Branch.70f, @MyResult.as.Try.impl.Branch(%i32, %i32) [concrete]
 // CHECK:STDOUT:   %.fbf: type = custom_layout_type {size=4, align=4, .Continue@0: %tuple.type.294, .Break@0: %tuple.type.294} [concrete]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.e33: type = struct_type {.discriminant: %u1, .payload: %.fbf} [concrete]
-// CHECK:STDOUT:   %.5da: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type.90c, %Try.facet.ef2 [concrete]
+// CHECK:STDOUT:   %.5dad7: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type.90c, %Try.facet.ef2 [concrete]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.specific_fn: <specific function> = specific_function %MyResult.as.Try.impl.FromBreak.951, @MyResult.as.Try.impl.FromBreak(%i32, %i32) [concrete]
 // CHECK:STDOUT:   %pattern_type.6e0: type = pattern_type %tuple.type.294 [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.032: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
@@ -881,7 +881,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %.loc45_23.11: %i32 = acquire_value %tuple.elem0.loc45_23.1
 // CHECK:STDOUT:   %Try.facet: %Try.type = facet_value constants.%MyResult.0b0, (constants.%Try.impl_witness.f27) [concrete = constants.%Try.facet.ef2]
 // CHECK:STDOUT:   %.loc45_23.12: %Try.type = converted constants.%MyResult.0b0, %Try.facet [concrete = constants.%Try.facet.ef2]
-// CHECK:STDOUT:   %impl.elem3: %.5da = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
+// CHECK:STDOUT:   %impl.elem3: %.5dad7 = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
 // CHECK:STDOUT:   %specific_fn.loc45_23.4: <specific function> = specific_function %impl.elem3, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc44_38.1: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call: init %MyResult.0b0 to %.loc44_38.1 = call %specific_fn.loc45_23.4(%.loc45_23.11)
@@ -1001,7 +1001,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %.loc51_10.11: %i32 = acquire_value %tuple.elem0.loc51_10.1
 // CHECK:STDOUT:   %Try.facet: %Try.type = facet_value constants.%MyResult.0b0, (constants.%Try.impl_witness.f27) [concrete = constants.%Try.facet.ef2]
 // CHECK:STDOUT:   %.loc51_10.12: %Try.type = converted constants.%MyResult.0b0, %Try.facet [concrete = constants.%Try.facet.ef2]
-// CHECK:STDOUT:   %impl.elem3: %.5da = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
+// CHECK:STDOUT:   %impl.elem3: %.5dad7 = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
 // CHECK:STDOUT:   %specific_fn.loc51_10.4: <specific function> = specific_function %impl.elem3, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc50_42.1: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call: init %MyResult.0b0 to %.loc50_42.1 = call %specific_fn.loc51_10.4(%.loc51_10.11)
@@ -1068,7 +1068,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %.loc59_28.11: %i32 = acquire_value %tuple.elem0.loc59_28.1
 // CHECK:STDOUT:   %Try.facet.loc59_28: %Try.type = facet_value constants.%MyResult.0b0, (constants.%Try.impl_witness.f27) [concrete = constants.%Try.facet.ef2]
 // CHECK:STDOUT:   %.loc59_28.12: %Try.type = converted constants.%MyResult.0b0, %Try.facet.loc59_28 [concrete = constants.%Try.facet.ef2]
-// CHECK:STDOUT:   %impl.elem3.loc59_28: %.5da = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
+// CHECK:STDOUT:   %impl.elem3.loc59_28: %.5dad7 = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
 // CHECK:STDOUT:   %specific_fn.loc59_28.4: <specific function> = specific_function %impl.elem3.loc59_28, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc58_38.1: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call.loc59_28: init %MyResult.0b0 to %.loc58_38.1 = call %specific_fn.loc59_28.4(%.loc59_28.11)
@@ -1116,7 +1116,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %.loc59_30.11: %i32 = acquire_value %tuple.elem0.loc59_30.1
 // CHECK:STDOUT:   %Try.facet.loc59_30: %Try.type = facet_value constants.%MyResult.0b0, (constants.%Try.impl_witness.f27) [concrete = constants.%Try.facet.ef2]
 // CHECK:STDOUT:   %.loc59_30.12: %Try.type = converted constants.%MyResult.0b0, %Try.facet.loc59_30 [concrete = constants.%Try.facet.ef2]
-// CHECK:STDOUT:   %impl.elem3.loc59_30: %.5da = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
+// CHECK:STDOUT:   %impl.elem3.loc59_30: %.5dad7 = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
 // CHECK:STDOUT:   %specific_fn.loc59_30.4: <specific function> = specific_function %impl.elem3.loc59_30, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc58_38.2: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call.loc59_30: init %MyResult.0b0 to %.loc58_38.2 = call %specific_fn.loc59_30.4(%.loc59_30.11)
@@ -1197,7 +1197,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %.loc66_33.11: %i32 = acquire_value %tuple.elem0.loc66_33.1
 // CHECK:STDOUT:   %Try.facet: %Try.type = facet_value constants.%MyResult.0b0, (constants.%Try.impl_witness.f27) [concrete = constants.%Try.facet.ef2]
 // CHECK:STDOUT:   %.loc66_33.12: %Try.type = converted constants.%MyResult.0b0, %Try.facet [concrete = constants.%Try.facet.ef2]
-// CHECK:STDOUT:   %impl.elem3: %.5da = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
+// CHECK:STDOUT:   %impl.elem3: %.5dad7 = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
 // CHECK:STDOUT:   %specific_fn.loc66_33.4: <specific function> = specific_function %impl.elem3, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc65_41.1: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call: init %MyResult.0b0 to %.loc65_41.1 = call %specific_fn.loc66_33.4(%.loc66_33.11)
@@ -1303,7 +1303,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %.loc77_27.11: %i32 = acquire_value %tuple.elem0.loc77_27.1
 // CHECK:STDOUT:   %Try.facet: %Try.type = facet_value constants.%MyResult.0b0, (constants.%Try.impl_witness.f27) [concrete = constants.%Try.facet.ef2]
 // CHECK:STDOUT:   %.loc77_27.12: %Try.type = converted constants.%MyResult.0b0, %Try.facet [concrete = constants.%Try.facet.ef2]
-// CHECK:STDOUT:   %impl.elem3: %.5da = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
+// CHECK:STDOUT:   %impl.elem3: %.5dad7 = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
 // CHECK:STDOUT:   %specific_fn.loc77_27.4: <specific function> = specific_function %impl.elem3, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc74_53.1: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call: init %MyResult.0b0 to %.loc74_53.1 = call %specific_fn.loc77_27.4(%.loc77_27.11)
@@ -1452,7 +1452,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %.loc94_33.11: %i32 = acquire_value %tuple.elem0.loc94_33.1
 // CHECK:STDOUT:   %Try.facet.loc94_33: %Try.type = facet_value constants.%MyResult.0b0, (constants.%Try.impl_witness.f27) [concrete = constants.%Try.facet.ef2]
 // CHECK:STDOUT:   %.loc94_33.12: %Try.type = converted constants.%MyResult.0b0, %Try.facet.loc94_33 [concrete = constants.%Try.facet.ef2]
-// CHECK:STDOUT:   %impl.elem3.loc94_33: %.5da = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
+// CHECK:STDOUT:   %impl.elem3.loc94_33: %.5dad7 = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
 // CHECK:STDOUT:   %specific_fn.loc94_33.4: <specific function> = specific_function %impl.elem3.loc94_33, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc93_50.1: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call.loc94_33: init %MyResult.0b0 to %.loc93_50.1 = call %specific_fn.loc94_33.4(%.loc94_33.11)
@@ -1525,7 +1525,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %.loc94_51.11: %i32 = acquire_value %tuple.elem0.loc94_51.1
 // CHECK:STDOUT:   %Try.facet.loc94_51: %Try.type = facet_value constants.%MyResult.0b0, (constants.%Try.impl_witness.f27) [concrete = constants.%Try.facet.ef2]
 // CHECK:STDOUT:   %.loc94_51.12: %Try.type = converted constants.%MyResult.0b0, %Try.facet.loc94_51 [concrete = constants.%Try.facet.ef2]
-// CHECK:STDOUT:   %impl.elem3.loc94_51: %.5da = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
+// CHECK:STDOUT:   %impl.elem3.loc94_51: %.5dad7 = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
 // CHECK:STDOUT:   %specific_fn.loc94_51.4: <specific function> = specific_function %impl.elem3.loc94_51, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc93_50.2: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call.loc94_51: init %MyResult.0b0 to %.loc93_50.2 = call %specific_fn.loc94_51.4(%.loc94_51.11)
@@ -1613,7 +1613,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %.loc104_30.11: %i32 = acquire_value %tuple.elem0.loc104_30.1
 // CHECK:STDOUT:   %Try.facet: %Try.type = facet_value constants.%MyResult.0b0, (constants.%Try.impl_witness.f27) [concrete = constants.%Try.facet.ef2]
 // CHECK:STDOUT:   %.loc104_30.12: %Try.type = converted constants.%MyResult.0b0, %Try.facet [concrete = constants.%Try.facet.ef2]
-// CHECK:STDOUT:   %impl.elem3: %.5da = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
+// CHECK:STDOUT:   %impl.elem3: %.5dad7 = impl_witness_access constants.%Try.impl_witness.f27, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak.951]
 // CHECK:STDOUT:   %specific_fn.loc104_30.4: <specific function> = specific_function %impl.elem3, @MyResult.as.Try.impl.FromBreak(constants.%i32, constants.%i32) [concrete = constants.%MyResult.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc103_56.1: ref %MyResult.0b0 = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call: init %MyResult.0b0 to %.loc103_56.1 = call %specific_fn.loc104_30.4(%.loc104_30.11)

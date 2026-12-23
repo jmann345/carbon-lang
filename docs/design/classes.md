@@ -1600,6 +1600,9 @@ The partial class type for a base class type like `MyBaseType` is written
     `partial MyBaseClass` to `MyBaseClass`. It changes the value by filling in
     the hidden vptr slot. If `MyBaseClass` is abstract, then attempting that
     conversion is an error.
+    -   _Fork note (F-053):_ for an [adapter](#adapters), that is the vptr of
+        the class that it adapts. In a checked generic, the conversion is an
+        error if only a specific tells which class that is.
 -   `partial MyBaseClass` is considered final. This is despite the fact that
     from a data layout perspective, `partial MyDerivedClass` will have
     `partial MyBaseClass` as a prefix if `MyDerivedClass` extends `MyBaseClass`.
@@ -1609,6 +1612,9 @@ The partial class type for a base class type like `MyBaseType` is written
     [virtual destructor](/docs/design/values.md#dynamic-destruction).
 -   The keyword `partial` is only valid for a `base` or `abstract` class. For
     final classes, there is no need for a second type.
+-   _Fork note (F-047):_ `partial T` is also valid for a type parameter `T`,
+    because only a specific tells whether `T` is such a class. If it is not,
+    `partial T` has the representation and the destructor of `T`.
 
 ##### Usage
 

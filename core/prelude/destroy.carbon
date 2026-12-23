@@ -69,8 +69,16 @@ final match_first {
     }
   }
 
-  // TODO: uncomment when `partial` can be applied to all types.
-  // impl forall [T: SubobjectDestroy] partial T as Destroy {
-  //   alias Op = T.Op;
-  // }
+  // The same for `partial`-qualified types.
+  impl forall [T: TrivialDestroy] partial T as DestroyImpl {
+    fn Op(ref self) = "no_op";
+  }
+
+  // This requires only `DestroyImpl`, because an abstract class can have a
+  // destructor although it doesn't implement `SubobjectDestroy`.
+  impl forall [T: DestroyImpl] partial T as DestroyImpl {
+    fn Op(ref self) {
+      (&self unsafe as T*)->(DestroyImpl.Op)();
+    }
+  }
 }

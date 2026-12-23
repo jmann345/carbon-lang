@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Virtual dispatch
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when a `const` object of a class with virtual functions is initialized with a struct literal
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   42

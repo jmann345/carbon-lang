@@ -420,10 +420,18 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
   // conversion; `BuildReturnWithExpr` forwards the initializing call result
   // into the return slot and discharges every enclosing cleanup
   // (`AddReturnInstWithCleanups`) — the continue path discharges the same set
-  // at statement end, and the paths are exclusive.
+  // at statement end, and the paths are exclusive. The temporaries of the break
+  // block itself, such as the converted error, exist only on this path, so the
+  // block has a cleanup scope of its own.
+  //
+  // TODO: Also destroy the objects that the enclosing expression has already
+  // made, such as an earlier argument in `F(MakeClass(), expr?)`. An
+  // initializing expression gets a cleanup only when it is converted, which
+  // happens in the continue block.
   context.inst_block_stack().Pop();
   context.inst_block_stack().Push(break_block_id);
   context.region_stack().AddToRegion(break_block_id, node_id);
+  BeginConditionalExprOperand(context);
   {
     auto break_value_id = EmitCarrierPayloadExtraction(
         context, node_id, carrier_id, *break_payload);
@@ -460,6 +468,7 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
     }
     BuildReturnWithExpr(context, SemIR::LocId(node_id), return_value_id);
   }
+  EndReturningExprOperand(context);
 
   // Step 6, the continue block: the extracted continue payload is the value
   // of `expr?`, and checking of the enclosing expression resumes here.

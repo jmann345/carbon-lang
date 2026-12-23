@@ -135,6 +135,12 @@ auto BeginConditionalExprOperand(Context& context) -> void;
 auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
                                SemIR::InstId value_id) -> bool;
 
+// Ends the conditionally evaluated operand begun by
+// `BeginConditionalExprOperand`, whose block ended in a `return`. The `return`
+// has destroyed the operand's temporaries along with everything else in the
+// function (`AddReturnInstWithCleanups`), so this only stops tracking them.
+auto EndReturningExprOperand(Context& context) -> void;
+
 // Adds a branch to the given target block, which should be in the current scope
 // or an enclosing scope, along with cleanups for all variables and temporaries
 // created since the given depth, which should be the cleanup depth of the

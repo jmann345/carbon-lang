@@ -112,7 +112,8 @@ var v2: () = Test.v;
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Test.v: ref %empty_tuple.type = import_ref Test//def, v, loaded [concrete = %v.var]
-// CHECK:STDOUT:   %v.var: ref %empty_tuple.type = var_storage constants.%v.var_patt [concrete]
+// CHECK:STDOUT:   %Test.import_ref.948: %pattern_type = import_ref Test//def, loc4_9, loaded [concrete = constants.%v.var_patt]
+// CHECK:STDOUT:   %v.var: ref %empty_tuple.type = var_storage %Test.import_ref.948 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {

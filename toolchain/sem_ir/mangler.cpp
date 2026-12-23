@@ -5,6 +5,7 @@
 #include "toolchain/sem_ir/mangler.h"
 
 #include <string>
+#include <tuple>
 
 #include "clang/AST/ASTContext.h"
 #include "clang/Basic/TargetInfo.h"
@@ -241,6 +242,11 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
     os << "fn";
   }
   char separator = '.';
+  // The declaration that identifies the function if its name doesn't.
+  auto identity_decl_id = SemIR::InstId::None;
+  if (function_id != sem_ir().global_ctor_id()) {
+    identity_decl_id = function.first_decl_id();
+  }
 
   // For a special function, add a marker to disambiguate.
   switch (function.special_function_kind) {
@@ -251,7 +257,11 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
       os << ":cpp_thunk";
       CARBON_CHECK(!specific_id.has_value(),
                    "C++ thunk should not itself be generic");
-      specific_id = sem_ir().thunks().Get(function.cpp_thunk_id()).specific_id;
+      const auto& thunk_info = sem_ir().thunks().Get(function.cpp_thunk_id());
+      specific_id = thunk_info.specific_id;
+      // Each file that needs the thunk declares it, so only its callee knows
+      // which library it is for.
+      identity_decl_id = thunk_info.callee_id;
       break;
     }
 
@@ -313,8 +323,8 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
   if (!function.name_id.has_value()) {
     os << ".";
     MangleFingerprint(os, &sem_ir(), function.first_decl_id());
-  } else if (function_id != sem_ir().global_ctor_id()) {
-    MangleFingerprintIfPrivate(os, function.first_decl_id());
+  } else if (identity_decl_id.has_value()) {
+    MangleFingerprintIfPrivate(os, identity_decl_id);
   }
 
   MangleSpecificId(os, specific_id);
@@ -363,8 +373,17 @@ auto Mangler::MangleSpecificId(llvm::raw_ostream& os,
 auto Mangler::GetFingerprintIfPrivate(SemIR::InstId decl_id) -> std::string {
   RawStringOstream os;
   auto [file, canonical_id] = GetCanonicalFileAndInstId(&sem_ir(), decl_id);
-  auto [name_id, parent_scope_id] =
-      file->name_scopes().GetDeclNameAndParent(canonical_id);
+  auto name_id = SemIR::NameId::None;
+  auto parent_scope_id = SemIR::NameScopeId::None;
+  if (file->insts().Is<SemIR::VarPattern>(canonical_id)) {
+    const auto& entity_name = file->entity_names().Get(
+        SemIR::GetFirstBindingNameFromPatternId(*file, canonical_id));
+    name_id = entity_name.name_id;
+    parent_scope_id = entity_name.parent_scope_id;
+  } else {
+    std::tie(name_id, parent_scope_id) =
+        file->name_scopes().GetDeclNameAndParent(canonical_id);
+  }
   if (file->name_scopes().IsPrivateToLibrary(name_id, parent_scope_id)) {
     MangleFingerprint(os, file, canonical_id);
   }
@@ -379,24 +398,20 @@ auto Mangler::MangleFingerprintIfPrivate(llvm::raw_ostream& os,
   }
 }
 
-auto Mangler::MangleGlobalVariable(SemIR::InstId var_storage_id)
-    -> std::string {
-  if (const auto* clang_decl = sem_ir().clang_decls().Lookup(
-          insts().GetAs<SemIR::VarStorage>(var_storage_id).pattern_id)) {
+auto Mangler::MangleGlobalVariable(SemIR::InstId pattern_id) -> std::string {
+  if (const auto* clang_decl = sem_ir().clang_decls().Lookup(pattern_id)) {
     CARBON_CHECK(!clang_decl->is_imported, "Mangling a C++ variable");
   }
 
   // Mangle the variable in the file that declares it, which knows whether it is
   // private.
-  auto [file, canonical_id] =
-      GetCanonicalFileAndInstId(&sem_ir(), var_storage_id);
+  auto [file, canonical_id] = GetCanonicalFileAndInstId(&sem_ir(), pattern_id);
   llvm::SaveAndRestore in_file(sem_ir_, file);
 
   // Use the name of the first binding in the variable as its mangled name.
-  auto pattern_id = insts().GetAs<SemIR::VarStorage>(canonical_id).pattern_id;
   auto var_name_id =
-      SemIR::GetFirstBindingNameFromPatternId(sem_ir(), pattern_id);
-  return MangleGlobalBinding(var_name_id, pattern_id);
+      SemIR::GetFirstBindingNameFromPatternId(sem_ir(), canonical_id);
+  return MangleGlobalBinding(var_name_id, canonical_id);
 }
 
 auto Mangler::MangleGlobalBinding(SemIR::EntityNameId entity_name_id,

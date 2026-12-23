@@ -38,11 +38,11 @@ class Mangler {
   auto MangleWithPlatform(SemIR::FunctionId function_id,
                           SemIR::SpecificId specific_id) -> std::string;
 
-  // Produce a deterministically unique mangled name for the global variable
-  // with the given `VarStorage`, or an empty string if the variable doesn't
-  // bind any names, in which case it can't be referenced from another file and
-  // should be given internal linkage.
-  auto MangleGlobalVariable(SemIR::InstId var_storage_id) -> std::string;
+  // Produce a deterministically unique mangled name for the given global
+  // variable pattern, or an empty string if the variable doesn't bind any
+  // names, in which case it can't be referenced from another file and should be
+  // given internal linkage.
+  auto MangleGlobalVariable(SemIR::InstId pattern_id) -> std::string;
 
   // Produce a deterministically unique mangled name for the given global or
   // static binding, or an empty string if the binding doesn't have an
@@ -59,7 +59,8 @@ class Mangler {
   // Returns a fingerprint of the declaration `decl_id` if the entity that it
   // declares is private to its library, or an empty string otherwise. It tells
   // the entity from those of the same name that are private to other libraries,
-  // and is the same in every file that reaches the entity.
+  // and is the same in every file that reaches the entity. The declaration of a
+  // variable is its pattern.
   auto GetFingerprintIfPrivate(SemIR::InstId decl_id) -> std::string;
 
  private:

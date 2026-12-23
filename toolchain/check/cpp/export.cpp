@@ -62,6 +62,30 @@ static auto GetClangDeclContextForScope(Context& context,
   return cast<clang::DeclContext>(decl);
 }
 
+// Adds an ABI tag to `clang_decl` if the entity that `decl_id` declares is
+// private to its library. Clang mangles the name of `clang_decl` into the names
+// of C++ templates and functions that use it, and another library can have an
+// entity of the same name.
+static auto AddAbiTagIfPrivate(Context& context, SemIR::InstId decl_id,
+                               clang::NamedDecl* clang_decl) -> void {
+  if (clang_decl->getDeclContext()->isRecord()) {
+    // The name of a member contains the class, which has the tag.
+    return;
+  }
+  // TODO: making the mangler is expensive, we should cache and reuse it.
+  SemIR::Mangler mangler(context.sem_ir(), context.total_ir_count(),
+                         context.mangle_string_fingerprint());
+  auto fingerprint = mangler.GetFingerprintIfPrivate(decl_id);
+  if (fingerprint.empty()) {
+    return;
+  }
+  // A tag is an identifier, so it can't start with a digit.
+  std::string tag_name = "private" + fingerprint;
+  llvm::StringRef tag = tag_name;
+  clang_decl->addAttr(clang::AbiTagAttr::CreateImplicit(context.ast_context(),
+                                                        &tag, /*TagsSize=*/1));
+}
+
 // Exports a Carbon class into C++ as a class in the given `decl_context`.
 //
 // This does not check for an existing export of the class, nor does it add
@@ -101,18 +125,7 @@ static auto ExportClassToCppInDeclContext(Context& context,
     record_decl->setAccess(clang::AS_public);
   }
 
-  // Clang mangles the name of the class into the names of C++ entities that use
-  // it. If the class is private, another library can have one of the same name.
-  // TODO: making the mangler is expensive, we should cache and reuse it.
-  SemIR::Mangler mangler(context.sem_ir(), context.total_ir_count(),
-                         context.mangle_string_fingerprint());
-  auto fingerprint =
-      mangler.GetFingerprintIfPrivate(class_info.first_decl_id());
-  if (!fingerprint.empty()) {
-    llvm::StringRef tag = fingerprint;
-    record_decl->addAttr(clang::AbiTagAttr::CreateImplicit(
-        context.ast_context(), &tag, /*TagsSize=*/1));
-  }
+  AddAbiTagIfPrivate(context, class_info.first_decl_id(), record_decl);
 
   decl_context->addHiddenDecl(record_decl);
   record_decl->setHasExternalLexicalStorage();
@@ -1720,6 +1733,8 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
       clang::AlwaysInlineAttr::CreateImplicit(ast_context));
   thunk_function_decl->addAttr(
       clang::InternalLinkageAttr::CreateImplicit(ast_context));
+  AddAbiTagIfPrivate(context, target.function.first_decl_id(),
+                     thunk_function_decl);
 
   return thunk_function_decl;
 }
@@ -2235,6 +2250,8 @@ static auto ExportGenericFunctionToCpp(Context& context, SemIR::LocId loc_id,
     return nullptr;
   }
 
+  AddAbiTagIfPrivate(context, callee.function.first_decl_id(), function_decl);
+
   auto* template_decl = clang::FunctionTemplateDecl::Create(
       context.ast_context(), callee.decl_context, clang_loc,
       function_decl->getDeclName(), template_param_list, function_decl);
@@ -2606,10 +2623,10 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
   // functions?
   SemIR::Mangler m(context.sem_ir(), context.total_ir_count(),
                    context.mangle_string_fingerprint());
-  std::string mangled_name = m.MangleGlobalVariable(
-      context.constant_values().GetConstantInstId(inst_id));
+  std::string mangled_name = m.MangleGlobalVariable(var_storage.pattern_id);
   var_decl->addAttr(
       clang::AsmLabelAttr::Create(context.ast_context(), mangled_name));
+  AddAbiTagIfPrivate(context, var_storage.pattern_id, var_decl);
 
   return var_decl;
 }
@@ -2976,8 +2993,10 @@ static auto TryGetInterfaceConcept(Context& context,
   auto* constraint =
       MakeInterfaceConstraint(context, decl_id, decl_context, identifier,
                               GetConceptParamType(context, params), clang_loc);
-  return CreateConcept(context, decl_id, decl_context, identifier, params,
-                       constraint);
+  auto* concept_decl = CreateConcept(context, decl_id, decl_context, identifier,
+                                     params, constraint);
+  AddAbiTagIfPrivate(context, decl_id, concept_decl);
+  return concept_decl;
 }
 
 // Returns the concept already created for `decl_id`, if any.
@@ -3119,8 +3138,9 @@ static auto TryGetConstraintConcept(Context& context,
     if (!constraint_expr) {
       return nullptr;
     }
-    CreateConcept(context, decl_id, decl_context, identifier, params,
-                  constraint_expr);
+    auto* concept_decl = CreateConcept(context, decl_id, decl_context,
+                                       identifier, params, constraint_expr);
+    AddAbiTagIfPrivate(context, decl_id, concept_decl);
   }
   return LookupConcept(
       context, context.named_constraints().Get(root_id).first_decl_id());

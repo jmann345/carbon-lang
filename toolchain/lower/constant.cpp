@@ -91,10 +91,9 @@ class ConstantContext {
     return file_context_->GetTypeAsValue();
   }
 
-  // Returns a lowered declaration of the global variable whose `VarStorage` we
-  // are currently lowering.
-  auto BuildGlobalVariableDecl() -> llvm::Constant* {
-    return file_context_->BuildGlobalVariableDecl(current_constant_inst_id_);
+  // Returns a lowered global variable declaration.
+  auto BuildGlobalVariableDecl(SemIR::VarStorage inst) -> llvm::Constant* {
+    return file_context_->BuildGlobalVariableDecl(inst);
   }
 
   // Sets the InstId of the constant we're currently lowering. This is used to
@@ -486,7 +485,7 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::VarStorage inst)
     return nullptr;
   }
   // Create the corresponding global variable declaration.
-  return context.BuildGlobalVariableDecl();
+  return context.BuildGlobalVariableDecl(inst);
 }
 
 // Tries to emit an LLVM constant value for this constant instruction. Centrally

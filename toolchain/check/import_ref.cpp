@@ -5533,16 +5533,19 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::VarStorage inst,
                                 SemIR::InstId import_inst_id) -> ResolveResult {
   auto type_const_id = GetLocalConstantId(resolver, inst.type_id);
-  auto pattern_id = GetLocalConstantInstId(resolver, inst.pattern_id);
+  auto pattern = GetLocalImportRefInfo(resolver, inst.pattern_id);
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
 
+  // The pattern identifies the variable. Its constant value doesn't: private
+  // variables of two libraries can have the same name and type. So refer to the
+  // pattern itself.
   return ResolveResult::Unique<SemIR::VarStorage>(
       resolver, import_inst_id,
       {.type_id =
            resolver.local_types().GetTypeIdForTypeConstantId(type_const_id),
-       .pattern_id = pattern_id});
+       .pattern_id = AddLoadedImportRef(resolver, pattern)});
 }
 
 // Tries to resolve the InstId, returning a canonical constant when ready, or
@@ -5950,6 +5953,12 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::VarStorage inst): {
+      if (constant_inst_id != inst_id) {
+        // This instruction is unique for the variable. Resolve it itself, so
+        // that each way to name the variable gives the same constant.
+        return ResolveResult::RetryOrDone(
+            resolver, GetLocalConstantId(resolver, constant_inst_id));
+      }
       return TryResolveTypedInst(resolver, inst, constant_inst_id);
     }
     case CARBON_KIND(SemIR::VtableDecl inst): {

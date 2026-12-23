@@ -69,8 +69,10 @@ var a_ptr: const C* = a_ptr_ref;
 // CHECK:STDOUT:   %Main.a_ptr_ref: ref %ptr.77f = import_ref Main//implicit, a_ptr_ref, loaded [concrete = %a_ptr_ref.var]
 // CHECK:STDOUT:   %Main.import_ref.cb3: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.00a) = import_ref Main//implicit, inst{{[0-9A-F]+}} [indirect], loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.229)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.39f = impl_witness_table (%Main.import_ref.cb3), @ptr.as.Copy.impl [concrete]
-// CHECK:STDOUT:   %a_ref.var: ref %const.13f = var_storage constants.%a_ref.var_patt [concrete]
-// CHECK:STDOUT:   %a_ptr_ref.var: ref %ptr.77f = var_storage constants.%a_ptr_ref.var_patt [concrete]
+// CHECK:STDOUT:   %Main.import_ref.218: %pattern_type.1e4 = import_ref Main//implicit, loc7_1, loaded [concrete = constants.%a_ref.var_patt]
+// CHECK:STDOUT:   %a_ref.var: ref %const.13f = var_storage %Main.import_ref.218 [concrete]
+// CHECK:STDOUT:   %Main.import_ref.500: %pattern_type.7d2 = import_ref Main//implicit, loc8_1, loaded [concrete = constants.%a_ptr_ref.var_patt]
+// CHECK:STDOUT:   %a_ptr_ref.var: ref %ptr.77f = var_storage %Main.import_ref.500 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {

@@ -859,14 +859,13 @@ struct Worklist {
       // value is not a part of the identity of the instruction.
       if (auto impl_witness_table = inst.TryAs<SemIR::ImplWitnessTable>()) {
         Add(impl_witness_table->impl_id);
-      } else if (inst.Is<SemIR::VarStorage>()) {
+      } else if (auto var_storage = inst.TryAs<SemIR::VarStorage>();
+                 var_storage && var_storage->pattern_id.has_value()) {
         // Use the pattern in the file that declares the variable, which knows
         // whether its name is private.
-        auto [file, canonical_id] =
-            GetCanonicalFileAndInstId(next_sem_ir, next_inst_id);
-        AddInFile(
-            file,
-            file->insts().GetAs<SemIR::VarStorage>(canonical_id).pattern_id);
+        auto [file, pattern_id] =
+            GetCanonicalFileAndInstId(next_sem_ir, var_storage->pattern_id);
+        AddInFile(file, pattern_id);
       } else {
         AddWithKind(inst.arg0_and_kind());
         AddWithKind(inst.arg1_and_kind());

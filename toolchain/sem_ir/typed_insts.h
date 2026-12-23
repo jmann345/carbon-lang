@@ -218,7 +218,8 @@ struct AsCompatible {
 
 // Consumes the initializer `rhs_id`, and uses it to performs a source-level
 // initialization or assignment of `lhs_id`. If `rhs_id` has a storage argument,
-// it is required to already be `lhs_id`.
+// it is required to already be `lhs_id`. In an assignment, `lhs_id` can be an
+// `AssignStorage`, and then a `FinishAssign` completes the assignment.
 struct Assign {
   // TODO: Make Parse::NodeId more specific.
   static constexpr auto Kind = InstKind::Assign.Define<Parse::NodeId>(
@@ -245,6 +246,26 @@ struct AssignAction {
   MetaInstId lhs_id;
   // The right operand.
   MetaInstId rhs_id;
+};
+
+// The storage that the right operand of a simple assignment to `lhs_id`
+// initializes, for a type whose initializing representation might be in-place.
+// The evaluation of the right operand can read `lhs_id`, so this is temporary
+// storage, and `FinishAssign` then moves the object to `lhs_id`.
+//
+// It is `lhs_id` itself if the initializing representation turns out not to be
+// in-place, because the initializer is then stored after its evaluation, and
+// for a type with `ObjectLayout::has_nontrivial_move`.
+// TODO: Use temporary storage for the latter too, once such an object can be
+// moved. Until then, the right operand must not read `lhs_id`.
+struct AssignStorage {
+  static constexpr auto Kind = InstKind::AssignStorage.Define<Parse::NodeId>(
+      {.ir_name = "assign_storage",
+       .expr_category = ExprCategory::EphemeralRef,
+       .constant_kind = InstConstantKind::Never});
+
+  TypeId type_id;
+  InstId lhs_id;
 };
 
 // An associated constant declaration in an interface, such as `let T: type;`.
@@ -958,6 +979,18 @@ struct FieldDecl {
   TypeId type_id;
   FieldId field_id;
   ExprRegionId type_region_id;
+};
+
+// Completes a simple assignment to `lhs_id` by moving the object in
+// `storage_id`, which is an `AssignStorage` for `lhs_id`, to `lhs_id`. The move
+// ends its lifetime in `storage_id`, so it is not destroyed there.
+struct FinishAssign {
+  static constexpr auto Kind = InstKind::FinishAssign.Define<Parse::NodeId>(
+      {.ir_name = "finish_assign", .constant_kind = InstConstantKind::Never});
+
+  // Assignments are statements, and so have no type.
+  InstId lhs_id;
+  InstId storage_id;
 };
 
 // The float literal type.

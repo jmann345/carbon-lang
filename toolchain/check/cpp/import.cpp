@@ -3231,6 +3231,26 @@ auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
   return record_def && record_def->isAggregate();
 }
 
+auto AddImportedCppRecordLayout(Context& context,
+                                const SemIR::Class& class_info,
+                                SemIR::ObjectLayout& layout) -> void {
+  auto* record_decl = GetImportedCppRecordDecl(context, class_info);
+  auto* record_def = record_decl ? record_decl->getDefinition() : nullptr;
+  if (!record_def || record_def->isInvalidDecl()) {
+    return;
+  }
+  layout.has_nontrivial_move = !record_def->canPassInRegisters();
+  if (record_def->isEmpty()) {
+    // An empty base class can have the address of another subobject.
+    layout.tail_padding = layout.size;
+    return;
+  }
+  const auto& clang_layout =
+      context.ast_context().getASTRecordLayout(record_def);
+  layout.tail_padding = SemIR::ObjectSize::Bytes(
+      (clang_layout.getSize() - clang_layout.getDataSize()).getQuantity());
+}
+
 auto IsImportedCppRecord(Context& context, SemIR::TypeId type_id) -> bool {
   return GetImportedCppRecordDecl(context, type_id) != nullptr;
 }

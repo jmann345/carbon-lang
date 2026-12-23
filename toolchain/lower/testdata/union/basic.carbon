@@ -240,9 +240,12 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: define i32 @_CCopy.Main(ptr %v) #0 !dbg !38 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %w.var = alloca [4 x i8], align 4, !dbg !43
+// CHECK:STDOUT:   %.loc10.assign.temp = alloca [4 x i8], align 4, !dbg !46
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %w.var), !dbg !43
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %w.var, ptr align 4 %v, i64 4, i1 false), !dbg !44
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %w.var, ptr align 4 %v, i64 4, i1 false), !dbg !47
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc10.assign.temp), !dbg !46
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc10.assign.temp, ptr align 4 %v, i64 4, i1 false), !dbg !47
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %w.var, ptr align 4 %.loc10.assign.temp, i64 4, i1 false), !dbg !46
 // CHECK:STDOUT:   %.loc11_11.1.word = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !48
 // CHECK:STDOUT:   %.loc11_11.2 = load i32, ptr %.loc11_11.1.word, align 4, !dbg !48
 // CHECK:STDOUT:   ret i32 %.loc11_11.2, !dbg !49
@@ -255,7 +258,8 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -275,6 +279,7 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: !39 = !DILocalVariable(arg: 1, scope: !38, type: !35)
 // CHECK:STDOUT: !43 = !DILocation(line: 9, column: 3, scope: !38)
 // CHECK:STDOUT: !44 = !DILocation(line: 9, column: 23, scope: !38)
+// CHECK:STDOUT: !46 = !DILocation(line: 10, column: 3, scope: !38)
 // CHECK:STDOUT: !47 = !DILocation(line: 10, column: 7, scope: !38)
 // CHECK:STDOUT: !48 = !DILocation(line: 11, column: 10, scope: !38)
 // CHECK:STDOUT: !49 = !DILocation(line: 11, column: 3, scope: !38)

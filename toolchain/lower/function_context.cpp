@@ -609,8 +609,12 @@ auto FunctionContext::GetValueAggregateElementTypes(TypeInFile type)
     return std::nullopt;
   }
   const auto& file = *type.file;
-  auto type_inst =
-      file.types().GetAsInst(file.types().GetObjectRepr(type.type_id));
+  auto object_type_id = file.types().GetObjectRepr(type.type_id);
+  while (file.types().Is<SemIR::ClassType>(object_type_id)) {
+    // The type is a generic adapter for a class, which is an adapter as well.
+    object_type_id = file.types().GetObjectRepr(object_type_id);
+  }
+  auto type_inst = file.types().GetAsInst(object_type_id);
   llvm::SmallVector<TypeInFile> element_types;
   if (auto tuple_type = type_inst.TryAs<SemIR::TupleType>()) {
     for (auto element_type_id : file.types().GetBlockAsTypeIds(

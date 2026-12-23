@@ -190,6 +190,13 @@ auto AddIdentifierName(Context& context, llvm::StringRef name) -> SemIR::NameId;
 auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
     -> bool;
 
+// If `class_info` is a class, struct or union imported from C++, adds to its
+// `layout` what only C++ knows: its tail padding, and whether copying the bytes
+// of an object moves it, which C++ decides when it passes one in registers.
+auto AddImportedCppRecordLayout(Context& context,
+                                const SemIR::Class& class_info,
+                                SemIR::ObjectLayout& layout) -> void;
+
 // Returns whether `type_id` is a class, struct or union imported from C++.
 // Returns false for an imported C++ enum, which is also a class in a C++
 // scope, and for a Carbon class that adapts or extends a C++ class.

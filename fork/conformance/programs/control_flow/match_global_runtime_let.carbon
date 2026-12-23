@@ -11,8 +11,8 @@
 // The W-069 single-file runtime arbiter (fork/w069/plan.md §4 W69b): file-
 // scope `let`s bound to RUNTIME values — one of a generic-choice specific,
 // one scalar — are consumed across functions at runtime, arbitrating the
-// whole promotion chain (backing global + `__global_init` store/memcpy
-// ordering + readback) with observable output. Expectations derive from
+// whole promotion chain (backing global + `__global_init` ordering +
+// readback) with observable output. Expectations derive from
 // seed arithmetic (RuntimeSeed(x) = x + 20), independent of the binding
 // chain under test: the payload seeds from RuntimeSeed(1) = 21 and the
 // scalar from RuntimeSeed(2) = 22. A zeroinit read (ctor never ran, or a
@@ -29,8 +29,8 @@ choice Box(T: type) {
 
 fn RuntimeSeed(x: i32) -> i32 { return x + 20; }
 
-// Choice-typed runtime `let`: promoted to an object-representation global
-// filled by a ctor memcpy (the W69b pointer-value-rep arm).
+// Choice-typed runtime `let`: a global holds the address of the object, which
+// `__global_init` initializes.
 let boxed: Box(i32) = Box(i32).Full(RuntimeSeed(1));
 
 // Scalar runtime `let`: promoted to a store/load global (the W69a arm).
@@ -42,7 +42,7 @@ fn ReadBias() -> i32 { return bias; }
 
 fn Run() -> i32 {
   // The payload readback: matching directly on the file-scope binding makes
-  // the promoted global's address the scrutinee value.
+  // the address that its global holds the scrutinee value.
   match (boxed) {
     case .Full(value: i32) => { Core.Print(value); }
     case .Empty => { return 1; }

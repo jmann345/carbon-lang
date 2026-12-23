@@ -32,7 +32,7 @@ fn Reset(ref c: Counter) {
 // CHECK:STDOUT: ; ModuleID = 'overloaded_assign.carbon'
 // CHECK:STDOUT: source_filename = "overloaded_assign.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Counter.val.loc28_5 = internal constant { i32 } zeroinitializer
+// CHECK:STDOUT: @Counter.val.loc28_5.2 = internal constant { i32 } zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @"_COp.Counter.Main:AssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %other) #0 !dbg !12 {
@@ -52,13 +52,22 @@ fn Reset(ref c: Counter) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CReset.Main(ptr %c) #0 !dbg !30 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc28_14.3.n = getelementptr inbounds nuw i8, ptr %c, i64 0, !dbg !34
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %c, ptr align 4 @Counter.val.loc28_5, i64 4, i1 false), !dbg !33
+// CHECK:STDOUT:   %.loc28_5.1.assign.temp = alloca { i32 }, align 4, !dbg !33
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc28_5.1.assign.temp), !dbg !33
+// CHECK:STDOUT:   %.loc28_14.3.n = getelementptr inbounds nuw i8, ptr %.loc28_5.1.assign.temp, i64 0, !dbg !34
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc28_5.1.assign.temp, ptr align 4 @Counter.val.loc28_5.2, i64 4, i1 false), !dbg !33
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %c, ptr align 4 %.loc28_5.1.assign.temp, i64 4, i1 false), !dbg !33
 // CHECK:STDOUT:   ret void, !dbg !35
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }

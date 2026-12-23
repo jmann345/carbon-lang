@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: RUN-FAIL the class in a tuple or struct that a `let` at file scope names is garbage, or reading it crashes
 // EXPECT-EXIT: 0
 //
 // A `let` at file scope names a value for the whole run of the program, also one

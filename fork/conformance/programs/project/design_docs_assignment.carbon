@@ -53,9 +53,8 @@ fn Run() -> i32 {
     case .Red => { Core.Print(0); }
     case .Green => { Core.Print(1); }
   }
-  // To exchange elements, copy the old value first.
-  var old: (i32, i32) = t;
-  t = (old.1, old.0);
+  // The right-hand side reads the old value, so this exchanges the elements.
+  t = (t.1, t.0);
   Core.Print(t.0);
   return 0;
 }

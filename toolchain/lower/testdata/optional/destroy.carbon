@@ -161,8 +161,11 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.26d1d7aad5a917e2"(ptr sret(<{ { i32 }, i1 }>) %return, ptr %self) #0 !dbg !106 {
+// CHECK:STDOUT:   %assign.temp = alloca { i32 }, align 4, !dbg !115
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !115
-// CHECK:STDOUT:   call void @"_COp.Tracked.Main:Copy.Core"(ptr %value, ptr %self), !dbg !116
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %assign.temp), !dbg !115
+// CHECK:STDOUT:   call void @"_COp.Tracked.Main:Copy.Core"(ptr %assign.temp, ptr %self), !dbg !116
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %value, ptr align 4 %assign.temp, i64 4, i1 false), !dbg !115
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !117
 // CHECK:STDOUT:   store i8 1, ptr %has_value, align 1, !dbg !117
 // CHECK:STDOUT:   ret void, !dbg !118
@@ -195,6 +198,9 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT:   ret ptr %2, !dbg !142
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.18cf3a99077fc258(ptr %t) #0 !dbg !144 {
 // CHECK:STDOUT:   call void @"_COp.Tracked.Main:DestroyImpl.Core"(ptr %t), !dbg !147
@@ -207,7 +213,7 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 2, 1 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.452953026d052ee3, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

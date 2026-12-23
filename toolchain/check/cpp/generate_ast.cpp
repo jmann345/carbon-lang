@@ -213,6 +213,11 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
     return AddImportIRInst(context_->sem_ir(), clang_source_loc);
   }
 
+  // Completes the definition of an exported class after its members have been
+  // added. As for a class that Clang parsed, this declares the implicit members
+  // that need overload resolution, and determines how C++ passes the class.
+  auto FinishClassDefinition(clang::CXXRecordDecl* class_decl) -> void;
+
   // For LLVM RTTI.
   static char id;
 
@@ -445,7 +450,10 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   auto* primary_context = decl_context->getPrimaryContext();
   if (auto* lookup_map = primary_context->getLookupPtr()) {
     if (auto it = lookup_map->find(decl_name);
-        it != lookup_map->end() && !it->second.isNull()) {
+        it != lookup_map->end() && !it->second.isNull() &&
+        // The implicit members that Clang declared are not an export.
+        !llvm::all_of(it->second.getLookupResult(),
+                      [](auto* decl) { return decl->isImplicit(); })) {
       // We already exported declarations for this name, and may have been
       // asked again after `completeVisibleDeclsMap` re-enabled external
       // visible storage. Mark external lookup complete without re-exporting.
@@ -593,6 +601,12 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
         mapped_decl = nullptr;
       }
       if (mapped_decl) {
+        // C++ declares no implicit copy or move constructor for a class that
+        // has a copy constructor.
+        if (auto* ctor = dyn_cast<clang::CXXConstructorDecl>(mapped_decl);
+            ctor && ctor->isCopyConstructor()) {
+          primary_context->getLookupPtr()->erase(decl_name);
+        }
         SetExternalVisibleDeclsForName(decl_context, decl_name, {mapped_decl});
         return true;
       } else {
@@ -649,6 +663,41 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
       return true;
     }
   }
+}
+
+auto CarbonExternalASTSource::FinishClassDefinition(
+    clang::CXXRecordDecl* class_decl) -> void {
+  auto& sema = context_->clang_sema();
+  auto& ast_context = context_->ast_context();
+
+  // Whether a class is abstract can depend on its destructor, which overrides
+  // the one of its base.
+  if (class_decl->needsImplicitDestructor() && class_decl->isDynamicClass()) {
+    sema.DeclareImplicitDestructor(class_decl);
+  }
+  class_decl->completeDefinition();
+
+  // The functions below look up names in the class. Until they are done, only
+  // the members that are declared now are found: exporting another one can
+  // fail, and an `impl` of an operator can still follow the class. This first
+  // call creates the lookup table, which the implicit members are added to.
+  SetNoExternalVisibleDeclsForName(
+      class_decl, ast_context.DeclarationNames.getCXXConstructorName(
+                      ast_context.getCanonicalTagType(class_decl)));
+  class_decl->setHasExternalVisibleStorage(false);
+
+  // Clang calls this just before it completes a class. Here the class has to be
+  // complete first: this looks up the constructors of the classes of its
+  // fields, which exports Carbon functions whose bodies can use the class.
+  sema.AddImplicitlyDeclaredMembersToClass(class_decl);
+  {
+    // This determines how C++ passes the class. Its diagnostics are advice
+    // about how to write a class in C++.
+    clang::Sema::TentativeAnalysisScope suppress_diagnostics(sema);
+    sema.CheckCompletedCXXClass(/*S=*/nullptr, class_decl);
+  }
+
+  class_decl->setHasExternalVisibleStorage(true);
 }
 
 auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
@@ -814,7 +863,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
            .method_decl = method_decl});
     }
   }
-  class_decl->completeDefinition();
+  FinishClassDefinition(class_decl);
 
   // Carbon calls a virtual function through the slot Carbon numbered, and C++
   // through the slot Clang numbered, so the two must agree. Computing Clang's

@@ -454,6 +454,11 @@ auto FindStorageArgForInitializerInSpecific(const File& sem_ir, InstId init_id,
       case CARBON_KIND(ErrorInst _): {
         return {ir, InstId::None};
       }
+      case CARBON_KIND(NameRef _): {
+        // An alias, whose name refers to its constant value and does not
+        // initialize anything.
+        return {ir, InstId::None};
+      }
       default:
         CARBON_FATAL("Initialization from unexpected inst {0}", init_untyped);
     }

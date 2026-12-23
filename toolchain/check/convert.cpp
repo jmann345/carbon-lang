@@ -75,9 +75,10 @@ static auto ResolveStorageArg(Context& context, SemIR::InstId storage_arg_id)
       return storage_arg_id;
     }
     auto specific = context.delayed_action_specific();
-    auto [_, const_id] = SemIR::GetConstantValueInSpecific(
+    auto [const_ir, const_id] = SemIR::GetConstantValueInSpecific(
         sem_ir, specific.specific_id, sem_ir, splice_inst->inst_id,
         specific.pack_index);
+    CARBON_CHECK(const_ir == &sem_ir, "Storage in another file");
     if (!const_id.is_concrete() || const_id == SemIR::ErrorInst::ConstantId) {
       return storage_arg_id;
     }
@@ -141,9 +142,19 @@ static auto VisitAllTemporaryStorageArgs(
   // In an action, the elements of a literal in the template's body are
   // interpreted in the specific.
   auto specific_id = context.delayed_action_specific().specific_id;
-  llvm::SmallVector<SemIR::InstId> worklist = {outer_init_id};
+  // The expressions to walk, and the splices to visit after the expressions
+  // that follow them in the list.
+  struct WorkItem {
+    SemIR::InstId inst_id;
+    bool is_splice = false;
+  };
+  llvm::SmallVector<WorkItem> worklist = {{.inst_id = outer_init_id}};
   while (!worklist.empty()) {
-    auto init_id = worklist.pop_back_val();
+    auto [init_id, is_splice] = worklist.pop_back_val();
+    if (is_splice) {
+      visit(init_id);
+      continue;
+    }
 
     // For a tuple or struct literal, visit its elements. In a specific, an
     // action refers to a literal of the template's body through a
@@ -157,8 +168,10 @@ static auto VisitAllTemporaryStorageArgs(
             context.insts().TryGetAsIfValid<SemIR::AnyCompoundLiteral>(
                 literal_id)) {
       // Reverse the elements so we pop them in order.
-      llvm::append_range(worklist, llvm::reverse(context.inst_blocks().Get(
-                                       compound_lit_inst->elements_id)));
+      for (auto element_id : llvm::reverse(
+               context.inst_blocks().Get(compound_lit_inst->elements_id))) {
+        worklist.push_back({.inst_id = element_id});
+      }
       continue;
     }
 
@@ -169,13 +182,13 @@ static auto VisitAllTemporaryStorageArgs(
       auto splice_id = ResolveStorageArg(context, init_id);
       if (auto splice =
               context.insts().TryGetAs<SemIR::SpliceInst>(splice_id)) {
+        worklist.push_back({.inst_id = splice_id, .is_splice = true});
         // The result of a conversion can be the source, which is evaluated
         // before the splice.
         if (auto conversion = context.insts().TryGetAs<SemIR::ConvertAction>(
                 splice->inst_id)) {
-          VisitAllTemporaryStorageArgs(context, conversion->inst_id, visit);
+          worklist.push_back({.inst_id = conversion->inst_id});
         }
-        visit(splice_id);
       }
       continue;
     }
@@ -188,10 +201,11 @@ static auto VisitAllTemporaryStorageArgs(
 
     // For anything else, check for a storage argument, skipping storage that
     // has already been populated.
-    auto storage_arg_id = SemIR::FindStorageArgForInitializerInSpecific(
-                              sem_ir, init_id, sem_ir, specific_id)
-                              .second;
+    auto [storage_ir, storage_arg_id] =
+        SemIR::FindStorageArgForInitializerInSpecific(sem_ir, init_id, sem_ir,
+                                                      specific_id);
     if (storage_arg_id.has_value()) {
+      CARBON_CHECK(storage_ir == &sem_ir, "Storage in another file");
       storage_arg_id = ResolveStorageArg(context, storage_arg_id);
       if (context.insts().IsOneOf<SemIR::TemporaryStorage, SemIR::SpliceInst>(
               storage_arg_id)) {

@@ -731,3 +731,19 @@ deliberations are archived in git history at commit `cb7821735`.
     has no row for a non-template named constraint; this is that row.
 -   Prune when upstream exports named constraints to C++: adopt upstream's
     form.
+
+### F-046: Order of destruction of temporaries (2026-12-23)
+
+-   Shipping default: the temporaries that the elements of an initializer were
+    converted from are destroyed as C++ destroys them, relative to the object
+    that is initialized. A `var` parameter and the cursor of a `for` are
+    destroyed before them. A local `var` is destroyed after them
+    (`PendingBlock::AddPendingCleanups` in `toolchain/check/pending_block.h`,
+    PR 205; pinned by `types/class_destroy_order_diff`).
+-   Not decided here: when temporaries die. The toolchain destroys those of a
+    declaration at the end of its scope, and C++ at the end of the declaration.
+-   Upstream leaves this open: `docs/design/values.md` at `428a0800c` has the
+    open question "The lifetimes of temporaries is not yet specified." Its
+    `PendingBlock` registers a `var` parameter with its storage, so only the
+    temporaries of the first element outlive the parameter.
+-   Prune when upstream specifies the lifetime of temporaries: adopt it.

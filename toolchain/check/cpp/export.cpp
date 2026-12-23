@@ -2294,21 +2294,6 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
   return ExportNonGenericFunctionToCpp(context, loc_id, *target);
 }
 
-// Returns the C++ declaration already exported for `function` in the specific
-// `scope_specific_id` of its scope, or null.
-static auto LookupExportedFunctionDecl(Context& context,
-                                       const SemIR::Function& function,
-                                       SemIR::SpecificId scope_specific_id)
-    -> clang::NamedDecl* {
-  if (auto clang_decl_id = context.clang_decls().LookupId(
-          function.first_decl_id(), scope_specific_id);
-      clang_decl_id.has_value()) {
-    return llvm::cast<clang::NamedDecl>(
-        context.clang_decls().Get(clang_decl_id).decl());
-  }
-  return nullptr;
-}
-
 // Records `clang_function_decl`, the C++ declaration exported for `function` in
 // the specific `scope_specific_id` of its scope, against the function's first
 // declaration and that specific, so that a later lookup finds it.
@@ -2339,9 +2324,11 @@ auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
   Diagnostics::UntrapScope untrap(&context.emitter());
 
   SemIR::Function& function = context.functions().Get(function_id);
-  if (auto* exported =
-          LookupExportedFunctionDecl(context, function, scope_specific_id)) {
-    return exported;
+  if (auto clang_decl_id = context.clang_decls().LookupId(
+          function.first_decl_id(), scope_specific_id);
+      clang_decl_id.has_value()) {
+    return llvm::cast<clang::NamedDecl>(
+        context.clang_decls().Get(clang_decl_id).decl());
   }
 
   auto* named_decl =
@@ -2640,15 +2627,11 @@ static auto GetClassDefiningIR(Context& context, const SemIR::Class& class_info)
       .ir_id();
 }
 
-// Returns the function that the impl witness `witness_id` gives for the member
-// of `interface` at `index`, or `nullopt` if the witness is an error, the impl
-// is only declared so far, or the entry is not a function. A member that the
-// impl takes from the interface's `default fn` is skipped too: a thunk cannot
-// yet call it with its own specific.
-static auto TryGetImplMemberFunction(Context& context, SemIR::InstId witness_id,
-                                     const SemIR::Interface& interface,
-                                     SemIR::ElementIndex index)
-    -> std::optional<SemIR::FunctionType> {
+// Returns the table of the witness `witness_id`, or `nullopt` if it is not the
+// witness of an impl, such as an error or the witness of `Core.Copy` for a
+// class that has no impl of it.
+static auto TryGetImplWitnessTable(Context& context, SemIR::InstId witness_id)
+    -> std::optional<SemIR::ImplWitnessTable> {
   LoadImportRef(context, witness_id);
   // An imported impl's witness can be an error.
   auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
@@ -2657,19 +2640,20 @@ static auto TryGetImplMemberFunction(Context& context, SemIR::InstId witness_id,
     return std::nullopt;
   }
   LoadImportRef(context, witness->witness_table_id);
-  auto table = context.insts().GetAs<SemIR::ImplWitnessTable>(
+  return context.insts().GetAs<SemIR::ImplWitnessTable>(
       context.constant_values().GetConstantInstId(witness->witness_table_id));
-  // The elements are empty, or the entry a placeholder, while the impl is only
-  // declared, as `EvalConstantInst` for `ImplWitnessAccess` also checks.
-  auto elements = context.inst_blocks().Get(table.elements_id);
-  if (static_cast<size_t>(index.index) >= elements.size()) {
-    return std::nullopt;
-  }
-  auto entry_id = elements[index.index];
-  if (!entry_id.has_value() ||
-      entry_id == SemIR::InstId::ImplWitnessTablePlaceholder) {
-    return std::nullopt;
-  }
+}
+
+// Returns the function that the witness table `table` of a complete impl has
+// for the member of `interface` at `index`, or `nullopt` if the entry is not a
+// function. A member that the impl takes from the interface's `default fn` is
+// skipped too: a thunk cannot yet call it with its own specific.
+static auto TryGetImplMemberFunction(Context& context,
+                                     const SemIR::ImplWitnessTable& table,
+                                     const SemIR::Interface& interface,
+                                     SemIR::ElementIndex index)
+    -> std::optional<SemIR::FunctionType> {
+  auto entry_id = context.inst_blocks().Get(table.elements_id)[index.index];
   LoadImportRef(context, entry_id);
   auto fn_type = context.types().TryGetAs<SemIR::FunctionType>(
       context.insts()
@@ -2807,7 +2791,11 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     if (!assoc_entity) {
       continue;
     }
-    auto fn_type = TryGetImplMemberFunction(context, impl.witness_id, interface,
+    auto table = TryGetImplWitnessTable(context, impl.witness_id);
+    if (!table) {
+      continue;
+    }
+    auto fn_type = TryGetImplMemberFunction(context, *table, interface,
                                             assoc_entity->index);
     if (!fn_type) {
       continue;
@@ -3240,20 +3228,6 @@ static auto LookupClassImplWitness(Context& context,
   return witness_ids.size() == 1 ? witness_ids.front() : SemIR::InstId::None;
 }
 
-// Returns the impl that has the witness `witness_id`, or null if the witness is
-// not one of an impl, such as for `Core.Copy`.
-static auto TryGetWitnessImpl(Context& context, SemIR::InstId witness_id)
-    -> const SemIR::Impl* {
-  auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(witness_id);
-  if (!witness) {
-    return nullptr;
-  }
-  LoadImportRef(context, witness->witness_table_id);
-  auto table = context.insts().GetAs<SemIR::ImplWitnessTable>(
-      context.constant_values().GetConstantInstId(witness->witness_table_id));
-  return &context.impls().Get(table.impl_id);
-}
-
 // Returns whether the function `fn_type` that `impl` has for a member can be a
 // C++ member with the name `identifier`.
 static auto CanExportImplMember(Context& context, const SemIR::Impl& impl,
@@ -3295,16 +3269,11 @@ static auto DeclareUnsupportedImplMember(Context& context,
       ast_context.getTrivialTypeSourceInfo(type, clang_loc), clang::SC_None,
       /*UsesFPIntrin=*/false, /*isInline=*/true,
       clang::ConstexprSpecKind::Unspecified, clang_loc);
-  llvm::StringLiteral reason =
-      "Carbon calls a function of an `impl` that is not supported in C++";
   method_decl->setAccess(clang::AS_public);
   method_decl->setDeletedAsWritten(
-      true, clang::StringLiteral::Create(ast_context, reason,
-                                         clang::StringLiteralKind::Unevaluated,
-                                         /*Pascal=*/false,
-                                         ast_context.getStringLiteralArrayType(
-                                             ast_context.CharTy, reason.size()),
-                                         clang_loc));
+      true,
+      ast_context.getPredefinedStringLiteralFromCache(
+          "Carbon calls a function of an `impl` that is not supported in C++"));
   return method_decl;
 }
 
@@ -3329,34 +3298,30 @@ auto ExportExtendedImplMemberToCpp(Context& context,
     // not have, so C++ finds the base's.
     return std::nullopt;
   }
-  const auto* impl = TryGetWitnessImpl(context, witness_id);
-  if (impl && !impl->is_complete()) {
+  auto table = TryGetImplWitnessTable(context, witness_id);
+  if (table && !context.impls().Get(table->impl_id).is_complete()) {
     // The impl is only declared, so it has no functions yet.
     return std::nullopt;
   }
 
   // TODO: Support members of generic interfaces.
-  auto fn_type = assoc_type.interface_without_self_specific_id.has_value()
-                     ? std::nullopt
-                     : TryGetImplMemberFunction(
-                           context, witness_id,
-                           context.interfaces().Get(assoc_type.interface_id),
-                           assoc_entity.index);
-  if (!fn_type || !impl ||
-      !CanExportImplMember(context, *impl, *fn_type, identifier)) {
+  std::optional<SemIR::FunctionType> fn_type;
+  if (table && !assoc_type.interface_without_self_specific_id.has_value()) {
+    fn_type = TryGetImplMemberFunction(
+        context, *table, context.interfaces().Get(assoc_type.interface_id),
+        assoc_entity.index);
+  }
+  if (!fn_type ||
+      !CanExportImplMember(context, context.impls().Get(table->impl_id),
+                           *fn_type, identifier)) {
     if (record_decl->getNumBases() == 0) {
       return std::nullopt;
     }
     return DeclareUnsupportedImplMember(context, record_decl, identifier);
   }
 
-  const auto& function = context.functions().Get(fn_type->function_id);
-  if (auto* exported = LookupExportedFunctionDecl(
-          context, function, /*scope_specific_id=*/SemIR::SpecificId::None)) {
-    return exported;
-  }
-
   // Export the impl's function as a member of the class.
+  const auto& function = context.functions().Get(fn_type->function_id);
   FunctionInfo target(context, fn_type->function_id, SemIR::SpecificId::None,
                       /*scope_specific_id=*/SemIR::SpecificId::None, function,
                       record_decl, /*export_as_constructor=*/false);

@@ -296,6 +296,16 @@ auto FunctionContext::GetValue(SemIR::InstId inst_id, bool require_value)
     return result.value();
   }
 
+  if (llvm::is_contained(missing_return_slot_ids_, inst_id)) {
+    if (!missing_return_slot_) {
+      // Any block can use the slot, so its lifetime starts in the entry block.
+      llvm::IRBuilderBase::InsertPointGuard guard(builder());
+      builder().SetInsertPointPastAllocas(&llvm_function());
+      missing_return_slot_ = CreateAlloca(GetTypeIdOfInst(inst_id), "return");
+    }
+    return missing_return_slot_;
+  }
+
   if (auto result = file_context_->global_variables().Lookup(inst_id)) {
     return result.value();
   }
@@ -538,16 +548,18 @@ auto FunctionContext::CopyValue(TypeInFile type, SemIR::InstId source_id,
                                 SemIR::InstId dest_id) -> void {
   auto value_repr = GetValueRepr(type).repr;
   if (value_repr.aggregate_kind == SemIR::ValueRepr::ValueAggregate) {
-    // A constant is lowered to its value representation
-    // (`FileContext::GetConstant`), which for this type holds its elements'
-    // value representations, such as the address of the value of `(1, 2)` in
-    // the value of `((1, 2), 3)`, so it is neither the object representation
-    // nor its address, as the copies below assume. Any other source keeps
-    // them: for this type, an initializing expression that is not a constant
-    // produces the object representation by value (`InitRepr::ByCopy`).
-    bool is_constant = IsConstant(source_id);
-    AddIntToCurrentFingerprint(is_constant);
-    if (is_constant) {
+    // The value representation of this type holds its elements' value
+    // representations, such as the address of the value of `(1, 2)` in the
+    // value of `((1, 2), 3)`, so it is neither the object representation nor
+    // its address, as the copies below assume. The source has this value
+    // representation, unless it is an initializing expression that produces the
+    // object representation by value (`InitRepr::ByCopy`). A constant
+    // initializing expression is lowered to its value representation too
+    // (`FileContext::GetConstant`).
+    bool is_value = IsConstant(source_id) ||
+                    GetInitRepr(type).kind != SemIR::InitRepr::ByCopy;
+    AddIntToCurrentFingerprint(is_value);
+    if (is_value) {
       CopyValueReprToObject(type, GetValue(source_id), GetValue(dest_id));
       return;
     }

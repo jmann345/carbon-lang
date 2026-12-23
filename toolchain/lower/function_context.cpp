@@ -354,14 +354,17 @@ auto FunctionContext::GetValueServesConstantValueRep(SemIR::InstId inst_id)
   }
   // The remaining lookups route to `FileContext::GetConstant`, which returns
   // an address for constant reference expressions and for pointer value
-  // representations, and the constant's value representation otherwise.
+  // representations, and the constant's value representation otherwise. If the
+  // value representation holds those of the elements, its address is not that
+  // of an object.
   auto const_inst_id = const_ir->constant_values().GetInstId(const_id);
   if (SemIR::IsRefCategory(SemIR::GetExprCategory(*const_ir, const_inst_id))) {
     return false;
   }
   auto value_rep = SemIR::ValueRepr::ForType(
       *const_ir, const_ir->insts().Get(const_inst_id).type_id());
-  return value_rep.kind != SemIR::ValueRepr::Pointer;
+  return value_rep.kind != SemIR::ValueRepr::Pointer ||
+         value_rep.aggregate_kind == SemIR::ValueRepr::ValueAggregate;
 }
 
 auto FunctionContext::MakeSyntheticBlock() -> llvm::BasicBlock* {
@@ -599,6 +602,106 @@ auto FunctionContext::CopyObject(TypeInFile type, SemIR::InstId source_id,
   CopyObject(type, GetValue(source_id), GetValue(dest_id));
 }
 
+auto FunctionContext::GetValueAggregateElementTypes(TypeInFile type)
+    -> std::optional<llvm::SmallVector<TypeInFile>> {
+  if (GetValueRepr(type).repr.aggregate_kind !=
+      SemIR::ValueRepr::ValueAggregate) {
+    return std::nullopt;
+  }
+  const auto& file = *type.file;
+  auto [aggregate_type_id, _] =
+      file.types().GetTransitiveUnqualifiedAdaptedType(type.type_id);
+  auto type_inst = file.types().GetAsInst(aggregate_type_id);
+  llvm::SmallVector<TypeInFile> element_types;
+  if (auto tuple_type = type_inst.TryAs<SemIR::TupleType>()) {
+    for (auto element_type_id : file.types().GetBlockAsTypeIds(
+             file.inst_blocks().Get(tuple_type->type_elements_id))) {
+      element_types.push_back({.file = &file, .type_id = element_type_id});
+    }
+  } else if (auto struct_type = type_inst.TryAs<SemIR::StructType>()) {
+    for (auto field : file.struct_type_fields().Get(struct_type->fields_id)) {
+      element_types.push_back(
+          {.file = &file,
+           .type_id = file.types().GetTypeIdForTypeInstId(field.type_inst_id)});
+    }
+  } else {
+    return std::nullopt;
+  }
+  return element_types;
+}
+
+auto FunctionContext::AcquireValueAggregate(
+    TypeInFile type, llvm::SmallVector<TypeInFile> element_types,
+    llvm::Value* addr) -> llvm::Value* {
+  // An aggregate to acquire, and the storage for the struct of its elements'
+  // value representations. This is a worklist rather than recursion over the
+  // elements.
+  struct PendingAggregate {
+    TypeInFile type;
+    llvm::SmallVector<TypeInFile> element_types;
+    llvm::Value* object_addr;
+    TypeInFile storage_type;
+    llvm::Value* storage;
+  };
+  // Returns the type of the struct of the elements' value representations.
+  auto get_storage_type = [&](ValueReprInFile value_repr) -> TypeInFile {
+    return value_repr.repr.kind == SemIR::ValueRepr::Pointer
+               ? value_repr.type().GetPointeeType()
+               : value_repr.type();
+  };
+  auto value_repr = GetValueRepr(type);
+  auto storage_type = get_storage_type(value_repr);
+  auto* storage = CreateAlloca(storage_type, "value");
+  llvm::SmallVector<PendingAggregate> worklist = {
+      {.type = type,
+       .element_types = std::move(element_types),
+       .object_addr = addr,
+       .storage_type = storage_type,
+       .storage = storage}};
+  while (!worklist.empty()) {
+    auto aggregate = worklist.pop_back_val();
+    auto* llvm_storage_type = GetType(aggregate.storage_type);
+    auto* llvm_object_type =
+        GetType({.file = aggregate.type.file,
+                 .type_id = aggregate.type.file->types().GetObjectRepr(
+                     aggregate.type.type_id)});
+    for (auto [index, element_type] :
+         llvm::enumerate(aggregate.element_types)) {
+      auto element_repr = GetValueRepr(element_type);
+      if (element_repr.repr.kind == SemIR::ValueRepr::None) {
+        continue;
+      }
+      auto* element_addr = builder().CreateStructGEP(
+          llvm_object_type, aggregate.object_addr, index);
+      auto* element_storage = builder().CreateStructGEP(
+          llvm_storage_type, aggregate.storage, index);
+      if (auto nested_types = GetValueAggregateElementTypes(element_type)) {
+        auto element_storage_type = get_storage_type(element_repr);
+        if (element_repr.repr.kind == SemIR::ValueRepr::Pointer) {
+          // The value of the element is the address of its own struct.
+          auto* nested_storage = CreateAlloca(element_storage_type, "value");
+          StoreObject(element_repr.type(), nested_storage, element_storage);
+          element_storage = nested_storage;
+        }
+        worklist.push_back({.type = element_type,
+                            .element_types = *std::move(nested_types),
+                            .object_addr = element_addr,
+                            .storage_type = element_storage_type,
+                            .storage = element_storage});
+        continue;
+      }
+      // The value representation is the object representation or its address.
+      auto* element_value = element_repr.repr.kind == SemIR::ValueRepr::Copy
+                                ? LoadObject(element_type, element_addr)
+                                : element_addr;
+      StoreObject(element_repr.type(), element_value, element_storage);
+    }
+  }
+  return value_repr.repr.kind == SemIR::ValueRepr::Pointer
+             ? storage
+             : LoadObject(storage_type, storage);
+}
+
 auto FunctionContext::CopyValueReprToObject(TypeInFile type, llvm::Value* value,
                                             llvm::Value* dest_addr) -> void {
   // A worklist of copies rather than recursion over the elements.
@@ -612,27 +715,8 @@ auto FunctionContext::CopyValueReprToObject(TypeInFile type, llvm::Value* value,
   while (!worklist.empty()) {
     auto copy = worklist.pop_back_val();
     auto value_repr = GetValueRepr(copy.type);
-    llvm::SmallVector<SemIR::TypeId> element_type_ids;
-    bool elementwise = false;
-    if (value_repr.repr.aggregate_kind == SemIR::ValueRepr::ValueAggregate) {
-      const auto& file = *copy.type.file;
-      auto type_inst = file.types().GetAsInst(copy.type.type_id);
-      if (auto tuple_type = type_inst.TryAs<SemIR::TupleType>()) {
-        elementwise = true;
-        for (auto element_type_id : file.types().GetBlockAsTypeIds(
-                 file.inst_blocks().Get(tuple_type->type_elements_id))) {
-          element_type_ids.push_back(element_type_id);
-        }
-      } else if (auto struct_type = type_inst.TryAs<SemIR::StructType>()) {
-        elementwise = true;
-        for (auto field :
-             file.struct_type_fields().Get(struct_type->fields_id)) {
-          element_type_ids.push_back(
-              file.types().GetTypeIdForTypeInstId(field.type_inst_id));
-        }
-      }
-    }
-    if (!elementwise) {
+    auto element_types = GetValueAggregateElementTypes(copy.type);
+    if (!element_types) {
       // The value representation is the object representation or its
       // address.
       switch (value_repr.repr.kind) {
@@ -669,9 +753,7 @@ auto FunctionContext::CopyValueReprToObject(TypeInFile type, llvm::Value* value,
         {.file = copy.type.file,
          .type_id = copy.type.file->types().GetObjectRepr(copy.type.type_id)});
     llvm::SmallVector<PendingCopy> element_copies;
-    for (auto [index, element_type_id] : llvm::enumerate(element_type_ids)) {
-      TypeInFile element_type = {.file = copy.type.file,
-                                 .type_id = element_type_id};
+    for (auto [index, element_type] : llvm::enumerate(*element_types)) {
       auto element_value_repr = GetValueRepr(element_type);
       if (element_value_repr.repr.kind == SemIR::ValueRepr::None) {
         continue;

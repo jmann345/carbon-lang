@@ -33,6 +33,8 @@ var c: array(Core.Int(257), 5) = (1, 2, 3, 4, 5);
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'element_tail_padding.carbon'
 // CHECK:STDOUT: source_filename = "element_tail_padding.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CCheck.Main(ptr)
 // CHECK:STDOUT:
@@ -81,9 +83,11 @@ var c: array(Core.Int(257), 5) = (1, 2, 3, 4, 5);
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'constant_with_padding.carbon'
 // CHECK:STDOUT: source_filename = "constant_with_padding.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @_Cc.Main = global [5 x <{ i257, [28 x i8] }>] zeroinitializer
-// CHECK:STDOUT: @array.loc3_1 = internal constant [5 x <{ i257, [28 x i8] }>] [<{ i257, [28 x i8] }> <{ i257 1, [28 x i8] zeroinitializer }>, <{ i257, [28 x i8] }> <{ i257 2, [28 x i8] zeroinitializer }>, <{ i257, [28 x i8] }> <{ i257 3, [28 x i8] zeroinitializer }>, <{ i257, [28 x i8] }> <{ i257 4, [28 x i8] zeroinitializer }>, <{ i257, [28 x i8] }> <{ i257 5, [28 x i8] zeroinitializer }>]
+// CHECK:STDOUT: @_Cc.Main = global [5 x <{ i257, [16 x i8] }>] zeroinitializer
+// CHECK:STDOUT: @array.loc3_1 = internal constant [5 x <{ i257, [16 x i8] }>] [<{ i257, [16 x i8] }> <{ i257 1, [16 x i8] zeroinitializer }>, <{ i257, [16 x i8] }> <{ i257 2, [16 x i8] zeroinitializer }>, <{ i257, [16 x i8] }> <{ i257 3, [16 x i8] zeroinitializer }>, <{ i257, [16 x i8] }> <{ i257 4, [16 x i8] zeroinitializer }>, <{ i257, [16 x i8] }> <{ i257 5, [16 x i8] zeroinitializer }>]
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind

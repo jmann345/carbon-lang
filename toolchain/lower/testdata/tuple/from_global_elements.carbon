@@ -25,6 +25,8 @@ fn Run() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'from_global_elements.carbon'
 // CHECK:STDOUT: source_filename = "from_global_elements.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cpair.Main = global { i32, i32 } zeroinitializer
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]

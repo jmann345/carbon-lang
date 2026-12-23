@@ -27,7 +27,8 @@ auto CodeGen::EmitObject(llvm::raw_pwrite_stream& out) -> bool {
 
 auto CodeGen::EmitCode(llvm::raw_pwrite_stream& out,
                        llvm::CodeGenFileType file_type) -> bool {
-  module_->setDataLayout(target_machine_->createDataLayout());
+  CARBON_CHECK(module_->getDataLayout() == target_machine_->createDataLayout(),
+               "The module was lowered with another data layout");
 
   // Using the legacy PM to generate the assembly since the new PM
   // does not work with this yet.

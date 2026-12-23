@@ -39,6 +39,7 @@ Context::Context(
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs, bool want_debug_info,
     const Parse::GetTreeAndSubtreesStore* tree_and_subtrees_getters,
     clang::CodeGenerator* cpp_code_generator, llvm::StringRef module_name,
+    const llvm::Triple& target_triple, const llvm::DataLayout& data_layout,
     int total_ir_count, Lower::OptimizationLevel opt_level,
     bool mangle_string_fingerprint, llvm::raw_ostream* vlog_stream)
     : llvm_context_(llvm_context),
@@ -61,6 +62,14 @@ Context::Context(
       mangle_string_fingerprint_(mangle_string_fingerprint),
       file_contexts_(
           FileContextStore::MakeForOverwriteWithExplicitSize(total_ir_count_)) {
+  if (llvm_module_owner_) {
+    llvm_module_->setTargetTriple(target_triple);
+    llvm_module_->setDataLayout(data_layout);
+  }
+  CARBON_CHECK(llvm_module_->getDataLayout() == data_layout,
+               "Clang uses the data layout {0} and not {1}",
+               llvm_module_->getDataLayoutStr(),
+               data_layout.getStringRepresentation());
 }
 
 auto Context::GetFileContext(const SemIR::File* file,

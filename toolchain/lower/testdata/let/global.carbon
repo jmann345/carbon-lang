@@ -90,6 +90,8 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'empty_class.carbon'
 // CHECK:STDOUT: source_filename = "empty_class.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
 // CHECK:STDOUT: @_Cc.Main = constant ptr @C.val.c
@@ -134,6 +136,8 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'copy_and_runtime_init.carbon'
 // CHECK:STDOUT: source_filename = "copy_and_runtime_init.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Ca.Main = constant i32 0
 // CHECK:STDOUT: @_Cb.Main = global i32 0
@@ -201,6 +205,8 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'pointer_and_empty_repr.carbon'
 // CHECK:STDOUT: source_filename = "pointer_and_empty_repr.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cp.Main = constant ptr @global_init.loc10_24.1.temp
 // CHECK:STDOUT: @global_init.loc10_24.1.temp = internal global { i32, i32 } zeroinitializer, align 4
@@ -259,6 +265,8 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'ref_and_class_scope.carbon'
 // CHECK:STDOUT: source_filename = "ref_and_class_scope.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cbacking.Main = global i32 0
 // CHECK:STDOUT: @_Ck.Holder.Main = constant i32 42
@@ -332,6 +340,8 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'for_in_local_fn.carbon'
 // CHECK:STDOUT: source_filename = "for_in_local_fn.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @array.loc4_3 = internal constant [3 x i32] [i32 1, i32 2, i32 3]
 // CHECK:STDOUT: @_Cn.Main = global i32 0

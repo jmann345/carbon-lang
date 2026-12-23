@@ -126,17 +126,19 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'class_in_tuple.carbon'
 // CHECK:STDOUT: source_filename = "class_in_tuple.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Calone.Main = constant ptr @global_init.loc11_23.1.temp
 // CHECK:STDOUT: @_Cpair.Main = constant ptr @global_init.tuple.loc12
 // CHECK:STDOUT: @_Cone.Main = constant { ptr } { ptr @global_init.loc14_25.1.temp }
-// CHECK:STDOUT: @global_init.loc11_23.1.temp = internal global <{ <{ i32, [4 x i8] }>, i64 }> zeroinitializer, align 8
-// CHECK:STDOUT: @global_init.loc12_30.1.temp = internal global <{ <{ i32, [4 x i8] }>, i64 }> zeroinitializer, align 8
+// CHECK:STDOUT: @global_init.loc11_23.1.temp = internal global { i32, i64 } zeroinitializer, align 8
+// CHECK:STDOUT: @global_init.loc12_30.1.temp = internal global { i32, i64 } zeroinitializer, align 8
 // CHECK:STDOUT: @global_init.tuple.loc12 = internal global <{ ptr, i32 }> zeroinitializer, align 8
-// CHECK:STDOUT: @global_init.loc14_25.1.temp = internal global <{ <{ i32, [4 x i8] }>, i64 }> zeroinitializer, align 8
+// CHECK:STDOUT: @global_init.loc14_25.1.temp = internal global { i32, i64 } zeroinitializer, align 8
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CMakeC.Main(ptr sret(<{ <{ i32, [4 x i8] }>, i64 }>), i32)
+// CHECK:STDOUT: declare void @_CMakeC.Main(ptr sret({ i32, i64 }), i32)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CReadAlone.Main() #0 !dbg !13 {
@@ -217,6 +219,8 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_class_in_tuple.carbon'
 // CHECK:STDOUT: source_filename = "import_class_in_tuple.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Calone.Main = external global ptr
 // CHECK:STDOUT: @_Cpair.Main = external global ptr
@@ -242,7 +246,7 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call.loc6_56, !dbg !48
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CMakeC.Main(ptr sret(<{ <{ i32, [4 x i8] }>, i64 }>), i32)
+// CHECK:STDOUT: declare void @_CMakeC.Main(ptr sret({ i32, i64 }), i32)
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CReadAlone.Main()
 // CHECK:STDOUT:
@@ -271,6 +275,8 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'nested_tuple.carbon'
 // CHECK:STDOUT: source_filename = "nested_tuple.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cnested.Main = constant ptr @global_init.tuple.loc7_51
 // CHECK:STDOUT: @global_init.tuple.loc7_47 = internal global { i32, i32 } zeroinitializer, align 4
@@ -330,14 +336,16 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'constant.carbon'
 // CHECK:STDOUT: source_filename = "constant.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val = internal constant <{ <{ i32, [4 x i8] }>, i64 }> <{ <{ i32, [4 x i8] }> <{ i32 4, [4 x i8] zeroinitializer }>, i64 5 }>
+// CHECK:STDOUT: @C.val = internal constant { i32, i64 } { i32 4, i64 5 }
 // CHECK:STDOUT: @_Cnested.Main = constant ptr @tuple.0b5.nested
 // CHECK:STDOUT: @tuple.380.nested = internal constant { i32, i32 } { i32 1, i32 2 }
 // CHECK:STDOUT: @tuple.0b5.nested = internal constant <{ ptr, i32 }> <{ ptr @tuple.380.nested, i32 3 }>
 // CHECK:STDOUT: @_Cone.Main = constant { ptr } { ptr @C.val.one }
-// CHECK:STDOUT: @C.val.one = internal constant <{ <{ i32, [4 x i8] }>, i64 }> <{ <{ i32, [4 x i8] }> <{ i32 4, [4 x i8] zeroinitializer }>, i64 5 }>
-// CHECK:STDOUT: @global_init.loc11_38.3.temp = internal global <{ <{ i32, [4 x i8] }>, i64 }> zeroinitializer, align 8
+// CHECK:STDOUT: @C.val.one = internal constant { i32, i64 } { i32 4, i64 5 }
+// CHECK:STDOUT: @global_init.loc11_38.3.temp = internal global { i32, i64 } zeroinitializer, align 8
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -393,12 +401,14 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'element_of_var.carbon'
 // CHECK:STDOUT: source_filename = "element_of_var.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @_Cv.Main = global <{ <{ i32, [4 x i8] }>, <{ <{ i32, [4 x i8] }>, i64 }> }> zeroinitializer
+// CHECK:STDOUT: @_Cv.Main = global { i32, { i32, i64 } } zeroinitializer
 // CHECK:STDOUT: @_Cc.Main = constant ptr getelementptr inbounds nuw (i8, ptr @_Cv.Main, i64 8)
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CMakePair.Main(ptr sret(<{ <{ i32, [4 x i8] }>, <{ <{ i32, [4 x i8] }>, i64 }> }>))
+// CHECK:STDOUT: declare void @_CMakePair.Main(ptr sret({ i32, { i32, i64 } }))
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CReadC.Main() #0 !dbg !81 {
@@ -440,6 +450,8 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'runtime_address.carbon'
 // CHECK:STDOUT: source_filename = "runtime_address.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cc.Main = global ptr null
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]

@@ -796,6 +796,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'return_param_tuple.carbon'
 // CHECK:STDOUT: source_filename = "return_param_tuple.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ i32, i32 }) %return, ptr %t) #0 !dbg !10 {
@@ -844,6 +846,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'return_tuple.carbon'
 // CHECK:STDOUT: source_filename = "return_tuple.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ i32, i32 }) %return) #0 !dbg !31 {
@@ -889,6 +893,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'class_method_return_tuple.carbon'
 // CHECK:STDOUT: source_filename = "class_method_return_tuple.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ i32, i32 }) %return, ptr %h) #0 !dbg !50 {
@@ -939,6 +945,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'return_tuple_of_call.carbon'
 // CHECK:STDOUT: source_filename = "return_tuple_of_call.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ { i32, i32 }, i32 }) %return) #0 !dbg !70 {
@@ -1000,6 +1008,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'let_class_value_of_call.carbon'
 // CHECK:STDOUT: source_filename = "let_class_value_of_call.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !99 {
@@ -1105,6 +1115,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'return_struct_convert.carbon'
 // CHECK:STDOUT: source_filename = "return_struct_convert.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define { i64 } @_CUse.Main({ i32 } %s) #0 !dbg !134 {
@@ -1177,6 +1189,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_with_destructor.carbon'
 // CHECK:STDOUT: source_filename = "var_with_destructor.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @"_COp.D.Main:Copy.Core"(ptr sret({ i32 }) %return, ptr %self) #0 !dbg !177 {
@@ -1270,6 +1284,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'destructure_param.carbon'
 // CHECK:STDOUT: source_filename = "destructure_param.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(ptr %t) #0 !dbg !220 {
@@ -1317,6 +1333,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'return_tuple_constant_element.carbon'
 // CHECK:STDOUT: source_filename = "return_tuple_constant_element.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ i32, i32 }) %return) #0 !dbg !245 {
@@ -1362,6 +1380,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'return_struct_constant_field.carbon'
 // CHECK:STDOUT: source_filename = "return_struct_constant_field.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ i32, i32 }) %return) #0 !dbg !261 {
@@ -1407,6 +1427,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'return_array_constant_element.carbon'
 // CHECK:STDOUT: source_filename = "return_array_constant_element.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret([2 x i32]) %return) #0 !dbg !277 {
@@ -1452,6 +1474,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_tuple_constant_element.carbon'
 // CHECK:STDOUT: source_filename = "var_tuple_constant_element.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ i32, i32 }) %return) #0 !dbg !293 {
@@ -1526,6 +1550,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'assign_tuple_constant_element.carbon'
 // CHECK:STDOUT: source_filename = "assign_tuple_constant_element.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ i32, i32 }) %return) #0 !dbg !319 {
@@ -1616,6 +1642,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'return_nested_constant_element.carbon'
 // CHECK:STDOUT: source_filename = "return_nested_constant_element.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ { i32, i32 }, i32 }) %return) #0 !dbg !353 {
@@ -1667,6 +1695,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'template_value_element.carbon'
 // CHECK:STDOUT: source_filename = "template_value_element.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ i32, i32 }) %return) #0 !dbg !370 {
@@ -1712,6 +1742,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'return_class_constant_field.carbon'
 // CHECK:STDOUT: source_filename = "return_class_constant_field.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ i32, i32 }) %return) #0 !dbg !386 {
@@ -1757,6 +1789,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_class_constant_field.carbon'
 // CHECK:STDOUT: source_filename = "var_class_constant_field.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !402 {
@@ -1825,6 +1859,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'return_tuple_of_associated_type.carbon'
 // CHECK:STDOUT: source_filename = "return_tuple_of_associated_type.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CGet.Ints.Main:Container.Main"(ptr %self) #0 !dbg !428 {
@@ -1887,6 +1923,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_tuple_of_associated_type.carbon'
 // CHECK:STDOUT: source_filename = "var_tuple_of_associated_type.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.a84.loc12_3.1 = internal constant { i32, i32 } { i32 4, i32 5 }
 // CHECK:STDOUT:
@@ -1959,6 +1997,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_class_with_dependent_array_bound.carbon'
 // CHECK:STDOUT: source_filename = "var_class_with_dependent_array_bound.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !485 {
@@ -2033,6 +2073,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'return_class_with_dependent_array_bound.carbon'
 // CHECK:STDOUT: source_filename = "return_class_with_dependent_array_bound.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ [3 x i32], i32 }) %return) #0 !dbg !512 {
@@ -2084,6 +2126,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_struct_of_class_with_dependent_array_bound.carbon'
 // CHECK:STDOUT: source_filename = "var_struct_of_class_with_dependent_array_bound.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !529 {
@@ -2162,6 +2206,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_tuple_of_class_with_dependent_array_bound.carbon'
 // CHECK:STDOUT: source_filename = "var_tuple_of_class_with_dependent_array_bound.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !558 {
@@ -2240,6 +2286,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_array_of_class_with_dependent_array_bound.carbon'
 // CHECK:STDOUT: source_filename = "var_array_of_class_with_dependent_array_bound.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @array.6a9 = internal constant [3 x i32] [i32 4, i32 5, i32 6]
 // CHECK:STDOUT:
@@ -2332,6 +2380,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'let_class_value_with_template_value_field.carbon'
 // CHECK:STDOUT: source_filename = "let_class_value_with_template_value_field.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !618 {
@@ -2385,6 +2435,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'let_class_value_with_field_default.carbon'
 // CHECK:STDOUT: source_filename = "let_class_value_with_field_default.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Box.val = internal constant { i32, i32 } { i32 4, i32 5 }
 // CHECK:STDOUT: @Box.val.loc9_29.2 = internal constant { i32, i32 } { i32 4, i32 5 }
@@ -2440,6 +2492,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'let_class_value_with_field_default_from_template_value.carbon'
 // CHECK:STDOUT: source_filename = "let_class_value_with_field_default_from_template_value.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val.408 = internal constant { i32, i32 } { i32 3, i32 5 }
 // CHECK:STDOUT: @C.val.408.loc9_21.8 = internal constant { i32, i32 } { i32 3, i32 5 }
@@ -2492,6 +2546,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_class_template_associated_field.carbon'
 // CHECK:STDOUT: source_filename = "var_class_template_associated_field.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Box.val.loc17_3.1 = internal constant { i32, i32 } { i32 4, i32 5 }
 // CHECK:STDOUT:
@@ -2564,6 +2620,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'return_class_template_associated_field.carbon'
 // CHECK:STDOUT: source_filename = "return_class_template_associated_field.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ i32, i32 }) %return, ptr %h) #0 !dbg !701 {
@@ -2612,6 +2670,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'class_template_factory_associated_field.carbon'
 // CHECK:STDOUT: source_filename = "class_template_factory_associated_field.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ i32, i32 }) %return) #0 !dbg !725 {
@@ -2657,6 +2717,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'class_template_associated_pointer_field.carbon'
 // CHECK:STDOUT: source_filename = "class_template_associated_pointer_field.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(ptr %h, ptr %p) #0 !dbg !743 {
@@ -2727,6 +2789,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'nested_class_template_computed_argument.carbon'
 // CHECK:STDOUT: source_filename = "nested_class_template_computed_argument.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Outer.val.loc12_3.1 = internal constant { { i32 } } { { i32 } { i32 4 } }
 // CHECK:STDOUT:
@@ -2797,6 +2861,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'assign_nested_class_template_computed_argument.carbon'
 // CHECK:STDOUT: source_filename = "assign_nested_class_template_computed_argument.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Outer.val.loc12_3.1 = internal constant { { i32 } } { { i32 } { i32 4 } }
 // CHECK:STDOUT:
@@ -2884,6 +2950,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_class_template_field_of_class_of_associated_pointer.carbon'
 // CHECK:STDOUT: source_filename = "var_class_template_field_of_class_of_associated_pointer.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @D.val.loc21_3.1 = internal constant { { i32 }, i32 } { { i32 } { i32 1 }, i32 2 }
 // CHECK:STDOUT:
@@ -2963,6 +3031,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_class_template_field_of_class_of_associated_struct.carbon'
 // CHECK:STDOUT: source_filename = "var_class_template_field_of_class_of_associated_struct.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @D.val.loc21_3.1 = internal constant { { i32 }, i32 } { { i32 } { i32 1 }, i32 2 }
 // CHECK:STDOUT:
@@ -3042,6 +3112,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_class_template_literal_with_associated_field_default.carbon'
 // CHECK:STDOUT: source_filename = "var_class_template_literal_with_associated_field_default.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Box.val.loc17_3.1 = internal constant { i32, i32 } { i32 4, i32 5 }
 // CHECK:STDOUT:
@@ -3113,6 +3185,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'let_class_template_value_with_associated_field_default.carbon'
 // CHECK:STDOUT: source_filename = "let_class_template_value_with_associated_field_default.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Box.val = internal constant { i32, i32 } { i32 4, i32 5 }
 // CHECK:STDOUT: @Box.val.loc17_29.2 = internal constant { i32, i32 } { i32 4, i32 5 }
@@ -3166,6 +3240,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_class_template_literal_with_produced_field_default.carbon'
 // CHECK:STDOUT: source_filename = "var_class_template_literal_with_produced_field_default.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @D.val.loc9_3.1 = internal constant { i32, i32 } { i32 4, i32 4 }
 // CHECK:STDOUT:
@@ -3237,6 +3313,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'let_class_template_value_with_type_parameter_field_default.carbon'
 // CHECK:STDOUT: source_filename = "let_class_template_value_with_type_parameter_field_default.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @D.val = internal constant { i32, i32 } { i32 4, i32 7 }
 // CHECK:STDOUT: @D.val.loc9_24.2 = internal constant { i32, i32 } { i32 4, i32 7 }
@@ -3288,6 +3366,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'let_class_value_of_nested_literal_with_field_default.carbon'
 // CHECK:STDOUT: source_filename = "let_class_value_of_nested_literal_with_field_default.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Outer.val = internal constant { { i32, i32 } } { { i32, i32 } { i32 3, i32 2 } }
 // CHECK:STDOUT: @Outer.val.loc13_36.2 = internal constant { { i32, i32 } } { { i32, i32 } { i32 3, i32 2 } }
@@ -3341,6 +3421,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'let_class_template_value_with_parameter_field_default.carbon'
 // CHECK:STDOUT: source_filename = "let_class_template_value_with_parameter_field_default.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @D.val = internal constant { i32, i32 } { i32 4, i32 3 }
 // CHECK:STDOUT: @D.val.loc9_24.2 = internal constant { i32, i32 } { i32 4, i32 3 }
@@ -3392,6 +3474,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'call_argument_in_two_specifics.carbon'
 // CHECK:STDOUT: source_filename = "call_argument_in_two_specifics.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMake.Main(ptr sret({ i32, i32 }))
 // CHECK:STDOUT:
@@ -3496,6 +3580,8 @@ fn Use() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'constant_object.carbon'
 // CHECK:STDOUT: source_filename = "constant_object.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Holder.val = internal constant { i32, {} } { i32 3, {} zeroinitializer }
 // CHECK:STDOUT: @Holder.val.0a7 = internal constant { i32, {} } { i32 3, {} zeroinitializer }

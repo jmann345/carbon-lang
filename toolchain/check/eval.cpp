@@ -1494,23 +1494,6 @@ static auto PerformIntConvert(Context& context, SemIR::InstId arg_id,
                        std::move(arg_val));
 }
 
-auto IntIsNegativeInUnsignedType(const llvm::APInt& value, bool is_signed)
-    -> bool {
-  return !is_signed && value.isNegative();
-}
-
-auto IntExceedsIntTypeWidth(const llvm::APInt& value, bool is_signed,
-                            uint64_t width) -> bool {
-  unsigned non_sign_bits = value.getSignificantBits() - 1;
-  return non_sign_bits + (is_signed ? 1 : 0) > width;
-}
-
-auto IntFitsInIntType(const llvm::APInt& value, bool is_signed, uint64_t width)
-    -> bool {
-  return !IntIsNegativeInUnsignedType(value, is_signed) &&
-         !IntExceedsIntTypeWidth(value, is_signed, width);
-}
-
 // Performs a conversion between integer types, diagnosing if the value doesn't
 // fit in the destination type.
 static auto PerformCheckedIntConvert(Context& context, SemIR::LocId loc_id,
@@ -1529,7 +1512,7 @@ static auto PerformCheckedIntConvert(Context& context, SemIR::LocId loc_id,
                    ? context.ints().Get(bit_width_id).getZExtValue()
                    : arg_val.getBitWidth();
 
-  if (IntIsNegativeInUnsignedType(arg_val, is_signed)) {
+  if (!is_signed && arg_val.isNegative()) {
     CARBON_DIAGNOSTIC(
         NegativeIntInUnsignedType, Error,
         "negative integer value {0} converted to unsigned type {1}", TypedInt,
@@ -1539,7 +1522,8 @@ static auto PerformCheckedIntConvert(Context& context, SemIR::LocId loc_id,
                            dest_type_id);
   }
 
-  if (IntExceedsIntTypeWidth(arg_val, is_signed, width)) {
+  unsigned arg_non_sign_bits = arg_val.getSignificantBits() - 1;
+  if (arg_non_sign_bits + is_signed > width) {
     CARBON_DIAGNOSTIC(IntTooLargeForType, Error,
                       "integer value {0} too large for type {1}", TypedInt,
                       SemIR::TypeId);
@@ -4055,6 +4039,9 @@ static auto FindAccessContext(Context& context, const SemIR::Generic& generic)
 // and their temporaries, and uses `None` so that their cleanups are discarded
 // rather than tracked.
 //
+// The scope also tells overload resolution that the results are kept
+// (`ProbeOverloadCandidateInScratchScope`).
+//
 // While a file's imports are processed, no scope is open yet. A specific formed
 // then has no enclosing cleanup scope to be isolated from, and pushing a scope
 // would give the package scope a later index, so none is pushed. This relies on
@@ -4418,6 +4405,10 @@ static auto HandleExecResult(FunctionExecContext& eval_context,
     return local_const_id;
   }
   if (!local_const_id.has_value() || !local_const_id.is_constant()) {
+    // The function can't be evaluated here, which is an error in it and not in
+    // the value of its arguments, so diagnose it even if the call is only
+    // tried.
+    Diagnostics::UntrapScope untrap(&eval_context.emitter());
     DiagnoseNonConstantValue(eval_context.context(),
                              eval_context.GetDiagnosticLoc(source_inst_id));
     return SemIR::ErrorInst::ConstantId;

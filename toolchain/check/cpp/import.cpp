@@ -59,6 +59,7 @@
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/check/unused.h"
+#include "toolchain/diagnostics/emitter.h"
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/sem_ir/clang_decl.h"
 #include "toolchain/sem_ir/class.h"
@@ -3126,7 +3127,9 @@ auto ImportClassDefinitionForClangDecl(Context& context,
 
   clang::SourceLocation loc = clang_decl->getLocation();
   // Ask Clang whether the type is complete. This triggers template
-  // instantiation if necessary.
+  // instantiation if necessary, which can export a Carbon class. That is kept,
+  // so diagnose an error in it even if what needs the type is only tried.
+  Diagnostics::UntrapScope untrap(&context.emitter());
   clang::DiagnosticErrorTrap trap(cpp_file->diagnostics());
   if (!context.cpp_context()->sema().isCompleteType(
           loc, context.ast_context().getCanonicalTagType(clang_decl))) {

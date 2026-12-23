@@ -27,6 +27,7 @@
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/check/type_structure.h"
+#include "toolchain/diagnostics/emitter.h"
 #include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
@@ -1017,6 +1018,10 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
     return SemIR::InstBlockIdOrError::MakeError();
   }
 
+  // The lookup makes witnesses and generated functions that are reused, so an
+  // error in one of them is diagnosed only here.
+  Diagnostics::UntrapScope untrap(&context.emitter());
+
   {
     // The query self value is a type value or a facet value.
     auto query_self_type_id =
@@ -1328,6 +1333,9 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
                                   SemIR::InstId self_facet_value_inst_id,
                                   EvalImplLookupMode mode)
     -> SemIR::ConstantId {
+  // As in `LookupImplWitness`.
+  Diagnostics::UntrapScope untrap(&context.emitter());
+
   auto query_specific_interface =
       context.specific_interfaces().Get(eval_query.query_specific_interface_id);
 

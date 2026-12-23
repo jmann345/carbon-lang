@@ -105,6 +105,12 @@ class PendingBlock {
   auto MergeReplacing(SemIR::InstId target_id, SemIR::InstId value_id)
       -> SemIR::InstId {
     CARBON_CHECK(target_id != value_id);
+    if (context_->emitter().is_trapped()) {
+      // The operation is only tried, so leave `target_id` as it is. What refers
+      // to it instead of `value_id` is discarded.
+      InsertHere();
+      return value_id;
+    }
     SemIR::LocIdAndInst value = context_->insts().GetWithLocId(value_id);
 
     auto result_id = value_id;

@@ -18,6 +18,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -   [Attaching labels](#attaching-labels)
     -   [Diagnosers](#diagnosers)
     -   [Context scopes](#context-scopes)
+    -   [Trap scopes](#trap-scopes)
 -   [Diagnostic registry](#diagnostic-registry)
 -   [CARBON_DIAGNOSTIC placement](#carbon_diagnostic-placement)
 -   [Choosing what a label marks](#choosing-what-a-label-marks)
@@ -228,6 +229,28 @@ Diagnostics::ContextScope diagnostic_context(
 Scopes nest, and a diagnostic emitted inside several gets each one's label,
 innermost first. Word the label as one, read together with the code it is
 attached to, rather than as a sentence about the failure.
+
+### Trap scopes
+
+Some operations are only tried: overload resolution converts the arguments of a
+call to the parameters of each candidate, and a failure is not an error. Code
+that can be tried takes a `diagnose` flag or a diagnoser that can be null.
+Constant evaluation doesn't, so overload resolution tries each candidate in a
+`TrapScope`, which keeps the diagnostics from the consumer and records the first
+error.
+
+What the operation does is discarded, so it must not change anything that was
+there before: code that replaces an existing instruction asks `is_trapped()`
+first. But the operation can also be the first to need something that is kept,
+such as the body of a function that it exports to C++, and an error there must
+reach the user. So the `TrapScope` is given a function that tells whether the
+current work is the operation's own. Overload resolution compares the current
+scope of the `ScopeStack`: building a function and evaluating a specific push
+one, and a conversion doesn't.
+
+Where that is not enough, an `UntrapScope` lets diagnostics through: for impl
+lookup and the export of a class to C++, whose results are kept too, and for an
+error that doesn't tell whether the operation is valid, such as `Context::TODO`.
 
 ## Diagnostic registry
 

@@ -542,20 +542,24 @@ also the same ordered-candidates model the toolchain already implements for
 
 ### The candidate match test
 
-A candidate _matches_ a call when all of the following succeed, tried in
-order and without emitting diagnostics — a failure at any step means "try the
-next candidate", not "error". (_Fork amendment 2026-09-27, D-OV-4:_ the
-landed probe converts each argument to the parameter type as a value inside a
-discarded instruction block, with an integer-literal range pre-test so that an
-out-of-range literal rejects an integer member silently. Two conversions still
-emit through constant evaluation even when the candidate is rejected — an
-integer or float literal converted to a `Float` type that cannot represent
-it, a struct or tuple literal initializing an abstract class, and an
-out-of-range literal _element_ of a struct or tuple literal converted to a
-narrow integer field of an aggregate parameter (the literal pre-test covers
-only a top-level integer literal) — recorded as the residue item
-"unconditional constant-evaluation diagnostics inside overload probes:
-literal→float, abstract-init and aggregate-literal element conversions".)
+A candidate _matches_ a call when all of the following succeed, tried in order
+and without emitting diagnostics — a failure at any step means "try the next
+candidate", not "error". (_Fork amendment 2026-09-27, D-OV-4; rewritten
+2026-12-22:_ the landed probe converts each argument to the parameter type as a
+value and discards the result. An argument does not match if converting it would
+diagnose an error. So a constant does not match a parameter type that can't
+represent its value: `300` for `i8` or `const i8`, `1.0e300` for `f32`, either
+of them inside a tuple, a struct, an array or a class, and a value for which an
+`eval fn Convert` fails, for example with an integer overflow. A struct literal
+does not match an abstract class, and an argument of a type that C++ doesn't
+have, such as `i256`, does not match a C++ class. Some errors don't say whether
+a candidate matches: one in something that the match test is the first to need
+and that is kept (a specific, a generated function, an export to C++), a cycle
+of `impl` lookups, an `eval fn` that calls a function without `eval`, a feature
+that the toolchain doesn't support yet (`semantics TODO`), and one that Clang
+reports. Such an error is reported, and the call is an error. A value that is
+first seen after the match test, when the selected member is compiled, takes no
+part in it: that of a literal converted to a `Core.Optional` is one.)
 
 1.  **Arity.** The number of arguments is within the candidate's accepted
     range; for method calls, the receiver binds to `self` and the
@@ -683,7 +687,10 @@ giving the first step of the [match test](#the-candidate-match-test) that
 failed for it — a different number of arguments, a parameter its argument
 cannot implicitly convert to, generic parameters that could not be deduced,
 or a receiver provided to a non-method — the granularity the resolution loop
-knows for free. Clang-granularity notes are a filed residue item.
+knows for free. Clang-granularity notes are a filed residue item. _Amended
+2026-12-22:_ the note also gives the error that rejected the candidate, if there
+was one, such as "candidate has a parameter its argument cannot implicitly
+convert to: integer value 300 too large for type `i8`".
 
 ### Naming an overload set
 

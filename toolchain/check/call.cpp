@@ -4,7 +4,9 @@
 
 #include "toolchain/check/call.h"
 
+#include <algorithm>
 #include <optional>
+#include <string>
 #include <utility>
 
 #include "llvm/ADT/STLExtras.h"
@@ -19,7 +21,6 @@
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/thunk.h"
 #include "toolchain/check/deduce.h"
-#include "toolchain/check/eval.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/function.h"
 #include "toolchain/check/generic.h"
@@ -29,6 +30,7 @@
 #include "toolchain/check/thunk.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
+#include "toolchain/diagnostics/emitter.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/entity_with_params_base.h"
@@ -628,8 +630,12 @@ enum class OverloadRejectReason : uint8_t {
 struct OverloadProbeResult {
   // Why the candidate was rejected; `nullopt` if it was accepted.
   std::optional<OverloadRejectReason> reject_reason;
-  // Whether a 0.1 gate was diagnosed, in which case the whole call is an
-  // error and no further candidate is tried.
+  // The error that the probe trapped, if one rejected the candidate.
+  std::string error = "";
+  // Whether an error was reported, which doesn't say whether the candidate
+  // accepts the call: a 0.1 gate, or an error in something that is kept and
+  // that the call is the first to use, such as a specific. The whole call is an
+  // error then, and no further candidate is tried.
   bool gated = false;
 };
 }  // namespace
@@ -681,37 +687,6 @@ static auto GetLeafParamPattern(Context& context, SemIR::InstId pattern_id)
   }
 }
 
-// The integer-literal pre-test of the overload candidate probe
-// (docs/design/functions_overloading.md, "The candidate match test"): returns
-// false when `arg_id` is an integer literal constant that does not fit
-// `param_type_id`. Constant evaluation of `int.convert_checked` diagnoses an
-// out-of-range literal unconditionally and still produces a value, so a bare
-// non-diagnosing conversion would both accept the member and diagnose; the
-// pre-test rejects the member silently instead, through the same range checks
-// the builtin uses.
-static auto IntLiteralArgFitsParam(Context& context, SemIR::InstId arg_id,
-                                   SemIR::TypeId param_type_id) -> bool {
-  auto const_inst_id = context.constant_values().GetConstantInstId(arg_id);
-  if (!const_inst_id.has_value()) {
-    return true;
-  }
-  auto int_value = context.insts().TryGetAs<SemIR::IntValue>(const_inst_id);
-  if (!int_value ||
-      !context.types().Is<SemIR::IntLiteralType>(int_value->type_id)) {
-    return true;
-  }
-  auto param_int_info = context.types().TryGetIntTypeInfo(param_type_id);
-  if (!param_int_info) {
-    return true;
-  }
-  const auto& value = context.ints().Get(int_value->int_id);
-  uint64_t width =
-      param_int_info->bit_width.has_value()
-          ? context.ints().Get(param_int_info->bit_width).getZExtValue()
-          : value.getBitWidth();
-  return IntFitsInIntType(value, param_int_info->is_signed, width);
-}
-
 // The body of `ProbeOverloadCandidate`, run inside its scratch scope: deduces a
 // generic member's arguments, then converts each supplied argument to its
 // parameter type in the resulting specific. Parameters whose arguments the call
@@ -731,7 +706,23 @@ static auto ProbeOverloadCandidateInScratchScope(
                    static_cast<size_t>(function.default_value_arity));
   param_pattern_ids = param_pattern_ids.take_front(arg_ids.size());
 
-  OverloadProbeResult result;
+  // An error rejects the candidate. A conversion that fails when it is
+  // evaluated, such as that of the literal 300 to `i8`, diagnoses one and still
+  // has a result.
+  //
+  // But a conversion can be the first to need something that is kept, such as
+  // the export of a function to C++, a generated function or a specific. Unlike
+  // a conversion, whatever builds a function or evaluates a specific pushes a
+  // scope first, so only what is done in this scope is discarded.
+  Diagnostics::TrapScope trap(
+      &context.emitter(),
+      [&context, scope_index = context.scope_stack().PeekIndex()] {
+        return context.scope_stack().PeekIndex() == scope_index;
+      });
+  auto reject = [&](OverloadRejectReason reason) -> OverloadProbeResult {
+    return {.reject_reason = reason,
+            .error = trap.error() ? trap.error()->Format() : ""};
+  };
 
   // (d) A generic member (or a member of a generic class, which carries the
   // class's bindings): non-diagnosing deduction, whose `Converted`
@@ -744,9 +735,8 @@ static auto ProbeOverloadCandidateInScratchScope(
         function.implicit_param_patterns_id, function.param_patterns_id,
         self_id, arg_ids.drop_front(self_id.has_value() ? 1 : 0),
         /*diagnose=*/false);
-    if (!specific_id.has_value()) {
-      result.reject_reason = OverloadRejectReason::Deduction;
-      return result;
+    if (!specific_id.has_value() || trap.error()) {
+      return reject(OverloadRejectReason::Deduction);
     }
   }
 
@@ -773,21 +763,16 @@ static auto ProbeOverloadCandidateInScratchScope(
         context.TODO(loc_id,
                      "explicit receiver for a `ref self`/`addr self` "
                      "overload member");
-        result.reject_reason = OverloadRejectReason::Conversion;
-        result.gated = true;
-        return result;
+        return reject(OverloadRejectReason::Conversion);
       }
-    } else if (!IntLiteralArgFitsParam(context, arg_id, param_type_id)) {
-      result.reject_reason = OverloadRejectReason::Conversion;
-      return result;
     }
     if (TryConvertToValueOfType(context, SemIR::LocId(arg_id), arg_id,
-                                param_type_id) == SemIR::ErrorInst::InstId) {
-      result.reject_reason = OverloadRejectReason::Conversion;
-      return result;
+                                param_type_id) == SemIR::ErrorInst::InstId ||
+        trap.error()) {
+      return reject(OverloadRejectReason::Conversion);
     }
   }
-  return result;
+  return {};
 }
 
 // Probes whether a call's arguments select `function` — deducing a generic
@@ -798,7 +783,8 @@ static auto ProbeOverloadCandidateInScratchScope(
 // leading parameter patterns; the trailing parameters the call omits have
 // default values, which the commit's `CallerPatternMatch` supplies. A bound
 // receiver is never converted here: its presence was checked by the caller, and
-// binding it is the commit's job.
+// binding it is the commit's job. Converting an initializer in an argument
+// leaves its storage alone (`PendingBlock::MergeReplacing`).
 static auto ProbeOverloadCandidate(Context& context, SemIR::LocId loc_id,
                                    const SemIR::Function& function,
                                    SemIR::SpecificId enclosing_specific_id,
@@ -811,11 +797,38 @@ static auto ProbeOverloadCandidate(Context& context, SemIR::LocId loc_id,
   auto enclosing_size =
       context.inst_block_stack().PeekCurrentBlockContents().size();
   auto cleanup_depth = context.scope_stack().cleanup_scope_depth();
+  auto num_definitions = context.definitions_required_by_use().size();
+  auto num_insts = context.insts().size();
+  auto num_errors = context.emitter().num_errors();
   context.inst_block_stack().Push();
   context.generic_region_stack().Push({.generic_id = SemIR::GenericId::None});
 
   auto result = ProbeOverloadCandidateInScratchScope(
       context, loc_id, function, enclosing_specific_id, self_id, arg_ids);
+  result.gated = context.emitter().num_errors() != num_errors;
+
+  // Nothing calls the functions that the scratch block calls, so their
+  // definitions are not required: resolving one can diagnose an error in it.
+  // Keep what else was required, such as by a class that the probe completed.
+  auto scratch_insts = context.inst_block_stack().PeekCurrentBlockContents();
+  auto& definitions = context.definitions_required_by_use();
+  definitions.erase(
+      std::remove_if(definitions.begin() + num_definitions, definitions.end(),
+                     [&](const auto& definition) {
+                       auto use_loc_id = definition.first;
+                       return use_loc_id.kind() == SemIR::LocId::Kind::InstId &&
+                              llvm::is_contained(scratch_insts,
+                                                 use_loc_id.inst_id());
+                     }),
+      definitions.end());
+
+  CARBON_CHECK(
+      llvm::all_of(context.generic_region_stack().PeekDependentInsts(),
+                   [&](SemIR::InstId inst_id) {
+                     return context.insts().GetRawIndex(inst_id) >= num_insts;
+                   }),
+      "Overload resolution probe took an instruction from the enclosing "
+      "generic");
 
   // Unwind on every exit path: the scratch block, the generic region, and any
   // cleanups a materialized temporary registered during the probe (which
@@ -886,7 +899,7 @@ static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
   auto all_arg_ids =
       llvm::to_vector<8>(llvm::concat<const SemIR::InstId>(self_refs, arg_ids));
 
-  llvm::SmallVector<OverloadRejectReason, 4> reject_reasons;
+  llvm::SmallVector<OverloadProbeResult, 4> rejections;
   for (auto member_decl_id : member_decl_ids) {
     auto function_id =
         context.insts().GetAs<SemIR::FunctionDecl>(member_decl_id).function_id;
@@ -896,7 +909,8 @@ static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
     // combination — a method member reached without a bound receiver — is a
     // legal call shape (`C.M(c, 1)`), matched by the probe.
     if (self_id.has_value() && !function.self_param_id.has_value()) {
-      reject_reasons.push_back(OverloadRejectReason::ReceiverOnNonMethod);
+      rejections.push_back(
+          {.reject_reason = OverloadRejectReason::ReceiverOnNonMethod});
       continue;
     }
 
@@ -910,7 +924,7 @@ static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
     auto [min_args, max_args] =
         GetExplicitArityRange(context, function, self_id);
     if (arg_ids.size() < min_args || arg_ids.size() > max_args) {
-      reject_reasons.push_back(OverloadRejectReason::Arity);
+      rejections.push_back({.reject_reason = OverloadRejectReason::Arity});
       continue;
     }
 
@@ -923,7 +937,7 @@ static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
       return SemIR::ErrorInst::InstId;
     }
     if (probe.reject_reason) {
-      reject_reasons.push_back(*probe.reject_reason);
+      rejections.push_back(std::move(probe));
       continue;
     }
 
@@ -955,13 +969,14 @@ static auto PerformCallToOverloadSet(Context& context, SemIR::LocId loc_id,
       "convert to"
       "|=2:has generic parameters that could not be deduced"
       "|=3:is not an instance method, but the call provides a "
-      "receiver}",
-      Diagnostics::IntAsSelect);
+      "receiver}{1:: |}{2}",
+      Diagnostics::IntAsSelect, Diagnostics::BoolAsSelect, std::string);
   auto builder = context.emitter().Build(loc_id, OverloadNoMatch, name_id);
-  for (auto [member_decl_id, reason] :
-       llvm::zip_equal(member_decl_ids, reject_reasons)) {
+  for (auto [member_decl_id, rejection] :
+       llvm::zip_equal(member_decl_ids, rejections)) {
     builder.Attach(SemIR::LocId(member_decl_id), OverloadCandidateRejected,
-                   static_cast<int>(reason));
+                   static_cast<int>(*rejection.reject_reason),
+                   !rejection.error.empty(), rejection.error);
   }
   builder.Emit();
   return SemIR::ErrorInst::InstId;

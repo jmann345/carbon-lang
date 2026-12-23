@@ -120,18 +120,30 @@ class UnsupportedFieldType {
 inline Cpp '''
 void AccessUnsupportedField() {
   Carbon::UnsupportedFieldType a;
-  // CHECK:STDERR:        ╭─┤ fail_unsupported_field_type.carbon:[[@LINE+7]]:5
+  // CHECK:STDERR:        ╭─┤ fail_unsupported_field_type.carbon:[[@LINE+13]]:5
+  // CHECK:STDERR:        │ class UnsupportedFieldType {
+  // CHECK:STDERR:        ·                            ┬
+  // CHECK:STDERR:        ·                            ╰──┤ 'x' has been explicitly marked deleted here
+  // CHECK:STDERR:        ·                               │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   a.x;
-  // CHECK:STDERR:        ·   ━ ┳
-  // CHECK:STDERR:        ·     ┗━━┫ error: no member named 'x' in 'Carbon::Main::UnsupportedFieldType'
+  // CHECK:STDERR:        ·     ┳
+  // CHECK:STDERR:        ·     ┗━━┫ error: attempt to use a deleted function: the Carbon class declares
+  // CHECK:STDERR:        ·        ┃        this name for something that is not supported in C++
   // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   a.x;
-  // CHECK:STDERR:        ╭─┤ fail_unsupported_field_type.carbon:[[@LINE+7]]:5
+  // CHECK:STDERR:        ╭─┤ fail_unsupported_field_type.carbon:[[@LINE+13]]:5
+  // CHECK:STDERR:        │ class UnsupportedFieldType {
+  // CHECK:STDERR:        ·                            ┬
+  // CHECK:STDERR:        ·                            ╰──┤ 'y' has been explicitly marked deleted here
+  // CHECK:STDERR:        ·                               │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   a.y;
-  // CHECK:STDERR:        ·   ━ ┳
-  // CHECK:STDERR:        ·     ┗━━┫ error: no member named 'y' in 'Carbon::Main::UnsupportedFieldType'
+  // CHECK:STDERR:        ·     ┳
+  // CHECK:STDERR:        ·     ┗━━┫ error: attempt to use a deleted function: the Carbon class declares
+  // CHECK:STDERR:        ·        ┃        this name for something that is not supported in C++
   // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

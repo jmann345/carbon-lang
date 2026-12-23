@@ -225,7 +225,7 @@ class C(T: type) {
 
 inline Cpp '''
 void F() {
-  // CHECK:STDERR:        ╭─┤ fail_nested_generic_class_in_generic_class.carbon:[[@LINE+32]]:25
+  // CHECK:STDERR:        ╭─┤ fail_nested_generic_class_in_generic_class.carbon:[[@LINE+38]]:25
   // CHECK:STDERR: ->     │   Carbon::C<Carbon::A>::N<Carbon::A> n;
   // CHECK:STDERR:        ·                         ┳
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━┛
@@ -233,11 +233,17 @@ void F() {
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_nested_generic_class_in_generic_class.carbon:[[@LINE+24]]:25
+  // CHECK:STDERR:        ╭─┤ fail_nested_generic_class_in_generic_class.carbon:[[@LINE+30]]:25
+  // CHECK:STDERR:        │ class C(T: type) {
+  // CHECK:STDERR:        ·                  ┬
+  // CHECK:STDERR:        ·                  ╰──┤ 'N' has been explicitly marked deleted here
+  // CHECK:STDERR:        ·                     │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Carbon::C<Carbon::A>::N<Carbon::A> n;
   // CHECK:STDERR:        ·                         ┳
-  // CHECK:STDERR:        ·                         ┗━━┫ error: no member named 'N' in
-  // CHECK:STDERR:        ·                            ┃        'Carbon::Main::C<Carbon::Main::A>'
+  // CHECK:STDERR:        ·                         ┗━━┫ error: attempt to use a deleted function: the
+  // CHECK:STDERR:        ·                            ┃        Carbon class declares this name for
+  // CHECK:STDERR:        ·                            ┃        something that is not supported in C++
   // CHECK:STDERR:        ·                            ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

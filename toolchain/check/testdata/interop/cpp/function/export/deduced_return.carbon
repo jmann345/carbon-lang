@@ -100,10 +100,17 @@ class C(T: type) {
 
 inline Cpp '''
 void CallM() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_generic_class_generic_method.carbon:[[@LINE+7]]:19
+  // CHECK:STDERR:        ╭─┤ fail_todo_generic_class_generic_method.carbon:[[@LINE+14]]:19
+  // CHECK:STDERR:        │ class C(T: type) {
+  // CHECK:STDERR:        ·                  ┬
+  // CHECK:STDERR:        ·                  ╰──┤ 'M' has been explicitly marked deleted here
+  // CHECK:STDERR:        ·                     │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Carbon::C<int>::M(1, 2);
   // CHECK:STDERR:        ·                   ┳
-  // CHECK:STDERR:        ·                   ┗━━┫ error: no member named 'M' in 'Carbon::Main::C<int>'
+  // CHECK:STDERR:        ·                   ┗━━┫ error: attempt to use a deleted function: the Carbon
+  // CHECK:STDERR:        ·                      ┃        class declares this name for something that is not
+  // CHECK:STDERR:        ·                      ┃        supported in C++
   // CHECK:STDERR:        ·                      ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

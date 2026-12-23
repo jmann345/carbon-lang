@@ -820,7 +820,7 @@ class Outer {
 alias InnerAlias = Outer.Inner;
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+25]]:31
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+31]]:31
 // CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::Inner<int>);
 // CHECK:STDERR:        ·                               ┳
 // CHECK:STDERR:        ·                               ┗━━┫ error: semantics TODO:
@@ -828,11 +828,17 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                  ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+17]]:31
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+23]]:31
+// CHECK:STDERR:        │ class Outer {
+// CHECK:STDERR:        ·             ┬
+// CHECK:STDERR:        ·             ╰──┤ 'Inner' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::Inner<int>);
-// CHECK:STDERR:        ·                               ┳━━━━
-// CHECK:STDERR:        ·                               ┗━━┫ error: no member named 'Inner' in
-// CHECK:STDERR:        ·                                  ┃        'Carbon::Main::Outer'
+// CHECK:STDERR:        ·                               ┳
+// CHECK:STDERR:        ·                               ┗━━┫ error: attempt to use a deleted function: the
+// CHECK:STDERR:        ·                                  ┃        Carbon class declares this name for
+// CHECK:STDERR:        ·                                  ┃        something that is not supported in C++
 // CHECK:STDERR:        ·                                  ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -846,7 +852,7 @@ inline Cpp '''
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 static_assert(!Carbon::Outer::Inner<int>);
-// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+32]]:31
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+38]]:31
 // CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::InnerInClass<int>);
 // CHECK:STDERR:        ·                               ┳
 // CHECK:STDERR:        ·                               ┗━━┫ error: semantics TODO:
@@ -861,11 +867,17 @@ static_assert(!Carbon::Outer::Inner<int>);
 // CHECK:STDERR:        ·                                            ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+17]]:31
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+23]]:31
+// CHECK:STDERR:        │ class Outer {
+// CHECK:STDERR:        ·             ┬
+// CHECK:STDERR:        ·             ╰──┤ 'InnerInClass' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::InnerInClass<int>);
-// CHECK:STDERR:        ·                               ┳━━━━━━━━━━━
-// CHECK:STDERR:        ·                               ┗━━┫ error: no member named 'InnerInClass' in
-// CHECK:STDERR:        ·                                  ┃        'Carbon::Main::Outer'
+// CHECK:STDERR:        ·                               ┳
+// CHECK:STDERR:        ·                               ┗━━┫ error: attempt to use a deleted function: the
+// CHECK:STDERR:        ·                                  ┃        Carbon class declares this name for
+// CHECK:STDERR:        ·                                  ┃        something that is not supported in C++
 // CHECK:STDERR:        ·                                  ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:

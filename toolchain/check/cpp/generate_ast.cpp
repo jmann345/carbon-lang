@@ -25,7 +25,6 @@
 #include "clang/Lex/PreprocessorOptions.h"
 #include "clang/Parse/Parser.h"
 #include "clang/Sema/ExternalSemaSource.h"
-#include "clang/Sema/Lookup.h"
 #include "clang/Sema/MultiplexExternalSemaSource.h"
 #include "clang/Sema/Sema.h"
 #include "common/check.h"
@@ -249,7 +248,7 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
   auto target_const_id = SemIR::GetConstantValueInSpecific(
       context_->sem_ir(), lookup.specific_id, target_inst_id);
   if (!target_const_id.is_constant()) {
-    // TODO: Support a class-scope `let`.
+    // TODO: Support a `let`.
     return nullptr;
   }
   auto target_inst = context_->constant_values().GetInst(target_const_id);
@@ -437,23 +436,6 @@ static auto ForgetNegativeLookup(clang::DeclContext* primary_context,
   }
 }
 
-// Returns whether C++ finds a member in the base classes of a Carbon class.
-static auto HasMemberInCppBase(Context& context,
-                               const clang::CXXRecordDecl* record_decl,
-                               clang::DeclarationName decl_name) -> bool {
-  // The name can be looked up while the class is still being completed.
-  if (!record_decl->hasDefinition() || record_decl->getNumBases() == 0) {
-    return false;
-  }
-  // A Carbon class has at most one base class.
-  auto* base = record_decl->bases_begin()->getType()->getAsCXXRecordDecl();
-  clang::LookupResult lookup(context.clang_sema(), decl_name,
-                             clang::SourceLocation(),
-                             clang::Sema::LookupMemberName);
-  lookup.suppressDiagnostics();
-  return context.clang_sema().LookupQualifiedName(lookup, base);
-}
-
 // Makes a deleted static member function that takes any arguments, so that a
 // use of the name, with or without an object, is an error that has the reason.
 static auto MakeDeletedMember(Context& context,
@@ -493,12 +475,11 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     return true;
   }
 
-  // C++ goes on to the base classes now. If the class declares the name for
-  // something that C++ cannot have, a member of a base class is not what Carbon
-  // finds, so hide it.
+  // C++ goes on to the base classes and to the enclosing scopes now. If the
+  // class declares the name for something that C++ cannot have, nothing there is
+  // what Carbon finds, so hide it, as every declaration in a C++ class does.
   auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
-  if (!is_declared || !record_decl || !decl_name.isIdentifier() ||
-      !HasMemberInCppBase(*context_, record_decl, decl_name)) {
+  if (!is_declared || !record_decl || !decl_name.isIdentifier()) {
     return false;
   }
   SetExternalVisibleDeclsForName(

@@ -808,26 +808,25 @@ deliberations are archived in git history at commit `cb7821735`.
     was, and `todo_fail_derive_final_from_abstract` lost its `todo_`.
 -   Prune when upstream diagnoses it: adopt its diagnostic and its splits.
 
-### F-054: A name that C++ cannot have hides the member of a base class (2026-12-23)
+### F-054: A name that C++ cannot have is a deleted member (2026-12-23)
 
 -   Shipping default: a Carbon class can declare a name for something that is
     not exported to C++, such as an alias of a generic interface or of its
-    function, a `let`, or a method with the name of the class. If C++ would then
-    find a member of a base class under the name, be it a Carbon or a C++ class,
-    the class has a deleted member function there. A use of the name is an error
-    that says why. Before, C++ silently used the member of the base class, where
-    Carbon uses what the class declares.
--   This is C++'s own rule, that a declaration in a class hides the members of
-    its base classes. So a private or protected name hides them too, as a
-    private method does, although Carbon code outside of the class goes on to
-    the base class.
--   Without such a member in a base class, the name stays unknown
-    (`no member named`). A lookup that is not a use, for example to detect a
-    member, reports nothing new. `d.Base::Get()` still names the member of the
-    base class.
+    function, a `let`, or a method with the name of the class. The class has a
+    deleted member function under that name in C++. A use of the name is an
+    error that says why. Before, C++ silently used what it found next: a member
+    of a base class, of another base class of a derived C++ class, or a name of
+    an enclosing scope, where Carbon uses what the class declares.
+-   This is C++'s own rule, that a declaration in a class hides those of its
+    base classes and of the enclosing scopes. So a private or protected name
+    hides them too, as a private method does, although Carbon code outside of
+    the class goes on to the base class.
+-   A lookup that is not a use, for example to detect a member, reports nothing
+    new. `d.Base::Get()` still names the member of the base class. A name that
+    the class does not declare is unknown as before (`no member named`).
 -   Carbon code that uses the name through a C++ class derived from the Carbon
     class gets the error too, because Carbon asks Clang there. It called the
     member of the base class before.
 -   Operators are not names of members in Carbon. They follow F-035.
 -   Upstream at `9a5a45307` has the same defect, by its code. Prune when it
-    exports these names, or hides the members of the base class itself.
+    exports these names, or declares something under them.

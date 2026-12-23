@@ -119,10 +119,16 @@ void CallEnclosingF() {
   // is to test a generic function within an enclosing generic scope.
   //
   Carbon::EnclosingB b;
-  // CHECK:STDERR:        ╭─┤ fail_todo_enclosing_generic.carbon:[[@LINE+7]]:5
+  // CHECK:STDERR:        ╭─┤ fail_todo_enclosing_generic.carbon:[[@LINE+13]]:5
+  // CHECK:STDERR:        │ class EnclosingA(T: type) {
+  // CHECK:STDERR:        ·                           ┬
+  // CHECK:STDERR:        ·                           ╰──┤ 'MemberF' has been explicitly marked deleted here
+  // CHECK:STDERR:        ·                              │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   b.MemberF(1, 2);
-  // CHECK:STDERR:        ·   ━ ┳
-  // CHECK:STDERR:        ·     ┗━━┫ error: no member named 'MemberF' in 'Carbon::Main::EnclosingA<int>'
+  // CHECK:STDERR:        ·     ┳
+  // CHECK:STDERR:        ·     ┗━━┫ error: attempt to use a deleted function: the Carbon class declares
+  // CHECK:STDERR:        ·        ┃        this name for something that is not supported in C++
   // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -198,10 +204,16 @@ class A {
 
 inline Cpp '''
 void G() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_static_generic_member.carbon:[[@LINE+7]]:14
+  // CHECK:STDERR:        ╭─┤ fail_todo_static_generic_member.carbon:[[@LINE+13]]:14
+  // CHECK:STDERR:        │ class A {
+  // CHECK:STDERR:        ·         ┬
+  // CHECK:STDERR:        ·         ╰──┤ 'F' has been explicitly marked deleted here [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Carbon::A::F(1);
   // CHECK:STDERR:        ·              ┳
-  // CHECK:STDERR:        ·              ┗━━┫ error: no member named 'F' in 'Carbon::Main::A'
+  // CHECK:STDERR:        ·              ┗━━┫ error: attempt to use a deleted function: the Carbon class
+  // CHECK:STDERR:        ·                 ┃        declares this name for something that is not supported
+  // CHECK:STDERR:        ·                 ┃        in C++
   // CHECK:STDERR:        ·                 ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

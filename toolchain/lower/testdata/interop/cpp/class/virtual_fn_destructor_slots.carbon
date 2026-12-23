@@ -131,16 +131,15 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN8OnlyDtorD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !149
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !165
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.068e37976258c9d1:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !43 {
+// CHECK:STDOUT: define weak_odr void @"_COp.2af01de513364c0f:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !43 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc5_14.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !45
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c505962405882750(ptr %.loc5_14.1.base), !dbg !45
+// CHECK:STDOUT:   call void @_ZN8OnlyDtorD2Ev(ptr %self), !dbg !45
 // CHECK:STDOUT:   ret void, !dbg !45
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -148,7 +147,7 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: define weak_odr void @"_COp.5a23cc09585c55d2:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !47 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc5_14.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !49
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c505962405882750(ptr %.loc5_14.1.base), !dbg !49
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.e24e074ccfcac093(ptr %.loc5_14.1.base), !dbg !49
 // CHECK:STDOUT:   ret void, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -164,7 +163,7 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_ZN9DtorAfter1fEv(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !151
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !167
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   ret i32 1
 // CHECK:STDOUT: }
@@ -198,16 +197,15 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN9DtorAfterD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !151
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !167
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.41c342bb8e58209c:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !79 {
+// CHECK:STDOUT: define weak_odr void @"_COp.34f0ef319538e563:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !79 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc10_14.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !81
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.dba9213510715471(ptr %.loc10_14.1.base), !dbg !81
+// CHECK:STDOUT:   call void @_ZN9DtorAfterD2Ev(ptr %self), !dbg !81
 // CHECK:STDOUT:   ret void, !dbg !81
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -215,7 +213,7 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: define weak_odr void @"_COp.8c4b83ecd900f1ea:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !83 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc10_14.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !85
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.dba9213510715471(ptr %.loc10_14.1.base), !dbg !85
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.633547234414c020(ptr %.loc10_14.1.base), !dbg !85
 // CHECK:STDOUT:   ret void, !dbg !85
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -274,21 +272,23 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: define internal void @_ZN8OnlyDtorC1Ev.carbon_thunk.(ptr noundef %return) #4 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !149
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !149
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !165
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !165
 // CHECK:STDOUT:   call void @_ZN8OnlyDtorC2Ev(ptr noundef nonnull align 8 dereferenceable(8) %0) #0
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c505962405882750(ptr %t) #0 !dbg !124 {
-// CHECK:STDOUT:   call void @_ZN8OnlyDtorD2Ev(ptr %t), !dbg !128
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.e24e074ccfcac093(ptr %t) #0 !dbg !124 {
+// CHECK:STDOUT:   call void @"_COp.84fa4f8e7c1ada0c:DestroyImpl.Core.99449ebacf2b43e6"(ptr %t), !dbg !127
+// CHECK:STDOUT:   call void @"_COp.2af01de513364c0f:core.SubobjectDestroy.Core"(ptr %t), !dbg !128
 // CHECK:STDOUT:   ret void, !dbg !129
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.dba9213510715471(ptr %t) #0 !dbg !131 {
-// CHECK:STDOUT:   call void @_ZN9DtorAfterD2Ev(ptr %t), !dbg !135
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.633547234414c020(ptr %t) #0 !dbg !131 {
+// CHECK:STDOUT:   call void @"_COp.84fa4f8e7c1ada0c:DestroyImpl.Core.99449ebacf2b43e6"(ptr %t), !dbg !134
+// CHECK:STDOUT:   call void @"_COp.34f0ef319538e563:core.SubobjectDestroy.Core"(ptr %t), !dbg !135
 // CHECK:STDOUT:   ret void, !dbg !136
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -301,11 +301,16 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT:   ret void, !dbg !143
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_COp.84fa4f8e7c1ada0c:DestroyImpl.Core.99449ebacf2b43e6"(ptr %self) #0 !dbg !145 {
+// CHECK:STDOUT:   ret void, !dbg !151
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN8OnlyDtorD0Ev(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !149
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !165
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @_ZN8OnlyDtorD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this1) #0
 // CHECK:STDOUT:   call void @_ZdlPvm(ptr allocptr noundef %this1, i64 noundef 8) #8
@@ -316,9 +321,9 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main1AD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this) unnamed_addr #6 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !155
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !171
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 24) (i8, ptr @_ZTVN6Carbon4Main1AE, i64 16), ptr %this1, align 8, !tbaa !153
+// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 24) (i8, ptr @_ZTVN6Carbon4Main1AE, i64 16), ptr %this1, align 8, !tbaa !169
 // CHECK:STDOUT:   call void @"_C__destroy_thunk:thunk.A.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1)
 // CHECK:STDOUT:   call void @_ZN8OnlyDtorD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this1) #0
 // CHECK:STDOUT:   ret void
@@ -328,7 +333,7 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main1AD0Ev(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #6 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !155
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !171
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main1AD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this1) #0
 // CHECK:STDOUT:   call void @_ZdlPvm(ptr allocptr noundef %this1, i64 noundef 8) #8
@@ -340,7 +345,7 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !155
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !171
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @"_CGet:cpp_thunk.A.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
@@ -351,7 +356,7 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN9DtorAfterD0Ev(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !151
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !167
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @_ZN9DtorAfterD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this1) #0
 // CHECK:STDOUT:   call void @_ZdlPvm(ptr allocptr noundef %this1, i64 noundef 8) #8
@@ -363,7 +368,7 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !160
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !176
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @"_Cf:cpp_thunk.B.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
@@ -374,9 +379,9 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main1BD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this) unnamed_addr #6 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !160
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !176
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 32) (i8, ptr @_ZTVN6Carbon4Main1BE, i64 16), ptr %this1, align 8, !tbaa !153
+// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 32) (i8, ptr @_ZTVN6Carbon4Main1BE, i64 16), ptr %this1, align 8, !tbaa !169
 // CHECK:STDOUT:   call void @"_C__destroy_thunk:thunk.B.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1)
 // CHECK:STDOUT:   call void @_ZN9DtorAfterD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this1) #0
 // CHECK:STDOUT:   ret void
@@ -386,7 +391,7 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main1BD0Ev(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #6 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !160
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !176
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main1BD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this1) #0
 // CHECK:STDOUT:   call void @_ZdlPvm(ptr allocptr noundef %this1, i64 noundef 8) #8
@@ -398,7 +403,7 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !160
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !176
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @"_CGet:cpp_thunk.B.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
@@ -409,9 +414,9 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN8OnlyDtorC2Ev(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #6 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !149
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !165
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 16) (i8, ptr @_ZTV8OnlyDtor, i64 16), ptr %this1, align 8, !tbaa !153
+// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 16) (i8, ptr @_ZTV8OnlyDtor, i64 16), ptr %this1, align 8, !tbaa !169
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -421,8 +426,7 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @_ZN8OnlyDtorD2Ev, { 3, 2, 0, 1 }
 // CHECK:STDOUT: uselistorder ptr @_ZN9DtorAfterD2Ev, { 3, 2, 0, 1 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.c505962405882750, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.dba9213510715471, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @"_COp.84fa4f8e7c1ada0c:DestroyImpl.Core.99449ebacf2b43e6", { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_ZN6Carbon4Main1AD2Ev, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_ZN6Carbon4Main1BD2Ev, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_ZdlPvm, { 3, 2, 1, 0 }
@@ -438,8 +442,8 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: attributes #8 = { builtin nounwind allockind("free") "alloc-family"="_Znwm" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!21}
-// CHECK:STDOUT: !llvm.module.flags = !{!163, !164, !165, !166, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!168}
+// CHECK:STDOUT: !llvm.module.flags = !{!179, !180, !181, !182, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!184}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -464,7 +468,7 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: !40 = !DILocalVariable(arg: 1, scope: !39, type: !23)
 // CHECK:STDOUT: !41 = !DILocation(line: 5, column: 1, scope: !39)
 // CHECK:STDOUT: !42 = !{!40}
-// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "Op", linkageName: "_COp.068e37976258c9d1:core.SubobjectDestroy.Core", scope: null, file: !20, line: 5, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !46)
+// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "Op", linkageName: "_COp.2af01de513364c0f:core.SubobjectDestroy.Core", scope: null, file: !20, line: 5, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !46)
 // CHECK:STDOUT: !44 = !DILocalVariable(arg: 1, scope: !43, type: !23)
 // CHECK:STDOUT: !45 = !DILocation(line: 5, column: 1, scope: !43)
 // CHECK:STDOUT: !46 = !{!44}
@@ -493,7 +497,7 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: !76 = !DILocalVariable(arg: 1, scope: !75, type: !23)
 // CHECK:STDOUT: !77 = !DILocation(line: 10, column: 1, scope: !75)
 // CHECK:STDOUT: !78 = !{!76}
-// CHECK:STDOUT: !79 = distinct !DISubprogram(name: "Op", linkageName: "_COp.41c342bb8e58209c:core.SubobjectDestroy.Core", scope: null, file: !20, line: 10, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !82)
+// CHECK:STDOUT: !79 = distinct !DISubprogram(name: "Op", linkageName: "_COp.34f0ef319538e563:core.SubobjectDestroy.Core", scope: null, file: !20, line: 10, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !82)
 // CHECK:STDOUT: !80 = !DILocalVariable(arg: 1, scope: !79, type: !23)
 // CHECK:STDOUT: !81 = !DILocation(line: 10, column: 1, scope: !79)
 // CHECK:STDOUT: !82 = !{!80}
@@ -527,39 +531,45 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: !118 = !DILocation(line: 25, column: 23, scope: !113)
 // CHECK:STDOUT: !122 = !DILocation(line: 26, column: 10, scope: !113)
 // CHECK:STDOUT: !123 = !DILocation(line: 26, column: 3, scope: !113)
-// CHECK:STDOUT: !124 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c505962405882750", scope: null, file: !12, line: 28, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !130)
+// CHECK:STDOUT: !124 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.e24e074ccfcac093", scope: null, file: !12, line: 23, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !130)
 // CHECK:STDOUT: !125 = !DILocalVariable(arg: 1, scope: !124, type: !23)
-// CHECK:STDOUT: !128 = !DILocation(line: 30, column: 5, scope: !124)
-// CHECK:STDOUT: !129 = !DILocation(line: 28, column: 1, scope: !124)
+// CHECK:STDOUT: !127 = !DILocation(line: 24, column: 5, scope: !124)
+// CHECK:STDOUT: !128 = !DILocation(line: 25, column: 5, scope: !124)
+// CHECK:STDOUT: !129 = !DILocation(line: 23, column: 1, scope: !124)
 // CHECK:STDOUT: !130 = !{!125}
-// CHECK:STDOUT: !131 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.dba9213510715471", scope: null, file: !12, line: 28, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !137)
+// CHECK:STDOUT: !131 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.633547234414c020", scope: null, file: !12, line: 23, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !137)
 // CHECK:STDOUT: !132 = !DILocalVariable(arg: 1, scope: !131, type: !23)
-// CHECK:STDOUT: !135 = !DILocation(line: 30, column: 5, scope: !131)
-// CHECK:STDOUT: !136 = !DILocation(line: 28, column: 1, scope: !131)
+// CHECK:STDOUT: !134 = !DILocation(line: 24, column: 5, scope: !131)
+// CHECK:STDOUT: !135 = !DILocation(line: 25, column: 5, scope: !131)
+// CHECK:STDOUT: !136 = !DILocation(line: 23, column: 1, scope: !131)
 // CHECK:STDOUT: !137 = !{!132}
-// CHECK:STDOUT: !138 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.9218c500e3ff186a", scope: null, file: !12, line: 28, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !144)
+// CHECK:STDOUT: !138 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.9218c500e3ff186a", scope: null, file: !12, line: 23, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !144)
 // CHECK:STDOUT: !139 = !DILocalVariable(arg: 1, scope: !138, type: !23)
-// CHECK:STDOUT: !142 = !DILocation(line: 30, column: 5, scope: !138)
-// CHECK:STDOUT: !143 = !DILocation(line: 28, column: 1, scope: !138)
+// CHECK:STDOUT: !142 = !DILocation(line: 25, column: 5, scope: !138)
+// CHECK:STDOUT: !143 = !DILocation(line: 23, column: 1, scope: !138)
 // CHECK:STDOUT: !144 = !{!139}
-// CHECK:STDOUT: !145 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !146 = !{!"omnipotent char", !145, i64 0}
-// CHECK:STDOUT: !147 = !{!"any pointer", !146, i64 0}
-// CHECK:STDOUT: !148 = !{!"p1 _ZTS8OnlyDtor", !147, i64 0}
-// CHECK:STDOUT: !149 = !{!148, !148, i64 0}
-// CHECK:STDOUT: !150 = !{!"p1 _ZTS9DtorAfter", !147, i64 0}
-// CHECK:STDOUT: !151 = !{!150, !150, i64 0}
-// CHECK:STDOUT: !152 = !{!"vtable pointer", !145, i64 0}
-// CHECK:STDOUT: !153 = !{!152, !152, i64 0}
-// CHECK:STDOUT: !154 = !{!"p1 _ZTSN6Carbon4Main1AE", !147, i64 0}
-// CHECK:STDOUT: !155 = !{!154, !154, i64 0}
-// CHECK:STDOUT: !158 = !{!"int", !146, i64 0}
-// CHECK:STDOUT: !159 = !{!"p1 _ZTSN6Carbon4Main1BE", !147, i64 0}
-// CHECK:STDOUT: !160 = !{!159, !159, i64 0}
-// CHECK:STDOUT: !163 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !164 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !165 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !166 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !167 = !{!"__libc_errno", !158, i64 0}
-// CHECK:STDOUT: !168 = !{!167, !158, i64 0}
+// CHECK:STDOUT: !145 = distinct !DISubprogram(name: "Op", linkageName: "_COp.84fa4f8e7c1ada0c:DestroyImpl.Core.99449ebacf2b43e6", scope: null, file: !12, line: 52, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !152)
+// CHECK:STDOUT: !146 = !DILocalVariable(arg: 1, scope: !145, type: !23)
+// CHECK:STDOUT: !151 = !DILocation(line: 52, column: 5, scope: !145)
+// CHECK:STDOUT: !152 = !{!146}
+// CHECK:STDOUT: !161 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !162 = !{!"omnipotent char", !161, i64 0}
+// CHECK:STDOUT: !163 = !{!"any pointer", !162, i64 0}
+// CHECK:STDOUT: !164 = !{!"p1 _ZTS8OnlyDtor", !163, i64 0}
+// CHECK:STDOUT: !165 = !{!164, !164, i64 0}
+// CHECK:STDOUT: !166 = !{!"p1 _ZTS9DtorAfter", !163, i64 0}
+// CHECK:STDOUT: !167 = !{!166, !166, i64 0}
+// CHECK:STDOUT: !168 = !{!"vtable pointer", !161, i64 0}
+// CHECK:STDOUT: !169 = !{!168, !168, i64 0}
+// CHECK:STDOUT: !170 = !{!"p1 _ZTSN6Carbon4Main1AE", !163, i64 0}
+// CHECK:STDOUT: !171 = !{!170, !170, i64 0}
+// CHECK:STDOUT: !174 = !{!"int", !162, i64 0}
+// CHECK:STDOUT: !175 = !{!"p1 _ZTSN6Carbon4Main1BE", !163, i64 0}
+// CHECK:STDOUT: !176 = !{!175, !175, i64 0}
+// CHECK:STDOUT: !179 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !180 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !181 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !182 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !183 = !{!"__libc_errno", !174, i64 0}
+// CHECK:STDOUT: !184 = !{!183, !174, i64 0}
 // CHECK:STDOUT:

@@ -186,8 +186,8 @@ void delete_new_Base() {
 // CHECK:STDOUT: define internal void @_ZNK1A1FEv.carbon_thunk._(ptr noundef nonnull align 8 dereferenceable(8) %this) #5 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !80
-// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !80, !nonnull !83, !align !84
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !88
+// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !88, !nonnull !91, !align !92
 // CHECK:STDOUT:   %vtable = load ptr, ptr %0, align 8, !tbaa !8
 // CHECK:STDOUT:   %vfn = getelementptr inbounds i8, ptr %vtable, i64 16
 // CHECK:STDOUT:   %1 = load ptr, ptr %vfn, align 8
@@ -214,10 +214,9 @@ void delete_new_Base() {
 // CHECK:STDOUT: declare void @_ZN1AD1Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8)) unnamed_addr #7
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.e9cc9e95545cc62f:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !43 {
+// CHECK:STDOUT: define weak_odr void @"_COp.c3f1ecc7e95ec061:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !43 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc12_13.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !45
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.644591d9c591bb2d(ptr %.loc12_13.1.base), !dbg !45
+// CHECK:STDOUT:   call void @_ZN1AD1Ev(ptr %self), !dbg !45
 // CHECK:STDOUT:   ret void, !dbg !45
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -225,7 +224,7 @@ void delete_new_Base() {
 // CHECK:STDOUT: define weak_odr void @"_COp.28387b086eba9957:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !47 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc12_13.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !49
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.644591d9c591bb2d(ptr %.loc12_13.1.base), !dbg !49
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.40740e2f58d32d54(ptr %.loc12_13.1.base), !dbg !49
 // CHECK:STDOUT:   ret void, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -255,7 +254,7 @@ void delete_new_Base() {
 // CHECK:STDOUT: define weak_odr void @"_COp.294df737cd074d60:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !64 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc17_17.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !66
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.644591d9c591bb2d(ptr %.loc17_17.1.base), !dbg !66
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.40740e2f58d32d54(ptr %.loc17_17.1.base), !dbg !66
 // CHECK:STDOUT:   ret void, !dbg !66
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -267,9 +266,15 @@ void delete_new_Base() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.644591d9c591bb2d(ptr %t) #8 !dbg !72 {
-// CHECK:STDOUT:   call void @_ZN1AD1Ev(ptr %t), !dbg !76
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.40740e2f58d32d54(ptr %t) #8 !dbg !72 {
+// CHECK:STDOUT:   call void @"_COp.84fa4f8e7c1ada0c:DestroyImpl.Core.f0484c3b0651a30f"(ptr %t), !dbg !75
+// CHECK:STDOUT:   call void @"_COp.c3f1ecc7e95ec061:core.SubobjectDestroy.Core"(ptr %t), !dbg !76
 // CHECK:STDOUT:   ret void, !dbg !77
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_COp.84fa4f8e7c1ada0c:DestroyImpl.Core.f0484c3b0651a30f"(ptr %self) #8 !dbg !79 {
+// CHECK:STDOUT:   ret void, !dbg !85
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @__cxa_pure_virtual() unnamed_addr
@@ -334,7 +339,7 @@ void delete_new_Base() {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN1AC2Ev(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #3 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !80
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !88
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 24) (i8, ptr @_ZTV1A, i64 16), ptr %this1, align 8, !tbaa !8
 // CHECK:STDOUT:   ret void
@@ -345,7 +350,7 @@ void delete_new_Base() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @_ZN6Carbon4Main5FinalD2Ev, { 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.644591d9c591bb2d, { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.40740e2f58d32d54, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_pure_virtual, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_ZN6Carbon4Main4BaseD2Ev, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_ZN1AC2Ev, { 1, 0 }
@@ -365,8 +370,8 @@ void delete_new_Base() {
 // CHECK:STDOUT: attributes #11 = { builtin nounwind allockind("free") "alloc-family"="_Znwm" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!30}
-// CHECK:STDOUT: !llvm.module.flags = !{!86, !87, !88, !89, !11, !12}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!92}
+// CHECK:STDOUT: !llvm.module.flags = !{!94, !95, !96, !97, !11, !12}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!100}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !0 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !1 = !{!"omnipotent char", !0, i64 0}
@@ -393,7 +398,7 @@ void delete_new_Base() {
 // CHECK:STDOUT: !40 = !DILocalVariable(arg: 1, scope: !39, type: !31)
 // CHECK:STDOUT: !41 = !DILocation(line: 12, column: 1, scope: !39)
 // CHECK:STDOUT: !42 = !{!40}
-// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e9cc9e95545cc62f:core.SubobjectDestroy.Core", scope: null, file: !29, line: 12, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !46)
+// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "Op", linkageName: "_COp.c3f1ecc7e95ec061:core.SubobjectDestroy.Core", scope: null, file: !29, line: 12, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !46)
 // CHECK:STDOUT: !44 = !DILocalVariable(arg: 1, scope: !43, type: !31)
 // CHECK:STDOUT: !45 = !DILocation(line: 12, column: 1, scope: !43)
 // CHECK:STDOUT: !46 = !{!44}
@@ -421,20 +426,25 @@ void delete_new_Base() {
 // CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !31)
 // CHECK:STDOUT: !70 = !DILocation(line: 19, column: 3, scope: !68)
 // CHECK:STDOUT: !71 = !{!69}
-// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.644591d9c591bb2d", scope: null, file: !21, line: 28, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !78)
+// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.40740e2f58d32d54", scope: null, file: !21, line: 23, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !78)
 // CHECK:STDOUT: !73 = !DILocalVariable(arg: 1, scope: !72, type: !31)
-// CHECK:STDOUT: !76 = !DILocation(line: 30, column: 5, scope: !72)
-// CHECK:STDOUT: !77 = !DILocation(line: 28, column: 1, scope: !72)
+// CHECK:STDOUT: !75 = !DILocation(line: 24, column: 5, scope: !72)
+// CHECK:STDOUT: !76 = !DILocation(line: 25, column: 5, scope: !72)
+// CHECK:STDOUT: !77 = !DILocation(line: 23, column: 1, scope: !72)
 // CHECK:STDOUT: !78 = !{!73}
-// CHECK:STDOUT: !79 = !{!"p1 _ZTS1A", !2, i64 0}
-// CHECK:STDOUT: !80 = !{!79, !79, i64 0}
-// CHECK:STDOUT: !83 = !{}
-// CHECK:STDOUT: !84 = !{i64 8}
-// CHECK:STDOUT: !86 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !87 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !88 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !89 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !90 = !{!"int", !1, i64 0}
-// CHECK:STDOUT: !91 = !{!"__libc_errno", !90, i64 0}
-// CHECK:STDOUT: !92 = !{!91, !90, i64 0}
+// CHECK:STDOUT: !79 = distinct !DISubprogram(name: "Op", linkageName: "_COp.84fa4f8e7c1ada0c:DestroyImpl.Core.f0484c3b0651a30f", scope: null, file: !21, line: 52, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !86)
+// CHECK:STDOUT: !80 = !DILocalVariable(arg: 1, scope: !79, type: !31)
+// CHECK:STDOUT: !85 = !DILocation(line: 52, column: 5, scope: !79)
+// CHECK:STDOUT: !86 = !{!80}
+// CHECK:STDOUT: !87 = !{!"p1 _ZTS1A", !2, i64 0}
+// CHECK:STDOUT: !88 = !{!87, !87, i64 0}
+// CHECK:STDOUT: !91 = !{}
+// CHECK:STDOUT: !92 = !{i64 8}
+// CHECK:STDOUT: !94 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !95 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !96 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !97 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !98 = !{!"int", !1, i64 0}
+// CHECK:STDOUT: !99 = !{!"__libc_errno", !98, i64 0}
+// CHECK:STDOUT: !100 = !{!99, !98, i64 0}
 // CHECK:STDOUT:

@@ -350,9 +350,9 @@ fn M() {
 // CHECK:STDOUT: !152 = !DILocalVariable(arg: 1, scope: !151, type: !6)
 // CHECK:STDOUT: !157 = !DILocation(line: 23, column: 3, scope: !151)
 // CHECK:STDOUT: !158 = !{!152}
-// CHECK:STDOUT: !159 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.5ed3a285c2bdf56f", scope: null, file: !25, line: 28, type: !57, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !165)
+// CHECK:STDOUT: !159 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.5ed3a285c2bdf56f", scope: null, file: !25, line: 23, type: !57, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !165)
 // CHECK:STDOUT: !160 = !DILocalVariable(arg: 1, scope: !159, type: !6)
-// CHECK:STDOUT: !164 = !DILocation(line: 28, column: 1, scope: !159)
+// CHECK:STDOUT: !164 = !DILocation(line: 23, column: 1, scope: !159)
 // CHECK:STDOUT: !165 = !{!160}
 // CHECK:STDOUT: !166 = distinct !DISubprogram(name: "H", linkageName: "_CH.Main.42749e446ad0e500", scope: null, file: !35, line: 22, type: !39, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !173)
 // CHECK:STDOUT: !167 = !DILocalVariable(arg: 1, scope: !166, type: !37)
@@ -371,8 +371,8 @@ fn M() {
 // CHECK:STDOUT: !211 = !DILocation(line: 23, column: 10, scope: !206)
 // CHECK:STDOUT: !212 = !DILocation(line: 23, column: 3, scope: !206)
 // CHECK:STDOUT: !213 = !{!207}
-// CHECK:STDOUT: !214 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.e07b084006b91772", scope: null, file: !25, line: 28, type: !67, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !220)
+// CHECK:STDOUT: !214 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.e07b084006b91772", scope: null, file: !25, line: 23, type: !67, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !220)
 // CHECK:STDOUT: !215 = !DILocalVariable(arg: 1, scope: !214, type: !37)
-// CHECK:STDOUT: !219 = !DILocation(line: 28, column: 1, scope: !214)
+// CHECK:STDOUT: !219 = !DILocation(line: 23, column: 1, scope: !214)
 // CHECK:STDOUT: !220 = !{!215}
 // CHECK:STDOUT:

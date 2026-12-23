@@ -268,6 +268,13 @@ auto GetTypeComponent(Context& context, SemIR::InstId form_inst_id)
 
 auto GetQualifiedType(Context& context, SemIR::TypeId type_id,
                       SemIR::TypeQualifiers quals) -> SemIR::TypeId {
+  // `partial` is the innermost qualifier: `const (partial C)` can be written,
+  // and `partial (const C)` evaluates to it.
+  if (quals.HasAnyOf(SemIR::TypeQualifiers::Partial)) {
+    type_id = GetTypeImpl<SemIR::PartialType>(
+        context, context.types().GetTypeInstId(type_id));
+    quals.Remove(SemIR::TypeQualifiers::Partial);
+  }
   if (quals.HasAnyOf(SemIR::TypeQualifiers::Const)) {
     type_id = GetConstType(context, context.types().GetTypeInstId(type_id));
     quals.Remove(SemIR::TypeQualifiers::Const);
@@ -277,13 +284,19 @@ auto GetQualifiedType(Context& context, SemIR::TypeId type_id,
         context, context.types().GetTypeInstId(type_id));
     quals.Remove(SemIR::TypeQualifiers::MaybeUnformed);
   }
-  if (quals.HasAnyOf(SemIR::TypeQualifiers::Partial)) {
-    type_id = GetTypeImpl<SemIR::PartialType>(
-        context, context.types().GetTypeInstId(type_id));
-    quals.Remove(SemIR::TypeQualifiers::Partial);
-  }
   CARBON_CHECK(quals == SemIR::TypeQualifiers::None);
   return type_id;
+}
+
+auto GetClassSubobjectType(Context& context,
+                           const SemIR::StructTypeField& field)
+    -> SemIR::TypeInstId {
+  if (field.name_id != SemIR::NameId::Base) {
+    return field.type_inst_id;
+  }
+  return context.types().GetTypeInstId(GetQualifiedType(
+      context, context.types().GetTypeIdForTypeInstId(field.type_inst_id),
+      SemIR::TypeQualifiers::Partial));
 }
 
 auto GetSingletonType(Context& context, SemIR::TypeInstId singleton_id)

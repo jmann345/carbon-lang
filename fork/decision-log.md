@@ -760,6 +760,39 @@ deliberations are archived in git history at commit `cb7821735`.
     temporaries of the first element outlive the parameter.
 -   Prune when upstream specifies the lifetime of temporaries: adopt it.
 
+### F-047: `partial T` of a type parameter, and its destructor (2026-12-23)
+
+-   Shipping default: `partial` can be written on a type whose kind only a
+    specific tells, such as a type parameter `T` or `T.Elem`
+    (`CanBeExtensibleClass` in `toolchain/check/handle_operator.cpp`). A
+    specific in which that type is not a `base` or `abstract` class is not an
+    error: `partial T` then has the representation and the destructor of `T`.
+    But a `partial i32` can't be copied or initialized from a literal, as a
+    `const i32` can.
+-   `partial T` doesn't convert to `T` in a checked generic, which can't know
+    the vtable of `T` (F-053).
+-   A type has each qualifier once and in one order: `partial (partial C)`,
+    which a specific can form, is `partial C`, and `partial (const C)` is
+    `const (partial C)`, the only order that can be written (`EvalConstantInst`
+    in `toolchain/check/eval_inst.cpp`).
+-   An object of type `partial T` runs the destructor of `T` through an impl of
+    the prelude that requires `T: DestroyImpl`. `docs/design/values.md` has
+    `T: Destroy` there, which an abstract class doesn't implement, but its
+    destructor has to run for a `partial T` and for the base of an object of a
+    derived class.
+-   The vtable pointer of a `partial` object is null, as `classes.md` asks for
+    in release builds. A virtual call in the destructor of such an object is an
+    error of the program, which stops at the call. `values.md` makes it
+    impossible with `Op(ref self: partial Self)`; the prelude, here and
+    upstream, has that as a TODO, so the toolchain accepts the call. It does not
+    store the vtable of the class while its destructor runs, as C++ does and
+    P001154 expected: an abstract class has none, and P007362 replaces P001154.
+-   Upstream at `85dafb41e` has the impl as a comment in
+    `core/prelude/destroy.carbon`, "uncomment when `partial` can be applied to
+    all types". `docs/design/classes.md` allows `partial` for a `base` or
+    `abstract` class only, and P007362 intends to relax that.
+-   Prune when upstream uncomments its impl: adopt upstream's form.
+
 ### F-048: Objects of a file-scope declaration live until the end of the program (2026-12-23)
 
 -   Shipping default: the objects that the initializer of a `let` or `var` at
@@ -807,3 +840,31 @@ deliberations are archived in git history at commit `cb7821735`.
     has the override, `fail_derive_base_without_override` has the class as it
     was, and `todo_fail_derive_final_from_abstract` lost its `todo_`.
 -   Prune when upstream diagnoses it: adopt its diagnostic and its splits.
+
+### F-053: The vtable pointer of an object that converts from `partial T` to `T` (2026-12-23)
+
+-   Shipping default: the result of an expression that initializes an object
+    converts from `partial T` to `T`, and the conversion stores the pointer to
+    the vtable of the class at the end of the chain of adapters that starts at
+    `T` (`GetVtableClassOfCompleteObject` in `toolchain/check/convert.cpp`).
+    That is the same for an implicit conversion, `as` and `unsafe as`.
+-   Nothing is stored
+    -   if the chain ends at a type that is no class, such as a tuple: its
+        elements are complete objects already;
+    -   if an adapter in the chain adapts a `partial` type: the object stays
+        partial, and gets the pointer when it converts to the class;
+    -   for a C++ class: its constructor has set the pointers.
+-   The conversion is an error if the class is `abstract`, and in a checked
+    generic if only a specific tells at which type the chain ends, as for
+    `partial Adapter(T)` with `base class Adapter(T: type) { adapt T; }`. No
+    specific would add the pointer. The class `Box(T)` is known in a generic,
+    and a template converts in each specific.
+-   An object of a Carbon class that extends a C++ class with several
+    polymorphic base classes needs one pointer for each. The toolchain stores
+    only one, so initializing such an object is a TODO.
+-   `docs/design/classes.md` has the conversion in "Partial class type" and says
+    in "Adapters" that the virtual functions are a part of the representation
+    that an adapter shares. It does not say what a generic does. Upstream at
+    `9a5a45307` stores the pointer only for a variable and a `return`, and none
+    for an adapter.
+-   Prune when upstream completes such objects: adopt its rule for generics.

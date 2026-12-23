@@ -144,6 +144,20 @@ auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)
       {object_id}, /*is_desugared=*/true);
 }
 
+auto BuildSubobjectDestroyCall(Context& context, SemIR::InstId object_id)
+    -> void {
+  auto loc_id = context.insts().GetLocIdForDesugaring(object_id);
+  auto op_id = GetOperatorOpFunction(
+      context, loc_id, {.interface_name = CoreIdentifier::SubobjectDestroy});
+  auto bound_op_id =
+      PerformCompoundMemberAccess(context, loc_id, object_id, op_id);
+  if (bound_op_id == SemIR::ErrorInst::InstId) {
+    return;
+  }
+  DiscardExpr(context, PerformCall(context, loc_id, bound_op_id, {},
+                                   /*is_desugared=*/true));
+}
+
 auto BuildBinaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
                          SemIR::InstId lhs_id, SemIR::InstId rhs_id,
                          bool diagnose, Diagnoser missing_impl_diagnostic)

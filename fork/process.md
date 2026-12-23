@@ -50,7 +50,9 @@ write yourself.
     records. It needs no review of its own, because `check_pr_policy.py` refuses
     a batch that holds anything but merges without a conflict. When two of them
     conflict, or change each other's golden output, merge one into the other,
-    settle it there by the rules below, and make the batch from that.
+    settle it there by the rules below, and make the batch from that. If both
+    together are above the size cap, land one of them first instead, and merge
+    `trunk` into the other.
 
 ## What a review allows
 
@@ -65,10 +67,11 @@ write yourself.
 -   The latest record counts, and a new one needs a change. A `PASS` still holds
     after its `FIX` findings, after formatting, after a change that needs no
     review by step 6, and after a merge of `trunk` or of another reviewed pull
-    request with the golden output that this merge changed. Everything else gets
-    a review of that change alone, so also golden output that the author
-    regenerated for another reason, an expected result, and a merge with a
-    conflict in code (`git show --remerge-diff`).
+    request with the golden output that `kit.py update` wrote after this merge.
+    Everything else gets a review of that change alone, so also golden output
+    that the author regenerated for another reason, an expected result, a
+    `CHECK` line that was edited by hand, and a merge with a conflict in code
+    (`git show --remerge-diff`).
 -   Post every record as it came. An agent never writes a `PASS` for its own
     work.
 

@@ -337,10 +337,11 @@ def batch_rule(repo: Path, base: str, head: str) -> tuple[bool, str]:
             f"BLOCKED (batch): commit {commit[:9]} {what}.\n"
             "What to do next: make the change in one of the pull requests, "
             "also when it is golden output that differs because of another "
-            "one: merge that branch there and regenerate it. Then make the "
-            f"batch again on a new `{BATCH_PREFIX}<name>` branch from trunk, "
-            "with `git merge --no-ff`. A batch needs no review, so it holds "
-            "nothing but merges.",
+            "one: merge that branch there and regenerate it. Then merge the "
+            "branches of the pull requests, and not this batch, into a new "
+            f"`{BATCH_PREFIX}<name>` branch from trunk with "
+            "`git merge --no-ff`. A batch needs no review, so it holds nothing "
+            "but merges.",
         )
     return True, f"batch: OK (only merges, of {', '.join(merged)})"
 

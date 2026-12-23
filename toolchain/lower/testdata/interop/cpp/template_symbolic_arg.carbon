@@ -1749,11 +1749,11 @@ fn Use() -> i32 {
 // CHECK:STDOUT: define linkonce_odr i32 @_CStoreT.Main.c1e78edb0fdb70ce(i32 %x) #0 !dbg !314 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %b.var = alloca [4 x i8], align 4, !dbg !319
-// CHECK:STDOUT:   %.00c6d7.1.temp = alloca i32, align 4, !dbg !321
+// CHECK:STDOUT:   %.00c6d7.1.temp = alloca i32, align 4, !dbg !323
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !319
 // CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.c2e716885c86304d"(ptr %b.var), !dbg !319
 // CHECK:STDOUT:   %.6ac3fe.2.value = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !321
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.00c6d7.1.temp), !dbg !321
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.00c6d7.1.temp), !dbg !323
 // CHECK:STDOUT:   %Mk.call = call i32 @_CMk.Main.c1e78edb0fdb70ce(i32 %x), !dbg !323
 // CHECK:STDOUT:   store i32 %Mk.call, ptr %.6ac3fe.2.value, align 4, !dbg !321
 // CHECK:STDOUT:   %.6ac3fe.1.value = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !324
@@ -1769,11 +1769,11 @@ fn Use() -> i32 {
 // CHECK:STDOUT: define linkonce_odr i32 @_CStoreElem.Main.6ad2f210934fe209(ptr %c) #0 !dbg !327 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %b.var = alloca [4 x i8], align 4, !dbg !332
-// CHECK:STDOUT:   %.00c6d7.2.temp = alloca i32, align 4, !dbg !334
+// CHECK:STDOUT:   %.00c6d7.2.temp = alloca i32, align 4, !dbg !335
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !332
 // CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.c2e716885c86304d"(ptr %b.var), !dbg !332
 // CHECK:STDOUT:   %.39430b.2.value = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !334
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.00c6d7.2.temp), !dbg !334
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.00c6d7.2.temp), !dbg !335
 // CHECK:STDOUT:   %Container.WithSelf.First.call = call i32 @"_CFirst.IntBox.Main:Container.Main"(ptr %c), !dbg !335
 // CHECK:STDOUT:   store i32 %Container.WithSelf.First.call, ptr %.39430b.2.value, align 4, !dbg !334
 // CHECK:STDOUT:   %.39430b.1.value = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !336

@@ -54,8 +54,8 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT:   %.0a9.temp = alloca <{ i32, i1 }>, align 4, !dbg !34
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %s.var), !dbg !30
 // CHECK:STDOUT:   store i32 0, ptr %s.var, align 4, !dbg !30
-// CHECK:STDOUT:   %Array.as.Iterate.impl.NewCursor.call = call i32 @"_CNewCursor.Array.f8cad377ed2ce8f7.Core:Iterate.Core.e95ea704d71d0356"(ptr %a), !dbg !34
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %var), !dbg !34
+// CHECK:STDOUT:   %Array.as.Iterate.impl.NewCursor.call = call i32 @"_CNewCursor.Array.f8cad377ed2ce8f7.Core:Iterate.Core.e95ea704d71d0356"(ptr %a), !dbg !34
 // CHECK:STDOUT:   store i32 %Array.as.Iterate.impl.NewCursor.call, ptr %var, align 4, !dbg !34
 // CHECK:STDOUT:   br label %for.next, !dbg !34
 // CHECK:STDOUT:

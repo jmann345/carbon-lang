@@ -159,10 +159,11 @@ fn CallCallF(a: A, b: B) {
 // CHECK:STDOUT: @B.val = internal constant {} zeroinitializer
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
 // CHECK:STDOUT: @D.val = internal constant {} zeroinitializer
+// CHECK:STDOUT: @A.val = internal constant {} zeroinitializer
 // CHECK:STDOUT: @B.val.loc8_45 = internal constant {} zeroinitializer
 // CHECK:STDOUT: @C.val.loc33_13.3 = internal constant {} zeroinitializer
 // CHECK:STDOUT: @D.val.loc34_13.3 = internal constant {} zeroinitializer
-// CHECK:STDOUT: @A.val.A.val = internal constant {} zeroinitializer
+// CHECK:STDOUT: @A.val.b09 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CF.A.Main(ptr)
 // CHECK:STDOUT:
@@ -215,7 +216,7 @@ fn CallCallF(a: A, b: B) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.974.temp = alloca {}, align 1, !dbg !58
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.974.temp), !dbg !58
-// CHECK:STDOUT:   call void @_CF.A.Main(ptr @A.val.A.val), !dbg !59
+// CHECK:STDOUT:   call void @_CF.A.Main(ptr @A.val.b09), !dbg !59
 // CHECK:STDOUT:   ret void, !dbg !60
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

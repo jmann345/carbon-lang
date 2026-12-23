@@ -42,6 +42,11 @@ struct FunctionInfo {
   // lowered_param_pattern_ids.
   llvm::SmallVector<SemIR::CallParamIndex> unused_param_indices;
 
+  // If the lowered function takes the address of its result as its first
+  // parameter, the type of the result, otherwise null. `llvm_function` might
+  // not have it as an attribute, if it was declared when a type was incomplete.
+  llvm::Type* sret_type = nullptr;
+
   // The lowered function declaration.
   llvm::Function* llvm_function;
 

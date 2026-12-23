@@ -495,18 +495,18 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_COuter.Main() #0 !dbg !176 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %L.call = call i32 @"_CL:overload1:enclosed"(i1 true), !dbg !179
+// CHECK:STDOUT:   %L.call = call i32 @"_CL:overload1:enclosed.022505c2643ef7a5"(i1 true), !dbg !179
 // CHECK:STDOUT:   ret i32 %L.call, !dbg !180
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @"_CL:overload0:enclosed"(i32 %x) #0 !dbg !181 {
+// CHECK:STDOUT: define i32 @"_CL:overload0:enclosed.a9a079c9686cb4ff"(i32 %x) #0 !dbg !181 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret i32 1, !dbg !186
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @"_CL:overload1:enclosed"(i1 %b) #0 !dbg !188 {
+// CHECK:STDOUT: define i32 @"_CL:overload1:enclosed.022505c2643ef7a5"(i1 %b) #0 !dbg !188 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret i32 2, !dbg !193
 // CHECK:STDOUT: }
@@ -531,11 +531,11 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: !176 = distinct !DISubprogram(name: "Outer", linkageName: "_COuter.Main", scope: null, file: !174, line: 4, type: !13, spFlags: DISPFlagDefinition, unit: !175)
 // CHECK:STDOUT: !179 = !DILocation(line: 7, column: 10, scope: !176)
 // CHECK:STDOUT: !180 = !DILocation(line: 7, column: 3, scope: !176)
-// CHECK:STDOUT: !181 = distinct !DISubprogram(name: "L", linkageName: "_CL:overload0:enclosed", scope: null, file: !174, line: 5, type: !8, spFlags: DISPFlagDefinition, unit: !175, retainedNodes: !187)
+// CHECK:STDOUT: !181 = distinct !DISubprogram(name: "L", linkageName: "_CL:overload0:enclosed.a9a079c9686cb4ff", scope: null, file: !174, line: 5, type: !8, spFlags: DISPFlagDefinition, unit: !175, retainedNodes: !187)
 // CHECK:STDOUT: !182 = !DILocalVariable(arg: 1, scope: !181, type: !6)
 // CHECK:STDOUT: !186 = !DILocation(line: 5, column: 41, scope: !181)
 // CHECK:STDOUT: !187 = !{!182}
-// CHECK:STDOUT: !188 = distinct !DISubprogram(name: "L", linkageName: "_CL:overload1:enclosed", scope: null, file: !174, line: 6, type: !11, spFlags: DISPFlagDefinition, unit: !175, retainedNodes: !194)
+// CHECK:STDOUT: !188 = distinct !DISubprogram(name: "L", linkageName: "_CL:overload1:enclosed.022505c2643ef7a5", scope: null, file: !174, line: 6, type: !11, spFlags: DISPFlagDefinition, unit: !175, retainedNodes: !194)
 // CHECK:STDOUT: !189 = !DILocalVariable(arg: 1, scope: !188, type: !9)
 // CHECK:STDOUT: !193 = !DILocation(line: 6, column: 42, scope: !188)
 // CHECK:STDOUT: !194 = !{!189}

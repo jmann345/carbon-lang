@@ -435,8 +435,8 @@ class NameScopeStore {
                                 NameScopeId parent_scope_id) const -> bool;
 
   // Returns true if the entity is private to its library. This is the case if
-  // the entity or an enclosing scope is private within a namespace. As above,
-  // this has to be the file that declares the entity.
+  // the entity or an enclosing scope is private within a namespace or declared
+  // in a function. As above, this has to be the file that declares the entity.
   auto IsPrivateToLibrary(NameId name_id, NameScopeId parent_scope_id) const
       -> bool;
 

@@ -67,9 +67,9 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
   while (!names_to_render.empty()) {
     auto [name_scope_id, specific_id, prefix] = names_to_render.pop_back_val();
     if (!name_scope_id.has_value()) {
-      // TODO: Include something in the mangling to identify the scope for a
-      // function-local class, function, or similar. We may need to number
-      // these within the enclosing function, as their name need not be unique.
+      // This is a function-local class, function, or similar. As for a private
+      // entity, a fingerprint identifies it, which includes the function and
+      // the number of the entity among those of the same name in there.
       os << ":enclosed";
       continue;
     }

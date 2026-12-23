@@ -386,10 +386,10 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:   %Nested.type: type = fn_type @Nested, @Outer(%T.67d) [symbolic]
 // CHECK:STDOUT:   %Nested: %Nested.type = struct_value () [symbolic]
 // CHECK:STDOUT:   %t_type.patt: %pattern_type.e48 = value_binding_pattern t_type [concrete]
-// CHECK:STDOUT:   %require_complete.9cd: <witness> = require_complete_type %LocalClass [symbolic]
-// CHECK:STDOUT:   %pattern_type.16b: type = pattern_type %LocalClass [symbolic]
-// CHECK:STDOUT:   %c_val.patt: %pattern_type.16b = ref_binding_pattern c_val [symbolic]
-// CHECK:STDOUT:   %c_val.var_patt: %pattern_type.16b = var_pattern %c_val.patt [symbolic]
+// CHECK:STDOUT:   %require_complete.3a5: <witness> = require_complete_type %LocalClass [symbolic]
+// CHECK:STDOUT:   %pattern_type.5a2: type = pattern_type %LocalClass [symbolic]
+// CHECK:STDOUT:   %c_val.patt: %pattern_type.5a2 = ref_binding_pattern c_val [symbolic]
+// CHECK:STDOUT:   %c_val.var_patt: %pattern_type.5a2 = var_pattern %c_val.patt [symbolic]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %LocalClass.val: %LocalClass = struct_value () [symbolic]
 // CHECK:STDOUT:   %a.patt: %pattern_type.d94 = value_binding_pattern a [concrete]
@@ -402,9 +402,9 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.5c4: <witness> = lookup_impl_witness %LocalClass, @DestroyImpl [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.91b: <witness> = lookup_impl_witness %LocalClass, @SubobjectDestroy [symbolic]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %LocalClass, (%DestroyImpl.lookup_impl_witness.5c4, %SubobjectDestroy.lookup_impl_witness.91b) [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.9e2: <witness> = lookup_impl_witness %LocalClass, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.c8c: <witness> = lookup_impl_witness %LocalClass, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %LocalClass, (%DestroyImpl.lookup_impl_witness.9e2, %SubobjectDestroy.lookup_impl_witness.c8c) [symbolic]
 // CHECK:STDOUT:   %SelfDestruct.specific_fn: <specific function> = specific_function %SelfDestruct, @SelfDestruct(%Destroy.facet) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -467,16 +467,16 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.67d)]
 // CHECK:STDOUT:   %LocalClass: type = class_type @LocalClass, @LocalClass(%T) [symbolic = %LocalClass (constants.%LocalClass)]
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %LocalClass [symbolic = %require_complete (constants.%require_complete.9cd)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %LocalClass [symbolic = %pattern_type (constants.%pattern_type.16b)]
-// CHECK:STDOUT:   %c_val.patt.loc33_21.2: @Nested.%pattern_type (%pattern_type.16b) = ref_binding_pattern c_val [symbolic = %c_val.patt.loc33_21.2 (constants.%c_val.patt)]
-// CHECK:STDOUT:   %c_val.var_patt.loc33_5.2: @Nested.%pattern_type (%pattern_type.16b) = var_pattern %c_val.patt.loc33_21.2 [symbolic = %c_val.var_patt.loc33_5.2 (constants.%c_val.var_patt)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %LocalClass [symbolic = %require_complete (constants.%require_complete.3a5)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %LocalClass [symbolic = %pattern_type (constants.%pattern_type.5a2)]
+// CHECK:STDOUT:   %c_val.patt.loc33_21.2: @Nested.%pattern_type (%pattern_type.5a2) = ref_binding_pattern c_val [symbolic = %c_val.patt.loc33_21.2 (constants.%c_val.patt)]
+// CHECK:STDOUT:   %c_val.var_patt.loc33_5.2: @Nested.%pattern_type (%pattern_type.5a2) = var_pattern %c_val.patt.loc33_21.2 [symbolic = %c_val.var_patt.loc33_5.2 (constants.%c_val.var_patt)]
 // CHECK:STDOUT:   %LocalClass.val: @Nested.%LocalClass (%LocalClass) = struct_value () [symbolic = %LocalClass.val (constants.%LocalClass.val)]
 // CHECK:STDOUT:   %LocalHelper.type: type = fn_type @LocalHelper, @Outer(%T) [symbolic = %LocalHelper.type (constants.%LocalHelper.type)]
 // CHECK:STDOUT:   %LocalHelper: @Nested.%LocalHelper.type (%LocalHelper.type) = struct_value () [symbolic = %LocalHelper (constants.%LocalHelper)]
 // CHECK:STDOUT:   %LocalHelper.specific_fn.loc35_39.2: <specific function> = specific_function %LocalHelper, @LocalHelper(%T) [symbolic = %LocalHelper.specific_fn.loc35_39.2 (constants.%LocalHelper.specific_fn)]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %LocalClass, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.5c4)]
-// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %LocalClass, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness.91b)]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %LocalClass, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.9e2)]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %LocalClass, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness.c8c)]
 // CHECK:STDOUT:   %Destroy.facet.loc33_5.3: %Destroy.type = facet_value %LocalClass, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc33_5.3 (constants.%Destroy.facet)]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
@@ -500,8 +500,8 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %c_val: ref @Nested.%LocalClass (%LocalClass) = wrapper_binding c_val, %c_val.var
 // CHECK:STDOUT:     name_binding_decl {
-// CHECK:STDOUT:       %c_val.patt.loc33_21.1: @Nested.%pattern_type (%pattern_type.16b) = ref_binding_pattern c_val [symbolic = %c_val.patt.loc33_21.2 (constants.%c_val.patt)]
-// CHECK:STDOUT:       %c_val.var_patt.loc33_5.1: @Nested.%pattern_type (%pattern_type.16b) = var_pattern %c_val.patt.loc33_21.1 [symbolic = %c_val.var_patt.loc33_5.2 (constants.%c_val.var_patt)]
+// CHECK:STDOUT:       %c_val.patt.loc33_21.1: @Nested.%pattern_type (%pattern_type.5a2) = ref_binding_pattern c_val [symbolic = %c_val.patt.loc33_21.2 (constants.%c_val.patt)]
+// CHECK:STDOUT:       %c_val.var_patt.loc33_5.1: @Nested.%pattern_type (%pattern_type.5a2) = var_pattern %c_val.patt.loc33_21.1 [symbolic = %c_val.var_patt.loc33_5.2 (constants.%c_val.var_patt)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc35_39: @Nested.%LocalHelper.type (%LocalHelper.type) = specific_constant @Outer.%LocalHelper.decl, @Outer(constants.%T.67d) [symbolic = %LocalHelper (constants.%LocalHelper)]
 // CHECK:STDOUT:     %LocalHelper.ref: @Nested.%LocalHelper.type (%LocalHelper.type) = name_ref LocalHelper, %.loc35_39 [symbolic = %LocalHelper (constants.%LocalHelper)]
@@ -544,9 +544,9 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:     %specific_fn.loc39: <specific function> = specific_function %impl.elem0.loc39, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:     %bound_method.loc39_12.2: <bound method> = bound_method %b.ref, %specific_fn.loc39
 // CHECK:STDOUT:     %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.loc39_12.2(%b.ref)
-// CHECK:STDOUT:     %Destroy.facet.loc33_5.1: %Destroy.type = facet_value constants.%LocalClass, (constants.%DestroyImpl.lookup_impl_witness.5c4, constants.%SubobjectDestroy.lookup_impl_witness.91b) [symbolic = %Destroy.facet.loc33_5.3 (constants.%Destroy.facet)]
+// CHECK:STDOUT:     %Destroy.facet.loc33_5.1: %Destroy.type = facet_value constants.%LocalClass, (constants.%DestroyImpl.lookup_impl_witness.9e2, constants.%SubobjectDestroy.lookup_impl_witness.c8c) [symbolic = %Destroy.facet.loc33_5.3 (constants.%Destroy.facet)]
 // CHECK:STDOUT:     %.loc33_5.2: %Destroy.type = converted constants.%LocalClass, %Destroy.facet.loc33_5.1 [symbolic = %Destroy.facet.loc33_5.3 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %Destroy.facet.loc33_5.2: %Destroy.type = facet_value constants.%LocalClass, (constants.%DestroyImpl.lookup_impl_witness.5c4, constants.%SubobjectDestroy.lookup_impl_witness.91b) [symbolic = %Destroy.facet.loc33_5.3 (constants.%Destroy.facet)]
+// CHECK:STDOUT:     %Destroy.facet.loc33_5.2: %Destroy.type = facet_value constants.%LocalClass, (constants.%DestroyImpl.lookup_impl_witness.9e2, constants.%SubobjectDestroy.lookup_impl_witness.c8c) [symbolic = %Destroy.facet.loc33_5.3 (constants.%Destroy.facet)]
 // CHECK:STDOUT:     %.loc33_5.3: %Destroy.type = converted constants.%LocalClass, %Destroy.facet.loc33_5.2 [symbolic = %Destroy.facet.loc33_5.3 (constants.%Destroy.facet)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%c_val.var)
@@ -570,16 +570,16 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T => constants.%T.67d
 // CHECK:STDOUT:   %LocalClass => constants.%LocalClass
-// CHECK:STDOUT:   %require_complete => constants.%require_complete.9cd
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.16b
+// CHECK:STDOUT:   %require_complete => constants.%require_complete.3a5
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.5a2
 // CHECK:STDOUT:   %c_val.patt.loc33_21.2 => constants.%c_val.patt
 // CHECK:STDOUT:   %c_val.var_patt.loc33_5.2 => constants.%c_val.var_patt
 // CHECK:STDOUT:   %LocalClass.val => constants.%LocalClass.val
 // CHECK:STDOUT:   %LocalHelper.type => constants.%LocalHelper.type
 // CHECK:STDOUT:   %LocalHelper => constants.%LocalHelper
 // CHECK:STDOUT:   %LocalHelper.specific_fn.loc35_39.2 => constants.%LocalHelper.specific_fn
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness => constants.%DestroyImpl.lookup_impl_witness.5c4
-// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness => constants.%SubobjectDestroy.lookup_impl_witness.91b
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness => constants.%DestroyImpl.lookup_impl_witness.9e2
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness => constants.%SubobjectDestroy.lookup_impl_witness.c8c
 // CHECK:STDOUT:   %Destroy.facet.loc33_5.3 => constants.%Destroy.facet
 // CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn
 // CHECK:STDOUT: }

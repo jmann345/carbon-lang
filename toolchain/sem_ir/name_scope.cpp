@@ -178,8 +178,11 @@ auto NameScopeStore::IsPrivateToLibrary(NameId name_id,
     -> bool {
   const auto* name_scopes = this;
   while (!name_scopes->IsPrivateWithinNamespace(name_id, parent_scope_id)) {
-    if (!parent_scope_id.has_value() ||
-        name_scopes->InstIs<Namespace>(parent_scope_id)) {
+    if (!parent_scope_id.has_value()) {
+      // This is declared in a function.
+      return true;
+    }
+    if (name_scopes->InstIs<Namespace>(parent_scope_id)) {
       return false;
     }
     // Look at the enclosing scope next, in the file that declares it.

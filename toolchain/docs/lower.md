@@ -160,20 +160,20 @@ Otherwise the resulting name consists of:
         3.  The interface type, per the scope mangling.
     -   a type or namespace, then add:
         1.  The scope, per the scope mangling.
-6.  If the function or a scope that encloses it is `private` to its library, `.`
-    and a fingerprint of the function's declaration, which includes the name of
-    the library. Another library can have a private function of the same name.
+6.  If the function or a scope that encloses it is `private` to its library, or
+    declared in another function, `.` and a fingerprint of the function's
+    declaration. It includes the name of the library or that other function,
+    because each can have a function of the same name.
 
 The scope mangling scheme is as follows:
 
 1.  The unqualified name of the type or namespace. If it is the type or the
-    interface of an `impl` and is `private` to its library, `.` and a
-    fingerprint of its declaration follow.
+    interface of an `impl` and is `private` to its library or declared in a
+    function, `.` and a fingerprint of its declaration follow.
 2.  If the type or namespace is within another type or namespace:
     1.  `.`
     2.  The enclosing scope, per the scope mangling.
-3.  `.`
-4.  The package name.
+3.  `.` and the package name, or `:enclosed` if it is declared in a function.
 
 ### Examples
 

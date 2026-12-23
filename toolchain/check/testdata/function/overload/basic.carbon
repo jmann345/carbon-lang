@@ -1917,8 +1917,8 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:   %Outer: %Outer.type = struct_value () [concrete]
 // CHECK:STDOUT:   %x.param_patt: %pattern_type.d94 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.0f7: %pattern_type.d94 = wrapper_binding_pattern x, %x.param_patt [concrete]
-// CHECK:STDOUT:   %L.type.5e64c0.1: type = fn_type @L.loc6 [concrete]
-// CHECK:STDOUT:   %L.2a4e8f.1: %L.type.5e64c0.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %L.type.d7b: type = fn_type @L.loc6 [concrete]
+// CHECK:STDOUT:   %L.b72: %L.type.d7b = struct_value () [concrete]
 // CHECK:STDOUT:   %L.overload_set.type: type = overload_set_type @L.overload_set [concrete]
 // CHECK:STDOUT:   %L.overload_set.value: %L.overload_set.type = overload_set_value @L.overload_set [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
@@ -1939,8 +1939,8 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
 // CHECK:STDOUT:   %b.param_patt: %pattern_type.831 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %b.patt: %pattern_type.831 = wrapper_binding_pattern b, %b.param_patt [concrete]
-// CHECK:STDOUT:   %L.type.5e64c0.2: type = fn_type @L.loc7 [concrete]
-// CHECK:STDOUT:   %L.2a4e8f.2: %L.type.5e64c0.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %L.type.64f: type = fn_type @L.loc7 [concrete]
+// CHECK:STDOUT:   %L.520: %L.type.64f = struct_value () [concrete]
 // CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.11c: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.c73 [concrete]
 // CHECK:STDOUT:   %bound_method.6e1: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
@@ -1967,7 +1967,7 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Outer() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %L.decl.loc6: %L.type.5e64c0.1 = fn_decl @L.loc6 [concrete = constants.%L.2a4e8f.1] {
+// CHECK:STDOUT:   %L.decl.loc6: %L.type.d7b = fn_decl @L.loc6 [concrete = constants.%L.b72] {
 // CHECK:STDOUT:     %x.param_patt: %pattern_type.d94 = value_param_pattern [concrete = constants.%x.param_patt]
 // CHECK:STDOUT:     %x.patt: %pattern_type.d94 = wrapper_binding_pattern x, %x.param_patt [concrete = constants.%x.patt.0f7]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
@@ -1982,7 +1982,7 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:     %return: ref %i32 = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %L.overload_set.value: %L.overload_set.type = overload_set_value @L.overload_set [concrete = constants.%L.overload_set.value]
-// CHECK:STDOUT:   %L.decl.loc7: %L.type.5e64c0.2 = fn_decl @L.loc7 [concrete = constants.%L.2a4e8f.2] {
+// CHECK:STDOUT:   %L.decl.loc7: %L.type.64f = fn_decl @L.loc7 [concrete = constants.%L.520] {
 // CHECK:STDOUT:     %b.param_patt: %pattern_type.831 = value_param_pattern [concrete = constants.%b.param_patt]
 // CHECK:STDOUT:     %b.patt: %pattern_type.831 = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
@@ -1998,7 +1998,7 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %L.ref.loc8_10: %L.overload_set.type = name_ref L, %L.overload_set.value [concrete = constants.%L.overload_set.value]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete = constants.%true]
-// CHECK:STDOUT:   %L.ref.loc8_16: %L.type.5e64c0.2 = name_ref L, %L.decl.loc7 [concrete = constants.%L.2a4e8f.2]
+// CHECK:STDOUT:   %L.ref.loc8_16: %L.type.64f = name_ref L, %L.decl.loc7 [concrete = constants.%L.520]
 // CHECK:STDOUT:   %L.call: init %i32 = call %L.ref.loc8_16(%true)
 // CHECK:STDOUT:   return %L.call
 // CHECK:STDOUT: }

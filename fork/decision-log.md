@@ -31,8 +31,9 @@ deliberations are archived in git history at commit `cb7821735`.
 
 -   `Core.Result(T, E)` uses `Success` / `Failure` alternatives (realigned to
     upstream in PR 70), desugared through `Core.Try` with `ImplicitAs` error
-    conversion (`toolchain/check/handle_question.cpp`, 0 new SemIR
-    instructions).
+    conversion (`toolchain/check/handle_question.cpp`). The blocks are always
+    part of the function's body; what reads the result of `Branch` is an action,
+    so that `?` works on an operand that depends on a template parameter.
 -   C++ exception interop uses `--cpp-exceptions={auto,none}`, catching thunks
     returning `Core.Result(T, Cpp.Exception)`, and `carbon/expected.h`.
 -   Design paper:

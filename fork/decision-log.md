@@ -807,3 +807,22 @@ deliberations are archived in git history at commit `cb7821735`.
     has the override, `fail_derive_base_without_override` has the class as it
     was, and `todo_fail_derive_final_from_abstract` lost its `todo_`.
 -   Prune when upstream diagnoses it: adopt its diagnostic and its splits.
+
+### F-056: The vtable of a Carbon class has the layout of C++ (2026-12-23)
+
+-   Shipping default: the vtable of each class with a virtual function has the
+    layout that C++ gives the class, also if the root of the hierarchy is a
+    Carbon class and if no file of its library has `import Cpp`. A function that
+    a Carbon class introduces has two entries, one for calls and overrides in
+    C++ and one for those in Carbon, because the two have different calling
+    conventions. In each vtable one of them is the implementation, and the other
+    calls it.
+-   `docs/design/README.md`, "Inheritance", promises that classes of both
+    languages can inherit from each other "even with virtual methods", and
+    `docs/project/milestones.md` has "Type hierarchy roots in both C++ and
+    Carbon" for 0.1. No design page has a format. The 32-bit offsets are a
+    choice of upstream's toolchain (its pull requests 5231 and 5308), and C++
+    code that calls a virtual function of such a class crashes.
+-   Rejected: methods that are not virtual for C++ (C++ could not derive from
+    the class), and a second table in front of or behind the first.
+-   Prune when upstream has a format that C++ can read: adopt it.

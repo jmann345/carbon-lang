@@ -263,8 +263,8 @@ static auto TryMapArrayType(Context& context, SemIR::InstId bound_id,
 
 // Maps a Carbon class type to a C++ type. Returns a null `QualType` if the
 // type is not supported.
-static auto TryMapClassType(Context& context, SemIR::ClassType class_type)
-    -> TryMapTypeResult {
+static auto TryMapClassType(Context& context, SemIR::ClassType class_type,
+                            bool diagnose) -> TryMapTypeResult {
   clang::ASTContext& ast_context = context.ast_context();
 
   // If the class represents a Carbon type literal, map it to the corresponding
@@ -462,7 +462,7 @@ static auto TryMapClassType(Context& context, SemIR::ClassType class_type)
   }
 
   // Otherwise, find the existing C++ declaration or create a new one.
-  auto* tag_decl = ExportClassToCpp(context, class_type);
+  auto* tag_decl = ExportClassToCpp(context, class_type, diagnose);
   if (!tag_decl) {
     return clang::QualType();
   }
@@ -516,7 +516,7 @@ static auto TryMapSymbolicType(Context& context,
 // be mapped.
 // TODO: Have both Carbon -> C++ and C++ -> Carbon mappings in a single place
 // to keep them in sync.
-static auto TryMapType(Context& context, SemIR::TypeId type_id)
+static auto TryMapType(Context& context, SemIR::TypeId type_id, bool diagnose)
     -> TryMapTypeResult {
   auto type_inst = context.types().GetAsInst(type_id);
 
@@ -528,7 +528,7 @@ static auto TryMapType(Context& context, SemIR::TypeId type_id)
       return context.ast_context().CharTy;
     }
     case CARBON_KIND(SemIR::ClassType class_type): {
-      return TryMapClassType(context, class_type);
+      return TryMapClassType(context, class_type, diagnose);
     }
     case CARBON_KIND(SemIR::ConstType const_type): {
       return WrappedType{
@@ -557,7 +557,7 @@ static auto TryMapType(Context& context, SemIR::TypeId type_id)
       // for a call argument), matching `ExportFunctionToCppPointerConversion`,
       // which also leaves generic functions unsupported.
       if (function.generic_id.has_value() ||
-          function_type.specific_id.has_value()) {
+          function_type.specific_id.has_value() || !diagnose) {
         return clang::QualType();
       }
       auto decl_id = function.first_decl_id();
@@ -623,14 +623,15 @@ struct MapToCppFrame {
 };
 }  // namespace
 
-auto MapToCppType(Context& context, SemIR::TypeId type_id) -> clang::QualType {
+auto MapToCppType(Context& context, SemIR::TypeId type_id, bool diagnose)
+    -> clang::QualType {
   // TODO: unify this with the C++ to Carbon type mapping function.
   llvm::SmallVector<MapToCppFrame> frames;
   while (true) {
     clang::QualType mapped_type;
     bool have_type = false;
 
-    CARBON_KIND_SWITCH(TryMapType(context, type_id)) {
+    CARBON_KIND_SWITCH(TryMapType(context, type_id, diagnose)) {
       case CARBON_KIND(clang::QualType type): {
         mapped_type = type;
         have_type = true;

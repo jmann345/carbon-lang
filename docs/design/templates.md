@@ -473,11 +473,6 @@ Rejected where the function is defined, whatever the argument:
     instantiation reports that `(i32, i32)` does not implement
     `Core.DefaultOrUnformed`, as `var y: (i32, i32);` does without a template
     parameter.)
--   `partial T*` for a template parameter `T` is rejected with
-    `` `partial` applied to final type `T` ``, as for a checked parameter,
-    although whether the template argument is final is known only on
-    instantiation (pinned as `fail_todo` by `class/partial/qualifier.carbon` in
-    the toolchain's check tests).
 -   A `match` on a template-dependent value, such as `match (x)` in
     `fn Kind[template T: type](x: T)`, is not supported (it reports
     ``semantics TODO: `match on unsupported scrutinee type` ``), so the

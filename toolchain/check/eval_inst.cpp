@@ -253,8 +253,23 @@ auto EvalConstantInst(Context& context, SemIR::ConstType inst)
   return ConstantEvalResult::NewSamePhase(inst);
 }
 
-auto EvalConstantInst(Context& /*context*/, SemIR::PartialType inst)
+auto EvalConstantInst(Context& context, SemIR::PartialType inst)
     -> ConstantEvalResult {
+  // A specific of a generic that has the type `partial T` can form types that
+  // can't be written. `partial (partial C)` evaluates to `partial C`.
+  if (context.insts().Is<SemIR::PartialType>(inst.inner_id)) {
+    return ConstantEvalResult::Existing(
+        context.constant_values().Get(inst.inner_id));
+  }
+  // `partial (const C)` evaluates to `const (partial C)`.
+  if (auto const_type =
+          context.insts().TryGetAs<SemIR::ConstType>(inst.inner_id)) {
+    auto type_id = GetQualifiedType(
+        context, context.types().GetTypeIdForTypeInstId(const_type->inner_id),
+        SemIR::TypeQualifiers::Const | SemIR::TypeQualifiers::Partial);
+    return ConstantEvalResult::Existing(context.types().GetConstantId(type_id));
+  }
+  // Otherwise, `partial T` evaluates to itself.
   return ConstantEvalResult::NewSamePhase(inst);
 }
 

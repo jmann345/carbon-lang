@@ -1609,6 +1609,11 @@ The partial class type for a base class type like `MyBaseType` is written
     [virtual destructor](/docs/design/values.md#dynamic-destruction).
 -   The keyword `partial` is only valid for a `base` or `abstract` class. For
     final classes, there is no need for a second type.
+-   _Fork note (F-047):_ `partial T` is also valid for a type parameter `T`,
+    because only a specific tells whether `T` is such a class. If it is not,
+    `partial T` has the representation and the destructor of `T`. A `partial T`
+    does not convert to `T`, because that has to fill in the vptr slot of a
+    known class.
 
 ##### Usage
 

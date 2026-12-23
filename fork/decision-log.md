@@ -760,6 +760,44 @@ deliberations are archived in git history at commit `cb7821735`.
     temporaries of the first element outlive the parameter.
 -   Prune when upstream specifies the lifetime of temporaries: adopt it.
 
+### F-047: `partial T` of a type parameter, and its destructor (2026-12-23)
+
+-   Shipping default: `partial` can be written on a type whose kind only a
+    specific tells, such as a type parameter `T` or `T.Elem`
+    (`CanBeExtensibleClass` in `toolchain/check/handle_operator.cpp`). A
+    specific in which that type is not a `base` or `abstract` class is not an
+    error: `partial T` then has the representation and the destructor of `T`.
+    But a `partial i32` can't be copied or initialized from a literal, as a
+    `const i32` can.
+-   The result of an expression that initializes an object converts from
+    `partial T` to `T` if `T` is a class that is known there and not `abstract`
+    (`CanRemoveQualifiers` in `toolchain/check/convert.cpp`). The conversion
+    stores the vtable pointer of that class. For a type parameter `T` of a
+    checked generic it is an error, also with `unsafe as`: no specific would add
+    the pointer. The class `Box(T)` is known in a generic, and a template
+    converts in each specific.
+-   A type has each qualifier once and in one order: `partial (partial C)`,
+    which a specific can form, is `partial C`, and `partial (const C)` is
+    `const (partial C)`, the only order that can be written (`EvalConstantInst`
+    in `toolchain/check/eval_inst.cpp`).
+-   An object of type `partial T` runs the destructor of `T` through an impl of
+    the prelude that requires `T: DestroyImpl`. `docs/design/values.md` has
+    `T: Destroy` there, which an abstract class doesn't implement, but its
+    destructor has to run for a `partial T` and for the base of an object of a
+    derived class.
+-   The vtable pointer of a `partial` object is null, as `classes.md` asks for
+    in release builds. A virtual call in the destructor of such an object is an
+    error of the program, which stops at the call. `values.md` makes it
+    impossible with `Op(ref self: partial Self)`; the prelude, here and
+    upstream, has that as a TODO, so the toolchain accepts the call. It does not
+    store the vtable of the class while its destructor runs, as C++ does and
+    P001154 expected: an abstract class has none, and P007362 replaces P001154.
+-   Upstream at `85dafb41e` has the impl as a comment in
+    `core/prelude/destroy.carbon`, "uncomment when `partial` can be applied to
+    all types". `docs/design/classes.md` allows `partial` for a `base` or
+    `abstract` class only, and P007362 intends to relax that.
+-   Prune when upstream uncomments its impl: adopt upstream's form.
+
 ### F-048: Objects of a file-scope declaration live until the end of the program (2026-12-23)
 
 -   Shipping default: the objects that the initializer of a `let` or `var` at

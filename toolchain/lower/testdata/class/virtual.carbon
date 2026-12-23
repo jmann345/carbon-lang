@@ -392,8 +392,8 @@ fn Use() {
 // CHECK:STDOUT: define void @_CMakeIntermediate.Main(ptr sret({ ptr, {} }) %return) #0 !dbg !82 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMakePartialIntermediate.Main(ptr %return), !dbg !85
-// CHECK:STDOUT:   %.loc19_34.1.vptr = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !85
-// CHECK:STDOUT:   store ptr @"_CIntermediate.Classes.$vtable", ptr %.loc19_34.1.vptr, align 8, !dbg !85
+// CHECK:STDOUT:   %.loc19_34.2.vptr = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !85
+// CHECK:STDOUT:   store ptr @"_CIntermediate.Classes.$vtable", ptr %.loc19_34.2.vptr, align 8, !dbg !85
 // CHECK:STDOUT:   ret void, !dbg !86
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -801,13 +801,13 @@ fn Use() {
 // CHECK:STDOUT: !171 = !DILocation(line: 6, column: 5, scope: !168)
 // CHECK:STDOUT: !173 = !DILocation(line: 5, column: 3, scope: !168)
 // CHECK:STDOUT: !174 = !{!169}
-// CHECK:STDOUT: !175 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a1ef8bf0fad04b3d", scope: null, file: !12, line: 28, type: !24, spFlags: DISPFlagDefinition, unit: !152, retainedNodes: !181)
+// CHECK:STDOUT: !175 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a1ef8bf0fad04b3d", scope: null, file: !12, line: 23, type: !24, spFlags: DISPFlagDefinition, unit: !152, retainedNodes: !181)
 // CHECK:STDOUT: !176 = !DILocalVariable(arg: 1, scope: !175, type: !22)
-// CHECK:STDOUT: !180 = !DILocation(line: 28, column: 1, scope: !175)
+// CHECK:STDOUT: !180 = !DILocation(line: 23, column: 1, scope: !175)
 // CHECK:STDOUT: !181 = !{!176}
-// CHECK:STDOUT: !182 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.0ee09fc3384d3de1", scope: null, file: !12, line: 28, type: !24, spFlags: DISPFlagDefinition, unit: !152, retainedNodes: !188)
+// CHECK:STDOUT: !182 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.0ee09fc3384d3de1", scope: null, file: !12, line: 23, type: !24, spFlags: DISPFlagDefinition, unit: !152, retainedNodes: !188)
 // CHECK:STDOUT: !183 = !DILocalVariable(arg: 1, scope: !182, type: !22)
-// CHECK:STDOUT: !187 = !DILocation(line: 28, column: 1, scope: !182)
+// CHECK:STDOUT: !187 = !DILocation(line: 23, column: 1, scope: !182)
 // CHECK:STDOUT: !188 = !{!183}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---

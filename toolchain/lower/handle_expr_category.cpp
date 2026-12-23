@@ -11,6 +11,22 @@ namespace Carbon::Lower {
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::AcquireValue inst) -> void {
   auto inst_type = context.GetTypeIdOfInst(inst_id);
+  if (auto element_types = context.GetValueAggregateElementTypes(inst_type)) {
+    // This is an adapter for a tuple or struct type, a type that a generic
+    // doesn't know to be one, or one whose object comes from a
+    // `Core.MaybeUnformed`. Otherwise, a tuple or struct has an instruction for
+    // each element.
+    bool is_folded_value =
+        context.GetValueServesConstantValueRep(inst.value_id);
+    context.AddIntToCurrentFingerprint(is_folded_value);
+    auto* operand = context.GetValue(inst.value_id);
+    context.SetLocal(inst_id,
+                     is_folded_value
+                         ? operand
+                         : context.AcquireValueAggregate(
+                               inst_type, *std::move(element_types), operand));
+    return;
+  }
   switch (context.GetValueRepr(inst_type).repr.kind) {
     case SemIR::ValueRepr::Unknown:
       CARBON_FATAL(

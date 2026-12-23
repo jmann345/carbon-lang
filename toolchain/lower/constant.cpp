@@ -91,10 +91,9 @@ class ConstantContext {
     return file_context_->GetTypeAsValue();
   }
 
-  // Returns a lowered declaration of the global variable whose `VarStorage` we
-  // are currently lowering.
-  auto BuildGlobalVariableDecl() -> llvm::Constant* {
-    return file_context_->BuildGlobalVariableDecl(current_constant_inst_id_);
+  // Returns a lowered global variable declaration.
+  auto BuildGlobalVariableDecl(SemIR::VarStorage inst) -> llvm::Constant* {
+    return file_context_->BuildGlobalVariableDecl(inst);
   }
 
   // Sets the InstId of the constant we're currently lowering. This is used to
@@ -192,11 +191,14 @@ static auto EmitAggregateConstant(ConstantContext& context,
   elements.reserve(refs.size());
   const auto& data_layout = context.llvm_module().getDataLayout();
   for (auto [i, ref] : llvm::enumerate(refs)) {
-    if (SemIR::GetExprCategory(context.sem_ir(), ref) ==
-        SemIR::ExprCategory::DurableRef) {
-      // This is a literal such as `(a.0, a.1)` for a global `a`. Its elements
-      // are addresses until each is converted, so the literal as a whole has no
-      // value, and nothing uses it.
+    if (SemIR::IsRefCategory(SemIR::GetExprCategory(context.sem_ir(), ref)) &&
+        !context.sem_ir().insts().Is<SemIR::VtablePtr>(
+            context.sem_ir().constant_values().GetConstantInstId(ref))) {
+      // This is a literal such as `(a.0, a.1)` for a global `a`, or
+      // `(({.x = 1} as C).x, 2)`. Its elements are addresses until each is
+      // converted, so the literal as a whole has no value, and nothing uses it.
+      // Only the pointer to the vtable in a class is an element that is an
+      // address.
       return nullptr;
     }
     if (auto* constant = context.GetConstant(ref)) {
@@ -483,7 +485,7 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::VarStorage inst)
     return nullptr;
   }
   // Create the corresponding global variable declaration.
-  return context.BuildGlobalVariableDecl();
+  return context.BuildGlobalVariableDecl(inst);
 }
 
 // Tries to emit an LLVM constant value for this constant instruction. Centrally

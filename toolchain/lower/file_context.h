@@ -197,13 +197,14 @@ class FileContext {
 
   // Builds the global for the given instruction, which should then be cached by
   // the caller.
-  auto BuildGlobalVariableDecl(SemIR::InstId var_storage_id) -> llvm::Constant*;
+  auto BuildGlobalVariableDecl(SemIR::VarStorage var_storage)
+      -> llvm::Constant*;
 
   // Builds the global for the given instruction which is known to not be
   // imported from C++. Reuses an existing `llvm::GlobalVariable` with the same
   // mangled name if one was already created, so repeated calls for one
   // variable all yield the same object.
-  auto BuildNonCppGlobalVariableDecl(SemIR::InstId var_storage_id)
+  auto BuildNonCppGlobalVariableDecl(SemIR::VarStorage var_storage)
       -> llvm::GlobalVariable*;
 
   // Returns or creates the global variable for a non-constant global or static

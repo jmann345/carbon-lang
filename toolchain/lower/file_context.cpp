@@ -468,7 +468,7 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
     -> void {
   for (auto inst_id : sem_ir().inst_blocks().Get(inst_block_id)) {
     // `VarStorage` indicates a global variable declaration.
-    if (sem_ir().insts().Is<SemIR::VarStorage>(inst_id)) {
+    if (auto var = sem_ir().insts().TryGetAs<SemIR::VarStorage>(inst_id)) {
       // Get the global variable declaration. We created this when lowering the
       // constant unless the variable is unnamed, in which case we need to
       // create it now.
@@ -478,7 +478,7 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
         llvm_var = cast<llvm::GlobalVariable>(GetConstant(const_id, inst_id));
       } else {
         // We should never be emitting a definition for a C++ global variable.
-        llvm_var = BuildNonCppGlobalVariableDecl(inst_id);
+        llvm_var = BuildNonCppGlobalVariableDecl(*var);
       }
 
       // Convert the declaration of this variable into a definition by adding an
@@ -1069,7 +1069,7 @@ auto FileContext::BuildDISubprogram(const SemIR::Function& function,
   return subprogram;
 }
 
-auto FileContext::BuildGlobalVariableDecl(SemIR::InstId var_storage_id)
+auto FileContext::BuildGlobalVariableDecl(SemIR::VarStorage var_storage)
     -> llvm::Constant* {
   // Check if an llvm::GlobalVariable already exists and use it if so.
   //
@@ -1077,7 +1077,6 @@ auto FileContext::BuildGlobalVariableDecl(SemIR::InstId var_storage_id)
   // happens when a Carbon variable is exported and used from C++; code
   // generation for the C++ code may have already created an
   // llvm::GlobalVariable.
-  auto var_storage = sem_ir().insts().GetAs<SemIR::VarStorage>(var_storage_id);
   if (const auto* clang_decl =
           sem_ir().clang_decls().Lookup(var_storage.pattern_id)) {
     // TODO: This code generator can be for the wrong AST if we're not using
@@ -1090,13 +1089,12 @@ auto FileContext::BuildGlobalVariableDecl(SemIR::InstId var_storage_id)
     }
   }
 
-  return BuildNonCppGlobalVariableDecl(var_storage_id);
+  return BuildNonCppGlobalVariableDecl(var_storage);
 }
 
-auto FileContext::BuildNonCppGlobalVariableDecl(SemIR::InstId var_storage_id)
+auto FileContext::BuildNonCppGlobalVariableDecl(SemIR::VarStorage var_storage)
     -> llvm::GlobalVariable* {
-  auto var_storage = sem_ir().insts().GetAs<SemIR::VarStorage>(var_storage_id);
-  auto mangled_name = mangler_.MangleGlobalVariable(var_storage_id);
+  auto mangled_name = mangler_.MangleGlobalVariable(var_storage.pattern_id);
   auto linkage = llvm::GlobalVariable::ExternalLinkage;
 
   // If the variable doesn't have an externally-visible name, demote it to

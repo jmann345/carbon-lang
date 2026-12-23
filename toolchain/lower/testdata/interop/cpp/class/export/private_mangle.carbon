@@ -64,22 +64,22 @@ void UseB() { auto c = Carbon::Make_b(); First(&c); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: %"class.Carbon::Main::C" = type { i32 }
 // CHECK:STDOUT:
-// CHECK:STDOUT: $_Z5FirstIN6Carbon4Main1CB160b5270af047cc1d2EEiPT_ = comdat any
+// CHECK:STDOUT: $_Z5FirstIN6Carbon4Main1CB23private0b5270af047cc1d2EEiPT_ = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val.loc9_35 = internal constant { i32 } { i32 1 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress uwtable
-// CHECK:STDOUT: define dso_local void @_Z13UseInLibraryAN6Carbon4Main1CB160b5270af047cc1d2E(i32 %c.coerce) #0 {
+// CHECK:STDOUT: define dso_local void @_Z13UseInLibraryAN6Carbon4Main1CB23private0b5270af047cc1d2E(i32 %c.coerce) #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %c = alloca %"class.Carbon::Main::C", align 4
 // CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %c, i64 0
 // CHECK:STDOUT:   store i32 %c.coerce, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %call = call noundef i32 @_Z5FirstIN6Carbon4Main1CB160b5270af047cc1d2EEiPT_(ptr noundef %c)
+// CHECK:STDOUT:   %call = call noundef i32 @_Z5FirstIN6Carbon4Main1CB23private0b5270af047cc1d2EEiPT_(ptr noundef %c)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
-// CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z5FirstIN6Carbon4Main1CB160b5270af047cc1d2EEiPT_(ptr noundef %p) #1 comdat {
+// CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z5FirstIN6Carbon4Main1CB23private0b5270af047cc1d2EEiPT_(ptr noundef %p) #1 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %p.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %p, ptr %p.addr, align 8, !tbaa !38
@@ -112,7 +112,7 @@ void UseB() { auto c = Carbon::Make_b(); First(&c); }
 // CHECK:STDOUT: !0 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !1 = !{!"omnipotent char", !0, i64 0}
 // CHECK:STDOUT: !2 = !{!"int", !1, i64 0}
-// CHECK:STDOUT: !3 = !{!"_ZTSN6Carbon4Main1CB160b5270af047cc1d2E", !2, i64 0}
+// CHECK:STDOUT: !3 = !{!"_ZTSN6Carbon4Main1CB23private0b5270af047cc1d2E", !2, i64 0}
 // CHECK:STDOUT: !7 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !8 = !{i32 2, !"Debug Info Version", i32 3}
 // CHECK:STDOUT: !25 = !DIFile(filename: "a.carbon", directory: "")
@@ -124,7 +124,7 @@ void UseB() { auto c = Carbon::Make_b(); First(&c); }
 // CHECK:STDOUT: !34 = !DILocation(line: 9, column: 27, scope: !31)
 // CHECK:STDOUT: !35 = !DILocation(line: 9, column: 20, scope: !31)
 // CHECK:STDOUT: !36 = !{!"any pointer", !1, i64 0}
-// CHECK:STDOUT: !37 = !{!"p1 _ZTSN6Carbon4Main1CB160b5270af047cc1d2E", !36, i64 0}
+// CHECK:STDOUT: !37 = !{!"p1 _ZTSN6Carbon4Main1CB23private0b5270af047cc1d2E", !36, i64 0}
 // CHECK:STDOUT: !38 = !{!37, !37, i64 0}
 // CHECK:STDOUT: !39 = !{!3, !2, i64 0}
 // CHECK:STDOUT: !40 = !{i32 2, !"debugger-tuning", !"gdb"}
@@ -178,19 +178,19 @@ void UseB() { auto c = Carbon::Make_b(); First(&c); }
 // CHECK:STDOUT: %"class.Carbon::Main::C.0" = type { i32 }
 // CHECK:STDOUT: %"class.Carbon::Main::C.1" = type { i32, i32 }
 // CHECK:STDOUT:
-// CHECK:STDOUT: $_Z5FirstIN6Carbon4Main1CB160b5270af047cc1d2EEiPT_ = comdat any
+// CHECK:STDOUT: $_Z5FirstIN6Carbon4Main1CB23private0b5270af047cc1d2EEiPT_ = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: $_Z5FirstIN6Carbon4Main1CB168207e57d9f1f33ebEEiPT_ = comdat any
+// CHECK:STDOUT: $_Z5FirstIN6Carbon4Main1CB23private8207e57d9f1f33ebEEiPT_ = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress uwtable
 // CHECK:STDOUT: define dso_local void @_Z4UseAv() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %c = alloca %"class.Carbon::Main::C.0", align 4
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c)
-// CHECK:STDOUT:   %call = call i32 @_ZN6Carbon4MainL6Make_aB160b5270af047cc1d2Ev()
+// CHECK:STDOUT:   %call = call i32 @_ZN6Carbon4MainL6Make_aB23private0b5270af047cc1d2Ev()
 // CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %c, i64 0
 // CHECK:STDOUT:   store i32 %call, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %call1 = call noundef i32 @_Z5FirstIN6Carbon4Main1CB160b5270af047cc1d2EEiPT_(ptr noundef %c)
+// CHECK:STDOUT:   %call1 = call noundef i32 @_Z5FirstIN6Carbon4Main1CB23private0b5270af047cc1d2EEiPT_(ptr noundef %c)
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %c)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -199,7 +199,7 @@ void UseB() { auto c = Carbon::Make_b(); First(&c); }
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal i32 @_ZN6Carbon4MainL6Make_aB160b5270af047cc1d2Ev() #2 {
+// CHECK:STDOUT: define internal i32 @_ZN6Carbon4MainL6Make_aB23private0b5270af047cc1d2Ev() #2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::C.0", align 4
 // CHECK:STDOUT:   call void @"_CMake_a:cpp_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(4) %retval)
@@ -209,7 +209,7 @@ void UseB() { auto c = Carbon::Make_b(); First(&c); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
-// CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z5FirstIN6Carbon4Main1CB160b5270af047cc1d2EEiPT_(ptr noundef %p) #3 comdat {
+// CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z5FirstIN6Carbon4Main1CB23private0b5270af047cc1d2EEiPT_(ptr noundef %p) #3 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %p.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %p, ptr %p.addr, align 8, !tbaa !38
@@ -227,15 +227,15 @@ void UseB() { auto c = Carbon::Make_b(); First(&c); }
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %c = alloca %"class.Carbon::Main::C.1", align 4
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c)
-// CHECK:STDOUT:   %call = call i64 @_ZN6Carbon4MainL6Make_bB168207e57d9f1f33ebEv()
+// CHECK:STDOUT:   %call = call i64 @_ZN6Carbon4MainL6Make_bB23private8207e57d9f1f33ebEv()
 // CHECK:STDOUT:   store i64 %call, ptr %c, align 4
-// CHECK:STDOUT:   %call1 = call noundef i32 @_Z5FirstIN6Carbon4Main1CB168207e57d9f1f33ebEEiPT_(ptr noundef %c)
+// CHECK:STDOUT:   %call1 = call noundef i32 @_Z5FirstIN6Carbon4Main1CB23private8207e57d9f1f33ebEEiPT_(ptr noundef %c)
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %c)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal i64 @_ZN6Carbon4MainL6Make_bB168207e57d9f1f33ebEv() #2 {
+// CHECK:STDOUT: define internal i64 @_ZN6Carbon4MainL6Make_bB23private8207e57d9f1f33ebEv() #2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::C.1", align 4
 // CHECK:STDOUT:   call void @"_CMake_b:cpp_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(8) %retval)
@@ -244,7 +244,7 @@ void UseB() { auto c = Carbon::Make_b(); First(&c); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
-// CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z5FirstIN6Carbon4Main1CB168207e57d9f1f33ebEEiPT_(ptr noundef %p) #3 comdat {
+// CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z5FirstIN6Carbon4Main1CB23private8207e57d9f1f33ebEEiPT_(ptr noundef %p) #3 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %p.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %p, ptr %p.addr, align 8, !tbaa !66
@@ -285,14 +285,14 @@ void UseB() { auto c = Carbon::Make_b(); First(&c); }
 // CHECK:STDOUT: !0 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !1 = !{!"omnipotent char", !0, i64 0}
 // CHECK:STDOUT: !2 = !{!"int", !1, i64 0}
-// CHECK:STDOUT: !3 = !{!"_ZTSN6Carbon4Main1CB160b5270af047cc1d2E", !2, i64 0}
-// CHECK:STDOUT: !4 = !{!"_ZTSN6Carbon4Main1CB168207e57d9f1f33ebE", !2, i64 0, !2, i64 4}
+// CHECK:STDOUT: !3 = !{!"_ZTSN6Carbon4Main1CB23private0b5270af047cc1d2E", !2, i64 0}
+// CHECK:STDOUT: !4 = !{!"_ZTSN6Carbon4Main1CB23private8207e57d9f1f33ebE", !2, i64 0, !2, i64 4}
 // CHECK:STDOUT: !7 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !8 = !{i32 2, !"Debug Info Version", i32 3}
 // CHECK:STDOUT: !25 = !DIFile(filename: "a.carbon", directory: "")
 // CHECK:STDOUT: !28 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !36 = !{!"any pointer", !1, i64 0}
-// CHECK:STDOUT: !37 = !{!"p1 _ZTSN6Carbon4Main1CB160b5270af047cc1d2E", !36, i64 0}
+// CHECK:STDOUT: !37 = !{!"p1 _ZTSN6Carbon4Main1CB23private0b5270af047cc1d2E", !36, i64 0}
 // CHECK:STDOUT: !38 = !{!37, !37, i64 0}
 // CHECK:STDOUT: !39 = !{!3, !2, i64 0}
 // CHECK:STDOUT: !40 = !{i32 2, !"debugger-tuning", !"gdb"}
@@ -314,7 +314,7 @@ void UseB() { auto c = Carbon::Make_b(); First(&c); }
 // CHECK:STDOUT: !62 = !DILocalVariable(arg: 1, scope: !61, type: !28)
 // CHECK:STDOUT: !63 = !DILocation(line: 8, column: 1, scope: !61)
 // CHECK:STDOUT: !64 = !{!62}
-// CHECK:STDOUT: !65 = !{!"p1 _ZTSN6Carbon4Main1CB168207e57d9f1f33ebE", !36, i64 0}
+// CHECK:STDOUT: !65 = !{!"p1 _ZTSN6Carbon4Main1CB23private8207e57d9f1f33ebE", !36, i64 0}
 // CHECK:STDOUT: !66 = !{!65, !65, i64 0}
 // CHECK:STDOUT: !67 = !{!4, !2, i64 4}
 // CHECK:STDOUT:

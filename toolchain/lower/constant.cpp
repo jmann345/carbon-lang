@@ -278,6 +278,13 @@ static auto EmitAsConstant(ConstantContext& context,
 
 static auto EmitAsConstant(ConstantContext& context, SemIR::VtablePtr inst)
     -> llvm::Constant* {
+  const auto& specifics = context.sem_ir().specifics();
+  if (inst.specific_id.has_value() &&
+      specifics.Get(inst.specific_id).definition_block_is_imported) {
+    // The class isn't complete in this file, so we imported this constant but
+    // didn't actually use it.
+    return nullptr;
+  }
   return context.GetVtable(inst.vtable_id, inst.specific_id);
 }
 

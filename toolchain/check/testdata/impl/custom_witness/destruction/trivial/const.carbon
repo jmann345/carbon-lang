@@ -669,7 +669,8 @@ fn Test() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %x.var: ref %const.6d8 = var_storage %x.var_patt
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
-// CHECK:STDOUT:   %Make.call: init %const.6d8 = call %Make.ref()
+// CHECK:STDOUT:   %.loc16: ref %const.6d8 = splice_block %x.var {}
+// CHECK:STDOUT:   %Make.call: init %const.6d8 to %.loc16 = call %Make.ref()
 // CHECK:STDOUT:   assign %x.var, %Make.call
 // CHECK:STDOUT:   %Struct.ref.loc16: type = name_ref Struct, file.%Struct [concrete = constants.%const.6d8]
 // CHECK:STDOUT:   %x: ref %const.6d8 = wrapper_binding x, %x.var
@@ -739,7 +740,8 @@ fn Test() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %x.var: ref %const.c3e = var_storage %x.var_patt
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
-// CHECK:STDOUT:   %Make.call: init %const.c3e = call %Make.ref()
+// CHECK:STDOUT:   %.loc17: ref %const.c3e = splice_block %x.var {}
+// CHECK:STDOUT:   %Make.call: init %const.c3e to %.loc17 = call %Make.ref()
 // CHECK:STDOUT:   assign %x.var, %Make.call
 // CHECK:STDOUT:   %Tuple.ref.loc17: type = name_ref Tuple, file.%Tuple [concrete = constants.%const.c3e]
 // CHECK:STDOUT:   %x: ref %const.c3e = wrapper_binding x, %x.var
@@ -811,7 +813,8 @@ fn Test() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %x.var: ref %tuple.type.b44 = var_storage %x.var_patt
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
-// CHECK:STDOUT:   %Make.call: init %tuple.type.b44 = call %Make.ref()
+// CHECK:STDOUT:   %.loc17_3: ref %tuple.type.b44 = splice_block %x.var {}
+// CHECK:STDOUT:   %Make.call: init %tuple.type.b44 to %.loc17_3 = call %Make.ref()
 // CHECK:STDOUT:   assign %x.var, %Make.call
 // CHECK:STDOUT:   %.loc17_17.1: type = splice_block %.loc17_17.2 [concrete = constants.%tuple.type.b44] {
 // CHECK:STDOUT:     %Tuple.ref.loc17: %tuple.type.ad0 = name_ref Tuple, file.%Tuple [concrete = constants.%tuple]

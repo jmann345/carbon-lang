@@ -498,14 +498,6 @@ fn H(p: i32*, o: Core.Optional(i32*)) -> bool { return p == o; }
 // CHECK:STDOUT:   %b.ref: %Optional.41d = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0: %.146 = impl_witness_access constants.%EqWith.impl_witness.680, element0 [concrete = constants.%Optional.as.EqWith.impl.Equal.01d]
 // CHECK:STDOUT:   %bound_method.loc13_12.1: <bound method> = bound_method %a.ref, %impl.elem0
-// CHECK:STDOUT:   %facet_value.loc13_12.1: %facet_type.4db = facet_value constants.%ptr.6b6, (constants.%EqWith.impl_witness.197, constants.%OptionalStorage.impl_witness.db7, constants.%custom_witness.b80ef6.1, constants.%DestroyImpl.impl_witness.66b) [concrete = constants.%facet_value.d56]
-// CHECK:STDOUT:   %.loc13_12.1: %facet_type.4db = converted constants.%ptr.6b6, %facet_value.loc13_12.1 [concrete = constants.%facet_value.d56]
-// CHECK:STDOUT:   %facet_value.loc13_12.2: %facet_type.4db = facet_value constants.%ptr.6b6, (constants.%EqWith.impl_witness.197, constants.%OptionalStorage.impl_witness.db7, constants.%custom_witness.b80ef6.1, constants.%DestroyImpl.impl_witness.66b) [concrete = constants.%facet_value.d56]
-// CHECK:STDOUT:   %.loc13_12.2: %facet_type.4db = converted constants.%ptr.6b6, %facet_value.loc13_12.2 [concrete = constants.%facet_value.d56]
-// CHECK:STDOUT:   %facet_value.loc13_12.3: %facet_type.4db = facet_value constants.%ptr.6b6, (constants.%EqWith.impl_witness.197, constants.%OptionalStorage.impl_witness.db7, constants.%custom_witness.b80ef6.1, constants.%DestroyImpl.impl_witness.66b) [concrete = constants.%facet_value.d56]
-// CHECK:STDOUT:   %.loc13_12.3: %facet_type.4db = converted constants.%ptr.6b6, %facet_value.loc13_12.3 [concrete = constants.%facet_value.d56]
-// CHECK:STDOUT:   %facet_value.loc13_12.4: %facet_type.4db = facet_value constants.%ptr.6b6, (constants.%EqWith.impl_witness.197, constants.%OptionalStorage.impl_witness.db7, constants.%custom_witness.b80ef6.1, constants.%DestroyImpl.impl_witness.66b) [concrete = constants.%facet_value.d56]
-// CHECK:STDOUT:   %.loc13_12.4: %facet_type.4db = converted constants.%ptr.6b6, %facet_value.loc13_12.4 [concrete = constants.%facet_value.d56]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Optional.as.EqWith.impl.Equal(constants.%facet_value.d56) [concrete = constants.%Optional.as.EqWith.impl.Equal.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc13_12.2: <bound method> = bound_method %a.ref, %specific_fn
 // CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc13_12.2(%a.ref, %b.ref)

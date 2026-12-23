@@ -506,9 +506,9 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %require_complete.loc4_57: <witness> = require_complete_type %tuple.type.loc4_71.2 [symbolic = %require_complete.loc4_57 (constants.%require_complete.9be)]
 // CHECK:STDOUT:   %require_complete.loc5: <witness> = require_complete_type %as_type.loc4_49.1 [symbolic = %require_complete.loc5 (constants.%require_complete.db6)]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%.loc4_49.2) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.bf5)]
-// CHECK:STDOUT:   %.loc5_21.15: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %.loc4_49.2 [symbolic = %.loc5_21.15 (constants.%.600)]
+// CHECK:STDOUT:   %.loc5_21.13: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %.loc4_49.2 [symbolic = %.loc5_21.13 (constants.%.600)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %.loc4_49.2, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.d37)]
-// CHECK:STDOUT:   %impl.elem0.loc5_21.2: @MakeTuple.%.loc5_21.15 (%.600) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc5_21.2 (constants.%impl.elem0.4b1)]
+// CHECK:STDOUT:   %impl.elem0.loc5_21.2: @MakeTuple.%.loc5_21.13 (%.600) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc5_21.2 (constants.%impl.elem0.4b1)]
 // CHECK:STDOUT:   %specific_impl_fn.loc5_21.2: <specific function> = specific_impl_function %impl.elem0.loc5_21.2, @Copy.WithSelf.Op(%.loc4_49.2) [symbolic = %specific_impl_fn.loc5_21.2 (constants.%specific_impl_fn.6e3)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @MakeTuple.%pack_type.loc4_47 (%pack_type.857)) -> out %return.param: @MakeTuple.%tuple.type.loc4_71.2 (%tuple.type.e95) {
@@ -526,15 +526,13 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:       %.loc5_21.9: %Copy.type = pack_element constants.%T.209, %.loc5_21.8 [symbolic = %.loc4_49.2 (constants.%.ab2)]
 // CHECK:STDOUT:       %as_type.loc5_21.2: type = facet_access_type %.loc5_21.9 [symbolic = %as_type.loc4_49.1 (constants.%as_type.0e6)]
 // CHECK:STDOUT:       %.loc5_21.10: type = converted %.loc5_21.9, %as_type.loc5_21.2 [symbolic = %as_type.loc4_49.1 (constants.%as_type.0e6)]
-// CHECK:STDOUT:       %impl.elem0.loc5_21.1: @MakeTuple.%.loc5_21.15 (%.600) = impl_witness_access constants.%Copy.lookup_impl_witness.d37, element0 [symbolic = %impl.elem0.loc5_21.2 (constants.%impl.elem0.4b1)]
+// CHECK:STDOUT:       %impl.elem0.loc5_21.1: @MakeTuple.%.loc5_21.13 (%.600) = impl_witness_access constants.%Copy.lookup_impl_witness.d37, element0 [symbolic = %impl.elem0.loc5_21.2 (constants.%impl.elem0.4b1)]
 // CHECK:STDOUT:       %bound_method.loc5_21.1: <bound method> = bound_method %.loc5_21.7, %impl.elem0.loc5_21.1
-// CHECK:STDOUT:       %.loc5_21.11: %Copy.type = converted constants.%as_type.0e6, constants.%.ab2 [symbolic = %.loc4_49.2 (constants.%.ab2)]
-// CHECK:STDOUT:       %.loc5_21.12: %Copy.type = converted constants.%as_type.0e6, constants.%.ab2 [symbolic = %.loc4_49.2 (constants.%.ab2)]
 // CHECK:STDOUT:       %specific_impl_fn.loc5_21.1: <specific function> = specific_impl_function %impl.elem0.loc5_21.1, @Copy.WithSelf.Op(constants.%.ab2) [symbolic = %specific_impl_fn.loc5_21.2 (constants.%specific_impl_fn.6e3)]
 // CHECK:STDOUT:       %bound_method.loc5_21.2: <bound method> = bound_method %.loc5_21.7, %specific_impl_fn.loc5_21.1
-// CHECK:STDOUT:       %.loc5_21.13: ref @MakeTuple.%as_type.loc4_49.1 (%as_type.0e6) = pack_element %return.param, %.loc5_21.3
-// CHECK:STDOUT:       %Copy.WithSelf.Op.call: init @MakeTuple.%as_type.loc4_49.1 (%as_type.0e6) to %.loc5_21.13 = call %bound_method.loc5_21.2(%.loc5_21.7)
-// CHECK:STDOUT:       %.loc5_21.14: init @MakeTuple.%as_type.loc4_49.1 (%as_type.0e6) to %.loc5_21.13 = in_place_init %Copy.WithSelf.Op.call
+// CHECK:STDOUT:       %.loc5_21.11: ref @MakeTuple.%as_type.loc4_49.1 (%as_type.0e6) = pack_element %return.param, %.loc5_21.3
+// CHECK:STDOUT:       %Copy.WithSelf.Op.call: init @MakeTuple.%as_type.loc4_49.1 (%as_type.0e6) to %.loc5_21.11 = call %bound_method.loc5_21.2(%.loc5_21.7)
+// CHECK:STDOUT:       %.loc5_21.12: init @MakeTuple.%as_type.loc4_49.1 (%as_type.0e6) to %.loc5_21.11 = in_place_init %Copy.WithSelf.Op.call
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc5_22: init @MakeTuple.%tuple.type.loc4_71.2 (%tuple.type.e95) = converted %.loc5_21.1, %.loc5_21.2
 // CHECK:STDOUT:     return %.loc5_22 to %return.param
@@ -627,7 +625,7 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %require_complete.loc4_57 => constants.%complete_type.970
 // CHECK:STDOUT:   %require_complete.loc5 => constants.%require_complete.e3e
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type => constants.%Copy.WithSelf.Op.type.64e
-// CHECK:STDOUT:   %.loc5_21.15 => constants.%.450
+// CHECK:STDOUT:   %.loc5_21.13 => constants.%.450
 // CHECK:STDOUT:   %Copy.lookup_impl_witness => constants.%Copy.lookup_impl_witness.fee
 // CHECK:STDOUT:   %impl.elem0.loc5_21.2 => constants.%impl.elem0.c54
 // CHECK:STDOUT:   %specific_impl_fn.loc5_21.2 => constants.%specific_impl_fn.5f7
@@ -772,14 +770,12 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:       %Get.ref: %Code.assoc_type = name_ref Get, @Code.WithSelf.%assoc0 [concrete = constants.%assoc0]
 // CHECK:STDOUT:       %impl.elem0.loc12_21.1: @ForEach.%.loc12_21 (%.612) = impl_witness_access constants.%Code.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc12_21.2 (constants.%impl.elem0)]
 // CHECK:STDOUT:       %bound_method.loc12_21: <bound method> = bound_method %.loc12_15.5, %impl.elem0.loc12_21.1
-// CHECK:STDOUT:       %.loc12_26.1: %Code.type = converted constants.%as_type, constants.%.cf0 [symbolic = %.loc10_38.2 (constants.%.cf0)]
-// CHECK:STDOUT:       %.loc12_26.2: %Code.type = converted constants.%as_type, constants.%.cf0 [symbolic = %.loc10_38.2 (constants.%.cf0)]
 // CHECK:STDOUT:       %specific_impl_fn.loc12_21.1: <specific function> = specific_impl_function %impl.elem0.loc12_21.1, @Code.WithSelf.Get(constants.%.cf0) [symbolic = %specific_impl_fn.loc12_21.2 (constants.%specific_impl_fn)]
 // CHECK:STDOUT:       %bound_method.loc12_26: <bound method> = bound_method %.loc12_15.5, %specific_impl_fn.loc12_21.1
 // CHECK:STDOUT:       %Code.WithSelf.Get.call: init %i64 = call %bound_method.loc12_26(%.loc12_15.5)
-// CHECK:STDOUT:       %.loc12_26.3: %i64 = value_of_initializer %Code.WithSelf.Get.call
-// CHECK:STDOUT:       %.loc12_26.4: %i64 = converted %Code.WithSelf.Get.call, %.loc12_26.3
-// CHECK:STDOUT:       %Consume.call: init %empty_tuple.type = call %Consume.ref(%.loc12_26.4)
+// CHECK:STDOUT:       %.loc12_26.1: %i64 = value_of_initializer %Code.WithSelf.Get.call
+// CHECK:STDOUT:       %.loc12_26.2: %i64 = converted %Code.WithSelf.Get.call, %.loc12_26.1
+// CHECK:STDOUT:       %Consume.call: init %empty_tuple.type = call %Consume.ref(%.loc12_26.2)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }

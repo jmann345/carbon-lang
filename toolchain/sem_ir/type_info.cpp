@@ -72,19 +72,16 @@ auto GetPassedElementType(const File& file, TypeId type_id) -> TypeId {
         value_repr.aggregate_kind != ValueRepr::ValueAggregate) {
       return type_id;
     }
-    auto object_repr_id = file.types().GetObjectRepr(type_id);
-    auto object_repr = file.types().GetAsInst(object_repr_id);
-    if (object_repr.Is<ClassType>()) {
-      // This is a generic adapter for a class, which is an adapter as well.
-      type_id = object_repr_id;
-    } else if (auto tuple_type = object_repr.TryAs<TupleType>()) {
+    auto [aggregate_type_id, _] =
+        file.types().GetTransitiveUnqualifiedAdaptedType(type_id);
+    if (auto tuple_type = file.types().TryGetAs<TupleType>(aggregate_type_id)) {
       auto elements = file.inst_blocks().Get(tuple_type->type_elements_id);
       CARBON_CHECK(elements.size() == 1, "Tuple of {0} elements passed by copy",
                    elements.size());
       type_id = file.types().GetTypeIdForTypeInstId(elements.front());
     } else {
-      auto fields =
-          file.struct_type_fields().Get(object_repr.As<StructType>().fields_id);
+      auto struct_type = file.types().GetAs<StructType>(aggregate_type_id);
+      auto fields = file.struct_type_fields().Get(struct_type.fields_id);
       CARBON_CHECK(fields.size() == 1, "Struct of {0} fields passed by copy",
                    fields.size());
       type_id =

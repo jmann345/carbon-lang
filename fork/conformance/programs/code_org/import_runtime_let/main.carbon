@@ -28,9 +28,9 @@ import library "seeds";
 fn Run() -> i32 {
   // The imported scalar binding: an external-global load in this unit.
   Core.Print(scalar_from_lib);
-  // The imported choice-typed binding matched directly: the external
-  // object-rep global's address is the scrutinee value, and the payload
-  // rides back out.
+  // The imported choice-typed binding matched directly: the external global
+  // holds the address of the object, which is the scrutinee value, and the
+  // payload rides back out.
   match (opt_from_lib) {
     case .Some(value: i32) => { Core.Print(value); }
     case .Nothing => { return 1; }

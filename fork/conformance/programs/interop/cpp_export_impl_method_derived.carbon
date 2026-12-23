@@ -5,15 +5,14 @@
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
-//   1
+//   0
 //   2
 //   2
 //   1
 //
-// A derived class has the interface's members through its base class, and
-// `d.Get()` calls the function of the derived class's own impl, in C++ as in
-// Carbon (F-044). An `impl` that is declared after a first use from C++ counts
-// for the later uses: before it, C++ finds the member of the C++ base class.
+// `d.Get()` needs an impl for the derived class in Carbon, so C++ has the member
+// only once that impl is defined, and does not call the function of the base
+// class instead (F-044). Then both call the derived class's function.
 
 import Core library "io";
 import Cpp;
@@ -35,7 +34,9 @@ class Derived {
 }
 
 inline Cpp '''
-int BeforeImpl(const Carbon::Derived& d) { return d.Get(); }
+template <typename T> auto TryGet(const T& t, int) -> decltype(t.Get()) { return t.Get(); }
+template <typename T> int TryGet(const T&, long) { return 0; }
+int BeforeImpl(const Carbon::Derived& d) { return TryGet(d, 0); }
 ''';
 
 impl Derived as HasGet {

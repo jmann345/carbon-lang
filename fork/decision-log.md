@@ -735,44 +735,29 @@ deliberations are archived in git history at commit `cb7821735`.
 
 ### F-044: C++ calls the methods of an extended impl as class members (2026-12-22)
 
--   Shipping default: when C++ looks a name up in a Carbon class and the
-    class's own scope does not have it, Carbon's own qualified lookup
-    (`LookupQualifiedName`, with access checked as `Protected`) walks the
-    scopes the class extends. If it finds an interface member, the impl's
-    function is exported as a public member function of the class under its
-    own name (`ExportExtendedImplMemberToCpp` in
-    `toolchain/check/cpp/export.cpp`, PR 188), so C++ can write `v.Get()`
-    for `extend impl as HasGet`, and a template constrained by
-    `Carbon::HasGet<T>` can call `t.Get()`. An interface reached through
-    another (`extend require impls Y`) and a class from another library
-    work too.
--   A name in two extended interfaces gives no member, as Carbon finds it
-    ambiguous. A name in a base class and an extended interface is also
-    ambiguous in Carbon, but C++ then finds the base's member itself, also when
-    the base has it from an `extend impl` of its own.
--   A class-scope alias of an interface member is exported only when its
-    name is the function's own (`alias Get = HasGet.Get;`, which works even
-    with a separately declared impl, as in Carbon); `alias G = HasGet.Get;`
-    is not exported.
--   A separately declared impl (`impl Val as HasGet`) adds no member, as in
-    Carbon. When a base class extends the impl, a derived class's own impl is
-    exported as the derived class's member, because Carbon's `d.Get()` also does
-    impl lookup on the derived class. Until that impl is defined, C++ calls the
-    base's function, where Carbon reports an error.
--   Every other name means in C++ what it meant before: a `let`, an alias, an
-    associated constant, and whatever an adapted class or a C++ base class has.
-    The walk is made only for the name of a function of an interface that the
-    class extends (`ExtendsInterfaceFunction`), and it only asks Clang whether a
-    C++ base class has the name (`FindNameInCpp`).
--   Not exported: members taken from an interface's `default fn`, members of
-    generic interfaces, impls that are generic or are of a generic class,
-    generic methods, and a function from elsewhere that the impl has an alias
-    for. C++ reports `no member named`. If a base class has a function with that
-    name, C++ calls that one, and so another function than Carbon calls. This is
-    a defect (`interop/cpp_export_default_method.carbon`).
--   Upstream at `428a0800c` does not look into a class's extended scopes
-    from C++. Prune when upstream exports interface members to C++: adopt
-    upstream's form.
+-   Shipping default: for a name that is a function of an interface that a
+    Carbon class or one of its base classes extends, C++ calls exactly the
+    function that Carbon's member access calls, or reports an error. If Carbon
+    finds the function and C++ can have it, it is a public member of the class.
+    Otherwise there is no member; where C++ would then find a function of an
+    impl in a base class, the class has a deleted function that says why.
+-   C++ cannot have yet: a `default fn`; a function of a generic interface,
+    class or impl; a generic function; one with another name in the impl or the
+    class; one with a type that has no C++ type or that only another library
+    declares; one of an impl that is not the first in its `match_first`; one
+    that a private member of a C++ base class hides.
+-   C++ finds what a base class declares itself as before, also where Carbon
+    finds the name ambiguous.
+-   A lookup is not a use: C++ also looks up names that it does not call, so it
+    reports nothing and does not use the impl. The impl is the one for the class
+    alone. Impl lookup prefers it to any other, so no later impl changes what
+    C++ calls. An impl that is defined after a lookup counts from then on.
+-   Carbon code changes where `struct D : Carbon::Val`, because `D` has the
+    member. In a class with `extend base: Cpp.D`, `x.Get()` is `Val`'s function
+    in both languages, also with an `impl as HasGet` in the class. With an
+    `extend impl as HasGet`, whose function it called before, it is ambiguous.
+-   Upstream at `428a0800c` does not look into a class's extended scopes from
+    C++. Prune when upstream exports interface members: adopt its form.
 
 ### F-045: The C++ globals of a file are constructed before its Carbon variables are initialized (2026-12-23)
 

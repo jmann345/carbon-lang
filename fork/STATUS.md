@@ -39,10 +39,10 @@ print. `git log` holds the history.
 Each item is one or more small pull requests that start with a conformance
 program. A closed pull request named here is a reference and not a base.
 
--   **C++ calls into Carbon:** interface members that come from a `default fn`
-    (such as `!=`), a generic interface or a generic impl (F-044), postfix `++`
-    and `--`, an `operator[]` that returns a reference, and non-member
-    operators; fields of generic classes and adapters are not destroyed.
+-   **C++ calls into Carbon:** interface members (F-044), postfix `++` and
+    `--`, an `operator[]` that returns a reference, non-member operators, and
+    default members such as `!=`; fields of generic classes and adapters are not
+    destroyed.
 -   **C++ classes in Carbon:** a virtual path through a Carbon class that is
     exported to C++; without `--share-cpp-ast`, a library that builds or extends
     a class of another library that has a C++ base; a Carbon override that is

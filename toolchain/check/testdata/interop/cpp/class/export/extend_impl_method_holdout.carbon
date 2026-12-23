@@ -41,7 +41,7 @@ inline Cpp '''
 int UseGet(Carbon::Val v) { return v.Get(); }
 ''';
 
-// --- derived_through_base_extend_impl.carbon
+// --- fail_derived_without_impl.carbon
 library "[[@TEST_NAME]]";
 import Cpp;
 
@@ -61,11 +61,68 @@ class Derived {
 }
 
 inline Cpp '''
-template <typename T, typename U> struct Same { static constexpr bool value = false; };
-template <typename T> struct Same<T, T> { static constexpr bool value = true; };
-static_assert(Same<decltype(&Carbon::Derived::Get), int (Carbon::Base::*)() const>::value);
+// CHECK:STDERR:        ╭─┤ fail_derived_without_impl.carbon:[[@LINE+16]]:49
+// CHECK:STDERR:        │ class Derived {
+// CHECK:STDERR:        ·               ┬
+// CHECK:STDERR:        ·               ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                  │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseGet(const Carbon::Derived& d) { return d.Get(); }
+// CHECK:STDERR:        ·                                                 ┳
+// CHECK:STDERR:        ·                                                 ┗━━┫ error: attempt to use a
+// CHECK:STDERR:        ·                                                    ┃        deleted function:
+// CHECK:STDERR:        ·                                                    ┃        the class has no
+// CHECK:STDERR:        ·                                                    ┃        impl of its own for
+// CHECK:STDERR:        ·                                                    ┃        the interface
+// CHECK:STDERR:        ·                                                    ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 int UseGet(const Carbon::Derived& d) { return d.Get(); }
 ''';
+
+// --- fail_derived_impl_not_defined.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+base class Base {
+  var b: i32;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.b; }
+  }
+}
+
+class Derived {
+  extend base: Base;
+}
+impl Derived as HasGet;
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_derived_impl_not_defined.carbon:[[@LINE+16]]:49
+// CHECK:STDERR:        │ class Derived {
+// CHECK:STDERR:        ·               ┬
+// CHECK:STDERR:        ·               ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                  │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseGet(const Carbon::Derived& d) { return d.Get(); }
+// CHECK:STDERR:        ·                                                 ┳
+// CHECK:STDERR:        ·                                                 ┗━━┫ error: attempt to use a
+// CHECK:STDERR:        ·                                                    ┃        deleted function:
+// CHECK:STDERR:        ·                                                    ┃        the impl for the
+// CHECK:STDERR:        ·                                                    ┃        class is not defined
+// CHECK:STDERR:        ·                                                    ┃        yet
+// CHECK:STDERR:        ·                                                    ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGet(const Carbon::Derived& d) { return d.Get(); }
+''';
+
+impl Derived as HasGet {
+  fn Get(self: Self) -> i32 { return self.base.b; }
+}
 
 // --- derived_separate_impl.carbon
 library "[[@TEST_NAME]]";
@@ -115,6 +172,97 @@ struct D : Carbon::Val { int Twice() const { return Get() * 2; } };
 int UseD(const D& d) { return d.Get() + d.Twice(); }
 ''';
 
+// --- cpp_class_between.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+base class Base {
+  var b: i32;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.b; }
+  }
+}
+
+inline Cpp '''
+struct D : Carbon::Base {};
+''';
+
+base class Derived {
+  extend base: Cpp.D;
+  impl as HasGet {
+    fn Get(unused self: Self) -> i32 { return 2; }
+  }
+}
+
+// Carbon and C++ call the function of `Base`, which is a member of `D`.
+fn UseGet(d: Derived) -> i32 { return d.Get(); }
+
+inline Cpp '''
+template <typename T, typename U> struct Same { static constexpr bool value = false; };
+template <typename T> struct Same<T, T> { static constexpr bool value = true; };
+static_assert(Same<decltype(&Carbon::Derived::Get), int (Carbon::Base::*)() const>::value);
+''';
+
+// --- fail_cpp_class_between_ambiguous.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+base class Base {
+  var b: i32;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.b; }
+  }
+}
+
+inline Cpp '''
+struct D : Carbon::Base {};
+''';
+
+class Derived {
+  extend base: Cpp.D;
+  extend impl as HasGet {
+    fn Get(unused self: Self) -> i32 { return 2; }
+  }
+}
+
+// CHECK:STDERR:        ╭─┤ fail_cpp_class_between_ambiguous.carbon:[[@LINE+9]]:39
+// CHECK:STDERR: ->     │ fn UseGet(d: Derived) -> i32 { return d.Get(); }
+// CHECK:STDERR:        ·                                       ┳━━━━
+// CHECK:STDERR:        ·                                       ┗━━┫ error: ambiguous use of name `Get`
+// CHECK:STDERR:        ·                                          ┃        found in multiple extended
+// CHECK:STDERR:        ·                                          ┃        scopes
+// CHECK:STDERR:        ·                                          ┃        [NameAmbiguousDueToExtend]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn UseGet(d: Derived) -> i32 { return d.Get(); }
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_cpp_class_between_ambiguous.carbon:[[@LINE+15]]:49
+// CHECK:STDERR:        │ class Derived {
+// CHECK:STDERR:        ·               ┬
+// CHECK:STDERR:        ·               ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                  │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseGet(const Carbon::Derived& d) { return d.Get(); }
+// CHECK:STDERR:        ·                                                 ┳
+// CHECK:STDERR:        ·                                                 ┗━━┫ error: attempt to use a
+// CHECK:STDERR:        ·                                                    ┃        deleted function:
+// CHECK:STDERR:        ·                                                    ┃        the name is
+// CHECK:STDERR:        ·                                                    ┃        ambiguous in Carbon
+// CHECK:STDERR:        ·                                                    ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGet(const Carbon::Derived& d) { return d.Get(); }
+''';
+
 // --- fail_assoc_constant.carbon
 library "[[@TEST_NAME]]";
 import Cpp;
@@ -158,16 +306,32 @@ int UseGet(Carbon::Val v) { return v.Get(); }
 // --- impl_declared_after_use.carbon
 library "[[@TEST_NAME]]";
 import Cpp;
-interface HasGet { fn Get(self: Self) -> i32; }
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
 base class Base {
   var b: i32;
-  extend impl as HasGet { fn Get(self: Self) -> i32 { return self.b; } }
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.b; }
+  }
 }
-class Derived { extend base: Base; var d: i32; }
+
+class Derived {
+  extend base: Base;
+}
+
 inline Cpp '''
-int Before(const Carbon::Derived& d) { return d.Get(); }
+template <typename T, typename = void> struct CanGet { static constexpr bool value = false; };
+template <typename T> struct CanGet<T, decltype((void)&T::Get)> { static constexpr bool value = true; };
+static_assert(!CanGet<Carbon::Derived>::value);
 ''';
-impl Derived as HasGet { fn Get(self: Self) -> i32 { return self.d; } }
+
+impl Derived as HasGet {
+  fn Get(self: Self) -> i32 { return self.base.b; }
+}
+
 inline Cpp '''
 template <typename T, typename U> struct Same { static constexpr bool value = false; };
 template <typename T> struct Same<T, T> { static constexpr bool value = true; };

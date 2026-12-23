@@ -139,6 +139,28 @@ inline Cpp '''
 int UseGet(Carbon::Val v) { return v.Get(); }
 ''';
 
+// --- private_member_hides_nothing.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+class Val {
+  private fn Get(unused self: Self) -> bool { return true; }
+  extend impl as HasGet {
+    fn Get(unused self: Self) -> i32 { return 2; }
+  }
+}
+
+// Carbon code outside of the class finds the function of the interface too.
+fn UseGet(v: Val) -> i32 { return v.Get(); }
+
+inline Cpp '''
+int UseGet(const Carbon::Val& v) { return v.Get(); }
+''';
+
 // --- fail_ambiguous.carbon
 library "[[@TEST_NAME]]";
 import Cpp;
@@ -250,6 +272,46 @@ inline Cpp '''
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 int UseGet(Carbon::Val v) { return v.Get(); }
+''';
+
+// --- fail_todo_default_fn_and_base.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface HasGet {
+  default fn Get(unused self: Self) -> i32 { return 7; }
+}
+
+base class Base {
+  var b: i32;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.b; }
+  }
+}
+
+class Derived {
+  extend base: Base;
+  impl as HasGet {}
+}
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_default_fn_and_base.carbon:[[@LINE+16]]:49
+// CHECK:STDERR:        │ class Derived {
+// CHECK:STDERR:        ·               ┬
+// CHECK:STDERR:        ·               ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                  │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseGet(const Carbon::Derived& d) { return d.Get(); }
+// CHECK:STDERR:        ·                                                 ┳
+// CHECK:STDERR:        ·                                                 ┗━━┫ error: attempt to use a
+// CHECK:STDERR:        ·                                                    ┃        deleted function:
+// CHECK:STDERR:        ·                                                    ┃        Carbon calls a
+// CHECK:STDERR:        ·                                                    ┃        function that is not
+// CHECK:STDERR:        ·                                                    ┃        supported in C++
+// CHECK:STDERR:        ·                                                    ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGet(const Carbon::Derived& d) { return d.Get(); }
 ''';
 
 // --- fail_todo_generic_interface.carbon
@@ -626,6 +688,41 @@ inline Cpp '''
 int UseGet(Carbon::Val v) { return v.Get(1); }
 ''';
 
+// --- fail_todo_match_first.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface Tag {}
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+class Val {
+  impl as Tag {}
+  alias Get = HasGet.Get;
+}
+
+match_first {
+  impl forall [T: Tag] T as HasGet {
+    fn Get(unused self: Self) -> i32 { return 1; }
+  }
+  impl Val as HasGet {
+    fn Get(unused self: Self) -> i32 { return 2; }
+  }
+}
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_match_first.carbon:[[@LINE+8]]:45
+// CHECK:STDERR: ->     │ int UseGet(const Carbon::Val& v) { return v.Get(); }
+// CHECK:STDERR:        ·                                           ━ ┳
+// CHECK:STDERR:        ·                                             ┗━━┫ error: no member named 'Get' in
+// CHECK:STDERR:        ·                                                ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                                ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGet(const Carbon::Val& v) { return v.Get(); }
+''';
+
 // --- alias_impl_declared_after_use.carbon
 library "[[@TEST_NAME]]";
 import Cpp;
@@ -647,9 +744,9 @@ class Derived {
 }
 
 inline Cpp '''
-template <typename T, typename U> struct Same { static constexpr bool value = false; };
-template <typename T> struct Same<T, T> { static constexpr bool value = true; };
-static_assert(Same<decltype(&Carbon::Derived::Get), int (Carbon::Base::*)() const>::value);
+template <typename T, typename = void> struct CanGet { static constexpr bool value = false; };
+template <typename T> struct CanGet<T, decltype((void)&T::Get)> { static constexpr bool value = true; };
+static_assert(!CanGet<Carbon::Derived>::value);
 ''';
 
 impl Derived as HasGet {
@@ -657,7 +754,75 @@ impl Derived as HasGet {
 }
 
 inline Cpp '''
+template <typename T, typename U> struct Same { static constexpr bool value = false; };
+template <typename T> struct Same<T, T> { static constexpr bool value = true; };
 static_assert(Same<decltype(&Carbon::Derived::Get), int (Carbon::Derived::*)() const>::value);
+''';
+
+// --- alias_hides_base_member.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+base class Base {
+  fn Get(self: Self) -> i32 { return self.b; }
+  var b: i32;
+}
+
+class Derived {
+  extend base: Base;
+  alias Get = HasGet.Get;
+  impl as HasGet {
+    fn Get(unused self: Self) -> i32 { return 2; }
+  }
+}
+
+inline Cpp '''
+template <typename T, typename U> struct Same { static constexpr bool value = false; };
+template <typename T> struct Same<T, T> { static constexpr bool value = true; };
+static_assert(Same<decltype(&Carbon::Derived::Get), int (Carbon::Derived::*)() const>::value);
+''';
+
+// --- fail_todo_alias_of_default_fn.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface HasGet {
+  default fn Get(unused self: Self) -> i32 { return 7; }
+}
+
+base class Base {
+  fn Get(self: Self) -> i32 { return self.b; }
+  var b: i32;
+}
+
+class Derived {
+  extend base: Base;
+  alias Get = HasGet.Get;
+  impl as HasGet {}
+}
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_alias_of_default_fn.carbon:[[@LINE+16]]:49
+// CHECK:STDERR:        │ class Derived {
+// CHECK:STDERR:        ·               ┬
+// CHECK:STDERR:        ·               ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                  │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseGet(const Carbon::Derived& d) { return d.Get(); }
+// CHECK:STDERR:        ·                                                 ┳
+// CHECK:STDERR:        ·                                                 ┗━━┫ error: attempt to use a
+// CHECK:STDERR:        ·                                                    ┃        deleted function:
+// CHECK:STDERR:        ·                                                    ┃        Carbon calls a
+// CHECK:STDERR:        ·                                                    ┃        function that is not
+// CHECK:STDERR:        ·                                                    ┃        supported in C++
+// CHECK:STDERR:        ·                                                    ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGet(const Carbon::Derived& d) { return d.Get(); }
 ''';
 
 // --- other_names_through_adapter.carbon
@@ -706,11 +871,15 @@ int Use(const Derived& d) { return d.Make().code; }
 library "[[@TEST_NAME]]";
 import Cpp inline '''
 struct Point { int x; };
+template <typename T> struct Box { T value; };
 Point* _Nonnull MakePoint();
 ''';
 
 interface Holds(T: type) {
   fn Get(self: Self) -> T;
+}
+interface HasUnbox {
+  fn Unbox(self: Self, b: Cpp.Box(i32)*);
 }
 interface HasScale {
   fn Scale(self: Self, p: Cpp.Point*) -> Cpp.Point*;
@@ -720,6 +889,9 @@ class Val {
   var v: i32;
   extend impl as Holds(Cpp.Point*) {
     fn Get(unused self: Self) -> Cpp.Point* { return Cpp.MakePoint(); }
+  }
+  extend impl as HasUnbox {
+    fn Unbox(unused self: Self, unused b: Cpp.Box(i32)*) {}
   }
   extend impl as HasScale {
     fn Scale(unused self: Self, p: Cpp.Point*) -> Cpp.Point* { return p; }
@@ -731,12 +903,15 @@ library "[[@TEST_NAME]]";
 import Cpp;
 import library "cpp_types_def";
 
-// The interfaces use a C++ type that is not declared here, which C++ does not
-// need for a name that they do not have.
+// The interfaces use a C++ type that is not declared here. C++ does not have
+// their functions, and a lookup does not report that.
 inline Cpp '''
-template <typename T, typename = void> struct HasMissing { static constexpr bool value = false; };
-template <typename T> struct HasMissing<T, decltype((void)&T::Missing)> { static constexpr bool value = true; };
-static_assert(!HasMissing<Carbon::Val>::value);
+template <typename T, typename = void> struct HasAny { static constexpr bool value = false; };
+template <typename T> struct HasAny<T, decltype((void)&T::Missing)> { static constexpr bool value = true; };
+template <typename T> struct HasAny<T, decltype((void)&T::Get)> { static constexpr bool value = true; };
+template <typename T> struct HasAny<T, decltype((void)&T::Scale)> { static constexpr bool value = true; };
+template <typename T> struct HasAny<T, decltype((void)&T::Unbox)> { static constexpr bool value = true; };
+static_assert(!HasAny<Carbon::Val>::value);
 ''';
 
 // --- impl_defined_after_use.carbon
@@ -760,9 +935,9 @@ class Derived {
 impl Derived as HasGet;
 
 inline Cpp '''
-template <typename T, typename U> struct Same { static constexpr bool value = false; };
-template <typename T> struct Same<T, T> { static constexpr bool value = true; };
-static_assert(Same<decltype(&Carbon::Derived::Get), int (Carbon::Base::*)() const>::value);
+template <typename T, typename = void> struct CanGet { static constexpr bool value = false; };
+template <typename T> struct CanGet<T, decltype((void)&T::Get)> { static constexpr bool value = true; };
+static_assert(!CanGet<Carbon::Derived>::value);
 ''';
 
 impl Derived as HasGet {
@@ -770,10 +945,12 @@ impl Derived as HasGet {
 }
 
 inline Cpp '''
+template <typename T, typename U> struct Same { static constexpr bool value = false; };
+template <typename T> struct Same<T, T> { static constexpr bool value = true; };
 static_assert(Same<decltype(&Carbon::Derived::Get), int (Carbon::Derived::*)() const>::value);
 ''';
 
-// --- fail_later_impl_changes_use.carbon
+// --- blanket_impl_before_own_impl.carbon
 library "[[@TEST_NAME]]";
 import Cpp;
 
@@ -797,34 +974,22 @@ impl forall [T: Tag] T as HasGet {
   fn Get(unused self: Self) -> i32 { return 1; }
 }
 
-// The use of the impl is in C++.
 inline Cpp '''
-int UseGet(const Carbon::Derived& d) {
-  // CHECK:STDERR:        ╭─┤ fail_later_impl_changes_use.carbon:[[@LINE+18]]:15
-  // CHECK:STDERR:        │ impl forall [T: Tag] T as HasGet {
-  // CHECK:STDERR:        · ─────────────────┬────────────────
-  // CHECK:STDERR:        ·                  ╰──┤ the use had selected the `impl` here
-  // CHECK:STDERR:        ·                     │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return d.Get();
-  // CHECK:STDERR:        ·               ┳
-  // CHECK:STDERR:        ·               ┗━━┫ error: found `impl` that would change the result of an
-  // CHECK:STDERR:        ·                  ┃        earlier use of `Derived as HasGet`
-  // CHECK:STDERR:        ·                  ┃        [PoisonedImplLookupConcreteResult]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ impl Derived as HasGet {
-  // CHECK:STDERR:        · ────────────┬───────────
-  // CHECK:STDERR:        ·             ╰──┤ the use would select the `impl` here but it was not found yet
-  // CHECK:STDERR:        ·                │ [PoisonedImplLookupConcreteResultNoteBadImpl]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  return d.Get();
-}
+template <typename T, typename = void> struct CanGet { static constexpr bool value = false; };
+template <typename T> struct CanGet<T, decltype((void)&T::Get)> { static constexpr bool value = true; };
+static_assert(!CanGet<Carbon::Derived>::value);
 ''';
 
+// C++ has looked `Get` up, but has not used the blanket `impl`.
 impl Derived as HasGet {
   fn Get(self: Self) -> i32 { return self.base.b; }
 }
+
+inline Cpp '''
+template <typename T, typename U> struct Same { static constexpr bool value = false; };
+template <typename T> struct Same<T, T> { static constexpr bool value = true; };
+static_assert(Same<decltype(&Carbon::Derived::Get), int (Carbon::Derived::*)() const>::value);
+''';
 
 // --- cpp_base_unsupported_members.carbon
 library "[[@TEST_NAME]]";
@@ -838,8 +1003,6 @@ struct Mid : Top {
   int Mid::* member;
   using Real = long double;
   static constexpr long double Pi = 3.0L;
- private:
-  long double Get;
 };
 ''';
 
@@ -859,7 +1022,7 @@ class Val {
 }
 
 // C++ finds the members of its own base class, also those that Carbon does not
-// support. A private one does not hide the member of the interface.
+// support.
 inline Cpp '''
 template <typename T> int UseTemplate(T& t) {
   typename T::Real r = t.real + T::Pi;
@@ -875,6 +1038,55 @@ int Use(Carbon::Val& v) {
 fn CallTemplate(v: Val*) -> i32 {
   return Cpp.UseTemplate(ref *v);
 }
+
+// --- fail_todo_cpp_base_private.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+inline Cpp '''
+struct CppBase {
+  int x;
+ private:
+  long double Get;
+};
+''';
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+class Val {
+  extend base: Cpp.CppBase;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.x; }
+  }
+}
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_cpp_base_private.carbon:[[@LINE+22]]:45
+// CHECK:STDERR:        │   long double Get;
+// CHECK:STDERR:        ·               ┬
+// CHECK:STDERR:        ·               ╰──┤ declared private here [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseGet(const Carbon::Val& v) { return v.Get(); }
+// CHECK:STDERR:        ·                                             ┳
+// CHECK:STDERR:        ·                                             ┗━━┫ error: 'Get' is a private
+// CHECK:STDERR:        ·                                                ┃        member of 'CppBase'
+// CHECK:STDERR:        ·                                                ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_cpp_base_private.carbon:[[@LINE+10]]:48
+// CHECK:STDERR: ->     │ int UseGet(const Carbon::Val& v) { return v.Get(); }
+// CHECK:STDERR:        ·                                           ━━━━╸╻
+// CHECK:STDERR:        ·                                                ┗━━┫ error: called object type
+// CHECK:STDERR:        ·                                                   ┃        'long double' is not
+// CHECK:STDERR:        ·                                                   ┃        a function or
+// CHECK:STDERR:        ·                                                   ┃        function pointer
+// CHECK:STDERR:        ·                                                   ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGet(const Carbon::Val& v) { return v.Get(); }
+''';
 
 // --- fail_cpp_base_ambiguous.carbon
 library "[[@TEST_NAME]]";
@@ -916,7 +1128,7 @@ int UseA(const Carbon::Val& v) { return v.A::Get(); }
 int UseGet(const Carbon::Val& v) { return v.Get(); }
 ''';
 
-// --- base_and_class_extend_calls_base.carbon
+// --- fail_base_and_class_extend.carbon
 library "[[@TEST_NAME]]";
 import Cpp;
 
@@ -931,7 +1143,7 @@ base class Base {
   }
 }
 
-class Val {
+class Derived {
   extend base: Base;
   extend impl as HasGet {
     fn Get(self: Self) -> i32 { return self.base.b; }
@@ -939,9 +1151,22 @@ class Val {
 }
 
 inline Cpp '''
-template <typename T, typename U> struct Same { static constexpr bool value = false; };
-template <typename T> struct Same<T, T> { static constexpr bool value = true; };
-static_assert(Same<decltype(&Carbon::Val::Get), int (Carbon::Base::*)() const>::value);
+// CHECK:STDERR:        ╭─┤ fail_base_and_class_extend.carbon:[[@LINE+15]]:49
+// CHECK:STDERR:        │ class Derived {
+// CHECK:STDERR:        ·               ┬
+// CHECK:STDERR:        ·               ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                  │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseGet(const Carbon::Derived& d) { return d.Get(); }
+// CHECK:STDERR:        ·                                                 ┳
+// CHECK:STDERR:        ·                                                 ┗━━┫ error: attempt to use a
+// CHECK:STDERR:        ·                                                    ┃        deleted function:
+// CHECK:STDERR:        ·                                                    ┃        the name is
+// CHECK:STDERR:        ·                                                    ┃        ambiguous in Carbon
+// CHECK:STDERR:        ·                                                    ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGet(const Carbon::Derived& d) { return d.Get(); }
 ''';
 
 // --- fail_todo_impl_alias.carbon
@@ -1006,40 +1231,37 @@ import Cpp;
 
 interface HasGet {
   fn Get(self: Self) -> {.a: i32};
+  fn Take(self: Self, x: (i32, i32));
 }
 
 class Val {
   var v: i32;
   extend impl as HasGet {
-    // CHECK:STDERR:        ╭─┤ fail_todo_unmapped_type.carbon:[[@LINE+7]]:5
-    // CHECK:STDERR: ->     │     fn Get(self: Self) -> {.a: i32} { return {.a = self.v}; }
-    // CHECK:STDERR:        ·     ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO: `failed to map Carbon return type to C++ type`
-    // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
-    // CHECK:STDERR:        ╰────
-    // CHECK:STDERR:
     fn Get(self: Self) -> {.a: i32} { return {.a = self.v}; }
+    fn Take(unused self: Self, unused x: (i32, i32)) {}
   }
 }
 
-// The failed export is reported once.
+// A lookup reports nothing itself.
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_unmapped_type.carbon:[[@LINE+17]]:41
-// CHECK:STDERR: ->     │ void UseTwice(const Carbon::Val& v) { v.Get(); v.Get(); }
-// CHECK:STDERR:        ·                                       ━ ┳
-// CHECK:STDERR:        ·                                         ┗━━┫ error: no member named 'Get' in
-// CHECK:STDERR:        ·                                            ┃        'Carbon::Main::Val'
-// CHECK:STDERR:        ·                                            ┃        [CppInteropParseError]
+template <typename T, typename = void> struct CanGet { static constexpr bool value = false; };
+template <typename T> struct CanGet<T, decltype((void)&T::Get)> { static constexpr bool value = true; };
+static_assert(!CanGet<Carbon::Val>::value);
+// CHECK:STDERR:        ╭─┤ fail_todo_unmapped_type.carbon:[[@LINE+16]]:36
+// CHECK:STDERR: ->     │ void Use(const Carbon::Val& v) { v.Get(); v.Take(1); }
+// CHECK:STDERR:        ·                                  ━ ┳
+// CHECK:STDERR:        ·                                    ┗━━┫ error: no member named 'Get' in
+// CHECK:STDERR:        ·                                       ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                       ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_unmapped_type.carbon:[[@LINE+9]]:50
-// CHECK:STDERR: ->     │ void UseTwice(const Carbon::Val& v) { v.Get(); v.Get(); }
-// CHECK:STDERR:        ·                                                ━ ┳
-// CHECK:STDERR:        ·                                                  ┗━━┫ error: no member named
-// CHECK:STDERR:        ·                                                     ┃        'Get' in
-// CHECK:STDERR:        ·                                                     ┃        'Carbon::Main::Val'
-// CHECK:STDERR:        ·                                                     ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╭─┤ fail_todo_unmapped_type.carbon:[[@LINE+8]]:45
+// CHECK:STDERR: ->     │ void Use(const Carbon::Val& v) { v.Get(); v.Take(1); }
+// CHECK:STDERR:        ·                                           ━ ┳
+// CHECK:STDERR:        ·                                             ┗━━┫ error: no member named 'Take'
+// CHECK:STDERR:        ·                                                ┃        in 'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                                ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-void UseTwice(const Carbon::Val& v) { v.Get(); v.Get(); }
+void Use(const Carbon::Val& v) { v.Get(); v.Take(1); }
 ''';

@@ -9,6 +9,7 @@
 #include "clang/Basic/OperatorKinds.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
+#include "toolchain/check/name_lookup.h"
 #include "toolchain/sem_ir/ids.h"
 
 namespace clang {
@@ -156,6 +157,22 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
                                    clang::DeclContext* decl_context,
                                    clang::IdentifierInfo* identifier)
     -> clang::ConceptDecl*;
+
+// Returns the C++ member of a class that calls the function of an impl that
+// Carbon's member access calls. If C++ cannot have it, returns a deleted
+// function if C++ would find a function of an impl in a base class, or null.
+//
+// C++ also looks up names that it does not use, so this reports nothing, and
+// does not use the impl. `DefineImplMember` defines the member.
+auto ExportImplMemberToCpp(Context& context, SemIR::LocId loc_id,
+                           clang::CXXRecordDecl* record_decl,
+                           const LookupScope& class_scope,
+                           SemIR::NameId name_id,
+                           clang::IdentifierInfo* identifier)
+    -> clang::CXXMethodDecl*;
+
+// Defines `decl`, which C++ uses now, if `ExportImplMemberToCpp` declared it.
+auto DefineImplMember(Context& context, const clang::Decl* decl) -> void;
 
 // If `helper_decl` is the helper of an exported concept, defines its
 // specialization for `template_args` and returns true.

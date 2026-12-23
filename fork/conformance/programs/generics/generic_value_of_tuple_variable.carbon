@@ -23,6 +23,8 @@
 //   18
 //   19
 //   20
+//   21
+//   22
 //
 // A generic copies its argument into a variable and uses the value of that
 // variable. A value of a tuple type is made from the values of the elements
@@ -93,6 +95,13 @@ class Holder(T: Core.Copy & Core.Destroy) {
   }
 }
 
+fn PrintFormed(p: Core.MaybeUnformed((C, i32))*) {
+  let maybe: Core.MaybeUnformed((C, i32)) = *p;
+  let pair: (C, i32) = maybe unsafe as (C, i32);
+  Core.Print(pair.0.id);
+  Core.Print(pair.1);
+}
+
 fn Run() -> i32 {
   let c: C = {.id = 3, .padding = 0};
   let pair: (C, i32) = CopyTwice((c, 4 as i32));
@@ -133,5 +142,9 @@ fn Run() -> i32 {
   Core.Print((plain_value as (C, i32)).1);
   Core.Print(IdInBox((({.id = 19, .padding = 0} as C, 1 as i32))));
   Core.Print(IdInBox(({.id = 20, .padding = 0} as C,)));
+
+  // An object that is known to be formed.
+  var formed: (C, i32) = ({.id = 21, .padding = 0}, 22);
+  PrintFormed(&formed unsafe as Core.MaybeUnformed((C, i32))*);
   return 0;
 }

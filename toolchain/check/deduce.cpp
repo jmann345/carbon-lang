@@ -229,9 +229,10 @@ class DeductionContext {
   }
 
   // Returns whether `Deduce` can deduce a generic argument by matching the
-  // value of `param_id` against the value of an argument. This is false if
-  // there is nothing to deduce in `param_id`, and for forms that `Deduce`
-  // doesn't match.
+  // value of `param_id` against the value of an argument. This is false for a
+  // constant or a parameter that has nothing to deduce, and for forms that
+  // `Deduce` doesn't match. It looks only at the outermost form: `Deduce` asks
+  // again for the operands of a compound form when it reaches them.
   auto CanDeduceFromValue(SemIR::InstId param_id) const -> bool;
 
   auto ConvertBindingArg(SemIR::InstId binding_id, SemIR::InstId arg_id,

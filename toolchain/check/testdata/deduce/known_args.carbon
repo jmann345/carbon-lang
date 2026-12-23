@@ -225,6 +225,23 @@ fn Call(s: Source, p: Derived*, q: Source*) {
   let unused other: {} = D(Base).Pointer(q);
 }
 
+// --- pack_of_known_type.carbon
+
+library "[[@TEST_NAME]]";
+
+import library "types";
+
+class Packs(T: Z) {
+  fn All(... unused each x: T) {}
+  fn Mixed[... each U: type](unused first: T, ... unused each x: each U,
+                             unused last: T) {}
+}
+
+fn Call(s: Source, t: Target) {
+  Packs(Target).All(s, t, s);
+  Packs(Target).Mixed(s, s, t, s);
+}
+
 // --- fail_no_conversion.carbon
 
 library "[[@TEST_NAME]]";

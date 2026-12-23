@@ -145,6 +145,11 @@ struct Specific : Printable<Specific> {
   bool decl_block_has_error = false;
   bool definition_block_has_error = false;
 
+  // Whether the value block for the definition region was imported, and the
+  // definition has not been resolved in this file yet. The types that it
+  // requires to be complete can then be incomplete in this file.
+  bool definition_block_is_imported = false;
+
   // The values of the declaration and definition regions once per iteration of
   // the pack expansions in the definition, when the generic depends on the pack
   // index (docs/design/variadics.md, "Execution Semantics": "Although the value

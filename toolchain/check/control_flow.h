@@ -116,8 +116,10 @@ auto AddAndDiscardScopeCleanups(Context& context) -> void;
 // dominates the destroy call. Instead the temporaries are destroyed at the end
 // of the operand's block by `EndConditionalExprOperand`, before the branch to
 // the convergence block, the way an `if` statement's condition destroys its
-// temporaries before branching (`AddAndDiscardTemporaryCleanups`). Does nothing
-// outside a function, where control flow expressions are diagnosed.
+// temporaries before branching (`AddAndDiscardTemporaryCleanups`). An operand
+// that ends in a `return`, which destroys them, ends with
+// `EndReturningExprOperand` instead. Does nothing outside a function, where
+// control flow expressions are diagnosed.
 //
 // TODO: Instead, conditionalize the cleanups so that they run at the end of the
 // full-expression in the same cases where the operand was evaluated.
@@ -134,6 +136,12 @@ auto BeginConditionalExprOperand(Context& context) -> void;
 // and reports the same `TODO` there, and this returns true.
 auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
                                SemIR::InstId value_id) -> bool;
+
+// Ends the conditionally evaluated operand begun by
+// `BeginConditionalExprOperand`, whose block ended in a `return`. The `return`
+// has destroyed the operand's temporaries along with everything else in the
+// function (`AddReturnInstWithCleanups`), so this only stops tracking them.
+auto EndReturningExprOperand(Context& context) -> void;
 
 // Adds a branch to the given target block, which should be in the current scope
 // or an enclosing scope, along with cleanups for all variables and temporaries

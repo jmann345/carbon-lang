@@ -287,7 +287,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: $destroyed = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Point.val = internal constant { i32 } { i32 2 }
-// CHECK:STDOUT: @Point.val.loc20_32.3 = internal constant { i32 } { i32 2 }
+// CHECK:STDOUT: @Point.val.loc20_32.1 = internal constant { i32 } { i32 2 }
 // CHECK:STDOUT: @destroyed = linkonce_odr dso_local global i32 0, comdat, align 4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -308,7 +308,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_30.3.temp), !dbg !28
 // CHECK:STDOUT:   %.loc20_30.4.x = getelementptr inbounds nuw i8, ptr %.loc20_30.3.temp, i64 0, !dbg !28
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_40.1.temp), !dbg !29
-// CHECK:STDOUT:   call void @_CKeep.Main.78700dd46f19f8ff(ptr %.loc20_40.1.temp, ptr @Point.val.loc20_32.3), !dbg !29
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc20_30.3.temp, ptr align 4 @Point.val.loc20_32.1, i64 4, i1 false), !dbg !28
+// CHECK:STDOUT:   call void @_CKeep.Main.78700dd46f19f8ff(ptr %.loc20_40.1.temp, ptr @Point.val.loc20_32.1), !dbg !29
 // CHECK:STDOUT:   %Keep.call.loc21 = call i32 @_CKeep.Main.55456748a8a2eb70(i32 5), !dbg !32
 // CHECK:STDOUT:   %.loc21_28.1.x = getelementptr inbounds nuw i8, ptr %.loc20_40.1.temp, i64 0, !dbg !35
 // CHECK:STDOUT:   %.loc21_28.2 = load i32, ptr %.loc21_28.1.x, align 4, !dbg !35
@@ -375,6 +376,9 @@ fn Use() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #4
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #4
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CKeep.Main.78700dd46f19f8ff(ptr sret({ i32 }) %return, ptr %v) #0 !dbg !42 {
 // CHECK:STDOUT: entry:
@@ -411,9 +415,6 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   call void @"_COp:thunk:Default.900bba457855c1e2.Core:Loud.Cpp"(ptr %return), !dbg !70
 // CHECK:STDOUT:   ret void, !dbg !71
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ec2db3205b66c543(ptr %t) #0 !dbg !73 {
@@ -1330,7 +1331,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: $__clang_call_terminate = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Point.val = internal constant { i32 } { i32 6 }
-// CHECK:STDOUT: @Point.val.loc14_26.3 = internal constant { i32 } { i32 6 }
+// CHECK:STDOUT: @Point.val.loc14_26.1 = internal constant { i32 } { i32 6 }
 // CHECK:STDOUT: @.str = private unnamed_addr constant [69 x i8] c"carbon: C++ exception escaped into Carbon through `Id`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -1351,7 +1352,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc14_24.3.temp), !dbg !257
 // CHECK:STDOUT:   %.loc14_24.4.x = getelementptr inbounds nuw i8, ptr %.loc14_24.3.temp, i64 0, !dbg !257
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc14_34.1.temp), !dbg !258
-// CHECK:STDOUT:   call void @_Z2IdIN6Carbon4Main5PointEET_S3_.carbon_thunk._(ptr @Point.val.loc14_26.3, ptr %.loc14_34.1.temp), !dbg !258
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc14_24.3.temp, ptr align 4 @Point.val.loc14_26.1, i64 4, i1 false), !dbg !257
+// CHECK:STDOUT:   call void @_Z2IdIN6Carbon4Main5PointEET_S3_.carbon_thunk._(ptr @Point.val.loc14_26.1, ptr %.loc14_34.1.temp), !dbg !258
 // CHECK:STDOUT:   %.loc14_35.1.x = getelementptr inbounds nuw i8, ptr %.loc14_34.1.temp, i64 0, !dbg !258
 // CHECK:STDOUT:   %.loc14_35.2 = load i32, ptr %.loc14_35.1.x, align 4, !dbg !258
 // CHECK:STDOUT:   ret i32 %.loc14_35.2, !dbg !259
@@ -1413,6 +1415,9 @@ fn Use() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #2
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local i32 @_Z2IdIN6Carbon4Main5PointEET_S3_(i32 %x.coerce) #3 comdat {
 // CHECK:STDOUT: entry:
@@ -1425,9 +1430,6 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %0 = load i32, ptr %coerce.dive1, align 4
 // CHECK:STDOUT:   ret i32 %0
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @__gxx_personality_v0(...)
 // CHECK:STDOUT:
@@ -1449,7 +1451,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 0, 2, 1 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
@@ -1713,7 +1715,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @IntBox.val = internal constant { i32 } { i32 4 }
-// CHECK:STDOUT: @IntBox.val.loc36_48.3 = internal constant { i32 } { i32 4 }
+// CHECK:STDOUT: @IntBox.val.loc36_48.1 = internal constant { i32 } { i32 4 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CFirst.IntBox.Main:Container.Main"(ptr %self) #0 !dbg !297 {
@@ -1730,7 +1732,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %StoreT.call = call i32 @_CStoreT.Main.c1e78edb0fdb70ce(i32 9), !dbg !308
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc36_46.3.temp), !dbg !309
 // CHECK:STDOUT:   %.loc36_46.4.x = getelementptr inbounds nuw i8, ptr %.loc36_46.3.temp, i64 0, !dbg !309
-// CHECK:STDOUT:   %StoreElem.call = call i32 @_CStoreElem.Main.6ad2f210934fe209(ptr @IntBox.val.loc36_48.3), !dbg !310
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc36_46.3.temp, ptr align 4 @IntBox.val.loc36_48.1, i64 4, i1 false), !dbg !309
+// CHECK:STDOUT:   %StoreElem.call = call i32 @_CStoreElem.Main.6ad2f210934fe209(ptr @IntBox.val.loc36_48.1), !dbg !310
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %StoreT.call, %StoreElem.call, !dbg !308
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !311
 // CHECK:STDOUT: }
@@ -1770,6 +1773,9 @@ fn Use() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CStoreElem.Main.6ad2f210934fe209(ptr %c) #0 !dbg !327 {

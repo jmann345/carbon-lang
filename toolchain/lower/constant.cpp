@@ -278,6 +278,13 @@ static auto EmitAsConstant(ConstantContext& context,
 
 static auto EmitAsConstant(ConstantContext& context, SemIR::VtablePtr inst)
     -> llvm::Constant* {
+  const auto& specifics = context.sem_ir().specifics();
+  if (inst.specific_id.has_value() &&
+      specifics.Get(inst.specific_id).definition_block_is_imported) {
+    // The class isn't complete in this file, so we imported this constant but
+    // didn't actually use it.
+    return nullptr;
+  }
   return context.GetVtable(inst.vtable_id, inst.specific_id);
 }
 
@@ -430,6 +437,10 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::StringLiteral inst)
           /*Name=*/"", /*AddressSpace=*/0, &context.llvm_module());
 }
 
+// Emits a read-only copy of the object. A function that makes the object refers
+// to the object itself. The copy is for a reference where no function makes it:
+// an alias outside of any function, a compile-time parameter, and a call to a
+// `musteval` function. See `FunctionContext::IsConstant`.
 static auto EmitAsConstant(ConstantContext& context, SemIR::Temporary inst)
     -> llvm::Constant* {
   auto* const_value = context.GetConstant(inst.init_id);

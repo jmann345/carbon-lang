@@ -178,18 +178,18 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc4_21.7.pack.elem = getelementptr inbounds i8, ptr %x, i64 0, !dbg !55
 // CHECK:STDOUT:   %.loc4_21.7.pack.elem.load = load i64, ptr %.loc4_21.7.pack.elem, align 8, !dbg !55
-// CHECK:STDOUT:   %.loc4_21.13.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !55
-// CHECK:STDOUT:   store i64 %.loc4_21.7.pack.elem.load, ptr %.loc4_21.13.tuple.elem, align 8, !dbg !55
+// CHECK:STDOUT:   %.loc4_21.11.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !55
+// CHECK:STDOUT:   store i64 %.loc4_21.7.pack.elem.load, ptr %.loc4_21.11.tuple.elem, align 8, !dbg !55
 // CHECK:STDOUT:   %.loc4_21.7.pack.elem1 = getelementptr inbounds i8, ptr %x, i64 8, !dbg !55
 // CHECK:STDOUT:   %.loc4_21.7.pack.elem.load2 = load i8, ptr %.loc4_21.7.pack.elem1, align 1, !dbg !55
 // CHECK:STDOUT:   %.loc4_21.7 = trunc i8 %.loc4_21.7.pack.elem.load2 to i1, !dbg !55
-// CHECK:STDOUT:   %.loc4_21.13.tuple.elem3 = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !55
-// CHECK:STDOUT:   %.loc4_21.14 = zext i1 %.loc4_21.7 to i8, !dbg !55
-// CHECK:STDOUT:   store i8 %.loc4_21.14, ptr %.loc4_21.13.tuple.elem3, align 1, !dbg !55
+// CHECK:STDOUT:   %.loc4_21.11.tuple.elem3 = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !55
+// CHECK:STDOUT:   %.loc4_21.12 = zext i1 %.loc4_21.7 to i8, !dbg !55
+// CHECK:STDOUT:   store i8 %.loc4_21.12, ptr %.loc4_21.11.tuple.elem3, align 1, !dbg !55
 // CHECK:STDOUT:   %.loc4_21.7.pack.elem4 = getelementptr inbounds i8, ptr %x, i64 12, !dbg !55
 // CHECK:STDOUT:   %.loc4_21.7.pack.elem.load5 = load i32, ptr %.loc4_21.7.pack.elem4, align 4, !dbg !55
-// CHECK:STDOUT:   %.loc4_21.13.tuple.elem6 = getelementptr inbounds nuw i8, ptr %return, i64 12, !dbg !55
-// CHECK:STDOUT:   store i32 %.loc4_21.7.pack.elem.load5, ptr %.loc4_21.13.tuple.elem6, align 4, !dbg !55
+// CHECK:STDOUT:   %.loc4_21.11.tuple.elem6 = getelementptr inbounds nuw i8, ptr %return, i64 12, !dbg !55
+// CHECK:STDOUT:   store i32 %.loc4_21.7.pack.elem.load5, ptr %.loc4_21.11.tuple.elem6, align 4, !dbg !55
 // CHECK:STDOUT:   ret void, !dbg !56
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -430,8 +430,8 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc4_21.2.tuple.init), !dbg !170
 // CHECK:STDOUT:   %.loc4_21.7.pack.elem = getelementptr inbounds i8, ptr %x, i64 0, !dbg !170
 // CHECK:STDOUT:   %.loc4_21.7.pack.elem.load = load i64, ptr %.loc4_21.7.pack.elem, align 8, !dbg !170
-// CHECK:STDOUT:   %.loc4_21.13.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc4_21.2.tuple.init, i64 0, !dbg !170
-// CHECK:STDOUT:   store i64 %.loc4_21.7.pack.elem.load, ptr %.loc4_21.13.tuple.elem, align 8, !dbg !170
+// CHECK:STDOUT:   %.loc4_21.11.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc4_21.2.tuple.init, i64 0, !dbg !170
+// CHECK:STDOUT:   store i64 %.loc4_21.7.pack.elem.load, ptr %.loc4_21.11.tuple.elem, align 8, !dbg !170
 // CHECK:STDOUT:   %tuple.init = load { i64 }, ptr %.loc4_21.2.tuple.init, align 8
 // CHECK:STDOUT:   ret { i64 } %tuple.init, !dbg !171
 // CHECK:STDOUT: }

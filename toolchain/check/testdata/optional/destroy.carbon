@@ -275,10 +275,6 @@ fn DeclareValue() {
 // CHECK:STDOUT:   %.loc15_64: %Optional.Some.type.55b = specific_constant imports.%Core.import_ref.5bf, @Optional(constants.%OptionalStorage.facet) [concrete = constants.%Optional.Some.bf0]
 // CHECK:STDOUT:   %Some.ref: %Optional.Some.type.55b = name_ref Some, %.loc15_64 [concrete = constants.%Optional.Some.bf0]
 // CHECK:STDOUT:   %t.ref: %Tracked = name_ref t, %t
-// CHECK:STDOUT:   %OptionalStorage.facet.loc15_71.1: %OptionalStorage.type = facet_value constants.%Tracked, (constants.%OptionalStorage.impl_witness.c85) [concrete = constants.%OptionalStorage.facet]
-// CHECK:STDOUT:   %.loc15_71.1: %OptionalStorage.type = converted constants.%Tracked, %OptionalStorage.facet.loc15_71.1 [concrete = constants.%OptionalStorage.facet]
-// CHECK:STDOUT:   %OptionalStorage.facet.loc15_71.2: %OptionalStorage.type = facet_value constants.%Tracked, (constants.%OptionalStorage.impl_witness.c85) [concrete = constants.%OptionalStorage.facet]
-// CHECK:STDOUT:   %.loc15_71.2: %OptionalStorage.type = converted constants.%Tracked, %OptionalStorage.facet.loc15_71.2 [concrete = constants.%OptionalStorage.facet]
 // CHECK:STDOUT:   %Optional.Some.specific_fn: <specific function> = specific_function %Some.ref, @Optional.Some(constants.%OptionalStorage.facet) [concrete = constants.%Optional.Some.specific_fn]
 // CHECK:STDOUT:   %.loc15_3.1: ref %Optional.b35 = splice_block %o.var {}
 // CHECK:STDOUT:   %Optional.Some.call: init %Optional.b35 to %.loc15_3.1 = call %Optional.Some.specific_fn(%t.ref)
@@ -419,10 +415,6 @@ fn DeclareValue() {
 // CHECK:STDOUT:   %.loc6_58: %Optional.Some.type.5e5 = specific_constant imports.%Core.import_ref.5bf, @Optional(constants.%OptionalStorage.facet) [concrete = constants.%Optional.Some.9ea]
 // CHECK:STDOUT:   %Some.ref: %Optional.Some.type.5e5 = name_ref Some, %.loc6_58 [concrete = constants.%Optional.Some.9ea]
 // CHECK:STDOUT:   %p.ref: %ptr.a17 = name_ref p, %p
-// CHECK:STDOUT:   %OptionalStorage.facet.loc6_65.1: %OptionalStorage.type = facet_value constants.%ptr.a17, (constants.%OptionalStorage.impl_witness.db5) [concrete = constants.%OptionalStorage.facet]
-// CHECK:STDOUT:   %.loc6_65.1: %OptionalStorage.type = converted constants.%ptr.a17, %OptionalStorage.facet.loc6_65.1 [concrete = constants.%OptionalStorage.facet]
-// CHECK:STDOUT:   %OptionalStorage.facet.loc6_65.2: %OptionalStorage.type = facet_value constants.%ptr.a17, (constants.%OptionalStorage.impl_witness.db5) [concrete = constants.%OptionalStorage.facet]
-// CHECK:STDOUT:   %.loc6_65.2: %OptionalStorage.type = converted constants.%ptr.a17, %OptionalStorage.facet.loc6_65.2 [concrete = constants.%OptionalStorage.facet]
 // CHECK:STDOUT:   %Optional.Some.specific_fn: <specific function> = specific_function %Some.ref, @Optional.Some(constants.%OptionalStorage.facet) [concrete = constants.%Optional.Some.specific_fn]
 // CHECK:STDOUT:   %Optional.Some.call: init %Optional.6e0 = call %Optional.Some.specific_fn(%p.ref)
 // CHECK:STDOUT:   assign %o.var, %Optional.Some.call
@@ -612,15 +604,11 @@ fn DeclareValue() {
 // CHECK:STDOUT:     %.loc6_45: @HoldGeneric.%Optional.Some.type (%Optional.Some.type.f70) = specific_constant imports.%Core.import_ref.5bf, @Optional(constants.%OptionalStorage.facet) [symbolic = %Optional.Some (constants.%Optional.Some.7f7)]
 // CHECK:STDOUT:     %Some.ref: @HoldGeneric.%Optional.Some.type (%Optional.Some.type.f70) = name_ref Some, %.loc6_45 [symbolic = %Optional.Some (constants.%Optional.Some.7f7)]
 // CHECK:STDOUT:     %a.ref: @HoldGeneric.%T.as_type.loc5_48.1 (%T.as_type.e84) = name_ref a, %a
-// CHECK:STDOUT:     %OptionalStorage.facet.loc6_52.1: %OptionalStorage.type = facet_value constants.%T.as_type.e84, (constants.%OptionalStorage.lookup_impl_witness.fce) [symbolic = %OptionalStorage.facet.loc6_25.2 (constants.%OptionalStorage.facet)]
-// CHECK:STDOUT:     %.loc6_52.1: %OptionalStorage.type = converted constants.%T.as_type.e84, %OptionalStorage.facet.loc6_52.1 [symbolic = %OptionalStorage.facet.loc6_25.2 (constants.%OptionalStorage.facet)]
-// CHECK:STDOUT:     %OptionalStorage.facet.loc6_52.2: %OptionalStorage.type = facet_value constants.%T.as_type.e84, (constants.%OptionalStorage.lookup_impl_witness.fce) [symbolic = %OptionalStorage.facet.loc6_25.2 (constants.%OptionalStorage.facet)]
-// CHECK:STDOUT:     %.loc6_52.2: %OptionalStorage.type = converted constants.%T.as_type.e84, %OptionalStorage.facet.loc6_52.2 [symbolic = %OptionalStorage.facet.loc6_25.2 (constants.%OptionalStorage.facet)]
 // CHECK:STDOUT:     %Optional.Some.specific_fn.loc6_45.1: <specific function> = specific_function %Some.ref, @Optional.Some(constants.%OptionalStorage.facet) [symbolic = %Optional.Some.specific_fn.loc6_45.2 (constants.%Optional.Some.specific_fn)]
-// CHECK:STDOUT:     %.loc6_52.3: ref @HoldGeneric.%Optional.loc6_25.2 (%Optional.4b9) = temporary_storage
-// CHECK:STDOUT:     %Optional.Some.call: init @HoldGeneric.%Optional.loc6_25.2 (%Optional.4b9) to %.loc6_52.3 = call %Optional.Some.specific_fn.loc6_45.1(%a.ref)
-// CHECK:STDOUT:     %.loc6_52.4: ref @HoldGeneric.%Optional.loc6_25.2 (%Optional.4b9) = temporary %.loc6_52.3, %Optional.Some.call
-// CHECK:STDOUT:     %.loc6_52.5: @HoldGeneric.%Optional.loc6_25.2 (%Optional.4b9) = acquire_value %.loc6_52.4
+// CHECK:STDOUT:     %.loc6_52.1: ref @HoldGeneric.%Optional.loc6_25.2 (%Optional.4b9) = temporary_storage
+// CHECK:STDOUT:     %Optional.Some.call: init @HoldGeneric.%Optional.loc6_25.2 (%Optional.4b9) to %.loc6_52.1 = call %Optional.Some.specific_fn.loc6_45.1(%a.ref)
+// CHECK:STDOUT:     %.loc6_52.2: ref @HoldGeneric.%Optional.loc6_25.2 (%Optional.4b9) = temporary %.loc6_52.1, %Optional.Some.call
+// CHECK:STDOUT:     %.loc6_52.3: @HoldGeneric.%Optional.loc6_25.2 (%Optional.4b9) = acquire_value %.loc6_52.2
 // CHECK:STDOUT:     %.loc6_25.1: type = splice_block %Optional.loc6_25.1 [symbolic = %Optional.loc6_25.2 (constants.%Optional.4b9)] {
 // CHECK:STDOUT:       %Core.ref.loc6_10: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc6_14: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
@@ -630,7 +618,7 @@ fn DeclareValue() {
 // CHECK:STDOUT:       %.loc6_25.2: %OptionalStorage.type = converted %T.ref.loc6_24, %OptionalStorage.facet.loc6_25.1 [symbolic = %OptionalStorage.facet.loc6_25.2 (constants.%OptionalStorage.facet)]
 // CHECK:STDOUT:       %Optional.loc6_25.1: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet) [symbolic = %Optional.loc6_25.2 (constants.%Optional.4b9)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %o: @HoldGeneric.%Optional.loc6_25.2 (%Optional.4b9) = wrapper_binding o, %.loc6_52.5
+// CHECK:STDOUT:     %o: @HoldGeneric.%Optional.loc6_25.2 (%Optional.4b9) = wrapper_binding o, %.loc6_52.3
 // CHECK:STDOUT:     name_binding_decl {
 // CHECK:STDOUT:       %o.patt.loc6_8.1: @HoldGeneric.%pattern_type.loc6 (%pattern_type.81c) = value_binding_pattern o [symbolic = %o.patt.loc6_8.2 (constants.%o.patt)]
 // CHECK:STDOUT:     }
@@ -642,11 +630,11 @@ fn DeclareValue() {
 // CHECK:STDOUT:     %bound_method.loc7: <bound method> = bound_method %o.ref, %Optional.HasValue.specific_fn.loc7_11.1
 // CHECK:STDOUT:     %Optional.HasValue.call: init bool = call %bound_method.loc7(%o.ref)
 // CHECK:STDOUT:     %Destroy.facet.loc6_52.1: %Destroy.type = facet_value constants.%Optional.4b9, (constants.%DestroyImpl.lookup_impl_witness.e5c, constants.%SubobjectDestroy.lookup_impl_witness.876) [symbolic = %Destroy.facet.loc6_52.3 (constants.%Destroy.facet.ecf)]
-// CHECK:STDOUT:     %.loc6_52.6: %Destroy.type = converted constants.%Optional.4b9, %Destroy.facet.loc6_52.1 [symbolic = %Destroy.facet.loc6_52.3 (constants.%Destroy.facet.ecf)]
+// CHECK:STDOUT:     %.loc6_52.4: %Destroy.type = converted constants.%Optional.4b9, %Destroy.facet.loc6_52.1 [symbolic = %Destroy.facet.loc6_52.3 (constants.%Destroy.facet.ecf)]
 // CHECK:STDOUT:     %Destroy.facet.loc6_52.2: %Destroy.type = facet_value constants.%Optional.4b9, (constants.%DestroyImpl.lookup_impl_witness.e5c, constants.%SubobjectDestroy.lookup_impl_witness.876) [symbolic = %Destroy.facet.loc6_52.3 (constants.%Destroy.facet.ecf)]
-// CHECK:STDOUT:     %.loc6_52.7: %Destroy.type = converted constants.%Optional.4b9, %Destroy.facet.loc6_52.2 [symbolic = %Destroy.facet.loc6_52.3 (constants.%Destroy.facet.ecf)]
+// CHECK:STDOUT:     %.loc6_52.5: %Destroy.type = converted constants.%Optional.4b9, %Destroy.facet.loc6_52.2 [symbolic = %Destroy.facet.loc6_52.3 (constants.%Destroy.facet.ecf)]
 // CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:     %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc6_52.4)
+// CHECK:STDOUT:     %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc6_52.2)
 // CHECK:STDOUT:     return %Optional.HasValue.call
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

@@ -924,15 +924,13 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:       %Get.ref: %Code.assoc_type = name_ref Get, @Code.WithSelf.%assoc0 [concrete = constants.%assoc0.ce1]
 // CHECK:STDOUT:       %impl.elem0.loc18_34.1: @tuple.type.as.Code.impl.Get.%.loc18_34 (%.612) = impl_witness_access constants.%Code.lookup_impl_witness.83f, element0 [symbolic = %impl.elem0.loc18_34.2 (constants.%impl.elem0.214)]
 // CHECK:STDOUT:       %bound_method.loc18_34: <bound method> = bound_method %.loc18_28.5, %impl.elem0.loc18_34.1
-// CHECK:STDOUT:       %.loc18_39.1: %Code.type = converted constants.%as_type.340, constants.%.cf0 [symbolic = %.loc16_22.7 (constants.%.cf0)]
-// CHECK:STDOUT:       %.loc18_39.2: %Code.type = converted constants.%as_type.340, constants.%.cf0 [symbolic = %.loc16_22.7 (constants.%.cf0)]
 // CHECK:STDOUT:       %specific_impl_fn.loc18_34.1: <specific function> = specific_impl_function %impl.elem0.loc18_34.1, @Code.WithSelf.Get(constants.%.cf0) [symbolic = %specific_impl_fn.loc18_34.2 (constants.%specific_impl_fn.a7e)]
 // CHECK:STDOUT:       %bound_method.loc18_39: <bound method> = bound_method %.loc18_28.5, %specific_impl_fn.loc18_34.1
 // CHECK:STDOUT:       %Code.WithSelf.Get.call: init %i64 = call %bound_method.loc18_39(%.loc18_28.5)
 // CHECK:STDOUT:       %.loc18_21: %i64 = acquire_value %total.ref.loc18_21
-// CHECK:STDOUT:       %.loc18_39.3: %i64 = value_of_initializer %Code.WithSelf.Get.call
-// CHECK:STDOUT:       %.loc18_39.4: %i64 = converted %Code.WithSelf.Get.call, %.loc18_39.3
-// CHECK:STDOUT:       %Add.call: init %i64 = call %Add.ref(%.loc18_21, %.loc18_39.4)
+// CHECK:STDOUT:       %.loc18_39.1: %i64 = value_of_initializer %Code.WithSelf.Get.call
+// CHECK:STDOUT:       %.loc18_39.2: %i64 = converted %Code.WithSelf.Get.call, %.loc18_39.1
+// CHECK:STDOUT:       %Add.call: init %i64 = call %Add.ref(%.loc18_21, %.loc18_39.2)
 // CHECK:STDOUT:       assign %total.ref.loc18_9, %Add.call
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %total.ref.loc19: ref %i64 = name_ref total, %total
@@ -1251,23 +1249,19 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %tuple.type.loc12_38.2 [symbolic = %require_complete (constants.%require_complete.c21)]
 // CHECK:STDOUT:   %Count.lookup_impl_witness: <witness> = lookup_impl_witness %tuple.type.loc12_38.2, @Count [symbolic = %Count.lookup_impl_witness (constants.%Count.lookup_impl_witness)]
-// CHECK:STDOUT:   %Count.facet.loc13_11: %Count.type = facet_value %tuple.type.loc12_38.2, (%Count.lookup_impl_witness) [symbolic = %Count.facet.loc13_11 (constants.%Count.facet.ffe)]
-// CHECK:STDOUT:   %Count.WithSelf.N.type: type = fn_type @Count.WithSelf.N, @Count.WithSelf(%Count.facet.loc13_11) [symbolic = %Count.WithSelf.N.type (constants.%Count.WithSelf.N.type.b3e)]
-// CHECK:STDOUT:   %.loc13_11: type = fn_type_with_self_type %Count.WithSelf.N.type, %Count.facet.loc13_11 [symbolic = %.loc13_11 (constants.%.ff9)]
-// CHECK:STDOUT:   %impl.elem0.loc13_11.2: @H.%.loc13_11 (%.ff9) = impl_witness_access %Count.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc13_11.2 (constants.%impl.elem0)]
-// CHECK:STDOUT:   %specific_impl_fn.loc13_11.2: <specific function> = specific_impl_function %impl.elem0.loc13_11.2, @Count.WithSelf.N(%Count.facet.loc13_11) [symbolic = %specific_impl_fn.loc13_11.2 (constants.%specific_impl_fn)]
+// CHECK:STDOUT:   %Count.facet: %Count.type = facet_value %tuple.type.loc12_38.2, (%Count.lookup_impl_witness) [symbolic = %Count.facet (constants.%Count.facet.ffe)]
+// CHECK:STDOUT:   %Count.WithSelf.N.type: type = fn_type @Count.WithSelf.N, @Count.WithSelf(%Count.facet) [symbolic = %Count.WithSelf.N.type (constants.%Count.WithSelf.N.type.b3e)]
+// CHECK:STDOUT:   %.loc13: type = fn_type_with_self_type %Count.WithSelf.N.type, %Count.facet [symbolic = %.loc13 (constants.%.ff9)]
+// CHECK:STDOUT:   %impl.elem0.loc13_11.2: @H.%.loc13 (%.ff9) = impl_witness_access %Count.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc13_11.2 (constants.%impl.elem0)]
+// CHECK:STDOUT:   %specific_impl_fn.loc13_11.2: <specific function> = specific_impl_function %impl.elem0.loc13_11.2, @Count.WithSelf.N(%Count.facet) [symbolic = %specific_impl_fn.loc13_11.2 (constants.%specific_impl_fn)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%t.param: @H.%tuple.type.loc12_38.2 (%tuple.type.56f)) -> out %return.param: %i64 {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %t.ref: @H.%tuple.type.loc12_38.2 (%tuple.type.56f) = name_ref t, %t
 // CHECK:STDOUT:     %Count.ref: type = name_ref Count, file.%Count.decl [concrete = constants.%Count.type]
 // CHECK:STDOUT:     %N.ref: %Count.assoc_type = name_ref N, @Count.WithSelf.%assoc0 [concrete = constants.%assoc0.5ad]
-// CHECK:STDOUT:     %impl.elem0.loc13_11.1: @H.%.loc13_11 (%.ff9) = impl_witness_access constants.%Count.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc13_11.2 (constants.%impl.elem0)]
+// CHECK:STDOUT:     %impl.elem0.loc13_11.1: @H.%.loc13 (%.ff9) = impl_witness_access constants.%Count.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc13_11.2 (constants.%impl.elem0)]
 // CHECK:STDOUT:     %bound_method.loc13_11: <bound method> = bound_method %t.ref, %impl.elem0.loc13_11.1
-// CHECK:STDOUT:     %Count.facet.loc13_22.1: %Count.type = facet_value constants.%tuple.type.56f, (constants.%Count.lookup_impl_witness) [symbolic = %Count.facet.loc13_11 (constants.%Count.facet.ffe)]
-// CHECK:STDOUT:     %.loc13_22.1: %Count.type = converted constants.%tuple.type.56f, %Count.facet.loc13_22.1 [symbolic = %Count.facet.loc13_11 (constants.%Count.facet.ffe)]
-// CHECK:STDOUT:     %Count.facet.loc13_22.2: %Count.type = facet_value constants.%tuple.type.56f, (constants.%Count.lookup_impl_witness) [symbolic = %Count.facet.loc13_11 (constants.%Count.facet.ffe)]
-// CHECK:STDOUT:     %.loc13_22.2: %Count.type = converted constants.%tuple.type.56f, %Count.facet.loc13_22.2 [symbolic = %Count.facet.loc13_11 (constants.%Count.facet.ffe)]
 // CHECK:STDOUT:     %specific_impl_fn.loc13_11.1: <specific function> = specific_impl_function %impl.elem0.loc13_11.1, @Count.WithSelf.N(constants.%Count.facet.ffe) [symbolic = %specific_impl_fn.loc13_11.2 (constants.%specific_impl_fn)]
 // CHECK:STDOUT:     %bound_method.loc13_22: <bound method> = bound_method %t.ref, %specific_impl_fn.loc13_11.1
 // CHECK:STDOUT:     %Count.WithSelf.N.call: init %i64 = call %bound_method.loc13_22(%t.ref)
@@ -1488,11 +1482,11 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %tuple.type [symbolic = %require_complete (constants.%require_complete.c21)]
 // CHECK:STDOUT:   %Count.lookup_impl_witness: <witness> = lookup_impl_witness %tuple.type, @Count [symbolic = %Count.lookup_impl_witness (constants.%Count.lookup_impl_witness)]
-// CHECK:STDOUT:   %Count.facet.loc11_38: %Count.type = facet_value %tuple.type, (%Count.lookup_impl_witness) [symbolic = %Count.facet.loc11_38 (constants.%Count.facet.ffe)]
-// CHECK:STDOUT:   %Count.WithSelf.N.type: type = fn_type @Count.WithSelf.N, @Count.WithSelf(%Count.facet.loc11_38) [symbolic = %Count.WithSelf.N.type (constants.%Count.WithSelf.N.type.b3e)]
-// CHECK:STDOUT:   %.loc11_38: type = fn_type_with_self_type %Count.WithSelf.N.type, %Count.facet.loc11_38 [symbolic = %.loc11_38 (constants.%.ff9)]
+// CHECK:STDOUT:   %Count.facet: %Count.type = facet_value %tuple.type, (%Count.lookup_impl_witness) [symbolic = %Count.facet (constants.%Count.facet.ffe)]
+// CHECK:STDOUT:   %Count.WithSelf.N.type: type = fn_type @Count.WithSelf.N, @Count.WithSelf(%Count.facet) [symbolic = %Count.WithSelf.N.type (constants.%Count.WithSelf.N.type.b3e)]
+// CHECK:STDOUT:   %.loc11_38: type = fn_type_with_self_type %Count.WithSelf.N.type, %Count.facet [symbolic = %.loc11_38 (constants.%.ff9)]
 // CHECK:STDOUT:   %impl.elem0.loc11_38.2: @tuple.type.as.Count.impl.Twice.%.loc11_38 (%.ff9) = impl_witness_access %Count.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc11_38.2 (constants.%impl.elem0)]
-// CHECK:STDOUT:   %specific_impl_fn.loc11_38.2: <specific function> = specific_impl_function %impl.elem0.loc11_38.2, @Count.WithSelf.N(%Count.facet.loc11_38) [symbolic = %specific_impl_fn.loc11_38.2 (constants.%specific_impl_fn)]
+// CHECK:STDOUT:   %specific_impl_fn.loc11_38.2: <specific function> = specific_impl_function %impl.elem0.loc11_38.2, @Count.WithSelf.N(%Count.facet) [symbolic = %specific_impl_fn.loc11_38.2 (constants.%specific_impl_fn)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%self.param: @tuple.type.as.Count.impl.Twice.%tuple.type (%tuple.type.56f)) -> out %return.param: %i64 {
 // CHECK:STDOUT:   !entry:
@@ -1501,10 +1495,6 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:     %N.ref: %Count.assoc_type = name_ref N, @Count.WithSelf.%assoc0 [concrete = constants.%assoc0.5ad]
 // CHECK:STDOUT:     %impl.elem0.loc11_38.1: @tuple.type.as.Count.impl.Twice.%.loc11_38 (%.ff9) = impl_witness_access constants.%Count.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc11_38.2 (constants.%impl.elem0)]
 // CHECK:STDOUT:     %bound_method.loc11_38: <bound method> = bound_method %self.ref, %impl.elem0.loc11_38.1
-// CHECK:STDOUT:     %Count.facet.loc11_49.1: %Count.type = facet_value constants.%tuple.type.56f, (constants.%Count.lookup_impl_witness) [symbolic = %Count.facet.loc11_38 (constants.%Count.facet.ffe)]
-// CHECK:STDOUT:     %.loc11_49.1: %Count.type = converted constants.%tuple.type.56f, %Count.facet.loc11_49.1 [symbolic = %Count.facet.loc11_38 (constants.%Count.facet.ffe)]
-// CHECK:STDOUT:     %Count.facet.loc11_49.2: %Count.type = facet_value constants.%tuple.type.56f, (constants.%Count.lookup_impl_witness) [symbolic = %Count.facet.loc11_38 (constants.%Count.facet.ffe)]
-// CHECK:STDOUT:     %.loc11_49.2: %Count.type = converted constants.%tuple.type.56f, %Count.facet.loc11_49.2 [symbolic = %Count.facet.loc11_38 (constants.%Count.facet.ffe)]
 // CHECK:STDOUT:     %specific_impl_fn.loc11_38.1: <specific function> = specific_impl_function %impl.elem0.loc11_38.1, @Count.WithSelf.N(constants.%Count.facet.ffe) [symbolic = %specific_impl_fn.loc11_38.2 (constants.%specific_impl_fn)]
 // CHECK:STDOUT:     %bound_method.loc11_49: <bound method> = bound_method %self.ref, %specific_impl_fn.loc11_38.1
 // CHECK:STDOUT:     %Count.WithSelf.N.call: init %i64 = call %bound_method.loc11_49(%self.ref)

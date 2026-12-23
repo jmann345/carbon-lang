@@ -169,14 +169,10 @@ fn Call() { ().(I.G)(); }
 // CHECK:STDOUT:     %F.ref: %I.assoc_type = name_ref F, @I.WithSelf.%assoc0 [concrete = constants.%assoc0.60c]
 // CHECK:STDOUT:     %impl.elem0: %.6cd = impl_witness_access constants.%I.impl_witness, element0 [concrete = constants.%I.WithSelf.F.24c]
 // CHECK:STDOUT:     %bound_method.loc10_8: <bound method> = bound_method %c.ref, %impl.elem0
-// CHECK:STDOUT:     %I.facet.loc10_15.1: %I.type = facet_value constants.%C, (constants.%I.impl_witness) [concrete = constants.%I.facet]
-// CHECK:STDOUT:     %.loc10_15.1: %I.type = converted constants.%C, %I.facet.loc10_15.1 [concrete = constants.%I.facet]
-// CHECK:STDOUT:     %I.facet.loc10_15.2: %I.type = facet_value constants.%C, (constants.%I.impl_witness) [concrete = constants.%I.facet]
-// CHECK:STDOUT:     %.loc10_15.2: %I.type = converted constants.%C, %I.facet.loc10_15.2 [concrete = constants.%I.facet]
 // CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem0, @I.WithSelf.F(constants.%I.facet) [concrete = constants.%I.WithSelf.F.specific_fn]
 // CHECK:STDOUT:     %bound_method.loc10_15: <bound method> = bound_method %c.ref, %specific_fn
-// CHECK:STDOUT:     %.loc10_7: %C = acquire_value %c.ref
-// CHECK:STDOUT:     %I.WithSelf.F.call: init %empty_tuple.type = call %bound_method.loc10_15(%.loc10_7)
+// CHECK:STDOUT:     %.loc10: %C = acquire_value %c.ref
+// CHECK:STDOUT:     %I.WithSelf.F.call: init %empty_tuple.type = call %bound_method.loc10_15(%.loc10)
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

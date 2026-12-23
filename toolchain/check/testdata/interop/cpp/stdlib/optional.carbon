@@ -2408,18 +2408,14 @@ fn R() {
 // CHECK:STDOUT:   %.loc12_49.17: %StdOptional.92e = acquire_value %.loc12_49.5
 // CHECK:STDOUT:   %impl.elem0.loc12_49.2: %.1f3 = impl_witness_access constants.%ImplicitAs.impl_witness.56c, element0 [concrete = constants.%StdOptional.as.ImplicitAs.impl.Convert.4a3]
 // CHECK:STDOUT:   %bound_method.loc12_49.4: <bound method> = bound_method %.loc12_49.17, %impl.elem0.loc12_49.2
-// CHECK:STDOUT:   %facet_value.loc12_49.1: %facet_type.130 = facet_value constants.%i32, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.6dc, constants.%Copy.impl_witness.a09) [concrete = constants.%facet_value]
-// CHECK:STDOUT:   %.loc12_49.18: %facet_type.130 = converted constants.%i32, %facet_value.loc12_49.1 [concrete = constants.%facet_value]
-// CHECK:STDOUT:   %facet_value.loc12_49.2: %facet_type.130 = facet_value constants.%i32, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.6dc, constants.%Copy.impl_witness.a09) [concrete = constants.%facet_value]
-// CHECK:STDOUT:   %.loc12_49.19: %facet_type.130 = converted constants.%i32, %facet_value.loc12_49.2 [concrete = constants.%facet_value]
 // CHECK:STDOUT:   %specific_fn.loc12: <specific function> = specific_function %impl.elem0.loc12_49.2, @StdOptional.as.ImplicitAs.impl.Convert(constants.%facet_value) [concrete = constants.%StdOptional.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc12_49.5: <bound method> = bound_method %.loc12_49.17, %specific_fn.loc12
-// CHECK:STDOUT:   %.loc12_49.20: ref %Optional.23a = temporary_storage
-// CHECK:STDOUT:   %StdOptional.as.ImplicitAs.impl.Convert.call: init %Optional.23a to %.loc12_49.20 = call %bound_method.loc12_49.5(%.loc12_49.17)
-// CHECK:STDOUT:   %.loc12_49.21: init %Optional.23a = converted %.loc12_49.17, %StdOptional.as.ImplicitAs.impl.Convert.call
-// CHECK:STDOUT:   %.loc12_49.22: ref %Optional.23a = temporary %.loc12_49.20, %.loc12_49.21
-// CHECK:STDOUT:   %.loc12_49.23: %Optional.23a = acquire_value %.loc12_49.22
-// CHECK:STDOUT:   %.loc12_49.24: %Optional.23a = converted %.loc12_49.2, %.loc12_49.23
+// CHECK:STDOUT:   %.loc12_49.18: ref %Optional.23a = temporary_storage
+// CHECK:STDOUT:   %StdOptional.as.ImplicitAs.impl.Convert.call: init %Optional.23a to %.loc12_49.18 = call %bound_method.loc12_49.5(%.loc12_49.17)
+// CHECK:STDOUT:   %.loc12_49.19: init %Optional.23a = converted %.loc12_49.17, %StdOptional.as.ImplicitAs.impl.Convert.call
+// CHECK:STDOUT:   %.loc12_49.20: ref %Optional.23a = temporary %.loc12_49.18, %.loc12_49.19
+// CHECK:STDOUT:   %.loc12_49.21: %Optional.23a = acquire_value %.loc12_49.20
+// CHECK:STDOUT:   %.loc12_49.22: %Optional.23a = converted %.loc12_49.2, %.loc12_49.21
 // CHECK:STDOUT:   %.loc12_27.1: type = splice_block %Optional [concrete = constants.%Optional.23a] {
 // CHECK:STDOUT:     %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:     %Optional.ref: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
@@ -2428,7 +2424,7 @@ fn R() {
 // CHECK:STDOUT:     %.loc12_27.2: %OptionalStorage.type = converted %i32.loc12, %OptionalStorage.facet [concrete = constants.%OptionalStorage.facet.fef]
 // CHECK:STDOUT:     %Optional: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.fef) [concrete = constants.%Optional.23a]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %o: %Optional.23a = wrapper_binding o, %.loc12_49.24
+// CHECK:STDOUT:   %o: %Optional.23a = wrapper_binding o, %.loc12_49.22
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %o.patt: %pattern_type.84d = value_binding_pattern o [concrete = constants.%o.patt.1cf]
 // CHECK:STDOUT:   }
@@ -2442,69 +2438,65 @@ fn R() {
 // CHECK:STDOUT:   %StdOptional.loc13_19.2: type = class_type @StdOptional, @StdOptional(constants.%i32) [concrete = constants.%StdOptional.92e]
 // CHECK:STDOUT:   %impl.elem0.loc13_19.1: %.a90 = impl_witness_access constants.%ImplicitAs.impl_witness.098, element0 [concrete = constants.%Optional.as.ImplicitAs.impl.Convert.9a4]
 // CHECK:STDOUT:   %bound_method.loc13_19.1: <bound method> = bound_method %o.ref.loc13_19, %impl.elem0.loc13_19.1
-// CHECK:STDOUT:   %facet_value.loc13_19.1: %facet_type.130 = facet_value constants.%i32, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.6dc, constants.%Copy.impl_witness.a09) [concrete = constants.%facet_value]
-// CHECK:STDOUT:   %.loc13_19.1: %facet_type.130 = converted constants.%i32, %facet_value.loc13_19.1 [concrete = constants.%facet_value]
-// CHECK:STDOUT:   %facet_value.loc13_19.2: %facet_type.130 = facet_value constants.%i32, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.6dc, constants.%Copy.impl_witness.a09) [concrete = constants.%facet_value]
-// CHECK:STDOUT:   %.loc13_19.2: %facet_type.130 = converted constants.%i32, %facet_value.loc13_19.2 [concrete = constants.%facet_value]
 // CHECK:STDOUT:   %specific_fn.loc13_19.1: <specific function> = specific_function %impl.elem0.loc13_19.1, @Optional.as.ImplicitAs.impl.Convert(constants.%facet_value) [concrete = constants.%Optional.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc13_19.2: <bound method> = bound_method %o.ref.loc13_19, %specific_fn.loc13_19.1
-// CHECK:STDOUT:   %.loc13_19.3: ref %StdOptional.92e = temporary_storage
-// CHECK:STDOUT:   %Optional.as.ImplicitAs.impl.Convert.call.loc13_19: init %StdOptional.92e to %.loc13_19.3 = call %bound_method.loc13_19.2(%o.ref.loc13_19)
-// CHECK:STDOUT:   %.loc13_19.4: init %StdOptional.92e = converted %o.ref.loc13_19, %Optional.as.ImplicitAs.impl.Convert.call.loc13_19
-// CHECK:STDOUT:   %.loc13_19.5: ref %StdOptional.92e = temporary %.loc13_19.3, %.loc13_19.4
-// CHECK:STDOUT:   %.loc13_19.6: %StdOptional.92e = acquire_value %.loc13_19.5
-// CHECK:STDOUT:   %.loc13_19.7: ref %optional = temporary_storage
+// CHECK:STDOUT:   %.loc13_19.1: ref %StdOptional.92e = temporary_storage
+// CHECK:STDOUT:   %Optional.as.ImplicitAs.impl.Convert.call.loc13_19: init %StdOptional.92e to %.loc13_19.1 = call %bound_method.loc13_19.2(%o.ref.loc13_19)
+// CHECK:STDOUT:   %.loc13_19.2: init %StdOptional.92e = converted %o.ref.loc13_19, %Optional.as.ImplicitAs.impl.Convert.call.loc13_19
+// CHECK:STDOUT:   %.loc13_19.3: ref %StdOptional.92e = temporary %.loc13_19.1, %.loc13_19.2
+// CHECK:STDOUT:   %.loc13_19.4: %StdOptional.92e = acquire_value %.loc13_19.3
+// CHECK:STDOUT:   %.loc13_19.5: ref %optional = temporary_storage
 // CHECK:STDOUT:   %optional.ref.loc13_19: %optional.optional.cpp_overload_set.type = name_ref optional, imports.%optional.optional.cpp_overload_set.value [concrete = constants.%optional.optional.cpp_overload_set.value]
-// CHECK:STDOUT:   %.loc13_19.8: ref %optional = splice_block %.loc13_19.7 {}
-// CHECK:STDOUT:   %addr.loc13_19.1: %ptr.e48 = addr_of %.loc13_19.8
+// CHECK:STDOUT:   %.loc13_19.6: ref %optional = splice_block %.loc13_19.5 {}
+// CHECK:STDOUT:   %addr.loc13_19.1: %ptr.e48 = addr_of %.loc13_19.6
 // CHECK:STDOUT:   %optional__carbon_thunk.call.loc13_19: init %empty_tuple.type = call imports.%optional__carbon_thunk.decl(%addr.loc13_19.1)
-// CHECK:STDOUT:   %.loc13_19.9: init %optional to %.loc13_19.8 = mark_in_place_init %optional__carbon_thunk.call.loc13_19
-// CHECK:STDOUT:   assign %.loc13_19.7, %.loc13_19.9
+// CHECK:STDOUT:   %.loc13_19.7: init %optional to %.loc13_19.6 = mark_in_place_init %optional__carbon_thunk.call.loc13_19
+// CHECK:STDOUT:   assign %.loc13_19.5, %.loc13_19.7
 // CHECK:STDOUT:   %int_0.loc13_19: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
 // CHECK:STDOUT:   %impl.elem0.loc13_19.2: %.8e1 = impl_witness_access constants.%ImplicitAs.impl_witness.291, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.761]
 // CHECK:STDOUT:   %bound_method.loc13_19.3: <bound method> = bound_method %int_0.loc13_19, %impl.elem0.loc13_19.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:   %specific_fn.loc13_19.2: <specific function> = specific_function %impl.elem0.loc13_19.2, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_1.5b8) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc13_19.4: <bound method> = bound_method %int_0.loc13_19, %specific_fn.loc13_19.2 [concrete = constants.%bound_method.2a1]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13_19: init %u1 = call %bound_method.loc13_19.4(%int_0.loc13_19) [concrete = constants.%int_0.97a]
-// CHECK:STDOUT:   %.loc13_19.10: %u1 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13_19 [concrete = constants.%int_0.97a]
-// CHECK:STDOUT:   %.loc13_19.11: %u1 = converted %int_0.loc13_19, %.loc13_19.10 [concrete = constants.%int_0.97a]
-// CHECK:STDOUT:   %.loc13_19.12: ref %u1 = class_element_access %.loc13_19.6, element0
+// CHECK:STDOUT:   %.loc13_19.8: %u1 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13_19 [concrete = constants.%int_0.97a]
+// CHECK:STDOUT:   %.loc13_19.9: %u1 = converted %int_0.loc13_19, %.loc13_19.8 [concrete = constants.%int_0.97a]
+// CHECK:STDOUT:   %.loc13_19.10: ref %u1 = class_element_access %.loc13_19.4, element0
 // CHECK:STDOUT:   %impl.elem0.loc13_19.3: %.de2 = impl_witness_access constants.%EqWith.impl_witness.077, element0 [concrete = constants.%UInt.as.EqWith.impl.Equal.c2c]
-// CHECK:STDOUT:   %bound_method.loc13_19.5: <bound method> = bound_method %.loc13_19.11, %impl.elem0.loc13_19.3 [concrete = constants.%UInt.as.EqWith.impl.Equal.bound]
+// CHECK:STDOUT:   %bound_method.loc13_19.5: <bound method> = bound_method %.loc13_19.9, %impl.elem0.loc13_19.3 [concrete = constants.%UInt.as.EqWith.impl.Equal.bound]
 // CHECK:STDOUT:   %specific_fn.loc13_19.3: <specific function> = specific_function %impl.elem0.loc13_19.3, @UInt.as.EqWith.impl.Equal.1(constants.%int_1.5b8, constants.%int_1.5b8) [concrete = constants.%UInt.as.EqWith.impl.Equal.specific_fn.1d6]
-// CHECK:STDOUT:   %bound_method.loc13_19.6: <bound method> = bound_method %.loc13_19.11, %specific_fn.loc13_19.3 [concrete = constants.%bound_method.183]
-// CHECK:STDOUT:   %.loc13_19.13: %u1 = acquire_value %.loc13_19.12
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc13_19: init bool = call %bound_method.loc13_19.6(%.loc13_19.11, %.loc13_19.13)
-// CHECK:STDOUT:   %.loc13_19.14: bool = value_of_initializer %UInt.as.EqWith.impl.Equal.call.loc13_19
-// CHECK:STDOUT:   %.loc13_19.15: bool = converted %UInt.as.EqWith.impl.Equal.call.loc13_19, %.loc13_19.14
-// CHECK:STDOUT:   if %.loc13_19.15 br !.loc13_19.1 else br !.loc13_19.2
+// CHECK:STDOUT:   %bound_method.loc13_19.6: <bound method> = bound_method %.loc13_19.9, %specific_fn.loc13_19.3 [concrete = constants.%bound_method.183]
+// CHECK:STDOUT:   %.loc13_19.11: %u1 = acquire_value %.loc13_19.10
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc13_19: init bool = call %bound_method.loc13_19.6(%.loc13_19.9, %.loc13_19.11)
+// CHECK:STDOUT:   %.loc13_19.12: bool = value_of_initializer %UInt.as.EqWith.impl.Equal.call.loc13_19
+// CHECK:STDOUT:   %.loc13_19.13: bool = converted %UInt.as.EqWith.impl.Equal.call.loc13_19, %.loc13_19.12
+// CHECK:STDOUT:   if %.loc13_19.13 br !.loc13_19.1 else br !.loc13_19.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc13_19.1:
-// CHECK:STDOUT:   %.loc13_19.16: ref %.ece = class_element_access %.loc13_19.6, element1
-// CHECK:STDOUT:   %.loc13_19.17: ref %tuple.type.294 = class_element_access %.loc13_19.16, element0
-// CHECK:STDOUT:   %tuple.elem0.loc13_19: ref %i32 = tuple_access %.loc13_19.17, element0
-// CHECK:STDOUT:   %.loc13_19.18: %i32 = acquire_value %tuple.elem0.loc13_19
+// CHECK:STDOUT:   %.loc13_19.14: ref %.ece = class_element_access %.loc13_19.4, element1
+// CHECK:STDOUT:   %.loc13_19.15: ref %tuple.type.294 = class_element_access %.loc13_19.14, element0
+// CHECK:STDOUT:   %tuple.elem0.loc13_19: ref %i32 = tuple_access %.loc13_19.15, element0
+// CHECK:STDOUT:   %.loc13_19.16: %i32 = acquire_value %tuple.elem0.loc13_19
 // CHECK:STDOUT:   %emplace.ref.loc13_19: %optional.emplace.cpp_overload_set.type = name_ref emplace, imports.%optional.emplace.cpp_overload_set.value [concrete = constants.%optional.emplace.cpp_overload_set.value]
-// CHECK:STDOUT:   %bound_method.loc13_19.7: <bound method> = bound_method %.loc13_19.7, %emplace.ref.loc13_19
-// CHECK:STDOUT:   %.loc13_19.19: %optional = acquire_value %.loc13_19.7
+// CHECK:STDOUT:   %bound_method.loc13_19.7: <bound method> = bound_method %.loc13_19.5, %emplace.ref.loc13_19
+// CHECK:STDOUT:   %.loc13_19.17: %optional = acquire_value %.loc13_19.5
 // CHECK:STDOUT:   %impl.elem0.loc13_19.4: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
-// CHECK:STDOUT:   %bound_method.loc13_19.8: <bound method> = bound_method %.loc13_19.18, %impl.elem0.loc13_19.4
+// CHECK:STDOUT:   %bound_method.loc13_19.8: <bound method> = bound_method %.loc13_19.16, %impl.elem0.loc13_19.4
 // CHECK:STDOUT:   %specific_fn.loc13_19.4: <specific function> = specific_function %impl.elem0.loc13_19.4, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc13_19.9: <bound method> = bound_method %.loc13_19.18, %specific_fn.loc13_19.4
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc13_19: init %i32 = call %bound_method.loc13_19.9(%.loc13_19.18)
+// CHECK:STDOUT:   %bound_method.loc13_19.9: <bound method> = bound_method %.loc13_19.16, %specific_fn.loc13_19.4
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc13_19: init %i32 = call %bound_method.loc13_19.9(%.loc13_19.16)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %addr.loc13_19.2: %ptr.a17 = addr_of %args.var.1
-// CHECK:STDOUT:   %emplace__carbon_thunk.call.loc13_19: ref %i32 = call imports.%emplace__carbon_thunk.decl(%.loc13_19.19, %addr.loc13_19.2)
+// CHECK:STDOUT:   %emplace__carbon_thunk.call.loc13_19: ref %i32 = call imports.%emplace__carbon_thunk.decl(%.loc13_19.17, %addr.loc13_19.2)
 // CHECK:STDOUT:   br !.loc13_19.3
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc13_19.2:
 // CHECK:STDOUT:   br !.loc13_19.3
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc13_19.3:
-// CHECK:STDOUT:   %.loc13_19.20: %optional = acquire_value %.loc13_19.7
-// CHECK:STDOUT:   %.loc13_19.21: %optional = converted %o.ref.loc13_19, %.loc13_19.20
-// CHECK:STDOUT:   %.loc13_19.22: ref %optional = value_as_ref %.loc13_19.21
-// CHECK:STDOUT:   %addr.loc13_20: %ptr.e48 = addr_of %.loc13_19.22
+// CHECK:STDOUT:   %.loc13_19.18: %optional = acquire_value %.loc13_19.5
+// CHECK:STDOUT:   %.loc13_19.19: %optional = converted %o.ref.loc13_19, %.loc13_19.18
+// CHECK:STDOUT:   %.loc13_19.20: ref %optional = value_as_ref %.loc13_19.19
+// CHECK:STDOUT:   %addr.loc13_20: %ptr.e48 = addr_of %.loc13_19.20
 // CHECK:STDOUT:   %Take__carbon_thunk.call: init %i32 = call imports.%Take__carbon_thunk.decl(%addr.loc13_20)
 // CHECK:STDOUT:   %Cpp.ref.loc13_24: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %TakeRef.ref: %TakeRef.cpp_overload_set.type = name_ref TakeRef, imports.%TakeRef.cpp_overload_set.value [concrete = constants.%TakeRef.cpp_overload_set.value]
@@ -2516,69 +2508,65 @@ fn R() {
 // CHECK:STDOUT:   %StdOptional.loc13_36.2: type = class_type @StdOptional, @StdOptional(constants.%i32) [concrete = constants.%StdOptional.92e]
 // CHECK:STDOUT:   %impl.elem0.loc13_36.1: %.a90 = impl_witness_access constants.%ImplicitAs.impl_witness.098, element0 [concrete = constants.%Optional.as.ImplicitAs.impl.Convert.9a4]
 // CHECK:STDOUT:   %bound_method.loc13_36.1: <bound method> = bound_method %o.ref.loc13_36, %impl.elem0.loc13_36.1
-// CHECK:STDOUT:   %facet_value.loc13_36.1: %facet_type.130 = facet_value constants.%i32, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.6dc, constants.%Copy.impl_witness.a09) [concrete = constants.%facet_value]
-// CHECK:STDOUT:   %.loc13_36.1: %facet_type.130 = converted constants.%i32, %facet_value.loc13_36.1 [concrete = constants.%facet_value]
-// CHECK:STDOUT:   %facet_value.loc13_36.2: %facet_type.130 = facet_value constants.%i32, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.6dc, constants.%Copy.impl_witness.a09) [concrete = constants.%facet_value]
-// CHECK:STDOUT:   %.loc13_36.2: %facet_type.130 = converted constants.%i32, %facet_value.loc13_36.2 [concrete = constants.%facet_value]
 // CHECK:STDOUT:   %specific_fn.loc13_36.1: <specific function> = specific_function %impl.elem0.loc13_36.1, @Optional.as.ImplicitAs.impl.Convert(constants.%facet_value) [concrete = constants.%Optional.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc13_36.2: <bound method> = bound_method %o.ref.loc13_36, %specific_fn.loc13_36.1
-// CHECK:STDOUT:   %.loc13_36.3: ref %StdOptional.92e = temporary_storage
-// CHECK:STDOUT:   %Optional.as.ImplicitAs.impl.Convert.call.loc13_36: init %StdOptional.92e to %.loc13_36.3 = call %bound_method.loc13_36.2(%o.ref.loc13_36)
-// CHECK:STDOUT:   %.loc13_36.4: init %StdOptional.92e = converted %o.ref.loc13_36, %Optional.as.ImplicitAs.impl.Convert.call.loc13_36
-// CHECK:STDOUT:   %.loc13_36.5: ref %StdOptional.92e = temporary %.loc13_36.3, %.loc13_36.4
-// CHECK:STDOUT:   %.loc13_36.6: %StdOptional.92e = acquire_value %.loc13_36.5
-// CHECK:STDOUT:   %.loc13_36.7: ref %optional = temporary_storage
+// CHECK:STDOUT:   %.loc13_36.1: ref %StdOptional.92e = temporary_storage
+// CHECK:STDOUT:   %Optional.as.ImplicitAs.impl.Convert.call.loc13_36: init %StdOptional.92e to %.loc13_36.1 = call %bound_method.loc13_36.2(%o.ref.loc13_36)
+// CHECK:STDOUT:   %.loc13_36.2: init %StdOptional.92e = converted %o.ref.loc13_36, %Optional.as.ImplicitAs.impl.Convert.call.loc13_36
+// CHECK:STDOUT:   %.loc13_36.3: ref %StdOptional.92e = temporary %.loc13_36.1, %.loc13_36.2
+// CHECK:STDOUT:   %.loc13_36.4: %StdOptional.92e = acquire_value %.loc13_36.3
+// CHECK:STDOUT:   %.loc13_36.5: ref %optional = temporary_storage
 // CHECK:STDOUT:   %optional.ref.loc13_36: %optional.optional.cpp_overload_set.type = name_ref optional, imports.%optional.optional.cpp_overload_set.value [concrete = constants.%optional.optional.cpp_overload_set.value]
-// CHECK:STDOUT:   %.loc13_36.8: ref %optional = splice_block %.loc13_36.7 {}
-// CHECK:STDOUT:   %addr.loc13_36.1: %ptr.e48 = addr_of %.loc13_36.8
+// CHECK:STDOUT:   %.loc13_36.6: ref %optional = splice_block %.loc13_36.5 {}
+// CHECK:STDOUT:   %addr.loc13_36.1: %ptr.e48 = addr_of %.loc13_36.6
 // CHECK:STDOUT:   %optional__carbon_thunk.call.loc13_36: init %empty_tuple.type = call imports.%optional__carbon_thunk.decl(%addr.loc13_36.1)
-// CHECK:STDOUT:   %.loc13_36.9: init %optional to %.loc13_36.8 = mark_in_place_init %optional__carbon_thunk.call.loc13_36
-// CHECK:STDOUT:   assign %.loc13_36.7, %.loc13_36.9
+// CHECK:STDOUT:   %.loc13_36.7: init %optional to %.loc13_36.6 = mark_in_place_init %optional__carbon_thunk.call.loc13_36
+// CHECK:STDOUT:   assign %.loc13_36.5, %.loc13_36.7
 // CHECK:STDOUT:   %int_0.loc13_36: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
 // CHECK:STDOUT:   %impl.elem0.loc13_36.2: %.8e1 = impl_witness_access constants.%ImplicitAs.impl_witness.291, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.761]
 // CHECK:STDOUT:   %bound_method.loc13_36.3: <bound method> = bound_method %int_0.loc13_36, %impl.elem0.loc13_36.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:   %specific_fn.loc13_36.2: <specific function> = specific_function %impl.elem0.loc13_36.2, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_1.5b8) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc13_36.4: <bound method> = bound_method %int_0.loc13_36, %specific_fn.loc13_36.2 [concrete = constants.%bound_method.2a1]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13_36: init %u1 = call %bound_method.loc13_36.4(%int_0.loc13_36) [concrete = constants.%int_0.97a]
-// CHECK:STDOUT:   %.loc13_36.10: %u1 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13_36 [concrete = constants.%int_0.97a]
-// CHECK:STDOUT:   %.loc13_36.11: %u1 = converted %int_0.loc13_36, %.loc13_36.10 [concrete = constants.%int_0.97a]
-// CHECK:STDOUT:   %.loc13_36.12: ref %u1 = class_element_access %.loc13_36.6, element0
+// CHECK:STDOUT:   %.loc13_36.8: %u1 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13_36 [concrete = constants.%int_0.97a]
+// CHECK:STDOUT:   %.loc13_36.9: %u1 = converted %int_0.loc13_36, %.loc13_36.8 [concrete = constants.%int_0.97a]
+// CHECK:STDOUT:   %.loc13_36.10: ref %u1 = class_element_access %.loc13_36.4, element0
 // CHECK:STDOUT:   %impl.elem0.loc13_36.3: %.de2 = impl_witness_access constants.%EqWith.impl_witness.077, element0 [concrete = constants.%UInt.as.EqWith.impl.Equal.c2c]
-// CHECK:STDOUT:   %bound_method.loc13_36.5: <bound method> = bound_method %.loc13_36.11, %impl.elem0.loc13_36.3 [concrete = constants.%UInt.as.EqWith.impl.Equal.bound]
+// CHECK:STDOUT:   %bound_method.loc13_36.5: <bound method> = bound_method %.loc13_36.9, %impl.elem0.loc13_36.3 [concrete = constants.%UInt.as.EqWith.impl.Equal.bound]
 // CHECK:STDOUT:   %specific_fn.loc13_36.3: <specific function> = specific_function %impl.elem0.loc13_36.3, @UInt.as.EqWith.impl.Equal.1(constants.%int_1.5b8, constants.%int_1.5b8) [concrete = constants.%UInt.as.EqWith.impl.Equal.specific_fn.1d6]
-// CHECK:STDOUT:   %bound_method.loc13_36.6: <bound method> = bound_method %.loc13_36.11, %specific_fn.loc13_36.3 [concrete = constants.%bound_method.183]
-// CHECK:STDOUT:   %.loc13_36.13: %u1 = acquire_value %.loc13_36.12
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc13_36: init bool = call %bound_method.loc13_36.6(%.loc13_36.11, %.loc13_36.13)
-// CHECK:STDOUT:   %.loc13_36.14: bool = value_of_initializer %UInt.as.EqWith.impl.Equal.call.loc13_36
-// CHECK:STDOUT:   %.loc13_36.15: bool = converted %UInt.as.EqWith.impl.Equal.call.loc13_36, %.loc13_36.14
-// CHECK:STDOUT:   if %.loc13_36.15 br !.loc13_36.1 else br !.loc13_36.2
+// CHECK:STDOUT:   %bound_method.loc13_36.6: <bound method> = bound_method %.loc13_36.9, %specific_fn.loc13_36.3 [concrete = constants.%bound_method.183]
+// CHECK:STDOUT:   %.loc13_36.11: %u1 = acquire_value %.loc13_36.10
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc13_36: init bool = call %bound_method.loc13_36.6(%.loc13_36.9, %.loc13_36.11)
+// CHECK:STDOUT:   %.loc13_36.12: bool = value_of_initializer %UInt.as.EqWith.impl.Equal.call.loc13_36
+// CHECK:STDOUT:   %.loc13_36.13: bool = converted %UInt.as.EqWith.impl.Equal.call.loc13_36, %.loc13_36.12
+// CHECK:STDOUT:   if %.loc13_36.13 br !.loc13_36.1 else br !.loc13_36.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc13_36.1:
-// CHECK:STDOUT:   %.loc13_36.16: ref %.ece = class_element_access %.loc13_36.6, element1
-// CHECK:STDOUT:   %.loc13_36.17: ref %tuple.type.294 = class_element_access %.loc13_36.16, element0
-// CHECK:STDOUT:   %tuple.elem0.loc13_36: ref %i32 = tuple_access %.loc13_36.17, element0
-// CHECK:STDOUT:   %.loc13_36.18: %i32 = acquire_value %tuple.elem0.loc13_36
+// CHECK:STDOUT:   %.loc13_36.14: ref %.ece = class_element_access %.loc13_36.4, element1
+// CHECK:STDOUT:   %.loc13_36.15: ref %tuple.type.294 = class_element_access %.loc13_36.14, element0
+// CHECK:STDOUT:   %tuple.elem0.loc13_36: ref %i32 = tuple_access %.loc13_36.15, element0
+// CHECK:STDOUT:   %.loc13_36.16: %i32 = acquire_value %tuple.elem0.loc13_36
 // CHECK:STDOUT:   %emplace.ref.loc13_36: %optional.emplace.cpp_overload_set.type = name_ref emplace, imports.%optional.emplace.cpp_overload_set.value [concrete = constants.%optional.emplace.cpp_overload_set.value]
-// CHECK:STDOUT:   %bound_method.loc13_36.7: <bound method> = bound_method %.loc13_36.7, %emplace.ref.loc13_36
-// CHECK:STDOUT:   %.loc13_36.19: %optional = acquire_value %.loc13_36.7
+// CHECK:STDOUT:   %bound_method.loc13_36.7: <bound method> = bound_method %.loc13_36.5, %emplace.ref.loc13_36
+// CHECK:STDOUT:   %.loc13_36.17: %optional = acquire_value %.loc13_36.5
 // CHECK:STDOUT:   %impl.elem0.loc13_36.4: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
-// CHECK:STDOUT:   %bound_method.loc13_36.8: <bound method> = bound_method %.loc13_36.18, %impl.elem0.loc13_36.4
+// CHECK:STDOUT:   %bound_method.loc13_36.8: <bound method> = bound_method %.loc13_36.16, %impl.elem0.loc13_36.4
 // CHECK:STDOUT:   %specific_fn.loc13_36.4: <specific function> = specific_function %impl.elem0.loc13_36.4, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc13_36.9: <bound method> = bound_method %.loc13_36.18, %specific_fn.loc13_36.4
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc13_36: init %i32 = call %bound_method.loc13_36.9(%.loc13_36.18)
+// CHECK:STDOUT:   %bound_method.loc13_36.9: <bound method> = bound_method %.loc13_36.16, %specific_fn.loc13_36.4
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc13_36: init %i32 = call %bound_method.loc13_36.9(%.loc13_36.16)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %addr.loc13_36.2: %ptr.a17 = addr_of %args.var.2
-// CHECK:STDOUT:   %emplace__carbon_thunk.call.loc13_36: ref %i32 = call imports.%emplace__carbon_thunk.decl(%.loc13_36.19, %addr.loc13_36.2)
+// CHECK:STDOUT:   %emplace__carbon_thunk.call.loc13_36: ref %i32 = call imports.%emplace__carbon_thunk.decl(%.loc13_36.17, %addr.loc13_36.2)
 // CHECK:STDOUT:   br !.loc13_36.3
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc13_36.2:
 // CHECK:STDOUT:   br !.loc13_36.3
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc13_36.3:
-// CHECK:STDOUT:   %.loc13_36.20: %optional = acquire_value %.loc13_36.7
-// CHECK:STDOUT:   %.loc13_36.21: %optional = converted %o.ref.loc13_36, %.loc13_36.20
-// CHECK:STDOUT:   %.loc13_36.22: ref %optional = value_as_ref %.loc13_36.21
-// CHECK:STDOUT:   %addr.loc13_37: %ptr.e48 = addr_of %.loc13_36.22
+// CHECK:STDOUT:   %.loc13_36.18: %optional = acquire_value %.loc13_36.5
+// CHECK:STDOUT:   %.loc13_36.19: %optional = converted %o.ref.loc13_36, %.loc13_36.18
+// CHECK:STDOUT:   %.loc13_36.20: ref %optional = value_as_ref %.loc13_36.19
+// CHECK:STDOUT:   %addr.loc13_37: %ptr.e48 = addr_of %.loc13_36.20
 // CHECK:STDOUT:   %.loc13_37.1: %ptr.39a = as_compatible %addr.loc13_37
 // CHECK:STDOUT:   %.loc13_37.2: %ptr.39a = converted %addr.loc13_37, %.loc13_37.1
 // CHECK:STDOUT:   %TakeRef__carbon_thunk.call: init %i32 = call imports.%TakeRef__carbon_thunk.decl(%.loc13_37.2)
@@ -2592,11 +2580,11 @@ fn R() {
 // CHECK:STDOUT:   %.loc13_37.4: %i32 = converted %TakeRef__carbon_thunk.call, %.loc13_37.3
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call: init %i32 = call %bound_method.loc13_22.2(%.loc13_20.2, %.loc13_37.4)
 // CHECK:STDOUT:   %Destroy.facet.loc12_49.1: %Destroy.type = facet_value constants.%Optional.23a, (constants.%custom_witness.b80ef6.14, constants.%DestroyImpl.impl_witness.4f2) [concrete = constants.%Destroy.facet.bd6]
-// CHECK:STDOUT:   %.loc12_49.25: %Destroy.type = converted constants.%Optional.23a, %Destroy.facet.loc12_49.1 [concrete = constants.%Destroy.facet.bd6]
+// CHECK:STDOUT:   %.loc12_49.23: %Destroy.type = converted constants.%Optional.23a, %Destroy.facet.loc12_49.1 [concrete = constants.%Destroy.facet.bd6]
 // CHECK:STDOUT:   %Destroy.facet.loc12_49.2: %Destroy.type = facet_value constants.%Optional.23a, (constants.%custom_witness.b80ef6.14, constants.%DestroyImpl.impl_witness.4f2) [concrete = constants.%Destroy.facet.bd6]
-// CHECK:STDOUT:   %.loc12_49.26: %Destroy.type = converted constants.%Optional.23a, %Destroy.facet.loc12_49.2 [concrete = constants.%Destroy.facet.bd6]
+// CHECK:STDOUT:   %.loc12_49.24: %Destroy.type = converted constants.%Optional.23a, %Destroy.facet.loc12_49.2 [concrete = constants.%Destroy.facet.bd6]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc12_49.22)
+// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc12_49.20)
 // CHECK:STDOUT:   return %Int.as.AddWith.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

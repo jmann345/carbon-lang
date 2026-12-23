@@ -166,6 +166,29 @@ fn G(ref d: D, ref facet: D as I, p: D*) {
   MakeD().Set();
 }
 
+class E {
+  fn GetConst(ref self: const Self);
+}
+fn MakeE() -> E;
+
+// A temporary that is not of the type of `self` yet gets its storage before it
+// is converted.
+fn ConvertTemporary[template T: type](unused t: T*) {
+  MakeE().(E.GetConst)();
+  MakeE().(T.GetConst)();
+}
+
+// A cast in a template refers to the same object if it does in the specific.
+fn CastInTemplate[template T: type](ref x: T) -> ref B {
+  ToBase(ref (x as D));
+  return x as D;
+}
+
+fn UseTemplates(ref d: D, e: E*) {
+  ConvertTemporary(e);
+  let unused ref b: B = CastInTemplate(ref d);
+}
+
 // --- fail_converted_ref_arg_new_object.carbon
 
 library "[[@TEST_NAME]]";
@@ -377,11 +400,33 @@ fn Template[template T: type](ref x: T) {
   // CHECK:STDERR:
   F(ref x);
 }
+class Cast {
+  impl as Core.As(B) {
+    fn Convert(self) -> B;
+  }
+}
+fn CastTemplate[template T: type](ref x: T) {
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_in_template.carbon:[[@LINE+12]]:5
+  // CHECK:STDERR: ->     │   F(ref (x as B));
+  // CHECK:STDERR:        ·     ━━━━━━┳━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: value expression passed to reference parameter
+  // CHECK:STDERR:        ·              ┃        [ValueForRefParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   CastTemplate(ref cast);
+  // CHECK:STDERR:        ·   ──────┬─────
+  // CHECK:STDERR:        ·         ╰──┤ in monomorphization of `CastTemplate(Cast)` here
+  // CHECK:STDERR:        ·            │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref (x as B));
+}
 
-fn G(ref b: B, ref d: D, ref other: Other) {
+fn G(ref b: B, ref d: D, ref other: Other, ref cast: Cast) {
   Template(ref b);
   Template(ref d);
   Template(ref other);
+  CastTemplate(ref d);
+  CastTemplate(ref cast);
 }
 
 // --- fail_temporary_ref_arg.carbon

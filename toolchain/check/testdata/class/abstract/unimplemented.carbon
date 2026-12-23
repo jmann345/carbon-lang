@@ -260,29 +260,78 @@ class Outer(T: type) {
   }
 }
 
-// --- fail_parameter_mismatch.carbon
+// --- fail_redeclared.carbon
+library "[[@TEST_NAME]]";
+
+abstract class Base {
+  abstract fn Same(self);
+  abstract fn MoreParameters(self);
+}
+
+abstract class Middle {
+  extend base: Base;
+  abstract fn Same(self);
+  abstract fn MoreParameters(self, x: {});
+}
+
+// One `override fn` would implement both declarations of `Same`, so there is one
+// note for them.
+// CHECK:STDERR:        ╭─┤ fail_redeclared.carbon:[[@LINE+22]]:1
+// CHECK:STDERR:        │   abstract fn MoreParameters(self);
+// CHECK:STDERR:        ·   ────────────────┬────────────────
+// CHECK:STDERR:        ·                   ╰──┤ `abstract` function `MoreParameters` declared here
+// CHECK:STDERR:        ·                      │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   abstract fn Same(self);
+// CHECK:STDERR:        ·   ───────────┬───────────
+// CHECK:STDERR:        ·              ╰──┤ `abstract` function `Same` declared here
+// CHECK:STDERR:        ·                 │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        │   abstract fn MoreParameters(self, x: {});
+// CHECK:STDERR:        ·   ────────────────────┬───────────────────
+// CHECK:STDERR:        ·                       ╰──┤ `abstract` function `MoreParameters` declared here
+// CHECK:STDERR:        ·                          │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class RedeclaredSame {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: class `RedeclaredSame` is not `abstract`, but does not override
+// CHECK:STDERR:        ·    ┃        `abstract` functions of its base class
+// CHECK:STDERR:        ·    ┃        [UnimplementedAbstractFunction]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class RedeclaredSame {
+  extend base: Middle;
+}
+
+// CHECK:STDERR:        ╭─┤ fail_redeclared.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        │   abstract fn MoreParameters(self, x: {});
+// CHECK:STDERR:        ·   ────────────────────┬───────────────────
+// CHECK:STDERR:        ·                       ╰──┤ `abstract` function `MoreParameters` declared here
+// CHECK:STDERR:        ·                          │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class Complete {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: class `Complete` is not `abstract`, but does not override an
+// CHECK:STDERR:        ·    ┃        `abstract` function of its base class
+// CHECK:STDERR:        ·    ┃        [UnimplementedAbstractFunction]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class Complete {
+  extend base: Middle;
+  override fn Same(self);
+  override fn MoreParameters(self);
+}
+
+// --- fail_invalid_override.carbon
 library "[[@TEST_NAME]]";
 
 abstract class Base {
   abstract fn F(self);
 }
 
-// CHECK:STDERR:        ╭─┤ fail_parameter_mismatch.carbon:[[@LINE+13]]:1
-// CHECK:STDERR:        │   abstract fn F(self);
-// CHECK:STDERR:        ·   ──────────┬─────────
-// CHECK:STDERR:        ·             ╰──┤ `abstract` function `F` declared here
-// CHECK:STDERR:        ·                │ [UnimplementedAbstractFunctionHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ class Derived {
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: class `Derived` is not `abstract`, but does not override an
-// CHECK:STDERR:        ·    ┃        `abstract` function of its base class
-// CHECK:STDERR:        ·    ┃        [UnimplementedAbstractFunction]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-class Derived {
+// There is no second error for `F`: the `override fn` has one.
+class ParameterMismatch {
   extend base: Base;
-  // CHECK:STDERR:        ╭─┤ fail_parameter_mismatch.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        ╭─┤ fail_invalid_override.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │   abstract fn F(self);
   // CHECK:STDERR:        ·   ───────┬────────────
   // CHECK:STDERR:        ·          ╰──┤ base class function has fewer parameters (0 vs 1 excluding `self`)
@@ -295,4 +344,89 @@ class Derived {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   override fn F(self, n: {});
+}
+
+class DeducedReturn {
+  extend base: Base;
+  // CHECK:STDERR:        ╭─┤ fail_invalid_override.carbon:[[@LINE+8]]:30
+  // CHECK:STDERR: ->     │   override fn F(unused self) -> auto { return {}; }
+  // CHECK:STDERR:        ·                              ┳━━━━━━
+  // CHECK:STDERR:        ·                              ┗━━┫ error: virtual function with deduced return
+  // CHECK:STDERR:        ·                                 ┃        type
+  // CHECK:STDERR:        ·                                 ┃        [DeducedReturnTypeNotAllowed]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  override fn F(unused self) -> auto { return {}; }
+}
+
+class GenericOverride {
+  extend base: Base;
+  // CHECK:STDERR:        ╭─┤ fail_invalid_override.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   override fn F[T: type](self, x: T);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                    ┗━━┫ error: generic virtual function [GenericVirtual]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  override fn F[T: type](self, x: T);
+}
+
+// --- fail_not_an_override.carbon
+library "[[@TEST_NAME]]";
+
+abstract class Base {
+  abstract fn F(self);
+}
+
+// CHECK:STDERR:        ╭─┤ fail_not_an_override.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        │   abstract fn F(self);
+// CHECK:STDERR:        ·   ──────────┬─────────
+// CHECK:STDERR:        ·             ╰──┤ `abstract` function `F` declared here
+// CHECK:STDERR:        ·                │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class NoModifier {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: class `NoModifier` is not `abstract`, but does not override an
+// CHECK:STDERR:        ·    ┃        `abstract` function of its base class
+// CHECK:STDERR:        ·    ┃        [UnimplementedAbstractFunction]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class NoModifier {
+  extend base: Base;
+  fn F(self);
+}
+
+// CHECK:STDERR:        ╭─┤ fail_not_an_override.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        │   abstract fn F(self);
+// CHECK:STDERR:        ·   ──────────┬─────────
+// CHECK:STDERR:        ·             ╰──┤ `abstract` function `F` declared here
+// CHECK:STDERR:        ·                │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class DeducedReturn {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: class `DeducedReturn` is not `abstract`, but does not override an
+// CHECK:STDERR:        ·    ┃        `abstract` function of its base class
+// CHECK:STDERR:        ·    ┃        [UnimplementedAbstractFunction]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class DeducedReturn {
+  extend base: Base;
+  fn F(unused self) -> auto { return {}; }
+}
+
+// CHECK:STDERR:        ╭─┤ fail_not_an_override.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        │   abstract fn F(self);
+// CHECK:STDERR:        ·   ──────────┬─────────
+// CHECK:STDERR:        ·             ╰──┤ `abstract` function `F` declared here
+// CHECK:STDERR:        ·                │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class NotAFunction {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: class `NotAFunction` is not `abstract`, but does not override an
+// CHECK:STDERR:        ·    ┃        `abstract` function of its base class
+// CHECK:STDERR:        ·    ┃        [UnimplementedAbstractFunction]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class NotAFunction {
+  extend base: Base;
+  var F: {};
 }

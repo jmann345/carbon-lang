@@ -195,6 +195,40 @@ class C {
   extend base: Cpp.Middle;
 }
 
+// --- overloaded.h
+
+struct X {};
+struct Overloaded {
+  virtual ~Overloaded() {}
+  virtual void f() = 0;
+  virtual void f(X x) = 0;
+};
+
+// --- fail_impl_one_overload.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "overloaded.h";
+
+// CHECK:STDERR:        ╭─┤ fail_impl_one_overload.carbon:[[@LINE+14]]:1
+// CHECK:STDERR: ->     │ class C {
+// CHECK:STDERR:        · ┳━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: class `C` is not `abstract`, but does not override an `abstract`
+// CHECK:STDERR:        ·    ┃        function of its base class
+// CHECK:STDERR:        ·    ┃        [UnimplementedAbstractFunction]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ ./overloaded.h
+// CHECK:STDERR:        │   virtual void f(X x) = 0;
+// CHECK:STDERR:        ·                ┬
+// CHECK:STDERR:        ·                ╰──┤ `abstract` function `f` declared here
+// CHECK:STDERR:        ·                   │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class C {
+  extend base: Cpp.Overloaded;
+  override fn f(unused ref self) {}
+}
+
 // --- impl_abstract_member.carbon
 
 library "[[@TEST_NAME]]";

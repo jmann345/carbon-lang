@@ -261,6 +261,17 @@ auto EmitAggregateInitializer(FunctionContext& context,
           auto src_id = ref_id;
           auto storage_type = context.GetTypeIdOfInst(dest_id);
           context.InitializeStorage(storage_type, dest_id, src_id);
+        } else if (SemIR::IsInitializerCategory(
+                       SemIR::GetExprCategory(context.sem_ir(), ref_id))) {
+          // The payload of a generic choice is not an initializer here: it is
+          // a value, which instructions of its own store.
+          CARBON_CHECK(
+              context.GetInitRepr(context.GetTypeIdOfInst(ref_id)).kind !=
+                      SemIR::InitRepr::ByCopy ||
+                  context.sem_ir().insts().Is<SemIR::InPlaceInit>(ref_id),
+              "Element of an aggregate that is initialized in place is not "
+              "stored: {0}",
+              context.sem_ir().insts().Get(ref_id));
         }
       }
       // TODO: Add a helper to poison a value slot.

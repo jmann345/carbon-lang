@@ -551,9 +551,18 @@ auto FunctionContext::CopyValue(TypeInFile type, SemIR::InstId source_id,
     // The value representation of this type holds its elements' value
     // representations, such as the address of the value of `(1, 2)` in the
     // value of `((1, 2), 3)`, so it is neither the object representation nor
-    // its address, as the copies below assume.
-    CopyValueReprToObject(type, GetValue(source_id), GetValue(dest_id));
-    return;
+    // its address, as the copies below assume. The source has this value
+    // representation, unless it is an initializing expression that produces the
+    // object representation by value (`InitRepr::ByCopy`). A constant
+    // initializing expression is lowered to its value representation too
+    // (`FileContext::GetConstant`).
+    bool is_value = IsConstant(source_id) ||
+                    GetInitRepr(type).kind != SemIR::InitRepr::ByCopy;
+    AddIntToCurrentFingerprint(is_value);
+    if (is_value) {
+      CopyValueReprToObject(type, GetValue(source_id), GetValue(dest_id));
+      return;
+    }
   }
   switch (value_repr.kind) {
     case SemIR::ValueRepr::Unknown:

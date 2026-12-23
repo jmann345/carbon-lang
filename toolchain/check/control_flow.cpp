@@ -217,11 +217,11 @@ static auto AddCleanups(
 // refer into the temporaries of the expression that produced it.
 static auto IsValuePassedByCopy(Context& context, SemIR::TypeId type_id)
     -> bool {
-  auto value_repr = SemIR::ValueRepr::ForType(context.sem_ir(), type_id);
-  // A tuple or struct with one element is passed by copy, but this copy holds
-  // the value representation of the element, which can be an address.
-  return (value_repr.kind == SemIR::ValueRepr::Copy &&
-          value_repr.aggregate_kind != SemIR::ValueRepr::ValueAggregate) ||
+  // The value of a tuple or struct with one element is passed as that of the
+  // element is, which can be by address.
+  auto value_repr = SemIR::ValueRepr::ForType(
+      context.sem_ir(), SemIR::GetPassedElementType(context.sem_ir(), type_id));
+  return value_repr.kind == SemIR::ValueRepr::Copy ||
          value_repr.kind == SemIR::ValueRepr::None;
 }
 

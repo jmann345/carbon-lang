@@ -19,6 +19,8 @@
 //   -15
 //   118
 //   19
+//   41
+//   7
 //   -4
 //   -2
 //
@@ -58,6 +60,9 @@ fn WrapTemplate[template T: type](x: T) -> (T,) {
 }
 class Generic(T: type) { var v: (T,); }
 
+class Box(T: type) { adapt T; }
+impl Box(i32) as Core.Copy { fn Op(self) -> Box(i32) = "primitive_copy"; }
+
 fn Run() -> i32 {
   var x: (Item,) = One(1);
   Increment(ref x);
@@ -84,8 +89,15 @@ fn Run() -> i32 {
   list[0] = (MakeCounted(19),);
   Core.Print(list[0].0.id);
 
+  // Elements that are adapters, which are passed as what they adapt.
+  Core.Print(Wrap((41 as i32) as Box(i32)).0 as i32);
+  var n: i32 = 7;
+  let pointer: Core.Optional(i32*) = Core.Optional(i32*).Some(&n);
+  var optional: (Core.Optional(i32*),) = Wrap(pointer);
+  if (optional.0.HasValue()) { Core.Print(*optional.0.Get()); }
+
   // An element without a value.
   var unused empty: ((),) = Wrap(());
-  var unused empty_box: Generic(()) = {.v = ((),)};
+  var unused empty_field: Generic(()) = {.v = ((),)};
   return 0;
 }

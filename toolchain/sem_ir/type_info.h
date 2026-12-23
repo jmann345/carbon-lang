@@ -237,6 +237,12 @@ struct CompleteTypeInfo : public Printable<CompleteTypeInfo> {
   }
 };
 
+// Returns the type whose representation decides how a value of the given type
+// is passed and how an object of it is initialized. For a tuple or struct with
+// one element, that is the type of the element, or in turn of its only element.
+// For any other type, it is the type itself.
+auto GetPassedElementType(const File& file, TypeId type_id) -> TypeId;
+
 // The representation to use for an initializing expression of some type.
 struct InitRepr : Printable<InitRepr> {
   // Returns information about the initializing representation to use for a

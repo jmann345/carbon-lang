@@ -369,11 +369,11 @@ fn Unwrap[T: Core.Copy & Core.Destroy](m: Core.MaybeUnformed(T)) -> T {
 // CHECK:STDOUT:   %require_complete.loc5: <witness> = require_complete_type %MaybeUnformed.loc5_63.1 [symbolic = %require_complete.loc5 (constants.%require_complete.fa7)]
 // CHECK:STDOUT:   %require_complete.loc6: <witness> = require_complete_type %T.as_type.loc5_63.1 [symbolic = %require_complete.loc6 (constants.%require_complete.5d5)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc5_12.1, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.041)]
-// CHECK:STDOUT:   %Copy.facet.loc6_19.3: %Copy.type = facet_value %T.as_type.loc5_63.1, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet.loc6_19.3 (constants.%Copy.facet)]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.loc6_19.3) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.3c8)]
-// CHECK:STDOUT:   %.loc6_19.5: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet.loc6_19.3 [symbolic = %.loc6_19.5 (constants.%.8f3)]
-// CHECK:STDOUT:   %impl.elem0.loc6_19.2: @Unwrap.%.loc6_19.5 (%.8f3) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc6_19.2 (constants.%impl.elem0.186)]
-// CHECK:STDOUT:   %specific_impl_fn.loc6_19.2: <specific function> = specific_impl_function %impl.elem0.loc6_19.2, @Copy.WithSelf.Op(%Copy.facet.loc6_19.3) [symbolic = %specific_impl_fn.loc6_19.2 (constants.%specific_impl_fn.7dd)]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %T.as_type.loc5_63.1, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet (constants.%Copy.facet)]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.3c8)]
+// CHECK:STDOUT:   %.loc6_19.3: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet [symbolic = %.loc6_19.3 (constants.%.8f3)]
+// CHECK:STDOUT:   %impl.elem0.loc6_19.2: @Unwrap.%.loc6_19.3 (%.8f3) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc6_19.2 (constants.%impl.elem0.186)]
+// CHECK:STDOUT:   %specific_impl_fn.loc6_19.2: <specific function> = specific_impl_function %impl.elem0.loc6_19.2, @Copy.WithSelf.Op(%Copy.facet) [symbolic = %specific_impl_fn.loc6_19.2 (constants.%specific_impl_fn.7dd)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%m.param: @Unwrap.%MaybeUnformed.loc5_63.1 (%MaybeUnformed.d32)) -> out %return.param: @Unwrap.%T.as_type.loc5_63.1 (%T.as_type.e84) {
 // CHECK:STDOUT:   !entry:
@@ -383,12 +383,8 @@ fn Unwrap[T: Core.Copy & Core.Destroy](m: Core.MaybeUnformed(T)) -> T {
 // CHECK:STDOUT:     %.loc6_22: type = converted %T.ref.loc6, %T.as_type.loc6 [symbolic = %T.as_type.loc5_63.1 (constants.%T.as_type.e84)]
 // CHECK:STDOUT:     %.loc6_19.1: @Unwrap.%T.as_type.loc5_63.1 (%T.as_type.e84) = as_compatible %m.ref
 // CHECK:STDOUT:     %.loc6_19.2: @Unwrap.%T.as_type.loc5_63.1 (%T.as_type.e84) = converted %m.ref, %.loc6_19.1
-// CHECK:STDOUT:     %impl.elem0.loc6_19.1: @Unwrap.%.loc6_19.5 (%.8f3) = impl_witness_access constants.%Copy.lookup_impl_witness.041, element0 [symbolic = %impl.elem0.loc6_19.2 (constants.%impl.elem0.186)]
+// CHECK:STDOUT:     %impl.elem0.loc6_19.1: @Unwrap.%.loc6_19.3 (%.8f3) = impl_witness_access constants.%Copy.lookup_impl_witness.041, element0 [symbolic = %impl.elem0.loc6_19.2 (constants.%impl.elem0.186)]
 // CHECK:STDOUT:     %bound_method.loc6_19.1: <bound method> = bound_method %.loc6_19.2, %impl.elem0.loc6_19.1
-// CHECK:STDOUT:     %Copy.facet.loc6_19.1: %Copy.type = facet_value constants.%T.as_type.e84, (constants.%Copy.lookup_impl_witness.041) [symbolic = %Copy.facet.loc6_19.3 (constants.%Copy.facet)]
-// CHECK:STDOUT:     %.loc6_19.3: %Copy.type = converted constants.%T.as_type.e84, %Copy.facet.loc6_19.1 [symbolic = %Copy.facet.loc6_19.3 (constants.%Copy.facet)]
-// CHECK:STDOUT:     %Copy.facet.loc6_19.2: %Copy.type = facet_value constants.%T.as_type.e84, (constants.%Copy.lookup_impl_witness.041) [symbolic = %Copy.facet.loc6_19.3 (constants.%Copy.facet)]
-// CHECK:STDOUT:     %.loc6_19.4: %Copy.type = converted constants.%T.as_type.e84, %Copy.facet.loc6_19.2 [symbolic = %Copy.facet.loc6_19.3 (constants.%Copy.facet)]
 // CHECK:STDOUT:     %specific_impl_fn.loc6_19.1: <specific function> = specific_impl_function %impl.elem0.loc6_19.1, @Copy.WithSelf.Op(constants.%Copy.facet) [symbolic = %specific_impl_fn.loc6_19.2 (constants.%specific_impl_fn.7dd)]
 // CHECK:STDOUT:     %bound_method.loc6_19.2: <bound method> = bound_method %.loc6_19.2, %specific_impl_fn.loc6_19.1
 // CHECK:STDOUT:     %.loc5_69.1: ref @Unwrap.%T.as_type.loc5_63.1 (%T.as_type.e84) = splice_block %return.param {}

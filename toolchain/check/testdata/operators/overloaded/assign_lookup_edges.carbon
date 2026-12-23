@@ -319,14 +319,6 @@ fn F(ref a: C, b: C) {
 // CHECK:STDOUT:   %b.ref.loc15: %Box.c70 = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0: %.22a = impl_witness_access constants.%AssignWith.impl_witness.d46, element0 [concrete = constants.%Box.as.AssignWith.impl.Op.e5d]
 // CHECK:STDOUT:   %bound_method.loc15_5.1: <bound method> = bound_method %a.ref.loc15, %impl.elem0
-// CHECK:STDOUT:   %Copy.facet.loc15_5.1: %Copy.type = facet_value constants.%i32, (constants.%Copy.impl_witness.a09) [concrete = constants.%Copy.facet]
-// CHECK:STDOUT:   %.loc15_5.1: %Copy.type = converted constants.%i32, %Copy.facet.loc15_5.1 [concrete = constants.%Copy.facet]
-// CHECK:STDOUT:   %Copy.facet.loc15_5.2: %Copy.type = facet_value constants.%i32, (constants.%Copy.impl_witness.a09) [concrete = constants.%Copy.facet]
-// CHECK:STDOUT:   %.loc15_5.2: %Copy.type = converted constants.%i32, %Copy.facet.loc15_5.2 [concrete = constants.%Copy.facet]
-// CHECK:STDOUT:   %Copy.facet.loc15_5.3: %Copy.type = facet_value constants.%i32, (constants.%Copy.impl_witness.a09) [concrete = constants.%Copy.facet]
-// CHECK:STDOUT:   %.loc15_5.3: %Copy.type = converted constants.%i32, %Copy.facet.loc15_5.3 [concrete = constants.%Copy.facet]
-// CHECK:STDOUT:   %Copy.facet.loc15_5.4: %Copy.type = facet_value constants.%i32, (constants.%Copy.impl_witness.a09) [concrete = constants.%Copy.facet]
-// CHECK:STDOUT:   %.loc15_5.4: %Copy.type = converted constants.%i32, %Copy.facet.loc15_5.4 [concrete = constants.%Copy.facet]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Box.as.AssignWith.impl.Op(constants.%Copy.facet) [concrete = constants.%Box.as.AssignWith.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc15_5.2: <bound method> = bound_method %a.ref.loc15, %specific_fn
 // CHECK:STDOUT:   %Box.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc15_5.2(%a.ref.loc15, %b.ref.loc15)

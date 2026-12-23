@@ -8,9 +8,9 @@
 // EXPECT-STDOUT:
 //   3
 //
-// A `var` parameter is a new object (docs/design/values.md, "Variable patterns"),
-// which is a copy of an argument that exists already. An adapter of a tuple is
-// copied like the tuple.
+// A `var` parameter is a new object (docs/design/values.md, "Binding patterns and
+// local variables with `let` and `var`"), which is a copy of an argument that
+// exists already. An adapter of a tuple is copied like the tuple.
 
 import Core library "io";
 

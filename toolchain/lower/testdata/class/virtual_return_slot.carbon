@@ -143,7 +143,7 @@ fn Use(p: Base*, n: i32*) -> i32 {
 // CHECK:STDOUT: ; ModuleID = 'use_inexact_declaration.carbon'
 // CHECK:STDOUT: source_filename = "use_inexact_declaration.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CGet.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CBase.Main.$vtable" = external unnamed_addr constant [1 x i32]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(ptr %p, ptr %n) #0 !dbg !48 {

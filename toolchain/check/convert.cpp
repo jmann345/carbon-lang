@@ -299,11 +299,52 @@ static auto MaterializeTemporary(Context& context, SemIR::LocId loc_id,
                                                .init_id = init_id});
 }
 
+// Returns whether the destruction of an object of type `type_id`, whose
+// initializing representation is not in-place, does something. Such an object
+// needs a temporary, although its value is known without one.
+static auto CopyNeedsDestruction(Context& context, SemIR::LocId loc_id,
+                                 SemIR::TypeId type_id) -> bool {
+  // Avoid an `impl` lookup for the most common types. The prelude uses them
+  // before it declares the interface.
+  auto unqualified_type_id = context.types().GetUnqualifiedType(type_id);
+  if (auto class_type =
+          context.types().TryGetAs<SemIR::ClassType>(unqualified_type_id)) {
+    // `Core.Int(N)` and the like, for a symbolic `N` too.
+    auto adapted_type_id =
+        context.classes()
+            .Get(class_type->class_id)
+            .GetAdaptedType(context.sem_ir(), class_type->specific_id);
+    if (adapted_type_id.has_value() &&
+        (adapted_type_id == SemIR::ErrorInst::TypeId ||
+         context.types().Is<SemIR::IntType>(adapted_type_id) ||
+         context.types().Is<SemIR::FloatType>(adapted_type_id))) {
+      return false;
+    }
+    auto kind =
+        SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *class_type).kind;
+    if (kind >= SemIR::RecognizedTypeInfo::Char &&
+        kind <= SemIR::RecognizedTypeInfo::CppNullptrT) {
+      return false;
+    }
+  } else if (auto tuple_type = context.types().TryGetAs<SemIR::TupleType>(
+                 unqualified_type_id)) {
+    if (tuple_type->type_elements_id == SemIR::InstBlockId::Empty) {
+      return false;
+    }
+  } else if (auto struct_type = context.types().TryGetAs<SemIR::StructType>(
+                 unqualified_type_id)) {
+    if (struct_type->fields_id == SemIR::StructTypeFieldsId::Empty) {
+      return false;
+    }
+  } else {
+    return false;
+  }
+  return !HasTrivialDestruction(context, loc_id, type_id).value_or(true);
+}
+
 // Discards the initializer `init_id`. If `init_id` intrinsically writes to
-// memory, this materializes a temporary for it and starts its lifetime.
-//
-// TODO: We should probably start its lifetime unconditionally, because
-// types with by-copy representations can still have nontrivial destructors.
+// memory, or its object has a destructor that does something, this materializes
+// a temporary for it and starts its lifetime.
 static auto DiscardInitializer(Context& context, SemIR::LocId loc_id,
                                SemIR::InstId init_id) -> void {
   auto& sem_ir = context.sem_ir();
@@ -311,11 +352,12 @@ static auto DiscardInitializer(Context& context, SemIR::LocId loc_id,
   if (!storage_id.has_value()) {
     CARBON_CHECK(SemIR::GetExprCategory(sem_ir, init_id) ==
                  SemIR::ExprCategory::ReprInitializing);
-    return;
+    if (!CopyNeedsDestruction(context, loc_id,
+                              sem_ir.insts().Get(init_id).type_id())) {
+      return;
+    }
   }
 
-  // init_id writes to temporary storage, so we need to materialize a temporary
-  // for it.
   MaterializeTemporary(context, loc_id, init_id);
 }
 
@@ -2353,7 +2395,7 @@ static auto InitReprIsCopyOfValueRepr(const SemIR::File& sem_ir,
 // Determines whether we can pull a value directly out of an initializing
 // expression of type `type_id` to initialize a target of type `type_id` and
 // kind `target_kind`.
-static auto CanUseValueOfInitializer(const SemIR::File& sem_ir,
+static auto CanUseValueOfInitializer(Context& context, SemIR::LocId loc_id,
                                      SemIR::TypeId type_id,
                                      ConversionTarget::Kind target_kind)
     -> bool {
@@ -2363,8 +2405,10 @@ static auto CanUseValueOfInitializer(const SemIR::File& sem_ir,
     return false;
   }
 
-  // We can pull a value out of an initializing expression if it holds one.
-  return InitReprIsCopyOfValueRepr(sem_ir, type_id);
+  // We can pull a value out of an initializing expression if it holds one, and
+  // if nothing has to destroy the object.
+  return InitReprIsCopyOfValueRepr(context.sem_ir(), type_id) &&
+         !CopyNeedsDestruction(context, loc_id, type_id);
 }
 
 // Determine whether the given set of qualifiers can be added by a conversion
@@ -2508,7 +2552,7 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
     // If the source is an initializing expression, we may be able to pull a
     // value right out of it.
     if (value_cat == SemIR::ExprCategory::ReprInitializing &&
-        CanUseValueOfInitializer(sem_ir, value_type_id, target.kind)) {
+        CanUseValueOfInitializer(context, loc_id, value_type_id, target.kind)) {
       return AddInst<SemIR::ValueOfInitializer>(
           context, loc_id, {.type_id = value_type_id, .init_id = value_id});
     }
@@ -3110,7 +3154,7 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
   if (expr_id != SemIR::ErrorInst::InstId &&
       SemIR::GetExprCategory(context.sem_ir(), expr_id) ==
           SemIR::ExprCategory::ReprInitializing &&
-      CanUseValueOfInitializer(context.sem_ir(), target.type_id, target.kind)) {
+      CanUseValueOfInitializer(context, loc_id, target.type_id, target.kind)) {
     expr_id = AddInst<SemIR::ValueOfInitializer>(
         context, loc_id, {.type_id = target.type_id, .init_id = expr_id});
   }

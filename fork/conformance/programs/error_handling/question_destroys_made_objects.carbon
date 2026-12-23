@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Error handling: dedicated control flow constructs
-// KNOWN-FAIL: OUTPUT-MISMATCH the early return of `?` does not destroy an object that the same expression made before it, such as an earlier argument of a call
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

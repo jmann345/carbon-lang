@@ -738,8 +738,10 @@ def execute_program(
         compile_cmd = [
             toolchain,
             "compile",
-            *prog.compile_args,
+            # The last one of two flags counts, so a program that needs a flag
+            # keeps it in every run.
             *extra_compile_args,
+            *prog.compile_args,
             f"--output={obj_path}",
             "--output-last-input-only",
             *[u for u in prog.units if u != unit],

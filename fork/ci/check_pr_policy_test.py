@@ -405,6 +405,29 @@ class OneDiffTest(RepoTest):
                 self.assertFalse(ok)
                 self.assertTrue(message.startswith("BLOCKED (size)"), message)
 
+    def test_a_batch_has_no_size_cap_and_adds_nothing_itself(self) -> None:
+        one = self.commit({"src/one.cpp": lines(300)}, parent=self.base)
+        two = self.commit({"src/two.cpp": lines(300)}, parent=self.base)
+        head = self.merge(self.merge(self.base, one), two)
+        golden = "toolchain/check/testdata/a.carbon"
+        head = self.commit({golden: lines(900)}, parent=head)
+        batch = facts(branch="dev/batch-1223a")
+        ok, message = policy.check(self.repo, self.base, head, batch)
+        self.assertTrue(ok, message)
+        self.assertTrue(
+            message.startswith("size: OK (a batch with 2 merges"), message
+        )
+        self.assertFalse(self.check(head)[0])
+        for path in ("src/one.cpp", "src/new_test.cpp"):
+            with self.subTest(path=path):
+                own = self.commit({path: lines(301)}, parent=head)
+                ok, message = policy.check(self.repo, self.base, own, batch)
+                self.assertFalse(ok)
+                self.assertTrue(
+                    message.startswith("BLOCKED (size): commit"), message
+                )
+                self.assertIn(path, message)
+
     def test_a_run_by_hand_takes_the_name_of_the_local_branch(self) -> None:
         big = self.commit({"src/new.cpp": lines(500)})
         # A detached HEAD and a commit have no branch name.
@@ -529,7 +552,7 @@ class AgeTest(unittest.TestCase):
 
     def test_the_age_cap_holds_for_an_upstream_sync(self) -> None:
         old = facts(hours_old=300, branch=SYNC)
-        self.assertTrue(old.sync)
+        self.assertEqual(old.branch, SYNC)
         self.assertFalse(policy.age_rule(old)[0])
 
     def test_timestamps(self) -> None:

@@ -125,12 +125,12 @@ comment block:
     that had to pass, or changing its `<status>`, needs an
     `ALLOW-ORACLE-CHANGE:` trailer. `COMPILE-FAIL` and `RUN-FAIL` do not tell a
     crash or a timeout from an ordinary failure; the detail of the result does.
-    The program must fail in the same way every time, with and without
-    `--optimize=speed`: the gate runs without it, `deep-verify` with it. A
-    defect that does not is no known failure: give it a program that shows a
-    stable part of it. Both runs use an optimized toolchain without LLVM's
-    assertions, so a defect that only an assertion shows belongs in a golden
-    test.
+    The program must fail in the same way every time and at every optimization
+    level: the gate runs it with the default, `none` and `speed`. For a defect
+    that differs between the levels, name one with `COMPILE-ARGS`, which a run
+    keeps, for example `--optimize=none`. All runs use an optimized toolchain
+    without LLVM's assertions, so a defect that only an assertion shows belongs
+    in a golden test.
 -   `SKIP` is only for a program that the runner cannot judge: it cannot run it
     at all, or a review of documents decides its bullet and not its result. One
     that runs and fails is a `KNOWN-FAIL`.

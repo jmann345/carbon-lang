@@ -217,8 +217,12 @@ jobs:
           BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
         run: |
           set -euo pipefail
+          # The limits for `short`, `moderate`, `long` and `eternal` tests:
+          # Bazel's, but 600 seconds for `moderate` instead of 300.
+          # `//toolchain/testing:file_test` takes 176 to 247 seconds on most
+          # runners, and a slow one stopped it at 300.
           ./scripts/run_bazel.py --attempts=3 --jobs-on-last-attempt=4 \
-            test \
+            test --test_timeout=60,600,900,3600 \
             //toolchain/... \
             //core/... \
             //common/... \
@@ -242,6 +246,15 @@ jobs:
             --toolchain "$CARBON" \
             --extra-compile-arg=--verify-llvm-ir \
             --out "$RUNNER_TEMP/conformance-out"
+          # Again without optimization, because the optimizer computes much at
+          # compile time and so hides errors in what computes it at run time,
+          # and with all of it, because that relies on more of the IR.
+          for LEVEL in none speed; do
+            python3 -B fork/conformance/runner.py \
+              --toolchain "$CARBON" \
+              --extra-compile-arg="--optimize=$LEVEL" \
+              --out "$RUNNER_TEMP/conformance-out-$LEVEL"
+          done
           GUARD="fork/ci/check_oracle_integrity.py"
           BASE_SB="fork/conformance/out/scoreboard.json"
           DIFF_ARGS=()

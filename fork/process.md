@@ -42,12 +42,20 @@ write yourself.
     (`upstream_maintainer_review`, `review_testdata_changes`), a design page
     that sets behaviour, and a bullet of the gap analysis that becomes `DONE`.
 7.  **Merge** with a merge commit when `Gate Result` is green and the review
-    allows it, without asking anyone.
+    allows it, without asking anyone. When several pull requests are ready, land
+    them with one run: merge their branches into a branch `dev/batch-<name>`
+    from `trunk`, run the golden tests and the conformance suite on it, and open
+    a pull request that lists the review records. It needs no review of its own,
+    because it holds only merges and golden output that they change, which the
+    size check enforces. A merge with a conflict in code is no batch: resolve it
+    in one of the pull requests, by the rules below.
 
 ## What a review allows
 
 -   **`PASS`:** merge. Its `FIX` findings are done first (tests, comments, text,
-    records); one reply says how. Its `MINOR` findings are optional.
+    records); one reply says how. Its `MINOR` findings are optional. A defect
+    that it names under "Open" gets a known-failure program, there or in the
+    next pull request.
 -   **`REVISE`:** the behaviour is wrong, or a test that is needed to know it is
     missing or wrong. Fix the cause in new commits and get a new review. After a
     second `REVISE`, cut the change down to the part that holds and land that,

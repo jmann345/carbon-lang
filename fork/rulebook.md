@@ -46,7 +46,8 @@ Before you add a rule, name the defect that got through without it. Older rules
     1,200 added test lines, and at most 168 hours from opening to merge:
     `Fork CI` fails above that (`fork/ci/check_pr_policy.py`). Split a bigger
     change; a problem found on the way is a pull request of its own. An upstream
-    sync (branch `dev/upstream-sync-<commit>`) has no size cap. Finish what is
+    sync (branch `dev/upstream-sync-<commit>`) and a batch of reviewed pull
+    requests (`dev/batch-<name>`) have no size cap. Finish what is
     open before you start something new. A golden test or a conformance program
     is the normal test; write a C++ `*_test.cpp` for an invariant that these
     cannot show.

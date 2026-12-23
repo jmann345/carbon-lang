@@ -584,28 +584,27 @@ auto GetChoicePayloadInfo(Context& context, SemIR::TypeId type_id,
           payload_fields[payload_field_index].type_inst_id)};
 }
 
-auto EmitChoiceDiscriminantTest(Context& context, Parse::NodeId case_node_id,
+auto EmitChoiceDiscriminantTest(Context& context, SemIR::LocId loc_id,
                                 SemIR::InstId scrutinee_id,
                                 SemIR::TypeId disc_type_id,
                                 int32_t alternative_index) -> SemIR::InstId {
   auto index_value_id = ConvertToValueOfType(
-      context, case_node_id,
-      MakeIntLiteral(context, case_node_id,
-                     context.ints().Add(alternative_index)),
+      context, loc_id,
+      MakeIntLiteral(context, loc_id, context.ints().Add(alternative_index)),
       disc_type_id);
 
   auto disc_access_id =
-      AddInst<SemIR::ClassElementAccess>(context, case_node_id,
+      AddInst<SemIR::ClassElementAccess>(context, loc_id,
                                          {.type_id = disc_type_id,
                                           .base_id = scrutinee_id,
                                           .index = SemIR::ElementIndex(0)});
   SemIR::InstId args[] = {context.types().GetTypeInstId(disc_type_id)};
-  auto eq_id = BuildBinaryOperator(context, case_node_id,
+  auto eq_id = BuildBinaryOperator(context, loc_id,
                                    {.interface_name = CoreIdentifier::EqWith,
                                     .interface_args_ref = args,
                                     .op_name = CoreIdentifier::Equal},
                                    index_value_id, disc_access_id);
-  return ConvertToBoolValue(context, case_node_id, eq_id);
+  return ConvertToBoolValue(context, loc_id, eq_id);
 }
 
 auto MatchCaseAlternativePatternMatch(Context& context,

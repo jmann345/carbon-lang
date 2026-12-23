@@ -418,22 +418,25 @@ class NameScopeStore {
            (scope_id.has_value() && Get(scope_id).is_imported_package());
   }
 
+  // Returns the name and parent scope of the entity that `decl_id` declares,
+  // which is a function, a namespace, or an entity that has a scope.
+  auto GetDeclNameAndParent(InstId decl_id) const
+      -> std::pair<NameId, NameScopeId>;
+
   // Returns true if the entity named `name_id` in the given scope is a private
   // namespace member. This partially indicates whether the entity is private to
   // its library. If this returns false, the entity may still be private to its
   // library if it's within an enclosing entity that is a private namespace
   // member.
+  //
+  // This has to be the file that declares the entity, because a file of another
+  // library doesn't have the private names in its scopes.
   auto IsPrivateWithinNamespace(NameId name_id,
                                 NameScopeId parent_scope_id) const -> bool;
 
-  // Returns the name and parent scope of the given scope. If the scope is
-  // a class, interface, named constraint, or impl, resolves its declaration
-  // instruction to retrieve its name and parent scope.
-  auto GetScopeNameAndParent(NameScopeId scope_id) const
-      -> std::pair<NameId, NameScopeId>;
-
   // Returns true if the entity is private to its library. This is the case if
-  // the entity or an enclosing scope is private within a namespace.
+  // the entity or an enclosing scope is private within a namespace. As above,
+  // this has to be the file that declares the entity.
   auto IsPrivateToLibrary(NameId name_id, NameScopeId parent_scope_id) const
       -> bool;
 

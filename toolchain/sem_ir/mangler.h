@@ -38,11 +38,11 @@ class Mangler {
   auto MangleWithPlatform(SemIR::FunctionId function_id,
                           SemIR::SpecificId specific_id) -> std::string;
 
-  // Produce a deterministically unique mangled name for the given global
-  // variable pattern, or an empty string if the variable doesn't bind any
-  // names, in which case it can't be referenced from another file and should be
-  // given internal linkage.
-  auto MangleGlobalVariable(SemIR::InstId pattern_id) -> std::string;
+  // Produce a deterministically unique mangled name for the global variable
+  // with the given `VarStorage`, or an empty string if the variable doesn't
+  // bind any names, in which case it can't be referenced from another file and
+  // should be given internal linkage.
+  auto MangleGlobalVariable(SemIR::InstId var_storage_id) -> std::string;
 
   // Produce a deterministically unique mangled name for the given global or
   // static binding, or an empty string if the binding doesn't have an
@@ -55,6 +55,12 @@ class Mangler {
   // vtable.
   auto MangleVTable(const SemIR::Class& class_info,
                     SemIR::SpecificId specific_id) -> std::string;
+
+  // Returns a fingerprint of the declaration `decl_id` if the entity that it
+  // declares is private to its library, or an empty string otherwise. It tells
+  // the entity from those of the same name that are private to other libraries,
+  // and is the same in every file that reaches the entity.
+  auto GetFingerprintIfPrivate(SemIR::InstId decl_id) -> std::string;
 
  private:
   auto MangleImpl(SemIR::FunctionId function_id, SemIR::SpecificId specific_id,
@@ -81,10 +87,15 @@ class Mangler {
                              const SemIR::EntityWithParamsBase& entity,
                              SemIR::SpecificId specific_id) -> void;
 
+  // Mangle the result of `GetFingerprintIfPrivate` as a name component, or
+  // nothing if it is empty.
+  auto MangleFingerprintIfPrivate(llvm::raw_ostream& os, SemIR::InstId decl_id)
+      -> void;
+
   // Generates a mangled name using Clang mangling for imported C++ functions.
   auto MangleCppClang(const clang::NamedDecl* decl) -> std::string;
 
-  auto sem_ir() const -> const SemIR::File& { return sem_ir_; }
+  auto sem_ir() const -> const SemIR::File& { return *sem_ir_; }
 
   auto names() const -> SemIR::NameStoreWrapper { return sem_ir().names(); }
 
@@ -112,7 +123,8 @@ class Mangler {
         fingerprinter_);
   }
 
-  const SemIR::File& sem_ir_;
+  // The file whose IDs we are currently mangling.
+  const SemIR::File* sem_ir_;
   std::variant<HashInstFingerprinter, StringInstFingerprinter> fingerprinter_;
 };
 

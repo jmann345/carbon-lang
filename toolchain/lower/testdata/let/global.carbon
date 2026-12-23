@@ -369,27 +369,27 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: for.next:                                         ; preds = %for.body, %entry
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_19.1.temp), !dbg !98
 // CHECK:STDOUT:   call void @"_CNext.Array.f8cad377ed2ce8f7.Core:Iterate.Core.e95ea704d71d0356"(ptr %.loc7_19.1.temp, ptr %a.var, ptr %var), !dbg !98
-// CHECK:STDOUT:   %Optional.HasValue.call = call i1 @_CHasValue.Optional.Core.69bf692e233ad60b(ptr %.loc7_19.1.temp), !dbg !98
+// CHECK:STDOUT:   %Optional.HasValue.call = call i1 @_CHasValue.Optional.Core.e5e6835201579bbe(ptr %.loc7_19.1.temp), !dbg !98
 // CHECK:STDOUT:   br i1 %Optional.HasValue.call, label %for.body, label %for.done, !dbg !98
 // CHECK:STDOUT:
 // CHECK:STDOUT: for.body:                                         ; preds = %for.next
-// CHECK:STDOUT:   %Optional.Get.call = call i32 @_CGet.Optional.Core.69bf692e233ad60b(ptr %.loc7_19.1.temp), !dbg !98
+// CHECK:STDOUT:   %Optional.Get.call = call i32 @_CGet.Optional.Core.e5e6835201579bbe(ptr %.loc7_19.1.temp), !dbg !98
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call = load i32, ptr %j.var, align 4, !dbg !105
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call1 = add i32 %Int.as.AddAssignWith.impl.Op.call, %Optional.Get.call, !dbg !105
 // CHECK:STDOUT:   store i32 %Int.as.AddAssignWith.impl.Op.call1, ptr %j.var, align 4, !dbg !105
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bb2f51d7159590bc(ptr %.loc7_19.1.temp), !dbg !98
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.0607594108ccc03b(ptr %.loc7_19.1.temp), !dbg !98
 // CHECK:STDOUT:   br label %for.next, !dbg !107
 // CHECK:STDOUT:
 // CHECK:STDOUT: for.done:                                         ; preds = %for.next
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bb2f51d7159590bc(ptr %.loc7_19.1.temp), !dbg !98
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.0607594108ccc03b(ptr %.loc7_19.1.temp), !dbg !98
 // CHECK:STDOUT:   %.loc10 = load i32, ptr %j.var, align 4, !dbg !108
 // CHECK:STDOUT:   ret i32 %.loc10, !dbg !109
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.679315858a753577:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !110 {
+// CHECK:STDOUT: define weak_odr void @"_COp.1eda71fc0903fe87:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !110 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.858d46a90f9a7ec1(ptr %self), !dbg !112
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4594fdd5aff444a0(ptr %self), !dbg !112
 // CHECK:STDOUT:   ret void, !dbg !112
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -417,23 +417,23 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT:   %6 = sext i32 %5 to i64, !dbg !140
 // CHECK:STDOUT:   %array.index = getelementptr inbounds [4 x i8], ptr %self, i64 %6, !dbg !140
 // CHECK:STDOUT:   %7 = load i32, ptr %array.index, align 4, !dbg !140
-// CHECK:STDOUT:   call void @_CSome.Optional.Core.69bf692e233ad60b(ptr %return, i32 %7), !dbg !142
+// CHECK:STDOUT:   call void @_CSome.Optional.Core.e5e6835201579bbe(ptr %return, i32 %7), !dbg !142
 // CHECK:STDOUT:   ret void, !dbg !145
 // CHECK:STDOUT:
 // CHECK:STDOUT: 8:                                                ; preds = %0
-// CHECK:STDOUT:   call void @_CNone.Optional.Core.69bf692e233ad60b(ptr %return), !dbg !146
+// CHECK:STDOUT:   call void @_CNone.Optional.Core.e5e6835201579bbe(ptr %return), !dbg !146
 // CHECK:STDOUT:   ret void, !dbg !147
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @_CHasValue.Optional.Core.69bf692e233ad60b(ptr %self) #0 !dbg !152 {
-// CHECK:STDOUT:   %1 = call i1 @"_CHas.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9"(ptr %self), !dbg !158
+// CHECK:STDOUT: define linkonce_odr i1 @_CHasValue.Optional.Core.e5e6835201579bbe(ptr %self) #0 !dbg !152 {
+// CHECK:STDOUT:   %1 = call i1 @"_CHas.e84c9080b8e55e9f:OptionalStorage.c656064457a306c5.Core.f9b27ffdc70382a9"(ptr %self), !dbg !158
 // CHECK:STDOUT:   ret i1 %1, !dbg !159
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CGet.Optional.Core.69bf692e233ad60b(ptr %self) #0 !dbg !161 {
-// CHECK:STDOUT:   %1 = call i1 @_CHasValue.Optional.Core.69bf692e233ad60b(ptr %self), !dbg !166
+// CHECK:STDOUT: define linkonce_odr i32 @_CGet.Optional.Core.e5e6835201579bbe(ptr %self) #0 !dbg !161 {
+// CHECK:STDOUT:   %1 = call i1 @_CHasValue.Optional.Core.e5e6835201579bbe(ptr %self), !dbg !166
 // CHECK:STDOUT:   %2 = xor i1 %1, true, !dbg !167
 // CHECK:STDOUT:   br i1 %2, label %3, label %5, !dbg !168
 // CHECK:STDOUT:
@@ -446,19 +446,19 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT:   br label %5, !dbg !170
 // CHECK:STDOUT:
 // CHECK:STDOUT: 5:                                                ; preds = %3, %0
-// CHECK:STDOUT:   %6 = call i32 @"_CGet.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9"(ptr %self), !dbg !172
+// CHECK:STDOUT:   %6 = call i32 @"_CGet.e84c9080b8e55e9f:OptionalStorage.c656064457a306c5.Core.f9b27ffdc70382a9"(ptr %self), !dbg !172
 // CHECK:STDOUT:   ret i32 %6, !dbg !173
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.bb2f51d7159590bc(ptr %t) #0 !dbg !176 {
-// CHECK:STDOUT:   call void @"_COp.679315858a753577:core.SubobjectDestroy.Core"(ptr %t), !dbg !180
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.0607594108ccc03b(ptr %t) #0 !dbg !176 {
+// CHECK:STDOUT:   call void @"_COp.1eda71fc0903fe87:core.SubobjectDestroy.Core"(ptr %t), !dbg !180
 // CHECK:STDOUT:   ret void, !dbg !181
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.858d46a90f9a7ec1(ptr %t) #0 !dbg !183 {
-// CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.f9b27ffdc70382a9"(ptr %t), !dbg !186
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.4594fdd5aff444a0(ptr %t) #0 !dbg !183 {
+// CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.f9b27ffdc70382a9"(ptr %t), !dbg !186
 // CHECK:STDOUT:   ret void, !dbg !188
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -472,24 +472,24 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_COp.Int.9452f4c51951679b.Core:Inc.Core.be1e879c1ad406d8"(ptr %self) #0 !dbg !191 {
-// CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.fe6501836d743dca.Core:Int.9452f4c51951679b.Core:AddAssignWith.8205c6f102d77a32.Core.3072ed6f823fda29"(ptr %self, i32 1), !dbg !194
+// CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.fe6501836d743dca.Core:Int.9452f4c51951679b.Core:AddAssignWith.8205c6f102d77a32.Core.d1293cca31ac6eb4"(ptr %self, i32 1), !dbg !194
 // CHECK:STDOUT:   ret void, !dbg !197
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSome.Optional.Core.69bf692e233ad60b(ptr sret(<{ i32, i1 }>) %return, i32 %value) #0 !dbg !199 {
-// CHECK:STDOUT:   call void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9"(ptr %return, i32 %value), !dbg !204
+// CHECK:STDOUT: define linkonce_odr void @_CSome.Optional.Core.e5e6835201579bbe(ptr sret(<{ i32, i1 }>) %return, i32 %value) #0 !dbg !199 {
+// CHECK:STDOUT:   call void @"_CSome.e84c9080b8e55e9f:OptionalStorage.c656064457a306c5.Core.f9b27ffdc70382a9"(ptr %return, i32 %value), !dbg !204
 // CHECK:STDOUT:   ret void, !dbg !205
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CNone.Optional.Core.69bf692e233ad60b(ptr sret(<{ i32, i1 }>) %return) #0 !dbg !207 {
-// CHECK:STDOUT:   call void @"_CNone.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9"(ptr %return), !dbg !210
+// CHECK:STDOUT: define linkonce_odr void @_CNone.Optional.Core.e5e6835201579bbe(ptr sret(<{ i32, i1 }>) %return) #0 !dbg !207 {
+// CHECK:STDOUT:   call void @"_CNone.e84c9080b8e55e9f:OptionalStorage.c656064457a306c5.Core.f9b27ffdc70382a9"(ptr %return), !dbg !210
 // CHECK:STDOUT:   ret void, !dbg !211
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @"_CHas.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9"(ptr %value) #0 !dbg !212 {
+// CHECK:STDOUT: define linkonce_odr i1 @"_CHas.e84c9080b8e55e9f:OptionalStorage.c656064457a306c5.Core.f9b27ffdc70382a9"(ptr %value) #0 !dbg !212 {
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %value, i64 4, !dbg !217
 // CHECK:STDOUT:   %1 = load i8, ptr %has_value, align 1, !dbg !217
 // CHECK:STDOUT:   %2 = trunc i8 %1 to i1, !dbg !217
@@ -502,14 +502,14 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: declare void @abort() #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CGet.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9"(ptr %value) #0 !dbg !220 {
+// CHECK:STDOUT: define linkonce_odr i32 @"_CGet.e84c9080b8e55e9f:OptionalStorage.c656064457a306c5.Core.f9b27ffdc70382a9"(ptr %value) #0 !dbg !220 {
 // CHECK:STDOUT:   %value1 = getelementptr inbounds nuw i8, ptr %value, i64 0, !dbg !225
 // CHECK:STDOUT:   %1 = load i32, ptr %value1, align 4, !dbg !225
 // CHECK:STDOUT:   ret i32 %1, !dbg !226
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.f9b27ffdc70382a9"(ptr %self) #0 !dbg !228 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.f9b27ffdc70382a9"(ptr %self) #0 !dbg !228 {
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !231
 // CHECK:STDOUT:   %1 = load i8, ptr %has_value, align 1, !dbg !231
 // CHECK:STDOUT:   %2 = trunc i8 %1 to i1, !dbg !231
@@ -525,8 +525,8 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:AddAssignWith.fe6501836d743dca.Core:Int.9452f4c51951679b.Core:AddAssignWith.8205c6f102d77a32.Core.3072ed6f823fda29"(ptr %self, i32 %other) #3 !dbg !239 {
-// CHECK:STDOUT:   %1 = call i32 @"_CConvert.c5d596bc9bfe9392:ImplicitAs.c95da57eee1d2d0f.Core.593387cec97968ea"(i32 %other), !dbg !243
+// CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:AddAssignWith.fe6501836d743dca.Core:Int.9452f4c51951679b.Core:AddAssignWith.8205c6f102d77a32.Core.d1293cca31ac6eb4"(ptr %self, i32 %other) #3 !dbg !239 {
+// CHECK:STDOUT:   %1 = call i32 @"_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.119c1493caf6ccef"(i32 %other), !dbg !243
 // CHECK:STDOUT:   %2 = load i32, ptr %self, align 4, !dbg !243
 // CHECK:STDOUT:   %3 = add i32 %2, %1, !dbg !243
 // CHECK:STDOUT:   store i32 %3, ptr %self, align 4, !dbg !243
@@ -534,7 +534,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !247 {
+// CHECK:STDOUT: define linkonce_odr void @"_CSome.e84c9080b8e55e9f:OptionalStorage.c656064457a306c5.Core.f9b27ffdc70382a9"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !247 {
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !256
 // CHECK:STDOUT:   store i32 %self, ptr %value, align 4, !dbg !256
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !258
@@ -543,7 +543,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CNone.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9"(ptr sret(<{ i32, i1 }>) %return) #0 !dbg !261 {
+// CHECK:STDOUT: define linkonce_odr void @"_CNone.e84c9080b8e55e9f:OptionalStorage.c656064457a306c5.Core.f9b27ffdc70382a9"(ptr sret(<{ i32, i1 }>) %return) #0 !dbg !261 {
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !268
 // CHECK:STDOUT:   store i8 0, ptr %has_value, align 1, !dbg !268
 // CHECK:STDOUT:   ret void, !dbg !269
@@ -555,19 +555,19 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.c5d596bc9bfe9392:ImplicitAs.c95da57eee1d2d0f.Core.593387cec97968ea"(i32 %self) #0 !dbg !277 {
-// CHECK:STDOUT:   %1 = call i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.Core.be1e879c1ad406d8"(i32 %self), !dbg !282
+// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.119c1493caf6ccef"(i32 %self) #0 !dbg !277 {
+// CHECK:STDOUT:   %1 = call i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self), !dbg !282
 // CHECK:STDOUT:   ret i32 %1, !dbg !284
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.Core.be1e879c1ad406d8"(i32 %self) #0 !dbg !286 {
+// CHECK:STDOUT: define linkonce_odr i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self) #0 !dbg !286 {
 // CHECK:STDOUT:   ret i32 %self, !dbg !292
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.bb2f51d7159590bc, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.0607594108ccc03b, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -606,7 +606,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: !107 = !DILocation(line: 7, column: 3, scope: !88)
 // CHECK:STDOUT: !108 = !DILocation(line: 10, column: 10, scope: !88)
 // CHECK:STDOUT: !109 = !DILocation(line: 10, column: 3, scope: !88)
-// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "Op", linkageName: "_COp.679315858a753577:core.SubobjectDestroy.Core", scope: null, file: !86, line: 7, type: !8, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !113)
+// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "Op", linkageName: "_COp.1eda71fc0903fe87:core.SubobjectDestroy.Core", scope: null, file: !86, line: 7, type: !8, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !113)
 // CHECK:STDOUT: !111 = !DILocalVariable(arg: 1, scope: !110, type: !6)
 // CHECK:STDOUT: !112 = !DILocation(line: 7, column: 7, scope: !110)
 // CHECK:STDOUT: !113 = !{!111}
@@ -637,12 +637,12 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: !147 = !DILocation(line: 33, column: 7, scope: !127)
 // CHECK:STDOUT: !148 = !{!128, !129}
 // CHECK:STDOUT: !151 = !DIFile(filename: "{{.*}}/prelude/types/optional.carbon", directory: "")
-// CHECK:STDOUT: !152 = distinct !DISubprogram(name: "HasValue", linkageName: "_CHasValue.Optional.Core.69bf692e233ad60b", scope: null, file: !151, line: 37, type: !104, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !160)
+// CHECK:STDOUT: !152 = distinct !DISubprogram(name: "HasValue", linkageName: "_CHasValue.Optional.Core.e5e6835201579bbe", scope: null, file: !151, line: 37, type: !104, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !160)
 // CHECK:STDOUT: !153 = !DILocalVariable(arg: 1, scope: !152, type: !6)
 // CHECK:STDOUT: !158 = !DILocation(line: 38, column: 12, scope: !152)
 // CHECK:STDOUT: !159 = !DILocation(line: 38, column: 5, scope: !152)
 // CHECK:STDOUT: !160 = !{!153}
-// CHECK:STDOUT: !161 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Optional.Core.69bf692e233ad60b", scope: null, file: !151, line: 40, type: !100, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !174)
+// CHECK:STDOUT: !161 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Optional.Core.e5e6835201579bbe", scope: null, file: !151, line: 40, type: !100, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !174)
 // CHECK:STDOUT: !162 = !DILocalVariable(arg: 1, scope: !161, type: !6)
 // CHECK:STDOUT: !166 = !DILocation(line: 370, column: 11, scope: !161)
 // CHECK:STDOUT: !167 = !DILocation(line: 370, column: 7, scope: !161)
@@ -653,12 +653,12 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: !173 = !DILocation(line: 373, column: 3, scope: !161)
 // CHECK:STDOUT: !174 = !{!162}
 // CHECK:STDOUT: !175 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !176 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.bb2f51d7159590bc", scope: null, file: !175, line: 32, type: !8, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !182)
+// CHECK:STDOUT: !176 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.0607594108ccc03b", scope: null, file: !175, line: 32, type: !8, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !182)
 // CHECK:STDOUT: !177 = !DILocalVariable(arg: 1, scope: !176, type: !6)
 // CHECK:STDOUT: !180 = !DILocation(line: 34, column: 5, scope: !176)
 // CHECK:STDOUT: !181 = !DILocation(line: 32, column: 1, scope: !176)
 // CHECK:STDOUT: !182 = !{!177}
-// CHECK:STDOUT: !183 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.858d46a90f9a7ec1", scope: null, file: !175, line: 32, type: !8, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !189)
+// CHECK:STDOUT: !183 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.4594fdd5aff444a0", scope: null, file: !175, line: 32, type: !8, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !189)
 // CHECK:STDOUT: !184 = !DILocalVariable(arg: 1, scope: !183, type: !6)
 // CHECK:STDOUT: !186 = !DILocation(line: 33, column: 5, scope: !183)
 // CHECK:STDOUT: !188 = !DILocation(line: 32, column: 1, scope: !183)
@@ -671,25 +671,25 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: !196 = !DISubroutineType(types: !195)
 // CHECK:STDOUT: !197 = !DILocation(line: 396, column: 3, scope: !191)
 // CHECK:STDOUT: !198 = !{!192}
-// CHECK:STDOUT: !199 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.Optional.Core.69bf692e233ad60b", scope: null, file: !151, line: 34, type: !144, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !206)
+// CHECK:STDOUT: !199 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.Optional.Core.e5e6835201579bbe", scope: null, file: !151, line: 34, type: !144, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !206)
 // CHECK:STDOUT: !200 = !DILocalVariable(arg: 1, scope: !199, type: !20)
 // CHECK:STDOUT: !204 = !DILocation(line: 35, column: 12, scope: !199)
 // CHECK:STDOUT: !205 = !DILocation(line: 35, column: 5, scope: !199)
 // CHECK:STDOUT: !206 = !{!200}
-// CHECK:STDOUT: !207 = distinct !DISubprogram(name: "None", linkageName: "_CNone.Optional.Core.69bf692e233ad60b", scope: null, file: !151, line: 31, type: !45, spFlags: DISPFlagDefinition, unit: !87)
+// CHECK:STDOUT: !207 = distinct !DISubprogram(name: "None", linkageName: "_CNone.Optional.Core.e5e6835201579bbe", scope: null, file: !151, line: 31, type: !45, spFlags: DISPFlagDefinition, unit: !87)
 // CHECK:STDOUT: !210 = !DILocation(line: 32, column: 12, scope: !207)
 // CHECK:STDOUT: !211 = !DILocation(line: 32, column: 5, scope: !207)
-// CHECK:STDOUT: !212 = distinct !DISubprogram(name: "Has", linkageName: "_CHas.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9", scope: null, file: !151, line: 164, type: !104, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !219)
+// CHECK:STDOUT: !212 = distinct !DISubprogram(name: "Has", linkageName: "_CHas.e84c9080b8e55e9f:OptionalStorage.c656064457a306c5.Core.f9b27ffdc70382a9", scope: null, file: !151, line: 164, type: !104, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !219)
 // CHECK:STDOUT: !213 = !DILocalVariable(arg: 1, scope: !212, type: !6)
 // CHECK:STDOUT: !217 = !DILocation(line: 165, column: 12, scope: !212)
 // CHECK:STDOUT: !218 = !DILocation(line: 165, column: 5, scope: !212)
 // CHECK:STDOUT: !219 = !{!213}
-// CHECK:STDOUT: !220 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9", scope: null, file: !151, line: 167, type: !100, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !227)
+// CHECK:STDOUT: !220 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.e84c9080b8e55e9f:OptionalStorage.c656064457a306c5.Core.f9b27ffdc70382a9", scope: null, file: !151, line: 167, type: !100, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !227)
 // CHECK:STDOUT: !221 = !DILocalVariable(arg: 1, scope: !220, type: !6)
 // CHECK:STDOUT: !225 = !DILocation(line: 168, column: 12, scope: !220)
 // CHECK:STDOUT: !226 = !DILocation(line: 168, column: 5, scope: !220)
 // CHECK:STDOUT: !227 = !{!221}
-// CHECK:STDOUT: !228 = distinct !DISubprogram(name: "Op", linkageName: "_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.f9b27ffdc70382a9", scope: null, file: !151, line: 352, type: !8, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !238)
+// CHECK:STDOUT: !228 = distinct !DISubprogram(name: "Op", linkageName: "_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.f9b27ffdc70382a9", scope: null, file: !151, line: 352, type: !8, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !238)
 // CHECK:STDOUT: !229 = !DILocalVariable(arg: 1, scope: !228, type: !6)
 // CHECK:STDOUT: !231 = !DILocation(line: 353, column: 9, scope: !228)
 // CHECK:STDOUT: !232 = !DILocation(line: 353, column: 8, scope: !228)
@@ -698,32 +698,32 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: !236 = !DILocation(line: 353, column: 5, scope: !228)
 // CHECK:STDOUT: !237 = !DILocation(line: 352, column: 3, scope: !228)
 // CHECK:STDOUT: !238 = !{!229}
-// CHECK:STDOUT: !239 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.fe6501836d743dca.Core:Int.9452f4c51951679b.Core:AddAssignWith.8205c6f102d77a32.Core.3072ed6f823fda29", scope: null, file: !190, line: 331, type: !196, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !246)
+// CHECK:STDOUT: !239 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.fe6501836d743dca.Core:Int.9452f4c51951679b.Core:AddAssignWith.8205c6f102d77a32.Core.d1293cca31ac6eb4", scope: null, file: !190, line: 331, type: !196, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !246)
 // CHECK:STDOUT: !240 = !DILocalVariable(arg: 1, scope: !239, type: !20)
 // CHECK:STDOUT: !241 = !DILocalVariable(arg: 2, scope: !239, type: !20)
 // CHECK:STDOUT: !243 = !DILocation(line: 331, column: 3, scope: !239)
 // CHECK:STDOUT: !244 = !{!20, !20}
 // CHECK:STDOUT: !245 = !DISubroutineType(types: !244)
 // CHECK:STDOUT: !246 = !{!240, !241}
-// CHECK:STDOUT: !247 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9", scope: null, file: !151, line: 154, type: !144, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !260)
+// CHECK:STDOUT: !247 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.e84c9080b8e55e9f:OptionalStorage.c656064457a306c5.Core.f9b27ffdc70382a9", scope: null, file: !151, line: 154, type: !144, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !260)
 // CHECK:STDOUT: !248 = !DILocalVariable(arg: 1, scope: !247, type: !20)
 // CHECK:STDOUT: !256 = !DILocation(line: 160, column: 5, scope: !247)
 // CHECK:STDOUT: !258 = !DILocation(line: 161, column: 5, scope: !247)
 // CHECK:STDOUT: !259 = !DILocation(line: 162, column: 5, scope: !247)
 // CHECK:STDOUT: !260 = !{!248}
-// CHECK:STDOUT: !261 = distinct !DISubprogram(name: "None", linkageName: "_CNone.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9", scope: null, file: !151, line: 148, type: !45, spFlags: DISPFlagDefinition, unit: !87)
+// CHECK:STDOUT: !261 = distinct !DISubprogram(name: "None", linkageName: "_CNone.e84c9080b8e55e9f:OptionalStorage.c656064457a306c5.Core.f9b27ffdc70382a9", scope: null, file: !151, line: 148, type: !45, spFlags: DISPFlagDefinition, unit: !87)
 // CHECK:STDOUT: !268 = !DILocation(line: 151, column: 5, scope: !261)
 // CHECK:STDOUT: !269 = !DILocation(line: 152, column: 5, scope: !261)
 // CHECK:STDOUT: !270 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.af04cf8cc9d15470", scope: null, file: !175, line: 32, type: !139, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !276)
 // CHECK:STDOUT: !271 = !DILocalVariable(arg: 1, scope: !270, type: !20)
 // CHECK:STDOUT: !275 = !DILocation(line: 32, column: 1, scope: !270)
 // CHECK:STDOUT: !276 = !{!271}
-// CHECK:STDOUT: !277 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.c5d596bc9bfe9392:ImplicitAs.c95da57eee1d2d0f.Core.593387cec97968ea", scope: null, file: !190, line: 64, type: !245, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !285)
+// CHECK:STDOUT: !277 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.119c1493caf6ccef", scope: null, file: !190, line: 64, type: !245, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !285)
 // CHECK:STDOUT: !278 = !DILocalVariable(arg: 1, scope: !277, type: !20)
 // CHECK:STDOUT: !282 = !DILocation(line: 66, column: 17, scope: !277)
 // CHECK:STDOUT: !284 = !DILocation(line: 66, column: 5, scope: !277)
 // CHECK:STDOUT: !285 = !{!278}
-// CHECK:STDOUT: !286 = distinct !DISubprogram(name: "AsInt", linkageName: "_CAsInt.Int.9452f4c51951679b.Core:AnyInt.Core.be1e879c1ad406d8", scope: null, file: !190, line: 59, type: !245, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !293)
+// CHECK:STDOUT: !286 = distinct !DISubprogram(name: "AsInt", linkageName: "_CAsInt.Int.9452f4c51951679b.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8", scope: null, file: !190, line: 59, type: !245, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !293)
 // CHECK:STDOUT: !287 = !DILocalVariable(arg: 1, scope: !286, type: !20)
 // CHECK:STDOUT: !292 = !DILocation(line: 59, column: 28, scope: !286)
 // CHECK:STDOUT: !293 = !{!287}

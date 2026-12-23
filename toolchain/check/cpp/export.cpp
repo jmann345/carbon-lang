@@ -101,6 +101,19 @@ static auto ExportClassToCppInDeclContext(Context& context,
     record_decl->setAccess(clang::AS_public);
   }
 
+  // Clang mangles the name of the class into the names of C++ entities that use
+  // it. If the class is private, another library can have one of the same name.
+  // TODO: making the mangler is expensive, we should cache and reuse it.
+  SemIR::Mangler mangler(context.sem_ir(), context.total_ir_count(),
+                         context.mangle_string_fingerprint());
+  auto fingerprint =
+      mangler.GetFingerprintIfPrivate(class_info.first_decl_id());
+  if (!fingerprint.empty()) {
+    llvm::StringRef tag = fingerprint;
+    record_decl->addAttr(clang::AbiTagAttr::CreateImplicit(
+        context.ast_context(), &tag, /*TagsSize=*/1));
+  }
+
   decl_context->addHiddenDecl(record_decl);
   record_decl->setHasExternalLexicalStorage();
   record_decl->setHasExternalVisibleStorage();
@@ -2593,7 +2606,8 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
   // functions?
   SemIR::Mangler m(context.sem_ir(), context.total_ir_count(),
                    context.mangle_string_fingerprint());
-  std::string mangled_name = m.MangleGlobalVariable(var_storage.pattern_id);
+  std::string mangled_name = m.MangleGlobalVariable(
+      context.constant_values().GetConstantInstId(inst_id));
   var_decl->addAttr(
       clang::AsmLabelAttr::Create(context.ast_context(), mangled_name));
 

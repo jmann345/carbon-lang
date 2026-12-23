@@ -35,7 +35,7 @@ fn Signed(s: str, i: i64) -> char { return s[i]; }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i8 @_CUnsigned.Main(ptr %s, i8 %i) #0 !dbg !23 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %UInt.as.ImplicitAs.impl.Convert.call = call i64 @"_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.f80a701adc0358a9.Core.595de976d5b28b1e"(i8 %i), !dbg !31
+// CHECK:STDOUT:   %UInt.as.ImplicitAs.impl.Convert.call = call i64 @"_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.92b88ff2ed91e6d8.Core.7f8cd27b2a5f5996"(i8 %i), !dbg !31
 // CHECK:STDOUT:   %str.as.IndexWith.impl.At.call.string.load = load { ptr, i64 }, ptr %s, align 8, !dbg !30
 // CHECK:STDOUT:   %str.as.IndexWith.impl.At.call.string.ptr = extractvalue { ptr, i64 } %str.as.IndexWith.impl.At.call.string.load, 0, !dbg !30
 // CHECK:STDOUT:   %str.as.IndexWith.impl.At.call.string.char_ptr = getelementptr inbounds i8, ptr %str.as.IndexWith.impl.At.call.string.ptr, i64 %UInt.as.ImplicitAs.impl.Convert.call, !dbg !30
@@ -54,20 +54,20 @@ fn Signed(s: str, i: i64) -> char { return s[i]; }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @"_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.f80a701adc0358a9.Core.595de976d5b28b1e"(i8 %self) #0 !dbg !48 {
-// CHECK:STDOUT:   %1 = call i64 @"_CConvert.Int.9452f4c51951679b.Core:FromUInt.c921a397f3247309.Core.321eaaefaeecab46"(i8 %self), !dbg !54
+// CHECK:STDOUT: define linkonce_odr i64 @"_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.92b88ff2ed91e6d8.Core.7f8cd27b2a5f5996"(i8 %self) #0 !dbg !48 {
+// CHECK:STDOUT:   %1 = call i64 @"_CConvert.Int.9452f4c51951679b.Core:FromUInt.7ca2a1581c9f7fe7.3fa2aa02d99af68f.Core.09844a12060aeb6f"(i8 %self), !dbg !54
 // CHECK:STDOUT:   ret i64 %1, !dbg !55
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @"_CConvert.Int.9452f4c51951679b.Core:FromUInt.c921a397f3247309.Core.321eaaefaeecab46"(i8 %from) #0 !dbg !57 {
-// CHECK:STDOUT:   %1 = call i8 @"_CAsUInt.UInt.9452f4c51951679b.Core:AnyUInt.Core.ca1ac10d3fc7c1a8"(i8 %from), !dbg !62
+// CHECK:STDOUT: define linkonce_odr i64 @"_CConvert.Int.9452f4c51951679b.Core:FromUInt.7ca2a1581c9f7fe7.3fa2aa02d99af68f.Core.09844a12060aeb6f"(i8 %from) #0 !dbg !57 {
+// CHECK:STDOUT:   %1 = call i8 @"_CAsUInt.UInt.9452f4c51951679b.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8"(i8 %from), !dbg !62
 // CHECK:STDOUT:   %2 = zext i8 %1 to i64, !dbg !65
 // CHECK:STDOUT:   ret i64 %2, !dbg !66
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i8 @"_CAsUInt.UInt.9452f4c51951679b.Core:AnyUInt.Core.ca1ac10d3fc7c1a8"(i8 %self) #0 !dbg !68 {
+// CHECK:STDOUT: define linkonce_odr i8 @"_CAsUInt.UInt.9452f4c51951679b.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8"(i8 %self) #0 !dbg !68 {
 // CHECK:STDOUT:   ret i8 %self, !dbg !74
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -110,12 +110,12 @@ fn Signed(s: str, i: i64) -> char { return s[i]; }
 // CHECK:STDOUT: !45 = !DILocation(line: 19, column: 37, scope: !36)
 // CHECK:STDOUT: !46 = !{!37, !38}
 // CHECK:STDOUT: !47 = !DIFile(filename: "{{.*}}/prelude/types/uint.carbon", directory: "")
-// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.f80a701adc0358a9.Core.595de976d5b28b1e", scope: null, file: !47, line: 88, type: !33, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !56)
+// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.92b88ff2ed91e6d8.Core.7f8cd27b2a5f5996", scope: null, file: !47, line: 88, type: !33, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !56)
 // CHECK:STDOUT: !49 = !DILocalVariable(arg: 1, scope: !48, type: !7)
 // CHECK:STDOUT: !54 = !DILocation(line: 89, column: 12, scope: !48)
 // CHECK:STDOUT: !55 = !DILocation(line: 89, column: 5, scope: !48)
 // CHECK:STDOUT: !56 = !{!49}
-// CHECK:STDOUT: !57 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Int.9452f4c51951679b.Core:FromUInt.c921a397f3247309.Core.321eaaefaeecab46", scope: null, file: !47, line: 80, type: !33, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !67)
+// CHECK:STDOUT: !57 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Int.9452f4c51951679b.Core:FromUInt.7ca2a1581c9f7fe7.3fa2aa02d99af68f.Core.09844a12060aeb6f", scope: null, file: !47, line: 80, type: !33, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !67)
 // CHECK:STDOUT: !58 = !DILocalVariable(arg: 1, scope: !57, type: !7)
 // CHECK:STDOUT: !62 = !DILocation(line: 82, column: 17, scope: !57)
 // CHECK:STDOUT: !63 = !{!7, !7}
@@ -123,7 +123,7 @@ fn Signed(s: str, i: i64) -> char { return s[i]; }
 // CHECK:STDOUT: !65 = !DILocation(line: 82, column: 12, scope: !57)
 // CHECK:STDOUT: !66 = !DILocation(line: 82, column: 5, scope: !57)
 // CHECK:STDOUT: !67 = !{!58}
-// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "AsUInt", linkageName: "_CAsUInt.UInt.9452f4c51951679b.Core:AnyUInt.Core.ca1ac10d3fc7c1a8", scope: null, file: !47, line: 60, type: !64, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !75)
+// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "AsUInt", linkageName: "_CAsUInt.UInt.9452f4c51951679b.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8", scope: null, file: !47, line: 60, type: !64, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !75)
 // CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !7)
 // CHECK:STDOUT: !74 = !DILocation(line: 60, column: 29, scope: !68)
 // CHECK:STDOUT: !75 = !{!69}

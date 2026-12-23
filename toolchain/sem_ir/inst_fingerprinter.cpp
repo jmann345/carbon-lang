@@ -396,6 +396,8 @@ struct Worklist {
     }
 
     // For non-package scopes, add the name and parent scope.
+    // TODO: The scope of a class, interface, constraint or impl has no name, so
+    // this doesn't tell two of them apart that have the same parent.
     const auto& scope = sem_ir->name_scopes().Get(name_scope_id);
     Add(scope.name_id());
     if (scope.parent_scope_id().has_value()) {
@@ -410,17 +412,13 @@ struct Worklist {
       // function-local entity, we should still identify it uniquely somehow.
       AddInvalid();
     }
+    AddLibraryIfPrivate(scope.inst_id());
   }
 
-  template <typename EntityT = EntityWithParamsBase>
-  auto AddEntity(const std::type_identity_t<EntityT>& entity) -> void {
+  auto AddEntity(const EntityWithParamsBase& entity) -> void {
     Add(entity.name_id);
     Add(entity.parent_scope_id);
-
-    if (sem_ir->name_scopes().IsPrivateWithinNamespace(
-            entity.name_id, entity.parent_scope_id)) {
-      AddLibrary(sem_ir);
-    }
+    AddLibraryIfPrivate(entity.first_decl_id());
   }
 
   auto Add(FunctionId function_id) -> void {
@@ -537,8 +535,10 @@ struct Worklist {
   }
 
   auto Add(AssociatedConstantId assoc_const_id) -> void {
-    AddEntity<AssociatedConstant>(
-        sem_ir->associated_constants().Get(assoc_const_id));
+    const auto& assoc_const =
+        sem_ir->associated_constants().Get(assoc_const_id);
+    Add(assoc_const.name_id);
+    Add(assoc_const.parent_scope_id);
   }
 
   auto Add(ImplId impl_id) -> void {
@@ -662,6 +662,20 @@ struct Worklist {
     // Add a marker to prevent collisions with scope names.
     AddString("<library>");
     Add(file->library_id());
+  }
+
+  // Adds the library of the entity that `decl_id` declares if the entity is a
+  // private namespace member, because other libraries can have an entity of the
+  // same name. Asks the file that declares it, so that every file that reaches
+  // the entity computes the same fingerprint.
+  auto AddLibraryIfPrivate(InstId decl_id) -> void {
+    auto [file, canonical_id] = GetCanonicalFileAndInstId(sem_ir, decl_id);
+    auto [name_id, parent_scope_id] =
+        file->name_scopes().GetDeclNameAndParent(canonical_id);
+    if (file->name_scopes().IsPrivateWithinNamespace(name_id,
+                                                     parent_scope_id)) {
+      AddLibrary(file);
+    }
   }
 
   auto Add(ImportIRId ir_id) -> void {
@@ -845,6 +859,14 @@ struct Worklist {
       // value is not a part of the identity of the instruction.
       if (auto impl_witness_table = inst.TryAs<SemIR::ImplWitnessTable>()) {
         Add(impl_witness_table->impl_id);
+      } else if (inst.Is<SemIR::VarStorage>()) {
+        // Use the pattern in the file that declares the variable, which knows
+        // whether its name is private.
+        auto [file, canonical_id] =
+            GetCanonicalFileAndInstId(next_sem_ir, next_inst_id);
+        AddInFile(
+            file,
+            file->insts().GetAs<SemIR::VarStorage>(canonical_id).pattern_id);
       } else {
         AddWithKind(inst.arg0_and_kind());
         AddWithKind(inst.arg1_and_kind());

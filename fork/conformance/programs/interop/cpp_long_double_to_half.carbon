@@ -12,7 +12,8 @@
 // A `_Float16` near 2049 holds only even numbers, and a conversion rounds to the
 // nearest one: 2049 is halfway and goes to 2048, whose last bit is 0, and a
 // little more than 2049 goes to 2050. The function of the runtime library goes
-// through `float`, which loses the little more.
+// through `float`, which loses the little more. Where `long double` has 64 bits,
+// as on arm64 macOS, it can't hold the little more, and 2048 is right.
 
 import Core library "io";
 import Cpp inline '''c++

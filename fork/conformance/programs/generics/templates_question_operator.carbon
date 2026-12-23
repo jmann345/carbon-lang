@@ -10,7 +10,7 @@
 //   1
 //   -1
 //
-// `Half(x)?` gives the value of the optional, or returns an empty one from the
+// `Even(x)?` gives the value of the optional, or returns an empty one from the
 // function, in a template as in other code.
 
 import Core library "io";

@@ -25,6 +25,7 @@
 #include "clang/Lex/PreprocessorOptions.h"
 #include "clang/Parse/Parser.h"
 #include "clang/Sema/ExternalSemaSource.h"
+#include "clang/Sema/Lookup.h"
 #include "clang/Sema/MultiplexExternalSemaSource.h"
 #include "clang/Sema/Sema.h"
 #include "common/check.h"
@@ -177,6 +178,13 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   // declaration order: the one name-lookup result that is a list.
   using NamedDeclList = llvm::SmallVector<clang::NamedDecl*, 4>;
 
+  // Exports what `decl_context` has under `decl_name` in Carbon, and adds the
+  // declarations to it. Returns false if there are none, and sets `is_declared`
+  // if Carbon has something under the name.
+  auto ExportDeclsForName(clang::DeclContext* decl_context,
+                          clang::DeclarationName decl_name, bool& is_declared)
+      -> bool;
+
   // Map a Carbon entity to a Clang NamedDecl. Returns null if the entity cannot
   // currently be represented in C++. A Carbon `overload fn` set maps to the
   // list of its exportable members' declarations.
@@ -240,6 +248,10 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
   auto target_inst_id = lookup.scope_result.target_inst_id();
   auto target_const_id = SemIR::GetConstantValueInSpecific(
       context_->sem_ir(), lookup.specific_id, target_inst_id);
+  if (!target_const_id.is_constant()) {
+    // TODO: Support a class-scope `let`.
+    return nullptr;
+  }
   auto target_inst = context_->constant_values().GetInst(target_const_id);
 
   if (target_inst.type_id() == SemIR::TypeType::TypeId) {
@@ -425,6 +437,46 @@ static auto ForgetNegativeLookup(clang::DeclContext* primary_context,
   }
 }
 
+// Returns whether C++ finds a member in the base classes of a Carbon class.
+static auto HasMemberInCppBase(Context& context,
+                               const clang::CXXRecordDecl* record_decl,
+                               clang::DeclarationName decl_name) -> bool {
+  // The name can be looked up while the class is still being completed.
+  if (!record_decl->hasDefinition() || record_decl->getNumBases() == 0) {
+    return false;
+  }
+  // A Carbon class has at most one base class.
+  auto* base = record_decl->bases_begin()->getType()->getAsCXXRecordDecl();
+  clang::LookupResult lookup(context.clang_sema(), decl_name,
+                             clang::SourceLocation(),
+                             clang::Sema::LookupMemberName);
+  lookup.suppressDiagnostics();
+  return context.clang_sema().LookupQualifiedName(lookup, base);
+}
+
+// Makes a deleted static member function that takes any arguments, so that a
+// use of the name, with or without an object, is an error that has the reason.
+static auto MakeDeletedMember(Context& context,
+                              clang::CXXRecordDecl* record_decl,
+                              clang::DeclarationName decl_name,
+                              llvm::StringRef reason) -> clang::CXXMethodDecl* {
+  auto& ast_context = context.ast_context();
+  auto loc = record_decl->getLocation();
+  clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
+  ext_proto_info.Variadic = true;
+  auto type =
+      ast_context.getFunctionType(ast_context.VoidTy, {}, ext_proto_info);
+  auto* method_decl = clang::CXXMethodDecl::Create(
+      ast_context, record_decl, loc, {decl_name, loc}, type,
+      ast_context.getTrivialTypeSourceInfo(type, loc), clang::SC_Static,
+      /*UsesFPIntrin=*/false, /*isInline=*/true,
+      clang::ConstexprSpecKind::Unspecified, loc);
+  method_decl->setAccess(clang::AS_public);
+  method_decl->setDeletedAsWritten(
+      true, ast_context.getPredefinedStringLiteralFromCache(reason));
+  return method_decl;
+}
+
 auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     const clang::DeclContext* const_decl_context,
     clang::DeclarationName decl_name, const clang::DeclContext* /*OriginalDC*/)
@@ -436,6 +488,30 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   // TODO: Fix clang to pass in a mutable DeclContext.
   auto* decl_context = const_cast<clang::DeclContext*>(const_decl_context);
 
+  bool is_declared = false;
+  if (ExportDeclsForName(decl_context, decl_name, is_declared)) {
+    return true;
+  }
+
+  // C++ goes on to the base classes now. If the class declares the name for
+  // something that C++ cannot have, a member of a base class is not what Carbon
+  // finds, so hide it.
+  auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
+  if (!is_declared || !record_decl || !decl_name.isIdentifier() ||
+      !HasMemberInCppBase(*context_, record_decl, decl_name)) {
+    return false;
+  }
+  SetExternalVisibleDeclsForName(
+      decl_context, decl_name,
+      {MakeDeletedMember(*context_, record_decl, decl_name,
+                         "the Carbon class declares this name for something "
+                         "that is not supported in C++")});
+  return true;
+}
+
+auto CarbonExternalASTSource::ExportDeclsForName(
+    clang::DeclContext* decl_context, clang::DeclarationName decl_name,
+    bool& is_declared) -> bool {
   auto clang_decl = GetCarbonOwnedDeclAsLookupContext(decl_context);
   if (!clang_decl) {
     return false;
@@ -577,6 +653,7 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     ForgetNegativeLookup(primary_context, decl_name);
     return false;
   }
+  is_declared = true;
 
   // Map the found Carbon entity to a Clang NamedDecl.
   CARBON_KIND_SWITCH(MapInstIdToClangDeclOrType(result, decl_context,

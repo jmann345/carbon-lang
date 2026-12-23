@@ -789,3 +789,24 @@ deliberations are archived in git history at commit `cb7821735`.
     provisional. Its code puts the objects on the stack of `__global_init` and
     copies the object of a `let` byte by byte.
 -   Prune when upstream specifies either: adopt it.
+
+### F-054: A name that C++ cannot have hides the member of a base class (2026-12-23)
+
+-   Shipping default: a Carbon class can declare a name for something that is
+    not exported to C++, such as an alias of a generic interface or of its
+    function, a `let`, or a method with the name of the class. If C++ would then
+    find a member of a base class under the name, be it a Carbon or a C++ class,
+    the class has a deleted member function there. A use of the name is an error
+    that says why. Before, C++ silently used the member of the base class, where
+    Carbon uses what the class declares.
+-   This is C++'s own rule, that a declaration in a class hides the members of
+    its base classes. So a private or protected name hides them too, as a
+    private method does, although Carbon code outside of the class goes on to
+    the base class.
+-   Without such a member in a base class, the name stays unknown
+    (`no member named`). A lookup that is not a use, for example to detect a
+    member, reports nothing new. `d.Base::Get()` still names the member of the
+    base class.
+-   Operators are not names of members in Carbon. They follow F-035.
+-   Upstream at `9a5a45307` has the same defect, by its code. Prune when it
+    exports these names, or hides the members of the base class itself.

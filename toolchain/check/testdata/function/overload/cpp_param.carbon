@@ -203,6 +203,14 @@ import Cpp;
 
 class D {
   var n: i32;
+  // CHECK:STDERR:        ╭─┤ fail_export_for_sum_type.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   fn Fail(self) -> Core.Result(i32, i32);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: exporting `Core.Result(i32, i32)` to C++ requires
+  // CHECK:STDERR:        ·      ┃        `#include <carbon/expected.h>` in the C++ code
+  // CHECK:STDERR:        ·      ┃        [CppExportResultNeedsExpectedHeader]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn Fail(self) -> Core.Result(i32, i32);
 }
 

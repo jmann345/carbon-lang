@@ -489,7 +489,14 @@ cc_library(
     ]) + [
         # TODO: Remove this once we are building sanitizer runtime libraries.
         "-fno-sanitize=all",
-    ],
+        # `toolchain/driver/clang_runtimes.cpp` has the reason for the two
+        # `COMPILER_RT_HAS` macros. Keep the places that define them in sync:
+        # that file, `toolchain/install/bazel/install.BUILD`, and this one.
+        "-DCOMPILER_RT_HAS_BFLOAT16",
+    ] + select({
+        ":is_macos_x86_64": [],
+        "//conditions:default": ["-DCOMPILER_RT_HAS_FLOAT16"],
+    }),
     hdrs_check = "strict",
     target_compatible_with = select({
         ":is_runtimes_build": [],

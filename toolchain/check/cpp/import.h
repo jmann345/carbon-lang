@@ -24,6 +24,7 @@ class ASTContext;
 class CompilerInvocation;
 class CXXRecordDecl;
 class IdentifierInfo;
+class LookupResult;
 class VarDecl;
 }  // namespace clang
 
@@ -147,6 +148,12 @@ auto ImportCppOverloadSet(
 auto ImportNameFromCpp(Context& context, SemIR::LocId loc_id,
                        SemIR::NameScopeId scope_id, SemIR::NameId name_id)
     -> SemIR::ScopeLookupResult;
+
+// Performs a qualified name lookup of the identifier in the given scope.
+// Returns the lookup result if lookup was successful.
+auto ClangLookupName(Context& context, SemIR::NameScopeId scope_id,
+                     clang::IdentifierInfo* identifier_name)
+    -> std::optional<clang::LookupResult>;
 
 // Given a Carbon class declaration that was imported from some kind of C++
 // declaration, such as a class or enum, attempt to import a corresponding class

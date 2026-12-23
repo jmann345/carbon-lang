@@ -724,8 +724,11 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_CSome.e84c9080b8e55e9f:OptionalStorage.c656064457a306c5.Core.6ab355e2610ead24"(ptr sret({ {}, i1 }) %return, ptr %self) #0 !dbg !444 {
+// CHECK:STDOUT:   %assign.temp = alloca {}, align 1, !dbg !453
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !453
-// CHECK:STDOUT:   call void @"_COp.Copyable.Main:Copy.Core"(ptr %value, ptr %self), !dbg !454
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %assign.temp), !dbg !453
+// CHECK:STDOUT:   call void @"_COp.Copyable.Main:Copy.Core"(ptr %assign.temp, ptr %self), !dbg !454
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %value, ptr align 1 %assign.temp, i64 0, i1 false), !dbg !453
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !455
 // CHECK:STDOUT:   store i8 1, ptr %has_value, align 1, !dbg !455
 // CHECK:STDOUT:   ret void, !dbg !456
@@ -738,7 +741,14 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT:   ret void, !dbg !466
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
+// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!404}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}

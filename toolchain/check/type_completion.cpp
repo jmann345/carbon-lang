@@ -920,9 +920,11 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId /*type_id*/,
       class_info.GetObjectRepr(context_->sem_ir(), inst.specific_id);
   // TODO: Support customized value representations for classes.
   // TODO: Pick a better value representation when possible.
+  auto layout = GetNestedInfo(object_repr_type_id).object_layout;
+  AddImportedCppRecordLayout(*context_, class_info, layout);
   return {.value_repr = MakePointerValueRepr(object_repr_type_id,
                                              SemIR::ValueRepr::ObjectAggregate),
-          .object_layout = GetNestedInfo(object_repr_type_id).object_layout,
+          .object_layout = layout,
           .abstract_class_id = abstract_class_id};
 }
 

@@ -476,8 +476,8 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   }
 
   // C++ goes on to the base classes and to the enclosing scopes now. If the
-  // class declares the name for something that C++ cannot have, nothing there is
-  // what Carbon finds, so hide it, as every declaration in a C++ class does.
+  // class declares the name for something that C++ cannot have, nothing there
+  // is what Carbon finds, so hide it, as every declaration in a C++ class does.
   auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
   if (!is_declared || !record_decl || !decl_name.isIdentifier()) {
     return false;

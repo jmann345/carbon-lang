@@ -368,16 +368,11 @@ library "[[@TEST_NAME]]";
 
 class D(template N: i32) {
   var a: i32;
-  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_literal.carbon:[[@LINE+16]]:16
+  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_literal.carbon:[[@LINE+11]]:16
   // CHECK:STDERR: ->     │   var k: i32 = N + 1;
   // CHECK:STDERR:        ·                ━━┳━━
-  // CHECK:STDERR:        ·                  ┗━━┫ error: value of type `<bound method>` is not callable
-  // CHECK:STDERR:        ·                     ┃        [CallToNonCallable]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │   var d: D(N) = {.a = 4};
-  // CHECK:STDERR:        ·                 ────┬───
-  // CHECK:STDERR:        ·                     ╰──┤ in monomorphization of `D(M)` here
-  // CHECK:STDERR:        ·                        │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ·                  ┗━━┫ error: semantics TODO: `field initializer is not constant`
+  // CHECK:STDERR:        ·                     ┃        [SemanticsTodo]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   return Make(M);
   // CHECK:STDERR:        ·          ──┬─
@@ -401,16 +396,11 @@ library "[[@TEST_NAME]]";
 
 class D(template N: i32) {
   var a: i32;
-  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_value.carbon:[[@LINE+16]]:16
+  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_value.carbon:[[@LINE+11]]:16
   // CHECK:STDERR: ->     │   var k: i32 = N + 1;
   // CHECK:STDERR:        ·                ━━┳━━
-  // CHECK:STDERR:        ·                  ┗━━┫ error: value of type `<bound method>` is not callable
-  // CHECK:STDERR:        ·                     ┃        [CallToNonCallable]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │   let d: D(N) = {.a = 4};
-  // CHECK:STDERR:        ·                 ────┬───
-  // CHECK:STDERR:        ·                     ╰──┤ in monomorphization of `D(M)` here
-  // CHECK:STDERR:        ·                        │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ·                  ┗━━┫ error: semantics TODO: `field initializer is not constant`
+  // CHECK:STDERR:        ·                     ┃        [SemanticsTodo]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   return Make(M);
   // CHECK:STDERR:        ·          ──┬─
@@ -434,16 +424,11 @@ library "[[@TEST_NAME]]";
 
 class D(template N: i32) {
   var a: i32;
-  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_runtime_literal.carbon:[[@LINE+16]]:16
+  // CHECK:STDERR:        ╭─┤ fail_checked_generic_calls_template_with_class_template_runtime_literal.carbon:[[@LINE+11]]:16
   // CHECK:STDERR: ->     │   var k: i32 = N + 1;
   // CHECK:STDERR:        ·                ━━┳━━
-  // CHECK:STDERR:        ·                  ┗━━┫ error: value of type `<bound method>` is not callable
-  // CHECK:STDERR:        ·                     ┃        [CallToNonCallable]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │   var d: D(N) = {.a = x};
-  // CHECK:STDERR:        ·                 ────┬───
-  // CHECK:STDERR:        ·                     ╰──┤ in monomorphization of `D(M)` here
-  // CHECK:STDERR:        ·                        │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ·                  ┗━━┫ error: semantics TODO: `field initializer is not constant`
+  // CHECK:STDERR:        ·                     ┃        [SemanticsTodo]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   return Make(M, x);
   // CHECK:STDERR:        ·          ──┬─

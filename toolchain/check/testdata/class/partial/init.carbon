@@ -109,6 +109,50 @@ fn CompleteTuple[T: type](p: T*) -> AdapterOfTuple(T) {
   return MakeTuple(p) as (partial AdapterOfTuple(T));
 }
 
+// --- adapter_as_base_class.carbon
+
+library "[[@TEST_NAME]]";
+
+base class Base {
+  virtual fn F(unused self) {}
+  fn Make() -> partial Self { return {}; }
+}
+base class Adapter {
+  adapt Base;
+  fn Make() -> partial Self { return Base.Make() as (partial Self); }
+}
+abstract class AbstractAdapter {
+  adapt Base;
+  fn Make() -> partial Self { return Base.Make() as (partial Self); }
+}
+
+base class OnBase {
+  extend base: Base;
+  // The object in `.base` gets the vtable pointer when that of `OnBase` is
+  // complete.
+  //@dump-sem-ir-begin
+  fn MakeOnBase() -> partial Self { return {.base = Base.Make()}; }
+  //@dump-sem-ir-end
+}
+
+base class OnAdapter {
+  extend base: Adapter;
+  // No other class stores the vtable pointer of `Base`, so it is stored here,
+  // even in a `partial` object.
+  //@dump-sem-ir-begin
+  fn MakeOnAdapter() -> partial Self { return {.base = Adapter.Make()}; }
+  //@dump-sem-ir-end
+}
+
+base class OnAbstractAdapter {
+  extend base: AbstractAdapter;
+  //@dump-sem-ir-begin
+  fn MakeOnAbstractAdapter() -> partial Self {
+    return {.base = AbstractAdapter.Make()};
+  }
+  //@dump-sem-ir-end
+}
+
 // --- complete_known_class.carbon
 
 library "[[@TEST_NAME]]";
@@ -208,6 +252,51 @@ fn AsField[T: Maker & Core.Destroy](unused p: T*) -> Holder(T) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return {.a = T.(Maker.Make)() as (partial Adapter(T))};
+}
+
+// --- fail_todo_unknown_adapter_as_base_class.carbon
+
+library "[[@TEST_NAME]]";
+
+interface Maker {
+  fn Make() -> Self;
+}
+base class Adapter(T: Core.Destroy) {
+  adapt T;
+}
+abstract class AbstractAdapter(T: Core.Destroy) {
+  adapt T;
+}
+
+base class OnAdapter(T: Maker & Core.Destroy) {
+  extend base: Adapter(T);
+  fn New() -> partial Self {
+    // CHECK:STDERR:        ╭─┤ fail_todo_unknown_adapter_as_base_class.carbon:[[@LINE+9]]:12
+    // CHECK:STDERR: ->     │     return {.base = T.(Maker.Make)() as (partial Adapter(T))};
+    // CHECK:STDERR:        ·            ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // CHECK:STDERR:        ·            ┗━━┫ error: cannot implicitly convert expression of type
+    // CHECK:STDERR:        ·               ┃        `partial Adapter(T as Core.Destroy)` to
+    // CHECK:STDERR:        ·               ┃        `Adapter(T as Core.Destroy)`
+    // CHECK:STDERR:        ·               ┃        [ConversionFailure]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    return {.base = T.(Maker.Make)() as (partial Adapter(T))};
+  }
+}
+
+base class OnAbstractAdapter(T: Maker & Core.Destroy) {
+  extend base: AbstractAdapter(T);
+  fn New() -> partial Self {
+    // CHECK:STDERR:        ╭─┤ fail_todo_unknown_adapter_as_base_class.carbon:[[@LINE+8]]:12
+    // CHECK:STDERR: ->     │     return {.base = T.(Maker.Make)() as (partial AbstractAdapter(T))};
+    // CHECK:STDERR:        ·            ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // CHECK:STDERR:        ·            ┗━━┫ error: semantics TODO:
+    // CHECK:STDERR:        ·               ┃        ``abstract` adapter of an unknown type as base class`
+    // CHECK:STDERR:        ·               ┃        [SemanticsTodo]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    return {.base = T.(Maker.Make)() as (partial AbstractAdapter(T))};
+  }
 }
 
 // --- fail_complete_abstract.carbon
@@ -531,6 +620,183 @@ fn F() {
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc37_3.1(%self.param: ref %.edf) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc37_3.2(%self.param: ref %AdapterOfPartial) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- adapter_as_base_class.carbon = $adapter_as_base_class
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Base: type = class_type @Base [concrete]
+// CHECK:STDOUT:   %Base.F.type: type = fn_type @Base.F [concrete]
+// CHECK:STDOUT:   %Base.F: %Base.F.type = struct_value () [concrete]
+// CHECK:STDOUT:   %.edf: type = partial_type %Base [concrete]
+// CHECK:STDOUT:   %Base.Make.type: type = fn_type @Base.Make [concrete]
+// CHECK:STDOUT:   %Base.Make: %Base.Make.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.454: type = ptr_type <vtable> [concrete]
+// CHECK:STDOUT:   %Adapter: type = class_type @Adapter [concrete]
+// CHECK:STDOUT:   %.4e9: type = partial_type %Adapter [concrete]
+// CHECK:STDOUT:   %Adapter.Make.type: type = fn_type @Adapter.Make [concrete]
+// CHECK:STDOUT:   %Adapter.Make: %Adapter.Make.type = struct_value () [concrete]
+// CHECK:STDOUT:   %AbstractAdapter: type = class_type @AbstractAdapter [concrete]
+// CHECK:STDOUT:   %.302: type = partial_type %AbstractAdapter [concrete]
+// CHECK:STDOUT:   %AbstractAdapter.Make.type: type = fn_type @AbstractAdapter.Make [concrete]
+// CHECK:STDOUT:   %AbstractAdapter.Make: %AbstractAdapter.Make.type = struct_value () [concrete]
+// CHECK:STDOUT:   %OnBase: type = class_type @OnBase [concrete]
+// CHECK:STDOUT:   %.ed7: type = partial_type %OnBase [concrete]
+// CHECK:STDOUT:   %.7b2: Core.Form = init_form %.ed7 [concrete]
+// CHECK:STDOUT:   %pattern_type.d69: type = pattern_type %.ed7 [concrete]
+// CHECK:STDOUT:   %return.param_patt.a48: %pattern_type.d69 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.fc9: %pattern_type.d69 = return_slot_pattern %return.param_patt.a48, %.ed7 [concrete]
+// CHECK:STDOUT:   %OnBase.MakeOnBase.type: type = fn_type @OnBase.MakeOnBase [concrete]
+// CHECK:STDOUT:   %OnBase.MakeOnBase: %OnBase.MakeOnBase.type = struct_value () [concrete]
+// CHECK:STDOUT:   %struct_type.base.343: type = struct_type {.base: %.edf} [concrete]
+// CHECK:STDOUT:   %OnAdapter: type = class_type @OnAdapter [concrete]
+// CHECK:STDOUT:   %.70c: type = partial_type %OnAdapter [concrete]
+// CHECK:STDOUT:   %.7f3: Core.Form = init_form %.70c [concrete]
+// CHECK:STDOUT:   %pattern_type.8f5: type = pattern_type %.70c [concrete]
+// CHECK:STDOUT:   %return.param_patt.fd2: %pattern_type.8f5 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.eda: %pattern_type.8f5 = return_slot_pattern %return.param_patt.fd2, %.70c [concrete]
+// CHECK:STDOUT:   %OnAdapter.MakeOnAdapter.type: type = fn_type @OnAdapter.MakeOnAdapter [concrete]
+// CHECK:STDOUT:   %OnAdapter.MakeOnAdapter: %OnAdapter.MakeOnAdapter.type = struct_value () [concrete]
+// CHECK:STDOUT:   %struct_type.base.978: type = struct_type {.base: %.4e9} [concrete]
+// CHECK:STDOUT:   %Base.vtable_ptr: ref %ptr.454 = vtable_ptr @Base.vtable [concrete]
+// CHECK:STDOUT:   %OnAbstractAdapter: type = class_type @OnAbstractAdapter [concrete]
+// CHECK:STDOUT:   %.519: type = partial_type %OnAbstractAdapter [concrete]
+// CHECK:STDOUT:   %.ae3: Core.Form = init_form %.519 [concrete]
+// CHECK:STDOUT:   %pattern_type.96e: type = pattern_type %.519 [concrete]
+// CHECK:STDOUT:   %return.param_patt.bfb: %pattern_type.96e = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.a1d: %pattern_type.96e = return_slot_pattern %return.param_patt.bfb, %.519 [concrete]
+// CHECK:STDOUT:   %OnAbstractAdapter.MakeOnAbstractAdapter.type: type = fn_type @OnAbstractAdapter.MakeOnAbstractAdapter [concrete]
+// CHECK:STDOUT:   %OnAbstractAdapter.MakeOnAbstractAdapter: %OnAbstractAdapter.MakeOnAbstractAdapter.type = struct_value () [concrete]
+// CHECK:STDOUT:   %struct_type.base.54c: type = struct_type {.base: %.302} [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: class @OnBase {
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %OnBase.MakeOnBase.decl: %OnBase.MakeOnBase.type = fn_decl @OnBase.MakeOnBase [concrete = constants.%OnBase.MakeOnBase] {
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.d69 = out_param_pattern [concrete = constants.%return.param_patt.a48]
+// CHECK:STDOUT:     %return.patt: %pattern_type.d69 = return_slot_pattern %return.param_patt, %.loc22_22.1 [concrete = constants.%return.patt.fc9]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %Self.ref: type = name_ref Self, constants.%OnBase [concrete = constants.%OnBase]
+// CHECK:STDOUT:     %.loc22_22.1: type = partial_type %Self.ref [concrete = constants.%.ed7]
+// CHECK:STDOUT:     %.loc22_22.2: Core.Form = init_form %.loc22_22.1 [concrete = constants.%.7b2]
+// CHECK:STDOUT:     %return.param: ref %.ed7 = out_param call_param0
+// CHECK:STDOUT:     %return: ref %.ed7 = return_slot %return.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   complete_type_witness = %complete_type
+// CHECK:STDOUT:   vtable_decl = %vtable_decl
+// CHECK:STDOUT:
+// CHECK:STDOUT: !members:
+// CHECK:STDOUT:   .Self = constants.%OnBase
+// CHECK:STDOUT:   .Base = <poisoned>
+// CHECK:STDOUT:   .base = %.loc18
+// CHECK:STDOUT:   .MakeOnBase = %OnBase.MakeOnBase.decl
+// CHECK:STDOUT:   extend %Base.ref
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: class @OnAdapter {
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %OnAdapter.MakeOnAdapter.decl: %OnAdapter.MakeOnAdapter.type = fn_decl @OnAdapter.MakeOnAdapter [concrete = constants.%OnAdapter.MakeOnAdapter] {
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.8f5 = out_param_pattern [concrete = constants.%return.param_patt.fd2]
+// CHECK:STDOUT:     %return.patt: %pattern_type.8f5 = return_slot_pattern %return.param_patt, %.loc31_25.1 [concrete = constants.%return.patt.eda]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %Self.ref: type = name_ref Self, constants.%OnAdapter [concrete = constants.%OnAdapter]
+// CHECK:STDOUT:     %.loc31_25.1: type = partial_type %Self.ref [concrete = constants.%.70c]
+// CHECK:STDOUT:     %.loc31_25.2: Core.Form = init_form %.loc31_25.1 [concrete = constants.%.7f3]
+// CHECK:STDOUT:     %return.param: ref %.70c = out_param call_param0
+// CHECK:STDOUT:     %return: ref %.70c = return_slot %return.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   complete_type_witness = %complete_type
+// CHECK:STDOUT:
+// CHECK:STDOUT: !members:
+// CHECK:STDOUT:   .Self = constants.%OnAdapter
+// CHECK:STDOUT:   .Adapter = <poisoned>
+// CHECK:STDOUT:   .base = %.loc27
+// CHECK:STDOUT:   .MakeOnAdapter = %OnAdapter.MakeOnAdapter.decl
+// CHECK:STDOUT:   extend %Adapter.ref
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: class @OnAbstractAdapter {
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %OnAbstractAdapter.MakeOnAbstractAdapter.decl: %OnAbstractAdapter.MakeOnAbstractAdapter.type = fn_decl @OnAbstractAdapter.MakeOnAbstractAdapter [concrete = constants.%OnAbstractAdapter.MakeOnAbstractAdapter] {
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.96e = out_param_pattern [concrete = constants.%return.param_patt.bfb]
+// CHECK:STDOUT:     %return.patt: %pattern_type.96e = return_slot_pattern %return.param_patt, %.loc38_33.1 [concrete = constants.%return.patt.a1d]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %Self.ref: type = name_ref Self, constants.%OnAbstractAdapter [concrete = constants.%OnAbstractAdapter]
+// CHECK:STDOUT:     %.loc38_33.1: type = partial_type %Self.ref [concrete = constants.%.519]
+// CHECK:STDOUT:     %.loc38_33.2: Core.Form = init_form %.loc38_33.1 [concrete = constants.%.ae3]
+// CHECK:STDOUT:     %return.param: ref %.519 = out_param call_param0
+// CHECK:STDOUT:     %return: ref %.519 = return_slot %return.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   complete_type_witness = %complete_type
+// CHECK:STDOUT:
+// CHECK:STDOUT: !members:
+// CHECK:STDOUT:   .Self = constants.%OnAbstractAdapter
+// CHECK:STDOUT:   .AbstractAdapter = <poisoned>
+// CHECK:STDOUT:   .base = %.loc36
+// CHECK:STDOUT:   .MakeOnAbstractAdapter = %OnAbstractAdapter.MakeOnAbstractAdapter.decl
+// CHECK:STDOUT:   extend %AbstractAdapter.ref
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   @Base.%Base.F.decl
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: vtable @OnBase.vtable {
+// CHECK:STDOUT:   constants.%Base.F
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @OnBase.MakeOnBase() -> out %return.param: %.ed7 {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %Base.ref: type = name_ref Base, file.%Base.decl [concrete = constants.%Base]
+// CHECK:STDOUT:   %Make.ref: %Base.Make.type = name_ref Make, @Base.%Base.Make.decl [concrete = constants.%Base.Make]
+// CHECK:STDOUT:   %.loc22_64.1: ref %.edf = class_element_access %return.param, element0
+// CHECK:STDOUT:   %Base.Make.call: init %.edf to %.loc22_64.1 = call %Make.ref()
+// CHECK:STDOUT:   %.loc22_64.2: %struct_type.base.343 = struct_literal (%Base.Make.call)
+// CHECK:STDOUT:   %.loc22_64.3: init %Base = as_compatible %Base.Make.call
+// CHECK:STDOUT:   %.loc22_64.4: init %.ed7 to %return.param = class_init (%.loc22_64.3)
+// CHECK:STDOUT:   %.loc22_65: init %.ed7 = converted %.loc22_64.2, %.loc22_64.4
+// CHECK:STDOUT:   return %.loc22_65 to %return.param
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @OnAdapter.MakeOnAdapter() -> out %return.param: %.70c {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %Adapter.ref: type = name_ref Adapter, file.%Adapter.decl [concrete = constants.%Adapter]
+// CHECK:STDOUT:   %Make.ref: %Adapter.Make.type = name_ref Make, @Adapter.%Adapter.Make.decl [concrete = constants.%Adapter.Make]
+// CHECK:STDOUT:   %.loc31_70.1: ref %Adapter = class_element_access %return.param, element0
+// CHECK:STDOUT:   %Adapter.Make.call: init %.4e9 to %.loc31_70.1 = call %Make.ref()
+// CHECK:STDOUT:   %.loc31_70.2: %struct_type.base.978 = struct_literal (%Adapter.Make.call)
+// CHECK:STDOUT:   %Base.vtable_ptr: ref %ptr.454 = vtable_ptr @Base.vtable [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc31_69.1: ref %Base = as_compatible %.loc31_70.1
+// CHECK:STDOUT:   %.loc31_69.2: ref %ptr.454 = class_element_access %.loc31_69.1, element0
+// CHECK:STDOUT:   %.loc31_69.3: init %ptr.454 to %.loc31_69.2 = in_place_init %Base.vtable_ptr [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc31_69.4: init %Base = update_init %Adapter.Make.call, %.loc31_69.3
+// CHECK:STDOUT:   %.loc31_70.3: init %Adapter = as_compatible %.loc31_69.4
+// CHECK:STDOUT:   %.loc31_70.4: init %Adapter = converted %Adapter.Make.call, %.loc31_70.3
+// CHECK:STDOUT:   %.loc31_70.5: init %.70c to %return.param = class_init (%.loc31_70.4)
+// CHECK:STDOUT:   %.loc31_71: init %.70c = converted %.loc31_70.2, %.loc31_70.5
+// CHECK:STDOUT:   return %.loc31_71 to %return.param
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @OnAbstractAdapter.MakeOnAbstractAdapter() -> out %return.param: %.519 {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %AbstractAdapter.ref: type = name_ref AbstractAdapter, file.%AbstractAdapter.decl [concrete = constants.%AbstractAdapter]
+// CHECK:STDOUT:   %Make.ref: %AbstractAdapter.Make.type = name_ref Make, @AbstractAdapter.%AbstractAdapter.Make.decl [concrete = constants.%AbstractAdapter.Make]
+// CHECK:STDOUT:   %.loc39_43.1: ref %.302 = class_element_access %return.param, element0
+// CHECK:STDOUT:   %AbstractAdapter.Make.call: init %.302 to %.loc39_43.1 = call %Make.ref()
+// CHECK:STDOUT:   %.loc39_43.2: %struct_type.base.54c = struct_literal (%AbstractAdapter.Make.call)
+// CHECK:STDOUT:   %Base.vtable_ptr: ref %ptr.454 = vtable_ptr @Base.vtable [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc39_43.3: ref %Base = as_compatible %.loc39_43.1
+// CHECK:STDOUT:   %.loc39_43.4: ref %ptr.454 = class_element_access %.loc39_43.3, element0
+// CHECK:STDOUT:   %.loc39_43.5: init %ptr.454 to %.loc39_43.4 = in_place_init %Base.vtable_ptr [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc39_43.6: init %Base = update_init %AbstractAdapter.Make.call, %.loc39_43.5
+// CHECK:STDOUT:   %.loc39_43.7: init %AbstractAdapter = as_compatible %.loc39_43.6
+// CHECK:STDOUT:   %.loc39_43.8: init %.519 to %return.param = class_init (%.loc39_43.7)
+// CHECK:STDOUT:   %.loc39_44: init %.519 = converted %.loc39_43.2, %.loc39_43.8
+// CHECK:STDOUT:   return %.loc39_44 to %return.param
+// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- complete_known_class.carbon = $complete_known_class
 // CHECK:STDOUT:

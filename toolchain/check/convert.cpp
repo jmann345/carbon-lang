@@ -15,6 +15,7 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/action.h"
 #include "toolchain/check/call.h"
+#include "toolchain/check/class.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/core_identifier.h"
@@ -1412,6 +1413,109 @@ static auto ConvertPartialInitializerToNonPartial(Context& context,
                                      .update_init_id = vptr_init_id});
 }
 
+// Finds the class whose vtable pointer an object of type `partial T` needs to
+// become a complete object of type `T`, which is `type_id`. That is the class
+// at the end of the chain of adapters that starts at `T`: an adapter has the
+// object representation of the type that it adapts.
+//
+// Returns `None` if there is nothing to store, and nullopt if `T` has no
+// complete objects, or if only a specific tells which class that is.
+static auto GetVtableClassOfCompleteObject(Context& context,
+                                           SemIR::TypeId type_id)
+    -> std::optional<SemIR::TypeId> {
+  while (true) {
+    auto [unqual_type_id, quals] =
+        context.types().GetUnqualifiedTypeAndQualifiers(type_id);
+    if (quals.HasAnyOf(SemIR::TypeQualifiers::Partial)) {
+      // An adapter of a `partial` type holds an object that stays partial.
+      return SemIR::TypeId::None;
+    }
+
+    auto class_type =
+        context.types().TryGetAs<SemIR::ClassType>(unqual_type_id);
+    if (!class_type) {
+      // Only a class has a vtable pointer of its own. The elements of a tuple,
+      // a struct or an array are complete objects already.
+      if (context.types().GetConstantId(unqual_type_id).is_concrete() ||
+          context.types()
+              .IsOneOf<SemIR::ArrayType, SemIR::FloatType, SemIR::IntType,
+                       SemIR::PointerType, SemIR::StructType, SemIR::TupleType>(
+                  unqual_type_id)) {
+        return SemIR::TypeId::None;
+      }
+      return std::nullopt;
+    }
+
+    const auto& class_info = context.classes().Get(class_type->class_id);
+    if (class_info.inheritance_kind == SemIR::Class::Abstract) {
+      return std::nullopt;
+    }
+    if (class_info.scope_id.has_value() &&
+        context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
+      // The constructor of a C++ class has set each vtable pointer of the
+      // object.
+      return SemIR::TypeId::None;
+    }
+    auto adapted_type_id = context.types().GetAdaptedType(unqual_type_id);
+    if (!adapted_type_id.has_value()) {
+      return class_info.vtable_decl_id.has_value() ? unqual_type_id
+                                                   : SemIR::TypeId::None;
+    }
+    type_id = adapted_type_id;
+  }
+}
+
+// Returns the type that the initializer of a field of a class converts to. The
+// field `.base` holds an object of type `partial Base` at first: the class
+// completes it with its own vtable pointer. If the base class is an adapter,
+// that is not so. A vtable pointer in its object is that of the adapted class,
+// so it is complete from the start, also in a `partial` object. An `abstract`
+// type has no initializers, so for an `abstract` adapter,
+// `CompleteAbstractAdapterBase` stores the pointer.
+static auto GetFieldInitializerType(Context& context,
+                                    const SemIR::StructTypeField& field)
+    -> SemIR::TypeInstId {
+  if (field.name_id != SemIR::NameId::Base) {
+    return field.type_inst_id;
+  }
+  auto base_type_id =
+      context.types().GetTypeIdForTypeInstId(field.type_inst_id);
+  if (auto class_type =
+          context.types().TryGetAs<SemIR::ClassType>(base_type_id)) {
+    const auto& base_class = context.classes().Get(class_type->class_id);
+    if (!HasVptrInBase(base_class) && base_class.adapt_id.has_value() &&
+        base_class.inheritance_kind != SemIR::Class::Abstract) {
+      return field.type_inst_id;
+    }
+  }
+  return context.types().GetTypeInstId(
+      GetQualifiedType(context, base_type_id, SemIR::TypeQualifiers::Partial));
+}
+
+// Completes the object that `init_id` initializes in the `.base` field of a
+// class, if the base class is an `abstract` adapter: stores the vtable pointer
+// of the adapted class, if it has one.
+static auto CompleteAbstractAdapterBase(Context& context, SemIR::LocId loc_id,
+                                        SemIR::TypeInstId base_type_inst_id,
+                                        SemIR::InstId init_id)
+    -> SemIR::InstId {
+  auto adapted_type_id = context.types().GetAdaptedType(
+      context.types().GetTypeIdForTypeInstId(base_type_inst_id));
+  if (!adapted_type_id.has_value()) {
+    return init_id;
+  }
+  auto vtable_class_type_id =
+      GetVtableClassOfCompleteObject(context, adapted_type_id);
+  if (!vtable_class_type_id) {
+    context.TODO(loc_id, "`abstract` adapter of an unknown type as base class");
+    return SemIR::ErrorInst::InstId;
+  }
+  return vtable_class_type_id->has_value()
+             ? ConvertPartialInitializerToNonPartial(
+                   context, loc_id, *vtable_class_type_id, init_id)
+             : init_id;
+}
+
 // Common implementation for ConvertStructToStruct and ConvertStructToClass.
 template <typename TargetAccessInstT, typename GetDefault>
 static auto ConvertStructToStructOrClass(
@@ -1572,17 +1676,10 @@ static auto ConvertStructToStructOrClass(
     }
 
     // When initializing the `.base` field of a class, the destination type is
-    // `partial Base`, not `Base`.
+    // usually `partial Base`, not `Base`.
     // TODO: Skip this if the source field is an initializing expression of the
     // non-partial type in order to produce smaller IR.
-    auto dest_field_type_inst_id = dest_field.type_inst_id;
-    if (dest_field.name_id == SemIR::NameId::Base) {
-      auto partial_type_id = GetQualifiedType(
-          context,
-          context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id),
-          SemIR::TypeQualifiers::Partial);
-      dest_field_type_inst_id = context.types().GetTypeInstId(partial_type_id);
-    }
+    auto dest_field_type_inst_id = GetFieldInitializerType(context, dest_field);
 
     SemIR::InstId init_id = SemIR::InstId::None;
     if (found) {
@@ -1630,6 +1727,11 @@ static auto ConvertStructToStructOrClass(
     // finished initializing a `Base` until we store to the vptr, but is better
     // than having an inconsistent type for the struct field initializer.
     if (dest_field_type_inst_id != dest_field.type_inst_id) {
+      init_id = CompleteAbstractAdapterBase(context, value_loc_id,
+                                            dest_field.type_inst_id, init_id);
+      if (init_id == SemIR::ErrorInst::InstId) {
+        return SemIR::ErrorInst::InstId;
+      }
       init_id = AddInst<SemIR::AsCompatible>(
           context, value_loc_id,
           {.type_id =
@@ -2360,50 +2462,6 @@ static auto IsValidExprCategoryForConversionTarget(
   }
 }
 
-// Finds the class whose vtable pointer an object of type `partial T` needs to
-// become a complete object of type `T`, which is `type_id`. That is the class
-// at the end of the chain of adapters that starts at `T`: an adapter has the
-// object representation of the type that it adapts.
-//
-// Returns `None` if there is nothing to store, and nullopt if `T` has no
-// complete objects, or if only a specific tells which class that is.
-static auto GetVtableClassOfCompleteObject(Context& context,
-                                           SemIR::TypeId type_id)
-    -> std::optional<SemIR::TypeId> {
-  auto [object_type_id, quals] =
-      context.types().GetTransitiveUnqualifiedAdaptedType(type_id);
-  if (quals.HasAnyOf(SemIR::TypeQualifiers::Partial)) {
-    // An adapter of a `partial` type holds an object that stays partial.
-    return SemIR::TypeId::None;
-  }
-
-  auto class_type = context.types().TryGetAs<SemIR::ClassType>(object_type_id);
-  if (!class_type) {
-    // Only a class has a vtable pointer of its own. The elements of a tuple, a
-    // struct or an array are complete objects already.
-    if (context.types().GetConstantId(object_type_id).is_concrete() ||
-        context.types()
-            .IsOneOf<SemIR::ArrayType, SemIR::FloatType, SemIR::IntType,
-                     SemIR::PointerType, SemIR::StructType, SemIR::TupleType>(
-                object_type_id)) {
-      return SemIR::TypeId::None;
-    }
-    return std::nullopt;
-  }
-
-  const auto& class_info = context.classes().Get(class_type->class_id);
-  if (class_info.inheritance_kind == SemIR::Class::Abstract) {
-    return std::nullopt;
-  }
-  if (class_info.scope_id.has_value() &&
-      context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
-    // The constructor of a C++ class has set each vtable pointer of the object.
-    return SemIR::TypeId::None;
-  }
-  return class_info.vtable_decl_id.has_value() ? object_type_id
-                                               : SemIR::TypeId::None;
-}
-
 // Determines whether the initialization representation of the type is a copy of
 // the value representation.
 static auto InitReprIsCopyOfValueRepr(const SemIR::File& sem_ir,
@@ -2685,8 +2743,8 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       std::optional<SemIR::TypeId> vtable_class_type_id = SemIR::TypeId::None;
       if (removed_quals.HasAnyOf(SemIR::TypeQualifiers::Partial) &&
           SemIR::IsInitializerCategory(category)) {
-        vtable_class_type_id =
-            GetVtableClassOfCompleteObject(context, value_foundation_id);
+        vtable_class_type_id = GetVtableClassOfCompleteObject(
+            context, inheritance_path ? value_foundation_id : target.type_id);
       }
       if (vtable_class_type_id && CanAddQualifiers(added_quals, category) &&
           CanRemoveQualifiers(removed_quals, category, target.kind)) {

@@ -815,7 +815,15 @@ deliberations are archived in git history at commit `cb7821735`.
     the vtable of the class at the end of the chain of adapters that starts at
     `T` (`GetVtableClassOfCompleteObject` in `toolchain/check/convert.cpp`).
     That is the same for an implicit conversion, `as` and `unsafe as`.
--   Nothing is stored
+-   The object in a field `base` stays partial: the class at the end of the
+    chain of derived classes stores its own pointer there, if the base class or
+    one of its bases has virtual functions itself (`HasVptrInBase` in
+    `toolchain/check/class.cpp`). It has none if it is an adapter. No other
+    class writes to the adapted object then, so that object is completed when it
+    is initialized, also in an object of type `partial Derived` and for an
+    `abstract` adapter, with the pointer of the class at the end of the chain.
+    An `abstract` adapter of an unknown type as base class is a TODO.
+-   Otherwise nothing is stored
     -   if the chain ends at a type that is no class, such as a tuple: its
         elements are complete objects already;
     -   if an adapter in the chain adapts a `partial` type: the object stays

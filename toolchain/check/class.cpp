@@ -557,6 +557,10 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
   return {vtable_id, carbon_native_vtable};
 }
 
+auto HasVptrInBase(const SemIR::Class& base_class) -> bool {
+  return base_class.is_dynamic;
+}
+
 // Checks that the specified finished class definition is valid and builds and
 // returns a corresponding complete type witness instruction.
 static auto CheckCompleteClassType(
@@ -581,7 +585,7 @@ static auto CheckCompleteClassType(
     // whether to add a vptr as part of instantiation.
     base_class_type = context.types().TryGetAs<SemIR::ClassType>(base_type_id);
     if (base_class_type &&
-        context.classes().Get(base_class_type->class_id).is_dynamic) {
+        HasVptrInBase(context.classes().Get(base_class_type->class_id))) {
       defining_vptr = false;
     }
   }

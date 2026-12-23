@@ -38,6 +38,13 @@ auto SetClassSelfType(Context& context, SemIR::ClassId class_id) -> void;
 auto StartClassDefinition(Context& context, SemIR::Class& class_info,
                           SemIR::InstId definition_id) -> void;
 
+// Returns whether a class that extends `base_class` keeps its vtable pointer in
+// the base class subobject, in the slot that the base class has for its own.
+// Otherwise, it has a slot of its own if it has virtual functions. An adapter
+// has no slot of its own: if its object holds one, that belongs to the adapted
+// class.
+auto HasVptrInBase(const SemIR::Class& base_class) -> bool;
+
 // Computes the object representation for a fully defined class.
 auto ComputeClassObjectRepr(Context& context, Parse::ClassDefinitionId node_id,
                             SemIR::ClassId class_id,

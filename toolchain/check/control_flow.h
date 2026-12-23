@@ -116,8 +116,10 @@ auto AddAndDiscardScopeCleanups(Context& context) -> void;
 // dominates the destroy call. Instead the temporaries are destroyed at the end
 // of the operand's block by `EndConditionalExprOperand`, before the branch to
 // the convergence block, the way an `if` statement's condition destroys its
-// temporaries before branching (`AddAndDiscardTemporaryCleanups`). Does nothing
-// outside a function, where control flow expressions are diagnosed.
+// temporaries before branching (`AddAndDiscardTemporaryCleanups`). An operand
+// that ends in a `return`, which destroys them, ends with
+// `EndReturningExprOperand` instead. Does nothing outside a function, where
+// control flow expressions are diagnosed.
 //
 // TODO: Instead, conditionalize the cleanups so that they run at the end of the
 // full-expression in the same cases where the operand was evaluated.

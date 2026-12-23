@@ -342,6 +342,8 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
 }
 
 auto EndReturningExprOperand(Context& context) -> void {
+  CARBON_CHECK(!IsCurrentPositionReachable(context),
+               "The block of the operand doesn't end in a `return`");
   context.scope_stack().DiscardCleanupsSince(
       context.scope_stack().ambient_cleanup_scope_depth());
   context.scope_stack().Pop();

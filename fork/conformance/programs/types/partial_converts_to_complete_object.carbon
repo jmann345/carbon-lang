@@ -52,7 +52,8 @@ base class Box(T: Core.Copy & Core.Destroy) {
   impl as Core.DestroyImpl { fn Op(ref unused self) { Core.Print(-11); } }
 }
 
-interface Maker { fn Make() -> partial Self; }
+// The function of the impl is called through one that converts the result.
+interface Maker { fn Make() -> Self; }
 impl Shape as Maker {
   fn Make() -> partial Shape { return {.sides = 10}; }
 }

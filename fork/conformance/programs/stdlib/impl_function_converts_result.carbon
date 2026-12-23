@@ -27,11 +27,11 @@
 //   116
 //
 // The function of an impl can have another return type than the interface
-// declares, if it converts implicitly (docs/design/generics/details.md,
-// "Implementing interfaces"). A call through the interface has the type that the
-// interface declares, whoever makes it: the program, a copy, a conversion, an
-// operator, a `for` loop or `?`. An object that the function returns and that is
-// converted is destroyed once.
+// declares, if it converts implicitly (docs/design/generics/details.md, "`impl`
+// members vs `interface` members"). A call through the interface has the type
+// that the interface declares, whoever makes it: the program, a copy, a
+// conversion, an operator, a `for` loop or `?`. An object that the function
+// returns and that is converted is destroyed once.
 
 import Core library "io";
 

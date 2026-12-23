@@ -23,7 +23,7 @@ var a: A = {};
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Ca.Main = global {} zeroinitializer
 // CHECK:STDOUT: @A.val.loc15_12 = internal constant {} zeroinitializer
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_Cret_a.Main(ptr sret({}) %return) #0 !dbg !19 {

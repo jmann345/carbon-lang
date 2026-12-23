@@ -112,7 +112,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cg.Main = global [4 x i8] zeroinitializer
 // CHECK:STDOUT: @_Cm.Main = global [4 x i8] zeroinitializer
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal void @_ZN3BoxIiEC1Ev.carbon_thunk.(ptr noundef %return) #0 {
@@ -252,10 +252,10 @@ fn Run() -> i32 {
 // CHECK:STDOUT: $_ZN7CounterIiE4loadEv = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Ctotal.Main = global [4 x i8] zeroinitializer
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT: @.str = private unnamed_addr constant [90 x i8] c"carbon: C++ exception escaped into Carbon through `Counter<int>::fetch_add`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.1 = private unnamed_addr constant [86 x i8] c"carbon: C++ exception escaped into Carbon through `Counter<int>::store`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.2 = private unnamed_addr constant [85 x i8] c"carbon: C++ exception escaped into Carbon through `Counter<int>::load`; terminating\0A\00", align 1
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal void @_ZN7CounterIiEC1Ev.carbon_thunk.(ptr noundef %return) #0 {

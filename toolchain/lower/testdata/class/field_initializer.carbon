@@ -25,7 +25,7 @@ var c: C = {};
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cc.Main = global { i32 } zeroinitializer
 // CHECK:STDOUT: @C.val.loc7_1 = internal constant { i32 } { i32 123 }
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !25 {

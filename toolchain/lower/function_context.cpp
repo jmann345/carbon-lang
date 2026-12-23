@@ -542,6 +542,17 @@ auto FunctionContext::GetInitRepr(TypeInFile type) -> SemIR::InitRepr {
   return result;
 }
 
+auto FunctionContext::IsAssignedThroughTemporary(TypeInFile type) -> bool {
+  auto init_repr = GetInitRepr(type);
+  CARBON_CHECK(init_repr.kind != SemIR::InitRepr::Incomplete);
+  bool result = init_repr.kind == SemIR::InitRepr::InPlace &&
+                !type.file->types()
+                     .GetCompleteTypeInfo(type.type_id)
+                     .object_layout.has_nontrivial_move;
+  AddIntToCurrentFingerprint(result);
+  return result;
+}
+
 // Given a type used for an LLVM value, return the type that we use to store
 // that value in memory. This is the same type unless the type is a
 // non-multiple-of-8 integer type, which we explicitly widen to a multiple of 8
@@ -633,11 +644,16 @@ auto FunctionContext::CopyObject(TypeInFile type, llvm::Value* source,
   const auto& layout = llvm_module().getDataLayout();
   auto* llvm_type = GetType(type);
   auto align = GetAlignment(type);
+  auto tail_padding = type.file->types()
+                          .GetCompleteTypeInfo(type.type_id)
+                          .object_layout.tail_padding.bytes();
+  AddIntToCurrentFingerprint(tail_padding);
 
   // TODO: Attach !tbaa.struct metadata indicating which portions of the
   // type we actually need to copy and which are padding.
-  builder().CreateMemCpy(dest, align, source, align,
-                         layout.getTypeAllocSize(llvm_type));
+  builder().CreateMemCpy(
+      dest, align, source, align,
+      layout.getTypeAllocSize(llvm_type).getFixedValue() - tail_padding);
 }
 
 auto FunctionContext::CopyObject(TypeInFile type, SemIR::InstId source_id,

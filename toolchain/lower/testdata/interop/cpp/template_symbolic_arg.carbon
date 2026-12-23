@@ -383,10 +383,13 @@ fn Use() -> i32 {
 // CHECK:STDOUT: define linkonce_odr void @_CKeep.Main.78700dd46f19f8ff(ptr sret({ i32 }) %return, ptr %v) #0 !dbg !42 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %l.var = alloca [4 x i8], align 4, !dbg !47
+// CHECK:STDOUT:   %.0e2.assign.temp = alloca { i32 }, align 4, !dbg !49
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %l.var), !dbg !47
 // CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.240834077b840f2a"(ptr %l.var), !dbg !47
 // CHECK:STDOUT:   %.7ad892.2.value = getelementptr inbounds nuw i8, ptr %l.var, i64 0, !dbg !49
-// CHECK:STDOUT:   call void @"_COp.Point.Main:Copy.Core"(ptr %.7ad892.2.value, ptr %v), !dbg !50
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.0e2.assign.temp), !dbg !49
+// CHECK:STDOUT:   call void @"_COp.Point.Main:Copy.Core"(ptr %.0e2.assign.temp, ptr %v), !dbg !50
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7ad892.2.value, ptr align 4 %.0e2.assign.temp, i64 4, i1 false), !dbg !49
 // CHECK:STDOUT:   %.7ad892.1.value = getelementptr inbounds nuw i8, ptr %l.var, i64 0, !dbg !51
 // CHECK:STDOUT:   call void @"_COp.Point.Main:Copy.Core"(ptr %return, ptr %.7ad892.1.value), !dbg !51
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.ec2db3205b66c543(ptr %l.var), !dbg !47
@@ -413,6 +416,9 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   ret void, !dbg !71
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #4
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ec2db3205b66c543(ptr %t) #0 !dbg !73 {
 // CHECK:STDOUT:   call void @_ZN4LoudIN6Carbon4Main5PointEED2Ev(ptr %t), !dbg !77
@@ -432,7 +438,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 3, 2 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 2, 4, 3 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }

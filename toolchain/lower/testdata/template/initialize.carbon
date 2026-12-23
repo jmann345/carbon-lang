@@ -1538,15 +1538,18 @@ fn Use() {
 // CHECK:STDOUT: define linkonce_odr void @_CM.Main.55456748a8a2eb70(ptr sret({ i32, i32 }) %return, i32 %x, i32 %y) #0 !dbg !326 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %t.var = alloca { i32, i32 }, align 4, !dbg !333
+// CHECK:STDOUT:   %.257.assign.temp = alloca { i32, i32 }, align 4, !dbg !338
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %t.var), !dbg !333
 // CHECK:STDOUT:   %tuple.elem0.cc5.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !336
 // CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.cc5.tuple.elem, align 4, !dbg !336
 // CHECK:STDOUT:   %tuple.elem1.8ed.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 4, !dbg !336
 // CHECK:STDOUT:   store i32 %y, ptr %tuple.elem1.8ed.tuple.elem, align 4, !dbg !336
-// CHECK:STDOUT:   %tuple.elem0.86d.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !340
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.86d.tuple.elem, align 4, !dbg !340
-// CHECK:STDOUT:   %tuple.elem1.018.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 4, !dbg !340
-// CHECK:STDOUT:   store i32 1, ptr %tuple.elem1.018.tuple.elem, align 4, !dbg !340
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.257.assign.temp), !dbg !338
+// CHECK:STDOUT:   %tuple.elem0.83b.tuple.elem = getelementptr inbounds nuw i8, ptr %.257.assign.temp, i64 0, !dbg !340
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.83b.tuple.elem, align 4, !dbg !340
+// CHECK:STDOUT:   %tuple.elem1.fd3.tuple.elem = getelementptr inbounds nuw i8, ptr %.257.assign.temp, i64 4, !dbg !340
+// CHECK:STDOUT:   store i32 1, ptr %tuple.elem1.fd3.tuple.elem, align 4, !dbg !340
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %t.var, ptr align 4 %.257.assign.temp, i64 8, i1 false), !dbg !338
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !341
 // CHECK:STDOUT:   %.995 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !341
 // CHECK:STDOUT:   %tuple.elem0.e45.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !341
@@ -1562,10 +1565,16 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.6f727cb4db9b94f0(ptr %t) #0 !dbg !344 {
 // CHECK:STDOUT:   ret void, !dbg !349
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -1594,6 +1603,7 @@ fn Use() {
 // CHECK:STDOUT: !328 = !DILocalVariable(arg: 2, scope: !326, type: !6)
 // CHECK:STDOUT: !333 = !DILocation(line: 4, column: 3, scope: !326)
 // CHECK:STDOUT: !336 = !DILocation(line: 4, column: 19, scope: !326)
+// CHECK:STDOUT: !338 = !DILocation(line: 5, column: 3, scope: !326)
 // CHECK:STDOUT: !340 = !DILocation(line: 5, column: 7, scope: !326)
 // CHECK:STDOUT: !341 = !DILocation(line: 6, column: 10, scope: !326)
 // CHECK:STDOUT: !342 = !DILocation(line: 6, column: 3, scope: !326)
@@ -2809,15 +2819,18 @@ fn Use() {
 // CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.9406548dbddf2540(i32 %x) #0 !dbg !806 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %o.var = alloca { { i32 } }, align 4, !dbg !811
+// CHECK:STDOUT:   %.780.assign.temp = alloca { { i32 } }, align 4, !dbg !815
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %o.var), !dbg !811
 // CHECK:STDOUT:   %.1f7.c = getelementptr inbounds nuw i8, ptr %o.var, i64 0, !dbg !812
 // CHECK:STDOUT:   %.920.a = getelementptr inbounds nuw i8, ptr %.1f7.c, i64 0, !dbg !813
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %o.var, ptr align 4 @Outer.val.loc12_3.1, i64 4, i1 false), !dbg !811
-// CHECK:STDOUT:   %.675768.2.c = getelementptr inbounds nuw i8, ptr %o.var, i64 0, !dbg !818
-// CHECK:STDOUT:   %.ce3.a = getelementptr inbounds nuw i8, ptr %.675768.2.c, i64 0, !dbg !817
-// CHECK:STDOUT:   store i32 %x, ptr %.ce3.a, align 4, !dbg !817
-// CHECK:STDOUT:   %.675768.1.c = getelementptr inbounds nuw i8, ptr %o.var, i64 0, !dbg !819
-// CHECK:STDOUT:   %.ef1.a = getelementptr inbounds nuw i8, ptr %.675768.1.c, i64 0, !dbg !819
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.780.assign.temp), !dbg !815
+// CHECK:STDOUT:   %.076.c = getelementptr inbounds nuw i8, ptr %.780.assign.temp, i64 0, !dbg !818
+// CHECK:STDOUT:   %.6b3.a = getelementptr inbounds nuw i8, ptr %.076.c, i64 0, !dbg !817
+// CHECK:STDOUT:   store i32 %x, ptr %.6b3.a, align 4, !dbg !817
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %o.var, ptr align 4 %.780.assign.temp, i64 4, i1 false), !dbg !815
+// CHECK:STDOUT:   %.675.c = getelementptr inbounds nuw i8, ptr %o.var, i64 0, !dbg !819
+// CHECK:STDOUT:   %.ef1.a = getelementptr inbounds nuw i8, ptr %.675.c, i64 0, !dbg !819
 // CHECK:STDOUT:   %.eb4 = load i32, ptr %.ef1.a, align 4, !dbg !819
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.4d5d99831bbbdc2a(ptr %o.var), !dbg !811
 // CHECK:STDOUT:   ret i32 %.eb4, !dbg !820
@@ -2833,6 +2846,10 @@ fn Use() {
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.4d5d99831bbbdc2a(ptr %t) #0 !dbg !822 {
 // CHECK:STDOUT:   ret void, !dbg !827
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -2861,6 +2878,7 @@ fn Use() {
 // CHECK:STDOUT: !811 = !DILocation(line: 12, column: 3, scope: !806)
 // CHECK:STDOUT: !812 = !DILocation(line: 12, column: 21, scope: !806)
 // CHECK:STDOUT: !813 = !DILocation(line: 12, column: 27, scope: !806)
+// CHECK:STDOUT: !815 = !DILocation(line: 13, column: 3, scope: !806)
 // CHECK:STDOUT: !817 = !DILocation(line: 13, column: 13, scope: !806)
 // CHECK:STDOUT: !818 = !DILocation(line: 13, column: 7, scope: !806)
 // CHECK:STDOUT: !819 = !DILocation(line: 14, column: 10, scope: !806)

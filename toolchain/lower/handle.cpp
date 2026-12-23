@@ -167,6 +167,23 @@ auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
+                SemIR::AssignStorage inst) -> void {
+  auto type = context.GetTypeIdOfInst(inst_id);
+  context.SetLocal(inst_id, context.IsAssignedThroughTemporary(type)
+                                ? context.CreateAlloca(type, "assign.temp")
+                                : context.GetValue(inst.lhs_id));
+}
+
+auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
+                SemIR::FinishAssign inst) -> void {
+  auto type = context.GetTypeIdOfInst(inst.lhs_id);
+  if (context.IsAssignedThroughTemporary(type)) {
+    context.CopyObject(type, context.GetValue(inst.storage_id),
+                       context.GetValue(inst.lhs_id));
+  }
+}
+
+auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::AliasBinding inst) -> void {
   if (IsNamespace(context, inst_id)) {
     return;

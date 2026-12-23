@@ -6,6 +6,8 @@
 
 #include <optional>
 
+#include "clang/Basic/TargetOptions.h"
+#include "llvm/IR/DataLayout.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/TargetParser/Triple.h"
 #include "toolchain/base/clang_invocation.h"
@@ -502,6 +504,13 @@ auto CompileOptions::ValidatePhase(Diagnostics::NoLocEmitter& emitter) const
   return true;
 }
 
+// Returns the triple of the given `--target` argument with its parts in the
+// order that LLVM and Clang expect, for example `x86_64-unknown-linux-gnu` for
+// `x86_64-linux-gnu`.
+static auto GetNormalizedTriple(llvm::StringRef target) -> llvm::Triple {
+  return llvm::Triple(llvm::Triple::normalize(target));
+}
+
 auto CompileOptions::ValidateTarget(Diagnostics::NoLocEmitter& emitter)
     -> ErrorOr<const llvm::Target*> {
   std::string target_error;
@@ -514,7 +523,33 @@ auto CompileOptions::ValidateTarget(Diagnostics::NoLocEmitter& emitter)
     return ErrorBuilder() << "Invalid LLVM target: " << target_error;
   }
 
+  // TODO: Support other pointer sizes. See `File::GetPointerLayout`.
+  llvm::DataLayout data_layout(
+      GetNormalizedTriple(codegen_options->target).computeDataLayout());
+  if (int pointer_width = data_layout.getPointerSizeInBits();
+      pointer_width != 64) {
+    CARBON_DIAGNOSTIC(CompileTargetPointerWidth, Error,
+                      "target `{0}` has {1}-bit pointers, but only targets "
+                      "with 64-bit pointers are supported",
+                      std::string, int);
+    emitter.Emit(CompileTargetPointerWidth, codegen_options->target.str(),
+                 pointer_width);
+    return ErrorBuilder() << "Unsupported pointer width: " << pointer_width;
+  }
+
   return target;
+}
+
+// Returns whether Clang compiles C++ for the target of the Carbon code.
+// `clang_target` is the triple that Clang's driver selected.
+static auto IsSameTarget(const llvm::Triple& target,
+                         const llvm::Triple& clang_target) -> bool {
+  // Clang's driver replaces `darwin` with `macosx`.
+  if (target.isMacOSX() && clang_target.isMacOSX()) {
+    return target.getArch() == clang_target.getArch() &&
+           target.getSubArch() == clang_target.getSubArch();
+  }
+  return target.isCompatibleWith(clang_target);
 }
 
 auto CompileOptions::BuildClangInvocation(DriverEnv& driver_env)
@@ -553,6 +588,18 @@ auto CompileOptions::BuildClangInvocation(DriverEnv& driver_env)
       codegen_options->target, all_clang_args);
   if (!clang_invocation) {
     return ErrorBuilder() << "Failed to build a valid clang invocation.";
+  }
+  // Carbon and C++ code are in one module, which has one target.
+  const auto& clang_target = clang_invocation->getTargetOpts().Triple;
+  if (!IsSameTarget(GetNormalizedTriple(codegen_options->target),
+                    llvm::Triple(clang_target))) {
+    CARBON_DIAGNOSTIC(CompileClangTargetMismatch, Error,
+                      "Clang arguments select the target `{0}`, but the target "
+                      "is `{1}`; use `--target` to change it",
+                      std::string, std::string);
+    driver_env.emitter.Emit(CompileClangTargetMismatch, clang_target,
+                            codegen_options->target.str());
+    return ErrorBuilder() << "Clang uses another target.";
   }
   // We will run our own pass pipeline over the IR in the `Optimize` phase, so
   // disable Clang's pipeline to avoid optimizing C++ code twice.

@@ -71,6 +71,12 @@ class Context {
     specific_function_definitions_.push_back(pending);
   }
 
+  // Sets the function that initializes the file's global variables.
+  auto SetGlobalInit(llvm::Function* function) -> void {
+    CARBON_CHECK(!global_init_, "Global initialization already set");
+    global_init_ = function;
+  }
+
   // Finishes lowering and takes ownership of the LLVM module. The context
   // cannot be used further after calling this.
   auto Finalize() && -> std::unique_ptr<llvm::Module>;
@@ -192,6 +198,9 @@ class Context {
 
   // Whether to use the string form of the fingerprint for mangling.
   bool mangle_string_fingerprint_;
+
+  // The function that initializes the file's global variables, if any.
+  llvm::Function* global_init_ = nullptr;
 
   // The `FileContext`s for each IR that is involved in this lowering action.
   using FileContextStore =

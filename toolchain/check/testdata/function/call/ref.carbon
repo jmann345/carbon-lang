@@ -127,6 +127,360 @@ class D { extend base: C; }
 fn F(ref c: C);
 fn G(ref d: D) { F(ref d); }
 
+// --- converted_ref_arg_same_object.carbon
+
+library "[[@TEST_NAME]]";
+
+interface I {}
+
+base class B {
+  fn Set(ref self);
+  var n: i32;
+}
+class D {
+  extend base: B;
+  impl as I {}
+}
+
+fn ToConst(ref n: const i32);
+fn ToConstD(ref d: const D);
+fn ToBase(ref b: B);
+fn ToConstBase(ref b: const B);
+fn ToClass(ref d: D);
+fn ToFacet(ref d: D as I);
+fn ToGeneric[T: I](ref x: T) { ToGeneric(ref x); }
+fn MakeD() -> D;
+
+fn G(ref d: D, ref facet: D as I, p: D*) {
+  ToConst(ref d.n);
+  ToConstD(ref d);
+  ToBase(ref d);
+  ToBase(ref *p);
+  ToConstBase(ref d);
+  ToClass(ref facet);
+  ToFacet(ref d);
+  ToGeneric(ref d);
+  B.Set(ref d);
+  d.Set();
+  // The object that a method is called on can be a temporary.
+  MakeD().Set();
+}
+
+class E {
+  fn GetConst(ref self: const Self);
+}
+fn MakeE() -> E;
+
+// A temporary that is not of the type of `self` yet gets its storage before it
+// is converted.
+fn ConvertTemporary[template T: type](unused t: T*) {
+  MakeE().(E.GetConst)();
+  MakeE().(T.GetConst)();
+}
+
+// A cast in a template refers to the same object if it does in the specific.
+fn CastInTemplate[template T: type](ref x: T) -> ref B {
+  ToBase(ref (x as D));
+  return x as D;
+}
+
+fn UseTemplates(ref d: D, e: E*) {
+  ConvertTemporary(e);
+  let unused ref b: B = CastInTemplate(ref d);
+}
+
+// --- fail_converted_ref_arg_new_object.carbon
+
+library "[[@TEST_NAME]]";
+
+class Real {
+  fn Set(ref self);
+  var n: i32;
+}
+class Other {
+  impl as Core.ImplicitAs(Real) {
+    fn Convert(self) -> Real;
+  }
+}
+class Unrelated {}
+fn MakeOther() -> Other;
+
+fn F(ref x: Real);
+fn InTuple((ref x: Real, y: i32));
+class Generic(T: type) {
+  fn F(unused ref x: T) {}
+}
+fn FromGeneric[T: Core.ImplicitAs(Real)](ref x: T) {
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+11]]:5
+  // CHECK:STDERR:        │ fn F(ref x: Real);
+  // CHECK:STDERR:        ·      ─────┬─────
+  // CHECK:STDERR:        ·           ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref x);
+  // CHECK:STDERR:        ·     ━━┳━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: cannot bind reference of type `Real` to expression of type `T`
+  // CHECK:STDERR:        ·          ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref x);
+}
+
+fn UserDefined(ref other: Other, ref unrelated: Unrelated) {
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+12]]:5
+  // CHECK:STDERR:        │ fn F(ref x: Real);
+  // CHECK:STDERR:        ·      ─────┬─────
+  // CHECK:STDERR:        ·           ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref other);
+  // CHECK:STDERR:        ·     ┳━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot bind reference of type `Real` to expression of type
+  // CHECK:STDERR:        ·        ┃        `Other`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref other);
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+12]]:19
+  // CHECK:STDERR:        │   fn F(unused ref x: T) {}
+  // CHECK:STDERR:        ·               ────┬───
+  // CHECK:STDERR:        ·                   ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Generic(Real).F(ref other);
+  // CHECK:STDERR:        ·                   ┳━━━━━━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: cannot bind reference of type `Real` to expression
+  // CHECK:STDERR:        ·                      ┃        of type `Other`
+  // CHECK:STDERR:        ·                      ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Generic(Real).F(ref other);
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+13]]:12
+  // CHECK:STDERR:        │ fn InTuple((ref x: Real, y: i32));
+  // CHECK:STDERR:        ·            ──────────┬──────────
+  // CHECK:STDERR:        ·                      ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                         │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   InTuple((ref other, 1));
+  // CHECK:STDERR:        ·            ┳━━━━━━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot bind reference of type `Real` to expression of
+  // CHECK:STDERR:        ·               ┃        type `Other`
+  // CHECK:STDERR:        ·               ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  InTuple((ref other, 1));
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │   fn Set(ref self);
+  // CHECK:STDERR:        ·          ────┬───
+  // CHECK:STDERR:        ·              ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   other.(Real.Set)();
+  // CHECK:STDERR:        ·   ┳━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot bind reference of type `Real` to expression of type `Other`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  other.(Real.Set)();
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │   fn Set(ref self);
+  // CHECK:STDERR:        ·          ────┬───
+  // CHECK:STDERR:        ·              ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   MakeOther().(Real.Set)();
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot bind reference of type `Real` to expression of type `Other`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  MakeOther().(Real.Set)();
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+12]]:12
+  // CHECK:STDERR:        │   fn Set(ref self);
+  // CHECK:STDERR:        ·          ────┬───
+  // CHECK:STDERR:        ·              ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Real.Set(ref other);
+  // CHECK:STDERR:        ·            ┳━━━━━━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot bind reference of type `Real` to expression of
+  // CHECK:STDERR:        ·               ┃        type `Other`
+  // CHECK:STDERR:        ·               ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Real.Set(ref other);
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+12]]:5
+  // CHECK:STDERR:        │ fn F(ref x: Real);
+  // CHECK:STDERR:        ·      ─────┬─────
+  // CHECK:STDERR:        ·           ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref unrelated);
+  // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot implicitly convert expression of type `Unrelated` to
+  // CHECK:STDERR:        ·        ┃        `Real`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref unrelated);
+}
+
+fn Builtin(ref s: {.n: i32}) {
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+12]]:5
+  // CHECK:STDERR:        │ fn F(ref x: Real);
+  // CHECK:STDERR:        ·      ─────┬─────
+  // CHECK:STDERR:        ·           ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref s);
+  // CHECK:STDERR:        ·     ┳━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot bind reference of type `Real` to expression of type
+  // CHECK:STDERR:        ·        ┃        `{.n: i32}`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref s);
+}
+
+fn RemoveConst(ref n: i32);
+base class B {}
+class D { extend base: B; }
+fn PointerToBase(ref p: B*);
+
+fn Qualifiers(ref n: const i32, ref d: D*) {
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+12]]:15
+  // CHECK:STDERR:        │ fn RemoveConst(ref n: i32);
+  // CHECK:STDERR:        ·                ─────┬────
+  // CHECK:STDERR:        ·                     ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   RemoveConst(ref n);
+  // CHECK:STDERR:        ·               ┳━━━━
+  // CHECK:STDERR:        ·               ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·                  ┃        `const i32` to `i32`
+  // CHECK:STDERR:        ·                  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  RemoveConst(ref n);
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+13]]:17
+  // CHECK:STDERR:        │ fn PointerToBase(ref p: B*);
+  // CHECK:STDERR:        ·                  ────┬────
+  // CHECK:STDERR:        ·                      ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                         │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   PointerToBase(ref d);
+  // CHECK:STDERR:        ·                 ┳━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: cannot bind reference of type `B*` to expression of
+  // CHECK:STDERR:        ·                    ┃        type `D*`
+  // CHECK:STDERR:        ·                    ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  PointerToBase(ref d);
+}
+
+// --- fail_converted_ref_arg_in_template.carbon
+
+library "[[@TEST_NAME]]";
+
+base class B {}
+class D { extend base: B; }
+class Other {
+  impl as Core.ImplicitAs(B) {
+    fn Convert(self) -> B;
+  }
+}
+
+fn F(ref x: B);
+fn Template[template T: type](ref x: T) {
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_in_template.carbon:[[@LINE+15]]:5
+  // CHECK:STDERR:        │ fn F(ref x: B);
+  // CHECK:STDERR:        ·      ────┬───
+  // CHECK:STDERR:        ·          ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref x);
+  // CHECK:STDERR:        ·     ━┳━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot bind reference of type `B` to expression of type `Other`
+  // CHECK:STDERR:        ·         ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   Template(ref other);
+  // CHECK:STDERR:        ·   ────┬───
+  // CHECK:STDERR:        ·       ╰──┤ in monomorphization of `Template(Other)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref x);
+}
+class Cast {
+  impl as Core.As(B) {
+    fn Convert(self) -> B;
+  }
+}
+fn CastTemplate[template T: type](ref x: T) {
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_in_template.carbon:[[@LINE+12]]:5
+  // CHECK:STDERR: ->     │   F(ref (x as B));
+  // CHECK:STDERR:        ·     ━━━━━━┳━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: value expression passed to reference parameter
+  // CHECK:STDERR:        ·              ┃        [ValueForRefParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   CastTemplate(ref cast);
+  // CHECK:STDERR:        ·   ──────┬─────
+  // CHECK:STDERR:        ·         ╰──┤ in monomorphization of `CastTemplate(Cast)` here
+  // CHECK:STDERR:        ·            │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref (x as B));
+}
+
+fn G(ref b: B, ref d: D, ref other: Other, ref cast: Cast) {
+  Template(ref b);
+  Template(ref d);
+  Template(ref other);
+  CastTemplate(ref d);
+  CastTemplate(ref cast);
+}
+
+// --- fail_temporary_ref_arg.carbon
+
+library "[[@TEST_NAME]]";
+
+class C {
+  fn Set(ref self);
+  var n: i32;
+}
+
+fn F(ref n: i32);
+fn MakeInt() -> i32;
+fn MakeC() -> C;
+
+fn G() {
+  // CHECK:STDERR:        ╭─┤ fail_temporary_ref_arg.carbon:[[@LINE+11]]:5
+  // CHECK:STDERR:        │ fn F(ref n: i32);
+  // CHECK:STDERR:        ·      ─────┬────
+  // CHECK:STDERR:        ·           ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref MakeInt());
+  // CHECK:STDERR:        ·     ━━━━━━┳━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: value expression passed to reference parameter
+  // CHECK:STDERR:        ·              ┃        [ValueForRefParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref MakeInt());
+  // CHECK:STDERR:        ╭─┤ fail_temporary_ref_arg.carbon:[[@LINE+11]]:5
+  // CHECK:STDERR:        │ fn F(ref n: i32);
+  // CHECK:STDERR:        ·      ─────┬────
+  // CHECK:STDERR:        ·           ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref MakeC().n);
+  // CHECK:STDERR:        ·     ━━━━━━┳━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: value expression passed to reference parameter
+  // CHECK:STDERR:        ·              ┃        [ValueForRefParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref MakeC().n);
+  // CHECK:STDERR:        ╭─┤ fail_temporary_ref_arg.carbon:[[@LINE+11]]:9
+  // CHECK:STDERR:        │   fn Set(ref self);
+  // CHECK:STDERR:        ·          ────┬───
+  // CHECK:STDERR:        ·              ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   C.Set(ref MakeC());
+  // CHECK:STDERR:        ·         ━━━━━┳━━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: value expression passed to reference parameter
+  // CHECK:STDERR:        ·                 ┃        [ValueForRefParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  C.Set(ref MakeC());
+}
+
 // CHECK:STDOUT: --- basics.carbon = $basics
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

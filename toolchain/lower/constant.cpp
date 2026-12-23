@@ -191,6 +191,13 @@ static auto EmitAggregateConstant(ConstantContext& context,
   elements.reserve(refs.size());
   const auto& data_layout = context.llvm_module().getDataLayout();
   for (auto [i, ref] : llvm::enumerate(refs)) {
+    if (SemIR::GetExprCategory(context.sem_ir(), ref) ==
+        SemIR::ExprCategory::DurableRef) {
+      // This is a literal such as `(a.0, a.1)` for a global `a`. Its elements
+      // are addresses until each is converted, so the literal as a whole has no
+      // value, and nothing uses it.
+      return nullptr;
+    }
     if (auto* constant = context.GetConstant(ref)) {
       auto* elem_type = GetElementType(llvm_type, i);
       elements.push_back(PadToType(data_layout, constant, elem_type));

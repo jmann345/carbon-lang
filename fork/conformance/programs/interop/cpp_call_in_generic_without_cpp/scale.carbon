@@ -2,6 +2,10 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-// Same program as runfiles_smoke.cpp; deps.sh links this one against
-// RUNFILES_LIB (librunfiles.a) instead of compiling RUNFILES_SRC.
-#include "runfiles_smoke.cpp"
+library "scale";
+
+import Cpp inline '''c++
+inline int Double(int n) { return 2 * n; }
+''';
+
+fn Scale[T: type](unused unit: T, n: i32) -> i32 { return Cpp.Double(n); }

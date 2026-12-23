@@ -288,6 +288,27 @@ static auto CompareVirtualWithOverrider(const SemIR::Function& base_fn,
   return OverrideMatchResult::Match;
 }
 
+// Returns whether the class declares a function with the given name that was
+// diagnosed, or will be: an `override fn` that overrides nothing, which is not
+// in `implemented_impls`, or a function whose return type is an error.
+static auto DeclaresInvalidOverride(
+    Context& context, const SemIR::Class& class_info, SemIR::NameId name_id,
+    const Set<SemIR::FunctionId, 16>& implemented_impls) -> bool {
+  const auto& scope = context.name_scopes().Get(class_info.scope_id);
+  auto entry_id = scope.Lookup(name_id);
+  if (!entry_id || !scope.GetEntry(*entry_id).result.is_found()) {
+    return false;
+  }
+  auto fn_decl = context.insts().TryGetAs<SemIR::FunctionDecl>(
+      scope.GetEntry(*entry_id).result.target_inst_id());
+  if (!fn_decl || implemented_impls.Contains(fn_decl->function_id)) {
+    return false;
+  }
+  const auto& fn = context.functions().Get(fn_decl->function_id);
+  return fn.virtual_modifier == SemIR::Function::VirtualModifier::Override ||
+         fn.return_type_inst_id == SemIR::ErrorInst::TypeInstId;
+}
+
 // Diagnoses the given `abstract` functions, which the class inherits and leaves
 // unimplemented although it is not `abstract`.
 static auto DiagnoseUnimplementedAbstractFunctions(
@@ -404,6 +425,15 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
           });
       if (i == vtable_contents.end() &&
           fn.virtual_modifier == SemIR::Function::VirtualModifier::Abstract) {
+        // If a class between declares the function again, that adds an entry.
+        // One `override fn` implements both, so only the last one is missing.
+        llvm::erase_if(unimplemented_fn_ids, [&](SemIR::FunctionId other_id) {
+          const auto& other = context.functions().Get(other_id);
+          return other.name_id == fn.name_id &&
+                 other.parent_scope_id != fn.parent_scope_id &&
+                 other.call_param_ranges.explicit_size() ==
+                     fn.call_param_ranges.explicit_size();
+        });
         unimplemented_fn_ids.push_back(fn_id);
       }
       if (i != vtable_contents.end()) {
@@ -449,6 +479,12 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
       vtable.push_back(derived_vtable_entry_id);
     }
   }
+  llvm::erase_if(unimplemented_fn_ids, [&](SemIR::FunctionId fn_id) {
+    return DeclaresInvalidOverride(context, class_info,
+                                   context.functions().Get(fn_id).name_id,
+                                   implemented_impls);
+  });
+
   // Only an abstract class can leave an `abstract` function unimplemented. If
   // the base class is not abstract either, it was diagnosed there.
   if (!unimplemented_fn_ids.empty() && base_is_abstract &&

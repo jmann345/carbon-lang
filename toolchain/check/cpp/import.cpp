@@ -1028,10 +1028,14 @@ static auto BuildClassDefinition(Context& context,
         vtable.push_back(SemIR::InstId::None);
         continue;
       }
-      vtable.push_back(ImportCppFunctionDecl(
+      auto fn_decl_id = ImportCppFunctionDecl(
           context, SemIR::LocId(import_ir_inst_id),
           const_cast<clang::CXXMethodDecl*>(method_decl),
-          MakeVirtualFunctionSignature(context, method_decl)));
+          MakeVirtualFunctionSignature(context, method_decl));
+      // A function that can't be imported was diagnosed. It leaves a hole too.
+      vtable.push_back(fn_decl_id == SemIR::ErrorInst::InstId
+                           ? SemIR::InstId::None
+                           : fn_decl_id);
     }
     auto vtable_id = context.vtables().Add(
         {{.class_id = class_id,

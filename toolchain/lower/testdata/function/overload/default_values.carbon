@@ -114,7 +114,7 @@ fn Use() -> i32 { return T(i32, 1) + T(bool, true); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val.6f4 = internal constant { i32 } { i32 3 }
 // CHECK:STDOUT: @C.val.6e9.loc5_34 = internal constant { i32 } { i32 7 }
-// CHECK:STDOUT: @C.val.6f4.loc7_35.9 = internal constant { i32 } { i32 3 }
+// CHECK:STDOUT: @C.val.6f4.loc7_35.7 = internal constant { i32 } { i32 3 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMakeC.Main(ptr sret({ i32 }) %return) #0 !dbg !44 {
@@ -129,6 +129,7 @@ fn Use() -> i32 { return T(i32, 1) + T(bool, true); }
 // CHECK:STDOUT:   %.loc7_35.3.temp = alloca { i32 }, align 4, !dbg !52
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_35.3.temp), !dbg !52
 // CHECK:STDOUT:   %.loc7_35.4.v = getelementptr inbounds nuw i8, ptr %.loc7_35.3.temp, i64 0, !dbg !52
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc7_35.3.temp, ptr align 4 @C.val.6f4.loc7_35.7, i64 4, i1 false), !dbg !52
 // CHECK:STDOUT:   br label %entry
 // CHECK:STDOUT:
 // CHECK:STDOUT: entry:                                            ; preds = %0
@@ -155,7 +156,7 @@ fn Use() -> i32 { return T(i32, 1) + T(bool, true); }
 // CHECK:STDOUT:   %.loc10_56.1.temp = alloca { i32 }, align 4, !dbg !74
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc10_34.1.temp), !dbg !71
 // CHECK:STDOUT:   call void @_CMakeC.Main(ptr %.loc10_34.1.temp), !dbg !71
-// CHECK:STDOUT:   %F.call.loc10_35 = call i32 @"_CF:overload0.Main"(ptr %.loc10_34.1.temp, ptr @C.val.6f4.loc7_35.9), !dbg !72
+// CHECK:STDOUT:   %F.call.loc10_35 = call i32 @"_CF:overload0.Main"(ptr %.loc10_34.1.temp, ptr @C.val.6f4.loc7_35.7), !dbg !72
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc10_47.1.temp), !dbg !73
 // CHECK:STDOUT:   call void @_CMakeC.Main(ptr %.loc10_47.1.temp), !dbg !73
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc10_56.1.temp), !dbg !74
@@ -172,6 +173,7 @@ fn Use() -> i32 { return T(i32, 1) + T(bool, true); }
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 3, 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

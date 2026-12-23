@@ -27,6 +27,42 @@ Carbon::A* Convert(Carbon::B* p) {
 }
 ''';
 
+// --- vtable_pointer_before_base.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct CppPlain { int id; };
+''';
+
+base class CarbonPlain { var id: i32; }
+
+// These add the pointer to the vtable, so their base isn't at offset 0.
+base class OverCpp {
+  extend base: Cpp.CppPlain;
+  virtual fn F(unused self) {}
+}
+
+base class OverCarbon {
+  extend base: CarbonPlain;
+  var own: i32;
+  virtual fn F(unused self) {}
+}
+
+// The vtable pointer of this class is in its base.
+base class OverDynamic {
+  extend base: OverCarbon;
+  override fn F(unused self) {}
+}
+
+inline Cpp '''c++
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(__builtin_offsetof(Carbon::OverCpp, id) == sizeof(void*));
+static_assert(__builtin_offsetof(Carbon::OverCarbon, id) == sizeof(void*));
+static_assert(__builtin_offsetof(Carbon::OverCarbon, own) ==
+              sizeof(void*) + sizeof(int));
+static_assert(__builtin_offsetof(Carbon::OverDynamic, id) == sizeof(void*));
+''';
+
 // --- name_lookup.carbon
 library "[[@TEST_NAME]]";
 

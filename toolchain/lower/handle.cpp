@@ -162,12 +162,8 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 
 auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
                 SemIR::Assign inst) -> void {
-  if (SemIR::GetExprCategory(
-          context.sem_ir(), inst.rhs_id, &context.specific_sem_ir(),
-          context.specific_id()) != SemIR::ExprCategory::InPlaceInitializing) {
-    context.InitializeStorage(context.GetTypeIdOfInst(inst.lhs_id), inst.lhs_id,
-                              inst.rhs_id);
-  }
+  context.InitializeStorage(context.GetTypeIdOfInst(inst.lhs_id), inst.lhs_id,
+                            inst.rhs_id);
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
@@ -571,7 +567,8 @@ auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
 
     case ReturnKind::ByCopy: {
       auto* value = context.GetValue(inst.expr_id);
-      if (expr_cat == SemIR::ExprCategory::InPlaceInitializing) {
+      if (expr_cat == SemIR::ExprCategory::InPlaceInitializing &&
+          !context.IsConstant(inst.expr_id)) {
         value = context.builder().CreateLoad(
             context.GetType(context.GetTypeIdOfInst(inst.expr_id)), value);
       }

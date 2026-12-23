@@ -364,10 +364,15 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !74 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !76
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 @global_init.loc11_38.3.temp, ptr align 8 @C.val.one, i64 16, i1 false), !dbg !76
+// CHECK:STDOUT:   ret void, !dbg !77
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
+// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!63}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -388,7 +393,8 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: !72 = !DILocation(line: 14, column: 30, scope: !69)
 // CHECK:STDOUT: !73 = !DILocation(line: 14, column: 23, scope: !69)
 // CHECK:STDOUT: !74 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !62, type: !29, spFlags: DISPFlagDefinition, unit: !63)
-// CHECK:STDOUT: !76 = !DILocation(line: 0, scope: !74)
+// CHECK:STDOUT: !76 = !DILocation(line: 11, column: 17, scope: !74)
+// CHECK:STDOUT: !77 = !DILocation(line: 0, scope: !74)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'element_of_var.carbon'
@@ -401,24 +407,24 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: declare void @_CMakePair.Main(ptr sret(<{ <{ i32, [4 x i8] }>, <{ <{ i32, [4 x i8] }>, i64 }> }>))
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CReadC.Main() #0 !dbg !81 {
+// CHECK:STDOUT: define i32 @_CReadC.Main() #0 !dbg !82 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %c.global_ref = load ptr, ptr @_Cc.Main, align 8, !dbg !84
-// CHECK:STDOUT:   %.loc16_29.1.id = getelementptr inbounds nuw i8, ptr %c.global_ref, i64 0, !dbg !84
-// CHECK:STDOUT:   %.loc16_29.2 = load i32, ptr %.loc16_29.1.id, align 4, !dbg !84
-// CHECK:STDOUT:   ret i32 %.loc16_29.2, !dbg !85
+// CHECK:STDOUT:   %c.global_ref = load ptr, ptr @_Cc.Main, align 8, !dbg !85
+// CHECK:STDOUT:   %.loc16_29.1.id = getelementptr inbounds nuw i8, ptr %c.global_ref, i64 0, !dbg !85
+// CHECK:STDOUT:   %.loc16_29.2 = load i32, ptr %.loc16_29.1.id, align 4, !dbg !85
+// CHECK:STDOUT:   ret i32 %.loc16_29.2, !dbg !86
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !86 {
+// CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !87 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CMakePair.Main(ptr @_Cv.Main), !dbg !87
-// CHECK:STDOUT:   ret void, !dbg !91
+// CHECK:STDOUT:   call void @_CMakePair.Main(ptr @_Cv.Main), !dbg !88
+// CHECK:STDOUT:   ret void, !dbg !92
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!78}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!79}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
@@ -428,14 +434,14 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: !12 = !DISubroutineType(types: !11)
 // CHECK:STDOUT: !28 = !{null}
 // CHECK:STDOUT: !29 = !DISubroutineType(types: !28)
-// CHECK:STDOUT: !77 = !DIFile(filename: "element_of_var.carbon", directory: "")
-// CHECK:STDOUT: !78 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !77, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !81 = distinct !DISubprogram(name: "ReadC", linkageName: "_CReadC.Main", scope: null, file: !77, line: 16, type: !12, spFlags: DISPFlagDefinition, unit: !78)
-// CHECK:STDOUT: !84 = !DILocation(line: 16, column: 28, scope: !81)
-// CHECK:STDOUT: !85 = !DILocation(line: 16, column: 21, scope: !81)
-// CHECK:STDOUT: !86 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !77, type: !29, spFlags: DISPFlagDefinition, unit: !78)
-// CHECK:STDOUT: !87 = !DILocation(line: 11, column: 19, scope: !86)
-// CHECK:STDOUT: !91 = !DILocation(line: 0, scope: !86)
+// CHECK:STDOUT: !78 = !DIFile(filename: "element_of_var.carbon", directory: "")
+// CHECK:STDOUT: !79 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !78, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !82 = distinct !DISubprogram(name: "ReadC", linkageName: "_CReadC.Main", scope: null, file: !78, line: 16, type: !12, spFlags: DISPFlagDefinition, unit: !79)
+// CHECK:STDOUT: !85 = !DILocation(line: 16, column: 28, scope: !82)
+// CHECK:STDOUT: !86 = !DILocation(line: 16, column: 21, scope: !82)
+// CHECK:STDOUT: !87 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !78, type: !29, spFlags: DISPFlagDefinition, unit: !79)
+// CHECK:STDOUT: !88 = !DILocation(line: 11, column: 19, scope: !87)
+// CHECK:STDOUT: !92 = !DILocation(line: 0, scope: !87)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'runtime_address.carbon'
@@ -447,25 +453,25 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: declare ptr @_CGetPtr.Main()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CReadC.Main() #0 !dbg !94 {
+// CHECK:STDOUT: define i32 @_CReadC.Main() #0 !dbg !95 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %c.global_ref = load ptr, ptr @_Cc.Main, align 8, !dbg !97
-// CHECK:STDOUT:   %.loc15_29.1.id = getelementptr inbounds nuw i8, ptr %c.global_ref, i64 0, !dbg !97
-// CHECK:STDOUT:   %.loc15_29.2 = load i32, ptr %.loc15_29.1.id, align 4, !dbg !97
-// CHECK:STDOUT:   ret i32 %.loc15_29.2, !dbg !98
+// CHECK:STDOUT:   %c.global_ref = load ptr, ptr @_Cc.Main, align 8, !dbg !98
+// CHECK:STDOUT:   %.loc15_29.1.id = getelementptr inbounds nuw i8, ptr %c.global_ref, i64 0, !dbg !98
+// CHECK:STDOUT:   %.loc15_29.2 = load i32, ptr %.loc15_29.1.id, align 4, !dbg !98
+// CHECK:STDOUT:   ret i32 %.loc15_29.2, !dbg !99
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !99 {
+// CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !100 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %GetPtr.call = call ptr @_CGetPtr.Main(), !dbg !100
-// CHECK:STDOUT:   store ptr %GetPtr.call, ptr @_Cc.Main, align 8, !dbg !102
-// CHECK:STDOUT:   ret void, !dbg !103
+// CHECK:STDOUT:   %GetPtr.call = call ptr @_CGetPtr.Main(), !dbg !101
+// CHECK:STDOUT:   store ptr %GetPtr.call, ptr @_Cc.Main, align 8, !dbg !103
+// CHECK:STDOUT:   ret void, !dbg !104
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!93}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!94}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
@@ -475,15 +481,15 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: !12 = !DISubroutineType(types: !11)
 // CHECK:STDOUT: !28 = !{null}
 // CHECK:STDOUT: !29 = !DISubroutineType(types: !28)
-// CHECK:STDOUT: !92 = !DIFile(filename: "runtime_address.carbon", directory: "")
-// CHECK:STDOUT: !93 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !92, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !94 = distinct !DISubprogram(name: "ReadC", linkageName: "_CReadC.Main", scope: null, file: !92, line: 15, type: !12, spFlags: DISPFlagDefinition, unit: !93)
-// CHECK:STDOUT: !97 = !DILocation(line: 15, column: 28, scope: !94)
-// CHECK:STDOUT: !98 = !DILocation(line: 15, column: 21, scope: !94)
-// CHECK:STDOUT: !99 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !92, type: !29, spFlags: DISPFlagDefinition, unit: !93)
-// CHECK:STDOUT: !100 = !DILocation(line: 13, column: 13, scope: !99)
-// CHECK:STDOUT: !102 = !DILocation(line: 13, column: 5, scope: !99)
-// CHECK:STDOUT: !103 = !DILocation(line: 0, scope: !99)
+// CHECK:STDOUT: !93 = !DIFile(filename: "runtime_address.carbon", directory: "")
+// CHECK:STDOUT: !94 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !93, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !95 = distinct !DISubprogram(name: "ReadC", linkageName: "_CReadC.Main", scope: null, file: !93, line: 15, type: !12, spFlags: DISPFlagDefinition, unit: !94)
+// CHECK:STDOUT: !98 = !DILocation(line: 15, column: 28, scope: !95)
+// CHECK:STDOUT: !99 = !DILocation(line: 15, column: 21, scope: !95)
+// CHECK:STDOUT: !100 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !93, type: !29, spFlags: DISPFlagDefinition, unit: !94)
+// CHECK:STDOUT: !101 = !DILocation(line: 13, column: 13, scope: !100)
+// CHECK:STDOUT: !103 = !DILocation(line: 13, column: 5, scope: !100)
+// CHECK:STDOUT: !104 = !DILocation(line: 0, scope: !100)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'thread_local.carbon'
@@ -498,26 +504,26 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CReadB.Main() #0 !dbg !106 {
+// CHECK:STDOUT: define i32 @_CReadB.Main() #0 !dbg !107 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %b.global_ref = load ptr, ptr @_Cb.Main, align 8, !dbg !109
-// CHECK:STDOUT:   %.loc15_29.1.first = getelementptr inbounds nuw i8, ptr %b.global_ref, i64 0, !dbg !109
-// CHECK:STDOUT:   %.loc15_29.2 = load i32, ptr %.loc15_29.1.first, align 4, !dbg !109
-// CHECK:STDOUT:   ret i32 %.loc15_29.2, !dbg !110
+// CHECK:STDOUT:   %b.global_ref = load ptr, ptr @_Cb.Main, align 8, !dbg !110
+// CHECK:STDOUT:   %.loc15_29.1.first = getelementptr inbounds nuw i8, ptr %b.global_ref, i64 0, !dbg !110
+// CHECK:STDOUT:   %.loc15_29.2 = load i32, ptr %.loc15_29.1.first, align 4, !dbg !110
+// CHECK:STDOUT:   ret i32 %.loc15_29.2, !dbg !111
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !111 {
+// CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !112 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   store ptr @block, ptr @_Cb.Main, align 8, !dbg !113
-// CHECK:STDOUT:   ret void, !dbg !114
+// CHECK:STDOUT:   store ptr @block, ptr @_Cb.Main, align 8, !dbg !114
+// CHECK:STDOUT:   ret void, !dbg !115
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!105}
-// CHECK:STDOUT: !llvm.module.flags = !{!115, !116, !117, !118, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!123}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!106}
+// CHECK:STDOUT: !llvm.module.flags = !{!116, !117, !118, !119, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!124}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -526,21 +532,21 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: !12 = !DISubroutineType(types: !11)
 // CHECK:STDOUT: !28 = !{null}
 // CHECK:STDOUT: !29 = !DISubroutineType(types: !28)
-// CHECK:STDOUT: !104 = !DIFile(filename: "thread_local.carbon", directory: "")
-// CHECK:STDOUT: !105 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !104, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !106 = distinct !DISubprogram(name: "ReadB", linkageName: "_CReadB.Main", scope: null, file: !104, line: 15, type: !12, spFlags: DISPFlagDefinition, unit: !105)
-// CHECK:STDOUT: !109 = !DILocation(line: 15, column: 28, scope: !106)
-// CHECK:STDOUT: !110 = !DILocation(line: 15, column: 21, scope: !106)
-// CHECK:STDOUT: !111 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !104, type: !29, spFlags: DISPFlagDefinition, unit: !105)
-// CHECK:STDOUT: !113 = !DILocation(line: 13, column: 5, scope: !111)
-// CHECK:STDOUT: !114 = !DILocation(line: 0, scope: !111)
-// CHECK:STDOUT: !115 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !116 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !117 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !118 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !119 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !120 = !{!"omnipotent char", !119, i64 0}
-// CHECK:STDOUT: !121 = !{!"int", !120, i64 0}
-// CHECK:STDOUT: !122 = !{!"__libc_errno", !121, i64 0}
-// CHECK:STDOUT: !123 = !{!122, !121, i64 0}
+// CHECK:STDOUT: !105 = !DIFile(filename: "thread_local.carbon", directory: "")
+// CHECK:STDOUT: !106 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !105, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !107 = distinct !DISubprogram(name: "ReadB", linkageName: "_CReadB.Main", scope: null, file: !105, line: 15, type: !12, spFlags: DISPFlagDefinition, unit: !106)
+// CHECK:STDOUT: !110 = !DILocation(line: 15, column: 28, scope: !107)
+// CHECK:STDOUT: !111 = !DILocation(line: 15, column: 21, scope: !107)
+// CHECK:STDOUT: !112 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !105, type: !29, spFlags: DISPFlagDefinition, unit: !106)
+// CHECK:STDOUT: !114 = !DILocation(line: 13, column: 5, scope: !112)
+// CHECK:STDOUT: !115 = !DILocation(line: 0, scope: !112)
+// CHECK:STDOUT: !116 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !117 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !118 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !119 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !120 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !121 = !{!"omnipotent char", !120, i64 0}
+// CHECK:STDOUT: !122 = !{!"int", !121, i64 0}
+// CHECK:STDOUT: !123 = !{!"__libc_errno", !122, i64 0}
+// CHECK:STDOUT: !124 = !{!123, !122, i64 0}
 // CHECK:STDOUT:

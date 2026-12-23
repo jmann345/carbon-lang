@@ -410,7 +410,7 @@ static auto GetExistingExportedClassSpecific(Context& context,
 // If the specific class has already been exported, returns the existing C++
 // decl.  Otherwise, creates a new C++ class template specialization and
 // returns it. Returns nullptr if the class could not be exported and an error
-// was diagnosed.
+// was diagnosed, unless `diagnose` is false.
 static auto ExportClassSpecificToCpp(
     Context& context, clang::ClassTemplateDecl* class_template_decl,
     SemIR::LocId loc_id, SemIR::ClassType class_type, bool diagnose)
@@ -616,8 +616,9 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
 
 auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
                       bool diagnose) -> clang::TagDecl* {
-  // An export is kept, so diagnose an error in it even if what needs it is only
-  // tried.
+  // An export is kept, so an error in it is diagnosed even if the caller traps
+  // diagnostics because it only tries something. A caller that has another
+  // answer for a class without an export passes `diagnose` as false.
   Diagnostics::UntrapScope untrap(&context.emitter());
 
   const auto& class_info = context.classes().Get(class_type.class_id);
@@ -1513,9 +1514,9 @@ static auto MapToCppParamType(Context& context, SemIR::LocId loc_id,
 // Like `MapToCppParamType`, but passes a class value operand of an exported
 // operator as `const T&`, so that it need not be copyable and is not copied.
 static auto MapToCppOperatorParamType(Context& context, SemIR::LocId loc_id,
-                                      const FunctionInfo::Param& param)
-    -> clang::QualType {
-  auto cpp_type = MapToCppParamType(context, loc_id, param);
+                                      const FunctionInfo::Param& param,
+                                      bool diagnose = true) -> clang::QualType {
+  auto cpp_type = MapToCppParamType(context, loc_id, param, diagnose);
   if (param.kind == ParamPatternKind::Value && !cpp_type.isNull() &&
       cpp_type->isRecordType()) {
     return context.ast_context().getLValueReferenceType(
@@ -1534,9 +1535,10 @@ static auto BuildCppToCarbonThunkFunctionType(Context& context,
   llvm::SmallVector<clang::QualType> thunk_param_types;
   thunk_param_types.reserve(target.explicit_params.size());
   for (auto param : target.explicit_params) {
-    auto cpp_type = target.operator_kind == clang::OO_None
-                        ? MapToCppParamType(context, loc_id, param, diagnose)
-                        : MapToCppOperatorParamType(context, loc_id, param);
+    auto cpp_type =
+        target.operator_kind == clang::OO_None
+            ? MapToCppParamType(context, loc_id, param, diagnose)
+            : MapToCppOperatorParamType(context, loc_id, param, diagnose);
     if (cpp_type.isNull()) {
       if (diagnose) {
         context.TODO(loc_id, "failed to map C++ type to Carbon");

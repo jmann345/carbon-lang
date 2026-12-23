@@ -22,8 +22,10 @@ namespace Carbon::Check {
 // type if there is no mapping.
 //
 // A class that cannot be exported to C++ is diagnosed, unless `diagnose` is
-// false. Then nothing is reported, and the type of a function, whose mapping
-// exports the function, has no mapping.
+// false. Then the type of a function, whose mapping exports the function, has
+// no mapping. To export a class that is a member of another class completes
+// that one, and errors in its fields, base, destructor and virtual functions
+// are reported in any case.
 auto MapToCppType(Context& context, SemIR::TypeId type_id, bool diagnose = true)
     -> clang::QualType;
 

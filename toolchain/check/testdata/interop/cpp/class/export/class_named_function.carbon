@@ -150,8 +150,10 @@ library "[[@TEST_NAME]]";
 
 import Cpp library "classes.h";
 
-// The function takes the place of the implicit copy and move constructors, also
-// for a class that holds or extends the class, and whichever C++ sees first.
+// These functions are copy constructors in C++. As long as C++ does not copy an
+// object of the class, or of a class that contains one, nothing is exported.
+// TODO: Declare the copy constructor when the class is completed.
+class NoCopy { var n: i32; }
 base class FromRef {
   var text: Cpp.Text;
   fn FromRef(ref other: Self) -> Self;
@@ -160,129 +162,109 @@ class FromConst {
   var n: i32;
   fn FromConst(ref other: const Self) -> Self;
 }
-class WithDefault {
+class DefaultNotExported {
   var n: i32;
-  fn WithDefault(ref other: Self, n: i32 = 7) -> Self;
+  fn DefaultNotExported(ref other: Self, var x: NoCopy = {.n = 6}) -> Self;
 }
-class Private {
+class NotExported {
   var n: i32;
-  private fn Private(ref other: Self) -> Self;
+  fn NotExported(ref other: Self, x: (i32, i32) = (1, 2)) -> Self;
 }
 class Generic(T: type) {
   var n: i32;
-  fn Generic(ref other: Self) -> Self { return {.n = other.n}; }
+  fn Generic(ref other: Self, x: {.n: i32} = {.n = 1}) -> Self;
 }
-class HoldsRef { var member: FromRef; }
-class HoldsConst { var member: FromConst; }
-class HoldsDefault { var member: WithDefault; }
-class HoldsPrivate { var member: Private; }
-class HoldsGeneric { var member: Generic(i32); }
-class Extends { extend base: FromRef; }
-class Outer { var elements: array(HoldsRef, 2); }
 
 inline Cpp '''
-namespace Twin {
-class FromRef {
- public:
-  explicit FromRef(FromRef& other);
-  Text text;
-};
-class FromConst {
- public:
-  explicit FromConst(const FromConst& other);
-  int n;
-};
-class WithDefault {
- public:
-  explicit WithDefault(WithDefault& other, int n = 7);
-  int n;
-};
-class Private {
- public:
-  int n;
-
- private:
-  explicit Private(Private& other);
-};
-template <typename T>
-class Generic {
- public:
-  explicit Generic(Generic& other);
-  int n;
-};
-struct HoldsRef { FromRef member; };
-struct HoldsConst { FromConst member; };
-struct HoldsDefault { WithDefault member; };
-struct HoldsPrivate { Private member; };
-struct HoldsGeneric { Generic<int> member; };
-struct Extends : FromRef {};
-struct Outer { HoldsRef elements[2]; };
-}  // namespace Twin
-
-static_assert(SameMembers<Carbon::Outer, Twin::Outer>);
-static_assert(SameMembers<Carbon::HoldsRef, Twin::HoldsRef>);
-static_assert(SameMembers<Carbon::HoldsConst, Twin::HoldsConst>);
-static_assert(SameMembers<Carbon::HoldsDefault, Twin::HoldsDefault>);
-static_assert(SameMembers<Carbon::HoldsPrivate, Twin::HoldsPrivate>);
-static_assert(SameMembers<Carbon::HoldsGeneric, Twin::HoldsGeneric>);
-static_assert(SameMembers<Carbon::Extends, Twin::Extends>);
-static_assert(SameMembers<Carbon::FromRef, Twin::FromRef>);
-static_assert(SameMembers<Carbon::FromConst, Twin::FromConst>);
-static_assert(SameMembers<Carbon::WithDefault, Twin::WithDefault>);
-static_assert(SameMembers<Carbon::Private, Twin::Private>);
-static_assert(SameMembers<Carbon::Generic<int>, Twin::Generic<int>>);
-
-void Copy(Carbon::Outer& outer, Carbon::Extends& extends,
-          Carbon::FromRef& from_ref, const Carbon::HoldsConst& holds_const) {
-  Carbon::Outer outer_copy = outer;
-  Carbon::Extends extends_copy = extends;
-  Carbon::FromRef from_ref_copy(from_ref);
-  Carbon::HoldsConst holds_const_copy = holds_const;
-}
-// Unlike in C++, there still is a default constructor.
-Carbon::FromConst Default() { return Carbon::FromConst(); }
+template <typename T> struct CppHolder { T member; };
+template <typename T> struct CppDerived : T {};
 ''';
 
-// --- fail_copy_constructor_not_exported.carbon
+class Holder(T: type) { var member: T; }
+class Outer {
+  var elements: array(DefaultNotExported, 2);
+  var not_exported: Holder(NotExported);
+  var through_cpp: Cpp.CppHolder(Holder(Generic(i32)));
+}
+class Derived { extend base: FromRef; var n: i32; }
+
+inline Cpp '''
+int Get(const Carbon::Outer& outer, const Carbon::Derived& derived,
+        const Carbon::FromConst& from_const) {
+  return outer.elements[1].n + outer.not_exported.member.n +
+         outer.through_cpp.member.member.n + derived.n + from_const.n;
+}
+
+void Copy(Carbon::FromRef& from_ref, const Carbon::FromConst& from_const) {
+  Carbon::FromRef from_ref_copy(from_ref);
+  Carbon::FromConst from_const_copy(from_const);
+}
+''';
+
+// --- copy_constructor_needs_class.carbon
 
 library "[[@TEST_NAME]]";
 
-import Cpp library "classes.h";
+import Cpp inline '''
+template <typename T>
+struct Lazy {
+  template <typename U = T, int size = sizeof(U)>
+  Lazy() {}
+  T* value;
+};
+''';
 
-// The class says how to copy an object, but C++ cannot call the function. So
-// C++ cannot copy the object in another way either.
-class C {
+// The default constructor of `Lazy` needs the complete `Node`.
+class Node;
+alias LazyNode = Cpp.Lazy(Node);
+class Node {
+  var next: LazyNode;
   var n: i32;
-  fn C(ref other: Self, x: (i32, i32) = (1, 2)) -> Self;
+  fn Node(ref other: Self) -> Self;
 }
-class D { var c: C; }
 
 inline Cpp '''
-int Get(const Carbon::D& d) { return d.c.n; }
-// CHECK:STDERR:        ╭─┤ fail_copy_constructor_not_exported.carbon:[[@LINE+22]]:37
-// CHECK:STDERR:        │   fn C(ref other: Self, x: (i32, i32) = (1, 2)) -> Self;
-// CHECK:STDERR:        ·                                                        ┬
-// CHECK:STDERR:        ·                                                        ╰──┤ 'C' has been
-// CHECK:STDERR:        ·                                                           │ explicitly marked
-// CHECK:STDERR:        ·                                                           │ deleted here
-// CHECK:STDERR:        ·                                                           │ [CppInteropParseNote]
-// CHECK:STDERR:        │ }
-// CHECK:STDERR:        │ class D { var c: C; }
-// CHECK:STDERR:        ·                ┬
-// CHECK:STDERR:        ·                ╰──┤ copy constructor of 'D' is implicitly deleted because field
-// CHECK:STDERR:        ·                   │ 'c' has a deleted copy constructor
-// CHECK:STDERR:        ·                   │ [CppInteropParseNote]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ void Copy(Carbon::D& d) { Carbon::D copy(d); }
-// CHECK:STDERR:        ·                                     ┳    ━
-// CHECK:STDERR:        ·                                     ┗━━┫ error: call to implicitly-deleted copy
-// CHECK:STDERR:        ·                                        ┃        constructor of 'Carbon::D' (aka
-// CHECK:STDERR:        ·                                        ┃        'Carbon::Main::D')
-// CHECK:STDERR:        ·                                        ┃        [CppInteropParseError]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-void Copy(Carbon::D& d) { Carbon::D copy(d); }
+int Get(const Carbon::Node& node) { return node.n; }
 ''';
+
+// --- template_asks_for_constructor.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''
+template <bool> struct EnableIf {};
+template <> struct EnableIf<true> { using Type = int; };
+
+// To copy a `Pointer`, C++ asks for the constructors and the operators of `T`.
+template <typename T>
+struct Pointer {
+  Pointer();
+  Pointer(const Pointer& other);
+  template <typename U,
+            typename EnableIf<__is_constructible(T, U)>::Type = 0>
+  Pointer(U&& other);
+  template <typename U, typename V = T,
+            typename EnableIf<(V() == V())>::Type = 0>
+  Pointer(U&& other, int = 0);
+  T* value;
+};
+''';
+
+class Later;
+class TakesTuple { var n: i32; fn TakesTuple(x: (i32, i32)) -> Self; }
+class TakesLater { var n: i32; fn TakesLater(x: Later) -> Self; }
+
+// These classes contain no object of the other classes, only a pointer.
+class HoldsTuple { var n: i32; var pointer: Cpp.Pointer(TakesTuple); }
+class HoldsLater { var n: i32; var pointer: Cpp.Pointer(TakesLater); }
+
+inline Cpp '''
+int Get(const Carbon::HoldsTuple& tuple, const Carbon::HoldsLater& later) {
+  return tuple.n + later.n;
+}
+''';
+
+class Later { var n: i32; }
 
 // --- uses_outer_class.carbon
 
@@ -316,11 +298,10 @@ import Cpp library "classes.h";
 
 class Copied {
   var n: i32;
-  fn Copied(ref other: const Self) -> Self;
+  fn Copied(ref other: const Self, x: i32 = 1) -> Self;
 }
 class Line {
-  var from: Copied;
-  var to: Copied;
+  var text: Cpp.Text;
   fn Line(x: (i32, i32)) -> Self;
 }
 
@@ -331,10 +312,10 @@ library "[[@TEST_NAME]]";
 import library "library";
 import Cpp library "classes.h";
 
-class Holder { var n: i32; var line: Line; }
+class Holder { var copied: Copied; var line: Line; }
 
 inline Cpp '''
-static_assert(!__is_trivially_copyable(Carbon::Copied));
-static_assert(__is_constructible(Carbon::Copied, const Carbon::Copied&));
-int Get(const Carbon::Holder& holder) { return holder.n; }
+int Get(const Carbon::Holder& holder) {
+  return holder.copied.n + holder.line.text.length;
+}
 ''';

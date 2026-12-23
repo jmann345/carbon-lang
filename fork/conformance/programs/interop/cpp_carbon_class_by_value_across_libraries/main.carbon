@@ -10,13 +10,11 @@
 //   56
 //   45
 //   67
-//   108
 //
 // C++ functions of a library take and return the library's Carbon classes by
 // value, and C++ in another file calls them. Both files have to agree on how
 // C++ passes the classes: a class with only scalar fields in registers, also in
-// the file that imports it, and one that holds a C++ object, or that says how to
-// copy an object, by address.
+// the file that imports it, and one that holds a C++ object by address.
 
 import Core library "io";
 import Cpp inline '''c++
@@ -39,10 +37,6 @@ int TakePoint(Carbon::Point point);
 Carbon::Point MakePoint(int x);
 int TakeNamed(Carbon::Named named);
 Carbon::Named MakeNamed(int n);
-int TakeCounted(Carbon::Counted counted);
-int CopyCounted(Carbon::Counted& counted) {
-  return TakeCounted(Carbon::Counted(counted));
-}
 ''';
 
 fn GetPoint() -> Point { return {.x = 3, .y = 4}; }
@@ -56,7 +50,5 @@ fn Run() -> i32 {
   Core.Print(Cpp.TakePoint(Cpp.MakePoint(5)));
   Core.Print(Cpp.TakeNamed(GetNamed()));
   Core.Print(Cpp.TakeNamed(Cpp.MakeNamed(5)));
-  var counted: Counted = {.n = 8};
-  Core.Print(Cpp.CopyCounted(ref counted));
   return 0;
 }

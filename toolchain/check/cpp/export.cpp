@@ -1177,18 +1177,6 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
                       export_as_constructor);
 }
 
-// Builds the `FunctionInfo` of a copy constructor. Unlike `BuildFunctionInfo`,
-// this does not need the complete C++ class.
-static auto BuildCopyConstructorInfo(Context& context,
-                                     const ExportedCopyConstructor& constructor,
-                                     clang::CXXRecordDecl* record_decl)
-    -> FunctionInfo {
-  return FunctionInfo(context, constructor.function_id, constructor.specific_id,
-                      constructor.class_specific_id,
-                      context.functions().Get(constructor.function_id),
-                      record_decl, /*export_as_constructor=*/true);
-}
-
 // Synthesizes a global variable with a value of `value_id` and exports it to
 // clang. To generate a unique name, `parameter_index` should be the index of
 // the parameter within the function. `pattern_id` is the parameter pattern.
@@ -2308,40 +2296,6 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
   return ExportNonGenericFunctionToCpp(context, loc_id, *target);
 }
 
-// Adds the body to a constructor that `ExportCopyConstructorDeclToCpp`
-// declared.
-static auto DefineExportedCopyConstructor(
-    Context& context, SemIR::LocId loc_id,
-    clang::CXXConstructorDecl* constructor_decl) -> void {
-  auto* record_decl = constructor_decl->getParent();
-  auto class_type =
-      SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl)->second;
-  auto constructor =
-      FindCopyConstructorToExport(context, class_type, record_decl);
-  BuildCppToCarbonThunk(
-      context, loc_id,
-      BuildCopyConstructorInfo(context, *constructor, record_decl),
-      constructor_decl);
-}
-
-// Records the C++ declaration of an exported function.
-static auto AddExportedFunctionDecl(Context& context,
-                                    const SemIR::Function& function,
-                                    SemIR::SpecificId scope_specific_id,
-                                    clang::FunctionDecl* decl) -> void {
-  SemIR::ClangDeclSignature thunk_signature{
-      .kind = SemIR::ClangDeclSignature::Normal,
-      .num_params = static_cast<int32_t>(decl->getNumParams())};
-  thunk_signature.passing_modes.assign(
-      thunk_signature.num_params,
-      SemIR::ClangDeclSignature::PassingMode::ByValue);
-  context.clang_decls().Add({.key = SemIR::ClangDeclKey::ForFunctionDecl(
-                                 decl, context.clang_decl_signatures().Add(
-                                           std::move(thunk_signature))),
-                             .inst_id = function.first_decl_id(),
-                             .specific_id = scope_specific_id});
-}
-
 auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
                               SemIR::FunctionId function_id,
                               SemIR::SpecificId scope_specific_id)
@@ -2353,13 +2307,8 @@ auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
   if (auto clang_decl_id = context.clang_decls().LookupId(
           function.first_decl_id(), scope_specific_id);
       clang_decl_id.has_value()) {
-    auto* decl = llvm::cast<clang::NamedDecl>(
+    return llvm::cast<clang::NamedDecl>(
         context.clang_decls().Get(clang_decl_id).decl());
-    if (auto* constructor = dyn_cast<clang::CXXConstructorDecl>(decl);
-        constructor && !constructor->isDefined()) {
-      DefineExportedCopyConstructor(context, loc_id, constructor);
-    }
-    return decl;
   }
 
   auto* named_decl =
@@ -2378,14 +2327,24 @@ auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
   }
 
   auto* clang_function_decl = llvm::cast<clang::FunctionDecl>(named_decl);
-  AddExportedFunctionDecl(context, function, scope_specific_id,
-                          clang_function_decl);
+
+  SemIR::ClangDeclSignature thunk_signature{
+      .kind = SemIR::ClangDeclSignature::Normal,
+      .num_params = static_cast<int32_t>(clang_function_decl->getNumParams())};
+  thunk_signature.passing_modes.assign(
+      thunk_signature.num_params,
+      SemIR::ClangDeclSignature::PassingMode::ByValue);
+  context.clang_decls().Add(
+      {.key = SemIR::ClangDeclKey::ForFunctionDecl(
+           clang_function_decl,
+           context.clang_decl_signatures().Add(std::move(thunk_signature))),
+       .inst_id = function.first_decl_id(),
+       .specific_id = scope_specific_id});
   return clang_function_decl;
 }
 
-auto FindCopyConstructorToExport(Context& context, SemIR::ClassType class_type,
-                                 clang::CXXRecordDecl* record_decl)
-    -> std::optional<ExportedCopyConstructor> {
+auto HasCopyConstructorToExport(Context& context, SemIR::ClassType class_type)
+    -> bool {
   const auto& class_info = context.classes().Get(class_type.class_id);
   SemIR::LocId loc_id(class_info.first_decl_id());
   // This is not a use of the name, so it doesn't poison it.
@@ -2396,13 +2355,13 @@ auto FindCopyConstructorToExport(Context& context, SemIR::ClassType class_type,
   if (!result.is_found() || !context.insts().Is<SemIR::StructValue>(
                                 context.constant_values().GetConstantInstId(
                                     result.target_inst_id()))) {
-    return std::nullopt;
+    return false;
   }
   auto callee = GetCallee(context.sem_ir(), result.target_inst_id(),
                           class_type.specific_id);
   auto* callee_function = std::get_if<SemIR::CalleeFunction>(&callee);
   if (!callee_function) {
-    return std::nullopt;
+    return false;
   }
 
   // A function with generic parameters of its own is a template in C++, which
@@ -2411,72 +2370,33 @@ auto FindCopyConstructorToExport(Context& context, SemIR::ClassType class_type,
   if (function.parent_scope_id != class_info.scope_id ||
       function.has_pending_deduced_return_type() ||
       DoesFunctionRequireTemplate(context, function, class_type.specific_id)) {
-    return std::nullopt;
+    return false;
   }
-  ExportedCopyConstructor constructor = {
-      .function_id = callee_function->function_id,
-      .specific_id = SemIR::SpecificId::None,
-      .class_specific_id = class_type.specific_id};
+  auto specific_id = SemIR::SpecificId::None;
   if (function.generic_id.has_value()) {
-    constructor.specific_id = CopySpecificToGeneric(
-        context, loc_id, class_type.specific_id, function.generic_id);
-    if (!ResolveReturnTypeInSpecific(context, loc_id, function,
-                                     constructor.specific_id)) {
-      return std::nullopt;
+    specific_id = CopySpecificToGeneric(context, loc_id, class_type.specific_id,
+                                        function.generic_id);
+    if (!ResolveReturnTypeInSpecific(context, loc_id, function, specific_id)) {
+      return false;
     }
   }
+  if (!CanExportAsConstructor(context, function, specific_id, class_type)) {
+    return false;
+  }
 
-  if (!CanExportAsConstructor(context, function, constructor.specific_id,
-                              class_type)) {
-    return std::nullopt;
-  }
-  auto info = BuildCopyConstructorInfo(context, constructor, record_decl);
-  if (info.explicit_params.empty() ||
-      info.explicit_params.front().kind != ParamPatternKind::Ref ||
-      !llvm::all_of(llvm::drop_begin(info.explicit_params),
-                    [](const FunctionInfo::Param& param) {
-                      return param.default_value_const_id.has_value();
-                    })) {
-    return std::nullopt;
-  }
-  auto other_type = MapToCppType(context, info.explicit_params.front().type_id);
-  if (other_type.isNull() ||
-      !clang::ASTContext::hasSameUnqualifiedType(
-          other_type, context.ast_context().getCanonicalTagType(record_decl))) {
-    return std::nullopt;
-  }
-  return constructor;
-}
-
-auto ExportCopyConstructorDeclToCpp(Context& context,
-                                    const ExportedCopyConstructor& constructor,
-                                    clang::CXXRecordDecl* record_decl)
-    -> clang::CXXConstructorDecl* {
-  auto info = BuildCopyConstructorInfo(context, constructor, record_decl);
-  SemIR::LocId loc_id(info.function.first_decl_id());
-  bool can_export =
-      llvm::all_of(info.explicit_params, [&](const FunctionInfo::Param& param) {
-        auto cpp_type = MapToCppType(context, param.type_id);
-        return !cpp_type.isNull() && (!cpp_type->isArrayType() ||
-                                      param.kind != ParamPatternKind::Var);
-      });
-  clang::FunctionDecl* decl = nullptr;
-  if (can_export) {
-    decl = ExportNonGenericFunctionDeclToCpp(context, loc_id, info);
-  } else {
-    auto param_type =
-        MapToCppParamType(context, loc_id, info.explicit_params.front());
-    decl = BuildCppFunctionDecl(context, record_decl, loc_id,
-                                info.GetCppName(context), {param_type},
-                                std::nullopt, context.ast_context().VoidTy,
-                                /*export_as_constructor=*/true);
-    decl->setAccess(clang::AS_public);
-    decl->setDeletedAsWritten();
-    record_decl->addHiddenDecl(decl);
-  }
-  AddExportedFunctionDecl(context, info.function, constructor.class_specific_id,
-                          decl);
-  return cast<clang::CXXConstructorDecl>(decl);
+  FunctionInfo info(context, callee_function->function_id, specific_id,
+                    class_type.specific_id, function, /*decl_context=*/nullptr,
+                    /*export_as_constructor=*/true);
+  return !info.explicit_params.empty() &&
+         info.explicit_params.front().kind == ParamPatternKind::Ref &&
+         context.types().GetUnqualifiedType(
+             info.explicit_params.front().type_id) ==
+             GetClassType(context, class_type.class_id,
+                          class_type.specific_id) &&
+         llvm::all_of(llvm::drop_begin(info.explicit_params),
+                      [](const FunctionInfo::Param& param) {
+                        return param.default_value_const_id.has_value();
+                      });
 }
 
 auto ExportFunctionToCppPointerConversion(

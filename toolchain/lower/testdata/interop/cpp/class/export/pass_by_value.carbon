@@ -24,6 +24,14 @@ struct String {
   String* self;
 };
 
+// To copy this, C++ has to look at a template.
+struct Any {
+  template <typename T>
+  Any(const T& value);
+  Any(const Any& other);
+  int value;
+};
+
 #endif
 
 // --- cpp_parameter.carbon
@@ -35,6 +43,7 @@ import Cpp library "string.h";
 class Point { var x: i32; var y: i32; }
 class Line { var from: Point; var to: Point; }
 class Named { var name: Cpp.String; }
+class HasAny { var any: Cpp.Any; }
 class Generic(T: type) { var t: T; }
 class Destroyed {
   var n: i32;
@@ -46,19 +55,25 @@ inline Cpp '''
 void TakeLine(Carbon::Line line);
 // By address: the callee cannot use a copy of the bytes.
 void TakeNamed(Carbon::Named named);
+void TakeAny(Carbon::HasAny any);
 void TakeGeneric(Carbon::Generic<String> generic);
+void TakeGenericAny(Carbon::Generic<Any> generic);
 void TakeDestroyed(Carbon::Destroyed destroyed);
 ''';
 
 fn MakeLine() -> Line;
 fn MakeNamed() -> Named;
+fn MakeAny() -> HasAny;
 fn MakeGeneric() -> Generic(Cpp.String);
+fn MakeGenericAny() -> Generic(Cpp.Any);
 fn MakeDestroyed() -> Destroyed;
 
 fn Call() {
   Cpp.TakeLine(MakeLine());
   Cpp.TakeNamed(MakeNamed());
+  Cpp.TakeAny(MakeAny());
   Cpp.TakeGeneric(MakeGeneric());
+  Cpp.TakeGenericAny(MakeGenericAny());
   Cpp.TakeDestroyed(MakeDestroyed());
 }
 
@@ -98,16 +113,25 @@ void Call() {
 // CHECK:STDOUT: %"class.Carbon::Main::Point.2" = type { i32, i32 }
 // CHECK:STDOUT: %"class.Carbon::Main::Named.3" = type { %struct.String.4 }
 // CHECK:STDOUT: %struct.String.4 = type { ptr }
+// CHECK:STDOUT: %"class.Carbon::Main::HasAny" = type { %struct.Any }
+// CHECK:STDOUT: %struct.Any = type { i32 }
 // CHECK:STDOUT: %"class.Carbon::Main::Generic" = type { %struct.String.4 }
+// CHECK:STDOUT: %"class.Carbon::Main::Generic.5" = type { %struct.Any }
 // CHECK:STDOUT: %"class.Carbon::Main::Destroyed" = type { i32 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN6Carbon4Main5NamedC2EOS1_ = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN6Carbon4Main5NamedD2Ev = comdat any
 // CHECK:STDOUT:
+// CHECK:STDOUT: $_ZN6Carbon4Main6HasAnyC2EOS1_ = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZN6Carbon4Main6HasAnyD2Ev = comdat any
+// CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN6Carbon4Main7GenericI6StringEC2EOS3_ = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN6Carbon4Main7GenericI6StringED2Ev = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZN6Carbon4Main7GenericI3AnyEC2EOS3_ = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN6Carbon4Main9DestroyedD2Ev = comdat any
 // CHECK:STDOUT:
@@ -117,32 +141,44 @@ void Call() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMakeNamed.Main(ptr sret({ [8 x i8] }))
 // CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_CMakeAny.Main(ptr sret({ [4 x i8] }))
+// CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMakeGeneric.Main(ptr sret({ [8 x i8] }))
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_CMakeGenericAny.Main(ptr sret({ [4 x i8] }))
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMakeDestroyed.Main(ptr sret({ i32 }))
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall.Main() #0 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc30_25.1.temp = alloca { { i32, i32 }, { i32, i32 } }, align 4
+// CHECK:STDOUT:   %.loc35_25.1.temp = alloca { { i32, i32 }, { i32, i32 } }, align 4
 // CHECK:STDOUT:   %named.var = alloca { [8 x i8] }, align 8
-// CHECK:STDOUT:   %generic.var = alloca { [8 x i8] }, align 8
-// CHECK:STDOUT:   %.loc33_35.1.temp = alloca { i32 }, align 4
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc30_25.1.temp)
-// CHECK:STDOUT:   call void @_CMakeLine.Main(ptr %.loc30_25.1.temp)
-// CHECK:STDOUT:   call void @_Z8TakeLineN6Carbon4Main4LineE.carbon_thunk._(ptr %.loc30_25.1.temp)
+// CHECK:STDOUT:   %any.var = alloca { [4 x i8] }, align 4
+// CHECK:STDOUT:   %generic.var.1 = alloca { [8 x i8] }, align 8
+// CHECK:STDOUT:   %generic.var.2 = alloca { [4 x i8] }, align 4
+// CHECK:STDOUT:   %.loc40_35.1.temp = alloca { i32 }, align 4
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc35_25.1.temp)
+// CHECK:STDOUT:   call void @_CMakeLine.Main(ptr %.loc35_25.1.temp)
+// CHECK:STDOUT:   call void @_Z8TakeLineN6Carbon4Main4LineE.carbon_thunk._(ptr %.loc35_25.1.temp)
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %named.var)
 // CHECK:STDOUT:   call void @_CMakeNamed.Main(ptr %named.var)
 // CHECK:STDOUT:   call void @_Z9TakeNamedN6Carbon4Main5NamedE.carbon_thunk.v(ptr %named.var)
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.b5d6044c0a4c086a(ptr %named.var)
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %generic.var)
-// CHECK:STDOUT:   call void @_CMakeGeneric.Main(ptr %generic.var)
-// CHECK:STDOUT:   call void @_Z11TakeGenericN6Carbon4Main7GenericI6StringEE.carbon_thunk.v(ptr %generic.var)
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.63dc182505f541f2(ptr %generic.var)
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc33_35.1.temp)
-// CHECK:STDOUT:   call void @_CMakeDestroyed.Main(ptr %.loc33_35.1.temp)
-// CHECK:STDOUT:   call void @_Z13TakeDestroyedN6Carbon4Main9DestroyedE.carbon_thunk._(ptr %.loc33_35.1.temp)
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4f37088107fe6470(ptr %.loc33_35.1.temp)
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %any.var)
+// CHECK:STDOUT:   call void @_CMakeAny.Main(ptr %any.var)
+// CHECK:STDOUT:   call void @_Z7TakeAnyN6Carbon4Main6HasAnyE.carbon_thunk.v(ptr %any.var)
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %generic.var.1)
+// CHECK:STDOUT:   call void @_CMakeGeneric.Main(ptr %generic.var.1)
+// CHECK:STDOUT:   call void @_Z11TakeGenericN6Carbon4Main7GenericI6StringEE.carbon_thunk.v(ptr %generic.var.1)
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.63dc182505f541f2(ptr %generic.var.1)
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %generic.var.2)
+// CHECK:STDOUT:   call void @_CMakeGenericAny.Main(ptr %generic.var.2)
+// CHECK:STDOUT:   call void @_Z14TakeGenericAnyN6Carbon4Main7GenericI3AnyEE.carbon_thunk.v(ptr %generic.var.2)
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc40_35.1.temp)
+// CHECK:STDOUT:   call void @_CMakeDestroyed.Main(ptr %.loc40_35.1.temp)
+// CHECK:STDOUT:   call void @_Z13TakeDestroyedN6Carbon4Main9DestroyedE.carbon_thunk._(ptr %.loc40_35.1.temp)
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4f37088107fe6470(ptr %.loc40_35.1.temp)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -200,13 +236,32 @@ void Call() {
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.HasAny.Main"(ptr %self) #2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal void @_Z7TakeAnyN6Carbon4Main6HasAnyE.carbon_thunk.v(ptr noundef %any) #1 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %any.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %agg.tmp = alloca %"class.Carbon::Main::HasAny", align 4
+// CHECK:STDOUT:   store ptr %any, ptr %any.addr, align 8, !tbaa !26
+// CHECK:STDOUT:   %0 = load ptr, ptr %any.addr, align 8, !tbaa !26
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main6HasAnyC2EOS1_(ptr noundef nonnull align 4 dereferenceable(4) %agg.tmp, ptr noundef nonnull align 4 dereferenceable(4) %0)
+// CHECK:STDOUT:   call void @_Z7TakeAnyN6Carbon4Main6HasAnyE(ptr nofreeobj noundef align 4 dereferenceable(4) %agg.tmp)
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main6HasAnyD2Ev(ptr noundef nonnull align 4 dead_on_return(4) dereferenceable(4) %agg.tmp) #0
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal void @_Z11TakeGenericN6Carbon4Main7GenericI6StringEE.carbon_thunk.v(ptr noundef %generic) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %generic.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %agg.tmp = alloca %"class.Carbon::Main::Generic", align 8
-// CHECK:STDOUT:   store ptr %generic, ptr %generic.addr, align 8, !tbaa !26
-// CHECK:STDOUT:   %0 = load ptr, ptr %generic.addr, align 8, !tbaa !26
+// CHECK:STDOUT:   store ptr %generic, ptr %generic.addr, align 8, !tbaa !31
+// CHECK:STDOUT:   %0 = load ptr, ptr %generic.addr, align 8, !tbaa !31
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main7GenericI6StringEC2EOS3_(ptr noundef nonnull align 8 dereferenceable(8) %agg.tmp, ptr noundef nonnull align 8 dereferenceable(8) %0)
 // CHECK:STDOUT:   call void @_Z11TakeGenericN6Carbon4Main7GenericI6StringEE(ptr nofreeobj noundef align 8 dereferenceable(8) %agg.tmp)
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main7GenericI6StringED2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %agg.tmp) #0
@@ -229,6 +284,18 @@ void Call() {
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal void @_Z14TakeGenericAnyN6Carbon4Main7GenericI3AnyEE.carbon_thunk.v(ptr noundef %generic) #1 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %generic.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %agg.tmp = alloca %"class.Carbon::Main::Generic.5", align 4
+// CHECK:STDOUT:   store ptr %generic, ptr %generic.addr, align 8, !tbaa !34
+// CHECK:STDOUT:   %0 = load ptr, ptr %generic.addr, align 8, !tbaa !34
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main7GenericI3AnyEC2EOS3_(ptr noundef nonnull align 4 dereferenceable(4) %agg.tmp, ptr noundef nonnull align 4 dereferenceable(4) %0)
+// CHECK:STDOUT:   call void @_Z14TakeGenericAnyN6Carbon4Main7GenericI3AnyEE(ptr nofreeobj noundef align 4 dead_on_return dereferenceable(4) %agg.tmp)
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Destroyed.Main"(ptr %self) #2 {
 // CHECK:STDOUT: entry:
@@ -241,9 +308,9 @@ void Call() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %destroyed.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %agg.tmp = alloca %"class.Carbon::Main::Destroyed", align 4
-// CHECK:STDOUT:   store ptr %destroyed, ptr %destroyed.addr, align 8, !tbaa !29
-// CHECK:STDOUT:   %0 = load ptr, ptr %destroyed.addr, align 8, !tbaa !29
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %0, i64 4, i1 false), !tbaa.struct !31
+// CHECK:STDOUT:   store ptr %destroyed, ptr %destroyed.addr, align 8, !tbaa !37
+// CHECK:STDOUT:   %0 = load ptr, ptr %destroyed.addr, align 8, !tbaa !37
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %0, i64 4, i1 false), !tbaa.struct !39
 // CHECK:STDOUT:   call void @_Z13TakeDestroyedN6Carbon4Main9DestroyedE(ptr nofreeobj noundef align 4 dereferenceable(4) %agg.tmp)
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main9DestroyedD2Ev(ptr noundef nonnull align 4 dead_on_return(4) dereferenceable(4) %agg.tmp) #0
 // CHECK:STDOUT:   ret void
@@ -312,6 +379,35 @@ void Call() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_ZN6StringC1EOS_(ptr noundef nonnull align 8 dereferenceable(8), ptr noundef nonnull align 8 dereferenceable(8)) unnamed_addr #5
 // CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_Z7TakeAnyN6Carbon4Main6HasAnyE(ptr nofreeobj noundef align 4 dereferenceable(4)) #5
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
+// CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main6HasAnyC2EOS1_(ptr noundef nonnull align 4 dereferenceable(4) %this, ptr noundef nonnull align 4 dereferenceable(4) %0) unnamed_addr #6 comdat align 2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %.addr = alloca ptr, align 8
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !26
+// CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !26
+// CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
+// CHECK:STDOUT:   %any = getelementptr inbounds nuw i8, ptr %this1, i64 0
+// CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !26, !nonnull !23, !align !29
+// CHECK:STDOUT:   %any2 = getelementptr inbounds nuw i8, ptr %1, i64 0
+// CHECK:STDOUT:   call void @_ZN3AnyC1ERKS_(ptr noundef nonnull align 4 dereferenceable(4) %any, ptr noundef nonnull align 4 dereferenceable(4) %any2)
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
+// CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main6HasAnyD2Ev(ptr noundef nonnull align 4 dead_on_return(4) dereferenceable(4) %this) unnamed_addr #6 comdat align 2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !26
+// CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
+// CHECK:STDOUT:   call void @"_C__destroy_thunk:thunk.HasAny.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1)
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_ZN3AnyC1ERKS_(ptr noundef nonnull align 4 dereferenceable(4), ptr noundef nonnull align 4 dereferenceable(4)) unnamed_addr #5
+// CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_Z11TakeGenericN6Carbon4Main7GenericI6StringEE(ptr nofreeobj noundef align 8 dereferenceable(8)) #5
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
@@ -319,11 +415,11 @@ void Call() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !26
-// CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !26
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !31
+// CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !31
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %t = getelementptr inbounds nuw i8, ptr %this1, i64 0
-// CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !26, !nonnull !23, !align !24
+// CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !31, !nonnull !23, !align !24
 // CHECK:STDOUT:   %t2 = getelementptr inbounds nuw i8, ptr %1, i64 0
 // CHECK:STDOUT:   call void @_ZN6StringC1EOS_(ptr noundef nonnull align 8 dereferenceable(8) %t, ptr noundef nonnull align 8 dereferenceable(8) %t2)
 // CHECK:STDOUT:   ret void
@@ -333,10 +429,27 @@ void Call() {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main7GenericI6StringED2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this) unnamed_addr #6 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !26
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !31
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %t = getelementptr inbounds nuw i8, ptr %this1, i64 0
 // CHECK:STDOUT:   call void @_ZN6StringD1Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %t) #0
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_Z14TakeGenericAnyN6Carbon4Main7GenericI3AnyEE(ptr nofreeobj noundef align 4 dead_on_return dereferenceable(4)) #5
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
+// CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main7GenericI3AnyEC2EOS3_(ptr noundef nonnull align 4 dereferenceable(4) %this, ptr noundef nonnull align 4 dereferenceable(4) %0) unnamed_addr #6 comdat align 2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %.addr = alloca ptr, align 8
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !34
+// CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !34
+// CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
+// CHECK:STDOUT:   %t = getelementptr inbounds nuw i8, ptr %this1, i64 0
+// CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !34, !nonnull !23, !align !29
+// CHECK:STDOUT:   %t2 = getelementptr inbounds nuw i8, ptr %1, i64 0
+// CHECK:STDOUT:   call void @_ZN3AnyC1ERKS_(ptr noundef nonnull align 4 dereferenceable(4) %t, ptr noundef nonnull align 4 dereferenceable(4) %t2)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -346,14 +459,14 @@ void Call() {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main9DestroyedD2Ev(ptr noundef nonnull align 4 dead_on_return(4) dereferenceable(4) %this) unnamed_addr #6 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !29
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !37
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @"_C__destroy_thunk:thunk.Destroyed.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 5, 4, 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ce4baaee7fd63b50, { 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT:
@@ -365,8 +478,8 @@ void Call() {
 // CHECK:STDOUT: attributes #5 = { "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #6 = { inlinehint mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.module.flags = !{!32, !33, !34, !35}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!37}
+// CHECK:STDOUT: !llvm.module.flags = !{!40, !41, !42, !43}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!45}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !0 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !1 = !{!"omnipotent char", !0, i64 0}
@@ -380,17 +493,22 @@ void Call() {
 // CHECK:STDOUT: !22 = !{!21, !21, i64 0}
 // CHECK:STDOUT: !23 = !{}
 // CHECK:STDOUT: !24 = !{i64 8}
-// CHECK:STDOUT: !25 = !{!"p1 _ZTSN6Carbon4Main7GenericI6StringEE", !2, i64 0}
+// CHECK:STDOUT: !25 = !{!"p1 _ZTSN6Carbon4Main6HasAnyE", !2, i64 0}
 // CHECK:STDOUT: !26 = !{!25, !25, i64 0}
-// CHECK:STDOUT: !28 = !{!"p1 _ZTSN6Carbon4Main9DestroyedE", !2, i64 0}
-// CHECK:STDOUT: !29 = !{!28, !28, i64 0}
-// CHECK:STDOUT: !31 = !{i64 0, i64 4, !19}
-// CHECK:STDOUT: !32 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !33 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !34 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !35 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !36 = !{!"__libc_errno", !6, i64 0}
-// CHECK:STDOUT: !37 = !{!36, !6, i64 0}
+// CHECK:STDOUT: !29 = !{i64 4}
+// CHECK:STDOUT: !30 = !{!"p1 _ZTSN6Carbon4Main7GenericI6StringEE", !2, i64 0}
+// CHECK:STDOUT: !31 = !{!30, !30, i64 0}
+// CHECK:STDOUT: !33 = !{!"p1 _ZTSN6Carbon4Main7GenericI3AnyEE", !2, i64 0}
+// CHECK:STDOUT: !34 = !{!33, !33, i64 0}
+// CHECK:STDOUT: !36 = !{!"p1 _ZTSN6Carbon4Main9DestroyedE", !2, i64 0}
+// CHECK:STDOUT: !37 = !{!36, !36, i64 0}
+// CHECK:STDOUT: !39 = !{i64 0, i64 4, !19}
+// CHECK:STDOUT: !40 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !41 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !42 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !43 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !44 = !{!"__libc_errno", !6, i64 0}
+// CHECK:STDOUT: !45 = !{!44, !6, i64 0}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'cpp_caller.carbon'
@@ -576,8 +694,8 @@ void Call() {
 // CHECK:STDOUT: attributes #5 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #6 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.module.flags = !{!32, !33, !34, !35}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!37}
+// CHECK:STDOUT: !llvm.module.flags = !{!40, !41, !42, !43}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!45}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !0 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !1 = !{!"omnipotent char", !0, i64 0}
@@ -585,10 +703,10 @@ void Call() {
 // CHECK:STDOUT: !6 = !{!"int", !1, i64 0}
 // CHECK:STDOUT: !21 = !{!"p1 _ZTSN6Carbon4Main5NamedE", !2, i64 0}
 // CHECK:STDOUT: !22 = !{!21, !21, i64 0}
-// CHECK:STDOUT: !32 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !33 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !34 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !35 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !36 = !{!"__libc_errno", !6, i64 0}
-// CHECK:STDOUT: !37 = !{!36, !6, i64 0}
+// CHECK:STDOUT: !40 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !41 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !42 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !43 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !44 = !{!"__libc_errno", !6, i64 0}
+// CHECK:STDOUT: !45 = !{!44, !6, i64 0}
 // CHECK:STDOUT:

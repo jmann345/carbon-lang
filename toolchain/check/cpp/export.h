@@ -13,7 +13,6 @@
 
 namespace clang {
 class ConceptDecl;
-class CXXConstructorDecl;
 class CXXDestructorDecl;
 class CXXMethodDecl;
 class CXXRecordDecl;
@@ -139,30 +138,11 @@ auto DefineExportedVirtualFunction(Context& context, SemIR::LocId loc_id,
                                    SemIR::FunctionId callee_function_id,
                                    clang::CXXMethodDecl* method_decl) -> void;
 
-// A Carbon function that C++ sees as the copy constructor of its class.
-struct ExportedCopyConstructor {
-  SemIR::FunctionId function_id;
-  // The specific of the function, and the one of its class.
-  SemIR::SpecificId specific_id;
-  SemIR::SpecificId class_specific_id;
-};
-
-// Returns the function of the given class that C++ sees as a copy constructor,
-// if it has one: the function with the name of the class, if it can be called
-// with only a reference to an object of the class. `record_decl` is the C++
-// class. Exports no function and diagnoses nothing.
-auto FindCopyConstructorToExport(Context& context, SemIR::ClassType class_type,
-                                 clang::CXXRecordDecl* record_decl)
-    -> std::optional<ExportedCopyConstructor>;
-
-// Declares the C++ copy constructor for a function that was found by
-// `FindCopyConstructorToExport`. `GetOrExportFunctionToCpp` adds the body. The
-// constructor is deleted if the function cannot be exported, so that C++ does
-// not copy an object in another way.
-auto ExportCopyConstructorDeclToCpp(Context& context,
-                                    const ExportedCopyConstructor& constructor,
-                                    clang::CXXRecordDecl* record_decl)
-    -> clang::CXXConstructorDecl*;
+// Returns whether a Carbon class has a function that is a copy constructor in
+// C++: the function with the name of the class, if it can be called with only a
+// reference to an object of the class. Exports and diagnoses nothing.
+auto HasCopyConstructorToExport(Context& context, SemIR::ClassType class_type)
+    -> bool;
 
 // Creates a C++ function template specialization for a generic Carbon
 // function.

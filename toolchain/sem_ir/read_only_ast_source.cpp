@@ -72,12 +72,14 @@ auto ReadOnlyASTSource::completeVisibleDeclsMap(
   }
 }
 
-// Get the field offset for each field in a class.
+// Get the offset for each field in a class, and the offset of its base class,
+// if any.
 //
 // Returns true on success, false if any error occurs.
-static auto CalculateCppFieldOffsets(
+static auto CalculateCppSubobjectOffsets(
     const File& sem_ir, ClassType class_type,
-    llvm::DenseMap<const clang::FieldDecl*, uint64_t>& field_offsets) -> bool {
+    llvm::DenseMap<const clang::FieldDecl*, uint64_t>& field_offsets,
+    clang::CharUnits& base_offset) -> bool {
   auto class_info = sem_ir.classes().Get(class_type.class_id);
   const auto& class_scope = sem_ir.name_scopes().Get(class_info.scope_id);
 
@@ -92,6 +94,13 @@ static auto CalculateCppFieldOffsets(
         sem_ir.types().GetTypeIdForTypeInstId(struct_field.type_inst_id);
     auto field_layout =
         sem_ir.types().GetCompleteTypeInfo(field_type_id).object_layout;
+    auto offset = class_info.is_union ? ObjectSize::Zero()
+                                      : class_layout.FieldOffset(field_layout);
+
+    if (struct_field.name_id == NameId::Base) {
+      // This isn't zero if the class adds the pointer to the vtable.
+      base_offset = clang::CharUnits::fromQuantity(offset.bytes());
+    }
 
     // Use the field's name to look up the corresponding entry in the
     // class. If it's a `FieldDecl`, write out the offset of the
@@ -106,11 +115,7 @@ static auto CalculateCppFieldOffsets(
       }
 
       auto* cpp_field_decl = cast<clang::FieldDecl>(clang_decl->decl());
-      field_offsets.insert(
-          {cpp_field_decl,
-           class_info.is_union
-               ? 0
-               : class_layout.FieldOffset(field_layout).bits()});
+      field_offsets.insert({cpp_field_decl, offset.bits()});
     }
 
     if (!class_info.is_union) {
@@ -141,7 +146,8 @@ auto ReadOnlyASTSource::layoutRecordType(
   alignment = layout.alignment.bits();
 
   // Fill in `field_offsets`.
-  CalculateCppFieldOffsets(sem_ir_, class_type, field_offsets);
+  auto base_offset = clang::CharUnits::Zero();
+  CalculateCppSubobjectOffsets(sem_ir_, class_type, field_offsets, base_offset);
 
   // Add offset for base class, if any.
   if (const auto* class_decl = dyn_cast<clang::CXXRecordDecl>(record_decl);
@@ -149,11 +155,9 @@ auto ReadOnlyASTSource::layoutRecordType(
     CARBON_CHECK(class_decl->getNumBases() == 1,
                  "Carbon class with multiple bases");
     const auto& base = *class_decl->bases_begin();
-    // TODO: If this class introduced a vptr, the base will be at an offset of
-    // `sizeof(void*)`, not 0.
     base_offsets.insert(
         {base.getType()->getAsCXXRecordDecl()->getCanonicalDecl(),
-         clang::CharUnits::Zero()});
+         base_offset});
 
     // TODO: Support deriving from a C++ class with virtual bases.
     CARBON_CHECK(class_decl->getNumVBases() == 0,

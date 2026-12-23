@@ -180,87 +180,34 @@ fn Call() {
   Cpp.TakeGeneric(MakeGeneric());
 }
 
-// --- constructor.carbon
+// --- template_needs_class.carbon
 
 library "[[@TEST_NAME]]";
 
-import Cpp library "members.h";
+import Cpp inline '''
+template <bool> struct EnableIf {};
+template <> struct EnableIf<true> { using Type = int; };
 
-class Point { var x: i32; var y: i32; }
-
-// The function that is a constructor in C++ is found beside the implicit
-// constructors that Clang declares with the class.
-class Line {
-  var from: Point;
-  var to: Point;
-  fn Line(x: i32) -> Self;
-}
-class Named {
-  var name: Cpp.String;
-  fn Named(length: i32) -> Self;
-}
-
-// This one is a copy constructor in C++, so there is no implicit one.
-class CopiesRef {
-  var point: Point;
-  fn CopiesRef(ref other: Self) -> Self;
-}
-
-inline Cpp '''
-void Construct(Carbon::CopiesRef& ref) {
-  Carbon::Line line(1);
-  Carbon::Line line_copy = line;
-  Carbon::Named named(1);
-  Carbon::Named named_copy = named;
-  Carbon::CopiesRef ref_copy(ref);
-}
-
-struct CopiesRefTwin {
-  Carbon::Point point;
-  explicit CopiesRefTwin(CopiesRefTwin& other);
+template <typename T>
+struct Handle {
+  Handle();
+  Handle(const Handle& other);
+  Handle(Handle&& other);
+  template <typename U, typename V = T,
+            typename EnableIf<(sizeof(V) > 100)>::Type = 0>
+  Handle(U&& other);
+  T* value;
 };
-static_assert(!__is_constructible(CopiesRefTwin, const CopiesRefTwin&));
-static_assert(!__is_constructible(Carbon::CopiesRef, const Carbon::CopiesRef&));
 ''';
 
-// --- constructor_not_exported.carbon
-
-library "[[@TEST_NAME]]";
-
-import Cpp library "members.h";
-
-// C++ cannot call this function, but it does not construct a `Named`.
-class Named {
-  var n: i32;
-  var name: Cpp.String;
-  fn Named[T: type](x: T) -> Self;
-}
+// To declare the copy constructor of `Node`, Clang looks at the constructor
+// template of `Handle`, which needs the complete `Node`.
+class Node { var handle: Cpp.Handle(Node); var n: i32; }
 
 inline Cpp '''
-int Get(Carbon::Named& named) { return named.n; }
-''';
-
-// --- constructor_uses_outer_class.carbon
-
-library "[[@TEST_NAME]]";
-
-import Cpp;
-
-class Outer;
-class Point { var x: i32; var y: i32; }
-
-// To declare the copy constructor of `Outer`, Clang looks up the constructors
-// of `Inner`. One of them takes an `Outer` by value, which must be complete.
-class Inner {
-  var point: Point;
-  fn Inner(outer: Outer) -> Self;
-}
-class Outer { var inner: Inner; }
-
-inline Cpp '''
-void Construct(Carbon::Outer& outer) {
-  Carbon::Outer outer_copy = outer;
-  Carbon::Inner inner(outer);
+int Get(const Carbon::Node& node) {
+  Carbon::Node copy = node;
+  return copy.n;
 }
 ''';
 

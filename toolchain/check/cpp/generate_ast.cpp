@@ -33,6 +33,7 @@
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringRef.h"
+#include "llvm/Support/SaveAndRestore.h"
 #include "llvm/Support/raw_ostream.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
@@ -216,12 +217,41 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   // Completes the definition of an exported class after its members have been
   // added. As for a class that Clang parsed, this declares the implicit members
   // that need overload resolution, and determines how C++ passes the class.
-  auto FinishClassDefinition(clang::CXXRecordDecl* class_decl) -> void;
+  auto FinishClassDefinition(SemIR::ClassType class_type,
+                             clang::CXXRecordDecl* class_decl) -> void;
+
+  // Calls a function of Clang that declares or checks implicit members. It
+  // looks up names in the class and in the classes of its fields and bases.
+  // That finds only what is declared, which includes each copy constructor:
+  // exporting another member can fail, and an `impl` of an operator can still
+  // follow the class.
+  auto WithImplicitMemberLookups(llvm::function_ref<void(clang::Sema&)> fn)
+      -> void {
+    auto& sema = context_->clang_sema();
+    llvm::SaveAndRestore<std::optional<size_t>> save(
+        implicit_member_lookup_depth_, sema.CodeSynthesisContexts.size());
+    fn(sema);
+  }
+
+  // Returns whether Clang is in a call of `WithImplicitMemberLookups`, and
+  // looks up a name for that call, not for a template that it instantiates
+  // there.
+  auto IsImplicitMemberLookup() -> bool {
+    const auto& contexts = context_->clang_sema().CodeSynthesisContexts;
+    return implicit_member_lookup_depth_ &&
+           (contexts.size() == *implicit_member_lookup_depth_ ||
+            contexts.back().Kind ==
+                clang::Sema::CodeSynthesisContext::DeclaringSpecialMember);
+  }
 
   // For LLVM RTTI.
   static char id;
 
   Check::Context* context_;
+
+  // The number of Clang's code synthesis contexts at the start of the innermost
+  // call of `WithImplicitMemberLookups`.
+  std::optional<size_t> implicit_member_lookup_depth_;
 };
 
 char CarbonExternalASTSource::id;
@@ -431,6 +461,14 @@ static auto ForgetNegativeLookup(clang::DeclContext* primary_context,
   }
 }
 
+// Returns whether a member is declared when its class is completed, and not
+// exported by a lookup. These are Clang's implicit members, and a copy
+// constructor, which gets its body from the first lookup.
+static auto IsDeclaredWithClass(const clang::NamedDecl* decl) -> bool {
+  const auto* constructor = dyn_cast<clang::CXXConstructorDecl>(decl);
+  return decl->isImplicit() || (constructor && !constructor->isDefined());
+}
+
 auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     const clang::DeclContext* const_decl_context,
     clang::DeclarationName decl_name, const clang::DeclContext* /*OriginalDC*/)
@@ -448,12 +486,16 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   }
 
   auto* primary_context = decl_context->getPrimaryContext();
+  if (IsImplicitMemberLookup()) {
+    // Have Clang ask again at the next lookup.
+    (*primary_context->getLookupPtr())[decl_name].setHasExternalDecls();
+    return false;
+  }
+
   if (auto* lookup_map = primary_context->getLookupPtr()) {
     if (auto it = lookup_map->find(decl_name);
         it != lookup_map->end() && !it->second.isNull() &&
-        // The implicit members that Clang declared are not an export.
-        !llvm::all_of(it->second.getLookupResult(),
-                      [](auto* decl) { return decl->isImplicit(); })) {
+        !llvm::all_of(it->second.getLookupResult(), IsDeclaredWithClass)) {
       // We already exported declarations for this name, and may have been
       // asked again after `completeVisibleDeclsMap` re-enabled external
       // visible storage. Mark external lookup complete without re-exporting.
@@ -601,12 +643,6 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
         mapped_decl = nullptr;
       }
       if (mapped_decl) {
-        // C++ declares no implicit copy or move constructor for a class that
-        // has a copy constructor.
-        if (auto* ctor = dyn_cast<clang::CXXConstructorDecl>(mapped_decl);
-            ctor && ctor->isCopyConstructor()) {
-          primary_context->getLookupPtr()->erase(decl_name);
-        }
         SetExternalVisibleDeclsForName(decl_context, decl_name, {mapped_decl});
         return true;
       } else {
@@ -666,38 +702,40 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
 }
 
 auto CarbonExternalASTSource::FinishClassDefinition(
-    clang::CXXRecordDecl* class_decl) -> void {
-  auto& sema = context_->clang_sema();
-  auto& ast_context = context_->ast_context();
+    SemIR::ClassType class_type, clang::CXXRecordDecl* class_decl) -> void {
+  // A class-named function that is a copy constructor takes the place of the
+  // implicit copy and move constructors, as in C++. Unlike in C++, there still
+  // is a default constructor.
+  if (auto constructor =
+          FindCopyConstructorToExport(*context_, class_type, class_decl)) {
+    WithImplicitMemberLookups([&](clang::Sema& sema) {
+      sema.DeclareImplicitDefaultConstructor(class_decl);
+    });
+    auto* constructor_decl =
+        ExportCopyConstructorDeclToCpp(*context_, *constructor, class_decl);
+    auto name = constructor_decl->getDeclName();
+    SetExternalVisibleDeclsForName(class_decl, name, {constructor_decl});
+    // The next lookup exports the body.
+    (*class_decl->getLookupPtr())[name].setHasExternalDecls();
+  }
 
   // Whether a class is abstract can depend on its destructor, which overrides
   // the one of its base.
   if (class_decl->needsImplicitDestructor() && class_decl->isDynamicClass()) {
-    sema.DeclareImplicitDestructor(class_decl);
+    context_->clang_sema().DeclareImplicitDestructor(class_decl);
   }
   class_decl->completeDefinition();
 
-  // The functions below look up names in the class. Until they are done, only
-  // the members that are declared now are found: exporting another one can
-  // fail, and an `impl` of an operator can still follow the class. This first
-  // call creates the lookup table, which the implicit members are added to.
-  SetNoExternalVisibleDeclsForName(
-      class_decl, ast_context.DeclarationNames.getCXXConstructorName(
-                      ast_context.getCanonicalTagType(class_decl)));
-  class_decl->setHasExternalVisibleStorage(false);
-
-  // Clang calls this just before it completes a class. Here the class has to be
-  // complete first: this looks up the constructors of the classes of its
-  // fields, which exports Carbon functions whose bodies can use the class.
-  sema.AddImplicitlyDeclaredMembersToClass(class_decl);
-  {
+  WithImplicitMemberLookups([&](clang::Sema& sema) {
+    // Clang calls this just before it completes a class. Here the class has to
+    // be complete first: this can instantiate a C++ template that uses the
+    // class, and Clang asks this source to complete a class that is not.
+    sema.AddImplicitlyDeclaredMembersToClass(class_decl);
     // This determines how C++ passes the class. Its diagnostics are advice
     // about how to write a class in C++.
     clang::Sema::TentativeAnalysisScope suppress_diagnostics(sema);
     sema.CheckCompletedCXXClass(/*S=*/nullptr, class_decl);
-  }
-
-  class_decl->setHasExternalVisibleStorage(true);
+  });
 }
 
 auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
@@ -717,6 +755,11 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     return;
   }
   auto& [class_type_id, class_type] = *carbon_class_info;
+
+  // A lookup for the implicit members of another class can need this class. The
+  // code below can then look up any name.
+  llvm::SaveAndRestore<std::optional<size_t>> save(
+      implicit_member_lookup_depth_, std::nullopt);
 
   if (!RequireCompleteType(*context_, class_type_id, GetCurrentCppLocId(), [&] {
         CARBON_DIAGNOSTIC(IncompleteTypeInCppUse, Error,
@@ -863,7 +906,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
            .method_decl = method_decl});
     }
   }
-  FinishClassDefinition(class_decl);
+  FinishClassDefinition(class_type, class_decl);
 
   // Carbon calls a virtual function through the slot Carbon numbered, and C++
   // through the slot Clang numbered, so the two must agree. Computing Clang's

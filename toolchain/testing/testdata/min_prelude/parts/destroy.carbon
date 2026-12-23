@@ -27,11 +27,6 @@ constraint Destroy {
   extend require impls SubobjectDestroy & DestroyImpl;
 }
 
-// TODO: uncomment when `require impls` adds a witness table entry.
-// impl forall [T: SubobjectDestroy] partial T as Destroy {
-//   alias Op = T.Op;
-// }
-
 fn SelfDestruct[T: Destroy](ref t: T) {
     t.(DestroyImpl.Op)();
     t.(SubobjectDestroy.Op)();
@@ -50,7 +45,17 @@ match_first {
     fn Op(ref self) = "no_op";
   }
 
-  impl forall [T: Destroy] const T as DestroyImpl {
+  impl forall [T: DestroyImpl] const T as DestroyImpl {
+    fn Op(ref self) {
+      (&self unsafe as T*)->(DestroyImpl.Op)();
+    }
+  }
+
+  impl forall [T: TrivialDestroy] partial T as DestroyImpl {
+    fn Op(ref self) = "no_op";
+  }
+
+  impl forall [T: DestroyImpl] partial T as DestroyImpl {
     fn Op(ref self) {
       (&self unsafe as T*)->(DestroyImpl.Op)();
     }

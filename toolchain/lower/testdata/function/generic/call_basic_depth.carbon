@@ -137,8 +137,8 @@ fn M() -> i32 {
 // CHECK:STDOUT: !66 = !DILocation(line: 20, column: 3, scope: !60)
 // CHECK:STDOUT: !68 = !DILocation(line: 21, column: 3, scope: !60)
 // CHECK:STDOUT: !69 = !{!61}
-// CHECK:STDOUT: !70 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.5ed3a285c2bdf56f", scope: null, file: !12, line: 28, type: !35, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !76)
+// CHECK:STDOUT: !70 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.5ed3a285c2bdf56f", scope: null, file: !12, line: 23, type: !35, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !76)
 // CHECK:STDOUT: !71 = !DILocalVariable(arg: 1, scope: !70, type: !22)
-// CHECK:STDOUT: !75 = !DILocation(line: 28, column: 1, scope: !70)
+// CHECK:STDOUT: !75 = !DILocation(line: 23, column: 1, scope: !70)
 // CHECK:STDOUT: !76 = !{!71}
 // CHECK:STDOUT:

@@ -186,9 +186,9 @@ fn CallF() {
 // CHECK:STDOUT: !45 = !DILocation(line: 16, column: 1, scope: !31)
 // CHECK:STDOUT: !46 = distinct !DISubprogram(name: "F", linkageName: "_CF.C.Main.e43630e9a6c38c3f", scope: null, file: !20, line: 6, type: !36, spFlags: DISPFlagDefinition, unit: !25)
 // CHECK:STDOUT: !49 = !DILocation(line: 7, column: 5, scope: !46)
-// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.09dd66d0043f676b", scope: null, file: !12, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !56)
+// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.09dd66d0043f676b", scope: null, file: !12, line: 23, type: !39, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !56)
 // CHECK:STDOUT: !51 = !DILocalVariable(arg: 1, scope: !50, type: !37)
-// CHECK:STDOUT: !55 = !DILocation(line: 28, column: 1, scope: !50)
+// CHECK:STDOUT: !55 = !DILocation(line: 23, column: 1, scope: !50)
 // CHECK:STDOUT: !56 = !{!51}
 // CHECK:STDOUT: !57 = distinct !DISubprogram(name: "G", linkageName: "_CG.C.Main.e43630e9a6c38c3f", scope: null, file: !20, line: 11, type: !44, spFlags: DISPFlagDefinition, unit: !25)
 // CHECK:STDOUT: !61 = !DILocation(line: 12, column: 5, scope: !57)
@@ -359,8 +359,8 @@ fn CallF() {
 // CHECK:STDOUT: !103 = !DILocalVariable(arg: 2, scope: !101, type: !37)
 // CHECK:STDOUT: !108 = !DILocation(line: 7, column: 60, scope: !101)
 // CHECK:STDOUT: !109 = !{!102, !103}
-// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.4ff921b84d8cef7b", scope: null, file: !12, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !74, retainedNodes: !116)
+// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.4ff921b84d8cef7b", scope: null, file: !12, line: 23, type: !39, spFlags: DISPFlagDefinition, unit: !74, retainedNodes: !116)
 // CHECK:STDOUT: !111 = !DILocalVariable(arg: 1, scope: !110, type: !37)
-// CHECK:STDOUT: !115 = !DILocation(line: 28, column: 1, scope: !110)
+// CHECK:STDOUT: !115 = !DILocation(line: 23, column: 1, scope: !110)
 // CHECK:STDOUT: !116 = !{!111}
 // CHECK:STDOUT:

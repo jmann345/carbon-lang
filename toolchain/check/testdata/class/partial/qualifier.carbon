@@ -170,36 +170,75 @@ class Derived {
   extend base: partial C;
 }
 
-// --- fail_todo_partial_template_dependent.carbon
+// --- partial_generic.carbon
 library "[[@TEST_NAME]]";
 
-// TODO: This should be accepted because `T` might be final once we know what it
-// is.
+// Only a specific tells whether the inner type is an extensible class.
+interface I {
+  let Any: type;
+  let Destroyable: Core.Destroy;
+}
 
-// CHECK:STDERR:        ╭─┤ fail_todo_partial_template_dependent.carbon:[[@LINE+7]]:27
-// CHECK:STDERR: ->     │ fn G[template T: type](p: partial T*);
-// CHECK:STDERR:        ·                           ━━━━┳━━━━
-// CHECK:STDERR:        ·                               ┗━━┫ error: `partial` applied to final type `T`
-// CHECK:STDERR:        ·                                  ┃        [PartialOnFinal]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-fn G[template T: type](p: partial T*);
+fn Checked[T: type](p: partial T*);
+fn CheckedFacet[T: I](p: partial T*, q: partial T.Any*,
+                      r: partial T.Destroyable*);
+fn Template[template T: type](p: partial T*, q: partial (T.U as type)*);
 
-// --- fail_partial_generic.carbon
+// --- partial_final_in_specific.carbon
 library "[[@TEST_NAME]]";
 
-// TODO: Maybe rephrase this to use some common/generic phrasing to refer to the
-// generic type and its requirements, as distinct from the concrete type that
-// might be used here in any specific.
+// A specific can give the inner type a type that `partial` can't be written on.
+fn AddPartial[T: type](p: T*) -> partial T* { return p; }
 
-// CHECK:STDERR:        ╭─┤ fail_partial_generic.carbon:[[@LINE+7]]:18
-// CHECK:STDERR: ->     │ fn F[T: type](p: partial T*);
-// CHECK:STDERR:        ·                  ━━━━┳━━━━
-// CHECK:STDERR:        ·                      ┗━━┫ error: `partial` applied to final type `T`
-// CHECK:STDERR:        ·                         ┃        [PartialOnFinal]
+class Final {}
+base class Base {}
+
+fn Call(p: Final*, q: (Final, Final)*, r: (partial Base)*, s: Base*) {
+  //@dump-sem-ir-begin
+  AddPartial(p);
+  AddPartial(q);
+  AddPartial(r);
+  AddPartial(s);
+  //@dump-sem-ir-end
+}
+
+// --- fail_partial_symbolic.carbon
+library "[[@TEST_NAME]]";
+
+// These are not extensible classes in any specific.
+class Final(T: type) {}
+// CHECK:STDERR:        ╭─┤ fail_partial_symbolic.carbon:[[@LINE+7]]:24
+// CHECK:STDERR: ->     │ fn Pointer[T: type](p: partial (T*)*);
+// CHECK:STDERR:        ·                        ━━━━━━┳━━━━━
+// CHECK:STDERR:        ·                              ┗━━┫ error: `partial` applied to final type `T*`
+// CHECK:STDERR:        ·                                 ┃        [PartialOnFinal]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-fn F[T: type](p: partial T*);
+fn Pointer[T: type](p: partial (T*)*);
+// CHECK:STDERR:        ╭─┤ fail_partial_symbolic.carbon:[[@LINE+7]]:22
+// CHECK:STDERR: ->     │ fn Const[T: type](p: partial (const T)*);
+// CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: `partial` applied to final type `const T`
+// CHECK:STDERR:        ·                               ┃        [PartialOnFinal]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn Const[T: type](p: partial (const T)*);
+// CHECK:STDERR:        ╭─┤ fail_partial_symbolic.carbon:[[@LINE+7]]:24
+// CHECK:STDERR: ->     │ fn Partial[T: type](p: partial (partial T)*);
+// CHECK:STDERR:        ·                        ━━┳━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                          ┗━━┫ error: `partial` applied to final type `partial T`
+// CHECK:STDERR:        ·                             ┃        [PartialOnFinal]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn Partial[T: type](p: partial (partial T)*);
+// CHECK:STDERR:        ╭─┤ fail_partial_symbolic.carbon:[[@LINE+7]]:22
+// CHECK:STDERR: ->     │ fn Class[T: type](p: partial Final(T)*);
+// CHECK:STDERR:        ·                      ━━━━━┳━━━━━━━━━━
+// CHECK:STDERR:        ·                           ┗━━┫ error: `partial` applied to final type `Final(T)`
+// CHECK:STDERR:        ·                              ┃        [PartialOnFinal]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn Class[T: type](p: partial Final(T)*);
 
 // CHECK:STDOUT: --- base.carbon = $base
 // CHECK:STDOUT:
@@ -447,8 +486,7 @@ fn F[T: type](p: partial T*);
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %.331: type = partial_type %C [concrete]
-// CHECK:STDOUT:   %.d52: type = partial_type %.331 [concrete]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %.d52 [concrete]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %.331 [concrete]
 // CHECK:STDOUT:   %p.param_patt: %pattern_type = value_param_pattern [concrete]
 // CHECK:STDOUT:   %p.patt: %pattern_type = wrapper_binding_pattern p, %p.param_patt [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
@@ -460,15 +498,60 @@ fn F[T: type](p: partial T*);
 // CHECK:STDOUT:     %p.param_patt: %pattern_type = value_param_pattern [concrete = constants.%p.param_patt]
 // CHECK:STDOUT:     %p.patt: %pattern_type = wrapper_binding_pattern p, %p.param_patt [concrete = constants.%p.patt]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %p.param: %.d52 = value_param call_param0
-// CHECK:STDOUT:     %.loc13_9.1: type = splice_block %.loc13_9.2 [concrete = constants.%.d52] {
+// CHECK:STDOUT:     %p.param: %.331 = value_param call_param0
+// CHECK:STDOUT:     %.loc13_9.1: type = splice_block %.loc13_9.2 [concrete = constants.%.331] {
 // CHECK:STDOUT:       %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:       %.loc13_18: type = partial_type %C.ref [concrete = constants.%.331]
-// CHECK:STDOUT:       %.loc13_9.2: type = partial_type %.loc13_18 [concrete = constants.%.d52]
+// CHECK:STDOUT:       %.loc13_9.2: type = partial_type %.loc13_18 [concrete = constants.%.331]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %p: %.d52 = wrapper_binding p, %p.param
+// CHECK:STDOUT:     %p: %.331 = wrapper_binding p, %p.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @F(%p.param: %.d52);
+// CHECK:STDOUT: fn @F(%p.param: %.331);
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- partial_final_in_specific.carbon = $partial_final_in_specific
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %AddPartial.type: type = fn_type @AddPartial [concrete]
+// CHECK:STDOUT:   %AddPartial: %AddPartial.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Final: type = class_type @Final [concrete]
+// CHECK:STDOUT:   %Base: type = class_type @Base [concrete]
+// CHECK:STDOUT:   %ptr.3a3: type = ptr_type %Final [concrete]
+// CHECK:STDOUT:   %tuple.type.f3a: type = tuple_type (%Final, %Final) [concrete]
+// CHECK:STDOUT:   %ptr.7ae: type = ptr_type %tuple.type.f3a [concrete]
+// CHECK:STDOUT:   %.edf: type = partial_type %Base [concrete]
+// CHECK:STDOUT:   %ptr.a87: type = ptr_type %.edf [concrete]
+// CHECK:STDOUT:   %ptr.cd2: type = ptr_type %Base [concrete]
+// CHECK:STDOUT:   %.240: type = partial_type %Final [concrete]
+// CHECK:STDOUT:   %ptr.219: type = ptr_type %.240 [concrete]
+// CHECK:STDOUT:   %AddPartial.specific_fn.53c: <specific function> = specific_function %AddPartial, @AddPartial(%Final) [concrete]
+// CHECK:STDOUT:   %.b8f: type = partial_type %tuple.type.f3a [concrete]
+// CHECK:STDOUT:   %ptr.86c: type = ptr_type %.b8f [concrete]
+// CHECK:STDOUT:   %AddPartial.specific_fn.fc1: <specific function> = specific_function %AddPartial, @AddPartial(%tuple.type.f3a) [concrete]
+// CHECK:STDOUT:   %AddPartial.specific_fn.a51: <specific function> = specific_function %AddPartial, @AddPartial(%.edf) [concrete]
+// CHECK:STDOUT:   %AddPartial.specific_fn.589: <specific function> = specific_function %AddPartial, @AddPartial(%Base) [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Call(%p.param: %ptr.3a3, %q.param: %ptr.7ae, %r.param: %ptr.a87, %s.param: %ptr.cd2) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %AddPartial.ref.loc11: %AddPartial.type = name_ref AddPartial, file.%AddPartial.decl [concrete = constants.%AddPartial]
+// CHECK:STDOUT:   %p.ref: %ptr.3a3 = name_ref p, %p
+// CHECK:STDOUT:   %AddPartial.specific_fn.loc11: <specific function> = specific_function %AddPartial.ref.loc11, @AddPartial(constants.%Final) [concrete = constants.%AddPartial.specific_fn.53c]
+// CHECK:STDOUT:   %AddPartial.call.loc11: init %ptr.219 = call %AddPartial.specific_fn.loc11(%p.ref)
+// CHECK:STDOUT:   %AddPartial.ref.loc12: %AddPartial.type = name_ref AddPartial, file.%AddPartial.decl [concrete = constants.%AddPartial]
+// CHECK:STDOUT:   %q.ref: %ptr.7ae = name_ref q, %q
+// CHECK:STDOUT:   %AddPartial.specific_fn.loc12: <specific function> = specific_function %AddPartial.ref.loc12, @AddPartial(constants.%tuple.type.f3a) [concrete = constants.%AddPartial.specific_fn.fc1]
+// CHECK:STDOUT:   %AddPartial.call.loc12: init %ptr.86c = call %AddPartial.specific_fn.loc12(%q.ref)
+// CHECK:STDOUT:   %AddPartial.ref.loc13: %AddPartial.type = name_ref AddPartial, file.%AddPartial.decl [concrete = constants.%AddPartial]
+// CHECK:STDOUT:   %r.ref: %ptr.a87 = name_ref r, %r
+// CHECK:STDOUT:   %AddPartial.specific_fn.loc13: <specific function> = specific_function %AddPartial.ref.loc13, @AddPartial(constants.%.edf) [concrete = constants.%AddPartial.specific_fn.a51]
+// CHECK:STDOUT:   %AddPartial.call.loc13: init %ptr.a87 = call %AddPartial.specific_fn.loc13(%r.ref)
+// CHECK:STDOUT:   %AddPartial.ref.loc14: %AddPartial.type = name_ref AddPartial, file.%AddPartial.decl [concrete = constants.%AddPartial]
+// CHECK:STDOUT:   %s.ref: %ptr.cd2 = name_ref s, %s
+// CHECK:STDOUT:   %AddPartial.specific_fn.loc14: <specific function> = specific_function %AddPartial.ref.loc14, @AddPartial(constants.%Base) [concrete = constants.%AddPartial.specific_fn.589]
+// CHECK:STDOUT:   %AddPartial.call.loc14: init %ptr.a87 = call %AddPartial.specific_fn.loc14(%s.ref)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
 // CHECK:STDOUT:

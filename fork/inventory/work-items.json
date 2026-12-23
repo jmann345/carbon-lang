@@ -3664,11 +3664,10 @@
       "bullet": "Generics: Integrated templates",
       "evidence": [
         "toolchain/check/handle_operator.cpp:323-342 (:342-361 at b2576f6c3)",
-        "toolchain/check/testdata/class/partial/qualifier.carbon `fail_todo_partial_template_dependent`",
-        "fork/designdocs/samples/X26_template_partial.carbon"
+        "toolchain/check/testdata/class/partial/qualifier.carbon `partial_generic`"
       ],
       "blocked_by": [],
-      "notes": "Filed at the TP-1 discharge (2026-10-14, fork/templates/plan.md §1.13). Needs the `PartialOnFinal` check performed on instantiation, an action of C3's shape. Break condition: the split flips."
+      "notes": "DISCHARGED (2026-12-23, decision-log F-047): `partial T` is accepted for a type parameter, a template parameter included, and a specific in which `T` is final is not an error. Filed at the TP-1 discharge (2026-10-14, fork/templates/plan.md §1.13). Needs the `PartialOnFinal` check performed on instantiation, an action of C3's shape. Break condition: the split flips."
     },
     {
       "id": "W-252",

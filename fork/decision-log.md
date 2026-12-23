@@ -758,3 +758,22 @@ deliberations are archived in git history at commit `cb7821735`.
     `PendingBlock` registers a `var` parameter with its storage, so only the
     temporaries of the first element outlive the parameter.
 -   Prune when upstream specifies the lifetime of temporaries: adopt it.
+
+### F-047: `partial T` of a type parameter, and its destructor (2026-12-23)
+
+-   Shipping default: `partial` can be written on a type whose kind only a
+    specific tells, such as a type parameter `T` or `T.Elem`
+    (`CanBeExtensibleClass` in `toolchain/check/handle_operator.cpp`). A
+    specific in which that type is not a `base` or `abstract` class is not an
+    error: `partial T` then has the representation and the destructor of `T`.
+    `partial (partial T)` is `partial T`, as `const (const T)` is `const T`.
+-   An object of type `partial T` or `const T` runs the destructor of `T`
+    through an impl of the prelude that requires `T: DestroyImpl`.
+    `docs/design/values.md` has `T: Destroy` there, which an abstract class
+    doesn't implement, but its destructor has to run for a `partial T`, a
+    `partial (const T)` and the base of an object of a derived class.
+-   Upstream at `85dafb41e` has the impl as a comment in
+    `core/prelude/destroy.carbon`, "uncomment when `partial` can be applied to
+    all types". `docs/design/classes.md` allows `partial` for a `base` or
+    `abstract` class only, and P007362 intends to relax that.
+-   Prune when upstream uncomments its impl: adopt upstream's form.

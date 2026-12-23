@@ -489,7 +489,13 @@ cc_library(
     ]) + [
         # TODO: Remove this once we are building sanitizer runtime libraries.
         "-fno-sanitize=all",
-    ],
+        # Keep these two in sync with `toolchain/driver/clang_runtimes.cpp`,
+        # which has the reason for them.
+        "-DCOMPILER_RT_HAS_BFLOAT16",
+    ] + select({
+        ":is_macos_x86_64": [],
+        "//conditions:default": ["-DCOMPILER_RT_HAS_FLOAT16"],
+    }),
     hdrs_check = "strict",
     target_compatible_with = select({
         ":is_runtimes_build": [],

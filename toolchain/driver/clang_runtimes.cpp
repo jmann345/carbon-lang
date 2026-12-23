@@ -482,6 +482,16 @@ ClangResourceDirBuilder::ClangResourceDirBuilder(
       "-w",
   };
   llvm::append_range(copts, RuntimesBuildInfo::BuiltinsCopts);
+  // Tell the builtins that Clang has these types. Otherwise, they take and
+  // return them as integers, in other registers than the calls that Clang
+  // generates. LLVM's CMake build finds this out by compiling a test program.
+  // Keep this in sync with `toolchain/install/BUILD`.
+  copts.push_back("-DCOMPILER_RT_HAS_BFLOAT16");
+  if (!(target_triple_.isOSDarwin() && target_triple_.isX86())) {
+    // On x86 macOS, the calls that Clang generates pass `_Float16` as an
+    // integer.
+    copts.push_back("-DCOMPILER_RT_HAS_FLOAT16");
+  }
   for (const std::string& include_path : include_paths_) {
     copts.append({"-I", include_path});
   }

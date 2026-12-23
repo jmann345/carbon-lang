@@ -84,7 +84,7 @@ var c: array(Core.Int(257), 5) = (1, 2, 3, 4, 5);
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cc.Main = global [5 x <{ i257, [28 x i8] }>] zeroinitializer
 // CHECK:STDOUT: @array.loc3_1 = internal constant [5 x <{ i257, [28 x i8] }>] [<{ i257, [28 x i8] }> <{ i257 1, [28 x i8] zeroinitializer }>, <{ i257, [28 x i8] }> <{ i257 2, [28 x i8] zeroinitializer }>, <{ i257, [28 x i8] }> <{ i257 3, [28 x i8] zeroinitializer }>, <{ i257, [28 x i8] }> <{ i257 4, [28 x i8] zeroinitializer }>, <{ i257, [28 x i8] }> <{ i257 5, [28 x i8] zeroinitializer }>]
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !46 {

@@ -647,16 +647,18 @@ struct ConversionTargetKind : public IdBase<ConversionTargetKind> {
     Value,
     // Convert to either a value or a reference of the target type.
     ValueOrRef,
-    // Convert to a durable reference of the target type.
+    // Convert to a durable reference of the target type. This and the next two
+    // kinds bind a reference to the object that the source expression refers
+    // to, so they allow a type conversion only if it gives a reference to an
+    // object that exists already, and never if it makes a new object.
     DurableRef,
-    // Convert to a reference, suitable for binding to a reference parameter.
-    // This allows both durable and ephemeral references. The restriction that
-    // only a `ref self` parameter can bind to an ephemeral reference is
-    // enforced separately when handling `ref` tags on call arguments.
+    // Equivalent to DurableRef, except that the source expression is required
+    // to be marked with a `ref` tag, as an argument to a `ref` parameter is.
     RefParam,
     // Equivalent to RefParam, except that the source expression is not required
     // to be marked with a `ref` tag, such as an argument to a `ref self`
-    // parameter or an operator operand.
+    // parameter or an operator operand, and can be an ephemeral reference, such
+    // as the object that a method is called on in `F().Method()`.
     UnmarkedRefParam,
     // Convert to a reference of the target type, for use as the argument to a
     // C++ thunk.

@@ -702,7 +702,8 @@ deliberations are archived in git history at commit `cb7821735`.
     (F-010i stays open), specifics of generic interfaces,
     rewrites and interfaces declared in a class, C++ lookup keeps the TODO
     `interop with unsupported type`; a generic interface itself is not
-    found, as today. C++ cannot yet call an interface's members (`t.Get()`).
+    found, as today. C++ calls an interface's members only through a class
+    that extends the impl (F-044).
 -   Upstream at the merge-base `7a3608bab` uses `clang::ConceptDecl` only to
     import C++ concepts (`toolchain/check/cpp/call.cpp:326`), and lists
     "named predicates into C++20 concepts" as a milestone
@@ -732,6 +733,31 @@ deliberations are archived in git history at commit `cb7821735`.
     has no row for a non-template named constraint; this is that row.
 -   Prune when upstream exports named constraints to C++: adopt upstream's
     form.
+
+### F-044: C++ calls the methods of an extended impl as class members (2026-12-22)
+
+-   Shipping default: for a name that is a function of an interface that a
+    Carbon class or one of its base classes extends, C++ calls exactly the
+    function that Carbon's member access calls, or reports an error. If Carbon
+    finds the function and C++ can have it, it is a public member of the class.
+    Otherwise there is no member; where C++ would then find a function of an
+    impl in a base class, the class has a deleted function that says why.
+-   C++ cannot have yet: a `default fn`; a function of a generic interface,
+    class or impl; a generic function; one with another name in the impl or the
+    class; one with a type that has no C++ type or that only another library
+    declares; one of an impl that is not the first in its `match_first`; one
+    that a private member of a C++ base class hides.
+-   C++ finds what a base class declares itself as before, also where Carbon
+    finds the name ambiguous.
+-   A lookup is not a use, and reports nothing: C++ also looks up names that it
+    does not call. The impl is the one for the class alone, which impl lookup
+    prefers to any other, so no later impl changes what C++ calls. One that is
+    defined after a lookup counts from then on.
+-   Carbon code changes: `struct D : Carbon::Val` has the member. For a class
+    with `extend base: Cpp.D`, `x.Get()` is `Val`'s function in both languages,
+    also with its own `impl as HasGet`. With an `extend impl as HasGet`, whose
+    function it called before, it is ambiguous.
+-   Upstream at `428a0800c` has nothing like it. Prune when it does.
 
 ### F-045: The C++ globals of a file are constructed before its Carbon variables are initialized (2026-12-23)
 

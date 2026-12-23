@@ -8,6 +8,7 @@
 #include <string>
 
 #include "clang/AST/ASTContext.h"
+#include "clang/AST/ASTMutationListener.h"
 #include "clang/AST/Decl.h"
 #include "clang/AST/DeclContextInternals.h"
 #include "clang/AST/Mangle.h"
@@ -115,7 +116,8 @@ class ShallowCopyCompilerInvocation : public clang::CompilerInvocation {
 };
 
 // Provides clang AST nodes representing Carbon SemIR entities.
-class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
+class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource,
+                                public clang::ASTMutationListener {
  public:
   explicit CarbonExternalASTSource(Context* context)
       : ReadOnlyASTSource(context->sem_ir()), context_(context) {}
@@ -156,6 +158,11 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   }
 
   auto CompleteType(clang::TagDecl* tag_decl) -> void override;
+
+  // Defines a function of an impl when C++ first uses it.
+  auto DeclarationMarkedUsed(const clang::Decl* decl) -> void override {
+    DefineImplMember(*context_, decl);
+  }
 
   auto layoutRecordType(
       const clang::RecordDecl* record_decl, uint64_t& size, uint64_t& alignment,
@@ -425,6 +432,17 @@ static auto ForgetNegativeLookup(clang::DeclContext* primary_context,
   }
 }
 
+// Returns whether `decls` is a function of an impl that is deleted, which an
+// impl that is defined later can replace, or that C++ has not used yet, which
+// another file with the same C++ AST must record too.
+static auto IsImplMemberToFindAgain(const clang::StoredDeclsList& decls)
+    -> bool {
+  auto* decl = decls.isNull() ? nullptr : decls.getAsDecl();
+  auto* method_decl = dyn_cast_or_null<clang::CXXMethodDecl>(decl);
+  return method_decl && method_decl->getDeclName().isIdentifier() &&
+         (method_decl->isDeleted() || !method_decl->isDefined());
+}
+
 auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     const clang::DeclContext* const_decl_context,
     clang::DeclarationName decl_name, const clang::DeclContext* /*OriginalDC*/)
@@ -444,7 +462,9 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   auto* primary_context = decl_context->getPrimaryContext();
   if (auto* lookup_map = primary_context->getLookupPtr()) {
     if (auto it = lookup_map->find(decl_name);
-        it != lookup_map->end() && !it->second.isNull()) {
+        it != lookup_map->end() && IsImplMemberToFindAgain(it->second)) {
+      lookup_map->erase(it);
+    } else if (it != lookup_map->end() && !it->second.isNull()) {
       // We already exported declarations for this name, and may have been
       // asked again after `completeVisibleDeclsMap` re-enabled external
       // visible storage. Mark external lookup complete without re-exporting.
@@ -489,8 +509,8 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   // LocId::None seems fine here because we shouldn't produce any diagnostics
   // here - completeness should've been checked by clang before this point.
   if (!AppendLookupScopesForConstant(
-          *context_, SemIR::LocId::None, lookup_const_id,
-          SemIR::ConstantId::None, /*extended_scope=*/false, &lookup_scopes)) {
+          *context_, SemIR::LocId::None, lookup_const_id, lookup_const_id,
+          /*extended_scope=*/false, &lookup_scopes)) {
     return false;
   }
 
@@ -546,6 +566,17 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   }
   if (!identifier) {
     return false;
+  }
+
+  // The name can be a function of an interface that the class extends.
+  if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context)) {
+    if (auto* method_decl = ExportImplMemberToCpp(
+            *context_, record_decl, lookup_scopes.front(), identifier)) {
+      SetExternalVisibleDeclsForName(decl_context, decl_name, {method_decl});
+      auto it = primary_context->getLookupPtr()->find(decl_name);
+      it->second.setHasExternalDecls();
+      return true;
+    }
   }
 
   auto name_id = AddIdentifierName(*context_, identifier->getName());
@@ -1355,6 +1386,7 @@ auto GenerateAst(Context& context,
   auto ast_source =
       llvm::makeIntrusiveRefCnt<CarbonExternalASTSource>(&context);
   multiplex_source->AddSource(ast_source);
+  context.ast_context().setASTMutationListener(ast_source.get());
 
   // Map the package scope to the Carbon namespace.
   ast_source->BuildCarbonNamespace();
@@ -1450,6 +1482,7 @@ auto DisconnectCppAst(Context& context) -> void {
   // will not remain valid.
   auto* multiplex_source = cast<clang::MultiplexExternalSemaSource>(
       context.ast_context().getExternalSource());
+  context.ast_context().setASTMutationListener(nullptr);
   multiplex_source->EraseIf([](const auto& src) {
     return llvm::isa<CarbonExternalASTSource>(src.get());
   });

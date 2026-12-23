@@ -538,6 +538,33 @@ static_assert(K<Carbon::All>() == 2);
 static_assert(Carbon::Empty<int>);
 ''';
 
+// --- call_method_extend_impl.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+class Val {
+  var v: i32;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.v; }
+  }
+}
+
+inline Cpp '''
+template <typename T> requires Carbon::HasGet<T>
+inline int UseGet(T t) { return t.Get(); }
+inline int Run1() { Carbon::Val v; return UseGet(v); }
+''';
+
+fn Run() -> i32 {
+  var v: Val = {.v = 5};
+  return Cpp.UseGet(v);
+}
+
 // --- blanket_impl.carbon
 library "[[@TEST_NAME]]";
 

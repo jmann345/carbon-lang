@@ -39,7 +39,7 @@ print. `git log` holds the history.
 Each item is one or more small pull requests that start with a conformance
 program. A closed pull request named here is a reference and not a base.
 
--   **C++ calls into Carbon:** interface members (PR 188), postfix `++` and
+-   **C++ calls into Carbon:** interface members (F-044), postfix `++` and
     `--`, an `operator[]` that returns a reference, non-member operators, and
     default members such as `!=`; fields of generic classes and adapters are not
     destroyed.

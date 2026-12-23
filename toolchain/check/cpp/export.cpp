@@ -9,6 +9,7 @@
 #include "clang/AST/ASTConsumer.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
+#include "clang/Sema/Lookup.h"
 #include "clang/Sema/Sema.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/Support/Casting.h"
@@ -546,12 +547,11 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
       }
     } else if (auto param_class_type =
                    context.insts().TryGetAs<SemIR::ParameterizedClassType>(
-                       type_inst_id)) {
+                       type_inst_id);
+               param_class_type && scope_specific_id.has_value()) {
       // Require a specific so that the specialized class can be used for the
       // decl context. The unspecialized template class is only a declaration,
       // not a definition, and can't be used as a decl context.
-      CARBON_CHECK(scope_specific_id.has_value());
-
       SemIR::ClassType class_type{
           .type_id = SemIR::TypeType::TypeId,
           .class_id = param_class_type->class_id,
@@ -1665,18 +1665,13 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
           constexpr_kind, clang_loc, trailing_requires_clause);
     }
 
-    if (target.operator_kind != clang::OO_None) {
-      // An operator comes from an `impl`, whose members are always public.
+    auto parent_scope_id = target.function.parent_scope_id;
+    if (target.operator_kind != clang::OO_None ||
+        !context.name_scopes().InstIs<SemIR::ClassDecl>(parent_scope_id)) {
+      // This comes from an `impl`, whose members are always public.
       thunk_function_decl->setAccess(clang::AS_public);
     } else {
       // Map Carbon access to C++ access.
-      auto parent_scope_id = target.function.parent_scope_id;
-      // TODO: Support exporting member functions whose parent scope is not a
-      // class, such as a function in an `impl`.
-      CARBON_CHECK(
-          context.name_scopes().InstIs<SemIR::ClassDecl>(parent_scope_id),
-          "Parent scope of member function is non-class {0}",
-          context.name_scopes().GetInstIfValid(parent_scope_id).second);
       const auto& class_scope = context.name_scopes().Get(parent_scope_id);
       SetCppClassMemberAccess(class_scope, target.function.name_id,
                               thunk_function_decl);
@@ -3210,6 +3205,315 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
   return constraint ? CreateConcept(context, inst_id, decl_context, identifier,
                                     params, constraint)
                     : nullptr;
+}
+
+// Returns whether `inst_id`, which `file` has for a name, is a function of an
+// interface without parameters, or an alias of one.
+static auto IsInterfaceFunction(const SemIR::File* file, SemIR::InstId inst_id)
+    -> bool {
+  std::tie(file, inst_id) = SemIR::GetCanonicalFileAndInstId(file, inst_id);
+  auto entity = file->insts().TryGetAsIfValid<SemIR::AssociatedEntity>(
+      file->constant_values().GetConstantInstId(inst_id));
+  if (!entity || file->types()
+                     .GetAs<SemIR::AssociatedEntityType>(entity->type_id)
+                     .interface_without_self_specific_id.has_value()) {
+    return false;
+  }
+  auto [decl_file, decl_id] =
+      SemIR::GetCanonicalFileAndInstId(file, entity->decl_id);
+  return decl_file->insts().Is<SemIR::FunctionDecl>(decl_id);
+}
+
+namespace {
+// What Carbon's member access can find under a name in a class.
+struct ExtendedName {
+  // An interface function. No class on the way to it declares the name itself.
+  bool is_interface_function = false;
+  // The class has an alias of an interface function.
+  bool is_alias = false;
+  // C++ finds a function of an impl in the C++ class that is extended.
+  bool is_in_cpp_class = false;
+  // An interface uses a C++ type that this file does not declare.
+  bool uses_undeclared_cpp_type = false;
+};
+}  // namespace
+
+// Reads the interfaces in the files that declare them, because this must not
+// import or diagnose anything: C++ also looks up names that it does not use.
+static auto FindExtendedName(Context& context,
+                             SemIR::NameScopeId class_scope_id,
+                             clang::IdentifierInfo* identifier)
+    -> ExtendedName {
+  // Returns whether a scope has an interface function, or `nullopt` if nothing.
+  auto find_in_scope = [&](const SemIR::File* file,
+                           SemIR::NameScopeId scope_id) -> std::optional<bool> {
+    const auto& scope = file->name_scopes().Get(scope_id);
+    auto entry_id = scope.Lookup(SemIR::NameId::ForIdentifier(
+        file->identifiers().Lookup(identifier->getName())));
+    auto result = entry_id ? scope.GetEntry(*entry_id).result
+                           : SemIR::ScopeLookupResult::MakeNotFound();
+    if (!result.is_found() ||
+        result.access_kind() == SemIR::AccessKind::Private) {
+      return std::nullopt;
+    }
+    return IsInterfaceFunction(file, result.target_inst_id());
+  };
+
+  ExtendedName extended;
+  auto cpp_scope_id = SemIR::NameScopeId::None;
+  llvm::SmallVector<std::pair<const SemIR::File*, SemIR::NameScopeId>> scopes =
+      {{&context.sem_ir(), class_scope_id}};
+  while (!scopes.empty()) {
+    auto [file, scope_id] = scopes.pop_back_val();
+    if (!scope_id.has_value()) {
+      continue;
+    }
+    const auto& scope = file->name_scopes().Get(scope_id);
+    if (scope.is_cpp_scope()) {
+      cpp_scope_id = scope_id;
+      continue;
+    }
+    if (auto is_function = find_in_scope(file, scope_id)) {
+      // Carbon does not search what this scope extends.
+      if (*is_function) {
+        extended.is_interface_function = true;
+        extended.is_alias |= scope_id == class_scope_id;
+      } else if (file->name_scopes().InstIs<SemIR::ClassDecl>(scope_id)) {
+        return ExtendedName();
+      }
+      continue;
+    }
+
+    for (auto extended_id : scope.extended_scopes()) {
+      auto [owner, inst_id] =
+          SemIR::GetCanonicalFileAndInstId(file, extended_id);
+      inst_id = owner->constant_values().GetConstantInstId(inst_id);
+      if (owner->insts().TryGetAsIfValid<SemIR::ClassType>(inst_id)) {
+        // Only a class extends a class, so `scope` is in this file.
+        LoadImportRef(context, extended_id);
+        if (auto class_type = context.insts().TryGetAs<SemIR::ClassType>(
+                context.constant_values().GetConstantInstId(extended_id))) {
+          scopes.push_back(
+              {file, context.classes().Get(class_type->class_id).scope_id});
+        }
+      } else if (auto facet_type =
+                     owner->insts().TryGetAsIfValid<SemIR::FacetType>(
+                         inst_id)) {
+        extended.uses_undeclared_cpp_type |=
+            UsesUndeclaredCppType(context, *owner, inst_id);
+        const auto& declared = owner->declared_facet_types().Get(
+            facet_type->declared_facet_type_id);
+        for (auto extend : declared.extend_constraints) {
+          const auto& interface = owner->interfaces().Get(extend.interface_id);
+          scopes.push_back({owner, interface.scope_with_self_id});
+        }
+        for (auto extend : declared.extend_named_constraints) {
+          scopes.push_back({owner, owner->named_constraints()
+                                       .Get(extend.named_constraint_id)
+                                       .scope_with_self_id});
+        }
+      }
+    }
+  }
+
+  auto lookup = extended.is_interface_function && cpp_scope_id.has_value()
+                    ? ClangLookupName(context, cpp_scope_id, identifier)
+                    : std::nullopt;
+  if (lookup) {
+    lookup->suppressDiagnostics();
+    // The C++ class can have the member from a Carbon class.
+    auto* decl = lookup->getRepresentativeDecl()->getUnderlyingDecl();
+    auto class_info = SemIR::GetAsCarbonOwnedClass(
+        context.sem_ir(), cast<clang::TagDecl>(decl->getDeclContext()));
+    if (!class_info ||
+        find_in_scope(
+            &context.sem_ir(),
+            context.classes().Get(class_info->second.class_id).scope_id) ==
+            false) {
+      return ExtendedName();
+    }
+    extended.is_in_cpp_class = true;
+  }
+  return extended;
+}
+
+// Returns how a function of an impl is exported as a member of the class.
+static auto MakeImplMemberInfo(Context& context, SemIR::FunctionId function_id,
+                               clang::CXXRecordDecl* record_decl)
+    -> FunctionInfo {
+  FunctionInfo target(context, function_id, SemIR::SpecificId::None,
+                      /*scope_specific_id=*/SemIR::SpecificId::None,
+                      context.functions().Get(function_id), record_decl,
+                      /*export_as_constructor=*/false);
+  // In the scope of the impl, an operator can have a thunk with this name.
+  auto class_info = SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl);
+  target.thunk_parent_scope_id =
+      context.classes().Get(class_info->second.class_id).scope_id;
+  return target;
+}
+
+// Declares the function that Carbon's member access calls as a member of
+// `record_decl`. Returns null and sets `reason` if C++ cannot have it.
+static auto DeclareImplMember(Context& context,
+                              clang::CXXRecordDecl* record_decl,
+                              const LookupScope& class_scope,
+                              clang::IdentifierInfo* identifier,
+                              llvm::StringRef& reason)
+    -> clang::CXXMethodDecl* {
+  auto name_id = AddIdentifierName(context, identifier->getName());
+  auto result = LookupQualifiedName(
+      context, SemIR::LocId::None, name_id, class_scope, /*required=*/true,
+      AccessInfo{.constant_id = class_scope.self_const_id,
+                 .highest_allowed_access = SemIR::AccessKind::Protected},
+      /*diagnose=*/false);
+  auto entity_id = result.scope_result.target_inst_id();
+  if (entity_id == SemIR::ErrorInst::InstId) {
+    reason = "the name is ambiguous in Carbon";
+    return nullptr;
+  }
+  auto class_type = context.constant_values().GetInstAs<SemIR::ClassType>(
+      class_scope.self_const_id);
+  if (result.scope_result.access_kind() != SemIR::AccessKind::Public ||
+      !IsInterfaceFunction(&context.sem_ir(), entity_id) ||
+      class_type.specific_id.has_value()) {
+    return nullptr;
+  }
+
+  // Find the impl for the class alone, without a use of it. Impl lookup prefers
+  // it to any other that is not before it in a `match_first`.
+  auto entity = context.insts().GetAs<SemIR::AssociatedEntity>(
+      context.constant_values().GetConstantInstId(entity_id));
+  auto get_decl = [](const SemIR::File& file, SemIR::InterfaceId interface_id) {
+    return SemIR::GetCanonicalFileAndInstId(
+        &file, file.interfaces().Get(interface_id).first_owning_decl_id);
+  };
+  auto interface_decl = get_decl(
+      context.sem_ir(), context.types()
+                            .GetAs<SemIR::AssociatedEntityType>(entity.type_id)
+                            .interface_id);
+  auto impl_ids = FindClassImpls(
+      context, class_type,
+      [&](const SemIR::File& file, const SemIR::Impl& impl) {
+        return get_decl(file, impl.interface.interface_id) == interface_decl &&
+               !UsesUndeclaredCppType(context, file, impl.constraint_id);
+      });
+  const auto* impl =
+      impl_ids.empty() ? nullptr : &context.impls().Get(impl_ids.front());
+  if (!impl || !impl->is_complete()) {
+    reason = impl ? "the impl for the class is not defined yet"
+                  : "the class has no impl of its own for the interface";
+    return nullptr;
+  }
+
+  // TODO: Support a `default fn`, generic impls and functions, and a function
+  // that has another name in the impl than in C++.
+  auto fn_type = TryGetImplMemberFunction(context, *impl, entity.index);
+  if (!fn_type || impl->match_first_position > 0) {
+    return nullptr;
+  }
+  const auto& function = context.functions().Get(fn_type->function_id);
+  if (function.generic_id.has_value() || function.name_id != name_id ||
+      function.parent_scope_id != impl->scope_id) {
+    return nullptr;
+  }
+  if (const auto* clang_decl =
+          context.clang_decls().Lookup(function.first_decl_id())) {
+    return cast<clang::CXXMethodDecl>(clang_decl->decl());
+  }
+  auto* method_decl =
+      cast_or_null<clang::CXXMethodDecl>(ExportNonGenericFunctionDeclToCpp(
+          context, SemIR::LocId(function.first_decl_id()),
+          MakeImplMemberInfo(context, fn_type->function_id, record_decl),
+          /*diagnose=*/false));
+  if (method_decl) {
+    context.clang_decls().Add(
+        {.key = GetExportedFunctionKey(context, method_decl),
+         .inst_id = function.first_decl_id()});
+  }
+  return method_decl;
+}
+
+// Declares a deleted member function that takes any arguments.
+static auto DeclareDeletedMember(Context& context,
+                                 clang::CXXRecordDecl* record_decl,
+                                 clang::IdentifierInfo* identifier,
+                                 llvm::StringRef reason)
+    -> clang::CXXMethodDecl* {
+  auto& ast_context = context.ast_context();
+  auto loc = record_decl->getLocation();
+  clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
+  ext_proto_info.Variadic = true;
+  ext_proto_info.TypeQuals.addConst();
+  auto type =
+      ast_context.getFunctionType(ast_context.VoidTy, {}, ext_proto_info);
+  auto* method_decl = clang::CXXMethodDecl::Create(
+      ast_context, record_decl, loc, {identifier, loc}, type,
+      ast_context.getTrivialTypeSourceInfo(type, loc), clang::SC_None,
+      /*UsesFPIntrin=*/false, /*isInline=*/true,
+      clang::ConstexprSpecKind::Unspecified, loc);
+  method_decl->setAccess(clang::AS_public);
+  method_decl->setDeletedAsWritten(
+      true, ast_context.getPredefinedStringLiteralFromCache(reason));
+  return method_decl;
+}
+
+auto ExportImplMemberToCpp(Context& context, clang::CXXRecordDecl* record_decl,
+                           const LookupScope& class_scope,
+                           clang::IdentifierInfo* identifier)
+    -> clang::CXXMethodDecl* {
+  auto extended =
+      FindExtendedName(context, class_scope.name_scope_id, identifier);
+  // In C++, only a constructor has the name of its class.
+  if (!extended.is_interface_function ||
+      identifier == record_decl->getIdentifier()) {
+    return nullptr;
+  }
+
+  llvm::StringRef reason =
+      "Carbon calls a function that is not supported in C++";
+  if (extended.is_in_cpp_class) {
+    reason = "the name is ambiguous in Carbon";
+  } else if (!extended.uses_undeclared_cpp_type) {
+    if (auto* method_decl = DeclareImplMember(context, record_decl, class_scope,
+                                              identifier, reason)) {
+      return method_decl;
+    }
+  }
+
+  // An alias hides any member of a base class. Without one, a base class has a
+  // function of an impl if the direct one has a member, maybe a deleted one.
+  const auto* base =
+      record_decl->getNumBases() == 0
+          ? nullptr
+          : record_decl->bases_begin()->getType()->getAsCXXRecordDecl();
+  if (extended.is_in_cpp_class ||
+      (base && (extended.is_alias || !base->lookup(identifier).empty()))) {
+    return DeclareDeletedMember(context, record_decl, identifier, reason);
+  }
+  return nullptr;
+}
+
+auto DefineImplMember(Context& context, const clang::Decl* decl) -> void {
+  auto* method_decl =
+      dyn_cast<clang::CXXMethodDecl>(const_cast<clang::Decl*>(decl));
+  // The Carbon thunk that a member calls has a declaration too, with a label.
+  if (!method_decl || method_decl->isVirtual() || method_decl->isDefined() ||
+      method_decl->hasAttr<clang::AsmLabelAttr>() ||
+      !SemIR::GetAsCarbonOwnedClass(context.sem_ir(),
+                                    method_decl->getParent())) {
+    return;
+  }
+  auto clang_decl_id = context.clang_decls().LookupId(
+      GetExportedFunctionKey(context, method_decl));
+  if (clang_decl_id.has_value()) {
+    auto decl_id = context.clang_decls().Get(clang_decl_id).inst_id;
+    auto function_id =
+        context.insts().GetAs<SemIR::FunctionDecl>(decl_id).function_id;
+    BuildCppToCarbonThunk(
+        context, SemIR::LocId(decl_id),
+        MakeImplMemberInfo(context, function_id, method_decl->getParent()),
+        method_decl);
+  }
 }
 
 auto ExportConceptCheckToCpp(

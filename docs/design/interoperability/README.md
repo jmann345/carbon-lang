@@ -738,6 +738,8 @@ the Carbon class `Counter`, whose fields, methods, and class functions C++ uses
 as its members. A method declared with `ref self` can be called only on a
 non-`const` object that is not a temporary, and one declared with `self` on
 any object (`toolchain/check/testdata/interop/cpp/class/export/method.carbon`).
+The functions of an interface that the class extends with `extend impl` are
+members too, and C++ calls the function that Carbon's `v.Get()` calls (F-044).
 C++ code in the same file reaches Carbon this way from an `inline Cpp`
 declaration, placed after the Carbon declarations it names as in the sample
 below. A checked generic function

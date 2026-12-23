@@ -203,8 +203,6 @@ static auto GetExprCategoryImpl(const File* ir, InstId inst_id,
           }
         } else {
           // TODO: Do we need a way to specify a non-dependent category here?
-          // Perhaps for the first element of a MultiInstAction we should use
-          // the ActionExprCategory on the inst.
           return ExprCategory::Dependent;
         }
       } else if constexpr (std::same_as<TypedInstT, WrapperBinding>) {
@@ -454,6 +452,11 @@ auto FindStorageArgForInitializerInSpecific(const File& sem_ir, InstId init_id,
         }
       }
       case CARBON_KIND(ErrorInst _): {
+        return {ir, InstId::None};
+      }
+      case CARBON_KIND(NameRef _): {
+        // An alias, whose name refers to its constant value and does not
+        // initialize anything.
         return {ir, InstId::None};
       }
       default:

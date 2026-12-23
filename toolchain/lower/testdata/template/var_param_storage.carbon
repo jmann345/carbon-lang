@@ -273,9 +273,9 @@ fn UseTemplate() -> i32 {
 // CHECK:STDOUT: define linkonce_odr void @_CF.Main.a4574bdcfae803ef() #0 !dbg !36 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %b.var = alloca [1 x i8], align 1, !dbg !37
-// CHECK:STDOUT:   %.ac6.temp = alloca [1 x i8], align 1, !dbg !37
+// CHECK:STDOUT:   %.ac6.temp = alloca [1 x i8], align 1, !dbg !38
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !37
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.ac6.temp), !dbg !37
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.ac6.temp), !dbg !38
 // CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %.ac6.temp), !dbg !38
 // CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk._(ptr %.ac6.temp, ptr %b.var), !dbg !37
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.8258ec0c28705217(ptr %.ac6.temp), !dbg !38
@@ -456,11 +456,11 @@ fn UseTemplate() -> i32 {
 // CHECK:STDOUT: define linkonce_odr i32 @_CF.Main.efea104058052f62() #0 !dbg !109 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %o.var = alloca { i32 }, align 4, !dbg !112
-// CHECK:STDOUT:   %.40a.temp = alloca { i32 }, align 4, !dbg !112
+// CHECK:STDOUT:   %.40a.temp = alloca { i32 }, align 4, !dbg !113
 // CHECK:STDOUT:   %.6b0.temp = alloca { i32 }, align 4, !dbg !112
 // CHECK:STDOUT:   %self.var = alloca { i32 }, align 4, !dbg !114
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %o.var), !dbg !112
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.40a.temp), !dbg !112
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.40a.temp), !dbg !113
 // CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.40a.temp), !dbg !113
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.6b0.temp), !dbg !112
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %self.var), !dbg !114
@@ -608,10 +608,10 @@ fn UseTemplate() -> i32 {
 // CHECK:STDOUT: define linkonce_odr i32 @_CF.Main.efea104058052f62() #0 !dbg !166 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %o.var = alloca { i32 }, align 4, !dbg !169
-// CHECK:STDOUT:   %p.var = alloca { i32 }, align 4, !dbg !170
+// CHECK:STDOUT:   %p.var = alloca { i32 }, align 4, !dbg !171
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %o.var), !dbg !169
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %p.var), !dbg !170
-// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %p.var), !dbg !171
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %p.var), !dbg !171
+// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %p.var), !dbg !170
 // CHECK:STDOUT:   call void @_CFrom.Other.Main(ptr %o.var, ptr %p.var), !dbg !172
 // CHECK:STDOUT:   %.c0f.n = getelementptr inbounds nuw i8, ptr %o.var, i64 0, !dbg !174
 // CHECK:STDOUT:   %.056 = load i32, ptr %.c0f.n, align 4, !dbg !174
@@ -675,8 +675,8 @@ fn UseTemplate() -> i32 {
 // CHECK:STDOUT: !165 = !DILocation(line: 27, column: 3, scope: !161)
 // CHECK:STDOUT: !166 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.efea104058052f62", scope: null, file: !125, line: 21, type: !64, spFlags: DISPFlagDefinition, unit: !126)
 // CHECK:STDOUT: !169 = !DILocation(line: 22, column: 3, scope: !166)
-// CHECK:STDOUT: !170 = !DILocation(line: 13, column: 11, scope: !166)
-// CHECK:STDOUT: !171 = !DILocation(line: 22, column: 21, scope: !166)
+// CHECK:STDOUT: !170 = !DILocation(line: 22, column: 21, scope: !166)
+// CHECK:STDOUT: !171 = !DILocation(line: 13, column: 11, scope: !166)
 // CHECK:STDOUT: !172 = !DILocation(line: 22, column: 14, scope: !166)
 // CHECK:STDOUT: !174 = !DILocation(line: 23, column: 10, scope: !166)
 // CHECK:STDOUT: !175 = !DILocation(line: 23, column: 3, scope: !166)

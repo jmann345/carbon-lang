@@ -291,6 +291,10 @@ static auto RefineTypedOperand(Context& context, SemIR::LocId /*loc_id*/,
     return SemIR::InstId::None;
   }
 
+  // An initializer in the template's body is shared by every specific, so give
+  // each specific storage of its own for it.
+  SpliceTemporaryStorageArgs(context, inst_id);
+
   // TODO: Can we delete this check?
   if (context.insts().Is<SemIR::SpliceInst>(inst_id)) {
     // The argument will evaluate to the spliced instruction, which is already

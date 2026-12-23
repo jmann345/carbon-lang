@@ -28,14 +28,24 @@ fn Make() -> C {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMake.Main(ptr sret({ i32, ptr }) %return) #0 !dbg !26 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc20_30.3.data = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !35
-// CHECK:STDOUT:   %.loc20_30.5.next = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !35
+// CHECK:STDOUT:   %.loc20_5.1.assign.temp = alloca { i32, ptr }, align 8, !dbg !32
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_5.1.assign.temp), !dbg !32
+// CHECK:STDOUT:   %.loc20_30.3.data = getelementptr inbounds nuw i8, ptr %.loc20_5.1.assign.temp, i64 0, !dbg !35
+// CHECK:STDOUT:   %.loc20_30.5.next = getelementptr inbounds nuw i8, ptr %.loc20_5.1.assign.temp, i64 8, !dbg !35
 // CHECK:STDOUT:   store ptr %return, ptr %.loc20_30.5.next, align 8, !dbg !35
 // CHECK:STDOUT:   store i32 42, ptr %.loc20_30.3.data, align 4, !dbg !35
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 %.loc20_5.1.assign.temp, i64 16, i1 false), !dbg !32
 // CHECK:STDOUT:   ret void, !dbg !36
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
+// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!21}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -48,6 +58,7 @@ fn Make() -> C {
 // CHECK:STDOUT: !24 = !{!23}
 // CHECK:STDOUT: !25 = !DISubroutineType(types: !24)
 // CHECK:STDOUT: !26 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Main", scope: null, file: !20, line: 18, type: !25, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !32 = !DILocation(line: 20, column: 3, scope: !26)
 // CHECK:STDOUT: !35 = !DILocation(line: 20, column: 7, scope: !26)
 // CHECK:STDOUT: !36 = !DILocation(line: 21, column: 3, scope: !26)
 // CHECK:STDOUT:

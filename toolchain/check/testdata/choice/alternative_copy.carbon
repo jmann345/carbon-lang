@@ -233,9 +233,10 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %On.ref: %Flag = name_ref On, @Flag.%On [concrete = constants.%Flag.val.df6]
 // CHECK:STDOUT:   %impl.elem0.loc18: %.22b = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
 // CHECK:STDOUT:   %bound_method.loc18: <bound method> = bound_method %On.ref, %impl.elem0.loc18 [concrete = constants.%Copy.WithSelf.Op.bound.47a]
-// CHECK:STDOUT:   %.loc18: ref %Flag = splice_block %f.ref.loc18 {}
+// CHECK:STDOUT:   %.loc18: ref %Flag = assign_storage %f.ref.loc18
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call.loc18: init %Flag to %.loc18 = call %bound_method.loc18(%On.ref) [concrete = constants.%Flag.val.df6]
-// CHECK:STDOUT:   assign %f.ref.loc18, %Copy.WithSelf.Op.call.loc18
+// CHECK:STDOUT:   assign %.loc18, %Copy.WithSelf.Op.call.loc18
+// CHECK:STDOUT:   finish_assign %f.ref.loc18, %.loc18
 // CHECK:STDOUT:   %f.ref.loc19: ref %Flag = name_ref f, %f
 // CHECK:STDOUT:   %.loc19: %Flag = acquire_value %f.ref.loc19
 // CHECK:STDOUT:   %impl.elem0.loc19: %.22b = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
@@ -370,7 +371,7 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %Some.ref: %Optional.Some.type.ff7 = name_ref Some, %.loc15_25 [concrete = constants.%Optional.Some.fb2]
 // CHECK:STDOUT:   %int_42: Core.IntLiteral = int_value 42 [concrete = constants.%int_42.20e]
 // CHECK:STDOUT:   %Optional.Some.specific_fn: <specific function> = specific_function %Some.ref, @Optional.Some(constants.%i32) [concrete = constants.%Optional.Some.specific_fn]
-// CHECK:STDOUT:   %.loc15_3: ref %Optional.4ff = splice_block %my_opt.ref.loc15 {}
+// CHECK:STDOUT:   %.loc15_10: ref %Optional.4ff = assign_storage %my_opt.ref.loc15
 // CHECK:STDOUT:   %impl.elem0.loc15: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
 // CHECK:STDOUT:   %bound_method.loc15_31.1: <bound method> = bound_method %int_42, %impl.elem0.loc15 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.595]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc15, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.3d1]
@@ -378,8 +379,9 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc15_31.2(%int_42) [concrete = constants.%int_42.db5]
 // CHECK:STDOUT:   %.loc15_31.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_42.db5]
 // CHECK:STDOUT:   %.loc15_31.2: %i32 = converted %int_42, %.loc15_31.1 [concrete = constants.%int_42.db5]
-// CHECK:STDOUT:   %Optional.Some.call: init %Optional.4ff to %.loc15_3 = call %Optional.Some.specific_fn(%.loc15_31.2)
-// CHECK:STDOUT:   assign %my_opt.ref.loc15, %Optional.Some.call
+// CHECK:STDOUT:   %Optional.Some.call: init %Optional.4ff to %.loc15_10 = call %Optional.Some.specific_fn(%.loc15_31.2)
+// CHECK:STDOUT:   assign %.loc15_10, %Optional.Some.call
+// CHECK:STDOUT:   finish_assign %my_opt.ref.loc15, %.loc15_10
 // CHECK:STDOUT:   %my_opt.ref.loc18: ref %Optional.4ff = name_ref my_opt, %my_opt
 // CHECK:STDOUT:   %Optional.ref.loc18: %Optional.type = name_ref Optional, file.%Optional.decl [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:   %i32.loc18: type = type_literal constants.%i32 [concrete = constants.%i32]
@@ -388,9 +390,10 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %None.ref.loc18: %Optional.4ff = name_ref None, %.loc18_25 [concrete = constants.%Optional.val.067]
 // CHECK:STDOUT:   %impl.elem0.loc18: %.0e3 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
 // CHECK:STDOUT:   %bound_method.loc18: <bound method> = bound_method %None.ref.loc18, %impl.elem0.loc18 [concrete = constants.%Copy.WithSelf.Op.bound]
-// CHECK:STDOUT:   %.loc18_3: ref %Optional.4ff = splice_block %my_opt.ref.loc18 {}
-// CHECK:STDOUT:   %Copy.WithSelf.Op.call.loc18: init %Optional.4ff to %.loc18_3 = call %bound_method.loc18(%None.ref.loc18) [concrete = constants.%Optional.val.067]
-// CHECK:STDOUT:   assign %my_opt.ref.loc18, %Copy.WithSelf.Op.call.loc18
+// CHECK:STDOUT:   %.loc18_10: ref %Optional.4ff = assign_storage %my_opt.ref.loc18
+// CHECK:STDOUT:   %Copy.WithSelf.Op.call.loc18: init %Optional.4ff to %.loc18_10 = call %bound_method.loc18(%None.ref.loc18) [concrete = constants.%Optional.val.067]
+// CHECK:STDOUT:   assign %.loc18_10, %Copy.WithSelf.Op.call.loc18
+// CHECK:STDOUT:   finish_assign %my_opt.ref.loc18, %.loc18_10
 // CHECK:STDOUT:   %my_opt.ref.loc19: ref %Optional.4ff = name_ref my_opt, %my_opt
 // CHECK:STDOUT:   %.loc19: %Optional.4ff = acquire_value %my_opt.ref.loc19
 // CHECK:STDOUT:   %impl.elem0.loc19: %.0e3 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]

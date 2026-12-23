@@ -251,6 +251,11 @@ class FunctionContext {
   // kind of initializing representation to the fingerprint.
   auto GetInitRepr(TypeInFile type) -> SemIR::InitRepr;
 
+  // Returns whether an `AssignStorage` of the given type is temporary storage,
+  // rather than the left operand of the assignment. This adds the result to the
+  // fingerprint.
+  auto IsAssignedThroughTemporary(TypeInFile type) -> bool;
+
   // Returns a lowered value to use for a value of type `type`.
   auto GetTypeAsValue() -> llvm::Value* {
     return file_context_->GetTypeAsValue();
@@ -279,6 +284,19 @@ class FunctionContext {
 
   // Returns the debug location to associate with the specified instruction.
   auto GetDebugLoc(SemIR::InstId inst_id) -> llvm::DebugLoc;
+
+  // Returns the element types of `type` if it is a tuple or struct type, or a
+  // qualified type or an adapter of one, whose value representation holds its
+  // elements' value representations (`ValueRepr::ValueAggregate`).
+  auto GetValueAggregateElementTypes(TypeInFile type)
+      -> std::optional<llvm::SmallVector<TypeInFile>>;
+
+  // Forms the value representation of the object of type `type` at `addr`.
+  // `element_types` is what `GetValueAggregateElementTypes` returns for `type`.
+  // This is the opposite of `CopyValueReprToObject`.
+  auto AcquireValueAggregate(TypeInFile type,
+                             llvm::SmallVector<TypeInFile> element_types,
+                             llvm::Value* addr) -> llvm::Value*;
 
   // Emits a load of an object representation of type `type`.
   auto LoadObject(TypeInFile type, llvm::Value* addr, llvm::Twine name = "")

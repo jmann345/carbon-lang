@@ -761,16 +761,19 @@ deliberations are archived in git history at commit `cb7821735`.
     separately declared impl is exported as the derived class's member, because
     Carbon's `d.Get()` also does impl lookup on the derived class. A derived
     class with no impl of its own reaches the base's member through its C++
-    base, where Carbon reports an error. The impl can be declared after the
+    base, where Carbon reports an error. The impl can be defined after the
     first use: C++ code after it calls the impl's function, and C++ code before
     it calls the base's.
+-   This lookup imports nothing from a C++ base class (`FindNameInCpp`). It only
+    asks Clang whether a member with the name is there, so C++ code uses the
+    members of a C++ base class through a Carbon class as before, also those
+    that Carbon does not support.
 -   Not exported: members taken from an interface's `default fn`, members of
     generic interfaces, impls that are generic or are of a generic class,
     generic methods, and a function from elsewhere that the impl has an alias
-    for. C++ reports `no member named`. If a base class has a member with that
-    name, C++ would silently call another function than Carbon, so that is the
-    error `interop with unsupported impl member that hides base class member`.
-    It also stops a C++ class that derives from such a class and hides the name.
+    for. C++ reports `no member named`. In a class that has a base class, such a
+    member is a deleted function in C++, because C++ would otherwise go on to
+    the base class and could call another function than Carbon.
 -   Upstream at `428a0800c` does not look into a class's extended scopes
     from C++. Prune when upstream exports interface members to C++: adopt
     upstream's form.

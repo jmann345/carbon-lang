@@ -593,7 +593,7 @@ auto LookupQualifiedName(Context& context, SemIR::LocId loc_id,
                          SemIR::NameId name_id,
                          llvm::ArrayRef<LookupScope> lookup_scopes,
                          bool required, std::optional<AccessInfo> access_info,
-                         bool diagnose) -> LookupResult {
+                         bool diagnose, bool import_from_cpp) -> LookupResult {
   llvm::SmallVector<LookupScope> scopes(lookup_scopes);
 
   // TODO: Support reporting of multiple prohibited access.
@@ -617,7 +617,10 @@ auto LookupQualifiedName(Context& context, SemIR::LocId loc_id,
     has_error |= name_scope.has_error();
 
     const SemIR::ScopeLookupResult scope_result =
-        LookupNameInExactScope(context, loc_id, name_id, scope_id, name_scope);
+        name_scope.is_cpp_scope() && !import_from_cpp
+            ? FindNameInCpp(context, scope_id, name_id)
+            : LookupNameInExactScope(context, loc_id, name_id, scope_id,
+                                     name_scope);
     SemIR::AccessKind access_kind = scope_result.access_kind();
 
     if (is_parent_access && scope_result.is_found() &&

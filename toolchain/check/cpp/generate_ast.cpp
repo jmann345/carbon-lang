@@ -318,8 +318,7 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
         return nullptr;
       }
       if (auto exported = ExportExtendedImplMemberToCpp(
-              *context_, GetCurrentCppLocId(), record_decl, assoc_entity,
-              identifier)) {
+              *context_, record_decl, assoc_entity, identifier)) {
         return *exported;
       }
       return std::monostate();
@@ -593,7 +592,9 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   // decides which member that is, with its ambiguity rule, so a name in both a
   // base class and an extended interface gives no interface member, and C++
   // then finds the base's. Only an interface member is exported here: C++
-  // finds a base class's members through its C++ base.
+  // finds a base class's members through its C++ base. So a member of a C++
+  // base class is not imported, which would diagnose one that Carbon does not
+  // support.
   if (!result.scope_result.is_found() &&
       isa<clang::CXXRecordDecl>(decl_context)) {
     llvm::SmallVector<Check::LookupScope> class_scopes;
@@ -610,7 +611,7 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
           Check::AccessInfo{
               .constant_id = lookup_const_id,
               .highest_allowed_access = SemIR::AccessKind::Protected},
-          /*diagnose=*/false);
+          /*diagnose=*/false, /*import_from_cpp=*/false);
       if (extended_result.scope_result.is_found() &&
           context_->constant_values().InstIs<SemIR::AssociatedEntity>(
               context_->constant_values().Get(

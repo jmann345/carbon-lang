@@ -2890,7 +2890,7 @@ auto ImportCppOverloadSet(
 // Gets the best access for an overloaded function set. This is the access that
 // we use for the overload set as a whole. More fine-grained checking is done
 // after overload resolution.
-static auto GetOverloadSetAccess(const clang::UnresolvedSet<4>& overload_set)
+static auto GetOverloadSetAccess(const clang::UnresolvedSetImpl& overload_set)
     -> SemIR::AccessKind {
   SemIR::AccessKind access_kind = SemIR::AccessKind::Private;
   for (clang::DeclAccessPair overload : overload_set.pairs()) {
@@ -3127,6 +3127,26 @@ auto ImportNameFromCpp(Context& context, SemIR::LocId loc_id,
   auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(lookup->getFoundDecl());
   return ImportNameDeclIntoScope(context, loc_id, scope_id, name_id, key,
                                  MapCppAccess(lookup->begin().getPair()));
+}
+
+auto FindNameInCpp(Context& context, SemIR::NameScopeId scope_id,
+                   SemIR::NameId name_id) -> SemIR::ScopeLookupResult {
+  if (IsIncompleteClass(context, scope_id)) {
+    return SemIR::ScopeLookupResult::MakeError();
+  }
+  auto* identifier_info = GetClangIdentifierInfo(context, name_id);
+  if (!identifier_info) {
+    return SemIR::ScopeLookupResult::MakeNotFound();
+  }
+  auto lookup = ClangLookupName(context, scope_id, identifier_info);
+  if (!lookup) {
+    return SemIR::ScopeLookupResult::MakeNotFound();
+  }
+  // Clang diagnoses an ambiguous name where C++ uses it.
+  lookup->suppressDiagnostics();
+  return SemIR::ScopeLookupResult::MakeFound(
+      SemIR::ErrorInst::InstId,
+      GetOverloadSetAccess(lookup->asUnresolvedSet()));
 }
 
 auto ImportClassDefinitionForClangDecl(Context& context,

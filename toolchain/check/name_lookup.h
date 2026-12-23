@@ -140,12 +140,16 @@ auto AppendLookupScopesForConstant(Context& context, SemIR::LocId loc_id,
 // When `diagnose` is false, nothing is emitted for a missing or ambiguous name
 // or for a prohibited access; the result then reads as an error for the
 // structural-conformance probe, which never puts it in SemIR.
+//
+// When `import_from_cpp` is false, a name that is found in a C++ scope reads as
+// an error too, and its declaration isn't imported.
 auto LookupQualifiedName(Context& context, SemIR::LocId loc_id,
                          SemIR::NameId name_id,
                          llvm::ArrayRef<LookupScope> lookup_scopes,
                          bool required = true,
                          std::optional<AccessInfo> access_info = std::nullopt,
-                         bool diagnose = true) -> LookupResult;
+                         bool diagnose = true, bool import_from_cpp = true)
+    -> LookupResult;
 
 // Returns the `InstId` corresponding to a qualified name in the `Core` package,
 // or BuiltinErrorInst if not found.

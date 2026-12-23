@@ -7,7 +7,6 @@
 #include <optional>
 
 #include "clang/AST/ASTConsumer.h"
-#include "clang/AST/CXXInheritance.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
 #include "clang/Sema/Sema.h"
@@ -3241,10 +3240,23 @@ static auto LookupClassImplWitness(Context& context,
   return witness_ids.size() == 1 ? witness_ids.front() : SemIR::InstId::None;
 }
 
-// Returns whether the function `fn_type` that the impl with witness
-// `witness_id` has for a member can be a C++ member with the name
-// `identifier`.
-static auto CanExportImplMember(Context& context, SemIR::InstId witness_id,
+// Returns the impl that has the witness `witness_id`, or null if the witness is
+// not one of an impl, such as for `Core.Copy`.
+static auto TryGetWitnessImpl(Context& context, SemIR::InstId witness_id)
+    -> const SemIR::Impl* {
+  auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(witness_id);
+  if (!witness) {
+    return nullptr;
+  }
+  LoadImportRef(context, witness->witness_table_id);
+  auto table = context.insts().GetAs<SemIR::ImplWitnessTable>(
+      context.constant_values().GetConstantInstId(witness->witness_table_id));
+  return &context.impls().Get(table.impl_id);
+}
+
+// Returns whether the function `fn_type` that `impl` has for a member can be a
+// C++ member with the name `identifier`.
+static auto CanExportImplMember(Context& context, const SemIR::Impl& impl,
                                 SemIR::FunctionType fn_type,
                                 clang::IdentifierInfo* identifier) -> bool {
   // TODO: Support impls of generic classes, generic impls and generic methods.
@@ -3261,14 +3273,42 @@ static auto CanExportImplMember(Context& context, SemIR::InstId witness_id,
   }
   // A function from elsewhere that the impl has an alias for is declared in
   // C++ in its own scope.
-  auto witness = context.insts().GetAs<SemIR::ImplWitness>(witness_id);
-  auto table = context.insts().GetAs<SemIR::ImplWitnessTable>(
-      context.constant_values().GetConstantInstId(witness.witness_table_id));
-  return function.parent_scope_id ==
-         context.impls().Get(table.impl_id).scope_id;
+  return function.parent_scope_id == impl.scope_id;
 }
 
-auto ExportExtendedImplMemberToCpp(Context& context, SemIR::LocId loc_id,
+// Declares a member function of `record_decl` that C++ can call with any
+// arguments, and that is deleted because C++ cannot have the function that an
+// `impl` of the class has for it.
+static auto DeclareUnsupportedImplMember(Context& context,
+                                         clang::CXXRecordDecl* record_decl,
+                                         clang::IdentifierInfo* identifier)
+    -> clang::CXXMethodDecl* {
+  auto& ast_context = context.ast_context();
+  auto clang_loc = record_decl->getLocation();
+  clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
+  ext_proto_info.Variadic = true;
+  ext_proto_info.TypeQuals.addConst();
+  auto type =
+      ast_context.getFunctionType(ast_context.VoidTy, {}, ext_proto_info);
+  auto* method_decl = clang::CXXMethodDecl::Create(
+      ast_context, record_decl, clang_loc, {identifier, clang_loc}, type,
+      ast_context.getTrivialTypeSourceInfo(type, clang_loc), clang::SC_None,
+      /*UsesFPIntrin=*/false, /*isInline=*/true,
+      clang::ConstexprSpecKind::Unspecified, clang_loc);
+  llvm::StringLiteral reason =
+      "Carbon calls a function of an `impl` that is not supported in C++";
+  method_decl->setAccess(clang::AS_public);
+  method_decl->setDeletedAsWritten(
+      true, clang::StringLiteral::Create(ast_context, reason,
+                                         clang::StringLiteralKind::Unevaluated,
+                                         /*Pascal=*/false,
+                                         ast_context.getStringLiteralArrayType(
+                                             ast_context.CharTy, reason.size()),
+                                         clang_loc));
+  return method_decl;
+}
+
+auto ExportExtendedImplMemberToCpp(Context& context,
                                    clang::CXXRecordDecl* record_decl,
                                    SemIR::AssociatedEntity assoc_entity,
                                    clang::IdentifierInfo* identifier)
@@ -3289,6 +3329,11 @@ auto ExportExtendedImplMemberToCpp(Context& context, SemIR::LocId loc_id,
     // not have, so C++ finds the base's.
     return std::nullopt;
   }
+  const auto* impl = TryGetWitnessImpl(context, witness_id);
+  if (impl && !impl->is_complete()) {
+    // The impl is only declared, so it has no functions yet.
+    return std::nullopt;
+  }
 
   // TODO: Support members of generic interfaces.
   auto fn_type = assoc_type.interface_without_self_specific_id.has_value()
@@ -3297,21 +3342,12 @@ auto ExportExtendedImplMemberToCpp(Context& context, SemIR::LocId loc_id,
                            context, witness_id,
                            context.interfaces().Get(assoc_type.interface_id),
                            assoc_entity.index);
-  if (!fn_type ||
-      !CanExportImplMember(context, witness_id, *fn_type, identifier)) {
-    clang::CXXBasePaths paths;
-    if (record_decl->lookupInBases(
-            [&](const clang::CXXBaseSpecifier* specifier,
-                clang::CXXBasePath& /*path*/) {
-              auto* base_decl = specifier->getType()->getAsCXXRecordDecl();
-              return !base_decl->lookup(identifier).empty();
-            },
-            paths)) {
-      context.TODO(
-          loc_id,
-          "interop with unsupported impl member that hides base class member");
+  if (!fn_type || !impl ||
+      !CanExportImplMember(context, *impl, *fn_type, identifier)) {
+    if (record_decl->getNumBases() == 0) {
+      return std::nullopt;
     }
-    return std::nullopt;
+    return DeclareUnsupportedImplMember(context, record_decl, identifier);
   }
 
   const auto& function = context.functions().Get(fn_type->function_id);

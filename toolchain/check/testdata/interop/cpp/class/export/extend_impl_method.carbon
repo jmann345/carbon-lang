@@ -707,70 +707,237 @@ impl ImplAlias as HasGet {
   alias Get = ImplAlias.Other;
 }
 
-class NotYetDefined {
+// The class and its base class both take the member from the `default fn`.
+base class TwoLevels {
   extend base: Base;
+  impl as HasGet {}
 }
-impl NotYetDefined as HasGet;
+base class Leaf {
+  extend base: TwoLevels;
+  impl as HasGet {}
+}
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+9]]:60
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+21]]:57
+// CHECK:STDERR:        │ class DefaultFn {
+// CHECK:STDERR:        ·                 ┬
+// CHECK:STDERR:        ·                 ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                    │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ int UseDefaultFn(const Carbon::DefaultFn& c) { return c.Get(); }
-// CHECK:STDERR:        ·                                                            ┳
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `interop with unsupported impl member that hides base class member`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ·                                                         ┳
+// CHECK:STDERR:        ·                                                         ┗━━┫ error: attempt to
+// CHECK:STDERR:        ·                                                            ┃        use a
+// CHECK:STDERR:        ·                                                            ┃        deleted
+// CHECK:STDERR:        ·                                                            ┃        function:
+// CHECK:STDERR:        ·                                                            ┃        Carbon calls
+// CHECK:STDERR:        ·                                                            ┃        a function
+// CHECK:STDERR:        ·                                                            ┃        of an `impl`
+// CHECK:STDERR:        ·                                                            ┃        that is not
+// CHECK:STDERR:        ·                                                            ┃        supported in
+// CHECK:STDERR:        ·                                                            ┃        C++
+// CHECK:STDERR:        ·                                                            ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 int UseDefaultFn(const Carbon::DefaultFn& c) { return c.Get(); }
-// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+9]]:64
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+14]]:61
+// CHECK:STDERR:        │ class GenericImpl {
+// CHECK:STDERR:        ·                   ┬
+// CHECK:STDERR:        ·                   ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                      │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ int UseGenericImpl(const Carbon::GenericImpl& c) { return c.Get(); }
-// CHECK:STDERR:        ·                                                                ┳
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `interop with unsupported impl member that hides base class member`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ·                                                             ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: attempt to use a deleted function: Carbon calls a function of an `impl`
+// CHECK:STDERR:        · ┃        that is not supported in C++
+// CHECK:STDERR:        · ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 int UseGenericImpl(const Carbon::GenericImpl& c) { return c.Get(); }
-// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+9]]:69
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+14]]:66
+// CHECK:STDERR:        │ class GenericClass(N: i32) {
+// CHECK:STDERR:        ·                            ┬
+// CHECK:STDERR:        ·                            ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                               │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ int UseGenericClass(const Carbon::GenericClass<3>& c) { return c.Get(); }
-// CHECK:STDERR:        ·                                                                     ┳
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `interop with unsupported impl member that hides base class member`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ·                                                                  ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: attempt to use a deleted function: Carbon calls a function of an `impl`
+// CHECK:STDERR:        · ┃        that is not supported in C++
+// CHECK:STDERR:        · ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 int UseGenericClass(const Carbon::GenericClass<3>& c) { return c.Get(); }
-// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+9]]:60
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+21]]:57
+// CHECK:STDERR:        │ class ImplAlias {
+// CHECK:STDERR:        ·                 ┬
+// CHECK:STDERR:        ·                 ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                    │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ int UseImplAlias(const Carbon::ImplAlias& c) { return c.Get(); }
-// CHECK:STDERR:        ·                                                            ┳
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `interop with unsupported impl member that hides base class member`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ·                                                         ┳
+// CHECK:STDERR:        ·                                                         ┗━━┫ error: attempt to
+// CHECK:STDERR:        ·                                                            ┃        use a
+// CHECK:STDERR:        ·                                                            ┃        deleted
+// CHECK:STDERR:        ·                                                            ┃        function:
+// CHECK:STDERR:        ·                                                            ┃        Carbon calls
+// CHECK:STDERR:        ·                                                            ┃        a function
+// CHECK:STDERR:        ·                                                            ┃        of an `impl`
+// CHECK:STDERR:        ·                                                            ┃        that is not
+// CHECK:STDERR:        ·                                                            ┃        supported in
+// CHECK:STDERR:        ·                                                            ┃        C++
+// CHECK:STDERR:        ·                                                            ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 int UseImplAlias(const Carbon::ImplAlias& c) { return c.Get(); }
-// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+9]]:68
-// CHECK:STDERR: ->     │ int UseNotYetDefined(const Carbon::NotYetDefined& c) { return c.Get(); }
-// CHECK:STDERR:        ·                                                                    ┳
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `interop with unsupported impl member that hides base class member`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+17]]:47
+// CHECK:STDERR:        │ base class Leaf {
+// CHECK:STDERR:        ·                 ┬
+// CHECK:STDERR:        ·                 ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                    │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseLeaf(const Carbon::Leaf& c) { return c.Get(); }
+// CHECK:STDERR:        ·                                               ┳
+// CHECK:STDERR:        ·                                               ┗━━┫ error: attempt to use a
+// CHECK:STDERR:        ·                                                  ┃        deleted function:
+// CHECK:STDERR:        ·                                                  ┃        Carbon calls a
+// CHECK:STDERR:        ·                                                  ┃        function of an `impl`
+// CHECK:STDERR:        ·                                                  ┃        that is not supported
+// CHECK:STDERR:        ·                                                  ┃        in C++
+// CHECK:STDERR:        ·                                                  ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-int UseNotYetDefined(const Carbon::NotYetDefined& c) { return c.Get(); }
+int UseLeaf(const Carbon::Leaf& c) { return c.Get(); }
+
+// Only a use of the member is an error.
+struct Hides : Carbon::Leaf { int Get() const { return 5; } };
+int UseHides(const Hides& c) { return c.Get(); }
 ''';
 
-impl NotYetDefined as HasGet {
-  fn Get(unused self: Self) -> i32 { return 5; }
+// --- impl_defined_after_use.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+base class Base {
+  var b: i32;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.b; }
+  }
+}
+
+class Derived {
+  extend base: Base;
+}
+impl Derived as HasGet;
+
+inline Cpp '''
+template <typename T, typename U> struct Same { static constexpr bool value = false; };
+template <typename T> struct Same<T, T> { static constexpr bool value = true; };
+static_assert(Same<decltype(&Carbon::Derived::Get), int (Carbon::Base::*)() const>::value);
+''';
+
+impl Derived as HasGet {
+  fn Get(self: Self) -> i32 { return self.base.b; }
 }
 
 inline Cpp '''
-int UseDefined(const Carbon::NotYetDefined& c) { return c.Get(); }
+static_assert(Same<decltype(&Carbon::Derived::Get), int (Carbon::Derived::*)() const>::value);
+''';
+
+// --- cpp_base_unsupported_members.carbon
+library "[[@TEST_NAME]]";
+import Cpp inline '''
+struct Top { int x; };
+struct Mid : Top {
+  int x;
+  int bits : 7;
+  long double real;
+  volatile int port;
+  int Mid::* member;
+  using Real = long double;
+  static constexpr long double Pi = 3.0L;
+ private:
+  long double Get;
+};
+''';
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+base class Between {
+  extend base: Cpp.Mid;
+}
+
+class Val {
+  extend base: Between;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.x; }
+  }
+}
+
+// C++ finds the members of its own base class, also those that Carbon does not
+// support. A private one does not hide the member of the interface.
+inline Cpp '''
+template <typename T> int UseTemplate(T& t) {
+  typename T::Real r = t.real + T::Pi;
+  return t.bits + t.port + t.*t.member + t.Top::x + t.Mid::x + static_cast<int>(r);
+}
+int Use(Carbon::Val& v) {
+  v.bits = 5;
+  Carbon::Val::Real r = v.real + Carbon::Val::Pi;
+  return v.bits + v.port + v.*v.member + v.Top::x + v.Mid::x + static_cast<int>(r) + v.Get();
+}
+''';
+
+fn CallTemplate(v: Val*) -> i32 {
+  return Cpp.UseTemplate(ref *v);
+}
+
+// --- fail_cpp_base_ambiguous.carbon
+library "[[@TEST_NAME]]";
+import Cpp inline '''
+struct A { int Get() const; };
+struct B { int Get() const; };
+struct Both : A, B {};
+''';
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+class Val {
+  extend base: Cpp.Both;
+  extend impl as HasGet {
+    fn Get(unused self: Self) -> i32 { return 1; }
+  }
+}
+
+inline Cpp '''
+int UseA(const Carbon::Val& v) { return v.A::Get(); }
+// CHECK:STDERR:        ╭─┤ fail_cpp_base_ambiguous.carbon:[[@LINE+16]]:45
+// CHECK:STDERR:        │ struct A { int Get() const; };
+// CHECK:STDERR:        ·                ┬
+// CHECK:STDERR:        ·                ╰──┤ member found by ambiguous name lookup [CppInteropParseNote]
+// CHECK:STDERR:        │ struct B { int Get() const; };
+// CHECK:STDERR:        ·                ┬
+// CHECK:STDERR:        ·                ╰──┤ member found by ambiguous name lookup [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseGet(const Carbon::Val& v) { return v.Get(); }
+// CHECK:STDERR:        ·                                             ┳
+// CHECK:STDERR:        ·                                             ┗━━┫ error: member 'Get' found in
+// CHECK:STDERR:        ·                                                ┃        multiple base classes of
+// CHECK:STDERR:        ·                                                ┃        different types
+// CHECK:STDERR:        ·                                                ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGet(const Carbon::Val& v) { return v.Get(); }
 ''';
 
 // --- base_and_class_extend_calls_base.carbon

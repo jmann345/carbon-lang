@@ -59,6 +59,16 @@ auto FindStorageArgForInitializerInSpecific(const File& sem_ir, InstId init_id,
                                             bool allow_transitive = true)
     -> std::pair<const File*, InstId>;
 
+// Returns whether the constant instruction `const_inst_id` refers to a
+// temporary object: it is a reference to one or to a part of one, the address
+// of one, a method that is bound to one, or an aggregate that holds such an
+// address.
+//
+// Such a constant says what is known about the object at compile time. It is
+// not the object: each evaluation of a `Temporary` makes one, so two of them
+// are different objects even if their constant values are the same.
+auto RefersToTemporary(const File& sem_ir, InstId const_inst_id) -> bool;
+
 // Information about the form of an expression.
 struct FormInfo {
   enum Kind : int8_t {

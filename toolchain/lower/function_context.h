@@ -160,9 +160,11 @@ class FunctionContext {
       -> llvm::PHINode*;
 
   // Returns whether the given instruction is treated as a constant in this
-  // function. For template-dependent instructions this requires looking in the
-  // specific, as we do not discover whether they are actually constant until
-  // instantiation.
+  // function: no instructions are emitted for it, and `GetValue` returns the
+  // lowered constant. For template-dependent instructions this requires looking
+  // in the specific, as we do not discover whether they are actually constant
+  // until instantiation. An instruction that refers to a temporary object is
+  // not treated as a constant, even if it has a constant value.
   auto IsConstant(SemIR::InstId) -> bool;
 
   // Returns a value for the given instruction.

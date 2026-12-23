@@ -4,6 +4,8 @@
 
 #include "toolchain/lower/function_context.h"
 
+#include <variant>
+
 #include "common/pretty_stack_trace_function.h"
 #include "common/vlog.h"
 #include "toolchain/base/kind_switch.h"
@@ -278,9 +280,34 @@ auto FunctionContext::GetBlockArg(SemIR::InstBlockId block_id, TypeInFile type)
 }
 
 auto FunctionContext::IsConstant(SemIR::InstId inst_id) -> bool {
-  return GetConstantValueInSpecific(specific_sem_ir(), specific_id_, sem_ir(),
-                                    inst_id, pack_index_)
-      .second.is_constant();
+  auto [const_ir, const_id] = GetConstantValueInSpecific(
+      specific_sem_ir(), specific_id_, sem_ir(), inst_id, pack_index_);
+  if (!const_id.is_constant()) {
+    return false;
+  }
+  auto const_inst_id = const_ir->constant_values().GetInstId(const_id);
+  if (!SemIR::RefersToTemporary(*const_ir, const_inst_id)) {
+    return true;
+  }
+
+  // Lower the instruction, so that it refers to the object that this function
+  // makes. The constant refers to a read-only copy of the object, which is left
+  // for what is never lowered: the constant itself as an operand, a call to a
+  // `musteval` function, and an instruction of a kind that isn't lowered.
+  if (const_ir == &sem_ir() && const_inst_id == inst_id) {
+    return true;
+  }
+  auto inst = sem_ir().insts().Get(inst_id);
+  if (auto call = inst.TryAs<SemIR::Call>()) {
+    auto callee = SemIR::GetCallee(sem_ir(), call->callee_id);
+    if (auto* callee_function = std::get_if<SemIR::CalleeFunction>(&callee)) {
+      const auto& function =
+          sem_ir().functions().Get(callee_function->function_id);
+      return function.evaluation_mode ==
+             SemIR::Function::EvaluationMode::MustEval;
+    }
+  }
+  return !inst.kind().is_lowered();
 }
 
 auto FunctionContext::GetValue(SemIR::InstId inst_id, bool require_value)

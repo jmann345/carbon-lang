@@ -85,6 +85,7 @@ fn Run() {
 // CHECK:STDOUT:   %.loc11_32.3.temp = alloca i16, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %x.var)
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc11_32.3.temp)
+// CHECK:STDOUT:   store i16 10, ptr %.loc11_32.3.temp, align 2
 // CHECK:STDOUT:   store i16 5, ptr %x.var, align 2
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -110,7 +111,9 @@ fn Run() {
 // CHECK:STDOUT:   %.loc15_17.3.temp = alloca i16, align 2
 // CHECK:STDOUT:   %.loc15_19.1.temp = alloca i16, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_17.3.temp)
+// CHECK:STDOUT:   store i16 12, ptr %.loc15_17.3.temp, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_19.1.temp)
+// CHECK:STDOUT:   store i16 6, ptr %.loc15_19.1.temp, align 2
 // CHECK:STDOUT:   store i16 6, ptr %p, align 2
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -121,7 +124,9 @@ fn Run() {
 // CHECK:STDOUT:   %.loc19_19.3.temp = alloca i16, align 2
 // CHECK:STDOUT:   %.loc19_21.1.temp = alloca i16, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc19_19.3.temp)
+// CHECK:STDOUT:   store i16 14, ptr %.loc19_19.3.temp, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc19_21.1.temp)
+// CHECK:STDOUT:   store i16 7, ptr %.loc19_21.1.temp, align 2
 // CHECK:STDOUT:   ret i32 7
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -131,6 +136,7 @@ fn Run() {
 // CHECK:STDOUT:   %.loc23_19.3.temp = alloca i16, align 2
 // CHECK:STDOUT:   %.loc23_21.1.temp = alloca i16, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_19.3.temp)
+// CHECK:STDOUT:   store i16 16, ptr %.loc23_19.3.temp, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_21.1.temp)
 // CHECK:STDOUT:   ret i16 8
 // CHECK:STDOUT: }
@@ -242,11 +248,15 @@ fn Run() {
 // CHECK:STDOUT:   %.22e884.7.temp = alloca i16, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %x.var)
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.22e884.10.temp)
+// CHECK:STDOUT:   store i16 10, ptr %.22e884.10.temp, align 2
 // CHECK:STDOUT:   store i16 5, ptr %x.var, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.22e884.8.temp)
+// CHECK:STDOUT:   store i16 10, ptr %.22e884.8.temp, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.22e884.9.temp)
+// CHECK:STDOUT:   store i16 5, ptr %.22e884.9.temp, align 2
 // CHECK:STDOUT:   store i16 5, ptr %x.var, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.22e884.6.temp)
+// CHECK:STDOUT:   store i16 10, ptr %.22e884.6.temp, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.22e884.7.temp)
 // CHECK:STDOUT:   ret i16 5
 // CHECK:STDOUT: }
@@ -262,11 +272,15 @@ fn Run() {
 // CHECK:STDOUT:   %.22e884.2.temp = alloca i16, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %x.var)
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.22e884.5.temp)
+// CHECK:STDOUT:   store i16 12, ptr %.22e884.5.temp, align 2
 // CHECK:STDOUT:   store i16 6, ptr %x.var, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.22e884.3.temp)
+// CHECK:STDOUT:   store i16 12, ptr %.22e884.3.temp, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.22e884.4.temp)
+// CHECK:STDOUT:   store i16 6, ptr %.22e884.4.temp, align 2
 // CHECK:STDOUT:   store i16 6, ptr %x.var, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.22e884.1.temp)
+// CHECK:STDOUT:   store i16 12, ptr %.22e884.1.temp, align 2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.22e884.2.temp)
 // CHECK:STDOUT:   ret i16 6
 // CHECK:STDOUT: }

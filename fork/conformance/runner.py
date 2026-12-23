@@ -256,10 +256,11 @@ def parse_directives(path, rel):
                 raise DirectiveError(
                     f"{rel}: COMPILE-ARGS needs at least one argument"
                 )
-            if "--no-verify-llvm-ir" in value.split():
-                # It would win over the `--verify-llvm-ir` of the gate.
+            if "verify-llvm-ir" in value:
+                # `--no-verify-llvm-ir` or `--verify-llvm-ir=false` would win
+                # over the flag of the gate.
                 raise DirectiveError(
-                    f"{rel}: COMPILE-ARGS must not switch the LLVM verifier off"
+                    f"{rel}: COMPILE-ARGS must leave the LLVM verifier alone"
                 )
             prog.compile_args = value.split()
         elif comment.startswith("// EXPECT-EXIT:"):
@@ -1105,6 +1106,7 @@ def discovery_self_check():
         ("// KNOWN-FAIL: RUN-FAIL\n", "then a reason"),
         ("// SKIP: a\n// KNOWN-FAIL: RUN-FAIL b\n", "exclude each other"),
         ("// COMPILE-ARGS: --x --no-verify-llvm-ir\n", "LLVM verifier"),
+        ("// COMPILE-ARGS: --verify-llvm-ir=false\n", "LLVM verifier"),
     ):
         text = bullet + directives + "fn Run() {}\n"
         programs, errors = run_fixture({"cat/known.carbon": text})

@@ -42,13 +42,7 @@ write yourself.
     (`upstream_maintainer_review`, `review_testdata_changes`), a design page
     that sets behaviour, and a bullet of the gap analysis that becomes `DONE`.
 7.  **Merge** with a merge commit when `Gate Result` is green and the review
-    allows it, without asking anyone. When several pull requests are ready, land
-    them with one run: merge their branches into a branch `dev/batch-<name>`
-    from `trunk`, run the golden tests and the conformance suite on it, and open
-    a pull request that lists the review records. It needs no review of its own,
-    because `check_pr_policy.py` refuses a batch that holds more than merges and
-    golden output. Resolve a conflict outside golden output in one of the pull
-    requests, by the rules below.
+    allows it, without asking anyone.
 
 ## What a review allows
 

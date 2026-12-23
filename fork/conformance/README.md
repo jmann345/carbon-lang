@@ -112,8 +112,8 @@ comment block:
     wins over them, and before the runner's own `--output` /
     `--output-last-input-only` flags. Programs use it to pin a per-program
     compile configuration — for example `--cpp-exceptions=none` for the
-    error-handling boundary programs. `--no-verify-llvm-ir` is an error. A
-    program whose flags the driver does not know yet is a
+    error-handling boundary programs. A flag for the LLVM verifier is an error.
+    A program whose flags the driver does not know yet is a
     `KNOWN-FAIL: COMPILE-FAIL` until the flag lands.
 -   `KNOWN-FAIL` is for a program that states the right result and does not
     reach it yet: a confirmed defect, or a feature that is not implemented

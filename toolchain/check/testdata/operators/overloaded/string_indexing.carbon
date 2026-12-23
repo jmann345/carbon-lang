@@ -197,14 +197,10 @@ fn TestStringIndexing() {
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
 // CHECK:STDOUT:   %impl.elem1.loc5: %.4c4 = impl_witness_access constants.%IndexWith.impl_witness.320, element1 [concrete = constants.%str.as.IndexWith.impl.At.b9a09e.2]
 // CHECK:STDOUT:   %bound_method.loc5_32.1: <bound method> = bound_method %String.val.loc5, %impl.elem1.loc5 [concrete = constants.%str.as.IndexWith.impl.At.bound.9b45fb.1]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc5_32.1: %ImplicitAs.type.5a6 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.402) [concrete = constants.%ImplicitAs.facet]
-// CHECK:STDOUT:   %.loc5_32.1: %ImplicitAs.type.5a6 = converted Core.IntLiteral, %ImplicitAs.facet.loc5_32.1 [concrete = constants.%ImplicitAs.facet]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc5_32.2: %ImplicitAs.type.5a6 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.402) [concrete = constants.%ImplicitAs.facet]
-// CHECK:STDOUT:   %.loc5_32.2: %ImplicitAs.type.5a6 = converted Core.IntLiteral, %ImplicitAs.facet.loc5_32.2 [concrete = constants.%ImplicitAs.facet]
 // CHECK:STDOUT:   %specific_fn.loc5_32: <specific function> = specific_function %impl.elem1.loc5, @str.as.IndexWith.impl.At.1(constants.%ImplicitAs.facet) [concrete = constants.%str.as.IndexWith.impl.At.specific_fn.a59526.1]
 // CHECK:STDOUT:   %bound_method.loc5_32.2: <bound method> = bound_method %String.val.loc5, %specific_fn.loc5_32 [concrete = constants.%bound_method.32e889.1]
-// CHECK:STDOUT:   %.loc5_32.3: %str.as.IndexWith.impl.At.type.a64608.1 = specific_constant imports.%Core.At.dc2, @str.as.IndexWith.impl(constants.%ImplicitAs.facet) [concrete = constants.%str.as.IndexWith.impl.At.b9a09e.1]
-// CHECK:STDOUT:   %At.ref.loc5: %str.as.IndexWith.impl.At.type.a64608.1 = name_ref At, %.loc5_32.3 [concrete = constants.%str.as.IndexWith.impl.At.b9a09e.1]
+// CHECK:STDOUT:   %.loc5_32.1: %str.as.IndexWith.impl.At.type.a64608.1 = specific_constant imports.%Core.At.dc2, @str.as.IndexWith.impl(constants.%ImplicitAs.facet) [concrete = constants.%str.as.IndexWith.impl.At.b9a09e.1]
+// CHECK:STDOUT:   %At.ref.loc5: %str.as.IndexWith.impl.At.type.a64608.1 = name_ref At, %.loc5_32.1 [concrete = constants.%str.as.IndexWith.impl.At.b9a09e.1]
 // CHECK:STDOUT:   %str.as.IndexWith.impl.At.bound.loc5: <bound method> = bound_method %String.val.loc5, %At.ref.loc5 [concrete = constants.%str.as.IndexWith.impl.At.bound.9b45fb.2]
 // CHECK:STDOUT:   %str.as.IndexWith.impl.At.specific_fn.loc5: <specific function> = specific_function %At.ref.loc5, @str.as.IndexWith.impl.At.2(constants.%ImplicitAs.facet) [concrete = constants.%str.as.IndexWith.impl.At.specific_fn.a59526.2]
 // CHECK:STDOUT:   %bound_method.loc5_32.3: <bound method> = bound_method %String.val.loc5, %str.as.IndexWith.impl.At.specific_fn.loc5 [concrete = constants.%bound_method.32e889.2]
@@ -216,10 +212,10 @@ fn TestStringIndexing() {
 // CHECK:STDOUT:   %.loc5_31.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc5 [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:   %.loc5_31.2: %i64 = converted %int_0, %.loc5_31.1 [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:   %str.as.IndexWith.impl.At.call.loc5: init %char = call %bound_method.loc5_32.3(%String.val.loc5, %.loc5_31.2) [concrete = constants.%int_84]
-// CHECK:STDOUT:   %.loc5_32.4: %char = value_of_initializer %str.as.IndexWith.impl.At.call.loc5 [concrete = constants.%int_84]
-// CHECK:STDOUT:   %.loc5_32.5: %char = converted %str.as.IndexWith.impl.At.call.loc5, %.loc5_32.4 [concrete = constants.%int_84]
+// CHECK:STDOUT:   %.loc5_32.2: %char = value_of_initializer %str.as.IndexWith.impl.At.call.loc5 [concrete = constants.%int_84]
+// CHECK:STDOUT:   %.loc5_32.3: %char = converted %str.as.IndexWith.impl.At.call.loc5, %.loc5_32.2 [concrete = constants.%int_84]
 // CHECK:STDOUT:   %char.loc5: type = type_literal constants.%char [concrete = constants.%char]
-// CHECK:STDOUT:   %c: %char = wrapper_binding c, %.loc5_32.5
+// CHECK:STDOUT:   %c: %char = wrapper_binding c, %.loc5_32.3
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %c.patt: %pattern_type.2ff = value_binding_pattern c [concrete = constants.%c.patt]
 // CHECK:STDOUT:   }
@@ -229,14 +225,10 @@ fn TestStringIndexing() {
 // CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
 // CHECK:STDOUT:   %impl.elem1.loc6: %.4c4 = impl_witness_access constants.%IndexWith.impl_witness.320, element1 [concrete = constants.%str.as.IndexWith.impl.At.b9a09e.2]
 // CHECK:STDOUT:   %bound_method.loc6_32.1: <bound method> = bound_method %String.val.loc6, %impl.elem1.loc6 [concrete = constants.%str.as.IndexWith.impl.At.bound.9b45fb.1]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc6_32.1: %ImplicitAs.type.5a6 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.402) [concrete = constants.%ImplicitAs.facet]
-// CHECK:STDOUT:   %.loc6_32.1: %ImplicitAs.type.5a6 = converted Core.IntLiteral, %ImplicitAs.facet.loc6_32.1 [concrete = constants.%ImplicitAs.facet]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc6_32.2: %ImplicitAs.type.5a6 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.402) [concrete = constants.%ImplicitAs.facet]
-// CHECK:STDOUT:   %.loc6_32.2: %ImplicitAs.type.5a6 = converted Core.IntLiteral, %ImplicitAs.facet.loc6_32.2 [concrete = constants.%ImplicitAs.facet]
 // CHECK:STDOUT:   %specific_fn.loc6_32: <specific function> = specific_function %impl.elem1.loc6, @str.as.IndexWith.impl.At.1(constants.%ImplicitAs.facet) [concrete = constants.%str.as.IndexWith.impl.At.specific_fn.a59526.1]
 // CHECK:STDOUT:   %bound_method.loc6_32.2: <bound method> = bound_method %String.val.loc6, %specific_fn.loc6_32 [concrete = constants.%bound_method.32e889.1]
-// CHECK:STDOUT:   %.loc6_32.3: %str.as.IndexWith.impl.At.type.a64608.1 = specific_constant imports.%Core.At.dc2, @str.as.IndexWith.impl(constants.%ImplicitAs.facet) [concrete = constants.%str.as.IndexWith.impl.At.b9a09e.1]
-// CHECK:STDOUT:   %At.ref.loc6: %str.as.IndexWith.impl.At.type.a64608.1 = name_ref At, %.loc6_32.3 [concrete = constants.%str.as.IndexWith.impl.At.b9a09e.1]
+// CHECK:STDOUT:   %.loc6_32.1: %str.as.IndexWith.impl.At.type.a64608.1 = specific_constant imports.%Core.At.dc2, @str.as.IndexWith.impl(constants.%ImplicitAs.facet) [concrete = constants.%str.as.IndexWith.impl.At.b9a09e.1]
+// CHECK:STDOUT:   %At.ref.loc6: %str.as.IndexWith.impl.At.type.a64608.1 = name_ref At, %.loc6_32.1 [concrete = constants.%str.as.IndexWith.impl.At.b9a09e.1]
 // CHECK:STDOUT:   %str.as.IndexWith.impl.At.bound.loc6: <bound method> = bound_method %String.val.loc6, %At.ref.loc6 [concrete = constants.%str.as.IndexWith.impl.At.bound.9b45fb.2]
 // CHECK:STDOUT:   %str.as.IndexWith.impl.At.specific_fn.loc6: <specific function> = specific_function %At.ref.loc6, @str.as.IndexWith.impl.At.2(constants.%ImplicitAs.facet) [concrete = constants.%str.as.IndexWith.impl.At.specific_fn.a59526.2]
 // CHECK:STDOUT:   %bound_method.loc6_32.3: <bound method> = bound_method %String.val.loc6, %str.as.IndexWith.impl.At.specific_fn.loc6 [concrete = constants.%bound_method.32e889.2]
@@ -248,10 +240,10 @@ fn TestStringIndexing() {
 // CHECK:STDOUT:   %.loc6_31.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc6 [concrete = constants.%int_3.dc6]
 // CHECK:STDOUT:   %.loc6_31.2: %i64 = converted %int_3, %.loc6_31.1 [concrete = constants.%int_3.dc6]
 // CHECK:STDOUT:   %str.as.IndexWith.impl.At.call.loc6: init %char = call %bound_method.loc6_32.3(%String.val.loc6, %.loc6_31.2) [concrete = constants.%int_116]
-// CHECK:STDOUT:   %.loc6_32.4: %char = value_of_initializer %str.as.IndexWith.impl.At.call.loc6 [concrete = constants.%int_116]
-// CHECK:STDOUT:   %.loc6_32.5: %char = converted %str.as.IndexWith.impl.At.call.loc6, %.loc6_32.4 [concrete = constants.%int_116]
+// CHECK:STDOUT:   %.loc6_32.2: %char = value_of_initializer %str.as.IndexWith.impl.At.call.loc6 [concrete = constants.%int_116]
+// CHECK:STDOUT:   %.loc6_32.3: %char = converted %str.as.IndexWith.impl.At.call.loc6, %.loc6_32.2 [concrete = constants.%int_116]
 // CHECK:STDOUT:   %char.loc6: type = type_literal constants.%char [concrete = constants.%char]
-// CHECK:STDOUT:   %d: %char = wrapper_binding d, %.loc6_32.5
+// CHECK:STDOUT:   %d: %char = wrapper_binding d, %.loc6_32.3
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %d.patt: %pattern_type.2ff = value_binding_pattern d [concrete = constants.%d.patt]
 // CHECK:STDOUT:   }

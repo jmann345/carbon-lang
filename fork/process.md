@@ -40,14 +40,26 @@ write yourself.
     needs none, with four exceptions that decide what others get away with: the
     rules (this page, the rulebook, `AGENTS.md`, `CLAUDE.md`), the review skills
     (`upstream_maintainer_review`, `review_testdata_changes`), a design page
-    that sets behaviour, and a bullet of the gap analysis that becomes `DONE`.
+    that sets behaviour, and a bullet of the gap analysis that becomes `DONE`. A
+    batch (step 7) needs none either.
 7.  **Merge** with a merge commit when `Gate Result` is green and the review
-    allows it, without asking anyone.
+    allows it, without asking anyone. When several pull requests are ready, land
+    them with one run: merge their branches with `git merge --no-ff` into a
+    branch `dev/batch-<name>` from `trunk`, run the golden tests and the
+    conformance suite on it, and open a pull request that lists the review
+    records. It needs no review of its own, because `check_pr_policy.py` refuses
+    a batch that holds anything but merges without a conflict. When two of them
+    conflict, or change each other's golden output, merge one into the other,
+    settle it there by the rules below, and make the batch from that. If both
+    together are above the size cap, land one of them first instead, and merge
+    `trunk` into the other.
 
 ## What a review allows
 
 -   **`PASS`:** merge. Its `FIX` findings are done first (tests, comments, text,
-    records); one reply says how. Its `MINOR` findings are optional.
+    records); one reply says how. Its `MINOR` findings are optional. A defect
+    that it names under "Open" gets a known-failure program, there or in the
+    next pull request.
 -   **`REVISE`:** the behaviour is wrong, or a test that is needed to know it is
     missing or wrong. Fix the cause in new commits and get a new review. After a
     second `REVISE`, cut the change down to the part that holds and land that,
@@ -56,10 +68,11 @@ write yourself.
     not merge. Land the prerequisites first, or change the approach.
 -   The latest record counts, and a new one needs a change. A `PASS` still holds
     after its `FIX` findings, after formatting, after a change that needs no
-    review by step 6, and after a merge of `trunk` with the golden output that
-    this merge changed. Everything else gets a review of that change alone, so
-    also golden output that the author regenerated for another reason, an
-    expected result, and a merge with a conflict in code
+    review by step 6, and after a merge of `trunk` or of another reviewed pull
+    request with the golden output that `kit.py update` wrote after this merge.
+    Everything else gets a review of that change alone, so also golden output
+    that the author regenerated for another reason, an expected result, a
+    `CHECK` line that was edited by hand, and a merge with a conflict in code
     (`git show --remerge-diff`).
 -   Post every record as it came. An agent never writes a `PASS` for its own
     work.

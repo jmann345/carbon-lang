@@ -164,17 +164,33 @@ static auto AppendPendingObjects(Context& context,
   }
 }
 
+// Returns the object that the callee of an open call is bound to, or `None`. A
+// compound member access, as in `Make().(Interface.Method)(x?)`, does not
+// convert the object, unlike `Make().Method(x?)`.
+static auto GetBoundObject(Context& context, SemIR::InstId callee_id)
+    -> SemIR::InstId {
+  if (auto splice = context.insts().TryGetAs<SemIR::SpliceInst>(callee_id)) {
+    auto access = context.insts().TryGetAs<SemIR::CompoundMemberAccessAction>(
+        splice->inst_id);
+    return access ? SemIR::InstId(access->base_id) : SemIR::InstId::None;
+  }
+  auto bound_method = SemIR::TryGetCalleeAsBoundMethod(
+      context.sem_ir(), callee_id, SemIR::SpecificId::None);
+  return bound_method ? bound_method->object_id : SemIR::InstId::None;
+}
+
 // Describes the early return of the `?` that is being checked. An expression
 // that is not finished is held by the node stack: its evaluated operands are
-// there, from the start of the statement on, and the arguments of a call and
-// the elements of a literal are in the list that belongs to its start node. An
-// object that is in none of these has been converted, and has a cleanup.
+// there, from the start of the statement on, and so is the callee of a call.
+// The arguments of a call and the elements of a literal are in the list that
+// belongs to its start node. An object that is in none of these has been
+// converted, and has a cleanup.
 //
 // What was evaluated last before the operand of the `?` is one of these
-// instructions too, or the callee of an open call. That tells the temporaries
-// of the operand itself, which come later, from the others. They have to
-// outlive the call of `FromBreak`, because the payload of `Break` can refer to
-// them. The operand cannot name a temporary of an expression around it.
+// instructions too. That tells the temporaries of the operand itself, which
+// come later, from the others. They have to outlive the call of `FromBreak`,
+// because the payload of `Break` can refer to them. The operand cannot name a
+// temporary of an expression around it.
 static auto GetEarlyReturn(Context& context) -> EarlyReturn {
   EarlyReturn early_return;
   auto set_last = [&](SemIR::InstId inst_id) {
@@ -192,34 +208,42 @@ static auto GetEarlyReturn(Context& context) -> EarlyReturn {
   llvm::SmallVector<OpenNode> open_nodes;
   int list_depth = 0;
   bool in_return = false;
-  context.node_stack().VisitFromTop(
-      [&](Parse::NodeKind kind, SemIR::InstId inst_id) {
-        set_last(inst_id);
-        switch (kind) {
-          case Parse::NodeKind::CallExprStart:
-          case Parse::NodeKind::StructLiteralStart:
-          case Parse::NodeKind::TupleLiteralStart:
-            open_nodes.push_back(
-                {kind, llvm::to_vector(context.param_and_arg_refs_stack()
-                                           .PeekBlockContents(list_depth++))});
-            return true;
-          case Parse::NodeKind::IfExprIf:
-          case Parse::NodeKind::IfExprThen:
-          case Parse::NodeKind::ShortCircuitOperandAnd:
-          case Parse::NodeKind::ShortCircuitOperandOr:
-            // What these hold is a value, or was evaluated on another path.
-            open_nodes.push_back({kind, {}});
-            return true;
-          default:
-            if (kind.category().HasAnyOf(Parse::NodeCategory::Expr)) {
-              open_nodes.push_back({kind, {inst_id}});
-              return true;
-            }
-            in_return = kind == Parse::NodeKind::ReturnStatementStart;
-            // Within an expression, there are only names of fields besides.
-            return kind.category().HasAnyOf(Parse::NodeCategory::MemberName);
+  context.node_stack().VisitFromTop([&](Parse::NodeKind kind,
+                                        SemIR::InstId inst_id) {
+    set_last(inst_id);
+    switch (kind) {
+      case Parse::NodeKind::CallExprStart:
+      case Parse::NodeKind::StructLiteralStart:
+      case Parse::NodeKind::TupleLiteralStart: {
+        auto& node = open_nodes.emplace_back(OpenNode{.kind = kind});
+        if (kind == Parse::NodeKind::CallExprStart) {
+          if (auto object_id = GetBoundObject(context, inst_id);
+              object_id.has_value()) {
+            node.operand_ids.push_back(object_id);
+          }
         }
-      });
+        llvm::append_range(
+            node.operand_ids,
+            context.param_and_arg_refs_stack().PeekBlockContents(list_depth++));
+        return true;
+      }
+      case Parse::NodeKind::IfExprIf:
+      case Parse::NodeKind::IfExprThen:
+      case Parse::NodeKind::ShortCircuitOperandAnd:
+      case Parse::NodeKind::ShortCircuitOperandOr:
+        // What these hold is a value, or was evaluated on another path.
+        open_nodes.push_back({kind, {}});
+        return true;
+      default:
+        if (kind.category().HasAnyOf(Parse::NodeCategory::Expr)) {
+          open_nodes.push_back({kind, {inst_id}});
+          return true;
+        }
+        in_return = kind == Parse::NodeKind::ReturnStatementStart;
+        // Within an expression, there are only names of fields besides.
+        return kind.category().HasAnyOf(Parse::NodeCategory::MemberName);
+    }
+  });
 
   // From the outermost node in. The elements of a literal are initialized where
   // the literal is, and so are those of the literals in it.

@@ -1497,8 +1497,10 @@ static auto ConvertStructToStructOrClass(
         // Track that we initialized the vptr so we don't do it again.
         vtable_class_type = nullptr;
       } else {
-        // For a partial class type, we leave the vtable pointer uninitialized.
-        // TODO: Consider storing a specified value such as null for hardening.
+        // The vtable pointer of an object of a partial class type is null, as
+        // docs/design/classes.md, "Partial class type", asks for, so that a
+        // virtual call on the object fails. An uninitialized value is lowered
+        // as zeros.
         vtable_ptr_id = AddInst<SemIR::UninitializedValue>(
             context, value_loc_id,
             {.type_id =
@@ -3421,8 +3423,9 @@ static auto GetInstOperand(SemIR::IdAndKind arg) -> SemIR::InstId {
 // Returns whether `inst_id` allocates storage: such an instruction is one
 // object, which every use must share, so it is never copied.
 static auto IsStorageRoot(Context& context, SemIR::InstId inst_id) -> bool {
-  return context.insts().IsOneOf<SemIR::VarStorage, SemIR::TemporaryStorage>(
-      inst_id);
+  return context.insts()
+      .IsOneOf<SemIR::VarStorage, SemIR::TemporaryStorage,
+               SemIR::AssignStorage>(inst_id);
 }
 
 // Prepares the storage of a template-dependent initialization for an

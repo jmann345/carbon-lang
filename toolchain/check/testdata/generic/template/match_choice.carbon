@@ -948,20 +948,24 @@ fn Conv[template T: type](s: Opt(T)) -> i32 {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.58b: init %C.785 = splice_block %C.A.call {
+// CHECK:STDOUT:     %.384: init %C.785 = splice_block %C.A.call {
 // CHECK:STDOUT:       %.998: %i32 = specific_inst @Outer.Get.%t.ref, @Outer.Get(%i32)
 // CHECK:STDOUT:       <elided>
-// CHECK:STDOUT:       %.4e1: ref %C.785 = specific_inst @Outer.Get.%c.ref.loc15, @Outer.Get(%i32)
-// CHECK:STDOUT:       %C.A.call: init %C.785 to %.4e1 = call %C.A.specific_fn.952640.2(%.998)
+// CHECK:STDOUT:       %.e32: ref %C.785 = splice_block %.6c4 {
+// CHECK:STDOUT:         %.4e1: ref %C.785 = specific_inst @Outer.Get.%c.ref.loc15, @Outer.Get(%i32)
+// CHECK:STDOUT:         %.6c4: ref %C.785 = assign_storage %.4e1
+// CHECK:STDOUT:       }
+// CHECK:STDOUT:       %C.A.call: init %C.785 to %.e32 = call %C.A.specific_fn.952640.2(%.998)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.668: ref %C.785 = splice_block %.4e1 {
-// CHECK:STDOUT:       assign %.4e1, %.58b
+// CHECK:STDOUT:     %.b09: ref %C.785 = splice_block %.4e1 {
+// CHECK:STDOUT:       assign %.e32, %.384
+// CHECK:STDOUT:       finish_assign %.4e1, %.e32
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.3b6: ref %C.785 = splice_block %.668 {}
+// CHECK:STDOUT:     %.4df: ref %C.785 = splice_block %.b09 {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {

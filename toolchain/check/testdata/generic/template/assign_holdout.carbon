@@ -167,51 +167,59 @@ fn UseTemplate(ref h: Holder) {
 // CHECK:STDOUT:       %.4ba: ref %struct_type.a.b.86b = class_element_access %.e8d, element0
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.struct_access.426619.1: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.bca: ref %Part = struct_access %.582, element0
-// CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.struct_access.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.458: ref %Part = struct_access %.582, element1
-// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.f74: ref %struct_type.a.b.86b = splice_block %.582 {
-// CHECK:STDOUT:       %.dc6: init %struct_type.a.b.86b to %.582 = struct_init (@SetP.%Part.Make.call.loc16_26, @SetP.%Part.Make.call.loc16_45)
-// CHECK:STDOUT:       %.30e: init %struct_type.a.b.86b = converted @SetP.%.loc16_46, %.dc6
-// CHECK:STDOUT:       assign %.582, %.30e
+// CHECK:STDOUT:     %.3a6: ref %Part = splice_block %.f46 {
+// CHECK:STDOUT:       %.39e: ref %struct_type.a.b.86b = assign_storage %.582
+// CHECK:STDOUT:       %.f46: ref %Part = struct_access %.39e, element0
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.struct_access.426619.1: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.680: ref %Part = struct_access %.39e, element1
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.af2: ref %struct_type.a.b.86b = splice_block %.582 {
+// CHECK:STDOUT:       %.10a: init %struct_type.a.b.86b to %.39e = struct_init (@SetP.%Part.Make.call.loc16_26, @SetP.%Part.Make.call.loc16_45)
+// CHECK:STDOUT:       %.6eb: init %struct_type.a.b.86b = converted @SetP.%.loc16_46, %.10a
+// CHECK:STDOUT:       assign %.39e, %.6eb
+// CHECK:STDOUT:       finish_assign %.582, %.39e
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %complete_type.2c6: <witness> = complete_type_witness %struct_type.a.b.86b [concrete]
-// CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.e5d: ref %struct_type.a.b.86b = splice_block %.f74 {}
+// CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.003: ref %struct_type.a.b.86b = splice_block %.af2 {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
-// CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.d63: ref %struct_type.a.b.86b = splice_block %.346 {
 // CHECK:STDOUT:       %.395: ref %HolderB = specific_inst @SetP.%t.ref, @SetP(%HolderB)
 // CHECK:STDOUT:       %p.ref.77b: %HolderB.elem.32d = name_ref p, @HolderB.%field_decl.loc12_36 [concrete = @HolderB.%field_decl.loc12_36]
 // CHECK:STDOUT:       %.346: ref %struct_type.a.b.86b = class_element_access %.395, element1
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.struct_access.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.20b: ref %Part = struct_access %.d63, element0
-// CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.struct_access.426619.4: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.c49: ref %Part = struct_access %.d63, element1
-// CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.c72: ref %struct_type.a.b.86b = splice_block %.d63 {
-// CHECK:STDOUT:       %.5bc: init %struct_type.a.b.86b to %.d63 = struct_init (@SetP.%Part.Make.call.loc16_26, @SetP.%Part.Make.call.loc16_45)
-// CHECK:STDOUT:       %.91a: init %struct_type.a.b.86b = converted @SetP.%.loc16_46, %.5bc
-// CHECK:STDOUT:       assign %.d63, %.91a
+// CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.c6a: ref %Part = splice_block %.53b {
+// CHECK:STDOUT:       %.fc5: ref %struct_type.a.b.86b = assign_storage %.d63
+// CHECK:STDOUT:       %.53b: ref %Part = struct_access %.fc5, element0
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.ef9: ref %struct_type.a.b.86b = splice_block %.c72 {}
+// CHECK:STDOUT:   %inst.struct_access.426619.2: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.d91: ref %Part = struct_access %.fc5, element1
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.5e5: ref %struct_type.a.b.86b = splice_block %.d63 {
+// CHECK:STDOUT:       %.a9b: init %struct_type.a.b.86b to %.fc5 = struct_init (@SetP.%Part.Make.call.loc16_26, @SetP.%Part.Make.call.loc16_45)
+// CHECK:STDOUT:       %.c39: init %struct_type.a.b.86b = converted @SetP.%.loc16_46, %.a9b
+// CHECK:STDOUT:       assign %.fc5, %.c39
+// CHECK:STDOUT:       finish_assign %.d63, %.fc5
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.1fd: ref %struct_type.a.b.86b = splice_block %.5e5 {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.10: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -319,15 +327,15 @@ fn UseTemplate(ref h: Holder) {
 // CHECK:STDOUT:   %p => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc16_4.3 => constants.%struct_type.a.b.86b
 // CHECK:STDOUT:   %.loc16_4.4 => <not constant>
-// CHECK:STDOUT:   %.loc16_26.2 => constants.%inst.struct_access.426619.1
-// CHECK:STDOUT:   %.loc16_45.2 => constants.%inst.struct_access.426619.2
-// CHECK:STDOUT:   %.loc16_7.5 => constants.%inst.splice_block.426619.2
+// CHECK:STDOUT:   %.loc16_26.2 => constants.%inst.splice_block.426619.2
+// CHECK:STDOUT:   %.loc16_45.2 => constants.%inst.struct_access.426619.1
+// CHECK:STDOUT:   %.loc16_7.5 => constants.%inst.splice_block.426619.3
 // CHECK:STDOUT:   %.loc16_7.6 => constants.%struct_type.a.b.86b
 // CHECK:STDOUT:   %.loc16_7.7 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc16 => constants.%complete_type.2c6
-// CHECK:STDOUT:   %.loc16_7.8 => constants.%inst.splice_block.426619.3
+// CHECK:STDOUT:   %.loc16_7.8 => constants.%inst.splice_block.426619.4
 // CHECK:STDOUT:   %.loc16_7.9 => <not constant>
-// CHECK:STDOUT:   %.loc16_7.10 => constants.%inst.splice_block.426619.4
+// CHECK:STDOUT:   %.loc16_7.10 => constants.%inst.splice_block.426619.5
 // CHECK:STDOUT:   %.loc16_7.11 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -340,18 +348,18 @@ fn UseTemplate(ref h: Holder) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc15 => constants.%complete_type.123
-// CHECK:STDOUT:   %p => constants.%inst.splice_block.426619.5
+// CHECK:STDOUT:   %p => constants.%inst.splice_block.426619.6
 // CHECK:STDOUT:   %.loc16_4.3 => constants.%struct_type.a.b.86b
 // CHECK:STDOUT:   %.loc16_4.4 => <not constant>
-// CHECK:STDOUT:   %.loc16_26.2 => constants.%inst.struct_access.426619.3
-// CHECK:STDOUT:   %.loc16_45.2 => constants.%inst.struct_access.426619.4
-// CHECK:STDOUT:   %.loc16_7.5 => constants.%inst.splice_block.426619.6
+// CHECK:STDOUT:   %.loc16_26.2 => constants.%inst.splice_block.426619.7
+// CHECK:STDOUT:   %.loc16_45.2 => constants.%inst.struct_access.426619.2
+// CHECK:STDOUT:   %.loc16_7.5 => constants.%inst.splice_block.426619.8
 // CHECK:STDOUT:   %.loc16_7.6 => constants.%struct_type.a.b.86b
 // CHECK:STDOUT:   %.loc16_7.7 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc16 => constants.%complete_type.2c6
-// CHECK:STDOUT:   %.loc16_7.8 => constants.%inst.splice_block.426619.7
+// CHECK:STDOUT:   %.loc16_7.8 => constants.%inst.splice_block.426619.9
 // CHECK:STDOUT:   %.loc16_7.9 => <not constant>
-// CHECK:STDOUT:   %.loc16_7.10 => constants.%inst.splice_block.426619.8
+// CHECK:STDOUT:   %.loc16_7.10 => constants.%inst.splice_block.426619.10
 // CHECK:STDOUT:   %.loc16_7.11 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

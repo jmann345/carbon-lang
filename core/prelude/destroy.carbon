@@ -63,10 +63,7 @@ final match_first {
   // an automatic passthrough from `const T` to `T`. Removing it causes all
   // `const`-qualified types to use the default blanket impl, meaning `const T`
   // would have trivial destruction, even when `T` does not.
-  //
-  // This requires only `DestroyImpl`. An abstract class can't be destroyed, but
-  // it can have a destructor, which `partial (const T)` runs.
-  impl forall [T: DestroyImpl] const T as DestroyImpl {
+  impl forall [T: Destroy] const T as DestroyImpl {
     fn Op(ref self) {
       (&self unsafe as T*)->(DestroyImpl.Op)();
     }
@@ -77,6 +74,8 @@ final match_first {
     fn Op(ref self) = "no_op";
   }
 
+  // This requires only `DestroyImpl`, because an abstract class can have a
+  // destructor although it doesn't implement `SubobjectDestroy`.
   impl forall [T: DestroyImpl] partial T as DestroyImpl {
     fn Op(ref self) {
       (&self unsafe as T*)->(DestroyImpl.Op)();

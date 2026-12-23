@@ -1229,7 +1229,6 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:   %a.ref.loc13_3: ref %Abstract = name_ref a, %a
 // CHECK:STDOUT:   %a.ref.loc13_7: ref %Abstract = name_ref a, %a
 // CHECK:STDOUT:   %.loc13: %Abstract = acquire_value %a.ref.loc13_7
-// CHECK:STDOUT:   assign %a.ref.loc13_3, <error>
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

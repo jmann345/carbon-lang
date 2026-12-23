@@ -202,6 +202,29 @@ fn Call(p: Final*, q: (Final, Final)*, r: (partial Base)*, s: Base*) {
   //@dump-sem-ir-end
 }
 
+// --- qualifier_order.carbon
+library "[[@TEST_NAME]]";
+
+fn AddPartial[T: type](p: T*) -> partial T* { return p; }
+
+base class Base {
+  var n: {};
+}
+base class Derived {
+  extend base: Base;
+}
+
+// Each type has only one order of qualifiers, the one that can be written.
+fn PartialOfConst(p: const Base*) -> const (partial Base)* {
+  return AddPartial(p);
+}
+fn PartialOfPartial(p: partial Base*) -> partial Base* {
+  return AddPartial(AddPartial(p));
+}
+fn BaseOfConst(p: const (partial Derived)*) -> const (partial Base)* {
+  return &p->base;
+}
+
 // --- fail_partial_symbolic.carbon
 library "[[@TEST_NAME]]";
 

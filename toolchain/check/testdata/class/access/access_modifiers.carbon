@@ -310,7 +310,6 @@ class A {
 // CHECK:STDOUT:   %circle.ref.loc45: %Circle = name_ref circle, %circle
 // CHECK:STDOUT:   %radius.ref.loc45: <error> = name_ref radius, <error> [concrete = <error>]
 // CHECK:STDOUT:   %int_5: Core.IntLiteral = int_value 5 [concrete = constants.%int_5.64b]
-// CHECK:STDOUT:   assign %radius.ref.loc45, <error>
 // CHECK:STDOUT:   %circle.ref.loc58: %Circle = name_ref circle, %circle
 // CHECK:STDOUT:   %SOME_INTERNAL_CONSTANT.ref: <error> = name_ref SOME_INTERNAL_CONSTANT, <error> [concrete = <error>]
 // CHECK:STDOUT:   %circle.ref.loc72: %Circle = name_ref circle, %circle

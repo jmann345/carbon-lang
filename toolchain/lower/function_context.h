@@ -251,6 +251,11 @@ class FunctionContext {
   // kind of initializing representation to the fingerprint.
   auto GetInitRepr(TypeInFile type) -> SemIR::InitRepr;
 
+  // Returns whether an `AssignStorage` of the given type is temporary storage,
+  // rather than the left operand of the assignment. This adds the result to the
+  // fingerprint.
+  auto IsAssignedThroughTemporary(TypeInFile type) -> bool;
+
   // Returns a lowered value to use for a value of type `type`.
   auto GetTypeAsValue() -> llvm::Value* {
     return file_context_->GetTypeAsValue();
@@ -272,13 +277,28 @@ class FunctionContext {
     return synthetic_block_ == block;
   }
 
-  // Creates an alloca instruction of the given type, adds it to the entry
-  // block, and starts the lifetime of the corresponding storage.
-  auto CreateAlloca(TypeInFile type, const llvm::Twine& name = llvm::Twine())
-      -> llvm::AllocaInst*;
+  // Creates storage for an object of the given type, which lives as long as the
+  // scope of the instruction being lowered. In a function, this is an alloca
+  // instruction in the entry block, and the lifetime of the storage starts
+  // here. In `__global_init`, this is a global variable.
+  auto CreateStorage(TypeInFile type, const llvm::Twine& name = llvm::Twine())
+      -> llvm::Value*;
 
   // Returns the debug location to associate with the specified instruction.
   auto GetDebugLoc(SemIR::InstId inst_id) -> llvm::DebugLoc;
+
+  // Returns the element types of `type` if it is a tuple or struct type, or a
+  // qualified type or an adapter of one, whose value representation holds its
+  // elements' value representations (`ValueRepr::ValueAggregate`).
+  auto GetValueAggregateElementTypes(TypeInFile type)
+      -> std::optional<llvm::SmallVector<TypeInFile>>;
+
+  // Forms the value representation of the object of type `type` at `addr`.
+  // `element_types` is what `GetValueAggregateElementTypes` returns for `type`.
+  // This is the opposite of `CopyValueReprToObject`.
+  auto AcquireValueAggregate(TypeInFile type,
+                             llvm::SmallVector<TypeInFile> element_types,
+                             llvm::Value* addr) -> llvm::Value*;
 
   // Emits a load of an object representation of type `type`.
   auto LoadObject(TypeInFile type, llvm::Value* addr, llvm::Twine name = "")
@@ -421,6 +441,10 @@ class FunctionContext {
     // Sets the instruction we are currently emitting.
     auto SetCurrentInstId(SemIR::InstId inst_id) -> void { inst_id_ = inst_id; }
 
+    // Returns the name of the instruction we are currently emitting, or an
+    // empty string if instructions aren't named.
+    auto GetCurrentInstName() const -> llvm::StringRef;
+
     auto InsertHelper(llvm::Instruction* inst, const llvm::Twine& name,
                       llvm::BasicBlock::iterator insert_pt) const -> void;
 
@@ -498,7 +522,7 @@ class FunctionContext {
 
   // See `AddMissingReturnSlot`.
   llvm::SmallVector<SemIR::InstId, 2> missing_return_slot_ids_;
-  llvm::AllocaInst* missing_return_slot_ = nullptr;
+  llvm::Value* missing_return_slot_ = nullptr;
 
   // While lowering the body of a pack expansion, the index of the current
   // element, and the instructions given a value in `locals_` during the

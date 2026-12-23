@@ -45,7 +45,7 @@ match_first {
     fn Op(ref self) = "no_op";
   }
 
-  impl forall [T: DestroyImpl] const T as DestroyImpl {
+  impl forall [T: Destroy] const T as DestroyImpl {
     fn Op(ref self) {
       (&self unsafe as T*)->(DestroyImpl.Op)();
     }

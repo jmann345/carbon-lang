@@ -766,14 +766,54 @@ deliberations are archived in git history at commit `cb7821735`.
     (`CanBeExtensibleClass` in `toolchain/check/handle_operator.cpp`). A
     specific in which that type is not a `base` or `abstract` class is not an
     error: `partial T` then has the representation and the destructor of `T`.
-    `partial (partial T)` is `partial T`, as `const (const T)` is `const T`.
--   An object of type `partial T` or `const T` runs the destructor of `T`
-    through an impl of the prelude that requires `T: DestroyImpl`.
-    `docs/design/values.md` has `T: Destroy` there, which an abstract class
-    doesn't implement, but its destructor has to run for a `partial T`, a
-    `partial (const T)` and the base of an object of a derived class.
+-   A type has each qualifier once and in one order: `partial (partial C)`,
+    which a specific can form, is `partial C`, and `partial (const C)` is
+    `const (partial C)`, the only order that can be written (`EvalConstantInst`
+    in `toolchain/check/eval_inst.cpp`).
+-   An object of type `partial T` runs the destructor of `T` through an impl of
+    the prelude that requires `T: DestroyImpl`. `docs/design/values.md` has
+    `T: Destroy` there, which an abstract class doesn't implement, but its
+    destructor has to run for a `partial T` and for the base of an object of a
+    derived class.
+-   The vtable pointer of a `partial` object is null, as `classes.md` asks for
+    in release builds. A virtual call in the destructor of such an object is an
+    error of the program, which stops at the call. `values.md` makes it
+    impossible with `Op(ref self: partial Self)`; the prelude, here and
+    upstream, has that as a TODO, so the toolchain accepts the call. It does not
+    store the vtable of the class while its destructor runs, as C++ does and
+    P001154 expected: an abstract class has none, and P007362 replaces P001154.
 -   Upstream at `85dafb41e` has the impl as a comment in
     `core/prelude/destroy.carbon`, "uncomment when `partial` can be applied to
     all types". `docs/design/classes.md` allows `partial` for a `base` or
     `abstract` class only, and P007362 intends to relax that.
 -   Prune when upstream uncomments its impl: adopt upstream's form.
+
+### F-048: Objects of a file-scope declaration live until the end of the program (2026-12-23)
+
+-   Shipping default: the objects that the initializer of a `let` or `var` at
+    file scope or in a class creates have static storage. They live as long as
+    the program and are not destroyed, as a file-scope `var` is not
+    (`FunctionContext::CreateStorage` in
+    `toolchain/lower/function_context.cpp`). That is the end of the scope of the
+    declaration, where a function ends their lifetime too.
+-   A file-scope `let` refers to its object and does not copy it, as a local one
+    does. So the `let` of a class that is bound to a `var` shows a later change
+    of the `var`, where it was a copy before. "Value expressions" in
+    `docs/design/values.md` calls a use after such a change an error.
+-   A `let` that is read before its initializer ran, from an earlier initializer
+    of the file or of a file that is linked before it: if the address of its
+    object is a constant, the read finds the object, which holds zeros, as a
+    `var` does. If the initializer finds the address when it runs, the read
+    uses a null pointer and the program crashes, as with a C++ reference. That
+    is so for `let c: C = *GetPtr();`, for a `let` of a class that is bound to
+    another `let`, also of the same file (`let d: C = c;`), and for a pointer
+    inside the value of a tuple or struct. It was a zero before for a class
+    alone.
+-   Not decided here: whether file-scope objects are destroyed at the end of the
+    program. That is one question for `var` and `let`.
+-   Upstream leaves this open: `docs/design/values.md` has the open question
+    "The lifetimes of temporaries is not yet specified.", and
+    `docs/design/README.md` calls the semantics of declarations at file scope
+    provisional. Its code puts the objects on the stack of `__global_init` and
+    copies the object of a `let` byte by byte.
+-   Prune when upstream specifies either: adopt it.

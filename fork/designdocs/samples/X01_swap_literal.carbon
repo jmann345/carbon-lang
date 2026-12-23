@@ -5,17 +5,13 @@
 // DESIGN-DOCS-SAMPLE: docs/design/assignment.md, "Tuples, structs, choice types, and data classes", quote
 // EXPECT-STDOUT:
 //   2
+//   1
 //   2
-//   2
-//   2
-// QUOTE: assigns element by element from the literal and leaves `(2, 2)`
-// Pins the 0.1 toolchain's current result for a tuple and a struct swap written
-// as a literal, `(2, 2)`, which differs from the answer the leads gave on issue
-// 686 (a temporary from the right-hand side, then the destination destroyed and
-// the temporary moved in, which gives `(2, 1)`). The expected lines restate the
-// page's measured sentence, not a design rule: this fixture keeps the page
-// honest about current behavior and changes, with the page, when the toolchain
-// defect W-188 is fixed.
+//   1
+// QUOTE: With `t` holding `(1, 2)`, `t = (t.1, t.0);` leaves `(2, 1)`
+// A tuple and a struct swap written as a literal. The result is that of the
+// answer the leads gave on issue 686: a temporary is initialized from the
+// right-hand side, and then moved to the destination.
 
 import Core library "io";
 

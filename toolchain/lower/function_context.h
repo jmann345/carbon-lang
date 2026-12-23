@@ -16,6 +16,7 @@
 #include "llvm/IR/Module.h"
 #include "toolchain/lower/file_context.h"
 #include "toolchain/lower/specific_coalescer.h"
+#include "toolchain/lower/type.h"
 #include "toolchain/sem_ir/file.h"
 #include "toolchain/sem_ir/ids.h"
 
@@ -223,6 +224,16 @@ class FunctionContext {
   // the specified type to the fingerprint.
   auto GetType(TypeInFile type) -> llvm::Type* {
     auto* llvm_type = GetFileContext(type.file).GetType(type.type_id);
+    AddTypeToCurrentFingerprint(llvm_type);
+    return llvm_type;
+  }
+
+  // Returns the type of an element in an array of the given type, whose size is
+  // the array stride. See `BuildArrayElementType`. This adds the type to the
+  // fingerprint.
+  auto GetArrayElementType(TypeInFile type) -> llvm::Type* {
+    auto* llvm_type =
+        BuildArrayElementType(GetFileContext(type.file), type.type_id);
     AddTypeToCurrentFingerprint(llvm_type);
     return llvm_type;
   }

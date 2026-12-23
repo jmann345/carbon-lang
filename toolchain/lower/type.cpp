@@ -615,6 +615,21 @@ static auto BuildTailPaddedType(llvm::Type* subtype, int64_t padding_bytes)
                                /*isPacked=*/true);
 }
 
+auto BuildArrayElementType(FileContext& context, SemIR::TypeId element_type_id)
+    -> llvm::Type* {
+  auto* element_type = context.GetType(element_type_id);
+  CARBON_CHECK(element_type->isSized(), "Array element type {0} is incomplete",
+               context.sem_ir().types().GetAsInst(element_type_id));
+  auto stride = context.sem_ir()
+                    .types()
+                    .GetCompleteTypeInfo(element_type_id)
+                    .object_layout.ArrayStride();
+  auto size = SemIR::ObjectSize::Bytes(
+      context.llvm_module().getDataLayout().getTypeAllocSize(element_type));
+  CARBON_CHECK(size <= stride, "Array element type too large");
+  return BuildTailPaddedType(element_type, stride.bytes() - size.bytes());
+}
+
 // BuildTypeForInst is used to construct types for FileContext::BuildType below.
 // Implementations return the LLVM type for the instruction. This first overload
 // is the fallback handler for non-type instructions.
@@ -637,24 +652,10 @@ static auto BuildTypeForInst(FileContext& context, SemIR::ArrayType inst)
     -> LoweredTypes {
   auto elem_type_id = context.sem_ir().types().GetTypeIdForTypeInstId(
       inst.element_type_inst_id);
-  auto stride = context.sem_ir()
-                    .types()
-                    .GetCompleteTypeInfo(elem_type_id)
-                    .object_layout.ArrayStride();
-
-  auto* elem_type = context.GetType(elem_type_id);
-  auto elem_size = SemIR::ObjectSize::Bytes(
-      context.llvm_module().getDataLayout().getTypeAllocSize(elem_type));
-
-  if (elem_size != stride) {
-    CARBON_CHECK(elem_size < stride, "Array element type too large");
-    elem_type = BuildTailPaddedType(context.GetType(elem_type_id),
-                                    stride.bytes() - elem_size.bytes());
-  }
-
-  return {llvm::ArrayType::get(
-              elem_type, *context.sem_ir().GetZExtIntValue(inst.bound_id)),
-          nullptr};
+  return {
+      llvm::ArrayType::get(BuildArrayElementType(context, elem_type_id),
+                           *context.sem_ir().GetZExtIntValue(inst.bound_id)),
+      nullptr};
 }
 
 static auto BuildTypeForInst(FileContext& context, SemIR::BoolType /*inst*/)
@@ -771,25 +772,13 @@ static auto BuildTypeForInst(FileContext& context, SemIR::PackType inst)
     }
     return BuildStructType(context, subtypes, layouts);
   }
-  // A pack of one type is laid out as an array of it, each element at the array
-  // stride of its type, as `BuildTypeForInst` for an `ArrayType` lays out its
-  // elements and `ObjectLayout::ForArray` computes the pack's size.
+  // A pack of one type is laid out as an array of it.
   auto elem_type_id = context.sem_ir().types().GetTypeIdForTypeInstId(
       context.sem_ir().constant_values().GetConstantTypeInstId(
           SemIR::TypeInstId::UnsafeMake(inst.element_id)));
-  auto stride = context.sem_ir()
-                    .types()
-                    .GetCompleteTypeInfo(elem_type_id)
-                    .object_layout.ArrayStride();
-  auto* elem_type = context.GetType(elem_type_id);
-  auto elem_size = SemIR::ObjectSize::Bytes(
-      context.llvm_module().getDataLayout().getTypeAllocSize(elem_type));
-  if (elem_size != stride) {
-    CARBON_CHECK(elem_size < stride, "Pack element type too large");
-    elem_type =
-        BuildTailPaddedType(elem_type, stride.bytes() - elem_size.bytes());
-  }
-  return {llvm::ArrayType::get(elem_type, *arity), nullptr};
+  return {llvm::ArrayType::get(BuildArrayElementType(context, elem_type_id),
+                               *arity),
+          nullptr};
 }
 
 static auto BuildTypeForInst(FileContext& /*context*/,

@@ -495,12 +495,16 @@ auto CorrespondingDeclFinder::TryFind(Importer& importer,
     // Instantiate the class if it is a specialization of a template. Without
     // that, it has no members.
     context_->clang_sema().isCompleteType(
-        loc_, context_->ast_context().getCanonicalTagType(record));
+        record->getLocation(),
+        context_->ast_context().getCanonicalTagType(record));
   }
 
+  const auto* record_decl = dyn_cast<clang::RecordDecl>(decl);
   auto is_same = [&](const clang::NamedDecl* candidate) {
     return candidate->getKind() == decl->getKind() &&
-           candidate->getDeclContext()->getRedeclContext()->Equals(parent);
+           candidate->getDeclContext()->getRedeclContext()->Equals(parent) &&
+           (!record_decl || cast<clang::RecordDecl>(candidate)->isUnion() ==
+                                record_decl->isUnion());
   };
 
   if (auto* tag_decl = dyn_cast<clang::TagDecl>(decl);

@@ -69,13 +69,17 @@ auto GetCppLocation(Context& context, SemIR::LocId loc_id)
   // we can just return that directly.
   llvm::SmallVector<SemIR::AbsoluteNodeRef> absolute_node_refs =
       SemIR::GetAbsoluteNodeRef(&context.sem_ir(), loc_id);
-  const auto& final_node = absolute_node_refs.back();
-  if (final_node.is_cpp()) {
-    // A location in the C++ AST of another file means nothing in this one.
-    if (final_node.file()->cpp_file()->cpp_domain() !=
-        context.sem_ir().cpp_file()->cpp_domain()) {
+  auto final_node = absolute_node_refs.back();
+  if (final_node.is_cpp() && final_node.file()->cpp_file()->cpp_domain() !=
+                                 context.sem_ir().cpp_file()->cpp_domain()) {
+    // A location in the C++ AST of another file means nothing in this one. Use
+    // the import in this file that led there.
+    final_node = absolute_node_refs.front();
+    if (final_node.is_cpp()) {
       return clang::SourceLocation();
     }
+  }
+  if (final_node.is_cpp()) {
     return final_node.file()
         ->clang_source_locs()
         .Get(final_node.clang_source_loc_id())

@@ -311,7 +311,7 @@ namespace N { struct S {}; }
 template <class T> struct Box {};
 struct Arg {};
 // CHECK:STDERR:        ╷ ╭── imported from: fail_todo_missing.carbon [InImport]
-// CHECK:STDERR:        ├─┤ other_declarations.carbon:[[@LINE+19]]:26
+// CHECK:STDERR:        ├─┤ other_declarations.carbon:[[@LINE+9]]:26
 // CHECK:STDERR: ->     │ template <auto F> struct Auto {};
 // CHECK:STDERR:        ·                          ┳
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
@@ -320,8 +320,32 @@ struct Arg {};
 // CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+template <auto F> struct Auto {};
+int Function(int);
+using FunctionArg = Auto<&Function>;
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_missing.carbon [InImport]
+// CHECK:STDERR:        ├─┤ other_declarations.carbon:[[@LINE+9]]:42
+// CHECK:STDERR: ->     │ template <class T> struct Outer { struct Nested {}; };
+// CHECK:STDERR:        ·                                          ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+template <class T> struct Outer { struct Nested {}; };
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_missing.carbon [InImport]
+// CHECK:STDERR:        ├─┤ other_declarations.carbon:[[@LINE+19]]:8
+// CHECK:STDERR: ->     │ struct Union {};
+// CHECK:STDERR:        ·        ┳
+// CHECK:STDERR:        · ┏━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 // CHECK:STDERR:        ╷ ╭── imported from: fail_todo_other_template.carbon [InImport]
-// CHECK:STDERR:        ├─┤ other_declarations.carbon:[[@LINE-13]]:27
+// CHECK:STDERR:        ├─┤ other_declarations.carbon:[[@LINE-37]]:27
 // CHECK:STDERR: ->     │ template <class T> struct Box {};
 // CHECK:STDERR:        ·                           ┳
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
@@ -330,15 +354,15 @@ struct Arg {};
 // CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-template <auto F> struct Auto {};
-int Function(int);
-using FunctionArg = Auto<&Function>;
+struct Union {};
 ''';
 
 fn InNamespace() -> Cpp.N.S*;
 fn Specialization() -> Cpp.Box(i32)*;
 fn SpecializationForClass() -> Cpp.Box(Cpp.Arg)*;
 fn SpecializationForFunction() -> Cpp.FunctionArg*;
+fn InSpecialization() -> Cpp.Outer(i32).Nested*;
+fn UnionInOtherFile() -> Cpp.Union*;
 
 // --- fail_todo_missing.carbon
 library "[[@TEST_NAME]]";
@@ -350,12 +374,16 @@ inline Cpp '''
 namespace N { inline namespace V1 { struct S {}; } }
 template <auto F> struct Auto {};
 long Function(int);
+template <class T> struct Outer {};
+union Union {};
 ''';
 
 alias A = InNamespace;
 alias B = Specialization;
 alias C = SpecializationForClass;
 alias D = SpecializationForFunction;
+alias E = InSpecialization;
+alias F = UnionInOtherFile;
 
 // --- fail_todo_other_template.carbon
 library "[[@TEST_NAME]]";

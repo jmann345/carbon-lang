@@ -179,15 +179,12 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
 
   // Map a Carbon entity to a Clang NamedDecl. Returns null if the entity cannot
   // currently be represented in C++. A Carbon `overload fn` set maps to the
-  // list of its exportable members' declarations. `std::monostate` means that
-  // the entity has no C++ declaration so far, but an `impl` that is declared
-  // later can give it one.
+  // list of its exportable members' declarations.
   auto MapInstIdToClangDeclOrType(LookupResult lookup,
                                   clang::DeclContext* decl_context,
                                   SemIR::InstId scope_inst_id,
                                   clang::IdentifierInfo* identifier)
-      -> std::variant<std::monostate, clang::NamedDecl*, clang::QualType,
-                      NamedDeclList>;
+      -> std::variant<clang::NamedDecl*, clang::QualType, NamedDeclList>;
 
   // Returns the context that an entity found by a lookup in `decl_context`, the
   // C++ context of `scope_inst_id`, is declared in: a lookup-only namespace is
@@ -236,81 +233,10 @@ auto CarbonExternalASTSource::TryGetSemanticDeclContext(
   return decl_context;
 }
 
-// Returns whether `inst_id`, which `file` has for a name, is a function of an
-// interface that has no parameters. This reads the file that declares the
-// interface, and imports nothing.
-static auto IsInterfaceFunction(const SemIR::File* file, SemIR::InstId inst_id)
-    -> bool {
-  std::tie(file, inst_id) = SemIR::GetCanonicalFileAndInstId(file, inst_id);
-  auto assoc_entity = file->insts().TryGetAsIfValid<SemIR::AssociatedEntity>(
-      file->constant_values().GetConstantInstId(inst_id));
-  if (!assoc_entity ||
-      file->types()
-          .GetAs<SemIR::AssociatedEntityType>(assoc_entity->type_id)
-          .interface_without_self_specific_id.has_value()) {
-    return false;
-  }
-  auto [decl_file, decl_id] =
-      SemIR::GetCanonicalFileAndInstId(file, assoc_entity->decl_id);
-  return decl_file->insts().Is<SemIR::FunctionDecl>(decl_id);
-}
-
-// Returns whether the scope `class_scope_id` of `sem_ir`, or one that it
-// extends, directly or not, has an interface function with the given name. As
-// above, this imports nothing.
-static auto ExtendsInterfaceFunction(const SemIR::File& sem_ir,
-                                     SemIR::NameScopeId class_scope_id,
-                                     llvm::StringRef name) -> bool {
-  llvm::SmallVector<std::pair<const SemIR::File*, SemIR::NameScopeId>> scopes =
-      {{&sem_ir, class_scope_id}};
-  while (!scopes.empty()) {
-    auto [file, scope_id] = scopes.pop_back_val();
-    if (!scope_id.has_value()) {
-      continue;
-    }
-    const auto& scope = file->name_scopes().Get(scope_id);
-    if (auto entry_id = scope.Lookup(
-            SemIR::NameId::ForIdentifier(file->identifiers().Lookup(name)))) {
-      const auto& result = scope.GetEntry(*entry_id).result;
-      if (result.is_found() &&
-          IsInterfaceFunction(file, result.target_inst_id())) {
-        return true;
-      }
-    }
-    for (auto extended_id : scope.extended_scopes()) {
-      auto [owner, inst_id] =
-          SemIR::GetCanonicalFileAndInstId(file, extended_id);
-      inst_id = owner->constant_values().GetConstantInstId(inst_id);
-      if (auto class_type =
-              owner->insts().TryGetAsIfValid<SemIR::ClassType>(inst_id)) {
-        scopes.push_back(
-            {owner, owner->classes().Get(class_type->class_id).scope_id});
-      } else if (auto facet_type =
-                     owner->insts().TryGetAsIfValid<SemIR::FacetType>(
-                         inst_id)) {
-        const auto& declared = owner->declared_facet_types().Get(
-            facet_type->declared_facet_type_id);
-        for (auto extend : declared.extend_constraints) {
-          scopes.push_back({owner, owner->interfaces()
-                                       .Get(extend.interface_id)
-                                       .scope_with_self_id});
-        }
-        for (auto extend : declared.extend_named_constraints) {
-          scopes.push_back({owner, owner->named_constraints()
-                                       .Get(extend.named_constraint_id)
-                                       .scope_with_self_id});
-        }
-      }
-    }
-  }
-  return false;
-}
-
 auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
     LookupResult lookup, clang::DeclContext* decl_context,
     SemIR::InstId scope_inst_id, clang::IdentifierInfo* identifier)
-    -> std::variant<std::monostate, clang::NamedDecl*, clang::QualType,
-                    NamedDeclList> {
+    -> std::variant<clang::NamedDecl*, clang::QualType, NamedDeclList> {
   auto target_inst_id = lookup.scope_result.target_inst_id();
   auto target_const_id = SemIR::GetConstantValueInSpecific(
       context_->sem_ir(), lookup.specific_id, target_inst_id);
@@ -380,20 +306,6 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
       }
 
       return nullptr;
-    }
-    case CARBON_KIND(SemIR::AssociatedEntity assoc_entity): {
-      // A function of an interface that a class extends with `extend impl`.
-      auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
-      if (!record_decl ||
-          !IsInterfaceFunction(&context_->sem_ir(), target_inst_id)) {
-        return nullptr;
-      }
-      if (auto exported = ExportExtendedImplMemberToCpp(
-              *context_, GetCurrentCppLocId(), record_decl, assoc_entity,
-              identifier)) {
-        return *exported;
-      }
-      return std::monostate();
     }
     case CARBON_KIND(SemIR::FieldDecl field_decl): {
       return ExportFieldToCpp(*context_, target_inst_id, field_decl,
@@ -577,8 +489,8 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   // LocId::None seems fine here because we shouldn't produce any diagnostics
   // here - completeness should've been checked by clang before this point.
   if (!AppendLookupScopesForConstant(
-          *context_, SemIR::LocId::None, lookup_const_id, lookup_const_id,
-          /*extended_scope=*/false, &lookup_scopes)) {
+          *context_, SemIR::LocId::None, lookup_const_id,
+          SemIR::ConstantId::None, /*extended_scope=*/false, &lookup_scopes)) {
     return false;
   }
 
@@ -659,34 +571,6 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     }
   }
 
-  // A class's member can also be a function of an interface that it extends
-  // with `extend impl`. Carbon's own walk of the scopes that the class extends
-  // decides which function that is. A name that is in a base class too is
-  // ambiguous there, and C++ then finds the base's. The walk can import and
-  // diagnose what C++ does not use, so it is not made for any other name.
-  // TODO: Support generic classes.
-  if (!result.scope_result.is_found() &&
-      isa<clang::CXXRecordDecl>(decl_context) &&
-      !clang_decl->specific_id.has_value() &&
-      ExtendsInterfaceFunction(context_->sem_ir(),
-                               lookup_scopes.front().name_scope_id,
-                               identifier->getName())) {
-    // A private member of a base class is not visible to C++ code, and does not
-    // make the name ambiguous; a protected one may be, so it does.
-    auto extended_result = LookupQualifiedName(
-        *context_, GetCurrentCppLocId(), name_id, lookup_scopes,
-        /*required=*/false,
-        Check::AccessInfo{
-            .constant_id = lookup_const_id,
-            .highest_allowed_access = SemIR::AccessKind::Protected},
-        /*diagnose=*/false, /*import_from_cpp=*/false);
-    if (extended_result.scope_result.is_found() &&
-        IsInterfaceFunction(&context_->sem_ir(),
-                            extended_result.scope_result.target_inst_id())) {
-      result = extended_result;
-    }
-  }
-
   if (!result.scope_result.is_found()) {
     // Avoid caching a negative lookup, as a declaration with this name may be
     // added in Carbon later.
@@ -698,12 +582,6 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   CARBON_KIND_SWITCH(MapInstIdToClangDeclOrType(result, decl_context,
                                                 clang_decl->inst_id,
                                                 identifier)) {
-    case CARBON_KIND(std::monostate _): {
-      // An impl declared later can still be exported.
-      ForgetNegativeLookup(primary_context, decl_name);
-      return false;
-    }
-
     case CARBON_KIND(clang::NamedDecl* mapped_decl): {
       if (mapped_decl && isa<clang::CXXRecordDecl>(decl_context) &&
           mapped_decl->getDeclContext()->getPrimaryContext() !=

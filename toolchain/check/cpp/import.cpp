@@ -300,6 +300,88 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
   return key;
 }
 
+auto UsesUndeclaredCppType(Context& context, const SemIR::File& file,
+                           SemIR::InstId inst_id) -> bool {
+  llvm::SmallVector<std::pair<const SemIR::File*, SemIR::InstId>> worklist;
+  Set<std::pair<const SemIR::File*, SemIR::InstId>> seen;
+  auto push = [&](const SemIR::File* from, SemIR::InstId id) {
+    if (id.has_value()) {
+      std::tie(from, id) = SemIR::GetCanonicalFileAndInstId(from, id);
+      id = from->constant_values().GetConstantInstId(id);
+      if (id.has_value() && seen.Insert(std::pair(from, id)).is_inserted()) {
+        worklist.push_back({from, id});
+      }
+    }
+  };
+  auto push_specific = [&](const SemIR::File* from, SemIR::SpecificId id) {
+    for (auto arg_id :
+         from->inst_blocks().GetOrEmpty(from->specifics().GetArgsOrEmpty(id))) {
+      push(from, arg_id);
+    }
+  };
+  auto push_type_of = [&](const SemIR::File* from, SemIR::InstId id) {
+    std::tie(from, id) = SemIR::GetCanonicalFileAndInstId(from, id);
+    push(from, from->types().GetTypeInstId(from->insts().Get(id).type_id()));
+  };
+
+  push(&file, inst_id);
+  while (!worklist.empty()) {
+    auto [from, id] = worklist.pop_back_val();
+    auto inst = from->insts().Get(id);
+    if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
+      const auto* clang_decl = from->clang_decls().Lookup(
+          from->classes().Get(class_type->class_id).first_decl_id());
+      if (clang_decl && clang_decl->is_imported &&
+          from->cpp_file()->cpp_domain() !=
+              context.sem_ir().cpp_file()->cpp_domain() &&
+          !FindCorrespondingDecl(context, SemIR::LocId::None,
+                                 clang_decl->decl())) {
+        return true;
+      }
+    }
+    for (auto arg : {inst.arg0_and_kind(), inst.arg1_and_kind()}) {
+      if (auto arg_id = arg.TryAs<SemIR::InstId>()) {
+        push(from, *arg_id);
+      } else if (auto arg_id = arg.TryAs<SemIR::TypeInstId>()) {
+        push(from, *arg_id);
+      } else if (auto block_id = arg.TryAs<SemIR::InstBlockId>()) {
+        for (auto elem_id : from->inst_blocks().GetOrEmpty(*block_id)) {
+          push(from, elem_id);
+        }
+      } else if (auto fields_id = arg.TryAs<SemIR::StructTypeFieldsId>()) {
+        for (auto field : from->struct_type_fields().Get(*fields_id)) {
+          push(from, field.type_inst_id);
+        }
+      } else if (auto specific_id = arg.TryAs<SemIR::SpecificId>()) {
+        push_specific(from, *specific_id);
+      } else if (auto function_id = arg.TryAs<SemIR::FunctionId>()) {
+        const auto& function = from->functions().Get(*function_id);
+        push(from, function.return_type_inst_id);
+        for (auto param_id :
+             from->inst_blocks().GetOrEmpty(function.call_param_patterns_id)) {
+          push_type_of(from, param_id);
+        }
+      } else if (auto facet_type_id = arg.TryAs<SemIR::DeclaredFacetTypeId>()) {
+        const auto& facet_type =
+            from->declared_facet_types().Get(*facet_type_id);
+        for (auto extend : facet_type.extend_constraints) {
+          push_specific(from, extend.specific_id);
+          for (auto member_id :
+               from->inst_blocks().GetOrEmpty(from->interfaces()
+                                                  .Get(extend.interface_id)
+                                                  .associated_entities_id)) {
+            push_type_of(from, member_id);
+          }
+        }
+        for (auto rewrite : facet_type.rewrite_constraints) {
+          push(from, rewrite.rhs_id);
+        }
+      }
+    }
+  }
+  return false;
+}
+
 // Given a type in some C++ AST which is *not* expected to be `context`,
 // find the corresponding type in `context`, if there is one.
 // NOLINTNEXTLINE(misc-no-recursion)
@@ -2890,7 +2972,7 @@ auto ImportCppOverloadSet(
 // Gets the best access for an overloaded function set. This is the access that
 // we use for the overload set as a whole. More fine-grained checking is done
 // after overload resolution.
-static auto GetOverloadSetAccess(const clang::UnresolvedSetImpl& overload_set)
+static auto GetOverloadSetAccess(const clang::UnresolvedSet<4>& overload_set)
     -> SemIR::AccessKind {
   SemIR::AccessKind access_kind = SemIR::AccessKind::Private;
   for (clang::DeclAccessPair overload : overload_set.pairs()) {
@@ -3127,26 +3209,6 @@ auto ImportNameFromCpp(Context& context, SemIR::LocId loc_id,
   auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(lookup->getFoundDecl());
   return ImportNameDeclIntoScope(context, loc_id, scope_id, name_id, key,
                                  MapCppAccess(lookup->begin().getPair()));
-}
-
-auto FindNameInCpp(Context& context, SemIR::NameScopeId scope_id,
-                   SemIR::NameId name_id) -> SemIR::ScopeLookupResult {
-  if (IsIncompleteClass(context, scope_id)) {
-    return SemIR::ScopeLookupResult::MakeError();
-  }
-  auto* identifier_info = GetClangIdentifierInfo(context, name_id);
-  if (!identifier_info) {
-    return SemIR::ScopeLookupResult::MakeNotFound();
-  }
-  auto lookup = ClangLookupName(context, scope_id, identifier_info);
-  if (!lookup) {
-    return SemIR::ScopeLookupResult::MakeNotFound();
-  }
-  // Clang diagnoses an ambiguous name where C++ uses it.
-  lookup->suppressDiagnostics();
-  return SemIR::ScopeLookupResult::MakeFound(
-      SemIR::ErrorInst::InstId,
-      GetOverloadSetAccess(lookup->asUnresolvedSet()));
 }
 
 auto ImportClassDefinitionForClangDecl(Context& context,

@@ -5,8 +5,6 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_H_
 
-#include <optional>
-
 #include "clang/AST/Decl.h"
 #include "clang/Basic/OperatorKinds.h"
 #include "llvm/ADT/SmallVector.h"
@@ -54,20 +52,22 @@ auto ExportLookupNamespaceToCpp(Context& context, SemIR::LocId loc_id,
 //
 // If the name scope has already been exported, returns the existing context.
 // Otherwise, creates a new C++ declaration context and returns it. Returns
-// nullptr if the name scope could not be exported and an error was diagnosed.
+// nullptr if the name scope could not be exported and an error was diagnosed,
+// unless `diagnose` is false.
 auto ExportNameScopeToCpp(
     Context& context, SemIR::LocId loc_id, SemIR::NameScopeId name_scope_id,
-    SemIR::SpecificId scope_specific_id = SemIR::SpecificId::None)
-    -> clang::DeclContext*;
+    SemIR::SpecificId scope_specific_id = SemIR::SpecificId::None,
+    bool diagnose = true) -> clang::DeclContext*;
 
 // Exports a Carbon class into C++ as a class, or returns the C++ tag type that
 // the class was imported from.
 //
 // If the class has already been exported, returns the existing C++ class.
 // Otherwise, creates a new C++ class and returns it. Returns nullptr if the
-// class could not be exported and an error was diagnosed.
-auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
-    -> clang::TagDecl*;
+// class could not be exported and an error was diagnosed, unless `diagnose` is
+// false.
+auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
+                      bool diagnose = true) -> clang::TagDecl*;
 
 // Exports a dynamic Carbon class with a foreign (C++) vtable into C++ as a
 // class, and completes its definition.
@@ -79,10 +79,10 @@ auto ExportAndCompleteClassToCpp(Context& context, SemIR::ClassType class_type)
 // If the parameterized class has already been exported, returns the existing
 // C++ class template.  Otherwise, creates a new C++ class template and
 // returns it. Returns nullptr if the class could not be exported and an
-// error was diagnosed.
+// error was diagnosed, unless `diagnose` is false.
 auto ExportParameterizedClassToCpp(
-    Context& context, SemIR::ParameterizedClassType param_class_type)
-    -> clang::ClassTemplateDecl*;
+    Context& context, SemIR::ParameterizedClassType param_class_type,
+    bool diagnose = true) -> clang::ClassTemplateDecl*;
 
 // Creates a C++ class template specialization for a generic Carbon
 // class.
@@ -156,20 +156,6 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
                                    clang::DeclContext* decl_context,
                                    clang::IdentifierInfo* identifier)
     -> clang::ConceptDecl*;
-
-// Exports the function that implements `assoc_entity`, a function of an
-// interface that a Carbon class extends with `extend impl`, as a member
-// function of `record_decl`, the class's C++ declaration. `identifier` is the
-// name that C++ looked up, and `loc_id` is where.
-//
-// Returns `nullopt` if no `impl` of the interface for the class is defined so
-// far, or if C++ cannot have the function of the `impl` as a member. Returns
-// null if the export failed, which has been diagnosed.
-auto ExportExtendedImplMemberToCpp(Context& context, SemIR::LocId loc_id,
-                                   clang::CXXRecordDecl* record_decl,
-                                   SemIR::AssociatedEntity assoc_entity,
-                                   clang::IdentifierInfo* identifier)
-    -> std::optional<clang::NamedDecl*>;
 
 // If `helper_decl` is the helper of an exported concept, defines its
 // specialization for `template_args` and returns true.

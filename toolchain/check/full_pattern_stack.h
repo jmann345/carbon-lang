@@ -5,8 +5,11 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_FULL_PATTERN_STACK_H_
 #define CARBON_TOOLCHAIN_CHECK_FULL_PATTERN_STACK_H_
 
+#include <algorithm>
+
 #include "common/array_stack.h"
 #include "common/check.h"
+#include "llvm/ADT/ArrayRef.h"
 #include "toolchain/check/lexical_lookup.h"
 #include "toolchain/sem_ir/id_kind.h"
 #include "toolchain/sem_ir/ids.h"
@@ -213,6 +216,17 @@ class FullPatternStack {
                  "var patterns visited in unexpected order");
     ++index;
     return var_info.storage_id;
+  }
+
+  // Returns the `var` patterns of the current full-pattern whose storage
+  // `GetLocalVarStorage` has not returned yet. While an initializer is
+  // evaluated, these are the variables that it is going to initialize.
+  auto PeekUninitializedVars() const -> llvm::ArrayRef<VarInfo> {
+    if (empty()) {
+      return {};
+    }
+    return var_pattern_stack_.PeekArray().drop_front(
+        std::max(0, next_var_index_stack_.back()));
   }
 
   // Runs verification that the processing cleanly finished.

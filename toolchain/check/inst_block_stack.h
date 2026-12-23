@@ -68,6 +68,13 @@ class InstBlockStack {
     return insts_stack_.PeekArray();
   }
 
+  // Returns a view of the contents of the instruction block at `depth` levels
+  // from the top of the stack, where the top block is at depth 0.
+  auto PeekBlockContents(int depth) const -> llvm::ArrayRef<SemIR::InstId> {
+    CARBON_CHECK(depth < insts_stack_.size(), "no block at depth {0}", depth);
+    return insts_stack_.PeekArrayAt(insts_stack_.size() - 1 - depth);
+  }
+
   // Prints the stack for a stack dump.
   auto PrintForStackDump(int indent, llvm::raw_ostream& output) const -> void;
 

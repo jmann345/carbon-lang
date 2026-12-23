@@ -4,6 +4,7 @@
 
 #include <optional>
 
+#include "toolchain/check/action.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
@@ -17,6 +18,7 @@
 #include "toolchain/check/operator.h"
 #include "toolchain/check/pattern_match.h"
 #include "toolchain/check/return.h"
+#include "toolchain/check/type.h"
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/parse/typed_nodes.h"
 #include "toolchain/sem_ir/class.h"
@@ -26,8 +28,7 @@
 namespace Carbon::Check {
 
 // The check desugar of the postfix `?` operator (docs/design/error_handling.md,
-// "Semantics and desugaring"), built entirely from existing machinery — no new
-// inst kinds, no lowering changes. For `expr?` in a function returning `R`:
+// "Semantics and desugaring"). For `expr?` in a function returning `R`:
 //
 //   1. Pre-flight (`CheckQuestionPreflight`): every enclosing-context
 //      requirement is diagnosed before the first inst is emitted.
@@ -47,22 +48,13 @@ namespace Carbon::Check {
 //      value of `expr?`; expression checking resumes in the continue block
 //      (the short-circuit `and`/`or` block-switch precedent). The break path
 //      diverges, so no convergence argument is needed.
+//
+// The blocks do not depend on any type, so they are always part of the
+// function's body. The type of the carrier can: in a template it is known only
+// in a specific. What reads the carrier, the test in step 4 and the two
+// extractions, is therefore an action.
 
 namespace {
-// The types needed to extract one carrier alternative's single payload
-// element, resolved (pure queries, no emission) before any CFG exists so a
-// malformed carrier bails before the desugar commits to branching.
-struct CarrierPayload {
-  // The alternative's name-to-index metadata.
-  SemIR::ChoiceAlternative alternative;
-  // The carrier's payload region (field 1 of its object representation).
-  SemIR::TypeId payload_region_type_id;
-  // The alternative's payload tuple within the region.
-  SemIR::TypeId payload_tuple_type_id;
-  // The tuple's single element type: `C` for `Continue`, `B` for `Break`.
-  SemIR::TypeId element_type_id;
-};
-
 // What the pre-flight hands to the desugar on success.
 struct QuestionPreflight {
   // The enclosing function's declared return type; `None` when the
@@ -76,70 +68,68 @@ struct QuestionPreflight {
 };
 }  // namespace
 
-// Resolves the extraction types for the carrier alternative named `name_id`.
-// Returns nullopt if the carrier is not a complete choice with a
-// single-element payload tuple for that alternative — reachable under error
-// recovery (for example, an all-payloads-rejected carrier specific resolves
-// its representation to `ErrorInst`), so the caller bails to `ErrorInst`
-// rather than asserting.
-static auto ResolveCarrierPayload(Context& context,
-                                  SemIR::TypeId carrier_type_id,
-                                  SemIR::NameId name_id)
-    -> std::optional<CarrierPayload> {
+// Returns the alternative named `name_id` of `carrier_type_id`, the choice type
+// that an action reads. Returns nullopt if that type is an error or has no
+// representation because the type of a payload was rejected; both have been
+// diagnosed. Any other type is a choice with that alternative: the signature of
+// `Core.Try.Branch` says so, and its call has completed the type.
+static auto LookupCarrierAlternative(Context& context,
+                                     SemIR::TypeId carrier_type_id,
+                                     SemIR::NameId name_id)
+    -> std::optional<SemIR::ChoiceAlternative> {
+  if (carrier_type_id == SemIR::ErrorInst::TypeId) {
+    return std::nullopt;
+  }
+  auto class_type = context.types().GetAs<SemIR::ClassType>(carrier_type_id);
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  if (class_info.GetObjectRepr(context.sem_ir(), class_type.specific_id) ==
+      SemIR::ErrorInst::TypeId) {
+    return std::nullopt;
+  }
   auto alternative = LookupChoiceAlternative(context, carrier_type_id, name_id);
-  if (!alternative || alternative->payload_field_index < 0) {
-    return std::nullopt;
-  }
-  auto payload_info = GetChoicePayloadInfo(context, carrier_type_id,
-                                           alternative->payload_field_index);
-  if (!payload_info) {
-    return std::nullopt;
-  }
-  auto tuple_type = context.types().TryGetAs<SemIR::TupleType>(
-      payload_info->payload_tuple_type_id);
-  if (!tuple_type) {
-    return std::nullopt;
-  }
-  auto element_type_inst_ids =
-      context.inst_blocks().Get(tuple_type->type_elements_id);
-  if (element_type_inst_ids.size() != 1) {
-    return std::nullopt;
-  }
-  return CarrierPayload{
-      .alternative = *alternative,
-      .payload_region_type_id = payload_info->payload_region_type_id,
-      .payload_tuple_type_id = payload_info->payload_tuple_type_id,
-      .element_type_id =
-          *context.types().GetBlockAsTypeIds(element_type_inst_ids).begin()};
+  CARBON_CHECK(alternative, "No alternative {0} in the result of `Branch`",
+               name_id);
+  return alternative;
 }
 
-// Emits the extraction of `payload`'s element from `carrier_id` (a value or
-// reference expression of a `Core.ControlFlow` specific) into the current
-// block, and returns it as a value expression. The `ClassElementAccess`
-// chain is reference projection — the bind-pass shape from
+auto PerformAction(Context& context, SemIR::LocId loc_id,
+                   SemIR::ChoiceAlternativeTestAction action) -> SemIR::InstId {
+  auto type_id = context.insts().Get(action.base_id).type_id();
+  auto alternative = LookupCarrierAlternative(context, type_id, action.name_id);
+  if (!alternative) {
+    return SemIR::ErrorInst::InstId;
+  }
+  auto disc_type_id = GetChoiceDiscriminantType(context, type_id);
+  CARBON_CHECK(disc_type_id, "Choice with one alternative");
+  return EmitChoiceDiscriminantTest(context, loc_id, action.base_id,
+                                    *disc_type_id, alternative->index);
+}
+
+// The accesses are reference projection — the bind-pass shape from
 // handle_match.cpp's payload arms — so no choice value is copied; the final
 // value conversion copies the scalar element only.
-static auto EmitCarrierPayloadExtraction(Context& context,
-                                         Parse::NodeId node_id,
-                                         SemIR::InstId carrier_id,
-                                         const CarrierPayload& payload)
-    -> SemIR::InstId {
-  auto payload_ref_id = AddInst<SemIR::ClassElementAccess>(
-      context, node_id,
-      {.type_id = payload.payload_region_type_id,
-       .base_id = carrier_id,
-       .index = SemIR::ElementIndex(1)});
-  auto tuple_ref_id = AddInst<SemIR::ClassElementAccess>(
-      context, node_id,
-      {.type_id = payload.payload_tuple_type_id,
-       .base_id = payload_ref_id,
-       .index = SemIR::ElementIndex(payload.alternative.payload_field_index)});
-  auto element_ref_id =
-      AddInst<SemIR::TupleAccess>(context, node_id,
-                                  {.type_id = payload.element_type_id,
-                                   .tuple_id = tuple_ref_id,
-                                   .index = SemIR::ElementIndex(0)});
-  return ConvertToValueExpr(context, element_ref_id);
+auto PerformAction(Context& context, SemIR::LocId loc_id,
+                   SemIR::ChoicePayloadAction action) -> SemIR::InstId {
+  auto type_id = context.insts().Get(action.base_id).type_id();
+  auto alternative = LookupCarrierAlternative(context, type_id, action.name_id);
+  if (!alternative) {
+    return SemIR::ErrorInst::InstId;
+  }
+  auto tuple_id = EmitChoicePayloadFieldAccess(
+      context, loc_id, action.base_id, alternative->payload_field_index);
+  auto tuple_type = context.types().GetAs<SemIR::TupleType>(
+      context.insts().Get(tuple_id).type_id());
+  auto element_type_inst_ids =
+      context.inst_blocks().Get(tuple_type.type_elements_id);
+  CARBON_CHECK(element_type_inst_ids.size() == 1, "Payload with {0} parameters",
+               element_type_inst_ids.size());
+  auto element_id = AddInst<SemIR::TupleAccess>(
+      context, loc_id,
+      {.type_id = context.types().GetTypeIdForTypeInstId(
+           context.types().GetAsTypeInstId(element_type_inst_ids.front())),
+       .tuple_id = tuple_id,
+       .index = SemIR::ElementIndex(0)});
+  return ConvertToValueExpr(context, element_id);
 }
 
 // Diagnoses the enclosing-context requirements of `?` before any inst is
@@ -383,31 +373,25 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
     return true;
   }
   auto carrier_id = ConvertToValueOrRefExpr(context, branch_call_id);
-  auto carrier_type_id = context.insts().Get(carrier_id).type_id();
-
-  // Resolve everything the dispatch and both payload extractions need before
-  // emitting any CFG. The Branch call itself completed the carrier specific
-  // (materializing its result requires the representation), so a nullopt
-  // here is error recovery — an already-diagnosed malformed carrier — and
-  // bails to `ErrorInst` without asserting.
-  auto disc_type_id = GetChoiceDiscriminantType(context, carrier_type_id);
-  auto continue_payload = ResolveCarrierPayload(
-      context, carrier_type_id,
-      SemIR::NameId::ForIdentifier(context.identifiers().Add("Continue")));
-  auto break_payload = ResolveCarrierPayload(
-      context, carrier_type_id,
-      SemIR::NameId::ForIdentifier(context.identifiers().Add("Break")));
-  if (!disc_type_id || !continue_payload || !break_payload) {
-    context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
-    return true;
-  }
 
   // Step 4: test the discriminant against `Break` (discriminant 1, fixed by
   // the prelude's Continue-then-Break declaration order) and branch. The
   // break block is the taken edge; the continue block is the fall-through.
-  auto cond_id =
-      EmitChoiceDiscriminantTest(context, node_id, carrier_id, *disc_type_id,
-                                 break_payload->alternative.index);
+  auto continue_name_id =
+      SemIR::NameId::ForIdentifier(context.identifiers().Add("Continue"));
+  auto break_name_id =
+      SemIR::NameId::ForIdentifier(context.identifiers().Add("Break"));
+  auto cond_id = HandleAction<SemIR::ChoiceAlternativeTestAction>(
+      context, node_id,
+      context.types().GetTypeInstId(
+          GetSingletonType(context, SemIR::BoolType::TypeInstId)),
+      {.type_id = SemIR::InstType::TypeId,
+       .base_id = carrier_id,
+       .name_id = break_name_id});
+  if (cond_id == SemIR::ErrorInst::InstId) {
+    context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
+    return true;
+  }
   auto break_block_id = AddDominatedBlockAndBranchIf(context, node_id, cond_id);
   auto continue_block_id = AddDominatedBlockAndBranch(context, node_id);
 
@@ -435,8 +419,11 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
   context.region_stack().AddToRegion(break_block_id, node_id);
   BeginConditionalExprOperand(context);
   {
-    auto break_value_id = EmitCarrierPayloadExtraction(
-        context, node_id, carrier_id, *break_payload);
+    auto break_value_id = HandleAction<SemIR::ChoicePayloadAction>(
+        context, node_id, SemIR::TypeInstId::None,
+        {.type_id = SemIR::InstType::TypeId,
+         .base_id = carrier_id,
+         .name_id = break_name_id});
     auto implicit_loc_id =
         context.insts().GetLocIdForDesugaring(SemIR::LocId(node_id));
     // `Core.Try` was already resolved (to a constant) by the pre-flight;
@@ -477,8 +464,11 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
   context.inst_block_stack().Pop();
   context.inst_block_stack().Push(continue_block_id);
   context.region_stack().AddToRegion(continue_block_id, node_id);
-  auto value_id = EmitCarrierPayloadExtraction(context, node_id, carrier_id,
-                                               *continue_payload);
+  auto value_id = HandleAction<SemIR::ChoicePayloadAction>(
+      context, node_id, SemIR::TypeInstId::None,
+      {.type_id = SemIR::InstType::TypeId,
+       .base_id = carrier_id,
+       .name_id = continue_name_id});
   context.node_stack().Push(node_id, value_id);
   return true;
 }

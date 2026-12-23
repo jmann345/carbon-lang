@@ -27,7 +27,7 @@ auto MakeBoolLiteral(Context& context, SemIR::LocId loc_id,
 
 // Forms an IntValue instruction with type `IntLiteral` for a given literal
 // integer value, which is assumed to be unsigned.
-auto MakeIntLiteral(Context& context, Parse::NodeId node_id, IntId int_id)
+auto MakeIntLiteral(Context& context, SemIR::LocId loc_id, IntId int_id)
     -> SemIR::InstId;
 
 // Forms a char type expression for `char` literal.

@@ -22,10 +22,8 @@ print. `git log` holds the history.
 ## Next Actions, in Order
 
 1.  **Wrong results without an error.** Known failures with `RUN-FAIL` or
-    `OUTPUT-MISMATCH` first: such a program compiles, runs and lies. In work: a
-    write through `ref` that reaches a copy, assignments that read their own
-    target, moves from C++ `T&&` results, the storage of initializers in
-    templates.
+    `OUTPUT-MISMATCH` first: such a program compiles, runs and lies. The open
+    pull requests show which are in work.
 2.  **Crashes and rejected programs:** the other known failures.
 3.  **Upstream sync** at least every two weeks. A sync goes before other work.
     Differences that it has to keep are named in the messages of the earlier

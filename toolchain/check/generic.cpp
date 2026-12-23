@@ -843,7 +843,8 @@ auto ResolveSpecificDefinition(Context& context, SemIR::LocId loc_id,
   auto generic_id = specific.generic_id;
   CARBON_CHECK(generic_id.has_value(), "Specific with no generic ID");
 
-  if (specific.definition_block_id.has_value()) {
+  if (specific.definition_block_id.has_value() &&
+      !specific.definition_block_is_imported) {
     return DefinitionResolution::PreviouslyResolved;
   }
 
@@ -854,6 +855,10 @@ auto ResolveSpecificDefinition(Context& context, SemIR::LocId loc_id,
     return DefinitionResolution::NotDefinedYet;
   }
 
+  // If the definition was imported, evaluate it again, so that this file
+  // completes the types and requires the function definitions that it needs.
+  specific.definition_block_id = SemIR::InstBlockId::None;
+  specific.definition_block_is_imported = false;
   TryEvalBlockForSpecific(context, loc_id, specific_id,
                           SemIR::GenericInstIndex::Definition);
   // A pack expansion over a heterogeneous pack has types and callees that

@@ -260,6 +260,7 @@ fn UseExportName() -> i32 { return x; }
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.380.loc4_44 = internal constant { i32, i32 } { i32 1, i32 2 }
 // CHECK:STDOUT: @_Ca.Main = global i32 0
+// CHECK:STDOUT: @global_init.loc8_33.1.temp = internal global { i32, i32 } zeroinitializer, align 4
 // CHECK:STDOUT: @_Cb.Main = global i32 0
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
@@ -285,20 +286,16 @@ fn UseExportName() -> i32 { return x; }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !71 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc8_33.1.temp = alloca { i32, i32 }, align 4, !dbg !72
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc8_33.1.temp), !dbg !72
-// CHECK:STDOUT:   call void @_CMakePair.Main(ptr %.loc8_33.1.temp), !dbg !72
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc8_33.1.temp, i64 0, !dbg !72
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc8_33.1.temp, i64 4, !dbg !72
-// CHECK:STDOUT:   %.loc8_33.3 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !72
+// CHECK:STDOUT:   call void @_CMakePair.Main(ptr @global_init.loc8_33.1.temp), !dbg !72
+// CHECK:STDOUT:   %.loc8_33.3 = load i32, ptr @global_init.loc8_33.1.temp, align 4, !dbg !72
 // CHECK:STDOUT:   store i32 %.loc8_33.3, ptr @_Ca.Main, align 4, !dbg !73
-// CHECK:STDOUT:   %.loc8_33.4 = load i32, ptr %tuple.elem1.tuple.elem, align 4, !dbg !72
+// CHECK:STDOUT:   %.loc8_33.4 = load i32, ptr getelementptr inbounds nuw (i8, ptr @global_init.loc8_33.1.temp, i64 4), align 4, !dbg !72
 // CHECK:STDOUT:   store i32 %.loc8_33.4, ptr @_Cb.Main, align 4, !dbg !74
 // CHECK:STDOUT:   ret void, !dbg !75
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @global_init.loc8_33.1.temp, { 1, 0, 2 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -367,6 +364,7 @@ fn UseExportName() -> i32 { return x; }
 // CHECK:STDOUT: ; ModuleID = 'empty.carbon'
 // CHECK:STDOUT: source_filename = "empty.carbon"
 // CHECK:STDOUT:
+// CHECK:STDOUT: @global_init.loc8_23.1.temp = internal global {} zeroinitializer, align 1
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -384,17 +382,11 @@ fn UseExportName() -> i32 { return x; }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !94 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc8_23.1.temp = alloca {}, align 1, !dbg !95
 // CHECK:STDOUT:   call void @_CMakeEmpty.Main(), !dbg !95
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc8_23.1.temp), !dbg !95
 // CHECK:STDOUT:   ret void, !dbg !96
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
-// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
-// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!84}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}

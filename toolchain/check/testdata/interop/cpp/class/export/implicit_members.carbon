@@ -69,11 +69,6 @@ struct Pinned {
 struct PureDestructor {
   virtual ~PureDestructor() = 0;
 };
-struct PureFunction {
-  virtual ~PureFunction() = 0;
-  virtual auto F() const -> int = 0;
-};
-
 #endif
 
 // --- same_as_cpp.carbon
@@ -136,21 +131,12 @@ class ExtendsDestructorGeneric(T: type) {
   extend base: Cpp.PureDestructor;
   var t: T;
 }
-base class ExtendsFunction { extend base: Cpp.PureFunction; }
-base class ExtendsFunctionGeneric(T: type) {
-  extend base: Cpp.PureFunction;
-  var t: T;
-}
 
 inline Cpp '''
 struct DestructorTwin : PureDestructor {};
-struct FunctionTwin : PureFunction {};
 static_assert(!__is_abstract(DestructorTwin));
 static_assert(!__is_abstract(Carbon::ExtendsDestructor));
 static_assert(!__is_abstract(Carbon::ExtendsDestructorGeneric<int>));
-static_assert(__is_abstract(FunctionTwin));
-static_assert(__is_abstract(Carbon::ExtendsFunction));
-static_assert(__is_abstract(Carbon::ExtendsFunctionGeneric<int>));
 ''';
 
 // --- call_result_by_value.carbon

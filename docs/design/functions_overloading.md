@@ -548,7 +548,7 @@ candidate", not "error". (_Fork amendment 2026-09-27, D-OV-4; rewritten
 2026-12-22:_ the landed probe converts each argument to the parameter type as a
 value and discards the result. An argument does not match if converting it would
 diagnose an error. So a constant does not match a parameter type that can't
-represent its value: `300` for `i8` or `const i8`, `1.0e300` for `f32`, either
+represent its value: `300` for `i8`, `1.0e300` for `f32`, either
 of them inside a tuple, a struct, an array or a class, and a value for which an
 `eval fn Convert` fails, for example with an integer overflow. A struct literal
 does not match an abstract class, and an argument of a type that C++ doesn't

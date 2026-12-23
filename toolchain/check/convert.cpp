@@ -2979,43 +2979,14 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
                                          SemIR::InstId expr_id,
                                          ConversionTarget target)
     -> SemIR::InstId {
-  auto source_type_id = context.insts().Get(expr_id).type_id();
-  if (source_type_id == target.type_id) {
+  if (context.insts().Get(expr_id).type_id() == target.type_id) {
     return expr_id;
   }
 
-  // The prelude converts to and from `const T` by a function that converts to
-  // or from `T` when it is called. That is too late for a literal, which has no
-  // value at run time. So convert a literal without the `const` here, if there
-  // is an impl for that.
-  auto interface_name = GetConversionInterfaceName(target.kind);
-  auto result_type_id = target.type_id;
-  auto remove_const = [&](SemIR::TypeId type_id) -> SemIR::TypeId {
-    auto const_type = context.types().TryGetAs<SemIR::ConstType>(type_id);
-    return const_type
-               ? context.types().GetTypeIdForTypeInstId(const_type->inner_id)
-               : type_id;
-  };
-  if (auto literal_type_id = remove_const(source_type_id),
-      non_const_type_id = remove_const(target.type_id);
-      (literal_type_id != source_type_id ||
-       non_const_type_id != target.type_id) &&
-      context.types()
-          .IsOneOf<SemIR::CharLiteralType, SemIR::FloatLiteralType,
-                   SemIR::IntLiteralType>(literal_type_id) &&
-      ProbeBinaryOperatorImpl(context, loc_id, interface_name, literal_type_id,
-                              non_const_type_id) == OperatorImplProbe::Found) {
-    result_type_id = non_const_type_id;
-    if (literal_type_id != source_type_id) {
-      expr_id = AddInst<SemIR::AsCompatible>(
-          context, loc_id, {.type_id = literal_type_id, .source_id = expr_id});
-    }
-  }
-
   SemIR::InstId interface_args[] = {
-      context.types().GetTypeInstId(result_type_id)};
+      context.types().GetTypeInstId(target.type_id)};
   Operator op = {
-      .interface_name = interface_name,
+      .interface_name = GetConversionInterfaceName(target.kind),
       .interface_args_ref = interface_args,
       .op_name = CoreIdentifier::Convert,
   };
@@ -3048,10 +3019,6 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
                                          target.type_id);
         }
       });
-  if (result_type_id != target.type_id && expr_id != SemIR::ErrorInst::InstId) {
-    expr_id = AddInst<SemIR::AsCompatible>(
-        context, loc_id, {.type_id = target.type_id, .source_id = expr_id});
-  }
 
   // Pull a value directly out of the initializer if possible and wanted.
   // TODO: Should this be done as part of category conversion instead?

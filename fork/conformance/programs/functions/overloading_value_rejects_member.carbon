@@ -18,21 +18,16 @@
 //   409
 //   2
 //   1
-//   2
-//   1
-//   2
-//   2
-//   1
 //   3
 //   307
 //
 // A call selects the first member to whose parameters the arguments convert
 // (docs/design/functions_overloading.md, "The candidate match test"). A literal
 // that a parameter's type can't represent doesn't convert to it, also inside a
-// tuple or a class or if a type is `const`, and neither does a value for which a
-// user-written conversion fails when it is evaluated. Such a member is
-// skipped, and trying it has no effect: the `Item` that the call makes is in the
-// argument of the selected member, and it is destroyed once.
+// tuple or a class, and neither does a value for which a user-written conversion
+// fails when it is evaluated. Such a member is skipped, and trying it has no
+// effect: the `Item` that the call makes is in the argument of the selected
+// member, and it is destroyed once.
 
 import Core library "io";
 
@@ -76,11 +71,6 @@ impl i32 as Core.ImplicitAs(const Area) {
 overload fn MeasureConstant(side: const Area) -> i32 { return side.n; }
 overload fn MeasureConstant(unused side: i32) -> i32 { return 2; }
 
-overload fn Constant(unused x: const i8) -> i32 { return 1; }
-overload fn Constant(unused x: i32) -> i32 { return 2; }
-overload fn Constant(unused x: (const i8, i32)) -> i32 { return 1; }
-overload fn Constant(unused x: (i32, i32)) -> i32 { return 2; }
-
 class Box(T: Core.Copy & Core.Destroy) {
   var value: T;
   var tag: i32;
@@ -111,11 +101,6 @@ fn Run() -> i32 {
   Core.Print(StoreSize(400 as i32));
   Core.Print(Measure(100000 as i32));
   Core.Print(Measure(3 as i32));
-  Core.Print(Constant(300));
-  Core.Print(Constant(3));
-  Core.Print(Constant((300, 1)));
-  Core.Print(Constant(300 as const Core.IntLiteral));
-  Core.Print(Constant(3 as const Core.IntLiteral));
   Core.Print(MeasureConstant(100000 as i32));
   Core.Print(TagOf(1 as i32));
   return 0;

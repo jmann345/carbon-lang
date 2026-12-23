@@ -55,20 +55,6 @@ fn Use() {
   let unused b: bool = F(1);
 }
 
-// --- const_type.carbon
-
-library "[[@TEST_NAME]]";
-
-import Cpp library "types.h";
-
-overload fn F(unused x: const Cpp.short) {}
-overload fn F(unused x: Cpp.long_long) -> bool { return true; }
-
-fn Use() {
-  let unused b: bool = F(40000);
-  F(1);
-}
-
 // --- fail_no_member.carbon
 
 library "[[@TEST_NAME]]";

@@ -163,18 +163,10 @@ class FileContext {
   auto GetConstant(SemIR::ConstantId const_id, SemIR::InstId use_inst_id)
       -> llvm::Value*;
 
+  // Returns the vtable of a class, or of a specific of a generic class. If each
+  // file that uses the vtable defines it, the first call adds the definition.
   auto GetVtable(SemIR::VtableId vtable_id, SemIR::SpecificId specific_id)
-      -> llvm::Constant* {
-    if (!specific_id.has_value()) {
-      return vtables_.Get(vtable_id);
-    }
-    auto*& specific_vtable = specific_vtables_.Get(specific_id);
-    if (!specific_vtable) {
-      specific_vtable =
-          BuildVtable(sem_ir().vtables().Get(vtable_id), specific_id);
-    }
-    return specific_vtable;
-  }
+      -> llvm::Constant*;
 
   // Returns the empty LLVM struct type used to represent the type `type`.
   auto GetTypeType() -> llvm::StructType* { return context().GetTypeType(); }
@@ -215,9 +207,11 @@ class FileContext {
   auto BuildNonCppGlobalVariableDecl(SemIR::VarStorage var_storage)
       -> llvm::GlobalVariable*;
 
-  // Returns or creates the global storage for a non-constant global or static
+  // Returns or creates the global variable for a non-constant global or static
   // `let` binding (`WrapperBinding`), or `nullptr` if its value representation
-  // is empty.
+  // is empty. The variable holds what a local binding is lowered to: the
+  // address of the object for a reference binding, and otherwise the value
+  // representation, which for some types is also an address.
   auto GetOrCreateGlobalBinding(SemIR::InstId binding_inst_id)
       -> llvm::GlobalVariable*;
 
@@ -290,8 +284,24 @@ class FileContext {
                          const FunctionInfo& function_info)
       -> llvm::DISubprogram*;
 
-  auto BuildVtable(const SemIR::Vtable& vtable, SemIR::SpecificId specific_id)
-      -> llvm::Constant*;
+  // Returns the linkage of the definition of a vtable with Carbon's layout. If
+  // it is external, the file that defines the class owns the vtable: it defines
+  // the vtable, and other files only declare it. Otherwise each file that uses
+  // the vtable defines it.
+  auto GetVtableLinkage(const SemIR::Vtable& vtable) const
+      -> llvm::GlobalValue::LinkageTypes;
+
+  // Builds the declaration of a vtable, which should then be cached by the
+  // caller, or returns an existing one if we've already lowered another
+  // declaration of the same vtable.
+  auto BuildVtableDecl(const SemIR::Vtable& vtable,
+                       SemIR::SpecificId specific_id) -> llvm::Constant*;
+
+  // Builds the definition of a vtable with Carbon's layout, given the
+  // declaration that `BuildVtableDecl` returned for it.
+  auto BuildVtableDefinition(const SemIR::Vtable& vtable,
+                             SemIR::SpecificId specific_id,
+                             llvm::GlobalVariable* llvm_vtable) -> void;
 
   // Returns the global variable holding `value`, the constant `const_inst_id`
   // in the pointee type of its pointer value representation `value_rep`, made
@@ -355,7 +365,7 @@ class FileContext {
   Map<SemIR::InstId, llvm::GlobalVariable*> global_variables_;
 
   // Maps non-constant global/static `let` bindings (`WrapperBinding`) to their
-  // lowered global storage.
+  // global variables. See `GetOrCreateGlobalBinding`.
   Map<SemIR::InstId, llvm::GlobalVariable*> global_bindings_;
 
   // For a generic function, keep track of the specifics for which LLVM
@@ -367,8 +377,13 @@ class FileContext {
 
   SpecificCoalescer coalescer_;
 
+  // Maps the vtables of classes that aren't generic to their lowered variant.
+  // This is nullptr until `GetVtable` or `PrepareToLower` builds it.
   FixedSizeValueStore<SemIR::VtableId, llvm::Constant*, Tag<SemIR::CheckIRId>>
       vtables_;
+
+  // Maps the specifics of generic classes to their lowered vtable. This is
+  // nullptr until `GetVtable` builds it.
   FixedSizeValueStore<SemIR::SpecificId, llvm::Constant*, Tag<SemIR::CheckIRId>>
       specific_vtables_;
 

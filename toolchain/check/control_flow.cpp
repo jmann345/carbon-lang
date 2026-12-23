@@ -341,6 +341,14 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
   return true;
 }
 
+auto EndReturningExprOperand(Context& context) -> void {
+  CARBON_CHECK(!IsCurrentPositionReachable(context),
+               "The block of the operand doesn't end in a `return`");
+  context.scope_stack().DiscardCleanupsSince(
+      context.scope_stack().ambient_cleanup_scope_depth());
+  context.scope_stack().Pop();
+}
+
 // TODO: When we have multiple branches or returns in the same function, share
 // cleanup instructions rather than duplicating them for each branch or return.
 // We would do this by creating cleanup blocks that hold the relevant cleanups,

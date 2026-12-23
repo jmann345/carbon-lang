@@ -6,6 +6,7 @@
 #define CARBON_TOOLCHAIN_CHECK_OPERATOR_H_
 
 #include <cstdint>
+#include <optional>
 
 #include "toolchain/check/context.h"
 #include "toolchain/check/core_identifier.h"
@@ -86,6 +87,12 @@ auto ProbeBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
                              CoreIdentifier interface_name,
                              SemIR::TypeId self_type_id,
                              SemIR::TypeId arg_type_id) -> OperatorImplProbe;
+
+// Returns whether the destruction of an object of type `type_id` does nothing.
+// It is not known to be so for a symbolic type. Returns nullopt after
+// diagnosing a prelude without the interface that tells.
+auto HasTrivialDestruction(Context& context, SemIR::LocId loc_id,
+                           SemIR::TypeId type_id) -> std::optional<bool>;
 
 // Builds `<object>.(Destroy.SelfDestruct)()`, converting adapters to their
 // underlying types in the process.

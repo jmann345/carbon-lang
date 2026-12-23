@@ -802,7 +802,11 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Nothing is placed in the tail padding of a Carbon class, by either language.
     The exported C++ class has an unnamed bit-field for each byte of it
     (`ExportTailPaddingToCpp` in `toolchain/check/cpp/export.cpp`), which is no
-    member, but data that C++ doesn't share.
+    member, but data that C++ doesn't share. One type trait sees it: a class
+    without fields over a C++ class with tail padding has no standard layout.
+-   Not covered, as before: C++ takes a choice and an adapter for empty classes,
+    and can place a member over them, and in the tail padding of a union with a
+    private field (`interop/cpp_member_over_union_choice_adapter`).
 -   **This overrides a choice of upstream.** Its pull request 7066 says: "We
     allow tail padding reuse for structs and tuple types (and by extension, for
     classes, since they use structs as their object representation), but not for

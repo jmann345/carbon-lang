@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Error handling: dedicated control flow constructs
-// KNOWN-FAIL: OUTPUT-MISMATCH the early return of `?` destroys the variable whose initializer holds it, also those of its parts that are not initialized
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

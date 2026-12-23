@@ -6,6 +6,7 @@
 #define CARBON_TOOLCHAIN_CHECK_CONTROL_FLOW_H_
 
 #include <initializer_list>
+#include <limits>
 
 #include "toolchain/check/context.h"
 #include "toolchain/check/inst.h"
@@ -151,11 +152,49 @@ auto AddBranchWithCleanups(Context& context, SemIR::LocId loc_id,
                            SemIR::InstBlockId target_id,
                            ScopeStack::CleanupScopeDepth depth) -> void;
 
+// An object that an unfinished expression has made and not yet converted. It
+// gets a cleanup only when it is converted, so an early return in the middle of
+// the expression destroys it as a pending object.
+struct PendingObject {
+  // The initializing expression, or one of dependent category that can be an
+  // initializing expression in a specific.
+  SemIR::InstId init_id;
+  // The left operand of the expression, if the object can be a part of a
+  // literal that is assigned to it, and otherwise `None`. If the assignment
+  // initializes the left operand in place, the object is a part of it already
+  // and is destroyed with it.
+  SemIR::InstId lhs_id;
+};
+
+// An early return in the middle of an expression.
+struct EarlyReturn {
+  // The pending objects, in the order in which they were made.
+  llvm::SmallVector<PendingObject> pending;
+  // The first finished part of a literal that is the operand of a `return`, if
+  // there is one. The parts are in the storage of the function's result, so the
+  // early return has to destroy them before it makes its own result there. To
+  // keep the order, it then also destroys what was made after this part, up to
+  // `last_index`. Both are raw indexes of instructions, which are numbered in
+  // the order of their evaluation.
+  int32_t first_part_index = std::numeric_limits<int32_t>::max();
+  // The last instruction of the expression before the operand that returns
+  // early.
+  int32_t last_index = 0;
+};
+
+// Adds cleanups for the objects of the function that `early_return` destroys
+// before the function's result is made or, if `before_result` is false, after.
+auto AddEarlyReturnCleanups(Context& context, SemIR::LocId loc_id,
+                            const EarlyReturn& early_return, bool before_result)
+    -> void;
+
 // Adds a return instruction, along with cleanups for all live variables or
 // temporaries in the current function. If no instruction is passed, it
-// defaults to `SemIR::Return{}`. Returns the return instruction.
+// defaults to `SemIR::Return{}`. Returns the return instruction. For an
+// `early_return`, this leaves out what is destroyed before the result is made.
 auto AddReturnInstWithCleanups(Context& context,
-                               SemIR::LocIdAndInst loc_id_and_inst)
+                               SemIR::LocIdAndInst loc_id_and_inst,
+                               const EarlyReturn& early_return = {})
     -> SemIR::InstId;
 
 template <typename LocT>

@@ -21,7 +21,6 @@
 #include "toolchain/check/cpp/overload_resolution.h"
 #include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/custom_witness.h"
-#include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/function.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/interface.h"
@@ -30,7 +29,6 @@
 #include "toolchain/check/pattern.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
-#include "toolchain/diagnostics/emitter.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/clang_decl.h"
 #include "toolchain/sem_ir/class.h"
@@ -331,12 +329,6 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
 
   auto loc = GetCppLocation(context, loc_id);
 
-  // The exports of the members of Carbon classes that Clang asks for from here
-  // on are kept, so diagnose an error in them even if the conversion is only
-  // tried.
-  std::optional<Diagnostics::UntrapScope<LocIdForDiagnostics>> untrap(
-      std::in_place, &context.emitter());
-
   // Form a Clang initialization sequence.
   auto& sema = context.clang_sema();
   clang::InitializedEntity entity =
@@ -441,7 +433,6 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
             context, loc_id, step.Function.Function, signature_id);
         if (auto fn_decl = context.insts().TryGetAsWithId<SemIR::FunctionDecl>(
                 result_id)) {
-          untrap.reset();
           CheckCppOverloadAccess(context, loc_id, step.Function.FoundDecl,
                                  fn_decl->inst_id);
         } else {

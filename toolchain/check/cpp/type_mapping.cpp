@@ -32,7 +32,6 @@
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/sum_type.h"
 #include "toolchain/check/literal.h"
-#include "toolchain/diagnostics/emitter.h"
 #include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/ids.h"
@@ -625,10 +624,6 @@ struct MapToCppFrame {
 }  // namespace
 
 auto MapToCppType(Context& context, SemIR::TypeId type_id) -> clang::QualType {
-  // The export of a Carbon class is kept, so diagnose an error in it even if
-  // what needs the type is only tried.
-  Diagnostics::UntrapScope untrap(&context.emitter());
-
   // TODO: unify this with the C++ to Carbon type mapping function.
   llvm::SmallVector<MapToCppFrame> frames;
   while (true) {

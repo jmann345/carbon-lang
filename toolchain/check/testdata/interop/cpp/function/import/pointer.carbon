@@ -438,6 +438,201 @@ fn F() {
   let unused a: Cpp.DeducedPointerS* = Cpp.Indirect({} as Cpp.DeducedPointerS);
 }
 
+// ============================================================================
+// Reference to a pointer
+// ============================================================================
+
+// --- pointer_ref.h
+
+// CHECK:STDERR:        ╷ ╭── included from: pass_pointer_ref.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./pointer_ref.h:[[@LINE+56]]:24
+// CHECK:STDERR: ->     │ auto TakePointerRef(int*& p) -> void;
+// CHECK:STDERR:        ·                        ╻╷
+// CHECK:STDERR:        ·                        ┗━━━┫ warning: pointer is missing a nullability type
+// CHECK:STDERR:        ·                        ││  ┃          specifier (_Nonnull, _Nullable, or
+// CHECK:STDERR:        ·                        ││  ┃          _Null_unspecified)
+// CHECK:STDERR:        ·                        ││  ┃          [CppInteropParseWarning]
+// CHECK:STDERR:        ·                        ╰─────┤ insert '_Nullable' if the pointer may be null
+// CHECK:STDERR:        ·                        ││    │ [CppInteropParseNote]
+// CHECK:STDERR:        ·                        ╰───────┤ insert '_Nonnull' if the pointer should never
+// CHECK:STDERR:        ·                         │      │ be null
+// CHECK:STDERR:        ·                         │      │ [CppInteropParseNote]
+// CHECK:STDERR:        ·                         ╰────────┤ insert `_Nullable` here
+// CHECK:STDERR:        ·                         │        │ [CppInteropFixItInsertion]
+// CHECK:STDERR:        ·                         ╰──────────┤ insert `_Nonnull` here
+// CHECK:STDERR:        ·                                    │ [CppInteropFixItInsertion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── included from: todo_fail_pass_copy_of_pointer.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./pointer_ref.h:[[@LINE+37]]:24
+// CHECK:STDERR: ->     │ auto TakePointerRef(int*& p) -> void;
+// CHECK:STDERR:        ·                        ╻╷
+// CHECK:STDERR:        ·                        ┗━━━┫ warning: pointer is missing a nullability type
+// CHECK:STDERR:        ·                        ││  ┃          specifier (_Nonnull, _Nullable, or
+// CHECK:STDERR:        ·                        ││  ┃          _Null_unspecified)
+// CHECK:STDERR:        ·                        ││  ┃          [CppInteropParseWarning]
+// CHECK:STDERR:        ·                        ╰─────┤ insert '_Nullable' if the pointer may be null
+// CHECK:STDERR:        ·                        ││    │ [CppInteropParseNote]
+// CHECK:STDERR:        ·                        ╰───────┤ insert '_Nonnull' if the pointer should never
+// CHECK:STDERR:        ·                         │      │ be null
+// CHECK:STDERR:        ·                         │      │ [CppInteropParseNote]
+// CHECK:STDERR:        ·                         ╰────────┤ insert `_Nullable` here
+// CHECK:STDERR:        ·                         │        │ [CppInteropFixItInsertion]
+// CHECK:STDERR:        ·                         ╰──────────┤ insert `_Nonnull` here
+// CHECK:STDERR:        ·                                    │ [CppInteropFixItInsertion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── included from: fail_pass_temporary_pointer.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./pointer_ref.h:[[@LINE+18]]:24
+// CHECK:STDERR: ->     │ auto TakePointerRef(int*& p) -> void;
+// CHECK:STDERR:        ·                        ╻╷
+// CHECK:STDERR:        ·                        ┗━━━┫ warning: pointer is missing a nullability type
+// CHECK:STDERR:        ·                        ││  ┃          specifier (_Nonnull, _Nullable, or
+// CHECK:STDERR:        ·                        ││  ┃          _Null_unspecified)
+// CHECK:STDERR:        ·                        ││  ┃          [CppInteropParseWarning]
+// CHECK:STDERR:        ·                        ╰─────┤ insert '_Nullable' if the pointer may be null
+// CHECK:STDERR:        ·                        ││    │ [CppInteropParseNote]
+// CHECK:STDERR:        ·                        ╰───────┤ insert '_Nonnull' if the pointer should never
+// CHECK:STDERR:        ·                         │      │ be null
+// CHECK:STDERR:        ·                         │      │ [CppInteropParseNote]
+// CHECK:STDERR:        ·                         ╰────────┤ insert `_Nullable` here
+// CHECK:STDERR:        ·                         │        │ [CppInteropFixItInsertion]
+// CHECK:STDERR:        ·                         ╰──────────┤ insert `_Nonnull` here
+// CHECK:STDERR:        ·                                    │ [CppInteropFixItInsertion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+auto TakePointerRef(int*& p) -> void;
+template <typename T> auto Forward(T&& p) -> void;
+template <> auto Forward<int*&>(int*& p) -> void;
+
+struct S {};
+template <typename T> auto operator<<(S& s, T&& p) -> S&;
+
+struct ToPointerRef { operator int* _Nonnull&(); };
+
+template <typename T> struct Holder {
+  Holder();
+  auto Take(T& p) -> void;
+};
+
+// --- pass_pointer_ref.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "pointer_ref.h";
+
+fn F(ref nullable: Core.Optional(i32*)) {
+  Cpp.TakePointerRef(ref nullable);
+  Cpp.Forward(ref nullable);
+}
+
+// The conversion function returns a reference to the pointer to pass.
+fn Conversion(ref c: Cpp.ToPointerRef) {
+  //@dump-sem-ir-begin
+  Cpp.TakePointerRef(ref c);
+  //@dump-sem-ir-end
+}
+
+// The type of `p` is `Core.Optional(i32*)*`, which gives a reference to `q`
+// itself.
+fn PointerToPointer(ref q: i32**) {
+  var h: Cpp.Holder(i32**) = Cpp.Holder(i32**).Holder();
+  //@dump-sem-ir-begin
+  h.Take(ref q);
+  //@dump-sem-ir-end
+}
+
+// --- todo_fail_pass_copy_of_pointer.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "pointer_ref.h";
+
+fn F(ref p: i32*, ref s: Cpp.S) {
+  // TODO: `p` can't be null, so this should be rejected. The parameter is bound
+  // to a converted copy of `p`.
+  //@dump-sem-ir-begin
+  Cpp.TakePointerRef(ref p);
+  //@dump-sem-ir-end
+
+  // TODO: The parameters should be references to an `i32*`. They are bound to
+  // a converted copy of `p`, too.
+  Cpp.Forward(ref p);
+  s << p;
+}
+
+// --- fail_pass_temporary_pointer.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "pointer_ref.h";
+
+fn MakePointer() -> i32*;
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_pass_temporary_pointer.carbon:[[@LINE+34]]:22
+  // CHECK:STDERR: ->     │   Cpp.TakePointerRef(ref MakePointer());
+  // CHECK:STDERR:        ·                      ┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                      ┗━━┫ error: cannot bind reference of type
+  // CHECK:STDERR:        ·                         ┃        `Core.Optional(i32* as Core.OptionalStorage)`
+  // CHECK:STDERR:        ·                         ┃        to expression of type `i32*`
+  // CHECK:STDERR:        ·                         ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./pointer_ref.h
+  // CHECK:STDERR:        │ auto TakePointerRef(int*& p) -> void;
+  // CHECK:STDERR:        ·                           ┬
+  // CHECK:STDERR:        ·                           ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                              │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╷ ╭── included from: fail_pass_copy_of_pointer_to_carbon_function.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./pointer_ref.h:59:24
+  // CHECK:STDERR: ->     │ auto TakePointerRef(int*& p) -> void;
+  // CHECK:STDERR:        ·                        ╻╷
+  // CHECK:STDERR:        ·                        ┗━━━┫ warning: pointer is missing a nullability type
+  // CHECK:STDERR:        ·                        ││  ┃          specifier (_Nonnull, _Nullable, or
+  // CHECK:STDERR:        ·                        ││  ┃          _Null_unspecified)
+  // CHECK:STDERR:        ·                        ││  ┃          [CppInteropParseWarning]
+  // CHECK:STDERR:        ·                        ╰─────┤ insert '_Nullable' if the pointer may be null
+  // CHECK:STDERR:        ·                        ││    │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·                        ╰───────┤ insert '_Nonnull' if the pointer should never
+  // CHECK:STDERR:        ·                         │      │ be null
+  // CHECK:STDERR:        ·                         │      │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·                         ╰────────┤ insert `_Nullable` here
+  // CHECK:STDERR:        ·                         │        │ [CppInteropFixItInsertion]
+  // CHECK:STDERR:        ·                         ╰──────────┤ insert `_Nonnull` here
+  // CHECK:STDERR:        ·                                    │ [CppInteropFixItInsertion]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.TakePointerRef(ref MakePointer());
+}
+
+// --- fail_pass_copy_of_pointer_to_carbon_function.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "pointer_ref.h";
+
+fn TakeOptionalPointer(ref p: Core.Optional(i32*));
+
+fn F(ref p: i32*) {
+  // CHECK:STDERR:        ╭─┤ fail_pass_copy_of_pointer_to_carbon_function.carbon:[[@LINE+14]]:23
+  // CHECK:STDERR:        │ fn TakeOptionalPointer(ref p: Core.Optional(i32*));
+  // CHECK:STDERR:        ·                        ─────────────┬────────────
+  // CHECK:STDERR:        ·                                     ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                        │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   TakeOptionalPointer(ref p);
+  // CHECK:STDERR:        ·                       ┳━━━━
+  // CHECK:STDERR:        ·                       ┗━━┫ error: cannot bind reference of type
+  // CHECK:STDERR:        ·                          ┃        `Core.Optional(i32* as Core.OptionalStorage)`
+  // CHECK:STDERR:        ·                          ┃        to expression of type `i32*`
+  // CHECK:STDERR:        ·                          ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  TakeOptionalPointer(ref p);
+}
+
 // CHECK:STDOUT: --- import_non_nullable_pointer_param.carbon = $import_non_nullable_pointer_param
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1986,4 +2181,216 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %Optional.d7f) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- pass_pointer_ref.carbon = $pass_pointer_ref
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %OptionalStorage.type: type = facet_type <@OptionalStorage> [concrete]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %ptr.e8f: type = ptr_type %T.67d [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.61e: <witness> = lookup_impl_witness %ptr.e8f, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.18b: <witness> = lookup_impl_witness %ptr.e8f, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %Destroy.facet.f86: %Destroy.type = facet_value %ptr.e8f, (%SubobjectDestroy.lookup_impl_witness.61e, %DestroyImpl.lookup_impl_witness.18b) [symbolic]
+// CHECK:STDOUT:   %MaybeUnformed.3ba: type = class_type @MaybeUnformed, @MaybeUnformed(%Destroy.facet.f86) [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.4d5: <witness> = lookup_impl_witness %MaybeUnformed.3ba, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.43d: <witness> = lookup_impl_witness %MaybeUnformed.3ba, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %Destroy.facet.06d: %Destroy.type = facet_value %MaybeUnformed.3ba, (%SubobjectDestroy.lookup_impl_witness.4d5, %DestroyImpl.lookup_impl_witness.43d) [symbolic]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %ptr.a17: type = ptr_type %i32 [concrete]
+// CHECK:STDOUT:   %OptionalStorage.impl_witness.db5: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.e91, @ptr.as.OptionalStorage.impl(%i32) [concrete]
+// CHECK:STDOUT:   %OptionalStorage.facet: %OptionalStorage.type = facet_value %ptr.a17, (%OptionalStorage.impl_witness.db5) [concrete]
+// CHECK:STDOUT:   %Optional.6e0: type = class_type @Optional, @Optional(%OptionalStorage.facet) [concrete]
+// CHECK:STDOUT:   %TakePointerRef.cpp_overload_set.type: type = cpp_overload_set_type @TakePointerRef.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %TakePointerRef.cpp_overload_set.value: %TakePointerRef.cpp_overload_set.type = cpp_overload_set_value @TakePointerRef.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %TakePointerRef__carbon_thunk.type: type = fn_type @TakePointerRef__carbon_thunk [concrete]
+// CHECK:STDOUT:   %TakePointerRef__carbon_thunk: %TakePointerRef__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Forward.cpp_overload_set.type: type = cpp_overload_set_type @Forward.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %Forward.cpp_overload_set.value: %Forward.cpp_overload_set.type = cpp_overload_set_value @Forward.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %ToPointerRef: type = class_type @ToPointerRef [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.type: type = fn_type @__carbon_thunk [concrete]
+// CHECK:STDOUT:   %__carbon_thunk: %__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.860: type = ptr_type %ptr.a17 [concrete]
+// CHECK:STDOUT:   %Holder.type: type = cpp_type_template_type Holder [concrete]
+// CHECK:STDOUT:   %Holder.template: %Holder.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Holder: type = class_type @Holder [concrete]
+// CHECK:STDOUT:   %Holder.Take.cpp_overload_set.type: type = cpp_overload_set_type @Holder.Take.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %Holder.Take.cpp_overload_set.value: %Holder.Take.cpp_overload_set.type = cpp_overload_set_value @Holder.Take.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %ptr.721: type = ptr_type %Optional.6e0 [concrete]
+// CHECK:STDOUT:   %Take__carbon_thunk.type: type = fn_type @Take__carbon_thunk [concrete]
+// CHECK:STDOUT:   %Take__carbon_thunk: %Take__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
+// CHECK:STDOUT:     .TakePointerRef = %TakePointerRef.cpp_overload_set.value
+// CHECK:STDOUT:     .Forward = %Forward.cpp_overload_set.value
+// CHECK:STDOUT:     .ToPointerRef = %ToPointerRef.decl
+// CHECK:STDOUT:     .Holder = %Holder.template
+// CHECK:STDOUT:     import Cpp//...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import_ref.25a: %Destroy.type = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.OptionalStorage.impl.%Destroy.facet.2 (constants.%Destroy.facet.06d)]
+// CHECK:STDOUT:   %Core.import_ref.f36 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.5704 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.f11 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.fbe = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.76a = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %OptionalStorage.impl_witness_table.e91 = impl_witness_table (%Core.import_ref.25a, %Core.import_ref.f36, %Core.import_ref.5704, %Core.import_ref.f11, %Core.import_ref.fbe, %Core.import_ref.76a), @ptr.as.OptionalStorage.impl [concrete]
+// CHECK:STDOUT:   %TakePointerRef.cpp_overload_set.value: %TakePointerRef.cpp_overload_set.type = cpp_overload_set_value @TakePointerRef.cpp_overload_set [concrete = constants.%TakePointerRef.cpp_overload_set.value]
+// CHECK:STDOUT:   %TakePointerRef__carbon_thunk.decl: %TakePointerRef__carbon_thunk.type = fn_decl @TakePointerRef__carbon_thunk [concrete = constants.%TakePointerRef__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Forward.cpp_overload_set.value: %Forward.cpp_overload_set.type = cpp_overload_set_value @Forward.cpp_overload_set [concrete = constants.%Forward.cpp_overload_set.value]
+// CHECK:STDOUT:   %ToPointerRef.decl: type = class_decl @ToPointerRef [concrete = constants.%ToPointerRef] {} {}
+// CHECK:STDOUT:   %__carbon_thunk.decl: %__carbon_thunk.type = fn_decl @__carbon_thunk [concrete = constants.%__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Holder.template: %Holder.type = struct_value () [concrete = constants.%Holder.template]
+// CHECK:STDOUT:   %Holder.Take.cpp_overload_set.value: %Holder.Take.cpp_overload_set.type = cpp_overload_set_value @Holder.Take.cpp_overload_set [concrete = constants.%Holder.Take.cpp_overload_set.value]
+// CHECK:STDOUT:   %Take__carbon_thunk.decl: %Take__carbon_thunk.type = fn_decl @Take__carbon_thunk [concrete = constants.%Take__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Conversion(%c.param: ref %ToPointerRef) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %Cpp.ref.loc14: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %TakePointerRef.ref: %TakePointerRef.cpp_overload_set.type = name_ref TakePointerRef, imports.%TakePointerRef.cpp_overload_set.value [concrete = constants.%TakePointerRef.cpp_overload_set.value]
+// CHECK:STDOUT:   %c.ref: ref %ToPointerRef = name_ref c, %c
+// CHECK:STDOUT:   %.loc14_22.1: %ToPointerRef = ref_tag %c.ref
+// CHECK:STDOUT:   %__carbon_thunk.call: ref %ptr.a17 = call imports.%__carbon_thunk.decl(%c.ref)
+// CHECK:STDOUT:   %.loc14_22.2: ref %Optional.6e0 = converted %.loc14_22.1, %__carbon_thunk.call
+// CHECK:STDOUT:   %TakePointerRef__carbon_thunk.call: init %empty_tuple.type = call imports.%TakePointerRef__carbon_thunk.decl(%.loc14_22.2)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @PointerToPointer(%q.param: ref %ptr.860) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %h.ref: ref %Holder = name_ref h, %h
+// CHECK:STDOUT:   %Take.ref: %Holder.Take.cpp_overload_set.type = name_ref Take, imports.%Holder.Take.cpp_overload_set.value [concrete = constants.%Holder.Take.cpp_overload_set.value]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %h.ref, %Take.ref
+// CHECK:STDOUT:   %q.ref: ref %ptr.860 = name_ref q, %q
+// CHECK:STDOUT:   %.loc23_10.1: %ptr.860 = ref_tag %q.ref
+// CHECK:STDOUT:   %.loc23_10.2: ref %ptr.721 = as_compatible %q.ref
+// CHECK:STDOUT:   %.loc23_10.3: ref %ptr.721 = converted %.loc23_10.1, %.loc23_10.2
+// CHECK:STDOUT:   %Take__carbon_thunk.call: init %empty_tuple.type = call imports.%Take__carbon_thunk.decl(%h.ref, %.loc23_10.3)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- todo_fail_pass_copy_of_pointer.carbon = $todo_fail_pass_copy_of_pointer
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %ptr.a17: type = ptr_type %i32 [concrete]
+// CHECK:STDOUT:   %S: type = class_type @S [concrete]
+// CHECK:STDOUT:   %TakePointerRef.cpp_overload_set.type: type = cpp_overload_set_type @TakePointerRef.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %TakePointerRef.cpp_overload_set.value: %TakePointerRef.cpp_overload_set.type = cpp_overload_set_value @TakePointerRef.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %OptionalStorage.type: type = facet_type <@OptionalStorage> [concrete]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %T.1e3: %OptionalStorage.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %ptr.e8f: type = ptr_type %T.67d [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.61e: <witness> = lookup_impl_witness %ptr.e8f, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.18b: <witness> = lookup_impl_witness %ptr.e8f, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %Destroy.facet.f86: %Destroy.type = facet_value %ptr.e8f, (%SubobjectDestroy.lookup_impl_witness.61e, %DestroyImpl.lookup_impl_witness.18b) [symbolic]
+// CHECK:STDOUT:   %MaybeUnformed.3ba: type = class_type @MaybeUnformed, @MaybeUnformed(%Destroy.facet.f86) [symbolic]
+// CHECK:STDOUT:   %ptr.as.OptionalStorage.impl.Some.type.e8f: type = fn_type @ptr.as.OptionalStorage.impl.Some, @ptr.as.OptionalStorage.impl(%T.67d) [symbolic]
+// CHECK:STDOUT:   %ptr.as.OptionalStorage.impl.Some.fe1: %ptr.as.OptionalStorage.impl.Some.type.e8f = struct_value () [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.4d5: <witness> = lookup_impl_witness %MaybeUnformed.3ba, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.43d: <witness> = lookup_impl_witness %MaybeUnformed.3ba, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %Destroy.facet.06d: %Destroy.type = facet_value %MaybeUnformed.3ba, (%SubobjectDestroy.lookup_impl_witness.4d5, %DestroyImpl.lookup_impl_witness.43d) [symbolic]
+// CHECK:STDOUT:   %OptionalStorage.impl_witness.db5: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.e91, @ptr.as.OptionalStorage.impl(%i32) [concrete]
+// CHECK:STDOUT:   %OptionalStorage.facet.0bd: %OptionalStorage.type = facet_value %ptr.a17, (%OptionalStorage.impl_witness.db5) [concrete]
+// CHECK:STDOUT:   %Optional.6e0: type = class_type @Optional, @Optional(%OptionalStorage.facet.0bd) [concrete]
+// CHECK:STDOUT:   %TakePointerRef__carbon_thunk.type: type = fn_type @TakePointerRef__carbon_thunk [concrete]
+// CHECK:STDOUT:   %TakePointerRef__carbon_thunk: %TakePointerRef__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.06e: type = facet_type <@ImplicitAs, @ImplicitAs(%Optional.6e0)> [concrete]
+// CHECK:STDOUT:   %OptionalAs.type.6e3: type = facet_type <@OptionalAs, @OptionalAs(%T.1e3)> [symbolic]
+// CHECK:STDOUT:   %U.3ba: %OptionalAs.type.6e3 = symbolic_binding U, 1 [symbolic]
+// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.type.f8f: type = fn_type @U.as_type.as.ImplicitAs.impl.Convert.2, @U.as_type.as.ImplicitAs.impl.4be(%T.1e3, %U.3ba) [symbolic]
+// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.31a: %U.as_type.as.ImplicitAs.impl.Convert.type.f8f = struct_value () [symbolic]
+// CHECK:STDOUT:   %OptionalAs.type.85f: type = facet_type <@OptionalAs, @OptionalAs(%OptionalStorage.facet.0bd)> [concrete]
+// CHECK:STDOUT:   %T.as_type.as.OptionalAs.impl.Convert.type.21e: type = fn_type @T.as_type.as.OptionalAs.impl.Convert, @T.as_type.as.OptionalAs.impl(%T.1e3) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.OptionalAs.impl.Convert.6d0: %T.as_type.as.OptionalAs.impl.Convert.type.21e = struct_value () [symbolic]
+// CHECK:STDOUT:   %OptionalAs.impl_witness.ab4: <witness> = impl_witness imports.%OptionalAs.impl_witness_table.3e8, @T.as_type.as.OptionalAs.impl(%OptionalStorage.facet.0bd) [concrete]
+// CHECK:STDOUT:   %OptionalAs.facet: %OptionalAs.type.85f = facet_value %ptr.a17, (%OptionalAs.impl_witness.ab4) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.91f: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.cdc, @U.as_type.as.ImplicitAs.impl.4be(%OptionalStorage.facet.0bd, %OptionalAs.facet) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet.df9: %ImplicitAs.type.06e = facet_value %ptr.a17, (%ImplicitAs.impl_witness.91f) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.fd3: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%Optional.6e0, %ImplicitAs.facet.df9) [concrete]
+// CHECK:STDOUT:   %.75c: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.fd3, %ImplicitAs.facet.df9 [concrete]
+// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.type.1b6: type = fn_type @U.as_type.as.ImplicitAs.impl.Convert.2, @U.as_type.as.ImplicitAs.impl.4be(%OptionalStorage.facet.0bd, %OptionalAs.facet) [concrete]
+// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.acf: %U.as_type.as.ImplicitAs.impl.Convert.type.1b6 = struct_value () [concrete]
+// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %U.as_type.as.ImplicitAs.impl.Convert.acf, @U.as_type.as.ImplicitAs.impl.Convert.2(%OptionalStorage.facet.0bd, %OptionalAs.facet) [concrete]
+// CHECK:STDOUT:   %Forward.cpp_overload_set.type: type = cpp_overload_set_type @Forward.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %Forward.cpp_overload_set.value: %Forward.cpp_overload_set.type = cpp_overload_set_value @Forward.cpp_overload_set [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
+// CHECK:STDOUT:     .S = %S.decl
+// CHECK:STDOUT:     .TakePointerRef = %TakePointerRef.cpp_overload_set.value
+// CHECK:STDOUT:     .Forward = %Forward.cpp_overload_set.value
+// CHECK:STDOUT:     import Cpp//...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %S.decl: type = class_decl @S [concrete = constants.%S] {} {}
+// CHECK:STDOUT:   %TakePointerRef.cpp_overload_set.value: %TakePointerRef.cpp_overload_set.type = cpp_overload_set_value @TakePointerRef.cpp_overload_set [concrete = constants.%TakePointerRef.cpp_overload_set.value]
+// CHECK:STDOUT:   %Core.import_ref.25a: %Destroy.type = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.OptionalStorage.impl.%Destroy.facet.2 (constants.%Destroy.facet.06d)]
+// CHECK:STDOUT:   %Core.import_ref.f36 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.ecb4: @ptr.as.OptionalStorage.impl.%ptr.as.OptionalStorage.impl.Some.type (%ptr.as.OptionalStorage.impl.Some.type.e8f) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.OptionalStorage.impl.%ptr.as.OptionalStorage.impl.Some (constants.%ptr.as.OptionalStorage.impl.Some.fe1)]
+// CHECK:STDOUT:   %Core.import_ref.f11 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.fbe = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.76a = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %OptionalStorage.impl_witness_table.e91 = impl_witness_table (%Core.import_ref.25a, %Core.import_ref.f36, %Core.import_ref.ecb4, %Core.import_ref.f11, %Core.import_ref.fbe, %Core.import_ref.76a), @ptr.as.OptionalStorage.impl [concrete]
+// CHECK:STDOUT:   %TakePointerRef__carbon_thunk.decl: %TakePointerRef__carbon_thunk.type = fn_decl @TakePointerRef__carbon_thunk [concrete = constants.%TakePointerRef__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:     %.loc10_27.1: type = splice_block %Optional [concrete = constants.%Optional.6e0] {
+// CHECK:STDOUT:       <elided>
+// CHECK:STDOUT:       %OptionalStorage.facet: %OptionalStorage.type = facet_value constants.%ptr.a17, (constants.%OptionalStorage.impl_witness.db5) [concrete = constants.%OptionalStorage.facet.0bd]
+// CHECK:STDOUT:       %.loc10_27.2: %OptionalStorage.type = converted constants.%ptr.a17, %OptionalStorage.facet [concrete = constants.%OptionalStorage.facet.0bd]
+// CHECK:STDOUT:       %Optional: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.0bd) [concrete = constants.%Optional.6e0]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import_ref.563: @U.as_type.as.ImplicitAs.impl.4be.%U.as_type.as.ImplicitAs.impl.Convert.type (%U.as_type.as.ImplicitAs.impl.Convert.type.f8f) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @U.as_type.as.ImplicitAs.impl.4be.%U.as_type.as.ImplicitAs.impl.Convert (constants.%U.as_type.as.ImplicitAs.impl.Convert.31a)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.cdc = impl_witness_table (%Core.import_ref.563), @U.as_type.as.ImplicitAs.impl.4be [concrete]
+// CHECK:STDOUT:   %Core.import_ref.734: @T.as_type.as.OptionalAs.impl.%T.as_type.as.OptionalAs.impl.Convert.type (%T.as_type.as.OptionalAs.impl.Convert.type.21e) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.OptionalAs.impl.%T.as_type.as.OptionalAs.impl.Convert (constants.%T.as_type.as.OptionalAs.impl.Convert.6d0)]
+// CHECK:STDOUT:   %OptionalAs.impl_witness_table.3e8 = impl_witness_table (%Core.import_ref.734), @T.as_type.as.OptionalAs.impl [concrete]
+// CHECK:STDOUT:   %Forward.cpp_overload_set.value: %Forward.cpp_overload_set.type = cpp_overload_set_value @Forward.cpp_overload_set [concrete = constants.%Forward.cpp_overload_set.value]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%p.param: ref %ptr.a17, %s.param: ref %S) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %Cpp.ref.loc10: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %TakePointerRef.ref: %TakePointerRef.cpp_overload_set.type = name_ref TakePointerRef, imports.%TakePointerRef.cpp_overload_set.value [concrete = constants.%TakePointerRef.cpp_overload_set.value]
+// CHECK:STDOUT:   %p.ref.loc10: ref %ptr.a17 = name_ref p, %p
+// CHECK:STDOUT:   %.loc10_22.1: %ptr.a17 = ref_tag %p.ref.loc10
+// CHECK:STDOUT:   %impl.elem0.loc10: %.75c = impl_witness_access constants.%ImplicitAs.impl_witness.91f, element0 [concrete = constants.%U.as_type.as.ImplicitAs.impl.Convert.acf]
+// CHECK:STDOUT:   %bound_method.loc10_22.1: <bound method> = bound_method %p.ref.loc10, %impl.elem0.loc10
+// CHECK:STDOUT:   %specific_fn.loc10: <specific function> = specific_function %impl.elem0.loc10, @U.as_type.as.ImplicitAs.impl.Convert.2(constants.%OptionalStorage.facet.0bd, constants.%OptionalAs.facet) [concrete = constants.%U.as_type.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc10_22.2: <bound method> = bound_method %p.ref.loc10, %specific_fn.loc10
+// CHECK:STDOUT:   %.loc10_26: %ptr.a17 = acquire_value %p.ref.loc10
+// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.call.loc10: init %Optional.6e0 = call %bound_method.loc10_22.2(%.loc10_26)
+// CHECK:STDOUT:   %.loc10_22.2: init %Optional.6e0 = converted %.loc10_22.1, %U.as_type.as.ImplicitAs.impl.Convert.call.loc10
+// CHECK:STDOUT:   %.loc10_22.3: ref %Optional.6e0 = temporary_storage
+// CHECK:STDOUT:   %.loc10_22.4: ref %Optional.6e0 = temporary %.loc10_22.3, %.loc10_22.2
+// CHECK:STDOUT:   %TakePointerRef__carbon_thunk.call: init %empty_tuple.type = call imports.%TakePointerRef__carbon_thunk.decl(%.loc10_22.4)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %Optional.6e0) = "no_op";
 // CHECK:STDOUT:

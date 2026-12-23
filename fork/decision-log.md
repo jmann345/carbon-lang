@@ -731,3 +731,14 @@ deliberations are archived in git history at commit `cb7821735`.
     has no row for a non-template named constraint; this is that row.
 -   Prune when upstream exports named constraints to C++: adopt upstream's
     form.
+
+### F-045: The C++ globals of a file are constructed before its Carbon variables are initialized (2026-12-23)
+
+-   Shipping default: the initializers of a file's Carbon variables run after
+    the constructors of all C++ globals of the file, at the same priority
+    (`AddGlobalInit` in `toolchain/lower/context.cpp`), so they can use them.
+    Upstream uses priority 0, which runs before all C++ constructors, and in a
+    file that has both, the C++ constructors do not run.
+-   A C++ initializer that uses a Carbon variable of the same file sees it
+    before its initialization. Between files the link order decides, as in C++.
+-   Prune when upstream orders the two: adopt upstream's order.

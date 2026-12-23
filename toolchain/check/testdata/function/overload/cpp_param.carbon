@@ -190,3 +190,53 @@ fn Use(a: A, b: B, c: C.Inner, i: i32) {
   J(i);
   K(E.Static);
 }
+
+// --- fail_export_for_sum_type.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+// The C++ type for the argument is a `std::variant`, which looks into the class
+// that its pointer points to. So a method of `D` is exported while the argument
+// is mapped to C++, before any conversion is tried.
+
+class D {
+  var n: i32;
+  fn Fail(self) -> Core.Result(i32, i32);
+}
+
+inline Cpp '''c++
+namespace std {
+using size_t = __SIZE_TYPE__;
+inline namespace __1 {
+template <class T> struct remove_pointer { using type = T; };
+template <class T> struct remove_pointer<T*> { using type = T; };
+template <class T, class = void> struct probe {
+  static constexpr int value = 0;
+};
+template <class T> struct probe<T, decltype(void(&T::Fail))> {
+  static constexpr int value = 1;
+};
+template <typename... Ts> class variant {
+ public:
+  static constexpr int value =
+      probe<typename remove_pointer<__type_pack_element<0, Ts...>>::type>::value;
+  int array[value + 1];
+  variant() : index_(0) {}
+  size_t index() const { return index_; }
+  size_t index_;
+};
+}
+}
+struct Any { int n; Any(int, int); };
+''';
+
+overload fn F(x: Cpp.Any) -> i32 { return x.n; }
+overload fn F(unused x: (Core.CppCompat.StdVariant2(D*, i32), i32)) -> i32 {
+  return 2;
+}
+
+fn Use(v: Core.CppCompat.StdVariant2(D*, i32)) -> i32 {
+  return F((v, 1));
+}

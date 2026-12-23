@@ -744,11 +744,15 @@ arguments. For each candidate in declaration order:
     compile error at the definition, diagnosed with the offending candidate
     and binding. The fix is to constrain `T` so the status is determined, to
     reorder or adjust the set, or to make the enclosing parameter a
-    `template` binding. _Fork amendment 2026-09-27 (D-OV-4 step 7):_ this
-    case cannot arise from the landed probe — a conversion of a symbolic
-    argument either resolves through a constraint of `T` or fails, so a
-    candidate is definitely matched or definitely rejected, and the golden
-    `call_from_generic_body` pins the once-at-the-definition selection.
+    `template` binding. _Fork amendment 2026-09-27 (D-OV-4 step 7):_ for
+    a _type_ this case cannot arise from the landed probe — a conversion of
+    a symbolic argument either resolves through a constraint of `T` or
+    fails, so a candidate is definitely matched or definitely rejected, and
+    the golden `call_from_generic_body` pins the once-at-the-definition
+    selection. For a symbolic _value_ it can arise, and it is not diagnosed
+    at the definition yet: with members for `i8` and `i32`, a call `F(N)`
+    for `generic N: Core.IntLiteral` selects the `i8` member, and a specific
+    whose `N` does not fit `i8` is an error.
 
 This makes the rule anticipated in
 [generics terminology](generics/terminology.md#ad-hoc-polymorphism) — "a

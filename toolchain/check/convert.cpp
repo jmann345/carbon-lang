@@ -874,9 +874,6 @@ static auto ConvertFunctionToCppPointer(
     Context& context, SemIR::LocId loc_id, SemIR::FunctionType src_type,
     SemIR::CppFunctionPointerType target_type, SemIR::InstId value_id,
     ConversionTarget target) -> SemIR::InstId {
-  // An export is kept, so diagnose an error in it even if the conversion is
-  // only tried.
-  Diagnostics::UntrapScope untrap(&context.emitter());
   if (!ExportFunctionToCppPointerConversion(context, value_id, src_type,
                                             target_type, target.diagnose)) {
     return SemIR::ErrorInst::InstId;
@@ -1195,8 +1192,6 @@ static auto CreateVtablePtrRef(Context& context, SemIR::LocId loc_id,
   if (!context.vtables().Get(vtable_id).carbon_native_vtable &&
       !vtable_class_info.generic_id.has_value() &&
       !context.clang_decls().Lookup(vtable_class_info.first_decl_id())) {
-    // As in `ConvertFunctionToCppPointer`.
-    Diagnostics::UntrapScope untrap(&context.emitter());
     ExportAndCompleteClassToCpp(context, vtable_class_type);
   }
   return AddInst<SemIR::VtablePtr>(

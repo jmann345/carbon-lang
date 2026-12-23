@@ -164,11 +164,11 @@ static auto AppendPendingObjects(Context& context,
   }
 }
 
-// Describes the early return of the `?` that is being checked. An expression
-// that is not finished is held by the node stack: its evaluated operands are
-// there, from the start of the statement on, and the arguments of a call and
-// the elements of a literal are in the list that belongs to its start node. An
-// object that is in none of these has been converted, and has a cleanup.
+// Describes the early return of the `?` that is being checked. The node stack
+// holds the evaluated operands of an unfinished expression, and a list for the
+// arguments of a call or the elements of a literal. Any other object has been
+// converted, and has a cleanup. TODO: Not so for the object of a compound
+// member access, `F().(I.G)(o?)`, which the callee holds: it is not destroyed.
 //
 // What was evaluated last before the operand of the `?` is one of these
 // instructions too, or the callee of an open call. That tells the temporaries

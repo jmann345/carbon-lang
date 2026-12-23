@@ -58,6 +58,28 @@ narrow feature gates). Follow upstream's **data-model-first** pattern instead:
     -   If a workaround requires a multi-paragraph explanation for why
         surprising code is safe, simplify or fix the root cause instead.
 
+## What the Reviews Find
+
+24 of the 40 Code Reviews of the pull requests 215 to 252 ended in `REVISE`.
+Nearly all of the blockers have one of three shapes:
+
+1.  **The form next to the tested ones.** The author repaired the program at
+    hand and tested variants of it. The reviewer took another one: a class that
+    adapts the class, a facet type inside of an argument, a literal that is
+    returned, a name before a `::`. PR 245 had two such reviews. PR 252, its
+    successor, was tested with every way in which C++ can use a name: 103 uses,
+    from seven places. That finds what both reviews had found.
+2.  **Two pieces of code that have to agree.** The orphan check and impl lookup
+    (PR 243), a filter in front of the importer and the importer (PR 220), the
+    key of a variable and its identity (PR 238). Let them share one function. A
+    function that predicts what another part will do is a defect.
+3.  **A flag for who asks, where the question is what for.** PR 231 set a flag
+    while it completed a class itself, and Clang made the same lookup on its
+    own. Ask for the state that decides, in one place.
+
+An error that is new needs the most care: it rejects what somebody else wrote.
+If the check can't be sure, keep the answer of `trunk` (PR 243).
+
 ## Toolchain & Harness Gotchas
 
 -   **`Core.PrintStr` does not link under `compile` + `link`.** Its body lives

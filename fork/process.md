@@ -28,9 +28,15 @@ write yourself.
     comment or a correction of a document needs no gate. The gate approves the
     approach and not the text: ask again only when the approach changes.
 4.  **Write it and test it.** `fork/devkit/kit.py` runs the golden tests and the
-    conformance suite. Try to break your own change with programs that are not
-    in its tests: other value representations, generics and templates with two
-    specifics, two files, C++ on both sides, `--optimize=speed`.
+    conformance suite. Then test the property and not your examples, before the
+    first review. Say in one sentence what is true afterwards, list the forms,
+    positions and conversions that the code can meet (from the enums, the
+    callers and Clang's own rules, not from memory), and generate a program for
+    each combination, with the result that the design gives. Run them with the
+    compiler of `trunk` too: **nothing that `trunk` gets right becomes an error,
+    a crash or another value.** Include other value representations, generics
+    and templates with two specifics, two files, C++ on both sides and
+    `--optimize=speed`. The description says what was enumerated.
 5.  **Open it for review.** The description says why the change exists and what
     is true afterwards. Mark a draft ready after its push has reached GitHub:
     a draft runs no jobs.

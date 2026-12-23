@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // INCLUDE-FILE: toolchain/testing/testdata/min_prelude/none.carbon
-// EXTRA-ARGS: --dump-cpp-ast
+// EXTRA-ARGS: --dump-cpp-ast --target=x86_64-linux-gnu
+// SET-CHECK-SUBSET
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:

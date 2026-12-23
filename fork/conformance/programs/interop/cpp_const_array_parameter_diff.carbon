@@ -43,5 +43,11 @@ fn Run() -> i32 {
   Core.Print(Cpp.std.size(triple) as i32);
   var scale: Cpp.Scale = Cpp.Scale.Scale(pair);
   Core.Print(scale.Apply(pair));
+
+  // A tuple converts to an array.
+  Core.Print(Cpp.Sum((7, 8, 9)));
+  Core.Print(Cpp.Trace(((1, 2), (3, 4))));
+  var tenths: Cpp.Scale = Cpp.Scale.Scale((10, 1));
+  Core.Print(tenths.Apply((3, 6)));
   return 0;
 }

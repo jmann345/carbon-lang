@@ -1727,10 +1727,12 @@ static auto MapParameterType(
   if (param_type->isReferenceType()) {
     // TODO: For now, we only remove `const`; any other qualifier will fail when
     // mapping the type.
-    auto split_type =
-        param_type.getNonReferenceType().getSplitUnqualifiedType();
-    split_type.Quals.removeConst();
-    param_type = context.ast_context().getQualifiedType(split_type);
+    auto referenced_type = param_type.getNonReferenceType();
+    auto quals = referenced_type.getQualifiers();
+    quals.removeConst();
+    param_type = context.ast_context().getQualifiedType(
+        ClangGetUnqualifiedTypePreserveNonNull(context, referenced_type),
+        quals);
   }
   return {.type = MapType(context, loc_id, param_type),
           .kind = GetParamPatternKindForPassingMode(passing_mode)};

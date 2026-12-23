@@ -38,5 +38,10 @@ auto main() -> int {
   std::printf("%d\n", static_cast<int>(std::size(triple)));
   Scale scale(pair);
   std::printf("%d\n", scale.Apply(pair));
+
+  std::printf("%d\n", Sum({7, 8, 9}));
+  std::printf("%d\n", Trace({{1, 2}, {3, 4}}));
+  Scale tenths({10, 1});
+  std::printf("%d\n", tenths.Apply({3, 6}));
   return 0;
 }

@@ -758,3 +758,33 @@ deliberations are archived in git history at commit `cb7821735`.
     `PendingBlock` registers a `var` parameter with its storage, so only the
     temporaries of the first element outlive the parameter.
 -   Prune when upstream specifies the lifetime of temporaries: adopt it.
+
+### F-048: Objects of a file-scope declaration live until the end of the program (2026-12-23)
+
+-   Shipping default: the objects that the initializer of a `let` or `var` at
+    file scope or in a class creates have static storage. They live as long as
+    the program and are not destroyed, as a file-scope `var` is not
+    (`FunctionContext::CreateStorage` in
+    `toolchain/lower/function_context.cpp`). That is the end of the scope of the
+    declaration, where a function ends their lifetime too.
+-   A file-scope `let` refers to its object and does not copy it, as a local one
+    does. So the `let` of a class that is bound to a `var` shows a later change
+    of the `var`, where it was a copy before. "Value expressions" in
+    `docs/design/values.md` calls a use after such a change an error.
+-   A `let` that is read before its initializer ran, from an earlier initializer
+    of the file or of a file that is linked before it: if the address of its
+    object is a constant, the read finds the object, which holds zeros, as a
+    `var` does. If the initializer finds the address when it runs, the read
+    uses a null pointer and the program crashes, as with a C++ reference. That
+    is so for `let c: C = *GetPtr();`, for a `let` of a class that is bound to
+    another `let`, also of the same file (`let d: C = c;`), and for a pointer
+    inside the value of a tuple or struct. It was a zero before for a class
+    alone.
+-   Not decided here: whether file-scope objects are destroyed at the end of the
+    program. That is one question for `var` and `let`.
+-   Upstream leaves this open: `docs/design/values.md` has the open question
+    "The lifetimes of temporaries is not yet specified.", and
+    `docs/design/README.md` calls the semantics of declarations at file scope
+    provisional. Its code puts the objects on the stack of `__global_init` and
+    copies the object of a `let` byte by byte.
+-   Prune when upstream specifies either: adopt it.

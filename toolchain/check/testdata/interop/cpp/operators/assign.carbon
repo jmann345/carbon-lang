@@ -1620,23 +1620,24 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(constants.%C, %T.loc14_7.1) [symbolic = %ImplicitAs.WithSelf.Convert.type (constants.%ImplicitAs.WithSelf.Convert.type.633)]
-// CHECK:STDOUT:   %.loc16_5.2: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type, %T.loc14_7.1 [symbolic = %.loc16_5.2 (constants.%.21a)]
+// CHECK:STDOUT:   %.loc16_5.3: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type, %T.loc14_7.1 [symbolic = %.loc16_5.3 (constants.%.21a)]
 // CHECK:STDOUT:   %ImplicitAs.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc14_7.1, @ImplicitAs, @ImplicitAs(constants.%C) [symbolic = %ImplicitAs.lookup_impl_witness (constants.%ImplicitAs.lookup_impl_witness.393)]
-// CHECK:STDOUT:   %impl.elem0.loc16_5.2: @F.%.loc16_5.2 (%.21a) = impl_witness_access %ImplicitAs.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc16_5.2 (constants.%impl.elem0.03c)]
+// CHECK:STDOUT:   %impl.elem0.loc16_5.2: @F.%.loc16_5.3 (%.21a) = impl_witness_access %ImplicitAs.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc16_5.2 (constants.%impl.elem0.03c)]
 // CHECK:STDOUT:   %specific_impl_fn.loc16_5.2: <specific function> = specific_impl_function %impl.elem0.loc16_5.2, @ImplicitAs.WithSelf.Convert(constants.%C, %T.loc14_7.1) [symbolic = %specific_impl_fn.loc16_5.2 (constants.%specific_impl_fn.9b5)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%c.param: ref %C, %t.param: @F.%T.as_type.loc14_50.1 (%T.as_type.36b)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %c.ref: ref %C = name_ref c, %c
 // CHECK:STDOUT:     %t.ref: @F.%T.as_type.loc14_50.1 (%T.as_type.36b) = name_ref t, %t
-// CHECK:STDOUT:     %impl.elem0.loc16_5.1: @F.%.loc16_5.2 (%.21a) = impl_witness_access constants.%ImplicitAs.lookup_impl_witness.393, element0 [symbolic = %impl.elem0.loc16_5.2 (constants.%impl.elem0.03c)]
+// CHECK:STDOUT:     %impl.elem0.loc16_5.1: @F.%.loc16_5.3 (%.21a) = impl_witness_access constants.%ImplicitAs.lookup_impl_witness.393, element0 [symbolic = %impl.elem0.loc16_5.2 (constants.%impl.elem0.03c)]
 // CHECK:STDOUT:     %bound_method.loc16_5.1: <bound method> = bound_method %t.ref, %impl.elem0.loc16_5.1
 // CHECK:STDOUT:     %specific_impl_fn.loc16_5.1: <specific function> = specific_impl_function %impl.elem0.loc16_5.1, @ImplicitAs.WithSelf.Convert(constants.%C, constants.%T.c16) [symbolic = %specific_impl_fn.loc16_5.2 (constants.%specific_impl_fn.9b5)]
 // CHECK:STDOUT:     %bound_method.loc16_5.2: <bound method> = bound_method %t.ref, %specific_impl_fn.loc16_5.1
-// CHECK:STDOUT:     %.loc16_3: ref %C = splice_block %c.ref {}
-// CHECK:STDOUT:     %ImplicitAs.WithSelf.Convert.call: init %C to %.loc16_3 = call %bound_method.loc16_5.2(%t.ref)
-// CHECK:STDOUT:     %.loc16_5.1: init %C = converted %t.ref, %ImplicitAs.WithSelf.Convert.call
-// CHECK:STDOUT:     assign %c.ref, %.loc16_5.1
+// CHECK:STDOUT:     %.loc16_5.1: ref %C = assign_storage %c.ref
+// CHECK:STDOUT:     %ImplicitAs.WithSelf.Convert.call: init %C to %.loc16_5.1 = call %bound_method.loc16_5.2(%t.ref)
+// CHECK:STDOUT:     %.loc16_5.2: init %C = converted %t.ref, %ImplicitAs.WithSelf.Convert.call
+// CHECK:STDOUT:     assign %.loc16_5.1, %.loc16_5.2
+// CHECK:STDOUT:     finish_assign %c.ref, %.loc16_5.1
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -1704,9 +1705,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:     %bound_method.loc17_9.1: <bound method> = bound_method %src.ref, %impl.elem0.loc17_9.1
 // CHECK:STDOUT:     %specific_impl_fn.loc17_9.1: <specific function> = specific_impl_function %impl.elem0.loc17_9.1, @Copy.WithSelf.Op(constants.%T.dd2) [symbolic = %specific_impl_fn.loc17_9.2 (constants.%specific_impl_fn.a27)]
 // CHECK:STDOUT:     %bound_method.loc17_9.2: <bound method> = bound_method %src.ref, %specific_impl_fn.loc17_9.1
-// CHECK:STDOUT:     %.loc17_3: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) = splice_block %dst.ref {}
-// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) to %.loc17_3 = call %bound_method.loc17_9.2(%src.ref)
-// CHECK:STDOUT:     assign %dst.ref, %Copy.WithSelf.Op.call
+// CHECK:STDOUT:     %.loc17_7: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) = assign_storage %dst.ref
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) to %.loc17_7 = call %bound_method.loc17_9.2(%src.ref)
+// CHECK:STDOUT:     assign %.loc17_7, %Copy.WithSelf.Op.call
+// CHECK:STDOUT:     finish_assign %dst.ref, %.loc17_7
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -2677,7 +2679,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc20: <bound method> = bound_method %c.ref.loc20, %impl.elem0.loc20
 // CHECK:STDOUT:   %.loc20_13.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Op.ref.loc20: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
-// CHECK:STDOUT:   %.loc20_14.2: ref %C = struct_access %s.ref, element0
+// CHECK:STDOUT:   %.loc20_14.2: ref %C = splice_block %.loc20_14.4 {
+// CHECK:STDOUT:     %.loc20_5.2: ref %struct_type.c.9c9 = assign_storage %s.ref
+// CHECK:STDOUT:     %.loc20_14.4: ref %C = struct_access %.loc20_5.2, element0
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc20_13.2: ref %C = value_as_ref %c.ref.loc20
 // CHECK:STDOUT:   %addr.loc20_13.1: %ptr.0a2 = addr_of %.loc20_13.2
 // CHECK:STDOUT:   %.loc20_13.3: %ptr.0d3 = as_compatible %addr.loc20_13.1
@@ -2685,9 +2690,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %addr.loc20_13.2: %ptr.0a2 = addr_of %.loc20_14.2
 // CHECK:STDOUT:   %C__carbon_thunk.call.loc20: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc20_13.4, %addr.loc20_13.2)
 // CHECK:STDOUT:   %.loc20_13.5: init %C to %.loc20_14.2 = mark_in_place_init %C__carbon_thunk.call.loc20
-// CHECK:STDOUT:   %.loc20_14.3: init %struct_type.c.9c9 to %s.ref = struct_init (%.loc20_13.5)
-// CHECK:STDOUT:   %.loc20_5: init %struct_type.c.9c9 = converted %.loc20_14.1, %.loc20_14.3
-// CHECK:STDOUT:   assign %s.ref, %.loc20_5
+// CHECK:STDOUT:   %.loc20_14.3: init %struct_type.c.9c9 to %.loc20_5.2 = struct_init (%.loc20_13.5)
+// CHECK:STDOUT:   %.loc20_5.1: init %struct_type.c.9c9 = converted %.loc20_14.1, %.loc20_14.3
+// CHECK:STDOUT:   assign %.loc20_5.2, %.loc20_5.1
+// CHECK:STDOUT:   finish_assign %s.ref, %.loc20_5.2
 // CHECK:STDOUT:   %t.ref: ref %tuple.type.d91 = name_ref t, %t
 // CHECK:STDOUT:   %c.ref.loc21: %C = name_ref c, %c
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
@@ -2696,25 +2702,29 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc21_8: <bound method> = bound_method %c.ref.loc21, %impl.elem0.loc21_8
 // CHECK:STDOUT:   %.loc21_8.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Op.ref.loc21: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
-// CHECK:STDOUT:   %tuple.elem0: ref %C = tuple_access %t.ref, element0
+// CHECK:STDOUT:   %.loc21_12.2: ref %C = splice_block %tuple.elem0 {
+// CHECK:STDOUT:     %.loc21_5.2: ref %tuple.type.d91 = assign_storage %t.ref
+// CHECK:STDOUT:     %tuple.elem0: ref %C = tuple_access %.loc21_5.2, element0
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc21_8.2: ref %C = value_as_ref %c.ref.loc21
 // CHECK:STDOUT:   %addr.loc21_8.1: %ptr.0a2 = addr_of %.loc21_8.2
 // CHECK:STDOUT:   %.loc21_8.3: %ptr.0d3 = as_compatible %addr.loc21_8.1
 // CHECK:STDOUT:   %.loc21_8.4: %ptr.0d3 = converted %addr.loc21_8.1, %.loc21_8.3
-// CHECK:STDOUT:   %addr.loc21_8.2: %ptr.0a2 = addr_of %tuple.elem0
+// CHECK:STDOUT:   %addr.loc21_8.2: %ptr.0a2 = addr_of %.loc21_12.2
 // CHECK:STDOUT:   %C__carbon_thunk.call.loc21: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc21_8.4, %addr.loc21_8.2)
-// CHECK:STDOUT:   %.loc21_8.5: init %C to %tuple.elem0 = mark_in_place_init %C__carbon_thunk.call.loc21
+// CHECK:STDOUT:   %.loc21_8.5: init %C to %.loc21_12.2 = mark_in_place_init %C__carbon_thunk.call.loc21
 // CHECK:STDOUT:   %impl.elem0.loc21_12: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
 // CHECK:STDOUT:   %bound_method.loc21_12.1: <bound method> = bound_method %int_1, %impl.elem0.loc21_12 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc21_12, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc21_12.2: <bound method> = bound_method %int_1, %specific_fn [concrete = constants.%bound_method]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc21_12.2(%int_1) [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc21_12.2: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %tuple.elem1: ref %i32 = tuple_access %t.ref, element1
-// CHECK:STDOUT:   %.loc21_12.3: init %i32 to %tuple.elem1 = in_place_init %.loc21_12.2 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc21_12.4: init %tuple.type.d91 to %t.ref = tuple_init (%.loc21_8.5, %.loc21_12.3)
-// CHECK:STDOUT:   %.loc21_5: init %tuple.type.d91 = converted %.loc21_12.1, %.loc21_12.4
-// CHECK:STDOUT:   assign %t.ref, %.loc21_5
+// CHECK:STDOUT:   %.loc21_12.3: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %tuple.elem1: ref %i32 = tuple_access %.loc21_5.2, element1
+// CHECK:STDOUT:   %.loc21_12.4: init %i32 to %tuple.elem1 = in_place_init %.loc21_12.3 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc21_12.5: init %tuple.type.d91 to %.loc21_5.2 = tuple_init (%.loc21_8.5, %.loc21_12.4)
+// CHECK:STDOUT:   %.loc21_5.1: init %tuple.type.d91 = converted %.loc21_12.1, %.loc21_12.5
+// CHECK:STDOUT:   assign %.loc21_5.2, %.loc21_5.1
+// CHECK:STDOUT:   finish_assign %t.ref, %.loc21_5.2
 // CHECK:STDOUT:   %h.ref: ref %Holder = name_ref h, %h
 // CHECK:STDOUT:   %c.ref.loc22: %C = name_ref c, %c
 // CHECK:STDOUT:   %.loc22_14.1: %struct_type.c.9c9 = struct_literal (%c.ref.loc22)
@@ -2722,7 +2732,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc22: <bound method> = bound_method %c.ref.loc22, %impl.elem0.loc22
 // CHECK:STDOUT:   %.loc22_13.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Op.ref.loc22: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
-// CHECK:STDOUT:   %.loc22_14.2: ref %C = class_element_access %h.ref, element0
+// CHECK:STDOUT:   %.loc22_14.2: ref %C = splice_block %.loc22_14.4 {
+// CHECK:STDOUT:     %.loc22_5.2: ref %Holder = assign_storage %h.ref
+// CHECK:STDOUT:     %.loc22_14.4: ref %C = class_element_access %.loc22_5.2, element0
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc22_13.2: ref %C = value_as_ref %c.ref.loc22
 // CHECK:STDOUT:   %addr.loc22_13.1: %ptr.0a2 = addr_of %.loc22_13.2
 // CHECK:STDOUT:   %.loc22_13.3: %ptr.0d3 = as_compatible %addr.loc22_13.1
@@ -2730,9 +2743,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %addr.loc22_13.2: %ptr.0a2 = addr_of %.loc22_14.2
 // CHECK:STDOUT:   %C__carbon_thunk.call.loc22: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc22_13.4, %addr.loc22_13.2)
 // CHECK:STDOUT:   %.loc22_13.5: init %C to %.loc22_14.2 = mark_in_place_init %C__carbon_thunk.call.loc22
-// CHECK:STDOUT:   %.loc22_14.3: init %Holder to %h.ref = class_init (%.loc22_13.5)
-// CHECK:STDOUT:   %.loc22_5: init %Holder = converted %.loc22_14.1, %.loc22_14.3
-// CHECK:STDOUT:   assign %h.ref, %.loc22_5
+// CHECK:STDOUT:   %.loc22_14.3: init %Holder to %.loc22_5.2 = class_init (%.loc22_13.5)
+// CHECK:STDOUT:   %.loc22_5.1: init %Holder = converted %.loc22_14.1, %.loc22_14.3
+// CHECK:STDOUT:   assign %.loc22_5.2, %.loc22_5.1
+// CHECK:STDOUT:   finish_assign %h.ref, %.loc22_5.2
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2796,7 +2810,8 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc19_22.2: <bound method> = bound_method %int_1, %specific_fn.loc19_22.1 [concrete = constants.%bound_method.5fc]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.1: init %i32 = call %bound_method.loc19_22.2(%int_1) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc19_22.2: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.1 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc19_22.3: ref %i32 = class_element_access %p.ref, element0
+// CHECK:STDOUT:   %.loc19_5.1: ref %Point = assign_storage %p.ref
+// CHECK:STDOUT:   %.loc19_22.3: ref %i32 = class_element_access %.loc19_5.1, element0
 // CHECK:STDOUT:   %.loc19_22.4: init %i32 to %.loc19_22.3 = in_place_init %.loc19_22.2 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %impl.elem0.loc19_22.2: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
 // CHECK:STDOUT:   %bound_method.loc19_22.3: <bound method> = bound_method %int_2, %impl.elem0.loc19_22.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.b8c]
@@ -2804,11 +2819,12 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc19_22.4: <bound method> = bound_method %int_2, %specific_fn.loc19_22.2 [concrete = constants.%bound_method.54c]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.2: init %i32 = call %bound_method.loc19_22.4(%int_2) [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %.loc19_22.5: init %i32 = converted %int_2, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.2 [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   %.loc19_22.6: ref %i32 = class_element_access %p.ref, element1
+// CHECK:STDOUT:   %.loc19_22.6: ref %i32 = class_element_access %.loc19_5.1, element1
 // CHECK:STDOUT:   %.loc19_22.7: init %i32 to %.loc19_22.6 = in_place_init %.loc19_22.5 [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   %.loc19_22.8: init %Point to %p.ref = class_init (%.loc19_22.4, %.loc19_22.7) [concrete = constants.%Point.val.fc5]
-// CHECK:STDOUT:   %.loc19_5: init %Point = converted %.loc19_22.1, %.loc19_22.8 [concrete = constants.%Point.val.fc5]
-// CHECK:STDOUT:   assign %p.ref, %.loc19_5
+// CHECK:STDOUT:   %.loc19_22.8: init %Point to %.loc19_5.1 = class_init (%.loc19_22.4, %.loc19_22.7) [concrete = constants.%Point.val.fc5]
+// CHECK:STDOUT:   %.loc19_5.2: init %Point = converted %.loc19_22.1, %.loc19_22.8 [concrete = constants.%Point.val.fc5]
+// CHECK:STDOUT:   assign %.loc19_5.1, %.loc19_5.2
+// CHECK:STDOUT:   finish_assign %p.ref, %.loc19_5.1
 // CHECK:STDOUT:   %b.ref: ref %Box = name_ref b, %b
 // CHECK:STDOUT:   %value.ref: %Box.elem = name_ref value, @Box.%field_decl [concrete = @Box.%field_decl]
 // CHECK:STDOUT:   %.loc20_4: ref %Point = class_element_access %b.ref, element0
@@ -2821,7 +2837,8 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc20_28.2: <bound method> = bound_method %int_3, %specific_fn.loc20_28.1 [concrete = constants.%bound_method.6d0]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.1: init %i32 = call %bound_method.loc20_28.2(%int_3) [concrete = constants.%int_3.9f3]
 // CHECK:STDOUT:   %.loc20_28.2: init %i32 = converted %int_3, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.1 [concrete = constants.%int_3.9f3]
-// CHECK:STDOUT:   %.loc20_28.3: ref %i32 = class_element_access %.loc20_4, element0
+// CHECK:STDOUT:   %.loc20_11.1: ref %Point = assign_storage %.loc20_4
+// CHECK:STDOUT:   %.loc20_28.3: ref %i32 = class_element_access %.loc20_11.1, element0
 // CHECK:STDOUT:   %.loc20_28.4: init %i32 to %.loc20_28.3 = in_place_init %.loc20_28.2 [concrete = constants.%int_3.9f3]
 // CHECK:STDOUT:   %impl.elem0.loc20_28.2: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
 // CHECK:STDOUT:   %bound_method.loc20_28.3: <bound method> = bound_method %int_4, %impl.elem0.loc20_28.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.141]
@@ -2829,11 +2846,12 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc20_28.4: <bound method> = bound_method %int_4, %specific_fn.loc20_28.2 [concrete = constants.%bound_method.75a]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.2: init %i32 = call %bound_method.loc20_28.4(%int_4) [concrete = constants.%int_4.6bf]
 // CHECK:STDOUT:   %.loc20_28.5: init %i32 = converted %int_4, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.2 [concrete = constants.%int_4.6bf]
-// CHECK:STDOUT:   %.loc20_28.6: ref %i32 = class_element_access %.loc20_4, element1
+// CHECK:STDOUT:   %.loc20_28.6: ref %i32 = class_element_access %.loc20_11.1, element1
 // CHECK:STDOUT:   %.loc20_28.7: init %i32 to %.loc20_28.6 = in_place_init %.loc20_28.5 [concrete = constants.%int_4.6bf]
-// CHECK:STDOUT:   %.loc20_28.8: init %Point to %.loc20_4 = class_init (%.loc20_28.4, %.loc20_28.7) [concrete = constants.%Point.val.860]
-// CHECK:STDOUT:   %.loc20_11: init %Point = converted %.loc20_28.1, %.loc20_28.8 [concrete = constants.%Point.val.860]
-// CHECK:STDOUT:   assign %.loc20_4, %.loc20_11
+// CHECK:STDOUT:   %.loc20_28.8: init %Point to %.loc20_11.1 = class_init (%.loc20_28.4, %.loc20_28.7) [concrete = constants.%Point.val.860]
+// CHECK:STDOUT:   %.loc20_11.2: init %Point = converted %.loc20_28.1, %.loc20_28.8 [concrete = constants.%Point.val.860]
+// CHECK:STDOUT:   assign %.loc20_11.1, %.loc20_11.2
+// CHECK:STDOUT:   finish_assign %.loc20_4, %.loc20_11.1
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

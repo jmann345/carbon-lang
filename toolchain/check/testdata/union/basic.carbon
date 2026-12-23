@@ -1350,9 +1350,10 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:   %v.ref.loc13: %IntOrBytes = name_ref v, %v
 // CHECK:STDOUT:   %impl.elem0.loc13: %.2e3 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
 // CHECK:STDOUT:   %bound_method.loc13: <bound method> = bound_method %v.ref.loc13, %impl.elem0.loc13
-// CHECK:STDOUT:   %.loc13: ref %IntOrBytes = splice_block %w.ref.loc13 {}
+// CHECK:STDOUT:   %.loc13: ref %IntOrBytes = assign_storage %w.ref.loc13
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call.loc13: init %IntOrBytes to %.loc13 = call %bound_method.loc13(%v.ref.loc13)
-// CHECK:STDOUT:   assign %w.ref.loc13, %Copy.WithSelf.Op.call.loc13
+// CHECK:STDOUT:   assign %.loc13, %Copy.WithSelf.Op.call.loc13
+// CHECK:STDOUT:   finish_assign %w.ref.loc13, %.loc13
 // CHECK:STDOUT:   %w.ref.loc14: ref %IntOrBytes = name_ref w, %w
 // CHECK:STDOUT:   %word.ref: %IntOrBytes.elem.589 = name_ref word, @IntOrBytes.%field_decl.loc4 [concrete = @IntOrBytes.%field_decl.loc4]
 // CHECK:STDOUT:   %.loc14_11.1: ref %i32 = class_element_access %w.ref.loc14, element0

@@ -697,7 +697,8 @@ class Stringifier {
   }
 
   template <typename InstT>
-    requires(SameAsOneOf<InstT, AccessMemberAction, AccessOptionalMemberAction>)
+    requires(SameAsOneOf<InstT, AccessMemberAction, AccessOptionalMemberAction,
+                         ChoiceAlternativeTestAction, ChoicePayloadAction>)
   auto StringifyInst(InstId /*inst_id*/, InstT inst) -> void {
     PushMemberAccess(inst.base_id, inst.name_id);
   }

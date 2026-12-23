@@ -2387,7 +2387,7 @@ fn Use() {
 // CHECK:STDOUT: source_filename = "let_class_value_with_field_default.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Box.val = internal constant { i32, i32 } { i32 4, i32 5 }
-// CHECK:STDOUT: @Box.val.loc9_29.2 = internal constant { i32, i32 } { i32 4, i32 5 }
+// CHECK:STDOUT: @Box.val.b23 = internal constant { i32, i32 } { i32 4, i32 5 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !637 {
@@ -2402,14 +2402,18 @@ fn Use() {
 // CHECK:STDOUT:   %.ac9.temp = alloca { i32, i32 }, align 4, !dbg !647
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.ac9.temp), !dbg !647
 // CHECK:STDOUT:   %.edf.item = getelementptr inbounds nuw i8, ptr %.ac9.temp, i64 0, !dbg !647
-// CHECK:STDOUT:   %.e04 = load i32, ptr @Box.val.loc9_29.2, align 4, !dbg !650
-// CHECK:STDOUT:   %.560 = load i32, ptr getelementptr inbounds nuw (i8, ptr @Box.val.loc9_29.2, i64 4), align 4, !dbg !651
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.ac9.temp, ptr align 4 @Box.val.b23, i64 8, i1 false), !dbg !647
+// CHECK:STDOUT:   %.e04 = load i32, ptr @Box.val.b23, align 4, !dbg !650
+// CHECK:STDOUT:   %.560 = load i32, ptr getelementptr inbounds nuw (i8, ptr @Box.val.b23, i64 4), align 4, !dbg !651
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.e04, %.560, !dbg !650
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !652
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -2442,7 +2446,7 @@ fn Use() {
 // CHECK:STDOUT: source_filename = "let_class_value_with_field_default_from_template_value.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val.408 = internal constant { i32, i32 } { i32 3, i32 5 }
-// CHECK:STDOUT: @C.val.408.loc9_21.8 = internal constant { i32, i32 } { i32 3, i32 5 }
+// CHECK:STDOUT: @C.val.408.loc9_21.6 = internal constant { i32, i32 } { i32 3, i32 5 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !656 {
@@ -2458,14 +2462,18 @@ fn Use() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc9_21.2.temp), !dbg !664
 // CHECK:STDOUT:   %.loc9_21.3.a = getelementptr inbounds nuw i8, ptr %.loc9_21.2.temp, i64 0, !dbg !664
 // CHECK:STDOUT:   %.e04.a = getelementptr inbounds nuw i8, ptr %.loc9_21.2.temp, i64 0, !dbg !664
-// CHECK:STDOUT:   %.loc10_11.2 = load i32, ptr @C.val.408.loc9_21.8, align 4, !dbg !667
-// CHECK:STDOUT:   %.loc10_17.2 = load i32, ptr getelementptr inbounds nuw (i8, ptr @C.val.408.loc9_21.8, i64 4), align 4, !dbg !668
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc9_21.2.temp, ptr align 4 @C.val.408.loc9_21.6, i64 8, i1 false), !dbg !664
+// CHECK:STDOUT:   %.loc10_11.2 = load i32, ptr @C.val.408.loc9_21.6, align 4, !dbg !667
+// CHECK:STDOUT:   %.loc10_17.2 = load i32, ptr getelementptr inbounds nuw (i8, ptr @C.val.408.loc9_21.6, i64 4), align 4, !dbg !668
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc10_11.2, %.loc10_17.2, !dbg !667
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !669
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -3115,7 +3123,7 @@ fn Use() {
 // CHECK:STDOUT: source_filename = "let_class_template_value_with_associated_field_default.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Box.val = internal constant { i32, i32 } { i32 4, i32 5 }
-// CHECK:STDOUT: @Box.val.loc17_29.2 = internal constant { i32, i32 } { i32 4, i32 5 }
+// CHECK:STDOUT: @Box.val.69c = internal constant { i32, i32 } { i32 4, i32 5 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(ptr %h) #0 !dbg !922 {
@@ -3130,12 +3138,16 @@ fn Use() {
 // CHECK:STDOUT:   %.20b8.temp = alloca { i32, i32 }, align 4, !dbg !936
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.20b8.temp), !dbg !936
 // CHECK:STDOUT:   %.4a1.item = getelementptr inbounds nuw i8, ptr %.20b8.temp, i64 0, !dbg !936
-// CHECK:STDOUT:   %.3bb = load i32, ptr getelementptr inbounds nuw (i8, ptr @Box.val.loc17_29.2, i64 4), align 4, !dbg !939
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.20b8.temp, ptr align 4 @Box.val.69c, i64 8, i1 false), !dbg !936
+// CHECK:STDOUT:   %.3bb = load i32, ptr getelementptr inbounds nuw (i8, ptr @Box.val.69c, i64 4), align 4, !dbg !939
 // CHECK:STDOUT:   ret i32 %.3bb, !dbg !940
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -3239,7 +3251,7 @@ fn Use() {
 // CHECK:STDOUT: source_filename = "let_class_template_value_with_type_parameter_field_default.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @D.val = internal constant { i32, i32 } { i32 4, i32 7 }
-// CHECK:STDOUT: @D.val.loc9_24.2 = internal constant { i32, i32 } { i32 4, i32 7 }
+// CHECK:STDOUT: @D.val.0b0 = internal constant { i32, i32 } { i32 4, i32 7 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !967 {
@@ -3254,14 +3266,18 @@ fn Use() {
 // CHECK:STDOUT:   %.685.temp = alloca { i32, i32 }, align 4, !dbg !975
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.685.temp), !dbg !975
 // CHECK:STDOUT:   %.803.a = getelementptr inbounds nuw i8, ptr %.685.temp, i64 0, !dbg !975
-// CHECK:STDOUT:   %.422 = load i32, ptr @D.val.loc9_24.2, align 4, !dbg !978
-// CHECK:STDOUT:   %.fe5 = load i32, ptr getelementptr inbounds nuw (i8, ptr @D.val.loc9_24.2, i64 4), align 4, !dbg !979
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.685.temp, ptr align 4 @D.val.0b0, i64 8, i1 false), !dbg !975
+// CHECK:STDOUT:   %.422 = load i32, ptr @D.val.0b0, align 4, !dbg !978
+// CHECK:STDOUT:   %.fe5 = load i32, ptr getelementptr inbounds nuw (i8, ptr @D.val.0b0, i64 4), align 4, !dbg !979
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.422, %.fe5, !dbg !978
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !980
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -3290,7 +3306,7 @@ fn Use() {
 // CHECK:STDOUT: source_filename = "let_class_value_of_nested_literal_with_field_default.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Outer.val = internal constant { { i32, i32 } } { { i32, i32 } { i32 3, i32 2 } }
-// CHECK:STDOUT: @Outer.val.loc13_36.2 = internal constant { { i32, i32 } } { { i32, i32 } { i32 3, i32 2 } }
+// CHECK:STDOUT: @Outer.val.ee8 = internal constant { { i32, i32 } } { { i32, i32 } { i32 3, i32 2 } }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !983 {
@@ -3306,14 +3322,18 @@ fn Use() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.e60.temp), !dbg !991
 // CHECK:STDOUT:   %.694.inner = getelementptr inbounds nuw i8, ptr %.e60.temp, i64 0, !dbg !991
 // CHECK:STDOUT:   %.ff0.a = getelementptr inbounds nuw i8, ptr %.694.inner, i64 0, !dbg !992
-// CHECK:STDOUT:   %.loc14_17.2 = load i32, ptr @Outer.val.loc13_36.2, align 4, !dbg !995
-// CHECK:STDOUT:   %.loc14_29.2 = load i32, ptr getelementptr inbounds nuw (i8, ptr @Outer.val.loc13_36.2, i64 4), align 4, !dbg !996
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.e60.temp, ptr align 4 @Outer.val.ee8, i64 8, i1 false), !dbg !991
+// CHECK:STDOUT:   %.loc14_17.2 = load i32, ptr @Outer.val.ee8, align 4, !dbg !995
+// CHECK:STDOUT:   %.loc14_29.2 = load i32, ptr getelementptr inbounds nuw (i8, ptr @Outer.val.ee8, i64 4), align 4, !dbg !996
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc14_17.2, %.loc14_29.2, !dbg !995
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !997
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -3343,7 +3363,7 @@ fn Use() {
 // CHECK:STDOUT: source_filename = "let_class_template_value_with_parameter_field_default.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @D.val = internal constant { i32, i32 } { i32 4, i32 3 }
-// CHECK:STDOUT: @D.val.loc9_24.2 = internal constant { i32, i32 } { i32 4, i32 3 }
+// CHECK:STDOUT: @D.val.f3f7 = internal constant { i32, i32 } { i32 4, i32 3 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !1000 {
@@ -3358,14 +3378,18 @@ fn Use() {
 // CHECK:STDOUT:   %.7d3.temp = alloca { i32, i32 }, align 4, !dbg !1008
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7d3.temp), !dbg !1008
 // CHECK:STDOUT:   %.e11.a = getelementptr inbounds nuw i8, ptr %.7d3.temp, i64 0, !dbg !1008
-// CHECK:STDOUT:   %.b9b = load i32, ptr @D.val.loc9_24.2, align 4, !dbg !1011
-// CHECK:STDOUT:   %.eb5 = load i32, ptr getelementptr inbounds nuw (i8, ptr @D.val.loc9_24.2, i64 4), align 4, !dbg !1012
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7d3.temp, ptr align 4 @D.val.f3f7, i64 8, i1 false), !dbg !1008
+// CHECK:STDOUT:   %.b9b = load i32, ptr @D.val.f3f7, align 4, !dbg !1011
+// CHECK:STDOUT:   %.eb5 = load i32, ptr getelementptr inbounds nuw (i8, ptr @D.val.f3f7, i64 4), align 4, !dbg !1012
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.b9b, %.eb5, !dbg !1011
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !1013
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -3498,7 +3522,7 @@ fn Use() {
 // CHECK:STDOUT: source_filename = "constant_object.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Holder.val = internal constant { i32, {} } { i32 3, {} zeroinitializer }
-// CHECK:STDOUT: @Holder.val.0a7 = internal constant { i32, {} } { i32 3, {} zeroinitializer }
+// CHECK:STDOUT: @Holder.val.89e = internal constant { i32, {} } { i32 3, {} zeroinitializer }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.Item.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
@@ -3516,18 +3540,18 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.3c0ed58606004930:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !1064 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc17_29.1.item = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !1066
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.9186984770baa2eb(ptr %.loc17_29.1.item), !dbg !1066
-// CHECK:STDOUT:   %.loc17_29.4.n = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !1066
+// CHECK:STDOUT:   %.loc17_27.1.item = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !1066
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.9186984770baa2eb(ptr %.loc17_27.1.item), !dbg !1066
+// CHECK:STDOUT:   %.loc17_27.4.n = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !1066
 // CHECK:STDOUT:   ret void, !dbg !1066
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.e502e02168ac7e71:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !1068 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc17_29.1.item = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !1070
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.9186984770baa2eb(ptr %.loc17_29.1.item), !dbg !1070
-// CHECK:STDOUT:   %.loc17_29.4.n = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !1070
+// CHECK:STDOUT:   %.loc17_27.1.item = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !1070
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.9186984770baa2eb(ptr %.loc17_27.1.item), !dbg !1070
+// CHECK:STDOUT:   %.loc17_27.4.n = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !1070
 // CHECK:STDOUT:   ret void, !dbg !1070
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3539,12 +3563,13 @@ fn Use() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7b2.temp), !dbg !1073
 // CHECK:STDOUT:   %.705.n = getelementptr inbounds nuw i8, ptr %.7b2.temp, i64 0, !dbg !1073
 // CHECK:STDOUT:   %.aa5.item = getelementptr inbounds nuw i8, ptr %.7b2.temp, i64 4, !dbg !1073
-// CHECK:STDOUT:   call void @_CTake.Main(ptr @Holder.val.0a7), !dbg !1074
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.8b1bfc2afe82acbd(ptr @Holder.val), !dbg !1073
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7b2.temp, ptr align 4 @Holder.val.89e, i64 4, i1 false), !dbg !1073
+// CHECK:STDOUT:   call void @_CTake.Main(ptr @Holder.val.89e), !dbg !1074
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.8b1bfc2afe82acbd(ptr %.7b2.temp), !dbg !1073
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %h.var), !dbg !1075
 // CHECK:STDOUT:   %.32a.n = getelementptr inbounds nuw i8, ptr %h.var, i64 0, !dbg !1076
 // CHECK:STDOUT:   %.0c9.item = getelementptr inbounds nuw i8, ptr %h.var, i64 4, !dbg !1076
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %h.var, ptr align 4 @Holder.val.0a7, i64 4, i1 false), !dbg !1075
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %h.var, ptr align 4 @Holder.val.89e, i64 4, i1 false), !dbg !1075
 // CHECK:STDOUT:   call void @_CTakeVar.Main(ptr %h.var), !dbg !1077
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.8b1bfc2afe82acbd(ptr %h.var), !dbg !1075
 // CHECK:STDOUT:   ret void, !dbg !1078
@@ -3559,18 +3584,19 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.8b1bfc2afe82acbd(ptr %t) #0 !dbg !1086 {
 // CHECK:STDOUT:   call void @"_COp.e502e02168ac7e71:core.SubobjectDestroy.Core"(ptr %t), !dbg !1090
 // CHECK:STDOUT:   ret void, !dbg !1091
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.9186984770baa2eb, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.8b1bfc2afe82acbd, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

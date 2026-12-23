@@ -341,7 +341,9 @@ cc_library(
         ":file",
         ":typed_insts",
         "//common:check",
+        "//common:set",
         "//toolchain/base:kind_switch",
+        "@llvm-project//llvm:Support",
     ],
 )
 

@@ -231,19 +231,23 @@ fn F() {
 // CHECK:STDOUT: source_filename = "default_method.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc10_15.6 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.loc10_15.4 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.Main() #0 !dbg !35 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc10_15.2.temp = alloca {}, align 1, !dbg !36
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc10_15.2.temp), !dbg !36
-// CHECK:STDOUT:   call void @_CCallMethod.Main.f90b2188ce3c82eb(ptr @C.val.loc10_15.6), !dbg !40
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc10_15.2.temp, ptr align 1 @C.val.loc10_15.4, i64 0, i1 false), !dbg !36
+// CHECK:STDOUT:   call void @_CCallMethod.Main.f90b2188ce3c82eb(ptr @C.val.loc10_15.4), !dbg !40
 // CHECK:STDOUT:   ret void, !dbg !44
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCallMethod.Main.f90b2188ce3c82eb(ptr %t) #0 !dbg !45 {
@@ -304,7 +308,7 @@ fn F() {
 // CHECK:STDOUT: source_filename = "default_function_overridden.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc9_23.6 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.loc9_23.4 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CClone.C.Main(ptr %other) #0 !dbg !65 {
@@ -317,7 +321,8 @@ fn F() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc9_23.2.temp = alloca {}, align 1, !dbg !71
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc9_23.2.temp), !dbg !71
-// CHECK:STDOUT:   call void @_CClone.C.Main(ptr @C.val.loc9_23.6), !dbg !72
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc9_23.2.temp, ptr align 1 @C.val.loc9_23.4, i64 0, i1 false), !dbg !71
+// CHECK:STDOUT:   call void @_CClone.C.Main(ptr @C.val.loc9_23.4), !dbg !72
 // CHECK:STDOUT:   ret void, !dbg !73
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -330,6 +335,9 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCallFn.Main.486dbc08844ccfbe() #0 !dbg !77 {
@@ -375,7 +383,7 @@ fn F() {
 // CHECK:STDOUT: source_filename = "default_method_overridden.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc14_15.6 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.loc14_15.4 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCopy.C.Main(ptr %self) #0 !dbg !82 {
@@ -395,12 +403,16 @@ fn F() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc14_15.2.temp = alloca {}, align 1, !dbg !94
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc14_15.2.temp), !dbg !94
-// CHECK:STDOUT:   call void @_CCallMethod.Main.f90b2188ce3c82eb(ptr @C.val.loc14_15.6), !dbg !98
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc14_15.2.temp, ptr align 1 @C.val.loc14_15.4, i64 0, i1 false), !dbg !94
+// CHECK:STDOUT:   call void @_CCallMethod.Main.f90b2188ce3c82eb(ptr @C.val.loc14_15.4), !dbg !98
 // CHECK:STDOUT:   ret void, !dbg !99
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCallMethod.Main.f90b2188ce3c82eb(ptr %t) #0 !dbg !100 {
@@ -493,19 +505,23 @@ fn F() {
 // CHECK:STDOUT: source_filename = "final_method.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc10_15.6 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.loc10_15.4 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.Main() #0 !dbg !118 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc10_15.2.temp = alloca {}, align 1, !dbg !119
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc10_15.2.temp), !dbg !119
-// CHECK:STDOUT:   call void @_CCallMethod.Main.ad804beafd73097c(ptr @C.val.loc10_15.6), !dbg !123
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc10_15.2.temp, ptr align 1 @C.val.loc10_15.4, i64 0, i1 false), !dbg !119
+// CHECK:STDOUT:   call void @_CCallMethod.Main.ad804beafd73097c(ptr @C.val.loc10_15.4), !dbg !123
 // CHECK:STDOUT:   ret void, !dbg !124
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCallMethod.Main.ad804beafd73097c(ptr %t) #0 !dbg !125 {

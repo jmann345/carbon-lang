@@ -489,8 +489,10 @@ ClangResourceDirBuilder::ClangResourceDirBuilder(
   // `toolchain/install/bazel/install.BUILD`.
   copts.push_back("-DCOMPILER_RT_HAS_BFLOAT16");
   if (!(target_triple_.isOSDarwin() && target_triple_.isX86())) {
-    // On x86 macOS, the calls that Clang generates pass `_Float16` as an
-    // integer.
+    // On x86 macOS, the calls that Clang generates pass and return `_Float16`
+    // as an integer.
+    // TODO: The exception is the result of `__truncxfhf2`, which converts a
+    // `long double`. This conversion gives a wrong value there.
     copts.push_back("-DCOMPILER_RT_HAS_FLOAT16");
   }
   for (const std::string& include_path : include_paths_) {

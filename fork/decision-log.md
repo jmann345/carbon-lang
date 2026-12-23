@@ -807,3 +807,18 @@ deliberations are archived in git history at commit `cb7821735`.
     has the override, `fail_derive_base_without_override` has the class as it
     was, and `todo_fail_derive_final_from_abstract` lost its `todo_`.
 -   Prune when upstream diagnoses it: adopt its diagnostic and its splits.
+
+### F-055: A C++ class that a file does not declare is an incomplete class there (2026-12-23)
+
+-   Shipping default: a C++ class, union or enumeration that a file gets through
+    another library, and for which it has no C++ declaration, is an incomplete
+    class in that file, as `struct S;` makes one in C++. A pointer to it can be
+    passed along without its header. What needs the definition reports that the
+    type is incomplete, where it is needed.
+-   Before, the import of any entity that names such a type was an error
+    (`semantics TODO`, "use of imported C++ declaration with no corresponding
+    local import"), also if the file doesn't use the type.
+-   Clang's mangled name of the type identifies it, so it is one class with a
+    declaration that the file gets later.
+-   Prune when files share one C++ AST by default (`--share-cpp-ast`), or when
+    upstream specifies what a file sees of such a type.

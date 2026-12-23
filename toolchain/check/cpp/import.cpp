@@ -199,7 +199,7 @@ class CorrespondingDeclFinder {
   auto error() const -> llvm::StringRef { return error_; }
 
  private:
-  using DeclMap = llvm::SmallDenseMap<const clang::Decl*, clang::Decl*>;
+  using DeclMap = llvm::SmallDenseMap<clang::Decl*, clang::Decl*>;
 
   // Translates types and template arguments. Clang knows how to do that for all
   // of their kinds, but it adds the declarations that they name to the target
@@ -213,8 +213,15 @@ class CorrespondingDeclFinder {
                       const DeclMap& found)
         : ASTImporter(target, target.getSourceManager().getFileManager(),
                       source, source.getSourceManager().getFileManager(),
-                      /*MinimalImport=*/true),
-          found_(&found) {}
+                      /*MinimalImport=*/true) {
+      // Tell Clang about each redeclaration. If it had to ask `ImportImpl` for
+      // one, it would add the attributes of that one to the target.
+      for (auto [decl, target_decl] : found) {
+        for (auto* redecl : decl->redecls()) {
+          MapImported(redecl, target_decl);
+        }
+      }
+    }
 
     // Returns what corresponds to `node`, or a default value if a declaration
     // is missing for that.
@@ -236,17 +243,14 @@ class CorrespondingDeclFinder {
     auto missing() const -> llvm::ArrayRef<clang::Decl*> { return missing_; }
 
    protected:
+    // Clang calls this for a declaration that it wasn't told about.
     auto ImportImpl(clang::Decl* decl)
         -> llvm::Expected<clang::Decl*> override {
-      if (auto* found = found_->lookup(decl->getCanonicalDecl())) {
-        return MapImported(decl, found);
-      }
       missing_.push_back(decl->getCanonicalDecl());
       return llvm::make_error<clang::ASTImportError>();
     }
 
    private:
-    const DeclMap* found_;
     llvm::SmallVector<clang::Decl*> missing_;
   };
 

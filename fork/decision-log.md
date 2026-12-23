@@ -817,3 +817,21 @@ deliberations are archived in git history at commit `cb7821735`.
     output differs from upstream's where a type has padding at its end.
 -   Prune when upstream makes `sizeof` of an exported class agree with the
     distance between the elements of an array: adopt its layout.
+
+### F-051: A class that is not `abstract` implements every `abstract` function (2026-12-23)
+
+-   Shipping default: a class that is not `abstract`, a `base class` included,
+    is an error if it leaves an `abstract` function of its base without an
+    `override fn` (`BuildVtable` in `toolchain/check/class.cpp`). A C++ function
+    with `= 0` is an `abstract` one.
+-   `docs/design/classes.md`, "Virtual modifier keywords": "Only abstract
+    classes may have unimplemented abstract methods." The table below says that
+    such a function "may not be mentioned if `D` is not final", which can be
+    read as allowing it in a `base class`. The sentence decides, because an
+    object of a `base class` can be made.
+-   Upstream at `9a5a45307` has no such error. In its golden test
+    `interop/cpp/class/import/abstract.carbon`, the split
+    `derive_base_from_abstract` has a `base class` without the override. Here it
+    has the override, `fail_derive_base_without_override` has the class as it
+    was, and `todo_fail_derive_final_from_abstract` lost its `todo_`.
+-   Prune when upstream diagnoses it: adopt its diagnostic and its splits.

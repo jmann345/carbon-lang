@@ -50,6 +50,7 @@ def facts(hours_old: float = 1, branch: str = "dev/x") -> policy.Facts:
 
 
 SYNC = "dev/upstream-sync-428a0800c"
+GOLDEN = "toolchain/check/testdata/a.carbon"
 
 
 class RepoTest(unittest.TestCase):
@@ -405,6 +406,85 @@ class OneDiffTest(RepoTest):
                 self.assertFalse(ok)
                 self.assertTrue(message.startswith("BLOCKED (size)"), message)
 
+    def batch(self) -> tuple[str, str, str]:
+        """Return a batch of two merges above the size cap, and their heads."""
+        golden = "fn F() {}\n// CHECK:STDOUT: old\n"
+        one = self.commit(
+            {"src/one.cpp": lines(300), GOLDEN: golden}, parent=self.base
+        )
+        two = self.commit({"src/two.cpp": lines(300)}, parent=self.base)
+        return self.merge(self.merge(self.base, one), two), one, two
+
+    def check_batch(self) -> tuple[bool, str]:
+        return policy.check(
+            self.repo, self.base, "HEAD", facts(branch="dev/batch-1223a")
+        )
+
+    def assert_blocked(self, what: str) -> None:
+        ok, message = self.check_batch()
+        self.assertFalse(ok)
+        self.assertTrue(message.startswith("BLOCKED (batch): commit"), message)
+        self.assertIn(what, message)
+
+    def test_a_batch_has_no_size_cap(self) -> None:
+        head, one, two = self.batch()
+        ok, message = self.check_batch()
+        self.assertTrue(ok, message)
+        self.assertTrue(
+            message.startswith(
+                f"batch: OK (only merges, of {two[:9]}, {one[:9]})"
+            ),
+            message,
+        )
+        ok, message = self.check(head)
+        self.assertFalse(ok)
+        self.assertTrue(message.startswith("BLOCKED (size)"), message)
+
+    def test_a_batch_holds_only_merges(self) -> None:
+        batch, one, two = self.batch()
+        for path, content in (
+            ("src/one.cpp", lines(299)),
+            ("src/blob.bin", b"\0\1"),
+            (GOLDEN, "fn F() {}\n// CHECK:STDOUT: new\n"),
+        ):
+            with self.subTest(path=path):
+                self.commit({path: content}, parent=batch)
+                self.assert_blocked("is not a merge of one branch")
+        # A merge after such a commit does not hide it.
+        self.merge("HEAD", self.commit({"x": "x\n"}, parent=self.base))
+        self.assert_blocked("is not a merge of one branch")
+        # A merge of two branches at once.
+        self.git("checkout", "-q", "--detach", self.base)
+        self.git("merge", "-q", "-s", "ours", "--no-ff", "-m", "m", one, two)
+        self.assert_blocked("is not a merge of one branch")
+
+    def test_a_merge_of_a_batch_makes_no_change_of_its_own(self) -> None:
+        self.batch()
+        (self.repo / GOLDEN).write_text("// CHECK:STDOUT: new\n", "utf-8")
+        self.git("add", "-A")
+        self.git("commit", "-q", "--amend", "-m", "merge, and more")
+        self.assert_blocked("makes a change of its own")
+
+    def test_a_batch_solves_no_conflict(self) -> None:
+        old = "src/old.cpp"
+        edit = self.commit({old: lines(9)}, parent=self.base)
+        other = self.commit({old: lines(9, "other")}, parent=self.base)
+        self.git("checkout", "-q", "--detach", self.base)
+        self.git("rm", "-q", old)
+        self.git("commit", "-q", "-m", "delete")
+        delete = self.git("rev-parse", "HEAD")
+        for first, second in ((edit, other), (delete, edit), (edit, delete)):
+            for solution in (first, second):
+                with self.subTest(first=first, solution=solution):
+                    tree = f"{solution}^{{tree}}"
+                    merged = self.git(
+                        *("commit-tree", tree, "-m", "merge"),
+                        *("-p", first, "-p", second),
+                    )
+                    ok, message = policy.batch_rule(self.repo, first, merged)
+                    self.assertFalse(ok)
+                    self.assertIn("solves a conflict", message)
+
     def test_a_run_by_hand_takes_the_name_of_the_local_branch(self) -> None:
         big = self.commit({"src/new.cpp": lines(500)})
         # A detached HEAD and a commit have no branch name.
@@ -529,7 +609,7 @@ class AgeTest(unittest.TestCase):
 
     def test_the_age_cap_holds_for_an_upstream_sync(self) -> None:
         old = facts(hours_old=300, branch=SYNC)
-        self.assertTrue(old.sync)
+        self.assertEqual(old.branch, SYNC)
         self.assertFalse(policy.age_rule(old)[0])
 
     def test_timestamps(self) -> None:

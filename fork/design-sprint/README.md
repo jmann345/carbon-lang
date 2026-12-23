@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -->
 
 Status: **OPEN** — each paper below is an input to `fork/decision-log.md`;
-per `fork/process.md`, the user decides. This README digests the six
+`fork/process.md` says how a choice is made. This README digests the six
 papers, gives the dependency-sorted decision order, and records the
 cross-cutting risks found by a coherence audit across all six.
 

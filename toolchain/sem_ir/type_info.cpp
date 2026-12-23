@@ -65,7 +65,33 @@ auto ValueRepr::IsCopyOfObjectRepr(const File& file, TypeId orig_type_id) const
          type_id == file.types().GetObjectRepr(orig_type_id);
 }
 
+auto GetPassedElementType(const File& file, TypeId type_id) -> TypeId {
+  while (true) {
+    auto value_repr = ValueRepr::ForType(file, type_id);
+    if (value_repr.kind != ValueRepr::Copy ||
+        value_repr.aggregate_kind != ValueRepr::ValueAggregate) {
+      return type_id;
+    }
+    auto [aggregate_type_id, _] =
+        file.types().GetTransitiveUnqualifiedAdaptedType(type_id);
+    if (auto tuple_type = file.types().TryGetAs<TupleType>(aggregate_type_id)) {
+      auto elements = file.inst_blocks().Get(tuple_type->type_elements_id);
+      CARBON_CHECK(elements.size() == 1, "Tuple of {0} elements passed by copy",
+                   elements.size());
+      type_id = file.types().GetTypeIdForTypeInstId(elements.front());
+    } else {
+      auto struct_type = file.types().GetAs<StructType>(aggregate_type_id);
+      auto fields = file.struct_type_fields().Get(struct_type.fields_id);
+      CARBON_CHECK(fields.size() == 1, "Struct of {0} fields passed by copy",
+                   fields.size());
+      type_id =
+          file.types().GetTypeIdForTypeInstId(fields.front().type_inst_id);
+    }
+  }
+}
+
 auto InitRepr::ForType(const File& file, TypeId type_id) -> InitRepr {
+  type_id = GetPassedElementType(file, type_id);
   auto type_info = file.types().GetCompleteTypeInfo(type_id);
   if (type_info.abstract_class_id.has_value()) {
     CARBON_CHECK(type_info.value_repr.kind == ValueRepr::Pointer, "{0}",

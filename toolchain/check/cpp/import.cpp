@@ -2102,7 +2102,9 @@ static auto ImportFunction(Context& context, SemIR::LocId loc_id,
   int32_t virtual_index = -1;
   if (auto* method_decl =
           dyn_cast_if_present<clang::CXXMethodDecl>(function_info.decl)) {
-    if (method_decl->size_overridden_methods()) {
+    if (method_decl->isPureVirtual()) {
+      virtual_modifier = SemIR::Function::VirtualModifier::Abstract;
+    } else if (method_decl->size_overridden_methods()) {
       virtual_modifier = SemIR::Function::VirtualModifier::Override;
     } else if (method_decl->isVirtual()) {
       virtual_modifier = SemIR::Function::VirtualModifier::Virtual;

@@ -25,7 +25,7 @@ fn Get() -> ref array(i32, 4) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Ca.Main = global [4 x i32] zeroinitializer
 // CHECK:STDOUT: @array.loc3_1 = internal constant [4 x i32] [i32 0, i32 1, i32 2, i32 3]
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define ptr @_CGet.Main() #0 !dbg !28 {

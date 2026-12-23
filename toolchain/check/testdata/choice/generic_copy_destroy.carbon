@@ -401,11 +401,11 @@ fn F(o: Opt(C)) -> Opt(C) {
 // CHECK:STDOUT:   %local.patt.loc10_12.2: @Keep.%pattern_type (%pattern_type.b4cad3.1) = ref_binding_pattern local [symbolic = %local.patt.loc10_12.2 (constants.%local.patt.840b4a.1)]
 // CHECK:STDOUT:   %local.var_patt.loc10_3.2: @Keep.%pattern_type (%pattern_type.b4cad3.1) = var_pattern %local.patt.loc10_12.2 [symbolic = %local.var_patt.loc10_3.2 (constants.%local.var_patt.b14276.1)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %Opt.loc9_26.1, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.9e011f.1)]
-// CHECK:STDOUT:   %Copy.facet.loc10_23.3: %Copy.type = facet_value %Opt.loc9_26.1, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet.loc10_23.3 (constants.%Copy.facet.81546d.1)]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.loc10_23.3) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.7d7182.1)]
-// CHECK:STDOUT:   %.loc10_23.3: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet.loc10_23.3 [symbolic = %.loc10_23.3 (constants.%.11bd0d.1)]
-// CHECK:STDOUT:   %impl.elem0.loc10_23.2: @Keep.%.loc10_23.3 (%.11bd0d.1) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc10_23.2 (constants.%impl.elem0.d070e1.1)]
-// CHECK:STDOUT:   %specific_impl_fn.loc10_23.2: <specific function> = specific_impl_function %impl.elem0.loc10_23.2, @Copy.WithSelf.Op.1(%Copy.facet.loc10_23.3) [symbolic = %specific_impl_fn.loc10_23.2 (constants.%specific_impl_fn.be0559.1)]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %Opt.loc9_26.1, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet (constants.%Copy.facet.81546d.1)]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.7d7182.1)]
+// CHECK:STDOUT:   %.loc10_23: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet [symbolic = %.loc10_23 (constants.%.11bd0d.1)]
+// CHECK:STDOUT:   %impl.elem0.loc10_23.2: @Keep.%.loc10_23 (%.11bd0d.1) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc10_23.2 (constants.%impl.elem0.d070e1.1)]
+// CHECK:STDOUT:   %specific_impl_fn.loc10_23.2: <specific function> = specific_impl_function %impl.elem0.loc10_23.2, @Copy.WithSelf.Op.1(%Copy.facet) [symbolic = %specific_impl_fn.loc10_23.2 (constants.%specific_impl_fn.be0559.1)]
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %Opt.loc9_26.1, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.10a2ef.1)]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %Opt.loc9_26.1, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness.0358b2.1)]
 // CHECK:STDOUT:   %Destroy.facet.loc10_3.3: %Destroy.type = facet_value %Opt.loc9_26.1, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc10_3.3 (constants.%Destroy.facet.b16404.1)]
@@ -415,12 +415,8 @@ fn F(o: Opt(C)) -> Opt(C) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %local.var: ref @Keep.%Opt.loc9_26.1 (%Opt.d9a331.1) = var_storage %local.var_patt.loc10_3.1
 // CHECK:STDOUT:     %o.ref: @Keep.%Opt.loc9_26.1 (%Opt.d9a331.1) = name_ref o, %o
-// CHECK:STDOUT:     %impl.elem0.loc10_23.1: @Keep.%.loc10_23.3 (%.11bd0d.1) = impl_witness_access constants.%Copy.lookup_impl_witness.9e011f.1, element0 [symbolic = %impl.elem0.loc10_23.2 (constants.%impl.elem0.d070e1.1)]
+// CHECK:STDOUT:     %impl.elem0.loc10_23.1: @Keep.%.loc10_23 (%.11bd0d.1) = impl_witness_access constants.%Copy.lookup_impl_witness.9e011f.1, element0 [symbolic = %impl.elem0.loc10_23.2 (constants.%impl.elem0.d070e1.1)]
 // CHECK:STDOUT:     %bound_method.loc10_23.1: <bound method> = bound_method %o.ref, %impl.elem0.loc10_23.1
-// CHECK:STDOUT:     %Copy.facet.loc10_23.1: %Copy.type = facet_value constants.%Opt.d9a331.1, (constants.%Copy.lookup_impl_witness.9e011f.1) [symbolic = %Copy.facet.loc10_23.3 (constants.%Copy.facet.81546d.1)]
-// CHECK:STDOUT:     %.loc10_23.1: %Copy.type = converted constants.%Opt.d9a331.1, %Copy.facet.loc10_23.1 [symbolic = %Copy.facet.loc10_23.3 (constants.%Copy.facet.81546d.1)]
-// CHECK:STDOUT:     %Copy.facet.loc10_23.2: %Copy.type = facet_value constants.%Opt.d9a331.1, (constants.%Copy.lookup_impl_witness.9e011f.1) [symbolic = %Copy.facet.loc10_23.3 (constants.%Copy.facet.81546d.1)]
-// CHECK:STDOUT:     %.loc10_23.2: %Copy.type = converted constants.%Opt.d9a331.1, %Copy.facet.loc10_23.2 [symbolic = %Copy.facet.loc10_23.3 (constants.%Copy.facet.81546d.1)]
 // CHECK:STDOUT:     %specific_impl_fn.loc10_23.1: <specific function> = specific_impl_function %impl.elem0.loc10_23.1, @Copy.WithSelf.Op.1(constants.%Copy.facet.81546d.1) [symbolic = %specific_impl_fn.loc10_23.2 (constants.%specific_impl_fn.be0559.1)]
 // CHECK:STDOUT:     %bound_method.loc10_23.2: <bound method> = bound_method %o.ref, %specific_impl_fn.loc10_23.1
 // CHECK:STDOUT:     %.loc10_3.1: ref @Keep.%Opt.loc9_26.1 (%Opt.d9a331.1) = splice_block %local.var {}
@@ -437,17 +433,13 @@ fn F(o: Opt(C)) -> Opt(C) {
 // CHECK:STDOUT:       %local.var_patt.loc10_3.1: @Keep.%pattern_type (%pattern_type.b4cad3.1) = var_pattern %local.patt.loc10_12.1 [symbolic = %local.var_patt.loc10_3.2 (constants.%local.var_patt.b14276.1)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %local.ref: ref @Keep.%Opt.loc9_26.1 (%Opt.d9a331.1) = name_ref local, %local
-// CHECK:STDOUT:     %.loc11_10.1: @Keep.%Opt.loc9_26.1 (%Opt.d9a331.1) = acquire_value %local.ref
-// CHECK:STDOUT:     %impl.elem0.loc11: @Keep.%.loc10_23.3 (%.11bd0d.1) = impl_witness_access constants.%Copy.lookup_impl_witness.9e011f.1, element0 [symbolic = %impl.elem0.loc10_23.2 (constants.%impl.elem0.d070e1.1)]
-// CHECK:STDOUT:     %bound_method.loc11_10.1: <bound method> = bound_method %.loc11_10.1, %impl.elem0.loc11
-// CHECK:STDOUT:     %Copy.facet.loc11_10.1: %Copy.type = facet_value constants.%Opt.d9a331.1, (constants.%Copy.lookup_impl_witness.9e011f.1) [symbolic = %Copy.facet.loc10_23.3 (constants.%Copy.facet.81546d.1)]
-// CHECK:STDOUT:     %.loc11_10.2: %Copy.type = converted constants.%Opt.d9a331.1, %Copy.facet.loc11_10.1 [symbolic = %Copy.facet.loc10_23.3 (constants.%Copy.facet.81546d.1)]
-// CHECK:STDOUT:     %Copy.facet.loc11_10.2: %Copy.type = facet_value constants.%Opt.d9a331.1, (constants.%Copy.lookup_impl_witness.9e011f.1) [symbolic = %Copy.facet.loc10_23.3 (constants.%Copy.facet.81546d.1)]
-// CHECK:STDOUT:     %.loc11_10.3: %Copy.type = converted constants.%Opt.d9a331.1, %Copy.facet.loc11_10.2 [symbolic = %Copy.facet.loc10_23.3 (constants.%Copy.facet.81546d.1)]
+// CHECK:STDOUT:     %.loc11: @Keep.%Opt.loc9_26.1 (%Opt.d9a331.1) = acquire_value %local.ref
+// CHECK:STDOUT:     %impl.elem0.loc11: @Keep.%.loc10_23 (%.11bd0d.1) = impl_witness_access constants.%Copy.lookup_impl_witness.9e011f.1, element0 [symbolic = %impl.elem0.loc10_23.2 (constants.%impl.elem0.d070e1.1)]
+// CHECK:STDOUT:     %bound_method.loc11_10.1: <bound method> = bound_method %.loc11, %impl.elem0.loc11
 // CHECK:STDOUT:     %specific_impl_fn.loc11: <specific function> = specific_impl_function %impl.elem0.loc11, @Copy.WithSelf.Op.1(constants.%Copy.facet.81546d.1) [symbolic = %specific_impl_fn.loc10_23.2 (constants.%specific_impl_fn.be0559.1)]
-// CHECK:STDOUT:     %bound_method.loc11_10.2: <bound method> = bound_method %.loc11_10.1, %specific_impl_fn.loc11
+// CHECK:STDOUT:     %bound_method.loc11_10.2: <bound method> = bound_method %.loc11, %specific_impl_fn.loc11
 // CHECK:STDOUT:     %.loc9_37.1: ref @Keep.%Opt.loc9_26.1 (%Opt.d9a331.1) = splice_block %return.param {}
-// CHECK:STDOUT:     %Copy.WithSelf.Op.call.loc11: init @Keep.%Opt.loc9_26.1 (%Opt.d9a331.1) to %.loc9_37.1 = call %bound_method.loc11_10.2(%.loc11_10.1)
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call.loc11: init @Keep.%Opt.loc9_26.1 (%Opt.d9a331.1) to %.loc9_37.1 = call %bound_method.loc11_10.2(%.loc11)
 // CHECK:STDOUT:     %Destroy.facet.loc10_3.1: %Destroy.type = facet_value constants.%Opt.d9a331.1, (constants.%DestroyImpl.lookup_impl_witness.10a2ef.1, constants.%SubobjectDestroy.lookup_impl_witness.0358b2.1) [symbolic = %Destroy.facet.loc10_3.3 (constants.%Destroy.facet.b16404.1)]
 // CHECK:STDOUT:     %.loc10_3.2: %Destroy.type = converted constants.%Opt.d9a331.1, %Destroy.facet.loc10_3.1 [symbolic = %Destroy.facet.loc10_3.3 (constants.%Destroy.facet.b16404.1)]
 // CHECK:STDOUT:     %Destroy.facet.loc10_3.2: %Destroy.type = facet_value constants.%Opt.d9a331.1, (constants.%DestroyImpl.lookup_impl_witness.10a2ef.1, constants.%SubobjectDestroy.lookup_impl_witness.0358b2.1) [symbolic = %Destroy.facet.loc10_3.3 (constants.%Destroy.facet.b16404.1)]
@@ -682,9 +674,9 @@ fn F(o: Opt(C)) -> Opt(C) {
 // CHECK:STDOUT:   %local.patt.loc10_12.2 => constants.%local.patt.840b4a.2
 // CHECK:STDOUT:   %local.var_patt.loc10_3.2 => constants.%local.var_patt.b14276.2
 // CHECK:STDOUT:   %Copy.lookup_impl_witness => constants.%Copy.lookup_impl_witness.9e011f.2
-// CHECK:STDOUT:   %Copy.facet.loc10_23.3 => constants.%Copy.facet.81546d.2
+// CHECK:STDOUT:   %Copy.facet => constants.%Copy.facet.81546d.2
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type => constants.%Copy.WithSelf.Op.type.7d7182.2
-// CHECK:STDOUT:   %.loc10_23.3 => constants.%.11bd0d.2
+// CHECK:STDOUT:   %.loc10_23 => constants.%.11bd0d.2
 // CHECK:STDOUT:   %impl.elem0.loc10_23.2 => constants.%impl.elem0.d070e1.2
 // CHECK:STDOUT:   %specific_impl_fn.loc10_23.2 => constants.%specific_impl_fn.be0559.2
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness => constants.%DestroyImpl.lookup_impl_witness.10a2ef.2
@@ -725,9 +717,9 @@ fn F(o: Opt(C)) -> Opt(C) {
 // CHECK:STDOUT:   %local.patt.loc10_12.2 => constants.%local.patt.254
 // CHECK:STDOUT:   %local.var_patt.loc10_3.2 => constants.%local.var_patt.fc6
 // CHECK:STDOUT:   %Copy.lookup_impl_witness => constants.%custom_witness.bab
-// CHECK:STDOUT:   %Copy.facet.loc10_23.3 => constants.%Copy.facet.c9e
+// CHECK:STDOUT:   %Copy.facet => constants.%Copy.facet.c9e
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type => constants.%Copy.WithSelf.Op.type.4f5
-// CHECK:STDOUT:   %.loc10_23.3 => constants.%.419
+// CHECK:STDOUT:   %.loc10_23 => constants.%.419
 // CHECK:STDOUT:   %impl.elem0.loc10_23.2 => constants.%Copy.WithSelf.Op.416
 // CHECK:STDOUT:   %specific_impl_fn.loc10_23.2 => constants.%Copy.WithSelf.Op.416
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness => constants.%DestroyImpl.impl_witness.290

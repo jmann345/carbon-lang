@@ -39,6 +39,12 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # branch has a name that starts with `dev/upstream-sync-`. Any other pull
 # request over the cap is split.
 #
+# Another rule replaces it for a batch: a branch with a name that starts with
+# `dev/batch-`, which merges several pull requests so that they land with one
+# run. Each had its own review and its own run of this check. The batch has no
+# review, so it must hold nothing else: each of its commits is a merge without a
+# conflict, with the tree that git makes of its two sides.
+#
 # The age cap is checked when the step names the pull request
 # (`GITHUB_REPOSITORY`, `PR_NUMBER`), which is then read with `gh api`: the run
 # starts at most 168 hours after the pull request was created. More commits
@@ -70,6 +76,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #     whether the scoreboard's `generated` time is true;
 #   - whether a branch that is named like an upstream sync is one, which the
 #     review has to catch;
+#   - whether what a batch merges was reviewed: the message names the heads that
+#     it merges, and its description lists their records;
 #   - an edit of this step in the workflow file, which the oracle guard's
 #     trailer and the review have to catch;
 #   - whether a file named `*_test.*` is a test, and generated files that are
@@ -102,6 +110,7 @@ from typing import Any
 SOURCE_LINE_CAP = 400
 TEST_LINE_CAP = 1200
 SYNC_PREFIX = "dev/upstream-sync-"
+BATCH_PREFIX = "dev/batch-"
 SCOREBOARD = "fork/conformance/out/scoreboard.json"
 UNCOUNTED_FILES = frozenset({"MODULE.bazel.lock", SCOREBOARD})
 RECORDS = frozenset(
@@ -129,8 +138,8 @@ class Facts:
 
     now: datetime
     created_at: datetime
-    # Whether the head branch has the name of an upstream sync.
-    sync: bool
+    # The name of the head branch.
+    branch: str
 
 
 class FactsError(Exception):
@@ -294,9 +303,47 @@ def size_rule(
         "that have landed leave this count. If the pull request grew because "
         "a review finding or a newly found problem needed a fix, that fix is "
         "the part to cut out. The cap does not apply to an upstream sync, "
-        f"whose branch name starts with `{SYNC_PREFIX}`; there is no other "
+        f"whose branch name starts with `{SYNC_PREFIX}`, and to a batch of "
+        f"reviewed pull requests, `{BATCH_PREFIX}`; there is no other "
         "exception.",
     )
+
+
+def batch_rule(repo: Path, base: str, head: str) -> tuple[bool, str]:
+    """Return `(ok, message)` for a batch of pull requests.
+
+    Each commit of the batch branch itself is a merge of one other branch, has
+    no conflict, and has the tree that git makes of its two sides.
+    """
+    listed = git(repo, ["rev-list", "--first-parent", f"{base}..{head}"])
+    if listed.returncode != 0:
+        return False, f"BLOCKED (batch): {git_failure(listed)}"
+    merged: list[str] = []
+    for commit in listed.stdout.split():
+        found = git(repo, ["rev-parse", f"{commit}^{{tree}}", f"{commit}^@"])
+        tree, *parents = found.stdout.split()
+        what = "is not a merge of one branch"
+        if len(parents) == 2:
+            made = git(repo, ["merge-tree", "--write-tree", *parents])
+            # Exit status 1 says that there is a conflict.
+            if made.returncode not in (0, 1):
+                return False, f"BLOCKED (batch): {git_failure(made)}"
+            if made.returncode == 0 and made.stdout.split() == [tree]:
+                merged.append(parents[1][:9])
+                continue
+            what = "solves a conflict or makes a change of its own"
+        return (
+            False,
+            f"BLOCKED (batch): commit {commit[:9]} {what}.\n"
+            "What to do next: make the change in one of the pull requests, "
+            "also when it is golden output that differs because of another "
+            "one: merge that branch there and regenerate it. Then merge the "
+            "branches of the pull requests, and not this batch, into a new "
+            f"`{BATCH_PREFIX}<name>` branch from trunk with "
+            "`git merge --no-ff`. A batch needs no review, so it holds nothing "
+            "but merges.",
+        )
+    return True, f"batch: OK (only merges, of {', '.join(merged)})"
 
 
 def parse_time(text: Any) -> datetime:
@@ -379,13 +426,13 @@ def refresh_rule(
 def facts_from(pull: Any, now: datetime) -> Facts:
     """Return the facts in the GitHub API's answer for a pull request."""
     try:
-        return Facts(
-            now=now,
-            created_at=parse_time(pull["created_at"]),
-            sync=pull["head"]["ref"].startswith(SYNC_PREFIX),
-        )
-    except (AttributeError, KeyError, TypeError) as error:
+        branch = pull["head"]["ref"]
+        created_at = parse_time(pull["created_at"])
+    except (KeyError, TypeError) as error:
         raise FactsError(f"malformed facts: {error!r}") from error
+    if not isinstance(branch, str):
+        raise FactsError(f"not a branch name: {branch!r}")
+    return Facts(now=now, created_at=created_at, branch=branch)
 
 
 def gh_api(path: str) -> Any:
@@ -428,12 +475,13 @@ def check(
         )
     lines, binary = diff
     if facts is None:
-        named = git(repo, ["rev-parse", "--abbrev-ref", head])
-        sync = named.stdout.startswith(SYNC_PREFIX)
+        branch = git(repo, ["rev-parse", "--abbrev-ref", head]).stdout
     else:
-        sync = facts.sync
+        branch = facts.branch
     results = [
-        size_rule(lines, binary, sync),
+        batch_rule(repo, base, head)
+        if branch.startswith(BATCH_PREFIX)
+        else size_rule(lines, binary, branch.startswith(SYNC_PREFIX)),
         refresh_rule(repo, base, head, list(lines)),
     ]
     if facts is not None:

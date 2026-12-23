@@ -18,7 +18,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #                          as many passes as it takes to settle
 #   carbon ARG...          run `carbon ARG...`, for example `carbon compile`
 #   conformance [ARG...]   run fork/conformance/runner.py with that `carbon`
-#                          (the gate adds --extra-compile-arg=--verify-llvm-ir)
+#                          (the gate adds --extra-compile-arg=--verify-llvm-ir,
+#                          and runs it again with --optimize=none and speed)
 #
 # DIR is the checkout to build, by default the one that holds this file. With
 # `--pr` the kit is the one that the gate packed for the head of that pull

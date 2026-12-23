@@ -911,8 +911,13 @@ static auto HandleVirtualCall(FunctionContext& context,
                               const SemIR::Function& function,
                               const FunctionInfo& function_info)
     -> llvm::CallInst* {
-  CARBON_CHECK(!args.empty(),
-               "Virtual functions must have at least one parameter");
+  // The object is the first parameter. The return slot, if there is one, is
+  // passed before it.
+  const auto* self_index =
+      llvm::find(function_info.lowered_param_indices, SemIR::CallParamIndex(0));
+  CARBON_CHECK(self_index != function_info.lowered_param_indices.end(),
+               "Virtual functions must have a `self` parameter");
+  auto* self = args[self_index - function_info.lowered_param_indices.begin()];
   auto* ptr_type =
       llvm::PointerType::get(context.llvm_context(), /*AddressSpace=*/0);
   // The vtable pointer is always at the start of the object in the Carbon
@@ -921,7 +926,7 @@ static auto HandleVirtualCall(FunctionContext& context,
   // TODO: Handle the case in C++ interop where the vtable pointer isn't at
   // the start of the object.
   // TODO: Use `context.LoadObject`.
-  auto* vtable = context.builder().CreateLoad(ptr_type, args.front(), "vtable");
+  auto* vtable = context.builder().CreateLoad(ptr_type, self, "vtable");
   auto* i32_type = llvm::IntegerType::getInt32Ty(context.llvm_context());
   auto* pointer_type =
       llvm::PointerType::get(context.llvm_context(), /* address space */ 0);
@@ -952,7 +957,15 @@ static auto HandleVirtualCall(FunctionContext& context,
          llvm::ConstantInt::get(
              i32_type, static_cast<uint64_t>(function.virtual_index) * 4)});
   }
-  return context.builder().CreateCall(function_info.type, virtual_fn, args);
+  auto* call =
+      context.builder().CreateCall(function_info.type, virtual_fn, args);
+  // The calling convention of the return slot depends on this attribute, which
+  // LLVM finds by itself only in a direct call.
+  if (auto* sret_type = function_info.llvm_function->getParamStructRetType(0)) {
+    call->addParamAttr(0, llvm::Attribute::getWithStructRetType(
+                              context.llvm_context(), sret_type));
+  }
+  return call;
 }
 
 // Returns the function that a call to `callee_id` calls in the specific being

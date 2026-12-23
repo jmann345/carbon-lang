@@ -41,6 +41,7 @@
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/constant.h"
 #include "toolchain/sem_ir/declared_facet_type.h"
+#include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/id_kind.h"
@@ -397,7 +398,6 @@ static auto ConstantKindAllowsPhase(SemIR::InstConstantKind constant_kind,
       return phase > Phase::Concrete;
     case SemIR::InstConstantKind::TemplateOnly:
       return phase >= Phase::TemplateSymbolic;
-    case SemIR::InstConstantKind::MultiInstAction:
     case SemIR::InstConstantKind::InstAction:
       return phase >= Phase::TemplateSymbolic && phase != Phase::Runtime;
     case SemIR::InstConstantKind::Always:
@@ -639,6 +639,19 @@ static auto GetConstantValue(EvalContext& /*eval_context*/,
   return SemIR::DeclInstBlockId::None;
 }
 
+// Returns whether the given instruction makes an object in storage that it is
+// given.
+static auto InitializesStorage(EvalContext& eval_context,
+                               SemIR::InstId source_inst_id) -> bool {
+  return SemIR::IsInitializerCategory(SemIR::GetExprCategory(
+             eval_context.source_ir(), source_inst_id, &eval_context.local_ir(),
+             eval_context.local_specific_id())) &&
+         SemIR::FindStorageArgForInitializerInSpecific(
+             eval_context.source_ir(), source_inst_id, eval_context.local_ir(),
+             eval_context.local_specific_id())
+             .second.has_value();
+}
+
 // Find the instruction that the given instruction instantiates to, and return
 // that.
 static auto GetConstantValue(EvalContext& eval_context,
@@ -662,20 +675,30 @@ static auto GetConstantValue(EvalContext& eval_context,
     // the field `var k: i32 = N + 1;`, or a tuple or struct literal that holds
     // one, takes the defaults of the class's specific, as it does without a
     // template. The action refers to the literal's elements in the specific
-    // (`AddSpecificInst`).
+    // (`AddSpecificInst`). An instruction that makes an object, such as
+    // `{.a = N} as C`, is its own operand too: the object is destroyed or
+    // becomes a variable, and its constant value does neither.
     *phase = LatestPhase(*phase, inner_phase);
     if (eval_context.source_insts()
             .IsOneOf<SemIR::StructLiteral, SemIR::TupleLiteral>(
-                source_inst_id)) {
+                source_inst_id) ||
+        InitializesStorage(eval_context, source_inst_id)) {
       return ImportOrPassThrough(eval_context, source_inst_id);
     }
     return const_inst_id;
   }
 
   // If this instruction is splicing in an action result, that action result is
-  // our operand.
+  // our operand. The splice can be in a block that also has the storage that
+  // the result initializes (`PlacePendingStorage`).
+  auto source_splice_id = SemIR::InstId(source_inst_id);
+  while (auto splice_block =
+             eval_context.source_insts().TryGetAs<SemIR::SpliceBlock>(
+                 source_splice_id)) {
+    source_splice_id = splice_block->result_id;
+  }
   if (auto splice = eval_context.source_insts().TryGetAs<SemIR::SpliceInst>(
-          source_inst_id)) {
+          source_splice_id)) {
     if (auto local_spliced_inst_id =
             GetConstantValue(eval_context, splice->inst_id, phase);
         local_spliced_inst_id.has_value()) {
@@ -1494,23 +1517,6 @@ static auto PerformIntConvert(Context& context, SemIR::InstId arg_id,
                        std::move(arg_val));
 }
 
-auto IntIsNegativeInUnsignedType(const llvm::APInt& value, bool is_signed)
-    -> bool {
-  return !is_signed && value.isNegative();
-}
-
-auto IntExceedsIntTypeWidth(const llvm::APInt& value, bool is_signed,
-                            uint64_t width) -> bool {
-  unsigned non_sign_bits = value.getSignificantBits() - 1;
-  return non_sign_bits + (is_signed ? 1 : 0) > width;
-}
-
-auto IntFitsInIntType(const llvm::APInt& value, bool is_signed, uint64_t width)
-    -> bool {
-  return !IntIsNegativeInUnsignedType(value, is_signed) &&
-         !IntExceedsIntTypeWidth(value, is_signed, width);
-}
-
 // Performs a conversion between integer types, diagnosing if the value doesn't
 // fit in the destination type.
 static auto PerformCheckedIntConvert(Context& context, SemIR::LocId loc_id,
@@ -1529,7 +1535,7 @@ static auto PerformCheckedIntConvert(Context& context, SemIR::LocId loc_id,
                    ? context.ints().Get(bit_width_id).getZExtValue()
                    : arg_val.getBitWidth();
 
-  if (IntIsNegativeInUnsignedType(arg_val, is_signed)) {
+  if (!is_signed && arg_val.isNegative()) {
     CARBON_DIAGNOSTIC(
         NegativeIntInUnsignedType, Error,
         "negative integer value {0} converted to unsigned type {1}", TypedInt,
@@ -1539,7 +1545,8 @@ static auto PerformCheckedIntConvert(Context& context, SemIR::LocId loc_id,
                            dest_type_id);
   }
 
-  if (IntExceedsIntTypeWidth(arg_val, is_signed, width)) {
+  unsigned arg_non_sign_bits = arg_val.getSignificantBits() - 1;
+  if (arg_non_sign_bits + is_signed > width) {
     CARBON_DIAGNOSTIC(IntTooLargeForType, Error,
                       "integer value {0} too large for type {1}", TypedInt,
                       SemIR::TypeId);
@@ -3560,7 +3567,9 @@ static auto TryEvalTypedInst(EvalContext& eval_context,
       CheckedSaveAndRestore eval_identified(
           eval_context.context().eval_impl_lookup_to_identified_witness(), 0);
       auto result_inst_id = PerformDelayedAction(
-          eval_context.context(), eval_context.local_specific_id(),
+          eval_context.context(),
+          {.specific_id = eval_context.local_specific_id(),
+           .pack_index = eval_context.pack_index()},
           source_inst_id, SemIR::LocId(source_inst_id), inst.As<InstT>());
       if (result_inst_id.has_value()) {
         // The result is an instruction.
@@ -3569,40 +3578,6 @@ static auto TryEvalTypedInst(EvalContext& eval_context,
             eval_context.context(),
             SemIR::InstValue{.type_id = SemIR::InstType::TypeId,
                              .inst_id = result_inst_id},
-            Phase::Concrete);
-      }
-      // Couldn't perform the action because it's still dependent.
-      return MakeConstantResult(eval_context.context(), inst,
-                                Phase::TemplateSymbolic);
-    } else if constexpr (ConstantKind ==
-                         SemIR::InstConstantKind::MultiInstAction) {
-      // Even if we're resolving an `identified` specific, we don't want
-      // template evaluation to see that we're identifying. The `identified`
-      // state only applies to existing instructions, not the creation of new
-      // ones instantiating a template.
-      CheckedSaveAndRestore eval_identified(
-          eval_context.context().eval_impl_lookup_to_identified_witness(), 0);
-      auto result_inst_ids = PerformDelayedAction(
-          eval_context.context(), eval_context.local_specific_id(),
-          source_inst_id, SemIR::LocId(source_inst_id), inst.As<InstT>());
-      if (!result_inst_ids.empty()) {
-        static_assert(!SemIR::InstValue::Kind.implied_period_self());
-        // The result is a tuple of instruction values.
-        for (auto& result_inst_id : result_inst_ids) {
-          result_inst_id =
-              eval_context.local_constant_values().GetInstId(MakeConstantResult(
-                  eval_context.context(),
-                  SemIR::InstValue{.type_id = SemIR::InstType::TypeId,
-                                   .inst_id = result_inst_id},
-                  Phase::Concrete));
-        }
-        static_assert(!SemIR::TupleValue::Kind.implied_period_self());
-        return MakeConstantResult(
-            eval_context.context(),
-            SemIR::TupleValue{
-                .type_id = inst.type_id(),
-                .elements_id = eval_context.local_inst_blocks().AddCanonical(
-                    result_inst_ids)},
             Phase::Concrete);
       }
       // Couldn't perform the action because it's still dependent.
@@ -4055,6 +4030,9 @@ static auto FindAccessContext(Context& context, const SemIR::Generic& generic)
 // and their temporaries, and uses `None` so that their cleanups are discarded
 // rather than tracked.
 //
+// The scope also tells overload resolution that the results are kept
+// (`ProbeOverloadCandidateInScratchScope`).
+//
 // While a file's imports are processed, no scope is open yet. A specific formed
 // then has no enclosing cleanup scope to be isolated from, and pushing a scope
 // would give the package scope a later index, so none is pushed. This relies on
@@ -4418,6 +4396,10 @@ static auto HandleExecResult(FunctionExecContext& eval_context,
     return local_const_id;
   }
   if (!local_const_id.has_value() || !local_const_id.is_constant()) {
+    // The function can't be evaluated here, which is an error in it and not in
+    // the value of its arguments, so diagnose it even if the call is only
+    // tried.
+    Diagnostics::UntrapScope untrap(&eval_context.emitter());
     DiagnoseNonConstantValue(eval_context.context(),
                              eval_context.GetDiagnosticLoc(source_inst_id));
     return SemIR::ErrorInst::ConstantId;

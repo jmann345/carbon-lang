@@ -6,6 +6,7 @@
 #define CARBON_TOOLCHAIN_DIAGNOSTICS_EMITTER_H_
 
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <type_traits>
@@ -52,6 +53,9 @@ template <typename StorageTypeT>
 struct TypeInfo {
   using StorageType = StorageTypeT;
 };
+
+template <typename LocT>
+class TrapScope;
 
 // Manages the creation of reports, the testing if diagnostics are enabled, and
 // the collection of reports.
@@ -190,11 +194,24 @@ class Emitter {
   // This is called automatically before a `ContextScope` is entered or left,
   // so that a pending diagnostic gets the labels of the scopes that were active
   // when it was produced. Destruction does not flush; see the `Flush` test.
+  //
+  // The external source produces each diagnostic once, so a `TrapScope` doesn't
+  // trap them.
   auto Flush() -> void {
+    auto* trap = std::exchange(trap_, nullptr);
     for (auto& flush_fn : flush_fns_) {
       flush_fn();
     }
+    trap_ = trap;
   }
+
+  // Returns whether diagnostics are trapped by a `TrapScope`. Then what the
+  // current work does is discarded, so it must not change anything that was
+  // there before.
+  auto is_trapped() const -> bool { return trap_ && trap_->is_current_(); }
+
+  // Returns the number of errors that were emitted and not trapped.
+  auto num_errors() const -> int { return num_errors_; }
 
  protected:
   // Callback type used to report the path a location was reached by from
@@ -221,8 +238,16 @@ class Emitter {
 
   template <typename OtherLocT, typename ContextFn>
   friend class ContextScope;
+  template <typename OtherLocT>
+  friend class TrapScope;
+  template <typename OtherLocT>
+  friend class UntrapScope;
 
   Consumer* consumer_;
+  // The innermost `TrapScope`, or null if there is none or an `UntrapScope` is
+  // inside it.
+  TrapScope<LocT>* trap_ = nullptr;
+  int num_errors_ = 0;
   llvm::SmallVector<std::function<auto()->void>, 1> flush_fns_;
   llvm::SmallVector<llvm::function_ref<auto(Builder& builder)->void>>
       context_fns_;
@@ -289,6 +314,61 @@ template <typename LocT, typename ContextFn>
 ContextScope(Emitter<LocT>* emitter, ContextFn context)
     -> ContextScope<LocT, ContextFn>;
 
+// An RAII object for an operation that is only tried and has no other way to
+// say that it failed. It keeps the diagnostics of the operation from the
+// emitter's consumer and records the first error. The caller discards what was
+// done.
+//
+// The operation can start work that is kept, such as the body of a function
+// that it is the first to need. An error there must reach the user, because
+// nothing reports it again. So diagnostics are trapped only while `is_current`
+// returns that the current work is the operation's own.
+template <typename LocT>
+class TrapScope {
+ public:
+  explicit TrapScope(Emitter<LocT>* emitter,
+                     std::function<auto()->bool> is_current)
+      : emitter_(emitter),
+        is_current_(std::move(is_current)),
+        outer_(std::exchange(emitter->trap_, this)) {}
+  TrapScope(const TrapScope&) = delete;
+  auto operator=(const TrapScope&) -> TrapScope& = delete;
+  ~TrapScope() { emitter_->trap_ = outer_; }
+
+  // The first error that was trapped, if there was one.
+  auto error() const -> const std::optional<Message>& { return error_; }
+
+ private:
+  friend class Emitter<LocT>;
+
+  Emitter<LocT>* emitter_;
+  std::function<auto()->bool> is_current_;
+  TrapScope* outer_;
+  std::optional<Message> error_;
+};
+
+template <typename LocT, typename IsCurrentFn>
+TrapScope(Emitter<LocT>* emitter, IsCurrentFn is_current) -> TrapScope<LocT>;
+
+// An RAII object for a part of the operation in a `TrapScope` whose errors must
+// reach the user.
+template <typename LocT>
+class UntrapScope {
+ public:
+  explicit UntrapScope(Emitter<LocT>* emitter)
+      : emitter_(emitter), outer_(std::exchange(emitter->trap_, nullptr)) {}
+  UntrapScope(const UntrapScope&) = delete;
+  auto operator=(const UntrapScope&) -> UntrapScope& = delete;
+  ~UntrapScope() { emitter_->trap_ = outer_; }
+
+ private:
+  Emitter<LocT>* emitter_;
+  TrapScope<LocT>* outer_;
+};
+
+template <typename LocT>
+UntrapScope(Emitter<LocT>* emitter) -> UntrapScope<LocT>;
+
 // ============================================================================
 // Only internal implementation details below this point.
 // ============================================================================
@@ -340,6 +420,15 @@ auto Emitter<LocT>::Builder::Emit() & -> void {
   }
   CARBON_CHECK(message_,
                "A builder has its message from the moment it exists.");
+  if (emitter_->is_trapped()) {
+    if (level_ == Level::Error && !emitter_->trap_->error_) {
+      emitter_->trap_->error_ = *std::move(message_);
+    }
+    return;
+  }
+  if (level_ == Level::Error) {
+    ++emitter_->num_errors_;
+  }
   emitter_->consumer_->HandleDiagnostic(
       Diagnostic{.level = level_,
                  .is_on_scope = is_on_scope_,

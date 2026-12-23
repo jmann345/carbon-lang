@@ -144,7 +144,7 @@ fn G() {
   //@dump-sem-ir-end
 }
 
-// --- fail_todo_return_in_place_tuple.carbon
+// --- return_in_place_tuple.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -155,15 +155,9 @@ eval fn F() -> (i32, i32, i32) { return (1, 2, 3); }
 eval fn G(v: (i32, i32, i32)) -> i32 { return v.1; }
 
 fn H() {
-  // TODO: The call to the function is a constant, but the `temporary` instruction wrapping it is not.
+  // The call is a constant, and so are the elements of the temporary that holds
+  // its result.
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ fail_todo_return_in_place_tuple.carbon:[[@LINE+7]]:28
-  // CHECK:STDERR: ->     │   var unused a: array(i32, G(F())) = (1, 2);
-  // CHECK:STDERR:        ·                            ━━━┳━━
-  // CHECK:STDERR:        ·                               ┗━━┫ error: array bound is not a constant
-  // CHECK:STDERR:        ·                                  ┃        [InvalidArrayExpr]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   var unused a: array(i32, G(F())) = (1, 2);
   //@dump-sem-ir-end
 }
@@ -230,9 +224,8 @@ fn H() -> i32 {
 // CHECK:STDOUT:   %v.patt.6d8: %pattern_type.c72 = ref_binding_pattern v [template]
 // CHECK:STDOUT:   %v.var_patt.e1f: %pattern_type.c72 = var_pattern %v.patt.6d8 [template]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
-// CHECK:STDOUT:   %tuple.type.f7a: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.9e9: %F.call = splice_inst @UseFGenerically.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.970: %empty_tuple.type = splice_inst @UseFGenerically.%.loc11_3.7 [template]
+// CHECK:STDOUT:   %.708: %F.call = splice_inst @UseFGenerically.%.loc11_3.5 [template]
+// CHECK:STDOUT:   %.ce0: %empty_tuple.type = splice_inst @UseFGenerically.%.loc11_3.7 [template]
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
@@ -250,7 +243,6 @@ fn H() -> i32 {
 // CHECK:STDOUT:       %.b84: init %C to %.ddc4c9.2 = class_init () [concrete = %C.val]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple.242: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.1) [concrete]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
@@ -304,11 +296,10 @@ fn H() -> i32 {
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %F.call.loc11_20.2 [template = %pattern_type (constants.%pattern_type.c72)]
 // CHECK:STDOUT:   %v.patt.loc11_15.2: @UseFGenerically.%pattern_type (%pattern_type.c72) = ref_binding_pattern v [template = %v.patt.loc11_15.2 (constants.%v.patt.6d8)]
 // CHECK:STDOUT:   %v.var_patt.loc11_3.2: @UseFGenerically.%pattern_type (%pattern_type.c72) = var_pattern %v.patt.loc11_15.2 [template = %v.var_patt.loc11_3.2 (constants.%v.var_patt.e1f)]
-// CHECK:STDOUT:   %.loc11_3.5: %tuple.type.f7a = initialize_action %.loc11_25, %F.call.loc11_20.2, %v.var, none, false [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc11_3.5, element0 [template]
-// CHECK:STDOUT:   %.loc11_3.6: @UseFGenerically.%F.call.loc11_20.2 (%F.call) = splice_inst %tuple.elem0 [template = %.loc11_3.6 (constants.%.9e9)]
+// CHECK:STDOUT:   %.loc11_3.5: <instruction> = initialize_action %.loc11_25, %F.call.loc11_20.2, %v.var, none, false [template]
+// CHECK:STDOUT:   %.loc11_3.6: @UseFGenerically.%F.call.loc11_20.2 (%F.call) = splice_inst %.loc11_3.5 [template = %.loc11_3.6 (constants.%.708)]
 // CHECK:STDOUT:   %.loc11_3.7: <instruction> = destroy_temporaries_action (%.loc11_3.5), invalid [template]
-// CHECK:STDOUT:   %.loc11_3.8: %empty_tuple.type = splice_inst %.loc11_3.7 [template = %.loc11_3.8 (constants.%.970)]
+// CHECK:STDOUT:   %.loc11_3.8: %empty_tuple.type = splice_inst %.loc11_3.7 [template = %.loc11_3.8 (constants.%.ce0)]
 // CHECK:STDOUT:   %.loc11_3.9: <instruction> = call_action (constants.%SelfDestruct, %v.var), true [template]
 // CHECK:STDOUT:   %.loc11_3.10: type = type_of_inst %.loc11_3.9 [template = %.loc11_3.10 (constants.%.3ea)]
 // CHECK:STDOUT:   %.loc11_3.11: @UseFGenerically.%.loc11_3.10 (%.3ea) = splice_inst %.loc11_3.9 [template = %.loc11_3.11 (constants.%.4ec)]
@@ -317,7 +308,7 @@ fn H() -> i32 {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %v.var: ref @UseFGenerically.%F.call.loc11_20.2 (%F.call) = var_storage %v.var_patt.loc11_3.1
 // CHECK:STDOUT:     %.loc11_25: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:     %.loc11_3.1: @UseFGenerically.%F.call.loc11_20.2 (%F.call) = splice_inst %tuple.elem0 [template = %.loc11_3.6 (constants.%.9e9)]
+// CHECK:STDOUT:     %.loc11_3.1: @UseFGenerically.%F.call.loc11_20.2 (%F.call) = splice_inst %.loc11_3.5 [template = %.loc11_3.6 (constants.%.708)]
 // CHECK:STDOUT:     assign %v.var, %.loc11_3.1
 // CHECK:STDOUT:     %.loc11_20.1: type = splice_block %.loc11_20.3 [template = %F.call.loc11_20.2 (constants.%F.call)] {
 // CHECK:STDOUT:       %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
@@ -331,7 +322,7 @@ fn H() -> i32 {
 // CHECK:STDOUT:       %v.patt.loc11_15.1: @UseFGenerically.%pattern_type (%pattern_type.c72) = ref_binding_pattern v [template = %v.patt.loc11_15.2 (constants.%v.patt.6d8)]
 // CHECK:STDOUT:       %v.var_patt.loc11_3.1: @UseFGenerically.%pattern_type (%pattern_type.c72) = var_pattern %v.patt.loc11_15.1 [template = %v.var_patt.loc11_3.2 (constants.%v.var_patt.e1f)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %.loc11_3.2: %empty_tuple.type = splice_inst %.loc11_3.7 [template = %.loc11_3.8 (constants.%.970)]
+// CHECK:STDOUT:     %.loc11_3.2: %empty_tuple.type = splice_inst %.loc11_3.7 [template = %.loc11_3.8 (constants.%.ce0)]
 // CHECK:STDOUT:     %.loc11_3.3: type = type_of_inst %.loc11_3.9 [template = %.loc11_3.10 (constants.%.3ea)]
 // CHECK:STDOUT:     %.loc11_3.4: @UseFGenerically.%.loc11_3.10 (%.3ea) = splice_inst %.loc11_3.9 [template = %.loc11_3.11 (constants.%.4ec)]
 // CHECK:STDOUT:     return
@@ -357,8 +348,7 @@ fn H() -> i32 {
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.98b
 // CHECK:STDOUT:   %v.patt.loc11_15.2 => constants.%v.patt.5c6
 // CHECK:STDOUT:   %v.var_patt.loc11_3.2 => constants.%v.var_patt.a6f
-// CHECK:STDOUT:   %.loc11_3.5 => constants.%tuple.242
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc11_3.5 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc11_3.6 => constants.%C.val
 // CHECK:STDOUT:   %.loc11_3.7 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc11_3.8 => constants.%empty_tuple
@@ -448,7 +438,7 @@ fn H() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.3(%self.param: ref %tuple.type.abc) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_todo_return_in_place_tuple.carbon = $fail_todo_return_in_place_tuple
+// CHECK:STDOUT: --- return_in_place_tuple.carbon = $return_in_place_tuple
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -473,10 +463,14 @@ fn H() -> i32 {
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%To) [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.3dc: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846 = struct_value () [symbolic]
+// CHECK:STDOUT:   %From: Core.IntLiteral = symbolic_binding From, 0 [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.type.7af: type = facet_type <@ImplicitAs, @ImplicitAs(Core.IntLiteral)> [concrete]
+// CHECK:STDOUT:   %Int.as.ImplicitAs.impl.Convert.type.185: type = fn_type @Int.as.ImplicitAs.impl.Convert, @Int.as.ImplicitAs.impl(%From) [symbolic]
+// CHECK:STDOUT:   %Int.as.ImplicitAs.impl.Convert.215: %Int.as.ImplicitAs.impl.Convert.type.185 = struct_value () [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.c2c: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.2dc, @Core.IntLiteral.as.ImplicitAs.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.c90 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.c2c) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.c2b: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %.8f2: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.c2b, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet.972: %ImplicitAs.type.c90 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.c2c) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.c2b: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet.972) [concrete]
+// CHECK:STDOUT:   %.8f2: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.c2b, %ImplicitAs.facet.972 [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%int_32) [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23 = struct_value () [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.9c8: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66 [concrete]
@@ -490,13 +484,36 @@ fn H() -> i32 {
 // CHECK:STDOUT:   %bound_method.6d0: <bound method> = bound_method %int_3.1ba, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_3.9f3: %i32 = int_value 3 [concrete]
 // CHECK:STDOUT:   %tuple.80e: %tuple.type.abc = tuple_value (%int_1.68a, %int_2.2e0, %int_3.9f3) [concrete]
+// CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
+// CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
+// CHECK:STDOUT:   %.a35: ref %tuple.type.abc = temporary invalid, %tuple.80e [concrete]
+// CHECK:STDOUT:   %tuple.elem0.17b: ref %i32 = tuple_access %.a35, element0 [concrete]
+// CHECK:STDOUT:   %tuple.elem1.99a: ref %i32 = tuple_access %.a35, element1 [concrete]
+// CHECK:STDOUT:   %tuple.elem2.668: ref %i32 = tuple_access %.a35, element2 [concrete]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.4b6: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.1a8, @Int.as.ImplicitAs.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet.738: %ImplicitAs.type.7af = facet_value %i32, (%ImplicitAs.impl_witness.4b6) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.674: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(Core.IntLiteral, %ImplicitAs.facet.738) [concrete]
+// CHECK:STDOUT:   %.316: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.674, %ImplicitAs.facet.738 [concrete]
+// CHECK:STDOUT:   %Int.as.ImplicitAs.impl.Convert.type.58d: type = fn_type @Int.as.ImplicitAs.impl.Convert, @Int.as.ImplicitAs.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.ImplicitAs.impl.Convert.bc0: %Int.as.ImplicitAs.impl.Convert.type.58d = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_2.2e0, %Int.as.ImplicitAs.impl.Convert.bc0 [concrete]
+// CHECK:STDOUT:   %Int.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Int.as.ImplicitAs.impl.Convert.bc0, @Int.as.ImplicitAs.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %bound_method.c0e: <bound method> = bound_method %int_2.2e0, %Int.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %Array.641: type = class_type @Array, @Array(%i32, %int_2.ecc) [concrete]
+// CHECK:STDOUT:   %pattern_type.c08: type = pattern_type %Array.641 [concrete]
+// CHECK:STDOUT:   %a.patt: %pattern_type.c08 = ref_binding_pattern a [concrete]
+// CHECK:STDOUT:   %a.var_patt: %pattern_type.c08 = var_pattern %a.patt [concrete]
 // CHECK:STDOUT:   %tuple.type.f94: type = tuple_type (Core.IntLiteral, Core.IntLiteral) [concrete]
 // CHECK:STDOUT:   %tuple.ad8: %tuple.type.f94 = tuple_value (%int_1.5b8, %int_2.ecc) [concrete]
+// CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete]
+// CHECK:STDOUT:   %array: %Array.641 = tuple_value (%int_1.68a, %int_2.2e0) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Core.import_ref.0a4: @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.3dc)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.2dc = impl_witness_table (%Core.import_ref.0a4), @Core.IntLiteral.as.ImplicitAs.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.109: @Int.as.ImplicitAs.impl.%Int.as.ImplicitAs.impl.Convert.type (%Int.as.ImplicitAs.impl.Convert.type.185) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.ImplicitAs.impl.%Int.as.ImplicitAs.impl.Convert (constants.%Int.as.ImplicitAs.impl.Convert.215)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.1a8 = impl_witness_table (%Core.import_ref.109), @Int.as.ImplicitAs.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -552,25 +569,73 @@ fn H() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @H() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %a.var: ref <error> = var_storage %a.var_patt [concrete = <error>]
-// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
+// CHECK:STDOUT:   %a.var: ref %Array.641 = var_storage %a.var_patt
+// CHECK:STDOUT:   %int_1.loc14_39: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %.loc20_43: %tuple.type.f94 = tuple_literal (%int_1, %int_2) [concrete = constants.%tuple.ad8]
-// CHECK:STDOUT:   assign %a.var, <error>
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %a: <error> = wrapper_binding a, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc14_43.1: %tuple.type.f94 = tuple_literal (%int_1.loc14_39, %int_2) [concrete = constants.%tuple.ad8]
+// CHECK:STDOUT:   %impl.elem0.loc14_43.1: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
+// CHECK:STDOUT:   %bound_method.loc14_43.1: <bound method> = bound_method %int_1.loc14_39, %impl.elem0.loc14_43.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.9c8]
+// CHECK:STDOUT:   %specific_fn.loc14_43.1: <specific function> = specific_function %impl.elem0.loc14_43.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc14_43.2: <bound method> = bound_method %int_1.loc14_39, %specific_fn.loc14_43.1 [concrete = constants.%bound_method.5fc]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc14_43.1: init %i32 = call %bound_method.loc14_43.2(%int_1.loc14_39) [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc14_43.2: init %i32 = converted %int_1.loc14_39, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc14_43.1 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
+// CHECK:STDOUT:   %.loc14_43.3: ref %i32 = array_index %a.var, %int_0
+// CHECK:STDOUT:   %.loc14_43.4: init %i32 to %.loc14_43.3 = in_place_init %.loc14_43.2 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %impl.elem0.loc14_43.2: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
+// CHECK:STDOUT:   %bound_method.loc14_43.3: <bound method> = bound_method %int_2, %impl.elem0.loc14_43.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.b8c]
+// CHECK:STDOUT:   %specific_fn.loc14_43.2: <specific function> = specific_function %impl.elem0.loc14_43.2, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc14_43.4: <bound method> = bound_method %int_2, %specific_fn.loc14_43.2 [concrete = constants.%bound_method.54c]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc14_43.2: init %i32 = call %bound_method.loc14_43.4(%int_2) [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %.loc14_43.5: init %i32 = converted %int_2, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc14_43.2 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %int_1.loc14_43: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
+// CHECK:STDOUT:   %.loc14_43.6: ref %i32 = array_index %a.var, %int_1.loc14_43
+// CHECK:STDOUT:   %.loc14_43.7: init %i32 to %.loc14_43.6 = in_place_init %.loc14_43.5 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %.loc14_43.8: init %Array.641 to %a.var = array_init (%.loc14_43.4, %.loc14_43.7) [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc14_3: init %Array.641 = converted %.loc14_43.1, %.loc14_43.8 [concrete = constants.%array]
+// CHECK:STDOUT:   assign %a.var, %.loc14_3
+// CHECK:STDOUT:   %.loc14_34: type = splice_block %Array [concrete = constants.%Array.641] {
+// CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:     %G.ref: %G.type = name_ref G, file.%G.decl [concrete = constants.%G]
+// CHECK:STDOUT:     %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
+// CHECK:STDOUT:     %.loc14_32.1: ref %tuple.type.abc = temporary_storage
+// CHECK:STDOUT:     %F.call: init %tuple.type.abc to %.loc14_32.1 = call %F.ref() [concrete = constants.%tuple.80e]
+// CHECK:STDOUT:     %.loc14_32.2: ref %tuple.type.abc = temporary %.loc14_32.1, %F.call [concrete = constants.%.a35]
+// CHECK:STDOUT:     %tuple.elem0: ref %i32 = tuple_access %.loc14_32.2, element0 [concrete = constants.%tuple.elem0.17b]
+// CHECK:STDOUT:     %.loc14_32.3: %i32 = acquire_value %tuple.elem0 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:     %tuple.elem1: ref %i32 = tuple_access %.loc14_32.2, element1 [concrete = constants.%tuple.elem1.99a]
+// CHECK:STDOUT:     %.loc14_32.4: %i32 = acquire_value %tuple.elem1 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:     %tuple.elem2: ref %i32 = tuple_access %.loc14_32.2, element2 [concrete = constants.%tuple.elem2.668]
+// CHECK:STDOUT:     %.loc14_32.5: %i32 = acquire_value %tuple.elem2 [concrete = constants.%int_3.9f3]
+// CHECK:STDOUT:     %tuple: %tuple.type.abc = tuple_value (%.loc14_32.3, %.loc14_32.4, %.loc14_32.5) [concrete = constants.%tuple.80e]
+// CHECK:STDOUT:     %.loc14_32.6: %tuple.type.abc = converted %F.call, %tuple [concrete = constants.%tuple.80e]
+// CHECK:STDOUT:     %G.call: init %i32 = call %G.ref(%.loc14_32.6) [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:     %impl.elem0.loc14_33: %.316 = impl_witness_access constants.%ImplicitAs.impl_witness.4b6, element0 [concrete = constants.%Int.as.ImplicitAs.impl.Convert.bc0]
+// CHECK:STDOUT:     %bound_method.loc14_33.1: <bound method> = bound_method %G.call, %impl.elem0.loc14_33 [concrete = constants.%Int.as.ImplicitAs.impl.Convert.bound]
+// CHECK:STDOUT:     %specific_fn.loc14_33: <specific function> = specific_function %impl.elem0.loc14_33, @Int.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Int.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:     %bound_method.loc14_33.2: <bound method> = bound_method %G.call, %specific_fn.loc14_33 [concrete = constants.%bound_method.c0e]
+// CHECK:STDOUT:     %.loc14_33.1: %i32 = value_of_initializer %G.call [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:     %.loc14_33.2: %i32 = converted %G.call, %.loc14_33.1 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:     %Int.as.ImplicitAs.impl.Convert.call: init Core.IntLiteral = call %bound_method.loc14_33.2(%.loc14_33.2) [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:     %.loc14_33.3: Core.IntLiteral = value_of_initializer %Int.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:     %.loc14_33.4: Core.IntLiteral = converted %G.call, %.loc14_33.3 [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:     %Array: type = class_type @Array, @Array(constants.%i32, constants.%int_2.ecc) [concrete = constants.%Array.641]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %a: ref %Array.641 = wrapper_binding a, %a.var
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %a.patt: <error> = ref_binding_pattern a [concrete = <error>]
-// CHECK:STDOUT:     %a.var_patt: <error> = var_pattern %a.patt [concrete = <error>]
+// CHECK:STDOUT:     %a.patt: %pattern_type.c08 = ref_binding_pattern a [concrete = constants.%a.patt]
+// CHECK:STDOUT:     %a.var_patt: %pattern_type.c08 = var_pattern %a.patt [concrete = constants.%a.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20_32.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20_32.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20_32.3(%self.param: ref %tuple.type.abc) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.3(%self.param: ref %Array.641) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_32(%self.param: ref %tuple.type.abc) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- return_in_place_class.carbon = $return_in_place_class
 // CHECK:STDOUT:

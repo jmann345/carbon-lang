@@ -547,12 +547,11 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
       }
     } else if (auto param_class_type =
                    context.insts().TryGetAs<SemIR::ParameterizedClassType>(
-                       type_inst_id)) {
+                       type_inst_id);
+               param_class_type && scope_specific_id.has_value()) {
       // Require a specific so that the specialized class can be used for the
       // decl context. The unspecialized template class is only a declaration,
       // not a definition, and can't be used as a decl context.
-      CARBON_CHECK(scope_specific_id.has_value());
-
       SemIR::ClassType class_type{
           .type_id = SemIR::TypeType::TypeId,
           .class_id = param_class_type->class_id,

@@ -1229,9 +1229,17 @@ void Construct() {
 library "[[@TEST_NAME]]";
 import Cpp;
 
+class Outer(T: type) {
+  class Inner {
+    var x: i32;
+  }
+}
 interface HasGet {
   fn Get(self: Self) -> {.a: i32};
   fn Take(self: Self, x: (i32, i32));
+}
+interface HasInner {
+  fn GetInner(self: Self, p: Outer(i32).Inner*);
 }
 
 class Val {
@@ -1240,6 +1248,9 @@ class Val {
     fn Get(self: Self) -> {.a: i32} { return {.a = self.v}; }
     fn Take(unused self: Self, unused x: (i32, i32)) {}
   }
+  extend impl as HasInner {
+    fn GetInner(unused self: Self, unused p: Outer(i32).Inner*) {}
+  }
 }
 
 // A lookup reports nothing itself.
@@ -1247,21 +1258,68 @@ inline Cpp '''
 template <typename T, typename = void> struct CanGet { static constexpr bool value = false; };
 template <typename T> struct CanGet<T, decltype((void)&T::Get)> { static constexpr bool value = true; };
 static_assert(!CanGet<Carbon::Val>::value);
-// CHECK:STDERR:        ╭─┤ fail_todo_unmapped_type.carbon:[[@LINE+16]]:36
-// CHECK:STDERR: ->     │ void Use(const Carbon::Val& v) { v.Get(); v.Take(1); }
+// CHECK:STDERR:        ╭─┤ fail_todo_unmapped_type.carbon:[[@LINE+24]]:36
+// CHECK:STDERR: ->     │ void Use(const Carbon::Val& v) { v.Get(); v.Take(1); v.GetInner(nullptr); }
 // CHECK:STDERR:        ·                                  ━ ┳
 // CHECK:STDERR:        ·                                    ┗━━┫ error: no member named 'Get' in
 // CHECK:STDERR:        ·                                       ┃        'Carbon::Main::Val'
 // CHECK:STDERR:        ·                                       ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_unmapped_type.carbon:[[@LINE+8]]:45
-// CHECK:STDERR: ->     │ void Use(const Carbon::Val& v) { v.Get(); v.Take(1); }
+// CHECK:STDERR:        ╭─┤ fail_todo_unmapped_type.carbon:[[@LINE+16]]:45
+// CHECK:STDERR: ->     │ void Use(const Carbon::Val& v) { v.Get(); v.Take(1); v.GetInner(nullptr); }
 // CHECK:STDERR:        ·                                           ━ ┳
 // CHECK:STDERR:        ·                                             ┗━━┫ error: no member named 'Take'
 // CHECK:STDERR:        ·                                                ┃        in 'Carbon::Main::Val'
 // CHECK:STDERR:        ·                                                ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-void Use(const Carbon::Val& v) { v.Get(); v.Take(1); }
+// CHECK:STDERR:        ╭─┤ fail_todo_unmapped_type.carbon:[[@LINE+8]]:56
+// CHECK:STDERR: ->     │ void Use(const Carbon::Val& v) { v.Get(); v.Take(1); v.GetInner(nullptr); }
+// CHECK:STDERR:        ·                                                      ━ ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: no member named 'GetInner' in 'Carbon::Main::Val'
+// CHECK:STDERR:        · ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+void Use(const Carbon::Val& v) { v.Get(); v.Take(1); v.GetInner(nullptr); }
+''';
+
+// --- fail_todo_own_method_nested_in_generic.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class Outer(T: type) {
+  // CHECK:STDERR:        ╭─┤ fail_todo_own_method_nested_in_generic.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   class Inner {
+  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: semantics TODO: `non-class non-namespace name scope`
+  // CHECK:STDERR:        ·            ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  class Inner {
+    var x: i32;
+  }
+}
+class Val {
+  // CHECK:STDERR:        ╭─┤ fail_todo_own_method_nested_in_generic.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   fn GetInner(unused self: Self, unused p: Outer(i32).Inner*) {}
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: semantics TODO: `failed to map C++ type to Carbon`
+  // CHECK:STDERR:        ·                      ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn GetInner(unused self: Self, unused p: Outer(i32).Inner*) {}
+}
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_own_method_nested_in_generic.carbon:[[@LINE+8]]:36
+// CHECK:STDERR: ->     │ void Use(const Carbon::Val& v) { v.GetInner(nullptr); }
+// CHECK:STDERR:        ·                                  ━ ┳
+// CHECK:STDERR:        ·                                    ┗━━┫ error: no member named 'GetInner' in
+// CHECK:STDERR:        ·                                       ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                       ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+void Use(const Carbon::Val& v) { v.GetInner(nullptr); }
 ''';

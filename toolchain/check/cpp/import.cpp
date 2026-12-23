@@ -242,9 +242,7 @@ static auto FindCorrespondingDecl(Context& context, SemIR::LocId loc_id,
       if (const auto* source_spec =
               dyn_cast<clang::ClassTemplateSpecializationDecl>(named_decl)) {
         if (auto* target_template =
-                decls.empty()
-                    ? nullptr
-                    : dyn_cast<clang::ClassTemplateDecl>(decls.front())) {
+                decls.find_first<clang::ClassTemplateDecl>()) {
           if (auto* result = FindCorrespondingTemplateSpecialization(
                   context, loc_id, source_spec, target_template)) {
             return result;

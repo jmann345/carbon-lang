@@ -154,3 +154,132 @@ class Val {
 inline Cpp '''
 int UseGet(Carbon::Val v) { return v.Get(); }
 ''';
+
+// --- impl_declared_after_use.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+interface HasGet { fn Get(self: Self) -> i32; }
+base class Base {
+  var b: i32;
+  extend impl as HasGet { fn Get(self: Self) -> i32 { return self.b; } }
+}
+class Derived { extend base: Base; var d: i32; }
+inline Cpp '''
+int Before(const Carbon::Derived& d) { return d.Get(); }
+''';
+impl Derived as HasGet { fn Get(self: Self) -> i32 { return self.d; } }
+inline Cpp '''
+template <typename T, typename U> struct Same { static constexpr bool value = false; };
+template <typename T> struct Same<T, T> { static constexpr bool value = true; };
+static_assert(Same<decltype(&Carbon::Derived::Get), int (Carbon::Derived::*)() const>::value);
+''';
+
+// --- fail_adapter_without_impl.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+interface HasGet { fn Get(self: Self) -> i32; }
+class Val { var v: i32; extend impl as HasGet { fn Get(self: Self) -> i32 { return self.v; } } }
+class Adapter { extend adapt Val; }
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_adapter_without_impl.carbon:[[@LINE+7]]:49
+// CHECK:STDERR: ->     │ int UseGet(const Carbon::Adapter& a) { return a.Get(); }
+// CHECK:STDERR:        ·                                               ━ ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: no member named 'Get' in 'Carbon::Main::Adapter' [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGet(const Carbon::Adapter& a) { return a.Get(); }
+''';
+
+// --- adapter_own_impl.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+interface HasGet { fn Get(self: Self) -> i32; }
+class Val { var v: i32; extend impl as HasGet { fn Get(self: Self) -> i32 { return self.v; } } }
+class Adapter {
+  extend adapt Val;
+  impl as HasGet { fn Get(unused self: Self) -> i32 { return 7; } }
+}
+inline Cpp '''
+template <typename T, typename U> struct Same { static constexpr bool value = false; };
+template <typename T> struct Same<T, T> { static constexpr bool value = true; };
+static_assert(Same<decltype(&Carbon::Adapter::Get), int (Carbon::Adapter::*)() const>::value);
+int UseGet(const Carbon::Adapter& a) { return a.Get(); }
+''';
+fn Use(a: Adapter) -> i32 { return a.Get(); }
+
+// --- fail_incomplete_interface.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+interface HasGet;
+// CHECK:STDERR:        ╭─┤ fail_incomplete_interface.carbon:[[@LINE+13]]:25
+// CHECK:STDERR:        │ interface HasGet;
+// CHECK:STDERR:        ·           ───┬──
+// CHECK:STDERR:        ·              ╰──┤ interface was forward declared here
+// CHECK:STDERR:        ·                 │ [InterfaceForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class Val { var v: i32; extend impl as HasGet; }
+// CHECK:STDERR:        ·                         ┳━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                         ┗━━┫ error: `extend impl as` incomplete facet type
+// CHECK:STDERR:        ·                            ┃        `HasGet`
+// CHECK:STDERR:        ·                            ┃        [ExtendImplAsIncomplete]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class Val { var v: i32; extend impl as HasGet; }
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_incomplete_interface.carbon:[[@LINE+8]]:38
+// CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(); }
+// CHECK:STDERR:        ·                                    ━ ┳
+// CHECK:STDERR:        ·                                      ┗━━┫ error: no member named 'Get' in
+// CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGet(Carbon::Val v) { return v.Get(); }
+''';
+
+// --- fail_mismatched_impl_signature.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+interface HasGet { fn Get(self: Self) -> i32; }
+class Val {
+  var v: i32;
+  // CHECK:STDERR:        ╭─┤ fail_mismatched_impl_signature.carbon:[[@LINE+22]]:27
+  // CHECK:STDERR:        │ interface HasGet { fn Get(self: Self) -> i32; }
+  // CHECK:STDERR:        ·                    ┬─────────────────────────
+  // CHECK:STDERR:        ·                    ╰──┤ while building thunk to match the signature of this
+  // CHECK:STDERR:        ·                       │ function
+  // CHECK:STDERR:        ·                       │ [ThunkSignature]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │ ... impl as HasGet { fn Get(unused self: Self, extra: i32) -> i32 { return ex...
+  // CHECK:STDERR:        ·                      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                      ┗━━┫ error: 0 arguments passed to function expecting 1
+  // CHECK:STDERR:        ·                         ┃        argument
+  // CHECK:STDERR:        ·                         ┃        [CallArgCountMismatch]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_mismatched_impl_signature.carbon:[[@LINE+8]]:27
+  // CHECK:STDERR: ->     │ ... impl as HasGet { fn Get(unused self: Self, extra: i32) -> i32 { return ex...
+  // CHECK:STDERR:        ·                      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                      ┗━━┫ error: 0 arguments passed to function expecting 1
+  // CHECK:STDERR:        ·                         ┃        argument
+  // CHECK:STDERR:        ·                         ┃        [CallArgCountMismatch]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  extend impl as HasGet { fn Get(unused self: Self, extra: i32) -> i32 { return extra; } }
+}
+inline Cpp '''
+int UseGet(Carbon::Val v) { return v.Get(); }
+''';
+
+// --- namespaced_class_cross_call.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+namespace N;
+interface N.HasGet { fn Get(self: Self) -> i32; }
+class N.Val { var v: i32; extend impl as HasGet { fn Get(self: Self) -> i32 { return self.v; } } }
+inline Cpp '''
+int UseTwice(Carbon::N::Val v) { return v.Get() + v.Get(); }
+''';
+fn Run() -> i32 { var v: N.Val = {.v = 2}; return Cpp.UseTwice(v); }
+fn Use(v: N.Val) -> i32 { return v.Get(); }

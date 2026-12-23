@@ -5,10 +5,11 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_H_
 
+#include <optional>
+
 #include "clang/AST/Decl.h"
 #include "clang/Basic/OperatorKinds.h"
 #include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringRef.h"
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/ids.h"
 
@@ -158,13 +159,19 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
 
 // Exports the function that implements `assoc_entity`, a member of an
 // interface that a Carbon class extends with `extend impl`, as a member
-// function of `record_decl`, the class's C++ declaration. Returns null if it
-// cannot be exported, or if `name`, the name C++ looked up, is not the
-// function's own name.
-auto ExportExtendedImplMemberToCpp(Context& context,
+// function of `record_decl`, the class's C++ declaration. `identifier` is the
+// name that C++ looked up, and `loc_id` is where.
+//
+// Returns `nullopt` if the class has no `impl` of the interface so far, or one
+// whose function C++ cannot have as a member. If C++ would then find another
+// function in a base class, that is an error, because Carbon calls the
+// function of the `impl`. Returns null if the export failed, which has been
+// diagnosed.
+auto ExportExtendedImplMemberToCpp(Context& context, SemIR::LocId loc_id,
                                    clang::CXXRecordDecl* record_decl,
                                    SemIR::AssociatedEntity assoc_entity,
-                                   llvm::StringRef name) -> clang::NamedDecl*;
+                                   clang::IdentifierInfo* identifier)
+    -> std::optional<clang::NamedDecl*>;
 
 // If `helper_decl` is the helper of an exported concept, defines its
 // specialization for `template_args` and returns true.

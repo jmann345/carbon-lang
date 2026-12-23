@@ -598,3 +598,278 @@ inline Cpp '''
 // CHECK:STDERR:
 int UseGet(Carbon::C<3> c) { return c.Get(); }
 ''';
+
+// --- alias_impl_declared_after_use.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+base class Base {
+  var b: i32;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.b; }
+  }
+}
+
+class Derived {
+  extend base: Base;
+  alias Get = HasGet.Get;
+}
+
+inline Cpp '''
+template <typename T, typename U> struct Same { static constexpr bool value = false; };
+template <typename T> struct Same<T, T> { static constexpr bool value = true; };
+static_assert(Same<decltype(&Carbon::Derived::Get), int (Carbon::Base::*)() const>::value);
+''';
+
+impl Derived as HasGet {
+  fn Get(self: Self) -> i32 { return self.base.b; }
+}
+
+inline Cpp '''
+static_assert(Same<decltype(&Carbon::Derived::Get), int (Carbon::Derived::*)() const>::value);
+''';
+
+// --- fail_todo_hides_base_member.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+// Carbon calls the function of each class's own impl. C++ cannot have it as a
+// member, and does not call the one of `Base` instead.
+
+interface HasGet {
+  default fn Get(unused self: Self) -> i32 { return 1; }
+}
+
+base class Base {
+  var b: i32;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.b; }
+  }
+}
+
+class DefaultFn {
+  extend base: Base;
+  impl as HasGet {}
+}
+
+interface Tag {}
+class GenericImpl {
+  extend base: Base;
+  impl as Tag {}
+}
+impl forall [T: Tag] T as HasGet {
+  fn Get(unused self: Self) -> i32 { return 2; }
+}
+
+class GenericClass(N: i32) {
+  extend base: Base;
+  impl as HasGet {
+    fn Get(unused self: Self) -> i32 { return 3; }
+  }
+}
+
+class ImplAlias {
+  extend base: Base;
+  fn Other(unused self: Self) -> i32 { return 4; }
+}
+impl ImplAlias as HasGet {
+  alias Get = ImplAlias.Other;
+}
+
+class NotYetDefined {
+  extend base: Base;
+}
+impl NotYetDefined as HasGet;
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+9]]:60
+// CHECK:STDERR: ->     │ int UseDefaultFn(const Carbon::DefaultFn& c) { return c.Get(); }
+// CHECK:STDERR:        ·                                                            ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `interop with unsupported impl member that hides base class member`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseDefaultFn(const Carbon::DefaultFn& c) { return c.Get(); }
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+9]]:64
+// CHECK:STDERR: ->     │ int UseGenericImpl(const Carbon::GenericImpl& c) { return c.Get(); }
+// CHECK:STDERR:        ·                                                                ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `interop with unsupported impl member that hides base class member`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGenericImpl(const Carbon::GenericImpl& c) { return c.Get(); }
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+9]]:69
+// CHECK:STDERR: ->     │ int UseGenericClass(const Carbon::GenericClass<3>& c) { return c.Get(); }
+// CHECK:STDERR:        ·                                                                     ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `interop with unsupported impl member that hides base class member`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGenericClass(const Carbon::GenericClass<3>& c) { return c.Get(); }
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+9]]:60
+// CHECK:STDERR: ->     │ int UseImplAlias(const Carbon::ImplAlias& c) { return c.Get(); }
+// CHECK:STDERR:        ·                                                            ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `interop with unsupported impl member that hides base class member`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseImplAlias(const Carbon::ImplAlias& c) { return c.Get(); }
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+9]]:68
+// CHECK:STDERR: ->     │ int UseNotYetDefined(const Carbon::NotYetDefined& c) { return c.Get(); }
+// CHECK:STDERR:        ·                                                                    ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `interop with unsupported impl member that hides base class member`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseNotYetDefined(const Carbon::NotYetDefined& c) { return c.Get(); }
+''';
+
+impl NotYetDefined as HasGet {
+  fn Get(unused self: Self) -> i32 { return 5; }
+}
+
+inline Cpp '''
+int UseDefined(const Carbon::NotYetDefined& c) { return c.Get(); }
+''';
+
+// --- base_and_class_extend_calls_base.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> i32;
+}
+
+base class Base {
+  var b: i32;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.b; }
+  }
+}
+
+class Val {
+  extend base: Base;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.base.b; }
+  }
+}
+
+inline Cpp '''
+template <typename T, typename U> struct Same { static constexpr bool value = false; };
+template <typename T> struct Same<T, T> { static constexpr bool value = true; };
+static_assert(Same<decltype(&Carbon::Val::Get), int (Carbon::Base::*)() const>::value);
+''';
+
+// --- fail_todo_impl_alias.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface Make {
+  fn Create() -> i32;
+}
+
+class Other {
+  fn Create() -> i32 { return 4; }
+}
+
+class Val {
+  var v: i32;
+  extend impl as Make {
+    alias Create = Other.Create;
+  }
+}
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_impl_alias.carbon:[[@LINE+8]]:39
+// CHECK:STDERR: ->     │ int UseCreate() { return Carbon::Val::Create(); }
+// CHECK:STDERR:        ·                                       ┳━━━━━
+// CHECK:STDERR:        ·                                       ┗━━┫ error: no member named 'Create' in
+// CHECK:STDERR:        ·                                          ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseCreate() { return Carbon::Val::Create(); }
+int UseOther() { return Carbon::Other::Create(); }
+''';
+
+// --- member_with_class_name.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+// `Val` is not a constructor in C++, and does not hide the implicit ones.
+
+interface HasVal {
+  fn Val(self: Self) -> i32;
+}
+
+class Val {
+  var v: i32;
+  extend impl as HasVal {
+    fn Val(self: Self) -> i32 { return self.v; }
+  }
+}
+
+inline Cpp '''
+void Construct() {
+  Carbon::Val a;
+  Carbon::Val b = a;
+}
+''';
+
+// --- fail_todo_unmapped_type.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface HasGet {
+  fn Get(self: Self) -> {.a: i32};
+}
+
+class Val {
+  var v: i32;
+  extend impl as HasGet {
+    // CHECK:STDERR:        ╭─┤ fail_todo_unmapped_type.carbon:[[@LINE+7]]:5
+    // CHECK:STDERR: ->     │     fn Get(self: Self) -> {.a: i32} { return {.a = self.v}; }
+    // CHECK:STDERR:        ·     ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO: `failed to map Carbon return type to C++ type`
+    // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    fn Get(self: Self) -> {.a: i32} { return {.a = self.v}; }
+  }
+}
+
+// The failed export is reported once.
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_unmapped_type.carbon:[[@LINE+17]]:41
+// CHECK:STDERR: ->     │ void UseTwice(const Carbon::Val& v) { v.Get(); v.Get(); }
+// CHECK:STDERR:        ·                                       ━ ┳
+// CHECK:STDERR:        ·                                         ┗━━┫ error: no member named 'Get' in
+// CHECK:STDERR:        ·                                            ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                            ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_unmapped_type.carbon:[[@LINE+9]]:50
+// CHECK:STDERR: ->     │ void UseTwice(const Carbon::Val& v) { v.Get(); v.Get(); }
+// CHECK:STDERR:        ·                                                ━ ┳
+// CHECK:STDERR:        ·                                                  ┗━━┫ error: no member named
+// CHECK:STDERR:        ·                                                     ┃        'Get' in
+// CHECK:STDERR:        ·                                                     ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                                     ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+void UseTwice(const Carbon::Val& v) { v.Get(); v.Get(); }
+''';

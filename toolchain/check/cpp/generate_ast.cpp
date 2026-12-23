@@ -176,12 +176,15 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
 
   // Map a Carbon entity to a Clang NamedDecl. Returns null if the entity cannot
   // currently be represented in C++. A Carbon `overload fn` set maps to the
-  // list of its exportable members' declarations.
+  // list of its exportable members' declarations. `std::monostate` means that
+  // the entity has no C++ declaration so far, but an `impl` that is declared
+  // later can give it one.
   auto MapInstIdToClangDeclOrType(LookupResult lookup,
                                   clang::DeclContext* decl_context,
                                   SemIR::InstId scope_inst_id,
                                   clang::IdentifierInfo* identifier)
-      -> std::variant<clang::NamedDecl*, clang::QualType, NamedDeclList>;
+      -> std::variant<std::monostate, clang::NamedDecl*, clang::QualType,
+                      NamedDeclList>;
 
   // Returns the context that an entity found by a lookup in `decl_context`, the
   // C++ context of `scope_inst_id`, is declared in: a lookup-only namespace is
@@ -233,7 +236,8 @@ auto CarbonExternalASTSource::TryGetSemanticDeclContext(
 auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
     LookupResult lookup, clang::DeclContext* decl_context,
     SemIR::InstId scope_inst_id, clang::IdentifierInfo* identifier)
-    -> std::variant<clang::NamedDecl*, clang::QualType, NamedDeclList> {
+    -> std::variant<std::monostate, clang::NamedDecl*, clang::QualType,
+                    NamedDeclList> {
   auto target_inst_id = lookup.scope_result.target_inst_id();
   auto target_const_id = SemIR::GetConstantValueInSpecific(
       context_->sem_ir(), lookup.specific_id, target_inst_id);
@@ -306,11 +310,16 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
     }
     case CARBON_KIND(SemIR::AssociatedEntity assoc_entity): {
       // A member of an interface that a class extends with `extend impl`.
-      if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context)) {
-        return ExportExtendedImplMemberToCpp(
-            *context_, record_decl, assoc_entity, identifier->getName());
+      auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
+      if (!record_decl) {
+        return nullptr;
       }
-      return nullptr;
+      if (auto exported = ExportExtendedImplMemberToCpp(
+              *context_, GetCurrentCppLocId(), record_decl, assoc_entity,
+              identifier)) {
+        return *exported;
+      }
+      return std::monostate();
     }
     case CARBON_KIND(SemIR::FieldDecl field_decl): {
       return ExportFieldToCpp(*context_, target_inst_id, field_decl,
@@ -596,9 +605,6 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
               .constant_id = lookup_const_id,
               .highest_allowed_access = SemIR::AccessKind::Protected},
           /*diagnose=*/false);
-      // When the member cannot be exported, such as a `default fn` member,
-      // the mapping below caches the negative result, unlike a name that is
-      // not found at all; the class is complete, so nothing can add it later.
       if (extended_result.scope_result.is_found() &&
           context_->constant_values().InstIs<SemIR::AssociatedEntity>(
               context_->constant_values().Get(
@@ -619,6 +625,12 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   CARBON_KIND_SWITCH(MapInstIdToClangDeclOrType(result, decl_context,
                                                 clang_decl->inst_id,
                                                 identifier)) {
+    case CARBON_KIND(std::monostate _): {
+      // An impl declared later can still be exported.
+      ForgetNegativeLookup(primary_context, decl_name);
+      return false;
+    }
+
     case CARBON_KIND(clang::NamedDecl* mapped_decl): {
       if (mapped_decl && isa<clang::CXXRecordDecl>(decl_context) &&
           mapped_decl->getDeclContext()->getPrimaryContext() !=

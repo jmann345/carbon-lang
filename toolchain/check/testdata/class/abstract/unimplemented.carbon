@@ -45,10 +45,6 @@ class Tile {
   extend base: Square;
 }
 
-abstract class LocalGeneric(T: type) {
-  abstract fn Get(self, x: T);
-}
-
 class From {}
 class To {}
 impl From as Core.ImplicitAs(To) {
@@ -57,12 +53,12 @@ impl From as Core.ImplicitAs(To) {
 
 // Overridden through a thunk that converts the parameter.
 class Converted {
-  extend base: LocalGeneric(From);
+  extend base: Generic(From);
   override fn Get(self, x: To);
 }
 
 class ForEach(T: type) {
-  extend base: LocalGeneric(T*);
+  extend base: Generic(T*);
   override fn Get(unused self, unused x: T*) {}
 }
 
@@ -71,7 +67,7 @@ class Forward;
 fn UsePartial(p: partial Shape*, q: Forward*);
 
 class Forward {
-  extend base: LocalGeneric({});
+  extend base: Generic({});
   override fn Get(self, x: {});
 }
 

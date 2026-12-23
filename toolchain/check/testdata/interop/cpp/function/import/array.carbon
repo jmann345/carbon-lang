@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // INCLUDE-FILE: toolchain/testing/testdata/min_prelude/full.carbon
+// EXTRA-ARGS: --clang-arg=-std=c++20
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
@@ -22,6 +23,9 @@ auto TakesConstArrayOfNullable(int* _Nullable const (&a)[2]) -> void;
 
 using Pair = int[2];
 auto TakesConstPair(const Pair& a) -> void;
+
+using ConstPointer = int* _Nonnull const;
+auto TakesConstPointer(ConstPointer& p) -> void;
 
 template <class T, unsigned long N>
 auto TakesAnyArray(const T (&a)[N]) -> void;
@@ -49,6 +53,11 @@ fn FromTuple() {
   Cpp.TakesConstArray((1, 2));
   Cpp.TakesNestedConstArray(((1, 2, 3), (4, 5, 6)));
   Cpp.TakesConstPair((1, 2));
+}
+
+// The `const` of an alias is removed too, and the `_Nonnull` below it is kept.
+fn Pointer(p: i32*) {
+  Cpp.TakesConstPointer(p);
 }
 
 // --- fail_const_array_size.carbon
@@ -85,19 +94,12 @@ auto TakesUnknownSize(const int (&a)[]) -> void;
 ''';
 
 fn F(a: array(i32, 2)) {
-  // TODO: C++20 allows this call.
-  // CHECK:STDERR:        ╭─┤ fail_todo_const_unknown_size.carbon:[[@LINE+14]]:3
-  // CHECK:STDERR:        │ auto TakesUnknownSize(const int (&a)[]) -> void;
-  // CHECK:STDERR:        ·      ┬                ┬───────────────
-  // CHECK:STDERR:        ·      ╰───────────────────┤ candidate function not viable [CppInteropParseNote]
-  // CHECK:STDERR:        ·                       ╰────┤ no known conversion from 'int[2]' to 'const int[]'
-  // CHECK:STDERR:        ·                            │ for 1st argument
-  // CHECK:STDERR:        ·                            │ [CppInteropParseNoteReason]
-  // CHECK:STDERR:        ┆
+  // C++20 allows this call.
+  // CHECK:STDERR:        ╭─┤ fail_todo_const_unknown_size.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   Cpp.TakesUnknownSize(a);
-  // CHECK:STDERR:        ·   ━━━━━━━━━━┳━━━━━━━━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: no matching function for call to 'TakesUnknownSize'
-  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ·   ━━━━┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO: `Unsupported: parameter type: const int (&)[]`
+  // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Cpp.TakesUnknownSize(a);
@@ -170,6 +172,8 @@ fn F(a: array(i32, 2)) {
 // CHECK:STDOUT:   %TakesAnyArray__carbon_thunk.a29f81.1: %TakesAnyArray__carbon_thunk.type.e12299.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %TakesAnyArray__carbon_thunk.type.e12299.2: type = fn_type @TakesAnyArray__carbon_thunk.2 [concrete]
 // CHECK:STDOUT:   %TakesAnyArray__carbon_thunk.a29f81.2: %TakesAnyArray__carbon_thunk.type.e12299.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %TakesConstPointer.cpp_overload_set.type: type = cpp_overload_set_type @TakesConstPointer.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %TakesConstPointer.cpp_overload_set.value: %TakesConstPointer.cpp_overload_set.type = cpp_overload_set_value @TakesConstPointer.cpp_overload_set [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -180,6 +184,7 @@ fn F(a: array(i32, 2)) {
 // CHECK:STDOUT:     .TakesConstArrayOfNullable = %TakesConstArrayOfNullable.cpp_overload_set.value
 // CHECK:STDOUT:     .TakesConstPair = %TakesConstPair.cpp_overload_set.value
 // CHECK:STDOUT:     .TakesAnyArray = %TakesAnyArray.cpp_overload_set.value
+// CHECK:STDOUT:     .TakesConstPointer = %TakesConstPointer.cpp_overload_set.value
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import_ref.25a: %Destroy.type = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.OptionalStorage.impl.%Destroy.facet.2 (constants.%Destroy.facet.06d)]
@@ -230,6 +235,7 @@ fn F(a: array(i32, 2)) {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %TakesConstPointer.cpp_overload_set.value: %TakesConstPointer.cpp_overload_set.type = cpp_overload_set_value @TakesConstPointer.cpp_overload_set [concrete = constants.%TakesConstPointer.cpp_overload_set.value]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%a.param: %Array.641, %nested.param: %Array.09a, %pointers.param: %Array.fab, %nullable.param: %Array.b2b) {

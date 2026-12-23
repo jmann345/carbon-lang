@@ -48,10 +48,10 @@ auto MakeBoolLiteral(Context& context, SemIR::LocId loc_id,
        .value = value});
 }
 
-auto MakeIntLiteral(Context& context, Parse::NodeId node_id, IntId int_id)
+auto MakeIntLiteral(Context& context, SemIR::LocId loc_id, IntId int_id)
     -> SemIR::InstId {
   return AddInst<SemIR::IntValue>(
-      context, node_id,
+      context, loc_id,
       {.type_id = GetSingletonType(context, SemIR::IntLiteralType::TypeInstId),
        .int_id = int_id});
 }

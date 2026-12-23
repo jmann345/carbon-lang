@@ -577,8 +577,8 @@ auto HandleParseNode(Context& context, Parse::PrefixOperatorNotId node_id)
   return true;
 }
 
-// Returns whether `type_id` is a `base` or `abstract` class, or a type that can
-// be one in a specific.
+// Returns whether `type_id` is a `base` or `abstract` class, a type that can be
+// one in a specific, or an error, which was diagnosed already.
 static auto CanBeExtensibleClass(Context& context, SemIR::TypeId type_id)
     -> bool {
   if (auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id)) {
@@ -589,6 +589,7 @@ static auto CanBeExtensibleClass(Context& context, SemIR::TypeId type_id)
   // is computed from one, such as `T.Elem`.
   auto kind = context.types().GetAsInst(type_id).kind();
   return kind == SemIR::FacetAccessType::Kind ||
+         kind == SemIR::ErrorInst::Kind ||
          kind.is_type() == SemIR::InstIsType::Maybe;
 }
 

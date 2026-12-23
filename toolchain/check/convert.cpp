@@ -1366,11 +1366,14 @@ static auto PerformVptrAccess(Context& context, SemIR::LocId loc_id,
 
 // Converts an initializer for a type `partial T` to an initializer for `T` by
 // initializing the vptr if necessary.
-static auto ConvertPartialInitializerToNonPartial(
-    Context& context, SemIR::LocId loc_id, ConversionTarget target,
-    SemIR::ClassType vtable_class_type, SemIR::InstId result_id)
+static auto ConvertPartialInitializerToNonPartial(Context& context,
+                                                  SemIR::LocId loc_id,
+                                                  SemIR::TypeId type_id,
+                                                  SemIR::InstId result_id)
     -> SemIR::InstId {
-  auto vptr_id = CreateVtablePtrRef(context, loc_id, vtable_class_type);
+  auto class_type_id = context.types().GetUnqualifiedType(type_id);
+  auto vptr_id = CreateVtablePtrRef(
+      context, loc_id, context.types().GetAs<SemIR::ClassType>(class_type_id));
   if (!vptr_id.has_value()) {
     // No vtable pointer in this class, nothing to do.
     return result_id;
@@ -1380,15 +1383,23 @@ static auto ConvertPartialInitializerToNonPartial(
       IsInPlaceInitializing(context, result_id),
       "Type with vptr should have in-place initializing representation");
 
-  target.storage_access_block->InsertHere();
-  auto dest_id = PerformVptrAccess(context, loc_id, target.storage_id);
+  // Write to the storage that the initializer has now. If that is a temporary,
+  // it can still be replaced by the storage of the conversion target.
+  auto storage_id =
+      SemIR::FindStorageArgForInitializer(context.sem_ir(), result_id);
+  CARBON_CHECK(storage_id.has_value(), "In-place initializer without storage");
+  if (context.insts().Get(storage_id).type_id() != class_type_id) {
+    storage_id = AddInst<SemIR::AsCompatible>(
+        context, loc_id, {.type_id = class_type_id, .source_id = storage_id});
+  }
+  auto dest_id = PerformVptrAccess(context, loc_id, storage_id);
   auto vptr_init_id = AddInst<SemIR::InPlaceInit>(
       context, loc_id,
       {.type_id = context.insts().Get(dest_id).type_id(),
        .src_id = vptr_id,
        .dest_id = dest_id});
   return AddInst<SemIR::UpdateInit>(context, loc_id,
-                                    {.type_id = target.type_id,
+                                    {.type_id = type_id,
                                      .base_init_id = result_id,
                                      .update_init_id = vptr_init_id});
 }
@@ -1628,7 +1639,7 @@ static auto ConvertStructToStructOrClass(
                                                 .dest_id = target.storage_id});
     if (vtable_class_type) {
       result_id = ConvertPartialInitializerToNonPartial(
-          context, value_loc_id, target, *vtable_class_type, result_id);
+          context, value_loc_id, target.type_id, result_id);
     }
     return result_id;
   } else if (is_init) {
@@ -2386,9 +2397,10 @@ static auto CanAddQualifiers(SemIR::TypeQualifiers quals,
 }
 
 // Determine whether the given set of qualifiers can be removed by a conversion
-// of an expression of the given category.
-static auto CanRemoveQualifiers(SemIR::TypeQualifiers quals,
-                                SemIR::ExprCategory cat,
+// of an expression of the given category. `type_id` is the unqualified type of
+// the expression.
+static auto CanRemoveQualifiers(Context& context, SemIR::TypeQualifiers quals,
+                                SemIR::TypeId type_id, SemIR::ExprCategory cat,
                                 ConversionTarget::Kind kind) -> bool {
   bool allow_unsafe = kind == ConversionTarget::Kind::ExplicitUnsafeAs;
 
@@ -2407,6 +2419,18 @@ static auto CanRemoveQualifiers(SemIR::TypeQualifiers quals,
     // expression. But it's OK for an initializing expression because we will
     // initialize the vptr as part of the conversion.
     return false;
+  }
+
+  if (quals.HasAnyOf(SemIR::TypeQualifiers::Partial) &&
+      SemIR::IsInitializerCategory(cat)) {
+    // To initialize the vptr, we need to know the class here: a specific
+    // doesn't add that. An abstract class has no complete objects.
+    auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
+    if (!class_type ||
+        context.classes().Get(class_type->class_id).inheritance_kind ==
+            SemIR::Class::InheritanceKind::Abstract) {
+      return false;
+    }
   }
 
   if (quals.HasAnyOf(SemIR::TypeQualifiers::MaybeUnformed) &&
@@ -2614,7 +2638,8 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       auto added_quals = target_quals & ~value_quals;
       auto removed_quals = value_quals & ~target_quals;
       if (CanAddQualifiers(added_quals, category) &&
-          CanRemoveQualifiers(removed_quals, category, target.kind)) {
+          CanRemoveQualifiers(context, removed_quals, value_foundation_id,
+                              category, target.kind)) {
         // For a struct or tuple literal, perform a category conversion if
         // necessary.
         if (category == SemIR::ExprCategory::Mixed) {
@@ -2649,15 +2674,9 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
         if ((removed_quals & SemIR::TypeQualifiers::Partial) !=
                 SemIR::TypeQualifiers::None &&
             SemIR::IsInitializerCategory(category)) {
-          auto unqual_target_type_id =
-              context.types().GetUnqualifiedType(target.type_id);
-          if (auto target_class_type =
-                  context.types().TryGetAs<SemIR::ClassType>(
-                      unqual_target_type_id)) {
-            value_id = ConvertPartialInitializerToNonPartial(
-                context, GetInstLocationOrFallback(context, value_id, loc_id),
-                target, *target_class_type, value_id);
-          }
+          value_id = ConvertPartialInitializerToNonPartial(
+              context, GetInstLocationOrFallback(context, value_id, loc_id),
+              value_foundation_id, value_id);
         }
 
         // An expression of type T converts to U if T is a class derived from U.

@@ -767,6 +767,15 @@ deliberations are archived in git history at commit `cb7821735`.
     (`CanBeExtensibleClass` in `toolchain/check/handle_operator.cpp`). A
     specific in which that type is not a `base` or `abstract` class is not an
     error: `partial T` then has the representation and the destructor of `T`.
+    But a `partial i32` can't be copied or initialized from a literal, as a
+    `const i32` can.
+-   The result of an expression that initializes an object converts from
+    `partial T` to `T` if `T` is a class that is known there and not `abstract`
+    (`CanRemoveQualifiers` in `toolchain/check/convert.cpp`). The conversion
+    stores the vtable pointer of that class. For a type parameter `T` of a
+    checked generic it is an error, also with `unsafe as`: no specific would add
+    the pointer. The class `Box(T)` is known in a generic, and a template
+    converts in each specific.
 -   A type has each qualifier once and in one order: `partial (partial C)`,
     which a specific can form, is `partial C`, and `partial (const C)` is
     `const (partial C)`, the only order that can be written (`EvalConstantInst`

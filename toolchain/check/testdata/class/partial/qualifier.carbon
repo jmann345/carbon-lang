@@ -121,6 +121,18 @@ class C;
 fn G(p: partial {.x: C});
 //@dump-sem-ir-end
 
+// --- fail_partial_not_found.carbon
+library "[[@TEST_NAME]]";
+
+// One error is enough.
+// CHECK:STDERR:        ╭─┤ fail_partial_not_found.carbon:[[@LINE+6]]:17
+// CHECK:STDERR: ->     │ fn G(p: partial Undefined*);
+// CHECK:STDERR:        ·                 ━━━━┳━━━━
+// CHECK:STDERR:        ·                     ┗━━┫ error: name `Undefined` not found [NameNotFound]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn G(p: partial Undefined*);
+
 // --- fail_duplicate.carbon
 library "[[@TEST_NAME]]";
 

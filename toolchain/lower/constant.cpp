@@ -431,8 +431,9 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::StringLiteral inst)
 }
 
 // Emits a read-only copy of the object. A function that makes the object refers
-// to the object itself; this is for a reference outside of any function, such
-// as an alias (`FunctionContext::IsConstant`).
+// to the object itself. The copy is for a reference where no function makes it:
+// an alias outside of any function, a compile-time parameter, and a call to a
+// `musteval` function. See `FunctionContext::IsConstant`.
 static auto EmitAsConstant(ConstantContext& context, SemIR::Temporary inst)
     -> llvm::Constant* {
   auto* const_value = context.GetConstant(inst.init_id);

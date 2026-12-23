@@ -164,7 +164,9 @@ class FunctionContext {
   // lowered constant. For template-dependent instructions this requires looking
   // in the specific, as we do not discover whether they are actually constant
   // until instantiation. An instruction that refers to a temporary object is
-  // not treated as a constant, even if it has a constant value.
+  // not treated as a constant, even if it has a constant value, unless this
+  // function doesn't make the object: a compile-time parameter, a call to a
+  // `musteval` function, and an instruction of a kind that isn't lowered.
   auto IsConstant(SemIR::InstId) -> bool;
 
   // Returns a value for the given instruction.

@@ -52,20 +52,22 @@ auto ExportLookupNamespaceToCpp(Context& context, SemIR::LocId loc_id,
 //
 // If the name scope has already been exported, returns the existing context.
 // Otherwise, creates a new C++ declaration context and returns it. Returns
-// nullptr if the name scope could not be exported and an error was diagnosed.
+// nullptr if the name scope could not be exported and an error was diagnosed,
+// unless `diagnose` is false.
 auto ExportNameScopeToCpp(
     Context& context, SemIR::LocId loc_id, SemIR::NameScopeId name_scope_id,
-    SemIR::SpecificId scope_specific_id = SemIR::SpecificId::None)
-    -> clang::DeclContext*;
+    SemIR::SpecificId scope_specific_id = SemIR::SpecificId::None,
+    bool diagnose = true) -> clang::DeclContext*;
 
 // Exports a Carbon class into C++ as a class, or returns the C++ tag type that
 // the class was imported from.
 //
 // If the class has already been exported, returns the existing C++ class.
 // Otherwise, creates a new C++ class and returns it. Returns nullptr if the
-// class could not be exported and an error was diagnosed.
-auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
-    -> clang::TagDecl*;
+// class could not be exported and an error was diagnosed, unless `diagnose` is
+// false.
+auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
+                      bool diagnose = true) -> clang::TagDecl*;
 
 // Exports a dynamic Carbon class with a foreign (C++) vtable into C++ as a
 // class, and completes its definition.
@@ -77,10 +79,10 @@ auto ExportAndCompleteClassToCpp(Context& context, SemIR::ClassType class_type)
 // If the parameterized class has already been exported, returns the existing
 // C++ class template.  Otherwise, creates a new C++ class template and
 // returns it. Returns nullptr if the class could not be exported and an
-// error was diagnosed.
+// error was diagnosed, unless `diagnose` is false.
 auto ExportParameterizedClassToCpp(
-    Context& context, SemIR::ParameterizedClassType param_class_type)
-    -> clang::ClassTemplateDecl*;
+    Context& context, SemIR::ParameterizedClassType param_class_type,
+    bool diagnose = true) -> clang::ClassTemplateDecl*;
 
 // Creates a C++ class template specialization for a generic Carbon
 // class.

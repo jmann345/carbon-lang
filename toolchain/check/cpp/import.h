@@ -148,6 +148,12 @@ auto ImportNameFromCpp(Context& context, SemIR::LocId loc_id,
                        SemIR::NameScopeId scope_id, SemIR::NameId name_id)
     -> SemIR::ScopeLookupResult;
 
+// Returns whether the type or facet type `inst_id` of `file` names a C++ type
+// that this file does not declare, also in the members of its interfaces. It is
+// an error to import such a type; this reports nothing.
+auto UsesUndeclaredCppType(Context& context, const SemIR::File& file,
+                           SemIR::InstId inst_id) -> bool;
+
 // Given a Carbon class declaration that was imported from some kind of C++
 // declaration, such as a class or enum, attempt to import a corresponding class
 // definition. Returns true if nothing went wrong (whether or not a definition

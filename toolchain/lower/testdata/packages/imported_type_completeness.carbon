@@ -259,9 +259,9 @@ fn CallGetE() {
 // CHECK:STDOUT: !45 = !DILocation(line: 16, column: 1, scope: !31)
 // CHECK:STDOUT: !46 = distinct !DISubprogram(name: "F", linkageName: "_CF.C.Main.e43630e9a6c38c3f", scope: null, file: !20, line: 6, type: !36, spFlags: DISPFlagDefinition, unit: !25)
 // CHECK:STDOUT: !49 = !DILocation(line: 7, column: 5, scope: !46)
-// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.09dd66d0043f676b", scope: null, file: !12, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !56)
+// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.09dd66d0043f676b", scope: null, file: !12, line: 23, type: !39, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !56)
 // CHECK:STDOUT: !51 = !DILocalVariable(arg: 1, scope: !50, type: !37)
-// CHECK:STDOUT: !55 = !DILocation(line: 28, column: 1, scope: !50)
+// CHECK:STDOUT: !55 = !DILocation(line: 23, column: 1, scope: !50)
 // CHECK:STDOUT: !56 = !{!51}
 // CHECK:STDOUT: !57 = distinct !DISubprogram(name: "G", linkageName: "_CG.C.Main.e43630e9a6c38c3f", scope: null, file: !20, line: 11, type: !44, spFlags: DISPFlagDefinition, unit: !25)
 // CHECK:STDOUT: !61 = !DILocation(line: 12, column: 5, scope: !57)
@@ -459,9 +459,9 @@ fn CallGetE() {
 // CHECK:STDOUT: !123 = !DILocation(line: 9, column: 3, scope: !116)
 // CHECK:STDOUT: !125 = !DILocation(line: 6, column: 1, scope: !116)
 // CHECK:STDOUT: !126 = !{!117}
-// CHECK:STDOUT: !127 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.4ff921b84d8cef7b", scope: null, file: !12, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !93, retainedNodes: !133)
+// CHECK:STDOUT: !127 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.4ff921b84d8cef7b", scope: null, file: !12, line: 23, type: !39, spFlags: DISPFlagDefinition, unit: !93, retainedNodes: !133)
 // CHECK:STDOUT: !128 = !DILocalVariable(arg: 1, scope: !127, type: !37)
-// CHECK:STDOUT: !132 = !DILocation(line: 28, column: 1, scope: !127)
+// CHECK:STDOUT: !132 = !DILocation(line: 23, column: 1, scope: !127)
 // CHECK:STDOUT: !133 = !{!128}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
@@ -558,9 +558,9 @@ fn CallGetE() {
 // CHECK:STDOUT: !165 = !DILocation(line: 13, column: 12, scope: !151)
 // CHECK:STDOUT: !166 = !DILocation(line: 13, column: 5, scope: !151)
 // CHECK:STDOUT: !167 = !{!152, !153}
-// CHECK:STDOUT: !168 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.30e88cf7e50421bc", scope: null, file: !12, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !135, retainedNodes: !174)
+// CHECK:STDOUT: !168 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.30e88cf7e50421bc", scope: null, file: !12, line: 23, type: !39, spFlags: DISPFlagDefinition, unit: !135, retainedNodes: !174)
 // CHECK:STDOUT: !169 = !DILocalVariable(arg: 1, scope: !168, type: !37)
-// CHECK:STDOUT: !173 = !DILocation(line: 28, column: 1, scope: !168)
+// CHECK:STDOUT: !173 = !DILocation(line: 23, column: 1, scope: !168)
 // CHECK:STDOUT: !174 = !{!169}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
@@ -666,9 +666,9 @@ fn CallGetE() {
 // CHECK:STDOUT: !197 = !DILocation(line: 13, column: 12, scope: !183)
 // CHECK:STDOUT: !198 = !DILocation(line: 13, column: 5, scope: !183)
 // CHECK:STDOUT: !199 = !{!184, !185}
-// CHECK:STDOUT: !200 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.30e88cf7e50421bc", scope: null, file: !12, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !176, retainedNodes: !206)
+// CHECK:STDOUT: !200 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.30e88cf7e50421bc", scope: null, file: !12, line: 23, type: !39, spFlags: DISPFlagDefinition, unit: !176, retainedNodes: !206)
 // CHECK:STDOUT: !201 = !DILocalVariable(arg: 1, scope: !200, type: !37)
-// CHECK:STDOUT: !205 = !DILocation(line: 28, column: 1, scope: !200)
+// CHECK:STDOUT: !205 = !DILocation(line: 23, column: 1, scope: !200)
 // CHECK:STDOUT: !206 = !{!201}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
@@ -791,13 +791,13 @@ fn CallGetE() {
 // CHECK:STDOUT: !236 = !DILocation(line: 8, column: 26, scope: !232)
 // CHECK:STDOUT: !238 = !DILocation(line: 7, column: 3, scope: !232)
 // CHECK:STDOUT: !239 = !{!233}
-// CHECK:STDOUT: !240 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.30e88cf7e50421bc", scope: null, file: !12, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !208, retainedNodes: !246)
+// CHECK:STDOUT: !240 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.30e88cf7e50421bc", scope: null, file: !12, line: 23, type: !39, spFlags: DISPFlagDefinition, unit: !208, retainedNodes: !246)
 // CHECK:STDOUT: !241 = !DILocalVariable(arg: 1, scope: !240, type: !37)
-// CHECK:STDOUT: !245 = !DILocation(line: 28, column: 1, scope: !240)
+// CHECK:STDOUT: !245 = !DILocation(line: 23, column: 1, scope: !240)
 // CHECK:STDOUT: !246 = !{!241}
-// CHECK:STDOUT: !247 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.48f4d77218c3232f", scope: null, file: !12, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !208, retainedNodes: !253)
+// CHECK:STDOUT: !247 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.48f4d77218c3232f", scope: null, file: !12, line: 23, type: !39, spFlags: DISPFlagDefinition, unit: !208, retainedNodes: !253)
 // CHECK:STDOUT: !248 = !DILocalVariable(arg: 1, scope: !247, type: !37)
-// CHECK:STDOUT: !252 = !DILocation(line: 28, column: 1, scope: !247)
+// CHECK:STDOUT: !252 = !DILocation(line: 23, column: 1, scope: !247)
 // CHECK:STDOUT: !253 = !{!248}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---

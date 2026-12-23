@@ -254,12 +254,6 @@ SAMPLES = [
         "templates.md",
         "Templates in the 0.1 toolchain",
         QUOTE,
-        "X26_template_partial.carbon",
-    ),
-    (
-        "templates.md",
-        "Templates in the 0.1 toolchain",
-        QUOTE,
         "X10_template_match_dependent.carbon",
     ),
     (

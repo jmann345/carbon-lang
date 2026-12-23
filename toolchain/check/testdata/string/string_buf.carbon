@@ -150,8 +150,8 @@ fn LetView(a: str) -> i64 {
 // CHECK:STDOUT:   %DestroyImpl.impl_witness_table.fd0 = impl_witness_table (%Core.import_ref.348), @StringBuf.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %Core.SelfDestruct: %SelfDestruct.type = import_ref Core//prelude/destroy, SelfDestruct, loaded [concrete = constants.%SelfDestruct]
 // CHECK:STDOUT:   %Core.ImplicitAs: %ImplicitAs.type.0ff = import_ref Core//prelude/operators/as, ImplicitAs, loaded [concrete = constants.%ImplicitAs.generic]
-// CHECK:STDOUT:   %Core.import_ref.06c: %StringBuf.as.ImplicitAs.impl.Convert.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%StringBuf.as.ImplicitAs.impl.Convert]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.40a = impl_witness_table (%Core.import_ref.06c), @StringBuf.as.ImplicitAs.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.06c9: %StringBuf.as.ImplicitAs.impl.Convert.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%StringBuf.as.ImplicitAs.impl.Convert]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.40a = impl_witness_table (%Core.import_ref.06c9), @StringBuf.as.ImplicitAs.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -532,8 +532,8 @@ fn LetView(a: str) -> i64 {
 // CHECK:STDOUT:   %Core.String: type = import_ref Core//prelude/types/string, String, loaded [concrete = constants.%str]
 // CHECK:STDOUT:   %Core.import_ref.d0c4: %String.Size.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%String.Size]
 // CHECK:STDOUT:   %Core.ImplicitAs: %ImplicitAs.type.0ff = import_ref Core//prelude/operators/as, ImplicitAs, loaded [concrete = constants.%ImplicitAs.generic]
-// CHECK:STDOUT:   %Core.import_ref.06c: %StringBuf.as.ImplicitAs.impl.Convert.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%StringBuf.as.ImplicitAs.impl.Convert]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.40a = impl_witness_table (%Core.import_ref.06c), @StringBuf.as.ImplicitAs.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.06c9: %StringBuf.as.ImplicitAs.impl.Convert.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%StringBuf.as.ImplicitAs.impl.Convert]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.40a = impl_witness_table (%Core.import_ref.06c9), @StringBuf.as.ImplicitAs.impl [concrete]
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/types/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT:   %Core.AddWith: %AddWith.type.2ef = import_ref Core//prelude/operators/arithmetic, AddWith, loaded [concrete = constants.%AddWith.generic]
 // CHECK:STDOUT:   %Core.import_ref.194 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded

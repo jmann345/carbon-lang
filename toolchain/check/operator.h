@@ -92,6 +92,11 @@ auto ProbeBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
 auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)
     -> SemIR::InstId;
 
+// Builds `<object>.(Core.SubobjectDestroy.Op)()` as a full expression. For an
+// object of a C++ class, that is the call of its destructor.
+auto BuildSubobjectDestroyCall(Context& context, SemIR::InstId object_id)
+    -> void;
+
 }  // namespace Carbon::Check
 
 #endif  // CARBON_TOOLCHAIN_CHECK_OPERATOR_H_

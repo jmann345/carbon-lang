@@ -25,17 +25,174 @@ import Cpp library "abstract.h";
 
 base class B {
   extend base: Cpp.A;
+  override fn f(unused ref self) {}
 }
 
-// --- todo_fail_derive_final_from_abstract.carbon
+// --- fail_derive_base_without_override.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp library "abstract.h";
 
-class C {
-  // TODO: We should reject this because `f` is not implemented.
+// A `base` class can be instantiated, so it has to implement `f` too.
+// CHECK:STDERR:        ╭─┤ fail_derive_base_without_override.carbon:[[@LINE+14]]:1
+// CHECK:STDERR: ->     │ base class B {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: class `B` is not `abstract`, but does not override an `abstract`
+// CHECK:STDERR:        ·    ┃        function of its base class
+// CHECK:STDERR:        ·    ┃        [UnimplementedAbstractFunction]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ ./abstract.h
+// CHECK:STDERR:        │   virtual void f() = 0;
+// CHECK:STDERR:        ·                ┬
+// CHECK:STDERR:        ·                ╰──┤ `abstract` function `f` declared here
+// CHECK:STDERR:        ·                   │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+base class B {
   extend base: Cpp.A;
+}
+
+// --- fail_derive_final_from_abstract.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "abstract.h";
+
+// CHECK:STDERR:        ╭─┤ fail_derive_final_from_abstract.carbon:[[@LINE+14]]:1
+// CHECK:STDERR: ->     │ class C {
+// CHECK:STDERR:        · ┳━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: class `C` is not `abstract`, but does not override an `abstract`
+// CHECK:STDERR:        ·    ┃        function of its base class
+// CHECK:STDERR:        ·    ┃        [UnimplementedAbstractFunction]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ ./abstract.h
+// CHECK:STDERR:        │   virtual void f() = 0;
+// CHECK:STDERR:        ·                ┬
+// CHECK:STDERR:        ·                ╰──┤ `abstract` function `f` declared here
+// CHECK:STDERR:        ·                   │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class C {
+  extend base: Cpp.A;
+}
+
+// --- impl_some_pure_virtual.h
+
+struct Root {
+  virtual ~Root() = 0;
+  virtual void f() = 0;
+  virtual void g() = 0;
+  virtual void h() {}
+};
+struct Middle : Root {
+  void f() override {}
+  void h() override = 0;
+};
+
+// --- impl_pure_virtual.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "impl_some_pure_virtual.h";
+
+// The destructor needs no `override fn`.
+class C {
+  extend base: Cpp.Middle;
+  override fn g(unused ref self) {}
+  override fn h(unused ref self) {}
+}
+
+// --- derive_abstract_from_abstract.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "abstract.h";
+
+// Exported to C++ as an abstract class, because it inherits a pure virtual
+// function.
+abstract class B {
+  extend base: Cpp.A;
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
+inline Cpp '''
+struct C : Carbon::B {
+  void f() override {}
+};
+C c;
+''';
+
+// --- fail_unimplemented_with_cpp_root.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Root {
+  virtual ~Root() {}
+  virtual void f() {}
+};
+''';
+
+abstract class Middle {
+  extend base: Cpp.Root;
+  abstract fn g(self);
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
+// CHECK:STDERR:        ╭─┤ fail_unimplemented_with_cpp_root.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        │   abstract fn g(self);
+// CHECK:STDERR:        ·   ──────────┬─────────
+// CHECK:STDERR:        ·             ╰──┤ `abstract` function `g` declared here
+// CHECK:STDERR:        ·                │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class C {
+// CHECK:STDERR:        · ┳━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: class `C` is not `abstract`, but does not override an `abstract`
+// CHECK:STDERR:        ·    ┃        function of its base class
+// CHECK:STDERR:        ·    ┃        [UnimplementedAbstractFunction]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class C {
+  extend base: Middle;
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
+// --- fail_impl_some_pure_virtual.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "impl_some_pure_virtual.h";
+
+// CHECK:STDERR:        ╭─┤ fail_impl_some_pure_virtual.carbon:[[@LINE+19]]:1
+// CHECK:STDERR: ->     │ class C {
+// CHECK:STDERR:        · ┳━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: class `C` is not `abstract`, but does not override `abstract`
+// CHECK:STDERR:        ·    ┃        functions of its base class
+// CHECK:STDERR:        ·    ┃        [UnimplementedAbstractFunction]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ ./impl_some_pure_virtual.h
+// CHECK:STDERR:        │   virtual void g() = 0;
+// CHECK:STDERR:        ·                ┬
+// CHECK:STDERR:        ·                ╰──┤ `abstract` function `g` declared here
+// CHECK:STDERR:        ·                   │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   void h() override = 0;
+// CHECK:STDERR:        ·        ┬
+// CHECK:STDERR:        ·        ╰──┤ `abstract` function `h` declared here
+// CHECK:STDERR:        ·           │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class C {
+  extend base: Cpp.Middle;
 }
 
 // --- impl_abstract_member.carbon
@@ -55,6 +212,20 @@ library "[[@TEST_NAME]]";
 
 import Cpp library "abstract.h";
 
+// CHECK:STDERR:        ╭─┤ fail_impl_mismatch_member.carbon:[[@LINE+14]]:1
+// CHECK:STDERR: ->     │ class C {
+// CHECK:STDERR:        · ┳━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: class `C` is not `abstract`, but does not override an `abstract`
+// CHECK:STDERR:        ·    ┃        function of its base class
+// CHECK:STDERR:        ·    ┃        [UnimplementedAbstractFunction]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ ./abstract.h
+// CHECK:STDERR:        │   virtual void f() = 0;
+// CHECK:STDERR:        ·                ┬
+// CHECK:STDERR:        ·                ╰──┤ `abstract` function `f` declared here
+// CHECK:STDERR:        ·                   │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 class C {
   extend base: Cpp.A;
   // CHECK:STDERR:        ╭─┤ fail_impl_mismatch_member.carbon:[[@LINE+7]]:3

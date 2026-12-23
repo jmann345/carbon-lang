@@ -288,6 +288,30 @@ static auto CompareVirtualWithOverrider(const SemIR::Function& base_fn,
   return OverrideMatchResult::Match;
 }
 
+// Diagnoses the given `abstract` functions, which the class inherits and leaves
+// unimplemented although it is not `abstract`.
+static auto DiagnoseUnimplementedAbstractFunctions(
+    Context& context, const SemIR::Class& class_info,
+    llvm::ArrayRef<SemIR::FunctionId> abstract_fn_ids) -> void {
+  CARBON_DIAGNOSTIC(
+      UnimplementedAbstractFunction, Error,
+      "class `{0}` is not `abstract`, but does not override "
+      "{1:=1:an `abstract` function|:`abstract` functions} of its base class",
+      SemIR::NameId, Diagnostics::IntAsSelect);
+  CARBON_DIAGNOSTIC_LABEL(UnimplementedAbstractFunctionHere,
+                          "`abstract` function `{0}` declared here",
+                          SemIR::NameId);
+  auto builder = context.emitter().Build(
+      class_info.definition_id, UnimplementedAbstractFunction,
+      class_info.name_id, static_cast<int>(abstract_fn_ids.size()));
+  for (auto fn_id : abstract_fn_ids) {
+    const auto& fn = context.functions().Get(fn_id);
+    builder.Attach(fn.first_owning_decl_id, UnimplementedAbstractFunctionHere,
+                   fn.name_id);
+  }
+  builder.Emit();
+}
+
 // Builds and returns a vtable for the current class, along with a bool
 // indicating whether it is a Carbon-native vtable (false for a foreign vtable
 // inherited from a C++ base class). Assumes that the virtual functions for the
@@ -299,10 +323,13 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
     -> std::pair<SemIR::VtableId, bool> {
   auto base_vtable_id = SemIR::VtableId::None;
   auto base_class_specific_id = SemIR::SpecificId::None;
+  bool base_is_abstract = false;
 
   // Get some base class/type/specific info.
   if (base_class_type) {
     auto& base_class_info = context.classes().Get(base_class_type->class_id);
+    base_is_abstract = base_class_info.inheritance_kind ==
+                       SemIR::Class::InheritanceKind::Abstract;
     auto base_vtable_decl_inst_id = base_class_info.vtable_decl_id;
     if (base_vtable_decl_inst_id.has_value()) {
       LoadImportRef(context, base_vtable_decl_inst_id);
@@ -339,6 +366,7 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
 
   llvm::SmallVector<SemIR::InstId> vtable;
   Set<SemIR::FunctionId, 16> implemented_impls;
+  llvm::SmallVector<SemIR::FunctionId> unimplemented_fn_ids;
   bool carbon_native_vtable = true;
 
   // Add vtable entries from the base class, updating them to point to a derived
@@ -374,6 +402,10 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
             return CompareVirtualWithOverrider(fn, override_fn) ==
                    OverrideMatchResult::Match;
           });
+      if (i == vtable_contents.end() &&
+          fn.virtual_modifier == SemIR::Function::VirtualModifier::Abstract) {
+        unimplemented_fn_ids.push_back(fn_id);
+      }
       if (i != vtable_contents.end()) {
         auto override_fn_id =
             context.insts().GetAs<SemIR::FunctionDecl>(*i).function_id;
@@ -416,6 +448,13 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
       }
       vtable.push_back(derived_vtable_entry_id);
     }
+  }
+  // Only an abstract class can leave an `abstract` function unimplemented. If
+  // the base class is not abstract either, it was diagnosed there.
+  if (!unimplemented_fn_ids.empty() && base_is_abstract &&
+      class_info.inheritance_kind != SemIR::Class::InheritanceKind::Abstract) {
+    DiagnoseUnimplementedAbstractFunctions(context, class_info,
+                                           unimplemented_fn_ids);
   }
 
   // Add any remaining virtual functions from the derived class to the vtable,

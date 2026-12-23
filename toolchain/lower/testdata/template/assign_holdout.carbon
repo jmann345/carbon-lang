@@ -599,26 +599,43 @@ fn Use(ref a: HolderA, ref b: HolderB) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSetP.Main.6f0b895dd1f20200(ptr %t) #0 !dbg !142 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.39e.assign.temp = alloca { { i32 }, { i32 } }, align 4, !dbg !145
 // CHECK:STDOUT:   %.4ba.p = getelementptr inbounds nuw i8, ptr %t, i64 0, !dbg !145
-// CHECK:STDOUT:   %.bca.a = getelementptr inbounds nuw i8, ptr %.4ba.p, i64 0, !dbg !147
-// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.bca.a, i32 1), !dbg !146
-// CHECK:STDOUT:   %.458.b = getelementptr inbounds nuw i8, ptr %.4ba.p, i64 4, !dbg !147
-// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.458.b, i32 2), !dbg !148
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.39e.assign.temp), !dbg !145
+// CHECK:STDOUT:   %.f46.a = getelementptr inbounds nuw i8, ptr %.39e.assign.temp, i64 0, !dbg !147
+// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.f46.a, i32 1), !dbg !146
+// CHECK:STDOUT:   %.680.b = getelementptr inbounds nuw i8, ptr %.39e.assign.temp, i64 4, !dbg !147
+// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.680.b, i32 2), !dbg !148
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.4ba.p, ptr align 4 %.39e.assign.temp, i64 8, i1 false), !dbg !145
 // CHECK:STDOUT:   ret void, !dbg !149
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSetP.Main.cf2752d6293d1864(ptr %t) #0 !dbg !151 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.fc5.assign.temp = alloca { { i32 }, { i32 } }, align 4, !dbg !154
 // CHECK:STDOUT:   %.346.p = getelementptr inbounds nuw i8, ptr %t, i64 4, !dbg !154
-// CHECK:STDOUT:   %.20b.a = getelementptr inbounds nuw i8, ptr %.346.p, i64 0, !dbg !156
-// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.20b.a, i32 1), !dbg !155
-// CHECK:STDOUT:   %.c49.b = getelementptr inbounds nuw i8, ptr %.346.p, i64 4, !dbg !156
-// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.c49.b, i32 2), !dbg !157
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.fc5.assign.temp), !dbg !154
+// CHECK:STDOUT:   %.53b.a = getelementptr inbounds nuw i8, ptr %.fc5.assign.temp, i64 0, !dbg !156
+// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.53b.a, i32 1), !dbg !155
+// CHECK:STDOUT:   %.d91.b = getelementptr inbounds nuw i8, ptr %.fc5.assign.temp, i64 4, !dbg !156
+// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.d91.b, i32 2), !dbg !157
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.346.p, ptr align 4 %.fc5.assign.temp, i64 8, i1 false), !dbg !154
 // CHECK:STDOUT:   ret void, !dbg !158
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
+// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!106}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}

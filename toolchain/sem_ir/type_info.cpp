@@ -40,7 +40,14 @@ auto ValueRepr::Print(llvm::raw_ostream& out) const -> void {
 auto CompleteTypeInfo::Print(llvm::raw_ostream& out) const -> void {
   out << "{value_rep: " << value_repr
       << ", layout: {size: " << object_layout.size
-      << ", align: " << object_layout.alignment << "}}";
+      << ", align: " << object_layout.alignment;
+  if (object_layout.has_nontrivial_move) {
+    out << ", has_nontrivial_move: true";
+  }
+  if (object_layout.tail_padding != ObjectSize::Zero()) {
+    out << ", tail_padding: " << object_layout.tail_padding;
+  }
+  out << "}}";
 }
 
 auto ObjectSize::Print(llvm::raw_ostream& out) const -> void {

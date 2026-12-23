@@ -408,10 +408,12 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
   // block itself, such as the converted error, exist only on this path, so the
   // block has a cleanup scope of its own.
   //
-  // TODO: Also destroy the objects that the enclosing expression has already
-  // made, such as an earlier argument in `F(MakeClass(), expr?)`. An
-  // initializing expression gets a cleanup only when it is converted, which
-  // happens in the continue block.
+  // TODO: The cleanups are those of the variables in scope and of the objects
+  // that have been converted. So an object that the enclosing expression has
+  // made and not converted yet, such as an earlier argument in
+  // `F(MakeClass(), expr?)`, is not destroyed, and a variable whose initializer
+  // holds the `?` is destroyed as a whole, also those of its parts that are not
+  // initialized.
   context.inst_block_stack().Pop();
   context.inst_block_stack().Push(break_block_id);
   context.region_stack().AddToRegion(break_block_id, node_id);

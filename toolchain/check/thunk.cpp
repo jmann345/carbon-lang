@@ -588,6 +588,10 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
 
 auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
                        const SemIR::Class& class_info) -> SemIR::FunctionId {
+  auto self_type_id = class_info.self_type_id;
+  bool is_abstract =
+      class_info.inheritance_kind == SemIR::Class::InheritanceKind::Abstract;
+
   // Create a new function declaration.
   auto thunk_name_id = SemIR::NameId::ForIdentifier(
       context.identifiers().Add("__destroy_thunk"));
@@ -595,7 +599,7 @@ auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
       MakeGeneratedFunctionDecl(context, loc_id,
                                 {.parent_scope_id = class_info.scope_id,
                                  .name_id = thunk_name_id,
-                                 .self_type_id = class_info.self_type_id});
+                                 .self_type_id = self_type_id});
 
   auto& thunk_function = context.functions().Get(thunk_function_id);
   thunk_function.SetThunk(SemIR::ThunkId::None);
@@ -606,6 +610,16 @@ auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
   // Get `self` arg.
   auto params = context.inst_blocks().Get(thunk_function.call_params_id);
   auto self_inst_id = params[0];
+
+  // An abstract class implements `DestroyImpl` only if it has a destructor of
+  // its own, but every `partial` class does.
+  if (is_abstract) {
+    self_inst_id = AddInst<SemIR::AsCompatible>(
+        context, loc_id,
+        {.type_id = GetQualifiedType(context, self_type_id,
+                                     SemIR::TypeQualifiers::Partial),
+         .source_id = self_inst_id});
+  }
 
   // Build the function body. This runs only the class's own `DestroyImpl.Op`
   // on `self`. The C++ destructor that calls this thunk goes on to destroy the

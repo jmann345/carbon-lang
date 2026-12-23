@@ -400,6 +400,19 @@ static auto GetTupleDestroyFormat(Context& context, SemIR::LocId loc_id,
   return result;
 }
 
+// Returns the fields of the object representation of a class, each with the
+// type of the object that it holds.
+static auto GetClassSubobjects(Context& context, const SemIR::Class& class_info,
+                               SemIR::SpecificId specific_id)
+    -> llvm::SmallVector<SemIR::StructTypeField> {
+  llvm::SmallVector<SemIR::StructTypeField> subobjects(
+      class_info.GetStructTypeFields(context.sem_ir(), specific_id));
+  for (auto& subobject : subobjects) {
+    subobject.type_inst_id = GetClassSubobjectType(context, subobject);
+  }
+  return subobjects;
+}
+
 // Determines the destroy format for a class type.
 //
 // Returns:
@@ -491,6 +504,15 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
     }
     return witness_context.GetDestroyFormatForOneType(
         context, loc_id, context.types().GetTypeInstId(adapted_type_id));
+  }
+
+  // The base is destroyed as a `partial Base`, which the type of the object
+  // representation doesn't say, so look at the subobjects here.
+  if (class_info.base_id.has_value()) {
+    return GetStructDestroyFormat(
+        context, loc_id,
+        GetClassSubobjects(context, class_info, class_type.specific_id),
+        witness_context);
   }
 
   auto object_repr_id =
@@ -1201,7 +1223,8 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
   return true;
 }
 
-// Calls `SelfDestruct(ref self.<field>)` for a field in a `StructType`.
+// Calls `SelfDestruct(ref self.<field>)` for each field in a `StructType`, or
+// for each of the subobjects of a class.
 static auto DestroyStructFields(
     Context& context, SemIR::LocId loc_id, SemIR::InstId self_id,
     llvm::ArrayRef<SemIR::StructTypeField> struct_fields) -> void {
@@ -1209,6 +1232,16 @@ static auto DestroyStructFields(
        --i) {
     auto member_id =
         PerformMemberAccess(context, loc_id, self_id, struct_fields[i].name_id);
+    if (member_id == SemIR::ErrorInst::InstId) {
+      continue;
+    }
+    // The base of a class is a `partial Base`, but its member is a `Base`.
+    auto type_id =
+        context.types().GetTypeIdForTypeInstId(struct_fields[i].type_inst_id);
+    if (context.insts().Get(member_id).type_id() != type_id) {
+      member_id = AddInst<SemIR::AsCompatible>(
+          context, loc_id, {.type_id = type_id, .source_id = member_id});
+    }
     auto self_destruct_call = BuildSelfDestructCall(context, member_id);
     if (self_destruct_call.has_value()) {
       DiscardExpr(context, self_destruct_call);
@@ -1275,10 +1308,11 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
           llvm::SaveAndRestore(context.access_context(),
                                SemIR::NameScopeId::AllowHighestAccessLevel);
 
+      auto subobjects =
+          GetClassSubobjects(context, class_info, class_type.specific_id);
       DestroyStructFields(
           context, loc_id, self_id,
-          class_info
-              .GetStructTypeFields(context.sem_ir(), class_type.specific_id)
+          llvm::ArrayRef(subobjects)
               .drop_while([](SemIR::StructTypeField struct_field) {
                 // The vptr and a choice's discriminant aren't named members,
                 // and are trivially destructible.

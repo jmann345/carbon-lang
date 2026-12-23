@@ -50,6 +50,15 @@ auto GetConstType(Context& context, SemIR::TypeInstId inner_type_id)
 auto GetQualifiedType(Context& context, SemIR::TypeId type_id,
                       SemIR::TypeQualifiers quals) -> SemIR::TypeId;
 
+// Gets the type of the object that a field of the object representation of a
+// class holds. This is the type of the field, except for the `.base` field: a
+// base class subobject is an object of type `partial Base`, because it is not a
+// complete object, and `Base` can be abstract. Don't use this for a field of a
+// struct type, which holds a complete object whatever its name is.
+auto GetClassSubobjectType(Context& context,
+                           const SemIR::StructTypeField& field)
+    -> SemIR::TypeInstId;
+
 // Gets a class type.
 auto GetClassType(Context& context, SemIR::ClassId class_id,
                   SemIR::SpecificId specific_id) -> SemIR::TypeId;

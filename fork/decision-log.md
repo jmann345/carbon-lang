@@ -774,10 +774,12 @@ deliberations are archived in git history at commit `cb7821735`.
 -   A `let` that is read before its initializer ran, from an earlier initializer
     of the file or of a file that is linked before it: if the address of its
     object is a constant, the read finds the object, which holds zeros, as a
-    `var` does. If the initializer finds the address when it runs, as in
-    `let c: C = *GetPtr();`, the read uses a null pointer and the program
-    crashes, as with a C++ reference. The same holds for a pointer inside the
-    value of a tuple or struct. It was a zero before for a class alone.
+    `var` does. If the initializer finds the address when it runs, the read
+    uses a null pointer and the program crashes, as with a C++ reference. That
+    is so for `let c: C = *GetPtr();`, for a `let` of a class that is bound to
+    another `let`, also of the same file (`let d: C = c;`), and for a pointer
+    inside the value of a tuple or struct. It was a zero before for a class
+    alone.
 -   Not decided here: whether file-scope objects are destroyed at the end of the
     program. That is one question for `var` and `let`.
 -   Upstream leaves this open: `docs/design/values.md` has the open question

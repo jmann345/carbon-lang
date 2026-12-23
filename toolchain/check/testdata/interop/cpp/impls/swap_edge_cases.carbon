@@ -176,8 +176,8 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Swap.type: type = facet_type <@Swap> [concrete]
 // CHECK:STDOUT:   %Self: %Swap.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.type.d96: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.c3d: %Swap.WithSelf.Op.type.d96 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.6a8: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.918: %Swap.WithSelf.Op.type.6a8 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Swap.assoc_type: type = assoc_entity_type @Swap [concrete]
 // CHECK:STDOUT:   %assoc0: %Swap.assoc_type = assoc_entity element0, imports.%Core.Op [concrete]
 // CHECK:STDOUT:   %swap.type: type = fn_type @swap [concrete]
@@ -188,8 +188,8 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   %Op: %Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.810: <witness> = custom_witness (%Op), @Swap [concrete]
 // CHECK:STDOUT:   %Swap.facet.def: %Swap.type = facet_value %Derived, (%custom_witness.810) [concrete]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.type.888: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.def) [concrete]
-// CHECK:STDOUT:   %.e9a: type = fn_type_with_self_type %Swap.WithSelf.Op.type.888, %Swap.facet.def [concrete]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.692: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.def) [concrete]
+// CHECK:STDOUT:   %.07f: type = fn_type_with_self_type %Swap.WithSelf.Op.type.692, %Swap.facet.def [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -201,8 +201,8 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/parts/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT:   %Core.Swap: type = import_ref Core//prelude/parts/swap, Swap, loaded [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Core.import_ref.3de: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %Core.Op: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.d96) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.c3d)]
+// CHECK:STDOUT:   %Core.import_ref.59b: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Core.Op: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.6a8) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.918)]
 // CHECK:STDOUT:   %swap.decl: %swap.type = fn_decl @swap [concrete = constants.%swap] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -220,9 +220,9 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   %x.ref: ref %Derived = name_ref x, %x
 // CHECK:STDOUT:   %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %Swap.ref: type = name_ref Swap, imports.%Core.Swap [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Op.ref.loc9_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.3de [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Op.ref.loc9_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.59b [concrete = constants.%assoc0]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.e9a = impl_witness_access constants.%custom_witness.810, element0 [concrete = constants.%Op]
+// CHECK:STDOUT:   %impl.elem0: %.07f = impl_witness_access constants.%custom_witness.810, element0 [concrete = constants.%Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %x.ref, %impl.elem0
 // CHECK:STDOUT:   %y.ref: ref %Derived = name_ref y, %y
 // CHECK:STDOUT:   %.loc9_20: %Derived = ref_tag %y.ref
@@ -243,8 +243,8 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Swap.type: type = facet_type <@Swap> [concrete]
 // CHECK:STDOUT:   %Self: %Swap.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.type.d96: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.c3d: %Swap.WithSelf.Op.type.d96 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.6a8: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.918: %Swap.WithSelf.Op.type.6a8 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Swap.assoc_type: type = assoc_entity_type @Swap [concrete]
 // CHECK:STDOUT:   %assoc0: %Swap.assoc_type = assoc_entity element0, imports.%Core.Op [concrete]
 // CHECK:STDOUT:   %swap.type: type = fn_type @swap [concrete]
@@ -255,8 +255,8 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   %Op: %Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.397: <witness> = custom_witness (%Op), @Swap [concrete]
 // CHECK:STDOUT:   %Swap.facet.021: %Swap.type = facet_value %Defaulted, (%custom_witness.397) [concrete]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.type.b97: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.021) [concrete]
-// CHECK:STDOUT:   %.013: type = fn_type_with_self_type %Swap.WithSelf.Op.type.b97, %Swap.facet.021 [concrete]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.70d: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.021) [concrete]
+// CHECK:STDOUT:   %.1fd: type = fn_type_with_self_type %Swap.WithSelf.Op.type.70d, %Swap.facet.021 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -266,8 +266,8 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Swap: type = import_ref Core//prelude/parts/swap, Swap, loaded [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Core.import_ref.3de: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %Core.Op: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.d96) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.c3d)]
+// CHECK:STDOUT:   %Core.import_ref.59b: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Core.Op: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.6a8) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.918)]
 // CHECK:STDOUT:   %swap.decl: %swap.type = fn_decl @swap [concrete = constants.%swap] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -285,9 +285,9 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   %x.ref: ref %Defaulted = name_ref x, %x
 // CHECK:STDOUT:   %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %Swap.ref: type = name_ref Swap, imports.%Core.Swap [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Op.ref.loc9_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.3de [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Op.ref.loc9_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.59b [concrete = constants.%assoc0]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.013 = impl_witness_access constants.%custom_witness.397, element0 [concrete = constants.%Op]
+// CHECK:STDOUT:   %impl.elem0: %.1fd = impl_witness_access constants.%custom_witness.397, element0 [concrete = constants.%Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %x.ref, %impl.elem0
 // CHECK:STDOUT:   %y.ref: ref %Defaulted = name_ref y, %y
 // CHECK:STDOUT:   %.loc9: %Defaulted = ref_tag %y.ref

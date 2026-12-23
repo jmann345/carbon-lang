@@ -93,9 +93,9 @@ fn UseB() {
 // CHECK:STDOUT: ; ModuleID = 'a.carbon'
 // CHECK:STDOUT: source_filename = "a.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CBase.Main.3ae84b42c786b7e3.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CM.Base.Main.7d4d2a35c45795a5 to i64), i64 ptrtoint (ptr @"_CBase.Main.3ae84b42c786b7e3.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CBase.Main.3ae84b42c786b7e3.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CM.Base.Main.53a2995ac96140cb to i64), i64 ptrtoint (ptr @"_CBase.Main.3ae84b42c786b7e3.$vtable" to i64)) to i32)]
 // CHECK:STDOUT: @_Cv.Main.2447a9cd2b044588 = global i32 0
-// CHECK:STDOUT: @_Cs.C.Main.62b549ae4e5fee06 = global i32 0
+// CHECK:STDOUT: @_Cs.C.Main.7649c2a9798ab38c = global i32 0
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -105,19 +105,19 @@ fn UseB() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CG.C.Main.5925f21d18a6830e() #0 !dbg !30 {
+// CHECK:STDOUT: define void @_CG.C.Main.604b0136985dc0a5() #0 !dbg !30 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !31
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CG.Inner.C.Main.7f8f99fa25ffaa81() #0 !dbg !32 {
+// CHECK:STDOUT: define void @_CG.Inner.C.Main.86d42df602e07853() #0 !dbg !32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !33
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CM.Base.Main.7d4d2a35c45795a5(ptr %self) #0 !dbg !34 {
+// CHECK:STDOUT: define void @_CM.Base.Main.53a2995ac96140cb(ptr %self) #0 !dbg !34 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !37
 // CHECK:STDOUT: }
@@ -126,7 +126,7 @@ fn UseB() {
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !39 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   store i32 1, ptr @_Cv.Main.2447a9cd2b044588, align 4, !dbg !40
-// CHECK:STDOUT:   store i32 1, ptr @_Cs.C.Main.62b549ae4e5fee06, align 4, !dbg !41
+// CHECK:STDOUT:   store i32 1, ptr @_Cs.C.Main.7649c2a9798ab38c, align 4, !dbg !41
 // CHECK:STDOUT:   ret void, !dbg !42
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -146,11 +146,11 @@ fn UseB() {
 // CHECK:STDOUT: !27 = !DISubroutineType(types: !26)
 // CHECK:STDOUT: !28 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.4482a4d0796132e0", scope: null, file: !20, line: 7, type: !24, spFlags: DISPFlagDefinition, unit: !21)
 // CHECK:STDOUT: !29 = !DILocation(line: 7, column: 1, scope: !28)
-// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "G", linkageName: "_CG.C.Main.5925f21d18a6830e", scope: null, file: !20, line: 12, type: !24, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "G", linkageName: "_CG.C.Main.604b0136985dc0a5", scope: null, file: !20, line: 12, type: !24, spFlags: DISPFlagDefinition, unit: !21)
 // CHECK:STDOUT: !31 = !DILocation(line: 12, column: 3, scope: !30)
-// CHECK:STDOUT: !32 = distinct !DISubprogram(name: "G", linkageName: "_CG.Inner.C.Main.7f8f99fa25ffaa81", scope: null, file: !20, line: 14, type: !24, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !32 = distinct !DISubprogram(name: "G", linkageName: "_CG.Inner.C.Main.86d42df602e07853", scope: null, file: !20, line: 14, type: !24, spFlags: DISPFlagDefinition, unit: !21)
 // CHECK:STDOUT: !33 = !DILocation(line: 14, column: 5, scope: !32)
-// CHECK:STDOUT: !34 = distinct !DISubprogram(name: "M", linkageName: "_CM.Base.Main.7d4d2a35c45795a5", scope: null, file: !20, line: 20, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !38)
+// CHECK:STDOUT: !34 = distinct !DISubprogram(name: "M", linkageName: "_CM.Base.Main.53a2995ac96140cb", scope: null, file: !20, line: 20, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !38)
 // CHECK:STDOUT: !35 = !DILocalVariable(arg: 1, scope: !34, type: !25)
 // CHECK:STDOUT: !37 = !DILocation(line: 20, column: 3, scope: !34)
 // CHECK:STDOUT: !38 = !{!35}
@@ -163,9 +163,9 @@ fn UseB() {
 // CHECK:STDOUT: ; ModuleID = 'b.carbon'
 // CHECK:STDOUT: source_filename = "b.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CBase.Main.aa877af8d171478a.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CM.Base.Main.46540d917b09659f to i64), i64 ptrtoint (ptr @"_CBase.Main.aa877af8d171478a.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CBase.Main.aa877af8d171478a.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CM.Base.Main.6c47454be0000633 to i64), i64 ptrtoint (ptr @"_CBase.Main.aa877af8d171478a.$vtable" to i64)) to i32)]
 // CHECK:STDOUT: @_Cv.Main.c324683a75437c9e = global i32 0
-// CHECK:STDOUT: @_Cs.C.Main.12514c1149927b7b = global i32 0
+// CHECK:STDOUT: @_Cs.C.Main.44cf1a460c0acd79 = global i32 0
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -175,19 +175,19 @@ fn UseB() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CG.C.Main.afc0d690278ba72b() #0 !dbg !47 {
+// CHECK:STDOUT: define void @_CG.C.Main.708cb0255950273b() #0 !dbg !47 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !48
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CG.Inner.C.Main.fb87ff7c60a84a04() #0 !dbg !49 {
+// CHECK:STDOUT: define void @_CG.Inner.C.Main.665d79eea063fe3e() #0 !dbg !49 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !50
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CM.Base.Main.46540d917b09659f(ptr %self) #0 !dbg !51 {
+// CHECK:STDOUT: define void @_CM.Base.Main.6c47454be0000633(ptr %self) #0 !dbg !51 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !54
 // CHECK:STDOUT: }
@@ -196,7 +196,7 @@ fn UseB() {
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !56 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   store i32 2, ptr @_Cv.Main.c324683a75437c9e, align 4, !dbg !57
-// CHECK:STDOUT:   store i32 2, ptr @_Cs.C.Main.12514c1149927b7b, align 4, !dbg !58
+// CHECK:STDOUT:   store i32 2, ptr @_Cs.C.Main.44cf1a460c0acd79, align 4, !dbg !58
 // CHECK:STDOUT:   ret void, !dbg !59
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -216,11 +216,11 @@ fn UseB() {
 // CHECK:STDOUT: !44 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !43, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !45 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.afaa03906b2659d9", scope: null, file: !43, line: 7, type: !24, spFlags: DISPFlagDefinition, unit: !44)
 // CHECK:STDOUT: !46 = !DILocation(line: 7, column: 1, scope: !45)
-// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "G", linkageName: "_CG.C.Main.afc0d690278ba72b", scope: null, file: !43, line: 12, type: !24, spFlags: DISPFlagDefinition, unit: !44)
+// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "G", linkageName: "_CG.C.Main.708cb0255950273b", scope: null, file: !43, line: 12, type: !24, spFlags: DISPFlagDefinition, unit: !44)
 // CHECK:STDOUT: !48 = !DILocation(line: 12, column: 3, scope: !47)
-// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "G", linkageName: "_CG.Inner.C.Main.fb87ff7c60a84a04", scope: null, file: !43, line: 14, type: !24, spFlags: DISPFlagDefinition, unit: !44)
+// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "G", linkageName: "_CG.Inner.C.Main.665d79eea063fe3e", scope: null, file: !43, line: 14, type: !24, spFlags: DISPFlagDefinition, unit: !44)
 // CHECK:STDOUT: !50 = !DILocation(line: 14, column: 5, scope: !49)
-// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "M", linkageName: "_CM.Base.Main.46540d917b09659f", scope: null, file: !43, line: 20, type: !27, spFlags: DISPFlagDefinition, unit: !44, retainedNodes: !55)
+// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "M", linkageName: "_CM.Base.Main.6c47454be0000633", scope: null, file: !43, line: 20, type: !27, spFlags: DISPFlagDefinition, unit: !44, retainedNodes: !55)
 // CHECK:STDOUT: !52 = !DILocalVariable(arg: 1, scope: !51, type: !25)
 // CHECK:STDOUT: !54 = !DILocation(line: 20, column: 3, scope: !51)
 // CHECK:STDOUT: !55 = !{!52}
@@ -237,11 +237,11 @@ fn UseB() {
 // CHECK:STDOUT: @"_CBase.Main.aa877af8d171478a.$vtable" = external unnamed_addr constant ptr
 // CHECK:STDOUT: @_Cv.Main.109fca09bec80011 = global i32 0
 // CHECK:STDOUT: @_Cv.Main.2447a9cd2b044588 = external global i32
-// CHECK:STDOUT: @_Cs.C.Main.62b549ae4e5fee06 = external global i32
+// CHECK:STDOUT: @_Cs.C.Main.7649c2a9798ab38c = external global i32
 // CHECK:STDOUT: @_Cv.Main.c324683a75437c9e = external global i32
-// CHECK:STDOUT: @_Cs.C.Main.12514c1149927b7b = external global i32
-// CHECK:STDOUT: @Base.val.85d.loc15_3 = internal constant { ptr } { ptr @"_CBase.Main.3ae84b42c786b7e3.$vtable" }
-// CHECK:STDOUT: @Base.val.8fc.loc24_3 = internal constant { ptr } { ptr @"_CBase.Main.aa877af8d171478a.$vtable" }
+// CHECK:STDOUT: @_Cs.C.Main.44cf1a460c0acd79 = external global i32
+// CHECK:STDOUT: @Base.val.354.loc15_3 = internal constant { ptr } { ptr @"_CBase.Main.3ae84b42c786b7e3.$vtable" }
+// CHECK:STDOUT: @Base.val.722.loc24_3 = internal constant { ptr } { ptr @"_CBase.Main.aa877af8d171478a.$vtable" }
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -250,24 +250,24 @@ fn UseB() {
 // CHECK:STDOUT:   %_.var = alloca { ptr }, align 8, !dbg !70
 // CHECK:STDOUT:   %.loc10 = load i32, ptr @_Cv.Main.2447a9cd2b044588, align 4, !dbg !63
 // CHECK:STDOUT:   store i32 %.loc10, ptr @_Cv.Main.109fca09bec80011, align 4, !dbg !64
-// CHECK:STDOUT:   %.loc11 = load i32, ptr @_Cs.C.Main.62b549ae4e5fee06, align 4, !dbg !65
+// CHECK:STDOUT:   %.loc11 = load i32, ptr @_Cs.C.Main.7649c2a9798ab38c, align 4, !dbg !65
 // CHECK:STDOUT:   store i32 %.loc11, ptr @_Cv.Main.109fca09bec80011, align 4, !dbg !66
 // CHECK:STDOUT:   call void @_CF.Main.4482a4d0796132e0(), !dbg !67
-// CHECK:STDOUT:   call void @_CG.C.Main.5925f21d18a6830e(), !dbg !68
-// CHECK:STDOUT:   call void @_CG.Inner.C.Main.7f8f99fa25ffaa81(), !dbg !69
+// CHECK:STDOUT:   call void @_CG.C.Main.604b0136985dc0a5(), !dbg !68
+// CHECK:STDOUT:   call void @_CG.Inner.C.Main.86d42df602e07853(), !dbg !69
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !70
 // CHECK:STDOUT:   %.loc15_20.2.vptr = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !71
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var, ptr align 8 @Base.val.85d.loc15_3, i64 8, i1 false), !dbg !70
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var, ptr align 8 @Base.val.354.loc15_3, i64 8, i1 false), !dbg !70
 // CHECK:STDOUT:   ret void, !dbg !73
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CF.Main.4482a4d0796132e0()
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CG.C.Main.5925f21d18a6830e()
+// CHECK:STDOUT: declare void @_CG.C.Main.604b0136985dc0a5()
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CG.Inner.C.Main.7f8f99fa25ffaa81()
+// CHECK:STDOUT: declare void @_CG.Inner.C.Main.86d42df602e07853()
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CM.Base.Main.7d4d2a35c45795a5(ptr)
+// CHECK:STDOUT: declare void @_CM.Base.Main.53a2995ac96140cb(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUseB.Main() #0 !dbg !74 {
@@ -275,24 +275,24 @@ fn UseB() {
 // CHECK:STDOUT:   %_.var = alloca { ptr }, align 8, !dbg !82
 // CHECK:STDOUT:   %.loc19 = load i32, ptr @_Cv.Main.c324683a75437c9e, align 4, !dbg !75
 // CHECK:STDOUT:   store i32 %.loc19, ptr @_Cv.Main.109fca09bec80011, align 4, !dbg !76
-// CHECK:STDOUT:   %.loc20 = load i32, ptr @_Cs.C.Main.12514c1149927b7b, align 4, !dbg !77
+// CHECK:STDOUT:   %.loc20 = load i32, ptr @_Cs.C.Main.44cf1a460c0acd79, align 4, !dbg !77
 // CHECK:STDOUT:   store i32 %.loc20, ptr @_Cv.Main.109fca09bec80011, align 4, !dbg !78
 // CHECK:STDOUT:   call void @_CF.Main.afaa03906b2659d9(), !dbg !79
-// CHECK:STDOUT:   call void @_CG.C.Main.afc0d690278ba72b(), !dbg !80
-// CHECK:STDOUT:   call void @_CG.Inner.C.Main.fb87ff7c60a84a04(), !dbg !81
+// CHECK:STDOUT:   call void @_CG.C.Main.708cb0255950273b(), !dbg !80
+// CHECK:STDOUT:   call void @_CG.Inner.C.Main.665d79eea063fe3e(), !dbg !81
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !82
 // CHECK:STDOUT:   %.loc24_20.2.vptr = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !83
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var, ptr align 8 @Base.val.8fc.loc24_3, i64 8, i1 false), !dbg !82
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var, ptr align 8 @Base.val.722.loc24_3, i64 8, i1 false), !dbg !82
 // CHECK:STDOUT:   ret void, !dbg !85
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CF.Main.afaa03906b2659d9()
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CG.C.Main.afc0d690278ba72b()
+// CHECK:STDOUT: declare void @_CG.C.Main.708cb0255950273b()
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CG.Inner.C.Main.fb87ff7c60a84a04()
+// CHECK:STDOUT: declare void @_CG.Inner.C.Main.665d79eea063fe3e()
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CM.Base.Main.46540d917b09659f(ptr)
+// CHECK:STDOUT: declare void @_CM.Base.Main.6c47454be0000633(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1

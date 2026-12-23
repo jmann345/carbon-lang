@@ -660,7 +660,7 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc16_34.1.temp), !dbg !257
 // CHECK:STDOUT:   call void @_CMakeD.Main(ptr %.loc16_34.1.temp), !dbg !257
 // CHECK:STDOUT:   %F.call = call i32 @"_CF:overload1.Main"(ptr %.loc16_34.1.temp), !dbg !258
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ba6567d6c659b121(ptr %.loc16_34.1.temp), !dbg !257
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.340eaccac037a4a9(ptr %.loc16_34.1.temp), !dbg !257
 // CHECK:STDOUT:   ret i32 %F.call, !dbg !259
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -671,7 +671,7 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ba6567d6c659b121(ptr %t) #0 !dbg !261 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.340eaccac037a4a9(ptr %t) #0 !dbg !261 {
 // CHECK:STDOUT:   call void @"_COp.D.Main:DestroyImpl.Core"(ptr %t), !dbg !264
 // CHECK:STDOUT:   ret void, !dbg !266
 // CHECK:STDOUT: }
@@ -717,7 +717,7 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: !258 = !DILocation(line: 16, column: 26, scope: !254)
 // CHECK:STDOUT: !259 = !DILocation(line: 16, column: 19, scope: !254)
 // CHECK:STDOUT: !260 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !261 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ba6567d6c659b121", scope: null, file: !260, line: 32, type: !228, spFlags: DISPFlagDefinition, unit: !226, retainedNodes: !267)
+// CHECK:STDOUT: !261 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.340eaccac037a4a9", scope: null, file: !260, line: 32, type: !228, spFlags: DISPFlagDefinition, unit: !226, retainedNodes: !267)
 // CHECK:STDOUT: !262 = !DILocalVariable(arg: 1, scope: !261, type: !9)
 // CHECK:STDOUT: !264 = !DILocation(line: 33, column: 5, scope: !261)
 // CHECK:STDOUT: !266 = !DILocation(line: 32, column: 1, scope: !261)

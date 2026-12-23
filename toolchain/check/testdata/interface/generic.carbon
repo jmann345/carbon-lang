@@ -99,41 +99,41 @@ fn F(unused generic T: Generic((), ())) {}
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Simple.generic: %Simple.type.887 = struct_value () [concrete]
 // CHECK:STDOUT:   %Simple.type.6a3: type = facet_type <@Simple, @Simple(%T.67d)> [symbolic]
-// CHECK:STDOUT:   %Self.e14: %Simple.type.6a3 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.05a: %Simple.type.6a3 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %X: type = class_type @X [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %WithAssocFn.type.0a6: type = generic_interface_type @WithAssocFn [concrete]
 // CHECK:STDOUT:   %WithAssocFn.generic: %WithAssocFn.type.0a6 = struct_value () [concrete]
 // CHECK:STDOUT:   %WithAssocFn.type.2d1: type = facet_type <@WithAssocFn, @WithAssocFn(%T.67d)> [symbolic]
-// CHECK:STDOUT:   %Self.2ba: %WithAssocFn.type.2d1 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.cbb: %WithAssocFn.type.2d1 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %.325: Core.Form = init_form %X [concrete]
 // CHECK:STDOUT:   %pattern_type.6cb: type = pattern_type %X [concrete]
 // CHECK:STDOUT:   %return.param_patt: %pattern_type.6cb = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt: %pattern_type.6cb = return_slot_pattern %return.param_patt, %X [concrete]
-// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.type.ff0: type = fn_type @WithAssocFn.WithSelf.F, @WithAssocFn.WithSelf(%T.67d, %Self.2ba) [symbolic]
-// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.066: %WithAssocFn.WithSelf.F.type.ff0 = struct_value () [symbolic]
+// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.type.40e: type = fn_type @WithAssocFn.WithSelf.F, @WithAssocFn.WithSelf(%T.67d, %Self.cbb) [symbolic]
+// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.3b5: %WithAssocFn.WithSelf.F.type.40e = struct_value () [symbolic]
 // CHECK:STDOUT:   %WithAssocFn.assoc_type.87e: type = assoc_entity_type @WithAssocFn, @WithAssocFn(%T.67d) [symbolic]
-// CHECK:STDOUT:   %assoc0.b7c: %WithAssocFn.assoc_type.87e = assoc_entity element0, @WithAssocFn.WithSelf.%WithAssocFn.WithSelf.F.decl [symbolic]
+// CHECK:STDOUT:   %assoc0.d30: %WithAssocFn.assoc_type.87e = assoc_entity element0, @WithAssocFn.WithSelf.%WithAssocFn.WithSelf.F.decl [symbolic]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %Simple.type.9f0: type = facet_type <@Simple, @Simple(%C)> [concrete]
 // CHECK:STDOUT:   %.3d0: <witness> = impl_self_witness %C, @Simple, @Simple(%C) [symbolic_self]
 // CHECK:STDOUT:   %Simple.impl_witness: <witness> = impl_witness @C.as.Simple.impl.%Simple.impl_witness_table [concrete]
-// CHECK:STDOUT:   %Self.692: %Simple.type.9f0 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.f15: %Simple.type.9f0 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %Simple.facet: %Simple.type.9f0 = facet_value %C, (%Simple.impl_witness) [concrete]
 // CHECK:STDOUT:   %WithAssocFn.type.102: type = facet_type <@WithAssocFn, @WithAssocFn(%C)> [concrete]
 // CHECK:STDOUT:   %.19b: <witness> = impl_self_witness %C, @WithAssocFn, @WithAssocFn(%C) [symbolic_self]
 // CHECK:STDOUT:   %WithAssocFn.impl_witness: <witness> = impl_witness @C.as.WithAssocFn.impl.%WithAssocFn.impl_witness_table [concrete]
-// CHECK:STDOUT:   %Self.5fb: %WithAssocFn.type.102 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.type.ff2: type = fn_type @WithAssocFn.WithSelf.F, @WithAssocFn.WithSelf(%C, %Self.2ba) [symbolic]
-// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.a2c: %WithAssocFn.WithSelf.F.type.ff2 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Self.fc0: %WithAssocFn.type.102 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.type.f9b: type = fn_type @WithAssocFn.WithSelf.F, @WithAssocFn.WithSelf(%C, %Self.cbb) [symbolic]
+// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.2d0: %WithAssocFn.WithSelf.F.type.f9b = struct_value () [symbolic]
 // CHECK:STDOUT:   %WithAssocFn.assoc_type.b5f: type = assoc_entity_type @WithAssocFn, @WithAssocFn(%C) [concrete]
-// CHECK:STDOUT:   %assoc0.e93: %WithAssocFn.assoc_type.b5f = assoc_entity element0, @WithAssocFn.WithSelf.%WithAssocFn.WithSelf.F.decl [concrete]
+// CHECK:STDOUT:   %assoc0.0b6: %WithAssocFn.assoc_type.b5f = assoc_entity element0, @WithAssocFn.WithSelf.%WithAssocFn.WithSelf.F.decl [concrete]
 // CHECK:STDOUT:   %C.as.WithAssocFn.impl.F.type: type = fn_type @C.as.WithAssocFn.impl.F [concrete]
 // CHECK:STDOUT:   %C.as.WithAssocFn.impl.F: %C.as.WithAssocFn.impl.F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %WithAssocFn.facet: %WithAssocFn.type.102 = facet_value %C, (%WithAssocFn.impl_witness) [concrete]
-// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.type.0d1: type = fn_type @WithAssocFn.WithSelf.F, @WithAssocFn.WithSelf(%C, %WithAssocFn.facet) [concrete]
-// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.82c: %WithAssocFn.WithSelf.F.type.0d1 = struct_value () [concrete]
+// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.type.0e7: type = fn_type @WithAssocFn.WithSelf.F, @WithAssocFn.WithSelf(%C, %WithAssocFn.facet) [concrete]
+// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.601: %WithAssocFn.WithSelf.F.type.0e7 = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %X.val: %X = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T.67d [symbolic]
@@ -227,10 +227,10 @@ fn F(unused generic T: Generic((), ())) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Simple.type: type = facet_type <@Simple, @Simple(%T.loc4_19.1)> [symbolic = %Simple.type (constants.%Simple.type.6a3)]
-// CHECK:STDOUT:   %Self.loc4_27.2: @Simple.%Simple.type (%Simple.type.6a3) = symbolic_binding Self, 1 [symbolic = %Self.loc4_27.2 (constants.%Self.e14)]
+// CHECK:STDOUT:   %Self.loc4_27.2: @Simple.%Simple.type (%Simple.type.6a3) = symbolic_binding Self, 1 [symbolic = %Self.loc4_27.2 (constants.%Self.05a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc4_27.1: @Simple.%Simple.type (%Simple.type.6a3) = symbolic_binding Self, 1 [symbolic = %Self.loc4_27.2 (constants.%Self.e14)]
+// CHECK:STDOUT:     %Self.loc4_27.1: @Simple.%Simple.type (%Simple.type.6a3) = symbolic_binding Self, 1 [symbolic = %Self.loc4_27.2 (constants.%Self.05a)]
 // CHECK:STDOUT:     %Simple.WithSelf.decl = interface_with_self_decl @Simple [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -247,14 +247,14 @@ fn F(unused generic T: Generic((), ())) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %WithAssocFn.type: type = facet_type <@WithAssocFn, @WithAssocFn(%T.loc8_24.1)> [symbolic = %WithAssocFn.type (constants.%WithAssocFn.type.2d1)]
-// CHECK:STDOUT:   %Self.loc8_32.2: @WithAssocFn.%WithAssocFn.type (%WithAssocFn.type.2d1) = symbolic_binding Self, 1 [symbolic = %Self.loc8_32.2 (constants.%Self.2ba)]
+// CHECK:STDOUT:   %Self.loc8_32.2: @WithAssocFn.%WithAssocFn.type (%WithAssocFn.type.2d1) = symbolic_binding Self, 1 [symbolic = %Self.loc8_32.2 (constants.%Self.cbb)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc8_32.1: @WithAssocFn.%WithAssocFn.type (%WithAssocFn.type.2d1) = symbolic_binding Self, 1 [symbolic = %Self.loc8_32.2 (constants.%Self.2ba)]
+// CHECK:STDOUT:     %Self.loc8_32.1: @WithAssocFn.%WithAssocFn.type (%WithAssocFn.type.2d1) = symbolic_binding Self, 1 [symbolic = %Self.loc8_32.2 (constants.%Self.cbb)]
 // CHECK:STDOUT:     %WithAssocFn.WithSelf.decl = interface_with_self_decl @WithAssocFn [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !with Self:
-// CHECK:STDOUT:     %WithAssocFn.WithSelf.F.decl: @WithAssocFn.WithSelf.%WithAssocFn.WithSelf.F.type (%WithAssocFn.WithSelf.F.type.ff0) = fn_decl @WithAssocFn.WithSelf.F [symbolic = @WithAssocFn.WithSelf.%WithAssocFn.WithSelf.F (constants.%WithAssocFn.WithSelf.F.066)] {
+// CHECK:STDOUT:     %WithAssocFn.WithSelf.F.decl: @WithAssocFn.WithSelf.%WithAssocFn.WithSelf.F.type (%WithAssocFn.WithSelf.F.type.40e) = fn_decl @WithAssocFn.WithSelf.F [symbolic = @WithAssocFn.WithSelf.%WithAssocFn.WithSelf.F (constants.%WithAssocFn.WithSelf.F.3b5)] {
 // CHECK:STDOUT:       %return.param_patt: %pattern_type.6cb = out_param_pattern [concrete = constants.%return.param_patt]
 // CHECK:STDOUT:       %return.patt: %pattern_type.6cb = return_slot_pattern %return.param_patt, %X.ref [concrete = constants.%return.patt]
 // CHECK:STDOUT:     } {
@@ -263,7 +263,7 @@ fn F(unused generic T: Generic((), ())) {}
 // CHECK:STDOUT:       %return.param: ref %X = out_param call_param0
 // CHECK:STDOUT:       %return: ref %X = return_slot %return.param
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %assoc0.loc10_14.1: @WithAssocFn.WithSelf.%WithAssocFn.assoc_type (%WithAssocFn.assoc_type.87e) = assoc_entity element0, %WithAssocFn.WithSelf.F.decl [symbolic = %assoc0.loc10_14.2 (constants.%assoc0.b7c)]
+// CHECK:STDOUT:     %assoc0.loc10_14.1: @WithAssocFn.WithSelf.%WithAssocFn.assoc_type (%WithAssocFn.assoc_type.87e) = assoc_entity element0, %WithAssocFn.WithSelf.F.decl [symbolic = %assoc0.loc10_14.2 (constants.%assoc0.d30)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = %Self.loc8_32.1
@@ -396,16 +396,16 @@ fn F(unused generic T: Generic((), ())) {}
 // CHECK:STDOUT:   %T.loc4_19.1 => constants.%T.67d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Simple.WithSelf(constants.%T.67d, constants.%Self.e14) {}
+// CHECK:STDOUT: specific @Simple.WithSelf(constants.%T.67d, constants.%Self.05a) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @WithAssocFn(constants.%T.67d) {
 // CHECK:STDOUT:   %T.patt.loc8_24.2 => constants.%T.patt.a4c
 // CHECK:STDOUT:   %T.loc8_24.1 => constants.%T.67d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @WithAssocFn.WithSelf(constants.%T.67d, constants.%Self.2ba) {}
+// CHECK:STDOUT: specific @WithAssocFn.WithSelf(constants.%T.67d, constants.%Self.cbb) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @WithAssocFn.WithSelf.F(constants.%T.67d, constants.%Self.2ba) {}
+// CHECK:STDOUT: specific @WithAssocFn.WithSelf.F(constants.%T.67d, constants.%Self.cbb) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Simple(constants.%C) {
 // CHECK:STDOUT:   %T.patt.loc4_19.2 => constants.%T.patt.a4c
@@ -413,10 +413,10 @@ fn F(unused generic T: Generic((), ())) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Simple.type => constants.%Simple.type.9f0
-// CHECK:STDOUT:   %Self.loc4_27.2 => constants.%Self.692
+// CHECK:STDOUT:   %Self.loc4_27.2 => constants.%Self.f15
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Simple.WithSelf(constants.%C, constants.%Self.e14) {
+// CHECK:STDOUT: specific @Simple.WithSelf(constants.%C, constants.%Self.05a) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -430,18 +430,18 @@ fn F(unused generic T: Generic((), ())) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %WithAssocFn.type => constants.%WithAssocFn.type.102
-// CHECK:STDOUT:   %Self.loc8_32.2 => constants.%Self.5fb
+// CHECK:STDOUT:   %Self.loc8_32.2 => constants.%Self.fc0
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @WithAssocFn.WithSelf(constants.%C, constants.%Self.2ba) {
+// CHECK:STDOUT: specific @WithAssocFn.WithSelf(constants.%C, constants.%Self.cbb) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T => constants.%C
 // CHECK:STDOUT:   %WithAssocFn.type => constants.%WithAssocFn.type.102
-// CHECK:STDOUT:   %Self => constants.%Self.2ba
-// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.type => constants.%WithAssocFn.WithSelf.F.type.ff2
-// CHECK:STDOUT:   %WithAssocFn.WithSelf.F => constants.%WithAssocFn.WithSelf.F.a2c
+// CHECK:STDOUT:   %Self => constants.%Self.cbb
+// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.type => constants.%WithAssocFn.WithSelf.F.type.f9b
+// CHECK:STDOUT:   %WithAssocFn.WithSelf.F => constants.%WithAssocFn.WithSelf.F.2d0
 // CHECK:STDOUT:   %WithAssocFn.assoc_type => constants.%WithAssocFn.assoc_type.b5f
-// CHECK:STDOUT:   %assoc0.loc10_14.2 => constants.%assoc0.e93
+// CHECK:STDOUT:   %assoc0.loc10_14.2 => constants.%assoc0.0b6
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @WithAssocFn.WithSelf(constants.%C, constants.%WithAssocFn.facet) {
@@ -449,10 +449,10 @@ fn F(unused generic T: Generic((), ())) {}
 // CHECK:STDOUT:   %T => constants.%C
 // CHECK:STDOUT:   %WithAssocFn.type => constants.%WithAssocFn.type.102
 // CHECK:STDOUT:   %Self => constants.%WithAssocFn.facet
-// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.type => constants.%WithAssocFn.WithSelf.F.type.0d1
-// CHECK:STDOUT:   %WithAssocFn.WithSelf.F => constants.%WithAssocFn.WithSelf.F.82c
+// CHECK:STDOUT:   %WithAssocFn.WithSelf.F.type => constants.%WithAssocFn.WithSelf.F.type.0e7
+// CHECK:STDOUT:   %WithAssocFn.WithSelf.F => constants.%WithAssocFn.WithSelf.F.601
 // CHECK:STDOUT:   %WithAssocFn.assoc_type => constants.%WithAssocFn.assoc_type.b5f
-// CHECK:STDOUT:   %assoc0.loc10_14.2 => constants.%assoc0.e93
+// CHECK:STDOUT:   %assoc0.loc10_14.2 => constants.%assoc0.0b6
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @WithAssocFn.WithSelf.F(constants.%C, constants.%WithAssocFn.facet) {}

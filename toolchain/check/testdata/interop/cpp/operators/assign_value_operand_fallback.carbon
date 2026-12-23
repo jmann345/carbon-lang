@@ -292,10 +292,10 @@ fn F(ref a: Cpp.A, ref u: Cpp.U) {
 // CHECK:STDOUT:   %C.Op.type: type = fn_type @C.Op [concrete]
 // CHECK:STDOUT:   %C.Op: %C.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.2fe: type = ptr_type %U.316 [concrete]
-// CHECK:STDOUT:   %custom_witness.5f6: <witness> = custom_witness (%C.Op), @AssignWith, @AssignWith(%U.316) [concrete]
-// CHECK:STDOUT:   %AssignWith.facet.4d4: %AssignWith.type.e99 = facet_value %C, (%custom_witness.5f6) [concrete]
-// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.b18: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%U.316, %AssignWith.facet.4d4) [concrete]
-// CHECK:STDOUT:   %.5cf: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.b18, %AssignWith.facet.4d4 [concrete]
+// CHECK:STDOUT:   %custom_witness.cb9: <witness> = custom_witness (%C.Op), @AssignWith, @AssignWith(%U.316) [concrete]
+// CHECK:STDOUT:   %AssignWith.facet.ed1: %AssignWith.type.e99 = facet_value %C, (%custom_witness.cb9) [concrete]
+// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.fe1: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%U.316, %AssignWith.facet.ed1) [concrete]
+// CHECK:STDOUT:   %.0e7: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.fe1, %AssignWith.facet.ed1 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -316,7 +316,7 @@ fn F(ref a: Cpp.A, ref u: Cpp.U) {
 // CHECK:STDOUT:   %c.ref: ref %C = name_ref c, %c
 // CHECK:STDOUT:   %u.ref: ref %U.316 = name_ref u, %u
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.5cf = impl_witness_access constants.%custom_witness.5f6, element0 [concrete = constants.%C.Op]
+// CHECK:STDOUT:   %impl.elem0: %.0e7 = impl_witness_access constants.%custom_witness.cb9, element0 [concrete = constants.%C.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %c.ref, %impl.elem0
 // CHECK:STDOUT:   %.loc16_7.1: %U.316 = acquire_value %u.ref
 // CHECK:STDOUT:   %Op.ref: %C.cpp_operator.type = name_ref Op, imports.%C.cpp_operator.decl [concrete = constants.%C.cpp_operator]
@@ -357,10 +357,10 @@ fn F(ref a: Cpp.A, ref u: Cpp.U) {
 // CHECK:STDOUT:   %D.Op.type: type = fn_type @D.Op [concrete]
 // CHECK:STDOUT:   %D.Op: %D.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.136: type = ptr_type %V [concrete]
-// CHECK:STDOUT:   %custom_witness.b28: <witness> = custom_witness (%D.Op), @AssignWith, @AssignWith(%V) [concrete]
-// CHECK:STDOUT:   %AssignWith.facet.f12: %AssignWith.type.b84 = facet_value %D, (%custom_witness.b28) [concrete]
-// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.6c8: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%V, %AssignWith.facet.f12) [concrete]
-// CHECK:STDOUT:   %.124: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.6c8, %AssignWith.facet.f12 [concrete]
+// CHECK:STDOUT:   %custom_witness.ad3: <witness> = custom_witness (%D.Op), @AssignWith, @AssignWith(%V) [concrete]
+// CHECK:STDOUT:   %AssignWith.facet.5b9: %AssignWith.type.b84 = facet_value %D, (%custom_witness.ad3) [concrete]
+// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.075: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%V, %AssignWith.facet.5b9) [concrete]
+// CHECK:STDOUT:   %.b4c: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.075, %AssignWith.facet.5b9 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -381,7 +381,7 @@ fn F(ref a: Cpp.A, ref u: Cpp.U) {
 // CHECK:STDOUT:   %d.ref: ref %D = name_ref d, %d
 // CHECK:STDOUT:   %v.ref: ref %V = name_ref v, %v
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.124 = impl_witness_access constants.%custom_witness.b28, element0 [concrete = constants.%D.Op]
+// CHECK:STDOUT:   %impl.elem0: %.b4c = impl_witness_access constants.%custom_witness.ad3, element0 [concrete = constants.%D.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %d.ref, %impl.elem0
 // CHECK:STDOUT:   %.loc21_7.1: %V = acquire_value %v.ref
 // CHECK:STDOUT:   %Op.ref: %D.cpp_operator.type = name_ref Op, imports.%D.cpp_operator.decl [concrete = constants.%D.cpp_operator]
@@ -413,11 +413,11 @@ fn F(ref a: Cpp.A, ref u: Cpp.U) {
 // CHECK:STDOUT:   %G.Op.type: type = fn_type @G.Op [concrete]
 // CHECK:STDOUT:   %G.Op: %G.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.d13: type = ptr_type %Y [concrete]
-// CHECK:STDOUT:   %custom_witness.5da: <witness> = custom_witness (%G.Op), @AssignWith, @AssignWith(%Y) [concrete]
-// CHECK:STDOUT:   %AssignWith.facet.c396: %AssignWith.type.6a0 = facet_value %G, (%custom_witness.5da) [concrete]
-// CHECK:STDOUT:   %AssignGeneric.specific_fn: <specific function> = specific_function %AssignGeneric, @AssignGeneric(%AssignWith.facet.c396) [concrete]
-// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.f27: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%Y, %AssignWith.facet.c396) [concrete]
-// CHECK:STDOUT:   %.f66: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.f27, %AssignWith.facet.c396 [concrete]
+// CHECK:STDOUT:   %custom_witness.3fb: <witness> = custom_witness (%G.Op), @AssignWith, @AssignWith(%Y) [concrete]
+// CHECK:STDOUT:   %AssignWith.facet.3bd: %AssignWith.type.6a0 = facet_value %G, (%custom_witness.3fb) [concrete]
+// CHECK:STDOUT:   %AssignGeneric.specific_fn: <specific function> = specific_function %AssignGeneric, @AssignGeneric(%AssignWith.facet.3bd) [concrete]
+// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.25e: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%Y, %AssignWith.facet.3bd) [concrete]
+// CHECK:STDOUT:   %.598: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.25e, %AssignWith.facet.3bd [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -441,15 +441,15 @@ fn F(ref a: Cpp.A, ref u: Cpp.U) {
 // CHECK:STDOUT:   %y.ref.loc19: ref %Y = name_ref y, %y
 // CHECK:STDOUT:   %.loc19_24: %Y = ref_tag %y.ref.loc19
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %AssignWith.facet.loc19_29.1: %AssignWith.type.6a0 = facet_value constants.%G, (constants.%custom_witness.5da) [concrete = constants.%AssignWith.facet.c396]
-// CHECK:STDOUT:   %.loc19_29.1: %AssignWith.type.6a0 = converted constants.%G, %AssignWith.facet.loc19_29.1 [concrete = constants.%AssignWith.facet.c396]
-// CHECK:STDOUT:   %AssignWith.facet.loc19_29.2: %AssignWith.type.6a0 = facet_value constants.%G, (constants.%custom_witness.5da) [concrete = constants.%AssignWith.facet.c396]
-// CHECK:STDOUT:   %.loc19_29.2: %AssignWith.type.6a0 = converted constants.%G, %AssignWith.facet.loc19_29.2 [concrete = constants.%AssignWith.facet.c396]
-// CHECK:STDOUT:   %AssignGeneric.specific_fn: <specific function> = specific_function %AssignGeneric.ref, @AssignGeneric(constants.%AssignWith.facet.c396) [concrete = constants.%AssignGeneric.specific_fn]
+// CHECK:STDOUT:   %AssignWith.facet.loc19_29.1: %AssignWith.type.6a0 = facet_value constants.%G, (constants.%custom_witness.3fb) [concrete = constants.%AssignWith.facet.3bd]
+// CHECK:STDOUT:   %.loc19_29.1: %AssignWith.type.6a0 = converted constants.%G, %AssignWith.facet.loc19_29.1 [concrete = constants.%AssignWith.facet.3bd]
+// CHECK:STDOUT:   %AssignWith.facet.loc19_29.2: %AssignWith.type.6a0 = facet_value constants.%G, (constants.%custom_witness.3fb) [concrete = constants.%AssignWith.facet.3bd]
+// CHECK:STDOUT:   %.loc19_29.2: %AssignWith.type.6a0 = converted constants.%G, %AssignWith.facet.loc19_29.2 [concrete = constants.%AssignWith.facet.3bd]
+// CHECK:STDOUT:   %AssignGeneric.specific_fn: <specific function> = specific_function %AssignGeneric.ref, @AssignGeneric(constants.%AssignWith.facet.3bd) [concrete = constants.%AssignGeneric.specific_fn]
 // CHECK:STDOUT:   %AssignGeneric.call: init %empty_tuple.type = call %AssignGeneric.specific_fn(%g.ref.loc19, %y.ref.loc19)
 // CHECK:STDOUT:   %g.ref.loc20: ref %G = name_ref g, %g
 // CHECK:STDOUT:   %y.ref.loc20: ref %Y = name_ref y, %y
-// CHECK:STDOUT:   %impl.elem0: %.f66 = impl_witness_access constants.%custom_witness.5da, element0 [concrete = constants.%G.Op]
+// CHECK:STDOUT:   %impl.elem0: %.598 = impl_witness_access constants.%custom_witness.3fb, element0 [concrete = constants.%G.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %g.ref.loc20, %impl.elem0
 // CHECK:STDOUT:   %.loc20_7.1: %Y = acquire_value %y.ref.loc20
 // CHECK:STDOUT:   %Op.ref: %G.cpp_operator.type = name_ref Op, imports.%G.cpp_operator.decl [concrete = constants.%G.cpp_operator]

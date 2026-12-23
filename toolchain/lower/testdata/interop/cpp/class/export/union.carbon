@@ -131,12 +131,12 @@ fn CallUse() -> i32 {
 // CHECK:STDOUT:   store ptr poison, ptr %1, align 8, !dbg !79
 // CHECK:STDOUT:   store ptr %self, ptr %1, align 8, !dbg !83
 // CHECK:STDOUT:   %2 = load ptr, ptr %1, align 8, !dbg !81
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d506bc94b7c2530b(ptr %1), !dbg !79
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c6e8d60fddc9ac60(ptr %1), !dbg !79
 // CHECK:STDOUT:   ret ptr %2, !dbg !87
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.d506bc94b7c2530b(ptr %t) #2 !dbg !90 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c6e8d60fddc9ac60(ptr %t) #2 !dbg !90 {
 // CHECK:STDOUT:   ret void, !dbg !95
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -215,7 +215,7 @@ fn CallUse() -> i32 {
 // CHECK:STDOUT: !87 = !DILocation(line: 193, column: 5, scope: !74)
 // CHECK:STDOUT: !88 = !{!75}
 // CHECK:STDOUT: !89 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !90 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.d506bc94b7c2530b", scope: null, file: !89, line: 32, type: !86, spFlags: DISPFlagDefinition, unit: !11, retainedNodes: !96)
+// CHECK:STDOUT: !90 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c6e8d60fddc9ac60", scope: null, file: !89, line: 32, type: !86, spFlags: DISPFlagDefinition, unit: !11, retainedNodes: !96)
 // CHECK:STDOUT: !91 = !DILocalVariable(arg: 1, scope: !90, type: !14)
 // CHECK:STDOUT: !95 = !DILocation(line: 32, column: 1, scope: !90)
 // CHECK:STDOUT: !96 = !{!91}

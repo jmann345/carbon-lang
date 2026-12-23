@@ -343,16 +343,16 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %Self.2b6: %AddWith.type.648 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %AddWith.assoc_type.1d5: type = assoc_entity_type @AddWith.1, @AddWith.1(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc1.dd7: %AddWith.assoc_type.1d5 = assoc_entity element1, imports.%Core.Op.57e [symbolic]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.38f: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Other, %Self.2b6) [symbolic]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.af1: %AddWith.WithSelf.Op.type.38f = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc1.4a3: %AddWith.assoc_type.1d5 = assoc_entity element1, imports.%Core.Op.8e4 [symbolic]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.ecf: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Other, %Self.2b6) [symbolic]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.828: %AddWith.WithSelf.Op.type.ecf = struct_value () [symbolic]
 // CHECK:STDOUT:   %U.as_type.ad5: type = facet_access_type %U.d1f [symbolic]
 // CHECK:STDOUT:   %AddWith.type.072: type = facet_type <@AddWith.1, @AddWith.1(%U.as_type.ad5)> [symbolic]
 // CHECK:STDOUT:   %facet_type.43a: type = facet_type <@AddWith.1, @AddWith.1(%U.as_type.ad5) & @Destroy> [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.eb5: %facet_type.43a = symbolic_binding .Self [symbolic]
 // CHECK:STDOUT:   %AddWith.assoc_type.f35: type = assoc_entity_type @AddWith.1, @AddWith.1(%U.as_type.ad5) [symbolic]
-// CHECK:STDOUT:   %assoc0.4d4: %AddWith.assoc_type.f35 = assoc_entity element0, imports.%Core.Result.9b1 [symbolic]
-// CHECK:STDOUT:   %assoc1.d49: %AddWith.assoc_type.f35 = assoc_entity element1, imports.%Core.Op.57e [symbolic]
+// CHECK:STDOUT:   %assoc0.60b: %AddWith.assoc_type.f35 = assoc_entity element0, imports.%Core.Result.7c1 [symbolic]
+// CHECK:STDOUT:   %assoc1.896: %AddWith.assoc_type.f35 = assoc_entity element1, imports.%Core.Op.8e4 [symbolic]
 // CHECK:STDOUT:   %require_complete.f0a: <witness> = require_complete_type %facet_type.43a [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.as_type.0cf: type = facet_access_type %.Self.frozen.eb5 [symbolic]
 // CHECK:STDOUT:   %rewrite.elem0.58f: type = rewrite_target %.Self.frozen.eb5, @AddWith.1, @AddWith.1(%U.as_type.ad5), element0 [symbolic]
@@ -376,24 +376,24 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.784: <witness> = require_complete_type %AddWith.type.072 [symbolic]
 // CHECK:STDOUT:   %AddWith.lookup_impl_witness.d0d: <witness> = lookup_impl_witness %T.a13, @AddWith.1, @AddWith.1(%U.as_type.ad5) [symbolic]
 // CHECK:STDOUT:   %AddWith.facet.ec6: %AddWith.type.072 = facet_value %T.as_type.04a, (%AddWith.lookup_impl_witness.d0d) [symbolic]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.11a: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%U.as_type.ad5, %AddWith.facet.ec6) [symbolic]
-// CHECK:STDOUT:   %.f7b: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.11a, %AddWith.facet.ec6 [symbolic]
-// CHECK:STDOUT:   %impl.elem1.207: %.f7b = impl_witness_access %AddWith.lookup_impl_witness.d0d, element1 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.1a8: <specific function> = specific_impl_function %impl.elem1.207, @AddWith.WithSelf.Op(%U.as_type.ad5, %AddWith.facet.ec6) [symbolic]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.2a2: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%U.as_type.ad5, %AddWith.facet.ec6) [symbolic]
+// CHECK:STDOUT:   %.b88: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.2a2, %AddWith.facet.ec6 [symbolic]
+// CHECK:STDOUT:   %impl.elem1.6c9: %.b88 = impl_witness_access %AddWith.lookup_impl_witness.d0d, element1 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.8cc: <specific function> = specific_impl_function %impl.elem1.6c9, @AddWith.WithSelf.Op(%U.as_type.ad5, %AddWith.facet.ec6) [symbolic]
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT:   %SubWith.type.2e4: type = facet_type <@SubWith.1, @SubWith.1(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.7d3: %SubWith.type.2e4 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %SubWith.assoc_type.300: type = assoc_entity_type @SubWith.1, @SubWith.1(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc1.cb0: %SubWith.assoc_type.300 = assoc_entity element1, imports.%Core.Op.5ca [symbolic]
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.be3: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%Other, %Self.7d3) [symbolic]
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.86c: %SubWith.WithSelf.Op.type.be3 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc1.a95: %SubWith.assoc_type.300 = assoc_entity element1, imports.%Core.Op.600 [symbolic]
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.486: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%Other, %Self.7d3) [symbolic]
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.89c: %SubWith.WithSelf.Op.type.486 = struct_value () [symbolic]
 // CHECK:STDOUT:   %SubWith.type.f8d5: type = facet_type <@SubWith.1, @SubWith.1(%U.as_type.ad5)> [symbolic]
 // CHECK:STDOUT:   %facet_type.652: type = facet_type <@SubWith.1, @SubWith.1(%U.as_type.ad5) & @Destroy> [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.1be: %facet_type.652 = symbolic_binding .Self [symbolic]
 // CHECK:STDOUT:   %SubWith.assoc_type.6ea: type = assoc_entity_type @SubWith.1, @SubWith.1(%U.as_type.ad5) [symbolic]
-// CHECK:STDOUT:   %assoc0.3c4: %SubWith.assoc_type.6ea = assoc_entity element0, imports.%Core.Result.0f1 [symbolic]
-// CHECK:STDOUT:   %assoc1.690: %SubWith.assoc_type.6ea = assoc_entity element1, imports.%Core.Op.5ca [symbolic]
+// CHECK:STDOUT:   %assoc0.7c2: %SubWith.assoc_type.6ea = assoc_entity element0, imports.%Core.Result.a0a [symbolic]
+// CHECK:STDOUT:   %assoc1.6b5: %SubWith.assoc_type.6ea = assoc_entity element1, imports.%Core.Op.600 [symbolic]
 // CHECK:STDOUT:   %require_complete.ea1: <witness> = require_complete_type %facet_type.652 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.as_type.8ef: type = facet_access_type %.Self.frozen.1be [symbolic]
 // CHECK:STDOUT:   %rewrite.elem0.b86: type = rewrite_target %.Self.frozen.1be, @SubWith.1, @SubWith.1(%U.as_type.ad5), element0 [symbolic]
@@ -410,22 +410,22 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.25a: <witness> = require_complete_type %SubWith.type.f8d5 [symbolic]
 // CHECK:STDOUT:   %SubWith.lookup_impl_witness.059: <witness> = lookup_impl_witness %T.20b, @SubWith.1, @SubWith.1(%U.as_type.ad5) [symbolic]
 // CHECK:STDOUT:   %SubWith.facet.3dd: %SubWith.type.f8d5 = facet_value %T.as_type.10f, (%SubWith.lookup_impl_witness.059) [symbolic]
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.1d9: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%U.as_type.ad5, %SubWith.facet.3dd) [symbolic]
-// CHECK:STDOUT:   %.c46: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.1d9, %SubWith.facet.3dd [symbolic]
-// CHECK:STDOUT:   %impl.elem1.228: %.c46 = impl_witness_access %SubWith.lookup_impl_witness.059, element1 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.0c0: <specific function> = specific_impl_function %impl.elem1.228, @SubWith.WithSelf.Op(%U.as_type.ad5, %SubWith.facet.3dd) [symbolic]
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.a41: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%U.as_type.ad5, %SubWith.facet.3dd) [symbolic]
+// CHECK:STDOUT:   %.d00: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.a41, %SubWith.facet.3dd [symbolic]
+// CHECK:STDOUT:   %impl.elem1.29d: %.d00 = impl_witness_access %SubWith.lookup_impl_witness.059, element1 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.4dc: <specific function> = specific_impl_function %impl.elem1.29d, @SubWith.WithSelf.Op(%U.as_type.ad5, %SubWith.facet.3dd) [symbolic]
 // CHECK:STDOUT:   %MulWith.type.c89: type = facet_type <@MulWith.1, @MulWith.1(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.023: %MulWith.type.c89 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %MulWith.assoc_type.c81: type = assoc_entity_type @MulWith.1, @MulWith.1(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc1.10b: %MulWith.assoc_type.c81 = assoc_entity element1, imports.%Core.Op.0ef [symbolic]
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.860: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Other, %Self.023) [symbolic]
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.290: %MulWith.WithSelf.Op.type.860 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc1.c72: %MulWith.assoc_type.c81 = assoc_entity element1, imports.%Core.Op.183 [symbolic]
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.702: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Other, %Self.023) [symbolic]
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.3bf: %MulWith.WithSelf.Op.type.702 = struct_value () [symbolic]
 // CHECK:STDOUT:   %MulWith.type.8a2: type = facet_type <@MulWith.1, @MulWith.1(%U.as_type.ad5)> [symbolic]
 // CHECK:STDOUT:   %facet_type.865: type = facet_type <@MulWith.1, @MulWith.1(%U.as_type.ad5) & @Destroy> [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.84c: %facet_type.865 = symbolic_binding .Self [symbolic]
 // CHECK:STDOUT:   %MulWith.assoc_type.900: type = assoc_entity_type @MulWith.1, @MulWith.1(%U.as_type.ad5) [symbolic]
-// CHECK:STDOUT:   %assoc0.01a: %MulWith.assoc_type.900 = assoc_entity element0, imports.%Core.Result.7f5 [symbolic]
-// CHECK:STDOUT:   %assoc1.257: %MulWith.assoc_type.900 = assoc_entity element1, imports.%Core.Op.0ef [symbolic]
+// CHECK:STDOUT:   %assoc0.7d0: %MulWith.assoc_type.900 = assoc_entity element0, imports.%Core.Result.d1c [symbolic]
+// CHECK:STDOUT:   %assoc1.724: %MulWith.assoc_type.900 = assoc_entity element1, imports.%Core.Op.183 [symbolic]
 // CHECK:STDOUT:   %require_complete.61e: <witness> = require_complete_type %facet_type.865 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.as_type.254: type = facet_access_type %.Self.frozen.84c [symbolic]
 // CHECK:STDOUT:   %rewrite.elem0.250: type = rewrite_target %.Self.frozen.84c, @MulWith.1, @MulWith.1(%U.as_type.ad5), element0 [symbolic]
@@ -442,22 +442,22 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.e34: <witness> = require_complete_type %MulWith.type.8a2 [symbolic]
 // CHECK:STDOUT:   %MulWith.lookup_impl_witness.c72: <witness> = lookup_impl_witness %T.a1f, @MulWith.1, @MulWith.1(%U.as_type.ad5) [symbolic]
 // CHECK:STDOUT:   %MulWith.facet.25a: %MulWith.type.8a2 = facet_value %T.as_type.aab, (%MulWith.lookup_impl_witness.c72) [symbolic]
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.bbd: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%U.as_type.ad5, %MulWith.facet.25a) [symbolic]
-// CHECK:STDOUT:   %.625: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.bbd, %MulWith.facet.25a [symbolic]
-// CHECK:STDOUT:   %impl.elem1.c2c: %.625 = impl_witness_access %MulWith.lookup_impl_witness.c72, element1 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.ab3: <specific function> = specific_impl_function %impl.elem1.c2c, @MulWith.WithSelf.Op(%U.as_type.ad5, %MulWith.facet.25a) [symbolic]
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.208: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%U.as_type.ad5, %MulWith.facet.25a) [symbolic]
+// CHECK:STDOUT:   %.b62: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.208, %MulWith.facet.25a [symbolic]
+// CHECK:STDOUT:   %impl.elem1.0fe: %.b62 = impl_witness_access %MulWith.lookup_impl_witness.c72, element1 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.030: <specific function> = specific_impl_function %impl.elem1.0fe, @MulWith.WithSelf.Op(%U.as_type.ad5, %MulWith.facet.25a) [symbolic]
 // CHECK:STDOUT:   %DivWith.type.8bd: type = facet_type <@DivWith.1, @DivWith.1(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.322: %DivWith.type.8bd = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %DivWith.assoc_type.e7d: type = assoc_entity_type @DivWith.1, @DivWith.1(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc1.479: %DivWith.assoc_type.e7d = assoc_entity element1, imports.%Core.Op.484 [symbolic]
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.981: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Other, %Self.322) [symbolic]
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.63e: %DivWith.WithSelf.Op.type.981 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc1.47f: %DivWith.assoc_type.e7d = assoc_entity element1, imports.%Core.Op.908 [symbolic]
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.cb0: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Other, %Self.322) [symbolic]
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.f2f: %DivWith.WithSelf.Op.type.cb0 = struct_value () [symbolic]
 // CHECK:STDOUT:   %DivWith.type.73b: type = facet_type <@DivWith.1, @DivWith.1(%U.as_type.ad5)> [symbolic]
 // CHECK:STDOUT:   %facet_type.8c7: type = facet_type <@DivWith.1, @DivWith.1(%U.as_type.ad5) & @Destroy> [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.6ab: %facet_type.8c7 = symbolic_binding .Self [symbolic]
 // CHECK:STDOUT:   %DivWith.assoc_type.444: type = assoc_entity_type @DivWith.1, @DivWith.1(%U.as_type.ad5) [symbolic]
-// CHECK:STDOUT:   %assoc0.a3a: %DivWith.assoc_type.444 = assoc_entity element0, imports.%Core.Result.23d [symbolic]
-// CHECK:STDOUT:   %assoc1.541: %DivWith.assoc_type.444 = assoc_entity element1, imports.%Core.Op.484 [symbolic]
+// CHECK:STDOUT:   %assoc0.393: %DivWith.assoc_type.444 = assoc_entity element0, imports.%Core.Result.2d0 [symbolic]
+// CHECK:STDOUT:   %assoc1.4d5: %DivWith.assoc_type.444 = assoc_entity element1, imports.%Core.Op.908 [symbolic]
 // CHECK:STDOUT:   %require_complete.2aa: <witness> = require_complete_type %facet_type.8c7 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.as_type.077: type = facet_access_type %.Self.frozen.6ab [symbolic]
 // CHECK:STDOUT:   %rewrite.elem0.f9f: type = rewrite_target %.Self.frozen.6ab, @DivWith.1, @DivWith.1(%U.as_type.ad5), element0 [symbolic]
@@ -474,22 +474,22 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.8da: <witness> = require_complete_type %DivWith.type.73b [symbolic]
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness.05d: <witness> = lookup_impl_witness %T.1d1, @DivWith.1, @DivWith.1(%U.as_type.ad5) [symbolic]
 // CHECK:STDOUT:   %DivWith.facet.9bf: %DivWith.type.73b = facet_value %T.as_type.996, (%DivWith.lookup_impl_witness.05d) [symbolic]
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.2c9: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%U.as_type.ad5, %DivWith.facet.9bf) [symbolic]
-// CHECK:STDOUT:   %.f62: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.2c9, %DivWith.facet.9bf [symbolic]
-// CHECK:STDOUT:   %impl.elem1.347: %.f62 = impl_witness_access %DivWith.lookup_impl_witness.05d, element1 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.65c: <specific function> = specific_impl_function %impl.elem1.347, @DivWith.WithSelf.Op(%U.as_type.ad5, %DivWith.facet.9bf) [symbolic]
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.eb3: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%U.as_type.ad5, %DivWith.facet.9bf) [symbolic]
+// CHECK:STDOUT:   %.134: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.eb3, %DivWith.facet.9bf [symbolic]
+// CHECK:STDOUT:   %impl.elem1.107: %.134 = impl_witness_access %DivWith.lookup_impl_witness.05d, element1 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.df1: <specific function> = specific_impl_function %impl.elem1.107, @DivWith.WithSelf.Op(%U.as_type.ad5, %DivWith.facet.9bf) [symbolic]
 // CHECK:STDOUT:   %ModWith.type.412: type = facet_type <@ModWith.1, @ModWith.1(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.92d: %ModWith.type.412 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %ModWith.assoc_type.1f1: type = assoc_entity_type @ModWith.1, @ModWith.1(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc1.771: %ModWith.assoc_type.1f1 = assoc_entity element1, imports.%Core.Op.9dd [symbolic]
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.429: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%Other, %Self.92d) [symbolic]
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.47b: %ModWith.WithSelf.Op.type.429 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc1.19d: %ModWith.assoc_type.1f1 = assoc_entity element1, imports.%Core.Op.480 [symbolic]
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.bec: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%Other, %Self.92d) [symbolic]
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.5ff: %ModWith.WithSelf.Op.type.bec = struct_value () [symbolic]
 // CHECK:STDOUT:   %ModWith.type.9b2: type = facet_type <@ModWith.1, @ModWith.1(%U.as_type.ad5)> [symbolic]
 // CHECK:STDOUT:   %facet_type.ff8: type = facet_type <@ModWith.1, @ModWith.1(%U.as_type.ad5) & @Destroy> [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.061: %facet_type.ff8 = symbolic_binding .Self [symbolic]
 // CHECK:STDOUT:   %ModWith.assoc_type.1bf: type = assoc_entity_type @ModWith.1, @ModWith.1(%U.as_type.ad5) [symbolic]
-// CHECK:STDOUT:   %assoc0.421: %ModWith.assoc_type.1bf = assoc_entity element0, imports.%Core.Result.3a1 [symbolic]
-// CHECK:STDOUT:   %assoc1.157: %ModWith.assoc_type.1bf = assoc_entity element1, imports.%Core.Op.9dd [symbolic]
+// CHECK:STDOUT:   %assoc0.9c7: %ModWith.assoc_type.1bf = assoc_entity element0, imports.%Core.Result.65b [symbolic]
+// CHECK:STDOUT:   %assoc1.787: %ModWith.assoc_type.1bf = assoc_entity element1, imports.%Core.Op.480 [symbolic]
 // CHECK:STDOUT:   %require_complete.2e9: <witness> = require_complete_type %facet_type.ff8 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.as_type.ba1: type = facet_access_type %.Self.frozen.061 [symbolic]
 // CHECK:STDOUT:   %rewrite.elem0.da5: type = rewrite_target %.Self.frozen.061, @ModWith.1, @ModWith.1(%U.as_type.ad5), element0 [symbolic]
@@ -506,10 +506,10 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.d74: <witness> = require_complete_type %ModWith.type.9b2 [symbolic]
 // CHECK:STDOUT:   %ModWith.lookup_impl_witness.921: <witness> = lookup_impl_witness %T.af0, @ModWith.1, @ModWith.1(%U.as_type.ad5) [symbolic]
 // CHECK:STDOUT:   %ModWith.facet.183: %ModWith.type.9b2 = facet_value %T.as_type.3ae, (%ModWith.lookup_impl_witness.921) [symbolic]
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.028: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%U.as_type.ad5, %ModWith.facet.183) [symbolic]
-// CHECK:STDOUT:   %.ec9: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.028, %ModWith.facet.183 [symbolic]
-// CHECK:STDOUT:   %impl.elem1.8db: %.ec9 = impl_witness_access %ModWith.lookup_impl_witness.921, element1 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.2e0: <specific function> = specific_impl_function %impl.elem1.8db, @ModWith.WithSelf.Op(%U.as_type.ad5, %ModWith.facet.183) [symbolic]
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.c4a: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%U.as_type.ad5, %ModWith.facet.183) [symbolic]
+// CHECK:STDOUT:   %.5fa: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.c4a, %ModWith.facet.183 [symbolic]
+// CHECK:STDOUT:   %impl.elem1.b34: %.5fa = impl_witness_access %ModWith.lookup_impl_witness.921, element1 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.2c0: <specific function> = specific_impl_function %impl.elem1.b34, @ModWith.WithSelf.Op(%U.as_type.ad5, %ModWith.facet.183) [symbolic]
 // CHECK:STDOUT:   %Int16: type = class_type @Int16 [concrete]
 // CHECK:STDOUT:   %pattern_type.785: type = pattern_type %Int16 [concrete]
 // CHECK:STDOUT:   %Int32: type = class_type @Int32 [concrete]
@@ -526,31 +526,31 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %i16.builtin: type = int_type signed, %int_16 [concrete]
 // CHECK:STDOUT:   %complete_type.2da: <witness> = complete_type_witness %i16.builtin [concrete]
 // CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.1: type = fn_type @Int16.Op.1 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.1: %Int16.Op.type.83af6e.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.5760f4.1: <witness> = custom_witness (%Int16.Op.4dca31.1), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.399: %SubobjectDestroy.type = facet_value %Int16, (%custom_witness.5760f4.1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.a9e: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.399) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.7cf: %Destroy.type = facet_value %Int16, (%DestroyImpl.impl_witness.a9e, %custom_witness.5760f4.1) [concrete]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.6f4: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dc5: %T.as_type.as.DestroyImpl.impl.Op.type.6f4 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.1: type = fn_type @Int16.Op.1 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.1: %Int16.Op.type.61a6b2.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.fe5: <witness> = custom_witness (%Int16.Op.a4e48d.1), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.52c: %SubobjectDestroy.type = facet_value %Int16, (%custom_witness.fe5) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.300: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.52c) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.a1b: %Destroy.type = facet_value %Int16, (%DestroyImpl.impl_witness.300, %custom_witness.fe5) [concrete]
 // CHECK:STDOUT:   %facet_type.952: type = facet_type <@AddWith.1, @AddWith.1(%Int16) & @Destroy> [concrete]
 // CHECK:STDOUT:   %.Self.702: %facet_type.952 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.5ee: type = rewrite_target %.Self.702, @AddWith.1, @AddWith.1(%Int16), element0 [symbolic_self]
 // CHECK:STDOUT:   %facet_type.1c0: type = facet_type <@AddWith.1, @AddWith.1(%Int16) & @Destroy where %rewrite.elem0.5ee = %Int16> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc176_34.2 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.0e8: %SubobjectDestroy.type = facet_value %i16, (%custom_witness.b80ef6.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.58d: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.0e8) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc176_34.2 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.2: %SubobjectDestroy.WithSelf.Op.type.2cb159.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.d60edf.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.2), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.6a7: %SubobjectDestroy.type = facet_value %i16, (%custom_witness.d60edf.2) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.9af: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.6a7) [concrete]
 // CHECK:STDOUT:   %AddWith.type.906: type = facet_type <@AddWith.1, @AddWith.1(%Int16)> [concrete]
 // CHECK:STDOUT:   %AddWith.assoc_type.86e: type = assoc_entity_type @AddWith.1, @AddWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %assoc0.505: %AddWith.assoc_type.86e = assoc_entity element0, imports.%Core.Result.9b1 [concrete]
-// CHECK:STDOUT:   %assoc1.2df: %AddWith.assoc_type.86e = assoc_entity element1, imports.%Core.Op.57e [concrete]
+// CHECK:STDOUT:   %assoc0.5d0a: %AddWith.assoc_type.86e = assoc_entity element0, imports.%Core.Result.7c1 [concrete]
+// CHECK:STDOUT:   %assoc1.e35: %AddWith.assoc_type.86e = assoc_entity element1, imports.%Core.Op.8e4 [concrete]
 // CHECK:STDOUT:   %Op.type.442b68.1: type = fn_type @Op.1 [concrete]
 // CHECK:STDOUT:   %Op.72717c.1: %Op.type.442b68.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.cba: <witness> = custom_witness (%Int16, %Op.72717c.1), @AddWith.1, @AddWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %facet_value.995: %facet_type.1c0 = facet_value %i16, (%DestroyImpl.impl_witness.58d, %custom_witness.b80ef6.2, %custom_witness.cba) [concrete]
+// CHECK:STDOUT:   %facet_value.5cb: %facet_type.1c0 = facet_value %i16, (%DestroyImpl.impl_witness.9af, %custom_witness.d60edf.2, %custom_witness.cba) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.8f3: %facet_type.952 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.b14: <witness> = complete_type_witness %facet_type.952 [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.3f0: type = facet_access_type %.Self.frozen.8f3 [symbolic_self]
@@ -561,19 +561,19 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %result.patt.a31: %pattern_type.785 = wrapper_binding_pattern result, %result.param_patt.be6 [concrete]
 // CHECK:STDOUT:   %y.param_patt.418: %pattern_type.785 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %y.patt.890: %pattern_type.785 = wrapper_binding_pattern y, %y.param_patt.418 [concrete]
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.6e3: <specific function> = specific_function %SelfDestruct, @SelfDestruct(%Destroy.facet.7cf) [concrete]
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.bbe: <specific function> = specific_function %SelfDestruct, @SelfDestruct(%Destroy.facet.a1b) [concrete]
 // CHECK:STDOUT:   %facet_type.f40: type = facet_type <@SubWith.1, @SubWith.1(%Int16) & @Destroy> [concrete]
 // CHECK:STDOUT:   %.Self.2d7: %facet_type.f40 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.fd2: type = rewrite_target %.Self.2d7, @SubWith.1, @SubWith.1(%Int16), element0 [symbolic_self]
 // CHECK:STDOUT:   %facet_type.2f9: type = facet_type <@SubWith.1, @SubWith.1(%Int16) & @Destroy where %rewrite.elem0.fd2 = %Int16> [concrete]
 // CHECK:STDOUT:   %SubWith.type.c22: type = facet_type <@SubWith.1, @SubWith.1(%Int16)> [concrete]
 // CHECK:STDOUT:   %SubWith.assoc_type.dd6: type = assoc_entity_type @SubWith.1, @SubWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %assoc0.fb0: %SubWith.assoc_type.dd6 = assoc_entity element0, imports.%Core.Result.0f1 [concrete]
-// CHECK:STDOUT:   %assoc1.2a4: %SubWith.assoc_type.dd6 = assoc_entity element1, imports.%Core.Op.5ca [concrete]
+// CHECK:STDOUT:   %assoc0.311: %SubWith.assoc_type.dd6 = assoc_entity element0, imports.%Core.Result.a0a [concrete]
+// CHECK:STDOUT:   %assoc1.df2: %SubWith.assoc_type.dd6 = assoc_entity element1, imports.%Core.Op.600 [concrete]
 // CHECK:STDOUT:   %Op.type.442b68.2: type = fn_type @Op.2 [concrete]
 // CHECK:STDOUT:   %Op.72717c.2: %Op.type.442b68.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.354: <witness> = custom_witness (%Int16, %Op.72717c.2), @SubWith.1, @SubWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %facet_value.f84: %facet_type.2f9 = facet_value %i16, (%DestroyImpl.impl_witness.58d, %custom_witness.b80ef6.2, %custom_witness.354) [concrete]
+// CHECK:STDOUT:   %facet_value.16c: %facet_type.2f9 = facet_value %i16, (%DestroyImpl.impl_witness.9af, %custom_witness.d60edf.2, %custom_witness.354) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.34e: %facet_type.f40 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.a9f: <witness> = complete_type_witness %facet_type.f40 [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.c84: type = facet_access_type %.Self.frozen.34e [symbolic_self]
@@ -586,12 +586,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.608: type = facet_type <@MulWith.1, @MulWith.1(%Int16) & @Destroy where %rewrite.elem0.af0 = %Int16> [concrete]
 // CHECK:STDOUT:   %MulWith.type.eb4: type = facet_type <@MulWith.1, @MulWith.1(%Int16)> [concrete]
 // CHECK:STDOUT:   %MulWith.assoc_type.4c3: type = assoc_entity_type @MulWith.1, @MulWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %assoc0.0e8: %MulWith.assoc_type.4c3 = assoc_entity element0, imports.%Core.Result.7f5 [concrete]
-// CHECK:STDOUT:   %assoc1.b49: %MulWith.assoc_type.4c3 = assoc_entity element1, imports.%Core.Op.0ef [concrete]
+// CHECK:STDOUT:   %assoc0.185: %MulWith.assoc_type.4c3 = assoc_entity element0, imports.%Core.Result.d1c [concrete]
+// CHECK:STDOUT:   %assoc1.e0a: %MulWith.assoc_type.4c3 = assoc_entity element1, imports.%Core.Op.183 [concrete]
 // CHECK:STDOUT:   %Op.type.442b68.3: type = fn_type @Op.3 [concrete]
 // CHECK:STDOUT:   %Op.72717c.3: %Op.type.442b68.3 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.3c3: <witness> = custom_witness (%Int16, %Op.72717c.3), @MulWith.1, @MulWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %facet_value.a00: %facet_type.608 = facet_value %i16, (%DestroyImpl.impl_witness.58d, %custom_witness.b80ef6.2, %custom_witness.3c3) [concrete]
+// CHECK:STDOUT:   %facet_value.54d: %facet_type.608 = facet_value %i16, (%DestroyImpl.impl_witness.9af, %custom_witness.d60edf.2, %custom_witness.3c3) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.721: %facet_type.10b = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.94a: <witness> = complete_type_witness %facet_type.10b [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.a46: type = facet_access_type %.Self.frozen.721 [symbolic_self]
@@ -604,12 +604,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.1a7: type = facet_type <@DivWith.1, @DivWith.1(%Int16) & @Destroy where %rewrite.elem0.68b = %Int16> [concrete]
 // CHECK:STDOUT:   %DivWith.type.074: type = facet_type <@DivWith.1, @DivWith.1(%Int16)> [concrete]
 // CHECK:STDOUT:   %DivWith.assoc_type.712: type = assoc_entity_type @DivWith.1, @DivWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %assoc0.a40: %DivWith.assoc_type.712 = assoc_entity element0, imports.%Core.Result.23d [concrete]
-// CHECK:STDOUT:   %assoc1.b31: %DivWith.assoc_type.712 = assoc_entity element1, imports.%Core.Op.484 [concrete]
+// CHECK:STDOUT:   %assoc0.f46: %DivWith.assoc_type.712 = assoc_entity element0, imports.%Core.Result.2d0 [concrete]
+// CHECK:STDOUT:   %assoc1.a16: %DivWith.assoc_type.712 = assoc_entity element1, imports.%Core.Op.908 [concrete]
 // CHECK:STDOUT:   %Op.type.442b68.4: type = fn_type @Op.4 [concrete]
 // CHECK:STDOUT:   %Op.72717c.4: %Op.type.442b68.4 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.8d0: <witness> = custom_witness (%Int16, %Op.72717c.4), @DivWith.1, @DivWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %facet_value.3c1: %facet_type.1a7 = facet_value %i16, (%DestroyImpl.impl_witness.58d, %custom_witness.b80ef6.2, %custom_witness.8d0) [concrete]
+// CHECK:STDOUT:   %facet_value.ad5: %facet_type.1a7 = facet_value %i16, (%DestroyImpl.impl_witness.9af, %custom_witness.d60edf.2, %custom_witness.8d0) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.140: %facet_type.9fb = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.7c9: <witness> = complete_type_witness %facet_type.9fb [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.7c6: type = facet_access_type %.Self.frozen.140 [symbolic_self]
@@ -622,31 +622,31 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.4fc: type = facet_type <@ModWith.1, @ModWith.1(%Int16) & @Destroy where %rewrite.elem0.c8f = %Int16> [concrete]
 // CHECK:STDOUT:   %ModWith.type.631: type = facet_type <@ModWith.1, @ModWith.1(%Int16)> [concrete]
 // CHECK:STDOUT:   %ModWith.assoc_type.5f6: type = assoc_entity_type @ModWith.1, @ModWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %assoc0.fd4: %ModWith.assoc_type.5f6 = assoc_entity element0, imports.%Core.Result.3a1 [concrete]
-// CHECK:STDOUT:   %assoc1.356: %ModWith.assoc_type.5f6 = assoc_entity element1, imports.%Core.Op.9dd [concrete]
+// CHECK:STDOUT:   %assoc0.ccbc: %ModWith.assoc_type.5f6 = assoc_entity element0, imports.%Core.Result.65b [concrete]
+// CHECK:STDOUT:   %assoc1.9f4: %ModWith.assoc_type.5f6 = assoc_entity element1, imports.%Core.Op.480 [concrete]
 // CHECK:STDOUT:   %Op.type.442b68.5: type = fn_type @Op.5 [concrete]
 // CHECK:STDOUT:   %Op.72717c.5: %Op.type.442b68.5 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.169: <witness> = custom_witness (%Int16, %Op.72717c.5), @ModWith.1, @ModWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %facet_value.c84: %facet_type.4fc = facet_value %i16, (%DestroyImpl.impl_witness.58d, %custom_witness.b80ef6.2, %custom_witness.169) [concrete]
+// CHECK:STDOUT:   %facet_value.bbe: %facet_type.4fc = facet_value %i16, (%DestroyImpl.impl_witness.9af, %custom_witness.d60edf.2, %custom_witness.169) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.3b2: %facet_type.cca = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.90e: <witness> = complete_type_witness %facet_type.cca [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.95c: type = facet_access_type %.Self.frozen.3b2 [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.ebe: type = rewrite_target %.Self.frozen.3b2, @ModWith.1, @ModWith.1(%Int16), element0 [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.34d: type = pattern_type %facet_type.4fc [concrete]
 // CHECK:STDOUT:   %T.patt.c7c: %pattern_type.34d = symbolic_binding_pattern T, 2 [symbolic]
-// CHECK:STDOUT:   %Destroy.facet.c76: %Destroy.type = facet_value %i16, (%DestroyImpl.impl_witness.58d, %custom_witness.b80ef6.2) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.f8e: %Destroy.type = facet_value %i16, (%DestroyImpl.impl_witness.9af, %custom_witness.d60edf.2) [concrete]
 // CHECK:STDOUT:   %facet_type.a95: type = facet_type <@AddWith.1, @AddWith.1(%i16) & @Destroy> [concrete]
 // CHECK:STDOUT:   %.Self.5f4: %facet_type.a95 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.ddc: type = rewrite_target %.Self.5f4, @AddWith.1, @AddWith.1(%i16), element0 [symbolic_self]
 // CHECK:STDOUT:   %facet_type.722: type = facet_type <@AddWith.1, @AddWith.1(%i16) & @Destroy where %rewrite.elem0.ddc = %Int16> [concrete]
 // CHECK:STDOUT:   %AddWith.type.73c: type = facet_type <@AddWith.1, @AddWith.1(%i16)> [concrete]
 // CHECK:STDOUT:   %AddWith.assoc_type.18f: type = assoc_entity_type @AddWith.1, @AddWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %assoc0.ac4: %AddWith.assoc_type.18f = assoc_entity element0, imports.%Core.Result.9b1 [concrete]
-// CHECK:STDOUT:   %assoc1.d99: %AddWith.assoc_type.18f = assoc_entity element1, imports.%Core.Op.57e [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.3: type = fn_type @Int16.Op.3 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.3: %Int16.Op.type.83af6e.3 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b79: <witness> = custom_witness (%Int16, %Int16.Op.4dca31.3), @AddWith.1, @AddWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %facet_value.9a2: %facet_type.722 = facet_value %Int16, (%DestroyImpl.impl_witness.a9e, %custom_witness.5760f4.1, %custom_witness.b79) [concrete]
+// CHECK:STDOUT:   %assoc0.507: %AddWith.assoc_type.18f = assoc_entity element0, imports.%Core.Result.7c1 [concrete]
+// CHECK:STDOUT:   %assoc1.597: %AddWith.assoc_type.18f = assoc_entity element1, imports.%Core.Op.8e4 [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.3: type = fn_type @Int16.Op.3 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.3: %Int16.Op.type.61a6b2.3 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.95f: <witness> = custom_witness (%Int16, %Int16.Op.a4e48d.3), @AddWith.1, @AddWith.1(%i16) [concrete]
+// CHECK:STDOUT:   %facet_value.e15: %facet_type.722 = facet_value %Int16, (%DestroyImpl.impl_witness.300, %custom_witness.fe5, %custom_witness.95f) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.df5: %facet_type.a95 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.4d6: <witness> = complete_type_witness %facet_type.a95 [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.697: type = facet_access_type %.Self.frozen.df5 [symbolic_self]
@@ -663,12 +663,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.d7b: type = facet_type <@SubWith.1, @SubWith.1(%i16) & @Destroy where %rewrite.elem0.e1e = %Int16> [concrete]
 // CHECK:STDOUT:   %SubWith.type.6cb: type = facet_type <@SubWith.1, @SubWith.1(%i16)> [concrete]
 // CHECK:STDOUT:   %SubWith.assoc_type.9c3: type = assoc_entity_type @SubWith.1, @SubWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %assoc0.22f: %SubWith.assoc_type.9c3 = assoc_entity element0, imports.%Core.Result.0f1 [concrete]
-// CHECK:STDOUT:   %assoc1.011: %SubWith.assoc_type.9c3 = assoc_entity element1, imports.%Core.Op.5ca [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.4: type = fn_type @Int16.Op.4 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.4: %Int16.Op.type.83af6e.4 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.1e8: <witness> = custom_witness (%Int16, %Int16.Op.4dca31.4), @SubWith.1, @SubWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %facet_value.fc2: %facet_type.d7b = facet_value %Int16, (%DestroyImpl.impl_witness.a9e, %custom_witness.5760f4.1, %custom_witness.1e8) [concrete]
+// CHECK:STDOUT:   %assoc0.d89: %SubWith.assoc_type.9c3 = assoc_entity element0, imports.%Core.Result.a0a [concrete]
+// CHECK:STDOUT:   %assoc1.440: %SubWith.assoc_type.9c3 = assoc_entity element1, imports.%Core.Op.600 [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.4: type = fn_type @Int16.Op.4 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.4: %Int16.Op.type.61a6b2.4 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.422: <witness> = custom_witness (%Int16, %Int16.Op.a4e48d.4), @SubWith.1, @SubWith.1(%i16) [concrete]
+// CHECK:STDOUT:   %facet_value.2ab: %facet_type.d7b = facet_value %Int16, (%DestroyImpl.impl_witness.300, %custom_witness.fe5, %custom_witness.422) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.214: %facet_type.19d = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.28b: <witness> = complete_type_witness %facet_type.19d [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.4d2: type = facet_access_type %.Self.frozen.214 [symbolic_self]
@@ -681,12 +681,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.1c8: type = facet_type <@MulWith.1, @MulWith.1(%i16) & @Destroy where %rewrite.elem0.50e = %Int16> [concrete]
 // CHECK:STDOUT:   %MulWith.type.d26: type = facet_type <@MulWith.1, @MulWith.1(%i16)> [concrete]
 // CHECK:STDOUT:   %MulWith.assoc_type.34c: type = assoc_entity_type @MulWith.1, @MulWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %assoc0.d69: %MulWith.assoc_type.34c = assoc_entity element0, imports.%Core.Result.7f5 [concrete]
-// CHECK:STDOUT:   %assoc1.ae5: %MulWith.assoc_type.34c = assoc_entity element1, imports.%Core.Op.0ef [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.5: type = fn_type @Int16.Op.5 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.5: %Int16.Op.type.83af6e.5 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.e2b: <witness> = custom_witness (%Int16, %Int16.Op.4dca31.5), @MulWith.1, @MulWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %facet_value.3f7: %facet_type.1c8 = facet_value %Int16, (%DestroyImpl.impl_witness.a9e, %custom_witness.5760f4.1, %custom_witness.e2b) [concrete]
+// CHECK:STDOUT:   %assoc0.cf0: %MulWith.assoc_type.34c = assoc_entity element0, imports.%Core.Result.d1c [concrete]
+// CHECK:STDOUT:   %assoc1.fb3: %MulWith.assoc_type.34c = assoc_entity element1, imports.%Core.Op.183 [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.5: type = fn_type @Int16.Op.5 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.5: %Int16.Op.type.61a6b2.5 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.5b0: <witness> = custom_witness (%Int16, %Int16.Op.a4e48d.5), @MulWith.1, @MulWith.1(%i16) [concrete]
+// CHECK:STDOUT:   %facet_value.f33: %facet_type.1c8 = facet_value %Int16, (%DestroyImpl.impl_witness.300, %custom_witness.fe5, %custom_witness.5b0) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.8ac: %facet_type.657 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.680: <witness> = complete_type_witness %facet_type.657 [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.33c: type = facet_access_type %.Self.frozen.8ac [symbolic_self]
@@ -699,12 +699,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.e69: type = facet_type <@DivWith.1, @DivWith.1(%i16) & @Destroy where %rewrite.elem0.82e = %Int16> [concrete]
 // CHECK:STDOUT:   %DivWith.type.b4a: type = facet_type <@DivWith.1, @DivWith.1(%i16)> [concrete]
 // CHECK:STDOUT:   %DivWith.assoc_type.5a4: type = assoc_entity_type @DivWith.1, @DivWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %assoc0.336: %DivWith.assoc_type.5a4 = assoc_entity element0, imports.%Core.Result.23d [concrete]
-// CHECK:STDOUT:   %assoc1.366: %DivWith.assoc_type.5a4 = assoc_entity element1, imports.%Core.Op.484 [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.6: type = fn_type @Int16.Op.6 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.6: %Int16.Op.type.83af6e.6 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.21db: <witness> = custom_witness (%Int16, %Int16.Op.4dca31.6), @DivWith.1, @DivWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %facet_value.f5d: %facet_type.e69 = facet_value %Int16, (%DestroyImpl.impl_witness.a9e, %custom_witness.5760f4.1, %custom_witness.21db) [concrete]
+// CHECK:STDOUT:   %assoc0.c0b: %DivWith.assoc_type.5a4 = assoc_entity element0, imports.%Core.Result.2d0 [concrete]
+// CHECK:STDOUT:   %assoc1.ccf: %DivWith.assoc_type.5a4 = assoc_entity element1, imports.%Core.Op.908 [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.6: type = fn_type @Int16.Op.6 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.6: %Int16.Op.type.61a6b2.6 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.c05: <witness> = custom_witness (%Int16, %Int16.Op.a4e48d.6), @DivWith.1, @DivWith.1(%i16) [concrete]
+// CHECK:STDOUT:   %facet_value.2b9: %facet_type.e69 = facet_value %Int16, (%DestroyImpl.impl_witness.300, %custom_witness.fe5, %custom_witness.c05) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.599: %facet_type.567 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.e3a: <witness> = complete_type_witness %facet_type.567 [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.49b: type = facet_access_type %.Self.frozen.599 [symbolic_self]
@@ -717,36 +717,36 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.4d5: type = facet_type <@ModWith.1, @ModWith.1(%i16) & @Destroy where %rewrite.elem0.fa9d = %Int16> [concrete]
 // CHECK:STDOUT:   %ModWith.type.d61: type = facet_type <@ModWith.1, @ModWith.1(%i16)> [concrete]
 // CHECK:STDOUT:   %ModWith.assoc_type.0e9: type = assoc_entity_type @ModWith.1, @ModWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %assoc0.4b5: %ModWith.assoc_type.0e9 = assoc_entity element0, imports.%Core.Result.3a1 [concrete]
-// CHECK:STDOUT:   %assoc1.2f8: %ModWith.assoc_type.0e9 = assoc_entity element1, imports.%Core.Op.9dd [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.7: type = fn_type @Int16.Op.7 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.7: %Int16.Op.type.83af6e.7 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.6dd: <witness> = custom_witness (%Int16, %Int16.Op.4dca31.7), @ModWith.1, @ModWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %facet_value.cb3: %facet_type.4d5 = facet_value %Int16, (%DestroyImpl.impl_witness.a9e, %custom_witness.5760f4.1, %custom_witness.6dd) [concrete]
+// CHECK:STDOUT:   %assoc0.32b: %ModWith.assoc_type.0e9 = assoc_entity element0, imports.%Core.Result.65b [concrete]
+// CHECK:STDOUT:   %assoc1.11e: %ModWith.assoc_type.0e9 = assoc_entity element1, imports.%Core.Op.480 [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.7: type = fn_type @Int16.Op.7 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.7: %Int16.Op.type.61a6b2.7 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.a41: <witness> = custom_witness (%Int16, %Int16.Op.a4e48d.7), @ModWith.1, @ModWith.1(%i16) [concrete]
+// CHECK:STDOUT:   %facet_value.d13: %facet_type.4d5 = facet_value %Int16, (%DestroyImpl.impl_witness.300, %custom_witness.fe5, %custom_witness.a41) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.4ae: %facet_type.b9f = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.3d3: <witness> = complete_type_witness %facet_type.b9f [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.ffb: type = facet_access_type %.Self.frozen.4ae [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.6c0: type = rewrite_target %.Self.frozen.4ae, @ModWith.1, @ModWith.1(%i16), element0 [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.4e2f: type = pattern_type %facet_type.4d5 [concrete]
 // CHECK:STDOUT:   %T.patt.379: %pattern_type.4e2f = symbolic_binding_pattern T, 2 [symbolic]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.1: type = fn_type @Int32.Op.1 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.1: %Int32.Op.type.83af6e.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.5760f4.2: <witness> = custom_witness (%Int32.Op.4dca31.1), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.b33: %SubobjectDestroy.type = facet_value %Int32, (%custom_witness.5760f4.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.287: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b33) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.2be: %Destroy.type = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2) [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.1: type = fn_type @Int32.Op.1 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.1: %Int32.Op.type.8e313d.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.562: <witness> = custom_witness (%Int32.Op.0edc53.1), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.dd1: %SubobjectDestroy.type = facet_value %Int32, (%custom_witness.562) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.719: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.dd1) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.18d: %Destroy.type = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562) [concrete]
 // CHECK:STDOUT:   %facet_type.20d: type = facet_type <@AddWith.1, @AddWith.1(%Int32) & @Destroy> [concrete]
 // CHECK:STDOUT:   %.Self.e2a: %facet_type.20d = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.27b: type = rewrite_target %.Self.e2a, @AddWith.1, @AddWith.1(%Int32), element0 [symbolic_self]
 // CHECK:STDOUT:   %facet_type.cdb: type = facet_type <@AddWith.1, @AddWith.1(%Int32) & @Destroy where %rewrite.elem0.27b = %Int32> [concrete]
 // CHECK:STDOUT:   %AddWith.type.e0b: type = facet_type <@AddWith.1, @AddWith.1(%Int32)> [concrete]
 // CHECK:STDOUT:   %AddWith.assoc_type.be8: type = assoc_entity_type @AddWith.1, @AddWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %assoc0.b82: %AddWith.assoc_type.be8 = assoc_entity element0, imports.%Core.Result.9b1 [concrete]
-// CHECK:STDOUT:   %assoc1.07b: %AddWith.assoc_type.be8 = assoc_entity element1, imports.%Core.Op.57e [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.8: type = fn_type @Int16.Op.8 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.8: %Int16.Op.type.83af6e.8 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.513476.1: <witness> = custom_witness (%Int32, %Int16.Op.4dca31.8), @AddWith.1, @AddWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.864: %facet_type.cdb = facet_value %Int16, (%DestroyImpl.impl_witness.a9e, %custom_witness.5760f4.1, %custom_witness.513476.1) [concrete]
+// CHECK:STDOUT:   %assoc0.dbe: %AddWith.assoc_type.be8 = assoc_entity element0, imports.%Core.Result.7c1 [concrete]
+// CHECK:STDOUT:   %assoc1.57f: %AddWith.assoc_type.be8 = assoc_entity element1, imports.%Core.Op.8e4 [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.8: type = fn_type @Int16.Op.8 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.8: %Int16.Op.type.61a6b2.8 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b17: <witness> = custom_witness (%Int32, %Int16.Op.a4e48d.8), @AddWith.1, @AddWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %facet_value.5a4: %facet_type.cdb = facet_value %Int16, (%DestroyImpl.impl_witness.300, %custom_witness.fe5, %custom_witness.b17) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.10b: %facet_type.20d = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.030: <witness> = complete_type_witness %facet_type.20d [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.321: type = facet_access_type %.Self.frozen.10b [symbolic_self]
@@ -757,19 +757,19 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %result.patt.47f: %pattern_type.8b4 = wrapper_binding_pattern result, %result.param_patt.e81 [concrete]
 // CHECK:STDOUT:   %y.param_patt.e0c: %pattern_type.8b4 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %y.patt.9e1: %pattern_type.8b4 = wrapper_binding_pattern y, %y.param_patt.e0c [concrete]
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.930: <specific function> = specific_function %SelfDestruct, @SelfDestruct(%Destroy.facet.2be) [concrete]
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.11d: <specific function> = specific_function %SelfDestruct, @SelfDestruct(%Destroy.facet.18d) [concrete]
 // CHECK:STDOUT:   %facet_type.8ee: type = facet_type <@SubWith.1, @SubWith.1(%Int32) & @Destroy> [concrete]
 // CHECK:STDOUT:   %.Self.9f1: %facet_type.8ee = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.19f: type = rewrite_target %.Self.9f1, @SubWith.1, @SubWith.1(%Int32), element0 [symbolic_self]
 // CHECK:STDOUT:   %facet_type.f1b: type = facet_type <@SubWith.1, @SubWith.1(%Int32) & @Destroy where %rewrite.elem0.19f = %Int32> [concrete]
 // CHECK:STDOUT:   %SubWith.type.090: type = facet_type <@SubWith.1, @SubWith.1(%Int32)> [concrete]
 // CHECK:STDOUT:   %SubWith.assoc_type.dae: type = assoc_entity_type @SubWith.1, @SubWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %assoc0.d1e: %SubWith.assoc_type.dae = assoc_entity element0, imports.%Core.Result.0f1 [concrete]
-// CHECK:STDOUT:   %assoc1.f64: %SubWith.assoc_type.dae = assoc_entity element1, imports.%Core.Op.5ca [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.9: type = fn_type @Int16.Op.9 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.9: %Int16.Op.type.83af6e.9 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.32cef1.1: <witness> = custom_witness (%Int32, %Int16.Op.4dca31.9), @SubWith.1, @SubWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.7e9: %facet_type.f1b = facet_value %Int16, (%DestroyImpl.impl_witness.a9e, %custom_witness.5760f4.1, %custom_witness.32cef1.1) [concrete]
+// CHECK:STDOUT:   %assoc0.978: %SubWith.assoc_type.dae = assoc_entity element0, imports.%Core.Result.a0a [concrete]
+// CHECK:STDOUT:   %assoc1.ca8: %SubWith.assoc_type.dae = assoc_entity element1, imports.%Core.Op.600 [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.9: type = fn_type @Int16.Op.9 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.9: %Int16.Op.type.61a6b2.9 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.3908: <witness> = custom_witness (%Int32, %Int16.Op.a4e48d.9), @SubWith.1, @SubWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %facet_value.cc8: %facet_type.f1b = facet_value %Int16, (%DestroyImpl.impl_witness.300, %custom_witness.fe5, %custom_witness.3908) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.35f: %facet_type.8ee = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.3cb: <witness> = complete_type_witness %facet_type.8ee [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.9b7: type = facet_access_type %.Self.frozen.35f [symbolic_self]
@@ -782,12 +782,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.8f0: type = facet_type <@MulWith.1, @MulWith.1(%Int32) & @Destroy where %rewrite.elem0.ebd = %Int32> [concrete]
 // CHECK:STDOUT:   %MulWith.type.930: type = facet_type <@MulWith.1, @MulWith.1(%Int32)> [concrete]
 // CHECK:STDOUT:   %MulWith.assoc_type.ab1: type = assoc_entity_type @MulWith.1, @MulWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %assoc0.795: %MulWith.assoc_type.ab1 = assoc_entity element0, imports.%Core.Result.7f5 [concrete]
-// CHECK:STDOUT:   %assoc1.a0a: %MulWith.assoc_type.ab1 = assoc_entity element1, imports.%Core.Op.0ef [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.10: type = fn_type @Int16.Op.10 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.10: %Int16.Op.type.83af6e.10 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.3a0675.1: <witness> = custom_witness (%Int32, %Int16.Op.4dca31.10), @MulWith.1, @MulWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.815: %facet_type.8f0 = facet_value %Int16, (%DestroyImpl.impl_witness.a9e, %custom_witness.5760f4.1, %custom_witness.3a0675.1) [concrete]
+// CHECK:STDOUT:   %assoc0.47f: %MulWith.assoc_type.ab1 = assoc_entity element0, imports.%Core.Result.d1c [concrete]
+// CHECK:STDOUT:   %assoc1.1f2: %MulWith.assoc_type.ab1 = assoc_entity element1, imports.%Core.Op.183 [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.10: type = fn_type @Int16.Op.10 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.10: %Int16.Op.type.61a6b2.10 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.fa7: <witness> = custom_witness (%Int32, %Int16.Op.a4e48d.10), @MulWith.1, @MulWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %facet_value.122: %facet_type.8f0 = facet_value %Int16, (%DestroyImpl.impl_witness.300, %custom_witness.fe5, %custom_witness.fa7) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.1c5: %facet_type.c55 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.31f: <witness> = complete_type_witness %facet_type.c55 [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.190: type = facet_access_type %.Self.frozen.1c5 [symbolic_self]
@@ -800,12 +800,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.741: type = facet_type <@DivWith.1, @DivWith.1(%Int32) & @Destroy where %rewrite.elem0.c95 = %Int32> [concrete]
 // CHECK:STDOUT:   %DivWith.type.937: type = facet_type <@DivWith.1, @DivWith.1(%Int32)> [concrete]
 // CHECK:STDOUT:   %DivWith.assoc_type.22f: type = assoc_entity_type @DivWith.1, @DivWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %assoc0.099: %DivWith.assoc_type.22f = assoc_entity element0, imports.%Core.Result.23d [concrete]
-// CHECK:STDOUT:   %assoc1.f60: %DivWith.assoc_type.22f = assoc_entity element1, imports.%Core.Op.484 [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.11: type = fn_type @Int16.Op.11 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.11: %Int16.Op.type.83af6e.11 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.c32685.1: <witness> = custom_witness (%Int32, %Int16.Op.4dca31.11), @DivWith.1, @DivWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.ded: %facet_type.741 = facet_value %Int16, (%DestroyImpl.impl_witness.a9e, %custom_witness.5760f4.1, %custom_witness.c32685.1) [concrete]
+// CHECK:STDOUT:   %assoc0.1f1: %DivWith.assoc_type.22f = assoc_entity element0, imports.%Core.Result.2d0 [concrete]
+// CHECK:STDOUT:   %assoc1.e06: %DivWith.assoc_type.22f = assoc_entity element1, imports.%Core.Op.908 [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.11: type = fn_type @Int16.Op.11 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.11: %Int16.Op.type.61a6b2.11 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Int32, %Int16.Op.a4e48d.11), @DivWith.1, @DivWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %facet_value.5dd: %facet_type.741 = facet_value %Int16, (%DestroyImpl.impl_witness.300, %custom_witness.fe5, %custom_witness.579) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.958: %facet_type.6ed = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.fdd: <witness> = complete_type_witness %facet_type.6ed [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.0f4: type = facet_access_type %.Self.frozen.958 [symbolic_self]
@@ -818,12 +818,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.295: type = facet_type <@ModWith.1, @ModWith.1(%Int32) & @Destroy where %rewrite.elem0.357 = %Int32> [concrete]
 // CHECK:STDOUT:   %ModWith.type.a4b: type = facet_type <@ModWith.1, @ModWith.1(%Int32)> [concrete]
 // CHECK:STDOUT:   %ModWith.assoc_type.021: type = assoc_entity_type @ModWith.1, @ModWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %assoc0.b0e: %ModWith.assoc_type.021 = assoc_entity element0, imports.%Core.Result.3a1 [concrete]
-// CHECK:STDOUT:   %assoc1.e9c: %ModWith.assoc_type.021 = assoc_entity element1, imports.%Core.Op.9dd [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.12: type = fn_type @Int16.Op.12 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.12: %Int16.Op.type.83af6e.12 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.994c75.1: <witness> = custom_witness (%Int32, %Int16.Op.4dca31.12), @ModWith.1, @ModWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.424: %facet_type.295 = facet_value %Int16, (%DestroyImpl.impl_witness.a9e, %custom_witness.5760f4.1, %custom_witness.994c75.1) [concrete]
+// CHECK:STDOUT:   %assoc0.3d8: %ModWith.assoc_type.021 = assoc_entity element0, imports.%Core.Result.65b [concrete]
+// CHECK:STDOUT:   %assoc1.428: %ModWith.assoc_type.021 = assoc_entity element1, imports.%Core.Op.480 [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.12: type = fn_type @Int16.Op.12 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.12: %Int16.Op.type.61a6b2.12 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.503: <witness> = custom_witness (%Int32, %Int16.Op.a4e48d.12), @ModWith.1, @ModWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %facet_value.474: %facet_type.295 = facet_value %Int16, (%DestroyImpl.impl_witness.300, %custom_witness.fe5, %custom_witness.503) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.a98: %facet_type.6fe = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.8ab: <witness> = complete_type_witness %facet_type.6fe [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.920: type = facet_access_type %.Self.frozen.a98 [symbolic_self]
@@ -831,68 +831,68 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %pattern_type.d34: type = pattern_type %facet_type.295 [concrete]
 // CHECK:STDOUT:   %T.patt.7f6: %pattern_type.d34 = symbolic_binding_pattern T, 2 [symbolic]
 // CHECK:STDOUT:   %facet_type.eda: type = facet_type <@AddWith.1, @AddWith.1(%Int16) & @Destroy where %rewrite.elem0.5ee = %Int32> [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.2: type = fn_type @Int32.Op.2 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.2: %Int32.Op.type.83af6e.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.ea1: <witness> = custom_witness (%Int32, %Int32.Op.4dca31.2), @AddWith.1, @AddWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %facet_value.6d5: %facet_type.eda = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.ea1) [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.2: type = fn_type @Int32.Op.2 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.2: %Int32.Op.type.8e313d.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.864: <witness> = custom_witness (%Int32, %Int32.Op.0edc53.2), @AddWith.1, @AddWith.1(%Int16) [concrete]
+// CHECK:STDOUT:   %facet_value.2b5: %facet_type.eda = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.864) [concrete]
 // CHECK:STDOUT:   %pattern_type.b9e: type = pattern_type %facet_type.eda [concrete]
 // CHECK:STDOUT:   %T.patt.d0f: %pattern_type.b9e = symbolic_binding_pattern T, 2 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.27c: %pattern_type.8b4 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.740: %pattern_type.8b4 = wrapper_binding_pattern x, %x.param_patt.27c [concrete]
 // CHECK:STDOUT:   %facet_type.ccb: type = facet_type <@SubWith.1, @SubWith.1(%Int16) & @Destroy where %rewrite.elem0.fd2 = %Int32> [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.3: type = fn_type @Int32.Op.3 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.3: %Int32.Op.type.83af6e.3 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.576f: <witness> = custom_witness (%Int32, %Int32.Op.4dca31.3), @SubWith.1, @SubWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %facet_value.21f: %facet_type.ccb = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.576f) [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.3: type = fn_type @Int32.Op.3 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.3: %Int32.Op.type.8e313d.3 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.f10: <witness> = custom_witness (%Int32, %Int32.Op.0edc53.3), @SubWith.1, @SubWith.1(%Int16) [concrete]
+// CHECK:STDOUT:   %facet_value.05f: %facet_type.ccb = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.f10) [concrete]
 // CHECK:STDOUT:   %pattern_type.843: type = pattern_type %facet_type.ccb [concrete]
 // CHECK:STDOUT:   %T.patt.1ad: %pattern_type.843 = symbolic_binding_pattern T, 2 [symbolic]
 // CHECK:STDOUT:   %facet_type.a7f: type = facet_type <@MulWith.1, @MulWith.1(%Int16) & @Destroy where %rewrite.elem0.af0 = %Int32> [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.4: type = fn_type @Int32.Op.4 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.4: %Int32.Op.type.83af6e.4 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.751: <witness> = custom_witness (%Int32, %Int32.Op.4dca31.4), @MulWith.1, @MulWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %facet_value.782: %facet_type.a7f = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.751) [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.4: type = fn_type @Int32.Op.4 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.4: %Int32.Op.type.8e313d.4 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.5f8: <witness> = custom_witness (%Int32, %Int32.Op.0edc53.4), @MulWith.1, @MulWith.1(%Int16) [concrete]
+// CHECK:STDOUT:   %facet_value.084: %facet_type.a7f = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.5f8) [concrete]
 // CHECK:STDOUT:   %pattern_type.5c1: type = pattern_type %facet_type.a7f [concrete]
 // CHECK:STDOUT:   %T.patt.047: %pattern_type.5c1 = symbolic_binding_pattern T, 2 [symbolic]
 // CHECK:STDOUT:   %facet_type.a32: type = facet_type <@DivWith.1, @DivWith.1(%Int16) & @Destroy where %rewrite.elem0.68b = %Int32> [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.5: type = fn_type @Int32.Op.5 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.5: %Int32.Op.type.83af6e.5 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.9ad: <witness> = custom_witness (%Int32, %Int32.Op.4dca31.5), @DivWith.1, @DivWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %facet_value.1b2: %facet_type.a32 = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.9ad) [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.5: type = fn_type @Int32.Op.5 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.5: %Int32.Op.type.8e313d.5 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.8a2: <witness> = custom_witness (%Int32, %Int32.Op.0edc53.5), @DivWith.1, @DivWith.1(%Int16) [concrete]
+// CHECK:STDOUT:   %facet_value.5e7: %facet_type.a32 = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.8a2) [concrete]
 // CHECK:STDOUT:   %pattern_type.ab8: type = pattern_type %facet_type.a32 [concrete]
 // CHECK:STDOUT:   %T.patt.0df: %pattern_type.ab8 = symbolic_binding_pattern T, 2 [symbolic]
 // CHECK:STDOUT:   %facet_type.3c7: type = facet_type <@ModWith.1, @ModWith.1(%Int16) & @Destroy where %rewrite.elem0.c8f = %Int32> [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.6: type = fn_type @Int32.Op.6 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.6: %Int32.Op.type.83af6e.6 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.8a2: <witness> = custom_witness (%Int32, %Int32.Op.4dca31.6), @ModWith.1, @ModWith.1(%Int16) [concrete]
-// CHECK:STDOUT:   %facet_value.dfc: %facet_type.3c7 = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.8a2) [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.6: type = fn_type @Int32.Op.6 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.6: %Int32.Op.type.8e313d.6 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.841: <witness> = custom_witness (%Int32, %Int32.Op.0edc53.6), @ModWith.1, @ModWith.1(%Int16) [concrete]
+// CHECK:STDOUT:   %facet_value.8cb: %facet_type.3c7 = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.841) [concrete]
 // CHECK:STDOUT:   %pattern_type.3d1: type = pattern_type %facet_type.3c7 [concrete]
 // CHECK:STDOUT:   %T.patt.509: %pattern_type.3d1 = symbolic_binding_pattern T, 2 [symbolic]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.7: type = fn_type @Int32.Op.7 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.7: %Int32.Op.type.83af6e.7 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.513476.2: <witness> = custom_witness (%Int32, %Int32.Op.4dca31.7), @AddWith.1, @AddWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.3db: %facet_type.cdb = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.513476.2) [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.8: type = fn_type @Int32.Op.8 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.8: %Int32.Op.type.83af6e.8 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.32cef1.2: <witness> = custom_witness (%Int32, %Int32.Op.4dca31.8), @SubWith.1, @SubWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.5c2: %facet_type.f1b = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.32cef1.2) [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.9: type = fn_type @Int32.Op.9 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.9: %Int32.Op.type.83af6e.9 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.3a0675.2: <witness> = custom_witness (%Int32, %Int32.Op.4dca31.9), @MulWith.1, @MulWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.6dd: %facet_type.8f0 = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.3a0675.2) [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.10: type = fn_type @Int32.Op.10 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.10: %Int32.Op.type.83af6e.10 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.c32685.2: <witness> = custom_witness (%Int32, %Int32.Op.4dca31.10), @DivWith.1, @DivWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.9cb: %facet_type.741 = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.c32685.2) [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.11: type = fn_type @Int32.Op.11 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.11: %Int32.Op.type.83af6e.11 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.994c75.2: <witness> = custom_witness (%Int32, %Int32.Op.4dca31.11), @ModWith.1, @ModWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.639: %facet_type.295 = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.994c75.2) [concrete]
-// CHECK:STDOUT:   %Int64.Op.type.83af6e.1: type = fn_type @Int64.Op.1 [concrete]
-// CHECK:STDOUT:   %Int64.Op.4dca31.1: %Int64.Op.type.83af6e.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.5760f4.3: <witness> = custom_witness (%Int64.Op.4dca31.1), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.e30: %SubobjectDestroy.type = facet_value %Int64, (%custom_witness.5760f4.3) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.8ae: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.e30) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.6f1: %Destroy.type = facet_value %Int64, (%DestroyImpl.impl_witness.8ae, %custom_witness.5760f4.3) [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.7: type = fn_type @Int32.Op.7 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.7: %Int32.Op.type.8e313d.7 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.d6b: <witness> = custom_witness (%Int32, %Int32.Op.0edc53.7), @AddWith.1, @AddWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %facet_value.309: %facet_type.cdb = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.d6b) [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.8: type = fn_type @Int32.Op.8 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.8: %Int32.Op.type.8e313d.8 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.fc10: <witness> = custom_witness (%Int32, %Int32.Op.0edc53.8), @SubWith.1, @SubWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %facet_value.5a6: %facet_type.f1b = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.fc10) [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.9: type = fn_type @Int32.Op.9 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.9: %Int32.Op.type.8e313d.9 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.f6e: <witness> = custom_witness (%Int32, %Int32.Op.0edc53.9), @MulWith.1, @MulWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %facet_value.edd: %facet_type.8f0 = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.f6e) [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.10: type = fn_type @Int32.Op.10 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.10: %Int32.Op.type.8e313d.10 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.4db: <witness> = custom_witness (%Int32, %Int32.Op.0edc53.10), @DivWith.1, @DivWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %facet_value.4ef: %facet_type.741 = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.4db) [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.11: type = fn_type @Int32.Op.11 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.11: %Int32.Op.type.8e313d.11 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.6aa: <witness> = custom_witness (%Int32, %Int32.Op.0edc53.11), @ModWith.1, @ModWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %facet_value.cba: %facet_type.295 = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.6aa) [concrete]
+// CHECK:STDOUT:   %Int64.Op.type.f90fd6.1: type = fn_type @Int64.Op.1 [concrete]
+// CHECK:STDOUT:   %Int64.Op.5bedb3.1: %Int64.Op.type.f90fd6.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.736: <witness> = custom_witness (%Int64.Op.5bedb3.1), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.f32: %SubobjectDestroy.type = facet_value %Int64, (%custom_witness.736) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.175: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f32) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.56e: %Destroy.type = facet_value %Int64, (%DestroyImpl.impl_witness.175, %custom_witness.736) [concrete]
 // CHECK:STDOUT:   %facet_type.bf1: type = facet_type <@AddWith.1, @AddWith.1(%Int64) & @Destroy> [concrete]
 // CHECK:STDOUT:   %.Self.0a1: %facet_type.bf1 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.0d6: type = rewrite_target %.Self.0a1, @AddWith.1, @AddWith.1(%Int64), element0 [symbolic_self]
@@ -901,12 +901,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.069: %pattern_type.4aa = wrapper_binding_pattern y, %y.param_patt.a08 [concrete]
 // CHECK:STDOUT:   %AddWith.type.9fa: type = facet_type <@AddWith.1, @AddWith.1(%Int64)> [concrete]
 // CHECK:STDOUT:   %AddWith.assoc_type.97f: type = assoc_entity_type @AddWith.1, @AddWith.1(%Int64) [concrete]
-// CHECK:STDOUT:   %assoc0.03e: %AddWith.assoc_type.97f = assoc_entity element0, imports.%Core.Result.9b1 [concrete]
-// CHECK:STDOUT:   %assoc1.f38: %AddWith.assoc_type.97f = assoc_entity element1, imports.%Core.Op.57e [concrete]
+// CHECK:STDOUT:   %assoc0.750: %AddWith.assoc_type.97f = assoc_entity element0, imports.%Core.Result.7c1 [concrete]
+// CHECK:STDOUT:   %assoc1.d6d: %AddWith.assoc_type.97f = assoc_entity element1, imports.%Core.Op.8e4 [concrete]
 // CHECK:STDOUT:   %Op.type.442b68.6: type = fn_type @Op.6 [concrete]
 // CHECK:STDOUT:   %Op.72717c.6: %Op.type.442b68.6 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.f2f: <witness> = custom_witness (%Int64, %Op.72717c.6), @AddWith.1, @AddWith.1(%Int64) [concrete]
-// CHECK:STDOUT:   %facet_value.cad: %facet_type.418 = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.f2f) [concrete]
+// CHECK:STDOUT:   %facet_value.82e: %facet_type.418 = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.f2f) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.1b0: %facet_type.bf1 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.ca9: <witness> = complete_type_witness %facet_type.bf1 [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.bcc: type = facet_access_type %.Self.frozen.1b0 [symbolic_self]
@@ -915,19 +915,19 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %T.patt.654: %pattern_type.8cb = symbolic_binding_pattern T, 2 [symbolic]
 // CHECK:STDOUT:   %result.param_patt.1e1: %pattern_type.4aa = value_param_pattern [concrete]
 // CHECK:STDOUT:   %result.patt.93b: %pattern_type.4aa = wrapper_binding_pattern result, %result.param_patt.1e1 [concrete]
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.bcd: <specific function> = specific_function %SelfDestruct, @SelfDestruct(%Destroy.facet.6f1) [concrete]
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.81e: <specific function> = specific_function %SelfDestruct, @SelfDestruct(%Destroy.facet.56e) [concrete]
 // CHECK:STDOUT:   %facet_type.f9a: type = facet_type <@SubWith.1, @SubWith.1(%Int64) & @Destroy> [concrete]
 // CHECK:STDOUT:   %.Self.2bd: %facet_type.f9a = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.3f6: type = rewrite_target %.Self.2bd, @SubWith.1, @SubWith.1(%Int64), element0 [symbolic_self]
 // CHECK:STDOUT:   %facet_type.02a: type = facet_type <@SubWith.1, @SubWith.1(%Int64) & @Destroy where %rewrite.elem0.3f6 = %Int64> [concrete]
 // CHECK:STDOUT:   %SubWith.type.e30: type = facet_type <@SubWith.1, @SubWith.1(%Int64)> [concrete]
 // CHECK:STDOUT:   %SubWith.assoc_type.4f8: type = assoc_entity_type @SubWith.1, @SubWith.1(%Int64) [concrete]
-// CHECK:STDOUT:   %assoc0.b07: %SubWith.assoc_type.4f8 = assoc_entity element0, imports.%Core.Result.0f1 [concrete]
-// CHECK:STDOUT:   %assoc1.11f: %SubWith.assoc_type.4f8 = assoc_entity element1, imports.%Core.Op.5ca [concrete]
+// CHECK:STDOUT:   %assoc0.b34: %SubWith.assoc_type.4f8 = assoc_entity element0, imports.%Core.Result.a0a [concrete]
+// CHECK:STDOUT:   %assoc1.843: %SubWith.assoc_type.4f8 = assoc_entity element1, imports.%Core.Op.600 [concrete]
 // CHECK:STDOUT:   %Op.type.442b68.7: type = fn_type @Op.7 [concrete]
 // CHECK:STDOUT:   %Op.72717c.7: %Op.type.442b68.7 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.276: <witness> = custom_witness (%Int64, %Op.72717c.7), @SubWith.1, @SubWith.1(%Int64) [concrete]
-// CHECK:STDOUT:   %facet_value.711: %facet_type.02a = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.276) [concrete]
+// CHECK:STDOUT:   %facet_value.9ff: %facet_type.02a = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.276) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.d7d: %facet_type.f9a = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.33a: <witness> = complete_type_witness %facet_type.f9a [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.7b4: type = facet_access_type %.Self.frozen.d7d [symbolic_self]
@@ -940,12 +940,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.5b7: type = facet_type <@MulWith.1, @MulWith.1(%Int64) & @Destroy where %rewrite.elem0.ea7 = %Int64> [concrete]
 // CHECK:STDOUT:   %MulWith.type.e82: type = facet_type <@MulWith.1, @MulWith.1(%Int64)> [concrete]
 // CHECK:STDOUT:   %MulWith.assoc_type.940: type = assoc_entity_type @MulWith.1, @MulWith.1(%Int64) [concrete]
-// CHECK:STDOUT:   %assoc0.ffc: %MulWith.assoc_type.940 = assoc_entity element0, imports.%Core.Result.7f5 [concrete]
-// CHECK:STDOUT:   %assoc1.ff4: %MulWith.assoc_type.940 = assoc_entity element1, imports.%Core.Op.0ef [concrete]
+// CHECK:STDOUT:   %assoc0.a0e: %MulWith.assoc_type.940 = assoc_entity element0, imports.%Core.Result.d1c [concrete]
+// CHECK:STDOUT:   %assoc1.59f: %MulWith.assoc_type.940 = assoc_entity element1, imports.%Core.Op.183 [concrete]
 // CHECK:STDOUT:   %Op.type.442b68.8: type = fn_type @Op.8 [concrete]
 // CHECK:STDOUT:   %Op.72717c.8: %Op.type.442b68.8 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.8e4: <witness> = custom_witness (%Int64, %Op.72717c.8), @MulWith.1, @MulWith.1(%Int64) [concrete]
-// CHECK:STDOUT:   %facet_value.cf6: %facet_type.5b7 = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.8e4) [concrete]
+// CHECK:STDOUT:   %facet_value.a79: %facet_type.5b7 = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.8e4) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.6b9: %facet_type.ce6 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.5c4: <witness> = complete_type_witness %facet_type.ce6 [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.551: type = facet_access_type %.Self.frozen.6b9 [symbolic_self]
@@ -958,12 +958,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.c628: type = facet_type <@DivWith.1, @DivWith.1(%Int64) & @Destroy where %rewrite.elem0.765 = %Int64> [concrete]
 // CHECK:STDOUT:   %DivWith.type.908: type = facet_type <@DivWith.1, @DivWith.1(%Int64)> [concrete]
 // CHECK:STDOUT:   %DivWith.assoc_type.2dc: type = assoc_entity_type @DivWith.1, @DivWith.1(%Int64) [concrete]
-// CHECK:STDOUT:   %assoc0.5d2: %DivWith.assoc_type.2dc = assoc_entity element0, imports.%Core.Result.23d [concrete]
-// CHECK:STDOUT:   %assoc1.d43: %DivWith.assoc_type.2dc = assoc_entity element1, imports.%Core.Op.484 [concrete]
+// CHECK:STDOUT:   %assoc0.386: %DivWith.assoc_type.2dc = assoc_entity element0, imports.%Core.Result.2d0 [concrete]
+// CHECK:STDOUT:   %assoc1.d2b: %DivWith.assoc_type.2dc = assoc_entity element1, imports.%Core.Op.908 [concrete]
 // CHECK:STDOUT:   %Op.type.442b68.9: type = fn_type @Op.9 [concrete]
 // CHECK:STDOUT:   %Op.72717c.9: %Op.type.442b68.9 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.099: <witness> = custom_witness (%Int64, %Op.72717c.9), @DivWith.1, @DivWith.1(%Int64) [concrete]
-// CHECK:STDOUT:   %facet_value.b4a: %facet_type.c628 = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.099) [concrete]
+// CHECK:STDOUT:   %facet_value.a3b: %facet_type.c628 = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.099) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.af1: %facet_type.5de6 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.220: <witness> = complete_type_witness %facet_type.5de6 [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.a85: type = facet_access_type %.Self.frozen.af1 [symbolic_self]
@@ -976,12 +976,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.199: type = facet_type <@ModWith.1, @ModWith.1(%Int64) & @Destroy where %rewrite.elem0.98c = %Int64> [concrete]
 // CHECK:STDOUT:   %ModWith.type.86c: type = facet_type <@ModWith.1, @ModWith.1(%Int64)> [concrete]
 // CHECK:STDOUT:   %ModWith.assoc_type.ad2: type = assoc_entity_type @ModWith.1, @ModWith.1(%Int64) [concrete]
-// CHECK:STDOUT:   %assoc0.4cd4: %ModWith.assoc_type.ad2 = assoc_entity element0, imports.%Core.Result.3a1 [concrete]
-// CHECK:STDOUT:   %assoc1.d42: %ModWith.assoc_type.ad2 = assoc_entity element1, imports.%Core.Op.9dd [concrete]
+// CHECK:STDOUT:   %assoc0.9d7: %ModWith.assoc_type.ad2 = assoc_entity element0, imports.%Core.Result.65b [concrete]
+// CHECK:STDOUT:   %assoc1.c85: %ModWith.assoc_type.ad2 = assoc_entity element1, imports.%Core.Op.480 [concrete]
 // CHECK:STDOUT:   %Op.type.442b68.10: type = fn_type @Op.10 [concrete]
 // CHECK:STDOUT:   %Op.72717c.10: %Op.type.442b68.10 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.129: <witness> = custom_witness (%Int64, %Op.72717c.10), @ModWith.1, @ModWith.1(%Int64) [concrete]
-// CHECK:STDOUT:   %facet_value.76c: %facet_type.199 = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.129) [concrete]
+// CHECK:STDOUT:   %facet_value.02d: %facet_type.199 = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.129) [concrete]
 // CHECK:STDOUT:   %.Self.frozen.e55: %facet_type.fd7 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %complete_type.a6e: <witness> = complete_type_witness %facet_type.fd7 [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.27c: type = facet_access_type %.Self.frozen.e55 [symbolic_self]
@@ -992,7 +992,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %Op.type.442b68.11: type = fn_type @Op.11 [concrete]
 // CHECK:STDOUT:   %Op.72717c.11: %Op.type.442b68.11 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.16b: <witness> = custom_witness (%Int64, %Op.72717c.11), @AddWith.1, @AddWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.401: %facet_type.26f = facet_value %Int64, (%DestroyImpl.impl_witness.8ae, %custom_witness.5760f4.3, %custom_witness.16b) [concrete]
+// CHECK:STDOUT:   %facet_value.0be: %facet_type.26f = facet_value %Int64, (%DestroyImpl.impl_witness.175, %custom_witness.736, %custom_witness.16b) [concrete]
 // CHECK:STDOUT:   %pattern_type.964: type = pattern_type %facet_type.26f [concrete]
 // CHECK:STDOUT:   %T.patt.8c0: %pattern_type.964 = symbolic_binding_pattern T, 2 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.e68: %pattern_type.4aa = value_param_pattern [concrete]
@@ -1001,28 +1001,28 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %Op.type.442b68.12: type = fn_type @Op.12 [concrete]
 // CHECK:STDOUT:   %Op.72717c.12: %Op.type.442b68.12 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.21a: <witness> = custom_witness (%Int64, %Op.72717c.12), @SubWith.1, @SubWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.86c: %facet_type.392 = facet_value %Int64, (%DestroyImpl.impl_witness.8ae, %custom_witness.5760f4.3, %custom_witness.21a) [concrete]
+// CHECK:STDOUT:   %facet_value.823: %facet_type.392 = facet_value %Int64, (%DestroyImpl.impl_witness.175, %custom_witness.736, %custom_witness.21a) [concrete]
 // CHECK:STDOUT:   %pattern_type.e32: type = pattern_type %facet_type.392 [concrete]
 // CHECK:STDOUT:   %T.patt.2d1: %pattern_type.e32 = symbolic_binding_pattern T, 2 [symbolic]
 // CHECK:STDOUT:   %facet_type.841: type = facet_type <@MulWith.1, @MulWith.1(%Int32) & @Destroy where %rewrite.elem0.ebd = %Int64> [concrete]
 // CHECK:STDOUT:   %Op.type.442b68.13: type = fn_type @Op.13 [concrete]
 // CHECK:STDOUT:   %Op.72717c.13: %Op.type.442b68.13 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.798: <witness> = custom_witness (%Int64, %Op.72717c.13), @MulWith.1, @MulWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.5ae: %facet_type.841 = facet_value %Int64, (%DestroyImpl.impl_witness.8ae, %custom_witness.5760f4.3, %custom_witness.798) [concrete]
+// CHECK:STDOUT:   %facet_value.1dc: %facet_type.841 = facet_value %Int64, (%DestroyImpl.impl_witness.175, %custom_witness.736, %custom_witness.798) [concrete]
 // CHECK:STDOUT:   %pattern_type.59b: type = pattern_type %facet_type.841 [concrete]
 // CHECK:STDOUT:   %T.patt.dbda: %pattern_type.59b = symbolic_binding_pattern T, 2 [symbolic]
 // CHECK:STDOUT:   %facet_type.bfa: type = facet_type <@DivWith.1, @DivWith.1(%Int32) & @Destroy where %rewrite.elem0.c95 = %Int64> [concrete]
 // CHECK:STDOUT:   %Op.type.442b68.14: type = fn_type @Op.14 [concrete]
 // CHECK:STDOUT:   %Op.72717c.14: %Op.type.442b68.14 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.37f: <witness> = custom_witness (%Int64, %Op.72717c.14), @DivWith.1, @DivWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.77e: %facet_type.bfa = facet_value %Int64, (%DestroyImpl.impl_witness.8ae, %custom_witness.5760f4.3, %custom_witness.37f) [concrete]
+// CHECK:STDOUT:   %facet_value.01f: %facet_type.bfa = facet_value %Int64, (%DestroyImpl.impl_witness.175, %custom_witness.736, %custom_witness.37f) [concrete]
 // CHECK:STDOUT:   %pattern_type.0f9: type = pattern_type %facet_type.bfa [concrete]
 // CHECK:STDOUT:   %T.patt.99d: %pattern_type.0f9 = symbolic_binding_pattern T, 2 [symbolic]
 // CHECK:STDOUT:   %facet_type.cfc: type = facet_type <@ModWith.1, @ModWith.1(%Int32) & @Destroy where %rewrite.elem0.357 = %Int64> [concrete]
 // CHECK:STDOUT:   %Op.type.442b68.15: type = fn_type @Op.15 [concrete]
 // CHECK:STDOUT:   %Op.72717c.15: %Op.type.442b68.15 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.981: <witness> = custom_witness (%Int64, %Op.72717c.15), @ModWith.1, @ModWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %facet_value.738: %facet_type.cfc = facet_value %Int64, (%DestroyImpl.impl_witness.8ae, %custom_witness.5760f4.3, %custom_witness.981) [concrete]
+// CHECK:STDOUT:   %facet_value.ab1: %facet_type.cfc = facet_value %Int64, (%DestroyImpl.impl_witness.175, %custom_witness.736, %custom_witness.981) [concrete]
 // CHECK:STDOUT:   %pattern_type.b53: type = pattern_type %facet_type.cfc [concrete]
 // CHECK:STDOUT:   %T.patt.7de: %pattern_type.b53 = symbolic_binding_pattern T, 2 [symbolic]
 // CHECK:STDOUT:   %U.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic]
@@ -1030,9 +1030,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %AddAssignWith.type.0d7df5.1: type = facet_type <@AddAssignWith.1, @AddAssignWith.1(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.301222.1: %AddAssignWith.type.0d7df5.1 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %AddAssignWith.assoc_type.08473b.1: type = assoc_entity_type @AddAssignWith.1, @AddAssignWith.1(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc0.5b6090.1: %AddAssignWith.assoc_type.08473b.1 = assoc_entity element0, imports.%Core.Op.e0c [symbolic]
-// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.4dd194.1: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%Other, %Self.301222.1) [symbolic]
-// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.def524.1: %AddAssignWith.WithSelf.Op.type.4dd194.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc0.fc3b81.1: %AddAssignWith.assoc_type.08473b.1 = assoc_entity element0, imports.%Core.Op.1e0 [symbolic]
+// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.e499a3.1: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%Other, %Self.301222.1) [symbolic]
+// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.40a912.1: %AddAssignWith.WithSelf.Op.type.e499a3.1 = struct_value () [symbolic]
 // CHECK:STDOUT:   %AddAssignWith.type.0d7df5.2: type = facet_type <@AddAssignWith.1, @AddAssignWith.1(%U.67d)> [symbolic]
 // CHECK:STDOUT:   %pattern_type.453: type = pattern_type %AddAssignWith.type.0d7df5.2 [symbolic]
 // CHECK:STDOUT:   %T.patt.d2c: %pattern_type.453 = symbolic_binding_pattern T, 1 [symbolic]
@@ -1045,19 +1045,19 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.param_patt.be3: %pattern_type.51d1c4.4 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %y.patt.678: %pattern_type.51d1c4.4 = wrapper_binding_pattern y, %y.param_patt.be3 [symbolic]
 // CHECK:STDOUT:   %AddAssignWith.assoc_type.08473b.2: type = assoc_entity_type @AddAssignWith.1, @AddAssignWith.1(%U.67d) [symbolic]
-// CHECK:STDOUT:   %assoc0.5b6090.2: %AddAssignWith.assoc_type.08473b.2 = assoc_entity element0, imports.%Core.Op.e0c [symbolic]
+// CHECK:STDOUT:   %assoc0.fc3b81.2: %AddAssignWith.assoc_type.08473b.2 = assoc_entity element0, imports.%Core.Op.1e0 [symbolic]
 // CHECK:STDOUT:   %require_complete.845: <witness> = require_complete_type %AddAssignWith.type.0d7df5.2 [symbolic]
 // CHECK:STDOUT:   %AddAssignWith.lookup_impl_witness.ff5: <witness> = lookup_impl_witness %T.301, @AddAssignWith.1, @AddAssignWith.1(%U.67d) [symbolic]
-// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.4dd194.3: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%U.67d, %T.301) [symbolic]
-// CHECK:STDOUT:   %.367: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.4dd194.3, %T.301 [symbolic]
-// CHECK:STDOUT:   %impl.elem0.e95: %.367 = impl_witness_access %AddAssignWith.lookup_impl_witness.ff5, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.d37: <specific function> = specific_impl_function %impl.elem0.e95, @AddAssignWith.WithSelf.Op(%U.67d, %T.301) [symbolic]
+// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.e499a3.3: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%U.67d, %T.301) [symbolic]
+// CHECK:STDOUT:   %.269: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.e499a3.3, %T.301 [symbolic]
+// CHECK:STDOUT:   %impl.elem0.724: %.269 = impl_witness_access %AddAssignWith.lookup_impl_witness.ff5, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.ce4: <specific function> = specific_impl_function %impl.elem0.724, @AddAssignWith.WithSelf.Op(%U.67d, %T.301) [symbolic]
 // CHECK:STDOUT:   %SubAssignWith.type.d6f789.1: type = facet_type <@SubAssignWith.1, @SubAssignWith.1(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.ec7062.1: %SubAssignWith.type.d6f789.1 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %SubAssignWith.assoc_type.8211d1.1: type = assoc_entity_type @SubAssignWith.1, @SubAssignWith.1(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc0.5d764a.1: %SubAssignWith.assoc_type.8211d1.1 = assoc_entity element0, imports.%Core.Op.91d [symbolic]
-// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type.eec4f7.1: type = fn_type @SubAssignWith.WithSelf.Op, @SubAssignWith.WithSelf(%Other, %Self.ec7062.1) [symbolic]
-// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.ad144f.1: %SubAssignWith.WithSelf.Op.type.eec4f7.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc0.ca59bb.1: %SubAssignWith.assoc_type.8211d1.1 = assoc_entity element0, imports.%Core.Op.396 [symbolic]
+// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type.e64d0d.1: type = fn_type @SubAssignWith.WithSelf.Op, @SubAssignWith.WithSelf(%Other, %Self.ec7062.1) [symbolic]
+// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.fe50a1.1: %SubAssignWith.WithSelf.Op.type.e64d0d.1 = struct_value () [symbolic]
 // CHECK:STDOUT:   %SubAssignWith.type.d6f789.2: type = facet_type <@SubAssignWith.1, @SubAssignWith.1(%U.67d)> [symbolic]
 // CHECK:STDOUT:   %pattern_type.88a: type = pattern_type %SubAssignWith.type.d6f789.2 [symbolic]
 // CHECK:STDOUT:   %T.patt.e5b: %pattern_type.88a = symbolic_binding_pattern T, 1 [symbolic]
@@ -1067,19 +1067,19 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %x.patt.1f5: %pattern_type.0288fd.2 = ref_binding_pattern x [symbolic]
 // CHECK:STDOUT:   %x.param_patt.e04: %pattern_type.0288fd.2 = var_param_pattern %x.patt.1f5 [symbolic]
 // CHECK:STDOUT:   %SubAssignWith.assoc_type.8211d1.2: type = assoc_entity_type @SubAssignWith.1, @SubAssignWith.1(%U.67d) [symbolic]
-// CHECK:STDOUT:   %assoc0.5d764a.2: %SubAssignWith.assoc_type.8211d1.2 = assoc_entity element0, imports.%Core.Op.91d [symbolic]
+// CHECK:STDOUT:   %assoc0.ca59bb.2: %SubAssignWith.assoc_type.8211d1.2 = assoc_entity element0, imports.%Core.Op.396 [symbolic]
 // CHECK:STDOUT:   %require_complete.3bf: <witness> = require_complete_type %SubAssignWith.type.d6f789.2 [symbolic]
 // CHECK:STDOUT:   %SubAssignWith.lookup_impl_witness.c3d: <witness> = lookup_impl_witness %T.ec7, @SubAssignWith.1, @SubAssignWith.1(%U.67d) [symbolic]
-// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type.eec4f7.3: type = fn_type @SubAssignWith.WithSelf.Op, @SubAssignWith.WithSelf(%U.67d, %T.ec7) [symbolic]
-// CHECK:STDOUT:   %.fa2: type = fn_type_with_self_type %SubAssignWith.WithSelf.Op.type.eec4f7.3, %T.ec7 [symbolic]
-// CHECK:STDOUT:   %impl.elem0.802: %.fa2 = impl_witness_access %SubAssignWith.lookup_impl_witness.c3d, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.ed2: <specific function> = specific_impl_function %impl.elem0.802, @SubAssignWith.WithSelf.Op(%U.67d, %T.ec7) [symbolic]
+// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type.e64d0d.3: type = fn_type @SubAssignWith.WithSelf.Op, @SubAssignWith.WithSelf(%U.67d, %T.ec7) [symbolic]
+// CHECK:STDOUT:   %.54b: type = fn_type_with_self_type %SubAssignWith.WithSelf.Op.type.e64d0d.3, %T.ec7 [symbolic]
+// CHECK:STDOUT:   %impl.elem0.163: %.54b = impl_witness_access %SubAssignWith.lookup_impl_witness.c3d, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.1fe: <specific function> = specific_impl_function %impl.elem0.163, @SubAssignWith.WithSelf.Op(%U.67d, %T.ec7) [symbolic]
 // CHECK:STDOUT:   %MulAssignWith.type.9ac9dd.1: type = facet_type <@MulAssignWith.1, @MulAssignWith.1(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.f09e2a.1: %MulAssignWith.type.9ac9dd.1 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %MulAssignWith.assoc_type.5adc6f.1: type = assoc_entity_type @MulAssignWith.1, @MulAssignWith.1(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc0.4e8ca7.1: %MulAssignWith.assoc_type.5adc6f.1 = assoc_entity element0, imports.%Core.Op.c04 [symbolic]
-// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type.3474b6.1: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%Other, %Self.f09e2a.1) [symbolic]
-// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.25fb7b.1: %MulAssignWith.WithSelf.Op.type.3474b6.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc0.614ed4.1: %MulAssignWith.assoc_type.5adc6f.1 = assoc_entity element0, imports.%Core.Op.d6e [symbolic]
+// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type.1fe4ce.1: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%Other, %Self.f09e2a.1) [symbolic]
+// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.603f89.1: %MulAssignWith.WithSelf.Op.type.1fe4ce.1 = struct_value () [symbolic]
 // CHECK:STDOUT:   %MulAssignWith.type.9ac9dd.2: type = facet_type <@MulAssignWith.1, @MulAssignWith.1(%U.67d)> [symbolic]
 // CHECK:STDOUT:   %pattern_type.0c1: type = pattern_type %MulAssignWith.type.9ac9dd.2 [symbolic]
 // CHECK:STDOUT:   %T.patt.5ed: %pattern_type.0c1 = symbolic_binding_pattern T, 1 [symbolic]
@@ -1089,19 +1089,19 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %x.patt.b90: %pattern_type.2d0ab2.2 = ref_binding_pattern x [symbolic]
 // CHECK:STDOUT:   %x.param_patt.c52: %pattern_type.2d0ab2.2 = var_param_pattern %x.patt.b90 [symbolic]
 // CHECK:STDOUT:   %MulAssignWith.assoc_type.5adc6f.2: type = assoc_entity_type @MulAssignWith.1, @MulAssignWith.1(%U.67d) [symbolic]
-// CHECK:STDOUT:   %assoc0.4e8ca7.2: %MulAssignWith.assoc_type.5adc6f.2 = assoc_entity element0, imports.%Core.Op.c04 [symbolic]
+// CHECK:STDOUT:   %assoc0.614ed4.2: %MulAssignWith.assoc_type.5adc6f.2 = assoc_entity element0, imports.%Core.Op.d6e [symbolic]
 // CHECK:STDOUT:   %require_complete.f6f: <witness> = require_complete_type %MulAssignWith.type.9ac9dd.2 [symbolic]
 // CHECK:STDOUT:   %MulAssignWith.lookup_impl_witness.2a0: <witness> = lookup_impl_witness %T.f09, @MulAssignWith.1, @MulAssignWith.1(%U.67d) [symbolic]
-// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type.3474b6.3: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%U.67d, %T.f09) [symbolic]
-// CHECK:STDOUT:   %.d6a: type = fn_type_with_self_type %MulAssignWith.WithSelf.Op.type.3474b6.3, %T.f09 [symbolic]
-// CHECK:STDOUT:   %impl.elem0.000: %.d6a = impl_witness_access %MulAssignWith.lookup_impl_witness.2a0, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.697: <specific function> = specific_impl_function %impl.elem0.000, @MulAssignWith.WithSelf.Op(%U.67d, %T.f09) [symbolic]
+// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type.1fe4ce.3: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%U.67d, %T.f09) [symbolic]
+// CHECK:STDOUT:   %.b6f: type = fn_type_with_self_type %MulAssignWith.WithSelf.Op.type.1fe4ce.3, %T.f09 [symbolic]
+// CHECK:STDOUT:   %impl.elem0.8a2: %.b6f = impl_witness_access %MulAssignWith.lookup_impl_witness.2a0, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.5cb: <specific function> = specific_impl_function %impl.elem0.8a2, @MulAssignWith.WithSelf.Op(%U.67d, %T.f09) [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.type.42decf.1: type = facet_type <@DivAssignWith.1, @DivAssignWith.1(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.20557d.1: %DivAssignWith.type.42decf.1 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.assoc_type.4e8a63.1: type = assoc_entity_type @DivAssignWith.1, @DivAssignWith.1(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc0.0f4e24.1: %DivAssignWith.assoc_type.4e8a63.1 = assoc_entity element0, imports.%Core.Op.ef8 [symbolic]
-// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type.607a73.1: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%Other, %Self.20557d.1) [symbolic]
-// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.a86636.1: %DivAssignWith.WithSelf.Op.type.607a73.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc0.4718cf.1: %DivAssignWith.assoc_type.4e8a63.1 = assoc_entity element0, imports.%Core.Op.9e7 [symbolic]
+// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type.245b2f.1: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%Other, %Self.20557d.1) [symbolic]
+// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.b32dc7.1: %DivAssignWith.WithSelf.Op.type.245b2f.1 = struct_value () [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.type.42decf.2: type = facet_type <@DivAssignWith.1, @DivAssignWith.1(%U.67d)> [symbolic]
 // CHECK:STDOUT:   %pattern_type.fcf: type = pattern_type %DivAssignWith.type.42decf.2 [symbolic]
 // CHECK:STDOUT:   %T.patt.c8b: %pattern_type.fcf = symbolic_binding_pattern T, 1 [symbolic]
@@ -1111,19 +1111,19 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %x.patt.a65: %pattern_type.ed1e7d.2 = ref_binding_pattern x [symbolic]
 // CHECK:STDOUT:   %x.param_patt.9c9: %pattern_type.ed1e7d.2 = var_param_pattern %x.patt.a65 [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.assoc_type.4e8a63.2: type = assoc_entity_type @DivAssignWith.1, @DivAssignWith.1(%U.67d) [symbolic]
-// CHECK:STDOUT:   %assoc0.0f4e24.2: %DivAssignWith.assoc_type.4e8a63.2 = assoc_entity element0, imports.%Core.Op.ef8 [symbolic]
+// CHECK:STDOUT:   %assoc0.4718cf.2: %DivAssignWith.assoc_type.4e8a63.2 = assoc_entity element0, imports.%Core.Op.9e7 [symbolic]
 // CHECK:STDOUT:   %require_complete.c5c: <witness> = require_complete_type %DivAssignWith.type.42decf.2 [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.lookup_impl_witness.577: <witness> = lookup_impl_witness %T.205, @DivAssignWith.1, @DivAssignWith.1(%U.67d) [symbolic]
-// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type.607a73.3: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%U.67d, %T.205) [symbolic]
-// CHECK:STDOUT:   %.2af: type = fn_type_with_self_type %DivAssignWith.WithSelf.Op.type.607a73.3, %T.205 [symbolic]
-// CHECK:STDOUT:   %impl.elem0.d82: %.2af = impl_witness_access %DivAssignWith.lookup_impl_witness.577, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.c13: <specific function> = specific_impl_function %impl.elem0.d82, @DivAssignWith.WithSelf.Op(%U.67d, %T.205) [symbolic]
+// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type.245b2f.3: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%U.67d, %T.205) [symbolic]
+// CHECK:STDOUT:   %.d79: type = fn_type_with_self_type %DivAssignWith.WithSelf.Op.type.245b2f.3, %T.205 [symbolic]
+// CHECK:STDOUT:   %impl.elem0.4b2: %.d79 = impl_witness_access %DivAssignWith.lookup_impl_witness.577, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.665: <specific function> = specific_impl_function %impl.elem0.4b2, @DivAssignWith.WithSelf.Op(%U.67d, %T.205) [symbolic]
 // CHECK:STDOUT:   %ModAssignWith.type.e8e61c.1: type = facet_type <@ModAssignWith.1, @ModAssignWith.1(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.01b57a.1: %ModAssignWith.type.e8e61c.1 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %ModAssignWith.assoc_type.01d13e.1: type = assoc_entity_type @ModAssignWith.1, @ModAssignWith.1(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc0.c769e8.1: %ModAssignWith.assoc_type.01d13e.1 = assoc_entity element0, imports.%Core.Op.165 [symbolic]
-// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type.94c300.1: type = fn_type @ModAssignWith.WithSelf.Op, @ModAssignWith.WithSelf(%Other, %Self.01b57a.1) [symbolic]
-// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.68b15d.1: %ModAssignWith.WithSelf.Op.type.94c300.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc0.25bf46.1: %ModAssignWith.assoc_type.01d13e.1 = assoc_entity element0, imports.%Core.Op.9a3 [symbolic]
+// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type.46a0e7.1: type = fn_type @ModAssignWith.WithSelf.Op, @ModAssignWith.WithSelf(%Other, %Self.01b57a.1) [symbolic]
+// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.494726.1: %ModAssignWith.WithSelf.Op.type.46a0e7.1 = struct_value () [symbolic]
 // CHECK:STDOUT:   %ModAssignWith.type.e8e61c.2: type = facet_type <@ModAssignWith.1, @ModAssignWith.1(%U.67d)> [symbolic]
 // CHECK:STDOUT:   %pattern_type.9d6: type = pattern_type %ModAssignWith.type.e8e61c.2 [symbolic]
 // CHECK:STDOUT:   %T.patt.6a9: %pattern_type.9d6 = symbolic_binding_pattern T, 1 [symbolic]
@@ -1133,129 +1133,129 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %x.patt.f96: %pattern_type.72aa70.2 = ref_binding_pattern x [symbolic]
 // CHECK:STDOUT:   %x.param_patt.8b4: %pattern_type.72aa70.2 = var_param_pattern %x.patt.f96 [symbolic]
 // CHECK:STDOUT:   %ModAssignWith.assoc_type.01d13e.2: type = assoc_entity_type @ModAssignWith.1, @ModAssignWith.1(%U.67d) [symbolic]
-// CHECK:STDOUT:   %assoc0.c769e8.2: %ModAssignWith.assoc_type.01d13e.2 = assoc_entity element0, imports.%Core.Op.165 [symbolic]
+// CHECK:STDOUT:   %assoc0.25bf46.2: %ModAssignWith.assoc_type.01d13e.2 = assoc_entity element0, imports.%Core.Op.9a3 [symbolic]
 // CHECK:STDOUT:   %require_complete.2514: <witness> = require_complete_type %ModAssignWith.type.e8e61c.2 [symbolic]
 // CHECK:STDOUT:   %ModAssignWith.lookup_impl_witness.42e: <witness> = lookup_impl_witness %T.01b, @ModAssignWith.1, @ModAssignWith.1(%U.67d) [symbolic]
-// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type.94c300.3: type = fn_type @ModAssignWith.WithSelf.Op, @ModAssignWith.WithSelf(%U.67d, %T.01b) [symbolic]
-// CHECK:STDOUT:   %.138: type = fn_type_with_self_type %ModAssignWith.WithSelf.Op.type.94c300.3, %T.01b [symbolic]
-// CHECK:STDOUT:   %impl.elem0.9ea: %.138 = impl_witness_access %ModAssignWith.lookup_impl_witness.42e, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.c28: <specific function> = specific_impl_function %impl.elem0.9ea, @ModAssignWith.WithSelf.Op(%U.67d, %T.01b) [symbolic]
+// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type.46a0e7.3: type = fn_type @ModAssignWith.WithSelf.Op, @ModAssignWith.WithSelf(%U.67d, %T.01b) [symbolic]
+// CHECK:STDOUT:   %.3c6: type = fn_type_with_self_type %ModAssignWith.WithSelf.Op.type.46a0e7.3, %T.01b [symbolic]
+// CHECK:STDOUT:   %impl.elem0.e63: %.3c6 = impl_witness_access %ModAssignWith.lookup_impl_witness.42e, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.874: <specific function> = specific_impl_function %impl.elem0.e63, @ModAssignWith.WithSelf.Op(%U.67d, %T.01b) [symbolic]
 // CHECK:STDOUT:   %AddAssignWith.type.8d8: type = facet_type <@AddAssignWith.1, @AddAssignWith.1(%i16)> [concrete]
 // CHECK:STDOUT:   %AddAssignWith.assoc_type.82a: type = assoc_entity_type @AddAssignWith.1, @AddAssignWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %assoc0.805: %AddAssignWith.assoc_type.82a = assoc_entity element0, imports.%Core.Op.e0c [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.13: type = fn_type @Int16.Op.13 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.13: %Int16.Op.type.83af6e.13 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.2fc: <witness> = custom_witness (%Int16.Op.4dca31.13), @AddAssignWith.1, @AddAssignWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %AddAssignWith.facet.350: %AddAssignWith.type.8d8 = facet_value %Int16, (%custom_witness.2fc) [concrete]
+// CHECK:STDOUT:   %assoc0.205: %AddAssignWith.assoc_type.82a = assoc_entity element0, imports.%Core.Op.1e0 [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.13: type = fn_type @Int16.Op.13 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.13: %Int16.Op.type.61a6b2.13 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.376: <witness> = custom_witness (%Int16.Op.a4e48d.13), @AddAssignWith.1, @AddAssignWith.1(%i16) [concrete]
+// CHECK:STDOUT:   %AddAssignWith.facet.929: %AddAssignWith.type.8d8 = facet_value %Int16, (%custom_witness.376) [concrete]
 // CHECK:STDOUT:   %pattern_type.068: type = pattern_type %AddAssignWith.type.8d8 [concrete]
 // CHECK:STDOUT:   %T.patt.024: %pattern_type.068 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %x.patt.49e: %pattern_type.785 = ref_binding_pattern x [concrete]
 // CHECK:STDOUT:   %x.param_patt.69a: %pattern_type.785 = var_param_pattern %x.patt.49e [concrete]
 // CHECK:STDOUT:   %SubAssignWith.type.3b5: type = facet_type <@SubAssignWith.1, @SubAssignWith.1(%i16)> [concrete]
 // CHECK:STDOUT:   %SubAssignWith.assoc_type.ecb: type = assoc_entity_type @SubAssignWith.1, @SubAssignWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %assoc0.def: %SubAssignWith.assoc_type.ecb = assoc_entity element0, imports.%Core.Op.91d [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.14: type = fn_type @Int16.Op.14 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.14: %Int16.Op.type.83af6e.14 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.21df: <witness> = custom_witness (%Int16.Op.4dca31.14), @SubAssignWith.1, @SubAssignWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %SubAssignWith.facet.587: %SubAssignWith.type.3b5 = facet_value %Int16, (%custom_witness.21df) [concrete]
+// CHECK:STDOUT:   %assoc0.19b: %SubAssignWith.assoc_type.ecb = assoc_entity element0, imports.%Core.Op.396 [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.14: type = fn_type @Int16.Op.14 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.14: %Int16.Op.type.61a6b2.14 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.48a: <witness> = custom_witness (%Int16.Op.a4e48d.14), @SubAssignWith.1, @SubAssignWith.1(%i16) [concrete]
+// CHECK:STDOUT:   %SubAssignWith.facet.5e8: %SubAssignWith.type.3b5 = facet_value %Int16, (%custom_witness.48a) [concrete]
 // CHECK:STDOUT:   %pattern_type.6f8: type = pattern_type %SubAssignWith.type.3b5 [concrete]
 // CHECK:STDOUT:   %T.patt.cb1: %pattern_type.6f8 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %MulAssignWith.type.1b7: type = facet_type <@MulAssignWith.1, @MulAssignWith.1(%i16)> [concrete]
 // CHECK:STDOUT:   %MulAssignWith.assoc_type.89a: type = assoc_entity_type @MulAssignWith.1, @MulAssignWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %assoc0.fdd: %MulAssignWith.assoc_type.89a = assoc_entity element0, imports.%Core.Op.c04 [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.15: type = fn_type @Int16.Op.15 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.15: %Int16.Op.type.83af6e.15 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.81e: <witness> = custom_witness (%Int16.Op.4dca31.15), @MulAssignWith.1, @MulAssignWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %MulAssignWith.facet.dca: %MulAssignWith.type.1b7 = facet_value %Int16, (%custom_witness.81e) [concrete]
+// CHECK:STDOUT:   %assoc0.e3f: %MulAssignWith.assoc_type.89a = assoc_entity element0, imports.%Core.Op.d6e [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.15: type = fn_type @Int16.Op.15 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.15: %Int16.Op.type.61a6b2.15 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.d33: <witness> = custom_witness (%Int16.Op.a4e48d.15), @MulAssignWith.1, @MulAssignWith.1(%i16) [concrete]
+// CHECK:STDOUT:   %MulAssignWith.facet.4e0: %MulAssignWith.type.1b7 = facet_value %Int16, (%custom_witness.d33) [concrete]
 // CHECK:STDOUT:   %pattern_type.edf: type = pattern_type %MulAssignWith.type.1b7 [concrete]
 // CHECK:STDOUT:   %T.patt.a51: %pattern_type.edf = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.type.a66: type = facet_type <@DivAssignWith.1, @DivAssignWith.1(%i16)> [concrete]
 // CHECK:STDOUT:   %DivAssignWith.assoc_type.fae: type = assoc_entity_type @DivAssignWith.1, @DivAssignWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %assoc0.868: %DivAssignWith.assoc_type.fae = assoc_entity element0, imports.%Core.Op.ef8 [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.16: type = fn_type @Int16.Op.16 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.16: %Int16.Op.type.83af6e.16 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.787: <witness> = custom_witness (%Int16.Op.4dca31.16), @DivAssignWith.1, @DivAssignWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %DivAssignWith.facet.eaa: %DivAssignWith.type.a66 = facet_value %Int16, (%custom_witness.787) [concrete]
+// CHECK:STDOUT:   %assoc0.eb9: %DivAssignWith.assoc_type.fae = assoc_entity element0, imports.%Core.Op.9e7 [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.16: type = fn_type @Int16.Op.16 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.16: %Int16.Op.type.61a6b2.16 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.a6a: <witness> = custom_witness (%Int16.Op.a4e48d.16), @DivAssignWith.1, @DivAssignWith.1(%i16) [concrete]
+// CHECK:STDOUT:   %DivAssignWith.facet.7a1: %DivAssignWith.type.a66 = facet_value %Int16, (%custom_witness.a6a) [concrete]
 // CHECK:STDOUT:   %pattern_type.cc7: type = pattern_type %DivAssignWith.type.a66 [concrete]
 // CHECK:STDOUT:   %T.patt.284: %pattern_type.cc7 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %ModAssignWith.type.f16: type = facet_type <@ModAssignWith.1, @ModAssignWith.1(%i16)> [concrete]
 // CHECK:STDOUT:   %ModAssignWith.assoc_type.725: type = assoc_entity_type @ModAssignWith.1, @ModAssignWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %assoc0.d63: %ModAssignWith.assoc_type.725 = assoc_entity element0, imports.%Core.Op.165 [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.17: type = fn_type @Int16.Op.17 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.17: %Int16.Op.type.83af6e.17 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.c25: <witness> = custom_witness (%Int16.Op.4dca31.17), @ModAssignWith.1, @ModAssignWith.1(%i16) [concrete]
-// CHECK:STDOUT:   %ModAssignWith.facet.730: %ModAssignWith.type.f16 = facet_value %Int16, (%custom_witness.c25) [concrete]
+// CHECK:STDOUT:   %assoc0.68f: %ModAssignWith.assoc_type.725 = assoc_entity element0, imports.%Core.Op.9a3 [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.17: type = fn_type @Int16.Op.17 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.17: %Int16.Op.type.61a6b2.17 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.155: <witness> = custom_witness (%Int16.Op.a4e48d.17), @ModAssignWith.1, @ModAssignWith.1(%i16) [concrete]
+// CHECK:STDOUT:   %ModAssignWith.facet.1ea: %ModAssignWith.type.f16 = facet_value %Int16, (%custom_witness.155) [concrete]
 // CHECK:STDOUT:   %pattern_type.df5: type = pattern_type %ModAssignWith.type.f16 [concrete]
 // CHECK:STDOUT:   %T.patt.6d8: %pattern_type.df5 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %AddAssignWith.type.1d0: type = facet_type <@AddAssignWith.1, @AddAssignWith.1(%Int32)> [concrete]
 // CHECK:STDOUT:   %AddAssignWith.assoc_type.c4c: type = assoc_entity_type @AddAssignWith.1, @AddAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %assoc0.e07: %AddAssignWith.assoc_type.c4c = assoc_entity element0, imports.%Core.Op.e0c [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.12: type = fn_type @Int32.Op.12 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.12: %Int32.Op.type.83af6e.12 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.17487e.1: <witness> = custom_witness (%Int32.Op.4dca31.12), @AddAssignWith.1, @AddAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %AddAssignWith.facet.a01: %AddAssignWith.type.1d0 = facet_value %Int32, (%custom_witness.17487e.1) [concrete]
+// CHECK:STDOUT:   %assoc0.f1b: %AddAssignWith.assoc_type.c4c = assoc_entity element0, imports.%Core.Op.1e0 [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.12: type = fn_type @Int32.Op.12 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.12: %Int32.Op.type.8e313d.12 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.524: <witness> = custom_witness (%Int32.Op.0edc53.12), @AddAssignWith.1, @AddAssignWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %AddAssignWith.facet.8c3: %AddAssignWith.type.1d0 = facet_value %Int32, (%custom_witness.524) [concrete]
 // CHECK:STDOUT:   %pattern_type.634: type = pattern_type %AddAssignWith.type.1d0 [concrete]
 // CHECK:STDOUT:   %T.patt.4f0: %pattern_type.634 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %x.patt.d79: %pattern_type.8b4 = ref_binding_pattern x [concrete]
 // CHECK:STDOUT:   %x.param_patt.0c7: %pattern_type.8b4 = var_param_pattern %x.patt.d79 [concrete]
 // CHECK:STDOUT:   %SubAssignWith.type.0e5: type = facet_type <@SubAssignWith.1, @SubAssignWith.1(%Int32)> [concrete]
 // CHECK:STDOUT:   %SubAssignWith.assoc_type.2e9: type = assoc_entity_type @SubAssignWith.1, @SubAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %assoc0.27e: %SubAssignWith.assoc_type.2e9 = assoc_entity element0, imports.%Core.Op.91d [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.14: type = fn_type @Int32.Op.14 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.14: %Int32.Op.type.83af6e.14 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.ebd70f.1: <witness> = custom_witness (%Int32.Op.4dca31.14), @SubAssignWith.1, @SubAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %SubAssignWith.facet.c22: %SubAssignWith.type.0e5 = facet_value %Int32, (%custom_witness.ebd70f.1) [concrete]
+// CHECK:STDOUT:   %assoc0.c23: %SubAssignWith.assoc_type.2e9 = assoc_entity element0, imports.%Core.Op.396 [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.14: type = fn_type @Int32.Op.14 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.14: %Int32.Op.type.8e313d.14 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.3903: <witness> = custom_witness (%Int32.Op.0edc53.14), @SubAssignWith.1, @SubAssignWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %SubAssignWith.facet.378: %SubAssignWith.type.0e5 = facet_value %Int32, (%custom_witness.3903) [concrete]
 // CHECK:STDOUT:   %pattern_type.d0d: type = pattern_type %SubAssignWith.type.0e5 [concrete]
 // CHECK:STDOUT:   %T.patt.4bf: %pattern_type.d0d = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %MulAssignWith.type.7c1: type = facet_type <@MulAssignWith.1, @MulAssignWith.1(%Int32)> [concrete]
 // CHECK:STDOUT:   %MulAssignWith.assoc_type.cbc: type = assoc_entity_type @MulAssignWith.1, @MulAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %assoc0.eaa: %MulAssignWith.assoc_type.cbc = assoc_entity element0, imports.%Core.Op.c04 [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.15: type = fn_type @Int32.Op.15 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.15: %Int32.Op.type.83af6e.15 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.636b34.1: <witness> = custom_witness (%Int32.Op.4dca31.15), @MulAssignWith.1, @MulAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %MulAssignWith.facet.cbf: %MulAssignWith.type.7c1 = facet_value %Int32, (%custom_witness.636b34.1) [concrete]
+// CHECK:STDOUT:   %assoc0.60c: %MulAssignWith.assoc_type.cbc = assoc_entity element0, imports.%Core.Op.d6e [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.15: type = fn_type @Int32.Op.15 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.15: %Int32.Op.type.8e313d.15 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.58e: <witness> = custom_witness (%Int32.Op.0edc53.15), @MulAssignWith.1, @MulAssignWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %MulAssignWith.facet.831: %MulAssignWith.type.7c1 = facet_value %Int32, (%custom_witness.58e) [concrete]
 // CHECK:STDOUT:   %pattern_type.2f9: type = pattern_type %MulAssignWith.type.7c1 [concrete]
 // CHECK:STDOUT:   %T.patt.81d: %pattern_type.2f9 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.type.957: type = facet_type <@DivAssignWith.1, @DivAssignWith.1(%Int32)> [concrete]
 // CHECK:STDOUT:   %DivAssignWith.assoc_type.776: type = assoc_entity_type @DivAssignWith.1, @DivAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %assoc0.254: %DivAssignWith.assoc_type.776 = assoc_entity element0, imports.%Core.Op.ef8 [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.16: type = fn_type @Int32.Op.16 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.16: %Int32.Op.type.83af6e.16 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.45756b.1: <witness> = custom_witness (%Int32.Op.4dca31.16), @DivAssignWith.1, @DivAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %DivAssignWith.facet.49e: %DivAssignWith.type.957 = facet_value %Int32, (%custom_witness.45756b.1) [concrete]
+// CHECK:STDOUT:   %assoc0.c5c: %DivAssignWith.assoc_type.776 = assoc_entity element0, imports.%Core.Op.9e7 [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.16: type = fn_type @Int32.Op.16 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.16: %Int32.Op.type.8e313d.16 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.2b0: <witness> = custom_witness (%Int32.Op.0edc53.16), @DivAssignWith.1, @DivAssignWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %DivAssignWith.facet.b50: %DivAssignWith.type.957 = facet_value %Int32, (%custom_witness.2b0) [concrete]
 // CHECK:STDOUT:   %pattern_type.379: type = pattern_type %DivAssignWith.type.957 [concrete]
 // CHECK:STDOUT:   %T.patt.335: %pattern_type.379 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %ModAssignWith.type.438: type = facet_type <@ModAssignWith.1, @ModAssignWith.1(%Int32)> [concrete]
 // CHECK:STDOUT:   %ModAssignWith.assoc_type.7d0: type = assoc_entity_type @ModAssignWith.1, @ModAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %assoc0.332: %ModAssignWith.assoc_type.7d0 = assoc_entity element0, imports.%Core.Op.165 [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.17: type = fn_type @Int32.Op.17 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.17: %Int32.Op.type.83af6e.17 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.773f24.1: <witness> = custom_witness (%Int32.Op.4dca31.17), @ModAssignWith.1, @ModAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %ModAssignWith.facet.6b0: %ModAssignWith.type.438 = facet_value %Int32, (%custom_witness.773f24.1) [concrete]
+// CHECK:STDOUT:   %assoc0.148: %ModAssignWith.assoc_type.7d0 = assoc_entity element0, imports.%Core.Op.9a3 [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.17: type = fn_type @Int32.Op.17 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.17: %Int32.Op.type.8e313d.17 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.ee1: <witness> = custom_witness (%Int32.Op.0edc53.17), @ModAssignWith.1, @ModAssignWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %ModAssignWith.facet.100: %ModAssignWith.type.438 = facet_value %Int32, (%custom_witness.ee1) [concrete]
 // CHECK:STDOUT:   %pattern_type.8dc: type = pattern_type %ModAssignWith.type.438 [concrete]
 // CHECK:STDOUT:   %T.patt.727: %pattern_type.8dc = symbolic_binding_pattern T, 1 [symbolic]
-// CHECK:STDOUT:   %Int64.Op.type.83af6e.2: type = fn_type @Int64.Op.2 [concrete]
-// CHECK:STDOUT:   %Int64.Op.4dca31.2: %Int64.Op.type.83af6e.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.17487e.2: <witness> = custom_witness (%Int64.Op.4dca31.2), @AddAssignWith.1, @AddAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %AddAssignWith.facet.6cc: %AddAssignWith.type.1d0 = facet_value %Int64, (%custom_witness.17487e.2) [concrete]
+// CHECK:STDOUT:   %Int64.Op.type.f90fd6.2: type = fn_type @Int64.Op.2 [concrete]
+// CHECK:STDOUT:   %Int64.Op.5bedb3.2: %Int64.Op.type.f90fd6.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.643: <witness> = custom_witness (%Int64.Op.5bedb3.2), @AddAssignWith.1, @AddAssignWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %AddAssignWith.facet.263: %AddAssignWith.type.1d0 = facet_value %Int64, (%custom_witness.643) [concrete]
 // CHECK:STDOUT:   %x.patt.ace: %pattern_type.4aa = ref_binding_pattern x [concrete]
 // CHECK:STDOUT:   %x.param_patt.b33: %pattern_type.4aa = var_param_pattern %x.patt.ace [concrete]
-// CHECK:STDOUT:   %Int64.Op.type.83af6e.4: type = fn_type @Int64.Op.4 [concrete]
-// CHECK:STDOUT:   %Int64.Op.4dca31.4: %Int64.Op.type.83af6e.4 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.ebd70f.2: <witness> = custom_witness (%Int64.Op.4dca31.4), @SubAssignWith.1, @SubAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %SubAssignWith.facet.6a8: %SubAssignWith.type.0e5 = facet_value %Int64, (%custom_witness.ebd70f.2) [concrete]
-// CHECK:STDOUT:   %Int64.Op.type.83af6e.5: type = fn_type @Int64.Op.5 [concrete]
-// CHECK:STDOUT:   %Int64.Op.4dca31.5: %Int64.Op.type.83af6e.5 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.636b34.2: <witness> = custom_witness (%Int64.Op.4dca31.5), @MulAssignWith.1, @MulAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %MulAssignWith.facet.c67: %MulAssignWith.type.7c1 = facet_value %Int64, (%custom_witness.636b34.2) [concrete]
-// CHECK:STDOUT:   %Int64.Op.type.83af6e.6: type = fn_type @Int64.Op.6 [concrete]
-// CHECK:STDOUT:   %Int64.Op.4dca31.6: %Int64.Op.type.83af6e.6 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.45756b.2: <witness> = custom_witness (%Int64.Op.4dca31.6), @DivAssignWith.1, @DivAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %DivAssignWith.facet.cc5: %DivAssignWith.type.957 = facet_value %Int64, (%custom_witness.45756b.2) [concrete]
-// CHECK:STDOUT:   %Int64.Op.type.83af6e.7: type = fn_type @Int64.Op.7 [concrete]
-// CHECK:STDOUT:   %Int64.Op.4dca31.7: %Int64.Op.type.83af6e.7 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.773f24.2: <witness> = custom_witness (%Int64.Op.4dca31.7), @ModAssignWith.1, @ModAssignWith.1(%Int32) [concrete]
-// CHECK:STDOUT:   %ModAssignWith.facet.9f0: %ModAssignWith.type.438 = facet_value %Int64, (%custom_witness.773f24.2) [concrete]
+// CHECK:STDOUT:   %Int64.Op.type.f90fd6.4: type = fn_type @Int64.Op.4 [concrete]
+// CHECK:STDOUT:   %Int64.Op.5bedb3.4: %Int64.Op.type.f90fd6.4 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.46a: <witness> = custom_witness (%Int64.Op.5bedb3.4), @SubAssignWith.1, @SubAssignWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %SubAssignWith.facet.d85: %SubAssignWith.type.0e5 = facet_value %Int64, (%custom_witness.46a) [concrete]
+// CHECK:STDOUT:   %Int64.Op.type.f90fd6.5: type = fn_type @Int64.Op.5 [concrete]
+// CHECK:STDOUT:   %Int64.Op.5bedb3.5: %Int64.Op.type.f90fd6.5 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.c2c: <witness> = custom_witness (%Int64.Op.5bedb3.5), @MulAssignWith.1, @MulAssignWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %MulAssignWith.facet.7a8: %MulAssignWith.type.7c1 = facet_value %Int64, (%custom_witness.c2c) [concrete]
+// CHECK:STDOUT:   %Int64.Op.type.f90fd6.6: type = fn_type @Int64.Op.6 [concrete]
+// CHECK:STDOUT:   %Int64.Op.5bedb3.6: %Int64.Op.type.f90fd6.6 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.bb9: <witness> = custom_witness (%Int64.Op.5bedb3.6), @DivAssignWith.1, @DivAssignWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %DivAssignWith.facet.94e: %DivAssignWith.type.957 = facet_value %Int64, (%custom_witness.bb9) [concrete]
+// CHECK:STDOUT:   %Int64.Op.type.f90fd6.7: type = fn_type @Int64.Op.7 [concrete]
+// CHECK:STDOUT:   %Int64.Op.5bedb3.7: %Int64.Op.type.f90fd6.7 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.5bc: <witness> = custom_witness (%Int64.Op.5bedb3.7), @ModAssignWith.1, @ModAssignWith.1(%Int32) [concrete]
+// CHECK:STDOUT:   %ModAssignWith.facet.8e8: %ModAssignWith.type.438 = facet_value %Int64, (%custom_witness.5bc) [concrete]
 // CHECK:STDOUT:   %Inc.type: type = facet_type <@Inc> [concrete]
 // CHECK:STDOUT:   %pattern_type.d5a: type = pattern_type %Inc.type [concrete]
 // CHECK:STDOUT:   %T.patt.95c: %pattern_type.d5a = symbolic_binding_pattern T, 0 [symbolic]
@@ -1265,10 +1265,10 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %x.patt.e60: %pattern_type.712f3e.2 = ref_binding_pattern x [symbolic]
 // CHECK:STDOUT:   %x.param_patt.414: %pattern_type.712f3e.2 = var_param_pattern %x.patt.e60 [symbolic]
 // CHECK:STDOUT:   %Inc.lookup_impl_witness: <witness> = lookup_impl_witness %T.242, @Inc [symbolic]
-// CHECK:STDOUT:   %Inc.WithSelf.Op.type.4e2311.2: type = fn_type @Inc.WithSelf.Op, @Inc.WithSelf(%T.242) [symbolic]
-// CHECK:STDOUT:   %.da3: type = fn_type_with_self_type %Inc.WithSelf.Op.type.4e2311.2, %T.242 [symbolic]
-// CHECK:STDOUT:   %impl.elem0.4e1: %.da3 = impl_witness_access %Inc.lookup_impl_witness, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.c3e: <specific function> = specific_impl_function %impl.elem0.4e1, @Inc.WithSelf.Op(%T.242) [symbolic]
+// CHECK:STDOUT:   %Inc.WithSelf.Op.type.07a4df.2: type = fn_type @Inc.WithSelf.Op, @Inc.WithSelf(%T.242) [symbolic]
+// CHECK:STDOUT:   %.455: type = fn_type_with_self_type %Inc.WithSelf.Op.type.07a4df.2, %T.242 [symbolic]
+// CHECK:STDOUT:   %impl.elem0.d61: %.455 = impl_witness_access %Inc.lookup_impl_witness, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.9a2: <specific function> = specific_impl_function %impl.elem0.d61, @Inc.WithSelf.Op(%T.242) [symbolic]
 // CHECK:STDOUT:   %Dec.type: type = facet_type <@Dec> [concrete]
 // CHECK:STDOUT:   %pattern_type.43f: type = pattern_type %Dec.type [concrete]
 // CHECK:STDOUT:   %T.patt.140: %pattern_type.43f = symbolic_binding_pattern T, 0 [symbolic]
@@ -1278,10 +1278,10 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %x.patt.21a: %pattern_type.b71645.2 = ref_binding_pattern x [symbolic]
 // CHECK:STDOUT:   %x.param_patt.9b71: %pattern_type.b71645.2 = var_param_pattern %x.patt.21a [symbolic]
 // CHECK:STDOUT:   %Dec.lookup_impl_witness: <witness> = lookup_impl_witness %T.fd2, @Dec [symbolic]
-// CHECK:STDOUT:   %Dec.WithSelf.Op.type.a644b2.2: type = fn_type @Dec.WithSelf.Op, @Dec.WithSelf(%T.fd2) [symbolic]
-// CHECK:STDOUT:   %.27c: type = fn_type_with_self_type %Dec.WithSelf.Op.type.a644b2.2, %T.fd2 [symbolic]
-// CHECK:STDOUT:   %impl.elem0.110: %.27c = impl_witness_access %Dec.lookup_impl_witness, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.66a: <specific function> = specific_impl_function %impl.elem0.110, @Dec.WithSelf.Op(%T.fd2) [symbolic]
+// CHECK:STDOUT:   %Dec.WithSelf.Op.type.840107.2: type = fn_type @Dec.WithSelf.Op, @Dec.WithSelf(%T.fd2) [symbolic]
+// CHECK:STDOUT:   %.03c: type = fn_type_with_self_type %Dec.WithSelf.Op.type.840107.2, %T.fd2 [symbolic]
+// CHECK:STDOUT:   %impl.elem0.d4e: %.03c = impl_witness_access %Dec.lookup_impl_witness, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.5e5: <specific function> = specific_impl_function %impl.elem0.d4e, @Dec.WithSelf.Op(%T.fd2) [symbolic]
 // CHECK:STDOUT:   %Negate.type: type = facet_type <@Negate> [concrete]
 // CHECK:STDOUT:   %facet_type.51f: type = facet_type <@Negate & @Destroy> [concrete]
 // CHECK:STDOUT:   %.Self.e83: %facet_type.51f = symbolic_binding .Self [symbolic_self]
@@ -1298,242 +1298,242 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %x.patt.632: %pattern_type.7b8 = wrapper_binding_pattern x, %x.param_patt.231 [symbolic]
 // CHECK:STDOUT:   %Negate.lookup_impl_witness.5f5: <witness> = lookup_impl_witness %T.d3f, @Negate [symbolic]
 // CHECK:STDOUT:   %Negate.facet.90a: %Negate.type = facet_value %T.as_type.35f, (%Negate.lookup_impl_witness.5f5) [symbolic]
-// CHECK:STDOUT:   %Negate.WithSelf.Op.type.58e: type = fn_type @Negate.WithSelf.Op, @Negate.WithSelf(%Negate.facet.90a) [symbolic]
-// CHECK:STDOUT:   %.f53: type = fn_type_with_self_type %Negate.WithSelf.Op.type.58e, %Negate.facet.90a [symbolic]
-// CHECK:STDOUT:   %impl.elem1.959: %.f53 = impl_witness_access %Negate.lookup_impl_witness.5f5, element1 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.e6c: <specific function> = specific_impl_function %impl.elem1.959, @Negate.WithSelf.Op(%Negate.facet.90a) [symbolic]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.18: type = fn_type @Int32.Op.18 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.18: %Int32.Op.type.83af6e.18 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.f3f8: <witness> = custom_witness (%Int32.Op.4dca31.18), @Inc [concrete]
-// CHECK:STDOUT:   %Inc.facet.f8e: %Inc.type = facet_value %Int32, (%custom_witness.f3f8) [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.19: type = fn_type @Int32.Op.19 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.19: %Int32.Op.type.83af6e.19 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b24: <witness> = custom_witness (%Int32.Op.4dca31.19), @Dec [concrete]
-// CHECK:STDOUT:   %Dec.facet.2d8: %Dec.type = facet_value %Int32, (%custom_witness.b24) [concrete]
+// CHECK:STDOUT:   %Negate.WithSelf.Op.type.557: type = fn_type @Negate.WithSelf.Op, @Negate.WithSelf(%Negate.facet.90a) [symbolic]
+// CHECK:STDOUT:   %.38c: type = fn_type_with_self_type %Negate.WithSelf.Op.type.557, %Negate.facet.90a [symbolic]
+// CHECK:STDOUT:   %impl.elem1.84e: %.38c = impl_witness_access %Negate.lookup_impl_witness.5f5, element1 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.08c: <specific function> = specific_impl_function %impl.elem1.84e, @Negate.WithSelf.Op(%Negate.facet.90a) [symbolic]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.18: type = fn_type @Int32.Op.18 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.18: %Int32.Op.type.8e313d.18 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.15f: <witness> = custom_witness (%Int32.Op.0edc53.18), @Inc [concrete]
+// CHECK:STDOUT:   %Inc.facet.741: %Inc.type = facet_value %Int32, (%custom_witness.15f) [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.19: type = fn_type @Int32.Op.19 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.19: %Int32.Op.type.8e313d.19 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.021: <witness> = custom_witness (%Int32.Op.0edc53.19), @Dec [concrete]
+// CHECK:STDOUT:   %Dec.facet.7c9: %Dec.type = facet_value %Int32, (%custom_witness.021) [concrete]
 // CHECK:STDOUT:   %facet_type.7ee: type = facet_type <@Negate & @Destroy where %rewrite.elem0.74f = %Int64> [concrete]
-// CHECK:STDOUT:   %Int16.Op.type.83af6e.18: type = fn_type @Int16.Op.18 [concrete]
-// CHECK:STDOUT:   %Int16.Op.4dca31.18: %Int16.Op.type.83af6e.18 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.100: <witness> = custom_witness (%Int64, %Int16.Op.4dca31.18), @Negate [concrete]
-// CHECK:STDOUT:   %facet_value.e40: %facet_type.7ee = facet_value %Int16, (%DestroyImpl.impl_witness.a9e, %custom_witness.5760f4.1, %custom_witness.100) [concrete]
+// CHECK:STDOUT:   %Int16.Op.type.61a6b2.18: type = fn_type @Int16.Op.18 [concrete]
+// CHECK:STDOUT:   %Int16.Op.a4e48d.18: %Int16.Op.type.61a6b2.18 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.499: <witness> = custom_witness (%Int64, %Int16.Op.a4e48d.18), @Negate [concrete]
+// CHECK:STDOUT:   %facet_value.8b7: %facet_type.7ee = facet_value %Int16, (%DestroyImpl.impl_witness.300, %custom_witness.fe5, %custom_witness.499) [concrete]
 // CHECK:STDOUT:   %pattern_type.1102: type = pattern_type %facet_type.7ee [concrete]
 // CHECK:STDOUT:   %T.patt.eaf: %pattern_type.1102 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %facet_type.7b6: type = facet_type <@Negate & @Destroy where %rewrite.elem0.74f = %Int32> [concrete]
-// CHECK:STDOUT:   %Int32.Op.type.83af6e.20: type = fn_type @Int32.Op.20 [concrete]
-// CHECK:STDOUT:   %Int32.Op.4dca31.20: %Int32.Op.type.83af6e.20 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.a85: <witness> = custom_witness (%Int32, %Int32.Op.4dca31.20), @Negate [concrete]
-// CHECK:STDOUT:   %facet_value.e2c: %facet_type.7b6 = facet_value %Int32, (%DestroyImpl.impl_witness.287, %custom_witness.5760f4.2, %custom_witness.a85) [concrete]
+// CHECK:STDOUT:   %Int32.Op.type.8e313d.20: type = fn_type @Int32.Op.20 [concrete]
+// CHECK:STDOUT:   %Int32.Op.0edc53.20: %Int32.Op.type.8e313d.20 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.eaa: <witness> = custom_witness (%Int32, %Int32.Op.0edc53.20), @Negate [concrete]
+// CHECK:STDOUT:   %facet_value.f59: %facet_type.7b6 = facet_value %Int32, (%DestroyImpl.impl_witness.719, %custom_witness.562, %custom_witness.eaa) [concrete]
 // CHECK:STDOUT:   %pattern_type.5b9: type = pattern_type %facet_type.7b6 [concrete]
 // CHECK:STDOUT:   %T.patt.5d4: %pattern_type.5b9 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %complete_type.aad: <witness> = complete_type_witness %AddWith.type.906 [concrete]
 // CHECK:STDOUT:   %AddWith.facet.e58: %AddWith.type.906 = facet_value %i16, (%custom_witness.cba) [concrete]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.938: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Int16, %AddWith.facet.e58) [concrete]
-// CHECK:STDOUT:   %.5e9: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.938, %AddWith.facet.e58 [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.d85: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Int16, %AddWith.facet.e58) [concrete]
+// CHECK:STDOUT:   %.ac3: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.d85, %AddWith.facet.e58 [concrete]
 // CHECK:STDOUT:   %complete_type.191: <witness> = complete_type_witness %SubWith.type.c22 [concrete]
 // CHECK:STDOUT:   %SubWith.facet.39f: %SubWith.type.c22 = facet_value %i16, (%custom_witness.354) [concrete]
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.6c6: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%Int16, %SubWith.facet.39f) [concrete]
-// CHECK:STDOUT:   %.ef0a: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.6c6, %SubWith.facet.39f [concrete]
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.5bb7: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%Int16, %SubWith.facet.39f) [concrete]
+// CHECK:STDOUT:   %.d55: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.5bb7, %SubWith.facet.39f [concrete]
 // CHECK:STDOUT:   %complete_type.13c: <witness> = complete_type_witness %MulWith.type.eb4 [concrete]
 // CHECK:STDOUT:   %MulWith.facet.1af: %MulWith.type.eb4 = facet_value %i16, (%custom_witness.3c3) [concrete]
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.72a: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Int16, %MulWith.facet.1af) [concrete]
-// CHECK:STDOUT:   %.541: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.72a, %MulWith.facet.1af [concrete]
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.137: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Int16, %MulWith.facet.1af) [concrete]
+// CHECK:STDOUT:   %.a81: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.137, %MulWith.facet.1af [concrete]
 // CHECK:STDOUT:   %complete_type.279: <witness> = complete_type_witness %DivWith.type.074 [concrete]
 // CHECK:STDOUT:   %DivWith.facet.1f7: %DivWith.type.074 = facet_value %i16, (%custom_witness.8d0) [concrete]
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.afe: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Int16, %DivWith.facet.1f7) [concrete]
-// CHECK:STDOUT:   %.884: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.afe, %DivWith.facet.1f7 [concrete]
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.9a8: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Int16, %DivWith.facet.1f7) [concrete]
+// CHECK:STDOUT:   %.ff9: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.9a8, %DivWith.facet.1f7 [concrete]
 // CHECK:STDOUT:   %complete_type.8ee: <witness> = complete_type_witness %ModWith.type.631 [concrete]
 // CHECK:STDOUT:   %ModWith.facet.7f5: %ModWith.type.631 = facet_value %i16, (%custom_witness.169) [concrete]
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.0c9: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%Int16, %ModWith.facet.7f5) [concrete]
-// CHECK:STDOUT:   %.d6e: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.0c9, %ModWith.facet.7f5 [concrete]
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.495: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%Int16, %ModWith.facet.7f5) [concrete]
+// CHECK:STDOUT:   %.220: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.495, %ModWith.facet.7f5 [concrete]
 // CHECK:STDOUT:   %complete_type.425: <witness> = complete_type_witness %AddWith.type.73c [concrete]
-// CHECK:STDOUT:   %AddWith.facet.845: %AddWith.type.73c = facet_value %Int16, (%custom_witness.b79) [concrete]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.ad3: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%i16, %AddWith.facet.845) [concrete]
-// CHECK:STDOUT:   %.a84: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.ad3, %AddWith.facet.845 [concrete]
+// CHECK:STDOUT:   %AddWith.facet.dd9: %AddWith.type.73c = facet_value %Int16, (%custom_witness.95f) [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.eb6: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%i16, %AddWith.facet.dd9) [concrete]
+// CHECK:STDOUT:   %.11c: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.eb6, %AddWith.facet.dd9 [concrete]
 // CHECK:STDOUT:   %complete_type.800: <witness> = complete_type_witness %SubWith.type.6cb [concrete]
-// CHECK:STDOUT:   %SubWith.facet.35d: %SubWith.type.6cb = facet_value %Int16, (%custom_witness.1e8) [concrete]
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.12b: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%i16, %SubWith.facet.35d) [concrete]
-// CHECK:STDOUT:   %.955: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.12b, %SubWith.facet.35d [concrete]
+// CHECK:STDOUT:   %SubWith.facet.40f: %SubWith.type.6cb = facet_value %Int16, (%custom_witness.422) [concrete]
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.01c: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%i16, %SubWith.facet.40f) [concrete]
+// CHECK:STDOUT:   %.90e6: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.01c, %SubWith.facet.40f [concrete]
 // CHECK:STDOUT:   %complete_type.422: <witness> = complete_type_witness %MulWith.type.d26 [concrete]
-// CHECK:STDOUT:   %MulWith.facet.a95: %MulWith.type.d26 = facet_value %Int16, (%custom_witness.e2b) [concrete]
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.ba8: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%i16, %MulWith.facet.a95) [concrete]
-// CHECK:STDOUT:   %.4b1: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.ba8, %MulWith.facet.a95 [concrete]
+// CHECK:STDOUT:   %MulWith.facet.565: %MulWith.type.d26 = facet_value %Int16, (%custom_witness.5b0) [concrete]
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.3a5: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%i16, %MulWith.facet.565) [concrete]
+// CHECK:STDOUT:   %.36d: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.3a5, %MulWith.facet.565 [concrete]
 // CHECK:STDOUT:   %complete_type.5f6: <witness> = complete_type_witness %DivWith.type.b4a [concrete]
-// CHECK:STDOUT:   %DivWith.facet.f65: %DivWith.type.b4a = facet_value %Int16, (%custom_witness.21db) [concrete]
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.8df: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%i16, %DivWith.facet.f65) [concrete]
-// CHECK:STDOUT:   %.650: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.8df, %DivWith.facet.f65 [concrete]
+// CHECK:STDOUT:   %DivWith.facet.dd2: %DivWith.type.b4a = facet_value %Int16, (%custom_witness.c05) [concrete]
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.124: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%i16, %DivWith.facet.dd2) [concrete]
+// CHECK:STDOUT:   %.72e: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.124, %DivWith.facet.dd2 [concrete]
 // CHECK:STDOUT:   %complete_type.b25: <witness> = complete_type_witness %ModWith.type.d61 [concrete]
-// CHECK:STDOUT:   %ModWith.facet.633: %ModWith.type.d61 = facet_value %Int16, (%custom_witness.6dd) [concrete]
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.5de: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%i16, %ModWith.facet.633) [concrete]
-// CHECK:STDOUT:   %.fd1: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.5de, %ModWith.facet.633 [concrete]
+// CHECK:STDOUT:   %ModWith.facet.a6a: %ModWith.type.d61 = facet_value %Int16, (%custom_witness.a41) [concrete]
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.c64: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%i16, %ModWith.facet.a6a) [concrete]
+// CHECK:STDOUT:   %.e8c: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.c64, %ModWith.facet.a6a [concrete]
 // CHECK:STDOUT:   %complete_type.c70: <witness> = complete_type_witness %AddWith.type.e0b [concrete]
-// CHECK:STDOUT:   %AddWith.facet.a6a: %AddWith.type.e0b = facet_value %Int16, (%custom_witness.513476.1) [concrete]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.979: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Int32, %AddWith.facet.a6a) [concrete]
-// CHECK:STDOUT:   %.62b: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.979, %AddWith.facet.a6a [concrete]
+// CHECK:STDOUT:   %AddWith.facet.234: %AddWith.type.e0b = facet_value %Int16, (%custom_witness.b17) [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.9d1: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Int32, %AddWith.facet.234) [concrete]
+// CHECK:STDOUT:   %.0e8: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.9d1, %AddWith.facet.234 [concrete]
 // CHECK:STDOUT:   %complete_type.d79: <witness> = complete_type_witness %SubWith.type.090 [concrete]
-// CHECK:STDOUT:   %SubWith.facet.d77: %SubWith.type.090 = facet_value %Int16, (%custom_witness.32cef1.1) [concrete]
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.682: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%Int32, %SubWith.facet.d77) [concrete]
-// CHECK:STDOUT:   %.d041: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.682, %SubWith.facet.d77 [concrete]
+// CHECK:STDOUT:   %SubWith.facet.8a5: %SubWith.type.090 = facet_value %Int16, (%custom_witness.3908) [concrete]
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.fa6: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%Int32, %SubWith.facet.8a5) [concrete]
+// CHECK:STDOUT:   %.1e6: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.fa6, %SubWith.facet.8a5 [concrete]
 // CHECK:STDOUT:   %complete_type.7e8: <witness> = complete_type_witness %MulWith.type.930 [concrete]
-// CHECK:STDOUT:   %MulWith.facet.1b8: %MulWith.type.930 = facet_value %Int16, (%custom_witness.3a0675.1) [concrete]
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.a83: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Int32, %MulWith.facet.1b8) [concrete]
-// CHECK:STDOUT:   %.e1e: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.a83, %MulWith.facet.1b8 [concrete]
+// CHECK:STDOUT:   %MulWith.facet.9b2: %MulWith.type.930 = facet_value %Int16, (%custom_witness.fa7) [concrete]
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.cd7: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Int32, %MulWith.facet.9b2) [concrete]
+// CHECK:STDOUT:   %.f4c: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.cd7, %MulWith.facet.9b2 [concrete]
 // CHECK:STDOUT:   %complete_type.3d5: <witness> = complete_type_witness %DivWith.type.937 [concrete]
-// CHECK:STDOUT:   %DivWith.facet.fb0: %DivWith.type.937 = facet_value %Int16, (%custom_witness.c32685.1) [concrete]
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.281: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Int32, %DivWith.facet.fb0) [concrete]
-// CHECK:STDOUT:   %.6d4: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.281, %DivWith.facet.fb0 [concrete]
+// CHECK:STDOUT:   %DivWith.facet.b44: %DivWith.type.937 = facet_value %Int16, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.767: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Int32, %DivWith.facet.b44) [concrete]
+// CHECK:STDOUT:   %.42f: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.767, %DivWith.facet.b44 [concrete]
 // CHECK:STDOUT:   %complete_type.ab7: <witness> = complete_type_witness %ModWith.type.a4b [concrete]
-// CHECK:STDOUT:   %ModWith.facet.6f2: %ModWith.type.a4b = facet_value %Int16, (%custom_witness.994c75.1) [concrete]
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.fd9: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%Int32, %ModWith.facet.6f2) [concrete]
-// CHECK:STDOUT:   %.555: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.fd9, %ModWith.facet.6f2 [concrete]
-// CHECK:STDOUT:   %AddWith.facet.ac4: %AddWith.type.906 = facet_value %Int32, (%custom_witness.ea1) [concrete]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.ff8: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Int16, %AddWith.facet.ac4) [concrete]
-// CHECK:STDOUT:   %.e9d: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.ff8, %AddWith.facet.ac4 [concrete]
-// CHECK:STDOUT:   %SubWith.facet.932: %SubWith.type.c22 = facet_value %Int32, (%custom_witness.576f) [concrete]
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.784: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%Int16, %SubWith.facet.932) [concrete]
-// CHECK:STDOUT:   %.05d: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.784, %SubWith.facet.932 [concrete]
-// CHECK:STDOUT:   %MulWith.facet.ed5: %MulWith.type.eb4 = facet_value %Int32, (%custom_witness.751) [concrete]
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.836: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Int16, %MulWith.facet.ed5) [concrete]
-// CHECK:STDOUT:   %.f59: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.836, %MulWith.facet.ed5 [concrete]
-// CHECK:STDOUT:   %DivWith.facet.5b5: %DivWith.type.074 = facet_value %Int32, (%custom_witness.9ad) [concrete]
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.38e: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Int16, %DivWith.facet.5b5) [concrete]
-// CHECK:STDOUT:   %.5f7: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.38e, %DivWith.facet.5b5 [concrete]
-// CHECK:STDOUT:   %ModWith.facet.5d3: %ModWith.type.631 = facet_value %Int32, (%custom_witness.8a2) [concrete]
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.ec4: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%Int16, %ModWith.facet.5d3) [concrete]
-// CHECK:STDOUT:   %.4e8: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.ec4, %ModWith.facet.5d3 [concrete]
-// CHECK:STDOUT:   %AddWith.facet.d33: %AddWith.type.e0b = facet_value %Int32, (%custom_witness.513476.2) [concrete]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.cda: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Int32, %AddWith.facet.d33) [concrete]
-// CHECK:STDOUT:   %.1e5: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.cda, %AddWith.facet.d33 [concrete]
-// CHECK:STDOUT:   %SubWith.facet.d20: %SubWith.type.090 = facet_value %Int32, (%custom_witness.32cef1.2) [concrete]
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.5b2: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%Int32, %SubWith.facet.d20) [concrete]
-// CHECK:STDOUT:   %.ef6: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.5b2, %SubWith.facet.d20 [concrete]
-// CHECK:STDOUT:   %MulWith.facet.daa: %MulWith.type.930 = facet_value %Int32, (%custom_witness.3a0675.2) [concrete]
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.0d4: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Int32, %MulWith.facet.daa) [concrete]
-// CHECK:STDOUT:   %.831: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.0d4, %MulWith.facet.daa [concrete]
-// CHECK:STDOUT:   %DivWith.facet.6cb: %DivWith.type.937 = facet_value %Int32, (%custom_witness.c32685.2) [concrete]
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.830: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Int32, %DivWith.facet.6cb) [concrete]
-// CHECK:STDOUT:   %.e09: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.830, %DivWith.facet.6cb [concrete]
-// CHECK:STDOUT:   %ModWith.facet.afb: %ModWith.type.a4b = facet_value %Int32, (%custom_witness.994c75.2) [concrete]
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.e83: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%Int32, %ModWith.facet.afb) [concrete]
-// CHECK:STDOUT:   %.fc7: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.e83, %ModWith.facet.afb [concrete]
+// CHECK:STDOUT:   %ModWith.facet.3b3: %ModWith.type.a4b = facet_value %Int16, (%custom_witness.503) [concrete]
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.b97: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%Int32, %ModWith.facet.3b3) [concrete]
+// CHECK:STDOUT:   %.e72: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.b97, %ModWith.facet.3b3 [concrete]
+// CHECK:STDOUT:   %AddWith.facet.218: %AddWith.type.906 = facet_value %Int32, (%custom_witness.864) [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.120: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Int16, %AddWith.facet.218) [concrete]
+// CHECK:STDOUT:   %.c8e: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.120, %AddWith.facet.218 [concrete]
+// CHECK:STDOUT:   %SubWith.facet.4be: %SubWith.type.c22 = facet_value %Int32, (%custom_witness.f10) [concrete]
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.e2d: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%Int16, %SubWith.facet.4be) [concrete]
+// CHECK:STDOUT:   %.251: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.e2d, %SubWith.facet.4be [concrete]
+// CHECK:STDOUT:   %MulWith.facet.d1b: %MulWith.type.eb4 = facet_value %Int32, (%custom_witness.5f8) [concrete]
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.40c: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Int16, %MulWith.facet.d1b) [concrete]
+// CHECK:STDOUT:   %.8ba: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.40c, %MulWith.facet.d1b [concrete]
+// CHECK:STDOUT:   %DivWith.facet.453: %DivWith.type.074 = facet_value %Int32, (%custom_witness.8a2) [concrete]
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.c9c: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Int16, %DivWith.facet.453) [concrete]
+// CHECK:STDOUT:   %.6b3: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.c9c, %DivWith.facet.453 [concrete]
+// CHECK:STDOUT:   %ModWith.facet.353: %ModWith.type.631 = facet_value %Int32, (%custom_witness.841) [concrete]
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.55c: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%Int16, %ModWith.facet.353) [concrete]
+// CHECK:STDOUT:   %.e7e: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.55c, %ModWith.facet.353 [concrete]
+// CHECK:STDOUT:   %AddWith.facet.21a: %AddWith.type.e0b = facet_value %Int32, (%custom_witness.d6b) [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.e87: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Int32, %AddWith.facet.21a) [concrete]
+// CHECK:STDOUT:   %.a49: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.e87, %AddWith.facet.21a [concrete]
+// CHECK:STDOUT:   %SubWith.facet.436: %SubWith.type.090 = facet_value %Int32, (%custom_witness.fc10) [concrete]
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.7d2: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%Int32, %SubWith.facet.436) [concrete]
+// CHECK:STDOUT:   %.a53: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.7d2, %SubWith.facet.436 [concrete]
+// CHECK:STDOUT:   %MulWith.facet.c4c: %MulWith.type.930 = facet_value %Int32, (%custom_witness.f6e) [concrete]
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.7b4: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Int32, %MulWith.facet.c4c) [concrete]
+// CHECK:STDOUT:   %.f34: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.7b4, %MulWith.facet.c4c [concrete]
+// CHECK:STDOUT:   %DivWith.facet.3d8: %DivWith.type.937 = facet_value %Int32, (%custom_witness.4db) [concrete]
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.c47: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Int32, %DivWith.facet.3d8) [concrete]
+// CHECK:STDOUT:   %.117: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.c47, %DivWith.facet.3d8 [concrete]
+// CHECK:STDOUT:   %ModWith.facet.9bcd: %ModWith.type.a4b = facet_value %Int32, (%custom_witness.6aa) [concrete]
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.a63: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%Int32, %ModWith.facet.9bcd) [concrete]
+// CHECK:STDOUT:   %.0b1: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.a63, %ModWith.facet.9bcd [concrete]
 // CHECK:STDOUT:   %complete_type.189: <witness> = complete_type_witness %AddWith.type.9fa [concrete]
 // CHECK:STDOUT:   %AddWith.facet.602: %AddWith.type.9fa = facet_value %Int32, (%custom_witness.f2f) [concrete]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.403: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Int64, %AddWith.facet.602) [concrete]
-// CHECK:STDOUT:   %.30f: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.403, %AddWith.facet.602 [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.872: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Int64, %AddWith.facet.602) [concrete]
+// CHECK:STDOUT:   %.928: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.872, %AddWith.facet.602 [concrete]
 // CHECK:STDOUT:   %complete_type.623: <witness> = complete_type_witness %SubWith.type.e30 [concrete]
 // CHECK:STDOUT:   %SubWith.facet.e4c: %SubWith.type.e30 = facet_value %Int32, (%custom_witness.276) [concrete]
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.7b5: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%Int64, %SubWith.facet.e4c) [concrete]
-// CHECK:STDOUT:   %.ad4: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.7b5, %SubWith.facet.e4c [concrete]
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.f82: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%Int64, %SubWith.facet.e4c) [concrete]
+// CHECK:STDOUT:   %.c6e: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.f82, %SubWith.facet.e4c [concrete]
 // CHECK:STDOUT:   %complete_type.34f: <witness> = complete_type_witness %MulWith.type.e82 [concrete]
 // CHECK:STDOUT:   %MulWith.facet.8c1: %MulWith.type.e82 = facet_value %Int32, (%custom_witness.8e4) [concrete]
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.074: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Int64, %MulWith.facet.8c1) [concrete]
-// CHECK:STDOUT:   %.2d1: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.074, %MulWith.facet.8c1 [concrete]
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.ccf: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Int64, %MulWith.facet.8c1) [concrete]
+// CHECK:STDOUT:   %.1f5: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.ccf, %MulWith.facet.8c1 [concrete]
 // CHECK:STDOUT:   %complete_type.ee8: <witness> = complete_type_witness %DivWith.type.908 [concrete]
 // CHECK:STDOUT:   %DivWith.facet.99c: %DivWith.type.908 = facet_value %Int32, (%custom_witness.099) [concrete]
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.72e: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Int64, %DivWith.facet.99c) [concrete]
-// CHECK:STDOUT:   %.171: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.72e, %DivWith.facet.99c [concrete]
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.993: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Int64, %DivWith.facet.99c) [concrete]
+// CHECK:STDOUT:   %.9d6: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.993, %DivWith.facet.99c [concrete]
 // CHECK:STDOUT:   %complete_type.0a2: <witness> = complete_type_witness %ModWith.type.86c [concrete]
 // CHECK:STDOUT:   %ModWith.facet.67e: %ModWith.type.86c = facet_value %Int32, (%custom_witness.129) [concrete]
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.7b3: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%Int64, %ModWith.facet.67e) [concrete]
-// CHECK:STDOUT:   %.a9f: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.7b3, %ModWith.facet.67e [concrete]
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.052: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%Int64, %ModWith.facet.67e) [concrete]
+// CHECK:STDOUT:   %.d75: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.052, %ModWith.facet.67e [concrete]
 // CHECK:STDOUT:   %AddWith.facet.955: %AddWith.type.e0b = facet_value %Int64, (%custom_witness.16b) [concrete]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.eef: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Int32, %AddWith.facet.955) [concrete]
-// CHECK:STDOUT:   %.47e: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.eef, %AddWith.facet.955 [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.0e1: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Int32, %AddWith.facet.955) [concrete]
+// CHECK:STDOUT:   %.8a5: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.0e1, %AddWith.facet.955 [concrete]
 // CHECK:STDOUT:   %SubWith.facet.567: %SubWith.type.090 = facet_value %Int64, (%custom_witness.21a) [concrete]
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.18d: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%Int32, %SubWith.facet.567) [concrete]
-// CHECK:STDOUT:   %.a19: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.18d, %SubWith.facet.567 [concrete]
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type.7fd: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%Int32, %SubWith.facet.567) [concrete]
+// CHECK:STDOUT:   %.7b6: type = fn_type_with_self_type %SubWith.WithSelf.Op.type.7fd, %SubWith.facet.567 [concrete]
 // CHECK:STDOUT:   %MulWith.facet.c2a: %MulWith.type.930 = facet_value %Int64, (%custom_witness.798) [concrete]
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.d4e: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Int32, %MulWith.facet.c2a) [concrete]
-// CHECK:STDOUT:   %.db5: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.d4e, %MulWith.facet.c2a [concrete]
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.c3e: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Int32, %MulWith.facet.c2a) [concrete]
+// CHECK:STDOUT:   %.934: type = fn_type_with_self_type %MulWith.WithSelf.Op.type.c3e, %MulWith.facet.c2a [concrete]
 // CHECK:STDOUT:   %DivWith.facet.197: %DivWith.type.937 = facet_value %Int64, (%custom_witness.37f) [concrete]
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.2ac: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Int32, %DivWith.facet.197) [concrete]
-// CHECK:STDOUT:   %.a40: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.2ac, %DivWith.facet.197 [concrete]
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type.cf9: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Int32, %DivWith.facet.197) [concrete]
+// CHECK:STDOUT:   %.ada: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.cf9, %DivWith.facet.197 [concrete]
 // CHECK:STDOUT:   %ModWith.facet.69f: %ModWith.type.a4b = facet_value %Int64, (%custom_witness.981) [concrete]
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.aa3: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%Int32, %ModWith.facet.69f) [concrete]
-// CHECK:STDOUT:   %.00b: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.aa3, %ModWith.facet.69f [concrete]
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type.2b8: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%Int32, %ModWith.facet.69f) [concrete]
+// CHECK:STDOUT:   %.2ea: type = fn_type_with_self_type %ModWith.WithSelf.Op.type.2b8, %ModWith.facet.69f [concrete]
 // CHECK:STDOUT:   %complete_type.76c: <witness> = complete_type_witness %AddAssignWith.type.8d8 [concrete]
-// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.458: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%i16, %AddAssignWith.facet.350) [concrete]
-// CHECK:STDOUT:   %.5c6: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.458, %AddAssignWith.facet.350 [concrete]
+// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.dcb: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%i16, %AddAssignWith.facet.929) [concrete]
+// CHECK:STDOUT:   %.fe5: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.dcb, %AddAssignWith.facet.929 [concrete]
 // CHECK:STDOUT:   %complete_type.7e2: <witness> = complete_type_witness %SubAssignWith.type.3b5 [concrete]
-// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type.519: type = fn_type @SubAssignWith.WithSelf.Op, @SubAssignWith.WithSelf(%i16, %SubAssignWith.facet.587) [concrete]
-// CHECK:STDOUT:   %.d5f: type = fn_type_with_self_type %SubAssignWith.WithSelf.Op.type.519, %SubAssignWith.facet.587 [concrete]
+// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type.7df: type = fn_type @SubAssignWith.WithSelf.Op, @SubAssignWith.WithSelf(%i16, %SubAssignWith.facet.5e8) [concrete]
+// CHECK:STDOUT:   %.638: type = fn_type_with_self_type %SubAssignWith.WithSelf.Op.type.7df, %SubAssignWith.facet.5e8 [concrete]
 // CHECK:STDOUT:   %complete_type.0a3: <witness> = complete_type_witness %MulAssignWith.type.1b7 [concrete]
-// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type.93d: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%i16, %MulAssignWith.facet.dca) [concrete]
-// CHECK:STDOUT:   %.3b7: type = fn_type_with_self_type %MulAssignWith.WithSelf.Op.type.93d, %MulAssignWith.facet.dca [concrete]
+// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type.d67: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%i16, %MulAssignWith.facet.4e0) [concrete]
+// CHECK:STDOUT:   %.302: type = fn_type_with_self_type %MulAssignWith.WithSelf.Op.type.d67, %MulAssignWith.facet.4e0 [concrete]
 // CHECK:STDOUT:   %complete_type.5a4: <witness> = complete_type_witness %DivAssignWith.type.a66 [concrete]
-// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type.de1: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%i16, %DivAssignWith.facet.eaa) [concrete]
-// CHECK:STDOUT:   %.878: type = fn_type_with_self_type %DivAssignWith.WithSelf.Op.type.de1, %DivAssignWith.facet.eaa [concrete]
+// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type.699: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%i16, %DivAssignWith.facet.7a1) [concrete]
+// CHECK:STDOUT:   %.14a: type = fn_type_with_self_type %DivAssignWith.WithSelf.Op.type.699, %DivAssignWith.facet.7a1 [concrete]
 // CHECK:STDOUT:   %complete_type.94e: <witness> = complete_type_witness %ModAssignWith.type.f16 [concrete]
-// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type.aad: type = fn_type @ModAssignWith.WithSelf.Op, @ModAssignWith.WithSelf(%i16, %ModAssignWith.facet.730) [concrete]
-// CHECK:STDOUT:   %.a94: type = fn_type_with_self_type %ModAssignWith.WithSelf.Op.type.aad, %ModAssignWith.facet.730 [concrete]
+// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type.01a: type = fn_type @ModAssignWith.WithSelf.Op, @ModAssignWith.WithSelf(%i16, %ModAssignWith.facet.1ea) [concrete]
+// CHECK:STDOUT:   %.6a1: type = fn_type_with_self_type %ModAssignWith.WithSelf.Op.type.01a, %ModAssignWith.facet.1ea [concrete]
 // CHECK:STDOUT:   %complete_type.82f: <witness> = complete_type_witness %AddAssignWith.type.1d0 [concrete]
-// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.dd8: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%Int32, %AddAssignWith.facet.a01) [concrete]
-// CHECK:STDOUT:   %.136: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.dd8, %AddAssignWith.facet.a01 [concrete]
+// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.b61: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%Int32, %AddAssignWith.facet.8c3) [concrete]
+// CHECK:STDOUT:   %.9e0: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.b61, %AddAssignWith.facet.8c3 [concrete]
 // CHECK:STDOUT:   %complete_type.15a: <witness> = complete_type_witness %SubAssignWith.type.0e5 [concrete]
-// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type.5d9: type = fn_type @SubAssignWith.WithSelf.Op, @SubAssignWith.WithSelf(%Int32, %SubAssignWith.facet.c22) [concrete]
-// CHECK:STDOUT:   %.ccb: type = fn_type_with_self_type %SubAssignWith.WithSelf.Op.type.5d9, %SubAssignWith.facet.c22 [concrete]
+// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type.7d5: type = fn_type @SubAssignWith.WithSelf.Op, @SubAssignWith.WithSelf(%Int32, %SubAssignWith.facet.378) [concrete]
+// CHECK:STDOUT:   %.4b3: type = fn_type_with_self_type %SubAssignWith.WithSelf.Op.type.7d5, %SubAssignWith.facet.378 [concrete]
 // CHECK:STDOUT:   %complete_type.619: <witness> = complete_type_witness %MulAssignWith.type.7c1 [concrete]
-// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type.a67: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%Int32, %MulAssignWith.facet.cbf) [concrete]
-// CHECK:STDOUT:   %.730: type = fn_type_with_self_type %MulAssignWith.WithSelf.Op.type.a67, %MulAssignWith.facet.cbf [concrete]
+// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type.6c8: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%Int32, %MulAssignWith.facet.831) [concrete]
+// CHECK:STDOUT:   %.481: type = fn_type_with_self_type %MulAssignWith.WithSelf.Op.type.6c8, %MulAssignWith.facet.831 [concrete]
 // CHECK:STDOUT:   %complete_type.595: <witness> = complete_type_witness %DivAssignWith.type.957 [concrete]
-// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type.412: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%Int32, %DivAssignWith.facet.49e) [concrete]
-// CHECK:STDOUT:   %.638: type = fn_type_with_self_type %DivAssignWith.WithSelf.Op.type.412, %DivAssignWith.facet.49e [concrete]
+// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type.2e9: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%Int32, %DivAssignWith.facet.b50) [concrete]
+// CHECK:STDOUT:   %.902: type = fn_type_with_self_type %DivAssignWith.WithSelf.Op.type.2e9, %DivAssignWith.facet.b50 [concrete]
 // CHECK:STDOUT:   %complete_type.c02: <witness> = complete_type_witness %ModAssignWith.type.438 [concrete]
-// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type.59f: type = fn_type @ModAssignWith.WithSelf.Op, @ModAssignWith.WithSelf(%Int32, %ModAssignWith.facet.6b0) [concrete]
-// CHECK:STDOUT:   %.a2d: type = fn_type_with_self_type %ModAssignWith.WithSelf.Op.type.59f, %ModAssignWith.facet.6b0 [concrete]
-// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.ac3: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%Int32, %AddAssignWith.facet.6cc) [concrete]
-// CHECK:STDOUT:   %.3d9: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.ac3, %AddAssignWith.facet.6cc [concrete]
-// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type.73a: type = fn_type @SubAssignWith.WithSelf.Op, @SubAssignWith.WithSelf(%Int32, %SubAssignWith.facet.6a8) [concrete]
-// CHECK:STDOUT:   %.981: type = fn_type_with_self_type %SubAssignWith.WithSelf.Op.type.73a, %SubAssignWith.facet.6a8 [concrete]
-// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type.00d30: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%Int32, %MulAssignWith.facet.c67) [concrete]
-// CHECK:STDOUT:   %.b08e: type = fn_type_with_self_type %MulAssignWith.WithSelf.Op.type.00d30, %MulAssignWith.facet.c67 [concrete]
-// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type.64f: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%Int32, %DivAssignWith.facet.cc5) [concrete]
-// CHECK:STDOUT:   %.4364: type = fn_type_with_self_type %DivAssignWith.WithSelf.Op.type.64f, %DivAssignWith.facet.cc5 [concrete]
-// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type.d27: type = fn_type @ModAssignWith.WithSelf.Op, @ModAssignWith.WithSelf(%Int32, %ModAssignWith.facet.9f0) [concrete]
-// CHECK:STDOUT:   %.78c: type = fn_type_with_self_type %ModAssignWith.WithSelf.Op.type.d27, %ModAssignWith.facet.9f0 [concrete]
-// CHECK:STDOUT:   %Inc.WithSelf.Op.type.cb0: type = fn_type @Inc.WithSelf.Op, @Inc.WithSelf(%Inc.facet.f8e) [concrete]
-// CHECK:STDOUT:   %.07e: type = fn_type_with_self_type %Inc.WithSelf.Op.type.cb0, %Inc.facet.f8e [concrete]
-// CHECK:STDOUT:   %Dec.WithSelf.Op.type.568: type = fn_type @Dec.WithSelf.Op, @Dec.WithSelf(%Dec.facet.2d8) [concrete]
-// CHECK:STDOUT:   %.966: type = fn_type_with_self_type %Dec.WithSelf.Op.type.568, %Dec.facet.2d8 [concrete]
-// CHECK:STDOUT:   %Negate.facet.c0d: %Negate.type = facet_value %Int16, (%custom_witness.100) [concrete]
-// CHECK:STDOUT:   %Negate.WithSelf.Op.type.65c: type = fn_type @Negate.WithSelf.Op, @Negate.WithSelf(%Negate.facet.c0d) [concrete]
-// CHECK:STDOUT:   %.86b: type = fn_type_with_self_type %Negate.WithSelf.Op.type.65c, %Negate.facet.c0d [concrete]
-// CHECK:STDOUT:   %Negate.facet.bea: %Negate.type = facet_value %Int32, (%custom_witness.a85) [concrete]
-// CHECK:STDOUT:   %Negate.WithSelf.Op.type.cc1: type = fn_type @Negate.WithSelf.Op, @Negate.WithSelf(%Negate.facet.bea) [concrete]
-// CHECK:STDOUT:   %.634: type = fn_type_with_self_type %Negate.WithSelf.Op.type.cc1, %Negate.facet.bea [concrete]
+// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type.76e: type = fn_type @ModAssignWith.WithSelf.Op, @ModAssignWith.WithSelf(%Int32, %ModAssignWith.facet.100) [concrete]
+// CHECK:STDOUT:   %.54d: type = fn_type_with_self_type %ModAssignWith.WithSelf.Op.type.76e, %ModAssignWith.facet.100 [concrete]
+// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.585: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%Int32, %AddAssignWith.facet.263) [concrete]
+// CHECK:STDOUT:   %.385: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.585, %AddAssignWith.facet.263 [concrete]
+// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type.70b: type = fn_type @SubAssignWith.WithSelf.Op, @SubAssignWith.WithSelf(%Int32, %SubAssignWith.facet.d85) [concrete]
+// CHECK:STDOUT:   %.acb: type = fn_type_with_self_type %SubAssignWith.WithSelf.Op.type.70b, %SubAssignWith.facet.d85 [concrete]
+// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type.52b: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%Int32, %MulAssignWith.facet.7a8) [concrete]
+// CHECK:STDOUT:   %.765: type = fn_type_with_self_type %MulAssignWith.WithSelf.Op.type.52b, %MulAssignWith.facet.7a8 [concrete]
+// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type.c21: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%Int32, %DivAssignWith.facet.94e) [concrete]
+// CHECK:STDOUT:   %.4a8: type = fn_type_with_self_type %DivAssignWith.WithSelf.Op.type.c21, %DivAssignWith.facet.94e [concrete]
+// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type.702: type = fn_type @ModAssignWith.WithSelf.Op, @ModAssignWith.WithSelf(%Int32, %ModAssignWith.facet.8e8) [concrete]
+// CHECK:STDOUT:   %.ff6: type = fn_type_with_self_type %ModAssignWith.WithSelf.Op.type.702, %ModAssignWith.facet.8e8 [concrete]
+// CHECK:STDOUT:   %Inc.WithSelf.Op.type.b11: type = fn_type @Inc.WithSelf.Op, @Inc.WithSelf(%Inc.facet.741) [concrete]
+// CHECK:STDOUT:   %.7d4: type = fn_type_with_self_type %Inc.WithSelf.Op.type.b11, %Inc.facet.741 [concrete]
+// CHECK:STDOUT:   %Dec.WithSelf.Op.type.c96: type = fn_type @Dec.WithSelf.Op, @Dec.WithSelf(%Dec.facet.7c9) [concrete]
+// CHECK:STDOUT:   %.ac7: type = fn_type_with_self_type %Dec.WithSelf.Op.type.c96, %Dec.facet.7c9 [concrete]
+// CHECK:STDOUT:   %Negate.facet.208: %Negate.type = facet_value %Int16, (%custom_witness.499) [concrete]
+// CHECK:STDOUT:   %Negate.WithSelf.Op.type.3bc: type = fn_type @Negate.WithSelf.Op, @Negate.WithSelf(%Negate.facet.208) [concrete]
+// CHECK:STDOUT:   %.ce9: type = fn_type_with_self_type %Negate.WithSelf.Op.type.3bc, %Negate.facet.208 [concrete]
+// CHECK:STDOUT:   %Negate.facet.d74: %Negate.type = facet_value %Int32, (%custom_witness.eaa) [concrete]
+// CHECK:STDOUT:   %Negate.WithSelf.Op.type.916: type = fn_type @Negate.WithSelf.Op, @Negate.WithSelf(%Negate.facet.d74) [concrete]
+// CHECK:STDOUT:   %.f75: type = fn_type_with_self_type %Negate.WithSelf.Op.type.916, %Negate.facet.d74 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.3b7: @AddWith.WithSelf.%AddWith.assoc_type (%AddWith.assoc_type.1d5) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @AddWith.WithSelf.%assoc1 (constants.%assoc1.dd7)]
-// CHECK:STDOUT:   %Core.Result.9b1: type = import_ref Core//prelude/operators/arithmetic, Result, loaded [concrete = %Result.9a4]
-// CHECK:STDOUT:   %Core.Op.57e: @AddWith.WithSelf.%AddWith.WithSelf.Op.type (%AddWith.WithSelf.Op.type.38f) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @AddWith.WithSelf.%AddWith.WithSelf.Op (constants.%AddWith.WithSelf.Op.af1)]
-// CHECK:STDOUT:   %Result.9a4: type = assoc_const_decl @Result.1 [concrete] {}
-// CHECK:STDOUT:   %Core.import_ref.009: @SubWith.WithSelf.%SubWith.assoc_type (%SubWith.assoc_type.300) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @SubWith.WithSelf.%assoc1 (constants.%assoc1.cb0)]
-// CHECK:STDOUT:   %Core.Result.0f1: type = import_ref Core//prelude/operators/arithmetic, Result, loaded [concrete = %Result.7bd]
-// CHECK:STDOUT:   %Core.Op.5ca: @SubWith.WithSelf.%SubWith.WithSelf.Op.type (%SubWith.WithSelf.Op.type.be3) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @SubWith.WithSelf.%SubWith.WithSelf.Op (constants.%SubWith.WithSelf.Op.86c)]
-// CHECK:STDOUT:   %Result.7bd: type = assoc_const_decl @Result.2 [concrete] {}
-// CHECK:STDOUT:   %Core.import_ref.93b: @MulWith.WithSelf.%MulWith.assoc_type (%MulWith.assoc_type.c81) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @MulWith.WithSelf.%assoc1 (constants.%assoc1.10b)]
-// CHECK:STDOUT:   %Core.Result.7f5: type = import_ref Core//prelude/operators/arithmetic, Result, loaded [concrete = %Result.a64]
-// CHECK:STDOUT:   %Core.Op.0ef: @MulWith.WithSelf.%MulWith.WithSelf.Op.type (%MulWith.WithSelf.Op.type.860) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @MulWith.WithSelf.%MulWith.WithSelf.Op (constants.%MulWith.WithSelf.Op.290)]
-// CHECK:STDOUT:   %Result.a64: type = assoc_const_decl @Result.3 [concrete] {}
-// CHECK:STDOUT:   %Core.import_ref.482: @DivWith.WithSelf.%DivWith.assoc_type (%DivWith.assoc_type.e7d) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @DivWith.WithSelf.%assoc1 (constants.%assoc1.479)]
-// CHECK:STDOUT:   %Core.Result.23d: type = import_ref Core//prelude/operators/arithmetic, Result, loaded [concrete = %Result.cb0]
-// CHECK:STDOUT:   %Core.Op.484: @DivWith.WithSelf.%DivWith.WithSelf.Op.type (%DivWith.WithSelf.Op.type.981) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @DivWith.WithSelf.%DivWith.WithSelf.Op (constants.%DivWith.WithSelf.Op.63e)]
-// CHECK:STDOUT:   %Result.cb0: type = assoc_const_decl @Result.4 [concrete] {}
-// CHECK:STDOUT:   %Core.import_ref.b42: @ModWith.WithSelf.%ModWith.assoc_type (%ModWith.assoc_type.1f1) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @ModWith.WithSelf.%assoc1 (constants.%assoc1.771)]
-// CHECK:STDOUT:   %Core.Result.3a1: type = import_ref Core//prelude/operators/arithmetic, Result, loaded [concrete = %Result.803]
-// CHECK:STDOUT:   %Core.Op.9dd: @ModWith.WithSelf.%ModWith.WithSelf.Op.type (%ModWith.WithSelf.Op.type.429) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @ModWith.WithSelf.%ModWith.WithSelf.Op (constants.%ModWith.WithSelf.Op.47b)]
-// CHECK:STDOUT:   %Result.803: type = assoc_const_decl @Result.5 [concrete] {}
-// CHECK:STDOUT:   %Core.import_ref.d14d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14d), @T.as_type.as.DestroyImpl.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.d6a: @AddAssignWith.WithSelf.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.08473b.1) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @AddAssignWith.WithSelf.%assoc0 (constants.%assoc0.5b6090.1)]
-// CHECK:STDOUT:   %Core.Op.e0c: @AddAssignWith.WithSelf.%AddAssignWith.WithSelf.Op.type (%AddAssignWith.WithSelf.Op.type.4dd194.1) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @AddAssignWith.WithSelf.%AddAssignWith.WithSelf.Op (constants.%AddAssignWith.WithSelf.Op.def524.1)]
-// CHECK:STDOUT:   %Core.import_ref.8a9: @SubAssignWith.WithSelf.%SubAssignWith.assoc_type (%SubAssignWith.assoc_type.8211d1.1) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @SubAssignWith.WithSelf.%assoc0 (constants.%assoc0.5d764a.1)]
-// CHECK:STDOUT:   %Core.Op.91d: @SubAssignWith.WithSelf.%SubAssignWith.WithSelf.Op.type (%SubAssignWith.WithSelf.Op.type.eec4f7.1) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @SubAssignWith.WithSelf.%SubAssignWith.WithSelf.Op (constants.%SubAssignWith.WithSelf.Op.ad144f.1)]
-// CHECK:STDOUT:   %Core.import_ref.125: @MulAssignWith.WithSelf.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.5adc6f.1) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @MulAssignWith.WithSelf.%assoc0 (constants.%assoc0.4e8ca7.1)]
-// CHECK:STDOUT:   %Core.Op.c04: @MulAssignWith.WithSelf.%MulAssignWith.WithSelf.Op.type (%MulAssignWith.WithSelf.Op.type.3474b6.1) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @MulAssignWith.WithSelf.%MulAssignWith.WithSelf.Op (constants.%MulAssignWith.WithSelf.Op.25fb7b.1)]
-// CHECK:STDOUT:   %Core.import_ref.96e: @DivAssignWith.WithSelf.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.4e8a63.1) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @DivAssignWith.WithSelf.%assoc0 (constants.%assoc0.0f4e24.1)]
-// CHECK:STDOUT:   %Core.Op.ef8: @DivAssignWith.WithSelf.%DivAssignWith.WithSelf.Op.type (%DivAssignWith.WithSelf.Op.type.607a73.1) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @DivAssignWith.WithSelf.%DivAssignWith.WithSelf.Op (constants.%DivAssignWith.WithSelf.Op.a86636.1)]
-// CHECK:STDOUT:   %Core.import_ref.b96: @ModAssignWith.WithSelf.%ModAssignWith.assoc_type (%ModAssignWith.assoc_type.01d13e.1) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @ModAssignWith.WithSelf.%assoc0 (constants.%assoc0.c769e8.1)]
-// CHECK:STDOUT:   %Core.Op.165: @ModAssignWith.WithSelf.%ModAssignWith.WithSelf.Op.type (%ModAssignWith.WithSelf.Op.type.94c300.1) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @ModAssignWith.WithSelf.%ModAssignWith.WithSelf.Op (constants.%ModAssignWith.WithSelf.Op.68b15d.1)]
+// CHECK:STDOUT:   %Core.import_ref.b5a: @AddWith.WithSelf.%AddWith.assoc_type (%AddWith.assoc_type.1d5) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @AddWith.WithSelf.%assoc1 (constants.%assoc1.4a3)]
+// CHECK:STDOUT:   %Core.Result.7c1: type = import_ref Core//prelude/operators/arithmetic, Result, loaded [concrete = %Result.865]
+// CHECK:STDOUT:   %Core.Op.8e4: @AddWith.WithSelf.%AddWith.WithSelf.Op.type (%AddWith.WithSelf.Op.type.ecf) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @AddWith.WithSelf.%AddWith.WithSelf.Op (constants.%AddWith.WithSelf.Op.828)]
+// CHECK:STDOUT:   %Result.865: type = assoc_const_decl @Result.1 [concrete] {}
+// CHECK:STDOUT:   %Core.import_ref.61c: @SubWith.WithSelf.%SubWith.assoc_type (%SubWith.assoc_type.300) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @SubWith.WithSelf.%assoc1 (constants.%assoc1.a95)]
+// CHECK:STDOUT:   %Core.Result.a0a: type = import_ref Core//prelude/operators/arithmetic, Result, loaded [concrete = %Result.991]
+// CHECK:STDOUT:   %Core.Op.600: @SubWith.WithSelf.%SubWith.WithSelf.Op.type (%SubWith.WithSelf.Op.type.486) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @SubWith.WithSelf.%SubWith.WithSelf.Op (constants.%SubWith.WithSelf.Op.89c)]
+// CHECK:STDOUT:   %Result.991: type = assoc_const_decl @Result.2 [concrete] {}
+// CHECK:STDOUT:   %Core.import_ref.5d1: @MulWith.WithSelf.%MulWith.assoc_type (%MulWith.assoc_type.c81) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @MulWith.WithSelf.%assoc1 (constants.%assoc1.c72)]
+// CHECK:STDOUT:   %Core.Result.d1c: type = import_ref Core//prelude/operators/arithmetic, Result, loaded [concrete = %Result.c61]
+// CHECK:STDOUT:   %Core.Op.183: @MulWith.WithSelf.%MulWith.WithSelf.Op.type (%MulWith.WithSelf.Op.type.702) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @MulWith.WithSelf.%MulWith.WithSelf.Op (constants.%MulWith.WithSelf.Op.3bf)]
+// CHECK:STDOUT:   %Result.c61: type = assoc_const_decl @Result.3 [concrete] {}
+// CHECK:STDOUT:   %Core.import_ref.6a9: @DivWith.WithSelf.%DivWith.assoc_type (%DivWith.assoc_type.e7d) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @DivWith.WithSelf.%assoc1 (constants.%assoc1.47f)]
+// CHECK:STDOUT:   %Core.Result.2d0: type = import_ref Core//prelude/operators/arithmetic, Result, loaded [concrete = %Result.a57]
+// CHECK:STDOUT:   %Core.Op.908: @DivWith.WithSelf.%DivWith.WithSelf.Op.type (%DivWith.WithSelf.Op.type.cb0) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @DivWith.WithSelf.%DivWith.WithSelf.Op (constants.%DivWith.WithSelf.Op.f2f)]
+// CHECK:STDOUT:   %Result.a57: type = assoc_const_decl @Result.4 [concrete] {}
+// CHECK:STDOUT:   %Core.import_ref.1a6: @ModWith.WithSelf.%ModWith.assoc_type (%ModWith.assoc_type.1f1) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @ModWith.WithSelf.%assoc1 (constants.%assoc1.19d)]
+// CHECK:STDOUT:   %Core.Result.65b: type = import_ref Core//prelude/operators/arithmetic, Result, loaded [concrete = %Result.957]
+// CHECK:STDOUT:   %Core.Op.480: @ModWith.WithSelf.%ModWith.WithSelf.Op.type (%ModWith.WithSelf.Op.type.bec) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @ModWith.WithSelf.%ModWith.WithSelf.Op (constants.%ModWith.WithSelf.Op.5ff)]
+// CHECK:STDOUT:   %Result.957: type = assoc_const_decl @Result.5 [concrete] {}
+// CHECK:STDOUT:   %Core.import_ref.9f8: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.6f4) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dc5)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.9f8), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.1bb: @AddAssignWith.WithSelf.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.08473b.1) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @AddAssignWith.WithSelf.%assoc0 (constants.%assoc0.fc3b81.1)]
+// CHECK:STDOUT:   %Core.Op.1e0: @AddAssignWith.WithSelf.%AddAssignWith.WithSelf.Op.type (%AddAssignWith.WithSelf.Op.type.e499a3.1) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @AddAssignWith.WithSelf.%AddAssignWith.WithSelf.Op (constants.%AddAssignWith.WithSelf.Op.40a912.1)]
+// CHECK:STDOUT:   %Core.import_ref.6747: @SubAssignWith.WithSelf.%SubAssignWith.assoc_type (%SubAssignWith.assoc_type.8211d1.1) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @SubAssignWith.WithSelf.%assoc0 (constants.%assoc0.ca59bb.1)]
+// CHECK:STDOUT:   %Core.Op.396: @SubAssignWith.WithSelf.%SubAssignWith.WithSelf.Op.type (%SubAssignWith.WithSelf.Op.type.e64d0d.1) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @SubAssignWith.WithSelf.%SubAssignWith.WithSelf.Op (constants.%SubAssignWith.WithSelf.Op.fe50a1.1)]
+// CHECK:STDOUT:   %Core.import_ref.572: @MulAssignWith.WithSelf.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.5adc6f.1) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @MulAssignWith.WithSelf.%assoc0 (constants.%assoc0.614ed4.1)]
+// CHECK:STDOUT:   %Core.Op.d6e: @MulAssignWith.WithSelf.%MulAssignWith.WithSelf.Op.type (%MulAssignWith.WithSelf.Op.type.1fe4ce.1) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @MulAssignWith.WithSelf.%MulAssignWith.WithSelf.Op (constants.%MulAssignWith.WithSelf.Op.603f89.1)]
+// CHECK:STDOUT:   %Core.import_ref.b6d0: @DivAssignWith.WithSelf.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.4e8a63.1) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @DivAssignWith.WithSelf.%assoc0 (constants.%assoc0.4718cf.1)]
+// CHECK:STDOUT:   %Core.Op.9e7: @DivAssignWith.WithSelf.%DivAssignWith.WithSelf.Op.type (%DivAssignWith.WithSelf.Op.type.245b2f.1) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @DivAssignWith.WithSelf.%DivAssignWith.WithSelf.Op (constants.%DivAssignWith.WithSelf.Op.b32dc7.1)]
+// CHECK:STDOUT:   %Core.import_ref.560: @ModAssignWith.WithSelf.%ModAssignWith.assoc_type (%ModAssignWith.assoc_type.01d13e.1) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @ModAssignWith.WithSelf.%assoc0 (constants.%assoc0.25bf46.1)]
+// CHECK:STDOUT:   %Core.Op.9a3: @ModAssignWith.WithSelf.%ModAssignWith.WithSelf.Op.type (%ModAssignWith.WithSelf.Op.type.46a0e7.1) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @ModAssignWith.WithSelf.%ModAssignWith.WithSelf.Op (constants.%ModAssignWith.WithSelf.Op.494726.1)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @AddWith.loc124(%Result.loc121_9.2: %Destroy.type, %U.loc122_4.2: %Destroy.type, %T.loc123_4.2: @AddWith.loc124.%facet_type.loc123_37 (%facet_type.c35)) {
@@ -1542,13 +1542,13 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %require_complete.loc126: <witness> = require_complete_type %AddWith.type.loc123_35.1 [symbolic = %require_complete.loc126 (constants.%require_complete.784)]
-// CHECK:STDOUT:   %assoc1: @AddWith.loc124.%AddWith.assoc_type (%AddWith.assoc_type.f35) = assoc_entity element1, imports.%Core.Op.57e [symbolic = %assoc1 (constants.%assoc1.d49)]
+// CHECK:STDOUT:   %assoc1: @AddWith.loc124.%AddWith.assoc_type (%AddWith.assoc_type.f35) = assoc_entity element1, imports.%Core.Op.8e4 [symbolic = %assoc1 (constants.%assoc1.896)]
 // CHECK:STDOUT:   %AddWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc123_4.1, @AddWith.1, @AddWith.1(%U.as_type.loc123_35.1) [symbolic = %AddWith.lookup_impl_witness (constants.%AddWith.lookup_impl_witness.d0d)]
 // CHECK:STDOUT:   %AddWith.facet: @AddWith.loc124.%AddWith.type.loc123_35.1 (%AddWith.type.072) = facet_value %T.as_type.loc124_29.1, (%AddWith.lookup_impl_witness) [symbolic = %AddWith.facet (constants.%AddWith.facet.ec6)]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%U.as_type.loc123_35.1, %AddWith.facet) [symbolic = %AddWith.WithSelf.Op.type (constants.%AddWith.WithSelf.Op.type.11a)]
-// CHECK:STDOUT:   %.loc126_5.6: type = fn_type_with_self_type %AddWith.WithSelf.Op.type, %AddWith.facet [symbolic = %.loc126_5.6 (constants.%.f7b)]
-// CHECK:STDOUT:   %impl.elem1.loc126_5.2: @AddWith.loc124.%.loc126_5.6 (%.f7b) = impl_witness_access %AddWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc126_5.2 (constants.%impl.elem1.207)]
-// CHECK:STDOUT:   %specific_impl_fn.loc126_5.2: <specific function> = specific_impl_function %impl.elem1.loc126_5.2, @AddWith.WithSelf.Op(%U.as_type.loc123_35.1, %AddWith.facet) [symbolic = %specific_impl_fn.loc126_5.2 (constants.%specific_impl_fn.1a8)]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%U.as_type.loc123_35.1, %AddWith.facet) [symbolic = %AddWith.WithSelf.Op.type (constants.%AddWith.WithSelf.Op.type.2a2)]
+// CHECK:STDOUT:   %.loc126_5.6: type = fn_type_with_self_type %AddWith.WithSelf.Op.type, %AddWith.facet [symbolic = %.loc126_5.6 (constants.%.b88)]
+// CHECK:STDOUT:   %impl.elem1.loc126_5.2: @AddWith.loc124.%.loc126_5.6 (%.b88) = impl_witness_access %AddWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc126_5.2 (constants.%impl.elem1.6c9)]
+// CHECK:STDOUT:   %specific_impl_fn.loc126_5.2: <specific function> = specific_impl_function %impl.elem1.loc126_5.2, @AddWith.WithSelf.Op(%U.as_type.loc123_35.1, %AddWith.facet) [symbolic = %specific_impl_fn.loc126_5.2 (constants.%specific_impl_fn.8cc)]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%result.param: @AddWith.loc124.%Result.as_type.loc123_53.1 (%Result.as_type), %x.param: @AddWith.loc124.%T.as_type.loc124_29.1 (%T.as_type.04a), %y.param: @AddWith.loc124.%U.as_type.loc123_35.1 (%U.as_type.ad5)) {
@@ -1556,11 +1556,11 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:     %x.ref: @AddWith.loc124.%T.as_type.loc124_29.1 (%T.as_type.04a) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref: @AddWith.loc124.%U.as_type.loc123_35.1 (%U.as_type.ad5) = name_ref y, %y
 // CHECK:STDOUT:     %AddWith.type.loc126: type = facet_type <@AddWith.1, @AddWith.1(constants.%U.as_type.ad5)> [symbolic = %AddWith.type.loc123_35.1 (constants.%AddWith.type.072)]
-// CHECK:STDOUT:     %.loc126_5.1: @AddWith.loc124.%AddWith.assoc_type (%AddWith.assoc_type.f35) = specific_constant imports.%Core.import_ref.3b7, @AddWith.WithSelf(constants.%U.as_type.ad5, constants.%Self.2b6) [symbolic = %assoc1 (constants.%assoc1.d49)]
-// CHECK:STDOUT:     %Op.ref: @AddWith.loc124.%AddWith.assoc_type (%AddWith.assoc_type.f35) = name_ref Op, %.loc126_5.1 [symbolic = %assoc1 (constants.%assoc1.d49)]
-// CHECK:STDOUT:     %impl.elem1.loc126_5.1: @AddWith.loc124.%.loc126_5.6 (%.f7b) = impl_witness_access constants.%AddWith.lookup_impl_witness.d0d, element1 [symbolic = %impl.elem1.loc126_5.2 (constants.%impl.elem1.207)]
+// CHECK:STDOUT:     %.loc126_5.1: @AddWith.loc124.%AddWith.assoc_type (%AddWith.assoc_type.f35) = specific_constant imports.%Core.import_ref.b5a, @AddWith.WithSelf(constants.%U.as_type.ad5, constants.%Self.2b6) [symbolic = %assoc1 (constants.%assoc1.896)]
+// CHECK:STDOUT:     %Op.ref: @AddWith.loc124.%AddWith.assoc_type (%AddWith.assoc_type.f35) = name_ref Op, %.loc126_5.1 [symbolic = %assoc1 (constants.%assoc1.896)]
+// CHECK:STDOUT:     %impl.elem1.loc126_5.1: @AddWith.loc124.%.loc126_5.6 (%.b88) = impl_witness_access constants.%AddWith.lookup_impl_witness.d0d, element1 [symbolic = %impl.elem1.loc126_5.2 (constants.%impl.elem1.6c9)]
 // CHECK:STDOUT:     %bound_method.loc126_5.1: <bound method> = bound_method %x.ref, %impl.elem1.loc126_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc126_5.1: <specific function> = specific_impl_function %impl.elem1.loc126_5.1, @AddWith.WithSelf.Op(constants.%U.as_type.ad5, constants.%AddWith.facet.ec6) [symbolic = %specific_impl_fn.loc126_5.2 (constants.%specific_impl_fn.1a8)]
+// CHECK:STDOUT:     %specific_impl_fn.loc126_5.1: <specific function> = specific_impl_function %impl.elem1.loc126_5.1, @AddWith.WithSelf.Op(constants.%U.as_type.ad5, constants.%AddWith.facet.ec6) [symbolic = %specific_impl_fn.loc126_5.2 (constants.%specific_impl_fn.8cc)]
 // CHECK:STDOUT:     %bound_method.loc126_5.2: <bound method> = bound_method %x.ref, %specific_impl_fn.loc126_5.1
 // CHECK:STDOUT:     %.loc126_5.2: ref @AddWith.loc124.%Result.as_type.loc123_53.1 (%Result.as_type) = temporary_storage
 // CHECK:STDOUT:     %AddWith.WithSelf.Op.call: init @AddWith.loc124.%Result.as_type.loc123_53.1 (%Result.as_type) to %.loc126_5.2 = call %bound_method.loc126_5.2(%x.ref, %y.ref)
@@ -1579,13 +1579,13 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %require_complete.loc137: <witness> = require_complete_type %SubWith.type.loc134_35.1 [symbolic = %require_complete.loc137 (constants.%require_complete.25a)]
-// CHECK:STDOUT:   %assoc1: @SubWith.loc135.%SubWith.assoc_type (%SubWith.assoc_type.6ea) = assoc_entity element1, imports.%Core.Op.5ca [symbolic = %assoc1 (constants.%assoc1.690)]
+// CHECK:STDOUT:   %assoc1: @SubWith.loc135.%SubWith.assoc_type (%SubWith.assoc_type.6ea) = assoc_entity element1, imports.%Core.Op.600 [symbolic = %assoc1 (constants.%assoc1.6b5)]
 // CHECK:STDOUT:   %SubWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc134_4.1, @SubWith.1, @SubWith.1(%U.as_type.loc134_35.1) [symbolic = %SubWith.lookup_impl_witness (constants.%SubWith.lookup_impl_witness.059)]
 // CHECK:STDOUT:   %SubWith.facet: @SubWith.loc135.%SubWith.type.loc134_35.1 (%SubWith.type.f8d5) = facet_value %T.as_type.loc135_29.1, (%SubWith.lookup_impl_witness) [symbolic = %SubWith.facet (constants.%SubWith.facet.3dd)]
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%U.as_type.loc134_35.1, %SubWith.facet) [symbolic = %SubWith.WithSelf.Op.type (constants.%SubWith.WithSelf.Op.type.1d9)]
-// CHECK:STDOUT:   %.loc137_5.6: type = fn_type_with_self_type %SubWith.WithSelf.Op.type, %SubWith.facet [symbolic = %.loc137_5.6 (constants.%.c46)]
-// CHECK:STDOUT:   %impl.elem1.loc137_5.2: @SubWith.loc135.%.loc137_5.6 (%.c46) = impl_witness_access %SubWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc137_5.2 (constants.%impl.elem1.228)]
-// CHECK:STDOUT:   %specific_impl_fn.loc137_5.2: <specific function> = specific_impl_function %impl.elem1.loc137_5.2, @SubWith.WithSelf.Op(%U.as_type.loc134_35.1, %SubWith.facet) [symbolic = %specific_impl_fn.loc137_5.2 (constants.%specific_impl_fn.0c0)]
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type: type = fn_type @SubWith.WithSelf.Op, @SubWith.WithSelf(%U.as_type.loc134_35.1, %SubWith.facet) [symbolic = %SubWith.WithSelf.Op.type (constants.%SubWith.WithSelf.Op.type.a41)]
+// CHECK:STDOUT:   %.loc137_5.6: type = fn_type_with_self_type %SubWith.WithSelf.Op.type, %SubWith.facet [symbolic = %.loc137_5.6 (constants.%.d00)]
+// CHECK:STDOUT:   %impl.elem1.loc137_5.2: @SubWith.loc135.%.loc137_5.6 (%.d00) = impl_witness_access %SubWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc137_5.2 (constants.%impl.elem1.29d)]
+// CHECK:STDOUT:   %specific_impl_fn.loc137_5.2: <specific function> = specific_impl_function %impl.elem1.loc137_5.2, @SubWith.WithSelf.Op(%U.as_type.loc134_35.1, %SubWith.facet) [symbolic = %specific_impl_fn.loc137_5.2 (constants.%specific_impl_fn.4dc)]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%result.param: @SubWith.loc135.%Result.as_type.loc134_53.1 (%Result.as_type), %x.param: @SubWith.loc135.%T.as_type.loc135_29.1 (%T.as_type.10f), %y.param: @SubWith.loc135.%U.as_type.loc134_35.1 (%U.as_type.ad5)) {
@@ -1593,11 +1593,11 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:     %x.ref: @SubWith.loc135.%T.as_type.loc135_29.1 (%T.as_type.10f) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref: @SubWith.loc135.%U.as_type.loc134_35.1 (%U.as_type.ad5) = name_ref y, %y
 // CHECK:STDOUT:     %SubWith.type.loc137: type = facet_type <@SubWith.1, @SubWith.1(constants.%U.as_type.ad5)> [symbolic = %SubWith.type.loc134_35.1 (constants.%SubWith.type.f8d5)]
-// CHECK:STDOUT:     %.loc137_5.1: @SubWith.loc135.%SubWith.assoc_type (%SubWith.assoc_type.6ea) = specific_constant imports.%Core.import_ref.009, @SubWith.WithSelf(constants.%U.as_type.ad5, constants.%Self.7d3) [symbolic = %assoc1 (constants.%assoc1.690)]
-// CHECK:STDOUT:     %Op.ref: @SubWith.loc135.%SubWith.assoc_type (%SubWith.assoc_type.6ea) = name_ref Op, %.loc137_5.1 [symbolic = %assoc1 (constants.%assoc1.690)]
-// CHECK:STDOUT:     %impl.elem1.loc137_5.1: @SubWith.loc135.%.loc137_5.6 (%.c46) = impl_witness_access constants.%SubWith.lookup_impl_witness.059, element1 [symbolic = %impl.elem1.loc137_5.2 (constants.%impl.elem1.228)]
+// CHECK:STDOUT:     %.loc137_5.1: @SubWith.loc135.%SubWith.assoc_type (%SubWith.assoc_type.6ea) = specific_constant imports.%Core.import_ref.61c, @SubWith.WithSelf(constants.%U.as_type.ad5, constants.%Self.7d3) [symbolic = %assoc1 (constants.%assoc1.6b5)]
+// CHECK:STDOUT:     %Op.ref: @SubWith.loc135.%SubWith.assoc_type (%SubWith.assoc_type.6ea) = name_ref Op, %.loc137_5.1 [symbolic = %assoc1 (constants.%assoc1.6b5)]
+// CHECK:STDOUT:     %impl.elem1.loc137_5.1: @SubWith.loc135.%.loc137_5.6 (%.d00) = impl_witness_access constants.%SubWith.lookup_impl_witness.059, element1 [symbolic = %impl.elem1.loc137_5.2 (constants.%impl.elem1.29d)]
 // CHECK:STDOUT:     %bound_method.loc137_5.1: <bound method> = bound_method %x.ref, %impl.elem1.loc137_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc137_5.1: <specific function> = specific_impl_function %impl.elem1.loc137_5.1, @SubWith.WithSelf.Op(constants.%U.as_type.ad5, constants.%SubWith.facet.3dd) [symbolic = %specific_impl_fn.loc137_5.2 (constants.%specific_impl_fn.0c0)]
+// CHECK:STDOUT:     %specific_impl_fn.loc137_5.1: <specific function> = specific_impl_function %impl.elem1.loc137_5.1, @SubWith.WithSelf.Op(constants.%U.as_type.ad5, constants.%SubWith.facet.3dd) [symbolic = %specific_impl_fn.loc137_5.2 (constants.%specific_impl_fn.4dc)]
 // CHECK:STDOUT:     %bound_method.loc137_5.2: <bound method> = bound_method %x.ref, %specific_impl_fn.loc137_5.1
 // CHECK:STDOUT:     %.loc137_5.2: ref @SubWith.loc135.%Result.as_type.loc134_53.1 (%Result.as_type) = temporary_storage
 // CHECK:STDOUT:     %SubWith.WithSelf.Op.call: init @SubWith.loc135.%Result.as_type.loc134_53.1 (%Result.as_type) to %.loc137_5.2 = call %bound_method.loc137_5.2(%x.ref, %y.ref)
@@ -1616,13 +1616,13 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %require_complete.loc148: <witness> = require_complete_type %MulWith.type.loc145_35.1 [symbolic = %require_complete.loc148 (constants.%require_complete.e34)]
-// CHECK:STDOUT:   %assoc1: @MulWith.loc146.%MulWith.assoc_type (%MulWith.assoc_type.900) = assoc_entity element1, imports.%Core.Op.0ef [symbolic = %assoc1 (constants.%assoc1.257)]
+// CHECK:STDOUT:   %assoc1: @MulWith.loc146.%MulWith.assoc_type (%MulWith.assoc_type.900) = assoc_entity element1, imports.%Core.Op.183 [symbolic = %assoc1 (constants.%assoc1.724)]
 // CHECK:STDOUT:   %MulWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc145_4.1, @MulWith.1, @MulWith.1(%U.as_type.loc145_35.1) [symbolic = %MulWith.lookup_impl_witness (constants.%MulWith.lookup_impl_witness.c72)]
 // CHECK:STDOUT:   %MulWith.facet: @MulWith.loc146.%MulWith.type.loc145_35.1 (%MulWith.type.8a2) = facet_value %T.as_type.loc146_29.1, (%MulWith.lookup_impl_witness) [symbolic = %MulWith.facet (constants.%MulWith.facet.25a)]
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%U.as_type.loc145_35.1, %MulWith.facet) [symbolic = %MulWith.WithSelf.Op.type (constants.%MulWith.WithSelf.Op.type.bbd)]
-// CHECK:STDOUT:   %.loc148_5.6: type = fn_type_with_self_type %MulWith.WithSelf.Op.type, %MulWith.facet [symbolic = %.loc148_5.6 (constants.%.625)]
-// CHECK:STDOUT:   %impl.elem1.loc148_5.2: @MulWith.loc146.%.loc148_5.6 (%.625) = impl_witness_access %MulWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc148_5.2 (constants.%impl.elem1.c2c)]
-// CHECK:STDOUT:   %specific_impl_fn.loc148_5.2: <specific function> = specific_impl_function %impl.elem1.loc148_5.2, @MulWith.WithSelf.Op(%U.as_type.loc145_35.1, %MulWith.facet) [symbolic = %specific_impl_fn.loc148_5.2 (constants.%specific_impl_fn.ab3)]
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%U.as_type.loc145_35.1, %MulWith.facet) [symbolic = %MulWith.WithSelf.Op.type (constants.%MulWith.WithSelf.Op.type.208)]
+// CHECK:STDOUT:   %.loc148_5.6: type = fn_type_with_self_type %MulWith.WithSelf.Op.type, %MulWith.facet [symbolic = %.loc148_5.6 (constants.%.b62)]
+// CHECK:STDOUT:   %impl.elem1.loc148_5.2: @MulWith.loc146.%.loc148_5.6 (%.b62) = impl_witness_access %MulWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc148_5.2 (constants.%impl.elem1.0fe)]
+// CHECK:STDOUT:   %specific_impl_fn.loc148_5.2: <specific function> = specific_impl_function %impl.elem1.loc148_5.2, @MulWith.WithSelf.Op(%U.as_type.loc145_35.1, %MulWith.facet) [symbolic = %specific_impl_fn.loc148_5.2 (constants.%specific_impl_fn.030)]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%result.param: @MulWith.loc146.%Result.as_type.loc145_53.1 (%Result.as_type), %x.param: @MulWith.loc146.%T.as_type.loc146_29.1 (%T.as_type.aab), %y.param: @MulWith.loc146.%U.as_type.loc145_35.1 (%U.as_type.ad5)) {
@@ -1630,11 +1630,11 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:     %x.ref: @MulWith.loc146.%T.as_type.loc146_29.1 (%T.as_type.aab) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref: @MulWith.loc146.%U.as_type.loc145_35.1 (%U.as_type.ad5) = name_ref y, %y
 // CHECK:STDOUT:     %MulWith.type.loc148: type = facet_type <@MulWith.1, @MulWith.1(constants.%U.as_type.ad5)> [symbolic = %MulWith.type.loc145_35.1 (constants.%MulWith.type.8a2)]
-// CHECK:STDOUT:     %.loc148_5.1: @MulWith.loc146.%MulWith.assoc_type (%MulWith.assoc_type.900) = specific_constant imports.%Core.import_ref.93b, @MulWith.WithSelf(constants.%U.as_type.ad5, constants.%Self.023) [symbolic = %assoc1 (constants.%assoc1.257)]
-// CHECK:STDOUT:     %Op.ref: @MulWith.loc146.%MulWith.assoc_type (%MulWith.assoc_type.900) = name_ref Op, %.loc148_5.1 [symbolic = %assoc1 (constants.%assoc1.257)]
-// CHECK:STDOUT:     %impl.elem1.loc148_5.1: @MulWith.loc146.%.loc148_5.6 (%.625) = impl_witness_access constants.%MulWith.lookup_impl_witness.c72, element1 [symbolic = %impl.elem1.loc148_5.2 (constants.%impl.elem1.c2c)]
+// CHECK:STDOUT:     %.loc148_5.1: @MulWith.loc146.%MulWith.assoc_type (%MulWith.assoc_type.900) = specific_constant imports.%Core.import_ref.5d1, @MulWith.WithSelf(constants.%U.as_type.ad5, constants.%Self.023) [symbolic = %assoc1 (constants.%assoc1.724)]
+// CHECK:STDOUT:     %Op.ref: @MulWith.loc146.%MulWith.assoc_type (%MulWith.assoc_type.900) = name_ref Op, %.loc148_5.1 [symbolic = %assoc1 (constants.%assoc1.724)]
+// CHECK:STDOUT:     %impl.elem1.loc148_5.1: @MulWith.loc146.%.loc148_5.6 (%.b62) = impl_witness_access constants.%MulWith.lookup_impl_witness.c72, element1 [symbolic = %impl.elem1.loc148_5.2 (constants.%impl.elem1.0fe)]
 // CHECK:STDOUT:     %bound_method.loc148_5.1: <bound method> = bound_method %x.ref, %impl.elem1.loc148_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc148_5.1: <specific function> = specific_impl_function %impl.elem1.loc148_5.1, @MulWith.WithSelf.Op(constants.%U.as_type.ad5, constants.%MulWith.facet.25a) [symbolic = %specific_impl_fn.loc148_5.2 (constants.%specific_impl_fn.ab3)]
+// CHECK:STDOUT:     %specific_impl_fn.loc148_5.1: <specific function> = specific_impl_function %impl.elem1.loc148_5.1, @MulWith.WithSelf.Op(constants.%U.as_type.ad5, constants.%MulWith.facet.25a) [symbolic = %specific_impl_fn.loc148_5.2 (constants.%specific_impl_fn.030)]
 // CHECK:STDOUT:     %bound_method.loc148_5.2: <bound method> = bound_method %x.ref, %specific_impl_fn.loc148_5.1
 // CHECK:STDOUT:     %.loc148_5.2: ref @MulWith.loc146.%Result.as_type.loc145_53.1 (%Result.as_type) = temporary_storage
 // CHECK:STDOUT:     %MulWith.WithSelf.Op.call: init @MulWith.loc146.%Result.as_type.loc145_53.1 (%Result.as_type) to %.loc148_5.2 = call %bound_method.loc148_5.2(%x.ref, %y.ref)
@@ -1653,13 +1653,13 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %require_complete.loc159: <witness> = require_complete_type %DivWith.type.loc156_35.1 [symbolic = %require_complete.loc159 (constants.%require_complete.8da)]
-// CHECK:STDOUT:   %assoc1: @DivWith.loc157.%DivWith.assoc_type (%DivWith.assoc_type.444) = assoc_entity element1, imports.%Core.Op.484 [symbolic = %assoc1 (constants.%assoc1.541)]
+// CHECK:STDOUT:   %assoc1: @DivWith.loc157.%DivWith.assoc_type (%DivWith.assoc_type.444) = assoc_entity element1, imports.%Core.Op.908 [symbolic = %assoc1 (constants.%assoc1.4d5)]
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc156_4.1, @DivWith.1, @DivWith.1(%U.as_type.loc156_35.1) [symbolic = %DivWith.lookup_impl_witness (constants.%DivWith.lookup_impl_witness.05d)]
 // CHECK:STDOUT:   %DivWith.facet: @DivWith.loc157.%DivWith.type.loc156_35.1 (%DivWith.type.73b) = facet_value %T.as_type.loc157_29.1, (%DivWith.lookup_impl_witness) [symbolic = %DivWith.facet (constants.%DivWith.facet.9bf)]
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%U.as_type.loc156_35.1, %DivWith.facet) [symbolic = %DivWith.WithSelf.Op.type (constants.%DivWith.WithSelf.Op.type.2c9)]
-// CHECK:STDOUT:   %.loc159_5.6: type = fn_type_with_self_type %DivWith.WithSelf.Op.type, %DivWith.facet [symbolic = %.loc159_5.6 (constants.%.f62)]
-// CHECK:STDOUT:   %impl.elem1.loc159_5.2: @DivWith.loc157.%.loc159_5.6 (%.f62) = impl_witness_access %DivWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc159_5.2 (constants.%impl.elem1.347)]
-// CHECK:STDOUT:   %specific_impl_fn.loc159_5.2: <specific function> = specific_impl_function %impl.elem1.loc159_5.2, @DivWith.WithSelf.Op(%U.as_type.loc156_35.1, %DivWith.facet) [symbolic = %specific_impl_fn.loc159_5.2 (constants.%specific_impl_fn.65c)]
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%U.as_type.loc156_35.1, %DivWith.facet) [symbolic = %DivWith.WithSelf.Op.type (constants.%DivWith.WithSelf.Op.type.eb3)]
+// CHECK:STDOUT:   %.loc159_5.6: type = fn_type_with_self_type %DivWith.WithSelf.Op.type, %DivWith.facet [symbolic = %.loc159_5.6 (constants.%.134)]
+// CHECK:STDOUT:   %impl.elem1.loc159_5.2: @DivWith.loc157.%.loc159_5.6 (%.134) = impl_witness_access %DivWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc159_5.2 (constants.%impl.elem1.107)]
+// CHECK:STDOUT:   %specific_impl_fn.loc159_5.2: <specific function> = specific_impl_function %impl.elem1.loc159_5.2, @DivWith.WithSelf.Op(%U.as_type.loc156_35.1, %DivWith.facet) [symbolic = %specific_impl_fn.loc159_5.2 (constants.%specific_impl_fn.df1)]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%result.param: @DivWith.loc157.%Result.as_type.loc156_53.1 (%Result.as_type), %x.param: @DivWith.loc157.%T.as_type.loc157_29.1 (%T.as_type.996), %y.param: @DivWith.loc157.%U.as_type.loc156_35.1 (%U.as_type.ad5)) {
@@ -1667,11 +1667,11 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:     %x.ref: @DivWith.loc157.%T.as_type.loc157_29.1 (%T.as_type.996) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref: @DivWith.loc157.%U.as_type.loc156_35.1 (%U.as_type.ad5) = name_ref y, %y
 // CHECK:STDOUT:     %DivWith.type.loc159: type = facet_type <@DivWith.1, @DivWith.1(constants.%U.as_type.ad5)> [symbolic = %DivWith.type.loc156_35.1 (constants.%DivWith.type.73b)]
-// CHECK:STDOUT:     %.loc159_5.1: @DivWith.loc157.%DivWith.assoc_type (%DivWith.assoc_type.444) = specific_constant imports.%Core.import_ref.482, @DivWith.WithSelf(constants.%U.as_type.ad5, constants.%Self.322) [symbolic = %assoc1 (constants.%assoc1.541)]
-// CHECK:STDOUT:     %Op.ref: @DivWith.loc157.%DivWith.assoc_type (%DivWith.assoc_type.444) = name_ref Op, %.loc159_5.1 [symbolic = %assoc1 (constants.%assoc1.541)]
-// CHECK:STDOUT:     %impl.elem1.loc159_5.1: @DivWith.loc157.%.loc159_5.6 (%.f62) = impl_witness_access constants.%DivWith.lookup_impl_witness.05d, element1 [symbolic = %impl.elem1.loc159_5.2 (constants.%impl.elem1.347)]
+// CHECK:STDOUT:     %.loc159_5.1: @DivWith.loc157.%DivWith.assoc_type (%DivWith.assoc_type.444) = specific_constant imports.%Core.import_ref.6a9, @DivWith.WithSelf(constants.%U.as_type.ad5, constants.%Self.322) [symbolic = %assoc1 (constants.%assoc1.4d5)]
+// CHECK:STDOUT:     %Op.ref: @DivWith.loc157.%DivWith.assoc_type (%DivWith.assoc_type.444) = name_ref Op, %.loc159_5.1 [symbolic = %assoc1 (constants.%assoc1.4d5)]
+// CHECK:STDOUT:     %impl.elem1.loc159_5.1: @DivWith.loc157.%.loc159_5.6 (%.134) = impl_witness_access constants.%DivWith.lookup_impl_witness.05d, element1 [symbolic = %impl.elem1.loc159_5.2 (constants.%impl.elem1.107)]
 // CHECK:STDOUT:     %bound_method.loc159_5.1: <bound method> = bound_method %x.ref, %impl.elem1.loc159_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc159_5.1: <specific function> = specific_impl_function %impl.elem1.loc159_5.1, @DivWith.WithSelf.Op(constants.%U.as_type.ad5, constants.%DivWith.facet.9bf) [symbolic = %specific_impl_fn.loc159_5.2 (constants.%specific_impl_fn.65c)]
+// CHECK:STDOUT:     %specific_impl_fn.loc159_5.1: <specific function> = specific_impl_function %impl.elem1.loc159_5.1, @DivWith.WithSelf.Op(constants.%U.as_type.ad5, constants.%DivWith.facet.9bf) [symbolic = %specific_impl_fn.loc159_5.2 (constants.%specific_impl_fn.df1)]
 // CHECK:STDOUT:     %bound_method.loc159_5.2: <bound method> = bound_method %x.ref, %specific_impl_fn.loc159_5.1
 // CHECK:STDOUT:     %.loc159_5.2: ref @DivWith.loc157.%Result.as_type.loc156_53.1 (%Result.as_type) = temporary_storage
 // CHECK:STDOUT:     %DivWith.WithSelf.Op.call: init @DivWith.loc157.%Result.as_type.loc156_53.1 (%Result.as_type) to %.loc159_5.2 = call %bound_method.loc159_5.2(%x.ref, %y.ref)
@@ -1690,13 +1690,13 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %require_complete.loc170: <witness> = require_complete_type %ModWith.type.loc167_35.1 [symbolic = %require_complete.loc170 (constants.%require_complete.d74)]
-// CHECK:STDOUT:   %assoc1: @ModWith.loc168.%ModWith.assoc_type (%ModWith.assoc_type.1bf) = assoc_entity element1, imports.%Core.Op.9dd [symbolic = %assoc1 (constants.%assoc1.157)]
+// CHECK:STDOUT:   %assoc1: @ModWith.loc168.%ModWith.assoc_type (%ModWith.assoc_type.1bf) = assoc_entity element1, imports.%Core.Op.480 [symbolic = %assoc1 (constants.%assoc1.787)]
 // CHECK:STDOUT:   %ModWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc167_4.1, @ModWith.1, @ModWith.1(%U.as_type.loc167_35.1) [symbolic = %ModWith.lookup_impl_witness (constants.%ModWith.lookup_impl_witness.921)]
 // CHECK:STDOUT:   %ModWith.facet: @ModWith.loc168.%ModWith.type.loc167_35.1 (%ModWith.type.9b2) = facet_value %T.as_type.loc168_29.1, (%ModWith.lookup_impl_witness) [symbolic = %ModWith.facet (constants.%ModWith.facet.183)]
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%U.as_type.loc167_35.1, %ModWith.facet) [symbolic = %ModWith.WithSelf.Op.type (constants.%ModWith.WithSelf.Op.type.028)]
-// CHECK:STDOUT:   %.loc170_5.6: type = fn_type_with_self_type %ModWith.WithSelf.Op.type, %ModWith.facet [symbolic = %.loc170_5.6 (constants.%.ec9)]
-// CHECK:STDOUT:   %impl.elem1.loc170_5.2: @ModWith.loc168.%.loc170_5.6 (%.ec9) = impl_witness_access %ModWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc170_5.2 (constants.%impl.elem1.8db)]
-// CHECK:STDOUT:   %specific_impl_fn.loc170_5.2: <specific function> = specific_impl_function %impl.elem1.loc170_5.2, @ModWith.WithSelf.Op(%U.as_type.loc167_35.1, %ModWith.facet) [symbolic = %specific_impl_fn.loc170_5.2 (constants.%specific_impl_fn.2e0)]
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type: type = fn_type @ModWith.WithSelf.Op, @ModWith.WithSelf(%U.as_type.loc167_35.1, %ModWith.facet) [symbolic = %ModWith.WithSelf.Op.type (constants.%ModWith.WithSelf.Op.type.c4a)]
+// CHECK:STDOUT:   %.loc170_5.6: type = fn_type_with_self_type %ModWith.WithSelf.Op.type, %ModWith.facet [symbolic = %.loc170_5.6 (constants.%.5fa)]
+// CHECK:STDOUT:   %impl.elem1.loc170_5.2: @ModWith.loc168.%.loc170_5.6 (%.5fa) = impl_witness_access %ModWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc170_5.2 (constants.%impl.elem1.b34)]
+// CHECK:STDOUT:   %specific_impl_fn.loc170_5.2: <specific function> = specific_impl_function %impl.elem1.loc170_5.2, @ModWith.WithSelf.Op(%U.as_type.loc167_35.1, %ModWith.facet) [symbolic = %specific_impl_fn.loc170_5.2 (constants.%specific_impl_fn.2c0)]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%result.param: @ModWith.loc168.%Result.as_type.loc167_53.1 (%Result.as_type), %x.param: @ModWith.loc168.%T.as_type.loc168_29.1 (%T.as_type.3ae), %y.param: @ModWith.loc168.%U.as_type.loc167_35.1 (%U.as_type.ad5)) {
@@ -1704,11 +1704,11 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:     %x.ref: @ModWith.loc168.%T.as_type.loc168_29.1 (%T.as_type.3ae) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref: @ModWith.loc168.%U.as_type.loc167_35.1 (%U.as_type.ad5) = name_ref y, %y
 // CHECK:STDOUT:     %ModWith.type.loc170: type = facet_type <@ModWith.1, @ModWith.1(constants.%U.as_type.ad5)> [symbolic = %ModWith.type.loc167_35.1 (constants.%ModWith.type.9b2)]
-// CHECK:STDOUT:     %.loc170_5.1: @ModWith.loc168.%ModWith.assoc_type (%ModWith.assoc_type.1bf) = specific_constant imports.%Core.import_ref.b42, @ModWith.WithSelf(constants.%U.as_type.ad5, constants.%Self.92d) [symbolic = %assoc1 (constants.%assoc1.157)]
-// CHECK:STDOUT:     %Op.ref: @ModWith.loc168.%ModWith.assoc_type (%ModWith.assoc_type.1bf) = name_ref Op, %.loc170_5.1 [symbolic = %assoc1 (constants.%assoc1.157)]
-// CHECK:STDOUT:     %impl.elem1.loc170_5.1: @ModWith.loc168.%.loc170_5.6 (%.ec9) = impl_witness_access constants.%ModWith.lookup_impl_witness.921, element1 [symbolic = %impl.elem1.loc170_5.2 (constants.%impl.elem1.8db)]
+// CHECK:STDOUT:     %.loc170_5.1: @ModWith.loc168.%ModWith.assoc_type (%ModWith.assoc_type.1bf) = specific_constant imports.%Core.import_ref.1a6, @ModWith.WithSelf(constants.%U.as_type.ad5, constants.%Self.92d) [symbolic = %assoc1 (constants.%assoc1.787)]
+// CHECK:STDOUT:     %Op.ref: @ModWith.loc168.%ModWith.assoc_type (%ModWith.assoc_type.1bf) = name_ref Op, %.loc170_5.1 [symbolic = %assoc1 (constants.%assoc1.787)]
+// CHECK:STDOUT:     %impl.elem1.loc170_5.1: @ModWith.loc168.%.loc170_5.6 (%.5fa) = impl_witness_access constants.%ModWith.lookup_impl_witness.921, element1 [symbolic = %impl.elem1.loc170_5.2 (constants.%impl.elem1.b34)]
 // CHECK:STDOUT:     %bound_method.loc170_5.1: <bound method> = bound_method %x.ref, %impl.elem1.loc170_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc170_5.1: <specific function> = specific_impl_function %impl.elem1.loc170_5.1, @ModWith.WithSelf.Op(constants.%U.as_type.ad5, constants.%ModWith.facet.183) [symbolic = %specific_impl_fn.loc170_5.2 (constants.%specific_impl_fn.2e0)]
+// CHECK:STDOUT:     %specific_impl_fn.loc170_5.1: <specific function> = specific_impl_function %impl.elem1.loc170_5.1, @ModWith.WithSelf.Op(constants.%U.as_type.ad5, constants.%ModWith.facet.183) [symbolic = %specific_impl_fn.loc170_5.2 (constants.%specific_impl_fn.2c0)]
 // CHECK:STDOUT:     %bound_method.loc170_5.2: <bound method> = bound_method %x.ref, %specific_impl_fn.loc170_5.1
 // CHECK:STDOUT:     %.loc170_5.2: ref @ModWith.loc168.%Result.as_type.loc167_53.1 (%Result.as_type) = temporary_storage
 // CHECK:STDOUT:     %ModWith.WithSelf.Op.call: init @ModWith.loc168.%Result.as_type.loc167_53.1 (%Result.as_type) to %.loc170_5.2 = call %bound_method.loc170_5.2(%x.ref, %y.ref)
@@ -1728,23 +1728,23 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %require_complete.loc227: <witness> = require_complete_type %AddAssignWith.type.loc225_50.1 [symbolic = %require_complete.loc227 (constants.%require_complete.845)]
 // CHECK:STDOUT:   %AddAssignWith.assoc_type: type = assoc_entity_type @AddAssignWith.1, @AddAssignWith.1(%U.loc225_19.1) [symbolic = %AddAssignWith.assoc_type (constants.%AddAssignWith.assoc_type.08473b.2)]
-// CHECK:STDOUT:   %assoc0: @AddAssignWith.loc225.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.08473b.2) = assoc_entity element0, imports.%Core.Op.e0c [symbolic = %assoc0 (constants.%assoc0.5b6090.2)]
-// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%U.loc225_19.1, %T.loc225_28.1) [symbolic = %AddAssignWith.WithSelf.Op.type (constants.%AddAssignWith.WithSelf.Op.type.4dd194.3)]
-// CHECK:STDOUT:   %.loc227_5.2: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type, %T.loc225_28.1 [symbolic = %.loc227_5.2 (constants.%.367)]
+// CHECK:STDOUT:   %assoc0: @AddAssignWith.loc225.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.08473b.2) = assoc_entity element0, imports.%Core.Op.1e0 [symbolic = %assoc0 (constants.%assoc0.fc3b81.2)]
+// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%U.loc225_19.1, %T.loc225_28.1) [symbolic = %AddAssignWith.WithSelf.Op.type (constants.%AddAssignWith.WithSelf.Op.type.e499a3.3)]
+// CHECK:STDOUT:   %.loc227_5.2: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type, %T.loc225_28.1 [symbolic = %.loc227_5.2 (constants.%.269)]
 // CHECK:STDOUT:   %AddAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc225_28.1, @AddAssignWith.1, @AddAssignWith.1(%U.loc225_19.1) [symbolic = %AddAssignWith.lookup_impl_witness (constants.%AddAssignWith.lookup_impl_witness.ff5)]
-// CHECK:STDOUT:   %impl.elem0.loc227_5.2: @AddAssignWith.loc225.%.loc227_5.2 (%.367) = impl_witness_access %AddAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc227_5.2 (constants.%impl.elem0.e95)]
-// CHECK:STDOUT:   %specific_impl_fn.loc227_5.2: <specific function> = specific_impl_function %impl.elem0.loc227_5.2, @AddAssignWith.WithSelf.Op(%U.loc225_19.1, %T.loc225_28.1) [symbolic = %specific_impl_fn.loc227_5.2 (constants.%specific_impl_fn.d37)]
+// CHECK:STDOUT:   %impl.elem0.loc227_5.2: @AddAssignWith.loc225.%.loc227_5.2 (%.269) = impl_witness_access %AddAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc227_5.2 (constants.%impl.elem0.724)]
+// CHECK:STDOUT:   %specific_impl_fn.loc227_5.2: <specific function> = specific_impl_function %impl.elem0.loc227_5.2, @AddAssignWith.WithSelf.Op(%U.loc225_19.1, %T.loc225_28.1) [symbolic = %specific_impl_fn.loc227_5.2 (constants.%specific_impl_fn.ce4)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: ref @AddAssignWith.loc225.%T.as_type.loc225_60.1 (%T.as_type.466), %y.param: @AddAssignWith.loc225.%U.loc225_19.1 (%U.67d)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref: ref @AddAssignWith.loc225.%T.as_type.loc225_60.1 (%T.as_type.466) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref: @AddAssignWith.loc225.%U.loc225_19.1 (%U.67d) = name_ref y, %y
 // CHECK:STDOUT:     %AddAssignWith.type.loc227: type = facet_type <@AddAssignWith.1, @AddAssignWith.1(constants.%U.67d)> [symbolic = %AddAssignWith.type.loc225_50.1 (constants.%AddAssignWith.type.0d7df5.2)]
-// CHECK:STDOUT:     %.loc227_5.1: @AddAssignWith.loc225.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.08473b.2) = specific_constant imports.%Core.import_ref.d6a, @AddAssignWith.WithSelf(constants.%U.67d, constants.%Self.301222.1) [symbolic = %assoc0 (constants.%assoc0.5b6090.2)]
-// CHECK:STDOUT:     %Op.ref: @AddAssignWith.loc225.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.08473b.2) = name_ref Op, %.loc227_5.1 [symbolic = %assoc0 (constants.%assoc0.5b6090.2)]
-// CHECK:STDOUT:     %impl.elem0.loc227_5.1: @AddAssignWith.loc225.%.loc227_5.2 (%.367) = impl_witness_access constants.%AddAssignWith.lookup_impl_witness.ff5, element0 [symbolic = %impl.elem0.loc227_5.2 (constants.%impl.elem0.e95)]
+// CHECK:STDOUT:     %.loc227_5.1: @AddAssignWith.loc225.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.08473b.2) = specific_constant imports.%Core.import_ref.1bb, @AddAssignWith.WithSelf(constants.%U.67d, constants.%Self.301222.1) [symbolic = %assoc0 (constants.%assoc0.fc3b81.2)]
+// CHECK:STDOUT:     %Op.ref: @AddAssignWith.loc225.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.08473b.2) = name_ref Op, %.loc227_5.1 [symbolic = %assoc0 (constants.%assoc0.fc3b81.2)]
+// CHECK:STDOUT:     %impl.elem0.loc227_5.1: @AddAssignWith.loc225.%.loc227_5.2 (%.269) = impl_witness_access constants.%AddAssignWith.lookup_impl_witness.ff5, element0 [symbolic = %impl.elem0.loc227_5.2 (constants.%impl.elem0.724)]
 // CHECK:STDOUT:     %bound_method.loc227_5.1: <bound method> = bound_method %x.ref, %impl.elem0.loc227_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc227_5.1: <specific function> = specific_impl_function %impl.elem0.loc227_5.1, @AddAssignWith.WithSelf.Op(constants.%U.67d, constants.%T.301) [symbolic = %specific_impl_fn.loc227_5.2 (constants.%specific_impl_fn.d37)]
+// CHECK:STDOUT:     %specific_impl_fn.loc227_5.1: <specific function> = specific_impl_function %impl.elem0.loc227_5.1, @AddAssignWith.WithSelf.Op(constants.%U.67d, constants.%T.301) [symbolic = %specific_impl_fn.loc227_5.2 (constants.%specific_impl_fn.ce4)]
 // CHECK:STDOUT:     %bound_method.loc227_5.2: <bound method> = bound_method %x.ref, %specific_impl_fn.loc227_5.1
 // CHECK:STDOUT:     %AddAssignWith.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc227_5.2(%x.ref, %y.ref)
 // CHECK:STDOUT:     <elided>
@@ -1758,23 +1758,23 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %require_complete.loc233: <witness> = require_complete_type %SubAssignWith.type.loc231_50.1 [symbolic = %require_complete.loc233 (constants.%require_complete.3bf)]
 // CHECK:STDOUT:   %SubAssignWith.assoc_type: type = assoc_entity_type @SubAssignWith.1, @SubAssignWith.1(%U.loc231_19.1) [symbolic = %SubAssignWith.assoc_type (constants.%SubAssignWith.assoc_type.8211d1.2)]
-// CHECK:STDOUT:   %assoc0: @SubAssignWith.loc231.%SubAssignWith.assoc_type (%SubAssignWith.assoc_type.8211d1.2) = assoc_entity element0, imports.%Core.Op.91d [symbolic = %assoc0 (constants.%assoc0.5d764a.2)]
-// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type: type = fn_type @SubAssignWith.WithSelf.Op, @SubAssignWith.WithSelf(%U.loc231_19.1, %T.loc231_28.1) [symbolic = %SubAssignWith.WithSelf.Op.type (constants.%SubAssignWith.WithSelf.Op.type.eec4f7.3)]
-// CHECK:STDOUT:   %.loc233_5.2: type = fn_type_with_self_type %SubAssignWith.WithSelf.Op.type, %T.loc231_28.1 [symbolic = %.loc233_5.2 (constants.%.fa2)]
+// CHECK:STDOUT:   %assoc0: @SubAssignWith.loc231.%SubAssignWith.assoc_type (%SubAssignWith.assoc_type.8211d1.2) = assoc_entity element0, imports.%Core.Op.396 [symbolic = %assoc0 (constants.%assoc0.ca59bb.2)]
+// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type: type = fn_type @SubAssignWith.WithSelf.Op, @SubAssignWith.WithSelf(%U.loc231_19.1, %T.loc231_28.1) [symbolic = %SubAssignWith.WithSelf.Op.type (constants.%SubAssignWith.WithSelf.Op.type.e64d0d.3)]
+// CHECK:STDOUT:   %.loc233_5.2: type = fn_type_with_self_type %SubAssignWith.WithSelf.Op.type, %T.loc231_28.1 [symbolic = %.loc233_5.2 (constants.%.54b)]
 // CHECK:STDOUT:   %SubAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc231_28.1, @SubAssignWith.1, @SubAssignWith.1(%U.loc231_19.1) [symbolic = %SubAssignWith.lookup_impl_witness (constants.%SubAssignWith.lookup_impl_witness.c3d)]
-// CHECK:STDOUT:   %impl.elem0.loc233_5.2: @SubAssignWith.loc231.%.loc233_5.2 (%.fa2) = impl_witness_access %SubAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc233_5.2 (constants.%impl.elem0.802)]
-// CHECK:STDOUT:   %specific_impl_fn.loc233_5.2: <specific function> = specific_impl_function %impl.elem0.loc233_5.2, @SubAssignWith.WithSelf.Op(%U.loc231_19.1, %T.loc231_28.1) [symbolic = %specific_impl_fn.loc233_5.2 (constants.%specific_impl_fn.ed2)]
+// CHECK:STDOUT:   %impl.elem0.loc233_5.2: @SubAssignWith.loc231.%.loc233_5.2 (%.54b) = impl_witness_access %SubAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc233_5.2 (constants.%impl.elem0.163)]
+// CHECK:STDOUT:   %specific_impl_fn.loc233_5.2: <specific function> = specific_impl_function %impl.elem0.loc233_5.2, @SubAssignWith.WithSelf.Op(%U.loc231_19.1, %T.loc231_28.1) [symbolic = %specific_impl_fn.loc233_5.2 (constants.%specific_impl_fn.1fe)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: ref @SubAssignWith.loc231.%T.as_type.loc231_60.1 (%T.as_type.313), %y.param: @SubAssignWith.loc231.%U.loc231_19.1 (%U.67d)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref: ref @SubAssignWith.loc231.%T.as_type.loc231_60.1 (%T.as_type.313) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref: @SubAssignWith.loc231.%U.loc231_19.1 (%U.67d) = name_ref y, %y
 // CHECK:STDOUT:     %SubAssignWith.type.loc233: type = facet_type <@SubAssignWith.1, @SubAssignWith.1(constants.%U.67d)> [symbolic = %SubAssignWith.type.loc231_50.1 (constants.%SubAssignWith.type.d6f789.2)]
-// CHECK:STDOUT:     %.loc233_5.1: @SubAssignWith.loc231.%SubAssignWith.assoc_type (%SubAssignWith.assoc_type.8211d1.2) = specific_constant imports.%Core.import_ref.8a9, @SubAssignWith.WithSelf(constants.%U.67d, constants.%Self.ec7062.1) [symbolic = %assoc0 (constants.%assoc0.5d764a.2)]
-// CHECK:STDOUT:     %Op.ref: @SubAssignWith.loc231.%SubAssignWith.assoc_type (%SubAssignWith.assoc_type.8211d1.2) = name_ref Op, %.loc233_5.1 [symbolic = %assoc0 (constants.%assoc0.5d764a.2)]
-// CHECK:STDOUT:     %impl.elem0.loc233_5.1: @SubAssignWith.loc231.%.loc233_5.2 (%.fa2) = impl_witness_access constants.%SubAssignWith.lookup_impl_witness.c3d, element0 [symbolic = %impl.elem0.loc233_5.2 (constants.%impl.elem0.802)]
+// CHECK:STDOUT:     %.loc233_5.1: @SubAssignWith.loc231.%SubAssignWith.assoc_type (%SubAssignWith.assoc_type.8211d1.2) = specific_constant imports.%Core.import_ref.6747, @SubAssignWith.WithSelf(constants.%U.67d, constants.%Self.ec7062.1) [symbolic = %assoc0 (constants.%assoc0.ca59bb.2)]
+// CHECK:STDOUT:     %Op.ref: @SubAssignWith.loc231.%SubAssignWith.assoc_type (%SubAssignWith.assoc_type.8211d1.2) = name_ref Op, %.loc233_5.1 [symbolic = %assoc0 (constants.%assoc0.ca59bb.2)]
+// CHECK:STDOUT:     %impl.elem0.loc233_5.1: @SubAssignWith.loc231.%.loc233_5.2 (%.54b) = impl_witness_access constants.%SubAssignWith.lookup_impl_witness.c3d, element0 [symbolic = %impl.elem0.loc233_5.2 (constants.%impl.elem0.163)]
 // CHECK:STDOUT:     %bound_method.loc233_5.1: <bound method> = bound_method %x.ref, %impl.elem0.loc233_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc233_5.1: <specific function> = specific_impl_function %impl.elem0.loc233_5.1, @SubAssignWith.WithSelf.Op(constants.%U.67d, constants.%T.ec7) [symbolic = %specific_impl_fn.loc233_5.2 (constants.%specific_impl_fn.ed2)]
+// CHECK:STDOUT:     %specific_impl_fn.loc233_5.1: <specific function> = specific_impl_function %impl.elem0.loc233_5.1, @SubAssignWith.WithSelf.Op(constants.%U.67d, constants.%T.ec7) [symbolic = %specific_impl_fn.loc233_5.2 (constants.%specific_impl_fn.1fe)]
 // CHECK:STDOUT:     %bound_method.loc233_5.2: <bound method> = bound_method %x.ref, %specific_impl_fn.loc233_5.1
 // CHECK:STDOUT:     %SubAssignWith.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc233_5.2(%x.ref, %y.ref)
 // CHECK:STDOUT:     <elided>
@@ -1788,23 +1788,23 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %require_complete.loc239: <witness> = require_complete_type %MulAssignWith.type.loc237_50.1 [symbolic = %require_complete.loc239 (constants.%require_complete.f6f)]
 // CHECK:STDOUT:   %MulAssignWith.assoc_type: type = assoc_entity_type @MulAssignWith.1, @MulAssignWith.1(%U.loc237_19.1) [symbolic = %MulAssignWith.assoc_type (constants.%MulAssignWith.assoc_type.5adc6f.2)]
-// CHECK:STDOUT:   %assoc0: @MulAssignWith.loc237.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.5adc6f.2) = assoc_entity element0, imports.%Core.Op.c04 [symbolic = %assoc0 (constants.%assoc0.4e8ca7.2)]
-// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%U.loc237_19.1, %T.loc237_28.1) [symbolic = %MulAssignWith.WithSelf.Op.type (constants.%MulAssignWith.WithSelf.Op.type.3474b6.3)]
-// CHECK:STDOUT:   %.loc239_5.2: type = fn_type_with_self_type %MulAssignWith.WithSelf.Op.type, %T.loc237_28.1 [symbolic = %.loc239_5.2 (constants.%.d6a)]
+// CHECK:STDOUT:   %assoc0: @MulAssignWith.loc237.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.5adc6f.2) = assoc_entity element0, imports.%Core.Op.d6e [symbolic = %assoc0 (constants.%assoc0.614ed4.2)]
+// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%U.loc237_19.1, %T.loc237_28.1) [symbolic = %MulAssignWith.WithSelf.Op.type (constants.%MulAssignWith.WithSelf.Op.type.1fe4ce.3)]
+// CHECK:STDOUT:   %.loc239_5.2: type = fn_type_with_self_type %MulAssignWith.WithSelf.Op.type, %T.loc237_28.1 [symbolic = %.loc239_5.2 (constants.%.b6f)]
 // CHECK:STDOUT:   %MulAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc237_28.1, @MulAssignWith.1, @MulAssignWith.1(%U.loc237_19.1) [symbolic = %MulAssignWith.lookup_impl_witness (constants.%MulAssignWith.lookup_impl_witness.2a0)]
-// CHECK:STDOUT:   %impl.elem0.loc239_5.2: @MulAssignWith.loc237.%.loc239_5.2 (%.d6a) = impl_witness_access %MulAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc239_5.2 (constants.%impl.elem0.000)]
-// CHECK:STDOUT:   %specific_impl_fn.loc239_5.2: <specific function> = specific_impl_function %impl.elem0.loc239_5.2, @MulAssignWith.WithSelf.Op(%U.loc237_19.1, %T.loc237_28.1) [symbolic = %specific_impl_fn.loc239_5.2 (constants.%specific_impl_fn.697)]
+// CHECK:STDOUT:   %impl.elem0.loc239_5.2: @MulAssignWith.loc237.%.loc239_5.2 (%.b6f) = impl_witness_access %MulAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc239_5.2 (constants.%impl.elem0.8a2)]
+// CHECK:STDOUT:   %specific_impl_fn.loc239_5.2: <specific function> = specific_impl_function %impl.elem0.loc239_5.2, @MulAssignWith.WithSelf.Op(%U.loc237_19.1, %T.loc237_28.1) [symbolic = %specific_impl_fn.loc239_5.2 (constants.%specific_impl_fn.5cb)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: ref @MulAssignWith.loc237.%T.as_type.loc237_60.1 (%T.as_type.241), %y.param: @MulAssignWith.loc237.%U.loc237_19.1 (%U.67d)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref: ref @MulAssignWith.loc237.%T.as_type.loc237_60.1 (%T.as_type.241) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref: @MulAssignWith.loc237.%U.loc237_19.1 (%U.67d) = name_ref y, %y
 // CHECK:STDOUT:     %MulAssignWith.type.loc239: type = facet_type <@MulAssignWith.1, @MulAssignWith.1(constants.%U.67d)> [symbolic = %MulAssignWith.type.loc237_50.1 (constants.%MulAssignWith.type.9ac9dd.2)]
-// CHECK:STDOUT:     %.loc239_5.1: @MulAssignWith.loc237.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.5adc6f.2) = specific_constant imports.%Core.import_ref.125, @MulAssignWith.WithSelf(constants.%U.67d, constants.%Self.f09e2a.1) [symbolic = %assoc0 (constants.%assoc0.4e8ca7.2)]
-// CHECK:STDOUT:     %Op.ref: @MulAssignWith.loc237.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.5adc6f.2) = name_ref Op, %.loc239_5.1 [symbolic = %assoc0 (constants.%assoc0.4e8ca7.2)]
-// CHECK:STDOUT:     %impl.elem0.loc239_5.1: @MulAssignWith.loc237.%.loc239_5.2 (%.d6a) = impl_witness_access constants.%MulAssignWith.lookup_impl_witness.2a0, element0 [symbolic = %impl.elem0.loc239_5.2 (constants.%impl.elem0.000)]
+// CHECK:STDOUT:     %.loc239_5.1: @MulAssignWith.loc237.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.5adc6f.2) = specific_constant imports.%Core.import_ref.572, @MulAssignWith.WithSelf(constants.%U.67d, constants.%Self.f09e2a.1) [symbolic = %assoc0 (constants.%assoc0.614ed4.2)]
+// CHECK:STDOUT:     %Op.ref: @MulAssignWith.loc237.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.5adc6f.2) = name_ref Op, %.loc239_5.1 [symbolic = %assoc0 (constants.%assoc0.614ed4.2)]
+// CHECK:STDOUT:     %impl.elem0.loc239_5.1: @MulAssignWith.loc237.%.loc239_5.2 (%.b6f) = impl_witness_access constants.%MulAssignWith.lookup_impl_witness.2a0, element0 [symbolic = %impl.elem0.loc239_5.2 (constants.%impl.elem0.8a2)]
 // CHECK:STDOUT:     %bound_method.loc239_5.1: <bound method> = bound_method %x.ref, %impl.elem0.loc239_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc239_5.1: <specific function> = specific_impl_function %impl.elem0.loc239_5.1, @MulAssignWith.WithSelf.Op(constants.%U.67d, constants.%T.f09) [symbolic = %specific_impl_fn.loc239_5.2 (constants.%specific_impl_fn.697)]
+// CHECK:STDOUT:     %specific_impl_fn.loc239_5.1: <specific function> = specific_impl_function %impl.elem0.loc239_5.1, @MulAssignWith.WithSelf.Op(constants.%U.67d, constants.%T.f09) [symbolic = %specific_impl_fn.loc239_5.2 (constants.%specific_impl_fn.5cb)]
 // CHECK:STDOUT:     %bound_method.loc239_5.2: <bound method> = bound_method %x.ref, %specific_impl_fn.loc239_5.1
 // CHECK:STDOUT:     %MulAssignWith.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc239_5.2(%x.ref, %y.ref)
 // CHECK:STDOUT:     <elided>
@@ -1818,23 +1818,23 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %require_complete.loc245: <witness> = require_complete_type %DivAssignWith.type.loc243_50.1 [symbolic = %require_complete.loc245 (constants.%require_complete.c5c)]
 // CHECK:STDOUT:   %DivAssignWith.assoc_type: type = assoc_entity_type @DivAssignWith.1, @DivAssignWith.1(%U.loc243_19.1) [symbolic = %DivAssignWith.assoc_type (constants.%DivAssignWith.assoc_type.4e8a63.2)]
-// CHECK:STDOUT:   %assoc0: @DivAssignWith.loc243.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.4e8a63.2) = assoc_entity element0, imports.%Core.Op.ef8 [symbolic = %assoc0 (constants.%assoc0.0f4e24.2)]
-// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%U.loc243_19.1, %T.loc243_28.1) [symbolic = %DivAssignWith.WithSelf.Op.type (constants.%DivAssignWith.WithSelf.Op.type.607a73.3)]
-// CHECK:STDOUT:   %.loc245_5.2: type = fn_type_with_self_type %DivAssignWith.WithSelf.Op.type, %T.loc243_28.1 [symbolic = %.loc245_5.2 (constants.%.2af)]
+// CHECK:STDOUT:   %assoc0: @DivAssignWith.loc243.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.4e8a63.2) = assoc_entity element0, imports.%Core.Op.9e7 [symbolic = %assoc0 (constants.%assoc0.4718cf.2)]
+// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%U.loc243_19.1, %T.loc243_28.1) [symbolic = %DivAssignWith.WithSelf.Op.type (constants.%DivAssignWith.WithSelf.Op.type.245b2f.3)]
+// CHECK:STDOUT:   %.loc245_5.2: type = fn_type_with_self_type %DivAssignWith.WithSelf.Op.type, %T.loc243_28.1 [symbolic = %.loc245_5.2 (constants.%.d79)]
 // CHECK:STDOUT:   %DivAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc243_28.1, @DivAssignWith.1, @DivAssignWith.1(%U.loc243_19.1) [symbolic = %DivAssignWith.lookup_impl_witness (constants.%DivAssignWith.lookup_impl_witness.577)]
-// CHECK:STDOUT:   %impl.elem0.loc245_5.2: @DivAssignWith.loc243.%.loc245_5.2 (%.2af) = impl_witness_access %DivAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc245_5.2 (constants.%impl.elem0.d82)]
-// CHECK:STDOUT:   %specific_impl_fn.loc245_5.2: <specific function> = specific_impl_function %impl.elem0.loc245_5.2, @DivAssignWith.WithSelf.Op(%U.loc243_19.1, %T.loc243_28.1) [symbolic = %specific_impl_fn.loc245_5.2 (constants.%specific_impl_fn.c13)]
+// CHECK:STDOUT:   %impl.elem0.loc245_5.2: @DivAssignWith.loc243.%.loc245_5.2 (%.d79) = impl_witness_access %DivAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc245_5.2 (constants.%impl.elem0.4b2)]
+// CHECK:STDOUT:   %specific_impl_fn.loc245_5.2: <specific function> = specific_impl_function %impl.elem0.loc245_5.2, @DivAssignWith.WithSelf.Op(%U.loc243_19.1, %T.loc243_28.1) [symbolic = %specific_impl_fn.loc245_5.2 (constants.%specific_impl_fn.665)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: ref @DivAssignWith.loc243.%T.as_type.loc243_60.1 (%T.as_type.08e), %y.param: @DivAssignWith.loc243.%U.loc243_19.1 (%U.67d)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref: ref @DivAssignWith.loc243.%T.as_type.loc243_60.1 (%T.as_type.08e) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref: @DivAssignWith.loc243.%U.loc243_19.1 (%U.67d) = name_ref y, %y
 // CHECK:STDOUT:     %DivAssignWith.type.loc245: type = facet_type <@DivAssignWith.1, @DivAssignWith.1(constants.%U.67d)> [symbolic = %DivAssignWith.type.loc243_50.1 (constants.%DivAssignWith.type.42decf.2)]
-// CHECK:STDOUT:     %.loc245_5.1: @DivAssignWith.loc243.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.4e8a63.2) = specific_constant imports.%Core.import_ref.96e, @DivAssignWith.WithSelf(constants.%U.67d, constants.%Self.20557d.1) [symbolic = %assoc0 (constants.%assoc0.0f4e24.2)]
-// CHECK:STDOUT:     %Op.ref: @DivAssignWith.loc243.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.4e8a63.2) = name_ref Op, %.loc245_5.1 [symbolic = %assoc0 (constants.%assoc0.0f4e24.2)]
-// CHECK:STDOUT:     %impl.elem0.loc245_5.1: @DivAssignWith.loc243.%.loc245_5.2 (%.2af) = impl_witness_access constants.%DivAssignWith.lookup_impl_witness.577, element0 [symbolic = %impl.elem0.loc245_5.2 (constants.%impl.elem0.d82)]
+// CHECK:STDOUT:     %.loc245_5.1: @DivAssignWith.loc243.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.4e8a63.2) = specific_constant imports.%Core.import_ref.b6d0, @DivAssignWith.WithSelf(constants.%U.67d, constants.%Self.20557d.1) [symbolic = %assoc0 (constants.%assoc0.4718cf.2)]
+// CHECK:STDOUT:     %Op.ref: @DivAssignWith.loc243.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.4e8a63.2) = name_ref Op, %.loc245_5.1 [symbolic = %assoc0 (constants.%assoc0.4718cf.2)]
+// CHECK:STDOUT:     %impl.elem0.loc245_5.1: @DivAssignWith.loc243.%.loc245_5.2 (%.d79) = impl_witness_access constants.%DivAssignWith.lookup_impl_witness.577, element0 [symbolic = %impl.elem0.loc245_5.2 (constants.%impl.elem0.4b2)]
 // CHECK:STDOUT:     %bound_method.loc245_5.1: <bound method> = bound_method %x.ref, %impl.elem0.loc245_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc245_5.1: <specific function> = specific_impl_function %impl.elem0.loc245_5.1, @DivAssignWith.WithSelf.Op(constants.%U.67d, constants.%T.205) [symbolic = %specific_impl_fn.loc245_5.2 (constants.%specific_impl_fn.c13)]
+// CHECK:STDOUT:     %specific_impl_fn.loc245_5.1: <specific function> = specific_impl_function %impl.elem0.loc245_5.1, @DivAssignWith.WithSelf.Op(constants.%U.67d, constants.%T.205) [symbolic = %specific_impl_fn.loc245_5.2 (constants.%specific_impl_fn.665)]
 // CHECK:STDOUT:     %bound_method.loc245_5.2: <bound method> = bound_method %x.ref, %specific_impl_fn.loc245_5.1
 // CHECK:STDOUT:     %DivAssignWith.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc245_5.2(%x.ref, %y.ref)
 // CHECK:STDOUT:     <elided>
@@ -1848,23 +1848,23 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %require_complete.loc251: <witness> = require_complete_type %ModAssignWith.type.loc249_50.1 [symbolic = %require_complete.loc251 (constants.%require_complete.2514)]
 // CHECK:STDOUT:   %ModAssignWith.assoc_type: type = assoc_entity_type @ModAssignWith.1, @ModAssignWith.1(%U.loc249_19.1) [symbolic = %ModAssignWith.assoc_type (constants.%ModAssignWith.assoc_type.01d13e.2)]
-// CHECK:STDOUT:   %assoc0: @ModAssignWith.loc249.%ModAssignWith.assoc_type (%ModAssignWith.assoc_type.01d13e.2) = assoc_entity element0, imports.%Core.Op.165 [symbolic = %assoc0 (constants.%assoc0.c769e8.2)]
-// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type: type = fn_type @ModAssignWith.WithSelf.Op, @ModAssignWith.WithSelf(%U.loc249_19.1, %T.loc249_28.1) [symbolic = %ModAssignWith.WithSelf.Op.type (constants.%ModAssignWith.WithSelf.Op.type.94c300.3)]
-// CHECK:STDOUT:   %.loc251_5.2: type = fn_type_with_self_type %ModAssignWith.WithSelf.Op.type, %T.loc249_28.1 [symbolic = %.loc251_5.2 (constants.%.138)]
+// CHECK:STDOUT:   %assoc0: @ModAssignWith.loc249.%ModAssignWith.assoc_type (%ModAssignWith.assoc_type.01d13e.2) = assoc_entity element0, imports.%Core.Op.9a3 [symbolic = %assoc0 (constants.%assoc0.25bf46.2)]
+// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type: type = fn_type @ModAssignWith.WithSelf.Op, @ModAssignWith.WithSelf(%U.loc249_19.1, %T.loc249_28.1) [symbolic = %ModAssignWith.WithSelf.Op.type (constants.%ModAssignWith.WithSelf.Op.type.46a0e7.3)]
+// CHECK:STDOUT:   %.loc251_5.2: type = fn_type_with_self_type %ModAssignWith.WithSelf.Op.type, %T.loc249_28.1 [symbolic = %.loc251_5.2 (constants.%.3c6)]
 // CHECK:STDOUT:   %ModAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc249_28.1, @ModAssignWith.1, @ModAssignWith.1(%U.loc249_19.1) [symbolic = %ModAssignWith.lookup_impl_witness (constants.%ModAssignWith.lookup_impl_witness.42e)]
-// CHECK:STDOUT:   %impl.elem0.loc251_5.2: @ModAssignWith.loc249.%.loc251_5.2 (%.138) = impl_witness_access %ModAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc251_5.2 (constants.%impl.elem0.9ea)]
-// CHECK:STDOUT:   %specific_impl_fn.loc251_5.2: <specific function> = specific_impl_function %impl.elem0.loc251_5.2, @ModAssignWith.WithSelf.Op(%U.loc249_19.1, %T.loc249_28.1) [symbolic = %specific_impl_fn.loc251_5.2 (constants.%specific_impl_fn.c28)]
+// CHECK:STDOUT:   %impl.elem0.loc251_5.2: @ModAssignWith.loc249.%.loc251_5.2 (%.3c6) = impl_witness_access %ModAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc251_5.2 (constants.%impl.elem0.e63)]
+// CHECK:STDOUT:   %specific_impl_fn.loc251_5.2: <specific function> = specific_impl_function %impl.elem0.loc251_5.2, @ModAssignWith.WithSelf.Op(%U.loc249_19.1, %T.loc249_28.1) [symbolic = %specific_impl_fn.loc251_5.2 (constants.%specific_impl_fn.874)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: ref @ModAssignWith.loc249.%T.as_type.loc249_60.1 (%T.as_type.706), %y.param: @ModAssignWith.loc249.%U.loc249_19.1 (%U.67d)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref: ref @ModAssignWith.loc249.%T.as_type.loc249_60.1 (%T.as_type.706) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref: @ModAssignWith.loc249.%U.loc249_19.1 (%U.67d) = name_ref y, %y
 // CHECK:STDOUT:     %ModAssignWith.type.loc251: type = facet_type <@ModAssignWith.1, @ModAssignWith.1(constants.%U.67d)> [symbolic = %ModAssignWith.type.loc249_50.1 (constants.%ModAssignWith.type.e8e61c.2)]
-// CHECK:STDOUT:     %.loc251_5.1: @ModAssignWith.loc249.%ModAssignWith.assoc_type (%ModAssignWith.assoc_type.01d13e.2) = specific_constant imports.%Core.import_ref.b96, @ModAssignWith.WithSelf(constants.%U.67d, constants.%Self.01b57a.1) [symbolic = %assoc0 (constants.%assoc0.c769e8.2)]
-// CHECK:STDOUT:     %Op.ref: @ModAssignWith.loc249.%ModAssignWith.assoc_type (%ModAssignWith.assoc_type.01d13e.2) = name_ref Op, %.loc251_5.1 [symbolic = %assoc0 (constants.%assoc0.c769e8.2)]
-// CHECK:STDOUT:     %impl.elem0.loc251_5.1: @ModAssignWith.loc249.%.loc251_5.2 (%.138) = impl_witness_access constants.%ModAssignWith.lookup_impl_witness.42e, element0 [symbolic = %impl.elem0.loc251_5.2 (constants.%impl.elem0.9ea)]
+// CHECK:STDOUT:     %.loc251_5.1: @ModAssignWith.loc249.%ModAssignWith.assoc_type (%ModAssignWith.assoc_type.01d13e.2) = specific_constant imports.%Core.import_ref.560, @ModAssignWith.WithSelf(constants.%U.67d, constants.%Self.01b57a.1) [symbolic = %assoc0 (constants.%assoc0.25bf46.2)]
+// CHECK:STDOUT:     %Op.ref: @ModAssignWith.loc249.%ModAssignWith.assoc_type (%ModAssignWith.assoc_type.01d13e.2) = name_ref Op, %.loc251_5.1 [symbolic = %assoc0 (constants.%assoc0.25bf46.2)]
+// CHECK:STDOUT:     %impl.elem0.loc251_5.1: @ModAssignWith.loc249.%.loc251_5.2 (%.3c6) = impl_witness_access constants.%ModAssignWith.lookup_impl_witness.42e, element0 [symbolic = %impl.elem0.loc251_5.2 (constants.%impl.elem0.e63)]
 // CHECK:STDOUT:     %bound_method.loc251_5.1: <bound method> = bound_method %x.ref, %impl.elem0.loc251_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc251_5.1: <specific function> = specific_impl_function %impl.elem0.loc251_5.1, @ModAssignWith.WithSelf.Op(constants.%U.67d, constants.%T.01b) [symbolic = %specific_impl_fn.loc251_5.2 (constants.%specific_impl_fn.c28)]
+// CHECK:STDOUT:     %specific_impl_fn.loc251_5.1: <specific function> = specific_impl_function %impl.elem0.loc251_5.1, @ModAssignWith.WithSelf.Op(constants.%U.67d, constants.%T.01b) [symbolic = %specific_impl_fn.loc251_5.2 (constants.%specific_impl_fn.874)]
 // CHECK:STDOUT:     %bound_method.loc251_5.2: <bound method> = bound_method %x.ref, %specific_impl_fn.loc251_5.1
 // CHECK:STDOUT:     %ModAssignWith.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc251_5.2(%x.ref, %y.ref)
 // CHECK:STDOUT:     <elided>
@@ -1876,18 +1876,18 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Inc.WithSelf.Op.type: type = fn_type @Inc.WithSelf.Op, @Inc.WithSelf(%T.loc278_13.1) [symbolic = %Inc.WithSelf.Op.type (constants.%Inc.WithSelf.Op.type.4e2311.2)]
-// CHECK:STDOUT:   %.loc280: type = fn_type_with_self_type %Inc.WithSelf.Op.type, %T.loc278_13.1 [symbolic = %.loc280 (constants.%.da3)]
+// CHECK:STDOUT:   %Inc.WithSelf.Op.type: type = fn_type @Inc.WithSelf.Op, @Inc.WithSelf(%T.loc278_13.1) [symbolic = %Inc.WithSelf.Op.type (constants.%Inc.WithSelf.Op.type.07a4df.2)]
+// CHECK:STDOUT:   %.loc280: type = fn_type_with_self_type %Inc.WithSelf.Op.type, %T.loc278_13.1 [symbolic = %.loc280 (constants.%.455)]
 // CHECK:STDOUT:   %Inc.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc278_13.1, @Inc [symbolic = %Inc.lookup_impl_witness (constants.%Inc.lookup_impl_witness)]
-// CHECK:STDOUT:   %impl.elem0.loc280_3.2: @TestInc.%.loc280 (%.da3) = impl_witness_access %Inc.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc280_3.2 (constants.%impl.elem0.4e1)]
-// CHECK:STDOUT:   %specific_impl_fn.loc280_3.2: <specific function> = specific_impl_function %impl.elem0.loc280_3.2, @Inc.WithSelf.Op(%T.loc278_13.1) [symbolic = %specific_impl_fn.loc280_3.2 (constants.%specific_impl_fn.c3e)]
+// CHECK:STDOUT:   %impl.elem0.loc280_3.2: @TestInc.%.loc280 (%.455) = impl_witness_access %Inc.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc280_3.2 (constants.%impl.elem0.d61)]
+// CHECK:STDOUT:   %specific_impl_fn.loc280_3.2: <specific function> = specific_impl_function %impl.elem0.loc280_3.2, @Inc.WithSelf.Op(%T.loc278_13.1) [symbolic = %specific_impl_fn.loc280_3.2 (constants.%specific_impl_fn.9a2)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: ref @TestInc.%T.as_type.loc278_32.1 (%T.as_type.2b5)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref: ref @TestInc.%T.as_type.loc278_32.1 (%T.as_type.2b5) = name_ref x, %x
-// CHECK:STDOUT:     %impl.elem0.loc280_3.1: @TestInc.%.loc280 (%.da3) = impl_witness_access constants.%Inc.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc280_3.2 (constants.%impl.elem0.4e1)]
+// CHECK:STDOUT:     %impl.elem0.loc280_3.1: @TestInc.%.loc280 (%.455) = impl_witness_access constants.%Inc.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc280_3.2 (constants.%impl.elem0.d61)]
 // CHECK:STDOUT:     %bound_method.loc280_3.1: <bound method> = bound_method %x.ref, %impl.elem0.loc280_3.1
-// CHECK:STDOUT:     %specific_impl_fn.loc280_3.1: <specific function> = specific_impl_function %impl.elem0.loc280_3.1, @Inc.WithSelf.Op(constants.%T.242) [symbolic = %specific_impl_fn.loc280_3.2 (constants.%specific_impl_fn.c3e)]
+// CHECK:STDOUT:     %specific_impl_fn.loc280_3.1: <specific function> = specific_impl_function %impl.elem0.loc280_3.1, @Inc.WithSelf.Op(constants.%T.242) [symbolic = %specific_impl_fn.loc280_3.2 (constants.%specific_impl_fn.9a2)]
 // CHECK:STDOUT:     %bound_method.loc280_3.2: <bound method> = bound_method %x.ref, %specific_impl_fn.loc280_3.1
 // CHECK:STDOUT:     %Inc.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc280_3.2(%x.ref)
 // CHECK:STDOUT:     <elided>
@@ -1899,18 +1899,18 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Dec.WithSelf.Op.type: type = fn_type @Dec.WithSelf.Op, @Dec.WithSelf(%T.loc284_13.1) [symbolic = %Dec.WithSelf.Op.type (constants.%Dec.WithSelf.Op.type.a644b2.2)]
-// CHECK:STDOUT:   %.loc286: type = fn_type_with_self_type %Dec.WithSelf.Op.type, %T.loc284_13.1 [symbolic = %.loc286 (constants.%.27c)]
+// CHECK:STDOUT:   %Dec.WithSelf.Op.type: type = fn_type @Dec.WithSelf.Op, @Dec.WithSelf(%T.loc284_13.1) [symbolic = %Dec.WithSelf.Op.type (constants.%Dec.WithSelf.Op.type.840107.2)]
+// CHECK:STDOUT:   %.loc286: type = fn_type_with_self_type %Dec.WithSelf.Op.type, %T.loc284_13.1 [symbolic = %.loc286 (constants.%.03c)]
 // CHECK:STDOUT:   %Dec.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc284_13.1, @Dec [symbolic = %Dec.lookup_impl_witness (constants.%Dec.lookup_impl_witness)]
-// CHECK:STDOUT:   %impl.elem0.loc286_3.2: @TestDec.%.loc286 (%.27c) = impl_witness_access %Dec.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc286_3.2 (constants.%impl.elem0.110)]
-// CHECK:STDOUT:   %specific_impl_fn.loc286_3.2: <specific function> = specific_impl_function %impl.elem0.loc286_3.2, @Dec.WithSelf.Op(%T.loc284_13.1) [symbolic = %specific_impl_fn.loc286_3.2 (constants.%specific_impl_fn.66a)]
+// CHECK:STDOUT:   %impl.elem0.loc286_3.2: @TestDec.%.loc286 (%.03c) = impl_witness_access %Dec.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc286_3.2 (constants.%impl.elem0.d4e)]
+// CHECK:STDOUT:   %specific_impl_fn.loc286_3.2: <specific function> = specific_impl_function %impl.elem0.loc286_3.2, @Dec.WithSelf.Op(%T.loc284_13.1) [symbolic = %specific_impl_fn.loc286_3.2 (constants.%specific_impl_fn.5e5)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: ref @TestDec.%T.as_type.loc284_32.1 (%T.as_type.036)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref: ref @TestDec.%T.as_type.loc284_32.1 (%T.as_type.036) = name_ref x, %x
-// CHECK:STDOUT:     %impl.elem0.loc286_3.1: @TestDec.%.loc286 (%.27c) = impl_witness_access constants.%Dec.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc286_3.2 (constants.%impl.elem0.110)]
+// CHECK:STDOUT:     %impl.elem0.loc286_3.1: @TestDec.%.loc286 (%.03c) = impl_witness_access constants.%Dec.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc286_3.2 (constants.%impl.elem0.d4e)]
 // CHECK:STDOUT:     %bound_method.loc286_3.1: <bound method> = bound_method %x.ref, %impl.elem0.loc286_3.1
-// CHECK:STDOUT:     %specific_impl_fn.loc286_3.1: <specific function> = specific_impl_function %impl.elem0.loc286_3.1, @Dec.WithSelf.Op(constants.%T.fd2) [symbolic = %specific_impl_fn.loc286_3.2 (constants.%specific_impl_fn.66a)]
+// CHECK:STDOUT:     %specific_impl_fn.loc286_3.1: <specific function> = specific_impl_function %impl.elem0.loc286_3.1, @Dec.WithSelf.Op(constants.%T.fd2) [symbolic = %specific_impl_fn.loc286_3.2 (constants.%specific_impl_fn.5e5)]
 // CHECK:STDOUT:     %bound_method.loc286_3.2: <bound method> = bound_method %x.ref, %specific_impl_fn.loc286_3.1
 // CHECK:STDOUT:     %Dec.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc286_3.2(%x.ref)
 // CHECK:STDOUT:     <elided>
@@ -1924,18 +1924,18 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %Negate.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc293_4.1, @Negate [symbolic = %Negate.lookup_impl_witness (constants.%Negate.lookup_impl_witness.5f5)]
 // CHECK:STDOUT:   %Negate.facet: %Negate.type = facet_value %T.as_type.loc294_24.1, (%Negate.lookup_impl_witness) [symbolic = %Negate.facet (constants.%Negate.facet.90a)]
-// CHECK:STDOUT:   %Negate.WithSelf.Op.type: type = fn_type @Negate.WithSelf.Op, @Negate.WithSelf(%Negate.facet) [symbolic = %Negate.WithSelf.Op.type (constants.%Negate.WithSelf.Op.type.58e)]
-// CHECK:STDOUT:   %.loc296_3.5: type = fn_type_with_self_type %Negate.WithSelf.Op.type, %Negate.facet [symbolic = %.loc296_3.5 (constants.%.f53)]
-// CHECK:STDOUT:   %impl.elem1.loc296_3.2: @TestNegate.%.loc296_3.5 (%.f53) = impl_witness_access %Negate.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc296_3.2 (constants.%impl.elem1.959)]
-// CHECK:STDOUT:   %specific_impl_fn.loc296_3.2: <specific function> = specific_impl_function %impl.elem1.loc296_3.2, @Negate.WithSelf.Op(%Negate.facet) [symbolic = %specific_impl_fn.loc296_3.2 (constants.%specific_impl_fn.e6c)]
+// CHECK:STDOUT:   %Negate.WithSelf.Op.type: type = fn_type @Negate.WithSelf.Op, @Negate.WithSelf(%Negate.facet) [symbolic = %Negate.WithSelf.Op.type (constants.%Negate.WithSelf.Op.type.557)]
+// CHECK:STDOUT:   %.loc296_3.5: type = fn_type_with_self_type %Negate.WithSelf.Op.type, %Negate.facet [symbolic = %.loc296_3.5 (constants.%.38c)]
+// CHECK:STDOUT:   %impl.elem1.loc296_3.2: @TestNegate.%.loc296_3.5 (%.38c) = impl_witness_access %Negate.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc296_3.2 (constants.%impl.elem1.84e)]
+// CHECK:STDOUT:   %specific_impl_fn.loc296_3.2: <specific function> = specific_impl_function %impl.elem1.loc296_3.2, @Negate.WithSelf.Op(%Negate.facet) [symbolic = %specific_impl_fn.loc296_3.2 (constants.%specific_impl_fn.08c)]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%y.param: @TestNegate.%Result.as_type.loc293_49.1 (%Result.as_type), %x.param: @TestNegate.%T.as_type.loc294_24.1 (%T.as_type.35f)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref: @TestNegate.%T.as_type.loc294_24.1 (%T.as_type.35f) = name_ref x, %x
-// CHECK:STDOUT:     %impl.elem1.loc296_3.1: @TestNegate.%.loc296_3.5 (%.f53) = impl_witness_access constants.%Negate.lookup_impl_witness.5f5, element1 [symbolic = %impl.elem1.loc296_3.2 (constants.%impl.elem1.959)]
+// CHECK:STDOUT:     %impl.elem1.loc296_3.1: @TestNegate.%.loc296_3.5 (%.38c) = impl_witness_access constants.%Negate.lookup_impl_witness.5f5, element1 [symbolic = %impl.elem1.loc296_3.2 (constants.%impl.elem1.84e)]
 // CHECK:STDOUT:     %bound_method.loc296_3.1: <bound method> = bound_method %x.ref, %impl.elem1.loc296_3.1
-// CHECK:STDOUT:     %specific_impl_fn.loc296_3.1: <specific function> = specific_impl_function %impl.elem1.loc296_3.1, @Negate.WithSelf.Op(constants.%Negate.facet.90a) [symbolic = %specific_impl_fn.loc296_3.2 (constants.%specific_impl_fn.e6c)]
+// CHECK:STDOUT:     %specific_impl_fn.loc296_3.1: <specific function> = specific_impl_function %impl.elem1.loc296_3.1, @Negate.WithSelf.Op(constants.%Negate.facet.90a) [symbolic = %specific_impl_fn.loc296_3.2 (constants.%specific_impl_fn.08c)]
 // CHECK:STDOUT:     %bound_method.loc296_3.2: <bound method> = bound_method %x.ref, %specific_impl_fn.loc296_3.1
 // CHECK:STDOUT:     %.loc296_3.1: ref @TestNegate.%Result.as_type.loc293_49.1 (%Result.as_type) = temporary_storage
 // CHECK:STDOUT:     %Negate.WithSelf.Op.call: init @TestNegate.%Result.as_type.loc293_49.1 (%Result.as_type) to %.loc296_3.1 = call %bound_method.loc296_3.2(%x.ref)
@@ -1960,7 +1960,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc123 => constants.%require_complete.f0a
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.0cf
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.f35
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.4d4
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.60b
 // CHECK:STDOUT:   %rewrite.elem0.loc123_43.1 => constants.%rewrite.elem0.58f
 // CHECK:STDOUT:   %Result.as_type.loc123_53.1 => constants.%Result.as_type
 // CHECK:STDOUT:   %.Self => constants.%.Self.ffa
@@ -1993,7 +1993,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc134 => constants.%require_complete.ea1
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.8ef
 // CHECK:STDOUT:   %SubWith.assoc_type => constants.%SubWith.assoc_type.6ea
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.3c4
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.7c2
 // CHECK:STDOUT:   %rewrite.elem0.loc134_43.1 => constants.%rewrite.elem0.b86
 // CHECK:STDOUT:   %Result.as_type.loc134_53.1 => constants.%Result.as_type
 // CHECK:STDOUT:   %.Self => constants.%.Self.536
@@ -2026,7 +2026,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc145 => constants.%require_complete.61e
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.254
 // CHECK:STDOUT:   %MulWith.assoc_type => constants.%MulWith.assoc_type.900
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.01a
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.7d0
 // CHECK:STDOUT:   %rewrite.elem0.loc145_43.1 => constants.%rewrite.elem0.250
 // CHECK:STDOUT:   %Result.as_type.loc145_53.1 => constants.%Result.as_type
 // CHECK:STDOUT:   %.Self => constants.%.Self.e5c
@@ -2059,7 +2059,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc156 => constants.%require_complete.2aa
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.077
 // CHECK:STDOUT:   %DivWith.assoc_type => constants.%DivWith.assoc_type.444
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.a3a
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.393
 // CHECK:STDOUT:   %rewrite.elem0.loc156_43.1 => constants.%rewrite.elem0.f9f
 // CHECK:STDOUT:   %Result.as_type.loc156_53.1 => constants.%Result.as_type
 // CHECK:STDOUT:   %.Self => constants.%.Self.21d
@@ -2092,7 +2092,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc167 => constants.%require_complete.2e9
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.ba1
 // CHECK:STDOUT:   %ModWith.assoc_type => constants.%ModWith.assoc_type.1bf
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.421
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.9c7
 // CHECK:STDOUT:   %rewrite.elem0.loc167_43.1 => constants.%rewrite.elem0.da5
 // CHECK:STDOUT:   %Result.as_type.loc167_53.1 => constants.%Result.as_type
 // CHECK:STDOUT:   %.Self => constants.%.Self.0c1
@@ -2113,11 +2113,11 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc168_33.2 => constants.%y.patt.077
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AddWith.loc124(constants.%Destroy.facet.7cf, constants.%Destroy.facet.7cf, constants.%facet_value.995) {
+// CHECK:STDOUT: specific @AddWith.loc124(constants.%Destroy.facet.a1b, constants.%Destroy.facet.a1b, constants.%facet_value.5cb) {
 // CHECK:STDOUT:   %Result.patt.loc121_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc121_9.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %Result.loc121_9.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.patt.loc122_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc122_4.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %U.loc122_4.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.as_type.loc123_35.1 => constants.%Int16
 // CHECK:STDOUT:   %AddWith.type.loc123_35.1 => constants.%AddWith.type.906
 // CHECK:STDOUT:   %facet_type.loc123_19 => constants.%facet_type.952
@@ -2125,7 +2125,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc123 => constants.%complete_type.b14
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.3f0
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.86e
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.505
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.5d0a
 // CHECK:STDOUT:   %rewrite.elem0.loc123_43.1 => constants.%rewrite.elem0.91a
 // CHECK:STDOUT:   %Result.as_type.loc123_53.1 => constants.%Int16
 // CHECK:STDOUT:   %.Self => constants.%.Self.702
@@ -2133,7 +2133,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc123_37 => constants.%facet_type.1c0
 // CHECK:STDOUT:   %pattern_type.loc123 => constants.%pattern_type.d13
 // CHECK:STDOUT:   %T.patt.loc123_4.2 => constants.%T.patt.b9d
-// CHECK:STDOUT:   %T.loc123_4.1 => constants.%facet_value.995
+// CHECK:STDOUT:   %T.loc123_4.1 => constants.%facet_value.5cb
 // CHECK:STDOUT:   %pattern_type.loc124_16 => constants.%pattern_type.785
 // CHECK:STDOUT:   %result.param_patt.loc124_16.2 => constants.%result.param_patt.be6
 // CHECK:STDOUT:   %result.patt.loc124_16.2 => constants.%result.patt.a31
@@ -2150,21 +2150,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc126 => constants.%complete_type.aad
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.2df
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.e35
 // CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.cba
 // CHECK:STDOUT:   %AddWith.facet => constants.%AddWith.facet.e58
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.938
-// CHECK:STDOUT:   %.loc126_5.6 => constants.%.5e9
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.d85
+// CHECK:STDOUT:   %.loc126_5.6 => constants.%.ac3
 // CHECK:STDOUT:   %impl.elem1.loc126_5.2 => constants.%Op.72717c.1
 // CHECK:STDOUT:   %specific_impl_fn.loc126_5.2 => constants.%Op.72717c.1
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.6e3
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bbe
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SubWith.loc135(constants.%Destroy.facet.7cf, constants.%Destroy.facet.7cf, constants.%facet_value.f84) {
+// CHECK:STDOUT: specific @SubWith.loc135(constants.%Destroy.facet.a1b, constants.%Destroy.facet.a1b, constants.%facet_value.16c) {
 // CHECK:STDOUT:   %Result.patt.loc132_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc132_9.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %Result.loc132_9.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.patt.loc133_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc133_4.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %U.loc133_4.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.as_type.loc134_35.1 => constants.%Int16
 // CHECK:STDOUT:   %SubWith.type.loc134_35.1 => constants.%SubWith.type.c22
 // CHECK:STDOUT:   %facet_type.loc134_19 => constants.%facet_type.f40
@@ -2172,7 +2172,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc134 => constants.%complete_type.a9f
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.c84
 // CHECK:STDOUT:   %SubWith.assoc_type => constants.%SubWith.assoc_type.dd6
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.fb0
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.311
 // CHECK:STDOUT:   %rewrite.elem0.loc134_43.1 => constants.%rewrite.elem0.47f
 // CHECK:STDOUT:   %Result.as_type.loc134_53.1 => constants.%Int16
 // CHECK:STDOUT:   %.Self => constants.%.Self.2d7
@@ -2180,7 +2180,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc134_37 => constants.%facet_type.2f9
 // CHECK:STDOUT:   %pattern_type.loc134 => constants.%pattern_type.c03
 // CHECK:STDOUT:   %T.patt.loc134_4.2 => constants.%T.patt.3af
-// CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.f84
+// CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.16c
 // CHECK:STDOUT:   %pattern_type.loc135_16 => constants.%pattern_type.785
 // CHECK:STDOUT:   %result.param_patt.loc135_16.2 => constants.%result.param_patt.be6
 // CHECK:STDOUT:   %result.patt.loc135_16.2 => constants.%result.patt.a31
@@ -2197,21 +2197,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc137 => constants.%complete_type.191
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.2a4
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.df2
 // CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.354
 // CHECK:STDOUT:   %SubWith.facet => constants.%SubWith.facet.39f
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type => constants.%SubWith.WithSelf.Op.type.6c6
-// CHECK:STDOUT:   %.loc137_5.6 => constants.%.ef0a
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type => constants.%SubWith.WithSelf.Op.type.5bb7
+// CHECK:STDOUT:   %.loc137_5.6 => constants.%.d55
 // CHECK:STDOUT:   %impl.elem1.loc137_5.2 => constants.%Op.72717c.2
 // CHECK:STDOUT:   %specific_impl_fn.loc137_5.2 => constants.%Op.72717c.2
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.6e3
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bbe
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @MulWith.loc146(constants.%Destroy.facet.7cf, constants.%Destroy.facet.7cf, constants.%facet_value.a00) {
+// CHECK:STDOUT: specific @MulWith.loc146(constants.%Destroy.facet.a1b, constants.%Destroy.facet.a1b, constants.%facet_value.54d) {
 // CHECK:STDOUT:   %Result.patt.loc143_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc143_9.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %Result.loc143_9.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.patt.loc144_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc144_4.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %U.loc144_4.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.as_type.loc145_35.1 => constants.%Int16
 // CHECK:STDOUT:   %MulWith.type.loc145_35.1 => constants.%MulWith.type.eb4
 // CHECK:STDOUT:   %facet_type.loc145_19 => constants.%facet_type.10b
@@ -2219,7 +2219,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc145 => constants.%complete_type.94a
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.a46
 // CHECK:STDOUT:   %MulWith.assoc_type => constants.%MulWith.assoc_type.4c3
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.0e8
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.185
 // CHECK:STDOUT:   %rewrite.elem0.loc145_43.1 => constants.%rewrite.elem0.870
 // CHECK:STDOUT:   %Result.as_type.loc145_53.1 => constants.%Int16
 // CHECK:STDOUT:   %.Self => constants.%.Self.619
@@ -2227,7 +2227,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc145_37 => constants.%facet_type.608
 // CHECK:STDOUT:   %pattern_type.loc145 => constants.%pattern_type.b78
 // CHECK:STDOUT:   %T.patt.loc145_4.2 => constants.%T.patt.44e
-// CHECK:STDOUT:   %T.loc145_4.1 => constants.%facet_value.a00
+// CHECK:STDOUT:   %T.loc145_4.1 => constants.%facet_value.54d
 // CHECK:STDOUT:   %pattern_type.loc146_16 => constants.%pattern_type.785
 // CHECK:STDOUT:   %result.param_patt.loc146_16.2 => constants.%result.param_patt.be6
 // CHECK:STDOUT:   %result.patt.loc146_16.2 => constants.%result.patt.a31
@@ -2244,21 +2244,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc148 => constants.%complete_type.13c
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.b49
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.e0a
 // CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.3c3
 // CHECK:STDOUT:   %MulWith.facet => constants.%MulWith.facet.1af
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.72a
-// CHECK:STDOUT:   %.loc148_5.6 => constants.%.541
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.137
+// CHECK:STDOUT:   %.loc148_5.6 => constants.%.a81
 // CHECK:STDOUT:   %impl.elem1.loc148_5.2 => constants.%Op.72717c.3
 // CHECK:STDOUT:   %specific_impl_fn.loc148_5.2 => constants.%Op.72717c.3
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.6e3
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bbe
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @DivWith.loc157(constants.%Destroy.facet.7cf, constants.%Destroy.facet.7cf, constants.%facet_value.3c1) {
+// CHECK:STDOUT: specific @DivWith.loc157(constants.%Destroy.facet.a1b, constants.%Destroy.facet.a1b, constants.%facet_value.ad5) {
 // CHECK:STDOUT:   %Result.patt.loc154_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc154_9.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %Result.loc154_9.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.patt.loc155_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc155_4.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %U.loc155_4.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.as_type.loc156_35.1 => constants.%Int16
 // CHECK:STDOUT:   %DivWith.type.loc156_35.1 => constants.%DivWith.type.074
 // CHECK:STDOUT:   %facet_type.loc156_19 => constants.%facet_type.9fb
@@ -2266,7 +2266,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc156 => constants.%complete_type.7c9
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.7c6
 // CHECK:STDOUT:   %DivWith.assoc_type => constants.%DivWith.assoc_type.712
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.a40
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.f46
 // CHECK:STDOUT:   %rewrite.elem0.loc156_43.1 => constants.%rewrite.elem0.702
 // CHECK:STDOUT:   %Result.as_type.loc156_53.1 => constants.%Int16
 // CHECK:STDOUT:   %.Self => constants.%.Self.ac8
@@ -2274,7 +2274,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc156_37 => constants.%facet_type.1a7
 // CHECK:STDOUT:   %pattern_type.loc156 => constants.%pattern_type.c11
 // CHECK:STDOUT:   %T.patt.loc156_4.2 => constants.%T.patt.5f7
-// CHECK:STDOUT:   %T.loc156_4.1 => constants.%facet_value.3c1
+// CHECK:STDOUT:   %T.loc156_4.1 => constants.%facet_value.ad5
 // CHECK:STDOUT:   %pattern_type.loc157_16 => constants.%pattern_type.785
 // CHECK:STDOUT:   %result.param_patt.loc157_16.2 => constants.%result.param_patt.be6
 // CHECK:STDOUT:   %result.patt.loc157_16.2 => constants.%result.patt.a31
@@ -2291,21 +2291,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc159 => constants.%complete_type.279
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.b31
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.a16
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.8d0
 // CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.1f7
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.afe
-// CHECK:STDOUT:   %.loc159_5.6 => constants.%.884
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.9a8
+// CHECK:STDOUT:   %.loc159_5.6 => constants.%.ff9
 // CHECK:STDOUT:   %impl.elem1.loc159_5.2 => constants.%Op.72717c.4
 // CHECK:STDOUT:   %specific_impl_fn.loc159_5.2 => constants.%Op.72717c.4
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.6e3
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bbe
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ModWith.loc168(constants.%Destroy.facet.7cf, constants.%Destroy.facet.7cf, constants.%facet_value.c84) {
+// CHECK:STDOUT: specific @ModWith.loc168(constants.%Destroy.facet.a1b, constants.%Destroy.facet.a1b, constants.%facet_value.bbe) {
 // CHECK:STDOUT:   %Result.patt.loc165_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc165_9.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %Result.loc165_9.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.patt.loc166_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc166_4.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %U.loc166_4.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.as_type.loc167_35.1 => constants.%Int16
 // CHECK:STDOUT:   %ModWith.type.loc167_35.1 => constants.%ModWith.type.631
 // CHECK:STDOUT:   %facet_type.loc167_19 => constants.%facet_type.cca
@@ -2313,7 +2313,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc167 => constants.%complete_type.90e
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.95c
 // CHECK:STDOUT:   %ModWith.assoc_type => constants.%ModWith.assoc_type.5f6
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.fd4
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.ccbc
 // CHECK:STDOUT:   %rewrite.elem0.loc167_43.1 => constants.%rewrite.elem0.ebe
 // CHECK:STDOUT:   %Result.as_type.loc167_53.1 => constants.%Int16
 // CHECK:STDOUT:   %.Self => constants.%.Self.b07
@@ -2321,7 +2321,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc167_37 => constants.%facet_type.4fc
 // CHECK:STDOUT:   %pattern_type.loc167 => constants.%pattern_type.34d
 // CHECK:STDOUT:   %T.patt.loc167_4.2 => constants.%T.patt.c7c
-// CHECK:STDOUT:   %T.loc167_4.1 => constants.%facet_value.c84
+// CHECK:STDOUT:   %T.loc167_4.1 => constants.%facet_value.bbe
 // CHECK:STDOUT:   %pattern_type.loc168_16 => constants.%pattern_type.785
 // CHECK:STDOUT:   %result.param_patt.loc168_16.2 => constants.%result.param_patt.be6
 // CHECK:STDOUT:   %result.patt.loc168_16.2 => constants.%result.patt.a31
@@ -2338,21 +2338,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc170 => constants.%complete_type.8ee
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.356
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.9f4
 // CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.169
 // CHECK:STDOUT:   %ModWith.facet => constants.%ModWith.facet.7f5
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type => constants.%ModWith.WithSelf.Op.type.0c9
-// CHECK:STDOUT:   %.loc170_5.6 => constants.%.d6e
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type => constants.%ModWith.WithSelf.Op.type.495
+// CHECK:STDOUT:   %.loc170_5.6 => constants.%.220
 // CHECK:STDOUT:   %impl.elem1.loc170_5.2 => constants.%Op.72717c.5
 // CHECK:STDOUT:   %specific_impl_fn.loc170_5.2 => constants.%Op.72717c.5
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.6e3
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bbe
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AddWith.loc124(constants.%Destroy.facet.7cf, constants.%Destroy.facet.c76, constants.%facet_value.9a2) {
+// CHECK:STDOUT: specific @AddWith.loc124(constants.%Destroy.facet.a1b, constants.%Destroy.facet.f8e, constants.%facet_value.e15) {
 // CHECK:STDOUT:   %Result.patt.loc121_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc121_9.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %Result.loc121_9.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.patt.loc122_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc122_4.1 => constants.%Destroy.facet.c76
+// CHECK:STDOUT:   %U.loc122_4.1 => constants.%Destroy.facet.f8e
 // CHECK:STDOUT:   %U.as_type.loc123_35.1 => constants.%i16
 // CHECK:STDOUT:   %AddWith.type.loc123_35.1 => constants.%AddWith.type.73c
 // CHECK:STDOUT:   %facet_type.loc123_19 => constants.%facet_type.a95
@@ -2360,7 +2360,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc123 => constants.%complete_type.4d6
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.697
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.18f
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.ac4
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.507
 // CHECK:STDOUT:   %rewrite.elem0.loc123_43.1 => constants.%rewrite.elem0.6b4
 // CHECK:STDOUT:   %Result.as_type.loc123_53.1 => constants.%Int16
 // CHECK:STDOUT:   %.Self => constants.%.Self.5f4
@@ -2368,7 +2368,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc123_37 => constants.%facet_type.722
 // CHECK:STDOUT:   %pattern_type.loc123 => constants.%pattern_type.cac
 // CHECK:STDOUT:   %T.patt.loc123_4.2 => constants.%T.patt.087
-// CHECK:STDOUT:   %T.loc123_4.1 => constants.%facet_value.9a2
+// CHECK:STDOUT:   %T.loc123_4.1 => constants.%facet_value.e15
 // CHECK:STDOUT:   %pattern_type.loc124_16 => constants.%pattern_type.785
 // CHECK:STDOUT:   %result.param_patt.loc124_16.2 => constants.%result.param_patt.be6
 // CHECK:STDOUT:   %result.patt.loc124_16.2 => constants.%result.patt.a31
@@ -2385,21 +2385,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc126 => constants.%complete_type.425
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.d99
-// CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.b79
-// CHECK:STDOUT:   %AddWith.facet => constants.%AddWith.facet.845
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.ad3
-// CHECK:STDOUT:   %.loc126_5.6 => constants.%.a84
-// CHECK:STDOUT:   %impl.elem1.loc126_5.2 => constants.%Int16.Op.4dca31.3
-// CHECK:STDOUT:   %specific_impl_fn.loc126_5.2 => constants.%Int16.Op.4dca31.3
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.6e3
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.597
+// CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.95f
+// CHECK:STDOUT:   %AddWith.facet => constants.%AddWith.facet.dd9
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.eb6
+// CHECK:STDOUT:   %.loc126_5.6 => constants.%.11c
+// CHECK:STDOUT:   %impl.elem1.loc126_5.2 => constants.%Int16.Op.a4e48d.3
+// CHECK:STDOUT:   %specific_impl_fn.loc126_5.2 => constants.%Int16.Op.a4e48d.3
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bbe
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SubWith.loc135(constants.%Destroy.facet.7cf, constants.%Destroy.facet.c76, constants.%facet_value.fc2) {
+// CHECK:STDOUT: specific @SubWith.loc135(constants.%Destroy.facet.a1b, constants.%Destroy.facet.f8e, constants.%facet_value.2ab) {
 // CHECK:STDOUT:   %Result.patt.loc132_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc132_9.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %Result.loc132_9.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.patt.loc133_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc133_4.1 => constants.%Destroy.facet.c76
+// CHECK:STDOUT:   %U.loc133_4.1 => constants.%Destroy.facet.f8e
 // CHECK:STDOUT:   %U.as_type.loc134_35.1 => constants.%i16
 // CHECK:STDOUT:   %SubWith.type.loc134_35.1 => constants.%SubWith.type.6cb
 // CHECK:STDOUT:   %facet_type.loc134_19 => constants.%facet_type.19d
@@ -2407,7 +2407,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc134 => constants.%complete_type.28b
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.4d2
 // CHECK:STDOUT:   %SubWith.assoc_type => constants.%SubWith.assoc_type.9c3
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.22f
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.d89
 // CHECK:STDOUT:   %rewrite.elem0.loc134_43.1 => constants.%rewrite.elem0.1b8
 // CHECK:STDOUT:   %Result.as_type.loc134_53.1 => constants.%Int16
 // CHECK:STDOUT:   %.Self => constants.%.Self.f2d
@@ -2415,7 +2415,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc134_37 => constants.%facet_type.d7b
 // CHECK:STDOUT:   %pattern_type.loc134 => constants.%pattern_type.80e
 // CHECK:STDOUT:   %T.patt.loc134_4.2 => constants.%T.patt.f91
-// CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.fc2
+// CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.2ab
 // CHECK:STDOUT:   %pattern_type.loc135_16 => constants.%pattern_type.785
 // CHECK:STDOUT:   %result.param_patt.loc135_16.2 => constants.%result.param_patt.be6
 // CHECK:STDOUT:   %result.patt.loc135_16.2 => constants.%result.patt.a31
@@ -2432,21 +2432,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc137 => constants.%complete_type.800
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.011
-// CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.1e8
-// CHECK:STDOUT:   %SubWith.facet => constants.%SubWith.facet.35d
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type => constants.%SubWith.WithSelf.Op.type.12b
-// CHECK:STDOUT:   %.loc137_5.6 => constants.%.955
-// CHECK:STDOUT:   %impl.elem1.loc137_5.2 => constants.%Int16.Op.4dca31.4
-// CHECK:STDOUT:   %specific_impl_fn.loc137_5.2 => constants.%Int16.Op.4dca31.4
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.6e3
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.440
+// CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.422
+// CHECK:STDOUT:   %SubWith.facet => constants.%SubWith.facet.40f
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type => constants.%SubWith.WithSelf.Op.type.01c
+// CHECK:STDOUT:   %.loc137_5.6 => constants.%.90e6
+// CHECK:STDOUT:   %impl.elem1.loc137_5.2 => constants.%Int16.Op.a4e48d.4
+// CHECK:STDOUT:   %specific_impl_fn.loc137_5.2 => constants.%Int16.Op.a4e48d.4
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bbe
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @MulWith.loc146(constants.%Destroy.facet.7cf, constants.%Destroy.facet.c76, constants.%facet_value.3f7) {
+// CHECK:STDOUT: specific @MulWith.loc146(constants.%Destroy.facet.a1b, constants.%Destroy.facet.f8e, constants.%facet_value.f33) {
 // CHECK:STDOUT:   %Result.patt.loc143_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc143_9.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %Result.loc143_9.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.patt.loc144_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc144_4.1 => constants.%Destroy.facet.c76
+// CHECK:STDOUT:   %U.loc144_4.1 => constants.%Destroy.facet.f8e
 // CHECK:STDOUT:   %U.as_type.loc145_35.1 => constants.%i16
 // CHECK:STDOUT:   %MulWith.type.loc145_35.1 => constants.%MulWith.type.d26
 // CHECK:STDOUT:   %facet_type.loc145_19 => constants.%facet_type.657
@@ -2454,7 +2454,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc145 => constants.%complete_type.680
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.33c
 // CHECK:STDOUT:   %MulWith.assoc_type => constants.%MulWith.assoc_type.34c
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.d69
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.cf0
 // CHECK:STDOUT:   %rewrite.elem0.loc145_43.1 => constants.%rewrite.elem0.7dd
 // CHECK:STDOUT:   %Result.as_type.loc145_53.1 => constants.%Int16
 // CHECK:STDOUT:   %.Self => constants.%.Self.038
@@ -2462,7 +2462,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc145_37 => constants.%facet_type.1c8
 // CHECK:STDOUT:   %pattern_type.loc145 => constants.%pattern_type.407
 // CHECK:STDOUT:   %T.patt.loc145_4.2 => constants.%T.patt.0ee
-// CHECK:STDOUT:   %T.loc145_4.1 => constants.%facet_value.3f7
+// CHECK:STDOUT:   %T.loc145_4.1 => constants.%facet_value.f33
 // CHECK:STDOUT:   %pattern_type.loc146_16 => constants.%pattern_type.785
 // CHECK:STDOUT:   %result.param_patt.loc146_16.2 => constants.%result.param_patt.be6
 // CHECK:STDOUT:   %result.patt.loc146_16.2 => constants.%result.patt.a31
@@ -2479,21 +2479,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc148 => constants.%complete_type.422
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.ae5
-// CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.e2b
-// CHECK:STDOUT:   %MulWith.facet => constants.%MulWith.facet.a95
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.ba8
-// CHECK:STDOUT:   %.loc148_5.6 => constants.%.4b1
-// CHECK:STDOUT:   %impl.elem1.loc148_5.2 => constants.%Int16.Op.4dca31.5
-// CHECK:STDOUT:   %specific_impl_fn.loc148_5.2 => constants.%Int16.Op.4dca31.5
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.6e3
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.fb3
+// CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.5b0
+// CHECK:STDOUT:   %MulWith.facet => constants.%MulWith.facet.565
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.3a5
+// CHECK:STDOUT:   %.loc148_5.6 => constants.%.36d
+// CHECK:STDOUT:   %impl.elem1.loc148_5.2 => constants.%Int16.Op.a4e48d.5
+// CHECK:STDOUT:   %specific_impl_fn.loc148_5.2 => constants.%Int16.Op.a4e48d.5
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bbe
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @DivWith.loc157(constants.%Destroy.facet.7cf, constants.%Destroy.facet.c76, constants.%facet_value.f5d) {
+// CHECK:STDOUT: specific @DivWith.loc157(constants.%Destroy.facet.a1b, constants.%Destroy.facet.f8e, constants.%facet_value.2b9) {
 // CHECK:STDOUT:   %Result.patt.loc154_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc154_9.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %Result.loc154_9.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.patt.loc155_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc155_4.1 => constants.%Destroy.facet.c76
+// CHECK:STDOUT:   %U.loc155_4.1 => constants.%Destroy.facet.f8e
 // CHECK:STDOUT:   %U.as_type.loc156_35.1 => constants.%i16
 // CHECK:STDOUT:   %DivWith.type.loc156_35.1 => constants.%DivWith.type.b4a
 // CHECK:STDOUT:   %facet_type.loc156_19 => constants.%facet_type.567
@@ -2501,7 +2501,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc156 => constants.%complete_type.e3a
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.49b
 // CHECK:STDOUT:   %DivWith.assoc_type => constants.%DivWith.assoc_type.5a4
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.336
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.c0b
 // CHECK:STDOUT:   %rewrite.elem0.loc156_43.1 => constants.%rewrite.elem0.2df
 // CHECK:STDOUT:   %Result.as_type.loc156_53.1 => constants.%Int16
 // CHECK:STDOUT:   %.Self => constants.%.Self.249
@@ -2509,7 +2509,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc156_37 => constants.%facet_type.e69
 // CHECK:STDOUT:   %pattern_type.loc156 => constants.%pattern_type.e98
 // CHECK:STDOUT:   %T.patt.loc156_4.2 => constants.%T.patt.f26
-// CHECK:STDOUT:   %T.loc156_4.1 => constants.%facet_value.f5d
+// CHECK:STDOUT:   %T.loc156_4.1 => constants.%facet_value.2b9
 // CHECK:STDOUT:   %pattern_type.loc157_16 => constants.%pattern_type.785
 // CHECK:STDOUT:   %result.param_patt.loc157_16.2 => constants.%result.param_patt.be6
 // CHECK:STDOUT:   %result.patt.loc157_16.2 => constants.%result.patt.a31
@@ -2526,21 +2526,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc159 => constants.%complete_type.5f6
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.366
-// CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.21db
-// CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.f65
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.8df
-// CHECK:STDOUT:   %.loc159_5.6 => constants.%.650
-// CHECK:STDOUT:   %impl.elem1.loc159_5.2 => constants.%Int16.Op.4dca31.6
-// CHECK:STDOUT:   %specific_impl_fn.loc159_5.2 => constants.%Int16.Op.4dca31.6
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.6e3
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.ccf
+// CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.c05
+// CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.dd2
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.124
+// CHECK:STDOUT:   %.loc159_5.6 => constants.%.72e
+// CHECK:STDOUT:   %impl.elem1.loc159_5.2 => constants.%Int16.Op.a4e48d.6
+// CHECK:STDOUT:   %specific_impl_fn.loc159_5.2 => constants.%Int16.Op.a4e48d.6
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bbe
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ModWith.loc168(constants.%Destroy.facet.7cf, constants.%Destroy.facet.c76, constants.%facet_value.cb3) {
+// CHECK:STDOUT: specific @ModWith.loc168(constants.%Destroy.facet.a1b, constants.%Destroy.facet.f8e, constants.%facet_value.d13) {
 // CHECK:STDOUT:   %Result.patt.loc165_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc165_9.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %Result.loc165_9.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.patt.loc166_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc166_4.1 => constants.%Destroy.facet.c76
+// CHECK:STDOUT:   %U.loc166_4.1 => constants.%Destroy.facet.f8e
 // CHECK:STDOUT:   %U.as_type.loc167_35.1 => constants.%i16
 // CHECK:STDOUT:   %ModWith.type.loc167_35.1 => constants.%ModWith.type.d61
 // CHECK:STDOUT:   %facet_type.loc167_19 => constants.%facet_type.b9f
@@ -2548,7 +2548,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc167 => constants.%complete_type.3d3
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.ffb
 // CHECK:STDOUT:   %ModWith.assoc_type => constants.%ModWith.assoc_type.0e9
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.4b5
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.32b
 // CHECK:STDOUT:   %rewrite.elem0.loc167_43.1 => constants.%rewrite.elem0.6c0
 // CHECK:STDOUT:   %Result.as_type.loc167_53.1 => constants.%Int16
 // CHECK:STDOUT:   %.Self => constants.%.Self.871
@@ -2556,7 +2556,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc167_37 => constants.%facet_type.4d5
 // CHECK:STDOUT:   %pattern_type.loc167 => constants.%pattern_type.4e2f
 // CHECK:STDOUT:   %T.patt.loc167_4.2 => constants.%T.patt.379
-// CHECK:STDOUT:   %T.loc167_4.1 => constants.%facet_value.cb3
+// CHECK:STDOUT:   %T.loc167_4.1 => constants.%facet_value.d13
 // CHECK:STDOUT:   %pattern_type.loc168_16 => constants.%pattern_type.785
 // CHECK:STDOUT:   %result.param_patt.loc168_16.2 => constants.%result.param_patt.be6
 // CHECK:STDOUT:   %result.patt.loc168_16.2 => constants.%result.patt.a31
@@ -2573,21 +2573,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc170 => constants.%complete_type.b25
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.2f8
-// CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.6dd
-// CHECK:STDOUT:   %ModWith.facet => constants.%ModWith.facet.633
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type => constants.%ModWith.WithSelf.Op.type.5de
-// CHECK:STDOUT:   %.loc170_5.6 => constants.%.fd1
-// CHECK:STDOUT:   %impl.elem1.loc170_5.2 => constants.%Int16.Op.4dca31.7
-// CHECK:STDOUT:   %specific_impl_fn.loc170_5.2 => constants.%Int16.Op.4dca31.7
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.6e3
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.11e
+// CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.a41
+// CHECK:STDOUT:   %ModWith.facet => constants.%ModWith.facet.a6a
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type => constants.%ModWith.WithSelf.Op.type.c64
+// CHECK:STDOUT:   %.loc170_5.6 => constants.%.e8c
+// CHECK:STDOUT:   %impl.elem1.loc170_5.2 => constants.%Int16.Op.a4e48d.7
+// CHECK:STDOUT:   %specific_impl_fn.loc170_5.2 => constants.%Int16.Op.a4e48d.7
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bbe
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AddWith.loc124(constants.%Destroy.facet.2be, constants.%Destroy.facet.2be, constants.%facet_value.864) {
+// CHECK:STDOUT: specific @AddWith.loc124(constants.%Destroy.facet.18d, constants.%Destroy.facet.18d, constants.%facet_value.5a4) {
 // CHECK:STDOUT:   %Result.patt.loc121_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc121_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc121_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc122_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc122_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc122_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc123_35.1 => constants.%Int32
 // CHECK:STDOUT:   %AddWith.type.loc123_35.1 => constants.%AddWith.type.e0b
 // CHECK:STDOUT:   %facet_type.loc123_19 => constants.%facet_type.20d
@@ -2595,7 +2595,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc123 => constants.%complete_type.030
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.321
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.be8
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.b82
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.dbe
 // CHECK:STDOUT:   %rewrite.elem0.loc123_43.1 => constants.%rewrite.elem0.f56
 // CHECK:STDOUT:   %Result.as_type.loc123_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.e2a
@@ -2603,7 +2603,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc123_37 => constants.%facet_type.cdb
 // CHECK:STDOUT:   %pattern_type.loc123 => constants.%pattern_type.3d7
 // CHECK:STDOUT:   %T.patt.loc123_4.2 => constants.%T.patt.a5a
-// CHECK:STDOUT:   %T.loc123_4.1 => constants.%facet_value.864
+// CHECK:STDOUT:   %T.loc123_4.1 => constants.%facet_value.5a4
 // CHECK:STDOUT:   %pattern_type.loc124_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc124_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc124_16.2 => constants.%result.patt.47f
@@ -2620,21 +2620,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc126 => constants.%complete_type.c70
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.07b
-// CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.513476.1
-// CHECK:STDOUT:   %AddWith.facet => constants.%AddWith.facet.a6a
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.979
-// CHECK:STDOUT:   %.loc126_5.6 => constants.%.62b
-// CHECK:STDOUT:   %impl.elem1.loc126_5.2 => constants.%Int16.Op.4dca31.8
-// CHECK:STDOUT:   %specific_impl_fn.loc126_5.2 => constants.%Int16.Op.4dca31.8
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.57f
+// CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.b17
+// CHECK:STDOUT:   %AddWith.facet => constants.%AddWith.facet.234
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.9d1
+// CHECK:STDOUT:   %.loc126_5.6 => constants.%.0e8
+// CHECK:STDOUT:   %impl.elem1.loc126_5.2 => constants.%Int16.Op.a4e48d.8
+// CHECK:STDOUT:   %specific_impl_fn.loc126_5.2 => constants.%Int16.Op.a4e48d.8
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SubWith.loc135(constants.%Destroy.facet.2be, constants.%Destroy.facet.2be, constants.%facet_value.7e9) {
+// CHECK:STDOUT: specific @SubWith.loc135(constants.%Destroy.facet.18d, constants.%Destroy.facet.18d, constants.%facet_value.cc8) {
 // CHECK:STDOUT:   %Result.patt.loc132_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc132_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc132_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc133_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc133_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc133_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc134_35.1 => constants.%Int32
 // CHECK:STDOUT:   %SubWith.type.loc134_35.1 => constants.%SubWith.type.090
 // CHECK:STDOUT:   %facet_type.loc134_19 => constants.%facet_type.8ee
@@ -2642,7 +2642,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc134 => constants.%complete_type.3cb
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.9b7
 // CHECK:STDOUT:   %SubWith.assoc_type => constants.%SubWith.assoc_type.dae
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.d1e
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.978
 // CHECK:STDOUT:   %rewrite.elem0.loc134_43.1 => constants.%rewrite.elem0.2d7
 // CHECK:STDOUT:   %Result.as_type.loc134_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.9f1
@@ -2650,7 +2650,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc134_37 => constants.%facet_type.f1b
 // CHECK:STDOUT:   %pattern_type.loc134 => constants.%pattern_type.701
 // CHECK:STDOUT:   %T.patt.loc134_4.2 => constants.%T.patt.1aa
-// CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.7e9
+// CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.cc8
 // CHECK:STDOUT:   %pattern_type.loc135_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc135_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc135_16.2 => constants.%result.patt.47f
@@ -2667,21 +2667,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc137 => constants.%complete_type.d79
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.f64
-// CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.32cef1.1
-// CHECK:STDOUT:   %SubWith.facet => constants.%SubWith.facet.d77
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type => constants.%SubWith.WithSelf.Op.type.682
-// CHECK:STDOUT:   %.loc137_5.6 => constants.%.d041
-// CHECK:STDOUT:   %impl.elem1.loc137_5.2 => constants.%Int16.Op.4dca31.9
-// CHECK:STDOUT:   %specific_impl_fn.loc137_5.2 => constants.%Int16.Op.4dca31.9
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.ca8
+// CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.3908
+// CHECK:STDOUT:   %SubWith.facet => constants.%SubWith.facet.8a5
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type => constants.%SubWith.WithSelf.Op.type.fa6
+// CHECK:STDOUT:   %.loc137_5.6 => constants.%.1e6
+// CHECK:STDOUT:   %impl.elem1.loc137_5.2 => constants.%Int16.Op.a4e48d.9
+// CHECK:STDOUT:   %specific_impl_fn.loc137_5.2 => constants.%Int16.Op.a4e48d.9
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @MulWith.loc146(constants.%Destroy.facet.2be, constants.%Destroy.facet.2be, constants.%facet_value.815) {
+// CHECK:STDOUT: specific @MulWith.loc146(constants.%Destroy.facet.18d, constants.%Destroy.facet.18d, constants.%facet_value.122) {
 // CHECK:STDOUT:   %Result.patt.loc143_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc143_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc143_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc144_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc144_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc144_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc145_35.1 => constants.%Int32
 // CHECK:STDOUT:   %MulWith.type.loc145_35.1 => constants.%MulWith.type.930
 // CHECK:STDOUT:   %facet_type.loc145_19 => constants.%facet_type.c55
@@ -2689,7 +2689,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc145 => constants.%complete_type.31f
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.190
 // CHECK:STDOUT:   %MulWith.assoc_type => constants.%MulWith.assoc_type.ab1
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.795
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.47f
 // CHECK:STDOUT:   %rewrite.elem0.loc145_43.1 => constants.%rewrite.elem0.0ea
 // CHECK:STDOUT:   %Result.as_type.loc145_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.bdb
@@ -2697,7 +2697,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc145_37 => constants.%facet_type.8f0
 // CHECK:STDOUT:   %pattern_type.loc145 => constants.%pattern_type.e2e
 // CHECK:STDOUT:   %T.patt.loc145_4.2 => constants.%T.patt.24b
-// CHECK:STDOUT:   %T.loc145_4.1 => constants.%facet_value.815
+// CHECK:STDOUT:   %T.loc145_4.1 => constants.%facet_value.122
 // CHECK:STDOUT:   %pattern_type.loc146_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc146_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc146_16.2 => constants.%result.patt.47f
@@ -2714,21 +2714,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc148 => constants.%complete_type.7e8
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.a0a
-// CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.3a0675.1
-// CHECK:STDOUT:   %MulWith.facet => constants.%MulWith.facet.1b8
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.a83
-// CHECK:STDOUT:   %.loc148_5.6 => constants.%.e1e
-// CHECK:STDOUT:   %impl.elem1.loc148_5.2 => constants.%Int16.Op.4dca31.10
-// CHECK:STDOUT:   %specific_impl_fn.loc148_5.2 => constants.%Int16.Op.4dca31.10
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.1f2
+// CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.fa7
+// CHECK:STDOUT:   %MulWith.facet => constants.%MulWith.facet.9b2
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.cd7
+// CHECK:STDOUT:   %.loc148_5.6 => constants.%.f4c
+// CHECK:STDOUT:   %impl.elem1.loc148_5.2 => constants.%Int16.Op.a4e48d.10
+// CHECK:STDOUT:   %specific_impl_fn.loc148_5.2 => constants.%Int16.Op.a4e48d.10
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @DivWith.loc157(constants.%Destroy.facet.2be, constants.%Destroy.facet.2be, constants.%facet_value.ded) {
+// CHECK:STDOUT: specific @DivWith.loc157(constants.%Destroy.facet.18d, constants.%Destroy.facet.18d, constants.%facet_value.5dd) {
 // CHECK:STDOUT:   %Result.patt.loc154_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc154_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc154_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc155_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc155_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc155_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc156_35.1 => constants.%Int32
 // CHECK:STDOUT:   %DivWith.type.loc156_35.1 => constants.%DivWith.type.937
 // CHECK:STDOUT:   %facet_type.loc156_19 => constants.%facet_type.6ed
@@ -2736,7 +2736,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc156 => constants.%complete_type.fdd
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.0f4
 // CHECK:STDOUT:   %DivWith.assoc_type => constants.%DivWith.assoc_type.22f
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.099
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.1f1
 // CHECK:STDOUT:   %rewrite.elem0.loc156_43.1 => constants.%rewrite.elem0.6c5
 // CHECK:STDOUT:   %Result.as_type.loc156_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.e69
@@ -2744,7 +2744,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc156_37 => constants.%facet_type.741
 // CHECK:STDOUT:   %pattern_type.loc156 => constants.%pattern_type.3bc
 // CHECK:STDOUT:   %T.patt.loc156_4.2 => constants.%T.patt.5c3
-// CHECK:STDOUT:   %T.loc156_4.1 => constants.%facet_value.ded
+// CHECK:STDOUT:   %T.loc156_4.1 => constants.%facet_value.5dd
 // CHECK:STDOUT:   %pattern_type.loc157_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc157_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc157_16.2 => constants.%result.patt.47f
@@ -2761,21 +2761,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc159 => constants.%complete_type.3d5
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.f60
-// CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.c32685.1
-// CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.fb0
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.281
-// CHECK:STDOUT:   %.loc159_5.6 => constants.%.6d4
-// CHECK:STDOUT:   %impl.elem1.loc159_5.2 => constants.%Int16.Op.4dca31.11
-// CHECK:STDOUT:   %specific_impl_fn.loc159_5.2 => constants.%Int16.Op.4dca31.11
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.e06
+// CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.579
+// CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.b44
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.767
+// CHECK:STDOUT:   %.loc159_5.6 => constants.%.42f
+// CHECK:STDOUT:   %impl.elem1.loc159_5.2 => constants.%Int16.Op.a4e48d.11
+// CHECK:STDOUT:   %specific_impl_fn.loc159_5.2 => constants.%Int16.Op.a4e48d.11
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ModWith.loc168(constants.%Destroy.facet.2be, constants.%Destroy.facet.2be, constants.%facet_value.424) {
+// CHECK:STDOUT: specific @ModWith.loc168(constants.%Destroy.facet.18d, constants.%Destroy.facet.18d, constants.%facet_value.474) {
 // CHECK:STDOUT:   %Result.patt.loc165_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc165_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc165_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc166_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc166_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc166_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc167_35.1 => constants.%Int32
 // CHECK:STDOUT:   %ModWith.type.loc167_35.1 => constants.%ModWith.type.a4b
 // CHECK:STDOUT:   %facet_type.loc167_19 => constants.%facet_type.6fe
@@ -2783,7 +2783,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc167 => constants.%complete_type.8ab
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.920
 // CHECK:STDOUT:   %ModWith.assoc_type => constants.%ModWith.assoc_type.021
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.b0e
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.3d8
 // CHECK:STDOUT:   %rewrite.elem0.loc167_43.1 => constants.%rewrite.elem0.c57
 // CHECK:STDOUT:   %Result.as_type.loc167_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.6e5
@@ -2791,7 +2791,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc167_37 => constants.%facet_type.295
 // CHECK:STDOUT:   %pattern_type.loc167 => constants.%pattern_type.d34
 // CHECK:STDOUT:   %T.patt.loc167_4.2 => constants.%T.patt.7f6
-// CHECK:STDOUT:   %T.loc167_4.1 => constants.%facet_value.424
+// CHECK:STDOUT:   %T.loc167_4.1 => constants.%facet_value.474
 // CHECK:STDOUT:   %pattern_type.loc168_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc168_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc168_16.2 => constants.%result.patt.47f
@@ -2808,21 +2808,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc170 => constants.%complete_type.ab7
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.e9c
-// CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.994c75.1
-// CHECK:STDOUT:   %ModWith.facet => constants.%ModWith.facet.6f2
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type => constants.%ModWith.WithSelf.Op.type.fd9
-// CHECK:STDOUT:   %.loc170_5.6 => constants.%.555
-// CHECK:STDOUT:   %impl.elem1.loc170_5.2 => constants.%Int16.Op.4dca31.12
-// CHECK:STDOUT:   %specific_impl_fn.loc170_5.2 => constants.%Int16.Op.4dca31.12
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.428
+// CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.503
+// CHECK:STDOUT:   %ModWith.facet => constants.%ModWith.facet.3b3
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type => constants.%ModWith.WithSelf.Op.type.b97
+// CHECK:STDOUT:   %.loc170_5.6 => constants.%.e72
+// CHECK:STDOUT:   %impl.elem1.loc170_5.2 => constants.%Int16.Op.a4e48d.12
+// CHECK:STDOUT:   %specific_impl_fn.loc170_5.2 => constants.%Int16.Op.a4e48d.12
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AddWith.loc124(constants.%Destroy.facet.2be, constants.%Destroy.facet.7cf, constants.%facet_value.6d5) {
+// CHECK:STDOUT: specific @AddWith.loc124(constants.%Destroy.facet.18d, constants.%Destroy.facet.a1b, constants.%facet_value.2b5) {
 // CHECK:STDOUT:   %Result.patt.loc121_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc121_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc121_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc122_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc122_4.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %U.loc122_4.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.as_type.loc123_35.1 => constants.%Int16
 // CHECK:STDOUT:   %AddWith.type.loc123_35.1 => constants.%AddWith.type.906
 // CHECK:STDOUT:   %facet_type.loc123_19 => constants.%facet_type.952
@@ -2830,7 +2830,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc123 => constants.%complete_type.b14
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.3f0
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.86e
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.505
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.5d0a
 // CHECK:STDOUT:   %rewrite.elem0.loc123_43.1 => constants.%rewrite.elem0.91a
 // CHECK:STDOUT:   %Result.as_type.loc123_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.702
@@ -2838,7 +2838,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc123_37 => constants.%facet_type.eda
 // CHECK:STDOUT:   %pattern_type.loc123 => constants.%pattern_type.b9e
 // CHECK:STDOUT:   %T.patt.loc123_4.2 => constants.%T.patt.d0f
-// CHECK:STDOUT:   %T.loc123_4.1 => constants.%facet_value.6d5
+// CHECK:STDOUT:   %T.loc123_4.1 => constants.%facet_value.2b5
 // CHECK:STDOUT:   %pattern_type.loc124_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc124_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc124_16.2 => constants.%result.patt.47f
@@ -2855,21 +2855,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc126 => constants.%complete_type.aad
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.2df
-// CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.ea1
-// CHECK:STDOUT:   %AddWith.facet => constants.%AddWith.facet.ac4
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.ff8
-// CHECK:STDOUT:   %.loc126_5.6 => constants.%.e9d
-// CHECK:STDOUT:   %impl.elem1.loc126_5.2 => constants.%Int32.Op.4dca31.2
-// CHECK:STDOUT:   %specific_impl_fn.loc126_5.2 => constants.%Int32.Op.4dca31.2
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.e35
+// CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.864
+// CHECK:STDOUT:   %AddWith.facet => constants.%AddWith.facet.218
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.120
+// CHECK:STDOUT:   %.loc126_5.6 => constants.%.c8e
+// CHECK:STDOUT:   %impl.elem1.loc126_5.2 => constants.%Int32.Op.0edc53.2
+// CHECK:STDOUT:   %specific_impl_fn.loc126_5.2 => constants.%Int32.Op.0edc53.2
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SubWith.loc135(constants.%Destroy.facet.2be, constants.%Destroy.facet.7cf, constants.%facet_value.21f) {
+// CHECK:STDOUT: specific @SubWith.loc135(constants.%Destroy.facet.18d, constants.%Destroy.facet.a1b, constants.%facet_value.05f) {
 // CHECK:STDOUT:   %Result.patt.loc132_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc132_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc132_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc133_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc133_4.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %U.loc133_4.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.as_type.loc134_35.1 => constants.%Int16
 // CHECK:STDOUT:   %SubWith.type.loc134_35.1 => constants.%SubWith.type.c22
 // CHECK:STDOUT:   %facet_type.loc134_19 => constants.%facet_type.f40
@@ -2877,7 +2877,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc134 => constants.%complete_type.a9f
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.c84
 // CHECK:STDOUT:   %SubWith.assoc_type => constants.%SubWith.assoc_type.dd6
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.fb0
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.311
 // CHECK:STDOUT:   %rewrite.elem0.loc134_43.1 => constants.%rewrite.elem0.47f
 // CHECK:STDOUT:   %Result.as_type.loc134_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.2d7
@@ -2885,7 +2885,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc134_37 => constants.%facet_type.ccb
 // CHECK:STDOUT:   %pattern_type.loc134 => constants.%pattern_type.843
 // CHECK:STDOUT:   %T.patt.loc134_4.2 => constants.%T.patt.1ad
-// CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.21f
+// CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.05f
 // CHECK:STDOUT:   %pattern_type.loc135_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc135_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc135_16.2 => constants.%result.patt.47f
@@ -2902,21 +2902,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc137 => constants.%complete_type.191
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.2a4
-// CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.576f
-// CHECK:STDOUT:   %SubWith.facet => constants.%SubWith.facet.932
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type => constants.%SubWith.WithSelf.Op.type.784
-// CHECK:STDOUT:   %.loc137_5.6 => constants.%.05d
-// CHECK:STDOUT:   %impl.elem1.loc137_5.2 => constants.%Int32.Op.4dca31.3
-// CHECK:STDOUT:   %specific_impl_fn.loc137_5.2 => constants.%Int32.Op.4dca31.3
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.df2
+// CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.f10
+// CHECK:STDOUT:   %SubWith.facet => constants.%SubWith.facet.4be
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type => constants.%SubWith.WithSelf.Op.type.e2d
+// CHECK:STDOUT:   %.loc137_5.6 => constants.%.251
+// CHECK:STDOUT:   %impl.elem1.loc137_5.2 => constants.%Int32.Op.0edc53.3
+// CHECK:STDOUT:   %specific_impl_fn.loc137_5.2 => constants.%Int32.Op.0edc53.3
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @MulWith.loc146(constants.%Destroy.facet.2be, constants.%Destroy.facet.7cf, constants.%facet_value.782) {
+// CHECK:STDOUT: specific @MulWith.loc146(constants.%Destroy.facet.18d, constants.%Destroy.facet.a1b, constants.%facet_value.084) {
 // CHECK:STDOUT:   %Result.patt.loc143_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc143_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc143_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc144_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc144_4.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %U.loc144_4.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.as_type.loc145_35.1 => constants.%Int16
 // CHECK:STDOUT:   %MulWith.type.loc145_35.1 => constants.%MulWith.type.eb4
 // CHECK:STDOUT:   %facet_type.loc145_19 => constants.%facet_type.10b
@@ -2924,7 +2924,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc145 => constants.%complete_type.94a
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.a46
 // CHECK:STDOUT:   %MulWith.assoc_type => constants.%MulWith.assoc_type.4c3
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.0e8
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.185
 // CHECK:STDOUT:   %rewrite.elem0.loc145_43.1 => constants.%rewrite.elem0.870
 // CHECK:STDOUT:   %Result.as_type.loc145_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.619
@@ -2932,7 +2932,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc145_37 => constants.%facet_type.a7f
 // CHECK:STDOUT:   %pattern_type.loc145 => constants.%pattern_type.5c1
 // CHECK:STDOUT:   %T.patt.loc145_4.2 => constants.%T.patt.047
-// CHECK:STDOUT:   %T.loc145_4.1 => constants.%facet_value.782
+// CHECK:STDOUT:   %T.loc145_4.1 => constants.%facet_value.084
 // CHECK:STDOUT:   %pattern_type.loc146_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc146_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc146_16.2 => constants.%result.patt.47f
@@ -2949,21 +2949,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc148 => constants.%complete_type.13c
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.b49
-// CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.751
-// CHECK:STDOUT:   %MulWith.facet => constants.%MulWith.facet.ed5
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.836
-// CHECK:STDOUT:   %.loc148_5.6 => constants.%.f59
-// CHECK:STDOUT:   %impl.elem1.loc148_5.2 => constants.%Int32.Op.4dca31.4
-// CHECK:STDOUT:   %specific_impl_fn.loc148_5.2 => constants.%Int32.Op.4dca31.4
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.e0a
+// CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.5f8
+// CHECK:STDOUT:   %MulWith.facet => constants.%MulWith.facet.d1b
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.40c
+// CHECK:STDOUT:   %.loc148_5.6 => constants.%.8ba
+// CHECK:STDOUT:   %impl.elem1.loc148_5.2 => constants.%Int32.Op.0edc53.4
+// CHECK:STDOUT:   %specific_impl_fn.loc148_5.2 => constants.%Int32.Op.0edc53.4
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @DivWith.loc157(constants.%Destroy.facet.2be, constants.%Destroy.facet.7cf, constants.%facet_value.1b2) {
+// CHECK:STDOUT: specific @DivWith.loc157(constants.%Destroy.facet.18d, constants.%Destroy.facet.a1b, constants.%facet_value.5e7) {
 // CHECK:STDOUT:   %Result.patt.loc154_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc154_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc154_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc155_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc155_4.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %U.loc155_4.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.as_type.loc156_35.1 => constants.%Int16
 // CHECK:STDOUT:   %DivWith.type.loc156_35.1 => constants.%DivWith.type.074
 // CHECK:STDOUT:   %facet_type.loc156_19 => constants.%facet_type.9fb
@@ -2971,7 +2971,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc156 => constants.%complete_type.7c9
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.7c6
 // CHECK:STDOUT:   %DivWith.assoc_type => constants.%DivWith.assoc_type.712
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.a40
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.f46
 // CHECK:STDOUT:   %rewrite.elem0.loc156_43.1 => constants.%rewrite.elem0.702
 // CHECK:STDOUT:   %Result.as_type.loc156_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.ac8
@@ -2979,7 +2979,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc156_37 => constants.%facet_type.a32
 // CHECK:STDOUT:   %pattern_type.loc156 => constants.%pattern_type.ab8
 // CHECK:STDOUT:   %T.patt.loc156_4.2 => constants.%T.patt.0df
-// CHECK:STDOUT:   %T.loc156_4.1 => constants.%facet_value.1b2
+// CHECK:STDOUT:   %T.loc156_4.1 => constants.%facet_value.5e7
 // CHECK:STDOUT:   %pattern_type.loc157_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc157_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc157_16.2 => constants.%result.patt.47f
@@ -2996,21 +2996,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc159 => constants.%complete_type.279
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.b31
-// CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.9ad
-// CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.5b5
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.38e
-// CHECK:STDOUT:   %.loc159_5.6 => constants.%.5f7
-// CHECK:STDOUT:   %impl.elem1.loc159_5.2 => constants.%Int32.Op.4dca31.5
-// CHECK:STDOUT:   %specific_impl_fn.loc159_5.2 => constants.%Int32.Op.4dca31.5
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.a16
+// CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.8a2
+// CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.453
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.c9c
+// CHECK:STDOUT:   %.loc159_5.6 => constants.%.6b3
+// CHECK:STDOUT:   %impl.elem1.loc159_5.2 => constants.%Int32.Op.0edc53.5
+// CHECK:STDOUT:   %specific_impl_fn.loc159_5.2 => constants.%Int32.Op.0edc53.5
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ModWith.loc168(constants.%Destroy.facet.2be, constants.%Destroy.facet.7cf, constants.%facet_value.dfc) {
+// CHECK:STDOUT: specific @ModWith.loc168(constants.%Destroy.facet.18d, constants.%Destroy.facet.a1b, constants.%facet_value.8cb) {
 // CHECK:STDOUT:   %Result.patt.loc165_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc165_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc165_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc166_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc166_4.1 => constants.%Destroy.facet.7cf
+// CHECK:STDOUT:   %U.loc166_4.1 => constants.%Destroy.facet.a1b
 // CHECK:STDOUT:   %U.as_type.loc167_35.1 => constants.%Int16
 // CHECK:STDOUT:   %ModWith.type.loc167_35.1 => constants.%ModWith.type.631
 // CHECK:STDOUT:   %facet_type.loc167_19 => constants.%facet_type.cca
@@ -3018,7 +3018,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc167 => constants.%complete_type.90e
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.95c
 // CHECK:STDOUT:   %ModWith.assoc_type => constants.%ModWith.assoc_type.5f6
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.fd4
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.ccbc
 // CHECK:STDOUT:   %rewrite.elem0.loc167_43.1 => constants.%rewrite.elem0.ebe
 // CHECK:STDOUT:   %Result.as_type.loc167_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.b07
@@ -3026,7 +3026,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc167_37 => constants.%facet_type.3c7
 // CHECK:STDOUT:   %pattern_type.loc167 => constants.%pattern_type.3d1
 // CHECK:STDOUT:   %T.patt.loc167_4.2 => constants.%T.patt.509
-// CHECK:STDOUT:   %T.loc167_4.1 => constants.%facet_value.dfc
+// CHECK:STDOUT:   %T.loc167_4.1 => constants.%facet_value.8cb
 // CHECK:STDOUT:   %pattern_type.loc168_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc168_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc168_16.2 => constants.%result.patt.47f
@@ -3043,21 +3043,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc170 => constants.%complete_type.8ee
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.356
-// CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.8a2
-// CHECK:STDOUT:   %ModWith.facet => constants.%ModWith.facet.5d3
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type => constants.%ModWith.WithSelf.Op.type.ec4
-// CHECK:STDOUT:   %.loc170_5.6 => constants.%.4e8
-// CHECK:STDOUT:   %impl.elem1.loc170_5.2 => constants.%Int32.Op.4dca31.6
-// CHECK:STDOUT:   %specific_impl_fn.loc170_5.2 => constants.%Int32.Op.4dca31.6
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.9f4
+// CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.841
+// CHECK:STDOUT:   %ModWith.facet => constants.%ModWith.facet.353
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type => constants.%ModWith.WithSelf.Op.type.55c
+// CHECK:STDOUT:   %.loc170_5.6 => constants.%.e7e
+// CHECK:STDOUT:   %impl.elem1.loc170_5.2 => constants.%Int32.Op.0edc53.6
+// CHECK:STDOUT:   %specific_impl_fn.loc170_5.2 => constants.%Int32.Op.0edc53.6
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AddWith.loc124(constants.%Destroy.facet.2be, constants.%Destroy.facet.2be, constants.%facet_value.3db) {
+// CHECK:STDOUT: specific @AddWith.loc124(constants.%Destroy.facet.18d, constants.%Destroy.facet.18d, constants.%facet_value.309) {
 // CHECK:STDOUT:   %Result.patt.loc121_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc121_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc121_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc122_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc122_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc122_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc123_35.1 => constants.%Int32
 // CHECK:STDOUT:   %AddWith.type.loc123_35.1 => constants.%AddWith.type.e0b
 // CHECK:STDOUT:   %facet_type.loc123_19 => constants.%facet_type.20d
@@ -3065,7 +3065,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc123 => constants.%complete_type.030
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.321
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.be8
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.b82
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.dbe
 // CHECK:STDOUT:   %rewrite.elem0.loc123_43.1 => constants.%rewrite.elem0.f56
 // CHECK:STDOUT:   %Result.as_type.loc123_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.e2a
@@ -3073,7 +3073,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc123_37 => constants.%facet_type.cdb
 // CHECK:STDOUT:   %pattern_type.loc123 => constants.%pattern_type.3d7
 // CHECK:STDOUT:   %T.patt.loc123_4.2 => constants.%T.patt.a5a
-// CHECK:STDOUT:   %T.loc123_4.1 => constants.%facet_value.3db
+// CHECK:STDOUT:   %T.loc123_4.1 => constants.%facet_value.309
 // CHECK:STDOUT:   %pattern_type.loc124_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc124_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc124_16.2 => constants.%result.patt.47f
@@ -3090,21 +3090,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc126 => constants.%complete_type.c70
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.07b
-// CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.513476.2
-// CHECK:STDOUT:   %AddWith.facet => constants.%AddWith.facet.d33
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.cda
-// CHECK:STDOUT:   %.loc126_5.6 => constants.%.1e5
-// CHECK:STDOUT:   %impl.elem1.loc126_5.2 => constants.%Int32.Op.4dca31.7
-// CHECK:STDOUT:   %specific_impl_fn.loc126_5.2 => constants.%Int32.Op.4dca31.7
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.57f
+// CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.d6b
+// CHECK:STDOUT:   %AddWith.facet => constants.%AddWith.facet.21a
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.e87
+// CHECK:STDOUT:   %.loc126_5.6 => constants.%.a49
+// CHECK:STDOUT:   %impl.elem1.loc126_5.2 => constants.%Int32.Op.0edc53.7
+// CHECK:STDOUT:   %specific_impl_fn.loc126_5.2 => constants.%Int32.Op.0edc53.7
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SubWith.loc135(constants.%Destroy.facet.2be, constants.%Destroy.facet.2be, constants.%facet_value.5c2) {
+// CHECK:STDOUT: specific @SubWith.loc135(constants.%Destroy.facet.18d, constants.%Destroy.facet.18d, constants.%facet_value.5a6) {
 // CHECK:STDOUT:   %Result.patt.loc132_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc132_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc132_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc133_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc133_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc133_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc134_35.1 => constants.%Int32
 // CHECK:STDOUT:   %SubWith.type.loc134_35.1 => constants.%SubWith.type.090
 // CHECK:STDOUT:   %facet_type.loc134_19 => constants.%facet_type.8ee
@@ -3112,7 +3112,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc134 => constants.%complete_type.3cb
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.9b7
 // CHECK:STDOUT:   %SubWith.assoc_type => constants.%SubWith.assoc_type.dae
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.d1e
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.978
 // CHECK:STDOUT:   %rewrite.elem0.loc134_43.1 => constants.%rewrite.elem0.2d7
 // CHECK:STDOUT:   %Result.as_type.loc134_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.9f1
@@ -3120,7 +3120,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc134_37 => constants.%facet_type.f1b
 // CHECK:STDOUT:   %pattern_type.loc134 => constants.%pattern_type.701
 // CHECK:STDOUT:   %T.patt.loc134_4.2 => constants.%T.patt.1aa
-// CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.5c2
+// CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.5a6
 // CHECK:STDOUT:   %pattern_type.loc135_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc135_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc135_16.2 => constants.%result.patt.47f
@@ -3137,21 +3137,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc137 => constants.%complete_type.d79
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.f64
-// CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.32cef1.2
-// CHECK:STDOUT:   %SubWith.facet => constants.%SubWith.facet.d20
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type => constants.%SubWith.WithSelf.Op.type.5b2
-// CHECK:STDOUT:   %.loc137_5.6 => constants.%.ef6
-// CHECK:STDOUT:   %impl.elem1.loc137_5.2 => constants.%Int32.Op.4dca31.8
-// CHECK:STDOUT:   %specific_impl_fn.loc137_5.2 => constants.%Int32.Op.4dca31.8
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.ca8
+// CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.fc10
+// CHECK:STDOUT:   %SubWith.facet => constants.%SubWith.facet.436
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type => constants.%SubWith.WithSelf.Op.type.7d2
+// CHECK:STDOUT:   %.loc137_5.6 => constants.%.a53
+// CHECK:STDOUT:   %impl.elem1.loc137_5.2 => constants.%Int32.Op.0edc53.8
+// CHECK:STDOUT:   %specific_impl_fn.loc137_5.2 => constants.%Int32.Op.0edc53.8
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @MulWith.loc146(constants.%Destroy.facet.2be, constants.%Destroy.facet.2be, constants.%facet_value.6dd) {
+// CHECK:STDOUT: specific @MulWith.loc146(constants.%Destroy.facet.18d, constants.%Destroy.facet.18d, constants.%facet_value.edd) {
 // CHECK:STDOUT:   %Result.patt.loc143_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc143_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc143_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc144_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc144_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc144_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc145_35.1 => constants.%Int32
 // CHECK:STDOUT:   %MulWith.type.loc145_35.1 => constants.%MulWith.type.930
 // CHECK:STDOUT:   %facet_type.loc145_19 => constants.%facet_type.c55
@@ -3159,7 +3159,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc145 => constants.%complete_type.31f
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.190
 // CHECK:STDOUT:   %MulWith.assoc_type => constants.%MulWith.assoc_type.ab1
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.795
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.47f
 // CHECK:STDOUT:   %rewrite.elem0.loc145_43.1 => constants.%rewrite.elem0.0ea
 // CHECK:STDOUT:   %Result.as_type.loc145_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.bdb
@@ -3167,7 +3167,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc145_37 => constants.%facet_type.8f0
 // CHECK:STDOUT:   %pattern_type.loc145 => constants.%pattern_type.e2e
 // CHECK:STDOUT:   %T.patt.loc145_4.2 => constants.%T.patt.24b
-// CHECK:STDOUT:   %T.loc145_4.1 => constants.%facet_value.6dd
+// CHECK:STDOUT:   %T.loc145_4.1 => constants.%facet_value.edd
 // CHECK:STDOUT:   %pattern_type.loc146_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc146_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc146_16.2 => constants.%result.patt.47f
@@ -3184,21 +3184,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc148 => constants.%complete_type.7e8
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.a0a
-// CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.3a0675.2
-// CHECK:STDOUT:   %MulWith.facet => constants.%MulWith.facet.daa
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.0d4
-// CHECK:STDOUT:   %.loc148_5.6 => constants.%.831
-// CHECK:STDOUT:   %impl.elem1.loc148_5.2 => constants.%Int32.Op.4dca31.9
-// CHECK:STDOUT:   %specific_impl_fn.loc148_5.2 => constants.%Int32.Op.4dca31.9
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.1f2
+// CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.f6e
+// CHECK:STDOUT:   %MulWith.facet => constants.%MulWith.facet.c4c
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.7b4
+// CHECK:STDOUT:   %.loc148_5.6 => constants.%.f34
+// CHECK:STDOUT:   %impl.elem1.loc148_5.2 => constants.%Int32.Op.0edc53.9
+// CHECK:STDOUT:   %specific_impl_fn.loc148_5.2 => constants.%Int32.Op.0edc53.9
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @DivWith.loc157(constants.%Destroy.facet.2be, constants.%Destroy.facet.2be, constants.%facet_value.9cb) {
+// CHECK:STDOUT: specific @DivWith.loc157(constants.%Destroy.facet.18d, constants.%Destroy.facet.18d, constants.%facet_value.4ef) {
 // CHECK:STDOUT:   %Result.patt.loc154_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc154_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc154_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc155_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc155_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc155_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc156_35.1 => constants.%Int32
 // CHECK:STDOUT:   %DivWith.type.loc156_35.1 => constants.%DivWith.type.937
 // CHECK:STDOUT:   %facet_type.loc156_19 => constants.%facet_type.6ed
@@ -3206,7 +3206,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc156 => constants.%complete_type.fdd
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.0f4
 // CHECK:STDOUT:   %DivWith.assoc_type => constants.%DivWith.assoc_type.22f
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.099
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.1f1
 // CHECK:STDOUT:   %rewrite.elem0.loc156_43.1 => constants.%rewrite.elem0.6c5
 // CHECK:STDOUT:   %Result.as_type.loc156_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.e69
@@ -3214,7 +3214,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc156_37 => constants.%facet_type.741
 // CHECK:STDOUT:   %pattern_type.loc156 => constants.%pattern_type.3bc
 // CHECK:STDOUT:   %T.patt.loc156_4.2 => constants.%T.patt.5c3
-// CHECK:STDOUT:   %T.loc156_4.1 => constants.%facet_value.9cb
+// CHECK:STDOUT:   %T.loc156_4.1 => constants.%facet_value.4ef
 // CHECK:STDOUT:   %pattern_type.loc157_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc157_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc157_16.2 => constants.%result.patt.47f
@@ -3231,21 +3231,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc159 => constants.%complete_type.3d5
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.f60
-// CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.c32685.2
-// CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.6cb
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.830
-// CHECK:STDOUT:   %.loc159_5.6 => constants.%.e09
-// CHECK:STDOUT:   %impl.elem1.loc159_5.2 => constants.%Int32.Op.4dca31.10
-// CHECK:STDOUT:   %specific_impl_fn.loc159_5.2 => constants.%Int32.Op.4dca31.10
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.e06
+// CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.4db
+// CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.3d8
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.c47
+// CHECK:STDOUT:   %.loc159_5.6 => constants.%.117
+// CHECK:STDOUT:   %impl.elem1.loc159_5.2 => constants.%Int32.Op.0edc53.10
+// CHECK:STDOUT:   %specific_impl_fn.loc159_5.2 => constants.%Int32.Op.0edc53.10
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ModWith.loc168(constants.%Destroy.facet.2be, constants.%Destroy.facet.2be, constants.%facet_value.639) {
+// CHECK:STDOUT: specific @ModWith.loc168(constants.%Destroy.facet.18d, constants.%Destroy.facet.18d, constants.%facet_value.cba) {
 // CHECK:STDOUT:   %Result.patt.loc165_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc165_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc165_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.patt.loc166_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc166_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc166_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc167_35.1 => constants.%Int32
 // CHECK:STDOUT:   %ModWith.type.loc167_35.1 => constants.%ModWith.type.a4b
 // CHECK:STDOUT:   %facet_type.loc167_19 => constants.%facet_type.6fe
@@ -3253,7 +3253,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc167 => constants.%complete_type.8ab
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.920
 // CHECK:STDOUT:   %ModWith.assoc_type => constants.%ModWith.assoc_type.021
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.b0e
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.3d8
 // CHECK:STDOUT:   %rewrite.elem0.loc167_43.1 => constants.%rewrite.elem0.c57
 // CHECK:STDOUT:   %Result.as_type.loc167_53.1 => constants.%Int32
 // CHECK:STDOUT:   %.Self => constants.%.Self.6e5
@@ -3261,7 +3261,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc167_37 => constants.%facet_type.295
 // CHECK:STDOUT:   %pattern_type.loc167 => constants.%pattern_type.d34
 // CHECK:STDOUT:   %T.patt.loc167_4.2 => constants.%T.patt.7f6
-// CHECK:STDOUT:   %T.loc167_4.1 => constants.%facet_value.639
+// CHECK:STDOUT:   %T.loc167_4.1 => constants.%facet_value.cba
 // CHECK:STDOUT:   %pattern_type.loc168_16 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %result.param_patt.loc168_16.2 => constants.%result.param_patt.e81
 // CHECK:STDOUT:   %result.patt.loc168_16.2 => constants.%result.patt.47f
@@ -3278,21 +3278,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc170 => constants.%complete_type.ab7
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.e9c
-// CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.994c75.2
-// CHECK:STDOUT:   %ModWith.facet => constants.%ModWith.facet.afb
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type => constants.%ModWith.WithSelf.Op.type.e83
-// CHECK:STDOUT:   %.loc170_5.6 => constants.%.fc7
-// CHECK:STDOUT:   %impl.elem1.loc170_5.2 => constants.%Int32.Op.4dca31.11
-// CHECK:STDOUT:   %specific_impl_fn.loc170_5.2 => constants.%Int32.Op.4dca31.11
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.428
+// CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.6aa
+// CHECK:STDOUT:   %ModWith.facet => constants.%ModWith.facet.9bcd
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type => constants.%ModWith.WithSelf.Op.type.a63
+// CHECK:STDOUT:   %.loc170_5.6 => constants.%.0b1
+// CHECK:STDOUT:   %impl.elem1.loc170_5.2 => constants.%Int32.Op.0edc53.11
+// CHECK:STDOUT:   %specific_impl_fn.loc170_5.2 => constants.%Int32.Op.0edc53.11
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AddWith.loc124(constants.%Destroy.facet.6f1, constants.%Destroy.facet.6f1, constants.%facet_value.cad) {
+// CHECK:STDOUT: specific @AddWith.loc124(constants.%Destroy.facet.56e, constants.%Destroy.facet.56e, constants.%facet_value.82e) {
 // CHECK:STDOUT:   %Result.patt.loc121_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc121_9.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %Result.loc121_9.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.patt.loc122_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc122_4.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %U.loc122_4.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.as_type.loc123_35.1 => constants.%Int64
 // CHECK:STDOUT:   %AddWith.type.loc123_35.1 => constants.%AddWith.type.9fa
 // CHECK:STDOUT:   %facet_type.loc123_19 => constants.%facet_type.bf1
@@ -3300,7 +3300,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc123 => constants.%complete_type.ca9
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.bcc
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.97f
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.03e
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.750
 // CHECK:STDOUT:   %rewrite.elem0.loc123_43.1 => constants.%rewrite.elem0.3d4
 // CHECK:STDOUT:   %Result.as_type.loc123_53.1 => constants.%Int64
 // CHECK:STDOUT:   %.Self => constants.%.Self.0a1
@@ -3308,7 +3308,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc123_37 => constants.%facet_type.418
 // CHECK:STDOUT:   %pattern_type.loc123 => constants.%pattern_type.8cb
 // CHECK:STDOUT:   %T.patt.loc123_4.2 => constants.%T.patt.654
-// CHECK:STDOUT:   %T.loc123_4.1 => constants.%facet_value.cad
+// CHECK:STDOUT:   %T.loc123_4.1 => constants.%facet_value.82e
 // CHECK:STDOUT:   %pattern_type.loc124_16 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %result.param_patt.loc124_16.2 => constants.%result.param_patt.1e1
 // CHECK:STDOUT:   %result.patt.loc124_16.2 => constants.%result.patt.93b
@@ -3325,21 +3325,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc126 => constants.%complete_type.189
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.f38
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.d6d
 // CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.f2f
 // CHECK:STDOUT:   %AddWith.facet => constants.%AddWith.facet.602
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.403
-// CHECK:STDOUT:   %.loc126_5.6 => constants.%.30f
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.872
+// CHECK:STDOUT:   %.loc126_5.6 => constants.%.928
 // CHECK:STDOUT:   %impl.elem1.loc126_5.2 => constants.%Op.72717c.6
 // CHECK:STDOUT:   %specific_impl_fn.loc126_5.2 => constants.%Op.72717c.6
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bcd
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.81e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SubWith.loc135(constants.%Destroy.facet.6f1, constants.%Destroy.facet.6f1, constants.%facet_value.711) {
+// CHECK:STDOUT: specific @SubWith.loc135(constants.%Destroy.facet.56e, constants.%Destroy.facet.56e, constants.%facet_value.9ff) {
 // CHECK:STDOUT:   %Result.patt.loc132_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc132_9.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %Result.loc132_9.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.patt.loc133_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc133_4.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %U.loc133_4.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.as_type.loc134_35.1 => constants.%Int64
 // CHECK:STDOUT:   %SubWith.type.loc134_35.1 => constants.%SubWith.type.e30
 // CHECK:STDOUT:   %facet_type.loc134_19 => constants.%facet_type.f9a
@@ -3347,7 +3347,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc134 => constants.%complete_type.33a
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.7b4
 // CHECK:STDOUT:   %SubWith.assoc_type => constants.%SubWith.assoc_type.4f8
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.b07
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.b34
 // CHECK:STDOUT:   %rewrite.elem0.loc134_43.1 => constants.%rewrite.elem0.535
 // CHECK:STDOUT:   %Result.as_type.loc134_53.1 => constants.%Int64
 // CHECK:STDOUT:   %.Self => constants.%.Self.2bd
@@ -3355,7 +3355,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc134_37 => constants.%facet_type.02a
 // CHECK:STDOUT:   %pattern_type.loc134 => constants.%pattern_type.4b1
 // CHECK:STDOUT:   %T.patt.loc134_4.2 => constants.%T.patt.85d
-// CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.711
+// CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.9ff
 // CHECK:STDOUT:   %pattern_type.loc135_16 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %result.param_patt.loc135_16.2 => constants.%result.param_patt.1e1
 // CHECK:STDOUT:   %result.patt.loc135_16.2 => constants.%result.patt.93b
@@ -3372,21 +3372,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc137 => constants.%complete_type.623
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.11f
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.843
 // CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.276
 // CHECK:STDOUT:   %SubWith.facet => constants.%SubWith.facet.e4c
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type => constants.%SubWith.WithSelf.Op.type.7b5
-// CHECK:STDOUT:   %.loc137_5.6 => constants.%.ad4
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type => constants.%SubWith.WithSelf.Op.type.f82
+// CHECK:STDOUT:   %.loc137_5.6 => constants.%.c6e
 // CHECK:STDOUT:   %impl.elem1.loc137_5.2 => constants.%Op.72717c.7
 // CHECK:STDOUT:   %specific_impl_fn.loc137_5.2 => constants.%Op.72717c.7
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bcd
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.81e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @MulWith.loc146(constants.%Destroy.facet.6f1, constants.%Destroy.facet.6f1, constants.%facet_value.cf6) {
+// CHECK:STDOUT: specific @MulWith.loc146(constants.%Destroy.facet.56e, constants.%Destroy.facet.56e, constants.%facet_value.a79) {
 // CHECK:STDOUT:   %Result.patt.loc143_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc143_9.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %Result.loc143_9.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.patt.loc144_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc144_4.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %U.loc144_4.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.as_type.loc145_35.1 => constants.%Int64
 // CHECK:STDOUT:   %MulWith.type.loc145_35.1 => constants.%MulWith.type.e82
 // CHECK:STDOUT:   %facet_type.loc145_19 => constants.%facet_type.ce6
@@ -3394,7 +3394,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc145 => constants.%complete_type.5c4
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.551
 // CHECK:STDOUT:   %MulWith.assoc_type => constants.%MulWith.assoc_type.940
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.ffc
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.a0e
 // CHECK:STDOUT:   %rewrite.elem0.loc145_43.1 => constants.%rewrite.elem0.73f
 // CHECK:STDOUT:   %Result.as_type.loc145_53.1 => constants.%Int64
 // CHECK:STDOUT:   %.Self => constants.%.Self.878
@@ -3402,7 +3402,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc145_37 => constants.%facet_type.5b7
 // CHECK:STDOUT:   %pattern_type.loc145 => constants.%pattern_type.38b
 // CHECK:STDOUT:   %T.patt.loc145_4.2 => constants.%T.patt.8d2
-// CHECK:STDOUT:   %T.loc145_4.1 => constants.%facet_value.cf6
+// CHECK:STDOUT:   %T.loc145_4.1 => constants.%facet_value.a79
 // CHECK:STDOUT:   %pattern_type.loc146_16 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %result.param_patt.loc146_16.2 => constants.%result.param_patt.1e1
 // CHECK:STDOUT:   %result.patt.loc146_16.2 => constants.%result.patt.93b
@@ -3419,21 +3419,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc148 => constants.%complete_type.34f
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.ff4
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.59f
 // CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.8e4
 // CHECK:STDOUT:   %MulWith.facet => constants.%MulWith.facet.8c1
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.074
-// CHECK:STDOUT:   %.loc148_5.6 => constants.%.2d1
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.ccf
+// CHECK:STDOUT:   %.loc148_5.6 => constants.%.1f5
 // CHECK:STDOUT:   %impl.elem1.loc148_5.2 => constants.%Op.72717c.8
 // CHECK:STDOUT:   %specific_impl_fn.loc148_5.2 => constants.%Op.72717c.8
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bcd
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.81e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @DivWith.loc157(constants.%Destroy.facet.6f1, constants.%Destroy.facet.6f1, constants.%facet_value.b4a) {
+// CHECK:STDOUT: specific @DivWith.loc157(constants.%Destroy.facet.56e, constants.%Destroy.facet.56e, constants.%facet_value.a3b) {
 // CHECK:STDOUT:   %Result.patt.loc154_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc154_9.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %Result.loc154_9.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.patt.loc155_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc155_4.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %U.loc155_4.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.as_type.loc156_35.1 => constants.%Int64
 // CHECK:STDOUT:   %DivWith.type.loc156_35.1 => constants.%DivWith.type.908
 // CHECK:STDOUT:   %facet_type.loc156_19 => constants.%facet_type.5de6
@@ -3441,7 +3441,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc156 => constants.%complete_type.220
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.a85
 // CHECK:STDOUT:   %DivWith.assoc_type => constants.%DivWith.assoc_type.2dc
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.5d2
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.386
 // CHECK:STDOUT:   %rewrite.elem0.loc156_43.1 => constants.%rewrite.elem0.e45
 // CHECK:STDOUT:   %Result.as_type.loc156_53.1 => constants.%Int64
 // CHECK:STDOUT:   %.Self => constants.%.Self.634
@@ -3449,7 +3449,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc156_37 => constants.%facet_type.c628
 // CHECK:STDOUT:   %pattern_type.loc156 => constants.%pattern_type.9fc
 // CHECK:STDOUT:   %T.patt.loc156_4.2 => constants.%T.patt.e6a
-// CHECK:STDOUT:   %T.loc156_4.1 => constants.%facet_value.b4a
+// CHECK:STDOUT:   %T.loc156_4.1 => constants.%facet_value.a3b
 // CHECK:STDOUT:   %pattern_type.loc157_16 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %result.param_patt.loc157_16.2 => constants.%result.param_patt.1e1
 // CHECK:STDOUT:   %result.patt.loc157_16.2 => constants.%result.patt.93b
@@ -3466,21 +3466,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc159 => constants.%complete_type.ee8
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.d43
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.d2b
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.099
 // CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.99c
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.72e
-// CHECK:STDOUT:   %.loc159_5.6 => constants.%.171
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.993
+// CHECK:STDOUT:   %.loc159_5.6 => constants.%.9d6
 // CHECK:STDOUT:   %impl.elem1.loc159_5.2 => constants.%Op.72717c.9
 // CHECK:STDOUT:   %specific_impl_fn.loc159_5.2 => constants.%Op.72717c.9
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bcd
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.81e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ModWith.loc168(constants.%Destroy.facet.6f1, constants.%Destroy.facet.6f1, constants.%facet_value.76c) {
+// CHECK:STDOUT: specific @ModWith.loc168(constants.%Destroy.facet.56e, constants.%Destroy.facet.56e, constants.%facet_value.02d) {
 // CHECK:STDOUT:   %Result.patt.loc165_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc165_9.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %Result.loc165_9.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.patt.loc166_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc166_4.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %U.loc166_4.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.as_type.loc167_35.1 => constants.%Int64
 // CHECK:STDOUT:   %ModWith.type.loc167_35.1 => constants.%ModWith.type.86c
 // CHECK:STDOUT:   %facet_type.loc167_19 => constants.%facet_type.fd7
@@ -3488,7 +3488,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc167 => constants.%complete_type.a6e
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.27c
 // CHECK:STDOUT:   %ModWith.assoc_type => constants.%ModWith.assoc_type.ad2
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.4cd4
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.9d7
 // CHECK:STDOUT:   %rewrite.elem0.loc167_43.1 => constants.%rewrite.elem0.5c5
 // CHECK:STDOUT:   %Result.as_type.loc167_53.1 => constants.%Int64
 // CHECK:STDOUT:   %.Self => constants.%.Self.013
@@ -3496,7 +3496,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc167_37 => constants.%facet_type.199
 // CHECK:STDOUT:   %pattern_type.loc167 => constants.%pattern_type.029
 // CHECK:STDOUT:   %T.patt.loc167_4.2 => constants.%T.patt.e60
-// CHECK:STDOUT:   %T.loc167_4.1 => constants.%facet_value.76c
+// CHECK:STDOUT:   %T.loc167_4.1 => constants.%facet_value.02d
 // CHECK:STDOUT:   %pattern_type.loc168_16 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %result.param_patt.loc168_16.2 => constants.%result.param_patt.1e1
 // CHECK:STDOUT:   %result.patt.loc168_16.2 => constants.%result.patt.93b
@@ -3513,21 +3513,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc170 => constants.%complete_type.0a2
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.d42
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.c85
 // CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.129
 // CHECK:STDOUT:   %ModWith.facet => constants.%ModWith.facet.67e
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type => constants.%ModWith.WithSelf.Op.type.7b3
-// CHECK:STDOUT:   %.loc170_5.6 => constants.%.a9f
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type => constants.%ModWith.WithSelf.Op.type.052
+// CHECK:STDOUT:   %.loc170_5.6 => constants.%.d75
 // CHECK:STDOUT:   %impl.elem1.loc170_5.2 => constants.%Op.72717c.10
 // CHECK:STDOUT:   %specific_impl_fn.loc170_5.2 => constants.%Op.72717c.10
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bcd
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.81e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AddWith.loc124(constants.%Destroy.facet.6f1, constants.%Destroy.facet.2be, constants.%facet_value.401) {
+// CHECK:STDOUT: specific @AddWith.loc124(constants.%Destroy.facet.56e, constants.%Destroy.facet.18d, constants.%facet_value.0be) {
 // CHECK:STDOUT:   %Result.patt.loc121_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc121_9.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %Result.loc121_9.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.patt.loc122_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc122_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc122_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc123_35.1 => constants.%Int32
 // CHECK:STDOUT:   %AddWith.type.loc123_35.1 => constants.%AddWith.type.e0b
 // CHECK:STDOUT:   %facet_type.loc123_19 => constants.%facet_type.20d
@@ -3535,7 +3535,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc123 => constants.%complete_type.030
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.321
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.be8
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.b82
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.dbe
 // CHECK:STDOUT:   %rewrite.elem0.loc123_43.1 => constants.%rewrite.elem0.f56
 // CHECK:STDOUT:   %Result.as_type.loc123_53.1 => constants.%Int64
 // CHECK:STDOUT:   %.Self => constants.%.Self.e2a
@@ -3543,7 +3543,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc123_37 => constants.%facet_type.26f
 // CHECK:STDOUT:   %pattern_type.loc123 => constants.%pattern_type.964
 // CHECK:STDOUT:   %T.patt.loc123_4.2 => constants.%T.patt.8c0
-// CHECK:STDOUT:   %T.loc123_4.1 => constants.%facet_value.401
+// CHECK:STDOUT:   %T.loc123_4.1 => constants.%facet_value.0be
 // CHECK:STDOUT:   %pattern_type.loc124_16 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %result.param_patt.loc124_16.2 => constants.%result.param_patt.1e1
 // CHECK:STDOUT:   %result.patt.loc124_16.2 => constants.%result.patt.93b
@@ -3560,21 +3560,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc126 => constants.%complete_type.c70
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.07b
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.57f
 // CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.16b
 // CHECK:STDOUT:   %AddWith.facet => constants.%AddWith.facet.955
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.eef
-// CHECK:STDOUT:   %.loc126_5.6 => constants.%.47e
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.0e1
+// CHECK:STDOUT:   %.loc126_5.6 => constants.%.8a5
 // CHECK:STDOUT:   %impl.elem1.loc126_5.2 => constants.%Op.72717c.11
 // CHECK:STDOUT:   %specific_impl_fn.loc126_5.2 => constants.%Op.72717c.11
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bcd
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.81e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SubWith.loc135(constants.%Destroy.facet.6f1, constants.%Destroy.facet.2be, constants.%facet_value.86c) {
+// CHECK:STDOUT: specific @SubWith.loc135(constants.%Destroy.facet.56e, constants.%Destroy.facet.18d, constants.%facet_value.823) {
 // CHECK:STDOUT:   %Result.patt.loc132_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc132_9.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %Result.loc132_9.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.patt.loc133_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc133_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc133_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc134_35.1 => constants.%Int32
 // CHECK:STDOUT:   %SubWith.type.loc134_35.1 => constants.%SubWith.type.090
 // CHECK:STDOUT:   %facet_type.loc134_19 => constants.%facet_type.8ee
@@ -3582,7 +3582,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc134 => constants.%complete_type.3cb
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.9b7
 // CHECK:STDOUT:   %SubWith.assoc_type => constants.%SubWith.assoc_type.dae
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.d1e
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.978
 // CHECK:STDOUT:   %rewrite.elem0.loc134_43.1 => constants.%rewrite.elem0.2d7
 // CHECK:STDOUT:   %Result.as_type.loc134_53.1 => constants.%Int64
 // CHECK:STDOUT:   %.Self => constants.%.Self.9f1
@@ -3590,7 +3590,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc134_37 => constants.%facet_type.392
 // CHECK:STDOUT:   %pattern_type.loc134 => constants.%pattern_type.e32
 // CHECK:STDOUT:   %T.patt.loc134_4.2 => constants.%T.patt.2d1
-// CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.86c
+// CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.823
 // CHECK:STDOUT:   %pattern_type.loc135_16 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %result.param_patt.loc135_16.2 => constants.%result.param_patt.1e1
 // CHECK:STDOUT:   %result.patt.loc135_16.2 => constants.%result.patt.93b
@@ -3607,21 +3607,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc137 => constants.%complete_type.d79
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.f64
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.ca8
 // CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.21a
 // CHECK:STDOUT:   %SubWith.facet => constants.%SubWith.facet.567
-// CHECK:STDOUT:   %SubWith.WithSelf.Op.type => constants.%SubWith.WithSelf.Op.type.18d
-// CHECK:STDOUT:   %.loc137_5.6 => constants.%.a19
+// CHECK:STDOUT:   %SubWith.WithSelf.Op.type => constants.%SubWith.WithSelf.Op.type.7fd
+// CHECK:STDOUT:   %.loc137_5.6 => constants.%.7b6
 // CHECK:STDOUT:   %impl.elem1.loc137_5.2 => constants.%Op.72717c.12
 // CHECK:STDOUT:   %specific_impl_fn.loc137_5.2 => constants.%Op.72717c.12
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bcd
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.81e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @MulWith.loc146(constants.%Destroy.facet.6f1, constants.%Destroy.facet.2be, constants.%facet_value.5ae) {
+// CHECK:STDOUT: specific @MulWith.loc146(constants.%Destroy.facet.56e, constants.%Destroy.facet.18d, constants.%facet_value.1dc) {
 // CHECK:STDOUT:   %Result.patt.loc143_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc143_9.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %Result.loc143_9.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.patt.loc144_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc144_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc144_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc145_35.1 => constants.%Int32
 // CHECK:STDOUT:   %MulWith.type.loc145_35.1 => constants.%MulWith.type.930
 // CHECK:STDOUT:   %facet_type.loc145_19 => constants.%facet_type.c55
@@ -3629,7 +3629,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc145 => constants.%complete_type.31f
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.190
 // CHECK:STDOUT:   %MulWith.assoc_type => constants.%MulWith.assoc_type.ab1
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.795
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.47f
 // CHECK:STDOUT:   %rewrite.elem0.loc145_43.1 => constants.%rewrite.elem0.0ea
 // CHECK:STDOUT:   %Result.as_type.loc145_53.1 => constants.%Int64
 // CHECK:STDOUT:   %.Self => constants.%.Self.bdb
@@ -3637,7 +3637,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc145_37 => constants.%facet_type.841
 // CHECK:STDOUT:   %pattern_type.loc145 => constants.%pattern_type.59b
 // CHECK:STDOUT:   %T.patt.loc145_4.2 => constants.%T.patt.dbda
-// CHECK:STDOUT:   %T.loc145_4.1 => constants.%facet_value.5ae
+// CHECK:STDOUT:   %T.loc145_4.1 => constants.%facet_value.1dc
 // CHECK:STDOUT:   %pattern_type.loc146_16 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %result.param_patt.loc146_16.2 => constants.%result.param_patt.1e1
 // CHECK:STDOUT:   %result.patt.loc146_16.2 => constants.%result.patt.93b
@@ -3654,21 +3654,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc148 => constants.%complete_type.7e8
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.a0a
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.1f2
 // CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.798
 // CHECK:STDOUT:   %MulWith.facet => constants.%MulWith.facet.c2a
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.d4e
-// CHECK:STDOUT:   %.loc148_5.6 => constants.%.db5
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.c3e
+// CHECK:STDOUT:   %.loc148_5.6 => constants.%.934
 // CHECK:STDOUT:   %impl.elem1.loc148_5.2 => constants.%Op.72717c.13
 // CHECK:STDOUT:   %specific_impl_fn.loc148_5.2 => constants.%Op.72717c.13
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bcd
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.81e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @DivWith.loc157(constants.%Destroy.facet.6f1, constants.%Destroy.facet.2be, constants.%facet_value.77e) {
+// CHECK:STDOUT: specific @DivWith.loc157(constants.%Destroy.facet.56e, constants.%Destroy.facet.18d, constants.%facet_value.01f) {
 // CHECK:STDOUT:   %Result.patt.loc154_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc154_9.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %Result.loc154_9.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.patt.loc155_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc155_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc155_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc156_35.1 => constants.%Int32
 // CHECK:STDOUT:   %DivWith.type.loc156_35.1 => constants.%DivWith.type.937
 // CHECK:STDOUT:   %facet_type.loc156_19 => constants.%facet_type.6ed
@@ -3676,7 +3676,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc156 => constants.%complete_type.fdd
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.0f4
 // CHECK:STDOUT:   %DivWith.assoc_type => constants.%DivWith.assoc_type.22f
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.099
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.1f1
 // CHECK:STDOUT:   %rewrite.elem0.loc156_43.1 => constants.%rewrite.elem0.6c5
 // CHECK:STDOUT:   %Result.as_type.loc156_53.1 => constants.%Int64
 // CHECK:STDOUT:   %.Self => constants.%.Self.e69
@@ -3684,7 +3684,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc156_37 => constants.%facet_type.bfa
 // CHECK:STDOUT:   %pattern_type.loc156 => constants.%pattern_type.0f9
 // CHECK:STDOUT:   %T.patt.loc156_4.2 => constants.%T.patt.99d
-// CHECK:STDOUT:   %T.loc156_4.1 => constants.%facet_value.77e
+// CHECK:STDOUT:   %T.loc156_4.1 => constants.%facet_value.01f
 // CHECK:STDOUT:   %pattern_type.loc157_16 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %result.param_patt.loc157_16.2 => constants.%result.param_patt.1e1
 // CHECK:STDOUT:   %result.patt.loc157_16.2 => constants.%result.patt.93b
@@ -3701,21 +3701,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc159 => constants.%complete_type.3d5
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.f60
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.e06
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.37f
 // CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.197
-// CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.2ac
-// CHECK:STDOUT:   %.loc159_5.6 => constants.%.a40
+// CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.cf9
+// CHECK:STDOUT:   %.loc159_5.6 => constants.%.ada
 // CHECK:STDOUT:   %impl.elem1.loc159_5.2 => constants.%Op.72717c.14
 // CHECK:STDOUT:   %specific_impl_fn.loc159_5.2 => constants.%Op.72717c.14
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bcd
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.81e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ModWith.loc168(constants.%Destroy.facet.6f1, constants.%Destroy.facet.2be, constants.%facet_value.738) {
+// CHECK:STDOUT: specific @ModWith.loc168(constants.%Destroy.facet.56e, constants.%Destroy.facet.18d, constants.%facet_value.ab1) {
 // CHECK:STDOUT:   %Result.patt.loc165_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc165_9.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %Result.loc165_9.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %U.patt.loc166_4.2 => constants.%U.patt.35d
-// CHECK:STDOUT:   %U.loc166_4.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %U.loc166_4.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %U.as_type.loc167_35.1 => constants.%Int32
 // CHECK:STDOUT:   %ModWith.type.loc167_35.1 => constants.%ModWith.type.a4b
 // CHECK:STDOUT:   %facet_type.loc167_19 => constants.%facet_type.6fe
@@ -3723,7 +3723,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc167 => constants.%complete_type.8ab
 // CHECK:STDOUT:   %.Self.frozen.as_type => constants.%.Self.frozen.as_type.920
 // CHECK:STDOUT:   %ModWith.assoc_type => constants.%ModWith.assoc_type.021
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.b0e
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.3d8
 // CHECK:STDOUT:   %rewrite.elem0.loc167_43.1 => constants.%rewrite.elem0.c57
 // CHECK:STDOUT:   %Result.as_type.loc167_53.1 => constants.%Int64
 // CHECK:STDOUT:   %.Self => constants.%.Self.6e5
@@ -3731,7 +3731,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %facet_type.loc167_37 => constants.%facet_type.cfc
 // CHECK:STDOUT:   %pattern_type.loc167 => constants.%pattern_type.b53
 // CHECK:STDOUT:   %T.patt.loc167_4.2 => constants.%T.patt.7de
-// CHECK:STDOUT:   %T.loc167_4.1 => constants.%facet_value.738
+// CHECK:STDOUT:   %T.loc167_4.1 => constants.%facet_value.ab1
 // CHECK:STDOUT:   %pattern_type.loc168_16 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %result.param_patt.loc168_16.2 => constants.%result.param_patt.1e1
 // CHECK:STDOUT:   %result.patt.loc168_16.2 => constants.%result.patt.93b
@@ -3748,14 +3748,14 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc170 => constants.%complete_type.ab7
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.e9c
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.428
 // CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.981
 // CHECK:STDOUT:   %ModWith.facet => constants.%ModWith.facet.69f
-// CHECK:STDOUT:   %ModWith.WithSelf.Op.type => constants.%ModWith.WithSelf.Op.type.aa3
-// CHECK:STDOUT:   %.loc170_5.6 => constants.%.00b
+// CHECK:STDOUT:   %ModWith.WithSelf.Op.type => constants.%ModWith.WithSelf.Op.type.2b8
+// CHECK:STDOUT:   %.loc170_5.6 => constants.%.2ea
 // CHECK:STDOUT:   %impl.elem1.loc170_5.2 => constants.%Op.72717c.15
 // CHECK:STDOUT:   %specific_impl_fn.loc170_5.2 => constants.%Op.72717c.15
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bcd
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.81e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AddAssignWith.loc225(constants.%U.67d, constants.%T.301) {
@@ -3838,13 +3838,13 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc249_64.2 => constants.%y.patt.678
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AddAssignWith.loc225(constants.%i16, constants.%AddAssignWith.facet.350) {
+// CHECK:STDOUT: specific @AddAssignWith.loc225(constants.%i16, constants.%AddAssignWith.facet.929) {
 // CHECK:STDOUT:   %U.patt.loc225_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc225_19.1 => constants.%i16
 // CHECK:STDOUT:   %AddAssignWith.type.loc225_50.1 => constants.%AddAssignWith.type.8d8
 // CHECK:STDOUT:   %pattern_type.loc225_28 => constants.%pattern_type.068
 // CHECK:STDOUT:   %T.patt.loc225_28.2 => constants.%T.patt.024
-// CHECK:STDOUT:   %T.loc225_28.1 => constants.%AddAssignWith.facet.350
+// CHECK:STDOUT:   %T.loc225_28.1 => constants.%AddAssignWith.facet.929
 // CHECK:STDOUT:   %T.as_type.loc225_60.1 => constants.%Int16
 // CHECK:STDOUT:   %pattern_type.loc225_58 => constants.%pattern_type.785
 // CHECK:STDOUT:   %x.patt.loc225_58.2 => constants.%x.patt.49e
@@ -3858,21 +3858,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc225_64 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc227 => constants.%complete_type.76c
 // CHECK:STDOUT:   %AddAssignWith.assoc_type => constants.%AddAssignWith.assoc_type.82a
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.805
-// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type => constants.%AddAssignWith.WithSelf.Op.type.458
-// CHECK:STDOUT:   %.loc227_5.2 => constants.%.5c6
-// CHECK:STDOUT:   %AddAssignWith.lookup_impl_witness => constants.%custom_witness.2fc
-// CHECK:STDOUT:   %impl.elem0.loc227_5.2 => constants.%Int16.Op.4dca31.13
-// CHECK:STDOUT:   %specific_impl_fn.loc227_5.2 => constants.%Int16.Op.4dca31.13
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.205
+// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type => constants.%AddAssignWith.WithSelf.Op.type.dcb
+// CHECK:STDOUT:   %.loc227_5.2 => constants.%.fe5
+// CHECK:STDOUT:   %AddAssignWith.lookup_impl_witness => constants.%custom_witness.376
+// CHECK:STDOUT:   %impl.elem0.loc227_5.2 => constants.%Int16.Op.a4e48d.13
+// CHECK:STDOUT:   %specific_impl_fn.loc227_5.2 => constants.%Int16.Op.a4e48d.13
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SubAssignWith.loc231(constants.%i16, constants.%SubAssignWith.facet.587) {
+// CHECK:STDOUT: specific @SubAssignWith.loc231(constants.%i16, constants.%SubAssignWith.facet.5e8) {
 // CHECK:STDOUT:   %U.patt.loc231_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc231_19.1 => constants.%i16
 // CHECK:STDOUT:   %SubAssignWith.type.loc231_50.1 => constants.%SubAssignWith.type.3b5
 // CHECK:STDOUT:   %pattern_type.loc231_28 => constants.%pattern_type.6f8
 // CHECK:STDOUT:   %T.patt.loc231_28.2 => constants.%T.patt.cb1
-// CHECK:STDOUT:   %T.loc231_28.1 => constants.%SubAssignWith.facet.587
+// CHECK:STDOUT:   %T.loc231_28.1 => constants.%SubAssignWith.facet.5e8
 // CHECK:STDOUT:   %T.as_type.loc231_60.1 => constants.%Int16
 // CHECK:STDOUT:   %pattern_type.loc231_58 => constants.%pattern_type.785
 // CHECK:STDOUT:   %x.patt.loc231_58.2 => constants.%x.patt.49e
@@ -3886,21 +3886,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc231_64 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc233 => constants.%complete_type.7e2
 // CHECK:STDOUT:   %SubAssignWith.assoc_type => constants.%SubAssignWith.assoc_type.ecb
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.def
-// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type => constants.%SubAssignWith.WithSelf.Op.type.519
-// CHECK:STDOUT:   %.loc233_5.2 => constants.%.d5f
-// CHECK:STDOUT:   %SubAssignWith.lookup_impl_witness => constants.%custom_witness.21df
-// CHECK:STDOUT:   %impl.elem0.loc233_5.2 => constants.%Int16.Op.4dca31.14
-// CHECK:STDOUT:   %specific_impl_fn.loc233_5.2 => constants.%Int16.Op.4dca31.14
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.19b
+// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type => constants.%SubAssignWith.WithSelf.Op.type.7df
+// CHECK:STDOUT:   %.loc233_5.2 => constants.%.638
+// CHECK:STDOUT:   %SubAssignWith.lookup_impl_witness => constants.%custom_witness.48a
+// CHECK:STDOUT:   %impl.elem0.loc233_5.2 => constants.%Int16.Op.a4e48d.14
+// CHECK:STDOUT:   %specific_impl_fn.loc233_5.2 => constants.%Int16.Op.a4e48d.14
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @MulAssignWith.loc237(constants.%i16, constants.%MulAssignWith.facet.dca) {
+// CHECK:STDOUT: specific @MulAssignWith.loc237(constants.%i16, constants.%MulAssignWith.facet.4e0) {
 // CHECK:STDOUT:   %U.patt.loc237_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc237_19.1 => constants.%i16
 // CHECK:STDOUT:   %MulAssignWith.type.loc237_50.1 => constants.%MulAssignWith.type.1b7
 // CHECK:STDOUT:   %pattern_type.loc237_28 => constants.%pattern_type.edf
 // CHECK:STDOUT:   %T.patt.loc237_28.2 => constants.%T.patt.a51
-// CHECK:STDOUT:   %T.loc237_28.1 => constants.%MulAssignWith.facet.dca
+// CHECK:STDOUT:   %T.loc237_28.1 => constants.%MulAssignWith.facet.4e0
 // CHECK:STDOUT:   %T.as_type.loc237_60.1 => constants.%Int16
 // CHECK:STDOUT:   %pattern_type.loc237_58 => constants.%pattern_type.785
 // CHECK:STDOUT:   %x.patt.loc237_58.2 => constants.%x.patt.49e
@@ -3914,21 +3914,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc237_64 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc239 => constants.%complete_type.0a3
 // CHECK:STDOUT:   %MulAssignWith.assoc_type => constants.%MulAssignWith.assoc_type.89a
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.fdd
-// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type => constants.%MulAssignWith.WithSelf.Op.type.93d
-// CHECK:STDOUT:   %.loc239_5.2 => constants.%.3b7
-// CHECK:STDOUT:   %MulAssignWith.lookup_impl_witness => constants.%custom_witness.81e
-// CHECK:STDOUT:   %impl.elem0.loc239_5.2 => constants.%Int16.Op.4dca31.15
-// CHECK:STDOUT:   %specific_impl_fn.loc239_5.2 => constants.%Int16.Op.4dca31.15
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.e3f
+// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type => constants.%MulAssignWith.WithSelf.Op.type.d67
+// CHECK:STDOUT:   %.loc239_5.2 => constants.%.302
+// CHECK:STDOUT:   %MulAssignWith.lookup_impl_witness => constants.%custom_witness.d33
+// CHECK:STDOUT:   %impl.elem0.loc239_5.2 => constants.%Int16.Op.a4e48d.15
+// CHECK:STDOUT:   %specific_impl_fn.loc239_5.2 => constants.%Int16.Op.a4e48d.15
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @DivAssignWith.loc243(constants.%i16, constants.%DivAssignWith.facet.eaa) {
+// CHECK:STDOUT: specific @DivAssignWith.loc243(constants.%i16, constants.%DivAssignWith.facet.7a1) {
 // CHECK:STDOUT:   %U.patt.loc243_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc243_19.1 => constants.%i16
 // CHECK:STDOUT:   %DivAssignWith.type.loc243_50.1 => constants.%DivAssignWith.type.a66
 // CHECK:STDOUT:   %pattern_type.loc243_28 => constants.%pattern_type.cc7
 // CHECK:STDOUT:   %T.patt.loc243_28.2 => constants.%T.patt.284
-// CHECK:STDOUT:   %T.loc243_28.1 => constants.%DivAssignWith.facet.eaa
+// CHECK:STDOUT:   %T.loc243_28.1 => constants.%DivAssignWith.facet.7a1
 // CHECK:STDOUT:   %T.as_type.loc243_60.1 => constants.%Int16
 // CHECK:STDOUT:   %pattern_type.loc243_58 => constants.%pattern_type.785
 // CHECK:STDOUT:   %x.patt.loc243_58.2 => constants.%x.patt.49e
@@ -3942,21 +3942,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc243_64 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc245 => constants.%complete_type.5a4
 // CHECK:STDOUT:   %DivAssignWith.assoc_type => constants.%DivAssignWith.assoc_type.fae
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.868
-// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type => constants.%DivAssignWith.WithSelf.Op.type.de1
-// CHECK:STDOUT:   %.loc245_5.2 => constants.%.878
-// CHECK:STDOUT:   %DivAssignWith.lookup_impl_witness => constants.%custom_witness.787
-// CHECK:STDOUT:   %impl.elem0.loc245_5.2 => constants.%Int16.Op.4dca31.16
-// CHECK:STDOUT:   %specific_impl_fn.loc245_5.2 => constants.%Int16.Op.4dca31.16
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.eb9
+// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type => constants.%DivAssignWith.WithSelf.Op.type.699
+// CHECK:STDOUT:   %.loc245_5.2 => constants.%.14a
+// CHECK:STDOUT:   %DivAssignWith.lookup_impl_witness => constants.%custom_witness.a6a
+// CHECK:STDOUT:   %impl.elem0.loc245_5.2 => constants.%Int16.Op.a4e48d.16
+// CHECK:STDOUT:   %specific_impl_fn.loc245_5.2 => constants.%Int16.Op.a4e48d.16
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ModAssignWith.loc249(constants.%i16, constants.%ModAssignWith.facet.730) {
+// CHECK:STDOUT: specific @ModAssignWith.loc249(constants.%i16, constants.%ModAssignWith.facet.1ea) {
 // CHECK:STDOUT:   %U.patt.loc249_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc249_19.1 => constants.%i16
 // CHECK:STDOUT:   %ModAssignWith.type.loc249_50.1 => constants.%ModAssignWith.type.f16
 // CHECK:STDOUT:   %pattern_type.loc249_28 => constants.%pattern_type.df5
 // CHECK:STDOUT:   %T.patt.loc249_28.2 => constants.%T.patt.6d8
-// CHECK:STDOUT:   %T.loc249_28.1 => constants.%ModAssignWith.facet.730
+// CHECK:STDOUT:   %T.loc249_28.1 => constants.%ModAssignWith.facet.1ea
 // CHECK:STDOUT:   %T.as_type.loc249_60.1 => constants.%Int16
 // CHECK:STDOUT:   %pattern_type.loc249_58 => constants.%pattern_type.785
 // CHECK:STDOUT:   %x.patt.loc249_58.2 => constants.%x.patt.49e
@@ -3970,21 +3970,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc249_64 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc251 => constants.%complete_type.94e
 // CHECK:STDOUT:   %ModAssignWith.assoc_type => constants.%ModAssignWith.assoc_type.725
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.d63
-// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type => constants.%ModAssignWith.WithSelf.Op.type.aad
-// CHECK:STDOUT:   %.loc251_5.2 => constants.%.a94
-// CHECK:STDOUT:   %ModAssignWith.lookup_impl_witness => constants.%custom_witness.c25
-// CHECK:STDOUT:   %impl.elem0.loc251_5.2 => constants.%Int16.Op.4dca31.17
-// CHECK:STDOUT:   %specific_impl_fn.loc251_5.2 => constants.%Int16.Op.4dca31.17
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.68f
+// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type => constants.%ModAssignWith.WithSelf.Op.type.01a
+// CHECK:STDOUT:   %.loc251_5.2 => constants.%.6a1
+// CHECK:STDOUT:   %ModAssignWith.lookup_impl_witness => constants.%custom_witness.155
+// CHECK:STDOUT:   %impl.elem0.loc251_5.2 => constants.%Int16.Op.a4e48d.17
+// CHECK:STDOUT:   %specific_impl_fn.loc251_5.2 => constants.%Int16.Op.a4e48d.17
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AddAssignWith.loc225(constants.%Int32, constants.%AddAssignWith.facet.a01) {
+// CHECK:STDOUT: specific @AddAssignWith.loc225(constants.%Int32, constants.%AddAssignWith.facet.8c3) {
 // CHECK:STDOUT:   %U.patt.loc225_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc225_19.1 => constants.%Int32
 // CHECK:STDOUT:   %AddAssignWith.type.loc225_50.1 => constants.%AddAssignWith.type.1d0
 // CHECK:STDOUT:   %pattern_type.loc225_28 => constants.%pattern_type.634
 // CHECK:STDOUT:   %T.patt.loc225_28.2 => constants.%T.patt.4f0
-// CHECK:STDOUT:   %T.loc225_28.1 => constants.%AddAssignWith.facet.a01
+// CHECK:STDOUT:   %T.loc225_28.1 => constants.%AddAssignWith.facet.8c3
 // CHECK:STDOUT:   %T.as_type.loc225_60.1 => constants.%Int32
 // CHECK:STDOUT:   %pattern_type.loc225_58 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %x.patt.loc225_58.2 => constants.%x.patt.d79
@@ -3998,21 +3998,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc225_64 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc227 => constants.%complete_type.82f
 // CHECK:STDOUT:   %AddAssignWith.assoc_type => constants.%AddAssignWith.assoc_type.c4c
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.e07
-// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type => constants.%AddAssignWith.WithSelf.Op.type.dd8
-// CHECK:STDOUT:   %.loc227_5.2 => constants.%.136
-// CHECK:STDOUT:   %AddAssignWith.lookup_impl_witness => constants.%custom_witness.17487e.1
-// CHECK:STDOUT:   %impl.elem0.loc227_5.2 => constants.%Int32.Op.4dca31.12
-// CHECK:STDOUT:   %specific_impl_fn.loc227_5.2 => constants.%Int32.Op.4dca31.12
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.f1b
+// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type => constants.%AddAssignWith.WithSelf.Op.type.b61
+// CHECK:STDOUT:   %.loc227_5.2 => constants.%.9e0
+// CHECK:STDOUT:   %AddAssignWith.lookup_impl_witness => constants.%custom_witness.524
+// CHECK:STDOUT:   %impl.elem0.loc227_5.2 => constants.%Int32.Op.0edc53.12
+// CHECK:STDOUT:   %specific_impl_fn.loc227_5.2 => constants.%Int32.Op.0edc53.12
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SubAssignWith.loc231(constants.%Int32, constants.%SubAssignWith.facet.c22) {
+// CHECK:STDOUT: specific @SubAssignWith.loc231(constants.%Int32, constants.%SubAssignWith.facet.378) {
 // CHECK:STDOUT:   %U.patt.loc231_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc231_19.1 => constants.%Int32
 // CHECK:STDOUT:   %SubAssignWith.type.loc231_50.1 => constants.%SubAssignWith.type.0e5
 // CHECK:STDOUT:   %pattern_type.loc231_28 => constants.%pattern_type.d0d
 // CHECK:STDOUT:   %T.patt.loc231_28.2 => constants.%T.patt.4bf
-// CHECK:STDOUT:   %T.loc231_28.1 => constants.%SubAssignWith.facet.c22
+// CHECK:STDOUT:   %T.loc231_28.1 => constants.%SubAssignWith.facet.378
 // CHECK:STDOUT:   %T.as_type.loc231_60.1 => constants.%Int32
 // CHECK:STDOUT:   %pattern_type.loc231_58 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %x.patt.loc231_58.2 => constants.%x.patt.d79
@@ -4026,21 +4026,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc231_64 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc233 => constants.%complete_type.15a
 // CHECK:STDOUT:   %SubAssignWith.assoc_type => constants.%SubAssignWith.assoc_type.2e9
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.27e
-// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type => constants.%SubAssignWith.WithSelf.Op.type.5d9
-// CHECK:STDOUT:   %.loc233_5.2 => constants.%.ccb
-// CHECK:STDOUT:   %SubAssignWith.lookup_impl_witness => constants.%custom_witness.ebd70f.1
-// CHECK:STDOUT:   %impl.elem0.loc233_5.2 => constants.%Int32.Op.4dca31.14
-// CHECK:STDOUT:   %specific_impl_fn.loc233_5.2 => constants.%Int32.Op.4dca31.14
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.c23
+// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type => constants.%SubAssignWith.WithSelf.Op.type.7d5
+// CHECK:STDOUT:   %.loc233_5.2 => constants.%.4b3
+// CHECK:STDOUT:   %SubAssignWith.lookup_impl_witness => constants.%custom_witness.3903
+// CHECK:STDOUT:   %impl.elem0.loc233_5.2 => constants.%Int32.Op.0edc53.14
+// CHECK:STDOUT:   %specific_impl_fn.loc233_5.2 => constants.%Int32.Op.0edc53.14
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @MulAssignWith.loc237(constants.%Int32, constants.%MulAssignWith.facet.cbf) {
+// CHECK:STDOUT: specific @MulAssignWith.loc237(constants.%Int32, constants.%MulAssignWith.facet.831) {
 // CHECK:STDOUT:   %U.patt.loc237_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc237_19.1 => constants.%Int32
 // CHECK:STDOUT:   %MulAssignWith.type.loc237_50.1 => constants.%MulAssignWith.type.7c1
 // CHECK:STDOUT:   %pattern_type.loc237_28 => constants.%pattern_type.2f9
 // CHECK:STDOUT:   %T.patt.loc237_28.2 => constants.%T.patt.81d
-// CHECK:STDOUT:   %T.loc237_28.1 => constants.%MulAssignWith.facet.cbf
+// CHECK:STDOUT:   %T.loc237_28.1 => constants.%MulAssignWith.facet.831
 // CHECK:STDOUT:   %T.as_type.loc237_60.1 => constants.%Int32
 // CHECK:STDOUT:   %pattern_type.loc237_58 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %x.patt.loc237_58.2 => constants.%x.patt.d79
@@ -4054,21 +4054,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc237_64 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc239 => constants.%complete_type.619
 // CHECK:STDOUT:   %MulAssignWith.assoc_type => constants.%MulAssignWith.assoc_type.cbc
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.eaa
-// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type => constants.%MulAssignWith.WithSelf.Op.type.a67
-// CHECK:STDOUT:   %.loc239_5.2 => constants.%.730
-// CHECK:STDOUT:   %MulAssignWith.lookup_impl_witness => constants.%custom_witness.636b34.1
-// CHECK:STDOUT:   %impl.elem0.loc239_5.2 => constants.%Int32.Op.4dca31.15
-// CHECK:STDOUT:   %specific_impl_fn.loc239_5.2 => constants.%Int32.Op.4dca31.15
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.60c
+// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type => constants.%MulAssignWith.WithSelf.Op.type.6c8
+// CHECK:STDOUT:   %.loc239_5.2 => constants.%.481
+// CHECK:STDOUT:   %MulAssignWith.lookup_impl_witness => constants.%custom_witness.58e
+// CHECK:STDOUT:   %impl.elem0.loc239_5.2 => constants.%Int32.Op.0edc53.15
+// CHECK:STDOUT:   %specific_impl_fn.loc239_5.2 => constants.%Int32.Op.0edc53.15
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @DivAssignWith.loc243(constants.%Int32, constants.%DivAssignWith.facet.49e) {
+// CHECK:STDOUT: specific @DivAssignWith.loc243(constants.%Int32, constants.%DivAssignWith.facet.b50) {
 // CHECK:STDOUT:   %U.patt.loc243_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc243_19.1 => constants.%Int32
 // CHECK:STDOUT:   %DivAssignWith.type.loc243_50.1 => constants.%DivAssignWith.type.957
 // CHECK:STDOUT:   %pattern_type.loc243_28 => constants.%pattern_type.379
 // CHECK:STDOUT:   %T.patt.loc243_28.2 => constants.%T.patt.335
-// CHECK:STDOUT:   %T.loc243_28.1 => constants.%DivAssignWith.facet.49e
+// CHECK:STDOUT:   %T.loc243_28.1 => constants.%DivAssignWith.facet.b50
 // CHECK:STDOUT:   %T.as_type.loc243_60.1 => constants.%Int32
 // CHECK:STDOUT:   %pattern_type.loc243_58 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %x.patt.loc243_58.2 => constants.%x.patt.d79
@@ -4082,21 +4082,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc243_64 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc245 => constants.%complete_type.595
 // CHECK:STDOUT:   %DivAssignWith.assoc_type => constants.%DivAssignWith.assoc_type.776
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.254
-// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type => constants.%DivAssignWith.WithSelf.Op.type.412
-// CHECK:STDOUT:   %.loc245_5.2 => constants.%.638
-// CHECK:STDOUT:   %DivAssignWith.lookup_impl_witness => constants.%custom_witness.45756b.1
-// CHECK:STDOUT:   %impl.elem0.loc245_5.2 => constants.%Int32.Op.4dca31.16
-// CHECK:STDOUT:   %specific_impl_fn.loc245_5.2 => constants.%Int32.Op.4dca31.16
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.c5c
+// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type => constants.%DivAssignWith.WithSelf.Op.type.2e9
+// CHECK:STDOUT:   %.loc245_5.2 => constants.%.902
+// CHECK:STDOUT:   %DivAssignWith.lookup_impl_witness => constants.%custom_witness.2b0
+// CHECK:STDOUT:   %impl.elem0.loc245_5.2 => constants.%Int32.Op.0edc53.16
+// CHECK:STDOUT:   %specific_impl_fn.loc245_5.2 => constants.%Int32.Op.0edc53.16
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ModAssignWith.loc249(constants.%Int32, constants.%ModAssignWith.facet.6b0) {
+// CHECK:STDOUT: specific @ModAssignWith.loc249(constants.%Int32, constants.%ModAssignWith.facet.100) {
 // CHECK:STDOUT:   %U.patt.loc249_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc249_19.1 => constants.%Int32
 // CHECK:STDOUT:   %ModAssignWith.type.loc249_50.1 => constants.%ModAssignWith.type.438
 // CHECK:STDOUT:   %pattern_type.loc249_28 => constants.%pattern_type.8dc
 // CHECK:STDOUT:   %T.patt.loc249_28.2 => constants.%T.patt.727
-// CHECK:STDOUT:   %T.loc249_28.1 => constants.%ModAssignWith.facet.6b0
+// CHECK:STDOUT:   %T.loc249_28.1 => constants.%ModAssignWith.facet.100
 // CHECK:STDOUT:   %T.as_type.loc249_60.1 => constants.%Int32
 // CHECK:STDOUT:   %pattern_type.loc249_58 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %x.patt.loc249_58.2 => constants.%x.patt.d79
@@ -4110,21 +4110,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc249_64 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc251 => constants.%complete_type.c02
 // CHECK:STDOUT:   %ModAssignWith.assoc_type => constants.%ModAssignWith.assoc_type.7d0
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.332
-// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type => constants.%ModAssignWith.WithSelf.Op.type.59f
-// CHECK:STDOUT:   %.loc251_5.2 => constants.%.a2d
-// CHECK:STDOUT:   %ModAssignWith.lookup_impl_witness => constants.%custom_witness.773f24.1
-// CHECK:STDOUT:   %impl.elem0.loc251_5.2 => constants.%Int32.Op.4dca31.17
-// CHECK:STDOUT:   %specific_impl_fn.loc251_5.2 => constants.%Int32.Op.4dca31.17
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.148
+// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type => constants.%ModAssignWith.WithSelf.Op.type.76e
+// CHECK:STDOUT:   %.loc251_5.2 => constants.%.54d
+// CHECK:STDOUT:   %ModAssignWith.lookup_impl_witness => constants.%custom_witness.ee1
+// CHECK:STDOUT:   %impl.elem0.loc251_5.2 => constants.%Int32.Op.0edc53.17
+// CHECK:STDOUT:   %specific_impl_fn.loc251_5.2 => constants.%Int32.Op.0edc53.17
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AddAssignWith.loc225(constants.%Int32, constants.%AddAssignWith.facet.6cc) {
+// CHECK:STDOUT: specific @AddAssignWith.loc225(constants.%Int32, constants.%AddAssignWith.facet.263) {
 // CHECK:STDOUT:   %U.patt.loc225_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc225_19.1 => constants.%Int32
 // CHECK:STDOUT:   %AddAssignWith.type.loc225_50.1 => constants.%AddAssignWith.type.1d0
 // CHECK:STDOUT:   %pattern_type.loc225_28 => constants.%pattern_type.634
 // CHECK:STDOUT:   %T.patt.loc225_28.2 => constants.%T.patt.4f0
-// CHECK:STDOUT:   %T.loc225_28.1 => constants.%AddAssignWith.facet.6cc
+// CHECK:STDOUT:   %T.loc225_28.1 => constants.%AddAssignWith.facet.263
 // CHECK:STDOUT:   %T.as_type.loc225_60.1 => constants.%Int64
 // CHECK:STDOUT:   %pattern_type.loc225_58 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %x.patt.loc225_58.2 => constants.%x.patt.ace
@@ -4138,21 +4138,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc225_64 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc227 => constants.%complete_type.82f
 // CHECK:STDOUT:   %AddAssignWith.assoc_type => constants.%AddAssignWith.assoc_type.c4c
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.e07
-// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type => constants.%AddAssignWith.WithSelf.Op.type.ac3
-// CHECK:STDOUT:   %.loc227_5.2 => constants.%.3d9
-// CHECK:STDOUT:   %AddAssignWith.lookup_impl_witness => constants.%custom_witness.17487e.2
-// CHECK:STDOUT:   %impl.elem0.loc227_5.2 => constants.%Int64.Op.4dca31.2
-// CHECK:STDOUT:   %specific_impl_fn.loc227_5.2 => constants.%Int64.Op.4dca31.2
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.f1b
+// CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type => constants.%AddAssignWith.WithSelf.Op.type.585
+// CHECK:STDOUT:   %.loc227_5.2 => constants.%.385
+// CHECK:STDOUT:   %AddAssignWith.lookup_impl_witness => constants.%custom_witness.643
+// CHECK:STDOUT:   %impl.elem0.loc227_5.2 => constants.%Int64.Op.5bedb3.2
+// CHECK:STDOUT:   %specific_impl_fn.loc227_5.2 => constants.%Int64.Op.5bedb3.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SubAssignWith.loc231(constants.%Int32, constants.%SubAssignWith.facet.6a8) {
+// CHECK:STDOUT: specific @SubAssignWith.loc231(constants.%Int32, constants.%SubAssignWith.facet.d85) {
 // CHECK:STDOUT:   %U.patt.loc231_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc231_19.1 => constants.%Int32
 // CHECK:STDOUT:   %SubAssignWith.type.loc231_50.1 => constants.%SubAssignWith.type.0e5
 // CHECK:STDOUT:   %pattern_type.loc231_28 => constants.%pattern_type.d0d
 // CHECK:STDOUT:   %T.patt.loc231_28.2 => constants.%T.patt.4bf
-// CHECK:STDOUT:   %T.loc231_28.1 => constants.%SubAssignWith.facet.6a8
+// CHECK:STDOUT:   %T.loc231_28.1 => constants.%SubAssignWith.facet.d85
 // CHECK:STDOUT:   %T.as_type.loc231_60.1 => constants.%Int64
 // CHECK:STDOUT:   %pattern_type.loc231_58 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %x.patt.loc231_58.2 => constants.%x.patt.ace
@@ -4166,21 +4166,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc231_64 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc233 => constants.%complete_type.15a
 // CHECK:STDOUT:   %SubAssignWith.assoc_type => constants.%SubAssignWith.assoc_type.2e9
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.27e
-// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type => constants.%SubAssignWith.WithSelf.Op.type.73a
-// CHECK:STDOUT:   %.loc233_5.2 => constants.%.981
-// CHECK:STDOUT:   %SubAssignWith.lookup_impl_witness => constants.%custom_witness.ebd70f.2
-// CHECK:STDOUT:   %impl.elem0.loc233_5.2 => constants.%Int64.Op.4dca31.4
-// CHECK:STDOUT:   %specific_impl_fn.loc233_5.2 => constants.%Int64.Op.4dca31.4
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.c23
+// CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type => constants.%SubAssignWith.WithSelf.Op.type.70b
+// CHECK:STDOUT:   %.loc233_5.2 => constants.%.acb
+// CHECK:STDOUT:   %SubAssignWith.lookup_impl_witness => constants.%custom_witness.46a
+// CHECK:STDOUT:   %impl.elem0.loc233_5.2 => constants.%Int64.Op.5bedb3.4
+// CHECK:STDOUT:   %specific_impl_fn.loc233_5.2 => constants.%Int64.Op.5bedb3.4
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @MulAssignWith.loc237(constants.%Int32, constants.%MulAssignWith.facet.c67) {
+// CHECK:STDOUT: specific @MulAssignWith.loc237(constants.%Int32, constants.%MulAssignWith.facet.7a8) {
 // CHECK:STDOUT:   %U.patt.loc237_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc237_19.1 => constants.%Int32
 // CHECK:STDOUT:   %MulAssignWith.type.loc237_50.1 => constants.%MulAssignWith.type.7c1
 // CHECK:STDOUT:   %pattern_type.loc237_28 => constants.%pattern_type.2f9
 // CHECK:STDOUT:   %T.patt.loc237_28.2 => constants.%T.patt.81d
-// CHECK:STDOUT:   %T.loc237_28.1 => constants.%MulAssignWith.facet.c67
+// CHECK:STDOUT:   %T.loc237_28.1 => constants.%MulAssignWith.facet.7a8
 // CHECK:STDOUT:   %T.as_type.loc237_60.1 => constants.%Int64
 // CHECK:STDOUT:   %pattern_type.loc237_58 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %x.patt.loc237_58.2 => constants.%x.patt.ace
@@ -4194,21 +4194,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc237_64 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc239 => constants.%complete_type.619
 // CHECK:STDOUT:   %MulAssignWith.assoc_type => constants.%MulAssignWith.assoc_type.cbc
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.eaa
-// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type => constants.%MulAssignWith.WithSelf.Op.type.00d30
-// CHECK:STDOUT:   %.loc239_5.2 => constants.%.b08e
-// CHECK:STDOUT:   %MulAssignWith.lookup_impl_witness => constants.%custom_witness.636b34.2
-// CHECK:STDOUT:   %impl.elem0.loc239_5.2 => constants.%Int64.Op.4dca31.5
-// CHECK:STDOUT:   %specific_impl_fn.loc239_5.2 => constants.%Int64.Op.4dca31.5
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.60c
+// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type => constants.%MulAssignWith.WithSelf.Op.type.52b
+// CHECK:STDOUT:   %.loc239_5.2 => constants.%.765
+// CHECK:STDOUT:   %MulAssignWith.lookup_impl_witness => constants.%custom_witness.c2c
+// CHECK:STDOUT:   %impl.elem0.loc239_5.2 => constants.%Int64.Op.5bedb3.5
+// CHECK:STDOUT:   %specific_impl_fn.loc239_5.2 => constants.%Int64.Op.5bedb3.5
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @DivAssignWith.loc243(constants.%Int32, constants.%DivAssignWith.facet.cc5) {
+// CHECK:STDOUT: specific @DivAssignWith.loc243(constants.%Int32, constants.%DivAssignWith.facet.94e) {
 // CHECK:STDOUT:   %U.patt.loc243_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc243_19.1 => constants.%Int32
 // CHECK:STDOUT:   %DivAssignWith.type.loc243_50.1 => constants.%DivAssignWith.type.957
 // CHECK:STDOUT:   %pattern_type.loc243_28 => constants.%pattern_type.379
 // CHECK:STDOUT:   %T.patt.loc243_28.2 => constants.%T.patt.335
-// CHECK:STDOUT:   %T.loc243_28.1 => constants.%DivAssignWith.facet.cc5
+// CHECK:STDOUT:   %T.loc243_28.1 => constants.%DivAssignWith.facet.94e
 // CHECK:STDOUT:   %T.as_type.loc243_60.1 => constants.%Int64
 // CHECK:STDOUT:   %pattern_type.loc243_58 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %x.patt.loc243_58.2 => constants.%x.patt.ace
@@ -4222,21 +4222,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc243_64 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc245 => constants.%complete_type.595
 // CHECK:STDOUT:   %DivAssignWith.assoc_type => constants.%DivAssignWith.assoc_type.776
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.254
-// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type => constants.%DivAssignWith.WithSelf.Op.type.64f
-// CHECK:STDOUT:   %.loc245_5.2 => constants.%.4364
-// CHECK:STDOUT:   %DivAssignWith.lookup_impl_witness => constants.%custom_witness.45756b.2
-// CHECK:STDOUT:   %impl.elem0.loc245_5.2 => constants.%Int64.Op.4dca31.6
-// CHECK:STDOUT:   %specific_impl_fn.loc245_5.2 => constants.%Int64.Op.4dca31.6
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.c5c
+// CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type => constants.%DivAssignWith.WithSelf.Op.type.c21
+// CHECK:STDOUT:   %.loc245_5.2 => constants.%.4a8
+// CHECK:STDOUT:   %DivAssignWith.lookup_impl_witness => constants.%custom_witness.bb9
+// CHECK:STDOUT:   %impl.elem0.loc245_5.2 => constants.%Int64.Op.5bedb3.6
+// CHECK:STDOUT:   %specific_impl_fn.loc245_5.2 => constants.%Int64.Op.5bedb3.6
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ModAssignWith.loc249(constants.%Int32, constants.%ModAssignWith.facet.9f0) {
+// CHECK:STDOUT: specific @ModAssignWith.loc249(constants.%Int32, constants.%ModAssignWith.facet.8e8) {
 // CHECK:STDOUT:   %U.patt.loc249_19.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc249_19.1 => constants.%Int32
 // CHECK:STDOUT:   %ModAssignWith.type.loc249_50.1 => constants.%ModAssignWith.type.438
 // CHECK:STDOUT:   %pattern_type.loc249_28 => constants.%pattern_type.8dc
 // CHECK:STDOUT:   %T.patt.loc249_28.2 => constants.%T.patt.727
-// CHECK:STDOUT:   %T.loc249_28.1 => constants.%ModAssignWith.facet.9f0
+// CHECK:STDOUT:   %T.loc249_28.1 => constants.%ModAssignWith.facet.8e8
 // CHECK:STDOUT:   %T.as_type.loc249_60.1 => constants.%Int64
 // CHECK:STDOUT:   %pattern_type.loc249_58 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %x.patt.loc249_58.2 => constants.%x.patt.ace
@@ -4250,12 +4250,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %require_complete.loc249_64 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc251 => constants.%complete_type.c02
 // CHECK:STDOUT:   %ModAssignWith.assoc_type => constants.%ModAssignWith.assoc_type.7d0
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.332
-// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type => constants.%ModAssignWith.WithSelf.Op.type.d27
-// CHECK:STDOUT:   %.loc251_5.2 => constants.%.78c
-// CHECK:STDOUT:   %ModAssignWith.lookup_impl_witness => constants.%custom_witness.773f24.2
-// CHECK:STDOUT:   %impl.elem0.loc251_5.2 => constants.%Int64.Op.4dca31.7
-// CHECK:STDOUT:   %specific_impl_fn.loc251_5.2 => constants.%Int64.Op.4dca31.7
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.148
+// CHECK:STDOUT:   %ModAssignWith.WithSelf.Op.type => constants.%ModAssignWith.WithSelf.Op.type.702
+// CHECK:STDOUT:   %.loc251_5.2 => constants.%.ff6
+// CHECK:STDOUT:   %ModAssignWith.lookup_impl_witness => constants.%custom_witness.5bc
+// CHECK:STDOUT:   %impl.elem0.loc251_5.2 => constants.%Int64.Op.5bedb3.7
+// CHECK:STDOUT:   %specific_impl_fn.loc251_5.2 => constants.%Int64.Op.5bedb3.7
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestInc(constants.%T.242) {
@@ -4293,9 +4293,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %x.patt.loc294_22.2 => constants.%x.patt.632
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @TestInc(constants.%Inc.facet.f8e) {
+// CHECK:STDOUT: specific @TestInc(constants.%Inc.facet.741) {
 // CHECK:STDOUT:   %T.patt.loc278_13.2 => constants.%T.patt.95c
-// CHECK:STDOUT:   %T.loc278_13.1 => constants.%Inc.facet.f8e
+// CHECK:STDOUT:   %T.loc278_13.1 => constants.%Inc.facet.741
 // CHECK:STDOUT:   %T.as_type.loc278_32.1 => constants.%Int32
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %x.patt.loc278_30.2 => constants.%x.patt.d79
@@ -4303,16 +4303,16 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.357
-// CHECK:STDOUT:   %Inc.WithSelf.Op.type => constants.%Inc.WithSelf.Op.type.cb0
-// CHECK:STDOUT:   %.loc280 => constants.%.07e
-// CHECK:STDOUT:   %Inc.lookup_impl_witness => constants.%custom_witness.f3f8
-// CHECK:STDOUT:   %impl.elem0.loc280_3.2 => constants.%Int32.Op.4dca31.18
-// CHECK:STDOUT:   %specific_impl_fn.loc280_3.2 => constants.%Int32.Op.4dca31.18
+// CHECK:STDOUT:   %Inc.WithSelf.Op.type => constants.%Inc.WithSelf.Op.type.b11
+// CHECK:STDOUT:   %.loc280 => constants.%.7d4
+// CHECK:STDOUT:   %Inc.lookup_impl_witness => constants.%custom_witness.15f
+// CHECK:STDOUT:   %impl.elem0.loc280_3.2 => constants.%Int32.Op.0edc53.18
+// CHECK:STDOUT:   %specific_impl_fn.loc280_3.2 => constants.%Int32.Op.0edc53.18
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @TestDec(constants.%Dec.facet.2d8) {
+// CHECK:STDOUT: specific @TestDec(constants.%Dec.facet.7c9) {
 // CHECK:STDOUT:   %T.patt.loc284_13.2 => constants.%T.patt.140
-// CHECK:STDOUT:   %T.loc284_13.1 => constants.%Dec.facet.2d8
+// CHECK:STDOUT:   %T.loc284_13.1 => constants.%Dec.facet.7c9
 // CHECK:STDOUT:   %T.as_type.loc284_32.1 => constants.%Int32
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %x.patt.loc284_30.2 => constants.%x.patt.d79
@@ -4320,21 +4320,21 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.357
-// CHECK:STDOUT:   %Dec.WithSelf.Op.type => constants.%Dec.WithSelf.Op.type.568
-// CHECK:STDOUT:   %.loc286 => constants.%.966
-// CHECK:STDOUT:   %Dec.lookup_impl_witness => constants.%custom_witness.b24
-// CHECK:STDOUT:   %impl.elem0.loc286_3.2 => constants.%Int32.Op.4dca31.19
-// CHECK:STDOUT:   %specific_impl_fn.loc286_3.2 => constants.%Int32.Op.4dca31.19
+// CHECK:STDOUT:   %Dec.WithSelf.Op.type => constants.%Dec.WithSelf.Op.type.c96
+// CHECK:STDOUT:   %.loc286 => constants.%.ac7
+// CHECK:STDOUT:   %Dec.lookup_impl_witness => constants.%custom_witness.021
+// CHECK:STDOUT:   %impl.elem0.loc286_3.2 => constants.%Int32.Op.0edc53.19
+// CHECK:STDOUT:   %specific_impl_fn.loc286_3.2 => constants.%Int32.Op.0edc53.19
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @TestNegate(constants.%Destroy.facet.6f1, constants.%facet_value.e40) {
+// CHECK:STDOUT: specific @TestNegate(constants.%Destroy.facet.56e, constants.%facet_value.8b7) {
 // CHECK:STDOUT:   %Result.patt.loc292_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc292_9.1 => constants.%Destroy.facet.6f1
+// CHECK:STDOUT:   %Result.loc292_9.1 => constants.%Destroy.facet.56e
 // CHECK:STDOUT:   %Result.as_type.loc293_49.1 => constants.%Int64
 // CHECK:STDOUT:   %facet_type => constants.%facet_type.7ee
 // CHECK:STDOUT:   %pattern_type.loc293 => constants.%pattern_type.1102
 // CHECK:STDOUT:   %T.patt.loc293_4.2 => constants.%T.patt.eaf
-// CHECK:STDOUT:   %T.loc293_4.1 => constants.%facet_value.e40
+// CHECK:STDOUT:   %T.loc293_4.1 => constants.%facet_value.8b7
 // CHECK:STDOUT:   %pattern_type.loc294_11 => constants.%pattern_type.4aa
 // CHECK:STDOUT:   %y.param_patt.loc294_11.2 => constants.%y.param_patt.a08
 // CHECK:STDOUT:   %y.patt.loc294_11.2 => constants.%y.patt.069
@@ -4346,23 +4346,23 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc294_11 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc294_22 => constants.%complete_type.357
-// CHECK:STDOUT:   %Negate.lookup_impl_witness => constants.%custom_witness.100
-// CHECK:STDOUT:   %Negate.facet => constants.%Negate.facet.c0d
-// CHECK:STDOUT:   %Negate.WithSelf.Op.type => constants.%Negate.WithSelf.Op.type.65c
-// CHECK:STDOUT:   %.loc296_3.5 => constants.%.86b
-// CHECK:STDOUT:   %impl.elem1.loc296_3.2 => constants.%Int16.Op.4dca31.18
-// CHECK:STDOUT:   %specific_impl_fn.loc296_3.2 => constants.%Int16.Op.4dca31.18
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.bcd
+// CHECK:STDOUT:   %Negate.lookup_impl_witness => constants.%custom_witness.499
+// CHECK:STDOUT:   %Negate.facet => constants.%Negate.facet.208
+// CHECK:STDOUT:   %Negate.WithSelf.Op.type => constants.%Negate.WithSelf.Op.type.3bc
+// CHECK:STDOUT:   %.loc296_3.5 => constants.%.ce9
+// CHECK:STDOUT:   %impl.elem1.loc296_3.2 => constants.%Int16.Op.a4e48d.18
+// CHECK:STDOUT:   %specific_impl_fn.loc296_3.2 => constants.%Int16.Op.a4e48d.18
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.81e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @TestNegate(constants.%Destroy.facet.2be, constants.%facet_value.e2c) {
+// CHECK:STDOUT: specific @TestNegate(constants.%Destroy.facet.18d, constants.%facet_value.f59) {
 // CHECK:STDOUT:   %Result.patt.loc292_9.2 => constants.%Result.patt
-// CHECK:STDOUT:   %Result.loc292_9.1 => constants.%Destroy.facet.2be
+// CHECK:STDOUT:   %Result.loc292_9.1 => constants.%Destroy.facet.18d
 // CHECK:STDOUT:   %Result.as_type.loc293_49.1 => constants.%Int32
 // CHECK:STDOUT:   %facet_type => constants.%facet_type.7b6
 // CHECK:STDOUT:   %pattern_type.loc293 => constants.%pattern_type.5b9
 // CHECK:STDOUT:   %T.patt.loc293_4.2 => constants.%T.patt.5d4
-// CHECK:STDOUT:   %T.loc293_4.1 => constants.%facet_value.e2c
+// CHECK:STDOUT:   %T.loc293_4.1 => constants.%facet_value.f59
 // CHECK:STDOUT:   %pattern_type.loc294_11 => constants.%pattern_type.8b4
 // CHECK:STDOUT:   %y.param_patt.loc294_11.2 => constants.%y.param_patt.e0c
 // CHECK:STDOUT:   %y.patt.loc294_11.2 => constants.%y.patt.9e1
@@ -4374,12 +4374,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc294_11 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc294_22 => constants.%complete_type.357
-// CHECK:STDOUT:   %Negate.lookup_impl_witness => constants.%custom_witness.a85
-// CHECK:STDOUT:   %Negate.facet => constants.%Negate.facet.bea
-// CHECK:STDOUT:   %Negate.WithSelf.Op.type => constants.%Negate.WithSelf.Op.type.cc1
-// CHECK:STDOUT:   %.loc296_3.5 => constants.%.634
-// CHECK:STDOUT:   %impl.elem1.loc296_3.2 => constants.%Int32.Op.4dca31.20
-// CHECK:STDOUT:   %specific_impl_fn.loc296_3.2 => constants.%Int32.Op.4dca31.20
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.930
+// CHECK:STDOUT:   %Negate.lookup_impl_witness => constants.%custom_witness.eaa
+// CHECK:STDOUT:   %Negate.facet => constants.%Negate.facet.d74
+// CHECK:STDOUT:   %Negate.WithSelf.Op.type => constants.%Negate.WithSelf.Op.type.916
+// CHECK:STDOUT:   %.loc296_3.5 => constants.%.f75
+// CHECK:STDOUT:   %impl.elem1.loc296_3.2 => constants.%Int32.Op.0edc53.20
+// CHECK:STDOUT:   %specific_impl_fn.loc296_3.2 => constants.%Int32.Op.0edc53.20
+// CHECK:STDOUT:   %SelfDestruct.specific_fn.2 => constants.%SelfDestruct.specific_fn.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

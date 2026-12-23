@@ -395,24 +395,24 @@ struct Worklist {
       return;
     }
 
-    // For non-package scopes, add the name and parent scope.
-    // TODO: The scope of a class, interface, constraint or impl has no name, so
-    // this doesn't tell two of them apart that have the same parent.
     const auto& scope = sem_ir->name_scopes().Get(name_scope_id);
-    Add(scope.name_id());
-    if (scope.parent_scope_id().has_value()) {
-      auto parent_id = scope.parent_scope_id();
-      if (sem_ir->name_scopes().IsPackage(parent_id)) {
-        AddPackage(parent_id);
-      } else {
-        Add(sem_ir->name_scopes().Get(parent_id).inst_id());
-      }
-    } else {
-      // TODO: If the parent has no associated name scope, such as for a
-      // function-local entity, we should still identify it uniquely somehow.
-      AddInvalid();
+    if (!sem_ir->name_scopes().InstIs<Namespace>(name_scope_id)) {
+      // The scope has no name of its own. The declaration of the class,
+      // interface, constraint or impl that has this scope identifies it.
+      Add(scope.inst_id());
+      return;
     }
-    AddLibraryIfPrivate(scope.inst_id());
+
+    // For namespaces, add the name and parent scope.
+    Add(scope.name_id());
+    if (auto parent_id = scope.parent_scope_id(); !parent_id.has_value()) {
+      // This is an invalid namespace in a function.
+      AddInvalid();
+    } else if (sem_ir->name_scopes().IsPackage(parent_id)) {
+      AddPackage(parent_id);
+    } else {
+      Add(sem_ir->name_scopes().Get(parent_id).inst_id());
+    }
   }
 
   auto AddEntity(const EntityWithParamsBase& entity) -> void {

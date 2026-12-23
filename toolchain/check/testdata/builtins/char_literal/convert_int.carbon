@@ -221,10 +221,10 @@ let g: u8 = ConvertToU8('\u{100}');
 // CHECK:STDOUT:   %pattern_type.4ed: type = pattern_type %i0 [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type.4ed = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %ConvertToInt.cf9: type = class_type @ConvertToInt, @ConvertToInt(%int_0) [concrete]
-// CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.type.4d4: type = fn_type @ConvertToInt.FromCharLiteral, @ConvertToInt(%int_0) [concrete]
-// CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.171: %ConvertToInt.FromCharLiteral.type.4d4 = struct_value () [concrete]
+// CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.type.50e: type = fn_type @ConvertToInt.FromCharLiteral, @ConvertToInt(%int_0) [concrete]
+// CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.695: %ConvertToInt.FromCharLiteral.type.50e = struct_value () [concrete]
 // CHECK:STDOUT:   %.54f: Core.CharLiteral = char_value U+0061 [concrete]
-// CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.specific_fn: <specific function> = specific_function %ConvertToInt.FromCharLiteral.171, @ConvertToInt.FromCharLiteral(%int_0) [concrete]
+// CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.specific_fn: <specific function> = specific_function %ConvertToInt.FromCharLiteral.695, @ConvertToInt.FromCharLiteral(%int_0) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -258,8 +258,8 @@ let g: u8 = ConvertToU8('\u{100}');
 // CHECK:STDOUT:   %ConvertToInt.ref: %ConvertToInt.type = name_ref ConvertToInt, file.%ConvertToInt.decl [concrete = constants.%ConvertToInt.generic]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
 // CHECK:STDOUT:   %ConvertToInt: type = class_type @ConvertToInt, @ConvertToInt(constants.%int_0) [concrete = constants.%ConvertToInt.cf9]
-// CHECK:STDOUT:   %.loc15_44: %ConvertToInt.FromCharLiteral.type.4d4 = specific_constant @ConvertToInt.%ConvertToInt.FromCharLiteral.decl, @ConvertToInt(constants.%int_0) [concrete = constants.%ConvertToInt.FromCharLiteral.171]
-// CHECK:STDOUT:   %FromCharLiteral.ref: %ConvertToInt.FromCharLiteral.type.4d4 = name_ref FromCharLiteral, %.loc15_44 [concrete = constants.%ConvertToInt.FromCharLiteral.171]
+// CHECK:STDOUT:   %.loc15_44: %ConvertToInt.FromCharLiteral.type.50e = specific_constant @ConvertToInt.%ConvertToInt.FromCharLiteral.decl, @ConvertToInt(constants.%int_0) [concrete = constants.%ConvertToInt.FromCharLiteral.695]
+// CHECK:STDOUT:   %FromCharLiteral.ref: %ConvertToInt.FromCharLiteral.type.50e = name_ref FromCharLiteral, %.loc15_44 [concrete = constants.%ConvertToInt.FromCharLiteral.695]
 // CHECK:STDOUT:   %.loc15_61: Core.CharLiteral = char_value U+0061 [concrete = constants.%.54f]
 // CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.specific_fn: <specific function> = specific_function %FromCharLiteral.ref, @ConvertToInt.FromCharLiteral(constants.%int_0) [concrete = constants.%ConvertToInt.FromCharLiteral.specific_fn]
 // CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.call: init %i0 = call %ConvertToInt.FromCharLiteral.specific_fn(%.loc15_61) [concrete = <error>]

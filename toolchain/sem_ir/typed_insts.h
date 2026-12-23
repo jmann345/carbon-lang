@@ -524,6 +524,36 @@ struct CharLiteralValue {
   CharId value;
 };
 
+// An action that tests whether a value of choice type holds the alternative
+// named `name_id`. The result is a `bool`.
+struct ChoiceAlternativeTestAction {
+  static constexpr auto Kind =
+      InstKind::ChoiceAlternativeTestAction.Define<Parse::NodeId>(
+          {.ir_name = "choice_alternative_test_action",
+           .expr_category = ActionExprCategory(ExprCategory::Value),
+           .constant_kind = InstConstantKind::InstAction,
+           .is_lowered = false});
+
+  TypeId type_id;
+  MetaInstId base_id;
+  NameId name_id;
+};
+
+// An action that reads the payload of the alternative named `name_id`, which
+// has one parameter, from a value of choice type that holds that alternative.
+struct ChoicePayloadAction {
+  static constexpr auto Kind =
+      InstKind::ChoicePayloadAction.Define<Parse::NodeId>(
+          {.ir_name = "choice_payload_action",
+           .expr_category = ActionExprCategory(ExprCategory::Value),
+           .constant_kind = InstConstantKind::InstAction,
+           .is_lowered = false});
+
+  TypeId type_id;
+  MetaInstId base_id;
+  NameId name_id;
+};
+
 // A class declaration.
 struct ClassDecl {
   static constexpr auto Kind =

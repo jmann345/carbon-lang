@@ -652,6 +652,31 @@ static auto InitializesStorage(EvalContext& eval_context,
              .second.has_value();
 }
 
+// Returns whether an action can use `const_inst_id`, the constant value of its
+// operand `source_inst_id`, in place of the operand.
+static auto CanReplaceOperandWithConstant(EvalContext& eval_context,
+                                          SemIR::InstId source_inst_id,
+                                          SemIR::InstId const_inst_id) -> bool {
+  // Converting a struct literal to a class gives the fields that it omits their
+  // default initializers (`ConvertStructToClass`), and converting its constant
+  // value, a struct value, does not. So a constant literal that is converted
+  // for each instantiation, such as `{.a = 4}` for a class template `D(N)` with
+  // the field `var k: i32 = N + 1;`, or a tuple or struct literal that holds
+  // one, takes the defaults of the class's specific, as it does without a
+  // template. The action refers to the literal's elements in the specific
+  // (`AddSpecificInst`).
+  if (eval_context.source_insts()
+          .IsOneOf<SemIR::StructLiteral, SemIR::TupleLiteral>(source_inst_id)) {
+    return false;
+  }
+  // An object, such as the one that `{.a = N} as C` makes, can be written to,
+  // and it is destroyed or becomes a variable. Its constant value isn't the
+  // object. A method can be bound to an object, or to its initializer.
+  return !InitializesStorage(eval_context, source_inst_id) &&
+         !eval_context.local_insts().Is<SemIR::BoundMethod>(const_inst_id) &&
+         !SemIR::RefersToTemporary(eval_context.local_ir(), const_inst_id);
+}
+
 // Find the instruction that the given instruction instantiates to, and return
 // that.
 static auto GetConstantValue(EvalContext& eval_context,
@@ -665,27 +690,11 @@ static auto GetConstantValue(EvalContext& eval_context,
   if (auto const_inst_id = GetConstantValue(
           eval_context, SemIR::InstId(source_inst_id), &inner_phase);
       const_inst_id.has_value()) {
-    // The instruction has a constant value. Use that as the operand of the
-    // action, unless the instruction is a struct or tuple literal. A literal
-    // is its own operand, as it is when it is not constant, because converting
-    // a struct literal to a class gives the fields that it omits their default
-    // initializers (`ConvertStructToClass`) and converting its constant value,
-    // a struct value, does not. So a constant literal that is converted for
-    // each instantiation, such as `{.a = 4}` for a class template `D(N)` with
-    // the field `var k: i32 = N + 1;`, or a tuple or struct literal that holds
-    // one, takes the defaults of the class's specific, as it does without a
-    // template. The action refers to the literal's elements in the specific
-    // (`AddSpecificInst`). An instruction that makes an object, such as
-    // `{.a = N} as C`, is its own operand too: the object is destroyed or
-    // becomes a variable, and its constant value does neither.
     *phase = LatestPhase(*phase, inner_phase);
-    if (eval_context.source_insts()
-            .IsOneOf<SemIR::StructLiteral, SemIR::TupleLiteral>(
-                source_inst_id) ||
-        InitializesStorage(eval_context, source_inst_id)) {
-      return ImportOrPassThrough(eval_context, source_inst_id);
+    if (CanReplaceOperandWithConstant(eval_context, source_inst_id,
+                                      const_inst_id)) {
+      return const_inst_id;
     }
-    return const_inst_id;
   }
 
   // If this instruction is splicing in an action result, that action result is

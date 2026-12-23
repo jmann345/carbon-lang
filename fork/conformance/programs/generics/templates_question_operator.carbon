@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Integrated templates
-// KNOWN-FAIL: OUTPUT-MISMATCH in a template, the statement that uses the result of `?` on an operand that depends on a parameter vanishes without an error
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   7

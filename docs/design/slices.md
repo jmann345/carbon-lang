@@ -405,9 +405,10 @@ which it is removed:
 -   **Over-aligned element types** (alignment above `max_align_t`) are not
     supported: `malloc` guarantees 16 bytes.
 -   **A byte count that overflows fails-stop.** `Make(size, fill)` computes
-    `size` times the object size of `T` with overflow detection (`llvm.umul.with.overflow`); a
-    count whose byte size does not fit in 64 bits takes the failed-allocation
-    path ("heap allocation failed") rather than allocating a wrapped size.
+    `size` times the object size of `T` with overflow detection
+    (`llvm.umul.with.overflow`); a count whose byte size does not fit in 64 bits
+    takes the failed-allocation path ("heap allocation failed") rather than
+    allocating a wrapped size.
 -   **`var b: Core.Buf(i32);` is an error.** Removed when destroy becomes
     unformed-state-aware.
 -   **`Buf.Resize`/`Push` do not exist.** The design's "mutable size" names the

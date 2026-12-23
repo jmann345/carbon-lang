@@ -2263,9 +2263,9 @@ fork/unions/plan.md §8.6: unions are the one place layout is guaranteed today;
 see [unions.md#layout](unions.md#layout).)_
 
 We may allow members of a derived class like to put data members in the final
-padding of its base class prefix. The toolchain does not. Tail-padding reuse has both advantages and
-disadvantages, so we may have some way for a class to explicitly mark that its
-tail padding is available for use by a derived class,
+padding of its base class prefix. The toolchain does not. Tail-padding reuse has
+both advantages and disadvantages, so we may have some way for a class to
+explicitly mark that its tail padding is available for use by a derived class,
 
 Advantages:
 

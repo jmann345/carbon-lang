@@ -789,3 +789,38 @@ deliberations are archived in git history at commit `cb7821735`.
     provisional. Its code puts the objects on the stack of `__global_init` and
     copies the object of a `let` byte by byte.
 -   Prune when upstream specifies either: adopt it.
+
+### F-052: An `impl` in an impl file needs a name of that file (2026-12-23)
+
+-   Shipping default: the orphan rule compares files and not libraries
+    (`DiagnoseOrphanImpl` in `toolchain/check/impl_validation.cpp`). An `impl`
+    in an impl file is an error if its type structure has only names of other
+    files, the API file of the library included. "Orphan rule" in
+    `docs/design/generics/details.md` (proposal 7140) says so.
+-   One exception, which the design rejects: the self type is a class that this
+    file defines and the API file only declares. The design wants the `impl` to
+    be declared in the API file and defined in the impl file, and the toolchain
+    can't do that yet (`code_org/impl_declared_in_api_file`). Without the
+    exception, such a class could have no destructor of its own. It is
+    incomplete in other files, so they can't copy, pass or destroy an object of
+    it.
+-   What stays open: another file that looks up an `impl` for the incomplete
+    class can find another one, for example a blanket `impl` of the API file
+    (`code_org/impl_of_class_defined_in_impl_file`).
+-   Not decided here: a C++ class counts as a name of every file that uses it,
+    as upstream, so an `impl` for it is accepted in every file and library.
+    `docs/design/README.md` has a TODO about a Carbon wrapper library for each
+    C++ library.
+-   An interface, a named constraint or a function that is an argument counts as
+    a name, as a generic interface does upstream. Impl lookup also looks into
+    the file of a named constraint.
+-   Upstream compares libraries. One upstream test needs that: the split
+    `import_generic_with_different_specific.impl` in
+    `impl/import_generic.carbon`, whose comment says "so they are allowed". It
+    is `fail_...` here, with the same lines, and
+    `import_generic_with_class_of_impl_file.impl` is the accepted form. In
+    `impl/orphan.carbon` upstream has a TODO to reject what the exception
+    accepts; that split is unchanged.
+-   Prune the exception when an `impl` that the API file declares can be defined
+    in the impl file. Prune the rest when upstream compares files: adopt
+    upstream's version and its tests.

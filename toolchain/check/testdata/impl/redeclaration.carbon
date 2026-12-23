@@ -276,6 +276,20 @@ class D {
   // But that means it overlaps fully with the impl from the api file, which is
   // a separate error.
 
+  // CHECK:STDERR:        ╭─┤ fail_decl_of_imported_impl_in_new_scope.impl.carbon:[[@LINE+27]]:3
+  // CHECK:STDERR: ->     │   impl C as Z {}
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: orphan `impl` found; something in the self-type or constraint must
+  // CHECK:STDERR:        ·      ┃        be defined in the same file
+  // CHECK:STDERR:        ·      ┃        [ImplIsOrphan]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ decl_of_imported_impl_in_new_scope.carbon
+  // CHECK:STDERR:        │ class C {}
+  // CHECK:STDERR:        · ────┬────
+  // CHECK:STDERR:        ·     ╰──┤ declared in the API file, so the `impl` must be declared there
+  // CHECK:STDERR:        ·        │ [ImplIsOrphanDeclaredInApiFile]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_decl_of_imported_impl_in_new_scope.impl.carbon:[[@LINE+13]]:3
   // CHECK:STDERR: ->     │   impl C as Z {}
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━

@@ -132,6 +132,10 @@ static auto FindAssociatedImportIRs(
           add_entity(context.interfaces().Get(interface_id));
           break;
         }
+        case CARBON_KIND(SemIR::NamedConstraintId named_constraint_id): {
+          add_entity(context.named_constraints().Get(named_constraint_id));
+          break;
+        }
         case CARBON_KIND(SemIR::DeclaredFacetTypeId declared_facet_type_id): {
           const auto& declared_facet_type =
               context.declared_facet_types().Get(declared_facet_type_id);
@@ -141,6 +145,18 @@ static auto FindAssociatedImportIRs(
           }
           for (const auto& impl : declared_facet_type.self_impls_constraints) {
             add_entity(context.interfaces().Get(impl.interface_id));
+            push_args(impl.specific_id);
+          }
+          for (const auto& impl :
+               declared_facet_type.extend_named_constraints) {
+            add_entity(
+                context.named_constraints().Get(impl.named_constraint_id));
+            push_args(impl.specific_id);
+          }
+          for (const auto& impl :
+               declared_facet_type.self_impls_named_constraints) {
+            add_entity(
+                context.named_constraints().Get(impl.named_constraint_id));
             push_args(impl.specific_id);
           }
           break;

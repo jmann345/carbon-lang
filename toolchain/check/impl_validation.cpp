@@ -57,25 +57,6 @@ static auto IsSameFile(Context& context, SemIR::InstId owning_inst_id) -> bool {
   return ir_id == SemIR::ImportIRId::Local;
 }
 
-// Returns if `owning_inst_id` is from the current library. This does count api
-// and impl files as the same library.
-static auto IsSameLibrary(Context& context, SemIR::InstId owning_inst_id)
-    -> bool {
-  if (!owning_inst_id.has_value()) {
-    return false;
-  }
-  auto ir_id = GetCanonicalImportIRInst(context, owning_inst_id).ir_id();
-  if (ir_id == SemIR::ImportIRId::Local) {
-    return true;
-  }
-  if (const auto* api =
-          context.import_irs().Get(SemIR::ImportIRId::ApiForImpl).sem_ir) {
-    auto& ir = context.import_irs().Get(ir_id);
-    return ir.sem_ir == api;
-  }
-  return false;
-}
-
 static auto GetImplInfo(Context& context, SemIR::ImplId impl_id) -> ImplInfo {
   const auto& impl = context.impls().Get(impl_id);
   auto ir_id = GetIRId(context, impl.first_owning_decl_id);
@@ -145,95 +126,133 @@ static auto DiagnoseFinalImplNotInSameFileAsRootSelfTypeOrInterface(
   return false;
 }
 
-static auto DiagnoseOrphanImpl(Context& context, const ImplInfo& impl,
-                               SemIR::ImportIRId interface_ir_id) -> bool {
-  // If the interface is defined in this file, then the impl is not an orphan.
-  if (interface_ir_id == SemIR::ImportIRId::Local) {
-    return true;
+// Returns the first owning declaration of the entity that a step of a type
+// structure names. Returns `None` if the step doesn't name an entity.
+static auto GetNamedEntityDeclId(Context& context,
+                                 const SemIR::TypeIterator::Step& step)
+    -> SemIR::InstId {
+  using Step = SemIR::TypeIterator::Step;
+  CARBON_KIND_SWITCH(step.any) {
+    case CARBON_KIND(Step::ClassStart start): {
+      return context.classes().Get(start.class_id).first_owning_decl_id;
+    }
+    case CARBON_KIND(Step::ClassStartOnly start): {
+      return context.classes().Get(start.class_id).first_owning_decl_id;
+    }
+    case CARBON_KIND(Step::InterfaceStart start): {
+      return context.interfaces().Get(start.interface_id).first_owning_decl_id;
+    }
+    case CARBON_KIND(Step::InterfaceStartOnly start): {
+      return context.interfaces().Get(start.interface_id).first_owning_decl_id;
+    }
+    case CARBON_KIND(Step::NamedConstraintStart start): {
+      return context.named_constraints()
+          .Get(start.named_constraint_id)
+          .first_owning_decl_id;
+    }
+    case CARBON_KIND(Step::NamedConstraintStartOnly start): {
+      return context.named_constraints()
+          .Get(start.named_constraint_id)
+          .first_owning_decl_id;
+    }
+    case CARBON_KIND(Step::ConcreteType type): {
+      // `ParameterizedClassType`, `GenericInterfaceType` and
+      // `GenericNamedConstraintType` are found in a specific when a
+      // `GenericClass`, a `GenericInterface` or a `GenericNamedConstraint`
+      // appears. The generic instruction itself is evaluated to a callable
+      // StructValue in the type, but the specific also contains the callable's
+      // type which is one of these.
+      CARBON_KIND_SWITCH(context.types().GetAsInst(type.type_id)) {
+        case CARBON_KIND(SemIR::ParameterizedClassType class_type): {
+          return context.classes()
+              .Get(class_type.class_id)
+              .first_owning_decl_id;
+        }
+        case CARBON_KIND(SemIR::GenericInterfaceType interface_type): {
+          return context.interfaces()
+              .Get(interface_type.interface_id)
+              .first_owning_decl_id;
+        }
+        case CARBON_KIND(SemIR::GenericNamedConstraintType constraint_type): {
+          return context.named_constraints()
+              .Get(constraint_type.named_constraint_id)
+              .first_owning_decl_id;
+        }
+        case CARBON_KIND(SemIR::FunctionType function_type): {
+          return context.functions()
+              .Get(function_type.function_id)
+              .first_owning_decl_id;
+        }
+        default:
+          return SemIR::InstId::None;
+      }
+    }
+    default:
+      return SemIR::InstId::None;
+  }
+}
+
+// Some name in the type structure of an impl must be first declared in the same
+// file as the impl. An api and impl file are different files here: other
+// libraries can see the names in the api file, but not an impl in the impl
+// file.
+//
+// Returns true if an error was diagnosed.
+static auto DiagnoseOrphanImpl(Context& context, const ImplInfo& impl) -> bool {
+  // The first name that is declared in the api file of this impl file, if any.
+  auto api_decl_id = SemIR::InstId::None;
+
+  auto type_iter = SemIR::TypeIterator(&context.sem_ir());
+  type_iter.Add(impl.interface);
+  type_iter.Add(impl.self_id);
+
+  using Step = SemIR::TypeIterator::Step;
+  for (auto step = type_iter.Next(); !step.Is<Step::Done>();
+       step = type_iter.Next()) {
+    // The iterator doesn't enter a facet type, which has the names of an
+    // interface or a named constraint that is an argument.
+    if (auto* type = std::get_if<Step::ConcreteType>(&step.any)) {
+      if (auto facet_type =
+              context.types().TryGetAs<SemIR::FacetType>(type->type_id)) {
+        type_iter.Add(*facet_type);
+        continue;
+      }
+    }
+
+    auto decl_id = GetNamedEntityDeclId(context, step);
+    if (IsSameFile(context, decl_id)) {
+      return false;
+    }
+    if (decl_id.has_value() && !api_decl_id.has_value() &&
+        GetIRId(context, decl_id) == SemIR::ImportIRId::ApiForImpl) {
+      api_decl_id = decl_id;
+    }
   }
 
-  // Look for a class in the self type, or the interface specific, that is from
-  // this file to show the impl is not an orphan.
-  auto type_iter = SemIR::TypeIterator(&context.sem_ir());
-  type_iter.Add(impl.self_id);
-  type_iter.Add(impl.interface);
-
-  for (auto done = false; !done;) {
-    auto step = type_iter.Next();
-
-    using Step = SemIR::TypeIterator::Step;
-    CARBON_KIND_SWITCH(step.any) {
-      case CARBON_KIND(Step::ClassStart start): {
-        auto inst_id =
-            context.classes().Get(start.class_id).first_owning_decl_id;
-        if (IsSameLibrary(context, inst_id)) {
-          return true;
-        }
-        break;
-      }
-      case CARBON_KIND(Step::ClassStartOnly start): {
-        auto inst_id =
-            context.classes().Get(start.class_id).first_owning_decl_id;
-        if (IsSameLibrary(context, inst_id)) {
-          return true;
-        }
-        break;
-      }
-      case CARBON_KIND(Step::ConcreteType type): {
-        // These are found in a specific when a `GenericClass`, a
-        // `GenericInterface` or a `GenericNamedConstraint` appears. The generic
-        // instruction itself is evaluated to a callable StructValue in the
-        // type, but the specific also contains the callable's type which is one
-        // of these.
-        CARBON_KIND_SWITCH(context.types().GetAsInst(type.type_id)) {
-          case CARBON_KIND(SemIR::ParameterizedClassType param_class_type): {
-            auto class_id = param_class_type.class_id;
-            auto inst_id = context.classes().Get(class_id).first_owning_decl_id;
-            if (IsSameLibrary(context, inst_id)) {
-              return true;
-            }
-            break;
-          }
-          case CARBON_KIND(SemIR::GenericInterfaceType interface_type): {
-            auto interface_id = interface_type.interface_id;
-            auto inst_id =
-                context.interfaces().Get(interface_id).first_owning_decl_id;
-            if (IsSameLibrary(context, inst_id)) {
-              return true;
-            }
-            break;
-          }
-          case CARBON_KIND(SemIR::GenericNamedConstraintType constraint_type): {
-            auto constraint_id = constraint_type.named_constraint_id;
-            auto inst_id = context.named_constraints()
-                               .Get(constraint_id)
-                               .first_owning_decl_id;
-            if (IsSameLibrary(context, inst_id)) {
-              return true;
-            }
-            break;
-          }
-          default:
-            break;
-        }
-        break;
-      }
-
-      case CARBON_KIND(Step::Done _): {
-        done = true;
-        break;
-      }
-
-      default:
-        break;
-    }
+  // TODO: Remove this once an impl that the api file declares can be defined in
+  // the impl file. Until then, this file is the only place for the impl of a
+  // class that the api file only declares. The class is incomplete in all other
+  // files, so they can't copy or destroy an object of it.
+  if (auto class_type = context.types().TryGetAs<SemIR::ClassType>(
+          context.types().GetTypeIdForTypeInstId(impl.self_id));
+      class_type &&
+      IsSameFile(context,
+                 context.classes().Get(class_type->class_id).definition_id)) {
+    return false;
   }
 
   CARBON_DIAGNOSTIC(ImplIsOrphan, Error,
                     "orphan `impl` found; something in the self-type or "
                     "constraint must be defined in the same file");
-  context.emitter().Emit(impl.latest_decl_id, ImplIsOrphan);
-  return false;
+  auto builder = context.emitter().Build(impl.latest_decl_id, ImplIsOrphan);
+  if (api_decl_id.has_value()) {
+    CARBON_DIAGNOSTIC_LABEL(
+        ImplIsOrphanDeclaredInApiFile,
+        "declared in the API file, so the `impl` must be declared there");
+    builder.Attach(api_decl_id, ImplIsOrphanDeclaredInApiFile);
+  }
+  builder.Emit();
+  return true;
 }
 
 // The type structure each non-final `impl` must differ from all other non-final
@@ -367,15 +386,15 @@ static auto ValidateImplsForInterface(Context& context,
   auto interface_ir_id = GetIRId(context, interface_decl_id);
 
   for (const auto& impl : impls) {
-    if (impl.is_final && impl.is_local) {
-      // =======================================================================
-      /// Rules for an individual final impl.
-      // =======================================================================
-      DiagnoseFinalImplNotInSameFileAsRootSelfTypeOrInterface(context, impl,
-                                                              interface_ir_id);
-    } else if (impl.is_local) {
-      DiagnoseOrphanImpl(context, impl, interface_ir_id);
+    if (!impl.is_local) {
+      continue;
     }
+    if (impl.is_final &&
+        DiagnoseFinalImplNotInSameFileAsRootSelfTypeOrInterface(
+            context, impl, interface_ir_id)) {
+      continue;
+    }
+    DiagnoseOrphanImpl(context, impl);
   }
 
   // TODO: We should revisit this and look for a way to do these checks in less

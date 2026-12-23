@@ -65,7 +65,36 @@ auto ValueRepr::IsCopyOfObjectRepr(const File& file, TypeId orig_type_id) const
          type_id == file.types().GetObjectRepr(orig_type_id);
 }
 
+auto GetPassedElementType(const File& file, TypeId type_id) -> TypeId {
+  while (true) {
+    auto value_repr = ValueRepr::ForType(file, type_id);
+    if (value_repr.kind != ValueRepr::Copy ||
+        value_repr.aggregate_kind != ValueRepr::ValueAggregate) {
+      return type_id;
+    }
+    auto object_repr_id = file.types().GetObjectRepr(type_id);
+    auto object_repr = file.types().GetAsInst(object_repr_id);
+    if (object_repr.Is<ClassType>()) {
+      // This is a generic adapter for a class, which is an adapter as well.
+      type_id = object_repr_id;
+    } else if (auto tuple_type = object_repr.TryAs<TupleType>()) {
+      auto elements = file.inst_blocks().Get(tuple_type->type_elements_id);
+      CARBON_CHECK(elements.size() == 1, "Tuple of {0} elements passed by copy",
+                   elements.size());
+      type_id = file.types().GetTypeIdForTypeInstId(elements.front());
+    } else {
+      auto fields =
+          file.struct_type_fields().Get(object_repr.As<StructType>().fields_id);
+      CARBON_CHECK(fields.size() == 1, "Struct of {0} fields passed by copy",
+                   fields.size());
+      type_id =
+          file.types().GetTypeIdForTypeInstId(fields.front().type_inst_id);
+    }
+  }
+}
+
 auto InitRepr::ForType(const File& file, TypeId type_id) -> InitRepr {
+  type_id = GetPassedElementType(file, type_id);
   auto type_info = file.types().GetCompleteTypeInfo(type_id);
   if (type_info.abstract_class_id.has_value()) {
     CARBON_CHECK(type_info.value_repr.kind == ValueRepr::Pointer, "{0}",
@@ -80,12 +109,6 @@ auto InitRepr::ForType(const File& file, TypeId type_id) -> InitRepr {
       return {.kind = InitRepr::Dependent};
 
     case ValueRepr::Copy:
-      // A tuple or struct with one element holds the value representation of
-      // that element. If this differs from the object representation, as for a
-      // class, the element is initialized in place, and so is the aggregate.
-      if (type_info.value_repr.aggregate_kind == ValueRepr::ValueAggregate) {
-        return {.kind = InitRepr::InPlace};
-      }
       // TODO: Use in-place initialization for types that have non-trivial
       // destructive move.
       return {.kind = InitRepr::ByCopy};

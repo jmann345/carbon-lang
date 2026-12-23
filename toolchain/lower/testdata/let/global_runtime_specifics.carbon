@@ -88,7 +88,7 @@ fn CallHB() -> i32 { return H(i32); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cla.Main = global i32 0
 // CHECK:STDOUT: @_Clb.Main = global i32 0
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CSeedA.Main() #0 !dbg !9 {

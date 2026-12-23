@@ -21,7 +21,6 @@
 #include "llvm/IR/Instructions.h"
 #include "llvm/Linker/Linker.h"
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
-#include "llvm/Transforms/Utils/ModuleUtils.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/diagnostics/renderer.h"
 #include "toolchain/lower/clang_global_decl.h"
@@ -142,8 +141,7 @@ auto FileContext::LowerDefinitions() -> void {
     }
   }
 
-  // Append `__global_init` to `llvm::global_ctors` to initialize global
-  // variables.
+  // Build `__global_init`, which initializes global variables.
   if (auto global_ctor_id = sem_ir().global_ctor_id();
       global_ctor_id.has_value()) {
     // This is basically an inlined and specialized version of
@@ -185,8 +183,7 @@ auto FileContext::LowerDefinitions() -> void {
     const auto& global_ctor = sem_ir().functions().Get(global_ctor_id);
     BuildFunctionBody(global_ctor_id, SemIR::SpecificId::None, global_ctor,
                       *this, global_ctor);
-    llvm::appendToGlobalCtors(llvm_module(), llvm_function,
-                              /*Priority=*/0);
+    context().SetGlobalInit(llvm_function);
   }
 }
 

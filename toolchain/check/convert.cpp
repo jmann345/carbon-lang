@@ -300,8 +300,8 @@ static auto GetAggregateElementConversionTargetKind(SemIR::File& sem_ir,
   if (target.is_initializer()) {
     // Perform a final destination store if we're performing an in-place
     // initialization. If that depends on a specific, this is an aggregate with
-    // one element, and it is initialized in place in the specifics in which the
-    // element is. So the initializer of the element is enough.
+    // one element, which has the same initializing representation as the
+    // element in each specific. So the initializer of the element is enough.
     auto init_repr = SemIR::InitRepr::ForType(sem_ir, target.type_id);
     if (init_repr.kind == SemIR::InitRepr::InPlace) {
       return ConversionTarget::Kind::InPlaceInitializing;
@@ -2237,11 +2237,11 @@ static auto IsValidExprCategoryForConversionTarget(
              category == SemIR::ExprCategory::EphemeralRef ||
              category == SemIR::ExprCategory::ReprInitializing ||
              category == SemIR::ExprCategory::InPlaceInitializing;
-    case ConversionTarget::Kind::RefParam:
     case ConversionTarget::Kind::UnmarkedRefParam:
       return category == SemIR::ExprCategory::DurableRef ||
              category == SemIR::ExprCategory::EphemeralRef;
     case ConversionTarget::Kind::DurableRef:
+    case ConversionTarget::Kind::RefParam:
       return category == SemIR::ExprCategory::DurableRef;
     case ConversionTarget::Kind::CppThunkRef:
       return category == SemIR::ExprCategory::EphemeralRef;
@@ -2507,6 +2507,13 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
   // explicitly converts to U if T is compatible with U, and we're allowed to
   // remove / add any qualifiers that differ.
   if (target.type_id != value_type_id) {
+    // Convert a temporary that a reference can bind to as a reference.
+    if (target.kind == ConversionTarget::Kind::UnmarkedRefParam &&
+        SemIR::IsInitializerCategory(
+            SemIR::GetExprCategory(sem_ir, value_id))) {
+      value_id = MaterializeTemporary(context, loc_id, value_id);
+    }
+
     auto [target_foundation_id, target_quals] =
         target.is_explicit_as()
             ? context.types().GetTransitiveUnqualifiedAdaptedType(
@@ -3028,6 +3035,72 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
   return expr_id;
 }
 
+// Checks that the reference `target` can bind to `expr_id`, the result of
+// converting `source_id` to its type. The reference binds to the object that
+// `source_id` refers to, or to a base class subobject of it, so a conversion
+// that made a new object is an error. The only other object that it can bind to
+// is the one that a C++ conversion function returns a reference to.
+//
+// Returns the expression to bind to, or an `ErrorInst`.
+static auto CheckRefBindingConversion(Context& context, SemIR::LocId loc_id,
+                                      SemIR::InstId source_id,
+                                      SemIR::InstId expr_id,
+                                      ConversionTarget& target)
+    -> SemIR::InstId {
+  auto source_type_id = context.insts().Get(source_id).type_id();
+  if (!target.is_ref_binding() || source_type_id == target.type_id ||
+      expr_id == SemIR::ErrorInst::InstId) {
+    return expr_id;
+  }
+
+  auto is_ref = [&] {
+    auto category = SemIR::GetExprCategory(context.sem_ir(), expr_id);
+    return SemIR::IsRefCategory(category) ||
+           category == SemIR::ExprCategory::Dependent;
+  };
+  if (is_ref()) {
+    // The object that a C++ conversion function returns a reference to can be
+    // of a class that is derived from the target, or less qualified.
+    if (context.insts().Get(expr_id).type_id() != target.type_id) {
+      expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
+    }
+    if (expr_id == SemIR::ErrorInst::InstId ||
+        (context.insts().Get(expr_id).type_id() == target.type_id &&
+         is_ref())) {
+      return expr_id;
+    }
+  }
+
+  // TODO: Don't allow passing a copy of a pointer variable to a C++ function
+  // that takes a reference to a pointer that can be null: what the function
+  // writes there is lost. The importer can't tell yet whether the declaration
+  // says `int*&`, or whether Clang deduced that for a forwarding reference
+  // `T&&` from this argument, which loses that the pointer is never null.
+  auto pointer_id = is_ref() ? expr_id : source_id;
+  auto target_class =
+      context.types().TryGetAs<SemIR::ClassType>(target.type_id);
+  if (target.is_cpp_argument && target_class &&
+      SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *target_class)
+              .kind == SemIR::RecognizedTypeInfo::Optional &&
+      context.types().Is<SemIR::PointerType>(
+          context.insts().Get(pointer_id).type_id()) &&
+      IsValidExprCategoryForConversionTarget(
+          SemIR::GetExprCategory(context.sem_ir(), pointer_id), target.kind)) {
+    target.kind = ConversionTarget::Kind::UnmarkedRefParam;
+    return expr_id;
+  }
+
+  if (target.diagnose) {
+    CARBON_DIAGNOSTIC(ConversionFailureRefBinding, Error,
+                      "cannot bind reference of type {0} to expression of type "
+                      "{1}",
+                      SemIR::TypeId, TypeOfInstId);
+    context.emitter().Emit(loc_id, ConversionFailureRefBinding, target.type_id,
+                           source_id);
+  }
+  return SemIR::ErrorInst::InstId;
+}
+
 // State machine for performing category conversions.
 class CategoryConverter {
  public:
@@ -3172,9 +3245,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
       }
 
     case SemIR::ExprCategory::DurableRef:
-      if (target_.kind == ConversionTarget::Kind::DurableRef ||
-          target_.kind == ConversionTarget::Kind::UnmarkedRefParam ||
-          target_.kind == ConversionTarget::Kind::RefParam) {
+      if (target_.is_ref_binding()) {
         return Done{expr_id};
       }
       [[fallthrough]];
@@ -3184,7 +3255,6 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
       if (target_.kind == ConversionTarget::Kind::ValueOrRef ||
           target_.kind == ConversionTarget::Kind::Discarded ||
           target_.kind == ConversionTarget::Kind::CppThunkRef ||
-          target_.kind == ConversionTarget::Kind::RefParam ||
           target_.kind == ConversionTarget::Kind::UnmarkedRefParam) {
         return Done{expr_id};
       }
@@ -3673,6 +3743,8 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
   auto expr_id =
       PerformBuiltinConversion(context, loc_id, action.inst_id, target);
   expr_id = PerformUserDefinedConversion(context, loc_id, expr_id, target);
+  expr_id = CheckRefBindingConversion(context, loc_id, action.inst_id, expr_id,
+                                      target);
   expr_id = PerformCategoryConversion(context, loc_id, expr_id, target);
   target_block.InsertHere();
   return expr_id;
@@ -3871,7 +3943,7 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
   }
 
   // Handle `ref`-tagged expressions. After this point, `RefParam` and
-  // `UnmarkedRefParam` are equivalent.
+  // `DurableRef` differ only in how a non-reference expression is diagnosed.
   if (starting_category == SemIR::ExprCategory::RefTagged) {
     if (target.kind != ConversionTarget::Kind::RefParam) {
       if (target.diagnose) {
@@ -3982,6 +4054,8 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
 
   // If this is not a builtin conversion, try an `ImplicitAs` conversion.
   expr_id = PerformUserDefinedConversion(context, loc_id, expr_id, target);
+  expr_id = CheckRefBindingConversion(context, loc_id, original_inner_expr_id,
+                                      expr_id, target);
 
   // Track that we performed a type conversion, if we did so.
   if (original_inner_expr_id != expr_id) {
@@ -4120,10 +4194,12 @@ auto ConvertCallArgs(Context& context, SemIR::LocId loc_id,
       !return_arg_id.has_value() || callee.call_param_ranges.return_size() > 0,
       "Return argument provided for a callee with no return parameter");
 
+  const auto* clang_decl = context.clang_decls().Lookup(callee.first_decl_id());
+  bool is_cpp_callee = clang_decl && clang_decl->is_imported;
   return CallerPatternMatch(context, loc_id, callee_specific_id,
                             callee.self_param_id, callee.param_patterns_id,
                             callee.return_pattern_id, self_id, arg_refs,
-                            return_arg_id, is_desugared);
+                            return_arg_id, is_desugared, is_cpp_callee);
 }
 
 auto TypeExpr::ForUnsugared(Context& context, SemIR::TypeId type_id)

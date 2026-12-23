@@ -10,8 +10,8 @@
 //   1
 //
 // A generic function calls a C++ function through a C++ thunk, because the C++
-// function returns a `short`. Another library calls the generic function, so the
-// code for the call, and the thunk, are emitted there.
+// function returns a `short` and is not `noexcept`. Another library calls the
+// generic function, so the code for the call, and the thunk, are emitted there.
 
 import Core library "io";
 import Cpp inline '''c++

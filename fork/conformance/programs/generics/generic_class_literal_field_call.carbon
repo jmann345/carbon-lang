@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: generic functions and types
-// KNOWN-FAIL: COMPILE-FAIL a field that a function returns is lost in a literal of a generic class inside a generic function
+// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when a `let` in a generic function names a class literal, a field of which a function returns
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   -6

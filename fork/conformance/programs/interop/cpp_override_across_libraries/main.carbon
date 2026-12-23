@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when one library calls a method with which a Carbon class of another library overrides a C++ virtual function
+// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when a library makes an object of a class of another library that extends a C++ class with virtual functions, or calls an override of it
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   4

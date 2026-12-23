@@ -9,7 +9,8 @@
 // bytes of that object. C++ can place another member in its tail padding, when
 // the object is a base class subobject or a `[[no_unique_address]]` member, and
 // an empty base class has no bytes of its own. The checked generic assigns the
-// C++ class without its `operator=`.
+// C++ class without its `operator=`. That is right only for classes that copying
+// their bytes moves, as here; for others see `cpp_generic_assign_tail_padding`.
 
 import Core library "io";
 import Cpp inline '''c++

@@ -1138,13 +1138,14 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
   if (!decl_context) {
     return std::nullopt;
   }
+  // Clang can only add a method to a class that has a definition.
   if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
-      record_decl && !record_decl->isBeingDefined()) {
-    // Clang can only add a method to a class that has a definition.
-    context.clang_sema().RequireCompleteType(
-        GetCppLocation(context, loc_id),
-        context.ast_context().getCanonicalTagType(record_decl),
-        clang::diag::err_incomplete_member_access);
+      record_decl && !record_decl->isBeingDefined() &&
+      context.clang_sema().RequireCompleteType(
+          GetCppLocation(context, loc_id),
+          context.ast_context().getCanonicalTagType(record_decl),
+          clang::diag::err_incomplete_member_access)) {
+    return std::nullopt;
   }
 
   bool export_as_constructor = false;

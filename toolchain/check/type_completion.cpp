@@ -654,6 +654,12 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
     auto field_type_id =
         context_->types().GetTypeIdForTypeInstId(field.type_inst_id);
     auto field_info = GetNestedInfo(field_type_id);
+    if (fields.size() == 1 &&
+        field_info.value_repr.kind == SemIR::ValueRepr::Dependent) {
+      // The representations of the struct are of the same kind as those of its
+      // only field.
+      return MakeDependentTypeInfo(type_id);
+    }
     if (!field_info.value_repr.IsCopyOfObjectRepr(context_->sem_ir(),
                                                   field_type_id)) {
       same_as_object_rep = false;
@@ -711,6 +717,11 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
   SemIR::ObjectLayout layout = SemIR::ObjectLayout::Empty();
   for (auto element_type_id : context_->types().GetBlockAsTypeIds(elements)) {
     auto element_info = GetNestedInfo(element_type_id);
+    if (elements.size() == 1 &&
+        element_info.value_repr.kind == SemIR::ValueRepr::Dependent) {
+      // As for a struct with one field.
+      return MakeDependentTypeInfo(type_id);
+    }
     if (!element_info.value_repr.IsCopyOfObjectRepr(context_->sem_ir(),
                                                     element_type_id)) {
       same_as_object_rep = false;

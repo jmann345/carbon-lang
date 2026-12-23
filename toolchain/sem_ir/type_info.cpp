@@ -80,6 +80,12 @@ auto InitRepr::ForType(const File& file, TypeId type_id) -> InitRepr {
       return {.kind = InitRepr::Dependent};
 
     case ValueRepr::Copy:
+      // A tuple or struct with one element holds the value representation of
+      // that element. If this differs from the object representation, as for a
+      // class, the element is initialized in place, and so is the aggregate.
+      if (type_info.value_repr.aggregate_kind == ValueRepr::ValueAggregate) {
+        return {.kind = InitRepr::InPlace};
+      }
       // TODO: Use in-place initialization for types that have non-trivial
       // destructive move.
       return {.kind = InitRepr::ByCopy};

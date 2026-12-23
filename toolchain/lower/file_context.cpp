@@ -919,6 +919,12 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     if (param_id == result_return_param_id) {
       continue;
     }
+    if (specific_id.has_value() &&
+        index.index >=
+            definition_function.call_param_ranges.return_begin().index) {
+      function_lowering.AddMissingReturnSlot(param_id);
+      continue;
+    }
     function_lowering.SetLocal(
         param_id,
         llvm::PoisonValue::get(function_lowering.GetTypeOfInst(param_id)));

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: generic functions and types
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when a generic function with a `returned var` is used
 // EXPECT-EXIT: 9
 //
 // A generic function builds its result in a variable of type `T` and returns it

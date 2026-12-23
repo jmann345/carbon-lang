@@ -284,7 +284,7 @@ choice Unformed {
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.c59 = out_param_pattern [concrete = constants.%return.param_patt.450]
 // CHECK:STDOUT:     %return.patt: %pattern_type.c59 = return_slot_pattern %return.param_patt, constants.%Slot [concrete = constants.%return.patt.8a9]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %.loc5_13.9: Core.Form = init_form constants.%Slot [concrete = constants.%.14e]
+// CHECK:STDOUT:     %.loc5_13.8: Core.Form = init_form constants.%Slot [concrete = constants.%.14e]
 // CHECK:STDOUT:     %_.param: %Optional.6e0 = value_param call_param0
 // CHECK:STDOUT:     %_: %Optional.6e0 = wrapper_binding _, %_.param
 // CHECK:STDOUT:     %return.param: ref %Slot = out_param call_param1
@@ -376,11 +376,12 @@ choice Unformed {
 // CHECK:STDOUT:   %specific_fn.loc5_13.2: <specific function> = specific_function %impl.elem0.loc5_13.2, @Optional.as.Copy.impl.Op(constants.%OptionalStorage.facet) [concrete = constants.%Optional.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc5_13.4: <bound method> = bound_method %_.param, %specific_fn.loc5_13.2
 // CHECK:STDOUT:   %Optional.as.Copy.impl.Op.call: init %Optional.6e0 = call %bound_method.loc5_13.4(%_.param)
-// CHECK:STDOUT:   %.loc6_31.2: init %tuple.type.d2f to %.loc5_13.5 = tuple_init (%Optional.as.Copy.impl.Op.call)
-// CHECK:STDOUT:   %.loc5_13.6: init %tuple.type.d2f = converted %.loc6_31.1, %.loc6_31.2
-// CHECK:STDOUT:   %.loc5_13.7: init %tuple.type.d2f to %.loc5_13.5 = in_place_init %.loc5_13.6
-// CHECK:STDOUT:   %.loc5_13.8: init %Slot to %return.param = class_init (%.loc5_13.3, %.loc5_13.7)
-// CHECK:STDOUT:   return %.loc5_13.8 to %return.param
+// CHECK:STDOUT:   %tuple.elem0: ref %Optional.6e0 = tuple_access %.loc5_13.5, element0
+// CHECK:STDOUT:   %.loc6_31.2: init %Optional.6e0 to %tuple.elem0 = in_place_init %Optional.as.Copy.impl.Op.call
+// CHECK:STDOUT:   %.loc6_31.3: init %tuple.type.d2f to %.loc5_13.5 = tuple_init (%.loc6_31.2)
+// CHECK:STDOUT:   %.loc5_13.6: init %tuple.type.d2f = converted %.loc6_31.1, %.loc6_31.3
+// CHECK:STDOUT:   %.loc5_13.7: init %Slot to %return.param = class_init (%.loc5_13.3, %.loc5_13.6)
+// CHECK:STDOUT:   return %.loc5_13.7 to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Read(%s.param: %Slot) -> out %return.param: bool {

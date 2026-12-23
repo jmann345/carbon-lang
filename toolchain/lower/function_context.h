@@ -200,6 +200,25 @@ class FunctionContext {
     return static_cast<bool>(locals_.Lookup(inst_id));
   }
 
+  // Marks an instruction as the return slot of the generic, in a specific that
+  // returns by copy and so is given none. The generic can still use the slot,
+  // for example for a `returned var`: `GetValue` then creates local storage for
+  // it.
+  auto AddMissingReturnSlot(SemIR::InstId inst_id) -> void {
+    missing_return_slot_ids_.push_back(inst_id);
+  }
+
+  // Sets the value of an instruction to that of another one, if it has one; see
+  // `GetValue` for `require_value`. This is no use of a missing return slot.
+  auto ForwardValue(SemIR::InstId inst_id, SemIR::InstId from_id,
+                    bool require_value = true) -> void {
+    if (llvm::is_contained(missing_return_slot_ids_, from_id)) {
+      AddMissingReturnSlot(inst_id);
+    } else if (auto* value = GetValue(from_id, require_value)) {
+      SetLocal(inst_id, value);
+    }
+  }
+
   // Returns a lowered type for the given type_id in the given file. This adds
   // the specified type to the fingerprint.
   auto GetType(TypeInFile type) -> llvm::Type* {
@@ -476,6 +495,10 @@ class FunctionContext {
 
   // Maps a function's SemIR::File instructions to lowered values.
   Map<SemIR::InstId, llvm::Value*> locals_;
+
+  // See `AddMissingReturnSlot`.
+  llvm::SmallVector<SemIR::InstId, 2> missing_return_slot_ids_;
+  llvm::AllocaInst* missing_return_slot_ = nullptr;
 
   // While lowering the body of a pack expansion, the index of the current
   // element, and the instructions given a value in `locals_` during the

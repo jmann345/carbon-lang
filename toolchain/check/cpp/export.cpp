@@ -2441,7 +2441,7 @@ auto FindCopyConstructorToExport(Context& context, SemIR::ClassType class_type,
   }
   auto other_type = MapToCppType(context, info.explicit_params.front().type_id);
   if (other_type.isNull() ||
-      !context.ast_context().hasSameUnqualifiedType(
+      !clang::ASTContext::hasSameUnqualifiedType(
           other_type, context.ast_context().getCanonicalTagType(record_decl))) {
     return std::nullopt;
   }

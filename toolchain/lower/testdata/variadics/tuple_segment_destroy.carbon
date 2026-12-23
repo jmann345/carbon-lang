@@ -286,8 +286,17 @@ fn Call(c: C) {
 // CHECK:STDOUT: define linkonce_odr void @_CF.Main.540021a4b4f2ed99(ptr %t) #0 !dbg !96 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc20_35.1.temp = alloca { { i32 }, i32 }, align 4, !dbg !100
+// CHECK:STDOUT:   %.loc20_35.4.value = alloca <{ ptr, i32 }>, align 8, !dbg !100
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_35.1.temp), !dbg !100
 // CHECK:STDOUT:   call void @_CG.Main.540021a4b4f2ed99(ptr %.loc20_35.1.temp, ptr %t), !dbg !100
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_35.4.value), !dbg !100
+// CHECK:STDOUT:   %.loc20_35.4 = getelementptr inbounds nuw i8, ptr %.loc20_35.1.temp, i64 0, !dbg !100
+// CHECK:STDOUT:   %.loc20_35.41 = getelementptr inbounds nuw i8, ptr %.loc20_35.4.value, i64 0, !dbg !100
+// CHECK:STDOUT:   store ptr %.loc20_35.4, ptr %.loc20_35.41, align 8, !dbg !100
+// CHECK:STDOUT:   %.loc20_35.42 = getelementptr inbounds nuw i8, ptr %.loc20_35.1.temp, i64 4, !dbg !100
+// CHECK:STDOUT:   %.loc20_35.43 = getelementptr inbounds nuw i8, ptr %.loc20_35.4.value, i64 8, !dbg !100
+// CHECK:STDOUT:   %.loc20_35.44 = load i32, ptr %.loc20_35.42, align 4, !dbg !100
+// CHECK:STDOUT:   store i32 %.loc20_35.44, ptr %.loc20_35.43, align 4, !dbg !100
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.9216f27fbf4d4c21(ptr %.loc20_35.1.temp), !dbg !100
 // CHECK:STDOUT:   ret void, !dbg !103
 // CHECK:STDOUT: }

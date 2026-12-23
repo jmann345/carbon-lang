@@ -161,9 +161,13 @@ class FunctionContext {
       -> llvm::PHINode*;
 
   // Returns whether the given instruction is treated as a constant in this
-  // function. For template-dependent instructions this requires looking in the
-  // specific, as we do not discover whether they are actually constant until
-  // instantiation.
+  // function: no instructions are emitted for it, and `GetValue` returns the
+  // lowered constant. For template-dependent instructions this requires looking
+  // in the specific, as we do not discover whether they are actually constant
+  // until instantiation. An instruction that refers to a temporary object is
+  // not treated as a constant, even if it has a constant value, unless this
+  // function doesn't make the object: a compile-time parameter, a call to a
+  // `musteval` function, and an instruction of a kind that isn't lowered.
   auto IsConstant(SemIR::InstId) -> bool;
 
   // Returns a value for the given instruction.
@@ -331,10 +335,11 @@ class FunctionContext {
                  SemIR::InstId dest_id) -> void;
 
   // Emits the instructions necessary to initialize the storage at `dest_id`
-  // from the repr-initializing expression `source_id`. This assumes the
-  // instructions for `source_id` have already been emitted, so it's a no-op if
-  // the initialization was performed in-place, and otherwise performs a store
-  // or a copy.
+  // from the initializing expression `source_id`. This assumes the instructions
+  // for `source_id` have already been emitted, so it's a no-op if the
+  // initialization was performed in-place, and otherwise performs a store or a
+  // copy. No instructions are emitted for a constant `source_id`, so its value
+  // is always stored or copied.
   auto InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
                          SemIR::InstId source_id) -> void;
 

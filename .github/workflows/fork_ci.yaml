@@ -147,8 +147,8 @@ jobs:
       - name: Pull request size cap (base-revision script when present)
         if: github.event_name == 'pull_request'
         env:
-          # For a pull request over the cap, the script reads its labels
-          # with `gh api` to look for the owner's waiver.
+          # The script reads the pull request's age and branch name with
+          # `gh api`.
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
@@ -174,7 +174,7 @@ jobs:
         run: |
           set -euo pipefail
           BASE="$(git rev-parse HEAD^1)"
-          uvx prek run --from-ref "$BASE" --to-ref HEAD
+          uvx prek run --show-diff-on-failure --from-ref "$BASE" --to-ref HEAD
           uvx prek run check-links --all-files
 
   toolchain-gate:
@@ -206,7 +206,7 @@ jobs:
         run: |
           set -euo pipefail
           mv user.bazelrc "$RUNNER_TEMP/user.bazelrc"
-          uvx prek run --all-files
+          uvx prek run --show-diff-on-failure --all-files
           mv "$RUNNER_TEMP/user.bazelrc" user.bazelrc
 
       - name:

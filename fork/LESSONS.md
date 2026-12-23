@@ -80,8 +80,7 @@ narrow feature gates). Follow upstream's **data-model-first** pattern instead:
     hide the divergence.
 -   **Golden autoupdate fixpoint:** Because SemIR names embed source line
     numbers (`%x.locNN`), adding or removing `CHECK` lines above source code can
-    require a second autoupdate pass; verify `bazel test
-    //toolchain/testing:file_test` is clean.
+    require another pass; `kit.py update` repeats it until nothing changes.
 -   **Markdown lint hazards (`rumdl` + `check-google-doc-style`):** Never let
     `#NNNN`, `*`, `+`, `-`, or `N.` start a wrapped prose line (reflow can turn
     it into a heading or list item). Wrap literal commands containing words

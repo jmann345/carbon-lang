@@ -22,11 +22,11 @@
 //   6
 //   42
 //
-// C++ can place a member in the tail padding of its base
-// class or of a `[[no_unique_address]]` member, also if that is a Carbon class.
-// A Carbon assignment to that object leaves the member as it is. Only classes
-// that are no "POD for the purpose of layout" share their padding, such as one
-// with a private field, a base class or a vtable pointer.
+// C++ can place a member in the tail padding of its base class or of a
+// `[[no_unique_address]]` member, also if that is a Carbon class. An assignment
+// in Carbon to that object leaves the member as it is. Only classes that are no
+// "POD for the purpose of layout" share their padding, such as one with a private
+// field, a base class or a vtable pointer.
 
 import Core library "io";
 import Cpp;
@@ -48,18 +48,14 @@ base class Virtual {
   virtual fn Get(self) -> i32 { return self.n; }
 }
 
-// The padding of the last field belongs to the class too.
-base class Nested {
-  private var a: Private;
-  fn Make(n: i32) -> Nested { return {.a = Private.Make(n)}; }
-  fn Get(self) -> i32 { return self.a.Get(); }
-}
+// The padding of the base class is the padding of this class too.
+base class OnlyBase { extend base: Private; }
 
 fn Print(n: i32) { Core.Print(n); }
 fn SetPrivate(p: Private*, n: i32) { *p = Private.Make(n); }
 fn SetDerived(p: Derived*, n: i32) { *p = {.base = Private.Make(n), .c = 1}; }
 fn SetVirtual(p: Virtual*, n: i32) { *p = {.n = n}; }
-fn SetNested(p: Nested*, n: i32) { *p = Nested.Make(n); }
+fn SetOnlyBase(p: OnlyBase*, n: i32) { *p = {.base = Private.Make(n)}; }
 
 inline Cpp '''c++
 template <typename Base>
@@ -79,6 +75,7 @@ constexpr bool SharesPadding =
 static_assert(SharesPadding<Carbon::Private>);
 static_assert(SharesPadding<Carbon::Derived>);
 static_assert(SharesPadding<Carbon::Virtual>);
+static_assert(SharesPadding<Carbon::OnlyBase>);
 
 template <typename T, auto Set>
 inline void Test() {
@@ -95,7 +92,7 @@ inline void TestAll() {
   Test<Carbon::Private, &Carbon::SetPrivate>();
   Test<Carbon::Derived, &Carbon::SetDerived>();
   Test<Carbon::Virtual, &Carbon::SetVirtual>();
-  Test<Carbon::Nested, &Carbon::SetNested>();
+  Test<Carbon::OnlyBase, &Carbon::SetOnlyBase>();
 }
 ''';
 

@@ -87,6 +87,27 @@ var a: (C, C);
 // CHECK:STDERR:
 var b: array(C, 3) = a;
 
+// --- fail_ref_to_tuple.carbon
+
+library "[[@TEST_NAME]]";
+
+fn F(ref a: array({}, 2));
+fn G(ref a: ({}, {})) {
+  // CHECK:STDERR:        ╭─┤ fail_ref_to_tuple.carbon:[[@LINE+12]]:5
+  // CHECK:STDERR:        │ fn F(ref a: array({}, 2));
+  // CHECK:STDERR:        ·      ─────────┬─────────
+  // CHECK:STDERR:        ·               ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref a);
+  // CHECK:STDERR:        ·     ┳━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot bind reference of type `array({}, 2)` to expression of
+  // CHECK:STDERR:        ·        ┃        type `({}, {})`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref a);
+}
+
 // --- fail_arg_too_long.carbon
 
 // CHECK:STDERR:        ╭─┤ fail_arg_too_long.carbon:[[@LINE+8]]:23

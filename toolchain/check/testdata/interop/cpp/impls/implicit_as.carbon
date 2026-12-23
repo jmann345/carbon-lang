@@ -220,6 +220,91 @@ fn ExplicitConversionTest(s: Cpp.ExplicitConversion) {
   //@dump-sem-ir-end
 }
 
+// --- reference_conversions.h
+
+struct First { int first; };
+struct Base { int base; };
+struct Derived : First, Base {};
+
+struct ToRef { operator Derived&(); };
+struct ToConstRef { operator const Derived&() const; };
+struct ToValue { operator Base() const; };
+void TakePointerRef(int*& p);
+struct FromInt { FromInt(int); };
+
+// --- reference_conversions.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "reference_conversions.h";
+
+fn TakeDerived(ref x: Cpp.Derived);
+fn TakeConst(ref x: const Cpp.Derived);
+fn TakeBase(ref x: Cpp.Base);
+
+// The object that a conversion function returns a reference to can be bound.
+fn UserConversion(ref r: Cpp.ToRef) {
+  //@dump-sem-ir-begin
+  TakeDerived(ref r);
+  TakeConst(ref r);
+  TakeBase(ref r);
+  //@dump-sem-ir-end
+}
+
+// --- fail_new_object_conversions.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "reference_conversions.h";
+
+fn TakeDerived(ref x: Cpp.Derived);
+fn TakeBase(ref x: Cpp.Base);
+fn TakeFromInt(ref x: Cpp.FromInt);
+
+fn NewObject(ref c: Cpp.ToConstRef, ref v: Cpp.ToValue, ref n: i32) {
+  // CHECK:STDERR:        ╭─┤ fail_new_object_conversions.carbon:[[@LINE+13]]:15
+  // CHECK:STDERR:        │ fn TakeDerived(ref x: Cpp.Derived);
+  // CHECK:STDERR:        ·                ─────────┬────────
+  // CHECK:STDERR:        ·                         ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                            │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   TakeDerived(ref c);
+  // CHECK:STDERR:        ·               ┳━━━━
+  // CHECK:STDERR:        ·               ┗━━┫ error: cannot bind reference of type `Cpp.Derived` to
+  // CHECK:STDERR:        ·                  ┃        expression of type `Cpp.ToConstRef`
+  // CHECK:STDERR:        ·                  ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  TakeDerived(ref c);
+  // CHECK:STDERR:        ╭─┤ fail_new_object_conversions.carbon:[[@LINE+12]]:12
+  // CHECK:STDERR:        │ fn TakeBase(ref x: Cpp.Base);
+  // CHECK:STDERR:        ·             ───────┬───────
+  // CHECK:STDERR:        ·                    ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   TakeBase(ref v);
+  // CHECK:STDERR:        ·            ┳━━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot bind reference of type `Cpp.Base` to expression of
+  // CHECK:STDERR:        ·               ┃        type `Cpp.ToValue`
+  // CHECK:STDERR:        ·               ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  TakeBase(ref v);
+  // CHECK:STDERR:        ╭─┤ fail_new_object_conversions.carbon:[[@LINE+13]]:15
+  // CHECK:STDERR:        │ fn TakeFromInt(ref x: Cpp.FromInt);
+  // CHECK:STDERR:        ·                ─────────┬────────
+  // CHECK:STDERR:        ·                         ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                            │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   TakeFromInt(ref n);
+  // CHECK:STDERR:        ·               ┳━━━━
+  // CHECK:STDERR:        ·               ┗━━┫ error: cannot bind reference of type `Cpp.FromInt` to
+  // CHECK:STDERR:        ·                  ┃        expression of type `i32`
+  // CHECK:STDERR:        ·                  ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  TakeFromInt(ref n);
+}
+
 // --- i32_to_int.carbon
 
 library "[[@TEST_NAME]]";
@@ -874,6 +959,58 @@ fn InitFromStruct() {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %_.patt: %pattern_type.b72 = value_binding_pattern _ [concrete = constants.%_.patt.664]
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- reference_conversions.carbon = $reference_conversions
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Derived: type = class_type @Derived [concrete]
+// CHECK:STDOUT:   %TakeDerived.type: type = fn_type @TakeDerived [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %TakeDerived: %TakeDerived.type = struct_value () [concrete]
+// CHECK:STDOUT:   %const: type = const_type %Derived [concrete]
+// CHECK:STDOUT:   %TakeConst.type: type = fn_type @TakeConst [concrete]
+// CHECK:STDOUT:   %TakeConst: %TakeConst.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Base: type = class_type @Base [concrete]
+// CHECK:STDOUT:   %TakeBase.type: type = fn_type @TakeBase [concrete]
+// CHECK:STDOUT:   %TakeBase: %TakeBase.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ToRef: type = class_type @ToRef [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.type: type = fn_type @__carbon_thunk [concrete]
+// CHECK:STDOUT:   %__carbon_thunk: %__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %__carbon_thunk.decl: %__carbon_thunk.type = fn_decl @__carbon_thunk [concrete = constants.%__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @UserConversion(%r.param: ref %ToRef) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %TakeDerived.ref: %TakeDerived.type = name_ref TakeDerived, file.%TakeDerived.decl [concrete = constants.%TakeDerived]
+// CHECK:STDOUT:   %r.ref.loc13: ref %ToRef = name_ref r, %r
+// CHECK:STDOUT:   %.loc13_15.1: %ToRef = ref_tag %r.ref.loc13
+// CHECK:STDOUT:   %__carbon_thunk.call.loc13: ref %Derived = call imports.%__carbon_thunk.decl(%r.ref.loc13)
+// CHECK:STDOUT:   %.loc13_15.2: ref %Derived = converted %.loc13_15.1, %__carbon_thunk.call.loc13
+// CHECK:STDOUT:   %TakeDerived.call: init %empty_tuple.type = call %TakeDerived.ref(%.loc13_15.2)
+// CHECK:STDOUT:   %TakeConst.ref: %TakeConst.type = name_ref TakeConst, file.%TakeConst.decl [concrete = constants.%TakeConst]
+// CHECK:STDOUT:   %r.ref.loc14: ref %ToRef = name_ref r, %r
+// CHECK:STDOUT:   %.loc14_13.1: %ToRef = ref_tag %r.ref.loc14
+// CHECK:STDOUT:   %__carbon_thunk.call.loc14: ref %Derived = call imports.%__carbon_thunk.decl(%r.ref.loc14)
+// CHECK:STDOUT:   %.loc14_13.2: ref %const = as_compatible %__carbon_thunk.call.loc14
+// CHECK:STDOUT:   %.loc14_13.3: ref %const = converted %.loc14_13.1, %.loc14_13.2
+// CHECK:STDOUT:   %TakeConst.call: init %empty_tuple.type = call %TakeConst.ref(%.loc14_13.3)
+// CHECK:STDOUT:   %TakeBase.ref: %TakeBase.type = name_ref TakeBase, file.%TakeBase.decl [concrete = constants.%TakeBase]
+// CHECK:STDOUT:   %r.ref.loc15: ref %ToRef = name_ref r, %r
+// CHECK:STDOUT:   %.loc15_12.1: %ToRef = ref_tag %r.ref.loc15
+// CHECK:STDOUT:   %__carbon_thunk.call.loc15: ref %Derived = call imports.%__carbon_thunk.decl(%r.ref.loc15)
+// CHECK:STDOUT:   %.loc15_12.2: ref %Base = class_element_access %__carbon_thunk.call.loc15, element1
+// CHECK:STDOUT:   %.loc15_12.3: ref %Base = converted %.loc15_12.1, %.loc15_12.2
+// CHECK:STDOUT:   %TakeBase.call: init %empty_tuple.type = call %TakeBase.ref(%.loc15_12.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

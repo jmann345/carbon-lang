@@ -103,6 +103,28 @@ class C {
   override fn h(unused ref self) {}
 }
 
+// --- derive_abstract_from_abstract.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "abstract.h";
+
+// Exported to C++ as an abstract class, because it inherits a pure virtual
+// function.
+abstract class B {
+  extend base: Cpp.A;
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
+inline Cpp '''
+struct C : Carbon::B {
+  void f() override {}
+};
+C c;
+''';
+
 // --- fail_impl_some_pure_virtual.carbon
 
 library "[[@TEST_NAME]]";

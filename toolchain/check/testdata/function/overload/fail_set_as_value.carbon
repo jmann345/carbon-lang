@@ -107,7 +107,7 @@ overload fn F(b: bool);
 
 // CHECK:STDERR:        ╭─┤ fail_addr_of.carbon:[[@LINE+7]]:12
 // CHECK:STDERR: ->     │ fn Use() { &F; }
-// CHECK:STDERR:        ·            ┳
+// CHECK:STDERR:        ·            ╻╺
 // CHECK:STDERR:        ·            ┗━━┫ error: cannot take the address of non-reference expression
 // CHECK:STDERR:        ·               ┃        [AddrOfNonRef]
 // CHECK:STDERR:        ╰────

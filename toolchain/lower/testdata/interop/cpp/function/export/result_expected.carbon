@@ -83,10 +83,9 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.Main(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(8) %_1) #1 !dbg !29 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(8) %_1) #1 !dbg !29 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc6_39.2 = load i32, ptr %_, align 4, !dbg !32
-// CHECK:STDOUT:   call void @_CF.Main(ptr %_1, i32 %.loc6_39.2), !dbg !32
+// CHECK:STDOUT:   call void @_CF.Main(ptr %_1, i32 %_), !dbg !32
 // CHECK:STDOUT:   ret void, !dbg !32
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -143,26 +142,26 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CFailure.Result.Core.0f3e15a21cc8e963(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !44 {
-// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 0, !dbg !46
-// CHECK:STDOUT:   %payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 1, !dbg !46
-// CHECK:STDOUT:   %Failure = getelementptr inbounds nuw [4 x i8], ptr %payload, i32 0, i32 0, !dbg !46
+// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !46
+// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !46
+// CHECK:STDOUT:   %Failure = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !46
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !46
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Result.val.aae.anon, i64 8, i1 false), !dbg !46
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Failure, align 4, !dbg !46
-// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw { i32 }, ptr %Failure, i32 0, i32 0, !dbg !46
+// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Failure, i64 0, !dbg !46
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !46
 // CHECK:STDOUT:   ret void, !dbg !46
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSuccess.Result.Core.0f3e15a21cc8e963(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !48 {
-// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 0, !dbg !50
-// CHECK:STDOUT:   %payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 1, !dbg !50
-// CHECK:STDOUT:   %Success = getelementptr inbounds nuw [4 x i8], ptr %payload, i32 0, i32 0, !dbg !50
+// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !50
+// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !50
+// CHECK:STDOUT:   %Success = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !50
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !51
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Result.val.b01.anon, i64 8, i1 false), !dbg !50
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Success, align 4, !dbg !50
-// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw { i32 }, ptr %Success, i32 0, i32 0, !dbg !51
+// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Success, i64 0, !dbg !51
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !51
 // CHECK:STDOUT:   ret void, !dbg !50
 // CHECK:STDOUT: }
@@ -176,29 +175,29 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT:   %n.addr = alloca i32, align 4
 // CHECK:STDOUT:   %r = alloca %"struct.Carbon::expected", align 4
 // CHECK:STDOUT:   store i32 %n, ptr %n.addr, align 4, !tbaa !56
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %r) #0
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %r)
 // CHECK:STDOUT:   %0 = load i32, ptr %n.addr, align 4, !tbaa !56
 // CHECK:STDOUT:   %call = call i64 @_ZN6Carbon4MainL1FEi(i32 noundef %0)
 // CHECK:STDOUT:   store i64 %call, ptr %r, align 4
-// CHECK:STDOUT:   %disc = getelementptr inbounds nuw %"struct.Carbon::expected", ptr %r, i32 0, i32 0
+// CHECK:STDOUT:   %disc = getelementptr inbounds nuw i8, ptr %r, i64 0
 // CHECK:STDOUT:   %1 = load i8, ptr %disc, align 4, !tbaa !58
 // CHECK:STDOUT:   %conv = zext i8 %1 to i32
 // CHECK:STDOUT:   %cmp = icmp eq i32 %conv, 0
 // CHECK:STDOUT:   br i1 %cmp, label %cond.true, label %cond.false
 // CHECK:STDOUT:
 // CHECK:STDOUT: cond.true:                                        ; preds = %entry
-// CHECK:STDOUT:   %2 = getelementptr inbounds nuw %"struct.Carbon::expected", ptr %r, i32 0, i32 1
+// CHECK:STDOUT:   %2 = getelementptr inbounds nuw i8, ptr %r, i64 4
 // CHECK:STDOUT:   %3 = load i32, ptr %2, align 4, !tbaa !59
 // CHECK:STDOUT:   br label %cond.end
 // CHECK:STDOUT:
 // CHECK:STDOUT: cond.false:                                       ; preds = %entry
-// CHECK:STDOUT:   %4 = getelementptr inbounds nuw %"struct.Carbon::expected", ptr %r, i32 0, i32 1
+// CHECK:STDOUT:   %4 = getelementptr inbounds nuw i8, ptr %r, i64 4
 // CHECK:STDOUT:   %5 = load i32, ptr %4, align 4, !tbaa !59
 // CHECK:STDOUT:   br label %cond.end
 // CHECK:STDOUT:
 // CHECK:STDOUT: cond.end:                                         ; preds = %cond.false, %cond.true
 // CHECK:STDOUT:   %cond = phi i32 [ %3, %cond.true ], [ %5, %cond.false ]
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %r) #0
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %r)
 // CHECK:STDOUT:   ret i32 %cond
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -229,9 +228,10 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT:   %retval = alloca %"struct.Carbon::expected", align 4
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !56
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.Main(ptr noundef nonnull align 4 dereferenceable(4) %.addr, ptr noundef nonnull align 4 dereferenceable(8) %retval)
-// CHECK:STDOUT:   %1 = load i64, ptr %retval, align 4
-// CHECK:STDOUT:   ret i64 %1
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !56
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(8) %retval)
+// CHECK:STDOUT:   %2 = load i64, ptr %retval, align 4
+// CHECK:STDOUT:   ret i64 %2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -274,7 +274,7 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT: !26 = !DILocation(line: 8, column: 10, scope: !15)
 // CHECK:STDOUT: !27 = !DILocation(line: 8, column: 3, scope: !15)
 // CHECK:STDOUT: !28 = !{!16}
-// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk.Main", scope: null, file: !4, line: 6, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !33)
+// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.Main", scope: null, file: !4, line: 6, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !33)
 // CHECK:STDOUT: !30 = !DILocalVariable(arg: 1, scope: !29, type: !6)
 // CHECK:STDOUT: !31 = !DILocalVariable(arg: 2, scope: !29, type: !8)
 // CHECK:STDOUT: !32 = !DILocation(line: 6, column: 1, scope: !29)

@@ -97,7 +97,7 @@ fn Height() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.828ca25d1785dadf.Core:Point.Cpp"(ptr sret([8 x i8]) %return) #1 !dbg !14 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.c4df7f28e2a4fc48.Core:Point.Cpp"(ptr sret([8 x i8]) %return) #1 !dbg !14 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN5PointC1Ev.carbon_thunk.(ptr %return), !dbg !16
 // CHECK:STDOUT:   ret void, !dbg !16
@@ -145,7 +145,7 @@ fn Height() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #2 !dbg !29 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.51f3fb62cb986374:DefaultOrUnformed.Core.d5bea071f5aa6428"(ptr @_Cpoint.Main), !dbg !30
+// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.d9389878247cbd4c"(ptr @_Cpoint.Main), !dbg !30
 // CHECK:STDOUT:   call void @_Z9MakePointv.carbon_thunk.(ptr @_Clabeled.Main), !dbg !31
 // CHECK:STDOUT:   store i32 0, ptr getelementptr inbounds nuw (i8, ptr @_Clabeled.Main, i64 8), align 4, !dbg !32
 // CHECK:STDOUT:   call void @_Z9MakePointv.carbon_thunk.(ptr getelementptr inbounds nuw (i8, ptr @_Cpair.Main, i64 4)), !dbg !34
@@ -154,8 +154,8 @@ fn Height() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.51f3fb62cb986374:DefaultOrUnformed.Core.d5bea071f5aa6428"(ptr sret([8 x i8]) %return) #2 !dbg !39 {
-// CHECK:STDOUT:   call void @"_COp:thunk:Default.828ca25d1785dadf.Core:Point.Cpp"(ptr %return), !dbg !42
+// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.d9389878247cbd4c"(ptr sret([8 x i8]) %return) #2 !dbg !39 {
+// CHECK:STDOUT:   call void @"_COp:thunk:Default.c4df7f28e2a4fc48.Core:Point.Cpp"(ptr %return), !dbg !42
 // CHECK:STDOUT:   ret void, !dbg !43
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -183,7 +183,7 @@ fn Height() -> i32 {
 // CHECK:STDOUT: !11 = !DISubroutineType(types: !10)
 // CHECK:STDOUT: !12 = !{null}
 // CHECK:STDOUT: !13 = !DISubroutineType(types: !12)
-// CHECK:STDOUT: !14 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.828ca25d1785dadf.Core:Point.Cpp", scope: null, file: !4, line: 5, type: !11, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !14 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.c4df7f28e2a4fc48.Core:Point.Cpp", scope: null, file: !4, line: 5, type: !11, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !16 = !DILocation(line: 5, column: 8, scope: !14)
 // CHECK:STDOUT: !17 = distinct !DISubprogram(name: "WriteField", linkageName: "_CWriteField.Main", scope: null, file: !4, line: 21, type: !13, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !18 = !DILocation(line: 21, column: 19, scope: !17)
@@ -205,7 +205,7 @@ fn Height() -> i32 {
 // CHECK:STDOUT: !35 = !DILocation(line: 19, column: 30, scope: !29)
 // CHECK:STDOUT: !37 = !DILocation(line: 0, scope: !29)
 // CHECK:STDOUT: !38 = !DIFile(filename: "{{.*}}/prelude/default.carbon", directory: "")
-// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "Op", linkageName: "_COp.51f3fb62cb986374:DefaultOrUnformed.Core.d5bea071f5aa6428", scope: null, file: !38, line: 45, type: !11, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.d9389878247cbd4c", scope: null, file: !38, line: 45, type: !11, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !42 = !DILocation(line: 46, column: 12, scope: !39)
 // CHECK:STDOUT: !43 = !DILocation(line: 46, column: 5, scope: !39)
 // CHECK:STDOUT: !44 = !{!"Simple C++ TBAA"}
@@ -281,9 +281,9 @@ fn Height() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCircle.Shape.Main(ptr sret(<{ <{ i1, [3 x i8] }>, [8 x i8] }>) %return, i32 %_) #0 !dbg !83 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc4_14.1.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [8 x i8] }>, ptr %return, i32 0, i32 0, !dbg !85
-// CHECK:STDOUT:   %.loc4_14.4.payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [8 x i8] }>, ptr %return, i32 0, i32 1, !dbg !85
-// CHECK:STDOUT:   %.loc4_14.5.Circle = getelementptr inbounds nuw [8 x i8], ptr %.loc4_14.4.payload, i32 0, i32 0, !dbg !85
+// CHECK:STDOUT:   %.loc4_14.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !85
+// CHECK:STDOUT:   %.loc4_14.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !85
+// CHECK:STDOUT:   %.loc4_14.5.Circle = getelementptr inbounds nuw i8, ptr %.loc4_14.4.payload, i64 0, !dbg !85
 // CHECK:STDOUT:   %.loc5_22.2.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !86
 // CHECK:STDOUT:   store { i32 } %.loc5_22.2.tuple.init, ptr %.loc4_14.5.Circle, align 4, !dbg !85
 // CHECK:STDOUT:   store i8 0, ptr %.loc4_14.1.discriminant, align 1, !dbg !85
@@ -293,12 +293,12 @@ fn Height() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CBox.Shape.Main(ptr sret(<{ <{ i1, [3 x i8] }>, [8 x i8] }>) %return, i32 %_, i32 %_1) #0 !dbg !88 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc4_14.1.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [8 x i8] }>, ptr %return, i32 0, i32 0, !dbg !91
-// CHECK:STDOUT:   %.loc4_14.4.payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [8 x i8] }>, ptr %return, i32 0, i32 1, !dbg !91
-// CHECK:STDOUT:   %.loc4_14.5.Box = getelementptr inbounds nuw [8 x i8], ptr %.loc4_14.4.payload, i32 0, i32 0, !dbg !91
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw { i32, i32 }, ptr %.loc4_14.5.Box, i32 0, i32 0, !dbg !91
+// CHECK:STDOUT:   %.loc4_14.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !91
+// CHECK:STDOUT:   %.loc4_14.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !91
+// CHECK:STDOUT:   %.loc4_14.5.Box = getelementptr inbounds nuw i8, ptr %.loc4_14.4.payload, i64 0, !dbg !91
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc4_14.5.Box, i64 0, !dbg !91
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !91
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw { i32, i32 }, ptr %.loc4_14.5.Box, i32 0, i32 1, !dbg !91
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc4_14.5.Box, i64 4, !dbg !91
 // CHECK:STDOUT:   store i32 %_1, ptr %tuple.elem1.tuple.elem, align 4, !dbg !91
 // CHECK:STDOUT:   store i8 1, ptr %.loc4_14.1.discriminant, align 1, !dbg !91
 // CHECK:STDOUT:   ret void, !dbg !91

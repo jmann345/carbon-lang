@@ -13,7 +13,7 @@
 // Every exported member of a Carbon `overload fn` set is its own C++
 // declaration behind its own pair of symbols: the member itself
 // (`_CF:overload<N>.Main`) and its per-member Carbon thunk
-// (`_CF__carbon_thunk:overload<N>.Main` — the thunk carries the member's
+// (`_CF:overload<N>:cpp_thunk.Main` — the thunk carries the member's
 // index, so the mangler keys it as it keys the member — the asm label of the
 // C++ declaration the inline C++ `F` calls). The C++ side resolves under C++
 // rules and the Carbon side by declaration-order first-match, so a golden
@@ -62,7 +62,7 @@ import Cpp;
 
 // Members in class scope: each `ref self` member is its own lvalue-ref-
 // qualified C++ member function of the exported `Acc`, behind its own
-// `_CAdd:overload<N>.Acc.Main` and `_CAdd__carbon_thunk:overload<N>.Acc.Main`
+// `_CAdd:overload<N>.Acc.Main` and `_CAdd:overload<N>:cpp_thunk.Acc.Main`
 // pair; `a.Add(1)` and `a.Add(true)` call different members.
 class Acc {
   var total: i32;
@@ -113,16 +113,15 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF__carbon_thunk:overload0.Main"(ptr noundef nonnull align 8 dereferenceable(8) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !33 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:overload0:cpp_thunk.Main"(i64 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !33 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc6 = load i64, ptr %_, align 8, !dbg !36
-// CHECK:STDOUT:   %F.call = call i32 @"_CF:overload0.Main"(i64 %.loc6), !dbg !36
+// CHECK:STDOUT:   %F.call = call i32 @"_CF:overload0.Main"(i64 %_), !dbg !36
 // CHECK:STDOUT:   store i32 %F.call, ptr %_1, align 4, !dbg !36
 // CHECK:STDOUT:   ret void, !dbg !36
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF__carbon_thunk:overload1.Main"(ptr noundef nonnull align 1 dereferenceable(1) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !38 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:overload1:cpp_thunk.Main"(ptr noundef nonnull align 1 dereferenceable(1) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !38 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7 = load i8, ptr %_, align 1, !dbg !41
 // CHECK:STDOUT:   %.loc72 = trunc i8 %.loc7 to i1, !dbg !41
@@ -252,13 +251,13 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: declare void @_ZSt9terminatev()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon4MainL1FEb(i1 noundef zeroext %0) #2 {
+// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon4MainL1FEb(i1 noundef %0) #2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %.addr = alloca i8, align 1
 // CHECK:STDOUT:   %storedv = zext i1 %0 to i8
 // CHECK:STDOUT:   store i8 %storedv, ptr %.addr, align 1, !tbaa !54
-// CHECK:STDOUT:   call void @"_CF__carbon_thunk:overload1.Main"(ptr noundef nonnull align 1 dereferenceable(1) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   call void @"_CF:overload1:cpp_thunk.Main"(ptr noundef nonnull align 1 dereferenceable(1) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %1 = load i32, ptr %retval, align 4
 // CHECK:STDOUT:   ret i32 %1
 // CHECK:STDOUT: }
@@ -276,9 +275,10 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %.addr = alloca i64, align 8
 // CHECK:STDOUT:   store i64 %0, ptr %.addr, align 8, !tbaa !57
-// CHECK:STDOUT:   call void @"_CF__carbon_thunk:overload0.Main"(ptr noundef nonnull align 8 dereferenceable(8) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %1 = load i32, ptr %retval, align 4
-// CHECK:STDOUT:   ret i32 %1
+// CHECK:STDOUT:   %1 = load i64, ptr %.addr, align 8, !tbaa !57
+// CHECK:STDOUT:   call void @"_CF:overload0:cpp_thunk.Main"(i64 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
+// CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
@@ -325,12 +325,12 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: !27 = !DILocalVariable(arg: 1, scope: !26, type: !10)
 // CHECK:STDOUT: !31 = !DILocation(line: 7, column: 40, scope: !26)
 // CHECK:STDOUT: !32 = !{!27}
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk:overload0.Main", scope: null, file: !4, line: 6, type: !14, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !37)
+// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "F", linkageName: "_CF:overload0:cpp_thunk.Main", scope: null, file: !4, line: 6, type: !14, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !37)
 // CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !6)
 // CHECK:STDOUT: !35 = !DILocalVariable(arg: 2, scope: !33, type: !7)
 // CHECK:STDOUT: !36 = !DILocation(line: 6, column: 1, scope: !33)
 // CHECK:STDOUT: !37 = !{!34, !35}
-// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk:overload1.Main", scope: null, file: !4, line: 7, type: !16, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !42)
+// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "F", linkageName: "_CF:overload1:cpp_thunk.Main", scope: null, file: !4, line: 7, type: !16, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !42)
 // CHECK:STDOUT: !39 = !DILocalVariable(arg: 1, scope: !38, type: !10)
 // CHECK:STDOUT: !40 = !DILocalVariable(arg: 2, scope: !38, type: !7)
 // CHECK:STDOUT: !41 = !DILocation(line: 7, column: 1, scope: !38)
@@ -380,19 +380,17 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CPick__carbon_thunk:overload0.Main"(ptr noundef nonnull align 8 dereferenceable(8) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !84 {
+// CHECK:STDOUT: define linkonce_odr void @"_CPick:overload0:cpp_thunk.Main"(i64 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !84 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc8 = load i64, ptr %_, align 8, !dbg !87
-// CHECK:STDOUT:   %Pick.call = call i32 @"_CPick:overload0.Main"(i64 %.loc8), !dbg !87
+// CHECK:STDOUT:   %Pick.call = call i32 @"_CPick:overload0.Main"(i64 %_), !dbg !87
 // CHECK:STDOUT:   store i32 %Pick.call, ptr %_1, align 4, !dbg !87
 // CHECK:STDOUT:   ret void, !dbg !87
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CPick__carbon_thunk:overload1.Main"(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !89 {
+// CHECK:STDOUT: define linkonce_odr void @"_CPick:overload1:cpp_thunk.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !89 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc9 = load i32, ptr %_, align 4, !dbg !92
-// CHECK:STDOUT:   %Pick.call = call i32 @"_CPick:overload1.Main"(i32 %.loc9), !dbg !92
+// CHECK:STDOUT:   %Pick.call = call i32 @"_CPick:overload1.Main"(i32 %_), !dbg !92
 // CHECK:STDOUT:   store i32 %Pick.call, ptr %_1, align 4, !dbg !92
 // CHECK:STDOUT:   ret void, !dbg !92
 // CHECK:STDOUT: }
@@ -400,7 +398,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(i32 %n) #0 !dbg !94 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %From.as_type.as.ImplicitAs.impl.Convert.call = call i64 @"_CConvert.df8c28cb3df17b7d:ImplicitAs.c95da57eee1d2d0f.Core.561eac337305980b"(i32 %n), !dbg !99
+// CHECK:STDOUT:   %From.as_type.as.ImplicitAs.impl.Convert.call = call i64 @"_CConvert.c5d596bc9bfe9392:ImplicitAs.c95da57eee1d2d0f.Core.ec7e2750cb7b92ef"(i32 %n), !dbg !99
 // CHECK:STDOUT:   %Pick.call = call i32 @"_CPick:overload0.Main"(i64 %From.as_type.as.ImplicitAs.impl.Convert.call), !dbg !102
 // CHECK:STDOUT:   %FromCpp__carbon_thunk.call = call i32 @_Z7FromCppi.carbon_thunk._(i32 %n), !dbg !104
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %Pick.call, %FromCpp__carbon_thunk.call, !dbg !102
@@ -452,7 +450,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @"_CConvert.df8c28cb3df17b7d:ImplicitAs.c95da57eee1d2d0f.Core.561eac337305980b"(i32 %self) #0 !dbg !108 {
+// CHECK:STDOUT: define linkonce_odr i64 @"_CConvert.c5d596bc9bfe9392:ImplicitAs.c95da57eee1d2d0f.Core.ec7e2750cb7b92ef"(i32 %self) #0 !dbg !108 {
 // CHECK:STDOUT:   %1 = call i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.Core.be1e879c1ad406d8"(i32 %self), !dbg !113
 // CHECK:STDOUT:   %2 = sext i32 %1 to i64, !dbg !114
 // CHECK:STDOUT:   ret i64 %2, !dbg !115
@@ -497,9 +495,10 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !125
-// CHECK:STDOUT:   call void @"_CPick__carbon_thunk:overload1.Main"(ptr noundef nonnull align 4 dereferenceable(4) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %1 = load i32, ptr %retval, align 4
-// CHECK:STDOUT:   ret i32 %1
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !125
+// CHECK:STDOUT:   call void @"_CPick:overload1:cpp_thunk.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
+// CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -545,12 +544,12 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: !78 = !DILocalVariable(arg: 1, scope: !77, type: !7)
 // CHECK:STDOUT: !82 = !DILocation(line: 9, column: 42, scope: !77)
 // CHECK:STDOUT: !83 = !{!78}
-// CHECK:STDOUT: !84 = distinct !DISubprogram(name: "Pick__carbon_thunk", linkageName: "_CPick__carbon_thunk:overload0.Main", scope: null, file: !64, line: 8, type: !14, spFlags: DISPFlagDefinition, unit: !65, retainedNodes: !88)
+// CHECK:STDOUT: !84 = distinct !DISubprogram(name: "Pick", linkageName: "_CPick:overload0:cpp_thunk.Main", scope: null, file: !64, line: 8, type: !14, spFlags: DISPFlagDefinition, unit: !65, retainedNodes: !88)
 // CHECK:STDOUT: !85 = !DILocalVariable(arg: 1, scope: !84, type: !6)
 // CHECK:STDOUT: !86 = !DILocalVariable(arg: 2, scope: !84, type: !7)
 // CHECK:STDOUT: !87 = !DILocation(line: 8, column: 1, scope: !84)
 // CHECK:STDOUT: !88 = !{!85, !86}
-// CHECK:STDOUT: !89 = distinct !DISubprogram(name: "Pick__carbon_thunk", linkageName: "_CPick__carbon_thunk:overload1.Main", scope: null, file: !64, line: 9, type: !69, spFlags: DISPFlagDefinition, unit: !65, retainedNodes: !93)
+// CHECK:STDOUT: !89 = distinct !DISubprogram(name: "Pick", linkageName: "_CPick:overload1:cpp_thunk.Main", scope: null, file: !64, line: 9, type: !69, spFlags: DISPFlagDefinition, unit: !65, retainedNodes: !93)
 // CHECK:STDOUT: !90 = !DILocalVariable(arg: 1, scope: !89, type: !7)
 // CHECK:STDOUT: !91 = !DILocalVariable(arg: 2, scope: !89, type: !7)
 // CHECK:STDOUT: !92 = !DILocation(line: 9, column: 1, scope: !89)
@@ -565,7 +564,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: !105 = !DILocation(line: 15, column: 25, scope: !94)
 // CHECK:STDOUT: !106 = !{!95}
 // CHECK:STDOUT: !107 = !DIFile(filename: "{{.*}}/prelude/types/int.carbon", directory: "")
-// CHECK:STDOUT: !108 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.df8c28cb3df17b7d:ImplicitAs.c95da57eee1d2d0f.Core.561eac337305980b", scope: null, file: !107, line: 64, type: !101, spFlags: DISPFlagDefinition, unit: !65, retainedNodes: !116)
+// CHECK:STDOUT: !108 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.c5d596bc9bfe9392:ImplicitAs.c95da57eee1d2d0f.Core.ec7e2750cb7b92ef", scope: null, file: !107, line: 64, type: !101, spFlags: DISPFlagDefinition, unit: !65, retainedNodes: !116)
 // CHECK:STDOUT: !109 = !DILocalVariable(arg: 1, scope: !108, type: !7)
 // CHECK:STDOUT: !113 = !DILocation(line: 66, column: 17, scope: !108)
 // CHECK:STDOUT: !114 = !DILocation(line: 66, column: 12, scope: !108)
@@ -595,7 +594,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMake.Acc.Main(ptr sret({ i32 }) %return) #0 !dbg !134 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc12_40.3.total = getelementptr inbounds nuw { i32 }, ptr %return, i32 0, i32 0, !dbg !137
+// CHECK:STDOUT:   %.loc12_40.3.total = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !137
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Acc.val.loc12_41, i64 4, i1 false), !dbg !138
 // CHECK:STDOUT:   ret void, !dbg !138
 // CHECK:STDOUT: }
@@ -603,8 +602,8 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @"_CAdd:overload0.Acc.Main"(ptr %self, i32 %x) #0 !dbg !139 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc13_43.total = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !144
-// CHECK:STDOUT:   %.loc13_56.1.total = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !145
+// CHECK:STDOUT:   %.loc13_43.total = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !144
+// CHECK:STDOUT:   %.loc13_56.1.total = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !145
 // CHECK:STDOUT:   %.loc13_56.2 = load i32, ptr %.loc13_56.1.total, align 4, !dbg !145
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc13_56.2, %x, !dbg !145
 // CHECK:STDOUT:   store i32 %Int.as.AddWith.impl.Op.call, ptr %.loc13_43.total, align 4, !dbg !144
@@ -617,8 +616,8 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT:   br i1 %flag, label %if.then, label %if.else, !dbg !155
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.then:                                          ; preds = %entry
-// CHECK:STDOUT:   %.loc15_21.total = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !156
-// CHECK:STDOUT:   %.loc15_34.1.total = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !157
+// CHECK:STDOUT:   %.loc15_21.total = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !156
+// CHECK:STDOUT:   %.loc15_34.1.total = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !157
 // CHECK:STDOUT:   %.loc15_34.2 = load i32, ptr %.loc15_34.1.total, align 4, !dbg !157
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc15_34.2, 100, !dbg !157
 // CHECK:STDOUT:   store i32 %Int.as.AddWith.impl.Op.call, ptr %.loc15_21.total, align 4, !dbg !156
@@ -631,28 +630,27 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CGet.Acc.Main(ptr %self) #0 !dbg !161 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc17_36.1.total = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !166
+// CHECK:STDOUT:   %.loc17_36.1.total = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !166
 // CHECK:STDOUT:   %.loc17_36.2 = load i32, ptr %.loc17_36.1.total, align 4, !dbg !166
 // CHECK:STDOUT:   ret i32 %.loc17_36.2, !dbg !167
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMake__carbon_thunk.Acc.Main(ptr noundef nonnull align 4 dereferenceable(4) %_) #1 !dbg !169 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %_) #1 !dbg !169 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMake.Acc.Main(ptr %_), !dbg !171
 // CHECK:STDOUT:   ret void, !dbg !171
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CAdd__carbon_thunk:overload0.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #1 !dbg !173 {
+// CHECK:STDOUT: define linkonce_odr void @"_CAdd:overload0:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_) #1 !dbg !173 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc13 = load i32, ptr %_, align 4, !dbg !176
-// CHECK:STDOUT:   call void @"_CAdd:overload0.Acc.Main"(ptr %self, i32 %.loc13), !dbg !176
+// CHECK:STDOUT:   call void @"_CAdd:overload0.Acc.Main"(ptr %self, i32 %_), !dbg !176
 // CHECK:STDOUT:   ret void, !dbg !176
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CAdd__carbon_thunk:overload1.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 1 dereferenceable(1) %_) #1 !dbg !178 {
+// CHECK:STDOUT: define linkonce_odr void @"_CAdd:overload1:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 1 dereferenceable(1) %_) #1 !dbg !178 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc14 = load i8, ptr %_, align 1, !dbg !181
 // CHECK:STDOUT:   %.loc141 = trunc i8 %.loc14 to i1, !dbg !181
@@ -661,7 +659,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CGet__carbon_thunk.Acc.Main(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #1 !dbg !183 {
+// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #1 !dbg !183 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Acc.Get.call = call i32 @_CGet.Acc.Main(ptr %self), !dbg !186
 // CHECK:STDOUT:   store i32 %Acc.Get.call, ptr %_, align 4, !dbg !186
@@ -723,14 +721,14 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z5Drivev() #4 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %a = alloca %"class.Carbon::Main::Acc", align 4
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a) #0
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a)
 // CHECK:STDOUT:   %call = call i32 @_ZN6Carbon4Main3Acc4MakeEv()
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %"class.Carbon::Main::Acc", ptr %a, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %a, i64 0
 // CHECK:STDOUT:   store i32 %call, ptr %coerce.dive, align 4
 // CHECK:STDOUT:   call void @_ZNR6Carbon4Main3Acc3AddEi(ptr noundef nonnull align 4 dereferenceable(4) %a, i32 noundef 1)
 // CHECK:STDOUT:   call void @_ZNR6Carbon4Main3Acc3AddEb(ptr noundef nonnull align 4 dereferenceable(4) %a, i1 noundef zeroext true)
 // CHECK:STDOUT:   %call1 = call noundef i32 @_ZNK6Carbon4Main3Acc3GetEv(ptr noundef nonnull align 4 dereferenceable(4) %a)
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %a) #0
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %a)
 // CHECK:STDOUT:   ret i32 %call1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -759,8 +757,8 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: define internal i32 @_ZN6Carbon4Main3Acc4MakeEv() #2 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Acc", align 4
-// CHECK:STDOUT:   call void @_CMake__carbon_thunk.Acc.Main(ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %"class.Carbon::Main::Acc", ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   %0 = load i32, ptr %coerce.dive, align 4
 // CHECK:STDOUT:   ret i32 %0
 // CHECK:STDOUT: }
@@ -773,12 +771,13 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !196
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !125
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @"_CAdd__carbon_thunk:overload0.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %.addr)
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !125
+// CHECK:STDOUT:   call void @"_CAdd:overload0:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, i32 noundef %1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal void @_ZNR6Carbon4Main3Acc3AddEb(ptr noundef nonnull align 4 dereferenceable(4) %this, i1 noundef zeroext %0) #2 align 2 {
+// CHECK:STDOUT: define internal void @_ZNR6Carbon4Main3Acc3AddEb(ptr noundef nonnull align 4 dereferenceable(4) %this, i1 noundef %0) #2 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %.addr = alloca i8, align 1
@@ -786,7 +785,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT:   %storedv = zext i1 %0 to i8
 // CHECK:STDOUT:   store i8 %storedv, ptr %.addr, align 1, !tbaa !54
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @"_CAdd__carbon_thunk:overload1.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 1 dereferenceable(1) %.addr)
+// CHECK:STDOUT:   call void @"_CAdd:overload1:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 1 dereferenceable(1) %.addr)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -797,7 +796,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !196
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_CGet__carbon_thunk.Acc.Main(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   call void @"_CGet:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
 // CHECK:STDOUT:   ret i32 %0
 // CHECK:STDOUT: }
@@ -872,21 +871,21 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: !166 = !DILocation(line: 17, column: 32, scope: !161)
 // CHECK:STDOUT: !167 = !DILocation(line: 17, column: 25, scope: !161)
 // CHECK:STDOUT: !168 = !{!162}
-// CHECK:STDOUT: !169 = distinct !DISubprogram(name: "Make__carbon_thunk", linkageName: "_CMake__carbon_thunk.Acc.Main", scope: null, file: !126, line: 12, type: !133, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !172)
+// CHECK:STDOUT: !169 = distinct !DISubprogram(name: "Make", linkageName: "_CMake:cpp_thunk.Acc.Main", scope: null, file: !126, line: 12, type: !133, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !172)
 // CHECK:STDOUT: !170 = !DILocalVariable(arg: 1, scope: !169, type: !10)
 // CHECK:STDOUT: !171 = !DILocation(line: 12, column: 3, scope: !169)
 // CHECK:STDOUT: !172 = !{!170}
-// CHECK:STDOUT: !173 = distinct !DISubprogram(name: "Add__carbon_thunk", linkageName: "_CAdd__carbon_thunk:overload0.Acc.Main", scope: null, file: !126, line: 13, type: !16, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !177)
+// CHECK:STDOUT: !173 = distinct !DISubprogram(name: "Add", linkageName: "_CAdd:overload0:cpp_thunk.Acc.Main", scope: null, file: !126, line: 13, type: !16, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !177)
 // CHECK:STDOUT: !174 = !DILocalVariable(arg: 1, scope: !173, type: !10)
 // CHECK:STDOUT: !175 = !DILocalVariable(arg: 2, scope: !173, type: !7)
 // CHECK:STDOUT: !176 = !DILocation(line: 13, column: 3, scope: !173)
 // CHECK:STDOUT: !177 = !{!174, !175}
-// CHECK:STDOUT: !178 = distinct !DISubprogram(name: "Add__carbon_thunk", linkageName: "_CAdd__carbon_thunk:overload1.Acc.Main", scope: null, file: !126, line: 14, type: !131, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !182)
+// CHECK:STDOUT: !178 = distinct !DISubprogram(name: "Add", linkageName: "_CAdd:overload1:cpp_thunk.Acc.Main", scope: null, file: !126, line: 14, type: !131, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !182)
 // CHECK:STDOUT: !179 = !DILocalVariable(arg: 1, scope: !178, type: !10)
 // CHECK:STDOUT: !180 = !DILocalVariable(arg: 2, scope: !178, type: !10)
 // CHECK:STDOUT: !181 = !DILocation(line: 14, column: 3, scope: !178)
 // CHECK:STDOUT: !182 = !{!179, !180}
-// CHECK:STDOUT: !183 = distinct !DISubprogram(name: "Get__carbon_thunk", linkageName: "_CGet__carbon_thunk.Acc.Main", scope: null, file: !126, line: 17, type: !16, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !187)
+// CHECK:STDOUT: !183 = distinct !DISubprogram(name: "Get", linkageName: "_CGet:cpp_thunk.Acc.Main", scope: null, file: !126, line: 17, type: !16, spFlags: DISPFlagDefinition, unit: !127, retainedNodes: !187)
 // CHECK:STDOUT: !184 = !DILocalVariable(arg: 1, scope: !183, type: !10)
 // CHECK:STDOUT: !185 = !DILocalVariable(arg: 2, scope: !183, type: !7)
 // CHECK:STDOUT: !186 = !DILocation(line: 17, column: 3, scope: !183)

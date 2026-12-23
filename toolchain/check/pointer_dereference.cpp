@@ -46,20 +46,19 @@ static auto DiagnoseNotPointer(Context& context, SemIR::LocId loc_id,
                            ArrowOperatorOfNonPointer, not_pointer_type_id);
     return;
   }
+  // TODO: Check for any facet here, rather than only a type.
+  if (not_pointer_type_id == SemIR::TypeType::TypeId) {
+    CARBON_DIAGNOSTIC(DerefOfType, Error,
+                      "cannot dereference a type; to form a pointer type, "
+                      "write the `*` after the pointee type");
+    context.emitter().Emit(LocIdForDiagnostics::TokenOnly(loc_id), DerefOfType);
+    return;
+  }
   CARBON_DIAGNOSTIC(DerefOfNonPointer, Error,
                     "cannot dereference operand of non-pointer type {0}",
                     SemIR::TypeId);
-  auto builder =
-      context.emitter().Build(LocIdForDiagnostics::TokenOnly(loc_id),
-                              DerefOfNonPointer, not_pointer_type_id);
-  // TODO: Check for any facet here, rather than only a type.
-  if (not_pointer_type_id == SemIR::TypeType::TypeId) {
-    CARBON_DIAGNOSTIC_LABEL(
-        DerefOfType, Info,
-        "to form a pointer type, write the `*` after the pointee type");
-    builder.Attach(LocIdForDiagnostics::TokenOnly(loc_id), DerefOfType);
-  }
-  builder.Emit();
+  context.emitter().Emit(LocIdForDiagnostics::TokenOnly(loc_id),
+                         DerefOfNonPointer, not_pointer_type_id);
 }
 
 auto PerformPointerDereference(Context& context, SemIR::LocId loc_id,

@@ -43,10 +43,10 @@ fn F() {
 // CHECK:STDOUT: @.str = private unnamed_addr constant [76 x i8] c"carbon: C++ exception escaped into Carbon through `X<int>::f`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CF.Main() #0 !dbg !25 {
+// CHECK:STDOUT: define void @_CF.Main() #0 !dbg !27 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_ZN1XIiE1fEi.carbon_thunk._(i32 42), !dbg !26
-// CHECK:STDOUT:   ret void, !dbg !27
+// CHECK:STDOUT:   call void @_ZN1XIiE1fEi.carbon_thunk._(i32 42), !dbg !28
+// CHECK:STDOUT:   ret void, !dbg !29
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -55,8 +55,8 @@ fn F() {
 // CHECK:STDOUT:   %t.addr = alloca i32, align 4
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %t, ptr %t.addr, align 4, !tbaa !31
-// CHECK:STDOUT:   %0 = load i32, ptr %t.addr, align 4, !tbaa !31
+// CHECK:STDOUT:   store i32 %t, ptr %t.addr, align 4, !tbaa !33
+// CHECK:STDOUT:   %0 = load i32, ptr %t.addr, align 4, !tbaa !33
 // CHECK:STDOUT:   invoke void @_ZN1XIiE1fEi(i32 noundef %0)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -97,7 +97,7 @@ fn F() {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN1XIiE1fEi(i32 noundef %t) #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %t.addr = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %t, ptr %t.addr, align 4, !tbaa !31
+// CHECK:STDOUT:   store i32 %t, ptr %t.addr, align 4, !tbaa !33
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -127,27 +127,27 @@ fn F() {
 // CHECK:STDOUT: attributes #5 = { noreturn }
 // CHECK:STDOUT: attributes #6 = { noreturn nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!19}
-// CHECK:STDOUT: !llvm.module.flags = !{!32, !33, !34, !35, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!37}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!21}
+// CHECK:STDOUT: !llvm.module.flags = !{!34, !35, !36, !37, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!39}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !18 = !DIFile(filename: "use_class_template.carbon", directory: "")
-// CHECK:STDOUT: !19 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !18, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !21 = !{null}
-// CHECK:STDOUT: !22 = !DISubroutineType(types: !21)
-// CHECK:STDOUT: !25 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !18, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !19)
-// CHECK:STDOUT: !26 = !DILocation(line: 8, column: 3, scope: !25)
-// CHECK:STDOUT: !27 = !DILocation(line: 6, column: 1, scope: !25)
-// CHECK:STDOUT: !28 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !29 = !{!"omnipotent char", !28, i64 0}
-// CHECK:STDOUT: !30 = !{!"int", !29, i64 0}
-// CHECK:STDOUT: !31 = !{!30, !30, i64 0}
-// CHECK:STDOUT: !32 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !33 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !34 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !35 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !36 = !{!"__libc_errno", !30, i64 0}
-// CHECK:STDOUT: !37 = !{!36, !30, i64 0}
+// CHECK:STDOUT: !20 = !DIFile(filename: "use_class_template.carbon", directory: "")
+// CHECK:STDOUT: !21 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !20, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !23 = !{null}
+// CHECK:STDOUT: !24 = !DISubroutineType(types: !23)
+// CHECK:STDOUT: !27 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !20, line: 6, type: !24, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !28 = !DILocation(line: 8, column: 3, scope: !27)
+// CHECK:STDOUT: !29 = !DILocation(line: 6, column: 1, scope: !27)
+// CHECK:STDOUT: !30 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !31 = !{!"omnipotent char", !30, i64 0}
+// CHECK:STDOUT: !32 = !{!"int", !31, i64 0}
+// CHECK:STDOUT: !33 = !{!32, !32, i64 0}
+// CHECK:STDOUT: !34 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !35 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !36 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !37 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !38 = !{!"__libc_errno", !32, i64 0}
+// CHECK:STDOUT: !39 = !{!38, !32, i64 0}
 // CHECK:STDOUT:

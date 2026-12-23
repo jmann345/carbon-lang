@@ -20,14 +20,12 @@
 // behavior, pinned here — and the `default` stacks a dead-`default`
 // error the same way (W-078b; the covering prior is the bind-error arm).
 fn F(x: i32) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_case_after_bind_error_arm.carbon:[[@LINE+10]]:10
+  // CHECK:STDERR:        ╭─┤ fail_case_after_bind_error_arm.carbon:[[@LINE+8]]:10
   // CHECK:STDERR: ->     │   match (x) {
   // CHECK:STDERR:        ·          ┳
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `i32` to
-  // CHECK:STDERR:        ·          │  ┃        `bool`
-  // CHECK:STDERR:        ·          │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·          ╰────┤ type `i32` does not implement interface `Core.ImplicitAs(bool)`
-  // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·             ┃        `bool`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (x) {

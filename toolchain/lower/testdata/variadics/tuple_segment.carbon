@@ -164,53 +164,53 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: ; ModuleID = 'make_tuple.carbon'
 // CHECK:STDOUT: source_filename = "make_tuple.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @.f42.loc8_22.5 = internal constant { i64, i1, i32 } { i64 1, i1 true, i32 2 }
+// CHECK:STDOUT: @.c3e.loc8_22.5 = internal constant { i64, i1, i32 } { i64 1, i1 true, i32 2 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall.Main(ptr sret({ i64, i1, i32 }) %return) #0 !dbg !41 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CMakeTuple.Main.7726aff40f8054d3(ptr %return, ptr @.f42.loc8_22.5), !dbg !45
+// CHECK:STDOUT:   call void @_CMakeTuple.Main.4582b5da7ee50d8f(ptr %return, ptr @.c3e.loc8_22.5), !dbg !45
 // CHECK:STDOUT:   ret void, !dbg !48
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMakeTuple.Main.7726aff40f8054d3(ptr sret({ i64, i1, i32 }) %return, ptr %x) #0 !dbg !49 {
+// CHECK:STDOUT: define linkonce_odr void @_CMakeTuple.Main.4582b5da7ee50d8f(ptr sret({ i64, i1, i32 }) %return, ptr %x) #0 !dbg !49 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc4_21.7.pack.elem = getelementptr inbounds { i64, i1, i32 }, ptr %x, i32 0, i32 0, !dbg !55
+// CHECK:STDOUT:   %.loc4_21.7.pack.elem = getelementptr inbounds i8, ptr %x, i64 0, !dbg !55
 // CHECK:STDOUT:   %.loc4_21.7.pack.elem.load = load i64, ptr %.loc4_21.7.pack.elem, align 8, !dbg !55
-// CHECK:STDOUT:   %.loc4_21.13.tuple.elem = getelementptr inbounds nuw { i64, i1, i32 }, ptr %return, i32 0, i32 0, !dbg !55
+// CHECK:STDOUT:   %.loc4_21.13.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !55
 // CHECK:STDOUT:   store i64 %.loc4_21.7.pack.elem.load, ptr %.loc4_21.13.tuple.elem, align 8, !dbg !55
-// CHECK:STDOUT:   %.loc4_21.7.pack.elem1 = getelementptr inbounds { i64, i1, i32 }, ptr %x, i32 0, i32 1, !dbg !55
+// CHECK:STDOUT:   %.loc4_21.7.pack.elem1 = getelementptr inbounds i8, ptr %x, i64 8, !dbg !55
 // CHECK:STDOUT:   %.loc4_21.7.pack.elem.load2 = load i8, ptr %.loc4_21.7.pack.elem1, align 1, !dbg !55
 // CHECK:STDOUT:   %.loc4_21.7 = trunc i8 %.loc4_21.7.pack.elem.load2 to i1, !dbg !55
-// CHECK:STDOUT:   %.loc4_21.13.tuple.elem3 = getelementptr inbounds nuw { i64, i1, i32 }, ptr %return, i32 0, i32 1, !dbg !55
+// CHECK:STDOUT:   %.loc4_21.13.tuple.elem3 = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !55
 // CHECK:STDOUT:   %.loc4_21.14 = zext i1 %.loc4_21.7 to i8, !dbg !55
 // CHECK:STDOUT:   store i8 %.loc4_21.14, ptr %.loc4_21.13.tuple.elem3, align 1, !dbg !55
-// CHECK:STDOUT:   %.loc4_21.7.pack.elem4 = getelementptr inbounds { i64, i1, i32 }, ptr %x, i32 0, i32 2, !dbg !55
+// CHECK:STDOUT:   %.loc4_21.7.pack.elem4 = getelementptr inbounds i8, ptr %x, i64 12, !dbg !55
 // CHECK:STDOUT:   %.loc4_21.7.pack.elem.load5 = load i32, ptr %.loc4_21.7.pack.elem4, align 4, !dbg !55
-// CHECK:STDOUT:   %.loc4_21.13.tuple.elem6 = getelementptr inbounds nuw { i64, i1, i32 }, ptr %return, i32 0, i32 2, !dbg !55
+// CHECK:STDOUT:   %.loc4_21.13.tuple.elem6 = getelementptr inbounds nuw i8, ptr %return, i64 12, !dbg !55
 // CHECK:STDOUT:   store i32 %.loc4_21.7.pack.elem.load5, ptr %.loc4_21.13.tuple.elem6, align 4, !dbg !55
 // CHECK:STDOUT:   ret void, !dbg !56
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!35}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!36}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !34 = !DIFile(filename: "make_tuple.carbon", directory: "")
-// CHECK:STDOUT: !35 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !34, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !35 = !DIFile(filename: "make_tuple.carbon", directory: "")
+// CHECK:STDOUT: !36 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !35, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !38 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !39 = !{!38}
 // CHECK:STDOUT: !40 = !DISubroutineType(types: !39)
-// CHECK:STDOUT: !41 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !34, line: 7, type: !40, spFlags: DISPFlagDefinition, unit: !35)
+// CHECK:STDOUT: !41 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !35, line: 7, type: !40, spFlags: DISPFlagDefinition, unit: !36)
 // CHECK:STDOUT: !45 = !DILocation(line: 8, column: 10, scope: !41)
 // CHECK:STDOUT: !46 = !{!38, !38}
 // CHECK:STDOUT: !47 = !DISubroutineType(types: !46)
 // CHECK:STDOUT: !48 = !DILocation(line: 8, column: 3, scope: !41)
-// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "MakeTuple", linkageName: "_CMakeTuple.Main.7726aff40f8054d3", scope: null, file: !34, line: 3, type: !47, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !57)
+// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "MakeTuple", linkageName: "_CMakeTuple.Main.4582b5da7ee50d8f", scope: null, file: !35, line: 3, type: !47, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !57)
 // CHECK:STDOUT: !50 = !DILocalVariable(arg: 1, scope: !49, type: !38)
 // CHECK:STDOUT: !55 = !DILocation(line: 4, column: 10, scope: !49)
 // CHECK:STDOUT: !56 = !DILocation(line: 4, column: 3, scope: !49)
@@ -229,46 +229,40 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i64 @_CCall.Main(ptr %t) #0 !dbg !72 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Sum.call = call i64 @_CSum.Main.6eeb69d06563c07d(ptr %t), !dbg !78
+// CHECK:STDOUT:   %Sum.call = call i64 @_CSum.Main.a9d9eb48b13a8a07(ptr %t), !dbg !78
 // CHECK:STDOUT:   ret i64 %Sum.call, !dbg !79
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @_CSum.Main.6eeb69d06563c07d(ptr %t) #0 !dbg !81 {
+// CHECK:STDOUT: define linkonce_odr i64 @_CSum.Main.a9d9eb48b13a8a07(ptr %t) #0 !dbg !81 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %total.var = alloca i64, align 8, !dbg !90
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %total.var), !dbg !90
 // CHECK:STDOUT:   store i64 0, ptr %total.var, align 8, !dbg !90
-// CHECK:STDOUT:   %.loc16_26.5.pack.elem = getelementptr inbounds { i64, i64, i64 }, ptr %t, i32 0, i32 0, !dbg !95
+// CHECK:STDOUT:   %.loc16_26.5.pack.elem = getelementptr inbounds i8, ptr %t, i64 0, !dbg !95
 // CHECK:STDOUT:   %.loc16_26.5.pack.elem.load = load i64, ptr %.loc16_26.5.pack.elem, align 8, !dbg !95
 // CHECK:STDOUT:   %Code.WithSelf.Get.call = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc16_26.5.pack.elem.load), !dbg !95
 // CHECK:STDOUT:   %.loc16_19 = load i64, ptr %total.var, align 8, !dbg !94
 // CHECK:STDOUT:   %Add.call = add i64 %.loc16_19, %Code.WithSelf.Get.call, !dbg !96
 // CHECK:STDOUT:   store i64 %Add.call, ptr %total.var, align 8, !dbg !93
-// CHECK:STDOUT:   %.loc16_26.5.pack.elem1 = getelementptr inbounds { i64, i64, i64 }, ptr %t, i32 0, i32 1, !dbg !95
+// CHECK:STDOUT:   %.loc16_26.5.pack.elem1 = getelementptr inbounds i8, ptr %t, i64 8, !dbg !95
 // CHECK:STDOUT:   %.loc16_26.5.pack.elem.load2 = load i64, ptr %.loc16_26.5.pack.elem1, align 8, !dbg !95
 // CHECK:STDOUT:   %Code.WithSelf.Get.call3 = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc16_26.5.pack.elem.load2), !dbg !95
 // CHECK:STDOUT:   %.loc16_194 = load i64, ptr %total.var, align 8, !dbg !94
 // CHECK:STDOUT:   %Add.call5 = add i64 %.loc16_194, %Code.WithSelf.Get.call3, !dbg !96
 // CHECK:STDOUT:   store i64 %Add.call5, ptr %total.var, align 8, !dbg !93
-// CHECK:STDOUT:   %.loc16_26.5.pack.elem6 = getelementptr inbounds { i64, i64, i64 }, ptr %t, i32 0, i32 2, !dbg !95
+// CHECK:STDOUT:   %.loc16_26.5.pack.elem6 = getelementptr inbounds i8, ptr %t, i64 16, !dbg !95
 // CHECK:STDOUT:   %.loc16_26.5.pack.elem.load7 = load i64, ptr %.loc16_26.5.pack.elem6, align 8, !dbg !95
 // CHECK:STDOUT:   %Code.WithSelf.Get.call8 = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc16_26.5.pack.elem.load7), !dbg !95
 // CHECK:STDOUT:   %.loc16_199 = load i64, ptr %total.var, align 8, !dbg !94
 // CHECK:STDOUT:   %Add.call10 = add i64 %.loc16_199, %Code.WithSelf.Get.call8, !dbg !96
 // CHECK:STDOUT:   store i64 %Add.call10, ptr %total.var, align 8, !dbg !93
 // CHECK:STDOUT:   %.loc17 = load i64, ptr %total.var, align 8, !dbg !97
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.7e9df21fc3951ad1(ptr %total.var), !dbg !90
-// CHECK:STDOUT:   ret i64 %.loc17, !dbg !100
+// CHECK:STDOUT:   ret i64 %.loc17, !dbg !98
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.7e9df21fc3951ad1(ptr %t) #0 !dbg !102 {
-// CHECK:STDOUT:   ret void, !dbg !107
-// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -278,7 +272,6 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !26 = !DIFile(filename: "min_prelude/parts/destroy.carbon", directory: "")
 // CHECK:STDOUT: !37 = !DIBasicType(name: "int", size: 64, encoding: DW_ATE_signed)
 // CHECK:STDOUT: !38 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !58 = !DIFile(filename: "let.carbon", directory: "")
@@ -296,7 +289,7 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: !78 = !DILocation(line: 21, column: 10, scope: !72)
 // CHECK:STDOUT: !79 = !DILocation(line: 21, column: 3, scope: !72)
 // CHECK:STDOUT: !80 = !{!73}
-// CHECK:STDOUT: !81 = distinct !DISubprogram(name: "Sum", linkageName: "_CSum.Main.6eeb69d06563c07d", scope: null, file: !58, line: 13, type: !63, spFlags: DISPFlagDefinition, unit: !59, retainedNodes: !101)
+// CHECK:STDOUT: !81 = distinct !DISubprogram(name: "Sum", linkageName: "_CSum.Main.a9d9eb48b13a8a07", scope: null, file: !58, line: 13, type: !63, spFlags: DISPFlagDefinition, unit: !59, retainedNodes: !99)
 // CHECK:STDOUT: !82 = !DILocalVariable(arg: 1, scope: !81, type: !38)
 // CHECK:STDOUT: !90 = !DILocation(line: 15, column: 3, scope: !81)
 // CHECK:STDOUT: !93 = !DILocation(line: 16, column: 7, scope: !81)
@@ -304,166 +297,143 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: !95 = !DILocation(line: 16, column: 26, scope: !81)
 // CHECK:STDOUT: !96 = !DILocation(line: 16, column: 15, scope: !81)
 // CHECK:STDOUT: !97 = !DILocation(line: 17, column: 10, scope: !81)
-// CHECK:STDOUT: !98 = !{null, !37}
-// CHECK:STDOUT: !99 = !DISubroutineType(types: !98)
-// CHECK:STDOUT: !100 = !DILocation(line: 17, column: 3, scope: !81)
-// CHECK:STDOUT: !101 = !{!82}
-// CHECK:STDOUT: !102 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.7e9df21fc3951ad1", scope: null, file: !26, line: 32, type: !99, spFlags: DISPFlagDefinition, unit: !59, retainedNodes: !108)
-// CHECK:STDOUT: !103 = !DILocalVariable(arg: 1, scope: !102, type: !37)
-// CHECK:STDOUT: !107 = !DILocation(line: 32, column: 1, scope: !102)
-// CHECK:STDOUT: !108 = !{!103}
+// CHECK:STDOUT: !98 = !DILocation(line: 17, column: 3, scope: !81)
+// CHECK:STDOUT: !99 = !{!82}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'impl.carbon'
 // CHECK:STDOUT: source_filename = "impl.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %self) #0 !dbg !111 {
+// CHECK:STDOUT: define i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %self) #0 !dbg !102 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret i64 %self, !dbg !117
+// CHECK:STDOUT:   ret i64 %self, !dbg !108
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i64 @_CCall.Main(ptr %t) #0 !dbg !119 {
+// CHECK:STDOUT: define i64 @_CCall.Main(ptr %t) #0 !dbg !110 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.type.as.Code.impl.Get.call = call i64 @"_CGet.95020fcee389aab0:Code.Main.425277467fc8bf73"(ptr %t), !dbg !124
-// CHECK:STDOUT:   ret i64 %tuple.type.as.Code.impl.Get.call, !dbg !125
+// CHECK:STDOUT:   %tuple.type.as.Code.impl.Get.call = call i64 @"_CGet.ecc2a509c08f6d3f:Code.Main.14be9a84d45c8536"(ptr %t), !dbg !115
+// CHECK:STDOUT:   ret i64 %tuple.type.as.Code.impl.Get.call, !dbg !116
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @"_CGet.95020fcee389aab0:Code.Main.425277467fc8bf73"(ptr %self) #0 !dbg !127 {
+// CHECK:STDOUT: define linkonce_odr i64 @"_CGet.ecc2a509c08f6d3f:Code.Main.14be9a84d45c8536"(ptr %self) #0 !dbg !118 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %total.var = alloca i64, align 8, !dbg !136
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %total.var), !dbg !136
-// CHECK:STDOUT:   store i64 0, ptr %total.var, align 8, !dbg !136
-// CHECK:STDOUT:   %.loc17_28.5.pack.elem = getelementptr inbounds { i64, ptr }, ptr %self, i32 0, i32 0, !dbg !141
-// CHECK:STDOUT:   %.loc17_28.5.pack.elem.load = load i64, ptr %.loc17_28.5.pack.elem, align 8, !dbg !141
-// CHECK:STDOUT:   %Code.WithSelf.Get.call = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc17_28.5.pack.elem.load), !dbg !141
-// CHECK:STDOUT:   %.loc17_21 = load i64, ptr %total.var, align 8, !dbg !140
-// CHECK:STDOUT:   %Add.call = add i64 %.loc17_21, %Code.WithSelf.Get.call, !dbg !142
-// CHECK:STDOUT:   store i64 %Add.call, ptr %total.var, align 8, !dbg !139
-// CHECK:STDOUT:   %.loc17_28.5.pack.elem1 = getelementptr inbounds { i64, ptr }, ptr %self, i32 0, i32 1, !dbg !141
-// CHECK:STDOUT:   %.loc17_28.5.pack.elem.load2 = load ptr, ptr %.loc17_28.5.pack.elem1, align 8, !dbg !141
-// CHECK:STDOUT:   %Code.WithSelf.Get.call3 = call i64 @"_CGet.95020fcee389aab0:Code.Main.1df0a0ae4d3931be"(ptr %.loc17_28.5.pack.elem.load2), !dbg !141
-// CHECK:STDOUT:   %.loc17_214 = load i64, ptr %total.var, align 8, !dbg !140
-// CHECK:STDOUT:   %Add.call5 = add i64 %.loc17_214, %Code.WithSelf.Get.call3, !dbg !142
-// CHECK:STDOUT:   store i64 %Add.call5, ptr %total.var, align 8, !dbg !139
-// CHECK:STDOUT:   %.loc18 = load i64, ptr %total.var, align 8, !dbg !143
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.7e9df21fc3951ad1(ptr %total.var), !dbg !136
-// CHECK:STDOUT:   ret i64 %.loc18, !dbg !144
+// CHECK:STDOUT:   %total.var = alloca i64, align 8, !dbg !127
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %total.var), !dbg !127
+// CHECK:STDOUT:   store i64 0, ptr %total.var, align 8, !dbg !127
+// CHECK:STDOUT:   %.loc17_28.5.pack.elem = getelementptr inbounds i8, ptr %self, i64 0, !dbg !132
+// CHECK:STDOUT:   %.loc17_28.5.pack.elem.load = load i64, ptr %.loc17_28.5.pack.elem, align 8, !dbg !132
+// CHECK:STDOUT:   %Code.WithSelf.Get.call = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc17_28.5.pack.elem.load), !dbg !132
+// CHECK:STDOUT:   %.loc17_21 = load i64, ptr %total.var, align 8, !dbg !131
+// CHECK:STDOUT:   %Add.call = add i64 %.loc17_21, %Code.WithSelf.Get.call, !dbg !133
+// CHECK:STDOUT:   store i64 %Add.call, ptr %total.var, align 8, !dbg !130
+// CHECK:STDOUT:   %.loc17_28.5.pack.elem1 = getelementptr inbounds i8, ptr %self, i64 8, !dbg !132
+// CHECK:STDOUT:   %.loc17_28.5.pack.elem.load2 = load ptr, ptr %.loc17_28.5.pack.elem1, align 8, !dbg !132
+// CHECK:STDOUT:   %Code.WithSelf.Get.call3 = call i64 @"_CGet.ecc2a509c08f6d3f:Code.Main.64eca3177ad5d2a2"(ptr %.loc17_28.5.pack.elem.load2), !dbg !132
+// CHECK:STDOUT:   %.loc17_214 = load i64, ptr %total.var, align 8, !dbg !131
+// CHECK:STDOUT:   %Add.call5 = add i64 %.loc17_214, %Code.WithSelf.Get.call3, !dbg !133
+// CHECK:STDOUT:   store i64 %Add.call5, ptr %total.var, align 8, !dbg !130
+// CHECK:STDOUT:   %.loc18 = load i64, ptr %total.var, align 8, !dbg !134
+// CHECK:STDOUT:   ret i64 %.loc18, !dbg !135
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @"_CGet.95020fcee389aab0:Code.Main.1df0a0ae4d3931be"(ptr %self) #0 !dbg !146 {
+// CHECK:STDOUT: define linkonce_odr i64 @"_CGet.ecc2a509c08f6d3f:Code.Main.64eca3177ad5d2a2"(ptr %self) #0 !dbg !137 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %total.var = alloca i64, align 8, !dbg !155
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %total.var), !dbg !155
-// CHECK:STDOUT:   store i64 0, ptr %total.var, align 8, !dbg !155
-// CHECK:STDOUT:   %.loc17_28.5.pack.elem = getelementptr inbounds { i64, i64 }, ptr %self, i32 0, i32 0, !dbg !160
-// CHECK:STDOUT:   %.loc17_28.5.pack.elem.load = load i64, ptr %.loc17_28.5.pack.elem, align 8, !dbg !160
-// CHECK:STDOUT:   %Code.WithSelf.Get.call = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc17_28.5.pack.elem.load), !dbg !160
-// CHECK:STDOUT:   %.loc17_21 = load i64, ptr %total.var, align 8, !dbg !159
-// CHECK:STDOUT:   %Add.call = add i64 %.loc17_21, %Code.WithSelf.Get.call, !dbg !161
-// CHECK:STDOUT:   store i64 %Add.call, ptr %total.var, align 8, !dbg !158
-// CHECK:STDOUT:   %.loc17_28.5.pack.elem1 = getelementptr inbounds { i64, i64 }, ptr %self, i32 0, i32 1, !dbg !160
-// CHECK:STDOUT:   %.loc17_28.5.pack.elem.load2 = load i64, ptr %.loc17_28.5.pack.elem1, align 8, !dbg !160
-// CHECK:STDOUT:   %Code.WithSelf.Get.call3 = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc17_28.5.pack.elem.load2), !dbg !160
-// CHECK:STDOUT:   %.loc17_214 = load i64, ptr %total.var, align 8, !dbg !159
-// CHECK:STDOUT:   %Add.call5 = add i64 %.loc17_214, %Code.WithSelf.Get.call3, !dbg !161
-// CHECK:STDOUT:   store i64 %Add.call5, ptr %total.var, align 8, !dbg !158
-// CHECK:STDOUT:   %.loc18 = load i64, ptr %total.var, align 8, !dbg !162
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.7e9df21fc3951ad1(ptr %total.var), !dbg !155
-// CHECK:STDOUT:   ret i64 %.loc18, !dbg !163
+// CHECK:STDOUT:   %total.var = alloca i64, align 8, !dbg !146
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %total.var), !dbg !146
+// CHECK:STDOUT:   store i64 0, ptr %total.var, align 8, !dbg !146
+// CHECK:STDOUT:   %.loc17_28.5.pack.elem = getelementptr inbounds i8, ptr %self, i64 0, !dbg !151
+// CHECK:STDOUT:   %.loc17_28.5.pack.elem.load = load i64, ptr %.loc17_28.5.pack.elem, align 8, !dbg !151
+// CHECK:STDOUT:   %Code.WithSelf.Get.call = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc17_28.5.pack.elem.load), !dbg !151
+// CHECK:STDOUT:   %.loc17_21 = load i64, ptr %total.var, align 8, !dbg !150
+// CHECK:STDOUT:   %Add.call = add i64 %.loc17_21, %Code.WithSelf.Get.call, !dbg !152
+// CHECK:STDOUT:   store i64 %Add.call, ptr %total.var, align 8, !dbg !149
+// CHECK:STDOUT:   %.loc17_28.5.pack.elem1 = getelementptr inbounds i8, ptr %self, i64 8, !dbg !151
+// CHECK:STDOUT:   %.loc17_28.5.pack.elem.load2 = load i64, ptr %.loc17_28.5.pack.elem1, align 8, !dbg !151
+// CHECK:STDOUT:   %Code.WithSelf.Get.call3 = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc17_28.5.pack.elem.load2), !dbg !151
+// CHECK:STDOUT:   %.loc17_214 = load i64, ptr %total.var, align 8, !dbg !150
+// CHECK:STDOUT:   %Add.call5 = add i64 %.loc17_214, %Code.WithSelf.Get.call3, !dbg !152
+// CHECK:STDOUT:   store i64 %Add.call5, ptr %total.var, align 8, !dbg !149
+// CHECK:STDOUT:   %.loc18 = load i64, ptr %total.var, align 8, !dbg !153
+// CHECK:STDOUT:   ret i64 %.loc18, !dbg !154
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.7e9df21fc3951ad1(ptr %t) #0 !dbg !165 {
-// CHECK:STDOUT:   ret void, !dbg !170
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.7e9df21fc3951ad1, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!110}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!101}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !26 = !DIFile(filename: "min_prelude/parts/destroy.carbon", directory: "")
 // CHECK:STDOUT: !37 = !DIBasicType(name: "int", size: 64, encoding: DW_ATE_signed)
 // CHECK:STDOUT: !38 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !60 = !{!37, !37}
 // CHECK:STDOUT: !61 = !DISubroutineType(types: !60)
 // CHECK:STDOUT: !62 = !{!37, !38}
 // CHECK:STDOUT: !63 = !DISubroutineType(types: !62)
-// CHECK:STDOUT: !98 = !{null, !37}
-// CHECK:STDOUT: !99 = !DISubroutineType(types: !98)
-// CHECK:STDOUT: !109 = !DIFile(filename: "impl.carbon", directory: "")
-// CHECK:STDOUT: !110 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !109, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !111 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Int.9025b11fc94ef1f2.Core:Code.Main", scope: null, file: !109, line: 10, type: !61, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !118)
-// CHECK:STDOUT: !112 = !DILocalVariable(arg: 1, scope: !111, type: !37)
-// CHECK:STDOUT: !117 = !DILocation(line: 10, column: 25, scope: !111)
-// CHECK:STDOUT: !118 = !{!112}
-// CHECK:STDOUT: !119 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !109, line: 22, type: !63, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !126)
-// CHECK:STDOUT: !120 = !DILocalVariable(arg: 1, scope: !119, type: !38)
-// CHECK:STDOUT: !124 = !DILocation(line: 23, column: 10, scope: !119)
-// CHECK:STDOUT: !125 = !DILocation(line: 23, column: 3, scope: !119)
-// CHECK:STDOUT: !126 = !{!120}
-// CHECK:STDOUT: !127 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.95020fcee389aab0:Code.Main.425277467fc8bf73", scope: null, file: !109, line: 14, type: !63, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !145)
-// CHECK:STDOUT: !128 = !DILocalVariable(arg: 1, scope: !127, type: !38)
-// CHECK:STDOUT: !136 = !DILocation(line: 16, column: 5, scope: !127)
-// CHECK:STDOUT: !139 = !DILocation(line: 17, column: 9, scope: !127)
-// CHECK:STDOUT: !140 = !DILocation(line: 17, column: 21, scope: !127)
-// CHECK:STDOUT: !141 = !DILocation(line: 17, column: 28, scope: !127)
-// CHECK:STDOUT: !142 = !DILocation(line: 17, column: 17, scope: !127)
-// CHECK:STDOUT: !143 = !DILocation(line: 18, column: 12, scope: !127)
-// CHECK:STDOUT: !144 = !DILocation(line: 18, column: 5, scope: !127)
-// CHECK:STDOUT: !145 = !{!128}
-// CHECK:STDOUT: !146 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.95020fcee389aab0:Code.Main.1df0a0ae4d3931be", scope: null, file: !109, line: 14, type: !63, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !164)
-// CHECK:STDOUT: !147 = !DILocalVariable(arg: 1, scope: !146, type: !38)
-// CHECK:STDOUT: !155 = !DILocation(line: 16, column: 5, scope: !146)
-// CHECK:STDOUT: !158 = !DILocation(line: 17, column: 9, scope: !146)
-// CHECK:STDOUT: !159 = !DILocation(line: 17, column: 21, scope: !146)
-// CHECK:STDOUT: !160 = !DILocation(line: 17, column: 28, scope: !146)
-// CHECK:STDOUT: !161 = !DILocation(line: 17, column: 17, scope: !146)
-// CHECK:STDOUT: !162 = !DILocation(line: 18, column: 12, scope: !146)
-// CHECK:STDOUT: !163 = !DILocation(line: 18, column: 5, scope: !146)
-// CHECK:STDOUT: !164 = !{!147}
-// CHECK:STDOUT: !165 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.7e9df21fc3951ad1", scope: null, file: !26, line: 32, type: !99, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !171)
-// CHECK:STDOUT: !166 = !DILocalVariable(arg: 1, scope: !165, type: !37)
-// CHECK:STDOUT: !170 = !DILocation(line: 32, column: 1, scope: !165)
-// CHECK:STDOUT: !171 = !{!166}
+// CHECK:STDOUT: !100 = !DIFile(filename: "impl.carbon", directory: "")
+// CHECK:STDOUT: !101 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !100, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !102 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Int.9025b11fc94ef1f2.Core:Code.Main", scope: null, file: !100, line: 10, type: !61, spFlags: DISPFlagDefinition, unit: !101, retainedNodes: !109)
+// CHECK:STDOUT: !103 = !DILocalVariable(arg: 1, scope: !102, type: !37)
+// CHECK:STDOUT: !108 = !DILocation(line: 10, column: 25, scope: !102)
+// CHECK:STDOUT: !109 = !{!103}
+// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !100, line: 22, type: !63, spFlags: DISPFlagDefinition, unit: !101, retainedNodes: !117)
+// CHECK:STDOUT: !111 = !DILocalVariable(arg: 1, scope: !110, type: !38)
+// CHECK:STDOUT: !115 = !DILocation(line: 23, column: 10, scope: !110)
+// CHECK:STDOUT: !116 = !DILocation(line: 23, column: 3, scope: !110)
+// CHECK:STDOUT: !117 = !{!111}
+// CHECK:STDOUT: !118 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.ecc2a509c08f6d3f:Code.Main.14be9a84d45c8536", scope: null, file: !100, line: 14, type: !63, spFlags: DISPFlagDefinition, unit: !101, retainedNodes: !136)
+// CHECK:STDOUT: !119 = !DILocalVariable(arg: 1, scope: !118, type: !38)
+// CHECK:STDOUT: !127 = !DILocation(line: 16, column: 5, scope: !118)
+// CHECK:STDOUT: !130 = !DILocation(line: 17, column: 9, scope: !118)
+// CHECK:STDOUT: !131 = !DILocation(line: 17, column: 21, scope: !118)
+// CHECK:STDOUT: !132 = !DILocation(line: 17, column: 28, scope: !118)
+// CHECK:STDOUT: !133 = !DILocation(line: 17, column: 17, scope: !118)
+// CHECK:STDOUT: !134 = !DILocation(line: 18, column: 12, scope: !118)
+// CHECK:STDOUT: !135 = !DILocation(line: 18, column: 5, scope: !118)
+// CHECK:STDOUT: !136 = !{!119}
+// CHECK:STDOUT: !137 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.ecc2a509c08f6d3f:Code.Main.64eca3177ad5d2a2", scope: null, file: !100, line: 14, type: !63, spFlags: DISPFlagDefinition, unit: !101, retainedNodes: !155)
+// CHECK:STDOUT: !138 = !DILocalVariable(arg: 1, scope: !137, type: !38)
+// CHECK:STDOUT: !146 = !DILocation(line: 16, column: 5, scope: !137)
+// CHECK:STDOUT: !149 = !DILocation(line: 17, column: 9, scope: !137)
+// CHECK:STDOUT: !150 = !DILocation(line: 17, column: 21, scope: !137)
+// CHECK:STDOUT: !151 = !DILocation(line: 17, column: 28, scope: !137)
+// CHECK:STDOUT: !152 = !DILocation(line: 17, column: 17, scope: !137)
+// CHECK:STDOUT: !153 = !DILocation(line: 18, column: 12, scope: !137)
+// CHECK:STDOUT: !154 = !DILocation(line: 18, column: 5, scope: !137)
+// CHECK:STDOUT: !155 = !{!138}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'one_tuple.carbon'
 // CHECK:STDOUT: source_filename = "one_tuple.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @.755.loc8_22.5 = internal constant { i64 } { i64 5 }
+// CHECK:STDOUT: @.129.loc8_22.5 = internal constant { i64 } { i64 5 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define { i64 } @_CCall.Main() #0 !dbg !174 {
+// CHECK:STDOUT: define { i64 } @_CCall.Main() #0 !dbg !158 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %MakeTuple.call = call { i64 } @_CMakeTuple.Main.73aa6c9ce203bbc0(ptr @.755.loc8_22.5), !dbg !178
-// CHECK:STDOUT:   ret { i64 } %MakeTuple.call, !dbg !179
+// CHECK:STDOUT:   %MakeTuple.call = call { i64 } @_CMakeTuple.Main.c9b9b4ab97d7d60a(ptr @.129.loc8_22.5), !dbg !162
+// CHECK:STDOUT:   ret { i64 } %MakeTuple.call, !dbg !163
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr { i64 } @_CMakeTuple.Main.73aa6c9ce203bbc0(ptr %x) #0 !dbg !180 {
+// CHECK:STDOUT: define linkonce_odr { i64 } @_CMakeTuple.Main.c9b9b4ab97d7d60a(ptr %x) #0 !dbg !164 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc4_21.2.tuple.init = alloca { i64 }, align 8, !dbg !186
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc4_21.2.tuple.init), !dbg !186
-// CHECK:STDOUT:   %.loc4_21.7.pack.elem = getelementptr inbounds { i64 }, ptr %x, i32 0, i32 0, !dbg !186
-// CHECK:STDOUT:   %.loc4_21.7.pack.elem.load = load i64, ptr %.loc4_21.7.pack.elem, align 8, !dbg !186
-// CHECK:STDOUT:   %.loc4_21.13.tuple.elem = getelementptr inbounds nuw { i64 }, ptr %.loc4_21.2.tuple.init, i32 0, i32 0, !dbg !186
-// CHECK:STDOUT:   store i64 %.loc4_21.7.pack.elem.load, ptr %.loc4_21.13.tuple.elem, align 8, !dbg !186
+// CHECK:STDOUT:   %.loc4_21.2.tuple.init = alloca { i64 }, align 8, !dbg !170
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc4_21.2.tuple.init), !dbg !170
+// CHECK:STDOUT:   %.loc4_21.7.pack.elem = getelementptr inbounds i8, ptr %x, i64 0, !dbg !170
+// CHECK:STDOUT:   %.loc4_21.7.pack.elem.load = load i64, ptr %.loc4_21.7.pack.elem, align 8, !dbg !170
+// CHECK:STDOUT:   %.loc4_21.13.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc4_21.2.tuple.init, i64 0, !dbg !170
+// CHECK:STDOUT:   store i64 %.loc4_21.7.pack.elem.load, ptr %.loc4_21.13.tuple.elem, align 8, !dbg !170
 // CHECK:STDOUT:   %tuple.init = load { i64 }, ptr %.loc4_21.2.tuple.init, align 8
-// CHECK:STDOUT:   ret { i64 } %tuple.init, !dbg !187
+// CHECK:STDOUT:   ret { i64 } %tuple.init, !dbg !171
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -472,7 +442,7 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!173}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!157}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
@@ -482,45 +452,45 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: !40 = !DISubroutineType(types: !39)
 // CHECK:STDOUT: !46 = !{!38, !38}
 // CHECK:STDOUT: !47 = !DISubroutineType(types: !46)
-// CHECK:STDOUT: !172 = !DIFile(filename: "one_tuple.carbon", directory: "")
-// CHECK:STDOUT: !173 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !172, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !174 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !172, line: 7, type: !40, spFlags: DISPFlagDefinition, unit: !173)
-// CHECK:STDOUT: !178 = !DILocation(line: 8, column: 10, scope: !174)
-// CHECK:STDOUT: !179 = !DILocation(line: 8, column: 3, scope: !174)
-// CHECK:STDOUT: !180 = distinct !DISubprogram(name: "MakeTuple", linkageName: "_CMakeTuple.Main.73aa6c9ce203bbc0", scope: null, file: !172, line: 3, type: !47, spFlags: DISPFlagDefinition, unit: !173, retainedNodes: !188)
-// CHECK:STDOUT: !181 = !DILocalVariable(arg: 1, scope: !180, type: !38)
-// CHECK:STDOUT: !186 = !DILocation(line: 4, column: 10, scope: !180)
-// CHECK:STDOUT: !187 = !DILocation(line: 4, column: 3, scope: !180)
-// CHECK:STDOUT: !188 = !{!181}
+// CHECK:STDOUT: !156 = !DIFile(filename: "one_tuple.carbon", directory: "")
+// CHECK:STDOUT: !157 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !156, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !158 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !156, line: 7, type: !40, spFlags: DISPFlagDefinition, unit: !157)
+// CHECK:STDOUT: !162 = !DILocation(line: 8, column: 10, scope: !158)
+// CHECK:STDOUT: !163 = !DILocation(line: 8, column: 3, scope: !158)
+// CHECK:STDOUT: !164 = distinct !DISubprogram(name: "MakeTuple", linkageName: "_CMakeTuple.Main.c9b9b4ab97d7d60a", scope: null, file: !156, line: 3, type: !47, spFlags: DISPFlagDefinition, unit: !157, retainedNodes: !172)
+// CHECK:STDOUT: !165 = !DILocalVariable(arg: 1, scope: !164, type: !38)
+// CHECK:STDOUT: !170 = !DILocation(line: 4, column: 10, scope: !164)
+// CHECK:STDOUT: !171 = !DILocation(line: 4, column: 3, scope: !164)
+// CHECK:STDOUT: !172 = !{!165}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'self_return.carbon'
 // CHECK:STDOUT: source_filename = "self_return.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CCall.Main(ptr sret({ i64, i64, i64, i64 }) %return, ptr %t) #0 !dbg !191 {
+// CHECK:STDOUT: define void @_CCall.Main(ptr sret({ i64, i64, i64, i64 }) %return, ptr %t) #0 !dbg !175 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.4239cb399c0b0701:Cp.Main.169edd879cab93e0"(ptr %return, ptr %t), !dbg !196
-// CHECK:STDOUT:   ret void, !dbg !197
+// CHECK:STDOUT:   call void @"_COp.56fcb9da0e438314:Cp.Main.c63304b6189329ff"(ptr %return, ptr %t), !dbg !180
+// CHECK:STDOUT:   ret void, !dbg !181
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.4239cb399c0b0701:Cp.Main.169edd879cab93e0"(ptr sret({ i64, i64, i64, i64 }) %return, ptr %self) #0 !dbg !199 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.56fcb9da0e438314:Cp.Main.c63304b6189329ff"(ptr sret({ i64, i64, i64, i64 }) %return, ptr %self) #0 !dbg !183 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CMake.Main.248493579de7d7c1(ptr %return, ptr %self), !dbg !205
-// CHECK:STDOUT:   ret void, !dbg !206
+// CHECK:STDOUT:   call void @_CMake.Main.248493579de7d7c1(ptr %return, ptr %self), !dbg !189
+// CHECK:STDOUT:   ret void, !dbg !190
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMake.Main.248493579de7d7c1(ptr sret({ i64, i64, i64, i64 }) %return, ptr %x) #0 !dbg !208 {
+// CHECK:STDOUT: define linkonce_odr void @_CMake.Main.248493579de7d7c1(ptr sret({ i64, i64, i64, i64 }) %return, ptr %x) #0 !dbg !192 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CMake.Main.248493579de7d7c1(ptr %return, ptr %x), !dbg !214
-// CHECK:STDOUT:   ret void, !dbg !215
+// CHECK:STDOUT:   call void @_CMake.Main.248493579de7d7c1(ptr %return, ptr %x), !dbg !198
+// CHECK:STDOUT:   ret void, !dbg !199
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!190}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!174}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
@@ -528,183 +498,157 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: !38 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !46 = !{!38, !38}
 // CHECK:STDOUT: !47 = !DISubroutineType(types: !46)
-// CHECK:STDOUT: !189 = !DIFile(filename: "self_return.carbon", directory: "")
-// CHECK:STDOUT: !190 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !189, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !191 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !189, line: 15, type: !47, spFlags: DISPFlagDefinition, unit: !190, retainedNodes: !198)
-// CHECK:STDOUT: !192 = !DILocalVariable(arg: 1, scope: !191, type: !38)
-// CHECK:STDOUT: !196 = !DILocation(line: 16, column: 10, scope: !191)
-// CHECK:STDOUT: !197 = !DILocation(line: 16, column: 3, scope: !191)
-// CHECK:STDOUT: !198 = !{!192}
-// CHECK:STDOUT: !199 = distinct !DISubprogram(name: "Op", linkageName: "_COp.4239cb399c0b0701:Cp.Main.169edd879cab93e0", scope: null, file: !189, line: 12, type: !47, spFlags: DISPFlagDefinition, unit: !190, retainedNodes: !207)
-// CHECK:STDOUT: !200 = !DILocalVariable(arg: 1, scope: !199, type: !38)
-// CHECK:STDOUT: !205 = !DILocation(line: 12, column: 32, scope: !199)
-// CHECK:STDOUT: !206 = !DILocation(line: 12, column: 25, scope: !199)
-// CHECK:STDOUT: !207 = !{!200}
-// CHECK:STDOUT: !208 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Main.248493579de7d7c1", scope: null, file: !189, line: 7, type: !47, spFlags: DISPFlagDefinition, unit: !190, retainedNodes: !216)
-// CHECK:STDOUT: !209 = !DILocalVariable(arg: 1, scope: !208, type: !38)
-// CHECK:STDOUT: !214 = !DILocation(line: 8, column: 10, scope: !208)
-// CHECK:STDOUT: !215 = !DILocation(line: 8, column: 3, scope: !208)
-// CHECK:STDOUT: !216 = !{!209}
+// CHECK:STDOUT: !173 = !DIFile(filename: "self_return.carbon", directory: "")
+// CHECK:STDOUT: !174 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !173, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !175 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !173, line: 15, type: !47, spFlags: DISPFlagDefinition, unit: !174, retainedNodes: !182)
+// CHECK:STDOUT: !176 = !DILocalVariable(arg: 1, scope: !175, type: !38)
+// CHECK:STDOUT: !180 = !DILocation(line: 16, column: 10, scope: !175)
+// CHECK:STDOUT: !181 = !DILocation(line: 16, column: 3, scope: !175)
+// CHECK:STDOUT: !182 = !{!176}
+// CHECK:STDOUT: !183 = distinct !DISubprogram(name: "Op", linkageName: "_COp.56fcb9da0e438314:Cp.Main.c63304b6189329ff", scope: null, file: !173, line: 12, type: !47, spFlags: DISPFlagDefinition, unit: !174, retainedNodes: !191)
+// CHECK:STDOUT: !184 = !DILocalVariable(arg: 1, scope: !183, type: !38)
+// CHECK:STDOUT: !189 = !DILocation(line: 12, column: 32, scope: !183)
+// CHECK:STDOUT: !190 = !DILocation(line: 12, column: 25, scope: !183)
+// CHECK:STDOUT: !191 = !{!184}
+// CHECK:STDOUT: !192 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Main.248493579de7d7c1", scope: null, file: !173, line: 7, type: !47, spFlags: DISPFlagDefinition, unit: !174, retainedNodes: !200)
+// CHECK:STDOUT: !193 = !DILocalVariable(arg: 1, scope: !192, type: !38)
+// CHECK:STDOUT: !198 = !DILocation(line: 8, column: 10, scope: !192)
+// CHECK:STDOUT: !199 = !DILocation(line: 8, column: 3, scope: !192)
+// CHECK:STDOUT: !200 = !{!193}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'impl_body.carbon'
 // CHECK:STDOUT: source_filename = "impl_body.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i64 @_CCall.Main(ptr %t) #0 !dbg !219 {
+// CHECK:STDOUT: define i64 @_CCall.Main(ptr %t) #0 !dbg !203 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.type.as.Sum.impl.Get.call = call i64 @"_CGet.57a8d7c35f6d6d1d:Sum.Main.ec2f99a2131e237a"(ptr %t), !dbg !224
-// CHECK:STDOUT:   ret i64 %tuple.type.as.Sum.impl.Get.call, !dbg !225
+// CHECK:STDOUT:   %tuple.type.as.Sum.impl.Get.call = call i64 @"_CGet.6a61586cf0b886bf:Sum.Main.1bcb10aa123c5be7"(ptr %t), !dbg !208
+// CHECK:STDOUT:   ret i64 %tuple.type.as.Sum.impl.Get.call, !dbg !209
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @"_CGet.57a8d7c35f6d6d1d:Sum.Main.ec2f99a2131e237a"(ptr %self) #0 !dbg !227 {
+// CHECK:STDOUT: define linkonce_odr i64 @"_CGet.6a61586cf0b886bf:Sum.Main.1bcb10aa123c5be7"(ptr %self) #0 !dbg !211 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %s.var = alloca i64, align 8, !dbg !232
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %s.var), !dbg !232
-// CHECK:STDOUT:   store i64 0, ptr %s.var, align 8, !dbg !232
-// CHECK:STDOUT:   %.loc18_17 = load i64, ptr %s.var, align 8, !dbg !236
-// CHECK:STDOUT:   %Add.call = add i64 %.loc18_17, 3, !dbg !237
-// CHECK:STDOUT:   store i64 %Add.call, ptr %s.var, align 8, !dbg !235
-// CHECK:STDOUT:   %.loc18_171 = load i64, ptr %s.var, align 8, !dbg !236
-// CHECK:STDOUT:   %Add.call2 = add i64 %.loc18_171, 40, !dbg !237
-// CHECK:STDOUT:   store i64 %Add.call2, ptr %s.var, align 8, !dbg !235
-// CHECK:STDOUT:   %.loc18_173 = load i64, ptr %s.var, align 8, !dbg !236
-// CHECK:STDOUT:   %Add.call4 = add i64 %.loc18_173, 3, !dbg !237
-// CHECK:STDOUT:   store i64 %Add.call4, ptr %s.var, align 8, !dbg !235
-// CHECK:STDOUT:   %.loc19 = load i64, ptr %s.var, align 8, !dbg !238
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.7e9df21fc3951ad1(ptr %s.var), !dbg !232
-// CHECK:STDOUT:   ret i64 %.loc19, !dbg !239
+// CHECK:STDOUT:   %s.var = alloca i64, align 8, !dbg !216
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %s.var), !dbg !216
+// CHECK:STDOUT:   store i64 0, ptr %s.var, align 8, !dbg !216
+// CHECK:STDOUT:   %.loc18_17 = load i64, ptr %s.var, align 8, !dbg !220
+// CHECK:STDOUT:   %Add.call = add i64 %.loc18_17, 3, !dbg !221
+// CHECK:STDOUT:   store i64 %Add.call, ptr %s.var, align 8, !dbg !219
+// CHECK:STDOUT:   %.loc18_171 = load i64, ptr %s.var, align 8, !dbg !220
+// CHECK:STDOUT:   %Add.call2 = add i64 %.loc18_171, 40, !dbg !221
+// CHECK:STDOUT:   store i64 %Add.call2, ptr %s.var, align 8, !dbg !219
+// CHECK:STDOUT:   %.loc18_173 = load i64, ptr %s.var, align 8, !dbg !220
+// CHECK:STDOUT:   %Add.call4 = add i64 %.loc18_173, 3, !dbg !221
+// CHECK:STDOUT:   store i64 %Add.call4, ptr %s.var, align 8, !dbg !219
+// CHECK:STDOUT:   %.loc19 = load i64, ptr %s.var, align 8, !dbg !222
+// CHECK:STDOUT:   ret i64 %.loc19, !dbg !223
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.7e9df21fc3951ad1(ptr %t) #0 !dbg !241 {
-// CHECK:STDOUT:   ret void, !dbg !246
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!218}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!202}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !26 = !DIFile(filename: "min_prelude/parts/destroy.carbon", directory: "")
 // CHECK:STDOUT: !37 = !DIBasicType(name: "int", size: 64, encoding: DW_ATE_signed)
 // CHECK:STDOUT: !38 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !62 = !{!37, !38}
 // CHECK:STDOUT: !63 = !DISubroutineType(types: !62)
-// CHECK:STDOUT: !98 = !{null, !37}
-// CHECK:STDOUT: !99 = !DISubroutineType(types: !98)
-// CHECK:STDOUT: !217 = !DIFile(filename: "impl_body.carbon", directory: "")
-// CHECK:STDOUT: !218 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !217, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !219 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !217, line: 23, type: !63, spFlags: DISPFlagDefinition, unit: !218, retainedNodes: !226)
-// CHECK:STDOUT: !220 = !DILocalVariable(arg: 1, scope: !219, type: !38)
-// CHECK:STDOUT: !224 = !DILocation(line: 24, column: 10, scope: !219)
-// CHECK:STDOUT: !225 = !DILocation(line: 24, column: 3, scope: !219)
-// CHECK:STDOUT: !226 = !{!220}
-// CHECK:STDOUT: !227 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.57a8d7c35f6d6d1d:Sum.Main.ec2f99a2131e237a", scope: null, file: !217, line: 16, type: !63, spFlags: DISPFlagDefinition, unit: !218, retainedNodes: !240)
-// CHECK:STDOUT: !228 = !DILocalVariable(arg: 1, scope: !227, type: !38)
-// CHECK:STDOUT: !232 = !DILocation(line: 17, column: 5, scope: !227)
-// CHECK:STDOUT: !235 = !DILocation(line: 18, column: 9, scope: !227)
-// CHECK:STDOUT: !236 = !DILocation(line: 18, column: 17, scope: !227)
-// CHECK:STDOUT: !237 = !DILocation(line: 18, column: 13, scope: !227)
-// CHECK:STDOUT: !238 = !DILocation(line: 19, column: 12, scope: !227)
-// CHECK:STDOUT: !239 = !DILocation(line: 19, column: 5, scope: !227)
-// CHECK:STDOUT: !240 = !{!228}
-// CHECK:STDOUT: !241 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.7e9df21fc3951ad1", scope: null, file: !26, line: 32, type: !99, spFlags: DISPFlagDefinition, unit: !218, retainedNodes: !247)
-// CHECK:STDOUT: !242 = !DILocalVariable(arg: 1, scope: !241, type: !37)
-// CHECK:STDOUT: !246 = !DILocation(line: 32, column: 1, scope: !241)
-// CHECK:STDOUT: !247 = !{!242}
+// CHECK:STDOUT: !201 = !DIFile(filename: "impl_body.carbon", directory: "")
+// CHECK:STDOUT: !202 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !201, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !203 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !201, line: 23, type: !63, spFlags: DISPFlagDefinition, unit: !202, retainedNodes: !210)
+// CHECK:STDOUT: !204 = !DILocalVariable(arg: 1, scope: !203, type: !38)
+// CHECK:STDOUT: !208 = !DILocation(line: 24, column: 10, scope: !203)
+// CHECK:STDOUT: !209 = !DILocation(line: 24, column: 3, scope: !203)
+// CHECK:STDOUT: !210 = !{!204}
+// CHECK:STDOUT: !211 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.6a61586cf0b886bf:Sum.Main.1bcb10aa123c5be7", scope: null, file: !201, line: 16, type: !63, spFlags: DISPFlagDefinition, unit: !202, retainedNodes: !224)
+// CHECK:STDOUT: !212 = !DILocalVariable(arg: 1, scope: !211, type: !38)
+// CHECK:STDOUT: !216 = !DILocation(line: 17, column: 5, scope: !211)
+// CHECK:STDOUT: !219 = !DILocation(line: 18, column: 9, scope: !211)
+// CHECK:STDOUT: !220 = !DILocation(line: 18, column: 17, scope: !211)
+// CHECK:STDOUT: !221 = !DILocation(line: 18, column: 13, scope: !211)
+// CHECK:STDOUT: !222 = !DILocation(line: 19, column: 12, scope: !211)
+// CHECK:STDOUT: !223 = !DILocation(line: 19, column: 5, scope: !211)
+// CHECK:STDOUT: !224 = !{!212}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'impl_lib.carbon'
 // CHECK:STDOUT: source_filename = "impl_lib.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!249}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!226}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !248 = !DIFile(filename: "impl_lib.carbon", directory: "")
-// CHECK:STDOUT: !249 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !248, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !225 = !DIFile(filename: "impl_lib.carbon", directory: "")
+// CHECK:STDOUT: !226 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !225, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'impl_use.carbon'
 // CHECK:STDOUT: source_filename = "impl_use.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i64 @_CCall.Main(ptr %t) #0 !dbg !252 {
+// CHECK:STDOUT: define i64 @_CCall.Main(ptr %t) #0 !dbg !229 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.type.as.Sum.impl.Get.call = call i64 @"_CGet.57a8d7c35f6d6d1d:Sum.Main.8b599b6779e0f502"(ptr %t), !dbg !257
-// CHECK:STDOUT:   ret i64 %tuple.type.as.Sum.impl.Get.call, !dbg !258
+// CHECK:STDOUT:   %tuple.type.as.Sum.impl.Get.call = call i64 @"_CGet.6a61586cf0b886bf:Sum.Main.05b490e458b185cd"(ptr %t), !dbg !234
+// CHECK:STDOUT:   ret i64 %tuple.type.as.Sum.impl.Get.call, !dbg !235
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @"_CGet.57a8d7c35f6d6d1d:Sum.Main.8b599b6779e0f502"(ptr %self) #0 !dbg !260 {
-// CHECK:STDOUT:   %1 = alloca i64, align 8, !dbg !265
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %1), !dbg !265
-// CHECK:STDOUT:   store i64 0, ptr %1, align 8, !dbg !265
-// CHECK:STDOUT:   %2 = load i64, ptr %1, align 8, !dbg !269
-// CHECK:STDOUT:   %3 = add i64 %2, 3, !dbg !270
-// CHECK:STDOUT:   store i64 %3, ptr %1, align 8, !dbg !268
-// CHECK:STDOUT:   %4 = load i64, ptr %1, align 8, !dbg !269
-// CHECK:STDOUT:   %5 = add i64 %4, 40, !dbg !270
-// CHECK:STDOUT:   store i64 %5, ptr %1, align 8, !dbg !268
-// CHECK:STDOUT:   %6 = load i64, ptr %1, align 8, !dbg !269
-// CHECK:STDOUT:   %7 = add i64 %6, 3, !dbg !270
-// CHECK:STDOUT:   store i64 %7, ptr %1, align 8, !dbg !268
-// CHECK:STDOUT:   %8 = load i64, ptr %1, align 8, !dbg !271
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.7e9df21fc3951ad1(ptr %1), !dbg !265
-// CHECK:STDOUT:   ret i64 %8, !dbg !272
+// CHECK:STDOUT: define linkonce_odr i64 @"_CGet.6a61586cf0b886bf:Sum.Main.05b490e458b185cd"(ptr %self) #0 !dbg !237 {
+// CHECK:STDOUT:   %1 = alloca i64, align 8, !dbg !242
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %1), !dbg !242
+// CHECK:STDOUT:   store i64 0, ptr %1, align 8, !dbg !242
+// CHECK:STDOUT:   %2 = load i64, ptr %1, align 8, !dbg !246
+// CHECK:STDOUT:   %3 = add i64 %2, 3, !dbg !247
+// CHECK:STDOUT:   store i64 %3, ptr %1, align 8, !dbg !245
+// CHECK:STDOUT:   %4 = load i64, ptr %1, align 8, !dbg !246
+// CHECK:STDOUT:   %5 = add i64 %4, 40, !dbg !247
+// CHECK:STDOUT:   store i64 %5, ptr %1, align 8, !dbg !245
+// CHECK:STDOUT:   %6 = load i64, ptr %1, align 8, !dbg !246
+// CHECK:STDOUT:   %7 = add i64 %6, 3, !dbg !247
+// CHECK:STDOUT:   store i64 %7, ptr %1, align 8, !dbg !245
+// CHECK:STDOUT:   %8 = load i64, ptr %1, align 8, !dbg !248
+// CHECK:STDOUT:   ret i64 %8, !dbg !249
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.7e9df21fc3951ad1(ptr %t) #0 !dbg !274 {
-// CHECK:STDOUT:   ret void, !dbg !279
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!251}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!228}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !26 = !DIFile(filename: "min_prelude/parts/destroy.carbon", directory: "")
 // CHECK:STDOUT: !37 = !DIBasicType(name: "int", size: 64, encoding: DW_ATE_signed)
 // CHECK:STDOUT: !38 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !62 = !{!37, !38}
 // CHECK:STDOUT: !63 = !DISubroutineType(types: !62)
-// CHECK:STDOUT: !98 = !{null, !37}
-// CHECK:STDOUT: !99 = !DISubroutineType(types: !98)
-// CHECK:STDOUT: !248 = !DIFile(filename: "impl_lib.carbon", directory: "")
-// CHECK:STDOUT: !250 = !DIFile(filename: "impl_use.carbon", directory: "")
-// CHECK:STDOUT: !251 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !250, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !252 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !250, line: 5, type: !63, spFlags: DISPFlagDefinition, unit: !251, retainedNodes: !259)
-// CHECK:STDOUT: !253 = !DILocalVariable(arg: 1, scope: !252, type: !38)
-// CHECK:STDOUT: !257 = !DILocation(line: 6, column: 10, scope: !252)
-// CHECK:STDOUT: !258 = !DILocation(line: 6, column: 3, scope: !252)
-// CHECK:STDOUT: !259 = !{!253}
-// CHECK:STDOUT: !260 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.57a8d7c35f6d6d1d:Sum.Main.8b599b6779e0f502", scope: null, file: !248, line: 16, type: !63, spFlags: DISPFlagDefinition, unit: !251, retainedNodes: !273)
-// CHECK:STDOUT: !261 = !DILocalVariable(arg: 1, scope: !260, type: !38)
-// CHECK:STDOUT: !265 = !DILocation(line: 17, column: 5, scope: !260)
-// CHECK:STDOUT: !268 = !DILocation(line: 18, column: 9, scope: !260)
-// CHECK:STDOUT: !269 = !DILocation(line: 18, column: 17, scope: !260)
-// CHECK:STDOUT: !270 = !DILocation(line: 18, column: 13, scope: !260)
-// CHECK:STDOUT: !271 = !DILocation(line: 19, column: 12, scope: !260)
-// CHECK:STDOUT: !272 = !DILocation(line: 19, column: 5, scope: !260)
-// CHECK:STDOUT: !273 = !{!261}
-// CHECK:STDOUT: !274 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.7e9df21fc3951ad1", scope: null, file: !26, line: 32, type: !99, spFlags: DISPFlagDefinition, unit: !251, retainedNodes: !280)
-// CHECK:STDOUT: !275 = !DILocalVariable(arg: 1, scope: !274, type: !37)
-// CHECK:STDOUT: !279 = !DILocation(line: 32, column: 1, scope: !274)
-// CHECK:STDOUT: !280 = !{!275}
+// CHECK:STDOUT: !225 = !DIFile(filename: "impl_lib.carbon", directory: "")
+// CHECK:STDOUT: !227 = !DIFile(filename: "impl_use.carbon", directory: "")
+// CHECK:STDOUT: !228 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !227, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !229 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !227, line: 5, type: !63, spFlags: DISPFlagDefinition, unit: !228, retainedNodes: !236)
+// CHECK:STDOUT: !230 = !DILocalVariable(arg: 1, scope: !229, type: !38)
+// CHECK:STDOUT: !234 = !DILocation(line: 6, column: 10, scope: !229)
+// CHECK:STDOUT: !235 = !DILocation(line: 6, column: 3, scope: !229)
+// CHECK:STDOUT: !236 = !{!230}
+// CHECK:STDOUT: !237 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.6a61586cf0b886bf:Sum.Main.05b490e458b185cd", scope: null, file: !225, line: 16, type: !63, spFlags: DISPFlagDefinition, unit: !228, retainedNodes: !250)
+// CHECK:STDOUT: !238 = !DILocalVariable(arg: 1, scope: !237, type: !38)
+// CHECK:STDOUT: !242 = !DILocation(line: 17, column: 5, scope: !237)
+// CHECK:STDOUT: !245 = !DILocation(line: 18, column: 9, scope: !237)
+// CHECK:STDOUT: !246 = !DILocation(line: 18, column: 17, scope: !237)
+// CHECK:STDOUT: !247 = !DILocation(line: 18, column: 13, scope: !237)
+// CHECK:STDOUT: !248 = !DILocation(line: 19, column: 12, scope: !237)
+// CHECK:STDOUT: !249 = !DILocation(line: 19, column: 5, scope: !237)
+// CHECK:STDOUT: !250 = !{!238}
 // CHECK:STDOUT:

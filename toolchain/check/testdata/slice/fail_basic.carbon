@@ -43,17 +43,13 @@ library "[[@TEST_NAME]]";
 // are formed from `&a`. Predicted `ConversionFailure` "cannot implicitly
 // convert expression of type `array(i32, 4)` to `Core.Slice(i32)`".
 fn V(a: array(i32, 4)) {
-  // CHECK:STDERR:        ╭─┤ fail_array_value_no_conversion.carbon:[[@LINE+19]]:28
+  // CHECK:STDERR:        ╭─┤ fail_array_value_no_conversion.carbon:[[@LINE+15]]:28
   // CHECK:STDERR: ->     │   let s: Core.Slice(i32) = a;
   // CHECK:STDERR:        ·                            ┳
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━┛
   // CHECK:STDERR:        · ┃ error: cannot implicitly convert expression of type `array(i32, 4)` to
   // CHECK:STDERR:        · ┃        `Core.Slice(i32 as Core.Copy & Core.Destroy)`
   // CHECK:STDERR:        · ┃        [ConversionFailure]
-  // CHECK:STDERR:        · ╭──────────────────────────╯
-  // CHECK:STDERR:        · │ type `array(i32, 4)` does not implement interface
-  // CHECK:STDERR:        · │ `Core.ImplicitAs(Core.Slice(i32 as Core.Copy & Core.Destroy))`
-  // CHECK:STDERR:        · │ [MissingImplInMemberAccessInContext]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_array_value_no_conversion.carbon:[[@LINE+6]]:7

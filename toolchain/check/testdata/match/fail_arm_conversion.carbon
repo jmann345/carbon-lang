@@ -47,15 +47,12 @@ library "[[@TEST_NAME]]";
 fn G(x: i32) -> i32 {
   match (x) {
     case 5 => {
-      // CHECK:STDERR:        ╭─┤ fail_arm_body_conversion.carbon:[[@LINE+11]]:20
+      // CHECK:STDERR:        ╭─┤ fail_arm_body_conversion.carbon:[[@LINE+8]]:20
       // CHECK:STDERR: ->     │       let y: i32 = ();
       // CHECK:STDERR:        ·                    ┳━
       // CHECK:STDERR:        ·                    ┗━━┫ error: cannot implicitly convert expression of type `()`
-      // CHECK:STDERR:        ·                    │  ┃        to `i32`
-      // CHECK:STDERR:        ·                    │  ┃        [ConversionFailure]
-      // CHECK:STDERR:        ·                    ╰────┤ type `()` does not implement interface
-      // CHECK:STDERR:        ·                         │ `Core.ImplicitAs(i32)`
-      // CHECK:STDERR:        ·                         │ [MissingImplInMemberAccessInContext]
+      // CHECK:STDERR:        ·                       ┃        to `i32`
+      // CHECK:STDERR:        ·                       ┃        [ConversionFailure]
       // CHECK:STDERR:        ╰────
       // CHECK:STDERR:
       let y: i32 = ();
@@ -73,14 +70,12 @@ library "[[@TEST_NAME]]";
 // bind-pass conversion in the arm's body block; the conversion's location is
 // the scrutinee it converts (re-platform plan R-1).
 fn H(x: i32) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_case_binding_conversion.carbon:[[@LINE+10]]:10
+  // CHECK:STDERR:        ╭─┤ fail_case_binding_conversion.carbon:[[@LINE+8]]:10
   // CHECK:STDERR: ->     │   match (x) {
   // CHECK:STDERR:        ·          ┳
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `i32` to
-  // CHECK:STDERR:        ·          │  ┃        `bool`
-  // CHECK:STDERR:        ·          │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·          ╰────┤ type `i32` does not implement interface `Core.ImplicitAs(bool)`
-  // CHECK:STDERR:        ·               │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·             ┃        `bool`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   match (x) {

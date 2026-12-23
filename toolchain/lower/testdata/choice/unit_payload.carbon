@@ -134,10 +134,10 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CA.U.Main(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return) #0 !dbg !20 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc5_10.1.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 0, !dbg !21
-// CHECK:STDOUT:   %.loc5_10.4.payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 1, !dbg !21
-// CHECK:STDOUT:   %.loc5_10.5.A = getelementptr inbounds nuw [4 x i8], ptr %.loc5_10.4.payload, i32 0, i32 0, !dbg !21
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw { {} }, ptr %.loc5_10.5.A, i32 0, i32 0, !dbg !22
+// CHECK:STDOUT:   %.loc5_10.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !21
+// CHECK:STDOUT:   %.loc5_10.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !21
+// CHECK:STDOUT:   %.loc5_10.5.A = getelementptr inbounds nuw i8, ptr %.loc5_10.4.payload, i64 0, !dbg !21
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc5_10.5.A, i64 0, !dbg !22
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @U.val.loc5_10.9, i64 8, i1 false), !dbg !21
 // CHECK:STDOUT:   ret void, !dbg !21
 // CHECK:STDOUT: }
@@ -145,9 +145,9 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CB.U.Main(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !23 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc5_10.1.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 0, !dbg !25
-// CHECK:STDOUT:   %.loc5_10.4.payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 1, !dbg !25
-// CHECK:STDOUT:   %.loc5_10.5.B = getelementptr inbounds nuw [4 x i8], ptr %.loc5_10.4.payload, i32 0, i32 0, !dbg !25
+// CHECK:STDOUT:   %.loc5_10.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !25
+// CHECK:STDOUT:   %.loc5_10.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !25
+// CHECK:STDOUT:   %.loc5_10.5.B = getelementptr inbounds nuw i8, ptr %.loc5_10.4.payload, i64 0, !dbg !25
 // CHECK:STDOUT:   %.loc8_1.2.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !25
 // CHECK:STDOUT:   store { i32 } %.loc8_1.2.tuple.init, ptr %.loc5_10.5.B, align 4, !dbg !25
 // CHECK:STDOUT:   store i8 1, ptr %.loc5_10.1.discriminant, align 1, !dbg !25
@@ -171,30 +171,30 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CClassify.Main(ptr %u) #0 !dbg !41 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc15_20.3.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %u, i32 0, i32 0, !dbg !47
+// CHECK:STDOUT:   %.loc15_20.3.discriminant = getelementptr inbounds nuw i8, ptr %u, i64 0, !dbg !47
 // CHECK:STDOUT:   %.loc15_20.4 = load i8, ptr %.loc15_20.3.discriminant, align 1, !dbg !47
 // CHECK:STDOUT:   %.loc15_20.41 = trunc i8 %.loc15_20.4 to i1, !dbg !47
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc15 = icmp eq i1 false, %.loc15_20.41, !dbg !47
 // CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc15, label %match.case.then.loc15, label %match.case.else.loc15, !dbg !47
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc15:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc15_20.7.payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %u, i32 0, i32 1, !dbg !47
-// CHECK:STDOUT:   %.loc15_20.8.A = getelementptr inbounds nuw [4 x i8], ptr %.loc15_20.7.payload, i32 0, i32 0, !dbg !47
-// CHECK:STDOUT:   %tuple.elem0.loc15.tuple.elem = getelementptr inbounds nuw { {} }, ptr %.loc15_20.8.A, i32 0, i32 0, !dbg !47
+// CHECK:STDOUT:   %.loc15_20.7.payload = getelementptr inbounds nuw i8, ptr %u, i64 4, !dbg !47
+// CHECK:STDOUT:   %.loc15_20.8.A = getelementptr inbounds nuw i8, ptr %.loc15_20.7.payload, i64 0, !dbg !47
+// CHECK:STDOUT:   %tuple.elem0.loc15.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc15_20.8.A, i64 0, !dbg !47
 // CHECK:STDOUT:   call void @_CSink.Main(), !dbg !50
 // CHECK:STDOUT:   ret i32 0, !dbg !51
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else.loc15:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc19_21.3.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %u, i32 0, i32 0, !dbg !52
+// CHECK:STDOUT:   %.loc19_21.3.discriminant = getelementptr inbounds nuw i8, ptr %u, i64 0, !dbg !52
 // CHECK:STDOUT:   %.loc19_21.4 = load i8, ptr %.loc19_21.3.discriminant, align 1, !dbg !52
 // CHECK:STDOUT:   %.loc19_21.42 = trunc i8 %.loc19_21.4 to i1, !dbg !52
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc19 = icmp eq i1 true, %.loc19_21.42, !dbg !52
 // CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc19, label %match.case.then.loc19, label %match.done, !dbg !52
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc19:                            ; preds = %match.case.else.loc15
-// CHECK:STDOUT:   %.loc19_21.7.payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %u, i32 0, i32 1, !dbg !52
-// CHECK:STDOUT:   %.loc19_21.8.B = getelementptr inbounds nuw [4 x i8], ptr %.loc19_21.7.payload, i32 0, i32 0, !dbg !52
-// CHECK:STDOUT:   %tuple.elem0.loc19.tuple.elem = getelementptr inbounds nuw { i32 }, ptr %.loc19_21.8.B, i32 0, i32 0, !dbg !52
+// CHECK:STDOUT:   %.loc19_21.7.payload = getelementptr inbounds nuw i8, ptr %u, i64 4, !dbg !52
+// CHECK:STDOUT:   %.loc19_21.8.B = getelementptr inbounds nuw i8, ptr %.loc19_21.7.payload, i64 0, !dbg !52
+// CHECK:STDOUT:   %tuple.elem0.loc19.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_21.8.B, i64 0, !dbg !52
 // CHECK:STDOUT:   %.loc19_21.9 = load i32, ptr %tuple.elem0.loc19.tuple.elem, align 4, !dbg !52
 // CHECK:STDOUT:   ret i32 %.loc19_21.9, !dbg !55
 // CHECK:STDOUT:
@@ -282,30 +282,30 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CClassify.Main(ptr %c) #0 !dbg !78 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc15_28.3.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %c, i32 0, i32 0, !dbg !84
+// CHECK:STDOUT:   %.loc15_28.3.discriminant = getelementptr inbounds nuw i8, ptr %c, i64 0, !dbg !84
 // CHECK:STDOUT:   %.loc15_28.4 = load i8, ptr %.loc15_28.3.discriminant, align 1, !dbg !84
 // CHECK:STDOUT:   %.loc15_28.41 = trunc i8 %.loc15_28.4 to i1, !dbg !84
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc15 = icmp eq i1 false, %.loc15_28.41, !dbg !84
 // CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc15, label %match.case.then.loc15, label %match.case.else.loc15, !dbg !84
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc15:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc15_28.7.payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %c, i32 0, i32 1, !dbg !84
-// CHECK:STDOUT:   %.loc15_28.8.Continue = getelementptr inbounds nuw [4 x i8], ptr %.loc15_28.7.payload, i32 0, i32 0, !dbg !84
-// CHECK:STDOUT:   %tuple.elem0.loc15.tuple.elem = getelementptr inbounds nuw { i32 }, ptr %.loc15_28.8.Continue, i32 0, i32 0, !dbg !84
+// CHECK:STDOUT:   %.loc15_28.7.payload = getelementptr inbounds nuw i8, ptr %c, i64 4, !dbg !84
+// CHECK:STDOUT:   %.loc15_28.8.Continue = getelementptr inbounds nuw i8, ptr %.loc15_28.7.payload, i64 0, !dbg !84
+// CHECK:STDOUT:   %tuple.elem0.loc15.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc15_28.8.Continue, i64 0, !dbg !84
 // CHECK:STDOUT:   %.loc15_28.9 = load i32, ptr %tuple.elem0.loc15.tuple.elem, align 4, !dbg !84
 // CHECK:STDOUT:   ret i32 %.loc15_28.9, !dbg !87
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else.loc15:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc16_24.3.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %c, i32 0, i32 0, !dbg !88
+// CHECK:STDOUT:   %.loc16_24.3.discriminant = getelementptr inbounds nuw i8, ptr %c, i64 0, !dbg !88
 // CHECK:STDOUT:   %.loc16_24.4 = load i8, ptr %.loc16_24.3.discriminant, align 1, !dbg !88
 // CHECK:STDOUT:   %.loc16_24.42 = trunc i8 %.loc16_24.4 to i1, !dbg !88
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc16 = icmp eq i1 true, %.loc16_24.42, !dbg !88
 // CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc16, label %match.case.then.loc16, label %match.done, !dbg !88
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc16:                            ; preds = %match.case.else.loc15
-// CHECK:STDOUT:   %.loc16_24.7.payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %c, i32 0, i32 1, !dbg !88
-// CHECK:STDOUT:   %.loc16_24.8.Break = getelementptr inbounds nuw [4 x i8], ptr %.loc16_24.7.payload, i32 0, i32 0, !dbg !88
-// CHECK:STDOUT:   %tuple.elem0.loc16.tuple.elem = getelementptr inbounds nuw { {} }, ptr %.loc16_24.8.Break, i32 0, i32 0, !dbg !88
+// CHECK:STDOUT:   %.loc16_24.7.payload = getelementptr inbounds nuw i8, ptr %c, i64 4, !dbg !88
+// CHECK:STDOUT:   %.loc16_24.8.Break = getelementptr inbounds nuw i8, ptr %.loc16_24.7.payload, i64 0, !dbg !88
+// CHECK:STDOUT:   %tuple.elem0.loc16.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc16_24.8.Break, i64 0, !dbg !88
 // CHECK:STDOUT:   call void @_CSink.Main(), !dbg !91
 // CHECK:STDOUT:   ret i32 -1, !dbg !92
 // CHECK:STDOUT:
@@ -315,24 +315,24 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CBreak.ControlFlow.Core.33be65c75a759405(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return) #0 !dbg !97 {
-// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 0, !dbg !98
-// CHECK:STDOUT:   %payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 1, !dbg !98
-// CHECK:STDOUT:   %Break = getelementptr inbounds nuw [4 x i8], ptr %payload, i32 0, i32 0, !dbg !98
+// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !98
+// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !98
+// CHECK:STDOUT:   %Break = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !98
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.477.anon, i64 8, i1 false), !dbg !98
 // CHECK:STDOUT:   store { {} } poison, ptr %Break, align 1, !dbg !98
-// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw { {} }, ptr %Break, i32 0, i32 0, !dbg !98
+// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Break, i64 0, !dbg !98
 // CHECK:STDOUT:   ret void, !dbg !98
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CContinue.ControlFlow.Core.33be65c75a759405(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !99 {
-// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 0, !dbg !101
-// CHECK:STDOUT:   %payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 1, !dbg !101
-// CHECK:STDOUT:   %Continue = getelementptr inbounds nuw [4 x i8], ptr %payload, i32 0, i32 0, !dbg !101
+// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !101
+// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !101
+// CHECK:STDOUT:   %Continue = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !101
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !102
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.635.anon, i64 8, i1 false), !dbg !101
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Continue, align 4, !dbg !101
-// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw { i32 }, ptr %Continue, i32 0, i32 0, !dbg !102
+// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Continue, i64 0, !dbg !102
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !102
 // CHECK:STDOUT:   ret void, !dbg !101
 // CHECK:STDOUT: }
@@ -406,11 +406,11 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CC.V.Main(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return) #0 !dbg !109 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc5_10.1.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 0, !dbg !110
-// CHECK:STDOUT:   %.loc5_10.4.payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 1, !dbg !110
-// CHECK:STDOUT:   %.loc5_10.5.C = getelementptr inbounds nuw [4 x i8], ptr %.loc5_10.4.payload, i32 0, i32 0, !dbg !110
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw { {}, {} }, ptr %.loc5_10.5.C, i32 0, i32 0, !dbg !111
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw { {}, {} }, ptr %.loc5_10.5.C, i32 0, i32 1, !dbg !111
+// CHECK:STDOUT:   %.loc5_10.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !110
+// CHECK:STDOUT:   %.loc5_10.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !110
+// CHECK:STDOUT:   %.loc5_10.5.C = getelementptr inbounds nuw i8, ptr %.loc5_10.4.payload, i64 0, !dbg !110
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc5_10.5.C, i64 0, !dbg !111
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc5_10.5.C, i64 0, !dbg !111
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @V.val.loc5_10.9, i64 8, i1 false), !dbg !110
 // CHECK:STDOUT:   ret void, !dbg !110
 // CHECK:STDOUT: }
@@ -418,9 +418,9 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CD.V.Main(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !112 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc5_10.1.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 0, !dbg !114
-// CHECK:STDOUT:   %.loc5_10.4.payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %return, i32 0, i32 1, !dbg !114
-// CHECK:STDOUT:   %.loc5_10.5.D = getelementptr inbounds nuw [4 x i8], ptr %.loc5_10.4.payload, i32 0, i32 0, !dbg !114
+// CHECK:STDOUT:   %.loc5_10.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !114
+// CHECK:STDOUT:   %.loc5_10.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !114
+// CHECK:STDOUT:   %.loc5_10.5.D = getelementptr inbounds nuw i8, ptr %.loc5_10.4.payload, i64 0, !dbg !114
 // CHECK:STDOUT:   %.loc8_1.2.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !114
 // CHECK:STDOUT:   store { i32 } %.loc8_1.2.tuple.init, ptr %.loc5_10.5.D, align 4, !dbg !114
 // CHECK:STDOUT:   store i8 1, ptr %.loc5_10.1.discriminant, align 1, !dbg !114
@@ -444,32 +444,32 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CClassify.Main(ptr %v) #0 !dbg !130 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc15_27.3.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %v, i32 0, i32 0, !dbg !136
+// CHECK:STDOUT:   %.loc15_27.3.discriminant = getelementptr inbounds nuw i8, ptr %v, i64 0, !dbg !136
 // CHECK:STDOUT:   %.loc15_27.4 = load i8, ptr %.loc15_27.3.discriminant, align 1, !dbg !136
 // CHECK:STDOUT:   %.loc15_27.41 = trunc i8 %.loc15_27.4 to i1, !dbg !136
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc15 = icmp eq i1 false, %.loc15_27.41, !dbg !136
 // CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc15, label %match.case.then.loc15, label %match.case.else.loc15, !dbg !136
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc15:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc15_27.7.payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %v, i32 0, i32 1, !dbg !136
-// CHECK:STDOUT:   %.loc15_27.8.C = getelementptr inbounds nuw [4 x i8], ptr %.loc15_27.7.payload, i32 0, i32 0, !dbg !136
-// CHECK:STDOUT:   %tuple.elem0.loc15.tuple.elem = getelementptr inbounds nuw { {}, {} }, ptr %.loc15_27.8.C, i32 0, i32 0, !dbg !136
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw { {}, {} }, ptr %.loc15_27.8.C, i32 0, i32 1, !dbg !136
+// CHECK:STDOUT:   %.loc15_27.7.payload = getelementptr inbounds nuw i8, ptr %v, i64 4, !dbg !136
+// CHECK:STDOUT:   %.loc15_27.8.C = getelementptr inbounds nuw i8, ptr %.loc15_27.7.payload, i64 0, !dbg !136
+// CHECK:STDOUT:   %tuple.elem0.loc15.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc15_27.8.C, i64 0, !dbg !136
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc15_27.8.C, i64 0, !dbg !136
 // CHECK:STDOUT:   call void @_CSink.Main(), !dbg !140
 // CHECK:STDOUT:   call void @_CSink.Main(), !dbg !142
 // CHECK:STDOUT:   ret i32 0, !dbg !143
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else.loc15:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc20_21.3.discriminant = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %v, i32 0, i32 0, !dbg !144
+// CHECK:STDOUT:   %.loc20_21.3.discriminant = getelementptr inbounds nuw i8, ptr %v, i64 0, !dbg !144
 // CHECK:STDOUT:   %.loc20_21.4 = load i8, ptr %.loc20_21.3.discriminant, align 1, !dbg !144
 // CHECK:STDOUT:   %.loc20_21.42 = trunc i8 %.loc20_21.4 to i1, !dbg !144
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc20 = icmp eq i1 true, %.loc20_21.42, !dbg !144
 // CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc20, label %match.case.then.loc20, label %match.done, !dbg !144
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc20:                            ; preds = %match.case.else.loc15
-// CHECK:STDOUT:   %.loc20_21.7.payload = getelementptr inbounds nuw <{ <{ i1, [3 x i8] }>, [4 x i8] }>, ptr %v, i32 0, i32 1, !dbg !144
-// CHECK:STDOUT:   %.loc20_21.8.D = getelementptr inbounds nuw [4 x i8], ptr %.loc20_21.7.payload, i32 0, i32 0, !dbg !144
-// CHECK:STDOUT:   %tuple.elem0.loc20.tuple.elem = getelementptr inbounds nuw { i32 }, ptr %.loc20_21.8.D, i32 0, i32 0, !dbg !144
+// CHECK:STDOUT:   %.loc20_21.7.payload = getelementptr inbounds nuw i8, ptr %v, i64 4, !dbg !144
+// CHECK:STDOUT:   %.loc20_21.8.D = getelementptr inbounds nuw i8, ptr %.loc20_21.7.payload, i64 0, !dbg !144
+// CHECK:STDOUT:   %tuple.elem0.loc20.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc20_21.8.D, i64 0, !dbg !144
 // CHECK:STDOUT:   %.loc20_21.9 = load i32, ptr %tuple.elem0.loc20.tuple.elem, align 4, !dbg !144
 // CHECK:STDOUT:   ret i32 %.loc20_21.9, !dbg !147
 // CHECK:STDOUT:

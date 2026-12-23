@@ -65,8 +65,8 @@ fn F() {
   // CHECK:STDERR:        ╭─┤ fail_fence_thunk_unbuildable.carbon:[[@LINE+8]]:15
   // CHECK:STDERR: ->     │   Cpp.consume(Cpp.make());
   // CHECK:STDERR:        ·               ┳━━━━━━━━━
-  // CHECK:STDERR:        ·               ┗━━┫ error: `Core.SelfDestruct` implicitly referenced here, but
-  // CHECK:STDERR:        ·                  ┃        package `Core` not found
+  // CHECK:STDERR:        ·               ┗━━┫ error: `Core.TrivialDestroyImpl` implicitly referenced here,
+  // CHECK:STDERR:        ·                  ┃        but package `Core` not found
   // CHECK:STDERR:        ·                  ┃        [CoreNotFound]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

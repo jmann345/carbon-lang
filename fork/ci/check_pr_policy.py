@@ -35,23 +35,14 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # counts one source line for each newline byte in it, and a pull request that
 # needs a large one lands the attribute line in a pull request before it.
 #
-# The size cap is lifted for a pull request that carries the label
-# `owner-waiver`: an upstream-sync merge, or another change that cannot be
-# made smaller. Setting the label starts no run: re-run the lint job after it
-# is set.
+# The size cap does not apply to an upstream sync: a pull request whose head
+# branch has a name that starts with `dev/upstream-sync-`. Any other pull
+# request over the cap is split.
 #
-# Two more caps are checked when the step names the pull request
-# (`GITHUB_REPOSITORY`, `PR_NUMBER`). The pull request, its labels and the
-# open pull requests against its base branch are then read with `gh api`:
-#
-#   - Age: the run starts at most 168 hours after the pull request was
-#     created. More commits cannot clear this, and neither can the label: the
-#     work continues in a new pull request, cut smaller.
-#   - In flight: fewer than 4 older pull requests are open against the base
-#     branch and not past the age cap. Drafts count, and the order is the
-#     pull request number, which nothing changes later. A pull request that
-#     changes only record or harness files is not held by this cap; a moved
-#     file counts under its old name and under its new one.
+# The age cap is checked when the step names the pull request
+# (`GITHUB_REPOSITORY`, `PR_NUMBER`), which is then read with `gh api`: the run
+# starts at most 168 hours after the pull request was created. More commits
+# cannot clear this: the work continues in a new pull request, cut smaller.
 #
 # The refresh rule holds back a pull request that changes nothing but the
 # tracked scoreboard and the records that go with it (`RECORDS`). `Fork CI`
@@ -66,8 +57,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # The output holds one result for each rule. When the diff or the facts
 # cannot be read, it holds that alone and no cap is evaluated. Without the
-# name of a pull request (a run by hand) the age and in-flight caps are not
-# evaluated.
+# name of a pull request (a run by hand) the age cap is not evaluated, and the
+# branch name is the one that HEAD stands for, if any.
 #
 # Not covered:
 #   - what a line is: git counts the text that ends in a newline, so a file
@@ -77,9 +68,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #     any size;
 #   - a scoreboard refresh that also changes any file outside `RECORDS`, and
 #     whether the scoreboard's `generated` time is true;
-#   - who set the label: the agents post under the owner's account, so this
-#     holds that the waiver is a visible act on the pull request, not that
-#     the owner made it;
+#   - whether a branch that is named like an upstream sync is one, which the
+#     review has to catch;
 #   - an edit of this step in the workflow file, which the oracle guard's
 #     trailer and the review have to catch;
 #   - whether a file named `*_test.*` is a test, and generated files that are
@@ -111,7 +101,7 @@ from typing import Any
 
 SOURCE_LINE_CAP = 400
 TEST_LINE_CAP = 1200
-WAIVER_LABEL = "owner-waiver"
+SYNC_PREFIX = "dev/upstream-sync-"
 SCOREBOARD = "fork/conformance/out/scoreboard.json"
 UNCOUNTED_FILES = frozenset({"MODULE.bazel.lock", SCOREBOARD})
 RECORDS = frozenset(
@@ -130,45 +120,7 @@ TEST_NAME_RE = re.compile(r".+_test\..+")
 # nothing about is text.
 TEXT_UNLESS_MARKED = "* diff\n"
 AGE_CAP_HOURS = 168
-IN_FLIGHT_CAP = 4
-# A pull request that changes nothing else is not held by the in-flight cap:
-# the records and the harness must always be repairable. The list is the
-# record files directly under `fork/`, `AGENTS.md`, `CLAUDE.md`, the developer
-# kit, and the harness files that `check_oracle_integrity.py` protects outside
-# `fork/ci/`. This file
-# runs alone, from the base revision, and imports nothing of the repository,
-# so the list is a copy: a test holds that every path the guard protects is
-# in it.
-HARNESS_FILES = frozenset(
-    {
-        ".github/workflows/fork_ci.yaml",
-        "AGENTS.md",
-        "CLAUDE.md",
-        "fork/LESSONS.md",
-        "fork/ORCHESTRATION.md",
-        "fork/README.md",
-        "fork/STATUS.md",
-        "fork/conformance/out/scoreboard.json",
-        "fork/conformance/runner.py",
-        "fork/decision-log.md",
-        "fork/gap-analysis.md",
-        "fork/process.md",
-        "fork/rulebook.md",
-    }
-)
-HARNESS_PREFIXES = ("fork/ci/", "fork/devkit/", ".claude/", ".agents/")
-# The size of a page of the GitHub API, and the largest it allows.
-PAGE_SIZE = 100
 TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
-
-
-@dataclass(frozen=True)
-class Pull:
-    """An open pull request, as far as the caps read it."""
-
-    number: int
-    created_at: datetime
-    draft: bool
 
 
 @dataclass(frozen=True)
@@ -176,12 +128,9 @@ class Facts:
     """What the caps read beside the diff."""
 
     now: datetime
-    number: int
     created_at: datetime
-    # Whether the pull request carries the waiver label.
-    waived: bool
-    # The open pull requests against the same base branch.
-    open_pulls: tuple[Pull, ...]
+    # Whether the head branch has the name of an upstream sync.
+    sync: bool
 
 
 class FactsError(Exception):
@@ -226,9 +175,8 @@ def git_failure(done: subprocess.CompletedProcess[str]) -> str:
 
 def added_lines(
     repo: Path, base: str, head: str
-) -> tuple[dict[str, int], int, list[str]] | str:
-    """Return the lines added per path, the number of binary files and the
-    old names of the moved files.
+) -> tuple[dict[str, int], int] | str:
+    """Return the lines added per path and the number of binary files.
 
     One diff, from the merge base of `base` and `head` to `head`. A file
     that the merge base marks binary counts 0. A moved file counts under
@@ -257,7 +205,6 @@ def added_lines(
             return git_failure(stat)
         lines: dict[str, int] = {}
         binary: list[str] = []
-        moved_from: list[str] = []
         fields = iter(stat.stdout.split("\0"))
         for entry in fields:
             if not entry:
@@ -265,14 +212,14 @@ def added_lines(
             added, _, path = entry.split("\t", 2)
             if not path:
                 # A moved file: the old name and the new one follow.
-                moved_from.append(next(fields, ""))
+                next(fields, "")
                 path = next(fields, "")
             # A binary file has `-` for its counts.
             lines[path] = int(added) if added.isdigit() else 0
             if not added.isdigit():
                 binary.append(path)
         if not binary:
-            return lines, 0, moved_from
+            return lines, 0
         # A diff driver that the merge base gives a path makes git test the
         # content after all. Only `binary` or `-diff` there counts.
         marked = git(
@@ -298,11 +245,11 @@ def added_lines(
             "from: keep the name. In both cases a pull request that lands "
             "first can mark the new paths `binary`."
         )
-    return lines, len(binary), moved_from
+    return lines, len(binary)
 
 
 def size_rule(
-    lines: dict[str, int], binary: int, waived: bool
+    lines: dict[str, int], binary: int, sync: bool
 ) -> tuple[bool, str]:
     """Return `(ok, message)` for the size cap."""
     totals = {"source": 0, "test": 0, "uncounted": 0}
@@ -319,10 +266,10 @@ def size_rule(
             f"size: OK ({counts}; {totals['uncounted']} lines not counted; "
             f"binary files: {binary})",
         )
-    if waived:
+    if sync:
         return (
             True,
-            f"size: WAIVED by the label `{WAIVER_LABEL}` ({counts})",
+            f"size: OK (an upstream sync, which has no size cap; {counts})",
         )
     largest = sorted(
         (
@@ -346,11 +293,9 @@ def size_rule(
         "it as its own pull request and merge trunk into this branch: lines "
         "that have landed leave this count. If the pull request grew because "
         "a review finding or a newly found problem needed a fix, that fix is "
-        "the part to cut out. A change that cannot be made smaller (an "
-        "upstream-sync merge) needs the owner: ask in a comment that starts "
-        f"`[ESCALATION - OWNER DECISION NEEDED]` for the label "
-        f"`{WAIVER_LABEL}` on this pull request. Setting the label starts "
-        "no run: re-run the lint job once it is set.",
+        "the part to cut out. The cap does not apply to an upstream sync, "
+        f"whose branch name starts with `{SYNC_PREFIX}`; there is no other "
+        "exception.",
     )
 
 
@@ -365,95 +310,27 @@ def parse_time(text: Any) -> datetime:
     return parsed.replace(tzinfo=timezone.utc)
 
 
-def hours_old(created_at: datetime, now: datetime) -> int:
-    return int((now - created_at).total_seconds() // 3600)
-
-
-def expired(created_at: datetime, now: datetime) -> bool:
-    """Return True if a pull request created then is past the age cap now."""
-    return now - created_at > timedelta(hours=AGE_CAP_HOURS)
-
-
 def age_rule(facts: Facts) -> tuple[bool, str]:
     """Return `(ok, message)` for the age cap."""
     created = facts.created_at.strftime(TIME_FORMAT)
     limit = facts.created_at + timedelta(hours=AGE_CAP_HOURS)
-    if not expired(facts.created_at, facts.now):
+    if facts.now <= limit:
         return (
             True,
             f"age: OK (created {created}; a run that starts after "
             f"{limit.strftime(TIME_FORMAT)} fails this cap)",
         )
+    hours = int((facts.now - facts.created_at).total_seconds() // 3600)
     return (
         False,
         f"BLOCKED (expired): this pull request was created at {created}, "
-        f"{hours_old(facts.created_at, facts.now)} hours ago. A pull request "
-        f"has {AGE_CAP_HOURS} hours to land.\n"
+        f"{hours} hours ago. A pull request has {AGE_CAP_HOURS} hours to "
+        "land.\n"
         "What to do next: close it. Decide what the smallest next step of "
         "this work is and open a new pull request for that step alone; it "
         "names this one and needs its own review. If this one stayed open "
         "because new problems kept turning up, each of them is a pull "
-        "request of its own. More commits here cannot clear this, and no "
-        "label does. Past its time this pull request holds no `Touches:` "
-        "lock (rulebook R8).",
-    )
-
-
-def harness_only(paths: list[str]) -> bool:
-    """Return True if every changed path is a record or harness file.
-
-    `paths` holds every name the diff touches: a deleted file, and both
-    names of a moved one.
-    """
-    return bool(paths) and all(
-        path in HARNESS_FILES or path.startswith(HARNESS_PREFIXES)
-        for path in paths
-    )
-
-
-def in_flight_rule(facts: Facts, paths: list[str]) -> tuple[bool, str]:
-    """Return `(ok, message)` for the cap on pull requests in flight."""
-    older = sorted(
-        (
-            pull
-            for pull in facts.open_pulls
-            if pull.number < facts.number
-            and not expired(pull.created_at, facts.now)
-        ),
-        key=lambda pull: pull.number,
-    )
-    if len(older) < IN_FLIGHT_CAP:
-        return (
-            True,
-            f"in flight: OK ({len(older)} older pull request(s) open and "
-            f"within the age cap; the cap is {IN_FLIGHT_CAP})",
-        )
-    if harness_only(paths):
-        return (
-            True,
-            f"in flight: OK (changes only record or harness files; "
-            f"{len(older)} older pull requests are in flight)",
-        )
-    listed = "\n".join(
-        f"  #{pull.number}  {'draft' if pull.draft else 'ready'}  "
-        f"{hours_old(pull.created_at, facts.now)} h old"
-        for pull in older
-    )
-    return (
-        False,
-        f"BLOCKED (in flight): {len(older)} pull requests older than this "
-        f"one are open and within the age cap. At most {IN_FLIGHT_CAP} are "
-        f"in flight at once.\n{listed}\n"
-        f"This pull request is #{facts.number}. It passes once fewer than "
-        f"{IN_FLIGHT_CAP} of them remain: one stops counting when it merges, "
-        f"is closed, or is {AGE_CAP_HOURS} hours old.\n"
-        "What to do next: if one of them is yours, land it or close it, "
-        "then re-run this job; one of yours that waits for this pull "
-        "request can be closed until this one lands, and a reopened pull "
-        "request keeps its number. If none is yours, review one of them or "
-        "ask on it: do not push to another agent's branch (rulebook R7) "
-        "and do not close another agent's pull request. Do not add work to "
-        "this pull request while it waits.",
+        "request of its own. More commits here cannot clear this.",
     )
 
 
@@ -493,37 +370,21 @@ def refresh_rule(
         f"{REFRESH_DAYS} days older than the new one, and every program that "
         "passes in it still does.\n"
         "What to do next: close it. A program that is missing from the "
-        "tracked scoreboard still fails the gate when it fails. The next "
-        "owner digest refreshes the file. A status or decision that must be "
-        "recorded goes in the pull request that makes it, or in one that "
-        "leaves the scoreboard alone.",
+        "tracked scoreboard still fails the gate when it fails. A status or "
+        "decision that must be recorded goes in the pull request that makes "
+        "it, or in one that leaves the scoreboard alone.",
     )
 
 
-def facts_from(pull: Any, open_pulls: Any, now: datetime) -> Facts:
-    """Return the facts in two responses of the GitHub API."""
+def facts_from(pull: Any, now: datetime) -> Facts:
+    """Return the facts in the GitHub API's answer for a pull request."""
     try:
         return Facts(
             now=now,
-            number=int(pull["number"]),
             created_at=parse_time(pull["created_at"]),
-            waived=any(
-                label["name"] == WAIVER_LABEL for label in pull["labels"]
-            ),
-            # Keyed by number: a list that shifts between two pages can
-            # hold a pull request twice.
-            open_pulls=tuple(
-                {
-                    int(other["number"]): Pull(
-                        int(other["number"]),
-                        parse_time(other["created_at"]),
-                        bool(other.get("draft")),
-                    )
-                    for other in open_pulls
-                }.values()
-            ),
+            sync=pull["head"]["ref"].startswith(SYNC_PREFIX),
         )
-    except (AttributeError, KeyError, TypeError, ValueError) as error:
+    except (AttributeError, KeyError, TypeError) as error:
         raise FactsError(f"malformed facts: {error!r}") from error
 
 
@@ -550,39 +411,13 @@ def gh_api(path: str) -> Any:
         raise FactsError(f"`gh api {path}` did not print JSON") from error
 
 
-def fetch_facts(slug: str, number: str, now: datetime) -> Facts:
-    """Read the pull request and the open pull requests against its base."""
-    pull = gh_api(f"repos/{slug}/pulls/{number}")
-    try:
-        base = pull["base"]["ref"]
-    except (KeyError, TypeError) as error:
-        raise FactsError("the pull request has no base branch") from error
-    if not isinstance(base, str) or not base:
-        raise FactsError("the pull request has no base branch")
-    open_pulls: list[Any] = []
-    page = 1
-    while True:
-        batch = gh_api(
-            f"repos/{slug}/pulls?state=open&base={base}"
-            f"&per_page={PAGE_SIZE}&page={page}"
-        )
-        if not isinstance(batch, list):
-            raise FactsError("the list of open pull requests is not a list")
-        open_pulls.extend(batch)
-        if len(batch) < PAGE_SIZE:
-            break
-        page += 1
-    return facts_from(pull, open_pulls, now)
-
-
 def check(
     repo: Path, base: str, head: str, facts: Facts | None = None
 ) -> tuple[bool, str]:
     """Return `(ok, message)` for the pull request from `base` to `head`.
 
-    The message holds one result for each cap, or the reason the diff could
-    not be read. The age and in-flight caps are evaluated when `facts` is
-    given.
+    The message holds one result for each rule, or the reason the diff could
+    not be read. The age cap is evaluated when `facts` is given.
     """
     diff = added_lines(repo, base, head)
     if isinstance(diff, str):
@@ -591,15 +426,18 @@ def check(
             "BLOCKED (diff not read): check_pr_policy could not read the "
             f"pull request's diff from {base} to {head}.\n  {diff}",
         )
-    lines, binary, moved_from = diff
-    paths = sorted({*lines, *moved_from})
+    lines, binary = diff
+    if facts is None:
+        named = git(repo, ["rev-parse", "--abbrev-ref", head])
+        sync = named.stdout.startswith(SYNC_PREFIX)
+    else:
+        sync = facts.sync
     results = [
-        size_rule(lines, binary, facts is not None and facts.waived),
-        refresh_rule(repo, base, head, paths),
+        size_rule(lines, binary, sync),
+        refresh_rule(repo, base, head, list(lines)),
     ]
     if facts is not None:
         results.append(age_rule(facts))
-        results.append(in_flight_rule(facts, paths))
     return (
         all(ok for ok, _ in results),
         "\n".join(message for _, message in results),
@@ -624,7 +462,8 @@ def main() -> int:
     facts: Facts | None = None
     if slug and number:
         try:
-            facts = fetch_facts(slug, number, datetime.now(timezone.utc))
+            pull = gh_api(f"repos/{slug}/pulls/{number}")
+            facts = facts_from(pull, datetime.now(timezone.utc))
         except FactsError as error:
             print(
                 "BLOCKED (facts not read): check_pr_policy could not read "

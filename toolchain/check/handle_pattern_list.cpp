@@ -104,7 +104,7 @@ auto HandleParseNode(Context& context, Parse::ParenPatternId node_id) -> bool {
   // than as grouping" (docs/design/variadics.md, "Pack expansions"), so
   // `(... each x: each T)` is a tuple pattern of one element.
   if (context.insts().Is<SemIR::PackExpansionPattern>(pattern_id)) {
-    auto scrutinee_type_id = SemIR::ExtractScrutineeType(
+    auto scrutinee_type_id = SemIR::ExtractExpectedScrutineeType(
         context.sem_ir(), context.insts().Get(pattern_id).type_id());
     pattern_id = AddInst(
         context,
@@ -151,8 +151,8 @@ auto HandleParseNode(Context& context, Parse::TuplePatternId node_id) -> bool {
   llvm::SmallVector<SemIR::InstId> type_inst_ids;
   type_inst_ids.reserve(inst_block.size());
   for (auto inst : inst_block) {
-    auto type_id = ExtractScrutineeType(context.sem_ir(),
-                                        context.insts().Get(inst).type_id());
+    auto type_id = ExtractExpectedScrutineeType(
+        context.sem_ir(), context.insts().Get(inst).type_id());
     type_inst_ids.push_back(context.types().GetTypeInstId(type_id));
   }
   auto type_id = GetPatternType(context, GetTupleType(context, type_inst_ids));
@@ -255,7 +255,8 @@ auto HandleParseNode(Context& context,
   // Patterns. See the TODO in the HandleParseNode function for the
   // StructPatternId.
   if (context.sem_ir().types().TryGetAs<SemIR::PatternType>(pattern_type_id)) {
-    auto type_id = ExtractScrutineeType(context.sem_ir(), pattern_type_id);
+    auto type_id =
+        ExtractExpectedScrutineeType(context.sem_ir(), pattern_type_id);
 
     auto type_inst = context.types().GetTypeInstId(type_id);
 
@@ -316,9 +317,10 @@ auto HandleParseNode(Context& context, Parse::DefaultValueUnspecifiedId node_id)
 
 auto HandleParseNode(Context& context,
                      Parse::DefaultValueExprStartId /*node_id*/) -> bool {
-  // We want to check the default value expression as a normal expression,
-  // and not convert it into a pattern.
-  EndEmptyExprRegionForPattern(context);
+  // End the pending region for the pattern before the `=`. We want to check
+  // the default value expression as a normal expression, so we don't begin a
+  // new region here.
+  EndExprRegionForPattern(context, context.node_stack());
   return true;
 }
 
@@ -365,10 +367,10 @@ auto HandleParseNode(Context& context, Parse::DefaultValuePatternId node_id)
                         "expansion pattern");
   }
   auto pattern_type_id = context.insts().Get(pattern_inst_id).type_id();
-  auto scrutinee_type_id =
-      SemIR::ExtractScrutineeType(context.sem_ir(), pattern_type_id);
+  auto expected_type_id =
+      SemIR::ExtractExpectedScrutineeType(context.sem_ir(), pattern_type_id);
   auto converted_inst_id = ConvertToValueOfType(
-      context, SemIR::LocId(expr_inst_id), expr_inst_id, scrutinee_type_id);
+      context, SemIR::LocId(expr_inst_id), expr_inst_id, expected_type_id);
 
   // The default value pattern should have the same type as the subpattern.
   auto default_value_inst_id =

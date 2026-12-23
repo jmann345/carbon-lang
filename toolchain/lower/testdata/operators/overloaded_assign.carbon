@@ -37,7 +37,7 @@ fn Reset(ref c: Counter) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @"_COp.Counter.Main:AssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %other) #0 !dbg !12 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc18.n = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !17
+// CHECK:STDOUT:   %.loc18.n = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !17
 // CHECK:STDOUT:   store i32 %other, ptr %.loc18.n, align 4, !dbg !17
 // CHECK:STDOUT:   ret void, !dbg !19
 // CHECK:STDOUT: }
@@ -52,7 +52,7 @@ fn Reset(ref c: Counter) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CReset.Main(ptr %c) #0 !dbg !30 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc28_14.3.n = getelementptr inbounds nuw { i32 }, ptr %c, i32 0, i32 0, !dbg !34
+// CHECK:STDOUT:   %.loc28_14.3.n = getelementptr inbounds nuw i8, ptr %c, i64 0, !dbg !34
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %c, ptr align 4 @Counter.val.loc28_5, i64 4, i1 false), !dbg !33
 // CHECK:STDOUT:   ret void, !dbg !35
 // CHECK:STDOUT: }

@@ -79,10 +79,11 @@ interface I;
 fn G(... unused each x: type) {}
 
 fn F(... each p: I*) {
-  // CHECK:STDERR:        ╭─┤ fail_incomplete_element.carbon:[[@LINE+11]]:5
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_element.carbon:[[@LINE+12]]:5
   // CHECK:STDERR:        │ interface I;
-  // CHECK:STDERR:        · ──────┬─────
-  // CHECK:STDERR:        ·       ╰──┤ interface was forward declared here [InterfaceForwardDeclaredHere]
+  // CHECK:STDERR:        ·           ┬
+  // CHECK:STDERR:        ·           ╰──┤ interface was forward declared here
+  // CHECK:STDERR:        ·              │ [InterfaceForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   G(... *each p);
   // CHECK:STDERR:        ·     ━━━━━┳━━━━━
@@ -98,10 +99,11 @@ library "[[@TEST_NAME]]";
 
 interface I;
 
-// CHECK:STDERR:        ╭─┤ fail_incomplete_element_after_error.carbon:[[@LINE+12]]:17
+// CHECK:STDERR:        ╭─┤ fail_incomplete_element_after_error.carbon:[[@LINE+13]]:17
 // CHECK:STDERR:        │ interface I;
-// CHECK:STDERR:        · ──────┬─────
-// CHECK:STDERR:        ·       ╰──┤ interface was forward declared here [InterfaceForwardDeclaredHere]
+// CHECK:STDERR:        ·           ┬
+// CHECK:STDERR:        ·           ╰──┤ interface was forward declared here
+// CHECK:STDERR:        ·              │ [InterfaceForwardDeclaredHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn G(... unused each x: I) {}
 // CHECK:STDERR:        ·                 ┳━━━━━━━━
@@ -112,10 +114,11 @@ interface I;
 // CHECK:STDERR:
 fn G(... unused each x: I) {}
 
-// CHECK:STDERR:        ╭─┤ fail_incomplete_element_after_error.carbon:[[@LINE+12]]:10
+// CHECK:STDERR:        ╭─┤ fail_incomplete_element_after_error.carbon:[[@LINE+13]]:10
 // CHECK:STDERR:        │ interface I;
-// CHECK:STDERR:        · ──────┬─────
-// CHECK:STDERR:        ·       ╰──┤ interface was forward declared here [InterfaceForwardDeclaredHere]
+// CHECK:STDERR:        ·           ┬
+// CHECK:STDERR:        ·           ╰──┤ interface was forward declared here
+// CHECK:STDERR:        ·              │ [InterfaceForwardDeclaredHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn F(... each p: I) {
 // CHECK:STDERR:        ·          ┳━━━━━━━━
@@ -125,10 +128,11 @@ fn G(... unused each x: I) {}
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(... each p: I) {
-  // CHECK:STDERR:        ╭─┤ fail_incomplete_element_after_error.carbon:[[@LINE+11]]:5
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_element_after_error.carbon:[[@LINE+12]]:5
   // CHECK:STDERR:        │ interface I;
-  // CHECK:STDERR:        · ──────┬─────
-  // CHECK:STDERR:        ·       ╰──┤ interface was forward declared here [InterfaceForwardDeclaredHere]
+  // CHECK:STDERR:        ·           ┬
+  // CHECK:STDERR:        ·           ╰──┤ interface was forward declared here
+  // CHECK:STDERR:        ·              │ [InterfaceForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   G(... each p);
   // CHECK:STDERR:        ·     ━━━━━┳━━━━

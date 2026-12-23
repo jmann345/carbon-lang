@@ -60,17 +60,15 @@ fn Use() -> i32 { return F(1) + Cpp.CallOne(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF__carbon_thunk:overload0.Main"(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1, ptr noundef nonnull align 4 dereferenceable(4) %_2) #1 !dbg !36 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:overload0:cpp_thunk.Main"(i32 noundef %_, i32 noundef %_1, ptr noundef nonnull align 4 dereferenceable(4) %_2) #1 !dbg !36 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc6_42.1 = load i32, ptr %_, align 4, !dbg !40
-// CHECK:STDOUT:   %.loc6_42.2 = load i32, ptr %_1, align 4, !dbg !40
-// CHECK:STDOUT:   %F.call = call i32 @"_CF:overload0.Main"(i32 %.loc6_42.1, i32 %.loc6_42.2), !dbg !40
+// CHECK:STDOUT:   %F.call = call i32 @"_CF:overload0.Main"(i32 %_, i32 %_1), !dbg !40
 // CHECK:STDOUT:   store i32 %F.call, ptr %_2, align 4, !dbg !40
 // CHECK:STDOUT:   ret void, !dbg !40
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF__carbon_thunk:overload1.Main"(ptr noundef nonnull align 1 dereferenceable(1) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !42 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:overload1:cpp_thunk.Main"(ptr noundef nonnull align 1 dereferenceable(1) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !42 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7 = load i8, ptr %_, align 1, !dbg !45
 // CHECK:STDOUT:   %.loc72 = trunc i8 %.loc7 to i1, !dbg !45
@@ -170,9 +168,11 @@ fn Use() -> i32 { return F(1) + Cpp.CallOne(); }
 // CHECK:STDOUT:   %.addr1 = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !61
 // CHECK:STDOUT:   store i32 %1, ptr %.addr1, align 4, !tbaa !61
-// CHECK:STDOUT:   call void @"_CF__carbon_thunk:overload0.Main"(ptr noundef nonnull align 4 dereferenceable(4) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %.addr1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
-// CHECK:STDOUT:   ret i32 %2
+// CHECK:STDOUT:   %2 = load i32, ptr %.addr, align 4, !tbaa !61
+// CHECK:STDOUT:   %3 = load i32, ptr %.addr1, align 4, !tbaa !61
+// CHECK:STDOUT:   call void @"_CF:overload0:cpp_thunk.Main"(i32 noundef %2, i32 noundef %3, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %4 = load i32, ptr %retval, align 4
+// CHECK:STDOUT:   ret i32 %4
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -213,13 +213,13 @@ fn Use() -> i32 { return F(1) + Cpp.CallOne(); }
 // CHECK:STDOUT: !30 = !DILocalVariable(arg: 1, scope: !29, type: !9)
 // CHECK:STDOUT: !34 = !DILocation(line: 7, column: 40, scope: !29)
 // CHECK:STDOUT: !35 = !{!30}
-// CHECK:STDOUT: !36 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk:overload0.Main", scope: null, file: !4, line: 6, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !41)
+// CHECK:STDOUT: !36 = distinct !DISubprogram(name: "F", linkageName: "_CF:overload0:cpp_thunk.Main", scope: null, file: !4, line: 6, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !41)
 // CHECK:STDOUT: !37 = !DILocalVariable(arg: 1, scope: !36, type: !6)
 // CHECK:STDOUT: !38 = !DILocalVariable(arg: 2, scope: !36, type: !6)
 // CHECK:STDOUT: !39 = !DILocalVariable(arg: 3, scope: !36, type: !6)
 // CHECK:STDOUT: !40 = !DILocation(line: 6, column: 1, scope: !36)
 // CHECK:STDOUT: !41 = !{!37, !38, !39}
-// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk:overload1.Main", scope: null, file: !4, line: 7, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !46)
+// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "F", linkageName: "_CF:overload1:cpp_thunk.Main", scope: null, file: !4, line: 7, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !46)
 // CHECK:STDOUT: !43 = !DILocalVariable(arg: 1, scope: !42, type: !9)
 // CHECK:STDOUT: !44 = !DILocalVariable(arg: 2, scope: !42, type: !6)
 // CHECK:STDOUT: !45 = !DILocation(line: 7, column: 1, scope: !42)

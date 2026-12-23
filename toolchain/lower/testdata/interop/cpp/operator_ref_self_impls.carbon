@@ -129,7 +129,7 @@ fn Use(ref g: Cpp.G, ref p: Cpp.P, n: i32) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddAssignWith.6eeed7af4e2b4cab.Core:C.Cpp"(ptr %self, ptr %other) #2 !dbg !21 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddAssignWith.1293059087e6f4f9.Core:C.Cpp"(ptr %self, ptr %other) #2 !dbg !21 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %operator_PlusEqual__carbon_thunk.call = call ptr @_ZN1CpLEOK1U.carbon_thunk.r_(ptr %self, ptr %other), !dbg !25
 // CHECK:STDOUT:   ret void, !dbg !25
@@ -181,7 +181,7 @@ fn Use(ref g: Cpp.G, ref p: Cpp.P, n: i32) {
 // CHECK:STDOUT: !17 = !DILocation(line: 15, column: 3, scope: !12)
 // CHECK:STDOUT: !19 = !DILocation(line: 14, column: 1, scope: !12)
 // CHECK:STDOUT: !20 = !{!13, !14}
-// CHECK:STDOUT: !21 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.6eeed7af4e2b4cab.Core:C.Cpp", scope: null, file: !4, line: 8, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !26)
+// CHECK:STDOUT: !21 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.1293059087e6f4f9.Core:C.Cpp", scope: null, file: !4, line: 8, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !26)
 // CHECK:STDOUT: !22 = !DILocalVariable(arg: 1, scope: !21, type: !7)
 // CHECK:STDOUT: !23 = !DILocalVariable(arg: 2, scope: !21, type: !7)
 // CHECK:STDOUT: !25 = !DILocation(line: 8, column: 6, scope: !21)
@@ -219,10 +219,10 @@ fn Use(ref g: Cpp.G, ref p: Cpp.P, n: i32) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr %g, ptr %p, i32 %n) #0 !dbg !57 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CAddAssign.Main.2edbfffb6865ed24(ptr %g, i32 %n), !dbg !67
-// CHECK:STDOUT:   call void @_CInc.Main.4c9f3198ec10b560(ptr %g), !dbg !70
-// CHECK:STDOUT:   call void @_CAddAssign.Main.df5606b14678ddf2(ptr %p, i32 %n), !dbg !74
-// CHECK:STDOUT:   call void @_CInc.Main.af17f09b87113334(ptr %p), !dbg !77
+// CHECK:STDOUT:   call void @_CAddAssign.Main.0d471c28d445931c(ptr %g, i32 %n), !dbg !67
+// CHECK:STDOUT:   call void @_CInc.Main.e32218a5e76b00a9(ptr %g), !dbg !70
+// CHECK:STDOUT:   call void @_CAddAssign.Main.462d96a51504540f(ptr %p, i32 %n), !dbg !74
+// CHECK:STDOUT:   call void @_CInc.Main.896b93ca609d4fec(ptr %p), !dbg !77
 // CHECK:STDOUT:   ret void, !dbg !78
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -274,7 +274,7 @@ fn Use(ref g: Cpp.G, ref p: Cpp.P, n: i32) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddAssignWith.1321625ca4388a44.Core:G.Cpp"(ptr %self, i32 %other) #2 !dbg !80 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddAssignWith.9fada5862c0a1091.Core:G.Cpp"(ptr %self, i32 %other) #2 !dbg !80 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %operator_PlusEqual__carbon_thunk.call = call ptr @_ZN1GpLEi.carbon_thunk.r_(ptr %self, i32 %other), !dbg !84
 // CHECK:STDOUT:   ret void, !dbg !84
@@ -325,7 +325,7 @@ fn Use(ref g: Cpp.G, ref p: Cpp.P, n: i32) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Inc.c79cbdc0c467c187.Core:G.Cpp"(ptr %self) #2 !dbg !86 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Inc.1cf8d88e5badf02b.Core:G.Cpp"(ptr %self) #2 !dbg !86 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %operator_PlusPlus__carbon_thunk.call = call ptr @_ZN1GppEv.carbon_thunk.r(ptr %self), !dbg !89
 // CHECK:STDOUT:   ret void, !dbg !89
@@ -379,7 +379,7 @@ fn Use(ref g: Cpp.G, ref p: Cpp.P, n: i32) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddAssignWith.3555e9d3f6a3fd94.Core:P.Cpp"(ptr %self, i32 %other) #2 !dbg !91 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddAssignWith.73803e8be375ec25.Core:P.Cpp"(ptr %self, i32 %other) #2 !dbg !91 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %operator_PlusEqual__carbon_thunk.call = call ptr @_ZNR1PpLEi.carbon_thunk.r_(ptr %self, i32 %other), !dbg !95
 // CHECK:STDOUT:   ret void, !dbg !95
@@ -430,37 +430,37 @@ fn Use(ref g: Cpp.G, ref p: Cpp.P, n: i32) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Inc.ef08b2011ca53650.Core:P.Cpp"(ptr %self) #2 !dbg !97 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Inc.0c58e7f4d91169b3.Core:P.Cpp"(ptr %self) #2 !dbg !97 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %operator_PlusPlus__carbon_thunk.call = call ptr @_ZNR1PppEv.carbon_thunk.r(ptr %self), !dbg !100
 // CHECK:STDOUT:   ret void, !dbg !100
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CAddAssign.Main.2edbfffb6865ed24(ptr %x, i32 %y) #0 !dbg !102 {
+// CHECK:STDOUT: define linkonce_odr void @_CAddAssign.Main.0d471c28d445931c(ptr %x, i32 %y) #0 !dbg !102 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.1321625ca4388a44.Core:G.Cpp"(ptr %x, i32 %y), !dbg !107
+// CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.9fada5862c0a1091.Core:G.Cpp"(ptr %x, i32 %y), !dbg !107
 // CHECK:STDOUT:   ret void, !dbg !109
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CInc.Main.4c9f3198ec10b560(ptr %x) #0 !dbg !111 {
+// CHECK:STDOUT: define linkonce_odr void @_CInc.Main.e32218a5e76b00a9(ptr %x) #0 !dbg !111 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp:thunk:Inc.c79cbdc0c467c187.Core:G.Cpp"(ptr %x), !dbg !115
+// CHECK:STDOUT:   call void @"_COp:thunk:Inc.1cf8d88e5badf02b.Core:G.Cpp"(ptr %x), !dbg !115
 // CHECK:STDOUT:   ret void, !dbg !116
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CAddAssign.Main.df5606b14678ddf2(ptr %x, i32 %y) #0 !dbg !118 {
+// CHECK:STDOUT: define linkonce_odr void @_CAddAssign.Main.462d96a51504540f(ptr %x, i32 %y) #0 !dbg !118 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.3555e9d3f6a3fd94.Core:P.Cpp"(ptr %x, i32 %y), !dbg !123
+// CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.73803e8be375ec25.Core:P.Cpp"(ptr %x, i32 %y), !dbg !123
 // CHECK:STDOUT:   ret void, !dbg !125
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CInc.Main.af17f09b87113334(ptr %x) #0 !dbg !127 {
+// CHECK:STDOUT: define linkonce_odr void @_CInc.Main.896b93ca609d4fec(ptr %x) #0 !dbg !127 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp:thunk:Inc.ef08b2011ca53650.Core:P.Cpp"(ptr %x), !dbg !131
+// CHECK:STDOUT:   call void @"_COp:thunk:Inc.0c58e7f4d91169b3.Core:P.Cpp"(ptr %x), !dbg !131
 // CHECK:STDOUT:   ret void, !dbg !132
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -544,42 +544,42 @@ fn Use(ref g: Cpp.G, ref p: Cpp.P, n: i32) {
 // CHECK:STDOUT: !77 = !DILocation(line: 33, column: 3, scope: !57)
 // CHECK:STDOUT: !78 = !DILocation(line: 29, column: 1, scope: !57)
 // CHECK:STDOUT: !79 = !{!58, !59, !60}
-// CHECK:STDOUT: !80 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.1321625ca4388a44.Core:G.Cpp", scope: null, file: !45, line: 7, type: !52, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !85)
+// CHECK:STDOUT: !80 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.9fada5862c0a1091.Core:G.Cpp", scope: null, file: !45, line: 7, type: !52, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !85)
 // CHECK:STDOUT: !81 = !DILocalVariable(arg: 1, scope: !80, type: !7)
 // CHECK:STDOUT: !82 = !DILocalVariable(arg: 2, scope: !80, type: !6)
 // CHECK:STDOUT: !84 = !DILocation(line: 7, column: 6, scope: !80)
 // CHECK:STDOUT: !85 = !{!81, !82}
-// CHECK:STDOUT: !86 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Inc.c79cbdc0c467c187.Core:G.Cpp", scope: null, file: !45, line: 8, type: !56, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !90)
+// CHECK:STDOUT: !86 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Inc.1cf8d88e5badf02b.Core:G.Cpp", scope: null, file: !45, line: 8, type: !56, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !90)
 // CHECK:STDOUT: !87 = !DILocalVariable(arg: 1, scope: !86, type: !7)
 // CHECK:STDOUT: !89 = !DILocation(line: 8, column: 6, scope: !86)
 // CHECK:STDOUT: !90 = !{!87}
-// CHECK:STDOUT: !91 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.3555e9d3f6a3fd94.Core:P.Cpp", scope: null, file: !45, line: 13, type: !52, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !96)
+// CHECK:STDOUT: !91 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.73803e8be375ec25.Core:P.Cpp", scope: null, file: !45, line: 13, type: !52, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !96)
 // CHECK:STDOUT: !92 = !DILocalVariable(arg: 1, scope: !91, type: !7)
 // CHECK:STDOUT: !93 = !DILocalVariable(arg: 2, scope: !91, type: !6)
 // CHECK:STDOUT: !95 = !DILocation(line: 13, column: 6, scope: !91)
 // CHECK:STDOUT: !96 = !{!92, !93}
-// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Inc.ef08b2011ca53650.Core:P.Cpp", scope: null, file: !45, line: 15, type: !56, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !101)
+// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Inc.0c58e7f4d91169b3.Core:P.Cpp", scope: null, file: !45, line: 15, type: !56, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !101)
 // CHECK:STDOUT: !98 = !DILocalVariable(arg: 1, scope: !97, type: !7)
 // CHECK:STDOUT: !100 = !DILocation(line: 15, column: 6, scope: !97)
 // CHECK:STDOUT: !101 = !{!98}
-// CHECK:STDOUT: !102 = distinct !DISubprogram(name: "AddAssign", linkageName: "_CAddAssign.Main.2edbfffb6865ed24", scope: null, file: !45, line: 20, type: !52, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !110)
+// CHECK:STDOUT: !102 = distinct !DISubprogram(name: "AddAssign", linkageName: "_CAddAssign.Main.0d471c28d445931c", scope: null, file: !45, line: 20, type: !52, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !110)
 // CHECK:STDOUT: !103 = !DILocalVariable(arg: 1, scope: !102, type: !7)
 // CHECK:STDOUT: !104 = !DILocalVariable(arg: 2, scope: !102, type: !6)
 // CHECK:STDOUT: !107 = !DILocation(line: 21, column: 3, scope: !102)
 // CHECK:STDOUT: !109 = !DILocation(line: 20, column: 1, scope: !102)
 // CHECK:STDOUT: !110 = !{!103, !104}
-// CHECK:STDOUT: !111 = distinct !DISubprogram(name: "Inc", linkageName: "_CInc.Main.4c9f3198ec10b560", scope: null, file: !45, line: 24, type: !56, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !117)
+// CHECK:STDOUT: !111 = distinct !DISubprogram(name: "Inc", linkageName: "_CInc.Main.e32218a5e76b00a9", scope: null, file: !45, line: 24, type: !56, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !117)
 // CHECK:STDOUT: !112 = !DILocalVariable(arg: 1, scope: !111, type: !7)
 // CHECK:STDOUT: !115 = !DILocation(line: 25, column: 3, scope: !111)
 // CHECK:STDOUT: !116 = !DILocation(line: 24, column: 1, scope: !111)
 // CHECK:STDOUT: !117 = !{!112}
-// CHECK:STDOUT: !118 = distinct !DISubprogram(name: "AddAssign", linkageName: "_CAddAssign.Main.df5606b14678ddf2", scope: null, file: !45, line: 20, type: !52, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !126)
+// CHECK:STDOUT: !118 = distinct !DISubprogram(name: "AddAssign", linkageName: "_CAddAssign.Main.462d96a51504540f", scope: null, file: !45, line: 20, type: !52, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !126)
 // CHECK:STDOUT: !119 = !DILocalVariable(arg: 1, scope: !118, type: !7)
 // CHECK:STDOUT: !120 = !DILocalVariable(arg: 2, scope: !118, type: !6)
 // CHECK:STDOUT: !123 = !DILocation(line: 21, column: 3, scope: !118)
 // CHECK:STDOUT: !125 = !DILocation(line: 20, column: 1, scope: !118)
 // CHECK:STDOUT: !126 = !{!119, !120}
-// CHECK:STDOUT: !127 = distinct !DISubprogram(name: "Inc", linkageName: "_CInc.Main.af17f09b87113334", scope: null, file: !45, line: 24, type: !56, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !133)
+// CHECK:STDOUT: !127 = distinct !DISubprogram(name: "Inc", linkageName: "_CInc.Main.896b93ca609d4fec", scope: null, file: !45, line: 24, type: !56, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !133)
 // CHECK:STDOUT: !128 = !DILocalVariable(arg: 1, scope: !127, type: !7)
 // CHECK:STDOUT: !131 = !DILocation(line: 25, column: 3, scope: !127)
 // CHECK:STDOUT: !132 = !DILocation(line: 24, column: 1, scope: !127)

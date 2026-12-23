@@ -89,7 +89,7 @@ class D {}
 
 // CHECK:STDERR:        ╭─┤ fail_require_in_interface_concrete_lacking.carbon:[[@LINE+8]]:1
 // CHECK:STDERR: ->     │ impl D as I {}
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: interface `I` being implemented requires that `D` implements
 // CHECK:STDERR:        ·    ┃        `HasGet`
 // CHECK:STDERR:        ·    ┃        [InterfaceRequireImplsNotImplemented]
@@ -142,13 +142,13 @@ fn CallGet[template T: P](x: T) -> i32 { return x.Get(); }
 fn Test(l: Lacking) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_require_in_constraint_unsatisfied.carbon:[[@LINE+19]]:10
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn CallGet[template T: P](x: T) -> i32 { return x.Get(); }
-  // CHECK:STDERR:        · ────────────────────┬───────────────────
-  // CHECK:STDERR:        ·                     ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                        │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return CallGet(l);
   // CHECK:STDERR:        ·          ┳━━━━━━━━━
@@ -358,7 +358,7 @@ class C {
   fn Get(unused self) -> i32 { return 1; }
   // CHECK:STDERR:        ╭─┤ fail_require_mixed_in_class_impl_order.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   impl as I1 {}
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: interface `I1` being implemented requires that `C` implements
   // CHECK:STDERR:        ·      ┃        `J & HasGet`
   // CHECK:STDERR:        ·      ┃        [InterfaceRequireImplsNotImplemented]
@@ -367,7 +367,7 @@ class C {
   impl as I1 {}
   // CHECK:STDERR:        ╭─┤ fail_require_mixed_in_class_impl_order.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   impl as I2 {}
-  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━
   // CHECK:STDERR:        ·    ┗━━┫ error: interface `I2` being implemented requires that `C` implements `J`
   // CHECK:STDERR:        ·       ┃        [InterfaceRequireImplsNotImplemented]
   // CHECK:STDERR:        ╰────
@@ -532,9 +532,9 @@ fn CallHas[template T: HasSelf](x: T) -> i32 { return x.V(); }
 
 // CHECK:STDERR:        ╭─┤ fail_require_self_argument_unsatisfied.carbon:[[@LINE+13]]:35
 // CHECK:STDERR:        │ fn CallConv[template T: ConvSelf](x: T) -> i32 { return x.V(); }
-// CHECK:STDERR:        · ────────────────────────┬───────────────────────
-// CHECK:STDERR:        ·                         ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                            │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ────┬───
+// CHECK:STDERR:        ·        ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·           │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestConv(d: D) -> i32 { return CallConv(d); }
 // CHECK:STDERR:        ·                                   ┳━━━━━━━━━━
@@ -547,8 +547,8 @@ fn TestConv(d: D) -> i32 { return CallConv(d); }
 
 // CHECK:STDERR:        ╭─┤ fail_require_self_argument_unsatisfied.carbon:[[@LINE+23]]:34
 // CHECK:STDERR:        │   fn Get(self) -> X;
-// CHECK:STDERR:        ·   ─────────┬────────
-// CHECK:STDERR:        ·            ╰──┤ requirement declared here [StructuralRequirementHere]
+// CHECK:STDERR:        ·      ─┬─
+// CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   fn Get(self) -> i32 { return self.v; }
 // CHECK:STDERR:        ·   ┬────────────────────
@@ -557,9 +557,9 @@ fn TestConv(d: D) -> i32 { return CallConv(d); }
 // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn CallHas[template T: HasSelf](x: T) -> i32 { return x.V(); }
-// CHECK:STDERR:        · ───────────────────────┬──────────────────────
-// CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+// CHECK:STDERR:        ·    ───┬───
+// CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·          │ [DeductionGenericHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TestHas(d: D) -> i32 { return CallHas(d); }
 // CHECK:STDERR:        ·                                  ┳━━━━━━━━━
@@ -652,8 +652,8 @@ class C {
 fn Test(c: C) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_extend_impl_extend_require_self.carbon:[[@LINE+12]]:10
   // CHECK:STDERR:        │   fn Get(self) -> i32;
-  // CHECK:STDERR:        ·   ──────────┬─────────
-  // CHECK:STDERR:        ·             ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ·      ─┬─
+  // CHECK:STDERR:        ·       ╰──┤ requirement declared here [StructuralRequirementHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return c.Get();
   // CHECK:STDERR:        ·          ┳━━━━━━

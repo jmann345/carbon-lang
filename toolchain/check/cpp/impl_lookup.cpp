@@ -173,13 +173,12 @@ static auto BuildCopyWitness(Context& context, SemIR::LocId loc_id,
   if (auto* class_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl)) {
     auto class_type_id = SemIR::TypeId::ForTypeConstant(query_self_const_id);
     if (!Check::RequireCompleteType(
-            context, class_type_id, SemIR::LocId::None, [&](auto& builder) {
-              CARBON_DIAGNOSTIC_CONTEXT(
-                  IncompleteTypeInCopyWitness,
-                  "argument to C++ call has incomplete type {0}",
-                  SemIR::TypeId);
-              builder.Attach(loc_id, IncompleteTypeInCopyWitness,
-                             class_type_id);
+            context, class_type_id, SemIR::LocId::None, [&] {
+              CARBON_DIAGNOSTIC(IncompleteTypeInCopyWitness, Error,
+                                "argument to C++ call has incomplete type {0}",
+                                SemIR::TypeId);
+              return context.emitter().Build(
+                  loc_id, IncompleteTypeInCopyWitness, class_type_id);
             })) {
       return SemIR::ErrorInst::InstId;
     }
@@ -294,6 +293,8 @@ static auto BuildCppSubobjectDestroyWitness(
   if (!TryToCompleteType(context, self_type_id, loc_id)) {
     return SemIR::InstId::None;
   }
+
+  // TODO: handle class types that are trivially destructible.
   auto* class_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl);
   if (!class_decl) {
     return BuildTrivialSubobjectDestroyWitness(
@@ -309,6 +310,28 @@ static auto BuildCppSubobjectDestroyWitness(
   }
   return BuildCustomWitness(context, loc_id, query_self_const_id,
                             query_specific_interface, {fn_id});
+}
+
+// Attempts to build a witness a trivially destructible C++ type. Returns
+// `SemIR::InstId::None` if the type isn't trivially destructible.
+static auto BuildCppTrivialDestroyWitness(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ConstantId query_self_const_id,
+    SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
+  auto* tag_decl = TypeAsTagDecl(context, query_self_const_id);
+  if (!tag_decl) {
+    return SemIR::InstId::None;
+  }
+
+  const auto* class_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl);
+  // All non-class types have trivial destruction.
+  if (!class_decl) {
+    return BuildCustomWitness(context, loc_id, query_self_const_id,
+                              query_specific_interface, {});
+  }
+
+  // TODO: handle class types that are trivially destructible.
+  return SemIR::InstId::None;
 }
 
 // Returns the category in which a C++ operator lookup models the object of an
@@ -869,6 +892,10 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
     case SemIR::CoreInterface::SubobjectDestroy:
       return BuildCppSubobjectDestroyWitness(
           context, loc_id, query_self_const_id, query_specific_interface);
+
+    case SemIR::CoreInterface::TrivialDestroyImpl:
+      return BuildCppTrivialDestroyWitness(context, loc_id, query_self_const_id,
+                                           query_specific_interface);
 
     case SemIR::CoreInterface::CppRangeForIterate:
       return BuildCppRangeForIterateWitness(

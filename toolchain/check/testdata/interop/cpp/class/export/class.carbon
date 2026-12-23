@@ -59,17 +59,22 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// CHECK:STDERR:        ╭─┤ fail_incomplete_concrete.carbon:[[@LINE+7]]:1
-// CHECK:STDERR: ->     │ class IncompleteConcreteA;
-// CHECK:STDERR:        · ━━━━━━━━━━━━━┳━━━━━━━━━━━━
-// CHECK:STDERR:        ·              ┗━━┫ error: class was forward declared here
-// CHECK:STDERR:        ·                 ┃        [ClassForwardDeclaredHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 class IncompleteConcreteA;
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_incomplete_concrete.carbon:[[@LINE+15]]:29
+// CHECK:STDERR:        ╭─┤ fail_incomplete_concrete.carbon:[[@LINE+47]]:50
+// CHECK:STDERR:        │ class IncompleteConcreteA;
+// CHECK:STDERR:        ·       ─────────┬─────────
+// CHECK:STDERR:        ·                ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ Carbon::IncompleteConcreteA incomplete_concrete_a;
+// CHECK:STDERR:        ·                                                  ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: use of incomplete Carbon type `IncompleteConcreteA`
+// CHECK:STDERR:        · ┃        [IncompleteTypeInCppUse]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_incomplete_concrete.carbon:[[@LINE+35]]:29
 // CHECK:STDERR:        │ class IncompleteConcreteA;
 // CHECK:STDERR:        ·                          ┬
 // CHECK:STDERR:        ·                          ╰──┤ forward declaration of
@@ -82,6 +87,26 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                ┃        'Carbon::IncompleteConcreteA' (aka
 // CHECK:STDERR:        ·                                ┃        'Carbon::Main::IncompleteConcreteA')
 // CHECK:STDERR:        ·                                ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ min_prelude/parts/array.carbon:13:22
+// CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
+// CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
+// CHECK:STDERR:        ·                               ┃        [ArrayBoundNegative]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_monomorphization_failure.carbon
+// CHECK:STDERR:        │   var a: array(i8, N);
+// CHECK:STDERR:        ·          ──────┬─────
+// CHECK:STDERR:        ·                ╰──┤ in monomorphization of `array(i8, -1)` here
+// CHECK:STDERR:        ·                │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                ╰────┤ in completion of type `array(i8, -1)` here
+// CHECK:STDERR:        ·                     │ [InTypeCompletion]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ Carbon::T t;
+// CHECK:STDERR:        ·            ┬
+// CHECK:STDERR:        ·            ╰──┤ in monomorphization of `B(-1)` here [ResolvingSpecificHere]
+// CHECK:STDERR:        ·            ╰────┤ in completion of type `B(-1)` here [InTypeCompletion]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 Carbon::IncompleteConcreteA incomplete_concrete_a;
@@ -101,25 +126,6 @@ class B(N: i32) {
 alias T = B(-1);
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_monomorphization_failure.carbon:[[@LINE+31]]:12
-// CHECK:STDERR:        │   var a: array(i8, N);
-// CHECK:STDERR:        ·          ┬───────────
-// CHECK:STDERR:        ·          ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
-// CHECK:STDERR:        ·             │ `array(i8, -1)`
-// CHECK:STDERR:        ·             │ [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ Carbon::T t;
-// CHECK:STDERR:        ·            ┳
-// CHECK:STDERR:        ·            ┗━━┫ error: unable to monomorphize specific `B(-1)`
-// CHECK:STDERR:        ·               ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ min_prelude/parts/array.carbon
-// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
-// CHECK:STDERR:        ·                      ──────┬──────
-// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
-// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_monomorphization_failure.carbon:[[@LINE+12]]:11
 // CHECK:STDERR:        │ class B(N: i32) {
 // CHECK:STDERR:        ·                 ┬

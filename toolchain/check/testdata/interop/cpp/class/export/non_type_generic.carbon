@@ -9,6 +9,27 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/interop/cpp/class/export/non_type_generic.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/class/export/non_type_generic.carbon
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:18:22
+// CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
+// CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
+// CHECK:STDERR:        ·                               ┃        [ArrayBoundNegative]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_negative_size.carbon
+// CHECK:STDERR:        │   var data: array(i8, N);
+// CHECK:STDERR:        ·             ──────┬─────
+// CHECK:STDERR:        ·                   ╰──┤ in monomorphization of `array(i8, -1)` here
+// CHECK:STDERR:        ·                   │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                   ╰────┤ in completion of type `array(i8, -1)` here
+// CHECK:STDERR:        ·                        │ [InTypeCompletion]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ Carbon::Buf<-1> b;
+// CHECK:STDERR:        ·                  ┬
+// CHECK:STDERR:        ·                  ╰──┤ in monomorphization of `Buf(-1)` here
+// CHECK:STDERR:        ·                  │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                  ╰────┤ in completion of type `Buf(-1)` here [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 
 // --- array_size.carbon
 library "[[@TEST_NAME]]";
@@ -117,25 +138,6 @@ class Buf(N: i32) {
 }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_negative_size.carbon:[[@LINE+31]]:18
-// CHECK:STDERR:        │   var data: array(i8, N);
-// CHECK:STDERR:        ·             ┬───────────
-// CHECK:STDERR:        ·             ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
-// CHECK:STDERR:        ·                │ `array(i8, -1)`
-// CHECK:STDERR:        ·                │ [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ Carbon::Buf<-1> b;
-// CHECK:STDERR:        ·                  ┳
-// CHECK:STDERR:        ·                  ┗━━┫ error: unable to monomorphize specific `Buf(-1)`
-// CHECK:STDERR:        ·                     ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
-// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
-// CHECK:STDERR:        ·                      ──────┬──────
-// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
-// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_negative_size.carbon:[[@LINE+12]]:17
 // CHECK:STDERR:        │ class Buf(N: i32) {
 // CHECK:STDERR:        ·                   ┬
@@ -189,11 +191,31 @@ class Letter(C: char) {
 }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_char_param.carbon:[[@LINE+7]]:9
+// CHECK:STDERR:        ╭─┤ fail_todo_char_param.carbon:[[@LINE+27]]:9
 // CHECK:STDERR: ->     │ Carbon::Letter<'a'>* p;
-// CHECK:STDERR:        · ───────╴╻
+// CHECK:STDERR:        · ━━━━━━━╸╻
 // CHECK:STDERR:        ·         ┗━━┫ error: no template named 'Letter' in namespace 'Carbon'
 // CHECK:STDERR:        ·            ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:18:22
+// CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
+// CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
+// CHECK:STDERR:        ·                               ┃        [ArrayBoundNegative]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_carbon_negative_size.carbon
+// CHECK:STDERR:        │   var data: array(i8, N);
+// CHECK:STDERR:        ·             ──────┬─────
+// CHECK:STDERR:        ·                   ╰──┤ in monomorphization of `array(i8, -1)` here
+// CHECK:STDERR:        ·                   │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                   ╰────┤ in completion of type `array(i8, -1)` here
+// CHECK:STDERR:        ·                        │ [InTypeCompletion]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ var b: Buf(-1);
+// CHECK:STDERR:        ·        ───┬───
+// CHECK:STDERR:        ·           ╰──┤ in monomorphization of `Buf(-1)` here [ResolvingSpecificHere]
+// CHECK:STDERR:        ·           ╰────┤ in completion of type `Buf(-1)` here [InTypeCompletion]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 Carbon::Letter<'a'>* p;
@@ -206,32 +228,36 @@ class Buf(N: i32) {
   var data: array(i8, N);
 }
 
-// CHECK:STDERR:        ╭─┤ fail_carbon_negative_size.carbon:[[@LINE+28]]:8
-// CHECK:STDERR:        │   var data: array(i8, N);
-// CHECK:STDERR:        ·             ┬───────────
-// CHECK:STDERR:        ·             ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
-// CHECK:STDERR:        ·                │ `array(i8, -1)`
-// CHECK:STDERR:        ·                │ [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ var b: Buf(-1);
-// CHECK:STDERR:        ·        ┳━━━━━━
-// CHECK:STDERR:        ·        ┗━━┫ error: binding pattern has incomplete type `Buf(-1)` in name binding
-// CHECK:STDERR:        ·           ┃        declaration
-// CHECK:STDERR:        ·           ┃        [IncompleteTypeInBindingDecl]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
-// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
-// CHECK:STDERR:        ·                      ──────┬──────
-// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
-// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_carbon_negative_size.carbon:[[@LINE+8]]:1
+// CHECK:STDERR:        ╭─┤ fail_carbon_negative_size.carbon:[[@LINE+32]]:1
 // CHECK:STDERR: ->     │ var b: Buf(-1);
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: cannot convert type `Buf(-1)` into type implementing
 // CHECK:STDERR:        ·    ┃        `Core.DefaultOrUnformed`
 // CHECK:STDERR:        ·    ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:18:22
+// CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
+// CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
+// CHECK:STDERR:        ·                               ┃        [ArrayBoundNegative]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_alias_negative_size.carbon
+// CHECK:STDERR:        │   var data: array(i8, N);
+// CHECK:STDERR:        ·             ──────┬─────
+// CHECK:STDERR:        ·                   ╰──┤ in monomorphization of `array(i8, -1)` here
+// CHECK:STDERR:        ·                   │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                   ╰────┤ in completion of type `array(i8, -1)` here
+// CHECK:STDERR:        ·                        │ [InTypeCompletion]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ inline int SizeInCpp() { return sizeof(Carbon::BufNeg); }
+// CHECK:STDERR:        ·                                                       ┬
+// CHECK:STDERR:        ·                                                       ╰──┤ in monomorphization
+// CHECK:STDERR:        ·                                                       │  │ of `Buf(-1)` here
+// CHECK:STDERR:        ·                                                       │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                                                       ╰────┤ in completion of
+// CHECK:STDERR:        ·                                                            │ type `Buf(-1)` here
+// CHECK:STDERR:        ·                                                            │ [InTypeCompletion]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var b: Buf(-1);
@@ -247,29 +273,7 @@ class Buf(N: i32) {
 alias BufNeg = Buf(-1);
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_alias_negative_size.carbon:[[@LINE+34]]:55
-// CHECK:STDERR:        │   var data: array(i8, N);
-// CHECK:STDERR:        ·             ┬───────────
-// CHECK:STDERR:        ·             ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
-// CHECK:STDERR:        ·                │ `array(i8, -1)`
-// CHECK:STDERR:        ·                │ [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ inline int SizeInCpp() { return sizeof(Carbon::BufNeg); }
-// CHECK:STDERR:        ·                                                       ┳
-// CHECK:STDERR:        ·                                                       ┗━━┫ error: unable to
-// CHECK:STDERR:        ·                                                          ┃        monomorphize
-// CHECK:STDERR:        ·                                                          ┃        specific
-// CHECK:STDERR:        ·                                                          ┃        `Buf(-1)`
-// CHECK:STDERR:        ·                                                          ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
-// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
-// CHECK:STDERR:        ·                      ──────┬──────
-// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
-// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_alias_negative_size.carbon:[[@LINE+12]]:33
+// CHECK:STDERR:        ╭─┤ fail_alias_negative_size.carbon:[[@LINE+36]]:33
 // CHECK:STDERR:        │ class Buf(N: i32) {
 // CHECK:STDERR:        ·                   ┬
 // CHECK:STDERR:        ·                   ╰──┤ template is declared here [CppInteropParseNote]
@@ -279,6 +283,30 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                 ┗━━┫ error: implicit instantiation of undefined
 // CHECK:STDERR:        ·                                    ┃        template 'Carbon::Main::Buf<-1>'
 // CHECK:STDERR:        ·                                    ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:18:22
+// CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
+// CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
+// CHECK:STDERR:        ·                               ┃        [ArrayBoundNegative]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_negative_size_twice.carbon
+// CHECK:STDERR:        │   var data: array(i8, N);
+// CHECK:STDERR:        ·             ──────┬─────
+// CHECK:STDERR:        ·                   ╰──┤ in monomorphization of `array(i8, -1)` here
+// CHECK:STDERR:        ·                   │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                   ╰────┤ in completion of type `array(i8, -1)` here
+// CHECK:STDERR:        ·                        │ [InTypeCompletion]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ inline int First() { return sizeof(Carbon::Buf<-1>); }
+// CHECK:STDERR:        ·                                                    ┬
+// CHECK:STDERR:        ·                                                    ╰──┤ in monomorphization of
+// CHECK:STDERR:        ·                                                    │  │ `Buf(-1)` here
+// CHECK:STDERR:        ·                                                    │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                                                    ╰────┤ in completion of type
+// CHECK:STDERR:        ·                                                         │ `Buf(-1)` here
+// CHECK:STDERR:        ·                                                         │ [InTypeCompletion]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 inline int SizeInCpp() { return sizeof(Carbon::BufNeg); }
@@ -296,28 +324,6 @@ class Buf(N: i32) {
 
 // The second use of the same failed specific is not diagnosed again by Carbon.
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_negative_size_twice.carbon:[[@LINE+34]]:52
-// CHECK:STDERR:        │   var data: array(i8, N);
-// CHECK:STDERR:        ·             ┬───────────
-// CHECK:STDERR:        ·             ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
-// CHECK:STDERR:        ·                │ `array(i8, -1)`
-// CHECK:STDERR:        ·                │ [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ inline int First() { return sizeof(Carbon::Buf<-1>); }
-// CHECK:STDERR:        ·                                                    ┳
-// CHECK:STDERR:        ·                                                    ┗━━┫ error: unable to
-// CHECK:STDERR:        ·                                                       ┃        monomorphize
-// CHECK:STDERR:        ·                                                       ┃        specific
-// CHECK:STDERR:        ·                                                       ┃        `Buf(-1)`
-// CHECK:STDERR:        ·                                                       ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
-// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
-// CHECK:STDERR:        ·                      ──────┬──────
-// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
-// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_negative_size_twice.carbon:[[@LINE+12]]:29
 // CHECK:STDERR:        │ class Buf(N: i32) {
 // CHECK:STDERR:        ·                   ┬
@@ -376,11 +382,38 @@ inline Cpp '''
 inline int UseFirst() {
   Carbon::Buf<2> b;
   b.data[0] = 7;
-  // CHECK:STDERR:        ╭─┤ fail_todo_generic_function_takes_specific.carbon:[[@LINE+7]]:18
+  // CHECK:STDERR:        ╭─┤ fail_todo_generic_function_takes_specific.carbon:[[@LINE+34]]:18
   // CHECK:STDERR: ->     │   return Carbon::First<2>(&b);
   // CHECK:STDERR:        ·                  ━━┳━━
   // CHECK:STDERR:        ·                    ┗━━┫ error: no member named 'First' in namespace 'Carbon'
   // CHECK:STDERR:        ·                       ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╷ ╭── imported from: fail_other_library_negative_size.carbon [InImport]
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon:18:22
+  // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
+  // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
+  // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
+  // CHECK:STDERR:        ·                               ┃        [ArrayBoundNegative]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ buf_lib.carbon
+  // CHECK:STDERR:        │   var data: array(i8, N);
+  // CHECK:STDERR:        ·             ──────┬─────
+  // CHECK:STDERR:        ·                   ╰──┤ in monomorphization of `array(i8, -1)` here
+  // CHECK:STDERR:        ·                   │  │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ·                   ╰────┤ in completion of type `array(i8, -1)` here
+  // CHECK:STDERR:        ·                        │ [InTypeCompletion]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ fail_other_library_negative_size.carbon
+  // CHECK:STDERR:        │ inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
+  // CHECK:STDERR:        ·                                                        ┬
+  // CHECK:STDERR:        ·                                                        ╰──┤ in monomorphization
+  // CHECK:STDERR:        ·                                                        │  │ of `Buf(-1)` here
+  // CHECK:STDERR:        ·                                                        │  │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ·                                                        ╰────┤ in completion of
+  // CHECK:STDERR:        ·                                                             │ type `Buf(-1)`
+  // CHECK:STDERR:        ·                                                             │ here
+  // CHECK:STDERR:        ·                                                             │ [InTypeCompletion]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Carbon::First<2>(&b);
@@ -419,31 +452,6 @@ import library "buf_lib";
 import Cpp;
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_other_library_negative_size.carbon:[[@LINE+38]]:56
-// CHECK:STDERR: ->     │ inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
-// CHECK:STDERR:        ·                                                        ┳
-// CHECK:STDERR:        ·                                                        ┗━━┫ error: unable to
-// CHECK:STDERR:        ·                                                           ┃        monomorphize
-// CHECK:STDERR:        ·                                                           ┃        specific
-// CHECK:STDERR:        ·                                                           ┃        `Buf(-1)`
-// CHECK:STDERR:        ·                                                           ┃        [ResolvingSpecificHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │ ╭── imported from: fail_other_library_negative_size.carbon [InImport]
-// CHECK:STDERR:        ├─┤ buf_lib.carbon
-// CHECK:STDERR:        │   var data: array(i8, N);
-// CHECK:STDERR:        ·             ┬───────────
-// CHECK:STDERR:        ·             ╰──┤ `array(i8, (N).Convert())` evaluates to incomplete type
-// CHECK:STDERR:        ·                │ `array(i8, -1)`
-// CHECK:STDERR:        ·                │ [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │ ╭── imported from: fail_other_library_negative_size.carbon [InImport]
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon
-// CHECK:STDERR:        │ class Array(T: type, N: IntLiteral) {
-// CHECK:STDERR:        ·                      ──────┬──────
-// CHECK:STDERR:        ·                            ╰──┤ array bound of -1 is negative
-// CHECK:STDERR:        ·                               │ [ArrayBoundNegative]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_other_library_negative_size.carbon:[[@LINE+13]]:33
 // CHECK:STDERR: ->     │ inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
 // CHECK:STDERR:        ·                                 ┳
@@ -465,12 +473,11 @@ inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
-// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %ptr.e8f: type = ptr_type %T.67d [symbolic]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.type.021: type = fn_type @ptr.as.ImplicitAs.impl.Convert, @ptr.as.ImplicitAs.impl(%T.67d) [symbolic]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.e61: %ptr.as.ImplicitAs.impl.Convert.type.021 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.type.cda: type = fn_type @ptr.as.ImplicitAs.impl.Convert, @ptr.as.ImplicitAs.impl(%T.67d) [symbolic]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.db9: %ptr.as.ImplicitAs.impl.Convert.type.cda = struct_value () [symbolic]
 // CHECK:STDOUT:   %int_2.2e0: %i32 = int_value 2 [concrete]
 // CHECK:STDOUT:   %Buf.971: type = class_type @Buf, @Buf(%int_2.2e0) [concrete]
 // CHECK:STDOUT:   %SumInCpp.cpp_overload_set.type: type = cpp_overload_set_type @SumInCpp.cpp_overload_set [concrete]
@@ -481,61 +488,55 @@ inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
 // CHECK:STDOUT:   %OptionalStorage.type: type = facet_type <@OptionalStorage> [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.220e40.1: %OptionalStorage.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.1e3: %OptionalStorage.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.61e: <witness> = lookup_impl_witness %ptr.e8f, @SubobjectDestroy [symbolic]
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.18b: <witness> = lookup_impl_witness %ptr.e8f, @DestroyImpl [symbolic]
-// CHECK:STDOUT:   %Destroy.facet.5f3: %Destroy.type = facet_value %ptr.e8f, (%SubobjectDestroy.lookup_impl_witness.61e, %DestroyImpl.lookup_impl_witness.18b) [symbolic]
-// CHECK:STDOUT:   %MaybeUnformed.dac: type = class_type @MaybeUnformed, @MaybeUnformed(%Destroy.facet.5f3) [symbolic]
-// CHECK:STDOUT:   %ptr.as.OptionalStorage.impl.Some.type.b0c: type = fn_type @ptr.as.OptionalStorage.impl.Some, @ptr.as.OptionalStorage.impl(%T.67d) [symbolic]
-// CHECK:STDOUT:   %ptr.as.OptionalStorage.impl.Some.bf1: %ptr.as.OptionalStorage.impl.Some.type.b0c = struct_value () [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.b24: <witness> = lookup_impl_witness %MaybeUnformed.dac, @SubobjectDestroy [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.9d7: <witness> = lookup_impl_witness %MaybeUnformed.dac, @DestroyImpl [symbolic]
-// CHECK:STDOUT:   %Destroy.facet.3db: %Destroy.type = facet_value %MaybeUnformed.dac, (%SubobjectDestroy.lookup_impl_witness.b24, %DestroyImpl.lookup_impl_witness.9d7) [symbolic]
-// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
+// CHECK:STDOUT:   %Destroy.facet.f86: %Destroy.type = facet_value %ptr.e8f, (%SubobjectDestroy.lookup_impl_witness.61e, %DestroyImpl.lookup_impl_witness.18b) [symbolic]
+// CHECK:STDOUT:   %MaybeUnformed.3ba: type = class_type @MaybeUnformed, @MaybeUnformed(%Destroy.facet.f86) [symbolic]
+// CHECK:STDOUT:   %ptr.as.OptionalStorage.impl.Some.type.e8f: type = fn_type @ptr.as.OptionalStorage.impl.Some, @ptr.as.OptionalStorage.impl(%T.67d) [symbolic]
+// CHECK:STDOUT:   %ptr.as.OptionalStorage.impl.Some.fe1: %ptr.as.OptionalStorage.impl.Some.type.e8f = struct_value () [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.4d5: <witness> = lookup_impl_witness %MaybeUnformed.3ba, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.43d: <witness> = lookup_impl_witness %MaybeUnformed.3ba, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %Destroy.facet.06d: %Destroy.type = facet_value %MaybeUnformed.3ba, (%SubobjectDestroy.lookup_impl_witness.4d5, %DestroyImpl.lookup_impl_witness.43d) [symbolic]
+// CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.1: type = fn_type @SubobjectDestroy.WithSelf.Op.2 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.1: %SubobjectDestroy.WithSelf.Op.type.6870fd.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.1), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.9cb: %SubobjectDestroy.type = facet_value %ptr.c1b, (%custom_witness.b80ef6.1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.b1d: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a5e, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.9cb) [concrete]
-// CHECK:STDOUT:   %OptionalStorage.impl_witness.b9c: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.110, @ptr.as.OptionalStorage.impl(%const.848) [concrete]
-// CHECK:STDOUT:   %OptionalStorage.facet.c74: %OptionalStorage.type = facet_value %ptr.c1b, (%OptionalStorage.impl_witness.b9c) [concrete]
-// CHECK:STDOUT:   %Optional.ae6: type = class_type @Optional, @Optional(%OptionalStorage.facet.c74) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.d29: %SubobjectDestroy.type = facet_value %ptr.c1b, (%custom_witness.b80ef6.1) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.39d: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.d29) [concrete]
+// CHECK:STDOUT:   %OptionalStorage.impl_witness.157: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.e91, @ptr.as.OptionalStorage.impl(%const.848) [concrete]
+// CHECK:STDOUT:   %OptionalStorage.facet.a6e: %OptionalStorage.type = facet_value %ptr.c1b, (%OptionalStorage.impl_witness.157) [concrete]
+// CHECK:STDOUT:   %Optional.fed: type = class_type @Optional, @Optional(%OptionalStorage.facet.a6e) [concrete]
 // CHECK:STDOUT:   %SumInCpp__carbon_thunk.type: type = fn_type @SumInCpp__carbon_thunk [concrete]
 // CHECK:STDOUT:   %SumInCpp__carbon_thunk: %SumInCpp__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %ImplicitAs.type.da8: type = facet_type <@ImplicitAs, @ImplicitAs(%Optional.ae6)> [concrete]
-// CHECK:STDOUT:   %OptionalAs.type.5bd: type = facet_type <@OptionalAs, @OptionalAs(%T.220e40.1)> [symbolic]
-// CHECK:STDOUT:   %U.c66: %OptionalAs.type.5bd = symbolic_binding U, 1 [symbolic]
-// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.type.c47: type = fn_type @U.as_type.as.ImplicitAs.impl.Convert.2, @U.as_type.as.ImplicitAs.impl.0c0(%T.220e40.1, %U.c66) [symbolic]
-// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.f83: %U.as_type.as.ImplicitAs.impl.Convert.type.c47 = struct_value () [symbolic]
-// CHECK:STDOUT:   %OptionalAs.type.7e0: type = facet_type <@OptionalAs, @OptionalAs(%OptionalStorage.facet.c74)> [concrete]
-// CHECK:STDOUT:   %facet_type.c2f: type = facet_type <@OptionalStorage & @Destroy> [concrete]
-// CHECK:STDOUT:   %T.220e40.2: %facet_type.c2f = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.9fdaf3.2: type = facet_access_type %T.220e40.2 [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.type.66a: type = facet_type <@ImplicitAs, @ImplicitAs(%T.as_type.9fdaf3.2)> [symbolic]
-// CHECK:STDOUT:   %U.5c2: %ImplicitAs.type.66a = symbolic_binding U, 1 [symbolic]
-// CHECK:STDOUT:   %U.as_type.as.OptionalAs.impl.Convert.type.e6c: type = fn_type @U.as_type.as.OptionalAs.impl.Convert, @U.as_type.as.OptionalAs.impl(%T.220e40.2, %U.5c2) [symbolic]
-// CHECK:STDOUT:   %U.as_type.as.OptionalAs.impl.Convert.680: %U.as_type.as.OptionalAs.impl.Convert.type.e6c = struct_value () [symbolic]
-// CHECK:STDOUT:   %facet_value: %facet_type.c2f = facet_value %ptr.c1b, (%OptionalStorage.impl_witness.b9c, %custom_witness.b80ef6.1, %DestroyImpl.impl_witness.b1d) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.type.5d2: type = facet_type <@ImplicitAs, @ImplicitAs(%ptr.c1b)> [concrete]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.cc4: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.ef4, @ptr.as.ImplicitAs.impl(%Buf.971) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet.fc5: %ImplicitAs.type.5d2 = facet_value %ptr.12e, (%ImplicitAs.impl_witness.cc4) [concrete]
-// CHECK:STDOUT:   %OptionalAs.impl_witness.e25: <witness> = impl_witness imports.%OptionalAs.impl_witness_table.7fd, @U.as_type.as.OptionalAs.impl(%facet_value, %ImplicitAs.facet.fc5) [concrete]
-// CHECK:STDOUT:   %OptionalAs.facet: %OptionalAs.type.7e0 = facet_value %ptr.12e, (%OptionalAs.impl_witness.e25) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.5ec: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.653, @U.as_type.as.ImplicitAs.impl.0c0(%OptionalStorage.facet.c74, %OptionalAs.facet) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet.928: %ImplicitAs.type.da8 = facet_value %ptr.12e, (%ImplicitAs.impl_witness.5ec) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.2df: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%Optional.ae6, %ImplicitAs.facet.928) [concrete]
-// CHECK:STDOUT:   %.2c3: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.2df, %ImplicitAs.facet.928 [concrete]
-// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.type.33c: type = fn_type @U.as_type.as.ImplicitAs.impl.Convert.2, @U.as_type.as.ImplicitAs.impl.0c0(%OptionalStorage.facet.c74, %OptionalAs.facet) [concrete]
-// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.14e: %U.as_type.as.ImplicitAs.impl.Convert.type.33c = struct_value () [concrete]
-// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %U.as_type.as.ImplicitAs.impl.Convert.14e, @U.as_type.as.ImplicitAs.impl.Convert.2(%OptionalStorage.facet.c74, %OptionalAs.facet) [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.7: type = fn_type @SubobjectDestroy.WithSelf.Op.loc16 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.7: %SubobjectDestroy.WithSelf.Op.type.6870fd.7 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.7: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.7), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.4b5: %SubobjectDestroy.type = facet_value %Optional.ae6, (%custom_witness.b80ef6.7) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.f9e: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a5e, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.4b5) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.4b1: %Destroy.type = facet_value %Optional.ae6, (%custom_witness.b80ef6.7, %DestroyImpl.impl_witness.f9e) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.d52: type = facet_type <@ImplicitAs, @ImplicitAs(%Optional.fed)> [concrete]
+// CHECK:STDOUT:   %OptionalAs.type.6e3: type = facet_type <@OptionalAs, @OptionalAs(%T.1e3)> [symbolic]
+// CHECK:STDOUT:   %U.3ba: %OptionalAs.type.6e3 = symbolic_binding U, 1 [symbolic]
+// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.type.f8f: type = fn_type @U.as_type.as.ImplicitAs.impl.Convert.2, @U.as_type.as.ImplicitAs.impl.4be(%T.1e3, %U.3ba) [symbolic]
+// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.31a: %U.as_type.as.ImplicitAs.impl.Convert.type.f8f = struct_value () [symbolic]
+// CHECK:STDOUT:   %OptionalAs.type.67f: type = facet_type <@OptionalAs, @OptionalAs(%OptionalStorage.facet.a6e)> [concrete]
+// CHECK:STDOUT:   %facet_type.83d: type = facet_type <@OptionalStorage & @Destroy> [concrete]
+// CHECK:STDOUT:   %T.f9f: %facet_type.83d = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.396: type = facet_access_type %T.f9f [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.type.8fd: type = facet_type <@ImplicitAs, @ImplicitAs(%T.as_type.396)> [symbolic]
+// CHECK:STDOUT:   %U.41d: %ImplicitAs.type.8fd = symbolic_binding U, 1 [symbolic]
+// CHECK:STDOUT:   %U.as_type.as.OptionalAs.impl.Convert.type.fa7: type = fn_type @U.as_type.as.OptionalAs.impl.Convert, @U.as_type.as.OptionalAs.impl(%T.f9f, %U.41d) [symbolic]
+// CHECK:STDOUT:   %U.as_type.as.OptionalAs.impl.Convert.721: %U.as_type.as.OptionalAs.impl.Convert.type.fa7 = struct_value () [symbolic]
+// CHECK:STDOUT:   %facet_value: %facet_type.83d = facet_value %ptr.c1b, (%OptionalStorage.impl_witness.157, %custom_witness.b80ef6.1, %DestroyImpl.impl_witness.39d) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.bc0: type = facet_type <@ImplicitAs, @ImplicitAs(%ptr.c1b)> [concrete]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.965: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.ad7, @ptr.as.ImplicitAs.impl(%Buf.971) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet.85c: %ImplicitAs.type.bc0 = facet_value %ptr.12e, (%ImplicitAs.impl_witness.965) [concrete]
+// CHECK:STDOUT:   %OptionalAs.impl_witness.d4e: <witness> = impl_witness imports.%OptionalAs.impl_witness_table.067, @U.as_type.as.OptionalAs.impl(%facet_value, %ImplicitAs.facet.85c) [concrete]
+// CHECK:STDOUT:   %OptionalAs.facet: %OptionalAs.type.67f = facet_value %ptr.12e, (%OptionalAs.impl_witness.d4e) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.d12: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.cdc, @U.as_type.as.ImplicitAs.impl.4be(%OptionalStorage.facet.a6e, %OptionalAs.facet) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet.c9b: %ImplicitAs.type.d52 = facet_value %ptr.12e, (%ImplicitAs.impl_witness.d12) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.965: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%Optional.fed, %ImplicitAs.facet.c9b) [concrete]
+// CHECK:STDOUT:   %.0f1: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.965, %ImplicitAs.facet.c9b [concrete]
+// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.type.56b: type = fn_type @U.as_type.as.ImplicitAs.impl.Convert.2, @U.as_type.as.ImplicitAs.impl.4be(%OptionalStorage.facet.a6e, %OptionalAs.facet) [concrete]
+// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.5c3: %U.as_type.as.ImplicitAs.impl.Convert.type.56b = struct_value () [concrete]
+// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %U.as_type.as.ImplicitAs.impl.Convert.5c3, @U.as_type.as.ImplicitAs.impl.Convert.2(%OptionalStorage.facet.a6e, %OptionalAs.facet) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -543,33 +544,33 @@ inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
 // CHECK:STDOUT:     .SumInCpp = %SumInCpp.cpp_overload_set.value
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.53a: @ptr.as.ImplicitAs.impl.%ptr.as.ImplicitAs.impl.Convert.type (%ptr.as.ImplicitAs.impl.Convert.type.021) = import_ref Core//prelude/types/int, inst{{[0-9A-F]+}} [indirect], loaded [symbolic = @ptr.as.ImplicitAs.impl.%ptr.as.ImplicitAs.impl.Convert (constants.%ptr.as.ImplicitAs.impl.Convert.e61)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.ef4 = impl_witness_table (%Core.import_ref.53a), @ptr.as.ImplicitAs.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.0ac: @ptr.as.ImplicitAs.impl.%ptr.as.ImplicitAs.impl.Convert.type (%ptr.as.ImplicitAs.impl.Convert.type.cda) = import_ref Core//prelude/types/int, inst{{[0-9A-F]+}} [indirect], loaded [symbolic = @ptr.as.ImplicitAs.impl.%ptr.as.ImplicitAs.impl.Convert (constants.%ptr.as.ImplicitAs.impl.Convert.db9)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.ad7 = impl_witness_table (%Core.import_ref.0ac), @ptr.as.ImplicitAs.impl [concrete]
 // CHECK:STDOUT:   %SumInCpp.cpp_overload_set.value: %SumInCpp.cpp_overload_set.type = cpp_overload_set_value @SumInCpp.cpp_overload_set [concrete = constants.%SumInCpp.cpp_overload_set.value]
-// CHECK:STDOUT:   %Core.import_ref.11c: %Destroy.type = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.OptionalStorage.impl.%Destroy.facet.2 (constants.%Destroy.facet.3db)]
-// CHECK:STDOUT:   %Core.import_ref.814 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.470: @ptr.as.OptionalStorage.impl.%ptr.as.OptionalStorage.impl.Some.type (%ptr.as.OptionalStorage.impl.Some.type.b0c) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.OptionalStorage.impl.%ptr.as.OptionalStorage.impl.Some (constants.%ptr.as.OptionalStorage.impl.Some.bf1)]
-// CHECK:STDOUT:   %Core.import_ref.322 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.0e8 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.713 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %OptionalStorage.impl_witness_table.110 = impl_witness_table (%Core.import_ref.11c, %Core.import_ref.814, %Core.import_ref.470, %Core.import_ref.322, %Core.import_ref.0e8, %Core.import_ref.713), @ptr.as.OptionalStorage.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.74d0: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a5e = impl_witness_table (%Core.import_ref.74d0), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.25a: %Destroy.type = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.OptionalStorage.impl.%Destroy.facet.2 (constants.%Destroy.facet.06d)]
+// CHECK:STDOUT:   %Core.import_ref.f36 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.ecb4: @ptr.as.OptionalStorage.impl.%ptr.as.OptionalStorage.impl.Some.type (%ptr.as.OptionalStorage.impl.Some.type.e8f) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.OptionalStorage.impl.%ptr.as.OptionalStorage.impl.Some (constants.%ptr.as.OptionalStorage.impl.Some.fe1)]
+// CHECK:STDOUT:   %Core.import_ref.f11 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.fbe = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.76a = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %OptionalStorage.impl_witness_table.e91 = impl_witness_table (%Core.import_ref.25a, %Core.import_ref.f36, %Core.import_ref.ecb4, %Core.import_ref.f11, %Core.import_ref.fbe, %Core.import_ref.76a), @ptr.as.OptionalStorage.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %SumInCpp__carbon_thunk.decl: %SumInCpp__carbon_thunk.type = fn_decl @SumInCpp__carbon_thunk [concrete = constants.%SumInCpp__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:     %.loc16_25.1: type = splice_block %Optional [concrete = constants.%Optional.ae6] {
-// CHECK:STDOUT:       %OptionalStorage.facet: %OptionalStorage.type = facet_value constants.%ptr.c1b, (constants.%OptionalStorage.impl_witness.b9c) [concrete = constants.%OptionalStorage.facet.c74]
-// CHECK:STDOUT:       %.loc16_25.2: %OptionalStorage.type = converted constants.%ptr.c1b, %OptionalStorage.facet [concrete = constants.%OptionalStorage.facet.c74]
-// CHECK:STDOUT:       %Optional: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.c74) [concrete = constants.%Optional.ae6]
+// CHECK:STDOUT:     %.loc16_25.1: type = splice_block %Optional [concrete = constants.%Optional.fed] {
+// CHECK:STDOUT:       %OptionalStorage.facet: %OptionalStorage.type = facet_value constants.%ptr.c1b, (constants.%OptionalStorage.impl_witness.157) [concrete = constants.%OptionalStorage.facet.a6e]
+// CHECK:STDOUT:       %.loc16_25.2: %OptionalStorage.type = converted constants.%ptr.c1b, %OptionalStorage.facet [concrete = constants.%OptionalStorage.facet.a6e]
+// CHECK:STDOUT:       %Optional: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.a6e) [concrete = constants.%Optional.fed]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.098: @U.as_type.as.ImplicitAs.impl.0c0.%U.as_type.as.ImplicitAs.impl.Convert.type (%U.as_type.as.ImplicitAs.impl.Convert.type.c47) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @U.as_type.as.ImplicitAs.impl.0c0.%U.as_type.as.ImplicitAs.impl.Convert (constants.%U.as_type.as.ImplicitAs.impl.Convert.f83)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.653 = impl_witness_table (%Core.import_ref.098), @U.as_type.as.ImplicitAs.impl.0c0 [concrete]
-// CHECK:STDOUT:   %Core.import_ref.a73: @U.as_type.as.OptionalAs.impl.%U.as_type.as.OptionalAs.impl.Convert.type (%U.as_type.as.OptionalAs.impl.Convert.type.e6c) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @U.as_type.as.OptionalAs.impl.%U.as_type.as.OptionalAs.impl.Convert (constants.%U.as_type.as.OptionalAs.impl.Convert.680)]
-// CHECK:STDOUT:   %OptionalAs.impl_witness_table.7fd = impl_witness_table (%Core.import_ref.a73), @U.as_type.as.OptionalAs.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.563: @U.as_type.as.ImplicitAs.impl.4be.%U.as_type.as.ImplicitAs.impl.Convert.type (%U.as_type.as.ImplicitAs.impl.Convert.type.f8f) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @U.as_type.as.ImplicitAs.impl.4be.%U.as_type.as.ImplicitAs.impl.Convert (constants.%U.as_type.as.ImplicitAs.impl.Convert.31a)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.cdc = impl_witness_table (%Core.import_ref.563), @U.as_type.as.ImplicitAs.impl.4be [concrete]
+// CHECK:STDOUT:   %Core.import_ref.8017: @U.as_type.as.OptionalAs.impl.%U.as_type.as.OptionalAs.impl.Convert.type (%U.as_type.as.OptionalAs.impl.Convert.type.fa7) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @U.as_type.as.OptionalAs.impl.%U.as_type.as.OptionalAs.impl.Convert (constants.%U.as_type.as.OptionalAs.impl.Convert.721)]
+// CHECK:STDOUT:   %OptionalAs.impl_witness_table.067 = impl_witness_table (%Core.import_ref.8017), @U.as_type.as.OptionalAs.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
@@ -579,25 +580,18 @@ inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
 // CHECK:STDOUT:   %SumInCpp.ref: %SumInCpp.cpp_overload_set.type = name_ref SumInCpp, imports.%SumInCpp.cpp_overload_set.value [concrete = constants.%SumInCpp.cpp_overload_set.value]
 // CHECK:STDOUT:   %b.ref: ref %Buf.971 = name_ref b, %b
 // CHECK:STDOUT:   %addr: %ptr.12e = addr_of %b.ref
-// CHECK:STDOUT:   %impl.elem0.loc16: %.2c3 = impl_witness_access constants.%ImplicitAs.impl_witness.5ec, element0 [concrete = constants.%U.as_type.as.ImplicitAs.impl.Convert.14e]
+// CHECK:STDOUT:   %impl.elem0.loc16: %.0f1 = impl_witness_access constants.%ImplicitAs.impl_witness.d12, element0 [concrete = constants.%U.as_type.as.ImplicitAs.impl.Convert.5c3]
 // CHECK:STDOUT:   %bound_method.loc16_23.1: <bound method> = bound_method %addr, %impl.elem0.loc16
-// CHECK:STDOUT:   %specific_fn.loc16: <specific function> = specific_function %impl.elem0.loc16, @U.as_type.as.ImplicitAs.impl.Convert.2(constants.%OptionalStorage.facet.c74, constants.%OptionalAs.facet) [concrete = constants.%U.as_type.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %specific_fn.loc16: <specific function> = specific_function %impl.elem0.loc16, @U.as_type.as.ImplicitAs.impl.Convert.2(constants.%OptionalStorage.facet.a6e, constants.%OptionalAs.facet) [concrete = constants.%U.as_type.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc16_23.2: <bound method> = bound_method %addr, %specific_fn.loc16
-// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.call: init %Optional.ae6 = call %bound_method.loc16_23.2(%addr)
-// CHECK:STDOUT:   %.loc16_23.1: init %Optional.ae6 = converted %addr, %U.as_type.as.ImplicitAs.impl.Convert.call
-// CHECK:STDOUT:   %.loc16_23.2: ref %Optional.ae6 = temporary_storage
-// CHECK:STDOUT:   %.loc16_23.3: ref %Optional.ae6 = temporary %.loc16_23.2, %.loc16_23.1
-// CHECK:STDOUT:   %.loc16_23.4: %Optional.ae6 = acquire_value %.loc16_23.3
+// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.call: init %Optional.fed = call %bound_method.loc16_23.2(%addr)
+// CHECK:STDOUT:   %.loc16_23.1: init %Optional.fed = converted %addr, %U.as_type.as.ImplicitAs.impl.Convert.call
+// CHECK:STDOUT:   %.loc16_23.2: ref %Optional.fed = temporary_storage
+// CHECK:STDOUT:   %.loc16_23.3: ref %Optional.fed = temporary %.loc16_23.2, %.loc16_23.1
+// CHECK:STDOUT:   %.loc16_23.4: %Optional.fed = acquire_value %.loc16_23.3
 // CHECK:STDOUT:   %SumInCpp__carbon_thunk.call: init %i32 = call imports.%SumInCpp__carbon_thunk.decl(%.loc16_23.4)
-// CHECK:STDOUT:   %Destroy.facet.loc16_23.1: %Destroy.type = facet_value constants.%Optional.ae6, (constants.%custom_witness.b80ef6.7, constants.%DestroyImpl.impl_witness.f9e) [concrete = constants.%Destroy.facet.4b1]
-// CHECK:STDOUT:   %.loc16_23.5: %Destroy.type = converted constants.%Optional.ae6, %Destroy.facet.loc16_23.1 [concrete = constants.%Destroy.facet.4b1]
-// CHECK:STDOUT:   %Destroy.facet.loc16_23.2: %Destroy.type = facet_value constants.%Optional.ae6, (constants.%custom_witness.b80ef6.7, constants.%DestroyImpl.impl_witness.f9e) [concrete = constants.%Destroy.facet.4b1]
-// CHECK:STDOUT:   %.loc16_23.6: %Destroy.type = converted constants.%Optional.ae6, %Destroy.facet.loc16_23.2 [concrete = constants.%Destroy.facet.4b1]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc16: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc16_23.3)
-// CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   return %SumInCpp__carbon_thunk.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16(%self.param: ref %Optional.ae6) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16(%self.param: ref %Optional.fed) = "no_op";
 // CHECK:STDOUT:

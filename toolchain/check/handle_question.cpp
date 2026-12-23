@@ -349,9 +349,10 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
 
   // Step 2: evaluate the operand exactly once, as a value or reference.
   // Symbolic operand types are NOT gated: a symbolic CHOICE carrier specific is
-  // destroyable through `CanDestroyClass`'s choice clause (custom_witness.cpp),
-  // so the carrier temporary's standard cleanup discharge — the same one a
-  // `var` or a match scrutinee temporary of this type gets — resolves. An
+  // destroyable through `GetClassDestroyFormat`'s choice clause
+  // (custom_witness.cpp), so the carrier temporary's standard cleanup discharge
+  // — the same one a `var` or a match scrutinee temporary of this type gets —
+  // resolves. An
   // operand that is itself a temporary of a bare symbolic-binding type
   // diagnoses the ordinary missing-`Core.Destroy` error, exactly like any other
   // symbolic non-choice temporary — no `?` carve-out in either direction
@@ -365,16 +366,18 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
   // `Core.ControlFlow(C, B)` specific with the impl's associated constants
   // substituted; the desugar reads `C` and `B` off that type below, never
   // off the witness directly.
-  auto branch_call_id =
-      BuildUnaryOperator(context, node_id,
-                         {.interface_name = CoreIdentifier::Try,
-                          .op_name = CoreIdentifier::Branch},
-                         operand_id, /*diagnose=*/true, [&](auto& builder) {
-                           CARBON_DIAGNOSTIC_CONTEXT(
-                               QuestionOperandNotTry,
-                               "operand of `?` does not implement `Core.Try`");
-                           builder.Attach(node_id, QuestionOperandNotTry);
-                         });
+  auto branch_call_id = BuildUnaryOperator(
+      context, node_id,
+      {.interface_name = CoreIdentifier::Try,
+       .op_name = CoreIdentifier::Branch},
+      operand_id, /*diagnose=*/true, [&] {
+        CARBON_DIAGNOSTIC(QuestionOperandNotTry, Error,
+                          "operand of `?` has type {0}, which does not "
+                          "implement `Core.Try`",
+                          TypeOfInstId);
+        return context.emitter().Build(node_id, QuestionOperandNotTry,
+                                       operand_id);
+      });
   if (branch_call_id == SemIR::ErrorInst::InstId) {
     context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
     return true;
@@ -431,18 +434,17 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
     auto from_break_decl_id = PerformMemberAccess(
         context, implicit_loc_id, preflight.try_interface_id,
         context.core_identifiers().AddNameId(CoreIdentifier::FromBreak));
-    // For a catching C++ call, the `Cpp.Exception` break payload's conversion
-    // to the return type's break type gets this context line when it fails.
-    Diagnostics::ContextScope catching_context(
+    // For a catching C++ call, a failed conversion of the `Cpp.Exception` break
+    // payload to the return type's break type gets a label naming the callee.
+    Diagnostics::ContextScope diagnostic_context(
         &context.emitter(), [&](auto& builder) {
           if (!catching_callee_id.has_value()) {
             return;
           }
-          CARBON_DIAGNOSTIC_CONTEXT(
+          CARBON_DIAGNOSTIC_LABEL(
               QuestionCppCatchingImportNote,
-              "operand of `?` is a call to potentially-throwing "
-              "C++ function `{0}`; a thrown exception propagates "
-              "as `Cpp.Exception`",
+              "in propagation of an exception thrown by C++ function `{0}` as "
+              "`Cpp.Exception` here",
               SemIR::NameId);
           builder.Attach(node_id, QuestionCppCatchingImportNote,
                          context.functions().Get(catching_callee_id).name_id);

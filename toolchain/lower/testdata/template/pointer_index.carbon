@@ -116,11 +116,11 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CBump.Main.c5b2f1608a26f4c6(ptr %x) #0 !dbg !40 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.1cf5d0.2.n = getelementptr inbounds nuw { i32 }, ptr %x, i32 0, i32 0, !dbg !45
+// CHECK:STDOUT:   %.1cf5d0.2.n = getelementptr inbounds nuw i8, ptr %x, i64 0, !dbg !45
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call = load i32, ptr %.1cf5d0.2.n, align 4, !dbg !50
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call1 = add i32 %Int.as.AddAssignWith.impl.Op.call, 1, !dbg !50
 // CHECK:STDOUT:   store i32 %Int.as.AddAssignWith.impl.Op.call1, ptr %.1cf5d0.2.n, align 4, !dbg !50
-// CHECK:STDOUT:   %.1cf5d0.1.n = getelementptr inbounds nuw { i32 }, ptr %x, i32 0, i32 0, !dbg !51
+// CHECK:STDOUT:   %.1cf5d0.1.n = getelementptr inbounds nuw i8, ptr %x, i64 0, !dbg !51
 // CHECK:STDOUT:   %.5ae = load i32, ptr %.1cf5d0.1.n, align 4, !dbg !51
 // CHECK:STDOUT:   ret i32 %.5ae, !dbg !52
 // CHECK:STDOUT: }
@@ -165,7 +165,7 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CSecond.Main.21463f880400c67f(ptr %p) #0 !dbg !65 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw { i32, i32 }, ptr %p, i32 0, i32 1, !dbg !70
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %p, i64 4, !dbg !70
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem.load = load i32, ptr %tuple.elem1.tuple.elem, align 4, !dbg !70
 // CHECK:STDOUT:   ret i32 %tuple.elem1.tuple.elem.load, !dbg !71
 // CHECK:STDOUT: }
@@ -208,9 +208,9 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CAt1.Main.706e3454b5f1c0c7(ptr %a) #0 !dbg !84 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.b155.array.index = getelementptr inbounds [3 x i32], ptr %a, i32 0, i32 1, !dbg !89
-// CHECK:STDOUT:   %.98b = load i32, ptr %.b155.array.index, align 4, !dbg !89
-// CHECK:STDOUT:   ret i32 %.98b, !dbg !90
+// CHECK:STDOUT:   %.2d8.array.index = getelementptr inbounds i8, ptr %a, i64 4, !dbg !89
+// CHECK:STDOUT:   %.f42 = load i32, ptr %.2d8.array.index, align 4, !dbg !89
+// CHECK:STDOUT:   ret i32 %.f42, !dbg !90
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

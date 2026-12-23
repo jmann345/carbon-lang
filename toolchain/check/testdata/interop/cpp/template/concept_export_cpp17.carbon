@@ -44,7 +44,7 @@ inline Cpp '''
 // CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_interface_before_cpp20.carbon:[[@LINE+16]]:41
 // CHECK:STDERR: ->     │ static_assert(Carbon::HasGet<Carbon::Val>);
-// CHECK:STDERR:        ·                              ──────────╴╻
+// CHECK:STDERR:        ·                              ━━━━━━━━━━╸╻
 // CHECK:STDERR:        ·                                         ┗━━┫ error: expected '(' for
 // CHECK:STDERR:        ·                                            ┃        function-style cast or type
 // CHECK:STDERR:        ·                                            ┃        construction

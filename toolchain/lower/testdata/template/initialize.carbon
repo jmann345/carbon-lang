@@ -2668,7 +2668,7 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.76d37352f8de817e(ptr %x, ptr %p) #0 !dbg !755 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %b.var = alloca <{ ptr, i32 }>, align 8, !dbg !762
+// CHECK:STDOUT:   %b.var = alloca { ptr, i32 }, align 8, !dbg !762
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !762
 // CHECK:STDOUT:   %.4f1.p = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !764
 // CHECK:STDOUT:   store ptr %p, ptr %.4f1.p, align 8, !dbg !764

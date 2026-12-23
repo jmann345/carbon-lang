@@ -307,8 +307,8 @@ fn Call() {
 // CHECK:STDOUT: ; ModuleID = 'padded_element.carbon'
 // CHECK:STDOUT: source_filename = "padded_element.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @struct.efc.loc16_26.7 = internal constant <{ i64, i1 }> <{ i64 1, i1 true }>
-// CHECK:STDOUT: @struct.3a2.loc16_26.7 = internal constant <{ i64, i1 }> <{ i64 2, i1 false }>
+// CHECK:STDOUT: @struct.efc.loc16_26.7 = internal constant <{ i64, i1, [7 x i8] }> <{ i64 1, i1 true, [7 x i8] zeroinitializer }>
+// CHECK:STDOUT: @struct.3a2.loc16_26.7 = internal constant <{ i64, i1, [7 x i8] }> <{ i64 2, i1 false, [7 x i8] zeroinitializer }>
 // CHECK:STDOUT: @.131.loc16_26.7 = internal constant [2 x ptr] [ptr @struct.efc.loc16_26.7, ptr @struct.3a2.loc16_26.7]
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CConsume.Main(i64)
@@ -423,7 +423,7 @@ fn Call() {
 // CHECK:STDOUT: source_filename = "aggregate_constants.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.0c8.loc26_27.6 = internal constant { i64, i64 } { i64 1, i64 2 }
-// CHECK:STDOUT: @struct.loc26_27.6 = internal constant <{ i64, i1 }> <{ i64 3, i1 true }>
+// CHECK:STDOUT: @struct.loc26_27.6 = internal constant <{ i64, i1, [7 x i8] }> <{ i64 3, i1 true, [7 x i8] zeroinitializer }>
 // CHECK:STDOUT: @.e66.loc26_27.6 = internal constant { ptr, ptr } { ptr @tuple.0c8.loc26_27.6, ptr @struct.loc26_27.6 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CConsume.Main(i64)

@@ -229,8 +229,8 @@ class FunctionContext {
   }
 
   // Returns the type of an element in an array of the given type, whose size is
-  // the array stride. See `BuildArrayElementType`. This adds the type to the
-  // fingerprint.
+  // the distance between two elements. See `BuildArrayElementType`. This adds
+  // the type to the fingerprint.
   auto GetArrayElementType(TypeInFile type) -> llvm::Type* {
     auto* llvm_type =
         BuildArrayElementType(GetFileContext(type.file), type.type_id);

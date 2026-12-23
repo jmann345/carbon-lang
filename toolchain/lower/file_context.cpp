@@ -419,12 +419,14 @@ auto FileContext::GetElementwiseConstantValueRepr(SemIR::InstId const_inst_id,
       }
       elements.push_back(element);
     }
-    llvm::Constant* value =
-        isa<llvm::StructType>(aggregate.llvm_type)
-            ? llvm::ConstantStruct::get(
-                  cast<llvm::StructType>(aggregate.llvm_type), elements)
-            : llvm::ConstantArray::get(
-                  cast<llvm::ArrayType>(aggregate.llvm_type), elements);
+    llvm::Constant* value;
+    if (auto* struct_type = dyn_cast<llvm::StructType>(aggregate.llvm_type)) {
+      AddTailPaddingConstant(struct_type, elements);
+      value = llvm::ConstantStruct::get(struct_type, elements);
+    } else {
+      value = llvm::ConstantArray::get(
+          cast<llvm::ArrayType>(aggregate.llvm_type), elements);
+    }
     llvm::Value* result =
         aggregate.value_rep.kind == SemIR::ValueRepr::Pointer
             ? GetOrCreateConstantGlobal(inst_id, aggregate.value_rep, value,

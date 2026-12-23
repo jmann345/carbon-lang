@@ -29,7 +29,7 @@ class Padded {
   var b: i32;
 }
 
-// Each element has the stride of an array, 16, and not the size of the class.
+// Each element takes 16 bytes, the size of the class with its tail padding.
 fn P(n: i64) -> Core.MaybeUnformed(Padded*) {
   return Alloc(Padded, n);
 }

@@ -788,3 +788,31 @@ deliberations are archived in git history at commit `cb7821735`.
     provisional. Its code puts the objects on the stack of `__global_init` and
     copies the object of a `let` byte by byte.
 -   Prune when upstream specifies either: adopt it.
+
+### F-050: The size of a type is a multiple of its alignment (2026-12-23)
+
+-   Shipping default: the object size of every type is a multiple of its
+    alignment, as `sizeof` is in C++. So the elements of an array, of a slice
+    and of a buffer and a C++ pointer step are the same distance apart
+    (`ObjectLayout::size` in `toolchain/sem_ir/type_info.h`, PR 229). `i24` has
+    4 bytes and `i96` has 16. A class, struct or tuple includes its tail
+    padding, and a next field or the fields of a derived class start after it.
+    Struct and tuple types follow the rule because a class can adapt them, and
+    an adapter has the layout of the type that it adapts.
+-   Upstream leaves the padding out. A class with an `i64` and an `i32` has 12
+    bytes, 16 apart in an array, and a next field can start at 12. C++ sees
+    `sizeof` 12 and steps by 12 over the same array. Two golden tests pin that:
+    `interop/cpp/class/export/layout` (`sizeof` 12 and 16, where the fork has 16
+    and 24) and `struct/layout`. An `i96` has 12 bytes, where LLVM's takes 16 on
+    the targets that we have, so a class with a field after it stops the
+    compiler. `docs/design/classes.md` ("Memory layout") says only that "we may"
+    let a derived class reuse the padding of its base.
+-   Why not pack the fields and give C++ the size 16: C++ may write `sizeof`
+    bytes to a field, for example with placement new or `memcpy`, and would
+    overwrite the next one. Clang would also need each such field marked as
+    `[[no_unique_address]]`, each such class marked as no POD, and storage of 16
+    bytes for each variable.
+-   Cost: a class with a padded field or base class can be larger, and golden
+    output differs from upstream's where a type has padding at its end.
+-   Prune when upstream makes `sizeof` of an exported class agree with the
+    distance between the elements of an array: adopt its layout.

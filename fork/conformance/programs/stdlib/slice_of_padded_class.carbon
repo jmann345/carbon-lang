@@ -13,15 +13,16 @@
 //   4
 //   5
 //   6
-//   16
-//   8
+//   1
+//   2
+//   3
 //
-// The elements of an array have padding between them if the size of their class
-// is no multiple of its alignment. A slice of the array, and a buffer, step over
-// that padding.
+// The elements of an array have padding between them if their last field does
+// not end at a multiple of the alignment. A slice of the array, and a buffer,
+// step over that padding, for classes and tuples. This program does not use C++, whose data layout would hide a difference between the layout that
+// the compiler works out and the one that the target has.
 
 import Core library "io";
-import Cpp;
 
 class Item {
   var weight: i64;
@@ -43,12 +44,6 @@ fn Last[T: Core.Copy & Core.Destroy](s: Core.Slice(T)) -> T {
   return s.Get(s.Size() - 1);
 }
 
-inline Cpp '''c++
-inline int Distance(const void* a, const void* b) {
-  return static_cast<const char*>(b) - static_cast<const char*>(a);
-}
-''';
-
 fn Run() -> i32 {
   var items: array(Item, 3) =
       ({.weight = 10, .id = 1}, {.weight = 20, .id = 2}, {.weight = 30, .id = 3});
@@ -64,7 +59,10 @@ fn Run() -> i32 {
   buffer.Set(1, {.weight = 50, .id = 5});
   buffer.Set(2, {.weight = 60, .id = 6});
   for (item: Item in buffer.AsSlice()) { Core.Print(item.id); }
-  Core.Print(Cpp.Distance(&buffer[0], &buffer[1]));
-  Core.Print(Cpp.Distance(&flags[0], &flags[1]));
+
+  var tuples: array((i64, i32), 3) = ((10, 1), (20, 2), (30, 3));
+  for (t: (i64, i32) in Core.Slice((i64, i32)).FromArray(&tuples)) {
+    Core.Print(t.1);
+  }
   return 0;
 }

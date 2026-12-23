@@ -133,11 +133,10 @@ auto ReadOnlyASTSource::layoutRecordType(
   }
   auto& [class_type_id, class_type] = *carbon_class_info;
 
-  // Set the overall size and alignment. We round up the size to an integer
-  // number of bytes in order to avoid surprising Clang too much.
+  // Set the overall size and alignment.
   auto layout =
       sem_ir_.types().GetCompleteTypeInfo(class_type_id).object_layout;
-  size = layout.size.bytes() * 8;
+  size = layout.size.bits();
   alignment = layout.alignment.bits();
 
   // Fill in `field_offsets`.

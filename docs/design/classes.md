@@ -2226,6 +2226,36 @@ also complicate how constructors work.
 
 ### Memory layout
 
+The size of each type is a multiple of its alignment, as `sizeof` is in C++. So
+the size is also the distance between two objects of the type in an array, a
+slice, a heap buffer or a C++ array. An `i24` has 4 bytes, and a class includes
+the padding after its last field, its _tail padding_:
+
+```carbon
+class Item {
+  var weight: i64;
+  var id: i32;
+}
+
+class Labeled {
+  var item: Item;
+  var label: i32;
+}
+```
+
+`Item` is aligned to 8 bytes and has 16, the last 4 of which are tail padding.
+Carbon places nothing in the tail padding of a field or of a base class, so
+`Labeled.label` is at offset 16 and `Labeled` has 24 bytes. C++ code depends on
+that for a field, because it may write all `sizeof` bytes of it. Struct and
+tuple types follow the same rule.
+
+C++ can place a member of a C++ class in the tail padding of its base class, or
+of a `[[no_unique_address]]` member, also when that is an object of a Carbon
+class. So an assignment to an object of a class does not write to its tail
+padding.
+
+These rules are fork decision [F-050](/fork/decision-log.md).
+
 Carbon will need some way for users to specify the memory layout of class types
 beyond simple ordering of fields, such as controlling the packing and alignment
 for the whole type or individual members. _(Amended 2026-09-27, UN-1 —
@@ -2233,7 +2263,7 @@ fork/unions/plan.md §8.6: unions are the one place layout is guaranteed today;
 see [unions.md#layout](unions.md#layout).)_
 
 We may allow members of a derived class like to put data members in the final
-padding of its base class prefix. Tail-padding reuse has both advantages and
+padding of its base class prefix. The toolchain does not. Tail-padding reuse has both advantages and
 disadvantages, so we may have some way for a class to explicitly mark that its
 tail padding is available for use by a derived class,
 

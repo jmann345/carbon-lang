@@ -4,6 +4,8 @@
 
 #include "toolchain/lower/constant.h"
 
+#include <type_traits>
+
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/DataLayout.h"
@@ -180,6 +182,15 @@ static auto PadToType(const llvm::DataLayout& data_layout,
       llvm::Constant::getNullValue(padded->getElementType(1)));
 }
 
+auto AddTailPaddingConstant(llvm::StructType* struct_type,
+                            llvm::SmallVectorImpl<llvm::Constant*>& elements)
+    -> void {
+  if (struct_type->getNumElements() == elements.size() + 1) {
+    elements.push_back(llvm::Constant::getNullValue(
+        struct_type->getElementType(elements.size())));
+  }
+}
+
 // Emits an aggregate constant of LLVM type `Type` whose elements are the
 // contents of `refs_id`.
 template <typename ConstantType, typename Type>
@@ -206,6 +217,9 @@ static auto EmitAggregateConstant(ConstantContext& context,
     }
   }
 
+  if constexpr (std::is_same_v<Type, llvm::StructType>) {
+    AddTailPaddingConstant(llvm_type, elements);
+  }
   return ConstantType::get(llvm_type, elements);
 }
 

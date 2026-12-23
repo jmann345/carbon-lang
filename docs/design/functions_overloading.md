@@ -1041,10 +1041,8 @@ relitigating it.
 
 ## Sub-forks
 
-Per the fork's process rule that every sub-decision with more than one
-defensible answer goes to the user
-([fork/process.md](/fork/process.md#human-in-the-loop-rule)), the following
-points were marked OPEN when this page was drafted. **Every one is CLOSED
+The following points have more than one defensible answer and were marked OPEN
+when this page was drafted. **Every one is CLOSED
 (fork amendment 2026-09-27)** by the OV decisions of fork/overload/plan.md
 under the auto-adoption rule (each is veto-able after the fact); the closing
 decision follows each entry, and the closed paragraphs in the sections above

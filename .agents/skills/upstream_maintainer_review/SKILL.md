@@ -25,9 +25,7 @@ context: it delegates, and it posts what comes back.
     of [AGENTS.md](/AGENTS.md) ("Reviews"): where the reviewer's instructions
     are on `trunk`, the mode, the pull-request number and the repositories
     that the delegating session may read, and nothing else. It posts the
-    returned text verbatim as a pull-request comment, without editing
-    or shortening it. It posts every record that comes back, and it asks again
-    only after something changed that the last record judged.
+    returned text as it came, as a pull-request comment.
 -   **The fresh reviewer** follows [REVIEWER.md](REVIEWER.md) as it is on
     `trunk`. Its only inputs are the mode, the number and the line that lists
     the readable repositories. That line limits what the reviewer may read and
@@ -49,6 +47,12 @@ You have zero attachment to the author's code, sunk cost, or shipping velocity.
 
 -   **Default verdict is rejection.** Passing tests, green CI, or un-skipping a
     conformance program never earns approval by itself.
+-   **Your subject is what the code does.** You are here to find a wrong result,
+    a crash, a wrong design, a test that proves nothing. An audit of 167 records
+    found that these findings came from reading the code against the design and
+    from running programs, and that findings on the wording of descriptions, on
+    counts, dates and status pages cost a round each and found no defect. Do not
+    look for them.
 -   **First-pass code is guilty until proven foundational.** Assume an initial
     agent proposal or patch solves the symptom instead of the root data model.
     Never polish syntax or style on a patch whose architecture is wrong — stop
@@ -64,16 +68,15 @@ Select the mode matching the review stage:
 1.  **Design Gate (`mode=design-gate`):** Invoked _before_ implementation begins
     on the design brief: the section of the pull request's description under
     the heading `## Design brief`, up to the next heading of the first or
-    second level outside a code fence, or to the end of the description. The
-    record quotes that section in full, and the quoted text is the approved
-    design. A description without the section has no brief (Step 3, rule 3).
+    second level outside a code fence, or to the end of the description. You
+    approve the approach, not the text. A description without the section has
+    no brief (Step 3, rule 3).
     Emits one of:
     -   `<!-- design-gate: verdict=APPROVE -->`
     -   `<!-- design-gate: verdict=SPLIT_INTO_PREREQUISITES -->`
     -   `<!-- design-gate: verdict=REDESIGN_FROM_SCRATCH -->`
 2.  **Code Review (`mode=code-review`):** Invoked _after_ implementation on the
-    full diff against `origin/trunk` and, when the pull request has a Design
-    Gate, on the brief quoted in its latest `APPROVE` record. Emits one of:
+    full diff against `origin/trunk`. Emits one of:
     -   `<!-- review: verdict=PASS -->`
     -   `<!-- review: verdict=REVISE -->`
     -   `<!-- review: verdict=SPLIT_INTO_PREREQUISITES -->`
@@ -90,27 +93,18 @@ Before forming any opinion:
 1.  Read the relevant Carbon specification in `/docs/design/` and `/proposals/`
     plus the actual surrounding code in `/toolchain/` and `/core/`. Never trust
     the author's summary of how Carbon's IR, type system, or stdlib works.
-2.  In `design-gate` mode, look at what the pull request already changes
-    (`git diff --stat origin/trunk...<head> -- toolchain core`). Code under
-    `toolchain/` or `core/` that is there before the gate is named in the
-    findings and earns the design no credit. A new gate for a brief that
-    changed after an `APPROVE` is judged the same way: the code that the
-    earlier record allowed is named as such.
+2.  In `design-gate` mode, a prototype may exist, in the pull request or
+    outside of it. It is evidence and earns the design no credit by itself.
 3.  In `code-review` mode, inspect the complete diff
-    (`git diff origin/trunk...<head>`) and every modified golden/testdata file.
-    Verify the implementation actually matches the approved design brief rather
-    than silently drifting into a hack.
-    -   **No Design Gate.** When the pull request's own changes touch a file
-        under `toolchain/` or `core/` other than documentation (`*.md`), it is
-        not an upstream-sync merge, and no `APPROVE` record is on it, list
-        that as a `MAJOR` finding: rulebook R6 puts the gate before the code.
-        The review still runs in full. The author clears the finding with a
-        Design Gate of the brief, which gives the design no credit for the
-        code (item 2).
-    -   **Brief changed after the gate.** When the `## Design brief` section
-        of the description has changed since the latest `APPROVE` record
-        quoted it, list that as a `MAJOR` finding: a change to that section
-        needs a new gate. The review still runs in full, on the quoted brief.
+    (`git diff origin/trunk...<head>`) and every modified golden/testdata file;
+    Step 3 says when an earlier review shortens this.
+    When the pull request has a design brief, verify that the implementation
+    follows it rather than silently drifting into a hack.
+    -   **No Design Gate.** Most changes need none
+        ([process.md](/fork/process.md), step 3). When this one sets behaviour
+        that no design page and no upstream code settles, or changes a data
+        model that several parts of the compiler share, do the work of the gate
+        here: judge the approach first.
     -   **Upstream-sync merge.** A pull request that merges upstream commits
         says so in its description. Confirm it: a merge commit of the pull
         request (`git log --merges origin/trunk..<head>`) has a parent that is
@@ -132,28 +126,18 @@ Before forming any opinion:
         upstream's content: a resolution too large to read in full is
         `SPLIT_INTO_PREREQUISITES`, and the sync is redone in steps of fewer
         upstream commits.
-4.  Check the PR description / design brief quality:
-    -   Must explain _why_ the change exists and what invariant it establishes.
-    -   Reject infrastructure chatter ("CI/prek passed", "all tests pass") in
-        commit or PR descriptions — passing CI is a baseline expectation. A
-        measurement the design depends on, with what was observed and where,
-        is evidence and not chatter. The closing section that rulebook R10
-        requires (measured, not measured, open) is where such evidence goes;
-        a bare statement there that checks passed is not required by R10 and
-        is not evidence.
-    -   Reject bloated descriptions that restate the diff line-by-line instead
-        of clarifying intent.
+4.  Read the description: it must say why the change exists and what is true
+    afterwards. When it does not, or says something false about the behaviour,
+    that is a `FIX` finding.
 5.  Check PR scope and decomposition:
     -   If a PR mixes orthogonal refactors, unrelated test dumps, or multiple
         features into a diff too large to audit without skimming, stop and
         require splitting it into small, single-concern PRs.
-    -   If overlapping changes exist across stacked or parallel PRs without one
-        authoritative PR, reject until deduplicated. A PR past the 168 hours of
-        rulebook R4 holds no lock (R8) and does not count as one of them.
-    -   If the description names a PR that this one continues (rulebook R4),
-        read that PR's last review record and say in your findings what this
-        one cut. A `MAJOR` or `BLOCKER` finding of that record that still
-        holds for this diff is a finding here, at the same severity.
+    -   If the description names a PR that this one continues, read that PR's
+        last review record. A `BLOCKER` finding of that record, a `MAJOR` one of
+        an older record, or the reason of a `SPLIT_INTO_PREREQUISITES` or
+        `REDESIGN_FROM_SCRATCH`, that still holds for this diff is a finding
+        here.
 
 ### Step 1: Pass 0 — Ruthless ground-up architectural veto (PRIMARY)
 
@@ -184,7 +168,7 @@ If **every** kill-switch A1–A8 passes:
 ### Step 2: Pass 1 — Empirical upstream maintainer audit (`code-review` only)
 
 Only execute Pass 1 if Pass 0 had **zero** failures. Audit all five categories
-and record an explicit `PASS` or `FAIL` for each:
+and report what fails:
 
 #### C1. Compiler, cross-IR, and memory invariants
 
@@ -273,55 +257,52 @@ and record an explicit `PASS` or `FAIL` for each:
     changed `// CHECK:` line — reject unexplained SemIR instructions or silent
     diagnostic downgrades.
 
--   **Unit tests and adversarial holdout:** Verify C++ `*_test.cpp` coverage for
-    new compiler invariants. On a pull request whose own changes touch a file
+-   **Adversarial holdout.** On a pull request whose own changes touch a file
     under `toolchain/` or `core/` other than documentation (`*.md`), write at
-    least **one concrete adversarial holdout test** targeting the trickiest edge
-    case (nested generics, cross-file import, error recovery, or non-trivial
-    destruction) and run it yourself on the reviewed head:
-    [REVIEWER.md](REVIEWER.md) gives the commands, which take a minute or two.
-    Quote the test, the command and the output in the holdout section.
+    least **one concrete program or test** for the trickiest case that the
+    author's tests do not have (nested generics, a template with two specifics,
+    two files, C++ on both sides, error recovery, destruction) and run it
+    yourself on the reviewed head: [REVIEWER.md](REVIEWER.md) gives the
+    commands. This is the part of the review that finds the most, so spend your
+    time here. Quote the program, the command and the output.
     -   Decide what the design requires before you run it, and cite the
-        specification for it. A test that shows something else is a finding,
-        with the test as its evidence; the author adds it with the fix.
-    -   A test that behaves as required is quoted and needs nothing from the
-        author. When the pull request's own tests do not cover its case, suggest
-        it as a `MINOR` finding.
+        specification. When the output differs, run it on `trunk` too: a wrong
+        result that the change causes, or that it claims to fix, is a `BLOCKER`;
+        one that `trunk` has as well is named under "Open".
     -   When the head cannot be built because of the pull request, quote the
         error: that is a `BLOCKER`.
-    -   When the tool is the reason, no test was run on the reviewed head:
-        `kit.py` stops, or it warns that build files differ from the kit's and
-        `--pr <n>` finds no kit of that head. The gate packs one at the end of
-        its Bazel job, also after a failed test, so wait for that job before you
-        conclude this. Then, and only then, ask for the test: write it with the
-        behaviour that the design requires as a `MAJOR` finding. The author adds
-        it as given, `Fork CI` runs it, and the next review checks its result
-        and quotes the id of the green Bazel check run. That `REVISE` is not a
-        fix round of rulebook R6 when it is the first and asks for nothing else.
+    -   A change of the compiler or the library gets no `PASS` without a
+        program that ran on its head. When `kit.py` cannot build the head, wait
+        for the Bazel job of the head, which packs a kit also after a failed
+        test, and use that (`--pr <n>`).
 
     For an upstream-sync merge the own changes are the resolution and the
-    branch's own commits, (a) and (b) of Step 0; when they touch no such file,
-    the holdout section says so and quotes
-    `git show --remerge-diff --stat <merge>`.
+    branch's own commits, (a) and (b) of Step 0.
 
 #### C5. Harness and anti-Goodhart compliance
 
 -   Audit every `ALLOW-ORACLE-CHANGE:` trailer, conformance program and
     `.diff.cpp` oracle edit for legitimacy, and each `[REVIEW]` note that the
     oracle guard printed in the lint job's log of the reviewed head.
--   Reject any fork paperwork (`D-xxx`, `W-nnn`, `F-nnn`, `fork/*/plan.md`)
-    inside `toolchain/` or `core/` comments.
--   Reject AI model names in code, comments, documentation, pull-request text
-    and commit message bodies (rulebook R10). Exempt are the attribution lines
-    that agent tooling adds to a commit, a description or a comment
-    (`Co-Authored-By:`, a session link, a generated-by footer), and the
-    session or lane identifier that [fork/process.md](/fork/process.md) asks
-    authors for.
+-   Fork paperwork (`D-xxx`, `W-nnn`, `F-nnn`, `fork/*/plan.md`) inside
+    `toolchain/` or `core/` comments, and AI model names anywhere other than in
+    the lines that agent tooling adds, are `FIX` findings.
+-   Not a finding: what a check of `Fork CI` on the head already reports, a
+    number or a date on a status page, a `Touches:` or `Lock:` line, a missing
+    record of an earlier step.
 
 ### Step 3: Emit mandatory structured verdict
 
-A finding is a `BLOCKER` or a `MAJOR` when it must be resolved before the
-change may merge, and a `MINOR` when it need not be.
+A finding has one of three levels:
+
+-   `BLOCKER`: the behaviour of the compiler, the library or the harness is
+    wrong, or a test is wrong or missing whose result you cannot tell without
+    it. So is a rule that lets a defect through, and a bullet set to `DONE` that
+    does not meet rulebook R3. The change needs another review after it.
+-   `FIX`: it must be done before the merge and you need not see it again: a
+    test to add whose result you have already observed, a comment or a document
+    that says something false, a name, a leftover.
+-   `MINOR`: optional. At most five of them.
 
 Choose the verdict by these rules, in order:
 
@@ -335,99 +316,47 @@ Choose the verdict by these rules, in order:
     data model or the upstream evidence it follows is `REDESIGN_FROM_SCRATCH`,
     with what is missing. A brief that has them and no workable split into
     small pull requests is `SPLIT_INTO_PREREQUISITES`. Any other brief is
-    `APPROVE`; findings on its wording (Step 0, item 4) do not change that.
-4.  Otherwise, in `mode=code-review`: `PASS` only when `A1` to `A8` and `C1` to
-    `C5` are all `PASS` and no finding is a `BLOCKER` or a `MAJOR`. A `PASS`
-    may carry `MINOR` findings. Anything else is `REVISE`.
+    `APPROVE`; findings on its wording do not change that.
+4.  Otherwise, in `mode=code-review`: `REVISE` when a finding is a `BLOCKER`,
+    else `PASS`, with its `FIX` and `MINOR` findings.
 
-What a record covers:
+[process.md](/fork/process.md) ("What a review allows") says what the author may
+do with a record. When an earlier Code Review of this pull request ended in
+`PASS` or `REVISE`, review what changed since then and whether its blockers (`MAJOR`
+in an older record) are gone, and read the rest of the diff again only where the
+changes reach it. After any other record, read the whole diff.
 
--   A Code Review record covers the pull request's own diff at the reviewed
-    head, `git diff $(git merge-base origin/trunk <head>) <head>`. It covers a
-    later head when the reviewed commit is an ancestor of that head and the own
-    diff has the same id at both commits. The id of a commit is the first field
-    that
-    `git diff $(git merge-base origin/trunk <commit>) <commit> | git patch-id --verbatim`
-    prints, with both ids computed in one clone. That comparison is the whole
-    rule: a head with the same id keeps the record and a head with another id
-    needs a new review, whichever commits lie between. An empty commit leaves
-    the id as it was. A merge of `trunk` can change it without any conflict, so
-    compute the id after a merge.
--   A Design Gate record covers the brief it quotes: the `## Design brief`
-    section as it was when it was reviewed. A change to that section needs a
-    new gate. A new head needs none, and neither does an edit of the
-    description outside the section.
-
-A record is at most 800 words, a quoted brief, test and output not counted. A
-`PASS` row takes one sentence of evidence. Say what must change and why, once.
-
-Always end your review with the exact structure below. Never omit the verdict
-comment tag, the `Reviewed-Head` and `Skill-Blob` lines or the Pass 0 table.
-`Skill-Blob` is the blob of this file that you executed, from
-`git rev-parse origin/trunk:.agents/skills/upstream_maintainer_review/SKILL.md`:
-it shows a reader which version of the procedure produced the record, and a
-`PASS` counts only when its blob is one this file had on `trunk`
-([fork/process.md](/fork/process.md), "Which `PASS` counts"). Write each
-Pass 0 evidence cell without a `|` character, which would split the table row.
-Keep every heading of the structure. Under a heading that does not apply to
-this review, write the one line `Not applicable: <reason>.` Two headings
-differ. Pass 1 takes the line that the structure gives under it. The holdout
-section of an upstream-sync merge that needs no holdout test (C4) takes the
-`Not applicable` line and, under it, the quote that C4 asks for.
+A record is at most 600 words, programs and output not counted. Say what must
+change and why, once. End your review with the structure below, and leave out a
+section that has nothing to say. In code-review mode give the Pass 0 table only
+when a row fails; otherwise write `Pass 0: no kill-switch triggered.`, or `Pass
+0: not evaluated` when you stopped before it.
 
 ```markdown
 <!-- design-gate: verdict=APPROVE | SPLIT_INTO_PREREQUISITES | REDESIGN_FROM_SCRATCH -->
 (or in code-review mode:)
 <!-- review: verdict=PASS | REVISE | SPLIT_INTO_PREREQUISITES | REDESIGN_FROM_SCRATCH -->
 Reviewed-Head: <the 40-character head commit SHA that was reviewed>
-Skill-Blob: <the 40-character blob SHA of the skill that was executed>
 
 ## Pass 0: Ground-Up Architectural Gate
 
 | ID | Check | Status | Evidence |
 | --- | --- | --- | --- |
 | A1 | Wrong type / IR shape | PASS/FAIL | ... |
-| A2 | Symptom patch over data model | PASS/FAIL | ... |
-| A3 | Benchmark-maxxing / test chasing | PASS/FAIL | ... |
-| A4 | Detour around prerequisites | PASS/FAIL | ... |
-| A5 | Compiler hardcoding vs. `Core` | PASS/FAIL | ... |
-| A6 | Unapproved semantic policy | PASS/FAIL | ... |
-| A7 | Dual paths and flag bloat | PASS/FAIL | ... |
-| A8 | Negative maintenance ROI | PASS/FAIL | ... |
-
-(When the review stopped at Step 0 because the change could not be audited,
-write NOT EVALUATED as the status of each row, with that reason.)
-
-## Pass 1: Empirical Upstream Audit
-(In design-gate mode write "Not run: design-gate mode." In code-review mode
-write "SHORT-CIRCUITED BY PASS 0 FAILURE — fix architecture first." if any
-A1-A8 failed or was not evaluated; otherwise one list item for each of C1 to
-C5, starting `**C1 PASS.**` or `**C1 FAIL.**`, with concrete evidence.)
+(A1 to A8, one sentence of evidence each, without a pipe character.)
 
 ## Findings
-- [REDESIGN|SPLIT|BLOCKER|MAJOR|MINOR] `path/to/file.cpp:42`: evidence-backed
-  issue and exact required fix.
+- [BLOCKER|FIX|MINOR] `path/to/file.cpp:42`: what is wrong, the evidence, and
+  what to do.
 
 ## Ground-Up Re-Approach / Prerequisite Split
-(Mandatory whenever verdict is REDESIGN_FROM_SCRATCH or
-SPLIT_INTO_PREREQUISITES: specify the exact upstream-aligned data model or
-ordered prerequisite PRs to land first.)
-
-## Reviewed Brief
-(Design-gate mode only: the `## Design brief` section of the description as
-you reviewed it, from its heading line to its last line, quoted inside a code
-fence that is longer than any run of backticks in the section and at least
-four backticks long. This is the design that an APPROVE approves.)
+(Whenever the verdict is REDESIGN_FROM_SCRATCH or SPLIT_INTO_PREREQUISITES: the
+upstream-aligned data model, or the prerequisite pull requests in order.)
 
 ## Adversarial Holdout Test
-(Mandatory in code-review mode whenever C4 requires a holdout test: its
-source, the behaviour the design requires, the command and the quoted output
-of your run. When the tool could not build the head, as C4 describes: the test
-you ask for, or its path in the diff with the id of the green Bazel check run.
-A PASS for such a diff is a valid record only when this section gives a test
-that was run on the reviewed head.)
+(Code review, when C4 asks for one: the program, what the design requires, the
+command and the output of your run.)
 
 ## Measured, Not Measured, Open
-(What you ran and observed, what you could not check, and what stays open:
-the closing section that rulebook R10 asks of every report.)
+(What you ran and observed, what you could not check, and what stays open.)
 ```

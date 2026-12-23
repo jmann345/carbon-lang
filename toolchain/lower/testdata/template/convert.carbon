@@ -399,11 +399,11 @@ fn Run() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %w.var = alloca { {}, {}, {} }, align 1, !dbg !142
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %w.var), !dbg !142
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !143
-// CHECK:STDOUT:   call void @_CMake.Main(ptr %tuple.elem0.tuple.elem), !dbg !144
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !143
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !144
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %tuple.elem0.tuple.elem), !dbg !143
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !144
 // CHECK:STDOUT:   call void @_CMake.Main(ptr %tuple.elem1.tuple.elem), !dbg !145
-// CHECK:STDOUT:   %tuple.elem2.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !143
+// CHECK:STDOUT:   %tuple.elem2.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !144
 // CHECK:STDOUT:   call void @_CMake.Main(ptr %tuple.elem2.tuple.elem), !dbg !146
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.0e8182148e38b098(ptr %w.var), !dbg !142
 // CHECK:STDOUT:   ret void, !dbg !150
@@ -414,11 +414,11 @@ fn Run() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %w.var = alloca [3 x {}], align 1, !dbg !152
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %w.var), !dbg !152
-// CHECK:STDOUT:   %.b44.array.index = getelementptr inbounds i8, ptr %w.var, i64 0, !dbg !153
-// CHECK:STDOUT:   call void @_CMake.Main(ptr %.b44.array.index), !dbg !154
-// CHECK:STDOUT:   %.5b6.array.index = getelementptr inbounds i8, ptr %w.var, i64 0, !dbg !153
+// CHECK:STDOUT:   %.b44.array.index = getelementptr inbounds i8, ptr %w.var, i64 0, !dbg !154
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %.b44.array.index), !dbg !153
+// CHECK:STDOUT:   %.5b6.array.index = getelementptr inbounds i8, ptr %w.var, i64 0, !dbg !154
 // CHECK:STDOUT:   call void @_CMake.Main(ptr %.5b6.array.index), !dbg !155
-// CHECK:STDOUT:   %.97d.array.index = getelementptr inbounds i8, ptr %w.var, i64 0, !dbg !153
+// CHECK:STDOUT:   %.97d.array.index = getelementptr inbounds i8, ptr %w.var, i64 0, !dbg !154
 // CHECK:STDOUT:   call void @_CMake.Main(ptr %.97d.array.index), !dbg !156
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.c7be034b6da76ed1(ptr %w.var), !dbg !152
 // CHECK:STDOUT:   ret void, !dbg !158
@@ -428,25 +428,25 @@ fn Run() {
 // CHECK:STDOUT: define linkonce_odr void @_CF.Main.be297cc7300419fe() #0 !dbg !159 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %w.var = alloca {}, align 1, !dbg !160
-// CHECK:STDOUT:   %.7a56fd.1.temp = alloca {}, align 1, !dbg !160
-// CHECK:STDOUT:   %.7a56fd.2.temp = alloca {}, align 1, !dbg !160
-// CHECK:STDOUT:   %.7a56fd.3.temp = alloca {}, align 1, !dbg !160
-// CHECK:STDOUT:   %tuple.9aa = alloca { ptr, ptr, ptr }, align 8, !dbg !164
+// CHECK:STDOUT:   %.7a56fd.1.temp = alloca {}, align 1, !dbg !161
+// CHECK:STDOUT:   %.7a56fd.2.temp = alloca {}, align 1, !dbg !162
+// CHECK:STDOUT:   %.7a56fd.3.temp = alloca {}, align 1, !dbg !163
+// CHECK:STDOUT:   %tuple.6e8 = alloca { ptr, ptr, ptr }, align 8, !dbg !164
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %w.var), !dbg !160
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.1.temp), !dbg !160
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.1.temp), !dbg !161
 // CHECK:STDOUT:   call void @_CMake.Main(ptr %.7a56fd.1.temp), !dbg !161
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.2.temp), !dbg !160
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.2.temp), !dbg !162
 // CHECK:STDOUT:   call void @_CMake.Main(ptr %.7a56fd.2.temp), !dbg !162
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.3.temp), !dbg !160
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.3.temp), !dbg !163
 // CHECK:STDOUT:   call void @_CMake.Main(ptr %.7a56fd.3.temp), !dbg !163
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.9aa), !dbg !164
-// CHECK:STDOUT:   %tuple.9aa1 = getelementptr inbounds nuw i8, ptr %tuple.9aa, i64 0, !dbg !164
-// CHECK:STDOUT:   store ptr %.7a56fd.1.temp, ptr %tuple.9aa1, align 8, !dbg !164
-// CHECK:STDOUT:   %tuple.9aa2 = getelementptr inbounds nuw i8, ptr %tuple.9aa, i64 8, !dbg !164
-// CHECK:STDOUT:   store ptr %.7a56fd.2.temp, ptr %tuple.9aa2, align 8, !dbg !164
-// CHECK:STDOUT:   %tuple.9aa3 = getelementptr inbounds nuw i8, ptr %tuple.9aa, i64 16, !dbg !164
-// CHECK:STDOUT:   store ptr %.7a56fd.3.temp, ptr %tuple.9aa3, align 8, !dbg !164
-// CHECK:STDOUT:   call void @"_CConvert.92e03c783d6af646:ImplicitAs.be297cc7300419fe.Core"(ptr %w.var, ptr %tuple.9aa), !dbg !160
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.6e8), !dbg !164
+// CHECK:STDOUT:   %tuple.6e81 = getelementptr inbounds nuw i8, ptr %tuple.6e8, i64 0, !dbg !164
+// CHECK:STDOUT:   store ptr %.7a56fd.1.temp, ptr %tuple.6e81, align 8, !dbg !164
+// CHECK:STDOUT:   %tuple.6e82 = getelementptr inbounds nuw i8, ptr %tuple.6e8, i64 8, !dbg !164
+// CHECK:STDOUT:   store ptr %.7a56fd.2.temp, ptr %tuple.6e82, align 8, !dbg !164
+// CHECK:STDOUT:   %tuple.6e83 = getelementptr inbounds nuw i8, ptr %tuple.6e8, i64 16, !dbg !164
+// CHECK:STDOUT:   store ptr %.7a56fd.3.temp, ptr %tuple.6e83, align 8, !dbg !164
+// CHECK:STDOUT:   call void @"_CConvert.92e03c783d6af646:ImplicitAs.be297cc7300419fe.Core"(ptr %w.var, ptr %tuple.6e8), !dbg !160
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.7b48dea6894782a9(ptr %w.var), !dbg !160
 // CHECK:STDOUT:   ret void, !dbg !166
 // CHECK:STDOUT: }
@@ -499,8 +499,8 @@ fn Run() {
 // CHECK:STDOUT: !140 = !DILocation(line: 17, column: 1, scope: !136)
 // CHECK:STDOUT: !141 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.fb3d597a6b1c4ee1", scope: null, file: !123, line: 7, type: !93, spFlags: DISPFlagDefinition, unit: !124)
 // CHECK:STDOUT: !142 = !DILocation(line: 8, column: 3, scope: !141)
-// CHECK:STDOUT: !143 = !DILocation(line: 8, column: 21, scope: !141)
-// CHECK:STDOUT: !144 = !DILocation(line: 8, column: 22, scope: !141)
+// CHECK:STDOUT: !143 = !DILocation(line: 8, column: 22, scope: !141)
+// CHECK:STDOUT: !144 = !DILocation(line: 8, column: 21, scope: !141)
 // CHECK:STDOUT: !145 = !DILocation(line: 8, column: 30, scope: !141)
 // CHECK:STDOUT: !146 = !DILocation(line: 8, column: 38, scope: !141)
 // CHECK:STDOUT: !148 = !{null, !39}
@@ -508,8 +508,8 @@ fn Run() {
 // CHECK:STDOUT: !150 = !DILocation(line: 7, column: 1, scope: !141)
 // CHECK:STDOUT: !151 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.689d8af583927bab", scope: null, file: !123, line: 7, type: !93, spFlags: DISPFlagDefinition, unit: !124)
 // CHECK:STDOUT: !152 = !DILocation(line: 8, column: 3, scope: !151)
-// CHECK:STDOUT: !153 = !DILocation(line: 8, column: 21, scope: !151)
-// CHECK:STDOUT: !154 = !DILocation(line: 8, column: 22, scope: !151)
+// CHECK:STDOUT: !153 = !DILocation(line: 8, column: 22, scope: !151)
+// CHECK:STDOUT: !154 = !DILocation(line: 8, column: 21, scope: !151)
 // CHECK:STDOUT: !155 = !DILocation(line: 8, column: 30, scope: !151)
 // CHECK:STDOUT: !156 = !DILocation(line: 8, column: 38, scope: !151)
 // CHECK:STDOUT: !158 = !DILocation(line: 7, column: 1, scope: !151)
@@ -555,12 +555,12 @@ fn Run() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %w.var = alloca { { {}, {} }, {} }, align 1, !dbg !196
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %w.var), !dbg !196
-// CHECK:STDOUT:   %tuple.elem0.16b.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !198
-// CHECK:STDOUT:   %.ae2.a = getelementptr inbounds nuw i8, ptr %tuple.elem0.16b.tuple.elem, i64 0, !dbg !197
-// CHECK:STDOUT:   call void @_CMake.Main(ptr %.ae2.a), !dbg !199
-// CHECK:STDOUT:   %.ffd.b = getelementptr inbounds nuw i8, ptr %tuple.elem0.16b.tuple.elem, i64 0, !dbg !197
+// CHECK:STDOUT:   %tuple.elem0.16b.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !199
+// CHECK:STDOUT:   %.ae2.a = getelementptr inbounds nuw i8, ptr %tuple.elem0.16b.tuple.elem, i64 0, !dbg !198
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %.ae2.a), !dbg !197
+// CHECK:STDOUT:   %.ffd.b = getelementptr inbounds nuw i8, ptr %tuple.elem0.16b.tuple.elem, i64 0, !dbg !198
 // CHECK:STDOUT:   call void @_CMake.Main(ptr %.ffd.b), !dbg !200
-// CHECK:STDOUT:   %tuple.elem1.b82.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !198
+// CHECK:STDOUT:   %tuple.elem1.b82.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !199
 // CHECK:STDOUT:   call void @_CMake.Main(ptr %tuple.elem1.b82.tuple.elem), !dbg !201
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.f4fc29790885196a(ptr %w.var), !dbg !196
 // CHECK:STDOUT:   ret void, !dbg !203
@@ -570,23 +570,23 @@ fn Run() {
 // CHECK:STDOUT: define linkonce_odr void @_CF.Main.f5d9b693014ce43e() #0 !dbg !204 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %w.var = alloca { { {}, {} }, {} }, align 1, !dbg !205
-// CHECK:STDOUT:   %.7a56fd.1.temp = alloca {}, align 1, !dbg !205
-// CHECK:STDOUT:   %.7a56fd.2.temp = alloca {}, align 1, !dbg !205
-// CHECK:STDOUT:   %.7a56fd.3.temp = alloca {}, align 1, !dbg !205
+// CHECK:STDOUT:   %.7a56fd.5.temp = alloca {}, align 1, !dbg !206
+// CHECK:STDOUT:   %.7a56fd.1.temp = alloca {}, align 1, !dbg !208
+// CHECK:STDOUT:   %.7a56fd.2.temp = alloca {}, align 1, !dbg !210
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %w.var), !dbg !205
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.1.temp), !dbg !205
-// CHECK:STDOUT:   call void @_CMake.Main(ptr %.7a56fd.1.temp), !dbg !206
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.2.temp), !dbg !205
-// CHECK:STDOUT:   call void @_CMake.Main(ptr %.7a56fd.2.temp), !dbg !207
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.3.temp), !dbg !205
-// CHECK:STDOUT:   call void @_CMake.Main(ptr %.7a56fd.3.temp), !dbg !209
-// CHECK:STDOUT:   %tuple.elem0.c3c.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !210
-// CHECK:STDOUT:   %.ce4.a = getelementptr inbounds nuw i8, ptr %tuple.elem0.c3c.tuple.elem, i64 0, !dbg !208
-// CHECK:STDOUT:   call void @"_CConvert.X.Main:ImplicitAs.be297cc7300419fe.Core"(ptr %.ce4.a, ptr %.7a56fd.1.temp), !dbg !208
-// CHECK:STDOUT:   %.0ae.b = getelementptr inbounds nuw i8, ptr %tuple.elem0.c3c.tuple.elem, i64 0, !dbg !208
-// CHECK:STDOUT:   call void @"_CConvert.X.Main:ImplicitAs.be297cc7300419fe.Core"(ptr %.0ae.b, ptr %.7a56fd.2.temp), !dbg !208
-// CHECK:STDOUT:   %tuple.elem1.1e9.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !210
-// CHECK:STDOUT:   call void @"_CConvert.X.Main:ImplicitAs.be297cc7300419fe.Core"(ptr %tuple.elem1.1e9.tuple.elem, ptr %.7a56fd.3.temp), !dbg !210
+// CHECK:STDOUT:   %tuple.elem0.c3c.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !207
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.5.temp), !dbg !206
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %.7a56fd.5.temp), !dbg !206
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.1.temp), !dbg !208
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %.7a56fd.1.temp), !dbg !208
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.2.temp), !dbg !210
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %.7a56fd.2.temp), !dbg !210
+// CHECK:STDOUT:   %.ce4.a = getelementptr inbounds nuw i8, ptr %tuple.elem0.c3c.tuple.elem, i64 0, !dbg !209
+// CHECK:STDOUT:   call void @"_CConvert.X.Main:ImplicitAs.be297cc7300419fe.Core"(ptr %.ce4.a, ptr %.7a56fd.5.temp), !dbg !209
+// CHECK:STDOUT:   %.0ae.b = getelementptr inbounds nuw i8, ptr %tuple.elem0.c3c.tuple.elem, i64 0, !dbg !209
+// CHECK:STDOUT:   call void @"_CConvert.X.Main:ImplicitAs.be297cc7300419fe.Core"(ptr %.0ae.b, ptr %.7a56fd.1.temp), !dbg !209
+// CHECK:STDOUT:   %tuple.elem1.1e9.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !207
+// CHECK:STDOUT:   call void @"_CConvert.X.Main:ImplicitAs.be297cc7300419fe.Core"(ptr %tuple.elem1.1e9.tuple.elem, ptr %.7a56fd.2.temp), !dbg !207
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.2064a1de3aa27809(ptr %w.var), !dbg !205
 // CHECK:STDOUT:   ret void, !dbg !212
 // CHECK:STDOUT: }
@@ -595,20 +595,20 @@ fn Run() {
 // CHECK:STDOUT: define linkonce_odr void @_CF.Main.84270bb113cb754b() #0 !dbg !213 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %w.var = alloca { { {}, {} }, {} }, align 1, !dbg !214
-// CHECK:STDOUT:   %.7a56fd.4.temp = alloca {}, align 1, !dbg !214
-// CHECK:STDOUT:   %.7a56fd.5.temp = alloca {}, align 1, !dbg !214
+// CHECK:STDOUT:   %.7a56fd.3.temp = alloca {}, align 1, !dbg !218
+// CHECK:STDOUT:   %.7a56fd.4.temp = alloca {}, align 1, !dbg !219
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %w.var), !dbg !214
-// CHECK:STDOUT:   %tuple.elem0.297.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !216
-// CHECK:STDOUT:   %.014.a = getelementptr inbounds nuw i8, ptr %tuple.elem0.297.tuple.elem, i64 0, !dbg !215
-// CHECK:STDOUT:   call void @_CMake.Main(ptr %.014.a), !dbg !217
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.4.temp), !dbg !214
-// CHECK:STDOUT:   call void @_CMake.Main(ptr %.7a56fd.4.temp), !dbg !218
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.5.temp), !dbg !214
-// CHECK:STDOUT:   call void @_CMake.Main(ptr %.7a56fd.5.temp), !dbg !219
-// CHECK:STDOUT:   %.94f.b = getelementptr inbounds nuw i8, ptr %tuple.elem0.297.tuple.elem, i64 0, !dbg !215
-// CHECK:STDOUT:   call void @"_CConvert.X.Main:ImplicitAs.be297cc7300419fe.Core"(ptr %.94f.b, ptr %.7a56fd.4.temp), !dbg !215
-// CHECK:STDOUT:   %tuple.elem1.76f.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !216
-// CHECK:STDOUT:   call void @"_CConvert.X.Main:ImplicitAs.be297cc7300419fe.Core"(ptr %tuple.elem1.76f.tuple.elem, ptr %.7a56fd.5.temp), !dbg !216
+// CHECK:STDOUT:   %tuple.elem0.297.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !217
+// CHECK:STDOUT:   %.014.a = getelementptr inbounds nuw i8, ptr %tuple.elem0.297.tuple.elem, i64 0, !dbg !216
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %.014.a), !dbg !215
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.3.temp), !dbg !218
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %.7a56fd.3.temp), !dbg !218
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7a56fd.4.temp), !dbg !219
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %.7a56fd.4.temp), !dbg !219
+// CHECK:STDOUT:   %.94f.b = getelementptr inbounds nuw i8, ptr %tuple.elem0.297.tuple.elem, i64 0, !dbg !216
+// CHECK:STDOUT:   call void @"_CConvert.X.Main:ImplicitAs.be297cc7300419fe.Core"(ptr %.94f.b, ptr %.7a56fd.3.temp), !dbg !216
+// CHECK:STDOUT:   %tuple.elem1.76f.tuple.elem = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !217
+// CHECK:STDOUT:   call void @"_CConvert.X.Main:ImplicitAs.be297cc7300419fe.Core"(ptr %tuple.elem1.76f.tuple.elem, ptr %.7a56fd.4.temp), !dbg !217
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.3af40bf70794895d(ptr %w.var), !dbg !214
 // CHECK:STDOUT:   ret void, !dbg !221
 // CHECK:STDOUT: }
@@ -657,25 +657,25 @@ fn Run() {
 // CHECK:STDOUT: !194 = !DILocation(line: 24, column: 1, scope: !190)
 // CHECK:STDOUT: !195 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.75a9ebb2041c173b", scope: null, file: !188, line: 8, type: !93, spFlags: DISPFlagDefinition, unit: !189)
 // CHECK:STDOUT: !196 = !DILocation(line: 9, column: 3, scope: !195)
-// CHECK:STDOUT: !197 = !DILocation(line: 9, column: 22, scope: !195)
-// CHECK:STDOUT: !198 = !DILocation(line: 9, column: 21, scope: !195)
-// CHECK:STDOUT: !199 = !DILocation(line: 9, column: 28, scope: !195)
+// CHECK:STDOUT: !197 = !DILocation(line: 9, column: 28, scope: !195)
+// CHECK:STDOUT: !198 = !DILocation(line: 9, column: 22, scope: !195)
+// CHECK:STDOUT: !199 = !DILocation(line: 9, column: 21, scope: !195)
 // CHECK:STDOUT: !200 = !DILocation(line: 9, column: 41, scope: !195)
 // CHECK:STDOUT: !201 = !DILocation(line: 9, column: 50, scope: !195)
 // CHECK:STDOUT: !203 = !DILocation(line: 8, column: 1, scope: !195)
 // CHECK:STDOUT: !204 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.f5d9b693014ce43e", scope: null, file: !188, line: 8, type: !93, spFlags: DISPFlagDefinition, unit: !189)
 // CHECK:STDOUT: !205 = !DILocation(line: 9, column: 3, scope: !204)
 // CHECK:STDOUT: !206 = !DILocation(line: 9, column: 28, scope: !204)
-// CHECK:STDOUT: !207 = !DILocation(line: 9, column: 41, scope: !204)
-// CHECK:STDOUT: !208 = !DILocation(line: 9, column: 22, scope: !204)
-// CHECK:STDOUT: !209 = !DILocation(line: 9, column: 50, scope: !204)
-// CHECK:STDOUT: !210 = !DILocation(line: 9, column: 21, scope: !204)
+// CHECK:STDOUT: !207 = !DILocation(line: 9, column: 21, scope: !204)
+// CHECK:STDOUT: !208 = !DILocation(line: 9, column: 41, scope: !204)
+// CHECK:STDOUT: !209 = !DILocation(line: 9, column: 22, scope: !204)
+// CHECK:STDOUT: !210 = !DILocation(line: 9, column: 50, scope: !204)
 // CHECK:STDOUT: !212 = !DILocation(line: 8, column: 1, scope: !204)
 // CHECK:STDOUT: !213 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.84270bb113cb754b", scope: null, file: !188, line: 8, type: !93, spFlags: DISPFlagDefinition, unit: !189)
 // CHECK:STDOUT: !214 = !DILocation(line: 9, column: 3, scope: !213)
-// CHECK:STDOUT: !215 = !DILocation(line: 9, column: 22, scope: !213)
-// CHECK:STDOUT: !216 = !DILocation(line: 9, column: 21, scope: !213)
-// CHECK:STDOUT: !217 = !DILocation(line: 9, column: 28, scope: !213)
+// CHECK:STDOUT: !215 = !DILocation(line: 9, column: 28, scope: !213)
+// CHECK:STDOUT: !216 = !DILocation(line: 9, column: 22, scope: !213)
+// CHECK:STDOUT: !217 = !DILocation(line: 9, column: 21, scope: !213)
 // CHECK:STDOUT: !218 = !DILocation(line: 9, column: 41, scope: !213)
 // CHECK:STDOUT: !219 = !DILocation(line: 9, column: 50, scope: !213)
 // CHECK:STDOUT: !221 = !DILocation(line: 8, column: 1, scope: !213)

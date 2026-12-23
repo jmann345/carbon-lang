@@ -742,3 +742,19 @@ deliberations are archived in git history at commit `cb7821735`.
 -   A C++ initializer that uses a Carbon variable of the same file sees it
     before its initialization. Between files the link order decides, as in C++.
 -   Prune when upstream orders the two: adopt upstream's order.
+
+### F-046: Order of destruction of temporaries (2026-12-23)
+
+-   Shipping default: the temporaries that the elements of an initializer were
+    converted from are destroyed as C++ destroys them, relative to the object
+    that is initialized. A `var` parameter and the cursor of a `for` are
+    destroyed before them. A local `var` is destroyed after them
+    (`PendingBlock::AddPendingCleanups` in `toolchain/check/pending_block.h`,
+    PR 205; pinned by `types/class_destroy_order_diff`).
+-   Not decided here: when temporaries die. The toolchain destroys those of a
+    declaration at the end of its scope, and C++ at the end of the declaration.
+-   Upstream leaves this open: `docs/design/values.md` at `428a0800c` has the
+    open question "The lifetimes of temporaries is not yet specified." Its
+    `PendingBlock` registers a `var` parameter with its storage, so only the
+    temporaries of the first element outlive the parameter.
+-   Prune when upstream specifies the lifetime of temporaries: adopt it.

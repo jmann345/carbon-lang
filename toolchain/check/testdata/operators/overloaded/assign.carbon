@@ -806,11 +806,10 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %src.param_patt.b14: %pattern_type.51d1c4.1 = value_param_pattern [template]
 // CHECK:STDOUT:   %src.patt.e98: %pattern_type.51d1c4.1 = wrapper_binding_pattern src, %src.param_patt.b14 [template]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
-// CHECK:STDOUT:   %tuple.type: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.1db: type = type_of_inst @AssignTemplate.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.f42: %.1db = splice_inst @AssignTemplate.%tuple.elem0 [template]
-// CHECK:STDOUT:   %require_complete.2fe: <witness> = require_complete_type %.1db [template]
-// CHECK:STDOUT:   %.9b7: %.1db = splice_inst @AssignTemplate.%.loc11_7.8 [template]
+// CHECK:STDOUT:   %.a73: type = type_of_inst @AssignTemplate.%.loc11_7.5 [template]
+// CHECK:STDOUT:   %.96e: %.a73 = splice_inst @AssignTemplate.%.loc11_7.5 [template]
+// CHECK:STDOUT:   %require_complete.cda: <witness> = require_complete_type %.a73 [template]
+// CHECK:STDOUT:   %.eab: %.a73 = splice_inst @AssignTemplate.%.loc11_7.8 [template]
 // CHECK:STDOUT:   %.8e7: %empty_tuple.type = splice_inst @AssignTemplate.%.loc11_7.10 [template]
 // CHECK:STDOUT:   %K: type = class_type @K [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
@@ -838,7 +837,6 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:       %K.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.afa, %.153)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple: %tuple.type = tuple_value (%inst.splice_block.426619.1) [concrete]
 // CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.306: init %empty_tuple.type = splice_block %.730 {}
@@ -859,13 +857,12 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %.loc11_7.5: %tuple.type = assign_action %dst.ref, %src.ref [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc11_7.5, element0 [template]
-// CHECK:STDOUT:   %.loc11_7.6: type = type_of_inst %tuple.elem0 [template = %.loc11_7.6 (constants.%.1db)]
-// CHECK:STDOUT:   %.loc11_7.7: @AssignTemplate.%.loc11_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc11_7.7 (constants.%.f42)]
-// CHECK:STDOUT:   %require_complete.loc11: <witness> = require_complete_type %.loc11_7.6 [template = %require_complete.loc11 (constants.%require_complete.2fe)]
+// CHECK:STDOUT:   %.loc11_7.5: <instruction> = assign_action %dst.ref, %src.ref [template]
+// CHECK:STDOUT:   %.loc11_7.6: type = type_of_inst %.loc11_7.5 [template = %.loc11_7.6 (constants.%.a73)]
+// CHECK:STDOUT:   %.loc11_7.7: @AssignTemplate.%.loc11_7.6 (%.a73) = splice_inst %.loc11_7.5 [template = %.loc11_7.7 (constants.%.96e)]
+// CHECK:STDOUT:   %require_complete.loc11: <witness> = require_complete_type %.loc11_7.6 [template = %require_complete.loc11 (constants.%require_complete.cda)]
 // CHECK:STDOUT:   %.loc11_7.8: <instruction> = convert_to_category_action %.loc11_7.2, discarded [template]
-// CHECK:STDOUT:   %.loc11_7.9: @AssignTemplate.%.loc11_7.6 (%.1db) = splice_inst %.loc11_7.8 [template = %.loc11_7.9 (constants.%.9b7)]
+// CHECK:STDOUT:   %.loc11_7.9: @AssignTemplate.%.loc11_7.6 (%.a73) = splice_inst %.loc11_7.8 [template = %.loc11_7.9 (constants.%.eab)]
 // CHECK:STDOUT:   %.loc11_7.10: <instruction> = destroy_temporaries_action (%.loc11_7.8), invalid [template]
 // CHECK:STDOUT:   %.loc11_7.11: %empty_tuple.type = splice_inst %.loc11_7.10 [template = %.loc11_7.11 (constants.%.8e7)]
 // CHECK:STDOUT:
@@ -873,9 +870,9 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %dst.ref: ref @AssignTemplate.%T.loc9_29.1 (%T.67db0b.1) = name_ref dst, %dst
 // CHECK:STDOUT:     %src.ref: @AssignTemplate.%T.loc9_29.1 (%T.67db0b.1) = name_ref src, %src
-// CHECK:STDOUT:     %.loc11_7.1: type = type_of_inst %tuple.elem0 [template = %.loc11_7.6 (constants.%.1db)]
-// CHECK:STDOUT:     %.loc11_7.2: @AssignTemplate.%.loc11_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc11_7.7 (constants.%.f42)]
-// CHECK:STDOUT:     %.loc11_7.3: @AssignTemplate.%.loc11_7.6 (%.1db) = splice_inst %.loc11_7.8 [template = %.loc11_7.9 (constants.%.9b7)]
+// CHECK:STDOUT:     %.loc11_7.1: type = type_of_inst %.loc11_7.5 [template = %.loc11_7.6 (constants.%.a73)]
+// CHECK:STDOUT:     %.loc11_7.2: @AssignTemplate.%.loc11_7.6 (%.a73) = splice_inst %.loc11_7.5 [template = %.loc11_7.7 (constants.%.96e)]
+// CHECK:STDOUT:     %.loc11_7.3: @AssignTemplate.%.loc11_7.6 (%.a73) = splice_inst %.loc11_7.8 [template = %.loc11_7.9 (constants.%.eab)]
 // CHECK:STDOUT:     %.loc11_7.4: %empty_tuple.type = splice_inst %.loc11_7.10 [template = %.loc11_7.11 (constants.%.8e7)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
@@ -902,8 +899,7 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc9 => constants.%complete_type.31e
-// CHECK:STDOUT:   %.loc11_7.5 => constants.%tuple
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc11_7.5 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc11_7.6 => constants.%empty_tuple.type
 // CHECK:STDOUT:   %.loc11_7.7 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc11 => constants.%complete_type.782
@@ -926,11 +922,10 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %src.param_patt.b14: %pattern_type.51d1c4.1 = value_param_pattern [template]
 // CHECK:STDOUT:   %src.patt.e98: %pattern_type.51d1c4.1 = wrapper_binding_pattern src, %src.param_patt.b14 [template]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
-// CHECK:STDOUT:   %tuple.type.f7a: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.1db: type = type_of_inst @AssignTemplate.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.f42: %.1db = splice_inst @AssignTemplate.%tuple.elem0 [template]
-// CHECK:STDOUT:   %require_complete.2fe: <witness> = require_complete_type %.1db [template]
-// CHECK:STDOUT:   %.9b7: %.1db = splice_inst @AssignTemplate.%.loc10_7.8 [template]
+// CHECK:STDOUT:   %.a73: type = type_of_inst @AssignTemplate.%.loc10_7.5 [template]
+// CHECK:STDOUT:   %.96e: %.a73 = splice_inst @AssignTemplate.%.loc10_7.5 [template]
+// CHECK:STDOUT:   %require_complete.cda: <witness> = require_complete_type %.a73 [template]
+// CHECK:STDOUT:   %.eab: %.a73 = splice_inst @AssignTemplate.%.loc10_7.8 [template]
 // CHECK:STDOUT:   %.8e7: %empty_tuple.type = splice_inst @AssignTemplate.%.loc10_7.10 [template]
 // CHECK:STDOUT:   %Copyable: type = class_type @Copyable [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
@@ -959,7 +954,6 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:       assign %.e85, %Copyable.as.Copy.impl.Op.call
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple.242: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.1) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.89c: ref %Copyable = splice_block %.9af {}
 // CHECK:STDOUT:   }
@@ -979,13 +973,12 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %.loc10_7.5: %tuple.type.f7a = assign_action %dst.ref, %src.ref [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc10_7.5, element0 [template]
-// CHECK:STDOUT:   %.loc10_7.6: type = type_of_inst %tuple.elem0 [template = %.loc10_7.6 (constants.%.1db)]
-// CHECK:STDOUT:   %.loc10_7.7: @AssignTemplate.%.loc10_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc10_7.7 (constants.%.f42)]
-// CHECK:STDOUT:   %require_complete.loc10: <witness> = require_complete_type %.loc10_7.6 [template = %require_complete.loc10 (constants.%require_complete.2fe)]
+// CHECK:STDOUT:   %.loc10_7.5: <instruction> = assign_action %dst.ref, %src.ref [template]
+// CHECK:STDOUT:   %.loc10_7.6: type = type_of_inst %.loc10_7.5 [template = %.loc10_7.6 (constants.%.a73)]
+// CHECK:STDOUT:   %.loc10_7.7: @AssignTemplate.%.loc10_7.6 (%.a73) = splice_inst %.loc10_7.5 [template = %.loc10_7.7 (constants.%.96e)]
+// CHECK:STDOUT:   %require_complete.loc10: <witness> = require_complete_type %.loc10_7.6 [template = %require_complete.loc10 (constants.%require_complete.cda)]
 // CHECK:STDOUT:   %.loc10_7.8: <instruction> = convert_to_category_action %.loc10_7.2, discarded [template]
-// CHECK:STDOUT:   %.loc10_7.9: @AssignTemplate.%.loc10_7.6 (%.1db) = splice_inst %.loc10_7.8 [template = %.loc10_7.9 (constants.%.9b7)]
+// CHECK:STDOUT:   %.loc10_7.9: @AssignTemplate.%.loc10_7.6 (%.a73) = splice_inst %.loc10_7.8 [template = %.loc10_7.9 (constants.%.eab)]
 // CHECK:STDOUT:   %.loc10_7.10: <instruction> = destroy_temporaries_action (%.loc10_7.8), invalid [template]
 // CHECK:STDOUT:   %.loc10_7.11: %empty_tuple.type = splice_inst %.loc10_7.10 [template = %.loc10_7.11 (constants.%.8e7)]
 // CHECK:STDOUT:
@@ -993,9 +986,9 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %dst.ref: ref @AssignTemplate.%T.loc8_29.1 (%T.67db0b.1) = name_ref dst, %dst
 // CHECK:STDOUT:     %src.ref: @AssignTemplate.%T.loc8_29.1 (%T.67db0b.1) = name_ref src, %src
-// CHECK:STDOUT:     %.loc10_7.1: type = type_of_inst %tuple.elem0 [template = %.loc10_7.6 (constants.%.1db)]
-// CHECK:STDOUT:     %.loc10_7.2: @AssignTemplate.%.loc10_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc10_7.7 (constants.%.f42)]
-// CHECK:STDOUT:     %.loc10_7.3: @AssignTemplate.%.loc10_7.6 (%.1db) = splice_inst %.loc10_7.8 [template = %.loc10_7.9 (constants.%.9b7)]
+// CHECK:STDOUT:     %.loc10_7.1: type = type_of_inst %.loc10_7.5 [template = %.loc10_7.6 (constants.%.a73)]
+// CHECK:STDOUT:     %.loc10_7.2: @AssignTemplate.%.loc10_7.6 (%.a73) = splice_inst %.loc10_7.5 [template = %.loc10_7.7 (constants.%.96e)]
+// CHECK:STDOUT:     %.loc10_7.3: @AssignTemplate.%.loc10_7.6 (%.a73) = splice_inst %.loc10_7.8 [template = %.loc10_7.9 (constants.%.eab)]
 // CHECK:STDOUT:     %.loc10_7.4: %empty_tuple.type = splice_inst %.loc10_7.10 [template = %.loc10_7.11 (constants.%.8e7)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
@@ -1022,8 +1015,7 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc8 => constants.%complete_type.31e
-// CHECK:STDOUT:   %.loc10_7.5 => constants.%tuple.242
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc10_7.5 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc10_7.6 => constants.%Copyable
 // CHECK:STDOUT:   %.loc10_7.7 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc10 => constants.%complete_type.31e

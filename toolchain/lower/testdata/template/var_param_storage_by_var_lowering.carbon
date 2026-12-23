@@ -222,12 +222,12 @@ fn UseTemplate() {
 // CHECK:STDOUT: define linkonce_odr void @_CF.Main.a4574bdcfae803ef() #0 !dbg !37 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %b.var = alloca [1 x i8], align 1, !dbg !38
-// CHECK:STDOUT:   %_.var = alloca [1 x i8], align 1, !dbg !39
+// CHECK:STDOUT:   %_.var = alloca [1 x i8], align 1, !dbg !40
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !38
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !39
-// CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %_.var), !dbg !40
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !40
+// CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %_.var), !dbg !39
 // CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk.v(ptr %_.var, ptr %b.var), !dbg !38
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.8258ec0c28705217(ptr %_.var), !dbg !39
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.8258ec0c28705217(ptr %_.var), !dbg !40
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.f5094434e2a73028(ptr %b.var), !dbg !38
 // CHECK:STDOUT:   ret void, !dbg !42
 // CHECK:STDOUT: }
@@ -308,8 +308,8 @@ fn UseTemplate() {
 // CHECK:STDOUT: !36 = !{!31}
 // CHECK:STDOUT: !37 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.a4574bdcfae803ef", scope: null, file: !4, line: 12, type: !7, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !38 = !DILocation(line: 13, column: 3, scope: !37)
-// CHECK:STDOUT: !39 = !DILocation(line: 5, column: 15, scope: !37)
-// CHECK:STDOUT: !40 = !DILocation(line: 13, column: 21, scope: !37)
+// CHECK:STDOUT: !39 = !DILocation(line: 13, column: 21, scope: !37)
+// CHECK:STDOUT: !40 = !DILocation(line: 5, column: 15, scope: !37)
 // CHECK:STDOUT: !42 = !DILocation(line: 12, column: 1, scope: !37)
 // CHECK:STDOUT: !43 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !44 = !{!"omnipotent char", !43, i64 0}
@@ -515,19 +515,19 @@ fn UseTemplate() {
 // CHECK:STDOUT: define linkonce_odr void @_CF.Main.4b14de3056fd0121() #0 !dbg !96 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %t.var = alloca { [1 x i8], [1 x i8] }, align 1, !dbg !97
-// CHECK:STDOUT:   %_.var.7bc42c.1 = alloca [1 x i8], align 1, !dbg !98
-// CHECK:STDOUT:   %_.var.7bc42c.2 = alloca [1 x i8], align 1, !dbg !98
+// CHECK:STDOUT:   %_.var.7bc42c.2 = alloca [1 x i8], align 1, !dbg !99
+// CHECK:STDOUT:   %_.var.7bc42c.1 = alloca [1 x i8], align 1, !dbg !99
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %t.var), !dbg !97
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.7bc42c.1), !dbg !98
-// CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %_.var.7bc42c.1), !dbg !99
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.7bc42c.2), !dbg !98
-// CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %_.var.7bc42c.2), !dbg !100
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.7bc42c.2), !dbg !99
+// CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %_.var.7bc42c.2), !dbg !98
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.7bc42c.1), !dbg !99
+// CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %_.var.7bc42c.1), !dbg !100
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !101
-// CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk.v(ptr %_.var.7bc42c.1, ptr %tuple.elem0.tuple.elem), !dbg !101
+// CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk.v(ptr %_.var.7bc42c.2, ptr %tuple.elem0.tuple.elem), !dbg !101
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 1, !dbg !101
-// CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk.v(ptr %_.var.7bc42c.2, ptr %tuple.elem1.tuple.elem), !dbg !101
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.8258ec0c28705217(ptr %_.var.7bc42c.2), !dbg !98
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.8258ec0c28705217(ptr %_.var.7bc42c.1), !dbg !98
+// CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk.v(ptr %_.var.7bc42c.1, ptr %tuple.elem1.tuple.elem), !dbg !101
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.8258ec0c28705217(ptr %_.var.7bc42c.1), !dbg !99
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.8258ec0c28705217(ptr %_.var.7bc42c.2), !dbg !99
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.d385c0e609a7cd87(ptr %t.var), !dbg !97
 // CHECK:STDOUT:   ret void, !dbg !103
 // CHECK:STDOUT: }
@@ -637,8 +637,8 @@ fn UseTemplate() {
 // CHECK:STDOUT: !95 = !{!90}
 // CHECK:STDOUT: !96 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.4b14de3056fd0121", scope: null, file: !58, line: 12, type: !7, spFlags: DISPFlagDefinition, unit: !59)
 // CHECK:STDOUT: !97 = !DILocation(line: 13, column: 3, scope: !96)
-// CHECK:STDOUT: !98 = !DILocation(line: 5, column: 15, scope: !96)
-// CHECK:STDOUT: !99 = !DILocation(line: 13, column: 22, scope: !96)
+// CHECK:STDOUT: !98 = !DILocation(line: 13, column: 22, scope: !96)
+// CHECK:STDOUT: !99 = !DILocation(line: 5, column: 15, scope: !96)
 // CHECK:STDOUT: !100 = !DILocation(line: 13, column: 36, scope: !96)
 // CHECK:STDOUT: !101 = !DILocation(line: 13, column: 21, scope: !96)
 // CHECK:STDOUT: !103 = !DILocation(line: 12, column: 1, scope: !96)

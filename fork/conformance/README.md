@@ -108,11 +108,13 @@ comment block:
     newlines (each line newline-terminated). Note `Core.Print(x)` prints
     `<int>\n`.
 -   `COMPILE-ARGS` is whitespace-split and inserted into the `carbon compile`
-    command line right after `compile` (before the runner's own `--output` /
-    `--output-last-input-only` flags). Programs use it to pin a per-program
+    command line after the flags of the run (`--extra-compile-arg`), so that it
+    wins over them, and before the runner's own `--output` /
+    `--output-last-input-only` flags. Programs use it to pin a per-program
     compile configuration — for example `--cpp-exceptions=none` for the
-    error-handling boundary programs. A program whose flags the driver does not
-    know yet is a `KNOWN-FAIL: COMPILE-FAIL` until the flag lands.
+    error-handling boundary programs. `--no-verify-llvm-ir` is an error. A
+    program whose flags the driver does not know yet is a
+    `KNOWN-FAIL: COMPILE-FAIL` until the flag lands.
 -   `KNOWN-FAIL` is for a program that states the right result and does not
     reach it yet: a confirmed defect, or a feature that is not implemented
     (write-tests-first). `<status>` is how it fails (`COMPILE-FAIL`,

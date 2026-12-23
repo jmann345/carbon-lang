@@ -46,9 +46,9 @@ write yourself.
     them with one run: merge their branches into a branch `dev/batch-<name>`
     from `trunk`, run the golden tests and the conformance suite on it, and open
     a pull request that lists the review records. It needs no review of its own,
-    because it holds only merges and golden output that they change, which the
-    size check enforces. A merge with a conflict in code is no batch: resolve it
-    in one of the pull requests, by the rules below.
+    because `check_pr_policy.py` refuses a batch that holds more than merges and
+    golden output. Resolve a conflict outside golden output in one of the pull
+    requests, by the rules below.
 
 ## What a review allows
 

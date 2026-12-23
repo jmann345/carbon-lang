@@ -256,6 +256,11 @@ def parse_directives(path, rel):
                 raise DirectiveError(
                     f"{rel}: COMPILE-ARGS needs at least one argument"
                 )
+            if "--no-verify-llvm-ir" in value.split():
+                # It would win over the `--verify-llvm-ir` of the gate.
+                raise DirectiveError(
+                    f"{rel}: COMPILE-ARGS must not switch the LLVM verifier off"
+                )
             prog.compile_args = value.split()
         elif comment.startswith("// EXPECT-EXIT:"):
             value = comment[len("// EXPECT-EXIT:") :].strip()
@@ -1091,13 +1096,15 @@ def discovery_self_check():
         "SKIP directive in main.carbon not honored",
     )
 
-    # 2b. KNOWN-FAIL needs a way to fail and a reason, and excludes SKIP.
+    # 2b. KNOWN-FAIL needs a way to fail and a reason, and excludes SKIP. No
+    # program switches the verifier off.
     for directives, message in (
         ("// KNOWN-FAIL: later\n", "needs one of"),
         ("// KNOWN-FAIL: SKIP later\n", "needs one of"),
         ("// KNOWN-FAIL: UNEXPECTED-PASS later\n", "needs one of"),
         ("// KNOWN-FAIL: RUN-FAIL\n", "then a reason"),
         ("// SKIP: a\n// KNOWN-FAIL: RUN-FAIL b\n", "exclude each other"),
+        ("// COMPILE-ARGS: --x --no-verify-llvm-ir\n", "LLVM verifier"),
     ):
         text = bullet + directives + "fn Run() {}\n"
         programs, errors = run_fixture({"cat/known.carbon": text})
@@ -1420,6 +1427,7 @@ def execution_self_check():
             "exec/pass_multi/a_base.carbon": 'library "base";\n',
             "exec/pass_multi/b_mid.carbon": 'library "mid";\n',
             "exec/pass_multi/main.carbon": header
+            + "// COMPILE-ARGS: --level=program\n"
             + "// EXPECT-STDOUT:\n//   42\nfn Run() {}\n",
             "exec/midfail/a_base.carbon": 'library "base";\n',
             # The marker sits after the first code line, so it is not a
@@ -1566,6 +1574,7 @@ def execution_self_check():
                     str(out_dir),
                     "--repo-root",
                     str(root),
+                    "--extra-compile-arg=--level=run",
                 ]
             )
         check(rc == 1, f"main() exited {rc}, expected 1 (4 failing programs)")
@@ -1625,6 +1634,11 @@ def execution_self_check():
             f"{[out_name(r) for r in pass_compiles]}",
         )
         for record in pass_compiles:
+            levels = [a for a in record["argv"] if a.startswith("--level=")]
+            check(
+                levels == ["--level=run", "--level=program"],
+                f"the program's own flags must come last: {levels}",
+            )
             inputs = [
                 Path(a).name for a in record["argv"] if not a.startswith("--")
             ]

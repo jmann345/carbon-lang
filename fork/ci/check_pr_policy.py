@@ -36,12 +36,15 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # needs a large one lands the attribute line in a pull request before it.
 #
 # The size cap does not apply to an upstream sync: a pull request whose head
-# branch has a name that starts with `dev/upstream-sync-`. It does not apply to
-# a batch either: a branch with a name that starts with `dev/batch-`, which
-# merges several pull requests so that they land with one run. Each had its own
-# run, so the batch may add only what is not counted: a commit on the batch
-# branch itself that adds a source or test line fails. Any other pull request
-# over the cap is split.
+# branch has a name that starts with `dev/upstream-sync-`. Any other pull
+# request over the cap is split.
+#
+# Another rule replaces it for a batch: a branch with a name that starts with
+# `dev/batch-`, which merges several pull requests so that they land with one
+# run. Each had its own review and its own run of this check. The batch has no
+# review, so it must hold nothing else: each merge on the branch gives what git
+# makes of its two sides, and any other commit changes only files that are not
+# counted, the golden output.
 #
 # The age cap is checked when the step names the pull request
 # (`GITHUB_REPOSITORY`, `PR_NUMBER`), which is then read with `gh api`: the run
@@ -74,8 +77,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #     whether the scoreboard's `generated` time is true;
 #   - whether a branch that is named like an upstream sync is one, which the
 #     review has to catch;
-#   - whether what a batch merges was reviewed, and what the merge commits of a
-#     batch change beside the two sides;
+#   - whether what a batch merges was reviewed: its description lists the
+#     records;
 #   - an edit of this step in the workflow file, which the oracle guard's
 #     trailer and the review have to catch;
 #   - whether a file named `*_test.*` is a test, and generated files that are
@@ -308,36 +311,48 @@ def size_rule(
 
 
 def batch_rule(repo: Path, base: str, head: str) -> tuple[bool, str]:
-    """Return `(ok, message)` for the size of a batch of pull requests."""
+    """Return `(ok, message)` for a batch of pull requests.
+
+    A merge on the batch branch must give what git makes of its two sides, and
+    any other commit the tree of its parent, except in what is not counted.
+    """
     commits = git(repo, ["rev-list", "--first-parent", f"{base}..{head}"])
     if commits.returncode != 0:
-        return False, f"BLOCKED (size): {git_failure(commits)}"
-    merged = 0
+        return False, f"BLOCKED (batch): {git_failure(commits)}"
+    merges = 0
     for commit in commits.stdout.split():
-        if git(repo, ["rev-parse", "-q", "--verify", f"{commit}^2"]).stdout:
-            merged += 1
-            continue
-        diff = added_lines(repo, f"{commit}^", commit)
-        if isinstance(diff, str):
-            return False, f"BLOCKED (size): {diff}"
-        counted = [
+        parents = git(repo, ["rev-parse", f"{commit}^@"]).stdout.split()
+        expected = parents[0]
+        if len(parents) == 2:
+            merges += 1
+            # Exit status 1 says that there are conflicts. The tree then holds
+            # their markers, so a solution of one is a difference.
+            merged = git(repo, ["merge-tree", "--write-tree", *parents])
+            if merged.returncode not in (0, 1):
+                return False, f"BLOCKED (batch): {git_failure(merged)}"
+            expected = merged.stdout.split("\n", 1)[0]
+        diff = git(
+            repo,
+            ["diff", "--name-only", "-z", "--no-renames", expected, commit],
+        )
+        if diff.returncode != 0:
+            return False, f"BLOCKED (batch): {git_failure(diff)}"
+        own = [
             path
-            for path, n in diff[0].items()
-            if n and kind(path) != "uncounted"
+            for path in diff.stdout.split("\0")
+            if path and kind(path) != "uncounted"
         ]
-        if counted or diff[1]:
+        if own:
             return (
                 False,
-                f"BLOCKED (size): commit {commit[:9]} of this batch adds lines "
-                f"of its own: {', '.join(counted) or 'a binary file'}\n"
+                f"BLOCKED (batch): commit {commit[:9]} of this batch makes a "
+                f"change of its own: {', '.join(own)}\n"
                 "What to do next: put the change into the pull request that "
                 "needs it, or into one of its own, and merge that. A batch "
-                "holds merges, and golden output that changes because of them.",
+                "needs no review, so it holds only merges without a conflict, "
+                "and golden output that changes because of them.",
             )
-    return (
-        True,
-        f"size: OK (a batch with {merged} merges, which has no size cap)",
-    )
+    return True, f"batch: OK ({merges} merges, and no change of its own)"
 
 
 def parse_time(text: Any) -> datetime:

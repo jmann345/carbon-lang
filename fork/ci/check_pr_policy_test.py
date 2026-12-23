@@ -405,28 +405,77 @@ class OneDiffTest(RepoTest):
                 self.assertFalse(ok)
                 self.assertTrue(message.startswith("BLOCKED (size)"), message)
 
-    def test_a_batch_has_no_size_cap_and_adds_nothing_itself(self) -> None:
+    def batch(self) -> str:
+        """Return the head of a batch of two merges, above the size cap."""
         one = self.commit({"src/one.cpp": lines(300)}, parent=self.base)
         two = self.commit({"src/two.cpp": lines(300)}, parent=self.base)
-        head = self.merge(self.merge(self.base, one), two)
-        golden = "toolchain/check/testdata/a.carbon"
-        head = self.commit({golden: lines(900)}, parent=head)
-        batch = facts(branch="dev/batch-1223a")
-        ok, message = policy.check(self.repo, self.base, head, batch)
-        self.assertTrue(ok, message)
-        self.assertTrue(
-            message.startswith("size: OK (a batch with 2 merges"), message
+        return self.merge(self.merge(self.base, one), two)
+
+    def check_batch(self, head: str) -> tuple[bool, str]:
+        return policy.check(
+            self.repo, self.base, head, facts(branch="dev/batch-1223a")
         )
-        self.assertFalse(self.check(head)[0])
-        for path in ("src/one.cpp", "src/new_test.cpp"):
+
+    def test_a_batch_has_no_size_cap(self) -> None:
+        golden = "toolchain/check/testdata/a.carbon"
+        head = self.commit({golden: lines(900)}, parent=self.batch())
+        ok, message = self.check_batch(head)
+        self.assertTrue(ok, message)
+        self.assertTrue(message.startswith("batch: OK (2 merges"), message)
+        ok, message = self.check(head)
+        self.assertFalse(ok)
+        self.assertTrue(message.startswith("BLOCKED (size)"), message)
+
+    def assert_own_change(self, head: str, path: str) -> None:
+        ok, message = self.check_batch(head)
+        self.assertFalse(ok)
+        self.assertTrue(message.startswith("BLOCKED (batch): commit"), message)
+        self.assertIn(path, message)
+
+    def test_a_batch_makes_no_change_of_its_own(self) -> None:
+        batch = self.batch()
+        for path, count in (
+            ("src/one.cpp", 301),
+            # A commit that only deletes lines, and a test.
+            ("src/one.cpp", 299),
+            ("src/new_test.cpp", 1),
+        ):
+            with self.subTest(path=path, count=count):
+                head = self.commit({path: lines(count)}, parent=batch)
+                self.assert_own_change(head, path)
+        self.git("checkout", "-q", "--detach", batch)
+        self.git("rm", "-q", "src/old.cpp")
+        self.git("commit", "-q", "-m", "delete")
+        self.assert_own_change("HEAD", "src/old.cpp")
+        # Without a merge, it is a change under the name of a batch.
+        self.git("checkout", "-q", "--detach", self.base)
+        self.git("rm", "-q", "src/old.cpp")
+        self.git("commit", "-q", "-m", "delete")
+        self.assert_own_change("HEAD", "src/old.cpp")
+
+    def test_a_merge_of_a_batch_makes_no_change_of_its_own(self) -> None:
+        self.batch()
+        (self.repo / "src/one.cpp").write_text(lines(300, "other"), "utf-8")
+        self.git("add", "-A")
+        self.git("commit", "-q", "--amend", "-m", "merge, and more")
+        self.assert_own_change("HEAD", "src/one.cpp")
+
+    def test_a_batch_solves_no_conflict_in_code(self) -> None:
+        golden = "toolchain/check/testdata/a.carbon"
+        for path in ("src/old.cpp", golden):
             with self.subTest(path=path):
-                own = self.commit({path: lines(301)}, parent=head)
-                ok, message = policy.check(self.repo, self.base, own, batch)
-                self.assertFalse(ok)
-                self.assertTrue(
-                    message.startswith("BLOCKED (size): commit"), message
-                )
-                self.assertIn(path, message)
+                start = self.commit({path: lines(9)}, parent=self.base)
+                one = self.commit({path: lines(9, "one")}, parent=start)
+                two = self.commit({path: lines(9, "two")}, parent=start)
+                self.git("checkout", "-q", "--detach", one)
+                self.git("merge", "-q", "-s", "ours", "-m", "merge", two)
+                if path == golden:
+                    ok, message = policy.batch_rule(self.repo, start, "HEAD")
+                    self.assertTrue(ok, message)
+                else:
+                    ok, message = policy.batch_rule(self.repo, start, "HEAD")
+                    self.assertFalse(ok)
+                    self.assertIn(path, message)
 
     def test_a_run_by_hand_takes_the_name_of_the_local_branch(self) -> None:
         big = self.commit({"src/new.cpp": lines(500)})

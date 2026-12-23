@@ -807,6 +807,9 @@ deliberations are archived in git history at commit `cb7821735`.
     (`no member named`). A lookup that is not a use, for example to detect a
     member, reports nothing new. `d.Base::Get()` still names the member of the
     base class.
+-   Carbon code that uses the name through a C++ class derived from the Carbon
+    class gets the error too, because Carbon asks Clang there. It called the
+    member of the base class before.
 -   Operators are not names of members in Carbon. They follow F-035.
 -   Upstream at `9a5a45307` has the same defect, by its code. Prune when it
     exports these names, or hides the members of the base class itself.

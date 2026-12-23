@@ -100,9 +100,14 @@ auto ExportAllFieldsToCpp(Context& context,
 
 // Adds the padding at the end of a Carbon class to its C++ class, after all
 // members, as unnamed bit-fields. In C++, that is no member, so initialization
-// and the type traits don't see it, but it is data, so no member of another
-// class is placed there. So all `sizeof` bytes of an object belong to it, and
-// either language can write them. A class that is empty in C++ stays empty.
+// doesn't see it, but it is data, so no member of another class is placed
+// there. So all `sizeof` bytes of an object belong to it, and either language
+// can write them. The type traits don't see it either, with one exception: a
+// class without fields over a C++ class with tail padding has no standard
+// layout.
+//
+// A class that is empty in C++ stays empty. TODO: That includes a choice and an
+// adapter, whose bytes C++ doesn't know. A union gets no padding either.
 auto ExportTailPaddingToCpp(Context& context,
                             const SemIR::ClassType& class_type,
                             clang::CXXRecordDecl* class_decl) -> void;

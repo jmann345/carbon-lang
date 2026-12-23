@@ -13,8 +13,9 @@
 // C++ can place a member in the tail padding of its base class or of a
 // `[[no_unique_address]]` member. It doesn't do that with the padding of a Carbon
 // class, so all `sizeof` bytes of such an object can be written, also as a base
-// class. The padding has no other effect: the class has the properties of a C++
-// class with the same members, and its padding is no member.
+// class. The class has the properties of a C++ class with the same members, and
+// its padding is no member. Only a class without fields over a padded C++ class
+// has no standard layout, because C++ counts the padding there.
 
 import Core library "io";
 import Cpp inline '''c++
@@ -136,6 +137,8 @@ constexpr bool HaveSameTraits =
 static_assert(HaveSameTraits<Carbon::Data, DataTwin>);
 static_assert(HaveSameTraits<Carbon::Private, PrivateTwin>);
 static_assert(HaveSameTraits<Carbon::Wide, WideTwin>);
+static_assert(!std::is_standard_layout_v<Carbon::OverCpp>);
+static_assert(std::is_standard_layout_v<Padded>);
 static_assert(std::is_empty_v<Carbon::Empty>);
 static_assert(std::is_aggregate_v<Carbon::Data>);
 

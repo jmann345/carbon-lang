@@ -2254,6 +2254,11 @@ there either, neither in a class that is derived from the Carbon class nor after
 a `[[no_unique_address]]` member. The tail padding of a C++ class follows the
 rules of its ABI.
 
+There are exceptions, which are defects of the toolchain. C++ takes a `choice`
+and a class that adapts another type for empty classes, and can place a member
+over the whole object. It can also place one in the tail padding of a union with
+a private field.
+
 These rules are fork decision [F-050](/fork/decision-log.md).
 
 Carbon will need some way for users to specify the memory layout of class types

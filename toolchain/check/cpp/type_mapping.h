@@ -20,7 +20,14 @@ namespace Carbon::Check {
 // type mapping, which is suitable for template arguments, typedefs, etc. but
 // may not be the right mapping to use in a function signature. Returns a null
 // type if there is no mapping.
-auto MapToCppType(Context& context, SemIR::TypeId type_id) -> clang::QualType;
+//
+// A class that cannot be exported to C++ is diagnosed, unless `diagnose` is
+// false. Then the type of a function, whose mapping exports the function, has
+// no mapping. To export a class that is a member of another class completes
+// that one, and errors in its fields, base, destructor and virtual functions
+// are reported in any case.
+auto MapToCppType(Context& context, SemIR::TypeId type_id, bool diagnose = true)
+    -> clang::QualType;
 
 // Looks up a C++ class template by name, and returns its declaration, or
 // `nullptr` if the lookup finds no class template. `name_components` is the

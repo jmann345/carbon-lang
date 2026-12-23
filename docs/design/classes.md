@@ -2244,23 +2244,24 @@ class Labeled {
 ```
 
 `Item` is aligned to 8 bytes and has 16, the last 4 of which are tail padding.
-Carbon places nothing in the tail padding of a field or of a base class, so
-`Labeled.label` is at offset 16 and `Labeled` has 24 bytes. C++ code depends on
-that for a field, because it may write all `sizeof` bytes of it. Struct and
-tuple types follow the same rule.
+Struct and tuple types follow the same rule.
 
-C++ can place a member of a C++ class in the tail padding of its base class, or
-of a `[[no_unique_address]]` member, also when that is an object of a Carbon
-class. So an assignment to an object of a class does not write to its tail
-padding.
+Nothing is placed in the tail padding of an object, so all `sizeof` bytes of it
+can be written. Carbon starts the next field, or the fields of a derived class,
+after the padding: `Labeled.label` is at offset 16 and `Labeled` has 24 bytes.
+In C++, the padding is part of the data of the class, so C++ places no member
+there either, neither in a class that is derived from the Carbon class nor after
+a `[[no_unique_address]]` member. The tail padding of a C++ class follows the
+rules of its ABI.
 
 These rules are fork decision [F-050](/fork/decision-log.md).
 
 Carbon will need some way for users to specify the memory layout of class types
 beyond simple ordering of fields, such as controlling the packing and alignment
 for the whole type or individual members. _(Amended 2026-09-27, UN-1 —
-fork/unions/plan.md §8.6: unions are the one place layout is guaranteed today;
-see [unions.md#layout](unions.md#layout).)_
+fork/unions/plan.md §8.6: only the layout of a union is a guarantee; see
+[unions.md#layout](unions.md#layout). That of a class is as above in both
+languages, and can still change.)_
 
 We may allow members of a derived class like to put data members in the final
 padding of its base class prefix. The toolchain does not. Tail-padding reuse has

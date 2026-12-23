@@ -80,6 +80,7 @@ base class OverData { extend base: DataBase; var c: i8; }
 base class OverPrivate { extend base: PrivateBase; var c: i8; }
 base class OverCpp { extend base: Cpp.CppBase; var c: i8; }
 base class OverVirtual { extend base: Virtual; var c: i8; }
+base class OnlyCpp { extend base: Cpp.CppBase; }
 
 inline Cpp '''c++
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
@@ -98,15 +99,18 @@ static_assert(__builtin_offsetof(Carbon::OverCpp, c) == 16);
 static_assert(sizeof(Carbon::OverVirtual) == 24);
 static_assert(__builtin_offsetof(Carbon::OverVirtual, c) == 16);
 
-// A C++ class does, by the rules of its ABI.
+// A C++ class places nothing there either, but it does in that of a C++ class.
 template <typename Base>
 struct Over : Base {
   signed char next;
 };
+static_assert(__builtin_offsetof(Over<CppBase>, next) == 12);
 static_assert(__builtin_offsetof(Over<Carbon::DataBase>, next) == 16);
-static_assert(__builtin_offsetof(Over<Carbon::PrivateBase>, next) == 12);
-static_assert(__builtin_offsetof(Over<Carbon::Virtual>, next) == 12);
-static_assert(__builtin_offsetof(Over<Carbon::OverData>, next) == 17);
+static_assert(__builtin_offsetof(Over<Carbon::PrivateBase>, next) == 16);
+static_assert(__builtin_offsetof(Over<Carbon::Virtual>, next) == 16);
+static_assert(__builtin_offsetof(Over<Carbon::OverData>, next) == 24);
+static_assert(__builtin_offsetof(Over<Carbon::OnlyCpp>, next) == 16);
+static_assert(sizeof(Carbon::OnlyCpp) == 16);
 ''';
 
 // --- fields.carbon

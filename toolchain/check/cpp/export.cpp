@@ -6,11 +6,14 @@
 
 #include <optional>
 
+#include "clang/AST/APValue.h"
 #include "clang/AST/ASTConsumer.h"
+#include "clang/AST/Expr.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
 #include "clang/Sema/Sema.h"
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/Sequence.h"
 #include "llvm/Support/Casting.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/class.h"
@@ -910,6 +913,52 @@ auto ExportAllFieldsToCpp(Context& context,
     context.clang_decls().Add({.key = key,
                                .inst_id = class_field->inst_id,
                                .specific_id = class_type.specific_id});
+  }
+}
+
+auto ExportTailPaddingToCpp(Context& context,
+                            const SemIR::ClassType& class_type,
+                            clang::CXXRecordDecl* class_decl) -> void {
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  if (class_info.is_union || class_decl->isEmpty()) {
+    return;
+  }
+
+  // Find where the data of the class ends. The tail padding of a C++ base class
+  // is padding of this class too if no field follows, but the one of a field is
+  // not, because C++ doesn't place anything there.
+  auto layout = SemIR::ObjectLayout::Empty();
+  int64_t data_size = 0;
+  for (const auto& struct_field : class_info.GetStructTypeFields(
+           context.sem_ir(), class_type.specific_id)) {
+    layout.AppendField(
+        context.types()
+            .GetCompleteTypeInfo(context.types().GetTypeIdForTypeInstId(
+                struct_field.type_inst_id))
+            .object_layout);
+    data_size = layout.size.bytes();
+    if (struct_field.name_id == SemIR::NameId::Base) {
+      data_size -= layout.tail_padding.bytes();
+    }
+  }
+  layout.AddTailPadding();
+
+  // Use a bit-field for each byte. A wider one would have to be aligned.
+  auto& ast_context = context.ast_context();
+  auto loc = class_decl->getLocation();
+  for (auto _ : llvm::seq(data_size, layout.size.bytes())) {
+    llvm::APSInt width = ast_context.MakeIntValue(8, ast_context.IntTy);
+    auto* width_expr = clang::ConstantExpr::Create(
+        ast_context,
+        clang::IntegerLiteral::Create(ast_context, width, ast_context.IntTy,
+                                      loc),
+        clang::APValue(width));
+    auto* bit_field = clang::FieldDecl::Create(
+        ast_context, class_decl, /*StartLoc=*/loc, /*IdLoc=*/loc,
+        /*Id=*/nullptr, ast_context.UnsignedCharTy, /*TInfo=*/nullptr,
+        width_expr, /*Mutable=*/false, clang::ICIS_NoInit);
+    bit_field->setAccess(clang::AS_public);
+    class_decl->addHiddenDecl(bit_field);
   }
 }
 

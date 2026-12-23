@@ -32,7 +32,7 @@ class Derived {
 fn NextOfOuter(p: Outer*) -> i32 { return p->next; }
 fn NextOfDerived(p: Derived*) -> i32 { return p->next; }
 
-// A copy leaves the tail padding of the class, 4 bytes, as it is.
+// A copy writes all 16 bytes: nothing else can be in the tail padding.
 fn Assign(p: Padded*) { *p = {.a = 1, .b = 2}; }
 
 // --- constant.carbon
@@ -86,8 +86,8 @@ fn MakeConstant() -> {.a: Core.Int(264)} { return {.a = 5}; }
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_28.1.assign.temp), !dbg !33
 // CHECK:STDOUT:   %.loc23_45.3.a = getelementptr inbounds nuw i8, ptr %.loc23_28.1.assign.temp, i64 0, !dbg !34
 // CHECK:STDOUT:   %.loc23_45.6.b = getelementptr inbounds nuw i8, ptr %.loc23_28.1.assign.temp, i64 8, !dbg !34
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc23_28.1.assign.temp, ptr align 8 @Padded.val.loc23_28.2, i64 12, i1 false), !dbg !33
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %p, ptr align 8 %.loc23_28.1.assign.temp, i64 12, i1 false), !dbg !33
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc23_28.1.assign.temp, ptr align 8 @Padded.val.loc23_28.2, i64 16, i1 false), !dbg !33
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %p, ptr align 8 %.loc23_28.1.assign.temp, i64 16, i1 false), !dbg !33
 // CHECK:STDOUT:   ret void, !dbg !35
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

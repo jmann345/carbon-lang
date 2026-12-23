@@ -130,10 +130,10 @@ fn F(a: array(i32, 2)) {
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.4d5: <witness> = lookup_impl_witness %MaybeUnformed.3ba, @SubobjectDestroy [symbolic]
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.43d: <witness> = lookup_impl_witness %MaybeUnformed.3ba, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet.06d: %Destroy.type = facet_value %MaybeUnformed.3ba, (%SubobjectDestroy.lookup_impl_witness.4d5, %DestroyImpl.lookup_impl_witness.43d) [symbolic]
-// CHECK:STDOUT:   %OptionalStorage.impl_witness.db5: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.e91, @ptr.as.OptionalStorage.impl(%i32) [concrete]
-// CHECK:STDOUT:   %OptionalStorage.facet: %OptionalStorage.type = facet_value %ptr.a17, (%OptionalStorage.impl_witness.db5) [concrete]
-// CHECK:STDOUT:   %Optional.6e0: type = class_type @Optional, @Optional(%OptionalStorage.facet) [concrete]
-// CHECK:STDOUT:   %Array.b2b: type = class_type @Array, @Array(%Optional.6e0, %int_2.ecc) [concrete]
+// CHECK:STDOUT:   %OptionalStorage.impl_witness.8aa: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.288, @ptr.as.OptionalStorage.impl(%i32) [concrete]
+// CHECK:STDOUT:   %OptionalStorage.facet: %OptionalStorage.type = facet_value %ptr.a17, (%OptionalStorage.impl_witness.8aa) [concrete]
+// CHECK:STDOUT:   %Optional.7a5: type = class_type @Optional, @Optional(%OptionalStorage.facet) [concrete]
+// CHECK:STDOUT:   %Array.aa9: type = class_type @Array, @Array(%Optional.7a5, %int_2.ecc) [concrete]
 // CHECK:STDOUT:   %TakesConstArray.cpp_overload_set.type: type = cpp_overload_set_type @TakesConstArray.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %TakesConstArray.cpp_overload_set.value: %TakesConstArray.cpp_overload_set.type = cpp_overload_set_value @TakesConstArray.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %const.6df: type = const_type %Array.641 [concrete]
@@ -157,11 +157,11 @@ fn F(a: array(i32, 2)) {
 // CHECK:STDOUT:   %ptr.976: type = ptr_type %Array.fab [concrete]
 // CHECK:STDOUT:   %TakesConstArrayOfNullable.cpp_overload_set.type: type = cpp_overload_set_type @TakesConstArrayOfNullable.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %TakesConstArrayOfNullable.cpp_overload_set.value: %TakesConstArrayOfNullable.cpp_overload_set.type = cpp_overload_set_value @TakesConstArrayOfNullable.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %const.f90: type = const_type %Array.b2b [concrete]
-// CHECK:STDOUT:   %ptr.786: type = ptr_type %const.f90 [concrete]
+// CHECK:STDOUT:   %const.46b: type = const_type %Array.aa9 [concrete]
+// CHECK:STDOUT:   %ptr.315: type = ptr_type %const.46b [concrete]
 // CHECK:STDOUT:   %TakesConstArrayOfNullable__carbon_thunk.type: type = fn_type @TakesConstArrayOfNullable__carbon_thunk [concrete]
 // CHECK:STDOUT:   %TakesConstArrayOfNullable__carbon_thunk: %TakesConstArrayOfNullable__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr.ffc: type = ptr_type %Array.b2b [concrete]
+// CHECK:STDOUT:   %ptr.fe2: type = ptr_type %Array.aa9 [concrete]
 // CHECK:STDOUT:   %TakesConstPair.cpp_overload_set.type: type = cpp_overload_set_type @TakesConstPair.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %TakesConstPair.cpp_overload_set.value: %TakesConstPair.cpp_overload_set.type = cpp_overload_set_value @TakesConstPair.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %TakesConstPair__carbon_thunk.type: type = fn_type @TakesConstPair__carbon_thunk [concrete]
@@ -193,7 +193,7 @@ fn F(a: array(i32, 2)) {
 // CHECK:STDOUT:   %Core.import_ref.f11 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.fbe = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.76a = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %OptionalStorage.impl_witness_table.e91 = impl_witness_table (%Core.import_ref.25a, %Core.import_ref.f36, %Core.import_ref.5704, %Core.import_ref.f11, %Core.import_ref.fbe, %Core.import_ref.76a), @ptr.as.OptionalStorage.impl [concrete]
+// CHECK:STDOUT:   %OptionalStorage.impl_witness_table.288 = impl_witness_table (%Core.import_ref.25a, %Core.import_ref.f36, %Core.import_ref.5704, %Core.import_ref.f11, %Core.import_ref.fbe, %Core.import_ref.76a), @ptr.as.OptionalStorage.impl [concrete]
 // CHECK:STDOUT:   %TakesConstArray.cpp_overload_set.value: %TakesConstArray.cpp_overload_set.type = cpp_overload_set_value @TakesConstArray.cpp_overload_set [concrete = constants.%TakesConstArray.cpp_overload_set.value]
 // CHECK:STDOUT:   %TakesConstArray__carbon_thunk.decl: %TakesConstArray__carbon_thunk.type = fn_decl @TakesConstArray__carbon_thunk [concrete = constants.%TakesConstArray__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
@@ -238,7 +238,7 @@ fn F(a: array(i32, 2)) {
 // CHECK:STDOUT:   %TakesConstPointer.cpp_overload_set.value: %TakesConstPointer.cpp_overload_set.type = cpp_overload_set_value @TakesConstPointer.cpp_overload_set [concrete = constants.%TakesConstPointer.cpp_overload_set.value]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @F(%a.param: %Array.641, %nested.param: %Array.09a, %pointers.param: %Array.fab, %nullable.param: %Array.b2b) {
+// CHECK:STDOUT: fn @F(%a.param: %Array.641, %nested.param: %Array.09a, %pointers.param: %Array.fab, %nullable.param: %Array.aa9) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref.loc9: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %TakesConstArray.ref: %TakesConstArray.cpp_overload_set.type = name_ref TakesConstArray, imports.%TakesConstArray.cpp_overload_set.value [concrete = constants.%TakesConstArray.cpp_overload_set.value]
@@ -266,11 +266,11 @@ fn F(a: array(i32, 2)) {
 // CHECK:STDOUT:   %TakesConstArrayOfPointers__carbon_thunk.call: init %empty_tuple.type = call imports.%TakesConstArrayOfPointers__carbon_thunk.decl(%.loc11_41.2)
 // CHECK:STDOUT:   %Cpp.ref.loc12: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %TakesConstArrayOfNullable.ref: %TakesConstArrayOfNullable.cpp_overload_set.type = name_ref TakesConstArrayOfNullable, imports.%TakesConstArrayOfNullable.cpp_overload_set.value [concrete = constants.%TakesConstArrayOfNullable.cpp_overload_set.value]
-// CHECK:STDOUT:   %nullable.ref: %Array.b2b = name_ref nullable, %nullable
-// CHECK:STDOUT:   %.loc12_33: ref %Array.b2b = value_as_ref %nullable.ref
-// CHECK:STDOUT:   %addr.loc12: %ptr.ffc = addr_of %.loc12_33
-// CHECK:STDOUT:   %.loc12_41.1: %ptr.786 = as_compatible %addr.loc12
-// CHECK:STDOUT:   %.loc12_41.2: %ptr.786 = converted %addr.loc12, %.loc12_41.1
+// CHECK:STDOUT:   %nullable.ref: %Array.aa9 = name_ref nullable, %nullable
+// CHECK:STDOUT:   %.loc12_33: ref %Array.aa9 = value_as_ref %nullable.ref
+// CHECK:STDOUT:   %addr.loc12: %ptr.fe2 = addr_of %.loc12_33
+// CHECK:STDOUT:   %.loc12_41.1: %ptr.315 = as_compatible %addr.loc12
+// CHECK:STDOUT:   %.loc12_41.2: %ptr.315 = converted %addr.loc12, %.loc12_41.1
 // CHECK:STDOUT:   %TakesConstArrayOfNullable__carbon_thunk.call: init %empty_tuple.type = call imports.%TakesConstArrayOfNullable__carbon_thunk.decl(%.loc12_41.2)
 // CHECK:STDOUT:   %Cpp.ref.loc13: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %TakesConstPair.ref: %TakesConstPair.cpp_overload_set.type = name_ref TakesConstPair, imports.%TakesConstPair.cpp_overload_set.value [concrete = constants.%TakesConstPair.cpp_overload_set.value]

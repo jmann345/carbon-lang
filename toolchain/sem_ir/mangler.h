@@ -56,6 +56,13 @@ class Mangler {
   auto MangleVTable(const SemIR::Class& class_info,
                     SemIR::SpecificId specific_id) -> std::string;
 
+  // Returns a fingerprint of the declaration `decl_id` if the entity that it
+  // declares is private to its library, or an empty string otherwise. It tells
+  // the entity from those of the same name that are private to other libraries,
+  // and is the same in every file that reaches the entity. The declaration of a
+  // variable is its pattern.
+  auto GetFingerprintIfPrivate(SemIR::InstId decl_id) -> std::string;
+
  private:
   auto MangleImpl(SemIR::FunctionId function_id, SemIR::SpecificId specific_id,
                   llvm::raw_ostream& os) -> void;
@@ -81,10 +88,15 @@ class Mangler {
                              const SemIR::EntityWithParamsBase& entity,
                              SemIR::SpecificId specific_id) -> void;
 
+  // Mangle the result of `GetFingerprintIfPrivate` as a name component, or
+  // nothing if it is empty.
+  auto MangleFingerprintIfPrivate(llvm::raw_ostream& os, SemIR::InstId decl_id)
+      -> void;
+
   // Generates a mangled name using Clang mangling for imported C++ functions.
   auto MangleCppClang(const clang::NamedDecl* decl) -> std::string;
 
-  auto sem_ir() const -> const SemIR::File& { return sem_ir_; }
+  auto sem_ir() const -> const SemIR::File& { return *sem_ir_; }
 
   auto names() const -> SemIR::NameStoreWrapper { return sem_ir().names(); }
 
@@ -112,7 +124,8 @@ class Mangler {
         fingerprinter_);
   }
 
-  const SemIR::File& sem_ir_;
+  // The file whose IDs we are currently mangling.
+  const SemIR::File* sem_ir_;
   std::variant<HashInstFingerprinter, StringInstFingerprinter> fingerprinter_;
 };
 

@@ -421,8 +421,8 @@ fn F(single: f32) -> bool {
 // CHECK:STDOUT:   %Core.Greater.7bb: @Float.as.OrderedWith.impl.6bb.%Float.as.OrderedWith.impl.Greater.type.1 (%Float.as.OrderedWith.impl.Greater.type.f65bfb.2) = import_ref Core//prelude/types/float, Greater, loaded [symbolic = @Float.as.OrderedWith.impl.6bb.%Float.as.OrderedWith.impl.Greater.1 (constants.%Float.as.OrderedWith.impl.Greater.7d88d0.2)]
 // CHECK:STDOUT:   %Core.import_ref.13c: @Core.FloatLiteral.as.ImplicitAs.impl.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.type (%Core.FloatLiteral.as.ImplicitAs.impl.Convert.type.b23) = import_ref Core//prelude/types/float, loc{{\d+_\d+}}, loaded [symbolic = @Core.FloatLiteral.as.ImplicitAs.impl.%Core.FloatLiteral.as.ImplicitAs.impl.Convert (constants.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.b01)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.522 = impl_witness_table (%Core.import_ref.13c), @Core.FloatLiteral.as.ImplicitAs.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.9c34: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
-// CHECK:STDOUT:   %Copy.impl_witness_table.296 = impl_witness_table (%Core.import_ref.9c34), @bool.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.9c3: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:   %Copy.impl_witness_table.296 = impl_witness_table (%Core.import_ref.9c3), @bool.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%x.param: %f64.761, %single.param: %f32.3bc, %n.param: %i32) -> out %return.param: bool {

@@ -368,7 +368,8 @@ var c: () = a_alias_alias;
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %a.var: ref %empty_tuple.type = var_storage constants.%a.var_patt [concrete]
+// CHECK:STDOUT:   %Main.import_ref.070: %pattern_type = import_ref Main//var1, loc4_1, loaded [concrete = constants.%a.var_patt]
+// CHECK:STDOUT:   %a.var: ref %empty_tuple.type = var_storage %Main.import_ref.070 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -424,7 +425,8 @@ var c: () = a_alias_alias;
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %a.var: ref %empty_tuple.type = var_storage constants.%a.var_patt [concrete]
+// CHECK:STDOUT:   %Main.import_ref.759: %pattern_type = import_ref Main//var2, inst{{[0-9A-F]+}} [indirect], loaded [concrete = constants.%a.var_patt]
+// CHECK:STDOUT:   %a.var: ref %empty_tuple.type = var_storage %Main.import_ref.759 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {

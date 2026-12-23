@@ -790,6 +790,21 @@ deliberations are archived in git history at commit `cb7821735`.
     copies the object of a `let` byte by byte.
 -   Prune when upstream specifies either: adopt it.
 
+### F-049: A private Carbon entity has an ABI tag in C++ (2026-12-23)
+
+-   Shipping default: a class, variable, function, interface or named constraint
+    that is private to its library gets an ABI tag in C++, so Clang mangles
+    `Carbon::C` as `_ZN6Carbon4Main1CB23private<fingerprint>E`. A C++ template
+    or function that uses it then has another symbol than one that uses the
+    private `C` of another library (`AddAbiTagIfPrivate` in
+    `toolchain/check/cpp/export.cpp`). A member of a class has the tag of the
+    class. The fingerprint is the one in Carbon's own names of private entities.
+-   Rejected: internal linkage. Then each file that uses the entity has its own
+    copy of the static members of a template.
+-   The Microsoft C++ ABI has no such tags, so the two still share symbols
+    there.
+-   Prune when upstream mangles private entities in C++: adopt upstream's form.
+
 ### F-051: A class that is not `abstract` implements every `abstract` function (2026-12-23)
 
 -   Shipping default: a class that is not `abstract`, a `base class` included,

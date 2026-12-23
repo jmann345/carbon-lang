@@ -615,8 +615,8 @@ fn R() -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:   %Result.as.Try.impl.FromBreak.391: %Result.as.Try.impl.FromBreak.type.61b = struct_value () [concrete]
 // CHECK:STDOUT:   %ControlFlow.8d5: type = class_type @ControlFlow, @ControlFlow(%empty_tuple.type, %Cpp.Exception) [concrete]
 // CHECK:STDOUT:   %Result.as.Try.impl.Branch.specific_fn.c33: <specific function> = specific_function %Result.as.Try.impl.Branch.003, @Result.as.Try.impl.Branch(%empty_tuple.type, %Cpp.Exception) [concrete]
-// CHECK:STDOUT:   %.53b4: type = custom_layout_type {size=8, align=8, .Continue@0: %tuple.type.9fb, .Break@0: %tuple.type.b42} [concrete]
-// CHECK:STDOUT:   %struct_type.discriminant.payload.1fe: type = struct_type {.discriminant: %u1, .payload: %.53b4} [concrete]
+// CHECK:STDOUT:   %.53b: type = custom_layout_type {size=8, align=8, .Continue@0: %tuple.type.9fb, .Break@0: %tuple.type.b42} [concrete]
+// CHECK:STDOUT:   %struct_type.discriminant.payload.1fe: type = struct_type {.discriminant: %u1, .payload: %.53b} [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.aa2: type = facet_type <@ImplicitAs, @ImplicitAs(%u1)> [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.bad: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert.2, @Core.IntLiteral.as.ImplicitAs.impl.b0c(%To.fe9) [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.9c7: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.bad = struct_value () [symbolic]
@@ -806,7 +806,7 @@ fn R() -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:   if %.loc14_18.8 br !.loc14_18.1 else br !.loc14_18.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc14_18.1:
-// CHECK:STDOUT:   %.loc14_18.9: ref %.53b4 = class_element_access %.loc14_18.2, element1
+// CHECK:STDOUT:   %.loc14_18.9: ref %.53b = class_element_access %.loc14_18.2, element1
 // CHECK:STDOUT:   %.loc14_18.10: ref %tuple.type.b42 = class_element_access %.loc14_18.9, element1
 // CHECK:STDOUT:   %tuple.elem0.loc14_18.1: ref %Cpp.Exception = tuple_access %.loc14_18.10, element0
 // CHECK:STDOUT:   %.loc14_18.11: %Cpp.Exception = acquire_value %tuple.elem0.loc14_18.1
@@ -819,7 +819,7 @@ fn R() -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:   return %Result.as.Try.impl.FromBreak.call to %return.param
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc14_18.2:
-// CHECK:STDOUT:   %.loc14_18.13: ref %.53b4 = class_element_access %.loc14_18.2, element1
+// CHECK:STDOUT:   %.loc14_18.13: ref %.53b = class_element_access %.loc14_18.2, element1
 // CHECK:STDOUT:   %.loc14_18.14: ref %tuple.type.9fb = class_element_access %.loc14_18.13, element0
 // CHECK:STDOUT:   %tuple.elem0.loc14_18.2: ref %empty_tuple.type = tuple_access %.loc14_18.14, element0
 // CHECK:STDOUT:   %empty_tuple.loc14_18: %empty_tuple.type = tuple_value () [concrete = constants.%empty_tuple]
@@ -856,7 +856,7 @@ fn R() -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_18.7(%self.param: ref %tuple.type.b42) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_18.8(%self.param: ref %.53b4) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_18.8(%self.param: ref %.53b) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_18.9(%self.param: ref %struct_type.discriminant.payload.1fe) = "no_op";
 // CHECK:STDOUT:

@@ -952,10 +952,9 @@ and its sibling to `_CPick:overload1.Main`. The index is the member's position
 in declaration order, which is api order and the same in every file that sees
 the set, so no fingerprint of any instruction is involved; a signature
 fingerprint (this page's original mechanism) was rejected because instruction
-fingerprints are not stable across files — an imported declaration is
-fingerprinted with an empty declaration block, which is why the library-private
-fingerprint already fails to separate two libraries' functions of one name
-(`toolchain/lower/testdata/function/generic/cross_library_name_collision_private.carbon`).
+fingerprints are not stable across files. The library-private fingerprint is the
+same in every file because it is always taken from the file that declares the
+entity.
 Exported members are **not** unaffected by Carbon-internal mangling: an exported
 member reaches C++ as an inline C++ function of the member's name whose body
 calls the member's generated Carbon thunk through a declaration carrying that

@@ -1601,7 +1601,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.specific_fn.1d6: <specific function> = specific_function %Int.as.AddWith.impl.Op.2f9, @Int.as.AddWith.impl.Op.1(%int_32) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.4fdb: init %i32 = splice_block %Int.as.AddWith.impl.Op.call {
+// CHECK:STDOUT:     %.4fd: init %i32 = splice_block %Int.as.AddWith.impl.Op.call {
 // CHECK:STDOUT:       %specific_fn: <specific function> = specific_function %impl.elem1.c14, @Int.as.AddWith.impl.Op.1(%int_32) [concrete = %Int.as.AddWith.impl.Op.specific_fn.1d6]
 // CHECK:STDOUT:       %bound_method.262: <bound method> = bound_method @Template.%CallGet.call, %specific_fn
 // CHECK:STDOUT:       %.a15: %i32 = value_of_initializer @Template.%CallGet.call
@@ -1612,7 +1612,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.6e4: init %i32 = splice_block %.4fdb {}
+// CHECK:STDOUT:     %.6e4: init %i32 = splice_block %.4fd {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %C.cpp_destructor.type: type = fn_type @C.cpp_destructor [concrete]

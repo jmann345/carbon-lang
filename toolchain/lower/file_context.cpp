@@ -1210,7 +1210,10 @@ static auto IsInFunction(const SemIR::File& sem_ir,
     if (name_scopes.IsPackage(parent_scope_id)) {
       return false;
     }
-    parent_scope_id = name_scopes.GetScopeNameAndParent(parent_scope_id).second;
+    parent_scope_id =
+        name_scopes
+            .GetDeclNameAndParent(name_scopes.Get(parent_scope_id).inst_id())
+            .second;
   }
   // A function has no name scope.
   return true;

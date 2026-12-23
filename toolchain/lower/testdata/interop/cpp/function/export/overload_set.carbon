@@ -398,7 +398,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(i32 %n) #0 !dbg !94 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %From.as_type.as.ImplicitAs.impl.Convert.call = call i64 @"_CConvert.c5d596bc9bfe9392:ImplicitAs.c95da57eee1d2d0f.Core.ec7e2750cb7b92ef"(i32 %n), !dbg !99
+// CHECK:STDOUT:   %From.as_type.as.ImplicitAs.impl.Convert.call = call i64 @"_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.b62afc135ca3c0cd"(i32 %n), !dbg !99
 // CHECK:STDOUT:   %Pick.call = call i32 @"_CPick:overload0.Main"(i64 %From.as_type.as.ImplicitAs.impl.Convert.call), !dbg !102
 // CHECK:STDOUT:   %FromCpp__carbon_thunk.call = call i32 @_Z7FromCppi.carbon_thunk._(i32 %n), !dbg !104
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %Pick.call, %FromCpp__carbon_thunk.call, !dbg !102
@@ -450,14 +450,14 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @"_CConvert.c5d596bc9bfe9392:ImplicitAs.c95da57eee1d2d0f.Core.ec7e2750cb7b92ef"(i32 %self) #0 !dbg !108 {
-// CHECK:STDOUT:   %1 = call i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.Core.be1e879c1ad406d8"(i32 %self), !dbg !113
+// CHECK:STDOUT: define linkonce_odr i64 @"_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.b62afc135ca3c0cd"(i32 %self) #0 !dbg !108 {
+// CHECK:STDOUT:   %1 = call i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self), !dbg !113
 // CHECK:STDOUT:   %2 = sext i32 %1 to i64, !dbg !114
 // CHECK:STDOUT:   ret i64 %2, !dbg !115
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.Core.be1e879c1ad406d8"(i32 %self) #0 !dbg !117 {
+// CHECK:STDOUT: define linkonce_odr i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self) #0 !dbg !117 {
 // CHECK:STDOUT:   ret i32 %self, !dbg !123
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -564,13 +564,13 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: !105 = !DILocation(line: 15, column: 25, scope: !94)
 // CHECK:STDOUT: !106 = !{!95}
 // CHECK:STDOUT: !107 = !DIFile(filename: "{{.*}}/prelude/types/int.carbon", directory: "")
-// CHECK:STDOUT: !108 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.c5d596bc9bfe9392:ImplicitAs.c95da57eee1d2d0f.Core.ec7e2750cb7b92ef", scope: null, file: !107, line: 64, type: !101, spFlags: DISPFlagDefinition, unit: !65, retainedNodes: !116)
+// CHECK:STDOUT: !108 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.b62afc135ca3c0cd", scope: null, file: !107, line: 64, type: !101, spFlags: DISPFlagDefinition, unit: !65, retainedNodes: !116)
 // CHECK:STDOUT: !109 = !DILocalVariable(arg: 1, scope: !108, type: !7)
 // CHECK:STDOUT: !113 = !DILocation(line: 66, column: 17, scope: !108)
 // CHECK:STDOUT: !114 = !DILocation(line: 66, column: 12, scope: !108)
 // CHECK:STDOUT: !115 = !DILocation(line: 66, column: 5, scope: !108)
 // CHECK:STDOUT: !116 = !{!109}
-// CHECK:STDOUT: !117 = distinct !DISubprogram(name: "AsInt", linkageName: "_CAsInt.Int.9452f4c51951679b.Core:AnyInt.Core.be1e879c1ad406d8", scope: null, file: !107, line: 59, type: !67, spFlags: DISPFlagDefinition, unit: !65, retainedNodes: !124)
+// CHECK:STDOUT: !117 = distinct !DISubprogram(name: "AsInt", linkageName: "_CAsInt.Int.9452f4c51951679b.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8", scope: null, file: !107, line: 59, type: !67, spFlags: DISPFlagDefinition, unit: !65, retainedNodes: !124)
 // CHECK:STDOUT: !118 = !DILocalVariable(arg: 1, scope: !117, type: !7)
 // CHECK:STDOUT: !123 = !DILocation(line: 59, column: 28, scope: !117)
 // CHECK:STDOUT: !124 = !{!118}

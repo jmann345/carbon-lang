@@ -332,7 +332,7 @@ auto FunctionContext::GetValue(SemIR::InstId inst_id, bool require_value)
       // Any block can use the slot, so its lifetime starts in the entry block.
       llvm::IRBuilderBase::InsertPointGuard guard(builder());
       builder().SetInsertPointPastAllocas(&llvm_function());
-      missing_return_slot_ = CreateAlloca(GetTypeIdOfInst(inst_id), "return");
+      missing_return_slot_ = CreateStorage(GetTypeIdOfInst(inst_id), "return");
     }
     return missing_return_slot_;
   }
@@ -403,8 +403,29 @@ auto FunctionContext::MakeSyntheticBlock() -> llvm::BasicBlock* {
   return synthetic_block_;
 }
 
-auto FunctionContext::CreateAlloca(TypeInFile type, const llvm::Twine& name)
-    -> llvm::AllocaInst* {
+auto FunctionContext::CreateStorage(TypeInFile type, const llvm::Twine& name)
+    -> llvm::Value* {
+  if (specific_sem_ir_function_id_ == specific_sem_ir().global_ctor_id()) {
+    // The scope of a file-scope declaration ends with the program, not with
+    // `__global_init`: the value of a file-scope binding can refer to the
+    // objects that its initializer creates. `__global_init` runs only once, so
+    // one global variable is enough.
+    auto inst_name = builder_.getInserter().GetCurrentInstName();
+    inst_name.consume_front(".");
+    llvm::StringRef separator =
+        inst_name.empty() || name.isTriviallyEmpty() ? "" : ".";
+    auto* llvm_type = GetType(type);
+    // The `.` after the prefix keeps the name apart from the name of any C++
+    // variable.
+    auto* global =
+        new llvm::GlobalVariable(llvm_module(), llvm_type, /*isConstant=*/false,
+                                 llvm::GlobalVariable::InternalLinkage,
+                                 llvm::Constant::getNullValue(llvm_type),
+                                 "global_init." + inst_name + separator + name);
+    global->setAlignment(GetAlignment(type));
+    return global;
+  }
+
   // Position the first alloca right before the start of the executable code in
   // the function.
   llvm::AllocaInst* alloca;
@@ -710,7 +731,7 @@ auto FunctionContext::AcquireValueAggregate(
   };
   auto value_repr = GetValueRepr(type);
   auto storage_type = get_storage_type(value_repr);
-  auto* storage = CreateAlloca(storage_type, "value");
+  auto* storage = CreateStorage(storage_type, "value");
   llvm::SmallVector<PendingAggregate> worklist = {
       {.type = type,
        .element_types = std::move(element_types),
@@ -738,7 +759,7 @@ auto FunctionContext::AcquireValueAggregate(
         auto element_storage_type = get_storage_type(element_repr);
         if (element_repr.repr.kind == SemIR::ValueRepr::Pointer) {
           // The value of the element is the address of its own struct.
-          auto* nested_storage = CreateAlloca(element_storage_type, "value");
+          auto* nested_storage = CreateStorage(element_storage_type, "value");
           StoreObject(element_repr.type(), nested_storage, element_storage);
           element_storage = nested_storage;
         }
@@ -835,13 +856,18 @@ auto FunctionContext::CopyValueReprToObject(TypeInFile type, llvm::Value* value,
   }
 }
 
+auto FunctionContext::Inserter::GetCurrentInstName() const -> llvm::StringRef {
+  return inst_namer_ ? inst_namer_->GetUnscopedNameFor(inst_id_)
+                     : llvm::StringRef();
+}
+
 auto FunctionContext::Inserter::InsertHelper(
     llvm::Instruction* inst, const llvm::Twine& name,
     llvm::BasicBlock::iterator insert_pt) const -> void {
   llvm::StringRef base_name;
   llvm::StringRef separator;
-  if (inst_namer_ && !inst->getType()->isVoidTy()) {
-    base_name = inst_namer_->GetUnscopedNameFor(inst_id_);
+  if (!inst->getType()->isVoidTy()) {
+    base_name = GetCurrentInstName();
   }
   if (!base_name.empty() && !name.isTriviallyEmpty()) {
     separator = ".";

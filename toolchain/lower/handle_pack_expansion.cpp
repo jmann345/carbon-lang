@@ -39,7 +39,7 @@ static auto GetPackElementAddr(FunctionContext& context,
 static auto CreatePackStorage(FunctionContext& context,
                               FunctionContext::TypeInFile pack_type)
     -> llvm::Value* {
-  return context.CreateAlloca(
+  return context.CreateStorage(
       context.GetValueRepr(pack_type).type().GetPointeeType(), "pack");
 }
 
@@ -164,7 +164,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                    init_repr.kind == SemIR::InitRepr::None,
                "Pack segment initialization of {0}",
                tuple_type.file->types().GetAsInst(tuple_type.type_id));
-  auto* storage = context.CreateAlloca(tuple_type, "tuple.init");
+  auto* storage = context.CreateStorage(tuple_type, "tuple.init");
   context.set_pack_segment_storage(inst.dest_id, storage);
   context.LowerPackExpansionBody(elements.size(), inst.body_block_id);
   context.set_pack_segment_storage(SemIR::InstId::None, nullptr);

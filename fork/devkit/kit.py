@@ -14,7 +14,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Usage: kit.py [--repo DIR] [--pr N] COMMAND
 #   build                  compile and link; print the path of `carbon`
 #   test [FILE...]         run the golden tests, all or the given ones
-#   update [FILE...]       rewrite the expected output of the golden tests
+#   update [FILE...]       rewrite the expected output of the golden tests, in
+#                          as many passes as it takes to settle
 #   carbon ARG...          run `carbon ARG...`, for example `carbon compile`
 #   conformance [ARG...]   run fork/conformance/runner.py with that `carbon`
 #                          (the gate adds --extra-compile-arg=--verify-llvm-ir)
@@ -30,6 +31,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 import argparse
 import concurrent.futures
 import fcntl
+import functools
 import hashlib
 import json
 import os
@@ -51,6 +53,7 @@ TEST_LIST = f"{BIN}/toolchain/testing/file_test_autogen_manifest.cpp"
 # Holds a list of the prelude's files, from which `carbon` builds its runtimes.
 RUNTIMES = f"{BIN}/toolchain/base/runtimes_build_info.h"
 ENV = {"PATH": "/bin:/usr/bin", "PWD": "/proc/self/cwd", "LANG": "C.UTF-8"}
+UPDATE_PASSES = 4
 
 
 def fetch(repo: Path, pull: int | None) -> Path:
@@ -383,6 +386,13 @@ class Workspace:
         return [str(self.exec / FILE_TEST), flag, *chosen]
 
 
+def goldens(repo: Path, files: list[str]) -> dict[Path, bytes]:
+    """Return the content of the given golden tests, or of all."""
+    every = repo.glob("toolchain/*/testdata/**/*")
+    found = map(Path, files) if files else every
+    return {f: f.read_bytes() for f in found if f.is_file()}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path(__file__).parents[2])
@@ -412,12 +422,27 @@ def main() -> int:
         temporary = workspace.root / "tmp"
         temporary.mkdir(exist_ok=True)
         folders = {"RUNFILES_DIR": str(run), "TEST_TMPDIR": str(temporary)}
-        return subprocess.run(
+        run_tests = functools.partial(
+            subprocess.run,
             workspace.test_command(options.args, flags[options.command]),
             cwd=run / "_main",
             env=os.environ | folders,
             stdin=subprocess.DEVNULL,
-        ).returncode
+        )
+        if options.command == "test":
+            return run_tests().returncode
+        # The output holds line numbers of the file that it is written into,
+        # so a pass that adds or removes lines leaves wrong ones behind. The
+        # test binary reports success all the same.
+        for _ in range(UPDATE_PASSES):
+            old = goldens(repo, options.args)
+            code = run_tests().returncode
+            if code or goldens(repo, options.args) == old:
+                return code
+        sys.exit(
+            f"Pass {UPDATE_PASSES} of the update still changed golden files: "
+            "look for output that differs from run to run"
+        )
     command = [carbon, *options.args]
     if options.command == "conformance":
         runner = str(repo / "fork/conformance/runner.py")

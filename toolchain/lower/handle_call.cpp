@@ -961,9 +961,9 @@ static auto HandleVirtualCall(FunctionContext& context,
       context.builder().CreateCall(function_info.type, virtual_fn, args);
   // The calling convention of the return slot depends on this attribute, which
   // LLVM finds by itself only in a direct call.
-  if (auto* sret_type = function_info.llvm_function->getParamStructRetType(0)) {
+  if (function_info.sret_type) {
     call->addParamAttr(0, llvm::Attribute::getWithStructRetType(
-                              context.llvm_context(), sret_type));
+                              context.llvm_context(), function_info.sret_type));
   }
   return call;
 }

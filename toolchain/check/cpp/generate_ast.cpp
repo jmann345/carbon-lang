@@ -644,6 +644,22 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   }
 }
 
+// Returns whether C++ might pass a class by value in registers, or in the
+// argument area, for a parameter or the result of the given method. Carbon
+// always passes the address of a class.
+static auto PassesClassInRegisters(const clang::CXXMethodDecl* method_decl)
+    -> bool {
+  auto passes_in_registers = [](clang::QualType type) {
+    const auto* class_decl = type->getAsCXXRecordDecl();
+    return class_decl && class_decl->canPassInRegisters();
+  };
+  return passes_in_registers(method_decl->getReturnType()) ||
+         llvm::any_of(method_decl->parameters(),
+                      [&](const clang::ParmVarDecl* param) {
+                        return passes_in_registers(param->getType());
+                      });
+}
+
 auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   auto* class_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl);
   if (!class_decl) {
@@ -775,6 +791,14 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
         continue;
       }
       context_->clang_sema().AddOverriddenMethods(class_decl, method_decl);
+      // Carbon calls an override through the C++ thunk of the overridden
+      // method, but a new virtual function directly.
+      if (method_decl->size_overridden_methods() == 0 &&
+          PassesClassInRegisters(method_decl)) {
+        context_->TODO(function.first_decl_id(),
+                       "virtual function in a C++ vtable that takes or returns "
+                       "a class by value");
+      }
       exported_virtual_indexes.push_back({method_decl, function.virtual_index});
       context_->clang_decls().Add(
           {.key = SemIR::ClangDeclKey::ForFunctionDecl(

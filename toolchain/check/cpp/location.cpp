@@ -71,6 +71,11 @@ auto GetCppLocation(Context& context, SemIR::LocId loc_id)
       SemIR::GetAbsoluteNodeRef(&context.sem_ir(), loc_id);
   const auto& final_node = absolute_node_refs.back();
   if (final_node.is_cpp()) {
+    // A location in the C++ AST of another file means nothing in this one.
+    if (final_node.file()->cpp_file()->cpp_domain() !=
+        context.sem_ir().cpp_file()->cpp_domain()) {
+      return clang::SourceLocation();
+    }
     return final_node.file()
         ->clang_source_locs()
         .Get(final_node.clang_source_loc_id())

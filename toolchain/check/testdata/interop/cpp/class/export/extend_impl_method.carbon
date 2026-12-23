@@ -599,6 +599,33 @@ inline Cpp '''
 int UseGet(Carbon::C<3> c) { return c.Get(); }
 ''';
 
+// --- fail_todo_generic_method.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+interface HasGet {
+  fn Get[T: type](self: Self, x: T) -> i32;
+}
+
+class Val {
+  var v: i32;
+  extend impl as HasGet {
+    fn Get[T: type](self: Self, unused x: T) -> i32 { return self.v; }
+  }
+}
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_method.carbon:[[@LINE+8]]:38
+// CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(1); }
+// CHECK:STDERR:        ·                                    ━ ┳
+// CHECK:STDERR:        ·                                      ┗━━┫ error: no member named 'Get' in
+// CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Val'
+// CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGet(Carbon::Val v) { return v.Get(1); }
+''';
+
 // --- alias_impl_declared_after_use.carbon
 library "[[@TEST_NAME]]";
 import Cpp;

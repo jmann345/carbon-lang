@@ -11,15 +11,16 @@
 //   21
 //   10
 //   20
+//   30
+//   40
 //   100
 //   200
 //   1
 //   2
 //
-// Two libraries and this file each have the private variables `count` and
-// `pair`. The ones of the libraries are other variables than those of this file,
-// also where this file reaches them through an alias, a reference or a generic
-// argument.
+// Two libraries and this file have private variables of the same names. The ones
+// of the libraries are other variables than those of this file, also where this
+// file reaches them through an alias, a reference or a generic argument.
 
 import Core library "io";
 import library "a";
@@ -42,6 +43,10 @@ fn Run() -> i32 {
   let reader_b: Reader(&count_b) = {};
   Core.Print(reader_a.Get());
   Core.Print(reader_b.Get());
+
+  // Each of these reads converts the variable from `const i32`.
+  Core.Print(limit_a);
+  Core.Print(limit_b);
 
   // The libraries see what this file writes.
   count_a = 100;

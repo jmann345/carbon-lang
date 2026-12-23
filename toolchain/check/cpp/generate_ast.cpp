@@ -568,19 +568,18 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     return false;
   }
 
-  auto name_id = AddIdentifierName(*context_, identifier->getName());
-
   // The name can be a function of an interface that the class extends.
   if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context)) {
-    if (auto* method_decl =
-            ExportImplMemberToCpp(*context_, GetCurrentCppLocId(), record_decl,
-                                  lookup_scopes.front(), name_id, identifier)) {
+    if (auto* method_decl = ExportImplMemberToCpp(
+            *context_, record_decl, lookup_scopes.front(), identifier)) {
       SetExternalVisibleDeclsForName(decl_context, decl_name, {method_decl});
       auto it = primary_context->getLookupPtr()->find(decl_name);
       it->second.setHasExternalDecls();
       return true;
     }
   }
+
+  auto name_id = AddIdentifierName(*context_, identifier->getName());
 
   LookupResult result{
       .specific_id = SemIR::SpecificId::None,

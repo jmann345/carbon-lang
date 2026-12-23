@@ -748,16 +748,15 @@ deliberations are archived in git history at commit `cb7821735`.
     that a private member of a C++ base class hides.
 -   C++ finds what a base class declares itself as before, also where Carbon
     finds the name ambiguous.
--   A lookup is not a use: C++ also looks up names that it does not call, so it
-    reports nothing and does not use the impl. The impl is the one for the class
-    alone. Impl lookup prefers it to any other, so no later impl changes what
-    C++ calls. An impl that is defined after a lookup counts from then on.
--   Carbon code changes where `struct D : Carbon::Val`, because `D` has the
-    member. In a class with `extend base: Cpp.D`, `x.Get()` is `Val`'s function
-    in both languages, also with an `impl as HasGet` in the class. With an
-    `extend impl as HasGet`, whose function it called before, it is ambiguous.
--   Upstream at `428a0800c` does not look into a class's extended scopes from
-    C++. Prune when upstream exports interface members: adopt its form.
+-   A lookup is not a use, and reports nothing: C++ also looks up names that it
+    does not call. The impl is the one for the class alone, which impl lookup
+    prefers to any other, so no later impl changes what C++ calls. One that is
+    defined after a lookup counts from then on.
+-   Carbon code changes: `struct D : Carbon::Val` has the member. For a class
+    with `extend base: Cpp.D`, `x.Get()` is `Val`'s function in both languages,
+    also with its own `impl as HasGet`. With an `extend impl as HasGet`, whose
+    function it called before, it is ambiguous.
+-   Upstream at `428a0800c` has nothing like it. Prune when it does.
 
 ### F-045: The C++ globals of a file are constructed before its Carbon variables are initialized (2026-12-23)
 

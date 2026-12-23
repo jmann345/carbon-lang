@@ -164,10 +164,8 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
 //
 // C++ also looks up names that it does not use, so this reports nothing, and
 // does not use the impl. `DefineImplMember` defines the member.
-auto ExportImplMemberToCpp(Context& context, SemIR::LocId loc_id,
-                           clang::CXXRecordDecl* record_decl,
+auto ExportImplMemberToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                            const LookupScope& class_scope,
-                           SemIR::NameId name_id,
                            clang::IdentifierInfo* identifier)
     -> clang::CXXMethodDecl*;
 

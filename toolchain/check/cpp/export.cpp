@@ -3224,8 +3224,7 @@ static auto IsInterfaceFunction(const SemIR::File* file, SemIR::InstId inst_id)
 }
 
 namespace {
-// What Carbon's member access can find under a name in a class and the scopes
-// that it extends, directly or not.
+// What Carbon's member access can find under a name in a class.
 struct ExtendedName {
   // An interface function. No class on the way to it declares the name itself.
   bool is_interface_function = false;
@@ -3244,8 +3243,7 @@ static auto FindExtendedName(Context& context,
                              SemIR::NameScopeId class_scope_id,
                              clang::IdentifierInfo* identifier)
     -> ExtendedName {
-  // Returns whether the name is an interface function in a scope, or `nullopt`
-  // if the scope does not have it.
+  // Returns whether a scope has an interface function, or `nullopt` if nothing.
   auto find_in_scope = [&](const SemIR::File* file,
                            SemIR::NameScopeId scope_id) -> std::optional<bool> {
     const auto& scope = file->name_scopes().Get(scope_id);
@@ -3261,6 +3259,7 @@ static auto FindExtendedName(Context& context,
   };
 
   ExtendedName extended;
+  auto cpp_scope_id = SemIR::NameScopeId::None;
   llvm::SmallVector<std::pair<const SemIR::File*, SemIR::NameScopeId>> scopes =
       {{&context.sem_ir(), class_scope_id}};
   while (!scopes.empty()) {
@@ -3270,21 +3269,7 @@ static auto FindExtendedName(Context& context,
     }
     const auto& scope = file->name_scopes().Get(scope_id);
     if (scope.is_cpp_scope()) {
-      if (auto lookup = ClangLookupName(context, scope_id, identifier)) {
-        lookup->suppressDiagnostics();
-        // The C++ class can have the member from a Carbon class.
-        auto* decl = lookup->getRepresentativeDecl()->getUnderlyingDecl();
-        auto class_info = SemIR::GetAsCarbonOwnedClass(
-            context.sem_ir(), cast<clang::TagDecl>(decl->getDeclContext()));
-        if (!class_info ||
-            find_in_scope(
-                file,
-                context.classes().Get(class_info->second.class_id).scope_id) ==
-                false) {
-          return ExtendedName();
-        }
-        extended.is_in_cpp_class = true;
-      }
+      cpp_scope_id = scope_id;
       continue;
     }
     if (auto is_function = find_in_scope(file, scope_id)) {
@@ -3329,6 +3314,25 @@ static auto FindExtendedName(Context& context,
       }
     }
   }
+
+  auto lookup = extended.is_interface_function && cpp_scope_id.has_value()
+                    ? ClangLookupName(context, cpp_scope_id, identifier)
+                    : std::nullopt;
+  if (lookup) {
+    lookup->suppressDiagnostics();
+    // The C++ class can have the member from a Carbon class.
+    auto* decl = lookup->getRepresentativeDecl()->getUnderlyingDecl();
+    auto class_info = SemIR::GetAsCarbonOwnedClass(
+        context.sem_ir(), cast<clang::TagDecl>(decl->getDeclContext()));
+    if (!class_info ||
+        find_in_scope(
+            &context.sem_ir(),
+            context.classes().Get(class_info->second.class_id).scope_id) ==
+            false) {
+      return ExtendedName();
+    }
+    extended.is_in_cpp_class = true;
+  }
   return extended;
 }
 
@@ -3349,13 +3353,15 @@ static auto MakeImplMemberInfo(Context& context, SemIR::FunctionId function_id,
 
 // Declares the function that Carbon's member access calls as a member of
 // `record_decl`. Returns null and sets `reason` if C++ cannot have it.
-static auto DeclareImplMember(Context& context, SemIR::LocId loc_id,
+static auto DeclareImplMember(Context& context,
                               clang::CXXRecordDecl* record_decl,
                               const LookupScope& class_scope,
-                              SemIR::NameId name_id, llvm::StringRef& reason)
+                              clang::IdentifierInfo* identifier,
+                              llvm::StringRef& reason)
     -> clang::CXXMethodDecl* {
+  auto name_id = AddIdentifierName(context, identifier->getName());
   auto result = LookupQualifiedName(
-      context, loc_id, name_id, class_scope, /*required=*/true,
+      context, SemIR::LocId::None, name_id, class_scope, /*required=*/true,
       AccessInfo{.constant_id = class_scope.self_const_id,
                  .highest_allowed_access = SemIR::AccessKind::Protected},
       /*diagnose=*/false);
@@ -3450,10 +3456,8 @@ static auto DeclareDeletedMember(Context& context,
   return method_decl;
 }
 
-auto ExportImplMemberToCpp(Context& context, SemIR::LocId loc_id,
-                           clang::CXXRecordDecl* record_decl,
+auto ExportImplMemberToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                            const LookupScope& class_scope,
-                           SemIR::NameId name_id,
                            clang::IdentifierInfo* identifier)
     -> clang::CXXMethodDecl* {
   auto extended =
@@ -3469,8 +3473,8 @@ auto ExportImplMemberToCpp(Context& context, SemIR::LocId loc_id,
   if (extended.is_in_cpp_class) {
     reason = "the name is ambiguous in Carbon";
   } else if (!extended.uses_undeclared_cpp_type) {
-    if (auto* method_decl = DeclareImplMember(context, loc_id, record_decl,
-                                              class_scope, name_id, reason)) {
+    if (auto* method_decl = DeclareImplMember(context, record_decl, class_scope,
+                                              identifier, reason)) {
       return method_decl;
     }
   }

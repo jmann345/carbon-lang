@@ -288,10 +288,12 @@ class FunctionContext {
     return synthetic_block_ == block;
   }
 
-  // Creates an alloca instruction of the given type, adds it to the entry
-  // block, and starts the lifetime of the corresponding storage.
-  auto CreateAlloca(TypeInFile type, const llvm::Twine& name = llvm::Twine())
-      -> llvm::AllocaInst*;
+  // Creates storage for an object of the given type, which lives as long as the
+  // scope of the instruction being lowered. In a function, this is an alloca
+  // instruction in the entry block, and the lifetime of the storage starts
+  // here. In `__global_init`, this is a global variable.
+  auto CreateStorage(TypeInFile type, const llvm::Twine& name = llvm::Twine())
+      -> llvm::Value*;
 
   // Returns the debug location to associate with the specified instruction.
   auto GetDebugLoc(SemIR::InstId inst_id) -> llvm::DebugLoc;
@@ -450,6 +452,10 @@ class FunctionContext {
     // Sets the instruction we are currently emitting.
     auto SetCurrentInstId(SemIR::InstId inst_id) -> void { inst_id_ = inst_id; }
 
+    // Returns the name of the instruction we are currently emitting, or an
+    // empty string if instructions aren't named.
+    auto GetCurrentInstName() const -> llvm::StringRef;
+
     auto InsertHelper(llvm::Instruction* inst, const llvm::Twine& name,
                       llvm::BasicBlock::iterator insert_pt) const -> void;
 
@@ -527,7 +533,7 @@ class FunctionContext {
 
   // See `AddMissingReturnSlot`.
   llvm::SmallVector<SemIR::InstId, 2> missing_return_slot_ids_;
-  llvm::AllocaInst* missing_return_slot_ = nullptr;
+  llvm::Value* missing_return_slot_ = nullptr;
 
   // While lowering the body of a pack expansion, the index of the current
   // element, and the instructions given a value in `locals_` during the

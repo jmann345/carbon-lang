@@ -101,7 +101,12 @@ static auto ExportClassToCppInDeclContext(Context& context,
     record_decl->setAccess(clang::AS_public);
   }
 
-  decl_context->addHiddenDecl(record_decl);
+  // Put a member class in the enclosing namespace, like one that is defined
+  // outside of its class: the enclosing class can be incomplete, and an
+  // incomplete class has no list of members. Name lookup in it asks Carbon.
+  auto* lexical_context = decl_context->getEnclosingNamespaceContext();
+  record_decl->setLexicalDeclContext(lexical_context);
+  lexical_context->addHiddenDecl(record_decl);
   record_decl->setHasExternalLexicalStorage();
   record_decl->setHasExternalVisibleStorage();
 
@@ -359,6 +364,15 @@ static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
                                               /*RequiresClause=*/nullptr);
 }
 
+static auto SetCppClassMemberAccess(const SemIR::NameScope& class_scope,
+                                    SemIR::NameId member_name_id,
+                                    clang::Decl* member) -> void {
+  auto entry_id = class_scope.Lookup(member_name_id);
+  CARBON_CHECK(entry_id.has_value());
+  const auto& entry = class_scope.GetEntry(*entry_id);
+  member->setAccess(MapToCppAccess(entry.result.access_kind()));
+}
+
 static auto ExportParameterizedClassToCppInDeclContext(
     Context& context, clang::DeclContext* decl_context, SemIR::ClassId class_id,
     bool diagnose) -> clang::ClassTemplateDecl* {
@@ -383,6 +397,11 @@ static auto ExportParameterizedClassToCppInDeclContext(
       context.ast_context(), decl_context,
       /*L=*/clang_loc, record_decl->getDeclName(), template_param_list,
       record_decl);
+  if (isa<clang::CXXRecordDecl>(decl_context)) {
+    SetCppClassMemberAccess(
+        context.name_scopes().Get(class_info.parent_scope_id),
+        class_info.name_id, class_template_decl);
+  }
 
   auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(
       cast<clang::Decl>(class_template_decl));
@@ -550,7 +569,12 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
       // Require a specific so that the specialized class can be used for the
       // decl context. The unspecialized template class is only a declaration,
       // not a definition, and can't be used as a decl context.
-      CARBON_CHECK(scope_specific_id.has_value());
+      if (!scope_specific_id.has_value()) {
+        if (diagnose) {
+          context.TODO(loc_id, "interop with class nested in generic class");
+        }
+        return nullptr;
+      }
 
       SemIR::ClassType class_type{
           .type_id = SemIR::TypeType::TypeId,
@@ -591,25 +615,6 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
       name_scope.set_clang_decl_context_id(clang_decl_id,
                                            /*is_cpp_scope=*/false);
     }
-
-    // Complete the type here to avoid hitting a clang assert later when
-    // adding methods.
-    if (auto* record_decl =
-            llvm::dyn_cast<clang::CXXRecordDecl>(decl_context)) {
-      if (!record_decl->isCompleteDefinition()) {
-        context.ast_context().getExternalSource()->CompleteType(record_decl);
-      }
-    }
-  }
-
-  if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
-      record_decl && !record_decl->isBeingDefined()) {
-    // We can't use a class as a name scope until it's complete, so we need to
-    // ensure it's complete here.
-    context.clang_sema().RequireCompleteType(
-        GetCppLocation(context, loc_id),
-        context.ast_context().getCanonicalTagType(record_decl),
-        clang::diag::err_incomplete_member_access);
   }
   return decl_context;
 }
@@ -794,15 +799,6 @@ auto ExportClassSpecializationToCpp(
                                         specific_id);
 
   return true;
-}
-
-static auto SetCppClassMemberAccess(const SemIR::NameScope& class_scope,
-                                    SemIR::NameId member_name_id,
-                                    clang::Decl* member) -> void {
-  auto entry_id = class_scope.Lookup(member_name_id);
-  CARBON_CHECK(entry_id.has_value());
-  const auto& entry = class_scope.GetEntry(*entry_id);
-  member->setAccess(MapToCppAccess(entry.result.access_kind()));
 }
 
 // Creates a `clang::FieldDecl` for a Carbon class field. Returns
@@ -1141,6 +1137,14 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
       context, loc_id, callee.parent_scope_id, scope_specific_id);
   if (!decl_context) {
     return std::nullopt;
+  }
+  if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl && !record_decl->isBeingDefined()) {
+    // Clang can only add a method to a class that has a definition.
+    context.clang_sema().RequireCompleteType(
+        GetCppLocation(context, loc_id),
+        context.ast_context().getCanonicalTagType(record_decl),
+        clang::diag::err_incomplete_member_access);
   }
 
   bool export_as_constructor = false;

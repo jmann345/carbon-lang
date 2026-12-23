@@ -88,7 +88,6 @@ import Cpp inline '''c++
 template <class T> struct Box { T value; Box(int x); };
 struct Taker { template <class T, class = decltype(&T::Take)> Taker(T); };
 struct Failer { template <class T, class = decltype(&T::Fail)> Failer(T); };
-struct Base { template <class T> Base(const T&); };
 using Function = void (*)();
 ''';
 
@@ -129,18 +128,6 @@ class B {
   // CHECK:STDERR:
   fn Fail(self) -> Core.Result(i32, i32);
 }
-base class C {
-  // CHECK:STDERR:        ╭─┤ fail_export.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   virtual fn Fail(self) -> Core.Result(i32, i64);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: exporting `Core.Result(i32, i64)` to C++ requires
-  // CHECK:STDERR:        ·      ┃        `#include <carbon/expected.h>` in the C++ code
-  // CHECK:STDERR:        ·      ┃        [CppExportResultNeedsExpectedHeader]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  virtual fn Fail(self) -> Core.Result(i32, i64);
-  class Inner {}
-}
 base class D {
   // CHECK:STDERR:        ╭─┤ fail_export.carbon:[[@LINE+12]]:3
   // CHECK:STDERR: ->     │   virtual fn Fail(self) -> Core.Result(i64, i32);
@@ -173,8 +160,6 @@ overload fn F(x: Cpp.Taker, y: i8);
 overload fn F(x: A, y: i32);
 overload fn G(x: Cpp.Failer);
 overload fn G(x: B);
-overload fn H(x: Cpp.Base);
-overload fn H(x: C.Inner);
 overload fn J(x: Cpp.Box(D));
 overload fn J(x: i64);
 overload fn K(x: Cpp.Function);
@@ -182,13 +167,34 @@ overload fn K(x: i32);
 
 // Trying a member is the first to need an export of these classes to C++. The
 // export is kept, so an error in it is reported, once, and the call is an error.
-fn Use(a: A, b: B, c: C.Inner, i: i32) {
+fn Use(a: A, b: B, i: i32) {
   F(a, 300);
   F(a, 300);
   G(b);
-  H(c);
   J(i);
   K(E.Static);
+}
+
+// --- member_class.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct Base { template <class T> Base(const T&); };
+''';
+
+base class C {
+  virtual fn Fail(self) -> Core.Result(i32, i64);
+  class Inner {}
+}
+
+overload fn H(unused x: Cpp.Base) {}
+overload fn H(unused x: C.Inner) {}
+
+// The export of `C.Inner` does not export `C`, so its member that needs a C++
+// header is no error.
+fn Use(c: C.Inner) {
+  H(c);
 }
 
 // --- fail_export_for_sum_type.carbon

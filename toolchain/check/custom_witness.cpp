@@ -622,13 +622,9 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
     }
     case CARBON_KIND(SemIR::PartialType partial_type): {
       // In contrast with something like `const`, need to treat the inner
-      // class differently based on the `partial` modifier. The base of a
-      // `const (partial C)` is a `partial (const B)`.
-      auto inner_type_id = RemoveConstAndPartial(
-          context,
-          context.types().GetTypeIdForTypeInstId(partial_type.inner_id));
-      if (auto class_type =
-              context.types().TryGetAs<SemIR::ClassType>(inner_type_id)) {
+      // class differently based on the `partial` modifier.
+      if (auto class_type = context.insts().TryGetAs<SemIR::ClassType>(
+              partial_type.inner_id)) {
         return GetClassDestroyFormat(
             context, loc_id, *class_type,
             context.types().GetCompleteTypeInfo(type_id), *witness_prep,
@@ -636,8 +632,8 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
       }
       // The inner type is a type parameter, or a type that a specific gives it,
       // which can be any type.
-      return witness_prep->GetDestroyFormatForOneType(
-          context, loc_id, context.types().GetTypeInstId(inner_type_id));
+      return witness_prep->GetDestroyFormatForOneType(context, loc_id,
+                                                      partial_type.inner_id);
     }
     case CARBON_KIND(SemIR::StructType struct_type): {
       return GetStructDestroyFormat(

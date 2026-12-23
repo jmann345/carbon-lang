@@ -82,6 +82,25 @@ fn Test() {
   //@dump-sem-ir-end
 }
 
+// --- todo_fail_virtual_call_in_destructor.carbon
+library "[[@TEST_NAME]]";
+
+base class Base {
+  virtual fn F(self);
+
+  impl as Core.DestroyImpl {
+    // TODO: `self` should be a `partial Self`, on which a virtual function can't
+    // be called. The vtable pointer of an object of type `partial Base` is null.
+    fn Op(ref self) { self.F(); }
+  }
+}
+
+fn MakePartial() -> partial Base;
+
+fn Test() {
+  MakePartial();
+}
+
 // --- nontrivial_abstract_impls_destroy.carbon
 library "[[@TEST_NAME]]";
 
@@ -827,9 +846,9 @@ fn Test(p: Holder(Base)*, q: Holder((HasNonTrivialDestruction,))*,
 // CHECK:STDOUT:   %TrivialDestroy.type: type = facet_type <@TrivialDestroy> [concrete]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %T.d40: %TrivialDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.c5d: %DestroyImpl.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %.as.DestroyImpl.impl.Op.type.a9c: type = fn_type @.as.DestroyImpl.impl.Op.1, @.as.DestroyImpl.impl.3a0(%T.d40) [symbolic]
 // CHECK:STDOUT:   %.as.DestroyImpl.impl.Op.b31: %.as.DestroyImpl.impl.Op.type.a9c = struct_value () [symbolic]
+// CHECK:STDOUT:   %T.c5d: %DestroyImpl.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %.as.DestroyImpl.impl.Op.type.449: type = fn_type @.as.DestroyImpl.impl.Op.2, @.as.DestroyImpl.impl.6e4(%T.c5d) [symbolic]
 // CHECK:STDOUT:   %.as.DestroyImpl.impl.Op.454: %.as.DestroyImpl.impl.Op.type.449 = struct_value () [symbolic]
 // CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]

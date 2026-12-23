@@ -226,6 +226,13 @@ final match_first {
 }
 ```
 
+_Fork note (F-047):_ in the toolchain, the impl for `partial T` requires only
+`T: DestroyImpl`, the part of `Destroy` that has `Op`. An abstract class doesn't
+implement `Destroy`, and with that constraint, its destructor would not run. The
+toolchain also still gives `self` the type `Self`, so it accepts a virtual call
+in `Op`. That is an error of the program, which stops it if the object is not a
+part of another one, because the vtable pointer of a `partial` object is null.
+
 `Destroy.Op` describes how an object performs clean-up and resource
 deallocation. The operation tears down a single object that implements the
 interface. Subobjects and lifetime management are unaffected. Only

@@ -281,10 +281,11 @@ class FunctionContext {
                  SemIR::InstId dest_id) -> void;
 
   // Emits the instructions necessary to initialize the storage at `dest_id`
-  // from the repr-initializing expression `source_id`. This assumes the
-  // instructions for `source_id` have already been emitted, so it's a no-op if
-  // the initialization was performed in-place, and otherwise performs a store
-  // or a copy.
+  // from the initializing expression `source_id`. This assumes the instructions
+  // for `source_id` have already been emitted, so it's a no-op if the
+  // initialization was performed in-place, and otherwise performs a store or a
+  // copy. No instructions are emitted for a constant `source_id`, so its value
+  // is always stored or copied.
   auto InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
                          SemIR::InstId source_id) -> void;
 

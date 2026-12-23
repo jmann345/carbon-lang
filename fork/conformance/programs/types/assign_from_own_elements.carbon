@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: RUN-FAIL an assignment from a literal that reads the variable reads elements already overwritten
 // EXPECT-EXIT: 42
 //
 // An assigned literal is evaluated before the variable that it reads changes,

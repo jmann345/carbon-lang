@@ -345,15 +345,16 @@ fn Bad(p: i64, n: i64) -> i64 = "pointer.offset";
 // CHECK:STDOUT:   fn(%p.param: @Store.%ptr.loc9_28.1 (%ptr.f6f), %v.param: @Store.%T.as_type.loc9_28.1 (%T.as_type)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %p.ref: @Store.%ptr.loc9_28.1 (%ptr.f6f) = name_ref p, %p
-// CHECK:STDOUT:     %.loc10_3.1: ref @Store.%T.as_type.loc9_28.1 (%T.as_type) = deref %p.ref
+// CHECK:STDOUT:     %.loc10_3: ref @Store.%T.as_type.loc9_28.1 (%T.as_type) = deref %p.ref
 // CHECK:STDOUT:     %v.ref: @Store.%T.as_type.loc9_28.1 (%T.as_type) = name_ref v, %v
 // CHECK:STDOUT:     %impl.elem0.loc10_8.1: @Store.%.loc10_8 (%.212) = impl_witness_access constants.%Copy.lookup_impl_witness.f23, element0 [symbolic = %impl.elem0.loc10_8.2 (constants.%impl.elem0.8b3)]
 // CHECK:STDOUT:     %bound_method.loc10_8.1: <bound method> = bound_method %v.ref, %impl.elem0.loc10_8.1
 // CHECK:STDOUT:     %specific_impl_fn.loc10_8.1: <specific function> = specific_impl_function %impl.elem0.loc10_8.1, @Copy.WithSelf.Op(constants.%T.dd2) [symbolic = %specific_impl_fn.loc10_8.2 (constants.%specific_impl_fn.a27)]
 // CHECK:STDOUT:     %bound_method.loc10_8.2: <bound method> = bound_method %v.ref, %specific_impl_fn.loc10_8.1
-// CHECK:STDOUT:     %.loc10_3.2: ref @Store.%T.as_type.loc9_28.1 (%T.as_type) = splice_block %.loc10_3.1 {}
-// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Store.%T.as_type.loc9_28.1 (%T.as_type) to %.loc10_3.2 = call %bound_method.loc10_8.2(%v.ref)
-// CHECK:STDOUT:     assign %.loc10_3.1, %Copy.WithSelf.Op.call
+// CHECK:STDOUT:     %.loc10_6: ref @Store.%T.as_type.loc9_28.1 (%T.as_type) = assign_storage %.loc10_3
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Store.%T.as_type.loc9_28.1 (%T.as_type) to %.loc10_6 = call %bound_method.loc10_8.2(%v.ref)
+// CHECK:STDOUT:     assign %.loc10_6, %Copy.WithSelf.Op.call
+// CHECK:STDOUT:     finish_assign %.loc10_3, %.loc10_6
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
